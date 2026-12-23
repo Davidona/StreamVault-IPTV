@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">गलत PIN</string>
     <string name="setup_import_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
     <string name="setup_input_server_url_required">सर्वर URL दर्ज करें</string>
+    <string name="setup_input_account_expired">यह खाता समाप्त हो गया है। इसे अपने प्रदाता से नवीनीकृत कराएँ, फिर दोबारा कोशिश करें।</string>
+    <string name="setup_input_account_disabled">आपके प्रदाता ने इस खाते को अक्षम या प्रतिबंधित कर दिया है। अपने प्रदाता से संपर्क करें।</string>
     <string name="setup_input_portal_url_required">पोर्टल URL दर्ज करें</string>
     <string name="setup_input_url_whitespace">URL में स्पेस या लाइन ब्रेक नहीं हो सकते।</string>
     <string name="setup_input_url_scheme_http">URL में HTTP या HTTPS का उपयोग होना चाहिए।</string>

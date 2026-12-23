@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Hibás PIN</string>
     <string name="setup_import_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
     <string name="setup_input_server_url_required">Adja meg a szerver URL-jét</string>
+    <string name="setup_input_account_expired">Ez a fiók lejárt. Újítsa meg a szolgáltatójánál, majd próbálja újra.</string>
+    <string name="setup_input_account_disabled">A szolgáltatója letiltotta ezt a fiókot. Vegye fel vele a kapcsolatot.</string>
     <string name="setup_input_portal_url_required">Adja meg a portál URL-jét</string>
     <string name="setup_input_url_whitespace">Az URL-ek nem tartalmazhatnak szóközt vagy sortörést.</string>
     <string name="setup_input_url_scheme_http">Az URL-nek HTTP vagy HTTPS protokollt kell használnia.</string>

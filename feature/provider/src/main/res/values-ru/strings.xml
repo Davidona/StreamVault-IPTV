@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Неверный PIN</string>
     <string name="setup_import_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
     <string name="setup_input_server_url_required">Введите URL сервера</string>
+    <string name="setup_input_account_expired">Срок действия этой учётной записи истёк. Продлите её у провайдера и повторите попытку.</string>
+    <string name="setup_input_account_disabled">Провайдер отключил или заблокировал эту учётную запись. Обратитесь к провайдеру.</string>
     <string name="setup_input_portal_url_required">Введите URL портала</string>
     <string name="setup_input_url_whitespace">URL не может содержать пробелы или переносы строк.</string>
     <string name="setup_input_url_scheme_http">URL должен использовать HTTP или HTTPS.</string>

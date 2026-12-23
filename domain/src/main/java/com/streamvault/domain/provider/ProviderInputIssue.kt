@@ -76,6 +76,8 @@ enum class ProviderInputIssue(val englishMessage: String) {
     RULE_PARAM_DUPLICATE("Request rule '%s' contains duplicate parameter '%s'."),
 
     // Rejections raised while saving, not while parsing the form.
+    XTREAM_ACCOUNT_EXPIRED("The account has expired."),
+    XTREAM_ACCOUNT_DISABLED("The account is disabled or banned."),
     JELLYFIN_USERNAME_REQUIRED("Please enter Jellyfin username"),
     JELLYFIN_PASSWORD_ENTRY_REQUIRED("Please enter Jellyfin password"),
     DUPLICATE_XTREAM_PROVIDER("A provider with this server URL and username already exists."),

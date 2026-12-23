@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN 错误</string>
     <string name="setup_import_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
     <string name="setup_input_server_url_required">请输入服务器 URL</string>
+    <string name="setup_input_account_expired">此账户已过期。请向提供商续订后重试。</string>
+    <string name="setup_input_account_disabled">您的提供商已停用或封禁此账户。请联系提供商。</string>
     <string name="setup_input_portal_url_required">请输入门户 URL</string>
     <string name="setup_input_url_whitespace">URL 不能包含空格或换行符。</string>
     <string name="setup_input_url_scheme_http">URL 必须使用 HTTP 或 HTTPS。</string>

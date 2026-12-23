@@ -252,6 +252,8 @@
     <string name="setup_import_pin_incorrect">PIN 錯誤</string>
     <string name="setup_import_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
     <string name="setup_input_server_url_required">請輸入伺服器 URL</string>
+    <string name="setup_input_account_expired">此帳戶已過期。請向供應商續訂後再試一次。</string>
+    <string name="setup_input_account_disabled">您的供應商已停用或封鎖此帳戶。請聯絡供應商。</string>
     <string name="setup_input_portal_url_required">請輸入入口網站 URL</string>
     <string name="setup_input_url_whitespace">URL 不能包含空格或換行。</string>
     <string name="setup_input_url_scheme_http">URL 必須使用 HTTP 或 HTTPS。</string>

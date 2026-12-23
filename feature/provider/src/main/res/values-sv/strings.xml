@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Felaktig PIN-kod</string>
     <string name="setup_import_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
     <string name="setup_input_server_url_required">Ange serverns URL</string>
+    <string name="setup_input_account_expired">Det här kontot har gått ut. Förnya det hos din leverantör och försök igen.</string>
+    <string name="setup_input_account_disabled">Din leverantör har inaktiverat eller spärrat det här kontot. Kontakta leverantören.</string>
     <string name="setup_input_portal_url_required">Ange portalens URL</string>
     <string name="setup_input_url_whitespace">URL:er får inte innehålla mellanslag eller radbrytningar.</string>
     <string name="setup_input_url_scheme_http">URL:en måste använda HTTP eller HTTPS.</string>

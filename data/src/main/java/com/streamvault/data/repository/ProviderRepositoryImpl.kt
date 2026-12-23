@@ -23,6 +23,7 @@ import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
 import com.streamvault.data.mapper.*
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.provider.syncStatusKeepingAccountState
 import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.provider.ProviderConfigRevisionCodec
 import com.streamvault.data.provider.ProviderCapabilityResolver
@@ -819,7 +820,23 @@ class ProviderRepositoryImpl @Inject constructor(
             is CapabilityResolution.Restricted -> return Result.error(resolution.reason)
             is CapabilityResolution.Unsupported -> return Result.error(resolution.reason)
         }
-        when (val authResult = provider.authenticate()) {
+        val authResult = provider.authenticate()
+        // Panels accept the login of a blocked account; say so instead of saving a source with an
+        // empty catalog. An unrecognised status stays usable, and a saved provider can still be
+        // renamed or adjusted while its account is blocked.
+        val keepsLogin = id != null && existingProvider != null &&
+            existingProvider.serverUrl == resolvedServerUrl &&
+            existingProvider.username == normalizedUsername &&
+            existingProvider.password == effectivePassword
+        val blockedIssue = when ((authResult as? Result.Success)?.data?.status) {
+            ProviderStatus.EXPIRED -> ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED
+            ProviderStatus.DISABLED -> ProviderInputIssue.XTREAM_ACCOUNT_DISABLED
+            else -> null
+        }
+        blockedIssue?.takeUnless { keepsLogin }?.let { issue ->
+            return invalidInput(issue)
+        }
+        when (authResult) {
             is Result.Success -> {
                 onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.CATALOG_VALIDATED))
                 val onboardingTarget = if (existingProvider != null) {
@@ -2688,7 +2705,7 @@ class ProviderRepositoryImpl @Inject constructor(
     ) {
         val current = providerDao.getById(providerId) ?: return
         val updated = current.copy(
-            status = status,
+            status = syncStatusKeepingAccountState(current.type, current.status, status),
             lastSyncedAt = lastSyncedAt ?: current.lastSyncedAt,
             isActive = isActive ?: current.isActive
         )

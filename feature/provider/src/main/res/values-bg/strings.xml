@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Грешен PIN</string>
     <string name="setup_import_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
     <string name="setup_input_server_url_required">Моля, въведете URL адрес на сървъра</string>
+    <string name="setup_input_account_expired">Този акаунт е изтекъл. Подновете го при доставчика си и опитайте отново.</string>
+    <string name="setup_input_account_disabled">Доставчикът ви е деактивирал или блокирал този акаунт. Свържете се с него.</string>
     <string name="setup_input_portal_url_required">Моля, въведете URL адрес на портала</string>
     <string name="setup_input_url_whitespace">URL адресите не могат да съдържат интервали или нови редове.</string>
     <string name="setup_input_url_scheme_http">URL адресът трябва да използва HTTP или HTTPS.</string>

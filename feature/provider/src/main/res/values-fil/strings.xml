@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Maling PIN</string>
     <string name="setup_import_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="setup_input_server_url_required">Ilagay ang URL ng server</string>
+    <string name="setup_input_account_expired">Nag-expire na ang account na ito. I-renew ito sa iyong provider, pagkatapos subukang muli.</string>
+    <string name="setup_input_account_disabled">Na-disable o na-ban ng iyong provider ang account na ito. Makipag-ugnayan sa provider.</string>
     <string name="setup_input_portal_url_required">Ilagay ang URL ng portal</string>
     <string name="setup_input_url_whitespace">Hindi maaaring maglaman ng espasyo o line break ang mga URL.</string>
     <string name="setup_input_url_scheme_http">Dapat gumamit ng HTTP o HTTPS ang URL.</string>

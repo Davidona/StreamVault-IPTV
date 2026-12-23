@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Feil PIN-kode</string>
     <string name="setup_import_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
     <string name="setup_input_server_url_required">Skriv inn server-URL</string>
+    <string name="setup_input_account_expired">Denne kontoen er utløpt. Forny den hos leverandøren og prøv igjen.</string>
+    <string name="setup_input_account_disabled">Leverandøren din har deaktivert eller utestengt denne kontoen. Kontakt leverandøren.</string>
     <string name="setup_input_portal_url_required">Skriv inn portal-URL</string>
     <string name="setup_input_url_whitespace">URL-er kan ikke inneholde mellomrom eller linjeskift.</string>
     <string name="setup_input_url_scheme_http">URL-en må bruke HTTP eller HTTPS.</string>

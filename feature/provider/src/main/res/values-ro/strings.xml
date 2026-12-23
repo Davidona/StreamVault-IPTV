@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN incorect</string>
     <string name="setup_import_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
     <string name="setup_input_server_url_required">Introduceți URL-ul serverului</string>
+    <string name="setup_input_account_expired">Acest cont a expirat. Reînnoiți-l la furnizor, apoi încercați din nou.</string>
+    <string name="setup_input_account_disabled">Furnizorul dvs. a dezactivat sau a blocat acest cont. Contactați furnizorul.</string>
     <string name="setup_input_portal_url_required">Introduceți URL-ul portalului</string>
     <string name="setup_input_url_whitespace">URL-urile nu pot conține spații sau întreruperi de rând.</string>
     <string name="setup_input_url_scheme_http">URL-ul trebuie să folosească HTTP sau HTTPS.</string>

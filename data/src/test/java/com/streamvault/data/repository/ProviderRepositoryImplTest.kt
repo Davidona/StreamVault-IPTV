@@ -42,6 +42,8 @@ import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.provider.ProviderCapabilityResolver
 import com.streamvault.data.provider.TypedProviderClientFactory
+import com.streamvault.domain.provider.findProviderInputError
+import com.streamvault.domain.provider.ProviderInputIssue
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.provider.CatchUpRequest
 import com.streamvault.domain.provider.CatchUpSource
@@ -1786,6 +1788,73 @@ class ProviderRepositoryImplTest {
         assertThat(result.isSuccess).isTrue()
         verify(providerDao).setActive(9L)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
+    }
+
+    @Test
+    fun `loginXtream refuses a banned or expired account and saves nothing`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        for ((status, issue) in listOf(
+            "Banned" to ProviderInputIssue.XTREAM_ACCOUNT_DISABLED,
+            "Expired" to ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED
+        )) {
+            whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+                XtreamAuthResponse(XtreamUserInfo(auth = 1, status = status), XtreamServerInfo())
+            )
+
+            val result = repository.loginXtream(
+                serverUrl = "https://example.com",
+                username = "user",
+                password = "pass",
+                name = "Xtream",
+                httpUserAgent = "",
+                httpHeaders = "",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
+                onProgress = null,
+                id = null
+            )
+
+            assertThat((result as Result.Error).exception.findProviderInputError()?.issue).isEqualTo(issue)
+        }
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `an expired account can still be edited while its login stays the same`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { it.getArgument<String>(0) }
+        val saved = Provider(
+            id = 5L,
+            name = "Xtream",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass",
+            status = ProviderStatus.EXPIRED
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(XtreamUserInfo(auth = 1, status = "Expired"), XtreamServerInfo())
+        )
+
+        suspend fun edit(password: String) = repository.loginXtream(
+            serverUrl = "https://example.com",
+            username = "user",
+            password = password,
+            name = "Renamed",
+            httpUserAgent = "",
+            httpHeaders = "",
+            epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+            xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
+            onProgress = null,
+            id = saved.id
+        )
+
+        // Only the account check matters here, not how far the rest of the edit gets.
+        assertThat((edit("pass") as? Result.Error)?.exception?.findProviderInputError()?.issue).isNull()
+        assertThat((edit("other") as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED)
     }
 
     @Test

@@ -239,7 +239,8 @@ class XtreamProviderTimeEdgeCasesTest {
             " ACTIVE " to com.streamvault.domain.model.ProviderStatus.ACTIVE,
             "Expired" to com.streamvault.domain.model.ProviderStatus.EXPIRED,
             "DISABLED" to com.streamvault.domain.model.ProviderStatus.DISABLED,
-            "banned" to com.streamvault.domain.model.ProviderStatus.UNKNOWN
+            "banned" to com.streamvault.domain.model.ProviderStatus.DISABLED,
+            "Trial" to com.streamvault.domain.model.ProviderStatus.UNKNOWN
         ).forEach { (raw, expected) ->
             assertThat(authProvider(raw).authenticate().getOrNull()?.status).isEqualTo(expected)
         }

@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN i pasaktë</string>
     <string name="setup_import_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
     <string name="setup_input_server_url_required">Ju lutemi shkruani URL-në e serverit</string>
+    <string name="setup_input_account_expired">Kjo llogari ka skaduar. Rinovojeni te ofruesi juaj dhe provoni përsëri.</string>
+    <string name="setup_input_account_disabled">Ofruesi juaj e ka çaktivizuar ose bllokuar këtë llogari. Kontaktoni ofruesin.</string>
     <string name="setup_input_portal_url_required">Ju lutemi shkruani URL-në e portalit</string>
     <string name="setup_input_url_whitespace">URL-të nuk mund të përmbajnë hapësira ose ndërprerje rreshti.</string>
     <string name="setup_input_url_scheme_http">URL-ja duhet të përdorë HTTP ose HTTPS.</string>

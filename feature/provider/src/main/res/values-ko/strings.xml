@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN이 올바르지 않습니다</string>
     <string name="setup_import_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="setup_input_server_url_required">서버 URL을 입력하세요</string>
+    <string name="setup_input_account_expired">이 계정은 만료되었습니다. 제공업체에서 갱신한 후 다시 시도하세요.</string>
+    <string name="setup_input_account_disabled">제공업체에서 이 계정을 비활성화하거나 차단했습니다. 제공업체에 문의하세요.</string>
     <string name="setup_input_portal_url_required">포털 URL을 입력하세요</string>
     <string name="setup_input_url_whitespace">URL에는 공백이나 줄바꿈을 포함할 수 없습니다.</string>
     <string name="setup_input_url_scheme_http">URL은 HTTP 또는 HTTPS를 사용해야 합니다.</string>

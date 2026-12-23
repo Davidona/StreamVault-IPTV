@@ -75,6 +75,7 @@ import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.provider.TypedProviderClientFactory
 import com.streamvault.data.provider.XtreamClientOptions
+import com.streamvault.data.provider.syncStatusKeepingAccountState
 import com.streamvault.data.provider.toAccountRuntime
 import com.streamvault.data.provider.StalkerPlaybackCapabilityCache
 import com.streamvault.data.util.AdultContentClassifier
@@ -2855,15 +2856,11 @@ class SyncManager @Inject constructor(
         transactionRunner.inTransaction {
             providerWorkflowCommitFence.assertCanCommit(providerId)
             val current = providerDao.getById(providerId) ?: return@inTransaction
-            val status = when {
-                // Account states come from the server, not from how a download went.
-                current.status == ProviderStatus.EXPIRED || current.status == ProviderStatus.DISABLED ->
-                    current.status
-                partial || !hasUsableLiveCatalogForActivation(
+            val refreshed = if (partial || !hasUsableLiveCatalogForActivation(
                     providerId, current.type, channelDao, categoryDao, syncMetadataRepository
-                ) -> ProviderStatus.PARTIAL
-                else -> ProviderStatus.ACTIVE
-            }
+                )
+            ) ProviderStatus.PARTIAL else ProviderStatus.ACTIVE
+            val status = syncStatusKeepingAccountState(current.type, current.status, refreshed)
             if (partial) {
                 providerDao.updateStatus(providerId, status)
             } else {

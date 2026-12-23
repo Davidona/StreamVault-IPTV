@@ -252,6 +252,8 @@
     <string name="setup_import_pin_incorrect">Incorrect PIN</string>
     <string name="setup_import_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="setup_input_server_url_required">Please enter server URL</string>
+    <string name="setup_input_account_expired">This account has expired. Renew it with your provider, then try again.</string>
+    <string name="setup_input_account_disabled">Your provider has disabled or banned this account. Contact your provider.</string>
     <string name="setup_input_portal_url_required">Please enter portal URL</string>
     <string name="setup_input_url_whitespace">URLs cannot contain spaces or line breaks.</string>
     <string name="setup_input_url_scheme_http">The URL must use HTTP or HTTPS.</string>

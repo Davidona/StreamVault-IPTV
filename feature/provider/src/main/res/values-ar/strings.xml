@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">رمز PIN غير صحيح</string>
     <string name="setup_import_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="setup_input_server_url_required">يرجى إدخال عنوان URL للخادم</string>
+    <string name="setup_input_account_expired">انتهت صلاحية هذا الحساب. جدده لدى مزودك ثم حاول مرة أخرى.</string>
+    <string name="setup_input_account_disabled">قام مزودك بتعطيل هذا الحساب أو حظره. تواصل مع مزودك.</string>
     <string name="setup_input_portal_url_required">يرجى إدخال عنوان URL للبوابة</string>
     <string name="setup_input_url_whitespace">لا يمكن أن تحتوي عناوين URL على مسافات أو فواصل أسطر.</string>
     <string name="setup_input_url_scheme_http">يجب أن يستخدم عنوان URL بروتوكول HTTP أو HTTPS.</string>

@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Неточен PIN</string>
     <string name="setup_import_pin_locked_out">Премногу погрешни PIN-кодови. Обидете се повторно за %1$d мин.</string>
     <string name="setup_input_server_url_required">Внесете URL на серверот</string>
+    <string name="setup_input_account_expired">Оваа сметка истече. Обновете ја кај давателот и обидете се повторно.</string>
+    <string name="setup_input_account_disabled">Вашиот давател ја оневозможи или блокира оваа сметка. Контактирајте го.</string>
     <string name="setup_input_portal_url_required">Внесете URL на порталот</string>
     <string name="setup_input_url_whitespace">URL-адресите не смеат да содржат празни места или нови редови.</string>
     <string name="setup_input_url_scheme_http">URL-адресата мора да користи HTTP или HTTPS.</string>

@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN نادرست</string>
     <string name="setup_import_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
     <string name="setup_input_server_url_required">لطفاً نشانی URL سرور را وارد کنید</string>
+    <string name="setup_input_account_expired">این حساب منقضی شده است. آن را از ارائه‌دهنده خود تمدید کنید و دوباره تلاش کنید.</string>
+    <string name="setup_input_account_disabled">ارائه‌دهنده شما این حساب را غیرفعال یا مسدود کرده است. با ارائه‌دهنده خود تماس بگیرید.</string>
     <string name="setup_input_portal_url_required">لطفاً نشانی URL پورتال را وارد کنید</string>
     <string name="setup_input_url_whitespace">نشانی‌های URL نمی‌توانند شامل فاصله یا خط جدید باشند.</string>
     <string name="setup_input_url_scheme_http">نشانی URL باید از HTTP یا HTTPS استفاده کند.</string>

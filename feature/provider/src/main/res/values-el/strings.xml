@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Λάθος PIN</string>
     <string name="setup_import_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="setup_input_server_url_required">Εισαγάγετε το URL του διακομιστή</string>
+    <string name="setup_input_account_expired">Αυτός ο λογαριασμός έχει λήξει. Ανανεώστε τον στον πάροχό σας και δοκιμάστε ξανά.</string>
+    <string name="setup_input_account_disabled">Ο πάροχός σας έχει απενεργοποιήσει ή αποκλείσει αυτόν τον λογαριασμό. Επικοινωνήστε με τον πάροχο.</string>
     <string name="setup_input_portal_url_required">Εισαγάγετε το URL της πύλης</string>
     <string name="setup_input_url_whitespace">Τα URL δεν μπορούν να περιέχουν κενά ή αλλαγές γραμμής.</string>
     <string name="setup_input_url_scheme_http">Το URL πρέπει να χρησιμοποιεί HTTP ή HTTPS.</string>

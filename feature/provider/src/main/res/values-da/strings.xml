@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Forkert pinkode</string>
     <string name="setup_import_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
     <string name="setup_input_server_url_required">Angiv server-URL</string>
+    <string name="setup_input_account_expired">Denne konto er udløbet. Forny den hos din udbyder, og prøv igen.</string>
+    <string name="setup_input_account_disabled">Din udbyder har deaktiveret eller spærret denne konto. Kontakt din udbyder.</string>
     <string name="setup_input_portal_url_required">Angiv portal-URL</string>
     <string name="setup_input_url_whitespace">URL\'er må ikke indeholde mellemrum eller linjeskift.</string>
     <string name="setup_input_url_scheme_http">URL\'en skal bruge HTTP eller HTTPS.</string>

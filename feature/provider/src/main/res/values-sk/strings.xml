@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Nesprávny PIN</string>
     <string name="setup_import_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
     <string name="setup_input_server_url_required">Zadajte adresu URL servera</string>
+    <string name="setup_input_account_expired">Platnosť tohto účtu vypršala. Obnovte ho u poskytovateľa a skúste to znova.</string>
+    <string name="setup_input_account_disabled">Váš poskytovateľ tento účet deaktivoval alebo zablokoval. Obráťte sa naň.</string>
     <string name="setup_input_portal_url_required">Zadajte adresu URL portálu</string>
     <string name="setup_input_url_whitespace">Adresy URL nemôžu obsahovať medzery ani zalomenia riadkov.</string>
     <string name="setup_input_url_scheme_http">Adresa URL musí používať HTTP alebo HTTPS.</string>

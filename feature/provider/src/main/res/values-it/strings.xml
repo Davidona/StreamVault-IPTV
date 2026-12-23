@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN errato</string>
     <string name="setup_import_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
     <string name="setup_input_server_url_required">Inserisci l\'URL del server</string>
+    <string name="setup_input_account_expired">Questo account è scaduto. Rinnovalo con il tuo provider, poi riprova.</string>
+    <string name="setup_input_account_disabled">Il tuo provider ha disattivato o bannato questo account. Contatta il provider.</string>
     <string name="setup_input_portal_url_required">Inserisci l\'URL del portale</string>
     <string name="setup_input_url_whitespace">Gli URL non possono contenere spazi o interruzioni di riga.</string>
     <string name="setup_input_url_scheme_http">L\'URL deve usare HTTP o HTTPS.</string>

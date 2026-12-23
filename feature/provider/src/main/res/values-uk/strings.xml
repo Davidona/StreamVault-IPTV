@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Невірний PIN</string>
     <string name="setup_import_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
     <string name="setup_input_server_url_required">Введіть URL сервера</string>
+    <string name="setup_input_account_expired">Термін дії цього облікового запису минув. Поновіть його в провайдера й спробуйте ще раз.</string>
+    <string name="setup_input_account_disabled">Провайдер вимкнув або заблокував цей обліковий запис. Зверніться до провайдера.</string>
     <string name="setup_input_portal_url_required">Введіть URL порталу</string>
     <string name="setup_input_url_whitespace">URL не можуть містити пробіли або розриви рядків.</string>
     <string name="setup_input_url_scheme_http">URL має використовувати HTTP або HTTPS.</string>

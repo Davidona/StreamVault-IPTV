@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN không đúng</string>
     <string name="setup_import_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
     <string name="setup_input_server_url_required">Vui lòng nhập URL máy chủ</string>
+    <string name="setup_input_account_expired">Tài khoản này đã hết hạn. Hãy gia hạn với nhà cung cấp rồi thử lại.</string>
+    <string name="setup_input_account_disabled">Nhà cung cấp đã vô hiệu hóa hoặc cấm tài khoản này. Hãy liên hệ nhà cung cấp.</string>
     <string name="setup_input_portal_url_required">Vui lòng nhập URL cổng</string>
     <string name="setup_input_url_whitespace">URL không được chứa dấu cách hoặc ngắt dòng.</string>
     <string name="setup_input_url_scheme_http">URL phải dùng HTTP hoặc HTTPS.</string>

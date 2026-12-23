@@ -79,6 +79,7 @@ All notable product changes are recorded in this document.
 - After a successful Sync Now or automatic refresh the provider no longer keeps showing an old error and last-synced time.
 - Movies and series without a category no longer disappear when the provider's full list fails and the app loads them category by category.
 - A renewed or expired subscription now shows up after a sync without editing the provider, and Home warns when the account is expired, disabled or about to end.
+- Adding an expired or banned account now says so instead of saving an empty source, and the account stays marked as such.
 
 ## [1.3.0]
 

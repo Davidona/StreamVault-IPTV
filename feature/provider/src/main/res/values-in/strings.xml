@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN salah</string>
     <string name="setup_import_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
     <string name="setup_input_server_url_required">Masukkan URL server</string>
+    <string name="setup_input_account_expired">Akun ini telah kedaluwarsa. Perpanjang melalui penyedia Anda, lalu coba lagi.</string>
+    <string name="setup_input_account_disabled">Penyedia Anda telah menonaktifkan atau memblokir akun ini. Hubungi penyedia Anda.</string>
     <string name="setup_input_portal_url_required">Masukkan URL portal</string>
     <string name="setup_input_url_whitespace">URL tidak boleh berisi spasi atau jeda baris.</string>
     <string name="setup_input_url_scheme_http">URL harus menggunakan HTTP atau HTTPS.</string>

@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN yanlış</string>
     <string name="setup_import_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
     <string name="setup_input_server_url_required">Lütfen sunucu URL\'sini girin</string>
+    <string name="setup_input_account_expired">Bu hesabın süresi doldu. Sağlayıcınızdan yenileyip tekrar deneyin.</string>
+    <string name="setup_input_account_disabled">Sağlayıcınız bu hesabı devre dışı bıraktı veya yasakladı. Sağlayıcınızla iletişime geçin.</string>
     <string name="setup_input_portal_url_required">Lütfen portal URL\'sini girin</string>
     <string name="setup_input_url_whitespace">URL\'ler boşluk veya satır sonu içeremez.</string>
     <string name="setup_input_url_scheme_http">URL, HTTP veya HTTPS kullanmalıdır.</string>

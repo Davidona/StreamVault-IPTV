@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Погрешан PIN</string>
     <string name="setup_import_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
     <string name="setup_input_server_url_required">Унесите URL сервера</string>
+    <string name="setup_input_account_expired">Овај налог је истекао. Обновите га код добављача и покушајте поново.</string>
+    <string name="setup_input_account_disabled">Ваш добављач је онемогућио или блокирао овај налог. Обратите се добављачу.</string>
     <string name="setup_input_portal_url_required">Унесите URL портала</string>
     <string name="setup_input_url_whitespace">URL адресе не могу садржати размаке или преломе редова.</string>
     <string name="setup_input_url_scheme_http">URL мора користити HTTP или HTTPS.</string>

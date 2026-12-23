@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Väärä PIN-koodi</string>
     <string name="setup_import_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
     <string name="setup_input_server_url_required">Anna palvelimen URL-osoite</string>
+    <string name="setup_input_account_expired">Tämä tili on vanhentunut. Uusi se palveluntarjoajaltasi ja yritä uudelleen.</string>
+    <string name="setup_input_account_disabled">Palveluntarjoajasi on poistanut tämän tilin käytöstä tai estänyt sen. Ota yhteyttä palveluntarjoajaan.</string>
     <string name="setup_input_portal_url_required">Anna portaalin URL-osoite</string>
     <string name="setup_input_url_whitespace">URL-osoitteet eivät saa sisältää välilyöntejä tai rivinvaihtoja.</string>
     <string name="setup_input_url_scheme_http">URL-osoitteen on käytettävä HTTP- tai HTTPS-protokollaa.</string>

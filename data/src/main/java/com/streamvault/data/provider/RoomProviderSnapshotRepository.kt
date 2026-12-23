@@ -161,10 +161,22 @@ class RoomProviderSnapshotRepository internal constructor(
  * only says something when the server blocks the account, or calls a blocked one active again.
  */
 internal fun accountStatusToStore(current: ProviderStatus, reported: ProviderStatus): ProviderStatus? {
-    val blocked = setOf(ProviderStatus.EXPIRED, ProviderStatus.DISABLED)
     return when {
-        reported in blocked && reported != current -> reported
-        reported == ProviderStatus.ACTIVE && current in blocked -> ProviderStatus.ACTIVE
+        reported in BLOCKED_ACCOUNT_STATUSES && reported != current -> reported
+        reported == ProviderStatus.ACTIVE && current in BLOCKED_ACCOUNT_STATUSES -> ProviderStatus.ACTIVE
         else -> null
     }
 }
+
+private val BLOCKED_ACCOUNT_STATUSES = setOf(ProviderStatus.EXPIRED, ProviderStatus.DISABLED)
+
+/**
+ * The status a sync outcome may store. The server's word on an Xtream account outranks how a sync
+ * went; only a later login that calls the account active lifts it ([accountStatusToStore]).
+ */
+internal fun syncStatusKeepingAccountState(
+    type: ProviderType,
+    current: ProviderStatus,
+    syncStatus: ProviderStatus
+): ProviderStatus =
+    if (type == ProviderType.XTREAM_CODES && current in BLOCKED_ACCOUNT_STATUSES) current else syncStatus

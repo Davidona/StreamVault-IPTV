@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN incorrecto</string>
     <string name="setup_import_pin_locked_out">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d min.</string>
     <string name="setup_input_server_url_required">Introduce la URL del servidor</string>
+    <string name="setup_input_account_expired">Esta cuenta ha caducado. Renuévala con tu proveedor y vuelve a intentarlo.</string>
+    <string name="setup_input_account_disabled">Tu proveedor ha desactivado o bloqueado esta cuenta. Ponte en contacto con él.</string>
     <string name="setup_input_portal_url_required">Introduce la URL del portal</string>
     <string name="setup_input_url_whitespace">Las URL no pueden contener espacios ni saltos de línea.</string>
     <string name="setup_input_url_scheme_http">La URL debe usar HTTP o HTTPS.</string>

@@ -30,6 +30,8 @@ internal object ProviderInputMessages {
         return when (error.issue) {
             ProviderInputIssue.SERVER_URL_REQUIRED,
             ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED -> context.getString(R.string.setup_input_server_url_required)
+            ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED -> context.getString(R.string.setup_input_account_expired)
+            ProviderInputIssue.XTREAM_ACCOUNT_DISABLED -> context.getString(R.string.setup_input_account_disabled)
             ProviderInputIssue.M3U_URL_REQUIRED -> context.getString(R.string.setup_error_enter_m3u_url)
             ProviderInputIssue.PORTAL_URL_REQUIRED -> context.getString(R.string.setup_input_portal_url_required)
             ProviderInputIssue.URL_WHITESPACE -> context.getString(R.string.setup_input_url_whitespace)

@@ -279,4 +279,14 @@ class RoomProviderSnapshotRepositoryTest {
         assertThat(accountStatusToStore(ProviderStatus.PARTIAL, ProviderStatus.ACTIVE)).isNull()
         assertThat(accountStatusToStore(ProviderStatus.ERROR, ProviderStatus.UNKNOWN)).isNull()
     }
+
+    @Test
+    fun `a sync outcome never hides a blocked Xtream account`() {
+        assertThat(syncStatusKeepingAccountState(ProviderType.XTREAM_CODES, ProviderStatus.EXPIRED, ProviderStatus.ACTIVE))
+            .isEqualTo(ProviderStatus.EXPIRED)
+        assertThat(syncStatusKeepingAccountState(ProviderType.XTREAM_CODES, ProviderStatus.UNKNOWN, ProviderStatus.ACTIVE))
+            .isEqualTo(ProviderStatus.ACTIVE)
+        assertThat(syncStatusKeepingAccountState(ProviderType.STALKER_PORTAL, ProviderStatus.EXPIRED, ProviderStatus.ACTIVE))
+            .isEqualTo(ProviderStatus.ACTIVE)
+    }
 }

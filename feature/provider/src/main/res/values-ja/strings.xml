@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PINが違います</string>
     <string name="setup_import_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
     <string name="setup_input_server_url_required">サーバーURLを入力してください</string>
+    <string name="setup_input_account_expired">このアカウントは期限切れです。プロバイダーで更新してから、もう一度お試しください。</string>
+    <string name="setup_input_account_disabled">プロバイダーがこのアカウントを無効化または停止しました。プロバイダーにお問い合わせください。</string>
     <string name="setup_input_portal_url_required">ポータルURLを入力してください</string>
     <string name="setup_input_url_whitespace">URLにスペースや改行を含めることはできません。</string>
     <string name="setup_input_url_scheme_http">URLはHTTPまたはHTTPSを使用する必要があります。</string>

@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Onjuiste pincode</string>
     <string name="setup_import_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
     <string name="setup_input_server_url_required">Voer de server-URL in</string>
+    <string name="setup_input_account_expired">Dit account is verlopen. Verleng het bij je provider en probeer het opnieuw.</string>
+    <string name="setup_input_account_disabled">Je provider heeft dit account uitgeschakeld of geblokkeerd. Neem contact op met je provider.</string>
     <string name="setup_input_portal_url_required">Voer de portal-URL in</string>
     <string name="setup_input_url_whitespace">URL\'s mogen geen spaties of regeleinden bevatten.</string>
     <string name="setup_input_url_scheme_http">De URL moet HTTP of HTTPS gebruiken.</string>

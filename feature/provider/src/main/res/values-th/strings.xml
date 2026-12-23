@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN ไม่ถูกต้อง</string>
     <string name="setup_import_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
     <string name="setup_input_server_url_required">กรุณาป้อน URL ของเซิร์ฟเวอร์</string>
+    <string name="setup_input_account_expired">บัญชีนี้หมดอายุแล้ว โปรดต่ออายุกับผู้ให้บริการแล้วลองอีกครั้ง</string>
+    <string name="setup_input_account_disabled">ผู้ให้บริการปิดใช้งานหรือแบนบัญชีนี้แล้ว โปรดติดต่อผู้ให้บริการ</string>
     <string name="setup_input_portal_url_required">กรุณาป้อน URL ของพอร์ทัล</string>
     <string name="setup_input_url_whitespace">URL ต้องไม่มีช่องว่างหรือการขึ้นบรรทัดใหม่</string>
     <string name="setup_input_url_scheme_http">URL ต้องใช้ HTTP หรือ HTTPS</string>

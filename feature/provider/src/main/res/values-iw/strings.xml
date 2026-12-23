@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">PIN שגוי</string>
     <string name="setup_import_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
     <string name="setup_input_server_url_required">הזן כתובת URL של השרת</string>
+    <string name="setup_input_account_expired">תוקף החשבון פג. יש לחדש אותו מול הספק ולנסות שוב.</string>
+    <string name="setup_input_account_disabled">הספק שלך השבית או חסם את החשבון הזה. יש לפנות אל הספק.</string>
     <string name="setup_input_portal_url_required">הזן כתובת URL של הפורטל</string>
     <string name="setup_input_url_whitespace">כתובות URL לא יכולות להכיל רווחים או מעברי שורה.</string>
     <string name="setup_input_url_scheme_http">כתובת ה-URL חייבת להשתמש ב-HTTP או ב-HTTPS.</string>

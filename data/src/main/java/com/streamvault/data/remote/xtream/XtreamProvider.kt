@@ -138,7 +138,7 @@ class XtreamProvider(
                     status = when (response.userInfo.status.trim().lowercase(Locale.ROOT)) {
                         "active" -> ProviderStatus.ACTIVE
                         "expired" -> ProviderStatus.EXPIRED
-                        "disabled" -> ProviderStatus.DISABLED
+                        "disabled", "banned" -> ProviderStatus.DISABLED
                         else -> {
                             Log.w(TAG, "Unknown account status: ${response.userInfo.status}")
                             ProviderStatus.UNKNOWN

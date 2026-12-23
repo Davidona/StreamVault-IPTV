@@ -253,6 +253,8 @@
     <string name="setup_import_pin_incorrect">Nieprawidłowy PIN</string>
     <string name="setup_import_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
     <string name="setup_input_server_url_required">Wprowadź adres URL serwera</string>
+    <string name="setup_input_account_expired">To konto wygasło. Odnów je u swojego dostawcy i spróbuj ponownie.</string>
+    <string name="setup_input_account_disabled">Twój dostawca wyłączył lub zablokował to konto. Skontaktuj się z dostawcą.</string>
     <string name="setup_input_portal_url_required">Wprowadź adres URL portalu</string>
     <string name="setup_input_url_whitespace">Adresy URL nie mogą zawierać spacji ani podziałów wierszy.</string>
     <string name="setup_input_url_scheme_http">Adres URL musi używać protokołu HTTP lub HTTPS.</string>
