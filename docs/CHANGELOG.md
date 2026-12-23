@@ -487,6 +487,7 @@ All notable product changes are recorded in this document.
 - When a download has to start over, the next one in the queue now waits until it has fully finished.
 - In the Android Live TV app, radio and other audio-only channels no longer show "tuning" each time they buffer.
 - Changing torrent channels very quickly in the Android Live TV app can no longer leave a torrent running in the background.
+- Updating a plugin that renamed its internal service no longer adds its provider a second time.
 
 ## [1.3.0]
 

@@ -932,8 +932,9 @@ class StreamVaultPluginManager @Inject constructor(
 
     /**
      * Resolves an exact owner first. A sole mapping for the same installed component is an
-     * unambiguous manifest-ID rename and is re-keyed atomically. Multiple legacy mappings are
-     * never guessed between.
+     * unambiguous manifest-ID rename, and a sole mapping of the same package and manifest ID
+     * whose service is gone is a renamed service; both are re-keyed atomically. Multiple legacy
+     * mappings are never guessed between.
      */
     private suspend fun trackedOwnership(
         plugin: InstalledStreamVaultPlugin
@@ -948,15 +949,25 @@ class StreamVaultPluginManager @Inject constructor(
             owner.packageName,
             owner.serviceClassName
         )
-        val ownership = selectPluginOwnership(owner, componentOwnerships) ?: return null
-        return pluginProviderOwnershipDao.rekeyManifestId(ownership, owner.manifestId)
+        selectPluginOwnership(owner, componentOwnerships)?.let {
+            return pluginProviderOwnershipDao.rekeyManifestId(it, owner.manifestId)
+        }
+        val renamed = renamedServiceOwnershipFor(owner) ?: return null
+        return pluginProviderOwnershipDao.rekeyServiceClassName(renamed, owner.serviceClassName)
     }
+
+    private suspend fun renamedServiceOwnershipFor(owner: StreamVaultPluginOwner): PluginProviderOwnershipEntity? =
+        selectRenamedServiceOwnership(
+            owner,
+            pluginProviderOwnershipDao.getAll(),
+            queryPluginServices().mapNotNull(::componentOf).toSet()
+        )
 
     private suspend fun hasAnyOwnership(plugin: InstalledStreamVaultPlugin): Boolean =
         pluginProviderOwnershipDao.getByComponent(
             plugin.owner.packageName,
             plugin.owner.serviceClassName
-        ).isNotEmpty()
+        ).isNotEmpty() || renamedServiceOwnershipFor(plugin.owner) != null
 
     private fun refreshTvInputCatalogInBackground() {
         pluginWorkCoordinator.replaceCatalogRefresh(tvInputChannelSyncManager::refreshTvInputCatalog)
@@ -1401,6 +1412,19 @@ internal fun isPluginProviderRemovedByUser(
     wasImported: Boolean,
     hasOwnership: Boolean
 ): Boolean = !hasOwnership && (pending == null || wasImported)
+
+/** The provider of [owner]'s plugin from before an update renamed its service. */
+internal fun selectRenamedServiceOwnership(
+    owner: StreamVaultPluginOwner,
+    ownerships: List<PluginProviderOwnershipEntity>,
+    installedServices: Set<StreamVaultPluginComponent>
+): PluginProviderOwnershipEntity? = ownerships
+    .filter { ownership ->
+        ownership.packageName == owner.packageName &&
+            ownership.manifestId == owner.manifestId &&
+            StreamVaultPluginComponent(ownership.packageName, ownership.serviceClassName) !in installedServices
+    }
+    .singleOrNull()
 
 internal fun selectPluginOwnership(
     owner: StreamVaultPluginOwner,

@@ -2,6 +2,7 @@ package com.streamvault.app.plugins
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.entity.PluginProviderOwnershipEntity
+import com.streamvault.feature.system.api.StreamVaultPluginComponent
 import com.streamvault.feature.system.api.StreamVaultPluginOwner
 import org.junit.Test
 
@@ -40,6 +41,19 @@ class StreamVaultPluginOwnershipTest {
         )
 
         assertThat(selectPluginOwnership(owner, ownerships)).isNull()
+    }
+
+    @Test
+    fun `a renamed service takes over the provider of the service that is gone`() {
+        val owner = StreamVaultPluginOwner("com.example.plugin", "NewPluginService", "shared-id")
+        val old = ownership(owner.packageName, "OldPluginService", "shared-id", 42L)
+
+        assertThat(selectRenamedServiceOwnership(owner, listOf(old), setOf(owner.component))).isEqualTo(old)
+        // A second service of the same package that is still there keeps its own provider.
+        val oldComponent = StreamVaultPluginComponent(old.packageName, old.serviceClassName)
+        assertThat(selectRenamedServiceOwnership(owner, listOf(old), setOf(owner.component, oldComponent))).isNull()
+        assertThat(selectRenamedServiceOwnership(owner, listOf(old.copy(manifestId = "other")), setOf(owner.component)))
+            .isNull()
     }
 
     @Test
