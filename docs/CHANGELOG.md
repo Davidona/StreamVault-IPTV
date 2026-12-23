@@ -322,6 +322,7 @@ All notable product changes are recorded in this document.
 - Closing the Picture-in-Picture window now stops playback, also when background playback is on.
 - Starting a movie or episode no longer sometimes shows "Channel not found" over it.
 - Casting an episode you already finished now starts it from the beginning.
+- Changing the speed while watching one video no longer changes your "Default Playback Speed" for all videos.
 
 ## [1.3.0]
 

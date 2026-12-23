@@ -407,8 +407,8 @@ fun PlayerViewModel.recordMovieVariantFailureObservation(error: PlayerError) {
 fun PlayerViewModel.setPlaybackSpeed(speed: Float) {
     val normalizedSpeed = speed.coerceIn(0.5f, 2f)
     playerEngine.setPlaybackSpeed(normalizedSpeed)
-    viewModelScope.launch {
-        playerPreferencesCoordinator.setPlayerPlaybackSpeed(normalizedSpeed)
+    if (currentContentType != ContentType.LIVE) {
+        playerPreparationCoordinator.sessionPlaybackSpeed = normalizedSpeed
     }
 }
 

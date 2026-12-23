@@ -27,6 +27,41 @@ import org.mockito.kotlin.whenever
 class PlayerPreparationCoordinatorContentKindTest {
 
     @Test
+    fun `speed picked in the player replaces the default for later items but not for live`() = runTest {
+        val engine = mock<PlayerEngine>()
+        val preferences = mock<PlayerPreferences>().apply {
+            whenever(playerMuted).thenReturn(flowOf(false))
+            whenever(playerPlaybackSpeed).thenReturn(flowOf(1f))
+            whenever(preferredAudioLanguage).thenReturn(flowOf(null))
+            whenever(pinnedSubtitleLanguages).thenReturn(flowOf(emptyList()))
+            whenever(appLanguage).thenReturn(flowOf("en"))
+            whenever(playerSurfaceMode).thenReturn(flowOf(PlayerSurfaceMode.AUTO))
+            whenever(playerPlaybackBufferMode).thenReturn(flowOf(PlaybackBufferMode.AUTO))
+            whenever(playerVodHttpProtocolMode).thenReturn(flowOf(VodHttpProtocolMode.COMPATIBILITY_HTTP1))
+            whenever(playerFastRetryOnTransientFailures).thenReturn(flowOf(false))
+            whenever(playerAudioVideoSyncEnabled).thenReturn(flowOf(false))
+            whenever(playbackQualityPreferences).thenReturn(flowOf(PlaybackQualityPreferences()))
+        }
+        val coordinator = PlayerPreparationCoordinator(
+            streamPreparer = mock(),
+            playerPreferencesCoordinator = PlayerPreferencesCoordinator(preferences),
+            providerRepository = mock<ProviderRepository>(),
+            okHttpClient = OkHttpClient(),
+            playerEngineCoordinator = PlayerEngineCoordinator(engine),
+            playerContentResolver = mock()
+        )
+        coordinator.sessionPlaybackSpeed = 1.5f
+
+        coordinator.applyPlaybackPreferences(engine, ContentType.MOVIE, audioVideoOffsetMs = 0)
+        coordinator.applyPlaybackPreferences(engine, ContentType.LIVE, audioVideoOffsetMs = 0)
+
+        org.mockito.kotlin.inOrder(engine) {
+            verify(engine).setPlaybackSpeed(1.5f)
+            verify(engine).setPlaybackSpeed(1f)
+        }
+    }
+
+    @Test
     fun `plugin replacement keeps source intent and plugin metadata at engine prepare`() = runTest {
         val input = StreamInfo(
             url = "https://provider.example/movie.m3u8",

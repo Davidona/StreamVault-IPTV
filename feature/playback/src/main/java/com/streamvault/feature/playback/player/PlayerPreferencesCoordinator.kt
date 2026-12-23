@@ -140,10 +140,6 @@ class PlayerPreferencesCoordinator @Inject constructor(
         preferencesRepository.setPlayerMuted(muted)
     }
 
-    internal suspend fun setPlayerPlaybackSpeed(speed: Float) {
-        preferencesRepository.setPlayerPlaybackSpeed(speed)
-    }
-
     internal suspend fun setSubtitleTextScale(scale: Float) {
         preferencesRepository.setPlayerSubtitleTextScale(scale.coerceIn(0.75f, 1.75f))
     }

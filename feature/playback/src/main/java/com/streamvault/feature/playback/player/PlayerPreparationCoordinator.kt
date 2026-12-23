@@ -235,6 +235,9 @@ class PlayerPreparationCoordinator @Inject constructor(
         return prepared
     }
 
+    /** Speed picked in the player. It lasts as long as the player and leaves the default setting alone. */
+    internal var sessionPlaybackSpeed: Float? = null
+
     internal suspend fun applyPlaybackPreferences(
         engine: PlayerEngine,
         contentType: ContentType,
@@ -250,7 +253,7 @@ class PlayerPreparationCoordinator @Inject constructor(
             if (contentType == ContentType.LIVE) {
                 1f
             } else {
-                playerPreferencesCoordinator.playerPlaybackSpeed.first()
+                sessionPlaybackSpeed ?: playerPreferencesCoordinator.playerPlaybackSpeed.first()
             }
         )
         engine.setPreferredAudioLanguage(
