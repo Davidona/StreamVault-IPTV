@@ -95,7 +95,9 @@ Gradle boundary that bans `androidx.media3` in `:feature:playback` holds.
    `http://<lan-ip>:<port>/<token>/live.m3u8` with `application/x-mpegURL`, `HlsSegmentFormat.FMP4`
    and `HlsVideoSegmentFormat.FMP4`.
 4. The output has a single audio track (the converted one), so the receiver-side audio language
-   switch does nothing. Changing the audio track on the phone while casting restarts the bridge.
+   switch does nothing. The audio track cannot be changed while casting either: the phone's player
+   is stopped and its track list is gone. To get another language, stop casting, choose the track on
+   the phone and cast again.
 5. When the Cast session ends, the bridge, server and service stop, and the phone resumes local
    playback as it does today.
 
