@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Muistutusta kohteelle %1$s ei toimitettu: %2$s</string>
     <string name="epg_reminder_reason_default">Ilmoitusta ei hyväksytty.</string>
     <string name="home_msg_added_to_group">%1$s lisätty kohteeseen %2$s</string>
+    <string name="home_msg_group_add_failed">Kohdetta %1$s ei voitu lisätä ryhmään %2$s</string>
     <string name="home_msg_removed_from_group">%1$s poistettu kohteesta %2$s</string>
     <string name="home_msg_moved_to_movies">”%1$s” siirretty Elokuviin</string>
     <string name="home_msg_moved_to_series">”%1$s” siirretty Sarjoihin</string>

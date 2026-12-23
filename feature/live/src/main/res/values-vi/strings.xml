@@ -383,6 +383,7 @@
     <string name="epg_reminder_not_delivered">Lời nhắc cho %1$s chưa được gửi: %2$s</string>
     <string name="epg_reminder_reason_default">Thông báo không được chấp nhận.</string>
     <string name="home_msg_added_to_group">Đã thêm %1$s vào %2$s</string>
+    <string name="home_msg_group_add_failed">Không thể thêm %1$s vào nhóm %2$s</string>
     <string name="home_msg_removed_from_group">Đã xóa %1$s khỏi %2$s</string>
     <string name="home_msg_moved_to_movies">Đã chuyển “%1$s” sang Phim</string>
     <string name="home_msg_moved_to_series">Đã chuyển “%1$s” sang Phim bộ</string>

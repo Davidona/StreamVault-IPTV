@@ -301,7 +301,8 @@ fun LiveHomeDialogsHost(
                 contentTitle = channel.name,
                 channel = channel,
                 groups = uiState.categories.filter {
-                    it.isVirtual && it.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)
+                    it.isVirtual && it.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT) &&
+                        it.id !in uiState.dialogForeignGroupIds
                 },
                 isFavorite = channel.isFavorite,
                 memberOfGroups = uiState.dialogGroupMemberships,

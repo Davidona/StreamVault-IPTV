@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Peringatan untuk %1$s tidak dihantar: %2$s</string>
     <string name="epg_reminder_reason_default">Pemberitahuan tidak diterima.</string>
     <string name="home_msg_added_to_group">%1$s ditambah ke %2$s</string>
+    <string name="home_msg_group_add_failed">Tidak dapat menambahkan %1$s ke kumpulan %2$s</string>
     <string name="home_msg_removed_from_group">%1$s dibuang daripada %2$s</string>
     <string name="home_msg_moved_to_movies">“%1$s” dialihkan ke Filem</string>
     <string name="home_msg_moved_to_series">“%1$s” dialihkan ke Siri</string>

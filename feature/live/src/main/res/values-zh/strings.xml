@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">未能送达 %1$s 的提醒：%2$s</string>
     <string name="epg_reminder_reason_default">通知未被接受。</string>
     <string name="home_msg_added_to_group">已将 %1$s 添加到 %2$s</string>
+    <string name="home_msg_group_add_failed">无法将%1$s添加到分组%2$s</string>
     <string name="home_msg_removed_from_group">已将 %1$s 从 %2$s 中移除</string>
     <string name="home_msg_moved_to_movies">已将“%1$s”移至电影</string>
     <string name="home_msg_moved_to_series">已将“%1$s”移至剧集</string>

@@ -24,6 +24,7 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
+import com.streamvault.feature.live.R
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.VirtualCategoryIds
@@ -1534,6 +1535,30 @@ class HomeViewModelTest {
             verify(preferencesRepository).setChannelHidden(provider.id, rawId, true)
             verify(preferencesRepository).setChannelHidden(provider.id, rawId, false)
         }
+    }
+
+    @Test
+    fun `a refused add to a group is not reported as added`() = runTest {
+        val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.addFavorite(provider.id, 77L, ContentType.LIVE, 4L))
+            .thenReturn(Result.error("wrong provider"))
+        whenever(application.getString(eq(R.string.home_msg_group_add_failed), any(), any())).thenReturn("add failed")
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.addToGroup(
+            Channel(id = 77L, name = "BBC", streamUrl = "http://stream", providerId = provider.id),
+            Category(id = -4L, name = "News", type = ContentType.LIVE, isVirtual = true)
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("add failed")
     }
 
     @Test

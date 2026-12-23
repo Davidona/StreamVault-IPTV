@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">A(z) %1$s emlékeztetője nem lett kézbesítve: %2$s</string>
     <string name="epg_reminder_reason_default">Az értesítést nem fogadták el.</string>
     <string name="home_msg_added_to_group">%1$s hozzáadva: %2$s</string>
+    <string name="home_msg_group_add_failed">Nem sikerült hozzáadni ezt: %1$s, a(z) %2$s csoporthoz</string>
     <string name="home_msg_removed_from_group">%1$s eltávolítva innen: %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” áthelyezve a Filmekhez</string>
     <string name="home_msg_moved_to_series">„%1$s” áthelyezve a Sorozatokhoz</string>

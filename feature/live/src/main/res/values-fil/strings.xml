@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Hindi naihatid ang paalala para sa %1$s: %2$s</string>
     <string name="epg_reminder_reason_default">Hindi tinanggap ang notification.</string>
     <string name="home_msg_added_to_group">Idinagdag ang %1$s sa %2$s</string>
+    <string name="home_msg_group_add_failed">Hindi naidagdag ang %1$s sa grupong %2$s</string>
     <string name="home_msg_removed_from_group">Inalis ang %1$s mula sa %2$s</string>
     <string name="home_msg_moved_to_movies">Inilipat ang “%1$s” sa Mga Pelikula</string>
     <string name="home_msg_moved_to_series">Inilipat ang “%1$s” sa Mga Serye</string>

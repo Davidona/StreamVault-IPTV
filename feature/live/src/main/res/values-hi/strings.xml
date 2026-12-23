@@ -383,6 +383,7 @@
     <string name="epg_reminder_not_delivered">%1$s का रिमाइंडर डिलीवर नहीं हुआ: %2$s</string>
     <string name="epg_reminder_reason_default">सूचना स्वीकार नहीं की गई।</string>
     <string name="home_msg_added_to_group">%1$s को %2$s में जोड़ा गया</string>
+    <string name="home_msg_group_add_failed">%1$s को समूह %2$s में जोड़ा नहीं जा सका</string>
     <string name="home_msg_removed_from_group">%1$s को %2$s से हटाया गया</string>
     <string name="home_msg_moved_to_movies">“%1$s” को फ़िल्मों में ले जाया गया</string>
     <string name="home_msg_moved_to_series">“%1$s” को सीरीज़ में ले जाया गया</string>

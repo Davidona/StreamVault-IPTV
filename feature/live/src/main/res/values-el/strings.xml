@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Η υπενθύμιση για το %1$s δεν παραδόθηκε: %2$s</string>
     <string name="epg_reminder_reason_default">Η ειδοποίηση δεν έγινε δεκτή.</string>
     <string name="home_msg_added_to_group">Το %1$s προστέθηκε στο %2$s</string>
+    <string name="home_msg_group_add_failed">Δεν ήταν δυνατή η προσθήκη του %1$s στην ομάδα %2$s</string>
     <string name="home_msg_removed_from_group">Το %1$s αφαιρέθηκε από το %2$s</string>
     <string name="home_msg_moved_to_movies">Το «%1$s» μετακινήθηκε στις Ταινίες</string>
     <string name="home_msg_moved_to_series">Το «%1$s» μετακινήθηκε στις Σειρές</string>

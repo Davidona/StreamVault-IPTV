@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Herinnering voor %1$s is niet afgeleverd: %2$s</string>
     <string name="epg_reminder_reason_default">De melding is niet geaccepteerd.</string>
     <string name="home_msg_added_to_group">%1$s toegevoegd aan %2$s</string>
+    <string name="home_msg_group_add_failed">Kan %1$s niet toevoegen aan de groep %2$s</string>
     <string name="home_msg_removed_from_group">%1$s verwijderd uit %2$s</string>
     <string name="home_msg_moved_to_movies">‘%1$s’ verplaatst naar Films</string>
     <string name="home_msg_moved_to_series">‘%1$s’ verplaatst naar Series</string>

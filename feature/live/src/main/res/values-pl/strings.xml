@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Przypomnienie o %1$s nie zostało dostarczone: %2$s</string>
     <string name="epg_reminder_reason_default">Powiadomienie nie zostało zaakceptowane.</string>
     <string name="home_msg_added_to_group">Dodano %1$s do %2$s</string>
+    <string name="home_msg_group_add_failed">Nie udało się dodać %1$s do grupy %2$s</string>
     <string name="home_msg_removed_from_group">Usunięto %1$s z %2$s</string>
     <string name="home_msg_moved_to_movies">Przeniesiono „%1$s” do Filmów</string>
     <string name="home_msg_moved_to_series">Przeniesiono „%1$s” do Seriali</string>

@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">لم يتم تسليم التذكير الخاص بـ %1$s: %2$s</string>
     <string name="epg_reminder_reason_default">لم يتم قبول الإشعار.</string>
     <string name="home_msg_added_to_group">تمت إضافة %1$s إلى %2$s</string>
+    <string name="home_msg_group_add_failed">تعذّرت إضافة %1$s إلى المجموعة %2$s</string>
     <string name="home_msg_removed_from_group">تمت إزالة %1$s من %2$s</string>
     <string name="home_msg_moved_to_movies">تم نقل «%1$s» إلى الأفلام</string>
     <string name="home_msg_moved_to_series">تم نقل «%1$s» إلى المسلسلات</string>

@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">یادآور %1$s تحویل داده نشد: %2$s</string>
     <string name="epg_reminder_reason_default">اعلان پذیرفته نشد.</string>
     <string name="home_msg_added_to_group">%1$s به %2$s اضافه شد</string>
+    <string name="home_msg_group_add_failed">افزودن %1$s به گروه %2$s ممکن نشد</string>
     <string name="home_msg_removed_from_group">%1$s از %2$s حذف شد</string>
     <string name="home_msg_moved_to_movies">«%1$s» به فیلم‌ها منتقل شد</string>
     <string name="home_msg_moved_to_series">«%1$s» به سریال‌ها منتقل شد</string>

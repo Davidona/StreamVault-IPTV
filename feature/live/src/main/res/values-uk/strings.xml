@@ -383,6 +383,7 @@
     <string name="epg_reminder_not_delivered">Нагадування про «%1$s» не доставлено: %2$s</string>
     <string name="epg_reminder_reason_default">Сповіщення не було прийнято.</string>
     <string name="home_msg_added_to_group">%1$s додано до %2$s</string>
+    <string name="home_msg_group_add_failed">Не вдалося додати %1$s до групи %2$s</string>
     <string name="home_msg_removed_from_group">%1$s видалено з %2$s</string>
     <string name="home_msg_moved_to_movies">«%1$s» переміщено до «Фільмів»</string>
     <string name="home_msg_moved_to_series">«%1$s» переміщено до «Серіалів»</string>

@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Il promemoria per %1$s non è stato recapitato: %2$s</string>
     <string name="epg_reminder_reason_default">La notifica non è stata accettata.</string>
     <string name="home_msg_added_to_group">%1$s aggiunto a %2$s</string>
+    <string name="home_msg_group_add_failed">Impossibile aggiungere %1$s al gruppo %2$s</string>
     <string name="home_msg_removed_from_group">%1$s rimosso da %2$s</string>
     <string name="home_msg_moved_to_movies">«%1$s» spostato in Film</string>
     <string name="home_msg_moved_to_series">«%1$s» spostato in Serie</string>

@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">התזכורת ל-%1$s לא נמסרה: %2$s</string>
     <string name="epg_reminder_reason_default">ההתראה לא התקבלה.</string>
     <string name="home_msg_added_to_group">%1$s נוסף ל-%2$s</string>
+    <string name="home_msg_group_add_failed">לא ניתן היה להוסיף את %1$s לקבוצה %2$s</string>
     <string name="home_msg_removed_from_group">%1$s הוסר מ-%2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” הועבר לסרטים</string>
     <string name="home_msg_moved_to_series">„%1$s” הועבר לסדרות</string>

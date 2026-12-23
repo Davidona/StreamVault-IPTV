@@ -383,6 +383,7 @@
     <string name="epg_reminder_not_delivered">Потсетникот за %1$s не беше испорачан: %2$s</string>
     <string name="epg_reminder_reason_default">Известувањето не беше прифатено.</string>
     <string name="home_msg_added_to_group">%1$s е додадено во %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s не можеше да се додаде во групата %2$s</string>
     <string name="home_msg_removed_from_group">%1$s е отстрането од %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s“ е преместено во Филмови</string>
     <string name="home_msg_moved_to_series">„%1$s“ е преместено во Серии</string>

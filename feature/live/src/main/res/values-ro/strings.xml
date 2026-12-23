@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Mementoul pentru %1$s nu a fost livrat: %2$s</string>
     <string name="epg_reminder_reason_default">Notificarea nu a fost acceptată.</string>
     <string name="home_msg_added_to_group">%1$s a fost adăugat la %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s nu a putut fi adăugat în grupul %2$s</string>
     <string name="home_msg_removed_from_group">%1$s a fost eliminat din %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” a fost mutat la Filme</string>
     <string name="home_msg_moved_to_series">„%1$s” a fost mutat la Seriale</string>

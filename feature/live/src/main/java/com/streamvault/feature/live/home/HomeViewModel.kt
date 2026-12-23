@@ -1658,13 +1658,18 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_group_name_reserved)) }
             return
         }
-        if (_uiState.value.categories.any { it.name.equals(trimmed, ignoreCase = true) }) {
+        val state = _uiState.value
+        val dialogChannel = state.selectedChannelForDialog
+        // Another provider's group of the same name cannot take the channel in the dialog, so it does not block one.
+        val foreignGroupIds = state.dialogForeignGroupIds.takeIf { dialogChannel != null }.orEmpty()
+        if (state.categories.any { it.id !in foreignGroupIds && it.name.equals(trimmed, ignoreCase = true) }) {
             _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_group_name_duplicate, trimmed)) }
             return
         }
 
         viewModelScope.launch {
-            val providerId = resolveLiveWriteProviderId()
+            // A group only takes channels of its own provider.
+            val providerId = dialogChannel?.providerId ?: resolveLiveWriteProviderId()
             if (providerId == null) {
                 _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_group_requires_provider_scope)) }
                 return@launch
@@ -1809,14 +1814,15 @@ class HomeViewModel @Inject constructor(
         if (!category.isVirtual || category.id in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) return
         viewModelScope.launch {
             val groupId = -category.id
-            favoriteRepository.addFavorite(
+            val result = favoriteRepository.addFavorite(
                 providerId = channel.providerId,
                 contentId = channel.id,
                 contentType = ContentType.LIVE,
                 groupId = groupId
             )
             onDismissDialog()
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_msg_added_to_group, channel.name, category.name)) }
+            val message = if (result is Result.Error) R.string.home_msg_group_add_failed else R.string.home_msg_added_to_group
+            _uiState.update { it.copy(userMessage = appContext.getString(message, channel.name, category.name)) }
         }
     }
 
@@ -1884,10 +1890,19 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onShowDialog(channel: Channel) {
-        _uiState.update { it.copy(showDialog = true, selectedChannelForDialog = channel) }
+        _uiState.update {
+            it.copy(showDialog = true, selectedChannelForDialog = channel, dialogForeignGroupIds = emptySet())
+        }
         viewModelScope.launch {
             val memberships = favoriteRepository.getGroupMemberships(channel.providerId, channel.id, ContentType.LIVE)
             _uiState.update { it.copy(dialogGroupMemberships = memberships.map { groupId -> -kotlin.math.abs(groupId) }) }
+        }
+        viewModelScope.launch {
+            val foreignGroupIds = currentLiveProviderIds()
+                .filter { it != channel.providerId }
+                .flatMap { favoriteRepository.getGroups(it, ContentType.LIVE).first() }
+                .mapTo(mutableSetOf()) { -it.id }
+            _uiState.update { it.copy(dialogForeignGroupIds = foreignGroupIds) }
         }
     }
 

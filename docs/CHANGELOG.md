@@ -111,6 +111,7 @@ All notable product changes are recorded in this document.
 - Hidden channels no longer show in Favorites, Recent, custom groups or Home rows, and hiding or unhiding a channel with several qualities now works in one go.
 - Categories hidden in a combined source, or on one of its providers, no longer come back in Movies and Series, and the All count matches the titles shown.
 - Entering the PIN for a locked category in a combined source now unlocks that category and its titles.
+- In a combined Live TV source, adding a channel to another provider's group no longer claims success when nothing was added; only groups that can take the channel are offered.
 
 ## [1.3.0]
 

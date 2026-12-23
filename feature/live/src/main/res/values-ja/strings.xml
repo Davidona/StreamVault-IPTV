@@ -383,6 +383,7 @@
     <string name="epg_reminder_not_delivered">%1$s のリマインダーを配信できませんでした: %2$s</string>
     <string name="epg_reminder_reason_default">通知が受け付けられませんでした。</string>
     <string name="home_msg_added_to_group">%1$s を %2$s に追加しました</string>
+    <string name="home_msg_group_add_failed">%1$s をグループ %2$s に追加できませんでした</string>
     <string name="home_msg_removed_from_group">%1$s を %2$s から削除しました</string>
     <string name="home_msg_moved_to_movies">「%1$s」を映画に移動しました</string>
     <string name="home_msg_moved_to_series">「%1$s」をシリーズに移動しました</string>

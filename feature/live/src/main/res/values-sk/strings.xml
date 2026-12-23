@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Pripomienka pre %1$s nebola doručená: %2$s</string>
     <string name="epg_reminder_reason_default">Oznámenie nebolo prijaté.</string>
     <string name="home_msg_added_to_group">%1$s pridané do %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s sa nepodarilo pridať do skupiny %2$s</string>
     <string name="home_msg_removed_from_group">%1$s odstránené z %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s“ presunuté do Filmov</string>
     <string name="home_msg_moved_to_series">„%1$s“ presunuté do Seriálov</string>

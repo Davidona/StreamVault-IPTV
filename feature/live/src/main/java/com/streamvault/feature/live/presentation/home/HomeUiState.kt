@@ -38,6 +38,8 @@ data class HomeUiState(
     val showDialog: Boolean = false,
     val selectedChannelForDialog: Channel? = null,
     val dialogGroupMemberships: List<Long> = emptyList(),
+    /** Groups of other providers than the dialog channel's; they are not offered. */
+    val dialogForeignGroupIds: Set<Long> = emptySet(),
     val showHiddenChannelsDialog: Boolean = false,
     val userMessage: String? = null,
     val showRenameGroupDialog: Boolean = false,

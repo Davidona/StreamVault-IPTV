@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Podsjetnik za %1$s nije isporučen: %2$s</string>
     <string name="epg_reminder_reason_default">Obavijest nije prihvaćena.</string>
     <string name="home_msg_added_to_group">%1$s je dodano u %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s nije moguće dodati u grupu %2$s</string>
     <string name="home_msg_removed_from_group">%1$s je uklonjeno iz %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” premješteno u Filmove</string>
     <string name="home_msg_moved_to_series">„%1$s” premješteno u Serije</string>

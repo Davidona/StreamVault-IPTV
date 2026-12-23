@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Påminnelsen for %1$s ble ikke levert: %2$s</string>
     <string name="epg_reminder_reason_default">Varselet ble ikke godtatt.</string>
     <string name="home_msg_added_to_group">%1$s er lagt til i %2$s</string>
+    <string name="home_msg_group_add_failed">Kunne ikke legge til %1$s i gruppen %2$s</string>
     <string name="home_msg_removed_from_group">%1$s er fjernet fra %2$s</string>
     <string name="home_msg_moved_to_movies">«%1$s» er flyttet til Filmer</string>
     <string name="home_msg_moved_to_series">«%1$s» er flyttet til Serier</string>

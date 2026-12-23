@@ -382,6 +382,7 @@
     <string name="epg_reminder_not_delivered">Kujtesa për %1$s nuk u dorëzua: %2$s</string>
     <string name="epg_reminder_reason_default">Njoftimi nuk u pranua.</string>
     <string name="home_msg_added_to_group">%1$s u shtua te %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s nuk mund të shtohej te grupi %2$s</string>
     <string name="home_msg_removed_from_group">%1$s u hoq nga %2$s</string>
     <string name="home_msg_moved_to_movies">“%1$s” u zhvendos te Filmat</string>
     <string name="home_msg_moved_to_series">“%1$s” u zhvendos te Serialet</string>
