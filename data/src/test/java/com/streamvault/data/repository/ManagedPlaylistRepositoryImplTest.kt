@@ -176,6 +176,21 @@ class ManagedPlaylistRepositoryImplTest {
     }
 
     @Test
+    fun `renaming an entry keeps the first name as its identity`() = runTest {
+        val id = created("https://a.example/one.m3u8")
+
+        repository.updateEntry(id, 0, entry("https://a.example/one.m3u8", name = "First"))
+        repository.updateEntry(id, 0, entry("https://a.example/one.m3u8", name = "Second"))
+
+        val renamed = repository.getEntries(id).getOrNull()!!.single()
+        assertThat(renamed.name).isEqualTo("Second")
+        assertThat(renamed.identityName).isEqualTo("a.example")
+
+        repository.updateEntry(id, 0, entry("https://a.example/other.m3u8", name = "Second"))
+        assertThat(repository.getEntries(id).getOrNull()!!.single().identityName).isEmpty()
+    }
+
+    @Test
     fun `normal providers are not managed playlists`() = runTest {
         providers.value = listOf(
             LegacyProvider(id = 3L, name = "Remote", type = ProviderType.M3U, serverUrl = "https://h/list.m3u"),

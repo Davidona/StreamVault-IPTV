@@ -2,6 +2,7 @@ package com.streamvault.data.playlist
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.parser.M3uParser
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
@@ -46,6 +47,21 @@ class ManagedPlaylistCodecTest {
         assertThat(sport?.userAgent).isEqualTo("Mozilla/5.0 (Linux)")
         assertThat(sport?.referer).isEqualTo("https://sport.example/")
         assertThat(result.entries[0].playbackMetadata?.userAgent).isNull()
+    }
+
+    @Test
+    fun `a renamed entry keeps its channel identity`() {
+        val before = ManagedPlaylistEntry(name = "News", url = "https://n.example/live.m3u8")
+        val renamed = before.copy(name = "World News", identityName = "News")
+
+        val encoded = ManagedPlaylistCodec.encode(listOf(renamed))
+        val parsedBefore = M3uParser().parse(ManagedPlaylistCodec.encode(listOf(before)).byteInputStream())
+        val parsedAfter = M3uParser().parse(encoded.byteInputStream())
+
+        assertThat(parsedAfter.entries.single().name).isEqualTo("World News")
+        assertThat(M3uSourceIdentity.stableLongId(1L, parsedAfter.entries.single()))
+            .isEqualTo(M3uSourceIdentity.stableLongId(1L, parsedBefore.entries.single()))
+        assertThat(ManagedPlaylistCodec.parse(encoded)).containsExactly(renamed)
     }
 
     @Test

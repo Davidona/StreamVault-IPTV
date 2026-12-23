@@ -13,6 +13,10 @@ package com.streamvault.domain.model
  * [drmScheme] and [drmLicense] are optional DRM (see [StreamDrm] for the license forms). They are
  * stored as `#KODIPROP:inputstream.adaptive.license_type` / `license_key` lines, which the M3U
  * importer also reads.
+ *
+ * [identityName] is the name the stream was first saved under, or blank when that is still [name].
+ * It stays in the `tvg-name` attribute, which is part of the channel's identity, so a rename keeps
+ * the same channel.
  */
 data class ManagedPlaylistEntry(
     val name: String,
@@ -21,7 +25,8 @@ data class ManagedPlaylistEntry(
     val referer: String = "",
     val headers: Map<String, String> = emptyMap(),
     val drmScheme: DrmScheme? = null,
-    val drmLicense: String = ""
+    val drmLicense: String = "",
+    val identityName: String = ""
 ) {
     /** Never prints header values or the license: they can hold cookies and keys. */
     override fun toString(): String =

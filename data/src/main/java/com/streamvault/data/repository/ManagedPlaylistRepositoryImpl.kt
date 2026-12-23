@@ -1,6 +1,7 @@
 package com.streamvault.data.repository
 
 import android.content.Context
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.playlist.ManagedPlaylistCodec
 import com.streamvault.data.playlist.ManagedPlaylistFileStore
 import com.streamvault.domain.model.LegacyProvider
@@ -109,7 +110,7 @@ class ManagedPlaylistRepositoryImpl internal constructor(
                 i != index && ManagedPlaylistCodec.sameStream(existing.url, clean.url)
             }
             if (duplicate) throw ManagedPlaylistException(ManagedPlaylistIssue.DUPLICATE_URL)
-            entries.toMutableList().also { it[index] = clean }
+            entries.toMutableList().also { it[index] = keepingIdentity(entries[index], clean) }
         }
 
     override suspend fun removeEntry(providerId: Long, index: Int): Result<Unit> =
@@ -186,6 +187,16 @@ class ManagedPlaylistRepositoryImpl internal constructor(
                 )
             }
         }
+    }
+
+    /**
+     * [edited] with the identity name of [old] while the URL still names the same stream, so the
+     * next sync updates the channel instead of replacing it.
+     */
+    private fun keepingIdentity(old: ManagedPlaylistEntry, edited: ManagedPlaylistEntry): ManagedPlaylistEntry {
+        val sameChannel = M3uSourceIdentity.urlKey(old.url) == M3uSourceIdentity.urlKey(edited.url)
+        val identityName = if (sameChannel) old.identityName.ifEmpty { old.name } else ""
+        return edited.copy(identityName = ManagedPlaylistCodec.identityNameFor(identityName, edited.name))
     }
 
     private suspend fun playlistFile(providerId: Long): File {
