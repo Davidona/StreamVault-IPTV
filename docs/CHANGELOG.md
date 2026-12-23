@@ -121,6 +121,7 @@ All notable product changes are recorded in this document.
 - Recordings no longer fail when the provider's stream link expires or is changed; the app fetches a new link and carries on.
 - Recordings of some streams no longer repeat the same few seconds over and over and grow far too large.
 - Deleting a recording while its drive or network share is unavailable used to say it was deleted and leave the file behind; now the app says the file could not be reached and lets you keep the entry or remove it from the list only.
+- "External player" could open StreamVault again instead of another app. It now only offers other players, and plays inside the app when there is none.
 
 ## [1.3.0]
 

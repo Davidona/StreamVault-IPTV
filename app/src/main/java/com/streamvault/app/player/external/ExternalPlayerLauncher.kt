@@ -2,6 +2,7 @@ package com.streamvault.app.player.external
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -82,9 +83,9 @@ object ExternalPlayerLauncher {
      * 1. Build the external player [Intent] via [buildExternalPlayerIntent].
      *    Returns [ExternalPlayerLaunchResult.InvalidUrl] when the URL is
      *    invalid or unparseable.
-     * 2. Verify that an activity can handle the intent via
-     *    [PackageManager.resolveActivity].  Returns [ExternalPlayerLaunchResult.NoHandler]
-     *    when no handler is available.
+     * 2. Query the activities that can handle the intent and drop our own: StreamVault's "Open with"
+     *    filter accepts the same intent.  Returns [ExternalPlayerLaunchResult.NoHandler] when no
+     *    other app is left.
      * 3. Add [Intent.FLAG_ACTIVITY_NEW_TASK] when [context] is not an [Activity].
      * 4. Call [Context.startActivity] wrapped in try/catch blocks:
      *    - [ActivityNotFoundException] → [ExternalPlayerLaunchResult.NoHandler]
@@ -106,14 +107,28 @@ object ExternalPlayerLauncher {
             )
         }
 
-        // 2. Verify that an activity can handle this intent
+        // 2. Find the other apps that can handle this intent
         val packageManager: PackageManager = context.packageManager
-        if (intent.resolveActivity(packageManager) == null) {
-            return ExternalPlayerLaunchResult.NoHandler(url = url)
-        }
+        val handlers = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            .mapNotNull { info -> info.activityInfo?.let { ComponentName(it.packageName, it.name) } }
+        val route = planExternalPlayerRoute(
+            handlers = handlers,
+            defaultHandler = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.let { ComponentName(it.packageName, it.name) },
+            ownPackage = context.packageName,
+            chooserRequested = chooserTitle != null,
+        ) ?: return ExternalPlayerLaunchResult.NoHandler(url = url)
 
-        // 3. Wrap in the system app chooser when requested (ask-every-time mode)
-        val launchIntent = if (chooserTitle != null) Intent.createChooser(intent, chooserTitle) else intent
+        // 3. Wrap in the system app chooser when requested (ask-every-time mode) or needed
+        val launchIntent = when (route) {
+            ExternalPlayerRoute.AsIs -> intent
+            is ExternalPlayerRoute.Direct -> intent.setComponent(route.component)
+            is ExternalPlayerRoute.Chooser -> Intent.createChooser(intent, chooserTitle).apply {
+                if (route.excluded.isNotEmpty()) {
+                    putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, route.excluded.toTypedArray())
+                }
+            }
+        }
 
         // 4. Add FLAG_ACTIVITY_NEW_TASK when context is not an Activity
         if (context !is Activity) {
@@ -140,5 +155,34 @@ object ExternalPlayerLauncher {
             )
             ExternalPlayerLaunchResult.Failed(url = url, errorMessage = e.message ?: "Unknown runtime error")
         }
+    }
+}
+
+/** How to start an external player without ever starting StreamVault itself. */
+internal sealed interface ExternalPlayerRoute {
+    /** The system picks an app as usual; our own cannot be among them. */
+    data object AsIs : ExternalPlayerRoute
+
+    /** Only one other app can play it. */
+    data class Direct(val component: ComponentName) : ExternalPlayerRoute
+
+    data class Chooser(val excluded: List<ComponentName>) : ExternalPlayerRoute
+}
+
+/** Returns `null` when no app other than our own can handle the stream. */
+internal fun planExternalPlayerRoute(
+    handlers: List<ComponentName>,
+    defaultHandler: ComponentName?,
+    ownPackage: String,
+    chooserRequested: Boolean,
+): ExternalPlayerRoute? {
+    val (own, others) = handlers.partition { it.packageName == ownPackage }
+    return when {
+        others.isEmpty() -> null
+        chooserRequested -> ExternalPlayerRoute.Chooser(own)
+        // The user's default player, or a system picker that cannot offer us.
+        own.isEmpty() || defaultHandler in others -> ExternalPlayerRoute.AsIs
+        others.size == 1 -> ExternalPlayerRoute.Direct(others.single())
+        else -> ExternalPlayerRoute.Chooser(own)
     }
 }
