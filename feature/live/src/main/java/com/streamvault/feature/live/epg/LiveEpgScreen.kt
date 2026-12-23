@@ -752,14 +752,13 @@ fun LiveEpgScreen(
                 scope.launch {
                     if (viewModel.verifyPin(pin)) {
                         val action = pendingLockedAction
-                        val lockedCategoryId = when (action) {
-                            is LockedGuideAction.SelectCategory -> action.category.id
-                            is LockedGuideAction.OpenProgram -> action.channel.categoryId
-                            is LockedGuideAction.PlayChannel -> action.channel.categoryId
-                            is LockedGuideAction.PlayArchive -> action.channel.categoryId
-                            null -> null
+                        when (action) {
+                            is LockedGuideAction.SelectCategory -> viewModel.unlockCategory(action.category.id)
+                            is LockedGuideAction.OpenProgram -> viewModel.unlockCategoryOf(action.channel)
+                            is LockedGuideAction.PlayChannel -> viewModel.unlockCategoryOf(action.channel)
+                            is LockedGuideAction.PlayArchive -> viewModel.unlockCategoryOf(action.channel)
+                            null -> Unit
                         }
-                        lockedCategoryId?.let(viewModel::unlockCategory)
                         showPinDialog = false
                         pinError = null
                         pendingLockedAction = null

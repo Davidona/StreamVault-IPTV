@@ -1601,6 +1601,16 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `the PIN for a channel of a combined guide unlocks that channel's own category`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        waitForUiState { fixture.viewModel.uiState.value.combinedProfileId != null }
+
+        fixture.viewModel.unlockCategoryOf(Channel(id = 5L, name = "Five", categoryId = 20L, providerId = 2L))
+
+        verify(parentalControlManager).unlockCategory(2L, 20L)
+    }
+
+    @Test
     fun `combined guide search on All Channels fans out to member providers`() = runTest {
         val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
         val viewModel = fixture.viewModel

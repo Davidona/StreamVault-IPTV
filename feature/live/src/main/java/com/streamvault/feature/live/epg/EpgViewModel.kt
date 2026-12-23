@@ -740,6 +740,12 @@ class EpgViewModel @Inject constructor(
         parentalControlManager.unlockCategory(providerId, categoryId)
     }
 
+    /** After the PIN for one channel: its own category, which in a combined guide is not the one listed. */
+    fun unlockCategoryOf(channel: Channel) {
+        val categoryId = channel.categoryId ?: return
+        parentalControlManager.unlockCategory(channel.providerId, categoryId)
+    }
+
     fun refresh() {
         refreshNonce.update { it + 1 }
     }
