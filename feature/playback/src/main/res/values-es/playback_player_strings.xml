@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Resolución: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Tasa de bits: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">El destino de grabación no pudo seguir el ritmo de la reproducción en directo.</string>
+    <string name="player_recording_failure_separate_audio">Este canal envía el sonido separado de la imagen, por lo que no se puede grabar.</string>
 
 <string name="player_trakt_connect_required">Conecta Trakt en Ajustes</string>
 <string name="player_trakt_not_supported">Trakt solo registra películas y episodios.</string>

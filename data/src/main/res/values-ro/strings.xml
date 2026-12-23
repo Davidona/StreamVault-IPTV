@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Nu era suficient spațiu liber sau nu s-a putut scrie în locația înregistrării.</string>
     <string name="recording_failure_access">Furnizorul a refuzat accesul la flux sau linkul fluxului a expirat.</string>
     <string name="recording_failure_unsupported">Acest flux este protejat sau într-un format care nu poate fi înregistrat.</string>
+    <string name="recording_failure_separate_audio">Acest canal trimite sunetul separat de imagine, așa că nu poate fi înregistrat.</string>
     <string name="recording_failure_conflict">O altă înregistrare se suprapune cu aceasta.</string>
     <string name="recording_failure_provider_limit">S-a atins limita de conexiuni a furnizorului.</string>
     <string name="recording_error_setup">Înregistrarea nu a putut fi configurată.</string>

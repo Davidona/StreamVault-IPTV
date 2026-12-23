@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Δεν υπήρχε αρκετός ελεύθερος χώρος ή δεν ήταν δυνατή η εγγραφή στη θέση αποθήκευσης.</string>
     <string name="recording_failure_access">Ο πάροχος απέρριψε την πρόσβαση στη ροή ή ο σύνδεσμος της ροής έληξε.</string>
     <string name="recording_failure_unsupported">Αυτή η ροή είναι προστατευμένη ή έχει μορφή που δεν μπορεί να εγγραφεί.</string>
+    <string name="recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
     <string name="recording_failure_conflict">Μια άλλη εγγραφή επικαλύπτεται με αυτή.</string>
     <string name="recording_failure_provider_limit">Συμπληρώθηκε το όριο συνδέσεων του παρόχου.</string>
     <string name="recording_error_setup">Δεν ήταν δυνατή η ρύθμιση της εγγραφής.</string>

@@ -286,6 +286,7 @@
     <string name="player_quality_mode_fixed">Sabit parça</string>
     <string name="player_diagnostics_quality_cast_unavailable">Kaliteyi Cast alıcısı seçer; bu sınırlar uygulanmaz.</string>
     <string name="player_recording_failure_output_too_slow">Kayıt hedefi canlı oynatmaya yetişemedi.</string>
+    <string name="player_recording_failure_separate_audio">Bu kanal sesi görüntüden ayrı gönderiyor, bu yüzden kaydedilemiyor.</string>
     <string name="player_schedule_by_time">Saate göre planla</string>
     <string name="player_schedule_by_time_title">Kaydı planla</string>
     <string name="player_schedule_by_time_start">Başlangıç</string>

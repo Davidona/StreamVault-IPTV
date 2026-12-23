@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi पर अधिकतम वीडियो बिटरेट</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet पर अधिकतम वीडियो बिटरेट</string>
     <string name="settings_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
+    <string name="settings_recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="settings_hide_stremio_addons">Stremio ऐड-ऑन छिपाएँ</string>
     <string name="settings_hide_stremio_addons_subtitle">ऐड-ऑन ब्राउज़िंग, इंस्टॉलेशन और इतिहास छिपाएँ। इंस्टॉल किए गए ऐड-ऑन सुरक्षित रहते हैं।</string>
     <string name="settings_theme_forest">वन</string>

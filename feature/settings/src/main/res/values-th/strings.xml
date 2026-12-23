@@ -889,6 +889,7 @@
     <string name="settings_wifi_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
+    <string name="settings_recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="settings_hide_stremio_addons">ซ่อนส่วนเสริม Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">ซ่อนการเรียกดู การติดตั้ง และประวัติของส่วนเสริม ส่วนเสริมที่ติดตั้งไว้จะยังคงอยู่</string>
     <string name="settings_theme_forest">ป่า</string>

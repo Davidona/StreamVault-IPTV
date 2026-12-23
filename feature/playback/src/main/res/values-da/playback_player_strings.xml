@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Opløsning: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bithastighed: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Optagelsesdestinationen kunne ikke følge med liveafspilningen.</string>
+    <string name="player_recording_failure_separate_audio">Denne kanal sender lyden adskilt fra billedet, så den kan ikke optages.</string>
 
 <string name="player_trakt_connect_required">Tilslut Trakt i Indstillinger</string>
 <string name="player_trakt_not_supported">Trakt sporer kun film og afsnit.</string>

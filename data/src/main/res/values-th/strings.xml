@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">พื้นที่จัดเก็บว่างไม่เพียงพอหรือเขียนไปยังตำแหน่งบันทึกไม่ได้</string>
     <string name="recording_failure_access">ผู้ให้บริการปฏิเสธการเข้าถึงสตรีมหรือลิงก์สตรีมหมดอายุ</string>
     <string name="recording_failure_unsupported">สตรีมนี้ได้รับการป้องกันหรืออยู่ในรูปแบบที่บันทึกไม่ได้</string>
+    <string name="recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="recording_failure_conflict">มีการบันทึกอื่นที่ซ้อนทับกับรายการนี้</string>
     <string name="recording_failure_provider_limit">ถึงขีดจำกัดการเชื่อมต่อของผู้ให้บริการแล้ว</string>
     <string name="recording_error_setup">ไม่สามารถตั้งค่าการบันทึกได้</string>

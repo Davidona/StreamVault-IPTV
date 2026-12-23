@@ -890,6 +890,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fiの最大映像ビットレート</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernetの最大映像ビットレート</string>
     <string name="settings_recording_failure_output_too_slow">録画先がライブ再生の速度に追いつきませんでした。</string>
+    <string name="settings_recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
     <string name="settings_hide_stremio_addons">Stremioアドオンを非表示</string>
     <string name="settings_hide_stremio_addons_subtitle">アドオンの閲覧、インストール、履歴を非表示にします。インストール済みのアドオンは保持されます。</string>
     <string name="settings_theme_forest">フォレスト</string>

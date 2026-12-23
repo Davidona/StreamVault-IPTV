@@ -32,6 +32,9 @@ enum class RecordingFailureCategory {
 object RecordingFailureReasonCodes {
     const val LIVE_CAPTURE_OUTPUT_TOO_SLOW = "streamvault:live_capture_output_too_slow"
 
+    /** The stream sends its sound apart from the picture, which a recording cannot join. */
+    const val SEPARATE_AUDIO = "streamvault:separate_audio"
+
     /**
      * English diagnostic persisted when Android's dataSync time allowance (6 h per 24 h on
      * Android 15+) stopped a recording. The run keeps its recorded part; UIs localize this value.

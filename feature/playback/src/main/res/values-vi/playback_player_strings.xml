@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Độ phân giải: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Tốc độ bit: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Nơi lưu bản ghi không theo kịp phát trực tiếp.</string>
+    <string name="player_recording_failure_separate_audio">Kênh này truyền âm thanh tách riêng khỏi hình ảnh nên không thể ghi lại.</string>
 
 <string name="player_trakt_connect_required">Kết nối Trakt trong Cài đặt</string>
 <string name="player_trakt_not_supported">Trakt chỉ theo dõi phim và tập.</string>

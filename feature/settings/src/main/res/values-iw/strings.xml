@@ -895,6 +895,7 @@
     <string name="settings_wifi_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">יעד ההקלטה לא הצליח לעמוד בקצב השידור החי.</string>
+    <string name="settings_recording_failure_separate_audio">הערוץ הזה משדר את הקול בנפרד מהתמונה, ולכן אי אפשר להקליט אותו.</string>
     <string name="settings_hide_stremio_addons">הסתרת תוספי Stremio תואמים</string>
     <string name="settings_hide_stremio_addons_subtitle">הסתרת עיון, התקנה והיסטוריית תוספים. תוספים מותקנים נשמרים.</string>
     <string name="settings_theme_forest">יער</string>

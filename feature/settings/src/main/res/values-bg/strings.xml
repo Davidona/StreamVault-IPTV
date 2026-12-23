@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимален битрейт на видеото през Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимален битрейт на видеото през Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Дестинацията за запис не успя да се справи с предаването на живо.</string>
+    <string name="settings_recording_failure_separate_audio">Този канал изпраща звука отделно от картината, затова не може да бъде записан.</string>
     <string name="settings_hide_stremio_addons">Скриване на съвместимите със Stremio добавки</string>
     <string name="settings_hide_stremio_addons_subtitle">Скриване на разглеждането, инсталирането и историята на добавките. Инсталираните добавки се запазват.</string>
     <string name="settings_theme_forest">Гора</string>

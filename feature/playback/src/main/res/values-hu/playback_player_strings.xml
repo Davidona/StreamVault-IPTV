@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Felbontás: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bitráta: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">A felvétel célhelye nem tudta követni az élő lejátszás tempóját.</string>
+    <string name="player_recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
 
 <string name="player_trakt_connect_required">Csatlakoztasd a Traktot a Beállításokban</string>
 <string name="player_trakt_not_supported">A Trakt csak filmeket és epizódokat követ.</string>

@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Det var ikke nok ledig lagringsplass, eller det kunne ikke skrives til opptaksstedet.</string>
     <string name="recording_failure_access">Leverandøren nektet tilgang til strømmen, eller strømlenken har utløpt.</string>
     <string name="recording_failure_unsupported">Denne strømmen er beskyttet eller har et format som ikke kan tas opp.</string>
+    <string name="recording_failure_separate_audio">Denne kanalen sender lyden atskilt fra bildet, så den kan ikke tas opp.</string>
     <string name="recording_failure_conflict">Et annet opptak overlapper med dette.</string>
     <string name="recording_failure_provider_limit">Leverandørens tilkoblingsgrense er nådd.</string>
     <string name="recording_error_setup">Opptaket kunne ikke settes opp.</string>

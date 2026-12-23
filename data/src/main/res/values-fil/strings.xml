@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Kulang ang libreng storage o hindi masulatan ang lokasyon ng recording.</string>
     <string name="recording_failure_access">Tinanggihan ng provider ang access sa stream o nag-expire na ang link ng stream.</string>
     <string name="recording_failure_unsupported">Protektado ang stream na ito o nasa format na hindi ma-record.</string>
+    <string name="recording_failure_separate_audio">Hiwalay sa larawan ang tunog na ipinapadala ng channel na ito, kaya hindi ito mai-record.</string>
     <string name="recording_failure_conflict">May ibang recording na nagsasapawan sa isang ito.</string>
     <string name="recording_failure_provider_limit">Naabot na ang limitasyon ng koneksyon ng provider.</string>
     <string name="recording_error_setup">Hindi naihanda ang recording.</string>

@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.RecordingFailureCategory
+import com.streamvault.domain.model.RecordingFailureReasonCodes
 import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
@@ -420,6 +421,71 @@ class RecordingCaptureEngineTest {
         )
 
         assertThat(output.readText()).isEqualTo("AB")
+    }
+
+    @Test
+    fun hlsCaptureRefusesAStreamWhoseSoundIsOnlyInASeparatePlaylist() = runTest {
+        val master = """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",DEFAULT=YES,URI="audio.m3u8"
+            #EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,AUDIO="aud"
+            video.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=128000,CODECS="mp4a.40.2"
+            audio.m3u8
+        """.trimIndent()
+        val requested = mutableListOf<String>()
+        val client = scriptedClient { chain ->
+            requested += chain.request().url.toString()
+            response(chain, 200, master)
+        }
+        val output = tempFolder.newFile("hls-separate-audio.ts")
+
+        val failure = runCatching {
+            HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+                ResolvedRecordingSource("https://example.com/live.m3u8", RecordingSourceType.HLS),
+                RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 60_000, {}
+            )
+        }.exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(UnsupportedRecordingException::class.java)
+        assertThat(failure).hasMessageThat().isEqualTo(RecordingFailureReasonCodes.SEPARATE_AUDIO)
+        assertThat(requested).containsExactly("https://example.com/live.m3u8")
+    }
+
+    @Test
+    fun hlsCaptureRecordsTheVariantThatCarriesItsOwnSound() = runTest {
+        // The "muxed" group has a track without a playlist: that sound is inside the variant.
+        val master = """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",URI="audio.m3u8"
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="muxed",NAME="English",DEFAULT=YES
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="muxed",NAME="French",URI="french.m3u8"
+            #EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080,AUDIO="aud"
+            silent.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,AUDIO="muxed"
+            muxed.m3u8
+        """.trimIndent()
+        val client = scriptedClient { chain ->
+            val url = chain.request().url.toString()
+            response(
+                chain,
+                200,
+                when {
+                    url.endsWith("live.m3u8") -> master
+                    url.endsWith("muxed.m3u8") -> "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\na.ts\n#EXT-X-ENDLIST\n"
+                    url.endsWith("a.ts") -> "A"
+                    else -> error("Unexpected URL $url")
+                }
+            )
+        }
+        val output = tempFolder.newFile("hls-muxed-audio.ts")
+
+        HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+            ResolvedRecordingSource("https://example.com/live.m3u8", RecordingSourceType.HLS),
+            RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 10_000, {}
+        )
+
+        assertThat(output.readText()).isEqualTo("A")
     }
 
     private fun tsSource() = ResolvedRecordingSource(

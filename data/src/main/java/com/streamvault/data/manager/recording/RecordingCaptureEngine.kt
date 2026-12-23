@@ -11,6 +11,7 @@ import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.LivePlaybackStreamKind
 import com.streamvault.domain.model.RecordingFailureCategory
+import com.streamvault.domain.model.RecordingFailureReasonCodes
 import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.util.effectiveHttpRequestProperties
 import com.streamvault.domain.util.livePlaybackRequestFingerprint
@@ -1089,7 +1090,17 @@ class HlsLiveCaptureEngine @Inject constructor(
     ): ParsedHlsPlaylist {
         val lines = rawText.lineSequence().map(String::trim).filter { it.isNotEmpty() }.toList()
         if (lines.any { it.startsWith("#EXT-X-STREAM-INF", ignoreCase = true) }) {
+            // Audio groups whose every track has a playlist of its own. A variant that uses one
+            // carries no sound, and only the variant is captured here.
+            val separateAudioGroups = lines
+                .filter { it.startsWith("#EXT-X-MEDIA:", ignoreCase = true) }
+                .map { parseHlsAttributes(it.substringAfter(':')) }
+                .filter { it["TYPE"].equals("AUDIO", ignoreCase = true) }
+                .groupBy { it["GROUP-ID"] }
+                .filterValues { tracks -> tracks.all { !it["URI"].isNullOrBlank() } }
+                .keys
             val variants = mutableListOf<HlsVariant>()
+            val silentVariantUrls = mutableSetOf<String>()
             lines.forEachIndexed { index, line ->
                 if (line.startsWith("#EXT-X-STREAM-INF", ignoreCase = true)) {
                     val bandwidth = Regex("""BANDWIDTH=(\d+)""")
@@ -1099,14 +1110,29 @@ class HlsLiveCaptureEngine @Inject constructor(
                         .find(line)
                         ?.groupValues?.getOrNull(1)?.toIntOrNull()
                     val next = lines.getOrNull(index + 1)?.takeIf { !it.startsWith("#") } ?: return@forEachIndexed
-                    variants += HlsVariant(bandwidth, height, resolveRelativeUrl(baseUrl, next))
+                    val variantUrl = resolveRelativeUrl(baseUrl, next)
+                    variants += HlsVariant(bandwidth, height, variantUrl)
+                    val audioGroup = parseHlsAttributes(line.substringAfter(':'))["AUDIO"]
+                    if (audioGroup != null && audioGroup in separateAudioGroups) silentVariantUrls += variantUrl
                 }
             }
-            val bestVariantUrl = selectRecordingVariant(variants, qualityLimit)?.url
+            // Next to silent variants, one without a resolution is the sound alone.
+            val recordable = if (silentVariantUrls.isEmpty()) {
+                variants
+            } else {
+                variants.filter { it.url !in silentVariantUrls && it.height != null }
+            }
+            if (recordable.isEmpty() && variants.isNotEmpty()) {
+                throw UnsupportedRecordingException(
+                    RecordingFailureReasonCodes.SEPARATE_AUDIO,
+                    RecordingFailureCategory.FORMAT_UNSUPPORTED
+                )
+            }
+            val bestVariantUrl = selectRecordingVariant(recordable, qualityLimit)?.url
                 ?: throw IOException("No playable HLS variants were available.")
             return ParsedHlsPlaylist.Master(
                 bestVariantUrl = bestVariantUrl,
-                variantUrls = variants.map { it.url }
+                variantUrls = recordable.map { it.url }
             )
         }
 

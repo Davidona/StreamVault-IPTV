@@ -249,6 +249,7 @@ All notable product changes are recorded in this document.
 - Beta builds no longer offer (or download again) the version that is already installed.
 - Several texts that stayed English in every language (adding an Xtream provider, recording errors, torrent notification, Drive restore, fast retry setting) are now translated.
 - Corrected many short button and menu labels that had the wrong meaning in various languages, such as Play, Clear, Live, Guide, Cast, Home, Series and Move up/down.
+- Channels that send sound separately from the picture could be recorded without any sound and still show as completed; the recording now fails right away and says why.
 
 ## [1.3.0]
 

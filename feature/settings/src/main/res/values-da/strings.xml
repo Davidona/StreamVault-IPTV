@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksimal videobithastighed via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimal videobithastighed via Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Optagelsesdestinationen kunne ikke følge med liveafspilningen.</string>
+    <string name="settings_recording_failure_separate_audio">Denne kanal sender lyden adskilt fra billedet, så den kan ikke optages.</string>
     <string name="settings_hide_stremio_addons">Skjul Stremio-kompatible tilføjelser</string>
     <string name="settings_hide_stremio_addons_subtitle">Skjul gennemsyn, installation og historik for tilføjelser. Installerede tilføjelser bevares.</string>
     <string name="settings_theme_forest">Skov</string>

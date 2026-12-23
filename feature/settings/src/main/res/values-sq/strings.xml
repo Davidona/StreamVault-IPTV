@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Bitrati maksimal i videos përmes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrati maksimal i videos përmes Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Vendndodhja e regjistrimit nuk arriti të përballojë riprodhimin drejtpërdrejt.</string>
+    <string name="settings_recording_failure_separate_audio">Ky kanal e dërgon zërin veçmas nga pamja, prandaj nuk mund të regjistrohet.</string>
     <string name="settings_hide_stremio_addons">Fshih shtesat Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Fshih shfletimin, instalimin dhe historikun e shtesave. Shtesat e instaluara ruhen.</string>
     <string name="settings_theme_forest">Pyll</string>

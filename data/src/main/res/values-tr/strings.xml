@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Yeterli boş depolama alanı yoktu veya kayıt konumuna yazılamadı.</string>
     <string name="recording_failure_access">Sağlayıcı yayına erişimi reddetti veya yayın bağlantısının süresi doldu.</string>
     <string name="recording_failure_unsupported">Bu yayın korumalı veya kaydedilemeyen bir biçimde.</string>
+    <string name="recording_failure_separate_audio">Bu kanal sesi görüntüden ayrı gönderiyor, bu yüzden kaydedilemiyor.</string>
     <string name="recording_failure_conflict">Başka bir kayıt bununla çakışıyor.</string>
     <string name="recording_failure_provider_limit">Sağlayıcının bağlantı sınırına ulaşıldı.</string>
     <string name="recording_error_setup">Kayıt ayarlanamadı.</string>

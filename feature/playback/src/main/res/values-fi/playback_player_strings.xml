@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Tarkkuus: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bittinopeus: %1$s Mbit/s</string>
     <string name="player_recording_failure_output_too_slow">Tallennuskohde ei pysynyt suoran lähetyksen tahdissa.</string>
+    <string name="player_recording_failure_separate_audio">Tämä kanava lähettää äänen erillään kuvasta, joten sitä ei voi tallentaa.</string>
 
 <string name="player_trakt_connect_required">Yhdistä Trakt Asetuksissa</string>
 <string name="player_trakt_not_supported">Trakt seuraa vain elokuvia ja jaksoja.</string>

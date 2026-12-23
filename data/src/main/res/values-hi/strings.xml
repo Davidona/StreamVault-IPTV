@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">पर्याप्त खाली स्टोरेज नहीं था या रिकॉर्डिंग स्थान पर लिखा नहीं जा सका।</string>
     <string name="recording_failure_access">प्रदाता ने स्ट्रीम तक पहुँच अस्वीकार कर दी या स्ट्रीम लिंक की अवधि समाप्त हो गई।</string>
     <string name="recording_failure_unsupported">यह स्ट्रीम सुरक्षित है या ऐसे फ़ॉर्मैट में है जिसे रिकॉर्ड नहीं किया जा सकता।</string>
+    <string name="recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="recording_failure_conflict">कोई दूसरी रिकॉर्डिंग इसके साथ ओवरलैप हो रही है।</string>
     <string name="recording_failure_provider_limit">प्रदाता की कनेक्शन सीमा पूरी हो गई।</string>
     <string name="recording_error_setup">रिकॉर्डिंग सेट नहीं हो सकी।</string>

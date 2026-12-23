@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Ruang penyimpanan kosong tidak cukup atau lokasi rekaman tidak dapat ditulisi.</string>
     <string name="recording_failure_access">Penyedia menolak akses ke streaming atau tautan streaming telah kedaluwarsa.</string>
     <string name="recording_failure_unsupported">Streaming ini dilindungi atau dalam format yang tidak dapat direkam.</string>
+    <string name="recording_failure_separate_audio">Saluran ini mengirim suara terpisah dari gambar, sehingga tidak dapat direkam.</string>
     <string name="recording_failure_conflict">Rekaman lain tumpang tindih dengan rekaman ini.</string>
     <string name="recording_failure_provider_limit">Batas koneksi penyedia telah tercapai.</string>
     <string name="recording_error_setup">Rekaman tidak dapat disiapkan.</string>

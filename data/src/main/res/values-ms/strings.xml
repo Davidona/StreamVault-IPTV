@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Ruang storan kosong tidak mencukupi atau lokasi rakaman tidak dapat ditulis.</string>
     <string name="recording_failure_access">Pembekal menolak akses ke strim atau pautan strim telah tamat tempoh.</string>
     <string name="recording_failure_unsupported">Strim ini dilindungi atau dalam format yang tidak boleh dirakam.</string>
+    <string name="recording_failure_separate_audio">Saluran ini menghantar bunyi berasingan daripada gambar, jadi ia tidak boleh dirakam.</string>
     <string name="recording_failure_conflict">Rakaman lain bertindih dengan rakaman ini.</string>
     <string name="recording_failure_provider_limit">Had sambungan pembekal telah dicapai.</string>
     <string name="recording_error_setup">Rakaman tidak dapat disediakan.</string>

@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">可用儲存空間不足，或無法寫入錄製位置。</string>
     <string name="recording_failure_access">供應商拒絕存取該串流，或串流連結已過期。</string>
     <string name="recording_failure_unsupported">此串流受到保護，或格式無法錄製。</string>
+    <string name="recording_failure_separate_audio">此頻道的聲音與畫面分開傳送，因此無法錄製。</string>
     <string name="recording_failure_conflict">另一項錄製與此錄製時間重疊。</string>
     <string name="recording_failure_provider_limit">已達到供應商的連線數上限。</string>
     <string name="recording_error_setup">無法設定錄影。</string>

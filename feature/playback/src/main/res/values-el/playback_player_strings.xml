@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Ανάλυση: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Ρυθμός μετάδοσης: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
+    <string name="player_recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
 
 <string name="player_trakt_connect_required">Συνδέστε το Trakt στις Ρυθμίσεις</string>
 <string name="player_trakt_not_supported">Το Trakt παρακολουθεί μόνο ταινίες και επεισόδια.</string>

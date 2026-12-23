@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Résolution : %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Débit : %1$s Mbit/s</string>
     <string name="player_recording_failure_output_too_slow">La destination d’enregistrement n’a pas suivi la lecture en direct.</string>
+    <string name="player_recording_failure_separate_audio">Cette chaîne diffuse le son séparément de l\'image, elle ne peut donc pas être enregistrée.</string>
 
 <string name="player_trakt_connect_required">Connectez Trakt dans les paramètres</string>
 <string name="player_trakt_not_supported">Trakt suit uniquement les films et les épisodes.</string>

@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Nem volt elég szabad tárhely, vagy nem lehetett írni a felvétel helyére.</string>
     <string name="recording_failure_access">A szolgáltató megtagadta a hozzáférést az adáshoz, vagy az adás hivatkozása lejárt.</string>
     <string name="recording_failure_unsupported">Ez az adás védett, vagy olyan formátumú, amely nem rögzíthető.</string>
+    <string name="recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
     <string name="recording_failure_conflict">Egy másik felvétel átfedésben van ezzel.</string>
     <string name="recording_failure_provider_limit">Elérte a szolgáltató kapcsolatkorlátját.</string>
     <string name="recording_error_setup">A felvételt nem sikerült beállítani.</string>

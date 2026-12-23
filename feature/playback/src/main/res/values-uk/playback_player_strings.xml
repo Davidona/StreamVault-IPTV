@@ -284,6 +284,7 @@
     <string name="player_diagnostics_quality_height_summary">Роздільна здатність: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Бітрейт: %1$s Мбіт/с</string>
     <string name="player_recording_failure_output_too_slow">Місце збереження запису не встигало за прямим ефіром.</string>
+    <string name="player_recording_failure_separate_audio">Цей канал передає звук окремо від зображення, тому його не можна записати.</string>
 
 <string name="player_trakt_connect_required">Підключіть Trakt у налаштуваннях</string>
 <string name="player_trakt_not_supported">Trakt відстежує лише фільми та епізоди.</string>

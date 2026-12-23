@@ -50,6 +50,8 @@ internal fun localizedRecordingFailureReason(reason: String?): String? {
     return when (value) {
         RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW ->
             stringResource(R.string.settings_recording_failure_output_too_slow)
+        RecordingFailureReasonCodes.SEPARATE_AUDIO ->
+            stringResource(R.string.settings_recording_failure_separate_audio)
         RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
             stringResource(R.string.settings_recording_failure_time_limit)
         RecordingFailureReasonCodes.INTERRUPTED ->

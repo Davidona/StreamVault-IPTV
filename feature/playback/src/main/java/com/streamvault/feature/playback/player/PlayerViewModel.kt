@@ -1327,6 +1327,8 @@ class PlayerViewModel @Inject constructor(
             val detail = when (item.failureReason?.takeIf { it.isNotBlank() }) {
                 RecordingFailureReasonCodes.LIVE_CAPTURE_OUTPUT_TOO_SLOW ->
                     appContext.getString(R.string.player_recording_failure_output_too_slow)
+                RecordingFailureReasonCodes.SEPARATE_AUDIO ->
+                    appContext.getString(R.string.player_recording_failure_separate_audio)
                 RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT ->
                     appContext.getString(R.string.player_recording_failure_time_limit)
                 null -> appContext.getString(R.string.player_recording_failure_provider_stopped)

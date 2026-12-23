@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Oppløsning: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bitrate: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Opptaksmålet klarte ikke å holde tritt med direkteavspillingen.</string>
+    <string name="player_recording_failure_separate_audio">Denne kanalen sender lyden atskilt fra bildet, så den kan ikke tas opp.</string>
 
 <string name="player_trakt_connect_required">Koble til Trakt i Innstillinger</string>
 <string name="player_trakt_not_supported">Trakt sporer bare filmer og episoder.</string>

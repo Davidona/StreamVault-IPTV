@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">There was not enough free storage, or the recording location could not be written to.</string>
     <string name="recording_failure_access">The provider refused access to the stream, or the stream link expired.</string>
     <string name="recording_failure_unsupported">This stream is protected or in a format that cannot be recorded.</string>
+    <string name="recording_failure_separate_audio">This channel sends its sound separately from the picture, so it cannot be recorded.</string>
     <string name="recording_failure_conflict">Another recording overlaps with this one.</string>
     <string name="recording_failure_provider_limit">The provider\'s connection limit was reached.</string>
     <string name="recording_error_setup">The recording couldn\'t be set up.</string>

@@ -283,6 +283,7 @@
     <string name="player_diagnostics_quality_height_summary">רזולוציה: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">קצב סיביות: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">יעד ההקלטה לא הצליח לעמוד בקצב השידור החי.</string>
+    <string name="player_recording_failure_separate_audio">הערוץ הזה משדר את הקול בנפרד מהתמונה, ולכן אי אפשר להקליט אותו.</string>
 
 <string name="player_trakt_connect_required">התחברו ל‑Trakt דרך ההגדרות</string>
 <string name="player_trakt_not_supported">Trakt עוקב רק אחר סרטים ופרקים.</string>

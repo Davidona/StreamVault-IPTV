@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">여유 저장 공간이 부족하거나 녹화 위치에 쓸 수 없습니다.</string>
     <string name="recording_failure_access">제공업체가 스트림 접근을 거부했거나 스트림 링크가 만료되었습니다.</string>
     <string name="recording_failure_unsupported">이 스트림은 보호되어 있거나 녹화할 수 없는 형식입니다.</string>
+    <string name="recording_failure_separate_audio">이 채널은 소리를 영상과 따로 전송하므로 녹화할 수 없습니다.</string>
     <string name="recording_failure_conflict">다른 녹화와 시간이 겹칩니다.</string>
     <string name="recording_failure_provider_limit">제공업체의 연결 한도에 도달했습니다.</string>
     <string name="recording_error_setup">녹화를 설정할 수 없습니다.</string>

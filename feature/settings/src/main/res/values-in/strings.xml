@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Bitrate video maksimum melalui Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrate video maksimum melalui Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Tujuan rekaman tidak dapat mengikuti pemutaran langsung.</string>
+    <string name="settings_recording_failure_separate_audio">Saluran ini mengirim suara terpisah dari gambar, sehingga tidak dapat direkam.</string>
     <string name="settings_hide_stremio_addons">Sembunyikan add-on Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Sembunyikan penjelajahan, pemasangan, dan riwayat add-on. Add-on yang terpasang tetap tersimpan.</string>
     <string name="settings_theme_forest">Hutan</string>

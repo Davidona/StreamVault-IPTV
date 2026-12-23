@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Không đủ dung lượng trống hoặc không thể ghi vào vị trí lưu bản ghi.</string>
     <string name="recording_failure_access">Nhà cung cấp từ chối truy cập luồng hoặc liên kết luồng đã hết hạn.</string>
     <string name="recording_failure_unsupported">Luồng này được bảo vệ hoặc có định dạng không thể ghi.</string>
+    <string name="recording_failure_separate_audio">Kênh này truyền âm thanh tách riêng khỏi hình ảnh nên không thể ghi lại.</string>
     <string name="recording_failure_conflict">Một bản ghi khác trùng thời gian với bản ghi này.</string>
     <string name="recording_failure_provider_limit">Đã đạt giới hạn kết nối của nhà cung cấp.</string>
     <string name="recording_error_setup">Không thể thiết lập bản ghi.</string>

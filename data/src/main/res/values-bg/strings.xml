@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Няма достатъчно свободно място или не може да се записва в избраното място.</string>
     <string name="recording_failure_access">Доставчикът отказа достъп до потока или връзката към него е изтекла.</string>
     <string name="recording_failure_unsupported">Този поток е защитен или във формат, който не може да се записва.</string>
+    <string name="recording_failure_separate_audio">Този канал изпраща звука отделно от картината, затова не може да бъде записан.</string>
     <string name="recording_failure_conflict">Друг запис се припокрива с този.</string>
     <string name="recording_failure_provider_limit">Достигнат е лимитът на връзките на доставчика.</string>
     <string name="recording_error_setup">Записът не можа да бъде настроен.</string>

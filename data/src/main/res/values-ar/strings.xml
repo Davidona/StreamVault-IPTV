@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">لا توجد مساحة تخزين كافية أو تعذّرت الكتابة في موقع التسجيل.</string>
     <string name="recording_failure_access">رفض المزوّد الوصول إلى البث أو انتهت صلاحية رابط البث.</string>
     <string name="recording_failure_unsupported">هذا البث محمي أو بصيغة لا يمكن تسجيلها.</string>
+    <string name="recording_failure_separate_audio">ترسل هذه القناة الصوت منفصلاً عن الصورة، لذلك لا يمكن تسجيلها.</string>
     <string name="recording_failure_conflict">يتداخل تسجيل آخر مع هذا التسجيل.</string>
     <string name="recording_failure_provider_limit">تم بلوغ حد الاتصالات لدى المزوّد.</string>
     <string name="recording_error_setup">تعذّر إعداد التسجيل.</string>

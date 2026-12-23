@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Vapaata tilaa ei ollut riittävästi tai tallennuspaikkaan ei voitu kirjoittaa.</string>
     <string name="recording_failure_access">Palveluntarjoaja esti pääsyn lähetykseen tai lähetyksen linkki vanheni.</string>
     <string name="recording_failure_unsupported">Tämä lähetys on suojattu tai sen muotoa ei voi tallentaa.</string>
+    <string name="recording_failure_separate_audio">Tämä kanava lähettää äänen erillään kuvasta, joten sitä ei voi tallentaa.</string>
     <string name="recording_failure_conflict">Toinen tallennus menee päällekkäin tämän kanssa.</string>
     <string name="recording_failure_provider_limit">Palveluntarjoajan yhteysraja saavutettiin.</string>
     <string name="recording_error_setup">Tallennusta ei voitu määrittää.</string>

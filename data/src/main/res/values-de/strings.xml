@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Nicht genügend freier Speicherplatz oder der Aufnahmeort ist nicht beschreibbar.</string>
     <string name="recording_failure_access">Der Anbieter hat den Zugriff auf den Stream verweigert oder der Stream-Link ist abgelaufen.</string>
     <string name="recording_failure_unsupported">Dieser Stream ist geschützt oder hat ein Format, das nicht aufgenommen werden kann.</string>
+    <string name="recording_failure_separate_audio">Dieser Sender überträgt den Ton getrennt vom Bild und kann deshalb nicht aufgenommen werden.</string>
     <string name="recording_failure_conflict">Eine andere Aufnahme überschneidet sich mit dieser.</string>
     <string name="recording_failure_provider_limit">Das Verbindungslimit des Anbieters wurde erreicht.</string>
     <string name="recording_error_setup">Die Aufnahme konnte nicht eingerichtet werden.</string>

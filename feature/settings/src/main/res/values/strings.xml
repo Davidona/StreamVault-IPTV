@@ -915,6 +915,7 @@
         <item quantity="other">Every %d hours</item>
     </plurals>
     <string name="settings_recording_failure_output_too_slow">The recording destination could not keep up with live playback.</string>
+    <string name="settings_recording_failure_separate_audio">This channel sends its sound separately from the picture, so it cannot be recorded.</string>
     <string name="trakt_sync_now">Sync Now</string>
     <string name="trakt_sync_description">Sync your watched movies and episodes with Trakt. Newer local progress and manual completion are preserved.</string>
     <string name="trakt_sync_complete">Imported %1$d · Uploaded %2$d · Unchanged %3$d · Unmatched %4$d · Skipped %5$d</string>

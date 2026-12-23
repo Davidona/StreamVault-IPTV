@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">解像度: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">ビットレート: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">録画先がライブ再生の速度に追いつきませんでした。</string>
+    <string name="player_recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
 
 <string name="player_trakt_connect_required">設定で Trakt に接続</string>
 <string name="player_trakt_not_supported">Trakt が追跡するのは映画とエピソードのみです。</string>

@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">فضای ذخیره‌سازی کافی نبود یا نوشتن در محل ضبط ممکن نشد.</string>
     <string name="recording_failure_access">ارائه‌دهنده دسترسی به پخش را رد کرد یا پیوند پخش منقضی شد.</string>
     <string name="recording_failure_unsupported">این پخش محافظت‌شده است یا قالبی دارد که قابل ضبط نیست.</string>
+    <string name="recording_failure_separate_audio">این کانال صدا را جدا از تصویر می‌فرستد، بنابراین قابل ضبط نیست.</string>
     <string name="recording_failure_conflict">ضبط دیگری با این ضبط همپوشانی دارد.</string>
     <string name="recording_failure_provider_limit">به سقف اتصال ارائه‌دهنده رسیدید.</string>
     <string name="recording_error_setup">ضبط تنظیم نشد.</string>

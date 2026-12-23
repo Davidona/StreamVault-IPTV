@@ -281,6 +281,7 @@
     <string name="player_diagnostics_quality_height_summary">ความละเอียด: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">บิตเรต: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
+    <string name="player_recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="player_schedule_by_time">ตั้งเวลาตามเวลา</string>
     <string name="player_schedule_by_time_title">ตั้งเวลาบันทึก</string>
     <string name="player_schedule_by_time_start">เริ่ม</string>

@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Der var ikke nok ledig plads, eller der kunne ikke skrives til optagelsesplaceringen.</string>
     <string name="recording_failure_access">Udbyderen afviste adgang til streamen, eller linket til streamen er udløbet.</string>
     <string name="recording_failure_unsupported">Denne stream er beskyttet eller har et format, der ikke kan optages.</string>
+    <string name="recording_failure_separate_audio">Denne kanal sender lyden adskilt fra billedet, så den kan ikke optages.</string>
     <string name="recording_failure_conflict">En anden optagelse overlapper med denne.</string>
     <string name="recording_failure_provider_limit">Udbyderens forbindelsesgrænse er nået.</string>
     <string name="recording_error_setup">Optagelsen kunne ikke oprettes.</string>

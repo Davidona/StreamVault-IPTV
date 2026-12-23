@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">रिज़ॉल्यूशन: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">बिटरेट: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
+    <string name="player_recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="player_schedule_by_time">समय के अनुसार शेड्यूल करें</string>
     <string name="player_schedule_by_time_title">रिकॉर्डिंग शेड्यूल करें</string>
     <string name="player_schedule_by_time_start">शुरू</string>

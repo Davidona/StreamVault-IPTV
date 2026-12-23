@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi için en yüksek video bit hızı</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet için en yüksek video bit hızı</string>
     <string name="settings_recording_failure_output_too_slow">Kayıt hedefi canlı oynatmaya yetişemedi.</string>
+    <string name="settings_recording_failure_separate_audio">Bu kanal sesi görüntüden ayrı gönderiyor, bu yüzden kaydedilemiyor.</string>
     <string name="settings_hide_stremio_addons">Stremio eklentilerini gizle</string>
     <string name="settings_hide_stremio_addons_subtitle">Eklenti göz atmayı, yüklemeyi ve geçmişi gizleyin. Yüklü eklentiler korunur.</string>
     <string name="settings_theme_forest">Orman</string>

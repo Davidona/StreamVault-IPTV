@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">空き容量が不足しているか、録画先に書き込めませんでした。</string>
     <string name="recording_failure_access">プロバイダーがストリームへのアクセスを拒否したか、ストリームのリンクが期限切れです。</string>
     <string name="recording_failure_unsupported">このストリームは保護されているか、録画できない形式です。</string>
+    <string name="recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
     <string name="recording_failure_conflict">別の録画とこの録画が重複しています。</string>
     <string name="recording_failure_provider_limit">プロバイダーの接続数の上限に達しました。</string>
     <string name="recording_error_setup">録画を設定できませんでした。</string>

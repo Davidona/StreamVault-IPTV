@@ -888,6 +888,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 최대 동영상 비트 전송률</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet 최대 동영상 비트 전송률</string>
     <string name="settings_recording_failure_output_too_slow">녹화 저장 위치가 실시간 재생 속도를 따라가지 못했습니다.</string>
+    <string name="settings_recording_failure_separate_audio">이 채널은 소리를 영상과 따로 전송하므로 녹화할 수 없습니다.</string>
     <string name="settings_hide_stremio_addons">Stremio 애드온 숨기기</string>
     <string name="settings_hide_stremio_addons_subtitle">애드온 탐색, 설치, 기록을 숨깁니다. 설치된 애드온은 유지됩니다.</string>
     <string name="settings_theme_forest">포레스트</string>

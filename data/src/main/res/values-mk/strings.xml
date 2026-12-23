@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Немаше доволно слободен простор или не може да се запишува на локацијата за снимање.</string>
     <string name="recording_failure_access">Давателот го одби пристапот до стримот или врската до стримот истече.</string>
     <string name="recording_failure_unsupported">Овој стрим е заштитен или е во формат што не може да се снима.</string>
+    <string name="recording_failure_separate_audio">Овој канал го испраќа звукот одделно од сликата, па не може да се сними.</string>
     <string name="recording_failure_conflict">Друго снимање се преклопува со ова.</string>
     <string name="recording_failure_provider_limit">Достигнат е лимитот на врски на давателот.</string>
     <string name="recording_error_setup">Снимањето не можеше да се постави.</string>

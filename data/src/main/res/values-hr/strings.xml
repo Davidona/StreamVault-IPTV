@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Nema dovoljno slobodnog prostora ili nije moguće pisati na lokaciju snimanja.</string>
     <string name="recording_failure_access">Pružatelj je odbio pristup streamu ili je poveznica streama istekla.</string>
     <string name="recording_failure_unsupported">Ovaj stream je zaštićen ili u formatu koji se ne može snimiti.</string>
+    <string name="recording_failure_separate_audio">Ovaj kanal šalje zvuk odvojeno od slike pa se ne može snimiti.</string>
     <string name="recording_failure_conflict">Drugo snimanje preklapa se s ovim.</string>
     <string name="recording_failure_provider_limit">Dosegnuto je ograničenje veza pružatelja.</string>
     <string name="recording_error_setup">Snimanje nije bilo moguće postaviti.</string>

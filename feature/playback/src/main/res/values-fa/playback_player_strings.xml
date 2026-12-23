@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">وضوح تصویر: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">نرخ بیت: %1$s مگابیت/ث</string>
     <string name="player_recording_failure_output_too_slow">مقصد ضبط نتوانست با پخش زنده همگام بماند.</string>
+    <string name="player_recording_failure_separate_audio">این کانال صدا را جدا از تصویر می‌فرستد، بنابراین قابل ضبط نیست.</string>
     <string name="player_schedule_by_time">زمان‌بندی بر اساس ساعت</string>
     <string name="player_schedule_by_time_title">زمان‌بندی ضبط</string>
     <string name="player_schedule_by_time_start">شروع</string>

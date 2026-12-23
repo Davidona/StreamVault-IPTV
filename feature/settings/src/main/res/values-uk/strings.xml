@@ -898,6 +898,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимальний бітрейт відео через Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимальний бітрейт відео через Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Місце збереження запису не встигало за прямим ефіром.</string>
+    <string name="settings_recording_failure_separate_audio">Цей канал передає звук окремо від зображення, тому його не можна записати.</string>
     <string name="settings_hide_stremio_addons">Приховати доповнення Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Приховує огляд, встановлення та історію доповнень. Встановлені доповнення зберігаються.</string>
     <string name="settings_theme_forest">Лісова</string>

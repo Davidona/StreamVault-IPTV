@@ -888,6 +888,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Taxa de bits máxima do vídeo por Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Taxa de bits máxima do vídeo por Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">O destino da gravação não conseguiu acompanhar a reprodução ao vivo.</string>
+    <string name="settings_recording_failure_separate_audio">Este canal envia o som separado da imagem, por isso não pode ser gravado.</string>
     <string name="settings_hide_stremio_addons">Ocultar complementos do Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Oculta a navegação, a instalação e o histórico dos complementos. Os complementos instalados são mantidos.</string>
     <string name="settings_theme_forest">Floresta</string>

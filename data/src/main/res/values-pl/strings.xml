@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Brak wystarczającej ilości wolnego miejsca lub nie można zapisać w lokalizacji nagrania.</string>
     <string name="recording_failure_access">Dostawca odmówił dostępu do strumienia lub link do strumienia wygasł.</string>
     <string name="recording_failure_unsupported">Ten strumień jest chroniony lub ma format, którego nie można nagrać.</string>
+    <string name="recording_failure_separate_audio">Ten kanał przesyła dźwięk oddzielnie od obrazu, więc nie można go nagrać.</string>
     <string name="recording_failure_conflict">Inne nagranie nakłada się na to.</string>
     <string name="recording_failure_provider_limit">Osiągnięto limit połączeń dostawcy.</string>
     <string name="recording_error_setup">Nie udało się ustawić nagrania.</string>

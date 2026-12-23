@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">해상도: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">비트레이트: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">녹화 저장 위치가 실시간 재생 속도를 따라가지 못했습니다.</string>
+    <string name="player_recording_failure_separate_audio">이 채널은 소리를 영상과 따로 전송하므로 녹화할 수 없습니다.</string>
 
 <string name="player_trakt_connect_required">설정에서 Trakt 연결</string>
 <string name="player_trakt_not_supported">Trakt는 영화와 에피소드만 추적합니다.</string>

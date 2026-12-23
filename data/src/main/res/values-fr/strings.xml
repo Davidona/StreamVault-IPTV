@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Espace de stockage libre insuffisant ou écriture impossible à l\'emplacement d\'enregistrement.</string>
     <string name="recording_failure_access">Le fournisseur a refusé l\'accès au flux ou le lien du flux a expiré.</string>
     <string name="recording_failure_unsupported">Ce flux est protégé ou dans un format qui ne peut pas être enregistré.</string>
+    <string name="recording_failure_separate_audio">Cette chaîne diffuse le son séparément de l\'image, elle ne peut donc pas être enregistrée.</string>
     <string name="recording_failure_conflict">Un autre enregistrement chevauche celui-ci.</string>
     <string name="recording_failure_provider_limit">La limite de connexions du fournisseur a été atteinte.</string>
     <string name="recording_error_setup">Impossible de préparer l\'enregistrement.</string>

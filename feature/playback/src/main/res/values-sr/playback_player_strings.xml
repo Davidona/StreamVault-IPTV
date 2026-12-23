@@ -283,6 +283,7 @@
     <string name="player_diagnostics_quality_height_summary">Rezolucija: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Brzina protoka: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Одредиште снимања није могло да прати репродукцију уживо.</string>
+    <string name="player_recording_failure_separate_audio">Овај канал шаље звук одвојено од слике, па се не може снимити.</string>
     <string name="player_schedule_by_time">Закажи по времену</string>
     <string name="player_schedule_by_time_title">Закажи снимање</string>
     <string name="player_schedule_by_time_start">Почетак</string>

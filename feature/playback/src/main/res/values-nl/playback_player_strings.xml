@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Resolutie: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bitsnelheid: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">De opnamelocatie kon het live afspelen niet bijhouden.</string>
+    <string name="player_recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
 
 <string name="player_trakt_connect_required">Verbind Trakt via Instellingen</string>
 <string name="player_trakt_not_supported">Trakt volgt alleen films en afleveringen.</string>

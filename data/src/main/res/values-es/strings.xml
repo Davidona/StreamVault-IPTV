@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">No había suficiente espacio libre o no se pudo escribir en la ubicación de la grabación.</string>
     <string name="recording_failure_access">El proveedor rechazó el acceso a la transmisión o el enlace caducó.</string>
     <string name="recording_failure_unsupported">Esta transmisión está protegida o tiene un formato que no se puede grabar.</string>
+    <string name="recording_failure_separate_audio">Este canal envía el sonido separado de la imagen, por lo que no se puede grabar.</string>
     <string name="recording_failure_conflict">Otra grabación se solapa con esta.</string>
     <string name="recording_failure_provider_limit">Se alcanzó el límite de conexiones del proveedor.</string>
     <string name="recording_error_setup">No se pudo preparar la grabación.</string>

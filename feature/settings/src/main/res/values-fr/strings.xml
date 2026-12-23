@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Débit vidéo maximal en Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Débit vidéo maximal en Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">La destination d’enregistrement n’a pas suivi la lecture en direct.</string>
+    <string name="settings_recording_failure_separate_audio">Cette chaîne diffuse le son séparément de l\'image, elle ne peut donc pas être enregistrée.</string>
     <string name="settings_hide_stremio_addons">Masquer les extensions compatibles avec Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Masque la navigation, l’installation et l’historique des extensions. Les extensions installées sont conservées.</string>
     <string name="settings_theme_forest">Forêt</string>

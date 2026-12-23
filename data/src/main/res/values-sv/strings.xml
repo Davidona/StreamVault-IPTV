@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Det fanns inte tillräckligt med ledigt utrymme, eller så gick det inte att skriva till inspelningsplatsen.</string>
     <string name="recording_failure_access">Leverantören nekade åtkomst till strömmen, eller så har strömlänken gått ut.</string>
     <string name="recording_failure_unsupported">Den här strömmen är skyddad eller har ett format som inte kan spelas in.</string>
+    <string name="recording_failure_separate_audio">Den här kanalen skickar ljudet separat från bilden, så den kan inte spelas in.</string>
     <string name="recording_failure_conflict">En annan inspelning överlappar den här.</string>
     <string name="recording_failure_provider_limit">Leverantörens anslutningsgräns har nåtts.</string>
     <string name="recording_error_setup">Inspelningen kunde inte ställas in.</string>

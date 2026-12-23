@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Není dostatek volného místa nebo nelze zapisovat do umístění nahrávky.</string>
     <string name="recording_failure_access">Poskytovatel odmítl přístup ke streamu nebo platnost odkazu vypršela.</string>
     <string name="recording_failure_unsupported">Tento stream je chráněný nebo má formát, který nelze nahrávat.</string>
+    <string name="recording_failure_separate_audio">Tento kanál vysílá zvuk odděleně od obrazu, proto jej nelze nahrát.</string>
     <string name="recording_failure_conflict">Jiné nahrávání se překrývá s tímto.</string>
     <string name="recording_failure_provider_limit">Byl dosažen limit připojení poskytovatele.</string>
     <string name="recording_error_setup">Nahrávání se nepodařilo nastavit.</string>

@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">分辨率：%1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">码率：%1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">录制目标无法跟上直播播放。</string>
+    <string name="player_recording_failure_separate_audio">此频道的声音与画面分开传输，因此无法录制。</string>
 
 <string name="player_trakt_connect_required">在设置中连接 Trakt</string>
 <string name="player_trakt_not_supported">Trakt 仅追踪电影和剧集。</string>

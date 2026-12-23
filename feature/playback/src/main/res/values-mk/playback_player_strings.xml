@@ -282,6 +282,7 @@
     <string name="player_diagnostics_quality_height_summary">Резолуција: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Бит-стапка: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Локацијата за снимање не можеше да ја следи репродукцијата во живо.</string>
+    <string name="player_recording_failure_separate_audio">Овој канал го испраќа звукот одделно од сликата, па не може да се сними.</string>
     <string name="player_schedule_by_time">Закажи по време</string>
     <string name="player_schedule_by_time_title">Закажи снимање</string>
     <string name="player_schedule_by_time_start">Почеток</string>

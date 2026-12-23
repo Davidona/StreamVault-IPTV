@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Er was onvoldoende vrije opslagruimte of er kon niet naar de opnamelocatie worden geschreven.</string>
     <string name="recording_failure_access">De aanbieder weigerde toegang tot de stream of de streamlink is verlopen.</string>
     <string name="recording_failure_unsupported">Deze stream is beveiligd of heeft een indeling die niet kan worden opgenomen.</string>
+    <string name="recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
     <string name="recording_failure_conflict">Een andere opname overlapt met deze.</string>
     <string name="recording_failure_provider_limit">De verbindingslimiet van de aanbieder is bereikt.</string>
     <string name="recording_error_setup">De opname kon niet worden ingesteld.</string>

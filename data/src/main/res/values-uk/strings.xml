@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Недостатньо вільного місця або неможливо записати в обране місце.</string>
     <string name="recording_failure_access">Постачальник відхилив доступ до трансляції, або термін дії посилання минув.</string>
     <string name="recording_failure_unsupported">Ця трансляція захищена або має формат, який неможливо записати.</string>
+    <string name="recording_failure_separate_audio">Цей канал передає звук окремо від зображення, тому його не можна записати.</string>
     <string name="recording_failure_conflict">Інший запис перетинається з цим.</string>
     <string name="recording_failure_provider_limit">Досягнуто ліміту підключень постачальника.</string>
     <string name="recording_error_setup">Не вдалося налаштувати запис.</string>

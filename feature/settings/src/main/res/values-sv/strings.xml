@@ -892,6 +892,7 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximal videobithastighet via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximal videobithastighet via Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Inspelningsmålet kunde inte hålla jämna steg med direktsändningen.</string>
+    <string name="settings_recording_failure_separate_audio">Den här kanalen skickar ljudet separat från bilden, så den kan inte spelas in.</string>
     <string name="settings_hide_stremio_addons">Dölj Stremio-tillägg</string>
     <string name="settings_hide_stremio_addons_subtitle">Dölj bläddring, installation och historik för tillägg. Installerade tillägg finns kvar.</string>
     <string name="settings_theme_forest">Skog</string>

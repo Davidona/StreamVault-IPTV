@@ -9,6 +9,7 @@
     <string name="recording_failure_storage">Nuk kishte hapësirë të mjaftueshme ruajtjeje ose nuk u shkrua dot në vendndodhjen e regjistrimit.</string>
     <string name="recording_failure_access">Ofruesi refuzoi qasjen te transmetimi ose lidhja e transmetimit ka skaduar.</string>
     <string name="recording_failure_unsupported">Ky transmetim është i mbrojtur ose në format që nuk regjistrohet dot.</string>
+    <string name="recording_failure_separate_audio">Ky kanal e dërgon zërin veçmas nga pamja, prandaj nuk mund të regjistrohet.</string>
     <string name="recording_failure_conflict">Një regjistrim tjetër mbivendoset me këtë.</string>
     <string name="recording_failure_provider_limit">U arrit kufiri i lidhjeve të ofruesit.</string>
     <string name="recording_error_setup">Regjistrimi nuk u vendos dot.</string>
