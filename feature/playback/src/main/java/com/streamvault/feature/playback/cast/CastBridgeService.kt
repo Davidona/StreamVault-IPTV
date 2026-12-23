@@ -33,12 +33,18 @@ interface CastBridgeForegroundController {
 class DefaultCastBridgeForegroundController @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : CastBridgeForegroundController {
+    // Both only touched on the main thread.
+    private var startPending = false
+    private var stopRequested = false
+
     override fun start(receiverName: String?) {
+        stopRequested = false
         val intent = Intent(context, CastBridgeService::class.java)
             .setAction(CastBridgeService.ACTION_START)
             .putExtra(CastBridgeService.EXTRA_RECEIVER_NAME, receiverName)
         try {
             ContextCompat.startForegroundService(context, intent)
+            startPending = true
         } catch (error: RuntimeException) {
             // Android 12+ refuses a start from the background; the conversion still runs while the app is open.
             Log.w(TAG, "Cast bridge service did not start: ${error.javaClass.simpleName}")
@@ -46,7 +52,18 @@ class DefaultCastBridgeForegroundController @Inject constructor(
     }
 
     override fun stop() {
+        // Stopping a service before it has called startForeground crashes the app; it stops itself then.
+        if (startPending) {
+            stopRequested = true
+            return
+        }
         runCatching { context.stopService(Intent(context, CastBridgeService::class.java)) }
+    }
+
+    /** The service has handled its start. True when it is no longer wanted and should stop. */
+    fun onStartHandled(): Boolean {
+        startPending = false
+        return stopRequested.also { stopRequested = false }
     }
 
     private companion object {
@@ -62,6 +79,9 @@ class DefaultCastBridgeForegroundController @Inject constructor(
 class CastBridgeService : Service() {
     @Inject
     lateinit var castManager: CastManager
+
+    @Inject
+    lateinit var foregroundController: DefaultCastBridgeForegroundController
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
@@ -90,6 +110,11 @@ class CastBridgeService : Service() {
                     )
                 } catch (error: RuntimeException) {
                     Log.w(TAG, "Cast bridge could not enter the foreground: ${error.javaClass.simpleName}")
+                    foregroundController.onStartHandled()
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                if (foregroundController.onStartHandled()) {
                     stopSelf()
                     return START_NOT_STICKY
                 }

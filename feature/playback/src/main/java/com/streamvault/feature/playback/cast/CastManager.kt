@@ -28,7 +28,6 @@ import com.streamvault.feature.playback.api.CastTrackPreferences
 import com.streamvault.feature.playback.api.CastUrlRewriter
 import com.streamvault.player.castbridge.CastAudioBridge
 import com.streamvault.player.castbridge.CastBridgeRequest
-import com.streamvault.player.castbridge.CastBridgeSession
 import com.streamvault.player.castbridge.CastBridgeState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +40,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -86,13 +84,16 @@ class CastManager @Inject constructor(
     )
 
     /** The phone's converted-audio stream that the receiver plays now. */
-    private class ActiveBridge(val session: CastBridgeSession, val url: String, val title: String) {
+    private class ActiveBridge(val started: CastBridgeStarter.Started, val title: String) {
+        val session = started.session
+        val url = started.url
         var client: RemoteMediaClient? = null
         val receiver = CastBridgeReceiverWatch(url)
         var watchJob: Job? = null
     }
 
     private var activeBridge: ActiveBridge? = null
+    private val bridgeStarter = CastBridgeStarter(audioBridge, mediaServer, bridgeForeground)
     private val bridgeStatusCallback = object : RemoteMediaClient.Callback() {
         override fun onStatusUpdated() = checkBridgeStillPlaying()
     }
@@ -475,48 +476,28 @@ class CastManager @Inject constructor(
     ): String? {
         stopBridge()
         source.releaseLocalPlayback()
-        val session = audioBridge.start(
+        val started = bridgeStarter.start(
             CastBridgeRequest(
                 streamInfo = source.streamInfo,
                 isLive = request.isLive,
                 startPositionMs = request.startPositionMs,
                 durationMs = source.durationMs,
                 audioLanguage = source.audioLanguage
-            )
-        )
-        var ready = false
-        try {
-            val url = withContext(Dispatchers.IO) { mediaServer.publishBridge(session) } ?: run {
-                Log.w(TAG, "No local network address for the Cast audio bridge")
-                return null
-            }
-            val outcome = withTimeoutOrNull(BRIDGE_READY_TIMEOUT_MS) {
-                session.state.first { it !is CastBridgeState.Starting }
-            }
-            if (outcome != CastBridgeState.Ready) {
-                Log.w(TAG, "Cast audio bridge did not start: $outcome")
-                return null
-            }
-            ready = true
-            val active = ActiveBridge(session, url, request.title)
-            activeBridge = active
-            active.watchJob = scope.launch {
-                launch { stopWhenReceiverGone(active) }
-                val failed = session.state.first { it is CastBridgeState.Failed }
-                if (activeBridge === active) {
-                    Log.w(TAG, "Cast audio bridge stopped during the cast: $failed")
-                    stopBridge()
-                    _playbackEvents.tryEmit(CastPlaybackEvent.AudioConversionStopped(active.title))
-                }
-            }
-            bridgeForeground.start(castSession.castDevice?.friendlyName)
-            return url
-        } finally {
-            if (!ready) {
-                mediaServer.unpublishBridge(session)
-                session.stop()
+            ),
+            receiverName = castSession.castDevice?.friendlyName
+        ) ?: return null
+        val active = ActiveBridge(started, request.title)
+        activeBridge = active
+        active.watchJob = scope.launch {
+            launch { stopWhenReceiverGone(active) }
+            val failed = active.session.state.first { it is CastBridgeState.Failed }
+            if (activeBridge === active) {
+                Log.w(TAG, "Cast audio bridge stopped during the cast: $failed")
+                stopBridge()
+                _playbackEvents.tryEmit(CastPlaybackEvent.AudioConversionStopped(active.title))
             }
         }
+        return active.url
     }
 
     private suspend fun stopWhenReceiverGone(active: ActiveBridge) {
@@ -546,9 +527,7 @@ class CastManager @Inject constructor(
         activeBridge = null
         active.watchJob?.cancel()
         active.client?.unregisterCallback(bridgeStatusCallback)
-        mediaServer.unpublishBridge(active.session)
-        active.session.stop()
-        bridgeForeground.stop()
+        bridgeStarter.release(active.started)
     }
 
     /** Stops converting once the receiver has moved on: other media, the end, or an error. */
@@ -685,9 +664,6 @@ class CastManager @Inject constructor(
         const val DEFAULT_CONTENT_TYPE = "application/x-mpegURL"
         const val PROGRESS_INTERVAL_MS = 1_000L
         const val ROUTE_SELECTION_CANCEL_CHECK_DELAY_MS = 1_000L
-
-        /** The bridge gives up on its own after 25 s; this only guards against a lost state. */
-        const val BRIDGE_READY_TIMEOUT_MS = 35_000L
 
         const val RECEIVER_CHECK_INTERVAL_MS = 15_000L
 
