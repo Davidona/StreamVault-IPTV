@@ -106,7 +106,7 @@ internal fun PlayerViewModel.startStopPlaybackTimerJob(minutes: Int) {
         while (true) {
             val remainingMs = updateSleepTimerState(stopMinutes = minutes).stopRemainingMs
             if (remainingMs <= 0L) {
-                expirePlaybackTimer()
+                expirePlaybackTimer(isStopTimer = true)
                 return@launch
             }
             delay(PlayerViewModel.TIMER_TICK_MS)
@@ -123,7 +123,7 @@ internal fun PlayerViewModel.startIdleStandbyTimerJob(minutes: Int) {
             if (!isLiveUsageScreenActive) notifyUserActivity()
             val remainingMs = updateSleepTimerState(idleMinutes = minutes).idleRemainingMs
             if (remainingMs <= 0L) {
-                expirePlaybackTimer()
+                expirePlaybackTimer(isStopTimer = false)
                 return@launch
             }
             delay(PlayerViewModel.TIMER_TICK_MS)
@@ -147,7 +147,7 @@ internal fun PlayerViewModel.updateSleepTimerState(
     return next
 }
 
-internal fun PlayerViewModel.expirePlaybackTimer() {
+internal fun PlayerViewModel.expirePlaybackTimer(isStopTimer: Boolean) {
     if (sleepTimerExitEmitted) return
     sleepTimerExitEmitted = true
     stopPlaybackTimerJob?.cancel()
@@ -157,6 +157,8 @@ internal fun PlayerViewModel.expirePlaybackTimer() {
     stopPlaybackTimerEndsAtMs = 0L
     idleStandbyTimerEndsAtMs = 0L
     _sleepTimerUiState.value = SleepTimerUiState()
+    // The TV plays on wherever this screen is. The idle timer cannot tell whether someone watches it there.
+    if (isStopTimer && castingFromThisPlayer) playerCastCoordinator.pause()
     val expiry = playbackTimerExpiry(isLiveUsageScreenActive, isAppInForeground)
     if (expiry == PlaybackTimerExpiry.SCREEN_AWAY) {
         // Ran out while the player screen was away: playback is already paused there, and closing
