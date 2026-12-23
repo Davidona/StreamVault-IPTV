@@ -77,7 +77,9 @@ fun LiveHomeDialogsHost(
     scope: CoroutineScope,
     onReorderProviderCategory: ((Category) -> Unit)? = null,
     onReorderCategories: (() -> Unit)? = null,
-    onManageOnPhone: ((Category) -> Unit)? = null
+    onManageOnPhone: ((Category) -> Unit)? = null,
+    hiddenChannelCount: Int = 0,
+    onShowHiddenChannels: () -> Unit = {}
 ) {
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
     val context = LocalContext.current
@@ -184,6 +186,7 @@ fun LiveHomeDialogsHost(
                 hide = stringResource(R.string.category_options_hide),
                 hideFromLiveTv = stringResource(R.string.category_options_hide_from_live_tv),
                 clearRecent = stringResource(R.string.category_options_clear_recent),
+                hiddenChannels = stringResource(R.string.live_quick_filter_hidden_channels, hiddenChannelCount),
                 reorder = stringResource(R.string.home_reorder_channels),
                 useDefaultChannelOrder = stringResource(R.string.live_order_use_default),
                 reorderCategories = stringResource(R.string.live_category_order_title),
@@ -244,6 +247,8 @@ fun LiveHomeDialogsHost(
                 }
             } else null,
             onReorderCategories = onReorderCategories,
+            // Also reachable from here because the Quick filters button can be turned off.
+            onShowHiddenChannels = onShowHiddenChannels.takeIf { hiddenChannelCount > 0 },
             onManageOnPhone = if (!isCategoryLocked && category.id != VirtualCategoryIds.RECENT &&
                 !uiState.isCombinedLiveSource && uiState.provider != null && onManageOnPhone != null &&
                 // Ordering from a second device makes no sense on the phone itself.

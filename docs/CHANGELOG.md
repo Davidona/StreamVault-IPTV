@@ -195,6 +195,7 @@ All notable product changes are recorded in this document.
 - With a combined source, hiding a channel or category, removing or clearing recent channels, locking a category and setting a default category now work.
 - With quality grouping on, a favorite, group member or recent channel is still recognised and can be removed after you switch to another quality.
 - Leaving reorder mode no longer drops the favorite stars and the current programme from the channel list.
+- Hidden channels can now be brought back from a category's options, even when the Quick filters button is turned off.
 
 ## [1.3.0]
 

@@ -51,6 +51,7 @@ data class LiveCategoryOptionsDialogLabels(
     val hide: String,
     val hideFromLiveTv: String,
     val clearRecent: String,
+    val hiddenChannels: String,
     val reorder: String,
     val useDefaultChannelOrder: String,
     val reorderCategories: String,
@@ -80,7 +81,8 @@ fun LiveCategoryOptionsDialog(
     onManageOnPhone: (() -> Unit)? = null,
     onOrganizeM3u: (() -> Unit)? = null,
     onUseDefaultChannelOrder: (() -> Unit)? = null,
-    onReorderCategories: (() -> Unit)? = null
+    onReorderCategories: (() -> Unit)? = null,
+    onShowHiddenChannels: (() -> Unit)? = null
 ) {
     var canInteract by remember { mutableStateOf(false) }
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
@@ -226,6 +228,13 @@ fun LiveCategoryOptionsDialog(
                             LiveCategoryOptionsAction(label = labels.reorderCategories, onClick = {
                                 if (canInteract) { onReorderCategories(); onDismissRequest() }
                             })
+                        }
+
+                        if (onShowHiddenChannels != null) item {
+                            LiveCategoryOptionsAction(
+                                label = labels.hiddenChannels,
+                                onClick = { if (canInteract) { onShowHiddenChannels(); onDismissRequest() } }
+                            )
                         }
 
                         if (onOrganizeM3u != null) item {

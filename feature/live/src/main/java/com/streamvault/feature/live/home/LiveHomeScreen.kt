@@ -338,8 +338,12 @@ fun LiveHomeScreen(
         }
     }
 
+    val hiddenChannelsLiveTv by viewModel.hiddenChannelsLiveTv.collectAsStateWithLifecycle()
+
     LiveHomeDialogsHost(
         uiState = uiState,
+        hiddenChannelCount = hiddenChannelsLiveTv.size,
+        onShowHiddenChannels = { showHiddenChannelsDialog = true },
         viewModel = viewModel,
         showPinDialog = showPinDialog,
         pinError = pinError,
@@ -403,8 +407,6 @@ fun LiveHomeScreen(
             onDismiss = { showHiddenCategoriesDialog = false }
         )
     }
-
-    val hiddenChannelsLiveTv by viewModel.hiddenChannelsLiveTv.collectAsStateWithLifecycle()
 
     if (showQuickFiltersDialog) {
         val activeCategoryFilter = uiState.activeCategoryFilter
@@ -847,6 +849,7 @@ fun LiveHomeScreen(
                     uiState.showDialog,
                     showPinDialog,
                     showAddQuickFilterDialog,
+                    showHiddenChannelsDialog,
                     uiState.showDeleteGroupDialog,
                     uiState.selectedCategoryForOptions,
                     uiState.showRenameGroupDialog,
@@ -858,6 +861,7 @@ fun LiveHomeScreen(
                         !uiState.showDialog &&
                         !showPinDialog &&
                         !showAddQuickFilterDialog &&
+                        !showHiddenChannelsDialog &&
                         !uiState.showDeleteGroupDialog &&
                         !uiState.showRenameGroupDialog &&
                         !showSplitManagerDialog &&
