@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Autentificarea a reușit, dar sincronizarea inițială a eșuat la încărcarea listei de canale</string>
     <string name="setup_error_login_sync_jellyfin">Autentificarea a reușit, dar sincronizarea inițială a eșuat la încărcarea bibliotecii Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Lista de redare a fost salvată, dar sincronizarea inițială a eșuat la încărcarea conținutului</string>
+    <string name="setup_error_m3u_link_is_stream">Acest link este un singur flux video, nu o listă de redare. Adăugați-l cu „Flux unic”.</string>
     <string name="setup_error_tls_untrusted">Conexiunea securizată a eșuat - certificatul TLS al serverului nu este de încredere pe acest dispozitiv</string>
     <string name="setup_error_login_failed">Autentificarea a eșuat - verificați datele de autentificare și adresa URL a serverului</string>
     <string name="setup_error_server_busy">Serverul este ocupat temporar - încercați din nou sincronizarea peste puțin timp</string>

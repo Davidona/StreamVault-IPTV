@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">El inicio de sesión se realizó, pero la sincronización inicial falló al cargar la lista de canales</string>
     <string name="setup_error_login_sync_jellyfin">El inicio de sesión se realizó, pero la sincronización inicial falló al cargar la biblioteca de Jellyfin</string>
     <string name="setup_error_playlist_sync_content">La lista de reproducción se guardó, pero la sincronización inicial falló al cargar el contenido</string>
+    <string name="setup_error_m3u_link_is_stream">Este enlace es una sola transmisión de vídeo, no una lista de reproducción. Añádelo con «Transmisión única».</string>
     <string name="setup_error_tls_untrusted">Falló la conexión segura: el certificado TLS del servidor no es de confianza en este dispositivo</string>
     <string name="setup_error_login_failed">Error al iniciar sesión: comprueba tus credenciales y la URL del servidor</string>
     <string name="setup_error_server_busy">El servidor está ocupado temporalmente: vuelve a intentar la sincronización en un momento</string>

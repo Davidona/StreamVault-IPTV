@@ -133,6 +133,7 @@
     <string name="setup_error_login_sync_channels">登入成功，但載入頻道清單時初始同步失敗</string>
     <string name="setup_error_login_sync_jellyfin">登入成功，但載入 Jellyfin 媒體庫時初始同步失敗</string>
     <string name="setup_error_playlist_sync_content">播放清單已儲存，但載入內容時初始同步失敗</string>
+    <string name="setup_error_m3u_link_is_stream">此連結是單一影片串流，而非播放清單。請改用「單一串流」新增。</string>
     <string name="setup_error_tls_untrusted">安全連線失敗 - 此裝置不信任伺服器的 TLS 憑證</string>
     <string name="setup_error_login_failed">登入失敗 - 請檢查您的憑證和伺服器 URL</string>
     <string name="setup_error_server_busy">伺服器暫時忙碌 - 請稍後再試同步</string>

@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Logowanie się powiodło, ale początkowa synchronizacja nie powiodła się podczas ładowania listy kanałów</string>
     <string name="setup_error_login_sync_jellyfin">Logowanie się powiodło, ale początkowa synchronizacja nie powiodła się podczas ładowania biblioteki Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Playlista została zapisana, ale początkowa synchronizacja nie powiodła się podczas ładowania treści</string>
+    <string name="setup_error_m3u_link_is_stream">Ten link to pojedynczy strumień wideo, a nie playlista. Dodaj go przez „Pojedynczy strumień”.</string>
     <string name="setup_error_tls_untrusted">Nie udało się nawiązać bezpiecznego połączenia - certyfikat TLS serwera nie jest zaufany na tym urządzeniu</string>
     <string name="setup_error_login_failed">Logowanie nie powiodło się - sprawdź dane logowania i adres URL serwera</string>
     <string name="setup_error_server_busy">Serwer jest chwilowo zajęty - spróbuj ponownie zsynchronizować za chwilę</string>

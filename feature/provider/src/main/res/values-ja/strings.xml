@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">ログインに成功しましたが、チャンネル一覧の読み込み中に初回同期に失敗しました</string>
     <string name="setup_error_login_sync_jellyfin">ログインに成功しましたが、Jellyfinライブラリの読み込み中に初回同期に失敗しました</string>
     <string name="setup_error_playlist_sync_content">プレイリストは保存されましたが、コンテンツの読み込み中に初回同期に失敗しました</string>
+    <string name="setup_error_m3u_link_is_stream">このリンクはプレイリストではなく単一の動画ストリームです。「単一ストリーム」から追加してください。</string>
     <string name="setup_error_tls_untrusted">セキュア接続に失敗しました - サーバーのTLS証明書はこのデバイスで信頼されていません</string>
     <string name="setup_error_login_failed">ログインに失敗しました - 認証情報とサーバーURLを確認してください</string>
     <string name="setup_error_server_busy">サーバーが一時的に混み合っています - しばらくしてからもう一度同期してください</string>

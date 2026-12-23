@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Prijava je uspjela, ali početna sinkronizacija nije uspjela pri učitavanju popisa kanala</string>
     <string name="setup_error_login_sync_jellyfin">Prijava je uspjela, ali početna sinkronizacija nije uspjela pri učitavanju Jellyfin biblioteke</string>
     <string name="setup_error_playlist_sync_content">Popis za reprodukciju je spremljen, ali početna sinkronizacija nije uspjela pri učitavanju sadržaja</string>
+    <string name="setup_error_m3u_link_is_stream">Ova poveznica je jedan videostream, a ne popis za reprodukciju. Dodajte je putem „Pojedinačni stream“.</string>
     <string name="setup_error_tls_untrusted">Sigurna veza nije uspjela - TLS certifikat poslužitelja nije pouzdan na ovom uređaju</string>
     <string name="setup_error_login_failed">Prijava nije uspjela - provjerite svoje vjerodajnice i URL poslužitelja</string>
     <string name="setup_error_server_busy">Poslužitelj je privremeno zauzet - pokušajte ponovno sinkronizirati za trenutak</string>

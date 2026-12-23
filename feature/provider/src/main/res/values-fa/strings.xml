@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">ورود موفق بود، اما همگام‌سازی اولیه هنگام بارگذاری فهرست کانال‌ها ناموفق بود</string>
     <string name="setup_error_login_sync_jellyfin">ورود موفق بود، اما همگام‌سازی اولیه هنگام بارگذاری کتابخانه Jellyfin ناموفق بود</string>
     <string name="setup_error_playlist_sync_content">فهرست پخش ذخیره شد، اما همگام‌سازی اولیه هنگام بارگذاری محتوا ناموفق بود</string>
+    <string name="setup_error_m3u_link_is_stream">این پیوند یک پخش ویدئوی تکی است، نه فهرست پخش. آن را از «پخش تکی» اضافه کنید.</string>
     <string name="setup_error_tls_untrusted">اتصال امن ناموفق بود - گواهی TLS سرور در این دستگاه قابل اعتماد نیست</string>
     <string name="setup_error_login_failed">ورود ناموفق بود - لطفاً اطلاعات ورود و نشانی سرور را بررسی کنید</string>
     <string name="setup_error_server_busy">سرور موقتاً مشغول است - کمی بعد دوباره همگام‌سازی را امتحان کنید</string>

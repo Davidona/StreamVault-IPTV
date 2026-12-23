@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">A bejelentkezés sikerült, de a kezdeti szinkronizálás meghiúsult a csatornalista betöltésekor</string>
     <string name="setup_error_login_sync_jellyfin">A bejelentkezés sikerült, de a kezdeti szinkronizálás meghiúsult a Jellyfin-könyvtár betöltésekor</string>
     <string name="setup_error_playlist_sync_content">A lejátszási lista mentve lett, de a kezdeti szinkronizálás meghiúsult a tartalom betöltésekor</string>
+    <string name="setup_error_m3u_link_is_stream">Ez a hivatkozás egyetlen videóstream, nem lejátszási lista. Adja hozzá az „Egyedi stream” lehetőséggel.</string>
     <string name="setup_error_tls_untrusted">A biztonságos kapcsolat sikertelen - a kiszolgáló TLS-tanúsítványa nem megbízható ezen az eszközön</string>
     <string name="setup_error_login_failed">A bejelentkezés sikertelen - ellenőrizze a hitelesítő adatokat és a kiszolgáló URL-jét</string>
     <string name="setup_error_server_busy">A kiszolgáló átmenetileg foglalt - próbálja újra a szinkronizálást egy pillanat múlva</string>

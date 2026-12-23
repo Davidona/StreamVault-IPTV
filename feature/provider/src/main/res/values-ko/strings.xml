@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">로그인에는 성공했지만 채널 목록을 불러오는 중 초기 동기화에 실패했습니다</string>
     <string name="setup_error_login_sync_jellyfin">로그인에는 성공했지만 Jellyfin 라이브러리를 불러오는 중 초기 동기화에 실패했습니다</string>
     <string name="setup_error_playlist_sync_content">재생목록은 저장되었지만 콘텐츠를 불러오는 중 초기 동기화에 실패했습니다</string>
+    <string name="setup_error_m3u_link_is_stream">이 링크는 재생목록이 아니라 단일 동영상 스트림입니다. ‘단일 스트림’으로 추가하세요.</string>
     <string name="setup_error_tls_untrusted">보안 연결에 실패했습니다 - 서버의 TLS 인증서를 이 기기에서 신뢰할 수 없습니다</string>
     <string name="setup_error_login_failed">로그인에 실패했습니다 - 자격 증명과 서버 URL을 확인하세요</string>
     <string name="setup_error_server_busy">서버가 일시적으로 사용 중입니다 - 잠시 후 다시 동기화해 보세요</string>

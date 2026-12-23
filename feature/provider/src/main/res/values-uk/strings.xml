@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Вхід виконано, але початкова синхронізація не вдалася під час завантаження списку каналів</string>
     <string name="setup_error_login_sync_jellyfin">Вхід виконано, але початкова синхронізація не вдалася під час завантаження бібліотеки Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плейлист збережено, але початкова синхронізація не вдалася під час завантаження вмісту</string>
+    <string name="setup_error_m3u_link_is_stream">Це посилання — один відеопотік, а не плейлист. Додайте його через «Один потік».</string>
     <string name="setup_error_tls_untrusted">Не вдалося встановити безпечне з\'єднання - TLS-сертифікат сервера не є довіреним на цьому пристрої</string>
     <string name="setup_error_login_failed">Не вдалося увійти - перевірте облікові дані та URL-адресу сервера</string>
     <string name="setup_error_server_busy">Сервер тимчасово зайнятий - спробуйте синхронізувати ще раз за мить</string>

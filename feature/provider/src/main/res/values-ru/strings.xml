@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Вход выполнен, но первичная синхронизация не удалась при загрузке списка каналов</string>
     <string name="setup_error_login_sync_jellyfin">Вход выполнен, но первичная синхронизация не удалась при загрузке медиатеки Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плейлист сохранён, но первичная синхронизация не удалась при загрузке контента</string>
+    <string name="setup_error_m3u_link_is_stream">Эта ссылка — один видеопоток, а не плейлист. Добавьте её через «Один поток».</string>
     <string name="setup_error_tls_untrusted">Не удалось установить защищённое соединение - TLS-сертификат сервера не является доверенным на этом устройстве</string>
     <string name="setup_error_login_failed">Не удалось войти - проверьте учётные данные и URL сервера</string>
     <string name="setup_error_server_busy">Сервер временно занят - повторите синхронизацию через минуту</string>

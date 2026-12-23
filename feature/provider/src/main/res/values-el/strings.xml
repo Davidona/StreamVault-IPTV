@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Η σύνδεση πέτυχε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση της λίστας καναλιών</string>
     <string name="setup_error_login_sync_jellyfin">Η σύνδεση πέτυχε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση της βιβλιοθήκης Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Η λίστα αναπαραγωγής αποθηκεύτηκε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση του περιεχομένου</string>
+    <string name="setup_error_m3u_link_is_stream">Αυτός ο σύνδεσμος είναι μια μεμονωμένη ροή βίντεο και όχι λίστα αναπαραγωγής. Προσθέστε τον με τη «Μεμονωμένη ροή».</string>
     <string name="setup_error_tls_untrusted">Η ασφαλής σύνδεση απέτυχε - το πιστοποιητικό TLS του διακομιστή δεν είναι αξιόπιστο σε αυτήν τη συσκευή</string>
     <string name="setup_error_login_failed">Η σύνδεση απέτυχε - ελέγξτε τα διαπιστευτήρια και τη διεύθυνση URL του διακομιστή</string>
     <string name="setup_error_server_busy">Ο διακομιστής είναι προσωρινά απασχολημένος - δοκιμάστε ξανά τον συγχρονισμό σε λίγο</string>

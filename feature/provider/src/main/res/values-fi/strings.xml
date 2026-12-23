@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Kirjautuminen onnistui, mutta ensimmäinen synkronointi epäonnistui kanavaluettelon latauksessa</string>
     <string name="setup_error_login_sync_jellyfin">Kirjautuminen onnistui, mutta ensimmäinen synkronointi epäonnistui Jellyfin-kirjaston latauksessa</string>
     <string name="setup_error_playlist_sync_content">Soittolista tallennettiin, mutta ensimmäinen synkronointi epäonnistui sisällön latauksessa</string>
+    <string name="setup_error_m3u_link_is_stream">Tämä linkki on yksittäinen videostriimi, ei soittolista. Lisää se toiminnolla ”Yksittäinen striimi”.</string>
     <string name="setup_error_tls_untrusted">Suojattu yhteys epäonnistui - palvelimen TLS-varmenteeseen ei luoteta tällä laitteella</string>
     <string name="setup_error_login_failed">Kirjautuminen epäonnistui - tarkista tunnistetiedot ja palvelimen URL-osoite</string>
     <string name="setup_error_server_busy">Palvelin on tilapäisesti kiireinen - yritä synkronoida uudelleen hetken kuluttua</string>

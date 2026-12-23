@@ -133,6 +133,7 @@
     <string name="setup_error_login_sync_channels">Login succeeded, but the initial sync failed while loading the channel list</string>
     <string name="setup_error_login_sync_jellyfin">Login succeeded, but the initial sync failed while loading the Jellyfin library</string>
     <string name="setup_error_playlist_sync_content">Playlist saved, but the initial sync failed while loading the content</string>
+    <string name="setup_error_m3u_link_is_stream">This link is a single video stream, not a playlist. Add it with Single stream instead.</string>
     <string name="setup_error_tls_untrusted">Secure connection failed - the server\'s TLS certificate is not trusted on this device</string>
     <string name="setup_error_login_failed">Login failed - please check your credentials and server URL</string>
     <string name="setup_error_server_busy">Server is temporarily busy - try syncing again in a moment</string>

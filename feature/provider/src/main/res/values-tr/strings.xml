@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Giriş başarılı oldu ancak kanal listesi yüklenirken ilk senkronizasyon başarısız oldu</string>
     <string name="setup_error_login_sync_jellyfin">Giriş başarılı oldu ancak Jellyfin kitaplığı yüklenirken ilk senkronizasyon başarısız oldu</string>
     <string name="setup_error_playlist_sync_content">Oynatma listesi kaydedildi ancak içerik yüklenirken ilk senkronizasyon başarısız oldu</string>
+    <string name="setup_error_m3u_link_is_stream">Bu bağlantı bir oynatma listesi değil, tek bir video yayını. Bunun yerine “Tek yayın” ile ekleyin.</string>
     <string name="setup_error_tls_untrusted">Güvenli bağlantı başarısız oldu - sunucunun TLS sertifikası bu cihazda güvenilir değil</string>
     <string name="setup_error_login_failed">Giriş başarısız oldu - lütfen kimlik bilgilerinizi ve sunucu URL\'sini kontrol edin</string>
     <string name="setup_error_server_busy">Sunucu geçici olarak meşgul - birazdan tekrar senkronize etmeyi deneyin</string>

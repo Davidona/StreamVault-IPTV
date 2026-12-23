@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">लॉगिन सफल रहा, लेकिन चैनल सूची लोड करते समय शुरुआती सिंक विफल रहा</string>
     <string name="setup_error_login_sync_jellyfin">लॉगिन सफल रहा, लेकिन Jellyfin लाइब्रेरी लोड करते समय शुरुआती सिंक विफल रहा</string>
     <string name="setup_error_playlist_sync_content">प्लेलिस्ट सहेज ली गई, लेकिन सामग्री लोड करते समय शुरुआती सिंक विफल रहा</string>
+    <string name="setup_error_m3u_link_is_stream">यह लिंक एक अकेली वीडियो स्ट्रीम है, प्लेलिस्ट नहीं। इसे “एकल स्ट्रीम” से जोड़ें।</string>
     <string name="setup_error_tls_untrusted">सुरक्षित कनेक्शन विफल रहा - सर्वर का TLS प्रमाणपत्र इस डिवाइस पर विश्वसनीय नहीं है</string>
     <string name="setup_error_login_failed">लॉगिन विफल रहा - कृपया अपने क्रेडेंशियल और सर्वर URL जांचें</string>
     <string name="setup_error_server_busy">सर्वर अस्थायी रूप से व्यस्त है - कुछ देर बाद फिर से सिंक करने का प्रयास करें</string>

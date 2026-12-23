@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Accesso riuscito, ma la sincronizzazione iniziale non è riuscita durante il caricamento dell\'elenco dei canali</string>
     <string name="setup_error_login_sync_jellyfin">Accesso riuscito, ma la sincronizzazione iniziale non è riuscita durante il caricamento della libreria Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Playlist salvata, ma la sincronizzazione iniziale non è riuscita durante il caricamento dei contenuti</string>
+    <string name="setup_error_m3u_link_is_stream">Questo link è un singolo stream video, non una playlist. Aggiungilo con «Stream singolo».</string>
     <string name="setup_error_tls_untrusted">Connessione sicura non riuscita: il certificato TLS del server non è attendibile su questo dispositivo</string>
     <string name="setup_error_login_failed">Accesso non riuscito: controlla le credenziali e l\'URL del server</string>
     <string name="setup_error_server_busy">Il server è temporaneamente occupato: riprova a sincronizzare tra un momento</string>

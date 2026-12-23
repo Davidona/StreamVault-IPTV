@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Přihlášení proběhlo, ale úvodní synchronizace selhala při načítání seznamu kanálů</string>
     <string name="setup_error_login_sync_jellyfin">Přihlášení proběhlo, ale úvodní synchronizace selhala při načítání knihovny Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Playlist byl uložen, ale úvodní synchronizace selhala při načítání obsahu</string>
+    <string name="setup_error_m3u_link_is_stream">Tento odkaz je jeden videostream, ne playlist. Přidejte ho přes „Jednotlivý stream“.</string>
     <string name="setup_error_tls_untrusted">Zabezpečené připojení selhalo - certifikát TLS serveru není na tomto zařízení důvěryhodný</string>
     <string name="setup_error_login_failed">Přihlášení selhalo - zkontrolujte své přihlašovací údaje a adresu URL serveru</string>
     <string name="setup_error_server_busy">Server je dočasně vytížený - zkuste synchronizaci za chvíli zopakovat</string>

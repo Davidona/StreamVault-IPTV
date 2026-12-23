@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Innloggingen lyktes, men den første synkroniseringen mislyktes under lasting av kanallisten</string>
     <string name="setup_error_login_sync_jellyfin">Innloggingen lyktes, men den første synkroniseringen mislyktes under lasting av Jellyfin-biblioteket</string>
     <string name="setup_error_playlist_sync_content">Spillelisten er lagret, men den første synkroniseringen mislyktes under lasting av innholdet</string>
+    <string name="setup_error_m3u_link_is_stream">Denne lenken er én enkelt videostrøm, ikke en spilleliste. Legg den til med «Enkelt strøm» i stedet.</string>
     <string name="setup_error_tls_untrusted">Sikker tilkobling mislyktes - serverens TLS-sertifikat er ikke klarert på denne enheten</string>
     <string name="setup_error_login_failed">Innloggingen mislyktes - kontroller påloggingsinformasjonen og server-URL-en</string>
     <string name="setup_error_server_busy">Serveren er midlertidig opptatt - prøv å synkronisere igjen om litt</string>

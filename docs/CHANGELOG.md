@@ -341,6 +341,7 @@ All notable product changes are recorded in this document.
 - The Live TV channel search now works with a single Chinese, Japanese or Korean character.
 - A new playlist that failed to load no longer leaves a broken provider in your list.
 - A playlist link with an empty option after "|" now plays, keeping its other options.
+- Adding a stream link as an M3U playlist no longer creates channels out of video segments; the app now tells you to use Single stream.
 
 ## [1.3.0]
 

@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">เข้าสู่ระบบสำเร็จ แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดรายการช่อง</string>
     <string name="setup_error_login_sync_jellyfin">เข้าสู่ระบบสำเร็จ แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดคลัง Jellyfin</string>
     <string name="setup_error_playlist_sync_content">บันทึกเพลย์ลิสต์แล้ว แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดเนื้อหา</string>
+    <string name="setup_error_m3u_link_is_stream">ลิงก์นี้เป็นสตรีมวิดีโอเดี่ยว ไม่ใช่เพลย์ลิสต์ ให้เพิ่มผ่าน “สตรีมเดี่ยว” แทน</string>
     <string name="setup_error_tls_untrusted">การเชื่อมต่อที่ปลอดภัยล้มเหลว - ใบรับรอง TLS ของเซิร์ฟเวอร์ไม่เป็นที่เชื่อถือบนอุปกรณ์นี้</string>
     <string name="setup_error_login_failed">เข้าสู่ระบบล้มเหลว - โปรดตรวจสอบข้อมูลรับรองและ URL ของเซิร์ฟเวอร์</string>
     <string name="setup_error_server_busy">เซิร์ฟเวอร์ไม่ว่างชั่วคราว - ลองซิงค์อีกครั้งในอีกสักครู่</string>

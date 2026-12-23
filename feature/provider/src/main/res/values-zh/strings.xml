@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">登录成功，但加载频道列表时初始同步失败</string>
     <string name="setup_error_login_sync_jellyfin">登录成功，但加载 Jellyfin 媒体库时初始同步失败</string>
     <string name="setup_error_playlist_sync_content">播放列表已保存，但加载内容时初始同步失败</string>
+    <string name="setup_error_m3u_link_is_stream">此链接是单个视频流，而不是播放列表。请改用“单个流”添加。</string>
     <string name="setup_error_tls_untrusted">安全连接失败 - 此设备不信任服务器的 TLS 证书</string>
     <string name="setup_error_login_failed">登录失败 - 请检查您的凭据和服务器 URL</string>
     <string name="setup_error_server_busy">服务器暂时繁忙 - 请稍后再试同步</string>

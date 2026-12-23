@@ -1,6 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.provider.ProviderInputError
 import com.streamvault.domain.provider.ProviderInputField
 import com.streamvault.domain.provider.ProviderInputIssue
@@ -33,6 +34,20 @@ class ProviderSetupErrorMessagesCoverageTest {
 
         assertThat(ProviderSetupErrorMessages.xtream(context, result))
             .isEqualTo(fakeString(R.string.setup_error_login_sync_playlist))
+    }
+
+    @Test
+    fun `an M3U link that is a stream is named even behind the saved provider wrapper`() {
+        val cause = ProviderSetupDetailException(
+            ProviderSetupDetail.INITIAL_SYNC_FAILED,
+            "sync failed",
+            ProviderSetupDetailException(ProviderSetupDetail.M3U_LINK_IS_STREAM, "stream")
+        )
+
+        assertThat(ProviderSetupErrorMessages.m3u(context, error("sync failed", cause)))
+            .isEqualTo(fakeString(R.string.setup_error_m3u_link_is_stream))
+        assertThat(ProviderSetupErrorMessages.syncFailure(context, cause, ProviderType.M3U))
+            .isEqualTo(fakeString(R.string.setup_error_m3u_link_is_stream))
     }
 
     @Test

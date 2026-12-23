@@ -1,5 +1,7 @@
 package com.streamvault.data.parser
 
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailCarrier
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.util.ChannelNormalizer
@@ -179,6 +181,7 @@ class M3uParser {
         // compiler cannot allow coroutine suspension inside it. A for-loop over the same
         // sequence is fully coroutine-compatible and preserves the one-line-at-a-time
         // memory profile.
+        var sawExtinf = false
         source.use {
             for (rawLine in source.lines) {
                 val line = sanitizeLine(rawLine)
@@ -204,7 +207,11 @@ class M3uParser {
                         header = parseHeader(line).keepingGuideUrls(header)
                         onHeader(header)
                     }
+                    // HLS tags ahead of the first entry: these are segments or variants, not channels.
+                    !sawExtinf && HLS_MANIFEST_TAGS.any { line.startsWith(it, ignoreCase = true) } ->
+                        throw M3uLinkIsStreamException()
                     line.startsWith("#EXTINF", ignoreCase = true) -> {
+                        sawExtinf = true
                         if (pendingExtinf != null) {
                             onInvalidEntry()
                         }
@@ -944,6 +951,7 @@ class M3uParser {
     }
 
     companion object {
+        private val HLS_MANIFEST_TAGS = listOf("#EXT-X-TARGETDURATION", "#EXT-X-STREAM-INF")
         private const val EXT_GRP_TAG = "#EXTGRP"
         private const val MAX_PRE_DIRECTIVES = 64
         private val CATCH_UP_OFF_VALUES = setOf("none", "disabled", "off", "false", "0")
@@ -990,4 +998,12 @@ class M3uParser {
             "genre"
         )
     }
+}
+
+/** Thrown for an HLS manifest given where a channel list is expected. */
+class M3uLinkIsStreamException :
+    IllegalStateException("This link is a single stream, not a playlist"),
+    ProviderSetupDetailCarrier {
+    override val detail: ProviderSetupDetail
+        get() = ProviderSetupDetail.M3U_LINK_IS_STREAM
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.provider.HttpStatusFailure
 import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailCarrier
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.provider.findProviderInputError
@@ -72,7 +73,9 @@ internal object ProviderSetupErrorMessages {
     }
 
     fun m3u(context: Context, result: ValidateAndAddProviderResult.Error): String =
-        if (result.exception.findProviderInputError() == null &&
+        if (result.exception.isStreamInsteadOfPlaylist()) {
+            context.getString(R.string.setup_error_m3u_link_is_stream)
+        } else if (result.exception.findProviderInputError() == null &&
             result.exception.findProviderSetupDetail() == ProviderSetupDetail.INITIAL_SYNC_FAILED
         ) {
             context.getString(R.string.setup_error_playlist_sync_content)
@@ -183,6 +186,8 @@ internal object ProviderSetupErrorMessages {
         return when {
             input != null -> ProviderInputMessages.format(context, input)
 
+            failure.isStreamInsteadOfPlaylist() -> context.getString(R.string.setup_error_m3u_link_is_stream)
+
             providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
                 context.getString(R.string.setup_error_credentials_unreadable)
 
@@ -233,6 +238,12 @@ internal object ProviderSetupErrorMessages {
             .firstNotNullOfOrNull { throwable ->
                 (throwable as? ProviderSetupFailure)?.let { FailureMatch(throwable, it) }
             }
+
+    /** Looks through the whole chain: a saved-provider wrapper carries its own detail on top. */
+    private fun Throwable?.isStreamInsteadOfPlaylist(): Boolean =
+        generateSequence(this) { it.cause }.any {
+            (it as? ProviderSetupDetailCarrier)?.detail == ProviderSetupDetail.M3U_LINK_IS_STREAM
+        }
 
     private inline fun <reified T : Throwable> Throwable?.hasCause(): Boolean =
         generateSequence(this) { it.cause }.filterIsInstance<T>().any()

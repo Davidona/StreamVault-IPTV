@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Inloggningen lyckades, men den första synkroniseringen misslyckades vid inläsning av kanallistan</string>
     <string name="setup_error_login_sync_jellyfin">Inloggningen lyckades, men den första synkroniseringen misslyckades vid inläsning av Jellyfin-biblioteket</string>
     <string name="setup_error_playlist_sync_content">Spellistan har sparats, men den första synkroniseringen misslyckades vid inläsning av innehållet</string>
+    <string name="setup_error_m3u_link_is_stream">Den här länken är en enda videoström, inte en spellista. Lägg till den med ”Enskild stream” i stället.</string>
     <string name="setup_error_tls_untrusted">Den säkra anslutningen misslyckades - serverns TLS-certifikat är inte betrott på den här enheten</string>
     <string name="setup_error_login_failed">Inloggningen misslyckades - kontrollera dina inloggningsuppgifter och server-URL:en</string>
     <string name="setup_error_server_busy">Servern är tillfälligt upptagen - försök synkronisera igen om en stund</string>

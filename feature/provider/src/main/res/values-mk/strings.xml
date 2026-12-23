@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Најавата успеа, но почетното синхронизирање не успеа при вчитувањето на листата со канали</string>
     <string name="setup_error_login_sync_jellyfin">Најавата успеа, но почетното синхронизирање не успеа при вчитувањето на библиотеката на Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плејлистата е зачувана, но почетното синхронизирање не успеа при вчитувањето на содржината</string>
+    <string name="setup_error_m3u_link_is_stream">Овој линк е единечен видео стрим, а не плејлиста. Додајте го преку „Единечен стрим“.</string>
     <string name="setup_error_tls_untrusted">Безбедното поврзување не успеа - TLS сертификатот на серверот не е доверлив на овој уред</string>
     <string name="setup_error_login_failed">Најавата не успеа - проверете ги вашите податоци за најава и URL-адресата на серверот</string>
     <string name="setup_error_server_busy">Серверот е привремено зафатен - обидете се повторно да синхронизирате по малку</string>

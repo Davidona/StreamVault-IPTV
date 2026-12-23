@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Matagumpay ang pag-login, ngunit nabigo ang unang pag-sync habang nilo-load ang listahan ng channel</string>
     <string name="setup_error_login_sync_jellyfin">Matagumpay ang pag-login, ngunit nabigo ang unang pag-sync habang nilo-load ang Jellyfin library</string>
     <string name="setup_error_playlist_sync_content">Na-save ang playlist, ngunit nabigo ang unang pag-sync habang nilo-load ang nilalaman</string>
+    <string name="setup_error_m3u_link_is_stream">Iisang video stream ang link na ito, hindi playlist. Idagdag ito gamit ang \"Iisang stream\".</string>
     <string name="setup_error_tls_untrusted">Nabigo ang secure na koneksyon - hindi pinagkakatiwalaan sa device na ito ang TLS certificate ng server</string>
     <string name="setup_error_login_failed">Nabigo ang pag-login - pakisuri ang iyong mga kredensyal at ang URL ng server</string>
     <string name="setup_error_server_busy">Pansamantalang abala ang server - subukang mag-sync muli pagkalipas ng ilang sandali</string>

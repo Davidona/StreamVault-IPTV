@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">ההתחברות הצליחה, אך הסנכרון הראשוני נכשל בעת טעינת רשימת הערוצים</string>
     <string name="setup_error_login_sync_jellyfin">ההתחברות הצליחה, אך הסנכרון הראשוני נכשל בעת טעינת ספריית Jellyfin</string>
     <string name="setup_error_playlist_sync_content">רשימת ההשמעה נשמרה, אך הסנכרון הראשוני נכשל בעת טעינת התוכן</string>
+    <string name="setup_error_m3u_link_is_stream">הקישור הזה הוא שידור וידאו יחיד ולא רשימת השמעה. הוסיפו אותו דרך „שידור יחיד”.</string>
     <string name="setup_error_tls_untrusted">החיבור המאובטח נכשל - אישור ה-TLS של השרת אינו מהימן במכשיר זה</string>
     <string name="setup_error_login_failed">ההתחברות נכשלה - בדקו את פרטי הכניסה ואת כתובת ה-URL של השרת</string>
     <string name="setup_error_server_busy">השרת עסוק זמנית - נסו לסנכרן שוב בעוד רגע</string>

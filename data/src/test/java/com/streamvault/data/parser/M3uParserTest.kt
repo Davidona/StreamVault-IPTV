@@ -141,6 +141,26 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parseStreaming_refusesHlsMediaAndMasterPlaylists`() {
+        val manifests = listOf(
+            "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.0,\nseg1.ts\n",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nlow/index.m3u8\n"
+        )
+
+        manifests.forEach { manifest ->
+            var entries = 0
+            val failure = runCatching {
+                runBlocking {
+                    M3uParser().parseStreaming(manifest.byteInputStream(), onEntry = { entries++ })
+                }
+            }.exceptionOrNull()
+
+            assertThat(failure).isInstanceOf(M3uLinkIsStreamException::class.java)
+            assertThat(entries).isEqualTo(0)
+        }
+    }
+
+    @Test
     fun `parse_pipeHeadersOnStreamUrl_skipsAnEmptyOption`() {
         val m3u = """
             #EXTM3U

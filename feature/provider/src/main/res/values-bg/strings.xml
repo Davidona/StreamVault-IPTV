@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Влизането е успешно, но първоначалното синхронизиране не успя при зареждането на списъка с канали</string>
     <string name="setup_error_login_sync_jellyfin">Влизането е успешно, но първоначалното синхронизиране не успя при зареждането на библиотеката на Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плейлистата е запазена, но първоначалното синхронизиране не успя при зареждането на съдържанието</string>
+    <string name="setup_error_m3u_link_is_stream">Тази връзка е единичен видео стрийм, а не плейлиста. Добавете я чрез „Единичен стрийм“.</string>
     <string name="setup_error_tls_untrusted">Неуспешна защитена връзка - TLS сертификатът на сървъра не е доверен на това устройство</string>
     <string name="setup_error_login_failed">Неуспешно влизане - проверете данните за вход и URL адреса на сървъра</string>
     <string name="setup_error_server_busy">Сървърът е временно зает - опитайте да синхронизирате отново след малко</string>

@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">Prihlásenie bolo úspešné, ale úvodná synchronizácia zlyhala pri načítaní zoznamu kanálov</string>
     <string name="setup_error_login_sync_jellyfin">Prihlásenie bolo úspešné, ale úvodná synchronizácia zlyhala pri načítaní knižnice Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Zoznam skladieb bol uložený, ale úvodná synchronizácia zlyhala pri načítaní obsahu</string>
+    <string name="setup_error_m3u_link_is_stream">Tento odkaz je jeden videostream, nie zoznam skladieb. Pridajte ho cez „Jednotlivý stream“.</string>
     <string name="setup_error_tls_untrusted">Zabezpečené pripojenie zlyhalo - certifikát TLS servera nie je na tomto zariadení dôveryhodný</string>
     <string name="setup_error_login_failed">Prihlásenie zlyhalo - skontrolujte prihlasovacie údaje a adresu URL servera</string>
     <string name="setup_error_server_busy">Server je dočasne vyťažený - skúste synchronizáciu o chvíľu zopakovať</string>

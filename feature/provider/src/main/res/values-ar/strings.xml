@@ -134,6 +134,7 @@
     <string name="setup_error_login_sync_channels">نجح تسجيل الدخول، لكن فشلت المزامنة الأولية أثناء تحميل قائمة القنوات</string>
     <string name="setup_error_login_sync_jellyfin">نجح تسجيل الدخول، لكن فشلت المزامنة الأولية أثناء تحميل مكتبة Jellyfin</string>
     <string name="setup_error_playlist_sync_content">تم حفظ قائمة التشغيل، لكن فشلت المزامنة الأولية أثناء تحميل المحتوى</string>
+    <string name="setup_error_m3u_link_is_stream">هذا الرابط بث فيديو واحد وليس قائمة تشغيل. أضِفه عبر «بث واحد» بدلاً من ذلك.</string>
     <string name="setup_error_tls_untrusted">فشل الاتصال الآمن - شهادة TLS الخاصة بالخادم غير موثوقة على هذا الجهاز</string>
     <string name="setup_error_login_failed">فشل تسجيل الدخول - يرجى التحقق من بيانات الاعتماد وعنوان URL للخادم</string>
     <string name="setup_error_server_busy">الخادم مشغول مؤقتًا - حاول المزامنة مرة أخرى بعد قليل</string>
