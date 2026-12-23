@@ -44,6 +44,10 @@ internal class HlsSniffMemory(private val maxEntries: Int = 64) {
         return if (hintedMediaId != null) StreamType.HLS else declaredStreamType
     }
 
+    /** The type to prepare a source with again within its session: one that played as HLS stays HLS. */
+    fun knownStreamType(mediaId: String, declaredStreamType: StreamType): StreamType =
+        if (declaredStreamType == StreamType.UNKNOWN && mediaId in knownHls) StreamType.HLS else declaredStreamType
+
     fun hasRetried(mediaId: String): Boolean = retriedMediaId == mediaId
 
     fun onRetriedAsHls(mediaId: String) {

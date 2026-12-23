@@ -65,6 +65,18 @@ class HlsSniffMemoryTest {
         assertThat(memory.renewedStreamType(StreamType.HLS, StreamType.UNKNOWN)).isEqualTo(StreamType.UNKNOWN)
     }
 
+    @Test
+    fun `preparing again within a session keeps a source that played as hls`() {
+        memory.beginSession("a", StreamType.UNKNOWN)
+        assertThat(memory.knownStreamType("a", StreamType.UNKNOWN)).isEqualTo(StreamType.UNKNOWN)
+
+        memory.onRetriedAsHls("a")
+        memory.onReady("a", StreamType.HLS)
+
+        assertThat(memory.knownStreamType("a", StreamType.UNKNOWN)).isEqualTo(StreamType.HLS)
+        assertThat(memory.knownStreamType("a", StreamType.MPEG_TS)).isEqualTo(StreamType.MPEG_TS)
+    }
+
     private fun play(mediaId: String) {
         memory.beginSession(mediaId, StreamType.UNKNOWN)
         memory.onRetriedAsHls(mediaId)

@@ -1345,7 +1345,16 @@ class Media3PlayerEngine @Inject constructor(
 
     @MainThread
     private fun returnToLive(autoPlay: Boolean) {
-        val liveInfo = activeLiveTimeshiftStreamInfo ?: return
+        var liveInfo = activeLiveTimeshiftStreamInfo ?: return
+        // A channel recovered by a retry as HLS would fail as a plain stream again, with no retry left.
+        val knownType = hlsSniffMemory.knownStreamType(
+            mediaSourceFactory.compatibilityMediaIdFor(liveInfo),
+            liveInfo.streamType
+        )
+        if (knownType != liveInfo.streamType) {
+            liveInfo = liveInfo.copy(streamType = knownType)
+            activeLiveTimeshiftStreamInfo = liveInfo
+        }
         val wasSnapshot = isPlayingTimeshiftSnapshot
         val leftSnapshot = activeTimeshiftSnapshot
         clearTimeshiftSnapshotPlayback()
