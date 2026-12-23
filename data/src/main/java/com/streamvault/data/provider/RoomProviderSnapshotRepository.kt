@@ -125,10 +125,6 @@ class RoomProviderSnapshotRepository internal constructor(
         )
     }
 
-    override suspend fun updateServerTimezone(providerId: Long, serverTimezone: String) {
-        snapshotDao.updateServerTimezone(providerId, serverTimezone)
-    }
-
     override suspend fun recordAccountObservation(
         providerId: Long,
         account: ProviderAccountRuntime,
