@@ -1983,7 +1983,12 @@ is Result.Success -> {
             val persistedRecipe = rawPersistedRecipe?.takeIf { recipe ->
                 portalStateStore?.isRecipeHealthy(persistedState, recipe.name) != false
             }
-            val persistedEndpointUrl = persistedState?.workingEndpoint?.takeIf { endpoint ->
+            // The endpoint belongs to the settings it was found with. After an edit (new portal
+            // URL, same MAC) it still points at the old server, so the typed URL is used instead.
+            val currentEndpoint = persistedState
+                ?.takeIf { it.configurationGeneration == configurationGeneration }
+                ?.workingEndpoint
+            val persistedEndpointUrl = currentEndpoint?.takeIf { endpoint ->
                 portalStateStore?.isEndpointHealthy(persistedState, endpoint) != false
             }
             val persistedEndpoint = persistedEndpointUrl?.let { endpoint ->
@@ -1993,7 +1998,7 @@ is Result.Success -> {
                     StalkerEndpointPreference.PORTAL
                 }
             }
-            if (persistedState?.workingEndpoint != null && persistedEndpointUrl == null) {
+            if (currentEndpoint != null && persistedEndpointUrl == null) {
                 StalkerTelemetry.strategySelected(providerId, "AUTH_ENDPOINT_AUTO", "ENDPOINT_COOLDOWN")
             } else if (persistedEndpoint != null) {
                 StalkerTelemetry.strategySelected(providerId, persistedEndpoint.name, "VALIDATED_CACHE")

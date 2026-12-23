@@ -883,6 +883,36 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticate_ignores_an_endpoint_saved_for_earlier_settings() = runTest {
+        val dao = FakePortalStateDao()
+        dao.upsert(
+            StalkerPortalStateEntity(
+                providerId = 7L,
+                workingEndpoint = "https://old.example.com/server/load.php",
+                bootstrapRecipe = StalkerBootstrapRecipe.GENERIC_SAFE.name,
+                validatedAt = System.currentTimeMillis(),
+                configurationGeneration = 1L
+            )
+        )
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://new.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG250",
+            timezone = "UTC",
+            locale = "en",
+            configurationGeneration = 2L,
+            portalStateStore = StalkerPortalStateStore(dao, TestCredentialCrypto())
+        )
+
+        assertThat(provider.authenticate()).isInstanceOf(Result.Success::class.java)
+
+        assertThat(checkNotNull(api.lastAuthenticateProfile).portalUrl).contains("new.example.com")
+    }
+
+    @Test
     fun authenticate_unsavedProvider_allowsExplicitCompatibilityDiscovery() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = StalkerProvider(
