@@ -148,7 +148,7 @@
     <string name="epg_favorites_filter_subtitle">Gem guiden på alle kanaler eller kun dine live-favoritter.</string>
     <string name="epg_favorites_filter_title">Vejledende kilde</string>
     <string name="epg_filter_hint">Vælg en anden kategori, eller opdater guiden.</string>
-    <string name="epg_filter_label">Vejledningsfilter</string>
+    <string name="epg_filter_label">Filter til programoversigt</string>
     <string name="epg_filter_short">Kategorier</string>
     <string name="epg_hero_no_program_description">Programdetaljerne er begrænsede for denne post.</string>
     <string name="epg_jump_back">-3 timer</string>
@@ -203,7 +203,7 @@
     <string name="epg_recording_conflict_cancel">Annullér</string>
     <string name="epg_recording_conflict_replace">Erstat</string>
     <string name="epg_recording_conflict_title">Optagelseskonflikt</string>
-    <string name="epg_refresh_guide">Opdater vejledning</string>
+    <string name="epg_refresh_guide">Opdater programoversigt</string>
     <string name="epg_retry">Prøv igen</string>
     <string name="epg_retry_hint">Prøv igen eller skift til en anden kategori.</string>
     <string name="epg_schedule_daily_recording">Optag dagligt</string>
@@ -216,7 +216,7 @@
     <string name="epg_search_placeholder">Søg titler i det aktuelle guidevindue...</string>
     <string name="epg_show_app_navigation">Vis app-navigation</string>
     <string name="epg_stale_warning">Guide-data ser ufuldstændige eller forældede ud for dette valg.</string>
-    <string name="epg_time_controls">Vejledningsvindue</string>
+    <string name="epg_time_controls">Tidsvindue</string>
     <string name="epg_title">TV guide</string>
     <string name="epg_view_options_label">Guidevisning</string>
     <string name="epg_view_scheduled_only_hint">Skjul kanaler uden guidedata</string>

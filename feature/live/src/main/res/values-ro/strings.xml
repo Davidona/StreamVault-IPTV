@@ -87,7 +87,7 @@
     <string name="a11y_channel_with_number">Canalul %1$d, %2$s</string>
     <string name="a11y_favorite">Favorit</string>
     <string name="a11y_locked">Blocat</string>
-    <string name="a11y_now_playing">Se joacă acum %1$s</string>
+    <string name="a11y_now_playing">Se redă acum: %1$s</string>
     <string name="action_save_order">Salvați comanda</string>
     <string name="badge_catch_up">prinde din urmă</string>
     <string name="badge_moving">SE MUTĂ</string>
@@ -148,7 +148,7 @@
     <string name="epg_favorites_filter_subtitle">Păstrați ghidul pe toate canalele sau numai pe favoritele dvs. live.</string>
     <string name="epg_favorites_filter_title">Sursa ghidului</string>
     <string name="epg_filter_hint">Alegeți o altă categorie sau reîmprospătați ghidul.</string>
-    <string name="epg_filter_label">Filtru de ghidare</string>
+    <string name="epg_filter_label">Filtru ghid</string>
     <string name="epg_filter_short">Categorii</string>
     <string name="epg_hero_no_program_description">Detaliile programului sunt limitate pentru această intrare.</string>
     <string name="epg_jump_back">-3h</string>
@@ -162,7 +162,7 @@
     <string name="epg_mode_all">Cronologie</string>
     <string name="epg_mode_all_hint">Toate rândurile vizibile</string>
     <string name="epg_mode_anchored">La Ora Selectată</string>
-    <string name="epg_mode_anchored_hint">Doar canalele difuzate la ancora de ghidare curentă</string>
+    <string name="epg_mode_anchored_hint">Doar canalele care emit la reperul curent al ghidului</string>
     <string name="epg_mode_archive">Arhiva gata</string>
     <string name="epg_mode_archive_hint">Canale cu intrări de recuperare sau arhivă</string>
     <string name="epg_mode_label">Modul ghid</string>
@@ -216,10 +216,10 @@
     <string name="epg_search_placeholder">Căutați titluri în fereastra curentă a ghidului...</string>
     <string name="epg_show_app_navigation">Afișează navigarea aplicației</string>
     <string name="epg_stale_warning">Datele ghidului par incomplete sau învechite pentru această selecție.</string>
-    <string name="epg_time_controls">Fereastra de ghidare</string>
+    <string name="epg_time_controls">Interval ghid</string>
     <string name="epg_title">Ghid TV</string>
     <string name="epg_view_options_label">Vedere ghid</string>
-    <string name="epg_view_scheduled_only_hint">Ascundeți canalele fără date de ghidare</string>
+    <string name="epg_view_scheduled_only_hint">Ascundeți canalele fără date în ghid</string>
     <string name="epg_view_scheduled_only_off">Toate canalele încărcate</string>
     <string name="epg_view_scheduled_only_on">Numai programat</string>
     <string name="epg_watch_archive">Redă Catch-up</string>

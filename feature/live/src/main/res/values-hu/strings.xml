@@ -87,7 +87,7 @@
     <string name="a11y_channel_with_number">Csatorna %1$d, %2$s</string>
     <string name="a11y_favorite">Kedvenc</string>
     <string name="a11y_locked">Lezárva</string>
-    <string name="a11y_now_playing">Most játszik %1$s</string>
+    <string name="a11y_now_playing">Most megy: %1$s</string>
     <string name="action_save_order">Rendelés mentése</string>
     <string name="badge_catch_up">UTAZD FEL</string>
     <string name="badge_moving">MOZGATÁS</string>

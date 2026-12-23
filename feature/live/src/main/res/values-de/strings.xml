@@ -87,7 +87,7 @@
     <string name="a11y_channel_with_number">Kanal %1$d, %2$s</string>
     <string name="a11y_favorite">Favorit</string>
     <string name="a11y_locked">Gesperrt</string>
-    <string name="a11y_now_playing">Spielt gerade %1$s</string>
+    <string name="a11y_now_playing">Läuft gerade: %1$s</string>
     <string name="action_save_order">Bestellung speichern</string>
     <string name="badge_catch_up">NACHHOLEN</string>
     <string name="badge_moving">BEWEGEN</string>
@@ -137,7 +137,7 @@
     <string name="epg_density_comfortable_hint">Ausgewogen für das tägliche Durchsuchen</string>
     <string name="epg_density_compact">Kompakt</string>
     <string name="epg_density_compact_hint">Passt mehr Kanäle auf den Bildschirm</string>
-    <string name="epg_density_label">Leitfaden-Layout</string>
+    <string name="epg_density_label">Programmführer-Layout</string>
     <string name="epg_density_subtitle">Wählen Sie aus, wie viele Guide-Details auf den Bildschirm passen.</string>
     <string name="epg_error">Der TV-Guide kann derzeit nicht geladen werden.</string>
     <string name="epg_favorite_badge">Favorit</string>
@@ -146,8 +146,8 @@
     <string name="epg_favorites_filter_favorites">Nur Favoriten</string>
     <string name="epg_favorites_filter_favorites_hint">Bleiben Sie auf Ihren angepinnten Live-Kanälen</string>
     <string name="epg_favorites_filter_subtitle">Behalten Sie den Guide auf allen Kanälen oder nur auf Ihren Live-Favoriten.</string>
-    <string name="epg_favorites_filter_title">Leitfadenquelle</string>
-    <string name="epg_filter_hint">Wählen Sie eine andere Kategorie oder aktualisieren Sie den Leitfaden.</string>
+    <string name="epg_favorites_filter_title">Programmführer-Quelle</string>
+    <string name="epg_filter_hint">Wähle eine andere Kategorie oder aktualisiere den Programmführer.</string>
     <string name="epg_filter_label">Guide-Filter</string>
     <string name="epg_filter_short">Kategorien</string>
     <string name="epg_hero_no_program_description">Für diesen Eintrag sind nur eingeschränkte Programmdetails verfügbar.</string>
@@ -175,7 +175,7 @@
     <string name="epg_no_schedule">Keine Programmdaten verfügbar</string>
     <string name="epg_no_schedule_short">Kein Programm</string>
     <string name="epg_no_scheduled_channels">In dieser Auswahl sind keine Sender mit Guide-Daten enthalten</string>
-    <string name="epg_no_search_results">In diesem Anleitungsfenster sind keine passenden Programme vorhanden</string>
+    <string name="epg_no_search_results">Keine passenden Sendungen in diesem Zeitfenster des Programmführers</string>
     <string name="epg_options_short">Optionen</string>
     <string name="epg_override_clear">Automatische Zuordnung verwenden</string>
     <string name="epg_override_current_external">Externe Zuordnung: %1$s</string>

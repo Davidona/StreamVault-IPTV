@@ -87,7 +87,7 @@
     <string name="a11y_channel_with_number">ערוץ %1$d, %2$s</string>
     <string name="a11y_favorite">מועדף</string>
     <string name="a11y_locked">נעול</string>
-    <string name="a11y_now_playing">עכשיו משחק %1$s</string>
+    <string name="a11y_now_playing">מתנגן כעת: %1$s</string>
     <string name="action_save_order">שמור הזמנה</string>
     <string name="badge_catch_up">להתעדכן</string>
     <string name="badge_moving">זז</string>
@@ -95,7 +95,7 @@
     <string name="card_live_badge">בשידור חי</string>
     <string name="home_add_favorites_hint">הוסף ערוצים למועדפים כדי לראות אותם כאן</string>
     <string name="home_add_first_provider">הוסף את הספק הראשון שלך</string>
-    <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצים חיים, סרטים, סדרות ונתוני מדריך.</string>
+    <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצי שידור חי, סרטים, סדרות ונתוני מדריך.</string>
     <string name="home_all_channels">כל הערוצים</string>
     <string name="home_categories_title">קטגוריות</string>
     <string name="home_show_categories">הצג קטגוריות</string>
@@ -113,7 +113,7 @@
     <string name="home_quick_filters_show">הצג</string>
     <string name="home_quick_filters_showing_all">מציג את כל הקטגוריות</string>
     <string name="home_quick_filters_title">מסננים מהירים</string>
-    <string name="home_recent_channels_hint">צפה בכמה ערוצים חיים כדי לבנות רשימה עדכנית כאן</string>
+    <string name="home_recent_channels_hint">צפה בכמה ערוצי שידור חי כדי לבנות רשימה עדכנית כאן</string>
     <string name="home_search_categories">חפש קטגוריות...</string>
     <string name="home_search_channels">חפש ערוצים...</string>
     <string name="label_colon_value_format">%1$s: %2$s</string>

@@ -77,7 +77,7 @@
     <string name="a11y_channel_with_number">Kanali %1$d, %2$s</string>
     <string name="a11y_favorite">I preferuar</string>
     <string name="a11y_locked">I kyçur</string>
-    <string name="a11y_now_playing">Tani po luhet %1$s</string>
+    <string name="a11y_now_playing">Po shfaqet tani: %1$s</string>
     <string name="action_save_order">Ruaj renditjen</string>
     <string name="badge_catch_up">ME VONESË</string>
     <string name="badge_moving">NË LËVIZJE</string>

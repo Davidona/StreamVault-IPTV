@@ -549,6 +549,7 @@ All notable product changes are recorded in this document.
 - The Cast button in the player is now translated in the languages that showed the English word, and the Stop Casting button reads correctly.
 - More counts, such as items being removed with a provider, guide matches and installed add-ons, now read correctly in every language.
 - Fixed wrongly translated words on settings screens in several languages.
+- Fixed wrongly translated words on live screens in several languages.
 
 ## [1.3.0]
 

@@ -87,7 +87,7 @@
     <string name="a11y_channel_with_number">Canale %1$d, %2$s</string>
     <string name="a11y_favorite">Preferito</string>
     <string name="a11y_locked">Bloccato</string>
-    <string name="a11y_now_playing">Ora sto giocando a %1$s</string>
+    <string name="a11y_now_playing">Ora in riproduzione: %1$s</string>
     <string name="action_save_order">Salva ordine</string>
     <string name="badge_catch_up">RAGGIUNGERE</string>
     <string name="badge_moving">IN MOVIMENTO</string>

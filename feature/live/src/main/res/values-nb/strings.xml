@@ -146,8 +146,8 @@
     <string name="epg_favorites_filter_favorites">Bare favoritter</string>
     <string name="epg_favorites_filter_favorites_hint">Hold deg på de festede direktekanalene dine</string>
     <string name="epg_favorites_filter_subtitle">Oppbevar guiden på alle kanaler eller bare dine live-favoritter.</string>
-    <string name="epg_favorites_filter_title">Veiledningskilde</string>
-    <string name="epg_filter_hint">Velg en annen kategori eller oppdater veiledningen.</string>
+    <string name="epg_favorites_filter_title">Kilde for programguiden</string>
+    <string name="epg_filter_hint">Velg en annen kategori eller oppdater programguiden.</string>
     <string name="epg_filter_label">Guidefilter</string>
     <string name="epg_filter_short">Kategorier</string>
     <string name="epg_hero_no_program_description">Programdetaljene er begrenset for denne oppføringen.</string>
@@ -203,7 +203,7 @@
     <string name="epg_recording_conflict_cancel">Avbryt</string>
     <string name="epg_recording_conflict_replace">Erstatt</string>
     <string name="epg_recording_conflict_title">Opptakskonflikt</string>
-    <string name="epg_refresh_guide">Oppdater veiledningen</string>
+    <string name="epg_refresh_guide">Oppdater programguiden</string>
     <string name="epg_retry">Prøv igjen</string>
     <string name="epg_retry_hint">Prøv igjen eller bytt til en annen kategori.</string>
     <string name="epg_schedule_daily_recording">Ta opp daglig</string>
@@ -216,7 +216,7 @@
     <string name="epg_search_placeholder">Søk i titler i det gjeldende guidevinduet...</string>
     <string name="epg_show_app_navigation">Vis appnavigasjon</string>
     <string name="epg_stale_warning">Guidedata ser ufullstendige eller foreldede ut for dette utvalget.</string>
-    <string name="epg_time_controls">Veiledningsvindu</string>
+    <string name="epg_time_controls">Tidsvindu</string>
     <string name="epg_title">TV-guide</string>
     <string name="epg_view_options_label">Guidevisning</string>
     <string name="epg_view_scheduled_only_hint">Skjul kanaler uten guidedata</string>
@@ -364,7 +364,7 @@
     <string name="epg_source_combined_m3u">Kombinert kilde</string>
     <string name="epg_source_m3u_playlist">M3U-spilleliste</string>
     <string name="live_source_playlist">Spilleliste</string>
-    <string name="epg_archive_summary_combined">Veiledningsdata slås sammen fra hver medlemsleverandørs egne EPG-kilder.</string>
+    <string name="epg_archive_summary_combined">Programguidedata slås sammen fra hver medlemsleverandørs egne EPG-kilder.</string>
     <string name="epg_archive_summary_xtream">Xtream-avspilling av arkiv avhenger av kanaler med arkiv og gyldige strøm-ID-er for gjenavspilling fra leverandøren.</string>
     <string name="epg_archive_summary_m3u_limited">M3U-gjenavspilling er begrenset: Arkivet avhenger av leverandørens maler, og uten XMLTV er dekningen svakere.</string>
     <string name="epg_archive_summary_m3u">M3U-gjenavspilling avhenger av leverandørens catch-up-mal og samsvarende programdata.</string>
