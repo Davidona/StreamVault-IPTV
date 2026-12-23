@@ -617,9 +617,68 @@ class RecordingManagerImpl @Inject constructor(
             .filter { it.status == RecordingStatus.SCHEDULED || it.status == RecordingStatus.RECORDING }
             .filter { it.scheduleEnabled }
 
+    /**
+     * The runs whose programme overlaps the programme from [startMs] to [endMs]. Padding does not
+     * count: where only that collides, [makeRoomForProgramme] sorts it out when the start is due.
+     */
+    private suspend fun runsWithProgrammeOverlapping(startMs: Long, endMs: Long): List<RecordingRunEntity> =
+        plannedRunsOverlapping(startMs, endMs).filter { run ->
+            val (programmeStartMs, programmeEndMs) = programmeWindow(run)
+            programmeStartMs < endMs && programmeEndMs > startMs
+        }
+
+    /** The run's window without its padding. */
+    private suspend fun programmeWindow(run: RecordingRunEntity): Pair<Long, Long> {
+        val schedule = recordingScheduleDao.getById(run.scheduleId)
+            ?: return run.scheduledStartMs to run.scheduledEndMs
+        val window = recordingBackupWindow(
+            requestedStartMs = schedule.requestedStartMs,
+            requestedEndMs = schedule.requestedEndMs,
+            runStartMs = run.scheduledStartMs,
+            runEndMs = run.scheduledEndMs,
+            recurrence = schedule.recurrence,
+            nowMs = System.currentTimeMillis()
+        )
+        return window.requestedStartMs to window.requestedEndMs
+    }
+
+    /**
+     * When every slot or connection is taken as a scheduled run is due, recordings whose programme
+     * is over before this one's begins give up the rest of their padding. Returns how long to wait
+     * while such a programme is still on, or null when the start can go ahead.
+     */
+    private suspend fun makeRoomForProgramme(recordingId: String): Long? {
+        val run = recordingRunDao.getById(recordingId)
+            ?.takeIf { it.status == RecordingStatus.SCHEDULED } ?: return null
+        var running = recordingRunDao.getRecordingRuns().filter { it.id != recordingId }
+        if (running.isEmpty()) return null
+        val slots = ensureStorageStateSync().maxSimultaneousRecordings
+        val connections = providerDao.getById(run.providerId)?.let { provider ->
+            connectionLimitFor(provider.reportsConnectionLimit(), run.providerId)
+        }
+        fun slotsFull() = running.size >= slots
+        fun connectionsFull() =
+            connections != null && running.count { it.providerId == run.providerId } >= connections
+        if (!slotsFull() && !connectionsFull()) return null
+
+        val programmeStartMs = programmeWindow(run).first
+        val earlier = running.map { it to programmeWindow(it).second }
+            .filter { (_, programmeEndMs) -> programmeEndMs <= programmeStartMs }
+            .sortedBy { (_, programmeEndMs) -> programmeEndMs }
+        for ((other, programmeEndMs) in earlier) {
+            if (!slotsFull() && !connectionsFull()) break
+            if (!slotsFull() && other.providerId != run.providerId) continue
+            val waitMs = programmeEndMs - System.currentTimeMillis()
+            if (waitMs > 0L) return waitMs
+            stopRecording(other.id)
+            running = running - other
+        }
+        return null
+    }
+
     private suspend fun runsToReplace(providerId: Long, startMs: Long, endMs: Long): List<RecordingRunEntity> =
         recordingsToReplace(
-            overlapping = plannedRunsOverlapping(startMs, endMs),
+            overlapping = runsWithProgrammeOverlapping(startMs, endMs),
             providerId = providerId,
             maxSimultaneousRecordings = ensureStorageStateSync().maxSimultaneousRecordings,
             providerMaxConnections = providerDao.getById(providerId)?.let { provider ->
@@ -1024,6 +1083,14 @@ class RecordingManagerImpl @Inject constructor(
         var attempt = 0
         while (true) {
             try {
+                val paddingWaitMs = makeRoomForProgramme(recordingId)
+                if (paddingWaitMs != null) {
+                    delay(paddingWaitMs)
+                    if (recordingRunDao.getById(recordingId)?.scheduleEnabled == false) {
+                        return Result.error("Recording is no longer active.")
+                    }
+                    continue
+                }
                 return promoteScheduledRecordingOrThrow(recordingId)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -1954,6 +2021,13 @@ class RecordingManagerImpl @Inject constructor(
         if (run.recurrence == RecordingRecurrence.NONE || run.recurringRuleId.isNullOrBlank()) return
         val scheduledRuns = recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)
         val activeRuns = (scheduledRuns + recordingRunDao.getRecordingRuns()).distinctBy { it.id }
+            .map { other ->
+                val (programmeStartMs, programmeEndMs) = programmeWindow(other)
+                other.copy(scheduledStartMs = programmeStartMs, scheduledEndMs = programmeEndMs)
+            }
+        val (ownStartMs, ownEndMs) = programmeWindow(run)
+        val paddingBeforeMs = ownStartMs - run.scheduledStartMs
+        val paddingAfterMs = run.scheduledEndMs - ownEndMs
         val lookAheadLimit = when (run.recurrence) {
             RecordingRecurrence.DAILY -> 366
             RecordingRecurrence.WEEKLY -> 104
@@ -1979,8 +2053,8 @@ class RecordingManagerImpl @Inject constructor(
             if (overlappingPending) return
 
             val conflict = activeRuns.findRecordingRunCapacityConflict(
-                candidateStartMs = nextStart,
-                candidateEndMs = nextEnd,
+                candidateStartMs = nextStart + paddingBeforeMs,
+                candidateEndMs = nextEnd - paddingAfterMs,
                 candidateProviderId = run.providerId,
                 maxSimultaneousRecordings = maxSimultaneousRecordings,
                 providerMaxConnections = providerMaxConnections,
@@ -2073,9 +2147,12 @@ class RecordingManagerImpl @Inject constructor(
         startsNowChannelId: Long? = null
     ): String? {
         val storage = ensureStorageStateSync()
-        val overlapping = recordingRunDao.getOverlapping(startMs, endMs)
-            .filter { it.status == RecordingStatus.SCHEDULED || it.status == RecordingStatus.RECORDING }
-            .filter { it.scheduleEnabled }
+        // A start that is due now needs its connection now, also from a recording in its padding.
+        val overlapping = if (startsNowChannelId == null) {
+            runsWithProgrammeOverlapping(startMs, endMs)
+        } else {
+            plannedRunsOverlapping(startMs, endMs)
+        }
         if (overlapping.size >= storage.maxSimultaneousRecordings) {
             val title = overlapping.firstOrNull()?.programTitle ?: overlapping.firstOrNull()?.channelName.orEmpty()
             throw RecordingConflictException("Recording conflicts with an existing active recording for $title.")

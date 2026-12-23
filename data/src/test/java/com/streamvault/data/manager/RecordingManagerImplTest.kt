@@ -1338,6 +1338,101 @@ class RecordingManagerImplTest {
         assertThat(attempts).isEqualTo(1)
     }
 
+    @Test
+    fun `back to back programmes with padding are both accepted on one connection`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val first = scheduledRun(id = "first", startMs = start - 120_000L, endMs = start + 3_900_000L)
+        oneConnectionWithProgramme(first, start, start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(first))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val manager = createManager(snapshotDao = snapshotDaoWithLimit(1))
+        val next = recordingRequest().copy(
+            scheduledStartMs = start + 3_600_000L,
+            scheduledEndMs = start + 7_200_000L
+        )
+
+        assertThat(manager.scheduleRecording(next)).isInstanceOf(Result.Success::class.java)
+        // Programmes that really overlap are still refused.
+        assertThat(manager.scheduleRecording(next.copy(scheduledStartMs = start + 3_000_000L)))
+            .isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `a due recording ends the padding of the programme before it`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val first = scheduledRun(
+            id = "first",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now + 300_000L
+        ).copy(bytesWritten = 64L)
+        val next = scheduledRun(id = "next", startMs = now - 60_000L, endMs = now + 3_600_000L)
+            .copy(scheduleId = 12L, channelId = 200L)
+        oneConnectionWithProgramme(first, now - 3_600_000L, now - 1_000L)
+        whenever(recordingScheduleDao.getById(12L))
+            .thenReturn(programmeSchedule(12L, now - 1_000L, now + 3_600_000L))
+        whenever(recordingRunDao.getById("first")).thenReturn(first)
+        whenever(recordingRunDao.getById("next")).thenReturn(next)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(first))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        createManager(snapshotDao = snapshotDaoWithLimit(1)).promoteScheduledRecording("next")
+
+        // The note of a stop, which tells it apart from the start-up repair of an unowned row.
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat { id == "first" && failureReason == RecordingFailureReasonCodes.INTERRUPTED }
+        )
+        verify(recordingRunDao).update(argThat { id == "next" && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `early padding waits until the running programme is over`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val programmeEnd = now + 700L
+        val first = scheduledRun(
+            id = "first",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = programmeEnd
+        ).copy(bytesWritten = 64L)
+        val next = scheduledRun(id = "next", startMs = now - 60_000L, endMs = now + 3_600_000L)
+            .copy(scheduleId = 12L, channelId = 200L)
+        oneConnectionWithProgramme(first, now - 3_600_000L, programmeEnd)
+        whenever(recordingScheduleDao.getById(12L))
+            .thenReturn(programmeSchedule(12L, programmeEnd, now + 3_600_000L))
+        whenever(recordingRunDao.getById("first")).thenReturn(first)
+        whenever(recordingRunDao.getById("next")).thenReturn(next)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(first))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        createManager(snapshotDao = snapshotDaoWithLimit(1)).promoteScheduledRecording("next")
+
+        assertThat(System.currentTimeMillis()).isAtLeast(programmeEnd)
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat { id == "first" && failureReason == RecordingFailureReasonCodes.INTERRUPTED }
+        )
+        verify(recordingRunDao).update(argThat { id == "next" && status == RecordingStatus.RECORDING })
+    }
+
+    private suspend fun oneConnectionWithProgramme(run: RecordingRunEntity, startMs: Long, endMs: Long) {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingScheduleDao.getById(run.scheduleId))
+            .thenReturn(programmeSchedule(run.scheduleId, startMs, endMs))
+    }
+
+    private fun programmeSchedule(id: Long, startMs: Long, endMs: Long) = RecordingScheduleEntity(
+        id = id,
+        providerId = 7L,
+        channelId = 100L,
+        channelName = "BBC One",
+        streamUrl = "https://example.com/live.ts",
+        programTitle = "World News",
+        requestedStartMs = startMs,
+        requestedEndMs = endMs,
+        recurrence = RecordingRecurrence.NONE,
+        enabled = true
+    )
+
     private fun recurringRunWithOverlappingFilm(ruleId: String): Pair<RecordingRunEntity, RecordingRunEntity> {
         val dayMs = 24L * 60 * 60_000L
         val run = scheduledRun(
