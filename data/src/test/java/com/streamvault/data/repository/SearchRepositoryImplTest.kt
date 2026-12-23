@@ -2,9 +2,11 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.VodDuplicateHandlingMode
@@ -42,6 +44,9 @@ class SearchRepositoryImplTest {
     private val seriesRepository: SeriesRepository = mock()
     private val providerDao: ProviderDao = mock()
     private val vodRepository: VodRepository = mock()
+    private val favoriteDao: FavoriteDao = mock {
+        on { getGlobalByType(any(), any()) } doReturn(flowOf(emptyList()))
+    }
 
     private val preferences: PreferencesRepository = mock {
         on { vodDuplicateHandlingMode } doReturn(flowOf(VodDuplicateHandlingMode.SHOW_ALL))
@@ -63,7 +68,8 @@ class SearchRepositoryImplTest {
         stalkerIndexJobDao = mock(),
         providerSnapshotDao = mock(),
         vodRepository = vodRepository,
-        preferencesRepository = preferences
+        preferencesRepository = preferences,
+        favoriteDao = favoriteDao
     )
 
     @Test
@@ -272,6 +278,20 @@ class SearchRepositoryImplTest {
         val result = repository.searchContent(PROVIDER_ID, "news", true, false, false, LIMIT).first()
 
         assertThat(result.channels.map { it.id }).containsExactly(500L)
+    }
+
+    @Test
+    fun `indexed search results are marked as favorites`() = runTest {
+        val favorite: FavoriteEntity = mock { on { contentId } doReturn(10L) }
+        whenever(favoriteDao.getGlobalByType(PROVIDER_ID, "MOVIE")).thenReturn(flowOf(listOf(favorite)))
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit("MOVIE", 10L, "Star A", 0), hit("MOVIE", 20L, "Star B", 0))))
+        whenever(movieRepository.getMoviesByIds(listOf(10L, 20L)))
+            .thenReturn(flowOf(listOf(Movie(id = 10L, name = "Star A"), Movie(id = 20L, name = "Star B"))))
+
+        val result = repository.searchContent(PROVIDER_ID, "star", false, true, false, LIMIT).first()
+
+        assertThat(result.movies.map { it.isFavorite }).containsExactly(true, false).inOrder()
     }
 
     private fun hit(

@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
@@ -59,7 +60,8 @@ class SearchRepositoryImpl @Inject constructor(
     private val stalkerIndexJobDao: StalkerIndexJobDao,
     private val providerSnapshotDao: ProviderSnapshotDao,
     private val vodRepository: VodRepository,
-    private val preferencesRepository: PreferencesRepository
+    private val preferencesRepository: PreferencesRepository,
+    private val favoriteDao: FavoriteDao
 ) : SearchRepository {
     override fun searchContent(
         providerId: Long,
@@ -202,7 +204,7 @@ class SearchRepositoryImpl @Inject constructor(
                         if (saturated.any(hidden::hidesSection)) {
                             // The capped candidates may all be hidden: read this provider's hits without the cap.
                             readHits(SearchDao.UNBOUNDED_FTS_CANDIDATES).flatMapLatest { all ->
-                                hydrateHits(all.visible(), includeLive, includeMovies, includeSeries)
+                                hydrateHits(providerId, all.visible(), includeLive, includeMovies, includeSeries)
                             }
                         } else if (saturated.isNotEmpty()) {
                             // The short-query FTS cap kept the lowest docids of every provider, so a saturated
@@ -213,6 +215,7 @@ class SearchRepositoryImpl @Inject constructor(
                             val seriesSaturated = SERIES_TYPE in saturated
                             combine(
                                 hydrateHits(
+                                    providerId,
                                     hits.visible(),
                                     includeLive && !liveSaturated,
                                     includeMovies && !movieSaturated,
@@ -265,7 +268,7 @@ class SearchRepositoryImpl @Inject constructor(
                                 )
                             }
                         } else {
-                            hydrateHits(hits.visible(), includeLive, includeMovies, includeSeries)
+                            hydrateHits(providerId, hits.visible(), includeLive, includeMovies, includeSeries)
                                 .onEach { result ->
                                     logSearchResult(
                                         source = "unified-fts",
@@ -315,7 +318,7 @@ class SearchRepositoryImpl @Inject constructor(
                     )
                         // Read the stored rows: they carry the locks that the portal's answer does not.
                         .flatMapLatest { portal ->
-                            hydrateIds(emptyList(), portal.movieIds, portal.seriesIds)
+                            hydrateIds(providerId, emptyList(), portal.movieIds, portal.seriesIds)
                                 .map { it.copy(isAwaitingRemote = portal.pending) }
                         }
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
@@ -487,6 +490,7 @@ class SearchRepositoryImpl @Inject constructor(
     }
 
     private fun hydrateHits(
+        providerId: Long,
         hits: List<SearchHitEntity>,
         includeLive: Boolean,
         includeMovies: Boolean,
@@ -495,18 +499,44 @@ class SearchRepositoryImpl @Inject constructor(
         val channelIds = hits.orderedIds(LIVE_TYPE).takeIf { includeLive } ?: emptyList()
         val movieIds = hits.orderedIds(MOVIE_TYPE).takeIf { includeMovies } ?: emptyList()
         val seriesIds = hits.orderedIds(SERIES_TYPE).takeIf { includeSeries } ?: emptyList()
-        return hydrateIds(channelIds, movieIds, seriesIds)
+        return hydrateIds(providerId, channelIds, movieIds, seriesIds)
     }
 
     private fun hydrateIds(
+        providerId: Long,
         channelIds: List<Long>,
         movieIds: List<Long>,
         seriesIds: List<Long>
     ): Flow<SearchRepositoryResult> =
         combine(
-            if (channelIds.isEmpty()) flowOf(emptyList()) else channelRepository.getChannelsByIds(channelIds),
-            if (movieIds.isEmpty()) flowOf(emptyList()) else movieRepository.getMoviesByIds(movieIds),
-            if (seriesIds.isEmpty()) flowOf(emptyList()) else seriesRepository.getSeriesByIds(seriesIds)
+            if (channelIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                channelRepository.getChannelsByIds(channelIds)
+                    .combine(favoriteIds(providerId, ContentType.LIVE)) { channels, favorites ->
+                        channels.map { channel ->
+                            if (channel.allVariantRawIds().any(favorites::contains)) {
+                                channel.copy(isFavorite = true)
+                            } else channel
+                        }
+                    }
+            },
+            if (movieIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                movieRepository.getMoviesByIds(movieIds)
+                    .combine(favoriteIds(providerId, ContentType.MOVIE)) { movies, favorites ->
+                        movies.map { if (it.id in favorites) it.copy(isFavorite = true) else it }
+                    }
+            },
+            if (seriesIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                seriesRepository.getSeriesByIds(seriesIds)
+                    .combine(favoriteIds(providerId, ContentType.SERIES)) { series, favorites ->
+                        series.map { if (it.id in favorites) it.copy(isFavorite = true) else it }
+                    }
+            }
         ) { channels, movies, series ->
             SearchRepositoryResult(
                 channels = channels.reorderByIds(channelIds) { it.id },
@@ -514,6 +544,10 @@ class SearchRepositoryImpl @Inject constructor(
                 series = series.reorderByIds(seriesIds) { it.id }
             )
         }
+
+    private fun favoriteIds(providerId: Long, type: ContentType): Flow<Set<Long>> =
+        favoriteDao.getGlobalByType(providerId, type.name)
+            .map { favorites -> favorites.mapTo(mutableSetOf()) { it.contentId } }
 
     private fun legacySearchContent(
         providerId: Long,
