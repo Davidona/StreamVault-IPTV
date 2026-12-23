@@ -279,7 +279,14 @@ class ValidateAndAddProvider @Inject constructor(
         ) {
             is Result.Success -> {
                 val validatedInput = validated.data
-                when (val parsedStalker = parseStalkerPlaylistUrl(validatedInput.url)) {
+                // Only a new link is converted to a login: an edited playlist stays a playlist.
+                val isNew = command.existingProviderId == null
+                val stalkerLink = if (isNew) {
+                    parseStalkerPlaylistUrl(validatedInput.url)
+                } else {
+                    ParsedStalkerUrlResult.NotStalkerUrl
+                }
+                when (val parsedStalker = stalkerLink) {
                     is ParsedStalkerUrlResult.ValidationError ->
                         return ValidateAndAddProviderResult.ValidationError(parsedStalker.error.englishMessage, parsedStalker.error)
 
@@ -302,7 +309,12 @@ class ValidateAndAddProvider @Inject constructor(
 
                     ParsedStalkerUrlResult.NotStalkerUrl -> Unit
                 }
-                when (val parsedXtream = parseXtreamPlaylistUrl(validatedInput.url)) {
+                val xtreamLink = if (isNew) {
+                    parseXtreamPlaylistUrl(validatedInput.url)
+                } else {
+                    ParsedXtreamPlaylistUrlResult.NotXtreamPlaylist
+                }
+                when (val parsedXtream = xtreamLink) {
                     is ParsedXtreamPlaylistUrlResult.ValidationError ->
                         ValidateAndAddProviderResult.ValidationError(parsedXtream.error.englishMessage, parsedXtream.error)
 

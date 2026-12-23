@@ -417,8 +417,7 @@ class ValidateAndAddProviderTest {
             M3uProviderSetupCommand(
                 url = "http://extapk2302.shop:8080/get.php?username=Hakan1605&password=wg9daUwzfV&type=m3u_plus&output=ts",
                 name = "Imported Playlist",
-                epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-                existingProviderId = 19L
+                epgSyncMode = ProviderEpgSyncMode.BACKGROUND
             )
         )
 
@@ -434,7 +433,7 @@ class ValidateAndAddProviderTest {
                 httpHeaders = "Referer: https://example.com",
                 epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
                 xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-                id = 19L
+                id = null
             )
         )
         assertThat(repository.lastXtreamConfig?.preferredLiveStreamFormat)
@@ -551,6 +550,20 @@ class ValidateAndAddProviderTest {
         assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
         assertThat(repository.lastXtreamConfig?.disabledContentSections)
             .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun editing_a_playlist_keeps_an_xtream_style_link_as_a_playlist() = runTest {
+        val repository = FakeProviderRepository()
+        val link = "http://h.example:8080/get.php?username=u&password=p&type=m3u_plus"
+
+        val result = useCaseFor(repository, link).addM3u(
+            M3uProviderSetupCommand(url = link, name = "Imported", existingProviderId = 19L)
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastXtreamConfig).isNull()
+        assertThat(repository.lastConfig).isInstanceOf(M3uConfig::class.java)
     }
 
     @Test
