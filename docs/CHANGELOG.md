@@ -221,6 +221,7 @@ All notable product changes are recorded in this document.
 - Seeking on the TV in a converted movie no longer sometimes stops the conversion or shows the wrong part.
 - Locking the phone right after choosing the TV no longer stops a cast that needs the phone to convert the audio.
 - While your phone converts a cast, recordings now respect your account's connection limit, downloads pause if you chose to pause them during playback, and opening another title sends it to the TV.
+- Changing channel while a cast is still starting no longer plays on the phone and the TV at once, and stopping or a failed cast brings playback back to the phone.
 
 ## [1.3.0]
 

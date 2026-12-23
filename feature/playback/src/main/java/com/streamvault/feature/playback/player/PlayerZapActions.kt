@@ -8,7 +8,6 @@ import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.feature.playback.R
-import com.streamvault.feature.playback.cast.CastConnectionState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -629,9 +628,10 @@ internal fun PlayerViewModel.changeChannel(index: Int, isAutoFallback: Boolean =
 
     // While casting, the receiver plays the channel: send it there instead of starting a second,
     // local stream (double audio, two provider connections).
-    val castingToReceiver = castingFromThisPlayer &&
-        castConnectionState.value == CastConnectionState.CONNECTED
+    val castingToReceiver = receiverHasPlayback
     if (castingToReceiver) {
+        // The phone's stream was stopped above; if the cast fails, this channel starts here.
+        castReleasedLocalPlayback = true
         castCurrentMedia(onRouteSelectionRequired = {})
     } else playbackSessionScope(requestVersion)?.launch {
         val streamInfo = resolvePlaybackStreamInfo(channel.streamUrl, channel.id, channel.providerId, ContentType.LIVE)

@@ -253,7 +253,7 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
                 internalChannelId = updatedChannel.id
             )
         }
-        if (castingFromThisPlayer) {
+        if (receiverHasPlayback) {
             // Another stream of the channel: the receiver switches to it.
             castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
             return@launch
@@ -284,7 +284,7 @@ fun PlayerViewModel.selectStreamFormat(formatUrl: String) {
             contentType = ContentType.LIVE
         ) ?: return@launch
         if (!isActivePlaybackSession(requestVersion, formatUrl)) return@launch
-        if (castingFromThisPlayer) {
+        if (receiverHasPlayback) {
             // Another stream of the channel: the receiver switches to it.
             castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
             return@launch

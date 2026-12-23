@@ -250,6 +250,8 @@ class PlayerViewModel @Inject constructor(
         com.streamvault.feature.playback.cast.CastAudioConversion.NONE
     /** The last cast in this session had its audio converted; a zap made while casting converts too. */
     internal var lastCastConvertedAudio: Boolean = false
+    /** A cast this screen asked for has not reached the receiver or failed yet. */
+    internal var castLoadPending: Boolean = false
     /** The phone's own playback was stopped so the audio bridge is the only connection to the provider. */
     internal var castReleasedLocalPlayback: Boolean = false
     /** The cast ended while the app was in the background and the phone's player has nothing loaded. */
@@ -2030,7 +2032,7 @@ class PlayerViewModel @Inject constructor(
             playbackSessionScope(requestVersion)?.launch {
                 contentSwitchFlush?.join()
                 if (!isActivePlaybackSession(requestVersion)) return@launch
-                if (stremioPlaybackReference == null && !castingFromThisPlayer &&
+                if (stremioPlaybackReference == null && !receiverHasPlayback &&
                     playerPreviewCoordinator.tryAdoptFullscreenHandoff(
                         channelId = internalChannelId,
                         providerId = providerId,
@@ -2151,7 +2153,7 @@ class PlayerViewModel @Inject constructor(
                 currentStreamUrl = playbackLogicalUrl
                 currentContentId = playbackContentId
                 if (!isActivePlaybackSession(requestVersion, playbackLogicalUrl)) return@launch
-                if (castingFromThisPlayer) {
+                if (receiverHasPlayback) {
                     castInsteadOfPlaying(
                         streamInfo = streamInfo,
                         startMode = if (showResumePrompt && !isSingleStream) startMode else PlaybackStartMode.START_OVER,

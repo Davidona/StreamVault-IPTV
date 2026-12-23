@@ -50,6 +50,20 @@ internal fun PlayerViewModel.adoptRunningConversion() {
     lastCastConvertedAudio = true
 }
 
+/**
+ * The one rule for whether the phone must not start its own stream: the receiver plays this
+ * screen's cast, or a cast is on its way to a connected receiver. While the user is still picking
+ * a receiver, the phone keeps playing.
+ */
+internal fun receiverOwnsPlayback(
+    castingFromThisPlayer: Boolean,
+    castLoadPending: Boolean,
+    connectionState: CastConnectionState
+): Boolean = castingFromThisPlayer || (castLoadPending && connectionState == CastConnectionState.CONNECTED)
+
+internal val PlayerViewModel.receiverHasPlayback: Boolean
+    get() = receiverOwnsPlayback(castingFromThisPlayer, castLoadPending, castConnectionState.value)
+
 fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) =
     launchCast(onRouteSelectionRequired, switched = null)
 
@@ -66,14 +80,20 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
     val vodDurationMs = if (switched != null) switched.durationMs else playerEngine.duration.value.takeIf { it > 0L }
     val audioLanguage = playerEngine.availableAudioTracks.value.firstOrNull { it.isSelected }
         ?.language?.takeIf { it.isNotBlank() }
+    castLoadPending = true
     playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
         castAudioConversion = CastAudioConversion.NONE
         val result = switched?.let { switchedCastRequestResult(it) } ?: buildCastRequestResult()
-        if (isCastRequestSuperseded(requested, switched)) return@launchLoad
+        if (isCastRequestSuperseded(requested, switched)) {
+            castLoadPending = false
+            return@launchLoad
+        }
         val request = when (result) {
             is PlayerCastRequestResult.Success -> result.request
             is PlayerCastRequestResult.Failure -> {
+                castLoadPending = false
+                resumeAfterReleasedCast()
                 showPlayerNotice(
                     message = result.message,
                     recoveryType = PlayerRecoveryType.SOURCE
@@ -105,7 +125,10 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
         castUnsupportedAudioFormat = unsupportedAudioFormat.takeIf { bridgeSource == null }
 
         val startResult = playerCastCoordinator.startCasting(request, bridgeSource, castProgressItem(vodDurationMs))
-        if (!shouldTrackCastAfterContentChange(startResult)) resumeAfterReleasedCast()
+        if (!shouldTrackCastAfterContentChange(startResult)) {
+            castLoadPending = false
+            resumeAfterReleasedCast()
+        }
         if (isCastRequestSuperseded(requested, switched)) {
             // The receiver already took the old media: keep tracking the session so its load
             // events still set castingFromThisPlayer and the cast state is not lost.
@@ -231,7 +254,9 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 castSessionWasActive = true
             } else if (state == CastConnectionState.DISCONNECTED || state == CastConnectionState.UNAVAILABLE) {
                 // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
-                val resumeHere = castSessionWasActive && castingFromThisPlayer
+                // Also when the cast had only stopped the phone's playback and not reached the TV.
+                val resumeHere = castSessionWasActive && (castingFromThisPlayer || castReleasedLocalPlayback)
+                if (castSessionWasActive) castLoadPending = false
                 // Always consume so a stale position cannot leak into a later session.
                 val remoteProgress = playerCastCoordinator.consumeRemoteProgress()
                 val remotePositionMs = remoteProgress?.takeIf { isCurrentCastItem(it.item) }?.positionMs
@@ -297,6 +322,8 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
         if (castingFromThisPlayer) returnToPhoneAfterReceiverFailure(event)
         return
     }
+    // Every other event ends the wait for the receiver.
+    castLoadPending = false
     if (event is CastPlaybackEvent.MediaLoadFailed) resumeAfterReleasedCast()
     val reportMode = castPlaybackReportMode
     if (reportMode == CastPlaybackReportMode.NONE) return
@@ -350,6 +377,7 @@ private fun PlayerViewModel.castStartedMessage(): String = when {
 }
 
 fun PlayerViewModel.stopCasting() {
+    castLoadPending = false
     playerCastCoordinator.stopCasting()
     showPlayerNotice(
         message = appContext.getString(R.string.cast_disconnected),

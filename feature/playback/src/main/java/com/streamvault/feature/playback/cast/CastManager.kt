@@ -74,6 +74,8 @@ class CastManager @Inject constructor(
     private var pendingRequest: PendingCast? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Deferred<Boolean>? = null
+    /** Counts load attempts, so the result of a replaced one is not reported. */
+    private var loadGeneration = 0
 
     /**
      * A cast waiting for its session. [direct] is what the receiver can fetch itself, or null when
@@ -437,6 +439,7 @@ class CastManager @Inject constructor(
 
     private fun launchPendingCast(session: CastSession, pending: PendingCast): Deferred<Boolean> {
         cancelLoad()
+        loadGeneration++
         return scope.async { loadPendingCast(session, pending) }.also { loadJob = it }
     }
 
@@ -617,6 +620,7 @@ class CastManager @Inject constructor(
             active.client = remoteMediaClient
             remoteMediaClient.registerCallback(bridgeStatusCallback)
         }
+        val generation = loadGeneration
         remoteMediaClient.load(
             MediaLoadRequestData.Builder()
                 .setMediaInfo(mediaInfo)
@@ -627,6 +631,8 @@ class CastManager @Inject constructor(
                 }
                 .build()
         ).setResultCallback { result ->
+            // A newer load replaced this one: its failure must not send playback back to the phone.
+            if (generation != loadGeneration) return@setResultCallback
             if (result.status.isSuccess) {
                 activeBridge?.takeIf { it.url == request.url }?.receiver?.onLoadSucceeded()
                 startTrackSelection(remoteMediaClient, request, selectedSideloadedTrackId)

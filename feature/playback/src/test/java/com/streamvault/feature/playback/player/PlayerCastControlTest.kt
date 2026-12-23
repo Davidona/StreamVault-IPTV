@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastRemoteProgressTracker
 import com.streamvault.feature.playback.cast.castSkipTargetMs
 import org.junit.Test
@@ -21,6 +22,20 @@ class PlayerCastControlTest {
         assertThat(castSwitchStartPositionMs(PlaybackResumeAction.Prompt(30_000L))).isEqualTo(30_000L)
         assertThat(castSwitchStartPositionMs(PlaybackResumeAction.Seek(40_000L))).isEqualTo(40_000L)
         assertThat(castSwitchStartPositionMs(PlaybackResumeAction.None)).isEqualTo(0L)
+    }
+
+    @Test
+    fun `the phone starts no stream of its own while a cast runs or is on its way`() {
+        val connected = CastConnectionState.CONNECTED
+        val disconnected = CastConnectionState.DISCONNECTED
+
+        assertThat(receiverOwnsPlayback(false, castLoadPending = true, connectionState = connected)).isTrue()
+        assertThat(receiverOwnsPlayback(true, castLoadPending = false, connectionState = connected)).isTrue()
+        // A suspended session is still the same cast.
+        assertThat(receiverOwnsPlayback(true, false, CastConnectionState.CONNECTING)).isTrue()
+        // Still choosing a receiver, or nothing asked for: the phone plays.
+        assertThat(receiverOwnsPlayback(false, castLoadPending = true, connectionState = disconnected)).isFalse()
+        assertThat(receiverOwnsPlayback(false, castLoadPending = false, connectionState = connected)).isFalse()
     }
 
     @Test

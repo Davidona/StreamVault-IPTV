@@ -431,7 +431,7 @@ fun PlayerViewModel.onAppForegrounded() {
     endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
-    val restartAfterCast = restartAfterCastOnForeground && !castingFromThisPlayer
+    val restartAfterCast = restartAfterCastOnForeground && !receiverHasPlayback
     restartAfterCastOnForeground = false
     if (restartAfterCast) {
         resumeLocalPlaybackAfterCast()

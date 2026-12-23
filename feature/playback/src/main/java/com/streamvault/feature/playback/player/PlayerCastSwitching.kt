@@ -35,6 +35,8 @@ internal suspend fun PlayerViewModel.castInsteadOfPlaying(
     saveCastProgress(remote)
     playerEngine.stopLiveTimeshift()
     playerEngine.stop()
+    // If the cast fails, this item starts here.
+    castReleasedLocalPlayback = true
 
     val isLive = currentContentType == ContentType.LIVE
     var startPositionMs = 0L
