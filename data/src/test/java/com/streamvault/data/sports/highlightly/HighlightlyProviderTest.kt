@@ -214,6 +214,24 @@ class HighlightlyProviderTest {
     }
 
     @Test
+    fun `an abandoned game is cancelled rather than finished`() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                matches(total = 1, offset = 0, id = 1, state = "Abandoned")
+        }
+
+        val result = (provider(config("football:39")) as EventProvider).events(
+            ProviderEventRequest(
+                from = Instant.parse("2026-10-17T00:00:00Z"),
+                until = Instant.parse("2026-10-18T00:00:00Z"),
+            ),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.single().status?.state)
+            .isEqualTo(ProviderGameState.CANCELLED)
+    }
+
+    @Test
     fun `malformed scope and oversized event window fail before making requests`() = runTest {
         val events = provider(config("football:39")) as EventProvider
         val badScope = events.events(

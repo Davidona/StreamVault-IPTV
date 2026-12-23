@@ -1116,10 +1116,11 @@ internal class HighlightlyProvider(
         val SCHEDULED_STATES = setOf("not started", "scheduled", "to be announced", "tbd", "upcoming")
         val FINAL_STATES = setOf(
             "finished", "finished after penalties", "finished after extra time", "final", "complete", "completed",
-            "awarded", "abandoned", "game finished", "match finished",
+            "awarded", "game finished", "match finished",
         )
         val POSTPONED_STATES = setOf("postponed")
-        val CANCELLED_STATES = setOf("cancelled", "canceled")
+        // An abandoned game is over without a result, so it must not read as finished.
+        val CANCELLED_STATES = setOf("cancelled", "canceled", "abandoned")
         val SUSPENDED_STATES = setOf("suspended", "interrupted")
         val LIVE_STATES = setOf(
             "first half", "second half", "half time", "extra time", "break time", "penalties", "in progress",
