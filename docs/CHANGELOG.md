@@ -157,6 +157,7 @@ All notable product changes are recorded in this document.
 - With BallDontLie, opening "On now" no longer hides tonight's games under "Today", and a sport with only later games no longer makes the whole list fail.
 - Scores no longer disappear from every match on days with many games.
 - Finished and postponed matches now stay under "Today" with their result or state instead of vanishing after half an hour, and are no longer marked LIVE.
+- With football-data.org, a match in extra time or a penalty shoot-out stays live and its score keeps updating.
 
 ## [1.3.0]
 

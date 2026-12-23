@@ -518,7 +518,7 @@ internal class FootballDataProvider(
         val normalized = status.uppercase(Locale.ROOT)
         val state = when (normalized) {
             "SCHEDULED", "TIMED" -> ProviderGameState.SCHEDULED
-            "IN_PLAY", "PAUSED" -> ProviderGameState.LIVE
+            "IN_PLAY", "PAUSED", "EXTRA_TIME", "PENALTY_SHOOTOUT" -> ProviderGameState.LIVE
             "SUSPENDED" -> ProviderGameState.SUSPENDED
             "POSTPONED" -> ProviderGameState.POSTPONED
             "CANCELLED" -> ProviderGameState.CANCELLED
