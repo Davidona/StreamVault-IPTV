@@ -15,6 +15,7 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.R
 import com.streamvault.torrent.TorrentHold
@@ -260,8 +261,22 @@ class StreamVaultPluginManager @Inject constructor(
             // closes process-death windows between remote enable/disable, provider import, and
             // ownership persistence. An enabled source with missing ownership is also repaired.
             discoverPlugins().forEach { plugin ->
-                val pending = pendingMutation(plugin.owner)
-                val desiredEnabled = pending ?: isEnabled(plugin)
+                var pending = pendingMutation(plugin.owner)
+                var desiredEnabled = pending ?: isEnabled(plugin)
+                // The user deleted the plugin's provider: turn the plugin off, do not import again.
+                if (desiredEnabled &&
+                    plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U) &&
+                    isPluginProviderRemovedByUser(
+                        pending = pending,
+                        wasImported = prefs.getBoolean(importedKey(plugin.owner), false),
+                        hasOwnership = hasAnyOwnership(plugin)
+                    )
+                ) {
+                    prefs.edit { putBoolean(enabledKey(plugin.owner), false) }
+                    if (!recordPendingMutation(plugin.owner, false)) return@forEach
+                    pending = false
+                    desiredEnabled = false
+                }
                 if (pending != null) {
                     val response = runPluginCatching {
                         sendEnabledCommand(plugin, desiredEnabled)
@@ -302,6 +317,8 @@ class StreamVaultPluginManager @Inject constructor(
         if (!recordPendingMutation(plugin.owner, enabled)) {
             return@mutation PluginActionResult(false, context.getString(R.string.plugin_error_operation_failed))
         }
+        // Turning a plugin on asks for its provider again, also after the user deleted it.
+        if (enabled) prefs.edit { remove(importedKey(plugin.owner)) }
         val response = runPluginCatching {
             sendEnabledCommand(plugin, enabled)
         }.getOrElse { error ->
@@ -849,6 +866,7 @@ class StreamVaultPluginManager @Inject constructor(
                 providerId = provider.id
             )
         )
+        prefs.edit { putBoolean(importedKey(plugin.owner), true) }
         providerRepository.setActiveProvider(provider.id)
         attachProviderToLiveSource(provider.id, activeSource)
         refreshTvInputCatalogInBackground()
@@ -910,6 +928,12 @@ class StreamVaultPluginManager @Inject constructor(
         val ownership = selectPluginOwnership(owner, componentOwnerships) ?: return null
         return pluginProviderOwnershipDao.rekeyManifestId(ownership, owner.manifestId)
     }
+
+    private suspend fun hasAnyOwnership(plugin: InstalledStreamVaultPlugin): Boolean =
+        pluginProviderOwnershipDao.getByComponent(
+            plugin.owner.packageName,
+            plugin.owner.serviceClassName
+        ).isNotEmpty()
 
     private fun refreshTvInputCatalogInBackground() {
         pluginWorkCoordinator.replaceCatalogRefresh(tvInputChannelSyncManager::refreshTvInputCatalog)
@@ -1244,6 +1268,9 @@ class StreamVaultPluginManager @Inject constructor(
     private fun enabledKey(owner: StreamVaultPluginOwner): String =
         "enabled.${owner.packageName}.${owner.serviceClassName}.${owner.manifestId}"
 
+    private fun importedKey(owner: StreamVaultPluginOwner): String =
+        "imported.${owner.packageName}.${owner.serviceClassName}.${owner.manifestId}"
+
     private fun pendingMutationKey(owner: StreamVaultPluginOwner): String =
         "pending.${owner.packageName}|${owner.serviceClassName}|${owner.manifestId}"
 
@@ -1327,6 +1354,17 @@ internal fun orphanedPluginOwnerships(
 ): List<PluginProviderOwnershipEntity> = ownerships.filterNot { ownership ->
     isPackageInstalled(ownership.packageName)
 }
+
+/**
+ * Whether an enabled plugin's provider is gone because the user deleted it. A missing provider is
+ * only imported again while turning the plugin on is unfinished: a pending mutation that never got
+ * as far as importing.
+ */
+internal fun isPluginProviderRemovedByUser(
+    pending: Boolean?,
+    wasImported: Boolean,
+    hasOwnership: Boolean
+): Boolean = !hasOwnership && (pending == null || wasImported)
 
 internal fun selectPluginOwnership(
     owner: StreamVaultPluginOwner,

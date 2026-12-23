@@ -62,6 +62,18 @@ class StreamVaultPluginOwnershipTest {
         assertThat(orphaned).containsExactly(removed)
     }
 
+    @Test
+    fun `a deleted provider is not imported again unless turning the plugin on never finished`() {
+        assertThat(isPluginProviderRemovedByUser(pending = null, wasImported = true, hasOwnership = false)).isTrue()
+        // Enabled before the import was remembered.
+        assertThat(isPluginProviderRemovedByUser(pending = null, wasImported = false, hasOwnership = false)).isTrue()
+        // A later refresh failed, and then the user deleted the provider.
+        assertThat(isPluginProviderRemovedByUser(pending = true, wasImported = true, hasOwnership = false)).isTrue()
+        // The process died or the import failed while turning the plugin on.
+        assertThat(isPluginProviderRemovedByUser(pending = true, wasImported = false, hasOwnership = false)).isFalse()
+        assertThat(isPluginProviderRemovedByUser(pending = null, wasImported = true, hasOwnership = true)).isFalse()
+    }
+
     private fun ownership(
         packageName: String,
         serviceClassName: String,
