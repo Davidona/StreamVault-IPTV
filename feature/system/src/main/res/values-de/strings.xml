@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Datei fehlt</string>
     <string name="downloads_delete_file_unreachable">Aus der Liste entfernt. Die Datei war nicht erreichbar und ist möglicherweise noch auf dem Datenträger.</string>
     <string name="downloads_free_space">Frei: %1$s</string>
+    <string name="plugins_field_required">%1$s ist erforderlich</string>
 </resources>

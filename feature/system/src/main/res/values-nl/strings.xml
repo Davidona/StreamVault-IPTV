@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Bestand ontbreekt</string>
     <string name="downloads_delete_file_unreachable">Uit de lijst verwijderd. Het bestand was niet bereikbaar en staat mogelijk nog op de schijf.</string>
     <string name="downloads_free_space">Vrij: %1$s</string>
+    <string name="plugins_field_required">%1$s is verplicht</string>
 </resources>

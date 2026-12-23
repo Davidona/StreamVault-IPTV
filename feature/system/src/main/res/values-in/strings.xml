@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">File tidak ditemukan</string>
     <string name="downloads_delete_file_unreachable">Dihapus dari daftar. File tidak dapat dijangkau, jadi mungkin masih ada di drive.</string>
     <string name="downloads_free_space">Kosong: %1$s</string>
+    <string name="plugins_field_required">%1$s wajib diisi</string>
 </resources>

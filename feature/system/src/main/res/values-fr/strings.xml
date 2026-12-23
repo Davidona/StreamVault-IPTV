@@ -103,4 +103,5 @@
     <string name="downloads_file_missing">Fichier manquant</string>
     <string name="downloads_delete_file_unreachable">Retiré de la liste. Le fichier était inaccessible, il est donc peut-être toujours sur le support.</string>
     <string name="downloads_free_space">Libre : %1$s</string>
+    <string name="plugins_field_required">Le champ %1$s est obligatoire</string>
 </resources>

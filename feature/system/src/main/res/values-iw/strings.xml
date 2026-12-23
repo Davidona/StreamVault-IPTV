@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">הקובץ חסר</string>
     <string name="downloads_delete_file_unreachable">הוסר מהרשימה. לא הייתה גישה לקובץ, ולכן ייתכן שהוא עדיין בכונן.</string>
     <string name="downloads_free_space">פנוי: %1$s</string>
+    <string name="plugins_field_required">השדה %1$s הוא חובה</string>
 </resources>

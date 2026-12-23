@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Файлът липсва</string>
     <string name="downloads_delete_file_unreachable">Премахнато от списъка. Файлът не беше достъпен, затова може още да е на устройството за съхранение.</string>
     <string name="downloads_free_space">Свободни: %1$s</string>
+    <string name="plugins_field_required">Полето „%1$s“ е задължително</string>
 </resources>

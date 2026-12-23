@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Файл отсутствует</string>
     <string name="downloads_delete_file_unreachable">Удалено из списка. Файл был недоступен, поэтому он может всё ещё находиться на накопителе.</string>
     <string name="downloads_free_space">Свободно: %1$s</string>
+    <string name="plugins_field_required">Заполните поле «%1$s»</string>
 </resources>

@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Dosya eksik</string>
     <string name="downloads_delete_file_unreachable">Listeden kaldırıldı. Dosyaya erişilemedi, bu yüzden hâlâ sürücüde olabilir.</string>
     <string name="downloads_free_space">Boş: %1$s</string>
+    <string name="plugins_field_required">%1$s alanı zorunludur</string>
 </resources>

@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Skedari mungon</string>
     <string name="downloads_delete_file_unreachable">U hoq nga lista. Skedari nuk mund të arrihej, prandaj mund të jetë ende në disk.</string>
     <string name="downloads_free_space">Lirë: %1$s</string>
+    <string name="plugins_field_required">Fusha %1$s është e detyrueshme</string>
 </resources>

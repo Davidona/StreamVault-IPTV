@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Το αρχείο λείπει</string>
     <string name="downloads_delete_file_unreachable">Καταργήθηκε από τη λίστα. Δεν ήταν δυνατή η πρόσβαση στο αρχείο, επομένως ίσως βρίσκεται ακόμη στη μονάδα.</string>
     <string name="downloads_free_space">Ελεύθερα: %1$s</string>
+    <string name="plugins_field_required">Το πεδίο %1$s είναι υποχρεωτικό</string>
 </resources>

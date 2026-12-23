@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Tiedosto puuttuu</string>
     <string name="downloads_delete_file_unreachable">Poistettu luettelosta. Tiedostoon ei saatu yhteyttä, joten se voi olla yhä asemalla.</string>
     <string name="downloads_free_space">Vapaana: %1$s</string>
+    <string name="plugins_field_required">%1$s on pakollinen</string>
 </resources>

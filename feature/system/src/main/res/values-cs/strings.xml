@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Soubor chybí</string>
     <string name="downloads_delete_file_unreachable">Odstraněno ze seznamu. K souboru se nepodařilo získat přístup, takže na úložišti možná stále je.</string>
     <string name="downloads_free_space">Volné: %1$s</string>
+    <string name="plugins_field_required">Pole %1$s je povinné</string>
 </resources>

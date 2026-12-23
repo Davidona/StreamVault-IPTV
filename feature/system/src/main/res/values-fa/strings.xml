@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">فایل موجود نیست</string>
     <string name="downloads_delete_file_unreachable">از فهرست حذف شد. دسترسی به فایل ممکن نبود، بنابراین شاید هنوز روی حافظه باشد.</string>
     <string name="downloads_free_space">فضای خالی: %1$s</string>
+    <string name="plugins_field_required">%1$s الزامی است</string>
 </resources>

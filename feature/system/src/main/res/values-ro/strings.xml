@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Fișier lipsă</string>
     <string name="downloads_delete_file_unreachable">Eliminat din listă. Fișierul nu a putut fi accesat, deci poate fi încă pe unitate.</string>
     <string name="downloads_free_space">Liber: %1$s</string>
+    <string name="plugins_field_required">Câmpul %1$s este obligatoriu</string>
 </resources>

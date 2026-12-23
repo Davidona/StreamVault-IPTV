@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">文件缺失</string>
     <string name="downloads_delete_file_unreachable">已从列表中移除。无法访问该文件，因此它可能仍在存储设备上。</string>
     <string name="downloads_free_space">可用：%1$s</string>
+    <string name="plugins_field_required">%1$s 为必填项</string>
 </resources>

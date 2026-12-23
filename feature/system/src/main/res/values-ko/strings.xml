@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">파일 없음</string>
     <string name="downloads_delete_file_unreachable">목록에서 삭제했습니다. 파일에 접근할 수 없어 드라이브에 남아 있을 수 있습니다.</string>
     <string name="downloads_free_space">여유 공간: %1$s</string>
+    <string name="plugins_field_required">%1$s 항목은 필수입니다</string>
 </resources>

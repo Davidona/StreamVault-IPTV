@@ -102,4 +102,5 @@
     <string name="downloads_file_missing">Fail tiada</string>
     <string name="downloads_delete_file_unreachable">Dialih keluar daripada senarai. Fail tidak dapat dicapai, jadi ia mungkin masih ada pada pemacu.</string>
     <string name="downloads_free_space">Kosong: %1$s</string>
+    <string name="plugins_field_required">%1$s diperlukan</string>
 </resources>

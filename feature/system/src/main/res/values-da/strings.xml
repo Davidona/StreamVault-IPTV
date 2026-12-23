@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Filen mangler</string>
     <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den ligger måske stadig på drevet.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
+    <string name="plugins_field_required">%1$s skal udfyldes</string>
 </resources>

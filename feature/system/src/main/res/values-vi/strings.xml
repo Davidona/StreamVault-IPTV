@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Thiếu tệp</string>
     <string name="downloads_delete_file_unreachable">Đã xóa khỏi danh sách. Không truy cập được tệp nên tệp có thể vẫn còn trên ổ.</string>
     <string name="downloads_free_space">Trống: %1$s</string>
+    <string name="plugins_field_required">%1$s là bắt buộc</string>
 </resources>

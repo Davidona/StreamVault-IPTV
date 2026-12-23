@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Filen saknas</string>
     <string name="downloads_delete_file_unreachable">Borttagen från listan. Filen kunde inte nås, så den kan finnas kvar på enheten.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
+    <string name="plugins_field_required">%1$s måste anges</string>
 </resources>

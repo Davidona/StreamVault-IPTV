@@ -298,6 +298,7 @@ All notable product changes are recorded in this document.
 - "Pause downloads while playing" now also pauses them in multiview, and playing a downloaded file no longer holds the queue.
 - The Downloads screen now marks files that are missing, says when a file could not be deleted and shows the free space.
 - A rare timing problem that could leave every queued download stuck is fixed.
+- The message for an empty required plugin setting now appears in your language.
 
 ## [1.3.0]
 

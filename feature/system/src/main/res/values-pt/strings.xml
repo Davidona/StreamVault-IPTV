@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Arquivo ausente</string>
     <string name="downloads_delete_file_unreachable">Removido da lista. Não foi possível acessar o arquivo, então ele pode continuar na unidade.</string>
     <string name="downloads_free_space">Livre: %1$s</string>
+    <string name="plugins_field_required">O campo %1$s é obrigatório</string>
 </resources>

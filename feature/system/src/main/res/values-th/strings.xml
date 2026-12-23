@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">ไม่พบไฟล์</string>
     <string name="downloads_delete_file_unreachable">นำออกจากรายการแล้ว เข้าถึงไฟล์ไม่ได้ ไฟล์จึงอาจยังอยู่ในไดรฟ์</string>
     <string name="downloads_free_space">ว่าง: %1$s</string>
+    <string name="plugins_field_required">ต้องระบุ %1$s</string>
 </resources>

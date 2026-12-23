@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Brak pliku</string>
     <string name="downloads_delete_file_unreachable">Usunięto z listy. Plik był niedostępny, więc może nadal być na dysku.</string>
     <string name="downloads_free_space">Wolne: %1$s</string>
+    <string name="plugins_field_required">Pole %1$s jest wymagane</string>
 </resources>

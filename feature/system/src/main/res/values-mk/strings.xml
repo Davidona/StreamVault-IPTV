@@ -101,4 +101,5 @@
     <string name="downloads_file_missing">Датотеката недостасува</string>
     <string name="downloads_delete_file_unreachable">Отстрането од списокот. Датотеката не беше достапна, па можеби сè уште е на уредот.</string>
     <string name="downloads_free_space">Слободно: %1$s</string>
+    <string name="plugins_field_required">Полето %1$s е задолжително</string>
 </resources>

@@ -63,7 +63,7 @@ class PluginConfigurationDraftTest {
         viewModel.savePluginConfiguration()
 
         assertThat(viewModel.uiState.value.configuration?.validationErrors)
-            .containsEntry("server", "Server is required")
+            .containsEntry("server", fakeSystemString(R.string.plugins_field_required, "Server"))
         assertThat(viewModel.uiState.value.userMessage)
             .isEqualTo(fakeSystemString(R.string.plugins_review_settings))
     }

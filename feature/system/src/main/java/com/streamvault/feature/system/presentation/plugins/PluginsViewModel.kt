@@ -235,7 +235,9 @@ class PluginsViewModel @Inject constructor(
 
     /** False, with the fields marked, when the draft cannot be saved. */
     private fun checkDraft(configuration: ActivePluginConfiguration): Boolean {
-        val validationErrors = configuration.schema.validate(configuration.draftValues)
+        val validationErrors = configuration.schema.validate(configuration.draftValues) { label ->
+            appContext.getString(R.string.plugins_field_required, label)
+        }
         if (validationErrors.isEmpty()) return true
         _uiState.update {
             it.copy(
@@ -356,7 +358,10 @@ private fun PluginConfigurationSchema.toDraftValues(values: JsonObject): Map<Str
         field.key to (values[field.key] ?: field.defaultValue).toUiString()
     }
 
-private fun PluginConfigurationSchema.validate(draftValues: Map<String, String>): Map<String, String> =
+private fun PluginConfigurationSchema.validate(
+    draftValues: Map<String, String>,
+    requiredMessage: (label: String) -> String
+): Map<String, String> =
     fields()
         .filter { field ->
             field.required &&
@@ -364,7 +369,7 @@ private fun PluginConfigurationSchema.validate(draftValues: Map<String, String>)
                 field.type != PluginConfigurationField.TYPE_INFO &&
                 draftValues[field.key].orEmpty().isBlank()
         }
-        .associate { it.key to "${it.label} is required" }
+        .associate { it.key to requiredMessage(it.label) }
 
 private fun PluginConfigurationSchema.toValuesJson(draftValues: Map<String, String>): JsonObject =
     buildJsonObject {
