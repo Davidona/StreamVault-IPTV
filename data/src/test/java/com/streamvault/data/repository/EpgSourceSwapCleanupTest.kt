@@ -39,6 +39,10 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.SQLiteMode
+import com.streamvault.data.epg.storedPin
+import com.streamvault.data.epg.withDormantPin
+import com.streamvault.data.local.entity.ChannelEpgMappingEntity
+import com.streamvault.domain.model.EpgSourceType
 
 /** Real-database coverage of the chunked external-guide swap and the orphan/staging cleanup (DB-07, DB-09). */
 @RunWith(RobolectricTestRunner::class)
@@ -135,6 +139,30 @@ class EpgSourceSwapCleanupTest {
         assertThat(db.epgProgrammeDao().countBySource(-source.id)).isEqualTo(0)
         assertThat(db.epgChannelDao().getBySource(source.id)).isEmpty()
         assertThat(db.epgChannelDao().getBySource(-source.id)).isEmpty()
+    }
+
+    @Test
+    fun `deleteSource drops the pins of that source and keeps the automatic match beside one`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val source = insertSource(url = "https://example.com/pinned.xml")
+        val pin = ChannelEpgMappingEntity(
+            providerChannelId = 1,
+            providerId = 1,
+            sourceType = EpgSourceType.EXTERNAL.name,
+            epgSourceId = source.id,
+            xmltvChannelId = "a",
+            isManualOverride = true
+        )
+        val automatic = pin.copy(providerChannelId = 2, epgSourceId = source.id + 1, isManualOverride = false)
+        db.channelEpgMappingDao().upsert(pin)
+        db.channelEpgMappingDao().upsert(automatic.withDormantPin(pin))
+        db.channelEpgMappingDao().deleteAutomaticByProvider(1)
+
+        repository.deleteSource(source.id)
+
+        val rows = db.channelEpgMappingDao().getForProvider(1)
+        assertThat(rows.map { it.providerChannelId }).containsExactly(2L)
+        assertThat(rows.single().storedPin()).isNull()
     }
 
     @Test

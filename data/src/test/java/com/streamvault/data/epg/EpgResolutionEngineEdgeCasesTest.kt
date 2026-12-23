@@ -108,7 +108,7 @@ class EpgResolutionEngineEdgeCasesTest {
     @Test
     fun `manual override gets a match time and a reset attempt counter`() = runTest {
         whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel(1, "A"), channel(2, "B")))
-        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(listOf(assignment(SOURCE_1, 0)))
         whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(
             listOf(
                 manual(channelId = 1, matchedAt = 0L, failedAttempts = 3),
@@ -153,6 +153,40 @@ class EpgResolutionEngineEdgeCasesTest {
         val result = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L), 0L, 10_000L)
 
         assertThat(result.getValue("own.id").map { it.title }).containsExactly("Own")
+    }
+
+    @Test
+    fun `a pin to an unassigned source is set aside and another source is matched`() = runTest {
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel(1, "A", "a.id")))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(listOf(assignment(SOURCE_2, 0)))
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_2))).thenReturn(
+            listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_2, xmltvChannelId = "a.id", displayName = "A"))
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(manual(channelId = 1)))
+
+        engine.resolveForProvider(PROVIDER_ID)
+
+        val row = replaced().single()
+        assertThat(row.isManualOverride).isFalse()
+        assertThat(row.epgSourceId).isEqualTo(SOURCE_2)
+        assertThat(row.storedPin()?.epgSourceId).isEqualTo(SOURCE_1)
+        assertThat(row.storedPin()?.xmltvChannelId).isEqualTo("manual.1")
+    }
+
+    @Test
+    fun `a set aside pin returns when its source is assigned again`() = runTest {
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel(1, "A")))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(listOf(assignment(SOURCE_1, 0)))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID))
+            .thenReturn(listOf(externalMapping(1, "other").copy(epgSourceId = SOURCE_2).withDormantPin(manual(channelId = 1))))
+
+        val summary = engine.resolveForProvider(PROVIDER_ID)
+
+        val row = replaced().single()
+        assertThat(summary.manualMatches).isEqualTo(1)
+        assertThat(row.isManualOverride).isTrue()
+        assertThat(row.epgSourceId).isEqualTo(SOURCE_1)
+        assertThat(row.xmltvChannelId).isEqualTo("manual.1")
     }
 
     // ── tie breaks ─────────────────────────────────────────────────

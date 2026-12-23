@@ -1,6 +1,38 @@
 package com.streamvault.data.epg
 
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
+import com.streamvault.domain.model.EpgMatchType
+import com.streamvault.domain.model.EpgSourceType
+
+/**
+ * A pin whose source is disabled or unassigned cannot be shown, but must return with the source.
+ * There is one row per channel, so meanwhile that row holds the automatic match and remembers the
+ * pin in its `source` column, as `pin:<epgSourceId>:<xmltvChannelId>`.
+ */
+internal const val DORMANT_PIN_PREFIX = "pin:"
+
+/** The user's pin of this row, whether it is in use or waiting for its source; null without one. */
+internal fun ChannelEpgMappingEntity.storedPin(): ChannelEpgMappingEntity? {
+    if (isManualOverride) return this
+    val encoded = source?.takeIf { it.startsWith(DORMANT_PIN_PREFIX) }
+        ?.removePrefix(DORMANT_PIN_PREFIX) ?: return null
+    val sourceId = encoded.substringBefore(':').toLongOrNull() ?: return null
+    val xmltvId = encoded.substringAfter(':', "").takeIf(String::isNotEmpty) ?: return null
+    return copy(
+        sourceType = EpgSourceType.EXTERNAL.name,
+        epgSourceId = sourceId,
+        xmltvChannelId = xmltvId,
+        matchType = EpgMatchType.MANUAL.name,
+        confidence = 1.0f,
+        failedAttempts = 0,
+        source = "override",
+        isManualOverride = true
+    )
+}
+
+/** This automatic row, remembering [pin] until its source is back. */
+internal fun ChannelEpgMappingEntity.withDormantPin(pin: ChannelEpgMappingEntity): ChannelEpgMappingEntity =
+    copy(source = "$DORMANT_PIN_PREFIX${pin.epgSourceId}:${pin.xmltvChannelId}")
 
 /**
  * Combines the rows of a finished resolution pass with the rows stored at the moment they are
@@ -16,11 +48,16 @@ internal fun mergeWithCurrentPins(
     val currentByChannel = current.associateBy { it.providerChannelId }
     return resolved.mapNotNull { row ->
         val stored = currentByChannel[row.providerChannelId]
-        val pin = stored?.takeIf { it.isManualOverride }
+        val storedPin = stored?.storedPin()
+        val rowPin = row.storedPin()
+        val samePin = rowPin != null && storedPin != null && rowPin.hasSameTarget(storedPin)
         when {
-            pin != null -> if (row.isManualOverride && row.hasSameTarget(pin)) row else pin
+            // The pass may keep the pin in use or set it aside; anything else is older than the pin.
+            stored?.isManualOverride == true -> if (samePin) row else stored
+            rowPin == null || samePin -> row
             row.isManualOverride -> stored
-            else -> row
+            // The pin this row remembers was removed while the pass ran.
+            else -> row.copy(source = null)
         }
     }
 }

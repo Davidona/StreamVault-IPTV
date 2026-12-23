@@ -5059,9 +5059,20 @@ abstract class ChannelEpgMappingDao {
     @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId")
     abstract suspend fun deleteByProvider(providerId: Long)
 
-    /** Drops resolved mappings but keeps the ones the user set by hand. */
-    @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0")
+    /** Drops resolved mappings but keeps the ones the user set by hand, also those set aside. */
+    @Query(
+        "DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0 " +
+            "AND (source IS NULL OR source NOT LIKE 'pin:%')"
+    )
     abstract suspend fun deleteAutomaticByProvider(providerId: Long)
+
+    /** Drops the pins of a guide source that is being deleted. */
+    @Query("DELETE FROM channel_epg_mappings WHERE epg_source_id = :sourceId AND is_manual_override = 1")
+    abstract suspend fun deletePinsForSource(sourceId: Long)
+
+    /** Forgets set-aside pins of a deleted guide source; the automatic match of the row stays. */
+    @Query("UPDATE channel_epg_mappings SET source = NULL WHERE source LIKE 'pin:' || :sourceId || ':%'")
+    abstract suspend fun forgetDormantPinsForSource(sourceId: Long)
 
     /** Writes a resolution pass without undoing pins the user set or cleared while it ran. */
     @Transaction

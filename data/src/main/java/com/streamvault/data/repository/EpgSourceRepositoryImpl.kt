@@ -308,6 +308,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
         while (epgChannelDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
             yield()
         }
+        if (sourceId > 0L) {
+            channelEpgMappingDao.deletePinsForSource(sourceId)
+            channelEpgMappingDao.forgetDormantPinsForSource(sourceId)
+        }
         epgSourceDao.delete(sourceId)
     }
 

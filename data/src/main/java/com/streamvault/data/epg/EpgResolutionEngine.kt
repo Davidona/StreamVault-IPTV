@@ -79,15 +79,15 @@ class EpgResolutionEngine @Inject constructor(
         // Preserve existing manual overrides, including those of channels that are only hidden:
         // replaceForProvider rewrites every row, and un-hiding a category must not lose the user's pins.
         val existingMappings = channelEpgMappingDao.getForProvider(providerId)
-        val manualOverrides = existingMappings.filter { it.isManualOverride }
+        val rowsWithPin = existingMappings.filter { it.storedPin() != null }
             .associateBy { it.providerChannelId }
         val visibleChannelIds = channels.mapTo(HashSet(channels.size)) { it.id }
-        val hiddenManualOverrides = if (manualOverrides.isEmpty() || channels.size == allChannels.size) {
+        val hiddenManualOverrides = if (rowsWithPin.isEmpty() || channels.size == allChannels.size) {
             emptyList()
         } else {
             allChannels
                 .filter { it.id !in visibleChannelIds }
-                .mapNotNull { manualOverrides[it.id] }
+                .mapNotNull { rowsWithPin[it.id] }
         }
 
         if (channels.isEmpty()) {
@@ -166,109 +166,120 @@ class EpgResolutionEngine @Inject constructor(
         val mappings = channels.map { channel ->
             val existing = existingMappingsByChannel[channel.id]
             // 1. Check for manual override
-            val manual = manualOverrides[channel.id]
+            val manual = rowsWithPin[channel.id]?.storedPin()
+            var dormantPin: ChannelEpgMappingEntity? = null
             if (manual != null) {
-                // A pin the guide policy excludes stays stored as it is: reads leave it out,
-                // and it applies again when the policy allows its source.
-                if (!isMappingAllowed(manual, guideSourcePolicy)) return@map manual
-                manualMatches++
-                return@map manual.copy(
-                    matchedAt = manual.matchedAt.takeIf { it > 0L } ?: now,
-                    failedAttempts = 0,
-                    source = "override",
-                    updatedAt = now
-                )
-            }
-
-            val channelEpgId = channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
-
-            // 2. Try external sources in priority order — exact ID match
-            for (assignment in enabledAssignments) {
-                val sid = assignment.epgSourceId
-                val index = exactIdIndex[sid] ?: continue
-                val matchedXmltvId = channelEpgId?.let(index::lookup)
-                if (matchedXmltvId != null) {
-                    exactIdMatches++
-                    return@map ChannelEpgMappingEntity(
-                        providerChannelId = channel.id,
-                        providerId = providerId,
-                        sourceType = EpgSourceType.EXTERNAL.name,
-                        epgSourceId = sid,
-                        xmltvChannelId = matchedXmltvId,
-                        matchType = EpgMatchType.EXACT_ID.name,
-                        confidence = 1.0f,
-                        matchedAt = now,
+                if (!isMappingAllowed(manual, guideSourcePolicy)) {
+                    // A pin the guide policy excludes stays stored as it is: reads leave it out,
+                    // and it applies again when the policy allows its source.
+                    if (existing?.isManualOverride == true) return@map existing
+                    dormantPin = manual
+                } else if (manual.sourceType == EpgSourceType.EXTERNAL.name && manual.epgSourceId !in sourceIds) {
+                    // Its source is disabled or unassigned: match automatically until it is back.
+                    dormantPin = manual
+                } else {
+                    manualMatches++
+                    return@map manual.copy(
+                        matchedAt = manual.matchedAt.takeIf { it > 0L } ?: now,
                         failedAttempts = 0,
-                        source = "tvg_id",
+                        source = "override",
                         updatedAt = now
                     )
                 }
             }
 
-            // 3. Try external sources — normalized name match
-            val channelNormalizedName = EpgNameNormalizer.normalize(channel.name)
-            if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
+            val automatic = run automatic@{
+                val channelEpgId = channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
+
+                // 2. Try external sources in priority order — exact ID match
                 for (assignment in enabledAssignments) {
                     val sid = assignment.epgSourceId
-                    val nIndex = nameIndex[sid] ?: continue
-                    val matchedXmltvId = nIndex[channelNormalizedName]
+                    val index = exactIdIndex[sid] ?: continue
+                    val matchedXmltvId = channelEpgId?.let(index::lookup)
                     if (matchedXmltvId != null) {
-                        normalizedNameMatches++
-                        return@map ChannelEpgMappingEntity(
+                        exactIdMatches++
+                        return@automatic ChannelEpgMappingEntity(
                             providerChannelId = channel.id,
                             providerId = providerId,
                             sourceType = EpgSourceType.EXTERNAL.name,
                             epgSourceId = sid,
                             xmltvChannelId = matchedXmltvId,
-                            matchType = EpgMatchType.NORMALIZED_NAME.name,
-                            confidence = 0.7f,
+                            matchType = EpgMatchType.EXACT_ID.name,
+                            confidence = 1.0f,
                             matchedAt = now,
                             failedAttempts = 0,
-                            source = "name_match",
+                            source = "tvg_id",
                             updatedAt = now
                         )
                     }
                 }
-            }
 
-            // 4. Fall back to provider-native EPG
-            if (allowProviderNativeMappings && channelEpgId != null && channelEpgId in providerNativeChannelIds) {
-                providerNativeMatches++
-                return@map ChannelEpgMappingEntity(
+                // 3. Try external sources — normalized name match
+                val channelNormalizedName = EpgNameNormalizer.normalize(channel.name)
+                if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
+                    for (assignment in enabledAssignments) {
+                        val sid = assignment.epgSourceId
+                        val nIndex = nameIndex[sid] ?: continue
+                        val matchedXmltvId = nIndex[channelNormalizedName]
+                        if (matchedXmltvId != null) {
+                            normalizedNameMatches++
+                            return@automatic ChannelEpgMappingEntity(
+                                providerChannelId = channel.id,
+                                providerId = providerId,
+                                sourceType = EpgSourceType.EXTERNAL.name,
+                                epgSourceId = sid,
+                                xmltvChannelId = matchedXmltvId,
+                                matchType = EpgMatchType.NORMALIZED_NAME.name,
+                                confidence = 0.7f,
+                                matchedAt = now,
+                                failedAttempts = 0,
+                                source = "name_match",
+                                updatedAt = now
+                            )
+                        }
+                    }
+                }
+
+                // 4. Fall back to provider-native EPG
+                if (allowProviderNativeMappings && channelEpgId != null && channelEpgId in providerNativeChannelIds) {
+                    providerNativeMatches++
+                    return@automatic ChannelEpgMappingEntity(
+                        providerChannelId = channel.id,
+                        providerId = providerId,
+                        sourceType = EpgSourceType.PROVIDER.name,
+                        epgSourceId = null,
+                        xmltvChannelId = channelEpgId,
+                        matchType = EpgMatchType.PROVIDER_NATIVE.name,
+                        confidence = 0.5f,
+                        matchedAt = now,
+                        failedAttempts = 0,
+                        source = "provider_native",
+                        updatedAt = now
+                    )
+                }
+
+                // 5. No EPG
+                unresolvedCount++
+                Log.v(TAG, "Unresolved: channel=${channel.name} (id=${channel.id}), " +
+                    "epgId=${channelEpgId ?: "null"}, " +
+                    "normalizedName=$channelNormalizedName, " +
+                    "idInAnySource=${enabledAssignments.any { channelEpgId != null && exactIdIndex[it.epgSourceId]?.lookup(channelEpgId) != null }}, " +
+                    "nameInAnySource=${enabledAssignments.any { channelNormalizedName in (nameIndex[it.epgSourceId] ?: emptyMap()) }}")
+                ChannelEpgMappingEntity(
                     providerChannelId = channel.id,
                     providerId = providerId,
-                    sourceType = EpgSourceType.PROVIDER.name,
+                    sourceType = EpgSourceType.NONE.name,
                     epgSourceId = null,
-                    xmltvChannelId = channelEpgId,
-                    matchType = EpgMatchType.PROVIDER_NATIVE.name,
-                    confidence = 0.5f,
-                    matchedAt = now,
-                    failedAttempts = 0,
-                    source = "provider_native",
+                    xmltvChannelId = null,
+                    matchType = null,
+                    confidence = 0f,
+                    matchedAt = existing?.matchedAt ?: 0L,
+                    failedAttempts = (existing?.failedAttempts ?: 0).coerceAtMost(MAX_REMATCH_ATTEMPTS - 1) + 1,
+                    source = "unmatched",
                     updatedAt = now
                 )
             }
-
-            // 5. No EPG
-            unresolvedCount++
-            Log.v(TAG, "Unresolved: channel=${channel.name} (id=${channel.id}), " +
-                "epgId=${channelEpgId ?: "null"}, " +
-                "normalizedName=$channelNormalizedName, " +
-                "idInAnySource=${enabledAssignments.any { channelEpgId != null && exactIdIndex[it.epgSourceId]?.lookup(channelEpgId) != null }}, " +
-                "nameInAnySource=${enabledAssignments.any { channelNormalizedName in (nameIndex[it.epgSourceId] ?: emptyMap()) }}")
-            ChannelEpgMappingEntity(
-                providerChannelId = channel.id,
-                providerId = providerId,
-                sourceType = EpgSourceType.NONE.name,
-                epgSourceId = null,
-                xmltvChannelId = null,
-                matchType = null,
-                confidence = 0f,
-                matchedAt = existing?.matchedAt ?: 0L,
-                failedAttempts = (existing?.failedAttempts ?: 0).coerceAtMost(MAX_REMATCH_ATTEMPTS - 1) + 1,
-                source = "unmatched",
-                updatedAt = now
-            )
+            dormantPin?.let { automatic.withDormantPin(it) } ?: automatic
         }
 
         channelEpgMappingDao.replaceForProvider(providerId, mappings + hiddenManualOverrides)

@@ -34,12 +34,23 @@ class ManualPinMergeTest {
         assertThat(merged).isEqualTo(resolved)
     }
 
+    @Test
+    fun `a pass can set a pin aside but cannot bring back one removed meanwhile`() {
+        val setAside = automatic(1, "auto").withDormantPin(pin(1, "mine"))
+
+        assertThat(mergeWithCurrentPins(listOf(pin(1, "mine")), listOf(setAside))).containsExactly(setAside)
+        assertThat(mergeWithCurrentPins(listOf(pin(1, "newer")), listOf(setAside))).containsExactly(pin(1, "newer"))
+        assertThat(mergeWithCurrentPins(listOf(automatic(1, "auto")), listOf(setAside)).single().storedPin()).isNull()
+        assertThat(mergeWithCurrentPins(listOf(setAside), listOf(pin(1, "mine")))).containsExactly(pin(1, "mine"))
+    }
+
     private fun automatic(channelId: Long, xmltvId: String) = ChannelEpgMappingEntity(
         providerChannelId = channelId,
         providerId = 1L,
         sourceType = EpgSourceType.EXTERNAL.name,
         epgSourceId = 10L,
-        xmltvChannelId = xmltvId
+        xmltvChannelId = xmltvId,
+        updatedAt = 1L
     )
 
     private fun pin(channelId: Long, xmltvId: String) =

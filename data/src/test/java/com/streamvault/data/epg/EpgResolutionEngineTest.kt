@@ -236,9 +236,12 @@ class EpgResolutionEngineTest {
         val channel = makeChannel(id = 1, name = "BBC One", epgChannelId = "bbc1")
         whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel))
         whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
-            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+            listOf(
+                ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0),
+                ProviderEpgSourceEntity(id = 2, providerId = PROVIDER_ID, epgSourceId = SOURCE_2, priority = 1)
+            )
         )
-        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1, SOURCE_2))).thenReturn(
             listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "bbc1", displayName = "BBC One", normalizedName = "bbcone"))
         )
         // Existing manual override

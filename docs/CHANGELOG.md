@@ -147,6 +147,7 @@ All notable product changes are recorded in this document.
 - After Quick Connect failed or timed out, its code no longer stays on screen and Cancel stops the sign-in that is actually running.
 - Quick Connect can now sign you back into a saved Jellyfin account, including from the edit screen.
 - Editing a playlist provider with a get.php link no longer changes it into a different kind of provider.
+- A channel matched by hand to a guide source that you turn off or remove now uses another guide instead of old data; the match returns when the source does.
 
 ## [1.3.0]
 

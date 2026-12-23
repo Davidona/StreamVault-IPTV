@@ -21,6 +21,7 @@ import com.streamvault.data.local.dao.BackupRestoreLedgerDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.ChannelPreferenceDao
+import com.streamvault.data.epg.storedPin
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.dao.M3uClassificationDao
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
@@ -649,7 +650,12 @@ class BackupManagerImpl @Inject constructor(
             val manualEpgMappings = if (plan.exportSavedLibrary && channelEpgMappingDao != null && epgSourceDao != null) {
                 providers.flatMap { provider ->
                     channelEpgMappingDao.getForProvider(provider.id)
-                        .filter { it.isManualOverride }
+                        // A pin set aside for a source that no longer exists cannot be exported.
+                        .mapNotNull { row ->
+                            row.storedPin()?.takeIf { pin ->
+                                row.isManualOverride || pin.epgSourceId?.let { epgSourceDao.getById(it) } != null
+                            }
+                        }
                         .mapNotNull { mapping ->
                             val channel = channelDao.getById(mapping.providerChannelId)
                                 ?.takeIf { it.providerId == provider.id }
@@ -6777,7 +6783,7 @@ class BackupManagerImpl @Inject constructor(
             }
             if (providerComplete && conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING) {
                 mappingDao.getForProvider(provider.id)
-                    .filter { it.isManualOverride && it.providerChannelId !in resolved.map { item -> item.providerChannelId } }
+                    .filter { it.storedPin() != null && it.providerChannelId !in resolved.map { item -> item.providerChannelId } }
                     .forEach { mappingDao.deleteForChannel(provider.id, it.providerChannelId) }
             } else if (!providerComplete && conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING) {
                 return@forEach

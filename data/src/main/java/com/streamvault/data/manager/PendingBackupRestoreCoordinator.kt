@@ -6,6 +6,7 @@ import com.streamvault.data.matching.CatalogContentMatcher
 import com.streamvault.data.local.dao.BackupRestoreLedgerDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelPreferenceDao
+import com.streamvault.data.epg.storedPin
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.EpgSourceDao
@@ -762,7 +763,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         val resolved = resolveContent(providerId, backup.content) ?: return false
         // An automatic match is not a choice of the user, so it does not count as existing.
         if (keepsExisting(item) &&
-            channelEpgMappingDao.getForChannel(providerId, resolved.localId)?.isManualOverride == true
+            channelEpgMappingDao.getForChannel(providerId, resolved.localId)?.storedPin() != null
         ) return true
         val sourceId = backup.sourceUrl?.let { epgSourceDao.getByUrl(it)?.id ?: return false }
         channelEpgMappingDao.upsert(
