@@ -539,6 +539,7 @@ All notable product changes are recorded in this document.
 - In a combined source, hiding movie or series categories no longer makes search show fewer results than there are.
 - With locked content hidden, Home and the Movies and Series rows are filled with visible titles again, and their counts no longer include hidden ones.
 - In a combined guide, entering the PIN now unlocks every category behind a merged one, not only the last of each provider.
+- A series with several versions no longer counts an episode as unwatched after you watched it in another version.
 
 ## [1.3.0]
 

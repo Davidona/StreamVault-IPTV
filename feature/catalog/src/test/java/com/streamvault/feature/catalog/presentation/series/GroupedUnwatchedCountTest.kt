@@ -27,4 +27,22 @@ class GroupedUnwatchedCountTest {
 
         assertThat(countUnwatched(series, mapOf(1L to watched))).isEqualTo(1)
     }
+
+    @Test
+    fun `an episode watched in another version counts as watched`() {
+        val shown = Episode(id = 1L, title = "E1", episodeNumber = 1, seasonNumber = 1)
+        val other = shown.copy(id = 2L)
+        val series = Series(id = 30L, name = "Series", seasons = listOf(Season(seasonNumber = 1, episodes = listOf(shown))))
+        val watched = PlaybackHistory(
+            contentId = 2L,
+            contentType = ContentType.SERIES_EPISODE,
+            providerId = 1L,
+            title = "E1",
+            streamUrl = "",
+            watchedStatus = PlaybackWatchedStatus.COMPLETED_AUTO
+        )
+        val versions = mapOf(EpisodeSlot(1, 1) to listOf(shown, other))
+
+        assertThat(countUnwatched(series, mapOf(2L to watched), versions)).isEqualTo(0)
+    }
 }

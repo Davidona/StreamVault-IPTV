@@ -460,7 +460,7 @@ class SeriesDetailViewModel @Inject constructor(
                     ),
                     resumeEpisode = resume,
                     episodeVersions = combined.versions,
-                    unwatchedEpisodeCount = countUnwatched(combined.series, episodeHistory)
+                    unwatchedEpisodeCount = countUnwatched(combined.series, episodeHistory, combined.versions)
                 )
             }
             applyEpisodeHistory()
@@ -532,7 +532,7 @@ class SeriesDetailViewModel @Inject constructor(
                 resumeEpisode = resume,
                 episodeVersions = versions,
                 unwatchedEpisodeCount =
-                    if (countsGroupedEpisodes) countUnwatched(updated, history) else it.unwatchedEpisodeCount
+                    if (countsGroupedEpisodes) countUnwatched(updated, history, versions) else it.unwatchedEpisodeCount
             )
         }
     }
@@ -552,7 +552,7 @@ class SeriesDetailViewModel @Inject constructor(
                 series = updated,
                 selectedSeason = seasons.firstOrNull { it.seasonNumber == state.selectedSeason?.seasonNumber },
                 resumeEpisode = findResumeEpisode(updated),
-                unwatchedEpisodeCount = countUnwatched(updated, episodeHistory)
+                unwatchedEpisodeCount = countUnwatched(updated, episodeHistory, state.episodeVersions)
             )
         }
     }
@@ -984,9 +984,20 @@ internal fun isEpisodeComplete(episode: Episode, history: PlaybackHistory?): Boo
     return isPlaybackComplete(progress, episode.durationSeconds.toLong() * 1000L)
 }
 
-/** Episodes of a grouped series that are not finished, by the same rule as the watched marks. */
-internal fun countUnwatched(series: Series, history: Map<Long, PlaybackHistory>): Int =
-    series.seasons.sumOf { season -> season.episodes.count { !isEpisodeComplete(it, history[it.id]) } }
+/**
+ * Episodes of a grouped series that are not finished, by the same rule as the watched marks.
+ * An episode finished in any of its [versions] counts as watched.
+ */
+internal fun countUnwatched(
+    series: Series,
+    history: Map<Long, PlaybackHistory>,
+    versions: Map<EpisodeSlot, List<Episode>> = emptyMap()
+): Int =
+    series.seasons.sumOf { season ->
+        season.episodes.count { shown ->
+            (shown.slot()?.let { versions[it] }.orEmpty() + shown).none { isEpisodeComplete(it, history[it.id]) }
+        }
+    }
 
 /**
  * The episode the series page offers, by the same rule as Continue Watching: the one watched last decides.
