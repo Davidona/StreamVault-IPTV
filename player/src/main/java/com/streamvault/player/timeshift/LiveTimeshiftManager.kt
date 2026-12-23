@@ -1,9 +1,12 @@
 package com.streamvault.player.timeshift
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
@@ -181,6 +184,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     private val isChannelRecording: (LivePlaybackIdentity) -> Boolean = { false },
     /** Told about a connection rewind opens itself, so the connection limit counts it. */
     private val liveSessions: LivePlaybackSessionRegistry? = null,
+    private val isPlayerPlaying: () -> Boolean = { false },
     /**
      * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
      * DVB TDT) must never affect them. Injectable for tests.
@@ -203,11 +207,39 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     }
     private val proxiedClients = ConcurrentHashMap<String, OkHttpClient>()
 
+    /** When the app left the screen, or null while it is on it. */
+    @Volatile private var hiddenSinceMs: Long? = null
+    private val screenReturnCallbacks = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            hiddenSinceMs = null
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
     init {
         context.registerComponentCallbacks(this)
+        (context.applicationContext as? Application)?.registerActivityLifecycleCallbacks(screenReturnCallbacks)
+    }
+
+    /**
+     * A player left paused in the background stops downloading after a while and keeps what it has.
+     * Background playback keeps capturing, also behind live.
+     */
+    private fun isLeftPausedInBackground(): Boolean {
+        val since = hiddenSinceMs ?: return false
+        return monotonicClockMs() - since >= BACKGROUND_PAUSED_CAPTURE_MS && !isPlayerPlaying()
     }
 
     override fun onTrimMemory(level: Int) {
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && hiddenSinceMs == null) {
+            hiddenSinceMs = monotonicClockMs()
+        }
         // Not ">= RUNNING_CRITICAL": UI_HIDDEN and BACKGROUND are higher numbers, and only say that
         // the app left the screen.
         if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
@@ -395,6 +427,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     override fun detachComponentCallbacks() {
         if (callbacksRegistered.compareAndSet(true, false)) {
             context.unregisterComponentCallbacks(this)
+            (context.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(screenReturnCallbacks)
         }
     }
 
@@ -935,7 +968,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         private fun mayReadWhilePaused(identity: LivePlaybackIdentity): Boolean =
-            !playerReadingLive && !isChannelRecording(identity) &&
+            !playerReadingLive && !isChannelRecording(identity) && !isLeftPausedInBackground() &&
                 window.capturedTotalMs - awayFromMs < effectiveDepthMs
 
         /** Failures only end this capture attempt; the buffer and the rewind session stay usable. */
@@ -1197,7 +1230,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                         } else {
                             closeSharedCapture()
                             // A recording of this channel has its own connection: add no second one.
-                            if (identity != null && isChannelRecording(identity)) {
+                            if (identity != null && isChannelRecording(identity) ||
+                                !playerReadingLive && isLeftPausedInBackground()
+                            ) {
                                 releaseProviderConnection()
                                 SHARED_HLS_POLL_MS
                             } else {
@@ -1620,6 +1655,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             var consecutiveErrors = 0
             while (true) {
                 currentCoroutineContext().ensureActive()
+                if (!playerReadingLive && isLeftPausedInBackground()) {
+                    delay(DASH_ERROR_RETRY_DELAY_MS)
+                    continue
+                }
                 try {
                     val mpdText = fetchText(streamInfo.url)
                     consecutiveErrors = 0
@@ -1737,6 +1776,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private const val PROGRESSIVE_READ_BUFFER_SIZE = 65_536
         private const val MAX_PROGRESSIVE_RETRIES = 10
         private const val PROGRESSIVE_EOF_RECONNECT_DELAY_MS = 500L
+        private const val BACKGROUND_PAUSED_CAPTURE_MS = 5 * 60_000L
         private const val MAX_HLS_CONSECUTIVE_ERRORS = 10
         private const val MAX_DASH_CONSECUTIVE_ERRORS = 10
         private const val MAX_RETRY_DELAY_MS = 30_000L

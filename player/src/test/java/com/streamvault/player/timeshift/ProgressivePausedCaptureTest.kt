@@ -1,5 +1,6 @@
 package com.streamvault.player.timeshift
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.LivePlaybackIdentity
@@ -33,6 +34,8 @@ class ProgressivePausedCaptureTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val server = MockWebServer()
     private var recording = false
+    @Volatile private var playing = false
+    @Volatile private var clockSkipMs = 0L
     private val liveSessions = LivePlaybackSessionRegistry()
     private val manager = DefaultLiveTimeshiftManager(
         context,
@@ -40,7 +43,8 @@ class ProgressivePausedCaptureTest {
         LivePlaybackByteTap(),
         isChannelRecording = { recording },
         liveSessions = liveSessions,
-        monotonicClockMs = { System.nanoTime() / 1_000_000L }
+        isPlayerPlaying = { playing },
+        monotonicClockMs = { System.nanoTime() / 1_000_000L + clockSkipMs }
     )
 
     @Before
@@ -117,5 +121,33 @@ class ProgressivePausedCaptureTest {
         recording = true
 
         withTimeout(20_000L) { while (liveSessions.current.value != null) delay(50L) }
+    }
+
+    @Test
+    fun `a channel left paused in the background stops downloading and keeps the buffer`() = runBlocking {
+        start()
+        manager.setPlayerReadingLive(false)
+        withTimeout(20_000L) { while (manager.capturedTotalMs() <= 0L) delay(50L) }
+
+        manager.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        delay(500L)
+        // A short while away changes nothing.
+        assertThat(liveSessions.current.value).isNotNull()
+
+        clockSkipMs = 5 * 60_000L
+        withTimeout(20_000L) { while (liveSessions.current.value != null) delay(50L) }
+        assertThat(manager.capturedTotalMs()).isGreaterThan(0L)
+    }
+
+    @Test
+    fun `background playback behind live keeps capturing`() = runBlocking {
+        playing = true
+        start()
+        manager.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        clockSkipMs = 5 * 60_000L
+
+        manager.setPlayerReadingLive(false)
+
+        withTimeout(20_000L) { while (manager.capturedTotalMs() <= 0L) delay(50L) }
     }
 }

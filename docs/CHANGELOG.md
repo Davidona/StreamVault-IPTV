@@ -503,6 +503,7 @@ All notable product changes are recorded in this document.
 - The Stop key on a remote or keyboard now closes the player even when nothing on screen is selected, instead of only pausing.
 - In a combined source, filtered Movies and Series lists keep the chosen order and no longer reshuffle on "Load more".
 - In Movies and Series, a search with most categories hidden now keeps loading the visible matches instead of stopping early.
+- A paused live channel with rewind on no longer keeps downloading for long after you leave the app; it stops after about five minutes and keeps what it had buffered.
 
 ## [1.3.0]
 
