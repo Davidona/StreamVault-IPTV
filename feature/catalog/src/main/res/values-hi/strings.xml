@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">सीरीज़ देखना जारी रखें</string>
   <string name="dashboard_empty_body">पहले एक प्लेलिस्ट या Xtream स्रोत जोड़ें। प्रदाता सक्रिय होने पर होम पसंदीदा चैनल, देखना जारी रखें और नई लाइब्रेरी पंक्तियाँ दिखाएगा।</string>
   <string name="dashboard_empty_title">होम स्क्रीन अनलॉक करने के लिए प्रदाता सेट करें</string>
+  <string name="dashboard_home_empty_title">होम पर अभी कुछ नहीं है</string>
+  <string name="dashboard_home_empty_body">जो चैनल, फ़िल्में और सीरीज़ आप देखते हैं या पसंदीदा में जोड़ते हैं, वे यहाँ दिखेंगी।</string>
+  <string name="dashboard_home_customize">होम को अनुकूलित करें</string>
   <string name="dashboard_favorite_channels">पसंदीदा चैनल</string>
   <string name="dashboard_favorite_movies">पसंदीदा फ़िल्में</string>
   <string name="dashboard_favorite_series">पसंदीदा सीरीज़</string>

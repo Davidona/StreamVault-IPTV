@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">继续观看剧集</string>
   <string name="dashboard_empty_body">请先添加播放列表或 Xtream 来源。启用提供商后，首页将显示收藏频道、继续观看和新的媒体库内容。</string>
   <string name="dashboard_empty_title">设置提供商以解锁主屏幕</string>
+  <string name="dashboard_home_empty_title">主屏幕上还没有内容</string>
+  <string name="dashboard_home_empty_body">你观看过或收藏的频道、电影和剧集会显示在这里。</string>
+  <string name="dashboard_home_customize">自定义首页</string>
   <string name="dashboard_favorite_channels">收藏频道</string>
   <string name="dashboard_favorite_movies">收藏电影</string>
   <string name="dashboard_favorite_series">收藏剧集</string>

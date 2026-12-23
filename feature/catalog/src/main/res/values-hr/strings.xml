@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Nastavi gledati serije</string>
   <string name="dashboard_empty_body">Najprije dodajte playlistu ili Xtream izvor. Kad pružatelj postane aktivan, početni će ekran prikazati omiljene kanale, nastavak gledanja i nove police biblioteke.</string>
   <string name="dashboard_empty_title">Postavite pružatelja da otključate početni ekran</string>
+  <string name="dashboard_home_empty_title">Na početnom zaslonu još nema ničega</string>
+  <string name="dashboard_home_empty_body">Ovdje će se prikazati kanali, filmovi i serije koje gledate ili dodate u favorite.</string>
+  <string name="dashboard_home_customize">Prilagodi početni zaslon</string>
   <string name="dashboard_favorite_channels">Omiljeni kanali</string>
   <string name="dashboard_favorite_movies">Omiljeni filmovi</string>
   <string name="dashboard_favorite_series">Omiljene serije</string>

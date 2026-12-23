@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Ipagpatuloy ang Mga Serye</string>
   <string name="dashboard_empty_body">Magdagdag muna ng playlist o Xtream source. Kapag aktibo na ang isang provider, ipapakita ng Home ang mga paboritong channel, ipagpatuloy ang panonood, at mga bagong row ng library.</string>
   <string name="dashboard_empty_title">Mag-set up ng provider para ma-unlock ang home screen</string>
+  <string name="dashboard_home_empty_title">Wala pang laman ang Home</string>
+  <string name="dashboard_home_empty_body">Lalabas dito ang mga channel, pelikula at serye na pinapanood o idinadagdag mo sa mga paborito.</string>
+  <string name="dashboard_home_customize">I-customize ang Home</string>
   <string name="dashboard_favorite_channels">Mga Paboritong Channel</string>
   <string name="dashboard_favorite_movies">Mga Paboritong Pelikula</string>
   <string name="dashboard_favorite_series">Mga Paboritong Serye</string>

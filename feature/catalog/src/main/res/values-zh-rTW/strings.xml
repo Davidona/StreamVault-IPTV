@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">繼續觀看影集</string>
   <string name="dashboard_empty_body">請先新增播放清單或 Xtream 來源。供應商啟用後，首頁將顯示收藏頻道、繼續觀看和最新的媒體庫內容。</string>
   <string name="dashboard_empty_title">設定供應商以解鎖首頁畫面</string>
+  <string name="dashboard_home_empty_title">主畫面尚無內容</string>
+  <string name="dashboard_home_empty_body">你觀看過或加入收藏的頻道、電影和影集會顯示在這裡。</string>
+  <string name="dashboard_home_customize">自訂首頁</string>
   <string name="dashboard_favorite_channels">收藏頻道</string>
   <string name="dashboard_favorite_movies">收藏電影</string>
   <string name="dashboard_favorite_series">收藏影集</string>

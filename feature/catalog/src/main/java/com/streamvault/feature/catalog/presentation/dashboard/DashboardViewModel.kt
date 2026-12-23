@@ -418,12 +418,13 @@ class DashboardViewModel @Inject constructor(
                 }
             }
             .distinctUntilChanged()
+        val loads = DashboardShelfLoads()
         val baseContentShelves = combine(
-            observeFavoriteChannels(liveProviderIds).onStart { emit(emptyList()) },
-            observeRecentChannels(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatching(liveProviderIds.toSet(), combinedScopeId).onStart { emit(ContinueWatchingShelf()) },
-            movieShelf.onStart { emit(emptyList()) },
-            seriesShelf.onStart { emit(emptyList()) }
+            loads.track(observeFavoriteChannels(liveProviderIds), emptyList()),
+            loads.track(observeRecentChannels(liveProviderIds), emptyList()),
+            loads.track(observeContinueWatching(liveProviderIds.toSet(), combinedScopeId), ContinueWatchingShelf()),
+            loads.track(movieShelf, emptyList()),
+            loads.track(seriesShelf, emptyList())
         ) { favoriteChannels, recentChannels, continueWatchingShelf, recentMovies, recentSeries ->
             DashboardContentShelves(
                 favoriteChannels = favoriteChannels,
@@ -438,12 +439,16 @@ class DashboardViewModel @Inject constructor(
         }
         val contentShelvesWithFavorites = combine(
             baseContentShelves,
-            observeFavoriteMovies(liveProviderIds).onStart { emit(emptyList()) },
-            observeFavoriteSeries(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES, combinedScopeId)
-                .onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES, combinedScopeId)
-                .onStart { emit(emptyList()) }
+            loads.track(observeFavoriteMovies(liveProviderIds), emptyList()),
+            loads.track(observeFavoriteSeries(liveProviderIds), emptyList()),
+            loads.track(
+                observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES, combinedScopeId),
+                emptyList()
+            ),
+            loads.track(
+                observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES, combinedScopeId),
+                emptyList()
+            )
         ) { shelves, favoriteMovies, favoriteSeries, continueWatchingMovies, continueWatchingSeriesItems ->
             shelves.copy(
                 favoriteMovies = favoriteMovies,
@@ -453,22 +458,22 @@ class DashboardViewModel @Inject constructor(
             )
         }
         val contentShelves = contentShelvesWithFavorites
-            .combine(topRatedMovieShelf.onStart { emit(emptyList()) }) { shelves, topRatedMovies ->
+            .combine(loads.track(topRatedMovieShelf, emptyList())) { shelves, topRatedMovies ->
                 shelves.copy(topRatedMovies = topRatedMovies)
             }
-            .combine(recommendedMovieShelf.onStart { emit(emptyList()) }) { shelves, recommendedMovies ->
+            .combine(loads.track(recommendedMovieShelf, emptyList())) { shelves, recommendedMovies ->
             shelves.copy(
                 recommendedMovies = recommendedMovies
             )
         }
-        val pinnedMovieCategoriesShelf = observePinnedMovieCategories(provider.id).onStart { emit(emptyMap()) }
-        val pinnedSeriesCategoriesShelf = observePinnedSeriesCategories(provider.id).onStart { emit(emptyMap()) }
+        val pinnedMovieCategoriesShelf = loads.track(observePinnedMovieCategories(provider.id), emptyMap())
+        val pinnedSeriesCategoriesShelf = loads.track(observePinnedSeriesCategories(provider.id), emptyMap())
         val contentShelvesWithPinned = combine(
             contentShelves,
             pinnedMovieCategoriesShelf,
             pinnedSeriesCategoriesShelf,
-            traktWatchlistMoviesShelf.onStart { emit(emptyList()) },
-            traktWatchlistSeriesShelf.onStart { emit(emptyList()) }
+            loads.track(traktWatchlistMoviesShelf, emptyList()),
+            loads.track(traktWatchlistSeriesShelf, emptyList())
         ) { shelves, pinnedMovies, pinnedSeries, watchlistMovies, watchlistSeries ->
             shelves.copy(
                 pinnedMovieCategories = pinnedMovies,
@@ -476,18 +481,19 @@ class DashboardViewModel @Inject constructor(
                 traktWatchlistMovies = watchlistMovies,
                 traktWatchlistSeries = watchlistSeries
             )
-        }.combine(traktListShelves.onStart { emit(emptyList()) }) { shelves, listShelves ->
+        }.combine(loads.track(traktListShelves, emptyList())) { shelves, listShelves ->
             shelves.copy(traktListShelves = listShelves)
         }
 
         val baseSnapshot = combine(
             contentShelvesWithPinned,
-            buildLiveContext(
-                providerIds = liveProviderIds,
-                lastVisitedProviderId = provider.id.takeIf { combinedProfileId == null }
-            ).onStart {
-                emit(DashboardLiveContext(lastVisitedCategory = null, shortcuts = emptyList()))
-            },
+            loads.track(
+                buildLiveContext(
+                    providerIds = liveProviderIds,
+                    lastVisitedProviderId = provider.id.takeIf { combinedProfileId == null }
+                ),
+                DashboardLiveContext(lastVisitedCategory = null, shortcuts = emptyList())
+            ),
             observeLiveChannelCount(liveProviderIds).onStart { emit(0) },
             movieRepository.getLibraryCount(provider.id).onStart { emit(0) },
             seriesRepository.getLibraryCount(provider.id).onStart { emit(0) }
@@ -506,7 +512,7 @@ class DashboardViewModel @Inject constructor(
         }
 
         return baseSnapshot.combine(
-            preferencesRepository.appHomeDashboardShelves.onStart { emit(AppHomeDashboardShelf.defaultOrder) }
+            loads.track(preferencesRepository.appHomeDashboardShelves, AppHomeDashboardShelf.defaultOrder)
         ) { snapshot, homeDashboardShelves ->
             snapshot.copy(homeDashboardShelves = homeDashboardShelves)
         }.combine(observeUpdateNotice().onStart { emit(null) }) { snapshot, updateNotice ->
@@ -565,6 +571,7 @@ class DashboardViewModel @Inject constructor(
                         ?.message(appContext)
                 ) + SyncWarningFormatter.formatState(appContext, syncState),
                 updateNotice = snapshot.updateNotice,
+                contentSettled = loads.isSettled,
                 isLoading = false
             )
         }
@@ -1190,6 +1197,8 @@ data class DashboardUiState(
     val updateNotice: DashboardUpdateNotice? = null,
     val stats: DashboardStats = DashboardStats(),
     val userMessage: String? = null,
+    /** Every shelf has delivered its data, so an empty shelf really is empty. */
+    val contentSettled: Boolean = false,
     val isLoading: Boolean = true
 )
 

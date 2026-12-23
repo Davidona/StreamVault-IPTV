@@ -80,6 +80,9 @@
   <string name="dashboard_continue_watching_series">Kontynuuj oglądanie seriali</string>
   <string name="dashboard_empty_body">Najpierw dodaj playlistę lub źródło Xtream. Gdy dostawca będzie aktywny, ekran Główny pokaże ulubione kanały, kontynuowane oglądanie i nowe wiersze biblioteki.</string>
   <string name="dashboard_empty_title">Skonfiguruj dostawcę, aby odblokować ekran główny</string>
+  <string name="dashboard_home_empty_title">Na ekranie głównym nic jeszcze nie ma</string>
+  <string name="dashboard_home_empty_body">Tutaj pojawią się kanały, filmy i seriale, które oglądasz lub dodasz do ulubionych.</string>
+  <string name="dashboard_home_customize">Dostosuj ekran główny</string>
   <string name="dashboard_favorite_channels">Ulubione kanały</string>
   <string name="dashboard_favorite_movies">Ulubione filmy</string>
   <string name="dashboard_favorite_series">Ulubione seriale</string>

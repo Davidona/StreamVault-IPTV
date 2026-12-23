@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Continua a guardare serie</string>
   <string name="dashboard_empty_body">Aggiungi prima una playlist o una sorgente Xtream. Una volta attivo un provider, Home mostrerà i canali preferiti, la visione in corso e le nuove righe della libreria.</string>
   <string name="dashboard_empty_title">Configura un provider per sbloccare la schermata iniziale</string>
+  <string name="dashboard_home_empty_title">Nella Home non c\'è ancora nulla</string>
+  <string name="dashboard_home_empty_body">Qui compariranno i canali, i film e le serie che guardi o aggiungi ai preferiti.</string>
+  <string name="dashboard_home_customize">Personalizza Home</string>
   <string name="dashboard_favorite_channels">Canali preferiti</string>
   <string name="dashboard_favorite_movies">Film preferiti</string>
   <string name="dashboard_favorite_series">Serie preferite</string>

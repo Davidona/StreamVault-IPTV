@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">Series đang xem dở</string>
   <string name="dashboard_empty_body">Thêm danh sách phát hoặc nguồn Xtream trước. Khi nhà cung cấp hoạt động, Màn hình chính sẽ hiển thị kênh yêu thích, nội dung đang xem dở và các hàng thư viện mới.</string>
   <string name="dashboard_empty_title">Thiết lập nhà cung cấp để mở khóa màn hình chính</string>
+  <string name="dashboard_home_empty_title">Trang chủ chưa có gì</string>
+  <string name="dashboard_home_empty_body">Các kênh, phim và phim bộ bạn xem hoặc thêm vào mục yêu thích sẽ hiện ở đây.</string>
+  <string name="dashboard_home_customize">Tùy chỉnh Trang chủ</string>
   <string name="dashboard_favorite_channels">Kênh yêu thích</string>
   <string name="dashboard_favorite_movies">Phim yêu thích</string>
   <string name="dashboard_favorite_series">Series yêu thích</string>

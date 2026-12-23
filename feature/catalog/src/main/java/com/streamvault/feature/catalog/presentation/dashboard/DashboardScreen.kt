@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
@@ -274,9 +275,13 @@ fun DashboardScreen(
         orderedSections.firstOrNull { it in ContinueWatchingShelves }
             ?: AppHomeDashboardShelf.RECENT_CHANNELS.takeIf { it in orderedSections }
     }
+    // The Stremio shelf is composed inside the list, so it reports back whether it drew anything.
+    var stremioShown by remember { mutableStateOf(false) }
+    val showHomeEmpty = !stremioShown && heroTarget == null && uiState.isHomeEmpty()
     // Without a notice or one of those shelves no node carries the requester, so there is nothing to wait for.
     // While content loads a shelf may still arrive.
-    val hasInitialTarget = provider != null && (noticeHoldsInitialFocus || heroTarget != null || initialFocusShelf != null || uiState.isLoading)
+    val hasInitialTarget = provider != null &&
+        (noticeHoldsInitialFocus || heroTarget != null || initialFocusShelf != null || showHomeEmpty || uiState.isLoading)
     var initialFocusRequested by remember { mutableStateOf(false) }
 
     // One shot per screen entry: wait until the target card is placed, or the list scrolls to an unfinished rect.
@@ -357,6 +362,9 @@ fun DashboardScreen(
                     onSeriesClick = openSeries,
                     onPlaybackHistoryClick = playHistory,
                     onOpenHistoryDetails = openHistoryDetails,
+                    showHomeEmpty = showHomeEmpty,
+                    onStremioShown = { stremioShown = it },
+                    onCustomizeHome = { showHomeCustomizationDialog = true },
                     stremioContent = stremioContent
                 )
                 return@scaffold
@@ -442,7 +450,10 @@ fun DashboardScreen(
                         }
                     }
                 }
-                item(key = "stremio_viewing") { stremioContent() }
+                item(key = "stremio_viewing") {
+                    val shown = stremioContent()
+                    SideEffect { stremioShown = shown }
+                }
                 if (uiState.isLoading && orderedSections.isEmpty()) {
                     item(key = "dashboard_loading") {
                         Box(
@@ -470,6 +481,16 @@ fun DashboardScreen(
                             primaryButtonModifier = initialFocusModifier,
                             onOpenSettings = { onDestinationRequested(AppDestination.Settings()) },
                             onInstallUpdate = viewModel::installDownloadedUpdate
+                        )
+                    }
+                }
+                if (showHomeEmpty) {
+                    item(key = "home_empty") {
+                        EmptyHomeShelves(
+                            destination = uiState.emptyHomeDestination(),
+                            primaryButtonModifier = initialFocusModifier,
+                            onOpen = onDestinationRequested,
+                            onCustomize = { showHomeCustomizationDialog = true }
                         )
                     }
                 }
@@ -998,6 +1019,44 @@ private fun EmptyDashboard(
             }
         )
     }
+}
+
+/** Shown when the provider is set up but no shelf has content yet, or every shelf was removed. */
+@Composable
+private fun EmptyHomeShelves(
+    destination: AppDestination,
+    primaryButtonModifier: Modifier,
+    onOpen: (AppDestination) -> Unit,
+    onCustomize: () -> Unit
+) {
+    AppMessageState(
+        title = stringResource(R.string.dashboard_home_empty_title),
+        subtitle = stringResource(R.string.dashboard_home_empty_body),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LocalAppSpacing.current.shellHorizontalInset, vertical = LocalAppSpacing.current.lg),
+        action = {
+            Row(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.sm)) {
+                AppDialogButton(
+                    text = stringResource(destination.emptyHomeLabel()),
+                    onClick = { onOpen(destination) },
+                    primary = true,
+                    modifier = primaryButtonModifier
+                )
+                AppDialogButton(
+                    text = stringResource(R.string.dashboard_home_customize),
+                    onClick = onCustomize,
+                    primary = false
+                )
+            }
+        }
+    )
+}
+
+internal fun AppDestination.emptyHomeLabel(): Int = when (this) {
+    AppDestination.Movies -> R.string.dashboard_open_movies
+    AppDestination.Series -> R.string.dashboard_open_series
+    else -> R.string.dashboard_open_live_tv
 }
 
 @Composable

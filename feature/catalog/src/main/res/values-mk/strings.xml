@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Продолжи со гледање серии</string>
   <string name="dashboard_empty_body">Прво додајте плејлиста или Xtream извор. Кога провајдерот ќе биде активен, почетната страница ќе ги прикажува омилените канали, продолжувањето со гледање и новите содржини од библиотеката.</string>
   <string name="dashboard_empty_title">Поставете провајдер за да ја отклучите почетната страница</string>
+  <string name="dashboard_home_empty_title">Сè уште нема ништо на почетниот екран</string>
+  <string name="dashboard_home_empty_body">Тука ќе се појавуваат каналите, филмовите и сериите што ги гледате или ги додавате во омилени.</string>
+  <string name="dashboard_home_customize">Прилагоди почетна</string>
   <string name="dashboard_favorite_channels">Омилени канали</string>
   <string name="dashboard_favorite_movies">Омилени филмови</string>
   <string name="dashboard_favorite_series">Омилени серии</string>

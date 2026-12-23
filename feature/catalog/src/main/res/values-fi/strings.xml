@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Jatka sarjojen katselua</string>
   <string name="dashboard_empty_body">Lisää ensin soittolista tai Xtream-lähde. Kun palveluntarjoaja on aktiivinen, Home näyttää suosikkikanavat, jatkaa katselua ja uusia kirjastorivejä.</string>
   <string name="dashboard_empty_title">Ota palveluntarjoaja käyttöön avataksesi aloitusnäytön</string>
+  <string name="dashboard_home_empty_title">Aloitusnäytöllä ei ole vielä mitään</string>
+  <string name="dashboard_home_empty_body">Katsomasi tai suosikkeihin lisäämäsi kanavat, elokuvat ja sarjat näkyvät täällä.</string>
+  <string name="dashboard_home_customize">Mukauta aloitusnäyttöä</string>
   <string name="dashboard_favorite_channels">Suosikkikanavat</string>
   <string name="dashboard_favorite_movies">Suosikkielokuvat</string>
   <string name="dashboard_favorite_series">Suosikkisarjat</string>

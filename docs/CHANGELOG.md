@@ -399,6 +399,7 @@ All notable product changes are recorded in this document.
 - Internal cleanup of unused guide screen parts, with no visible change.
 - "Retry" on a Live TV category loading error now tries again instead of doing nothing.
 - Creating, renaming or deleting a group no longer claims success when it failed.
+- Home is no longer blank when there is nothing to show yet; it offers to open Live TV or to customise Home.
 
 ## [1.3.0]
 

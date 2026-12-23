@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">ดูซีรีส์ต่อ</string>
   <string name="dashboard_empty_body">เพิ่มเพลย์ลิสต์หรือแหล่ง Xtream ก่อน เมื่อผู้ให้บริการพร้อมใช้งาน หน้าแรกจะแสดงช่องโปรด รายการดูต่อ และคลังเนื้อหาใหม่ ๆ</string>
   <string name="dashboard_empty_title">ตั้งค่าผู้ให้บริการเพื่อปลดล็อกหน้าแรก</string>
+  <string name="dashboard_home_empty_title">หน้าแรกยังไม่มีเนื้อหา</string>
+  <string name="dashboard_home_empty_body">ช่อง ภาพยนตร์ และซีรีส์ที่คุณดูหรือเพิ่มในรายการโปรดจะแสดงที่นี่</string>
+  <string name="dashboard_home_customize">ปรับแต่งหน้าแรก</string>
   <string name="dashboard_favorite_channels">ช่องโปรด</string>
   <string name="dashboard_favorite_movies">ภาพยนตร์โปรด</string>
   <string name="dashboard_favorite_series">ซีรีส์โปรด</string>

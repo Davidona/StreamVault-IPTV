@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Sorozatok folytatása</string>
   <string name="dashboard_empty_body">Először adj hozzá egy lejátszási listát vagy Xtream forrást. Ha a szolgáltató aktív, a Kezdőlap megjeleníti a kedvenc csatornákat, a folytatandó nézést és az új könyvtársorokat.</string>
   <string name="dashboard_empty_title">Állíts be egy szolgáltatót a kezdőképernyő feloldásához</string>
+  <string name="dashboard_home_empty_title">A kezdőképernyőn még nincs semmi</string>
+  <string name="dashboard_home_empty_body">Itt jelennek meg a megnézett vagy kedvencekhez adott csatornák, filmek és sorozatok.</string>
+  <string name="dashboard_home_customize">Kezdőlap testreszabása</string>
   <string name="dashboard_favorite_channels">Kedvenc csatornák</string>
   <string name="dashboard_favorite_movies">Kedvenc filmek</string>
   <string name="dashboard_favorite_series">Kedvenc sorozatok</string>

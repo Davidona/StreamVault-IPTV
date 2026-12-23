@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Συνέχεια παρακολούθησης σειρών</string>
   <string name="dashboard_empty_body">Προσθέστε πρώτα μια λίστα αναπαραγωγής ή πηγή Xtream. Μόλις ενεργοποιηθεί ένας πάροχος, η Αρχική θα εμφανίσει αγαπημένα κανάλια, συνέχεια προβολής και νέες σειρές βιβλιοθήκης.</string>
   <string name="dashboard_empty_title">Ρυθμίστε έναν πάροχο για να ξεκλειδώσετε την αρχική οθόνη</string>
+  <string name="dashboard_home_empty_title">Δεν υπάρχει ακόμα τίποτα στην αρχική</string>
+  <string name="dashboard_home_empty_body">Τα κανάλια, οι ταινίες και οι σειρές που παρακολουθείτε ή προσθέτετε στα αγαπημένα θα εμφανίζονται εδώ.</string>
+  <string name="dashboard_home_customize">Προσαρμογή αρχικής</string>
   <string name="dashboard_favorite_channels">Αγαπημένα κανάλια</string>
   <string name="dashboard_favorite_movies">Αγαπημένες ταινίες</string>
   <string name="dashboard_favorite_series">Αγαπημένες σειρές</string>

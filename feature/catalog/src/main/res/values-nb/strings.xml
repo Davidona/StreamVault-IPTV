@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Fortsett å se serier</string>
   <string name="dashboard_empty_body">Legg til en spilleliste eller Xtream-kilde først. Når en leverandør er aktiv, viser Hjem favorittkanaler, fortsett å se og nye rader i biblioteket.</string>
   <string name="dashboard_empty_title">Sett opp en leverandør for å låse opp startsiden</string>
+  <string name="dashboard_home_empty_title">Ingenting på Hjem ennå</string>
+  <string name="dashboard_home_empty_body">Kanaler, filmer og serier du ser på eller legger til i favoritter, vises her.</string>
+  <string name="dashboard_home_customize">Tilpass hjem</string>
   <string name="dashboard_favorite_channels">Favorittkanaler</string>
   <string name="dashboard_favorite_movies">Favorittfilmer</string>
   <string name="dashboard_favorite_series">Favorittserier</string>

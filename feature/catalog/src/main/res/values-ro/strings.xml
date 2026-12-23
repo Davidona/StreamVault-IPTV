@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Continuați vizionarea serialelor</string>
   <string name="dashboard_empty_body">Adăugați mai întâi o listă de redare sau o sursă Xtream. Odată ce un furnizor este activ, Home va afișa canalele favorite, va continua vizionarea și va avea rânduri noi din bibliotecă.</string>
   <string name="dashboard_empty_title">Configurați un furnizor pentru a debloca ecranul de pornire</string>
+  <string name="dashboard_home_empty_title">Încă nu există nimic pe ecranul de pornire</string>
+  <string name="dashboard_home_empty_body">Aici vor apărea canalele, filmele și serialele pe care le urmăriți sau le adăugați la favorite.</string>
+  <string name="dashboard_home_customize">Personalizați ecranul Acasă</string>
   <string name="dashboard_favorite_channels">Canalele preferate</string>
   <string name="dashboard_favorite_movies">Filme preferate</string>
   <string name="dashboard_favorite_series">Seriale preferate</string>

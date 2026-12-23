@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Настави гледање серија</string>
   <string name="dashboard_empty_body">Прво додајте плејлисту или Xtream извор. Када провајдер постане активан, почетни екран ће приказати омиљене канале, наставак гледања и нове редове библиотеке.</string>
   <string name="dashboard_empty_title">Подесите провајдера да откључате почетни екран</string>
+  <string name="dashboard_home_empty_title">На почетном екрану још нема ничега</string>
+  <string name="dashboard_home_empty_body">Овде ће се приказати канали, филмови и серије које гледате или додате у омиљене.</string>
+  <string name="dashboard_home_customize">Прилагоди почетну</string>
   <string name="dashboard_favorite_channels">Омиљени канали</string>
   <string name="dashboard_favorite_movies">Омиљени филмови</string>
   <string name="dashboard_favorite_series">Омиљене серије</string>

@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Weiterschauen: Serien</string>
   <string name="dashboard_empty_body">Fügen Sie zuerst eine Playlist oder eine Xtream-Quelle hinzu. Sobald ein Anbieter aktiv ist, zeigt Start Favoritenkanäle, Weiterschauen und neue Bibliothekszeilen an.</string>
   <string name="dashboard_empty_title">Richten Sie einen Anbieter ein, um den Startbildschirm zu entsperren</string>
+  <string name="dashboard_home_empty_title">Noch nichts auf der Startseite</string>
+  <string name="dashboard_home_empty_body">Hier erscheinen Sender, Filme und Serien, die du ansiehst oder zu den Favoriten hinzufügst.</string>
+  <string name="dashboard_home_customize">Startseite anpassen</string>
   <string name="dashboard_favorite_channels">Lieblingskanäle</string>
   <string name="dashboard_favorite_movies">Lieblingsfilme</string>
   <string name="dashboard_favorite_series">Lieblingsserien</string>

@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">視聴中のシリーズ</string>
   <string name="dashboard_empty_body">まずプレイリストまたは Xtream ソースを追加してください。プロバイダーが有効になると、ホームにお気に入りチャンネル、視聴再開、最新のライブラリ行が表示されます。</string>
   <string name="dashboard_empty_title">ホーム画面を使うにはプロバイダーを設定してください</string>
+  <string name="dashboard_home_empty_title">ホームにはまだ何もありません</string>
+  <string name="dashboard_home_empty_body">視聴した、またはお気に入りに追加したチャンネル、映画、シリーズがここに表示されます。</string>
+  <string name="dashboard_home_customize">ホームをカスタマイズ</string>
   <string name="dashboard_favorite_channels">お気に入りチャンネル</string>
   <string name="dashboard_favorite_movies">お気に入りの映画</string>
   <string name="dashboard_favorite_series">お気に入りのシリーズ</string>

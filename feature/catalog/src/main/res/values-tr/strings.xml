@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">İzlemeye Devam Edilen Diziler</string>
   <string name="dashboard_empty_body">Önce bir oynatma listesi veya Xtream kaynağı ekleyin. Bir sağlayıcı etkinleştiğinde, Ana Sayfa favori kanalları, izlemeye devam edilenleri ve yeni kütüphane satırlarını gösterecek.</string>
   <string name="dashboard_empty_title">Ana ekranı açmak için bir sağlayıcı kurun</string>
+  <string name="dashboard_home_empty_title">Ana ekranda henüz bir şey yok</string>
+  <string name="dashboard_home_empty_body">İzlediğiniz veya favorilere eklediğiniz kanallar, filmler ve diziler burada görünür.</string>
+  <string name="dashboard_home_customize">Ana Sayfayı Özelleştir</string>
   <string name="dashboard_favorite_channels">Favori Kanallar</string>
   <string name="dashboard_favorite_movies">Favori Filmler</string>
   <string name="dashboard_favorite_series">Favori Diziler</string>

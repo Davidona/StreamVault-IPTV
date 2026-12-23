@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">Lanjutkan Menonton Serial</string>
   <string name="dashboard_empty_body">Tambahkan playlist atau sumber Xtream terlebih dahulu. Setelah penyedia aktif, Beranda akan menampilkan saluran favorit, terus menonton, dan baris perpustakaan baru.</string>
   <string name="dashboard_empty_title">Siapkan penyedia untuk membuka kunci layar beranda</string>
+  <string name="dashboard_home_empty_title">Belum ada apa pun di Beranda</string>
+  <string name="dashboard_home_empty_body">Saluran, film, dan serial yang Anda tonton atau tambahkan ke favorit akan muncul di sini.</string>
+  <string name="dashboard_home_customize">Sesuaikan Beranda</string>
   <string name="dashboard_favorite_channels">Saluran Favorit</string>
   <string name="dashboard_favorite_movies">Film Favorit</string>
   <string name="dashboard_favorite_series">Serial Favorit</string>

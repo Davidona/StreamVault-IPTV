@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">Sambung Tontonan Siri</string>
   <string name="dashboard_empty_body">Tambah senarai main atau sumber Xtream terlebih dahulu. Setelah penyedia aktif, Utama akan memaparkan saluran kegemaran, sambung tontonan dan baris pustaka baharu.</string>
   <string name="dashboard_empty_title">Sediakan penyedia untuk membuka skrin utama</string>
+  <string name="dashboard_home_empty_title">Belum ada apa-apa di Laman Utama</string>
+  <string name="dashboard_home_empty_body">Saluran, filem dan siri yang anda tonton atau tambah ke kegemaran akan muncul di sini.</string>
+  <string name="dashboard_home_customize">Sesuaikan Halaman Utama</string>
   <string name="dashboard_favorite_channels">Saluran Kegemaran</string>
   <string name="dashboard_favorite_movies">Filem Kegemaran</string>
   <string name="dashboard_favorite_series">Siri Kegemaran</string>

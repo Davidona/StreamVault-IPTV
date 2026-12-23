@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Продължи гледането на сериали</string>
   <string name="dashboard_empty_body">Първо добавете плейлист или Xtream източник. След като доставчикът е активен, Начало ще показва любими канали, продължаване на гледането и нови редове от библиотеката.</string>
   <string name="dashboard_empty_title">Настройте доставчик, за да отворите началния екран</string>
+  <string name="dashboard_home_empty_title">Все още няма нищо на началния екран</string>
+  <string name="dashboard_home_empty_body">Тук ще се показват каналите, филмите и сериалите, които гледате или добавяте в любими.</string>
+  <string name="dashboard_home_customize">Персонализиране на началния екран</string>
   <string name="dashboard_favorite_channels">Любими канали</string>
   <string name="dashboard_favorite_movies">Любими филми</string>
   <string name="dashboard_favorite_series">Любими сериали</string>

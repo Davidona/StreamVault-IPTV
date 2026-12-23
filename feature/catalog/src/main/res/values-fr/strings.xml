@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Reprendre les séries</string>
   <string name="dashboard_empty_body">Ajoutez d’abord une playlist ou une source Xtream. Une fois un fournisseur actif, l’accueil affichera les chaînes favorites, la reprise de lecture et de nouvelles lignes de bibliothèque.</string>
   <string name="dashboard_empty_title">Configurer un fournisseur pour déverrouiller l’écran d’accueil</string>
+  <string name="dashboard_home_empty_title">Rien sur l\'accueil pour le moment</string>
+  <string name="dashboard_home_empty_body">Les chaînes, films et séries que vous regardez ou ajoutez aux favoris s\'afficheront ici.</string>
+  <string name="dashboard_home_customize">Personnaliser l’accueil</string>
   <string name="dashboard_favorite_channels">Chaînes préférées</string>
   <string name="dashboard_favorite_movies">Films préférés</string>
   <string name="dashboard_favorite_series">Séries préférées</string>

@@ -80,6 +80,9 @@
   <string name="dashboard_continue_watching_series">Pokračovat ve sledování seriálů</string>
   <string name="dashboard_empty_body">Nejprve přidejte playlist nebo zdroj Xtream. Jakmile bude poskytovatel aktivní, Domů zobrazí oblíbené kanály, pokračování ve sledování a nové řádky knihovny.</string>
   <string name="dashboard_empty_title">Nastavte poskytovatele pro odemknutí domovské obrazovky</string>
+  <string name="dashboard_home_empty_title">Na domovské obrazovce zatím nic není</string>
+  <string name="dashboard_home_empty_body">Zde se objeví kanály, filmy a seriály, které sledujete nebo přidáte do oblíbených.</string>
+  <string name="dashboard_home_customize">Přizpůsobit domovskou obrazovku</string>
   <string name="dashboard_favorite_channels">Oblíbené kanály</string>
   <string name="dashboard_favorite_movies">Oblíbené filmy</string>
   <string name="dashboard_favorite_series">Oblíbené seriály</string>

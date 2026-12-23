@@ -80,6 +80,9 @@
   <string name="dashboard_continue_watching_series">Продолжить просмотр сериалов</string>
   <string name="dashboard_empty_body">Сначала добавьте плейлист или источник Xtream. Когда провайдер будет активен, на главном экране появятся избранные каналы, продолжение просмотра и новые разделы библиотеки.</string>
   <string name="dashboard_empty_title">Настройте провайдера, чтобы открыть главный экран</string>
+  <string name="dashboard_home_empty_title">На главном экране пока ничего нет</string>
+  <string name="dashboard_home_empty_body">Здесь появятся каналы, фильмы и сериалы, которые вы смотрите или добавляете в избранное.</string>
+  <string name="dashboard_home_customize">Настроить главный экран</string>
   <string name="dashboard_favorite_channels">Избранные каналы</string>
   <string name="dashboard_favorite_movies">Избранные фильмы</string>
   <string name="dashboard_favorite_series">Избранные сериалы</string>

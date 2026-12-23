@@ -80,6 +80,9 @@
   <string name="dashboard_continue_watching_series">המשך לצפייה בסדרות</string>
   <string name="dashboard_empty_body">הוסף תחילה רשימת השמעה או מקור Xtream. ברגע שספק פעיל, Home יציג ערוצים מועדפים, ימשיך לצפות ושורות ספרייה חדשות.</string>
   <string name="dashboard_empty_title">הגדר ספק לביטול נעילת מסך הבית</string>
+  <string name="dashboard_home_empty_title">עדיין אין כלום במסך הבית</string>
+  <string name="dashboard_home_empty_body">ערוצים, סרטים וסדרות שתצפו בהם או תוסיפו למועדפים יופיעו כאן.</string>
+  <string name="dashboard_home_customize">התאם אישית את מסך הבית</string>
   <string name="dashboard_favorite_channels">ערוצים אהובים</string>
   <string name="dashboard_favorite_movies">סרטים מועדפים</string>
   <string name="dashboard_favorite_series">סדרות מועדפות</string>

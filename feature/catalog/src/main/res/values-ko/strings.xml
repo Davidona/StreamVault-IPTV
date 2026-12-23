@@ -77,6 +77,9 @@
   <string name="dashboard_continue_watching_series">시리즈 이어보기</string>
   <string name="dashboard_empty_body">먼저 재생목록 또는 Xtream 소스를 추가하세요. 공급자가 활성화되면 홈에 즐겨찾는 채널, 이어보기, 새 라이브러리 항목이 표시됩니다.</string>
   <string name="dashboard_empty_title">홈 화면을 사용하려면 공급자를 설정하세요</string>
+  <string name="dashboard_home_empty_title">홈에 아직 표시할 항목이 없습니다</string>
+  <string name="dashboard_home_empty_body">시청하거나 즐겨찾기에 추가한 채널, 영화, 시리즈가 여기에 표시됩니다.</string>
+  <string name="dashboard_home_customize">홈 사용자 지정</string>
   <string name="dashboard_favorite_channels">즐겨찾는 채널</string>
   <string name="dashboard_favorite_movies">즐겨찾는 영화</string>
   <string name="dashboard_favorite_series">즐겨찾는 시리즈</string>

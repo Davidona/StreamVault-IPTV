@@ -79,6 +79,9 @@
   <string name="dashboard_continue_watching_series">Continuar viendo series</string>
   <string name="dashboard_empty_body">Añade primero una lista o una fuente Xtream. Cuando haya un proveedor activo, Inicio mostrará canales favoritos, continuar viendo y nuevas filas de la biblioteca.</string>
   <string name="dashboard_empty_title">Configurar un proveedor para desbloquear la pantalla de inicio</string>
+  <string name="dashboard_home_empty_title">Todavía no hay nada en Inicio</string>
+  <string name="dashboard_home_empty_body">Aquí aparecerán los canales, películas y series que veas o añadas a favoritos.</string>
+  <string name="dashboard_home_customize">Personalizar inicio</string>
   <string name="dashboard_favorite_channels">Canales favoritos</string>
   <string name="dashboard_favorite_movies">Películas favoritas</string>
   <string name="dashboard_favorite_series">Series favoritas</string>

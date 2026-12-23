@@ -1,8 +1,14 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
+import com.streamvault.core.navigation.AppDestination
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.contentPolicy
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 internal fun resolveVisibleDashboardShelves(
     uiState: DashboardUiState
@@ -26,6 +32,39 @@ internal fun DashboardUiState.hasContentFor(shelf: AppHomeDashboardShelf): Boole
     AppHomeDashboardShelf.CONTINUE_WATCHING_SERIES -> continueWatchingSeriesItems.isNotEmpty()
     AppHomeDashboardShelf.TOP_RATED_MOVIES -> topRatedMovies.isNotEmpty()
     AppHomeDashboardShelf.RECOMMENDED_MOVIES -> recommendedMovies.isNotEmpty()
+}
+
+/** Starts each shelf with an empty placeholder and says when all of them have delivered their first real value. */
+internal class DashboardShelfLoads {
+    private val pending = AtomicInteger(0)
+
+    val isSettled: Boolean get() = pending.get() == 0
+
+    fun <T> track(shelf: Flow<T>, placeholder: T): Flow<T> {
+        pending.incrementAndGet()
+        val delivered = AtomicBoolean(false)
+        return shelf
+            .onEach { if (delivered.compareAndSet(false, true)) pending.decrementAndGet() }
+            .onStart { emit(placeholder) }
+    }
+}
+
+/** A provider is set up and loaded, but no shelf has anything to show, so Home would be blank. */
+internal fun DashboardUiState.isHomeEmpty(): Boolean =
+    provider != null &&
+        contentSettled &&
+        updateNotice == null &&
+        resolveVisibleDashboardShelves(this).isEmpty() &&
+        resolveVisibleTraktListShelves(this).isEmpty()
+
+/** Where the empty Home sends the user: Live TV, or a library when the provider has Live TV turned off. */
+internal fun DashboardUiState.emptyHomeDestination(): AppDestination {
+    val policy = provider?.contentPolicy()
+    return when {
+        policy == null || currentCombinedProfileId != null || policy.allows(ContentType.LIVE) -> AppDestination.LiveTv()
+        policy.allows(ContentType.MOVIE) -> AppDestination.Movies
+        else -> AppDestination.Series
+    }
 }
 
 /**

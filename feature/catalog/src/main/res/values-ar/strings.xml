@@ -82,6 +82,9 @@
   <string name="dashboard_continue_watching_series">متابعة مشاهدة المسلسلات</string>
   <string name="dashboard_empty_body">أضِف قائمة تشغيل أو مصدر Xtream أولًا. فور تفعيل المزوّد، ستعرض الشاشة الرئيسية القنوات المفضلة، ومتابعة المشاهدة، وأرفف المكتبة الجديدة.</string>
   <string name="dashboard_empty_title">أعدّ مزوّدًا لفتح الشاشة الرئيسية</string>
+  <string name="dashboard_home_empty_title">لا شيء في الصفحة الرئيسية بعد</string>
+  <string name="dashboard_home_empty_body">ستظهر هنا القنوات والأفلام والمسلسلات التي تشاهدها أو تضيفها إلى المفضلة.</string>
+  <string name="dashboard_home_customize">تخصيص الشاشة الرئيسية</string>
   <string name="dashboard_favorite_channels">القنوات المفضلة</string>
   <string name="dashboard_favorite_movies">الأفلام المفضلة</string>
   <string name="dashboard_favorite_series">المسلسلات المفضلة</string>

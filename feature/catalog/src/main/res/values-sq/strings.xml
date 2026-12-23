@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Vazhdo shikimin e serialeve</string>
   <string name="dashboard_empty_body">Shto fillimisht një listë luajtjeje ose burim Xtream. Kur një ofrues të jetë aktiv, Kreu do të shfaqë kanale të preferuara, vazhdim shikimi dhe rreshta të rinj të bibliotekës.</string>
   <string name="dashboard_empty_title">Konfiguro një ofrues për të zhbllokuar ekranin kryesor</string>
+  <string name="dashboard_home_empty_title">Ende nuk ka asgjë në faqen kryesore</string>
+  <string name="dashboard_home_empty_body">Këtu do të shfaqen kanalet, filmat dhe serialet që shikoni ose shtoni te të preferuarat.</string>
+  <string name="dashboard_home_customize">Personalizo ekranin kryesor</string>
   <string name="dashboard_favorite_channels">Kanale të preferuara</string>
   <string name="dashboard_favorite_movies">Filma të preferuar</string>
   <string name="dashboard_favorite_series">Seriale të preferuara</string>

@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Fortsæt med at se serier</string>
   <string name="dashboard_empty_body">Tilføj først en playliste eller Xtream-kilde. Når en udbyder er aktiv, viser Hjem favoritkanaler, fortsæt hvor du slap, og nye rækker i biblioteket.</string>
   <string name="dashboard_empty_title">Opsæt en udbyder for at låse startskærmen op</string>
+  <string name="dashboard_home_empty_title">Der er ikke noget på startskærmen endnu</string>
+  <string name="dashboard_home_empty_body">Kanaler, film og serier, som du ser eller føjer til favoritter, vises her.</string>
+  <string name="dashboard_home_customize">Tilpas hjem</string>
   <string name="dashboard_favorite_channels">Yndlingskanaler</string>
   <string name="dashboard_favorite_movies">Favoritfilm</string>
   <string name="dashboard_favorite_series">Favoritserier</string>

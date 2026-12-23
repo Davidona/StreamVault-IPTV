@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Ga door met series kijken</string>
   <string name="dashboard_empty_body">Voeg eerst een afspeellijst of Xtream-bron toe. Zodra een provider actief is, zal Home favoriete kanalen weergeven, doorgaan met kijken en nieuwe bibliotheekrijen.</string>
   <string name="dashboard_empty_title">Stel een provider in om het startscherm te ontgrendelen</string>
+  <string name="dashboard_home_empty_title">Nog niets op Home</string>
+  <string name="dashboard_home_empty_body">Zenders, films en series die je bekijkt of aan favorieten toevoegt, verschijnen hier.</string>
+  <string name="dashboard_home_customize">Startscherm aanpassen</string>
   <string name="dashboard_favorite_channels">Favoriete kanalen</string>
   <string name="dashboard_favorite_movies">Favoriete films</string>
   <string name="dashboard_favorite_series">Favoriete series</string>

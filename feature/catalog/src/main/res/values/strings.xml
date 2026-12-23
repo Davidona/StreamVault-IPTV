@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">Continue Watching Series</string>
   <string name="dashboard_empty_body">Add a playlist or Xtream source first. Once a provider is active, Home will surface favorite channels, continue watching, and fresh library rows.</string>
   <string name="dashboard_empty_title">Set up a provider to unlock the home screen</string>
+  <string name="dashboard_home_empty_title">Nothing on Home yet</string>
+  <string name="dashboard_home_empty_body">Channels, movies and series you watch or add to favorites will show up here.</string>
+  <string name="dashboard_home_customize">Customize Home</string>
   <string name="dashboard_favorite_channels">Favorite Channels</string>
   <string name="dashboard_favorite_movies">Favorite Movies</string>
   <string name="dashboard_favorite_series">Favorite Series</string>

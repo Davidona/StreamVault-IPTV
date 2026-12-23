@@ -78,6 +78,9 @@
   <string name="dashboard_continue_watching_series">ادامه تماشای سریال‌ها</string>
   <string name="dashboard_empty_body">ابتدا یک فهرست پخش یا منبع Xtream اضافه کنید. پس از فعال شدن یک سرویس‌دهنده، صفحه اصلی کانال‌های دلخواه، ادامه تماشا و ردیف‌های تازه کتابخانه را نشان می‌دهد.</string>
   <string name="dashboard_empty_title">برای فعال شدن صفحه اصلی، یک سرویس‌دهنده راه‌اندازی کنید</string>
+  <string name="dashboard_home_empty_title">هنوز چیزی در صفحه اصلی نیست</string>
+  <string name="dashboard_home_empty_body">کانال‌ها، فیلم‌ها و سریال‌هایی که تماشا می‌کنید یا به علاقه‌مندی‌ها می‌افزایید اینجا نمایش داده می‌شوند.</string>
+  <string name="dashboard_home_customize">سفارشی‌سازی صفحه اصلی</string>
   <string name="dashboard_favorite_channels">کانال‌های دلخواه</string>
   <string name="dashboard_favorite_movies">فیلم‌های دلخواه</string>
   <string name="dashboard_favorite_series">سریال‌های دلخواه</string>
