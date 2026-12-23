@@ -62,7 +62,6 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodDuplicateConfidence
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.VodVariantObservation
@@ -858,7 +857,6 @@ class MovieRepositoryImplTest {
     @Test
     fun `complete request opens one page and leaves remaining pages to background indexing`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.PAGED))
         whenever(movieDao.getCountByCategory(7L, 42L)).thenReturn(
             flowOf(0),
             flowOf(14),

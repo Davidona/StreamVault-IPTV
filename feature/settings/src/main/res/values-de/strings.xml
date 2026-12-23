@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Zuletzt angesehene Sender in der Live-TV-Ansicht und auf dem Startbildschirm anzeigen.</string>
     <string name="settings_time_format">Zeitformat</string>
     <string name="settings_top_navigation">Obere Navigation</string>
-    <string name="settings_vod_complete_on_open">Gesamte VOD-Kategorie beim Öffnen laden</string>
-    <string name="settings_vod_complete_on_open_off">Die erste Stalker-Seite sofort anzeigen und dann bei Bedarf mehr laden.</string>
-    <string name="settings_vod_complete_on_open_on">Jede Stalker-Seite abrufen, bevor der erste Ladevorgang abgeschlossen wird.</string>
     <string name="settings_vod_infinite_scroll">Endloses Scrollen</string>
     <string name="settings_vod_infinite_scroll_off">Schaltfläche "Mehr laden" anzeigen, um weitere Kategoriezeilen abzurufen.</string>
     <string name="settings_vod_infinite_scroll_on">Weitere Kategoriezeilen automatisch laden, wenn Sie das Ende erreichen.</string>

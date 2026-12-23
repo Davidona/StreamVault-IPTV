@@ -26,7 +26,6 @@ import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsOperations
 import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.manager.BackupImportPlan
@@ -863,14 +862,6 @@ class SettingsViewModel @Inject constructor(
     fun setVodPortalSearch(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setVodPortalSearch(enabled)
-        }
-    }
-
-    fun setVodCompleteOnOpen(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setVodCategoryLoadMode(
-                if (enabled) VodCategoryLoadMode.COMPLETE_ON_OPEN else VodCategoryLoadMode.PAGED
-            )
         }
     }
 

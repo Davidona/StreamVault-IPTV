@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Ipakita ang mga kamakailang napanood na channel sa Live TV browsing at sa Home screen.</string>
     <string name="settings_time_format">Format ng Oras</string>
     <string name="settings_top_navigation">Top navigation</string>
-    <string name="settings_vod_complete_on_open">I-load ang buong VOD category sa pagbukas</string>
-    <string name="settings_vod_complete_on_open_off">Ipakita agad ang unang Stalker page, pagkatapos ay mag-load ng higit pa kung kailangan.</string>
-    <string name="settings_vod_complete_on_open_on">Kunin ang bawat Stalker page bago tapusin ang paunang pag-load.</string>
     <string name="settings_vod_infinite_scroll">Walang hanggang scroll</string>
     <string name="settings_vod_infinite_scroll_off">Magpakita ng Load more button para sa susunod na page.</string>
     <string name="settings_vod_infinite_scroll_on">I-load ang susunod na page habang nag-i-scroll malapit sa dulo.</string>

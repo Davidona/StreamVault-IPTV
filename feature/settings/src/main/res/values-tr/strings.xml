@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Son izlenen kanalları Canlı TV gezinmesinde ve Ana Ekran\'da görüntüle.</string>
     <string name="settings_time_format">Saat Biçimi</string>
     <string name="settings_top_navigation">Üst navigasyon</string>
-    <string name="settings_vod_complete_on_open">Açılışta tüm VOD kategorisini yükle</string>
-    <string name="settings_vod_complete_on_open_off">İlk Stalker sayfasını hemen gösterin, ardından gerektiğinde daha fazlasını yükleyin.</string>
-    <string name="settings_vod_complete_on_open_on">İlk yükleme tamamlanmadan önce her Stalker sayfasını getir.</string>
     <string name="settings_vod_infinite_scroll">Sonsuz kaydırma</string>
     <string name="settings_vod_infinite_scroll_off">Sonraki kategori satırlarını getirmek için Daha fazla yükle düğmesini göster.</string>
     <string name="settings_vod_infinite_scroll_on">Sona yaklaştığınızda daha fazla kategori satırını otomatik yükle.</string>

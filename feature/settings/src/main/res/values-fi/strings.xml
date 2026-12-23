@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Näyttää viimeksi katsotut kanavat Live TV:ssä ja aloitusnäytöllä.</string>
     <string name="settings_time_format">Aikamuoto</string>
     <string name="settings_top_navigation">Ylänavigointi</string>
-    <string name="settings_vod_complete_on_open">Lataa koko VOD-kategoria avattaessa</string>
-    <string name="settings_vod_complete_on_open_off">Näytä ensimmäinen Stalker-sivu heti ja lataa lisää tarpeen mukaan.</string>
-    <string name="settings_vod_complete_on_open_on">Hae jokainen Stalker-sivu ennen alkuperäisen latauksen viimeistelyä.</string>
     <string name="settings_vod_infinite_scroll">Loputon vieritys</string>
     <string name="settings_vod_infinite_scroll_off">Näyttää Lataa lisää -painikkeen seuraavan kategoriaryhmän hakemiseksi.</string>
     <string name="settings_vod_infinite_scroll_on">Lataa automaattisesti lisää kategoriarivejä vierittäessä loppua kohti.</string>

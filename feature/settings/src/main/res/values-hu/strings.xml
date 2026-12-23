@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">A nemrég nézett csatornák megjelenítése az élő TV böngészőben és a főképernyőn.</string>
     <string name="settings_time_format">Időformátum</string>
     <string name="settings_top_navigation">Felső navigáció</string>
-    <string name="settings_vod_complete_on_open">Teljes VOD-kategória betöltése megnyitáskor</string>
-    <string name="settings_vod_complete_on_open_off">Az első Stalker-oldal azonnali megjelenítése, majd továbbiak betöltése igény szerint.</string>
-    <string name="settings_vod_complete_on_open_on">Minden Stalker-oldal lekérése az első betöltés befejezése előtt.</string>
     <string name="settings_vod_infinite_scroll">Végtelen görgetés</string>
     <string name="settings_vod_infinite_scroll_off">Megjelenít egy Továbbiak betöltése gombot a következő kategóriaköteg lekéréséhez.</string>
     <string name="settings_vod_infinite_scroll_on">Automatikusan betölt több kategóriasort, ahogy a végéhez közel görget.</string>

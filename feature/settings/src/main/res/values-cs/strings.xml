@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Zobrazit nedávno sledované kanály při procházení živé TV a na domovské obrazovce.</string>
     <string name="settings_time_format">Formát času</string>
     <string name="settings_top_navigation">Horní navigace</string>
-    <string name="settings_vod_complete_on_open">Načíst celou kategorii VOD při otevření</string>
-    <string name="settings_vod_complete_on_open_off">Zobrazit první stránku Stalkeru okamžitě a podle potřeby načítat další.</string>
-    <string name="settings_vod_complete_on_open_on">Načíst všechny stránky Stalkeru před dokončením počátečního načtení.</string>
     <string name="settings_vod_infinite_scroll">Nekonečné rolování</string>
     <string name="settings_vod_infinite_scroll_off">Zobrazit tlačítko Načíst více pro načtení další dávky řad kategorií.</string>
     <string name="settings_vod_infinite_scroll_on">Automaticky načítat další řady kategorií při rolování ke konci.</string>

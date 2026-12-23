@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">在直播电视浏览和主屏幕上显示最近观看的频道。</string>
     <string name="settings_time_format">时间格式</string>
     <string name="settings_top_navigation">顶部导航</string>
-    <string name="settings_vod_complete_on_open">打开时加载整个 VOD 分类</string>
-    <string name="settings_vod_complete_on_open_off">立即显示第一个 Stalker 页面，然后按需加载更多。</string>
-    <string name="settings_vod_complete_on_open_on">在完成初始加载前获取所有 Stalker 页面。</string>
     <string name="settings_vod_infinite_scroll">无限滚动</string>
     <string name="settings_vod_infinite_scroll_off">显示「加载更多」按钮以获取下一批类别行。</string>
     <string name="settings_vod_infinite_scroll_on">滚动到底部附近时自动加载更多类别行。</string>

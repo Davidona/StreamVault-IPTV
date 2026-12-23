@@ -97,7 +97,6 @@ fun SettingsUiState.applyPreferenceSnapshot(
         showTraktTrendingSeries = snapshot.showTraktTrendingSeries,
         showTraktPopularSeries = snapshot.showTraktPopularSeries,
         vodTypeBadgeAsIcon = snapshot.vodTypeBadgeAsIcon,
-        vodCategoryLoadMode = snapshot.vodCategoryLoadMode,
         vodInfiniteScroll = snapshot.vodInfiniteScroll,
         vodPortalSearch = snapshot.vodPortalSearch,
         vodDuplicateHandlingMode = snapshot.vodDuplicateHandlingMode,

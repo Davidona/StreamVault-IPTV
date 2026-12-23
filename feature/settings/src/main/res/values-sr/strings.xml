@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Прикажи недавно гледане канале у прегледању ТВ-а уживо и на почетном екрану.</string>
     <string name="settings_time_format">Формат времена</string>
     <string name="settings_top_navigation">Горња навигација</string>
-    <string name="settings_vod_complete_on_open">Учитај целу VOD категорију при отварању</string>
-    <string name="settings_vod_complete_on_open_off">Одмах прикажи прву Stalker страницу, затим учитавај још по потреби.</string>
-    <string name="settings_vod_complete_on_open_on">Преузми сваку Stalker страницу пре завршетка почетног учитавања.</string>
     <string name="settings_vod_infinite_scroll">Бесконачно скроловање</string>
     <string name="settings_vod_infinite_scroll_off">Прикажи дугме Учитај још за следећу страницу.</string>
     <string name="settings_vod_infinite_scroll_on">Учитај следећу страницу када се скролујете близу краја.</string>

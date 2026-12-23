@@ -524,7 +524,6 @@ class PreferencesRepository @Inject constructor(
         val WATCH_PROGRESS_SYNC_UPLOAD_HASH = stringPreferencesKey("watch_progress_sync_upload_hash")
         val WATCH_PROGRESS_SYNC_APPLIED_MARKERS = stringPreferencesKey("watch_progress_sync_applied_markers")
         val WATCH_PROGRESS_SYNC_CLOCK_OFFSET = longPreferencesKey("watch_progress_sync_clock_offset_ms")
-        val VOD_CATEGORY_LOAD_MODE = stringPreferencesKey("vod_category_load_mode")
         val VOD_DUPLICATE_HANDLING_MODE = stringPreferencesKey("vod_duplicate_handling_mode")
         val VOD_VARIANT_PREFERENCE_MODE = stringPreferencesKey("vod_variant_preference_mode")
         val VOD_VARIANT_SELECTIONS = stringPreferencesKey("vod_variant_selections")
@@ -3050,19 +3049,6 @@ class PreferencesRepository @Inject constructor(
         kotlinx.serialization.serializer<String>(),
         kotlinx.serialization.serializer<String>()
     )
-
-    override val vodCategoryLoadMode: Flow<com.streamvault.domain.model.VodCategoryLoadMode> =
-        context.dataStore.data.map { preferences ->
-            com.streamvault.domain.model.VodCategoryLoadMode.fromStorage(
-                preferences[PreferencesKeys.VOD_CATEGORY_LOAD_MODE]
-            )
-        }.distinctUntilChanged()
-
-    override suspend fun setVodCategoryLoadMode(mode: com.streamvault.domain.model.VodCategoryLoadMode) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.VOD_CATEGORY_LOAD_MODE] = mode.storageValue
-        }
-    }
 
     val guideDensity: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.GUIDE_DENSITY]

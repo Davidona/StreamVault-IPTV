@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Показва последно гледаните канали при разглеждане на телевизията на живо и на началния екран.</string>
     <string name="settings_time_format">Формат на времето</string>
     <string name="settings_top_navigation">Горна навигация</string>
-    <string name="settings_vod_complete_on_open">Зареждай цялата VOD категория при отваряне</string>
-    <string name="settings_vod_complete_on_open_off">Показва първата страница на Stalker веднага, след което зарежда още при нужда.</string>
-    <string name="settings_vod_complete_on_open_on">Изтегля всички страници на Stalker преди завършване на първоначалното зареждане.</string>
     <string name="settings_vod_infinite_scroll">Безкрайно превъртане</string>
     <string name="settings_vod_infinite_scroll_off">Показва бутон „Зареди още“ за следващата страница.</string>
     <string name="settings_vod_infinite_scroll_on">Зарежда следващата страница при приближаване до края.</string>

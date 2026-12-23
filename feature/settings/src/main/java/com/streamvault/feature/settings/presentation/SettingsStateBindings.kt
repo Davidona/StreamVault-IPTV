@@ -17,7 +17,6 @@ import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.PlayerBackButtonVisibility
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -126,7 +125,6 @@ fun observeSettingsPreferenceSnapshot(
             showTraktTrendingSeries = true,
             showTraktPopularSeries = true,
             vodTypeBadgeAsIcon = false,
-            vodCategoryLoadMode = VodCategoryLoadMode.PAGED,
             vodInfiniteScroll = true,
             vodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
             vodVariantPreferenceMode = VodVariantPreferenceMode.BALANCED,
@@ -312,8 +310,6 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(showTraktPopularSeries = enabled)
     }.combine(preferencesRepository.vodTypeBadgeAsIcon) { snapshot, vodTypeBadgeAsIcon ->
         snapshot.copy(vodTypeBadgeAsIcon = vodTypeBadgeAsIcon)
-    }.combine(preferencesRepository.vodCategoryLoadMode) { snapshot, vodCategoryLoadMode ->
-        snapshot.copy(vodCategoryLoadMode = vodCategoryLoadMode)
     }.combine(preferencesRepository.vodInfiniteScroll) { snapshot, vodInfiniteScroll ->
         snapshot.copy(vodInfiniteScroll = vodInfiniteScroll)
     }.combine(preferencesRepository.vodPortalSearch) { snapshot, vodPortalSearch ->

@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Paparkan saluran yang baru ditonton dalam pelayaran TV Langsung dan pada skrin Halaman Utama.</string>
     <string name="settings_time_format">Format Masa</string>
     <string name="settings_top_navigation">Navigasi atas</string>
-    <string name="settings_vod_complete_on_open">Muatkan keseluruhan kategori VOD apabila dibuka</string>
-    <string name="settings_vod_complete_on_open_off">Tunjukkan halaman Stalker pertama dengan segera, kemudian muatkan lagi mengikut keperluan.</string>
-    <string name="settings_vod_complete_on_open_on">Ambil setiap halaman Stalker sebelum menamatkan muatan awal.</string>
     <string name="settings_vod_infinite_scroll">Tatal tanpa henti</string>
     <string name="settings_vod_infinite_scroll_off">Tunjukkan butang Muat lagi untuk halaman seterusnya.</string>
     <string name="settings_vod_infinite_scroll_on">Muatkan halaman seterusnya apabila anda menatal menghampiri penghujung.</string>

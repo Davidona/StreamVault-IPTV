@@ -23,7 +23,6 @@ import com.streamvault.domain.model.PlayerSurfaceMode
 import com.streamvault.domain.model.PlayerBackButtonVisibility
 import com.streamvault.domain.model.RemoteShortcutPreferences
 import com.streamvault.domain.model.TimeshiftBackendPreference
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodHttpProtocolMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
@@ -140,7 +139,6 @@ class SettingsPreferenceSnapshotMapperTest {
         liveVariantPreferenceMode = LiveVariantPreferenceMode.BALANCED,
         vodViewMode = VodViewMode.MODERN,
         vodTypeBadgeAsIcon = true,
-        vodCategoryLoadMode = VodCategoryLoadMode.PAGED,
         vodInfiniteScroll = true,
         vodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
         vodVariantPreferenceMode = VodVariantPreferenceMode.BALANCED,

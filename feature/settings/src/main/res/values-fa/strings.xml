@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">نمایش کانال‌های اخیراً تماشاشده در مرور پخش زنده و صفحه اصلی.</string>
     <string name="settings_time_format">قالب زمان</string>
     <string name="settings_top_navigation">ناوبری بالا</string>
-    <string name="settings_vod_complete_on_open">بارگذاری کل دسته VOD هنگام باز شدن</string>
-    <string name="settings_vod_complete_on_open_off">نمایش فوری اولین صفحه Stalker، سپس بارگذاری بیشتر در صورت نیاز.</string>
-    <string name="settings_vod_complete_on_open_on">دریافت همه صفحات Stalker پیش از پایان بارگذاری اولیه.</string>
     <string name="settings_vod_infinite_scroll">پیمایش بی‌پایان</string>
     <string name="settings_vod_infinite_scroll_off">نمایش دکمه «بارگذاری بیشتر» برای صفحه بعدی.</string>
     <string name="settings_vod_infinite_scroll_on">بارگذاری صفحه بعدی هنگام پیمایش نزدیک به پایان.</string>

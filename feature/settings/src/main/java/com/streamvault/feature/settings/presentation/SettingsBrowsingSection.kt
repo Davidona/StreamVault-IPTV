@@ -273,20 +273,6 @@ public fun LazyListScope.settingsBrowsingSection(
                 ,
                     modifier = if (targetItemId == "vod.type_badge_icon") targetFocusModifier else Modifier,)
                 SwitchSettingsRow(
-                    label = stringResource(R.string.settings_vod_complete_on_open),
-                    value = stringResource(
-                        if (uiState.vodCategoryLoadMode == com.streamvault.domain.model.VodCategoryLoadMode.COMPLETE_ON_OPEN) {
-                            R.string.settings_vod_complete_on_open_on
-                        } else {
-                            R.string.settings_vod_complete_on_open_off
-                        }
-                    ),
-                    checked = uiState.vodCategoryLoadMode == com.streamvault.domain.model.VodCategoryLoadMode.COMPLETE_ON_OPEN,
-                    onCheckedChange = { viewModel.setVodCompleteOnOpen(it) },
-                    indent = 24.dp
-                ,
-                    modifier = if (targetItemId == "vod.complete_on_open") targetFocusModifier else Modifier,)
-                SwitchSettingsRow(
                     label = stringResource(R.string.settings_vod_infinite_scroll),
                     value = stringResource(
                         if (uiState.vodInfiniteScroll) R.string.settings_vod_infinite_scroll_on

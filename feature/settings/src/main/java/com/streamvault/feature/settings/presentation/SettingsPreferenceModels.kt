@@ -14,7 +14,6 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.Category
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
@@ -137,7 +136,6 @@ data class SettingsPreferenceSnapshot(
     val showTraktTrendingSeries: Boolean = true,
     val showTraktPopularSeries: Boolean = true,
     val vodTypeBadgeAsIcon: Boolean,
-    val vodCategoryLoadMode: VodCategoryLoadMode,
     val vodInfiniteScroll: Boolean,
     val vodPortalSearch: Boolean = true,
     val vodDuplicateHandlingMode: VodDuplicateHandlingMode,

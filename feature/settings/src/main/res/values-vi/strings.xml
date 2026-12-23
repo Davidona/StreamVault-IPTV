@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Hiển thị kênh đã xem gần đây trong TV Trực Tiếp và Màn Hình Chính.</string>
     <string name="settings_time_format">Định Dạng Giờ</string>
     <string name="settings_top_navigation">Điều hướng trên cùng</string>
-    <string name="settings_vod_complete_on_open">Tải toàn bộ danh mục VOD khi mở</string>
-    <string name="settings_vod_complete_on_open_off">Hiển thị trang Stalker đầu tiên ngay, rồi tải thêm khi cần.</string>
-    <string name="settings_vod_complete_on_open_on">Tải mọi trang Stalker trước khi hoàn tất lần tải đầu tiên.</string>
     <string name="settings_vod_infinite_scroll">Cuộn vô hạn</string>
     <string name="settings_vod_infinite_scroll_off">Hiển thị nút Tải thêm để lấy loạt hàng danh mục tiếp theo.</string>
     <string name="settings_vod_infinite_scroll_on">Tự động tải thêm hàng danh mục khi cuộn gần cuối.</string>

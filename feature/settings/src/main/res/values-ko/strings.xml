@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">최근 시청한 채널을 라이브 TV 탐색 및 홈 화면에 표시합니다.</string>
     <string name="settings_time_format">시간 형식</string>
     <string name="settings_top_navigation">상단 내비게이션</string>
-    <string name="settings_vod_complete_on_open">열 때 전체 VOD 카테고리 로드</string>
-    <string name="settings_vod_complete_on_open_off">첫 번째 Stalker 페이지를 즉시 표시한 다음 필요에 따라 더 로드합니다.</string>
-    <string name="settings_vod_complete_on_open_on">초기 로드를 끝내기 전에 모든 Stalker 페이지를 가져옵니다.</string>
     <string name="settings_vod_infinite_scroll">무한 스크롤</string>
     <string name="settings_vod_infinite_scroll_off">다음 카테고리 행을 가져오기 위한 더 보기 버튼을 표시합니다.</string>
     <string name="settings_vod_infinite_scroll_on">끝 부분에 가깝게 스크롤하면 카테고리 행을 자동으로 더 불러옵니다.</string>

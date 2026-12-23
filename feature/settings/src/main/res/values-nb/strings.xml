@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Vis nylig sette kanaler i Live TV og på startskjermen.</string>
     <string name="settings_time_format">Tidsformat</string>
     <string name="settings_top_navigation">Toppnavigasjon</string>
-    <string name="settings_vod_complete_on_open">Last inn hele VOD-kategorien ved åpning</string>
-    <string name="settings_vod_complete_on_open_off">Vis den første Stalker-siden umiddelbart, og last inn mer ved behov.</string>
-    <string name="settings_vod_complete_on_open_on">Hent hver Stalker-side før den første innlastingen fullføres.</string>
     <string name="settings_vod_infinite_scroll">Uendelig rulling</string>
     <string name="settings_vod_infinite_scroll_off">Vis en Last mer-knapp for å hente neste gruppe med kategorirader.</string>
     <string name="settings_vod_infinite_scroll_on">Last automatisk inn flere kategorirader når du ruller mot slutten.</string>

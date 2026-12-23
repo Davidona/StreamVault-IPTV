@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Mostrar canales vistos recientemente en TV en vivo y en la pantalla de inicio.</string>
     <string name="settings_time_format">Formato de hora</string>
     <string name="settings_top_navigation">Navegación superior</string>
-    <string name="settings_vod_complete_on_open">Cargar la categoría VOD completa al abrir</string>
-    <string name="settings_vod_complete_on_open_off">Muestra la primera página de Stalker inmediatamente y carga más según sea necesario.</string>
-    <string name="settings_vod_complete_on_open_on">Obtén todas las páginas de Stalker antes de terminar la carga inicial.</string>
     <string name="settings_vod_infinite_scroll">Desplazamiento infinito</string>
     <string name="settings_vod_infinite_scroll_off">Muestra un botón Cargar más para obtener el siguiente lote de filas de categorías.</string>
     <string name="settings_vod_infinite_scroll_on">Carga automáticamente más filas de categorías al acercarte al final.</string>

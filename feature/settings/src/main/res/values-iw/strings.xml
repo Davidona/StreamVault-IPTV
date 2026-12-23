@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">הצג ערוצים שנצפו לאחרונה בגלישת Live TV ובמסך הבית.</string>
     <string name="settings_time_format">פורמט שעה</string>
     <string name="settings_top_navigation">ניווט עליון</string>
-    <string name="settings_vod_complete_on_open">טען קטגוריית VOD שלמה בעת הפתיחה</string>
-    <string name="settings_vod_complete_on_open_off">הצג את עמוד Stalker הראשון מיד, ואז טען עוד לפי הצורך.</string>
-    <string name="settings_vod_complete_on_open_on">שלוף כל עמוד Stalker לפני סיום הטעינה הראשונית.</string>
     <string name="settings_vod_infinite_scroll">גלילה אינסופית</string>
     <string name="settings_vod_infinite_scroll_off">הצג כפתור \'טען עוד\' לאחזור האצווה הבאה של שורות קטגוריה.</string>
     <string name="settings_vod_infinite_scroll_on">טען אוטומטית שורות קטגוריה נוספות כשגוללים לקראת הסוף.</string>

@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">แสดงช่องที่ดูล่าสุดในการเรียกดูทีวีสดและบนหน้าจอแรก</string>
     <string name="settings_time_format">รูปแบบเวลา</string>
     <string name="settings_top_navigation">แถบนำทางด้านบน</string>
-    <string name="settings_vod_complete_on_open">โหลดหมวดหมู่ VOD ทั้งหมดเมื่อเปิด</string>
-    <string name="settings_vod_complete_on_open_off">แสดงผลลัพธ์หน้าแรกของ Stalker ทันที แล้วโหลดเพิ่มเมื่อจำเป็น</string>
-    <string name="settings_vod_complete_on_open_on">ดึงทุกหน้าของ Stalker ก่อนการโหลดเริ่มต้นจะเสร็จสิ้น</string>
     <string name="settings_vod_infinite_scroll">เลื่อนแบบไม่สิ้นสุด</string>
     <string name="settings_vod_infinite_scroll_off">แสดงปุ่มโหลดเพิ่มเติมสำหรับหน้าถัดไป</string>
     <string name="settings_vod_infinite_scroll_on">โหลดหน้าถัดไปเมื่อเลื่อนใกล้ถึงท้าย</string>

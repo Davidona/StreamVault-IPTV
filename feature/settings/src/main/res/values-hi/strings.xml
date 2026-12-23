@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">लाइव टीवी ब्राउज़िंग और होम स्क्रीन पर हाल में देखे गए चैनल दिखाएँ।</string>
     <string name="settings_time_format">समय प्रारूप</string>
     <string name="settings_top_navigation">शीर्ष नेविगेशन</string>
-    <string name="settings_vod_complete_on_open">खोलने पर पूरी VOD श्रेणी लोड करें</string>
-    <string name="settings_vod_complete_on_open_off">पहला Stalker पेज तुरंत दिखाएँ, फिर आवश्यकतानुसार और लोड करें।</string>
-    <string name="settings_vod_complete_on_open_on">प्रारंभिक लोड पूरा करने से पहले हर Stalker पेज प्राप्त करें।</string>
     <string name="settings_vod_infinite_scroll">अनंत स्क्रॉल</string>
     <string name="settings_vod_infinite_scroll_off">अगले पेज के लिए और लोड करें बटन दिखाएँ।</string>
     <string name="settings_vod_infinite_scroll_on">अंत के पास स्क्रॉल करने पर अगला पेज लोड करें।</string>

@@ -235,6 +235,7 @@ All notable product changes are recorded in this document.
 - Google Drive problems now show a clear message in your language instead of an internal code, and a full Drive is reported as such.
 - Adult categories named in Russian, Arabic, Hebrew, Greek, Chinese, Korean and other languages are now recognised and locked by parental control after the next refresh.
 - Restoring a backup with Replace now asks for the parental PIN, so locks can no longer be removed without it.
+- Removed the "Load entire VOD category on open" setting, which had no effect.
 
 ## [1.3.0]
 

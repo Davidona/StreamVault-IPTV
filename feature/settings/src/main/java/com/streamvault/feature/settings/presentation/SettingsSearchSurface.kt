@@ -324,7 +324,6 @@ private fun resolvedSettingsCatalog(
         setting("vod.trakt_trending_series", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_trakt_discovery_trending_series, "trakt"),
         setting("vod.trakt_popular_series", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_trakt_discovery_popular_series, "trakt"),
         setting("vod.type_badge_icon", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_type_badge_icons),
-        setting("vod.complete_on_open", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_complete_on_open, "loading"),
         setting("vod.infinite_scroll", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_infinite_scroll),
         setting("vod.portal_search", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_portal_search),
         setting("vod.duplicate_handling", SettingsCategory.MOVIES, SettingsPage.VOD_ORGANIZATION, R.string.settings_vod_duplicate_handling_mode),

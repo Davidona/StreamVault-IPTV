@@ -573,9 +573,7 @@ interface SettingsPreferences {
 
     suspend fun setShowTraktPopularSeries(enabled: Boolean)
 
-    val vodCategoryLoadMode: Flow<com.streamvault.domain.model.VodCategoryLoadMode>
 
-    suspend fun setVodCategoryLoadMode(mode: com.streamvault.domain.model.VodCategoryLoadMode)
 
     val guideDefaultCategoryId: Flow<Long?>
 

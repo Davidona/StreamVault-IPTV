@@ -30,7 +30,6 @@ import com.streamvault.domain.model.StalkerDeviceIdentity
 import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -251,7 +250,6 @@ class VodRepositoryImplTest {
 
     @Test
     fun openPrioritizesCategoryAndLeavesBackfillToSharedImporter() = runTest {
-        whenever(preferences.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.PAGED))
         whenever(syncManager.hydrateUnifiedVodCategory(8, 201, VodCategoryHydrationRequest.OPEN))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.hydrateUnifiedVodCategory(8, 201, VodCategoryHydrationRequest.NEXT_PAGE))
@@ -284,17 +282,6 @@ class VodRepositoryImplTest {
         )
 
         assertThat(repository().observeHydration(8, 201).first()?.pageSize).isEqualTo(36)
-    }
-
-    @Test
-    fun completeOnOpenPreferenceDoesNotBlockStalkerBrowsing() = runTest {
-        whenever(preferences.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.COMPLETE_ON_OPEN))
-        whenever(syncManager.hydrateUnifiedVodCategory(8, 202, VodCategoryHydrationRequest.OPEN))
-            .thenReturn(Result.success(Unit))
-
-        repository().requestCategoryHydration(8, 202, VodCategoryHydrationRequest.OPEN)
-
-        verify(syncManager).hydrateUnifiedVodCategory(8, 202, VodCategoryHydrationRequest.OPEN)
     }
 
     @Test

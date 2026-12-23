@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Εμφάνιση πρόσφατα παρακολουθημένων καναλιών στο Live TV και στην Αρχική.</string>
     <string name="settings_time_format">Μορφή Ώρας</string>
     <string name="settings_top_navigation">Επάνω πλοήγηση</string>
-    <string name="settings_vod_complete_on_open">Φόρτωση ολόκληρης της κατηγορίας VOD στο άνοιγμα</string>
-    <string name="settings_vod_complete_on_open_off">Εμφάνιση της πρώτης σελίδας Stalker αμέσως και μετά φόρτωση περισσότερων όπως χρειάζεται.</string>
-    <string name="settings_vod_complete_on_open_on">Ανάκτηση κάθε σελίδας Stalker πριν ολοκληρωθεί η αρχική φόρτωση.</string>
     <string name="settings_vod_infinite_scroll">Ατέρμονη κύλιση</string>
     <string name="settings_vod_infinite_scroll_off">Εμφάνιση κουμπιού Φόρτωση περισσότερων για την επόμενη δέσμη.</string>
     <string name="settings_vod_infinite_scroll_on">Αυτόματη φόρτωση περισσότερων σειρών κατηγοριών κατά την κύλιση.</string>

@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Vis senest sete kanaler i Live TV-browsing og på startskærmen.</string>
     <string name="settings_time_format">Tidsformat</string>
     <string name="settings_top_navigation">Topnavigation</string>
-    <string name="settings_vod_complete_on_open">Indlæs hele VOD-kategorien ved åbning</string>
-    <string name="settings_vod_complete_on_open_off">Vis den første Stalker-side med det samme, og indlæs derefter mere efter behov.</string>
-    <string name="settings_vod_complete_on_open_on">Hent hver Stalker-side, før den første indlæsning afsluttes.</string>
     <string name="settings_vod_infinite_scroll">Uendelig rulning</string>
     <string name="settings_vod_infinite_scroll_off">Vis en knap Indlæs mere for at hente næste batch af kategorirækker.</string>
     <string name="settings_vod_infinite_scroll_on">Indlæs automatisk flere kategorirækker når du ruller mod bunden.</string>

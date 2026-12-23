@@ -244,9 +244,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Zobrazovať nedávno sledované kanály v prehliadaní živého vysielania a na domovskej obrazovke.</string>
     <string name="settings_time_format">Formát času</string>
     <string name="settings_top_navigation">Horná navigácia</string>
-    <string name="settings_vod_complete_on_open">Načítať celú kategóriu VOD pri otvorení</string>
-    <string name="settings_vod_complete_on_open_off">Okamžite zobraziť prvú stránku Stalker a potom načítať ďalšie podľa potreby.</string>
-    <string name="settings_vod_complete_on_open_on">Načítať všetky stránky Stalker pred dokončením počiatočného načítania.</string>
     <string name="settings_vod_infinite_scroll">Nekonečné posúvanie</string>
     <string name="settings_vod_infinite_scroll_off">Zobraziť tlačidlo Načítať ďalšie pre ďalšiu stránku.</string>
     <string name="settings_vod_infinite_scroll_on">Načítať ďalšiu stránku pri posúvaní ku koncu.</string>

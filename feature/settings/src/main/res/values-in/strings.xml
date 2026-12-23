@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Tampilkan saluran yang baru ditonton di penelusuran Live TV dan layar Beranda.</string>
     <string name="settings_time_format">Format Waktu</string>
     <string name="settings_top_navigation">Navigasi atas</string>
-    <string name="settings_vod_complete_on_open">Muat seluruh kategori VOD saat dibuka</string>
-    <string name="settings_vod_complete_on_open_off">Tampilkan halaman Stalker pertama segera, lalu muat lebih banyak sesuai kebutuhan.</string>
-    <string name="settings_vod_complete_on_open_on">Ambil setiap halaman Stalker sebelum menyelesaikan pemuatan awal.</string>
     <string name="settings_vod_infinite_scroll">Gulir tak terbatas</string>
     <string name="settings_vod_infinite_scroll_off">Tampilkan tombol Muat lebih banyak untuk mengambil kumpulan baris kategori berikutnya.</string>
     <string name="settings_vod_infinite_scroll_on">Muat otomatis lebih banyak baris kategori saat mendekati akhir.</string>

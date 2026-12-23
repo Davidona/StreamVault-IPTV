@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Toon recent bekeken zenders in Live TV en op het startscherm.</string>
     <string name="settings_time_format">Tijdformaat</string>
     <string name="settings_top_navigation">Bovenste navigatie</string>
-    <string name="settings_vod_complete_on_open">Volledige VOD-categorie laden bij openen</string>
-    <string name="settings_vod_complete_on_open_off">Toon de eerste Stalker-pagina onmiddellijk en laad daarna meer naar behoefte.</string>
-    <string name="settings_vod_complete_on_open_on">Haal elke Stalker-pagina op voordat de eerste lading wordt voltooid.</string>
     <string name="settings_vod_infinite_scroll">Eindeloos scrollen</string>
     <string name="settings_vod_infinite_scroll_off">Toon een knop Meer laden om de volgende batch categorierijen op te halen.</string>
     <string name="settings_vod_infinite_scroll_on">Laad automatisch meer categorierijen terwijl u naar het einde scrolt.</string>

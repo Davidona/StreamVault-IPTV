@@ -220,9 +220,6 @@
     <string name="settings_show_recent_channels_category_subtitle">最近視聴したチャンネルをライブTVブラウズとホーム画面に表示します。</string>
     <string name="settings_time_format">時刻形式</string>
     <string name="settings_top_navigation">トップナビゲーション</string>
-    <string name="settings_vod_complete_on_open">開いたときに VOD カテゴリ全体を読み込む</string>
-    <string name="settings_vod_complete_on_open_off">最初の Stalker ページをすぐに表示し、必要に応じてさらに読み込みます。</string>
-    <string name="settings_vod_complete_on_open_on">初期読み込みを完了する前に、すべての Stalker ページを取得します。</string>
     <string name="settings_vod_infinite_scroll">無限スクロール</string>
     <string name="settings_vod_infinite_scroll_off">次のカテゴリー行を取得するための「もっと読み込む」ボタンを表示します。</string>
     <string name="settings_vod_infinite_scroll_on">末尾近くまでスクロールすると自動的にカテゴリー行を追加読み込みします。</string>
