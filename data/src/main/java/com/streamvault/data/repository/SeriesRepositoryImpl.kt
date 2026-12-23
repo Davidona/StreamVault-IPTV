@@ -1095,15 +1095,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 }
                 .mapNotNull { it.seriesId ?: it.contentId }
                 .toSet()
-            val completedSeriesIds = history
-                .asSequence()
-                .filter { it.contentType == ContentType.SERIES_EPISODE }
-                .filter {
-                    it.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS.name ||
-                        it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong()
-                }
-                .mapNotNull { it.seriesId }
-                .toSet()
+            val fullyWatchedIds = fullyWatchedSeriesIds(searchResults, query.filterBy.type)
             val lastWatchedAtById = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
@@ -1114,7 +1106,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                completedSeriesIds = completedSeriesIds,
+                fullyWatchedIds = fullyWatchedIds,
                 lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedSeries(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
@@ -1343,15 +1335,7 @@ class SeriesRepositoryImpl @Inject constructor(
             }
             .mapNotNull { it.seriesId ?: it.contentId }
             .toSet()
-        val completedSeriesIds = history
-            .asSequence()
-            .filter { it.contentType == ContentType.SERIES_EPISODE }
-            .filter {
-                it.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS.name ||
-                    it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong()
-            }
-            .mapNotNull { it.seriesId }
-            .toSet()
+        val fullyWatchedIds = fullyWatchedSeriesIds(series, query.filterBy.type)
         val lastWatchedAtById = history
             .asSequence()
             .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
@@ -1363,7 +1347,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
-                completedSeriesIds = completedSeriesIds,
+                fullyWatchedIds = fullyWatchedIds,
                 lastWatchedAtById = lastWatchedAtById
             ),
             settings
@@ -1554,12 +1538,12 @@ class SeriesRepositoryImpl @Inject constructor(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
-        completedSeriesIds: Set<Long> = emptySet(),
+        fullyWatchedIds: Set<Long> = emptySet(),
         lastWatchedAtById: Map<Long, Long>
     ): List<Series> {
         val withFavoriteState = series.map { item -> item.copy(isFavorite = item.id in favoriteIds) }
         val filtered = withFavoriteState.filter { item ->
-            seriesMatchesFilter(item, query.filterBy.type, inProgressIds, completedSeriesIds) && seriesMatchesSearch(item, query.searchQuery)
+            seriesMatchesFilter(item, query.filterBy.type, inProgressIds, fullyWatchedIds) && seriesMatchesSearch(item, query.searchQuery)
         }
 
         val sorted = when (query.sortBy) {
@@ -1589,16 +1573,24 @@ class SeriesRepositoryImpl @Inject constructor(
             query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
+    /** For "Unwatched", as in the database filter: a series stays while a known episode is unfinished. */
+    private suspend fun fullyWatchedSeriesIds(series: List<Series>, filterType: LibraryFilterType): Set<Long> {
+        if (filterType != LibraryFilterType.UNWATCHED) return emptySet()
+        // Old SQLite allows only 999 bound values.
+        return series.map { it.id }.chunked(900)
+            .flatMapTo(mutableSetOf()) { playbackHistoryDao.getFullyWatchedSeriesIds(it) }
+    }
+
     private fun seriesMatchesFilter(
         series: Series,
         filterType: LibraryFilterType,
         inProgressIds: Set<Long>,
-        completedSeriesIds: Set<Long> = emptySet()
+        fullyWatchedIds: Set<Long> = emptySet()
     ): Boolean = when (filterType) {
         LibraryFilterType.ALL -> true
         LibraryFilterType.FAVORITES -> series.isFavorite
         LibraryFilterType.IN_PROGRESS -> series.id in inProgressIds
-        LibraryFilterType.UNWATCHED -> series.id !in completedSeriesIds
+        LibraryFilterType.UNWATCHED -> series.id !in fullyWatchedIds
         LibraryFilterType.TOP_RATED -> series.rating > 0f
         LibraryFilterType.RECENTLY_UPDATED -> seriesUpdatedScore(series) > 0L
     }

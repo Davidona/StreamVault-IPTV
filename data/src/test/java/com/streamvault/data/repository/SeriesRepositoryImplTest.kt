@@ -1412,6 +1412,36 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `unwatched search keeps a series with unfinished episodes`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
+        whenever(seriesDao.search(eq(7L), any(), eq(200))).thenReturn(
+            flowOf(
+                listOf(
+                    SeriesBrowseEntity(id = 17L, seriesId = 1700L, name = "Drama", providerId = 7L),
+                    SeriesBrowseEntity(id = 18L, seriesId = 1800L, name = "Drama Island", providerId = 7L)
+                )
+            )
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getFullyWatchedSeriesIds(any())).thenReturn(listOf(18L))
+
+        val result = createRepository().browseSeries(
+            LibraryBrowseQuery(
+                providerId = 7L,
+                searchQuery = "drama",
+                filterBy = LibraryFilterBy(LibraryFilterType.UNWATCHED),
+                offset = 0,
+                limit = 20
+            )
+        ).first()
+
+        assertThat(result.items.map { it.id }).containsExactly(17L)
+    }
+
+    @Test
     fun `browseSeries groups duplicate series when duplicate handling is enabled`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.getCount(7L)).thenReturn(flowOf(2))
