@@ -152,7 +152,9 @@ class DriveWatchProgressSync internal constructor(
             if (removal.contentType !in SYNCABLE_PROGRESS_TYPES) return@mapNotNull null
             SyncedProgressRemoval(key, removal.contentType, removal.remoteContentId, removal.remoteSeriesId, removal.removedAt)
         }
-        history.pruneHistoryRemovals(removalCutoff)
+        // Kept here much longer than in the file: the record is also what stops a Trakt import
+        // from bringing a removed title back.
+        history.pruneHistoryRemovals(now - LOCAL_REMOVAL_RETENTION_MS)
 
         val deviceId = state.deviceId()
         val file = WatchProgressFile(deviceId, deviceName(), writtenAt = 0L, entries, removals)
@@ -275,7 +277,7 @@ class DriveWatchProgressSync internal constructor(
         // older copy from another device cannot bring a removed title back.
         val removedAt = HashMap<RemovalKey, Long>()
         fun noteRemoval(key: RemovalKey, at: Long) { removedAt[key] = maxOf(removedAt[key] ?: Long.MIN_VALUE, at) }
-        history.getHistoryRemovals(now - REMOVAL_RETENTION_MS).forEach {
+        history.getHistoryRemovals(now - LOCAL_REMOVAL_RETENTION_MS).forEach {
             noteRemoval(RemovalKey(it.providerId, it.contentType, it.remoteContentId, it.remoteSeriesId), it.removedAt)
         }
         val decodedFiles = downloaded.files.associate { file ->
@@ -516,6 +518,7 @@ class DriveWatchProgressSync internal constructor(
         const val TAG = "DriveSync"
         const val MAX_ENTRIES = 500
         const val REMOVAL_RETENTION_MS = 90L * 24 * 60 * 60 * 1000
+        const val LOCAL_REMOVAL_RETENTION_MS = 5L * 365 * 24 * 60 * 60 * 1000
         const val STALE_FILE_MS = 180L * 24 * 60 * 60 * 1000
         const val MAX_SERIES_LOADS_PER_PULL = 10
         const val EPISODE_LOAD_RETRY_MS = 6L * 60 * 60 * 1000

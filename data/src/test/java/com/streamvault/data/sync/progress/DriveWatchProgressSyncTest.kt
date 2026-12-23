@@ -249,7 +249,9 @@ class DriveWatchProgressSyncTest {
         val decoded = WatchProgressFileCodec.decode(drive.contents.values.single())!!
         assertThat(decoded.entries).hasSize(1)
         assertThat(decoded.removed.single().remoteContentId).isEqualTo("9")
-        verify(history).pruneHistoryRemovals(now - 90 * day)
+        // The file carries 90 days of removals; this device keeps them for years.
+        verify(history).getHistoryRemovals(now - 90 * day)
+        verify(history).pruneHistoryRemovals(now - 5 * 365 * day)
     }
 
     @Test
