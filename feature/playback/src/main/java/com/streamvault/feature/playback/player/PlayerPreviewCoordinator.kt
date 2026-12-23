@@ -4,6 +4,7 @@ import android.os.Build
 import com.streamvault.feature.playback.preview.LivePreviewHandoffManager
 import com.streamvault.feature.playback.preview.PreviewHandoffSource
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -94,7 +95,9 @@ class PlayerPreviewCoordinator @Inject constructor(
 
         val adoptedEngine = session.engine
         // Read before any engine switch: a cancellation here must not leave a half-adopted engine behind.
+        val externalMode: ExternalPlaybackMode
         val mediaSessionEnabled = try {
+            externalMode = preferencesCoordinator.playerExternalPlaybackMode.first()
             preferencesCoordinator.playerMediaSessionEnabled.first()
         } catch (e: CancellationException) {
             clear(adoptedEngine)
@@ -103,6 +106,15 @@ class PlayerPreviewCoordinator @Inject constructor(
             throw e
         } catch (e: Exception) {
             clear(adoptedEngine)
+            adoptedEngine.release()
+            adoptedHandoffSource = null
+            return false
+        }
+        // Another app is to play this: free the preview's connection and let the normal preparation
+        // resolve the channel and hand it over (or ask which app).
+        if (externalMode.defersPlaybackToExternalPlayer() &&
+            isExternalPlayerLaunchableUrl(session.streamInfo.url)
+        ) {
             adoptedEngine.release()
             adoptedHandoffSource = null
             return false

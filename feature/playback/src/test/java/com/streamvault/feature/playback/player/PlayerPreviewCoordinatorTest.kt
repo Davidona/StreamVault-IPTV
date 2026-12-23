@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.feature.playback.preview.LivePreviewHandoffManager
 import com.streamvault.feature.playback.preview.PreviewHandoffSource
@@ -37,6 +38,8 @@ class PlayerPreviewCoordinatorTest {
         preparationCoordinator = mock()
         preferencesCoordinator = mock()
         whenever(preferencesCoordinator.playerMediaSessionEnabled).thenReturn(flowOf(true))
+        whenever(preferencesCoordinator.playerExternalPlaybackMode)
+            .thenReturn(flowOf(ExternalPlaybackMode.INTERNAL_PLAYER))
     }
 
     @After
@@ -185,6 +188,22 @@ class PlayerPreviewCoordinatorTest {
 
         assertThat(adopted).isFalse()
         assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
+    }
+
+    @Test
+    fun `external player modes release the preview instead of adopting it`() = runTest(testDispatcher) {
+        listOf(ExternalPlaybackMode.EXTERNAL_PLAYER, ExternalPlaybackMode.ASK_EVERY_TIME).forEach { mode ->
+            whenever(preferencesCoordinator.playerExternalPlaybackMode).thenReturn(flowOf(mode))
+            val previewEngine = mock<PlayerEngine>()
+            val coordinator = coordinator()
+
+            val adopted = adopt(coordinator, channel(id = 17L, providerId = 3L), PreviewHandoffSource.HOME, previewEngine)
+
+            assertThat(adopted).isFalse()
+            verify(previewEngine).release()
+            assertThat(engineCoordinator.currentEngine).isSameInstanceAs(engineCoordinator.mainEngine)
+            assertThat(coordinator.consumeAdoptedHandoffSource()).isNull()
+        }
     }
 
     private fun channel(id: Long, providerId: Long): Channel = Channel(

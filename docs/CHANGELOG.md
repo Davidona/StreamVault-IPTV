@@ -122,6 +122,7 @@ All notable product changes are recorded in this document.
 - Recordings of some streams no longer repeat the same few seconds over and over and grow far too large.
 - Deleting a recording while its drive or network share is unavailable used to say it was deleted and leave the file behind; now the app says the file could not be reached and lets you keep the entry or remove it from the list only.
 - "External player" could open StreamVault again instead of another app. It now only offers other players, and plays inside the app when there is none.
+- Opening a live channel from the preview played it inside the app even with "External player" or "Ask every time" selected. The setting is now followed.
 
 ## [1.3.0]
 
