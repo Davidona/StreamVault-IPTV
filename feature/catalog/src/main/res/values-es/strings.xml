@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Copiar URL: %1$s</string>
   <string name="series_episode_cast_cd">Transmitir: %1$s</string>
   <string name="download_error_no_url">No se pudo resolver la URL de transmisión para la descarga</string>
+    <string name="download_error_stream_only">Este vídeo solo se ofrece como transmisión (HLS o DASH), por lo que no se puede descargar</string>
   <string name="download_failed">Error de descarga: %1$s</string>
   <string name="download_started">Descarga iniciada</string>
   <string name="favorites_add">Agregar a favoritos</string>

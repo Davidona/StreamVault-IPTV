@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopiera URL: %1$s</string>
   <string name="series_episode_cast_cd">Casta: %1$s</string>
   <string name="download_error_no_url">Det gick inte att hämta stream-URL:en för nedladdning</string>
+    <string name="download_error_stream_only">Den här videon erbjuds bara som ström (HLS eller DASH) och kan därför inte laddas ned</string>
   <string name="download_failed">Nedladdning misslyckades: %1$s</string>
   <string name="download_started">Nedladdning startad</string>
   <string name="favorites_add">Lägg till i favoriter</string>

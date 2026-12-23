@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">URL kopieren: %1$s</string>
   <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Stream-URL für den Download konnte nicht ermittelt werden</string>
+    <string name="download_error_stream_only">Dieses Video wird nur als Stream (HLS oder DASH) angeboten und kann daher nicht heruntergeladen werden</string>
   <string name="download_failed">Download fehlgeschlagen: %1$s</string>
   <string name="download_started">Download gestartet</string>
   <string name="favorites_add">Zu Favoriten hinzufügen</string>

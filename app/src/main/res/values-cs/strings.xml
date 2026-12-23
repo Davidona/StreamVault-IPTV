@@ -242,6 +242,7 @@
     <string name="download_service_starting">Spouští se služba stahování</string>
     <string name="download_failed_generic">Stahování se nezdařilo</string>
     <string name="download_failure_not_video">server místo videa poslal chybovou stránku nebo prázdnou odpověď</string>
+    <string name="download_failure_stream_only">Toto video je nabízeno pouze jako stream (HLS nebo DASH), proto ho nelze stáhnout</string>
     <string name="download_notification_progress_total">Stahování: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Stahování: zapsáno %1$s</string>
     <string name="download_notification_in_progress_named">Probíhá stahování: %1$s</string>

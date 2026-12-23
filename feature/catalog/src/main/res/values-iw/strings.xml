@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">העתק כתובת: %1$s</string>
   <string name="series_episode_cast_cd">העברה: %1$s</string>
   <string name="download_error_no_url">לא ניתן לפענח כתובת זרם להורדה</string>
+    <string name="download_error_stream_only">הסרטון הזה זמין רק כשידור זורם (HLS או DASH), ולכן אי אפשר להוריד אותו</string>
   <string name="download_failed">ההורדה נכשלה: %1$s</string>
   <string name="download_started">ההורדה החלה</string>
   <string name="favorites_add">הוסף למועדפים</string>

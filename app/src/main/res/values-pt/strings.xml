@@ -242,6 +242,7 @@
     <string name="download_service_starting">A iniciar o serviço de transferências</string>
     <string name="download_failed_generic">A transferência falhou</string>
     <string name="download_failure_not_video">o servidor enviou uma página de erro ou uma resposta vazia em vez do vídeo</string>
+    <string name="download_failure_stream_only">Este vídeo só está disponível como transmissão (HLS ou DASH), por isso não pode ser descarregado</string>
     <string name="download_notification_progress_total">A transferir: %1$s / %2$s</string>
     <string name="download_notification_progress_written">A transferir: %1$s escritos</string>
     <string name="download_notification_in_progress_named">Transferência em curso: %1$s</string>

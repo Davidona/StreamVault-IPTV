@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">คัดลอก URL: %1$s</string>
   <string name="series_episode_cast_cd">แคสต์: %1$s</string>
   <string name="download_error_no_url">ไม่สามารถระบุ URL สตรีมสำหรับดาวน์โหลดได้</string>
+    <string name="download_error_stream_only">วิดีโอนี้มีให้ในรูปแบบสตรีมเท่านั้น (HLS หรือ DASH) จึงดาวน์โหลดไม่ได้</string>
   <string name="download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
   <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>
   <string name="favorites_add">เพิ่มในรายการโปรด</string>

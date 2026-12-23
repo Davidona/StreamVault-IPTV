@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopiraj URL: %1$s</string>
   <string name="series_episode_cast_cd">Emitiraj: %1$s</string>
   <string name="download_error_no_url">Nije moguće odrediti URL streama za preuzimanje</string>
+    <string name="download_error_stream_only">Ovaj je videozapis dostupan samo kao stream (HLS ili DASH) pa ga nije moguće preuzeti</string>
   <string name="download_failed">Preuzimanje nije uspjelo: %1$s</string>
   <string name="download_started">Preuzimanje je započelo</string>
   <string name="favorites_add">Dodaj u omiljene</string>

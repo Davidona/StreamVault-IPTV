@@ -37,6 +37,7 @@ import com.streamvault.domain.trakt.TraktWatchlistActionResult
 import com.streamvault.domain.trakt.TraktWatchlistFailure
 import com.streamvault.domain.trakt.TraktWatchlistIdentity
 import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
@@ -289,6 +290,10 @@ class MovieDetailViewModel @Inject constructor(
             val resolvedUrl = resolveCopyStreamUrl()
             when (resolvedUrl) {
                 is Result.Success -> {
+                    if (StreamEntryUrlPolicy.isPlaylistManifestUrl(resolvedUrl.data)) {
+                        _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStreamOnly))
+                        return@launch
+                    }
                     val request = DownloadRequest(
                         providerId = movie.providerId,
                         contentType = DownloadContentType.MOVIE,

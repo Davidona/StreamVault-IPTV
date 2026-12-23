@@ -242,6 +242,7 @@
     <string name="download_service_starting">Letöltési szolgáltatás indítása</string>
     <string name="download_failed_generic">A letöltés sikertelen</string>
     <string name="download_failure_not_video">a kiszolgáló a videó helyett hibaoldalt vagy üres választ küldött</string>
+    <string name="download_failure_stream_only">Ez a videó csak streamként (HLS vagy DASH) érhető el, ezért nem tölthető le</string>
     <string name="download_notification_progress_total">Letöltés: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Letöltés: %1$s kiírva</string>
     <string name="download_notification_in_progress_named">Letöltés folyamatban: %1$s</string>

@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Copier l’URL: %1$s</string>
   <string name="series_episode_cast_cd">Diffuser: %1$s</string>
   <string name="download_error_no_url">Impossible de résoudre l’URL du flux pour le téléchargement</string>
+    <string name="download_error_stream_only">Cette vidéo n’est proposée qu’en streaming (HLS ou DASH), elle ne peut donc pas être téléchargée</string>
   <string name="download_failed">Échec du téléchargement : %1$s</string>
   <string name="download_started">Téléchargement démarré</string>
   <string name="favorites_add">Ajouter aux favoris</string>

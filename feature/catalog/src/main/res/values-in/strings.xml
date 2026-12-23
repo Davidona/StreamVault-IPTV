@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Salin URL: %1$s</string>
   <string name="series_episode_cast_cd">Transmisikan: %1$s</string>
   <string name="download_error_no_url">Tidak dapat menyelesaikan URL streaming untuk unduhan</string>
+    <string name="download_error_stream_only">Video ini hanya tersedia sebagai streaming (HLS atau DASH) sehingga tidak dapat diunduh</string>
   <string name="download_failed">Unduhan gagal: %1$s</string>
   <string name="download_started">Unduhan dimulai</string>
   <string name="favorites_add">Tambah ke favorit</string>

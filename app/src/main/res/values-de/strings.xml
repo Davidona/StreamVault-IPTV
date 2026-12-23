@@ -242,6 +242,7 @@
     <string name="download_service_starting">Download-Dienst wird gestartet</string>
     <string name="download_failed_generic">Download fehlgeschlagen</string>
     <string name="download_failure_not_video">der Server hat statt des Videos eine Fehlerseite oder eine leere Antwort gesendet</string>
+    <string name="download_failure_stream_only">Dieses Video wird nur als Stream (HLS oder DASH) angeboten und kann daher nicht heruntergeladen werden</string>
     <string name="download_notification_progress_total">Wird heruntergeladen: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Wird heruntergeladen: %1$s geschrieben</string>
     <string name="download_notification_in_progress_named">Download läuft: %1$s</string>

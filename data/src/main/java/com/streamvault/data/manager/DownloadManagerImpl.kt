@@ -24,6 +24,7 @@ import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadRequest
 import com.streamvault.domain.model.DownloadStatus
+import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.DownloadStorageConfig
 import com.streamvault.domain.model.Result
@@ -537,6 +538,11 @@ class DownloadManagerImpl @Inject constructor(
                 current = current.copy(streamUrl = requestUrl)
                 downloadDao.update(current)
             }
+            if (current.sourceType != DownloadSourceType.TORRENT_MAGNET.name &&
+                StreamEntryUrlPolicy.isPlaylistManifestUrl(requestUrl)
+            ) {
+                throw DownloadStreamOnlyException()
+            }
             val request = buildDownloadHttpRequest(
                 url = requestUrl,
                 headers = resolvedStream?.headers.orEmpty(),
@@ -550,10 +556,13 @@ class DownloadManagerImpl @Inject constructor(
                 // Checked before anything is deleted: an error page must not cost a good partial file. A 206
                 // that continues one starts mid-file, so there is nothing to recognise there.
                 val continuesPartial = resumeFrom > 0L && response.code == HttpURLConnection.HTTP_PARTIAL
-                if (response.isSuccessful && !continuesPartial &&
-                    !isVideoReply(response.header("Content-Type"), response.peekBody(DOWNLOAD_SNIFF_BYTES.toLong()).bytes())
-                ) {
-                    throw DownloadRejectedReplyException(DownloadFailureReasonCodes.NOT_A_VIDEO)
+                if (response.isSuccessful && !continuesPartial) {
+                    val contentType = response.header("Content-Type")
+                    val head = response.peekBody(DOWNLOAD_SNIFF_BYTES.toLong()).bytes()
+                    if (!isVideoReply(contentType, head)) {
+                        if (isPlaylistReply(contentType, head)) throw DownloadStreamOnlyException()
+                        throw DownloadRejectedReplyException(DownloadFailureReasonCodes.NOT_A_VIDEO)
+                    }
                 }
                 val resumeDecision = resolveResumeResponse(
                     resumeFrom = resumeFrom,

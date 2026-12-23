@@ -294,6 +294,7 @@
     <string name="download_service_starting">Се стартува услугата за преземање</string>
     <string name="download_failed_generic">Преземањето не успеа</string>
     <string name="download_failure_not_video">серверот испрати страница со грешка или празен одговор наместо видеото</string>
+    <string name="download_failure_stream_only">Ова видео се нуди само како стрим (HLS или DASH), па не може да се преземе</string>
     <string name="download_notification_progress_total">Се презема: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Се презема: запишано %1$s</string>
     <string name="download_notification_in_progress_named">Преземањето е во тек: %1$s</string>

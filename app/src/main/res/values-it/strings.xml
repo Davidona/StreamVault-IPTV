@@ -242,6 +242,7 @@
     <string name="download_service_starting">Avvio del servizio di download</string>
     <string name="download_failed_generic">Download non riuscito</string>
     <string name="download_failure_not_video">il server ha inviato una pagina di errore o una risposta vuota invece del video</string>
+    <string name="download_failure_stream_only">Questo video è offerto solo in streaming (HLS o DASH), quindi non può essere scaricato</string>
     <string name="download_notification_progress_total">Download: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Download: %1$s scritti</string>
     <string name="download_notification_in_progress_named">Download in corso: %1$s</string>

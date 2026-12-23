@@ -10,6 +10,12 @@ object StreamEntryUrlPolicy {
 
     fun isAllowed(url: String): Boolean = !containsControlSeparators(url) && hasAllowedScheme(url)
 
+    /** True when [url] names an HLS, DASH or M3U manifest, which lists a stream instead of holding the video. */
+    fun isPlaylistManifestUrl(url: String): Boolean {
+        val name = url.substringBefore('|').substringBefore('?').substringBefore('#').substringAfterLast('/')
+        return name.substringAfterLast('.', "").trim().lowercase(Locale.ROOT) in setOf("m3u8", "mpd", "m3u")
+    }
+
     /**
      * Returns the syntactic scheme of [url] (lower-cased), or null when the value does not
      * start with one. Unlike [URI], this does not fail on characters that need escaping.

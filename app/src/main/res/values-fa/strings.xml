@@ -298,6 +298,7 @@
     <string name="download_service_starting">در حال شروع سرویس دانلود</string>
     <string name="download_failed_generic">دانلود ناموفق بود</string>
     <string name="download_failure_not_video">سرور به‌جای ویدیو صفحه خطا یا پاسخی خالی فرستاد</string>
+    <string name="download_failure_stream_only">این ویدیو فقط به‌صورت پخش جریانی (HLS یا DASH) ارائه می‌شود و قابل دانلود نیست</string>
     <string name="download_notification_progress_total">در حال دانلود: %1$s / %2$s</string>
     <string name="download_notification_progress_written">در حال دانلود: %1$s نوشته شد</string>
     <string name="download_notification_in_progress_named">دانلود در حال انجام: %1$s</string>

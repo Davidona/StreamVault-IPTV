@@ -1,5 +1,6 @@
 package com.streamvault.data.manager
 
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadStatus
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -115,7 +116,17 @@ internal enum class DownloadFailureKind {
 /** A successful reply whose content is not a video; it can pass, so it is retried like a network failure. */
 internal class DownloadRejectedReplyException(reason: String) : IOException(reason)
 
+/** The source is a streaming manifest, not a file: asking again changes nothing. */
+internal class DownloadStreamOnlyException : Exception(DownloadFailureReasonCodes.STREAM_ONLY)
+
 internal const val DOWNLOAD_SNIFF_BYTES = 512
+
+/** For a reply [isVideoReply] refused: whether it was an HLS or DASH manifest. */
+internal fun isPlaylistReply(contentType: String?, head: ByteArray): Boolean =
+    head.isNotEmpty() && (
+        head.decodeToString().removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U") ||
+            contentType.orEmpty().lowercase().let { "mpegurl" in it || "dash+xml" in it }
+        )
 
 /**
  * Whether a successful reply can be a video, judged mostly by its first bytes: some servers label real
@@ -147,6 +158,7 @@ private val GONE_HTTP_CODES = setOf(404, 410)
 
 internal fun classifyDownloadFailure(error: Throwable, networkAvailable: Boolean): DownloadFailureKind {
     if (isPermanentDownloadStorageFailure(error)) return DownloadFailureKind.PERMANENT
+    if (error is DownloadStreamOnlyException) return DownloadFailureKind.BLOCKED
     if (error is HttpDownloadException) {
         return when {
             error.code in GONE_HTTP_CODES -> DownloadFailureKind.PERMANENT

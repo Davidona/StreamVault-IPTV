@@ -196,6 +196,7 @@
   <string name="series_episode_copy_cd">Copy URL: %1$s</string>
   <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Could not resolve stream URL for download</string>
+    <string name="download_error_stream_only">This video is only offered as a stream (HLS or DASH), so it cannot be downloaded</string>
   <string name="download_failed">Download failed: %1$s</string>
   <string name="download_started">Download started</string>
   <string name="trakt_watchlist_add">Add to Trakt watchlist</string>

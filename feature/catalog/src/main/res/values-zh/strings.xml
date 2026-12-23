@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">复制 URL: %1$s</string>
   <string name="series_episode_cast_cd">投屏: %1$s</string>
   <string name="download_error_no_url">无法解析用于下载的流 URL</string>
+    <string name="download_error_stream_only">此视频仅以流媒体（HLS 或 DASH）形式提供，无法下载</string>
   <string name="download_failed">下载失败：%1$s</string>
   <string name="download_started">已开始下载</string>
   <string name="favorites_add">添加到收藏</string>

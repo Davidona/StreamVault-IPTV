@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">نسخ الرابط: %1$s</string>
   <string name="series_episode_cast_cd">إرسال: %1$s</string>
   <string name="download_error_no_url">تعذّر استخراج رابط البث للتنزيل</string>
+    <string name="download_error_stream_only">هذا الفيديو متاح كبث فقط (HLS أو DASH)، لذا يتعذر تنزيله</string>
   <string name="download_failed">فشل التنزيل: %1$s</string>
   <string name="download_started">بدأ التنزيل</string>
   <string name="favorites_add">إضافة إلى المفضلة</string>

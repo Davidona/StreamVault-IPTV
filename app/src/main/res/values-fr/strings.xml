@@ -254,6 +254,7 @@
     <string name="download_service_starting">Démarrage du service de téléchargement</string>
     <string name="download_failed_generic">Échec du téléchargement</string>
     <string name="download_failure_not_video">le serveur a envoyé une page d’erreur ou une réponse vide au lieu de la vidéo</string>
+    <string name="download_failure_stream_only">Cette vidéo n’est proposée qu’en streaming (HLS ou DASH), elle ne peut donc pas être téléchargée</string>
     <string name="download_notification_progress_total">Téléchargement : %1$s / %2$s</string>
     <string name="download_notification_progress_written">Téléchargement : %1$s écrits</string>
     <string name="download_notification_in_progress_named">Téléchargement en cours : %1$s</string>

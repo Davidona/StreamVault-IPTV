@@ -242,6 +242,7 @@
     <string name="download_service_starting">Έναρξη της υπηρεσίας λήψης</string>
     <string name="download_failed_generic">Η λήψη απέτυχε</string>
     <string name="download_failure_not_video">ο διακομιστής έστειλε σελίδα σφάλματος ή κενή απάντηση αντί για το βίντεο</string>
+    <string name="download_failure_stream_only">Αυτό το βίντεο διατίθεται μόνο ως ροή (HLS ή DASH), επομένως δεν είναι δυνατή η λήψη του</string>
     <string name="download_notification_progress_total">Λήψη: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Λήψη: εγγράφηκαν %1$s</string>
     <string name="download_notification_in_progress_named">Λήψη σε εξέλιξη: %1$s</string>

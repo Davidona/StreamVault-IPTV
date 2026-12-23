@@ -143,6 +143,29 @@ class DownloadPartialFileTest {
     }
 
     @Test
+    fun `a playlist address fails at once without a request`() = runBlocking {
+        database.downloadDao().insert(
+            DownloadEntity(
+                id = "hls",
+                providerId = 1L,
+                contentType = DownloadContentType.MOVIE,
+                contentId = 1L,
+                contentName = "Movie",
+                streamUrl = server.url("/movie.m3u8").toString(),
+                sourceType = DownloadSourceType.DIRECT_URL.name
+            )
+        )
+
+        manager.recoverInterruptedDownloads()
+
+        val row = withTimeout(5_000) {
+            database.downloadDao().getById("hls").filterNotNull().first { it.status == DownloadStatus.FAILED }
+        }
+        assertThat(row.failureReason).isEqualTo(DownloadFailureReasonCodes.STREAM_ONLY)
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+
+    @Test
     fun `only empty replies and readable text are refused as video`() {
         val mp4 = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray()
         for (type in listOf(null, "video/mp4", "application/octet-stream", "text/plain", "text/html")) {

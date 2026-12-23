@@ -40,6 +40,8 @@ internal fun buildDownloadNotification(
                     val reason = when (val stored = downloadItem.failureReason) {
                         DownloadFailureReasonCodes.NOT_A_VIDEO ->
                             context.getString(R.string.download_failure_not_video)
+                        DownloadFailureReasonCodes.STREAM_ONLY ->
+                            context.getString(R.string.download_failure_stream_only)
                         else -> stored
                     }
                     if (reason.isNullOrBlank()) {

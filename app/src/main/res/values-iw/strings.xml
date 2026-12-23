@@ -242,6 +242,7 @@
     <string name="download_service_starting">שירות ההורדות מופעל</string>
     <string name="download_failed_generic">ההורדה נכשלה</string>
     <string name="download_failure_not_video">השרת שלח דף שגיאה או תשובה ריקה במקום הסרטון</string>
+    <string name="download_failure_stream_only">הסרטון הזה זמין רק כשידור זורם (HLS או DASH), ולכן אי אפשר להוריד אותו</string>
     <string name="download_notification_progress_total">מוריד: %1$s / %2$s</string>
     <string name="download_notification_progress_written">מוריד: נכתבו %1$s</string>
     <string name="download_notification_in_progress_named">הורדה מתבצעת: %1$s</string>

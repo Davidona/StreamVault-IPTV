@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopier URL: %1$s</string>
   <string name="series_episode_cast_cd">Cast: %1$s</string>
   <string name="download_error_no_url">Kunne ikke finne strøm-URL for nedlasting</string>
+    <string name="download_error_stream_only">Denne videoen tilbys bare som strøm (HLS eller DASH) og kan derfor ikke lastes ned</string>
   <string name="download_failed">Nedlasting mislyktes: %1$s</string>
   <string name="download_started">Nedlasting startet</string>
   <string name="favorites_add">Legg til i favoritter</string>

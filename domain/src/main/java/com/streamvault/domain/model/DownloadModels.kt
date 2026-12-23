@@ -30,6 +30,7 @@ enum class DownloadSourceType {
 /** Stored in [DownloadItem.failureReason] when the app words the reason itself, in the user's language. */
 object DownloadFailureReasonCodes {
     const val NOT_A_VIDEO = "streamvault:download_reply_not_a_video"
+    const val STREAM_ONLY = "streamvault:download_stream_only"
 }
 
 /**

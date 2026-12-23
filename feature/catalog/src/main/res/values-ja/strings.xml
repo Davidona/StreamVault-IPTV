@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">URL をコピー: %1$s</string>
   <string name="series_episode_cast_cd">キャスト: %1$s</string>
   <string name="download_error_no_url">ダウンロード用のストリーム URL を解決できませんでした</string>
+    <string name="download_error_stream_only">この動画はストリーム（HLS または DASH）でのみ提供されているため、ダウンロードできません</string>
   <string name="download_failed">ダウンロードに失敗しました: %1$s</string>
   <string name="download_started">ダウンロードを開始しました</string>
   <string name="favorites_add">お気に入りに追加</string>

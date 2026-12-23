@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopioi URL: %1$s</string>
   <string name="series_episode_cast_cd">Lähetä: %1$s</string>
   <string name="download_error_no_url">Streamin URL-osoitetta ei voitu selvittää latausta varten</string>
+    <string name="download_error_stream_only">Tämä video on saatavilla vain suoratoistona (HLS tai DASH), joten sitä ei voi ladata</string>
   <string name="download_failed">Lataus epäonnistui: %1$s</string>
   <string name="download_started">Lataus aloitettu</string>
   <string name="favorites_add">Lisää suosikkeihin</string>

@@ -243,6 +243,7 @@
     <string name="download_service_starting">ダウンロードサービスを開始しています</string>
     <string name="download_failed_generic">ダウンロードに失敗しました</string>
     <string name="download_failure_not_video">サーバーから動画ではなくエラーページまたは空の応答が返されました</string>
+    <string name="download_failure_stream_only">この動画はストリーム（HLS または DASH）でのみ提供されているため、ダウンロードできません</string>
     <string name="download_notification_progress_total">ダウンロード中: %1$s / %2$s</string>
     <string name="download_notification_progress_written">ダウンロード中: %1$s を書き込み済み</string>
     <string name="download_notification_in_progress_named">ダウンロード中: %1$s</string>

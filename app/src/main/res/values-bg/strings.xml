@@ -298,6 +298,7 @@
     <string name="download_service_starting">Стартиране на услугата за изтегляне</string>
     <string name="download_failed_generic">Изтеглянето е неуспешно</string>
     <string name="download_failure_not_video">сървърът изпрати страница за грешка или празен отговор вместо видеото</string>
+    <string name="download_failure_stream_only">Това видео се предлага само като поток (HLS или DASH) и не може да бъде изтеглено</string>
     <string name="download_notification_progress_total">Изтегляне: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Изтегляне: записани %1$s</string>
     <string name="download_notification_in_progress_named">Изтеглянето е в ход: %1$s</string>

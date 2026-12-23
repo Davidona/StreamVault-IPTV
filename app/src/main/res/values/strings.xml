@@ -296,6 +296,7 @@
     <string name="download_service_starting">Starting download service</string>
     <string name="download_failed_generic">Download failed</string>
     <string name="download_failure_not_video">the server sent an error page or an empty reply instead of the video</string>
+    <string name="download_failure_stream_only">This video is only offered as a stream (HLS or DASH), so it cannot be downloaded</string>
     <string name="download_notification_progress_total">Downloading: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Downloading: %1$s written</string>
     <string name="download_notification_in_progress_named">Download in progress: %1$s</string>

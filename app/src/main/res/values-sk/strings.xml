@@ -295,6 +295,7 @@
     <string name="download_service_starting">Spúšťa sa služba sťahovania</string>
     <string name="download_failed_generic">Sťahovanie zlyhalo</string>
     <string name="download_failure_not_video">server namiesto videa poslal chybovú stránku alebo prázdnu odpoveď</string>
+    <string name="download_failure_stream_only">Toto video je dostupné iba ako stream (HLS alebo DASH), preto ho nemožno stiahnuť</string>
     <string name="download_notification_progress_total">Sťahovanie: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Sťahovanie: zapísané %1$s</string>
     <string name="download_notification_in_progress_named">Prebieha sťahovanie: %1$s</string>

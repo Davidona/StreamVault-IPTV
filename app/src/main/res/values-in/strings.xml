@@ -242,6 +242,7 @@
     <string name="download_service_starting">Memulai layanan unduhan</string>
     <string name="download_failed_generic">Unduhan gagal</string>
     <string name="download_failure_not_video">server mengirim halaman kesalahan atau balasan kosong, bukan video</string>
+    <string name="download_failure_stream_only">Video ini hanya tersedia sebagai streaming (HLS atau DASH) sehingga tidak dapat diunduh</string>
     <string name="download_notification_progress_total">Mengunduh: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Mengunduh: %1$s tertulis</string>
     <string name="download_notification_in_progress_named">Unduhan berlangsung: %1$s</string>

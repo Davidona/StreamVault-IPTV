@@ -242,6 +242,7 @@
     <string name="download_service_starting">Starter nedlastingstjenesten</string>
     <string name="download_failed_generic">Nedlastingen mislyktes</string>
     <string name="download_failure_not_video">serveren sendte en feilside eller et tomt svar i stedet for videoen</string>
+    <string name="download_failure_stream_only">Denne videoen tilbys bare som strøm (HLS eller DASH) og kan derfor ikke lastes ned</string>
     <string name="download_notification_progress_total">Laster ned: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Laster ned: %1$s skrevet</string>
     <string name="download_notification_in_progress_named">Nedlasting pågår: %1$s</string>

@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopiuj adres URL: %1$s</string>
   <string name="series_episode_cast_cd">Przesyłaj: %1$s</string>
   <string name="download_error_no_url">Nie udało się ustalić adresu URL strumienia do pobrania</string>
+    <string name="download_error_stream_only">Ten film jest dostępny tylko jako strumień (HLS lub DASH), więc nie można go pobrać</string>
   <string name="download_failed">Pobieranie nie powiodło się: %1$s</string>
   <string name="download_started">Pobieranie rozpoczęte</string>
   <string name="favorites_add">Dodaj do ulubionych</string>

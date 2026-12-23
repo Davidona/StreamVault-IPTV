@@ -62,7 +62,7 @@ class CatalogDownloadBehaviorTest {
                     contentType = DownloadContentType.MOVIE,
                     contentId = movie.id,
                     contentName = movie.name,
-                    streamUrl = "https://example.test/movie.m3u8"
+                    streamUrl = "https://example.test/movie.mp4"
                 )
             )
         )
@@ -109,11 +109,36 @@ class CatalogDownloadBehaviorTest {
         }
     }
 
+    @Test
+    fun `movie that is only a stream is not queued`() {
+        runBlocking {
+        val starter = RecordingDownloadStarter()
+        val viewModel = createViewModel(
+            movie = movie(),
+            downloadManager = mock(),
+            starter = starter,
+            streamResult = Result.success(StreamInfo("https://example.test/movie.m3u8"))
+        )
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.downloadMovie()
+
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStreamOnly))
+            assertThat(starter.startedIds).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+        }
+    }
+
     private suspend fun createViewModel(
         movie: Movie,
         downloadManager: DownloadManager,
         starter: CatalogDownloadStarter,
-        streamResult: Result<StreamInfo> = Result.success(StreamInfo("https://example.test/movie.m3u8"))
+        streamResult: Result<StreamInfo> = Result.success(StreamInfo("https://example.test/movie.mp4"))
     ): MovieDetailViewModel {
         val provider = LegacyProvider(
             id = movie.providerId,

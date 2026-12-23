@@ -296,6 +296,7 @@
     <string name="download_service_starting">Memulakan perkhidmatan muat turun</string>
     <string name="download_failed_generic">Muat turun gagal</string>
     <string name="download_failure_not_video">pelayan menghantar halaman ralat atau balasan kosong dan bukannya video</string>
+    <string name="download_failure_stream_only">Video ini hanya ditawarkan sebagai strim (HLS atau DASH), jadi tidak boleh dimuat turun</string>
     <string name="download_notification_progress_total">Memuat turun: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Memuat turun: %1$s ditulis</string>
     <string name="download_notification_in_progress_named">Muat turun sedang berjalan: %1$s</string>

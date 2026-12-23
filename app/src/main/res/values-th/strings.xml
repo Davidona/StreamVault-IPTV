@@ -295,6 +295,7 @@
     <string name="download_service_starting">กำลังเริ่มบริการดาวน์โหลด</string>
     <string name="download_failed_generic">ดาวน์โหลดไม่สำเร็จ</string>
     <string name="download_failure_not_video">เซิร์ฟเวอร์ส่งหน้าข้อผิดพลาดหรือคำตอบว่างเปล่ามาแทนวิดีโอ</string>
+    <string name="download_failure_stream_only">วิดีโอนี้มีให้ในรูปแบบสตรีมเท่านั้น (HLS หรือ DASH) จึงดาวน์โหลดไม่ได้</string>
     <string name="download_notification_progress_total">กำลังดาวน์โหลด: %1$s / %2$s</string>
     <string name="download_notification_progress_written">กำลังดาวน์โหลด: เขียนแล้ว %1$s</string>
     <string name="download_notification_in_progress_named">กำลังดาวน์โหลด: %1$s</string>

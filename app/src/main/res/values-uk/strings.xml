@@ -242,6 +242,7 @@
     <string name="download_service_starting">Запуск служби завантаження</string>
     <string name="download_failed_generic">Не вдалося завантажити</string>
     <string name="download_failure_not_video">замість відео сервер надіслав сторінку помилки або порожню відповідь</string>
+    <string name="download_failure_stream_only">Це відео доступне лише як потік (HLS або DASH), тому його не можна завантажити</string>
     <string name="download_notification_progress_total">Завантаження: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Завантаження: записано %1$s</string>
     <string name="download_notification_in_progress_named">Триває завантаження: %1$s</string>

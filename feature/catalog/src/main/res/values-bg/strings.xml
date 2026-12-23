@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Копирай URL: %1$s</string>
   <string name="series_episode_cast_cd">Излъчи: %1$s</string>
   <string name="download_error_no_url">URL адресът на потока за изтегляне не можа да бъде намерен</string>
+    <string name="download_error_stream_only">Това видео се предлага само като поток (HLS или DASH) и не може да бъде изтеглено</string>
   <string name="download_failed">Изтеглянето се провали: %1$s</string>
   <string name="download_started">Изтеглянето започна</string>
   <string name="favorites_add">Добави в Любими</string>

@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">کپی نشانی: %1$s</string>
   <string name="series_episode_cast_cd">ارسال: %1$s</string>
   <string name="download_error_no_url">نشانی پخش برای دانلود پیدا نشد</string>
+    <string name="download_error_stream_only">این ویدیو فقط به‌صورت پخش جریانی (HLS یا DASH) ارائه می‌شود و قابل دانلود نیست</string>
   <string name="download_failed">دانلود ناموفق بود: %1$s</string>
   <string name="download_started">دانلود آغاز شد</string>
   <string name="favorites_add">افزودن به موارد دلخواه</string>

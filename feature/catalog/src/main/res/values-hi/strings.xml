@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">URL कॉपी करें: %1$s</string>
   <string name="series_episode_cast_cd">कास्ट: %1$s</string>
   <string name="download_error_no_url">डाउनलोड के लिए स्ट्रीम URL प्राप्त नहीं हो सका</string>
+    <string name="download_error_stream_only">यह वीडियो केवल स्ट्रीम (HLS या DASH) के रूप में उपलब्ध है, इसलिए इसे डाउनलोड नहीं किया जा सकता</string>
   <string name="download_failed">डाउनलोड विफल: %1$s</string>
   <string name="download_started">डाउनलोड शुरू हुआ</string>
   <string name="favorites_add">पसंदीदा में जोड़ें</string>

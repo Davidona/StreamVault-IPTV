@@ -181,6 +181,7 @@
   <string name="series_episode_copy_cd">Kopírovať URL: %1$s</string>
   <string name="series_episode_cast_cd">Vysielať: %1$s</string>
   <string name="download_error_no_url">Nepodarilo sa získať URL streamu na stiahnutie</string>
+    <string name="download_error_stream_only">Toto video je dostupné iba ako stream (HLS alebo DASH), preto ho nemožno stiahnuť</string>
   <string name="download_failed">Sťahovanie zlyhalo: %1$s</string>
   <string name="download_started">Sťahovanie začalo</string>
   <string name="favorites_add">Pridať medzi obľúbené</string>
