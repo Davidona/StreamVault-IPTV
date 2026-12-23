@@ -2361,12 +2361,12 @@ class ProviderRepositoryImpl @Inject constructor(
             guide = guide,
             shortEpgOnly = providerEntity.type == ProviderType.STALKER_PORTAL
         )
-        if (result is Result.Success && result.data.isNotEmpty()) {
+        if (result is Result.Success && result.data.isNotEmpty() && providerEntity.type.cachesOnDemandGuide()) {
             // A few on-demand rows are a stopgap, not a guide import: leave the EPG sync
             // timestamps alone so the scheduled full guide download is not skipped as fresh.
             cacheProgramsForChannel(providerId, result.data)
         }
-        return result
+        return result.withGuideTimeShift(preferencesRepository.getEpgTimeShiftMinutes(providerId))
     }
 
     override suspend fun getProgramsForLiveStreams(
@@ -2427,12 +2427,15 @@ class ProviderRepositoryImpl @Inject constructor(
                     val cachedPrograms = results
                         .mapNotNull { (_, result) -> (result as? Result.Success)?.data }
                         .flatten()
-                    if (cachedPrograms.isNotEmpty()) {
+                    if (cachedPrograms.isNotEmpty() && providerEntity.type.cachesOnDemandGuide()) {
                         // Stopgap rows only; see getProgramsForLiveStream.
                         cacheProgramsForChannels(providerId, cachedPrograms)
                     }
                 }
-                .toMap()
+                .let { results ->
+                    val shiftMinutes = preferencesRepository.getEpgTimeShiftMinutes(providerId)
+                    results.associate { (request, result) -> request to result.withGuideTimeShift(shiftMinutes) }
+                }
         }
     }
 
@@ -2766,6 +2769,20 @@ class ProviderRepositoryImpl @Inject constructor(
             )
         }
     }
+
+    /** An M3U "on demand" guide is read from the stored programmes, with channel offsets applied. */
+    private fun ProviderType.cachesOnDemandGuide(): Boolean = this != ProviderType.M3U
+
+    /**
+     * The provider's guide time shift, for rows handed to the caller. Stored rows stay unshifted:
+     * every read of them applies the shift itself.
+     */
+    private fun Result<List<Program>>.withGuideTimeShift(minutes: Int): Result<List<Program>> =
+        if (this is Result.Success && minutes != 0) {
+            Result.success(data.map { it.shiftedByMinutes(minutes) })
+        } else {
+            this
+        }
 
     private suspend fun cacheProgramsForChannel(providerId: Long, programs: List<Program>) {
         cacheProgramsForChannels(providerId, programs)

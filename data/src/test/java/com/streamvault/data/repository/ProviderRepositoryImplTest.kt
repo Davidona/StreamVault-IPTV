@@ -2217,6 +2217,22 @@ class ProviderRepositoryImplTest {
         verify(programDao).insertAll(argThat { all { it.channelId == "sport.test" } })
     }
 
+    @Test
+    fun `on-demand guide rows are stored unshifted and returned with the guide time shift`() = runTest {
+        stubOnDemandGuide()
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(60)
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenReturn(emptyList())
+        val request = com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        val batch = repository.getProgramsForLiveStreams(7L, listOf(request), limit = 6)
+
+        val stored = org.mockito.kotlin.argumentCaptor<List<com.streamvault.data.local.entity.ProgramEntity>>()
+        verify(programDao, org.mockito.kotlin.times(2)).insertAll(stored.capture())
+        val returned = listOf(single, batch.getValue(request)).map { (it as Result.Success).data.first().startTime }
+        assertThat(returned).containsExactlyElementsIn(stored.allValues.map { it.first().startTime + 3_600_000L }).inOrder()
+    }
+
     private suspend fun stubOnDemandGuide() {
         val provider = Provider(
             id = 7L,
@@ -2227,6 +2243,7 @@ class ProviderRepositoryImplTest {
             password = "pass"
         )
         whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(provider.toProviderSnapshot())
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(0)
         val guide = object : com.streamvault.domain.provider.GuideSource {
             override suspend fun getEpg(channelId: String): Result<List<com.streamvault.domain.model.Program>> =
                 Result.success(emptyList())
