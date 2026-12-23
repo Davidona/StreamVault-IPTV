@@ -523,9 +523,7 @@ private fun DownloadCard(
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val progress = download.totalBytes?.takeIf { it > 0L }?.let { total ->
-        (download.bytesWritten.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-    } ?: 0f
+    val progress = downloadProgressFraction(download)
 
     Surface(
         // Tapping a completed card still opens it, but the card is no focus target: a focusable card (even one the
@@ -609,6 +607,7 @@ private fun DownloadCard(
             DownloadProgress(
                 status = download.status,
                 progress = progress,
+                bytesWritten = download.bytesWritten,
                 reason = downloadReason(download) ?: statusLabel(download.status, fileMissing)
             )
 
@@ -675,7 +674,7 @@ private fun StatusBadge(status: DownloadStatus, fileMissing: Boolean, modifier: 
 }
 
 @Composable
-private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: String) {
+private fun DownloadProgress(status: DownloadStatus, progress: Float?, bytesWritten: Long, reason: String) {
     when (status) {
         DownloadStatus.DOWNLOADING -> {
             Row(
@@ -685,16 +684,26 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float, reason: St
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(4.dp),
-                    color = AppColors.Brand,
-                    trackColor = AppColors.SurfaceElevated
-                )
+                val barModifier = Modifier
+                    .weight(1f)
+                    .height(4.dp)
+                if (progress != null) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = barModifier,
+                        color = AppColors.Brand,
+                        trackColor = AppColors.SurfaceElevated
+                    )
+                } else {
+                    // The size is unknown: the bar only shows that bytes are arriving.
+                    LinearProgressIndicator(
+                        modifier = barModifier,
+                        color = AppColors.Brand,
+                        trackColor = AppColors.SurfaceElevated
+                    )
+                }
                 Text(
-                    text = "${(progress * 100).toInt()}%",
+                    text = progress?.let { "${(it * 100).toInt()}%" } ?: formatDownloadFileSize(bytesWritten),
                     style = MaterialTheme.typography.labelSmall,
                     color = AppColors.TextSecondary
                 )
@@ -817,6 +826,12 @@ fun HandleDownloadsUserMessage(
         }
     }
 }
+
+/** How far [download] is, from 0 to 1; null when its size is not known. */
+internal fun downloadProgressFraction(download: DownloadItem): Float? =
+    download.totalBytes?.takeIf { it > 0L }?.let { total ->
+        (download.bytesWritten.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+    }
 
 internal fun formatDownloadFileSize(bytes: Long): String {
     return when {

@@ -342,6 +342,14 @@ class DownloadsViewModelTest {
     }
 
     @Test
+    fun progressIsUnknownWithoutASize() {
+        val item = downloadFixture("chunked").copy(bytesWritten = 50L)
+
+        assertThat(downloadProgressFraction(item)).isNull()
+        assertThat(downloadProgressFraction(item.copy(totalBytes = 100L))).isEqualTo(0.5f)
+    }
+
+    @Test
     fun fileSizeFormattingPreservesBinaryThresholds() {
         assertThat(formatDownloadFileSize(1023)).isEqualTo("1023 B")
         assertThat(formatDownloadFileSize(1024)).isEqualTo("1 KB")

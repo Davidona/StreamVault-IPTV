@@ -440,9 +440,7 @@ private fun DownloadRowPhone(
 @Composable
 private fun DownloadSummaryPhone(download: DownloadItem, fileMissing: Boolean) {
     val spacing = LocalAppSpacing.current
-    val progress = download.totalBytes?.takeIf { it > 0L }?.let { total ->
-        (download.bytesWritten.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-    } ?: 0f
+    val progress = downloadProgressFraction(download)
     val statusLine = listOfNotNull(
         statusLabel(download.status, fileMissing),
         downloadReason(download),
@@ -490,17 +488,28 @@ private fun DownloadSummaryPhone(download: DownloadItem, fileMissing: Boolean) {
                     horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(ProgressBarHeight),
-                        color = BrowseColors.Brand,
-                        // The muted brand track keeps the bar at 3:1 or more in every theme (the accent surface does not in vintage).
-                        trackColor = BrowseColors.BrandMuted
-                    )
+                    val barModifier = Modifier
+                        .weight(1f)
+                        .height(ProgressBarHeight)
+                    // The muted brand track keeps the bar at 3:1 or more in every theme (the accent surface does not in vintage).
+                    if (progress != null) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = barModifier,
+                            color = BrowseColors.Brand,
+                            trackColor = BrowseColors.BrandMuted
+                        )
+                    } else {
+                        // The size is unknown: the bar only shows that bytes are arriving.
+                        LinearProgressIndicator(
+                            modifier = barModifier,
+                            color = BrowseColors.Brand,
+                            trackColor = BrowseColors.BrandMuted
+                        )
+                    }
                     Text(
-                        text = "${(progress * 100).toInt()}%",
+                        text = progress?.let { "${(it * 100).toInt()}%" }
+                            ?: formatDownloadFileSize(download.bytesWritten),
                         style = MaterialTheme.typography.bodySmall,
                         color = BrowseColors.TextSecondary,
                         maxLines = 1
