@@ -21,12 +21,18 @@ import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.SearchRepositoryResult
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.VodRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -37,6 +43,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SearchRepositoryImplTest {
     private val searchDao: SearchDao = mock()
     private val channelRepository: ChannelRepository = mock()
@@ -292,6 +299,32 @@ class SearchRepositoryImplTest {
         val result = repository.searchContent(PROVIDER_ID, "star", false, true, false, LIMIT).first()
 
         assertThat(result.movies.map { it.isFavorite }).containsExactly(true, false).inOrder()
+    }
+
+    @Test
+    fun `shown results follow lock and favorite changes but keep the same items`() = runTest {
+        val hits = MutableStateFlow(listOf(hit("MOVIE", 10L, "Star A", 0)))
+        val movies = MutableStateFlow(listOf(Movie(id = 10L, name = "Star A")))
+        val favorites = MutableStateFlow(emptyList<FavoriteEntity>())
+        whenever(favoriteDao.getGlobalByType(PROVIDER_ID, "MOVIE")).thenReturn(favorites)
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any())).thenReturn(hits)
+        whenever(movieRepository.getMoviesByIds(listOf(10L))).thenReturn(movies)
+        var latest = SearchRepositoryResult()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.searchContent(PROVIDER_ID, "star", false, true, false, LIMIT).collect { latest = it }
+        }
+        advanceUntilIdle()
+
+        hits.value = emptyList()
+        movies.value = listOf(Movie(id = 10L, name = "Star A", isUserProtected = true))
+        val favorite: FavoriteEntity = mock { on { contentId } doReturn(10L) }
+        favorites.value = listOf(favorite)
+        advanceUntilIdle()
+
+        assertThat(latest.movies.map { it.id }).containsExactly(10L)
+        assertThat(latest.movies.single().isUserProtected).isTrue()
+        assertThat(latest.movies.single().isFavorite).isTrue()
+        collector.cancel()
     }
 
     private fun hit(

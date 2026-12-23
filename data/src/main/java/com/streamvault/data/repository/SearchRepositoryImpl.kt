@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
@@ -125,6 +126,8 @@ class SearchRepositoryImpl @Inject constructor(
         // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
         val liveHitLimit = if (hidden.hidesLive) maxOf(maxResultsPerSection, FILTERED_HIT_LIMIT) else maxResultsPerSection
         val vodHitLimit = if (hidden.hidesVod) maxOf(vodCandidateLimit, FILTERED_HIT_LIMIT) else vodCandidateLimit
+        // Which rows match is read once, so the list does not change under the user. What each row says (lock,
+        // favorite) is read from the database for as long as the results are shown.
         fun readHits(candidateCap: Int): Flow<List<SearchHitEntity>> = searchHits(
             providerId = providerId,
             ftsQuery = ftsQuery,
@@ -136,7 +139,7 @@ class SearchRepositoryImpl @Inject constructor(
             maxResultsPerSection = liveHitLimit,
             vodCandidateLimit = vodHitLimit,
             cap = candidateCap
-        )
+        ).take(1)
         fun List<SearchHitEntity>.visible(): List<SearchHitEntity> =
             filterNot(hidden::hides)
                 .groupBy { it.contentType }

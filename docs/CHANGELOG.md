@@ -273,6 +273,7 @@ All notable product changes are recorded in this document.
 - Search now shows movies and series that a Stalker portal finds on its server, even before the app has indexed them.
 - Hiding categories or channels no longer makes Search show only a few results, or none, when more visible matches exist.
 - Search results now show which items are favorites, and you can remove a favorite from there.
+- Locking a category or adding a favorite now updates the search results you are looking at, without moving them.
 
 ## [1.3.0]
 

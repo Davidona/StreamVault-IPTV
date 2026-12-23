@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
-import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
 enum class SearchContentScope {
@@ -146,6 +145,7 @@ class SearchContent @Inject constructor(
                 logger.warning("Search is slow for provider $providerId; still waiting for query '$query'")
                 send(SearchOutcome(pending = true))
             }
+            // Stays collected: locks, favorites and a portal's answer change the results after the first value.
             searchRepository.searchContent(
                 providerId = providerId,
                 query = query,
@@ -153,16 +153,10 @@ class SearchContent @Inject constructor(
                 includeMovies = scope == SearchContentScope.ALL || scope == SearchContentScope.MOVIES,
                 includeSeries = scope == SearchContentScope.ALL || scope == SearchContentScope.SERIES,
                 maxResultsPerSection = maxResultsPerSection
-            )
-                // A portal search answers after the local one: keep listening until it has.
-                .transformWhile { result ->
-                    emit(result)
-                    result.isAwaitingRemote
-                }
-                .collect { result ->
-                    pendingNotice.cancel()
-                    send(SearchOutcome(result = result))
-                }
+            ).collect { result ->
+                pendingNotice.cancel()
+                send(SearchOutcome(result = result))
+            }
             pendingNotice.cancel()
         }
             .catch { error ->

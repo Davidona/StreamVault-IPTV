@@ -199,6 +199,23 @@ class SearchContentTest {
     }
 
     @Test
+    fun passesOnLaterChangesToTheResults() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flowOf(
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1"))),
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1", isUserProtected = true)))
+                )
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.last().movies.single().isUserProtected).isTrue()
+    }
+
+    @Test
     fun reRunsSearchWhenBackgroundIndexingFinishes() = runTest {
         val indexing = MutableStateFlow(true)
         val repository = FakeSearchRepository(
