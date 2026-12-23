@@ -137,6 +137,33 @@ class BallDontLieProviderTest {
     }
 
     @Test
+    fun `scores for listed games need no further requests`() = runTest {
+        val row = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().toString()
+        val rows = (1..6).joinToString(",") { row.replace("15907925", "$it") }
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.requestUrl?.encodedPath.orEmpty()
+                paths += request.requestUrl.toString()
+                return when (path) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games" -> MockResponse().setBody("""{"data":[$rows],"meta":{"next_cursor":null}}""")
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+        provider.events(
+            ProviderEventRequest(Instant.parse("2026-10-17T00:00:00Z"), Instant.parse("2026-10-18T00:00:00Z")),
+        )
+
+        val scores = provider.liveScores(ProviderScoreRequest((1..6).map { "nba:$it" }.toSet()))
+
+        assertThat((scores as SportsProviderResult.Success).value.items).hasSize(6)
+        assertThat(paths.count { "/v1/games/" in it }).isEqualTo(0)
+    }
+
+    @Test
     fun `a sport with only later games gives an empty list, and a wider request still sees them`() = runTest {
         val provider = adapter(FakeStore(config("nba"), credentials()))
         val from = Instant.parse("2026-10-17T00:00:00Z")

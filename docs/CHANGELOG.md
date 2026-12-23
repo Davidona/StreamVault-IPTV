@@ -353,6 +353,7 @@ All notable product changes are recorded in this document.
 - A very busy match day no longer makes the whole sports list fail to load.
 - A channel you picked for a match is no longer forgotten when the guide shifts the start time.
 - Baseball and cricket standings no longer show last year's table in spring and summer.
+- Scores now show for every listed game, not only the first few of each sport.
 
 ## [1.3.0]
 

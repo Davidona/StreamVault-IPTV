@@ -230,15 +230,11 @@ internal class BallDontLieProvider(
         var rejected = 0
         for ((sportId, ids) in groupEventIds(request.eventIds)) {
             val sport = BallDontLieProviderFactory.SPORTS[sportId] ?: return invalidConfiguration()
-            for (externalId in ids.take(MAX_SCORE_DETAILS_PER_SPORT)) {
-                val key = cacheKey("detail", "$sportId|$externalId|${config.cacheRevision}", credentials)
-                val snapshot = cache.get<GameSnapshot>(key, clock.instant())
-                    ?: when (val result = fetchDetail(sport, externalId, credentials)) {
-                        is SportsProviderResult.Failure -> return result
-                        is SportsProviderResult.Success -> result.value.also {
-                            cache.put(key, it, LIVE_SCORE_CACHE_TTL, clock.instant())
-                        }
-                    }
+            val snapshots = when (val result = scoreSnapshots(sport, ids, credentials)) {
+                is SportsProviderResult.Failure -> return result
+                is SportsProviderResult.Success -> result.value
+            }
+            for (snapshot in snapshots) {
                 when (val mapped = mapProviderItems(listOf(snapshot), maxItems = 1) { game ->
                     game.toScore()
                 }) {
@@ -266,15 +262,11 @@ internal class BallDontLieProvider(
         var rejected = 0
         for ((sportId, ids) in groupEventIds(request.eventIds)) {
             val sport = BallDontLieProviderFactory.SPORTS[sportId] ?: return invalidConfiguration()
-            for (externalId in ids.take(MAX_SCORE_DETAILS_PER_SPORT)) {
-                val key = cacheKey("detail", "$sportId|$externalId|${config.cacheRevision}", credentials)
-                val snapshot = cache.get<GameSnapshot>(key, clock.instant())
-                    ?: when (val result = fetchDetail(sport, externalId, credentials)) {
-                        is SportsProviderResult.Failure -> return result
-                        is SportsProviderResult.Success -> result.value.also {
-                            cache.put(key, it, LIVE_SCORE_CACHE_TTL, clock.instant())
-                        }
-                    }
+            val snapshots = when (val result = scoreSnapshots(sport, ids, credentials)) {
+                is SportsProviderResult.Failure -> return result
+                is SportsProviderResult.Success -> result.value
+            }
+            for (snapshot in snapshots) {
                 val status = snapshot.event.status ?: continue
                 results += ProviderEventStatus(snapshot.event.providerEventId, status)
             }
@@ -313,6 +305,56 @@ internal class BallDontLieProvider(
         }
     }
 
+    /**
+     * The event list already carries scores, so games it covered cost no request. Only games it did
+     * not cover are asked for one by one, and only a few of those.
+     */
+    private suspend fun scoreSnapshots(
+        sport: SportApi,
+        ids: List<String>,
+        credentials: SportsProviderCredentials,
+    ): SportsProviderResult<List<GameSnapshot>> {
+        val listed = cache.get<Map<String, GameSnapshot>>(listedScoresKey(sport, credentials), clock.instant())
+        val snapshots = mutableListOf<GameSnapshot>()
+        var detailRequests = 0
+        for (externalId in ids) {
+            val key = cacheKey("detail", "${sport.id}|$externalId|${config.cacheRevision}", credentials)
+            val known = cache.get<GameSnapshot>(key, clock.instant()) ?: listed?.get("${sport.id}:$externalId")
+            if (known != null) {
+                snapshots += known
+                continue
+            }
+            if (detailRequests == MAX_SCORE_DETAILS_PER_SPORT) continue
+            detailRequests++
+            when (val result = fetchDetail(sport, externalId, credentials)) {
+                is SportsProviderResult.Failure -> return result
+                is SportsProviderResult.Success -> {
+                    cache.put(key, result.value, LIVE_SCORE_CACHE_TTL, clock.instant())
+                    snapshots += result.value
+                }
+            }
+        }
+        return SportsProviderResult.Success(snapshots)
+    }
+
+    private fun listedScoresKey(sport: SportApi, credentials: SportsProviderCredentials): String =
+        cacheKey("listed", "${sport.id}|${config.cacheRevision}", credentials)
+
+    private fun listedEvents(
+        sport: SportApi,
+        games: List<GameSnapshot>,
+        rejected: Int,
+        credentials: SportsProviderCredentials,
+    ): SportsProviderResult<ProviderBatch<ProviderEvent>> {
+        cache.put(
+            listedScoresKey(sport, credentials),
+            games.associateBy { it.event.providerEventId },
+            EVENT_CACHE_TTL,
+            clock.instant(),
+        )
+        return SportsProviderResult.Success(ProviderBatch(games.map(GameSnapshot::event), rejected))
+    }
+
     private suspend fun pagedEvents(
         sport: SportApi,
         firstPageUrl: HttpUrl,
@@ -341,13 +383,13 @@ internal class BallDontLieProvider(
                     }
                     nextCursor = obj.obj("meta")?.text("next_cursor")
                     if (nextCursor.isNullOrBlank()) {
-                        return SportsProviderResult.Success(ProviderBatch(mapped.map(GameSnapshot::event), rejected))
+                        return listedEvents(sport, mapped, rejected, credentials)
                     }
                 }
             }
         }
         return if (nextCursor.isNullOrBlank()) {
-            SportsProviderResult.Success(ProviderBatch(mapped.map(GameSnapshot::event), rejected))
+            listedEvents(sport, mapped, rejected, credentials)
         } else SportsProviderResult.Failure(SportsProviderError.RESPONSE_TOO_LARGE)
     }
 
