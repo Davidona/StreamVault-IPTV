@@ -9,6 +9,7 @@ import com.streamvault.player.LiveAudioPcmBuffer
 import com.streamvault.player.LiveAudioTap
 import com.streamvault.player.PlayerPcmEncoding
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 internal fun toPlayerPcmEncoding(encoding: Int): PlayerPcmEncoding =
     if (encoding == C.ENCODING_PCM_16BIT) {
@@ -16,6 +17,16 @@ internal fun toPlayerPcmEncoding(encoding: Int): PlayerPcmEncoding =
     } else {
         PlayerPcmEncoding.UNSUPPORTED
     }
+
+/** The tap hands out 16-bit samples only; some decoders write float ones. */
+private fun floatToPcm16(samples: ByteBuffer): ByteArray {
+    val input = samples.order(ByteOrder.nativeOrder()).asFloatBuffer()
+    val output = ByteBuffer.allocate(input.remaining() * Short.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+    while (input.hasRemaining()) {
+        output.putShort((input.get().coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort())
+    }
+    return output.array()
+}
 
 /** The sink gets encoded audio only when it is passed through to the output device. */
 internal fun isPassthroughInput(sampleMimeType: String?): Boolean =
@@ -67,7 +78,8 @@ internal class LiveAudioTapAudioSink(
             }
             return
         }
-        val playerEncoding = toPlayerPcmEncoding(encoding)
+        val isFloat = encoding == C.ENCODING_PCM_FLOAT
+        val playerEncoding = if (isFloat) PlayerPcmEncoding.PCM_16_BIT else toPlayerPcmEncoding(encoding)
         if (playerEncoding == PlayerPcmEncoding.UNSUPPORTED || sampleRate <= 0 || channelCount <= 0 || endPosition <= startPosition) {
             return
         }
@@ -76,8 +88,11 @@ internal class LiveAudioTapAudioSink(
             position(startPosition)
             limit(endPosition)
         }
-        val data = ByteArray(duplicate.remaining())
-        duplicate.get(data)
+        val data = if (isFloat) {
+            floatToPcm16(duplicate.slice())
+        } else {
+            ByteArray(duplicate.remaining()).also { duplicate.get(it) }
+        }
         tap.onPcmAudio(
             LiveAudioPcmBuffer(
                 data = data,
@@ -90,7 +105,7 @@ internal class LiveAudioTapAudioSink(
     }
 
     private fun consumedOffsetUs(bytePosition: Int): Long {
-        val frameSize = channelCount * 2
+        val frameSize = channelCount * if (encoding == C.ENCODING_PCM_FLOAT) Float.SIZE_BYTES else Short.SIZE_BYTES
         if (frameSize <= 0 || sampleRate <= 0) return 0L
         val frames = bytePosition / frameSize
         return frames * 1_000_000L / sampleRate

@@ -497,6 +497,7 @@ All notable product changes are recorded in this document.
 - Pausing live TV on an HLS channel that is being recorded no longer opens a second connection to your provider.
 - Live rewind on HLS channels no longer stops filling after your provider renews the stream's access token.
 - When rewind has to be dropped because the device is low on memory, a message now explains why a paused channel is back at live.
+- Live translation now works on channels whose audio is decoded in high-precision (float) form, instead of staying silent.
 
 ## [1.3.0]
 
