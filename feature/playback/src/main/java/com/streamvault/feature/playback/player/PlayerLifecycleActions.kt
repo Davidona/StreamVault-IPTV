@@ -115,6 +115,13 @@ internal fun shouldResumeAfterBackground(
     playbackState: PlaybackState
 ): Boolean = isPlaying || hasPendingRetry || playbackState == PlaybackState.BUFFERING
 
+/** Whether the periodic progress save applies: something is playing, on screen or as background audio. */
+internal fun shouldTrackPlaybackProgress(
+    isAppInForeground: Boolean,
+    backgroundPlaybackActive: Boolean,
+    isPlaying: Boolean
+): Boolean = isPlaying && (isAppInForeground || backgroundPlaybackActive)
+
 /**
  * With the "continue in background" setting on, playback that is running (or about to) when the
  * app is left keeps going instead of pausing.
@@ -232,7 +239,12 @@ internal fun PlayerViewModel.startProgressTracking() {
     progressTrackingJob = playbackSessionScope(requestVersion)?.launch {
         while (true) {
             delay(30_000)
-            if (!isAppInForeground || !playerEngine.isPlaying.value) continue
+            if (!shouldTrackPlaybackProgress(
+                    isAppInForeground = isAppInForeground,
+                    backgroundPlaybackActive = backgroundPlaybackActive.value,
+                    isPlaying = playerEngine.isPlaying.value
+                )
+            ) continue
             persistPlaybackProgress()
         }
     }
@@ -386,6 +398,8 @@ private fun PlayerViewModel.watchBackgroundPlayback() {
         }
             .debounce(BACKGROUND_PLAYBACK_IDLE_GRACE_MS)
             .first { active -> !active }
+        // Releasing the keep-alive lets Android kill the process, so write the progress first.
+        queueForcedProgressFlush()?.join()
         backgroundPlaybackActive.value = false
     }
 }
@@ -403,6 +417,8 @@ fun PlayerViewModel.stopBackgroundPlayback() {
     playerEngine.pause()
     // Coming back to the app shows the paused player, like any other manual pause.
     shouldResumeAfterForeground = false
+    // The service is gone and the process may be killed next.
+    queueForcedProgressFlush()
 }
 
 fun PlayerViewModel.onAppForegrounded() {

@@ -98,6 +98,7 @@ All notable product changes are recorded in this document.
 - A download answered with a server error page or an empty reply now fails instead of showing as complete, and an already downloaded part is kept.
 - Videos that are only offered as a stream now show a message instead of downloading a small file that does not play.
 - Disabling or updating a plugin app no longer deletes its provider, favorites and history, and Deactivate now asks before removing them.
+- Watching progress is now saved while a movie or episode keeps playing in the background, so resuming no longer jumps back to where you left the screen.
 
 ## [1.3.0]
 

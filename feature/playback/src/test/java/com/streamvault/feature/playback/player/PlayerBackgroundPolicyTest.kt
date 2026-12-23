@@ -39,6 +39,19 @@ class PlayerBackgroundPolicyTest {
     }
 
     @Test
+    fun progressIsSavedWhilePlayingOnScreenOrInTheBackground() {
+        assertThat(shouldTrackPlaybackProgress(false, true, true)).isTrue()
+        assertThat(shouldTrackPlaybackProgress(true, false, true)).isTrue()
+    }
+
+    @Test
+    fun progressIsNotSavedWhenPausedOrHiddenWithoutBackgroundPlayback() {
+        assertThat(shouldTrackPlaybackProgress(false, true, false)).isFalse()
+        assertThat(shouldTrackPlaybackProgress(true, false, false)).isFalse()
+        assertThat(shouldTrackPlaybackProgress(false, false, true)).isFalse()
+    }
+
+    @Test
     fun castEndedInBackgroundReloadsOnlyAStoppedPlayerStillOnScreen() {
         // An audio-converted cast stops the phone's player, so Play alone would do nothing.
         assertThat(shouldRestartAfterCastOnForeground(isScreenActive = true, engineHasMedia = false)).isTrue()
