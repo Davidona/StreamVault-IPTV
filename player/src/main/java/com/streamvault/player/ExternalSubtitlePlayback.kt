@@ -16,10 +16,13 @@ import androidx.media3.extractor.text.SubtitleExtractor
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.streamvault.domain.model.SidecarSubtitle
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import androidx.core.net.toUri
 
 private const val TAG = "ExternalSubtitle"
+/** The size limit of a subtitle picked from the device. */
+private const val MAX_EXTERNAL_SUBTITLE_BYTES = 20 * 1024 * 1024
 
 internal data class ExternalSubtitlePlaybackTransition(
     val resumePositionMs: Long,
@@ -107,7 +110,7 @@ internal fun buildExternalSubtitleMediaSource(
         arrayOf(SubtitleExtractor(subtitleParserFactory.create(format), format))
     }
     return ProgressiveMediaSource.Factory(
-        optionalExternalSubtitleDataSourceFactory(dataSourceFactory),
+        optionalExternalSubtitleDataSourceFactory(dataSourceFactory, configuration.language),
         extractorsFactory
     )
         .createMediaSource(MediaItem.fromUri(configuration.uri))
@@ -115,35 +118,49 @@ internal fun buildExternalSubtitleMediaSource(
 
 @UnstableApi
 internal fun optionalExternalSubtitleDataSourceFactory(
-    delegateFactory: DataSource.Factory
+    delegateFactory: DataSource.Factory,
+    language: String? = null
 ): DataSource.Factory = DataSource.Factory {
-    OptionalExternalSubtitleDataSource(delegateFactory.createDataSource())
+    OptionalExternalSubtitleDataSource(delegateFactory.createDataSource(), language)
 }
 
+/** Reads the whole file when opened, so that a code page file can be handed on as UTF-8. */
 @UnstableApi
 private class OptionalExternalSubtitleDataSource(
-    private val delegate: DataSource
+    private val delegate: DataSource,
+    private val language: String?
 ) : DataSource by delegate {
-    private var reachedOptionalEnd = false
+    private var content = ByteArray(0)
+    private var position = 0
 
     override fun open(dataSpec: DataSpec): Long {
-        reachedOptionalEnd = false
-        return try {
-            delegate.open(dataSpec)
+        content = ByteArray(0)
+        position = 0
+        val raw = ByteArrayOutputStream()
+        try {
+            // Positions refer to the converted text, so the file is always read from its start.
+            delegate.open(dataSpec.buildUpon().setPosition(0L).setLength(C.LENGTH_UNSET.toLong()).build())
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (raw.size() < MAX_EXTERNAL_SUBTITLE_BYTES) {
+                val count = delegate.read(buffer, 0, buffer.size)
+                if (count == C.RESULT_END_OF_INPUT) break
+                raw.write(buffer, 0, count)
+            }
         } catch (error: IOException) {
-            reachedOptionalEnd = true
-            Log.w(TAG, "external subtitle unavailable: ${error.message}")
-            0L
+            // Optional content: keep what arrived.
+            Log.w(TAG, "external subtitle unavailable: ${error.javaClass.simpleName}")
         }
+        content = subtitleBytesAsUtf8(raw.toByteArray(), language)
+        position = dataSpec.position.coerceIn(0L, content.size.toLong()).toInt()
+        return (content.size - position).toLong()
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        if (reachedOptionalEnd) return C.RESULT_END_OF_INPUT
-        return try {
-            delegate.read(buffer, offset, length)
-        } catch (_: IOException) {
-            reachedOptionalEnd = true
-            C.RESULT_END_OF_INPUT
-        }
+        if (length == 0) return 0
+        if (position >= content.size) return C.RESULT_END_OF_INPUT
+        val count = minOf(length, content.size - position)
+        content.copyInto(buffer, offset, position, position + count)
+        position += count
+        return count
     }
 }

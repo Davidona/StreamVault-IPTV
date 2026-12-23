@@ -129,6 +129,21 @@ class ExternalSubtitlePlaybackTest {
     }
 
     @Test
+    fun `external subtitle data source serves a code page file as UTF-8`() {
+        val expected = "1\n00:00:01,000 --> 00:00:02,000\nПривет\n".toByteArray(Charsets.UTF_8)
+        val file = String(expected, Charsets.UTF_8).toByteArray(java.nio.charset.Charset.forName("windows-1251"))
+        val source = optionalExternalSubtitleDataSourceFactory({ ByteArrayDataSource(file) }, "ru").createDataSource()
+
+        assertThat(source.open(DataSpec(Uri.parse("https://example.test/ru.srt")))).isEqualTo(expected.size.toLong())
+        val read = ByteArray(expected.size)
+        var total = 0
+        while (total < read.size) total += source.read(read, total, read.size - total)
+
+        assertThat(read).isEqualTo(expected)
+        assertThat(source.read(ByteArray(8), 0, 8)).isEqualTo(C.RESULT_END_OF_INPUT)
+    }
+
+    @Test
     fun `sidecar subtitle configurations get unique ids and are not auto selected`() {
         val first = buildSidecarSubtitleConfiguration(
             SidecarSubtitle(url = "https://media.test/Videos/a/s/Subtitles/3/Stream.srt", mimeType = MimeTypes.APPLICATION_SUBRIP, language = "eng", label = "English SDH"),

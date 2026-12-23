@@ -127,6 +127,7 @@ All notable product changes are recorded in this document.
 - Coming back from an external player left a black screen that did not respond to Play. You now return to where you opened the video from.
 - Channels whose audio the device cannot decode failed and reloaded on every visit. The player now remembers the working audio decoder.
 - On live TV the audio language you picked went back to the default after a reconnect or a playback setting change. It now stays until you change channel.
+- Arabic, Hebrew, Cyrillic, Greek and other subtitle files saved in an older encoding showed as garbled symbols. They now display correctly.
 
 ## [1.3.0]
 
