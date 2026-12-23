@@ -56,7 +56,7 @@
     <string name="player_buffering">Pufferung...</string>
     <string name="player_cancel_scheduled_recording">Geplante Aufnahme abbrechen</string>
     <string name="player_cast">Cast</string>
-    <string name="player_catchup_badge">Aufholjagd</string>
+    <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Wählen Sie einen Kanal, um sofort umzuschalten. Zurück schließt die Liste.</string>
     <string name="player_channel_list_title">Kanäle (%1$d)</string>

@@ -56,7 +56,7 @@
     <string name="player_buffering">Buffertar...</string>
     <string name="player_cancel_scheduled_recording">Avboka schemalagd</string>
     <string name="player_cast">Casta</string>
-    <string name="player_catchup_badge">Ikapp</string>
+    <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Upphämtning</string>
     <string name="player_channel_list_hint">Välj en kanal att ställa in direkt. Tillbaka stänger listan.</string>
     <string name="player_channel_list_title">Kanaler (%1$d)</string>

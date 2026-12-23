@@ -83,7 +83,7 @@
     <string name="pin_dialog_cancel">Batalkan</string>
     <string name="pin_dialog_title">Masukkan PIN</string>
     <string name="settings_cancel">Batalkan</string>
-    <string name="a11y_catch_up_available">Tersedia tangkapan</string>
+    <string name="a11y_catch_up_available">Catch-up tersedia</string>
     <string name="a11y_channel_with_number">Saluran %1$d, %2$s</string>
     <string name="a11y_favorite">Favorit</string>
     <string name="a11y_locked">Terkunci</string>
@@ -222,7 +222,7 @@
     <string name="epg_view_scheduled_only_hint">Sembunyikan saluran tanpa data panduan</string>
     <string name="epg_view_scheduled_only_off">Semua saluran dimuat</string>
     <string name="epg_view_scheduled_only_on">Hanya terjadwal</string>
-    <string name="epg_watch_archive">Mainkan Kejar-kejaran</string>
+    <string name="epg_watch_archive">Putar Catch-up</string>
     <string name="epg_archive_rejected">Tayangan ulang tidak lagi tersedia untuk acara ini.</string>
     <string name="epg_watch_live">Tonton Langsung</string>
     <string name="guide_shell_subtitle">Filter panduan, kepadatan jadwal, dan detail program terfokus dalam satu permukaan yang mengutamakan jarak jauh.</string>

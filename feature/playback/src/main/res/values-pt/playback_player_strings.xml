@@ -57,7 +57,7 @@
     <string name="player_buffering">Buffer...</string>
     <string name="player_cancel_scheduled_recording">Cancelar agendada</string>
     <string name="player_cast">Transmitir</string>
-    <string name="player_catchup_badge">Atualização</string>
+    <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Selecione um canal para sintonizar instantaneamente. Voltar fecha a lista.</string>
     <string name="player_channel_list_title">Canais (%1$d)</string>

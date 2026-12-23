@@ -60,7 +60,7 @@
     <string name="player_buffering">Ukládání do vyrovnávací paměti...</string>
     <string name="player_cancel_scheduled_recording">Zrušit naplánované</string>
     <string name="player_cast">Vysílat</string>
-    <string name="player_catchup_badge">Dohánění</string>
+    <string name="player_catchup_badge">Zpětné přehrávání</string>
     <string name="player_catchup_options">Zpětné přehrávání</string>
     <string name="player_channel_list_hint">Vyberte kanál pro okamžité naladění. Zpět zavře seznam.</string>
     <string name="player_channel_list_title">Kanály (%1$d)</string>

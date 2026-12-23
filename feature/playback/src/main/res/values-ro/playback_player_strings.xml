@@ -58,7 +58,7 @@
     <string name="player_buffering">Se tamponează...</string>
     <string name="player_cancel_scheduled_recording">Anulează Programat</string>
     <string name="player_cast">Transmite</string>
-    <string name="player_catchup_badge">Prinderea din urmă</string>
+    <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Selectați un canal pentru a comuta instant. Înapoi închide lista.</string>
     <string name="player_channel_list_title">Canale (%1$d)</string>

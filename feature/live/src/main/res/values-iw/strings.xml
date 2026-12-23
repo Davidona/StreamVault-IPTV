@@ -83,7 +83,7 @@
     <string name="pin_dialog_cancel">בטל</string>
     <string name="pin_dialog_title">הזן PIN</string>
     <string name="settings_cancel">בטל</string>
-    <string name="a11y_catch_up_available">השג זמין</string>
+    <string name="a11y_catch_up_available">צפייה חוזרת זמינה</string>
     <string name="a11y_channel_with_number">ערוץ %1$d, %2$s</string>
     <string name="a11y_favorite">מועדף</string>
     <string name="a11y_locked">נעול</string>
@@ -223,7 +223,7 @@
     <string name="epg_view_scheduled_only_hint">הסתר ערוצים ללא נתוני מדריך</string>
     <string name="epg_view_scheduled_only_off">כל הערוצים הטעונים</string>
     <string name="epg_view_scheduled_only_on">מתוזמן בלבד</string>
-    <string name="epg_watch_archive">שחקו Catch-up</string>
+    <string name="epg_watch_archive">הפעלת צפייה חוזרת</string>
     <string name="epg_archive_rejected">צפייה בדיעבד אינה זמינה עוד לתוכנית זו.</string>
     <string name="epg_watch_live">צפו בשידור חי</string>
     <string name="guide_shell_subtitle">מסנני מדריך, צפיפות לוח זמנים ופרטי תוכנית ממוקדים במשטח אחד מרוחק-ראשון.</string>

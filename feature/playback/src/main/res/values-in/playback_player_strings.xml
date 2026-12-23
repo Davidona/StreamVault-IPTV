@@ -55,8 +55,8 @@
     <string name="player_buffering">Penyangga...</string>
     <string name="player_cancel_scheduled_recording">Batalkan Terjadwal</string>
     <string name="player_cast">Transmisikan</string>
-    <string name="player_catchup_badge">Pengejaran</string>
-    <string name="player_catchup_options">Pengejaran</string>
+    <string name="player_catchup_badge">Catch-up</string>
+    <string name="player_catchup_options">Catch-up</string>
     <string name="player_channel_list_hint">Pilih saluran untuk disetel secara instan. Kembali menutup daftar.</string>
     <string name="player_channel_list_title">Saluran (%1$d)</string>
     <string name="player_channel_not_found">Saluran tidak ditemukan</string>
@@ -255,7 +255,7 @@
     <string name="player_forward_10_seconds">Maju 10 dtk</string>
     <string name="player_subtitle_search_open_settings">Hubungkan akun (opsional)</string>
     <string name="player_chapters">Bab</string>
-    <string name="epg_catchup_available_unknown">Pengejaran tersedia</string>
+    <string name="epg_catchup_available_unknown">Catch-up tersedia</string>
     <string name="player_subtitle_search_downloading">Mengunduh subtitle…</string>
     <string name="player_aspect_ratio">Rasio aspek</string>
     <string name="player_subtitle_search_loading_languages">Memuat bahasa…</string>

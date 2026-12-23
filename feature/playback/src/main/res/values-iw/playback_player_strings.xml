@@ -59,7 +59,7 @@
     <string name="player_buffering">חציצה...</string>
     <string name="player_cancel_scheduled_recording">בטל מתוזמן</string>
     <string name="player_cast">העברה</string>
-    <string name="player_catchup_badge">להדביק</string>
+    <string name="player_catchup_badge">צפייה חוזרת</string>
     <string name="player_catchup_options">צפייה חוזרת</string>
     <string name="player_channel_list_hint">בחר ערוץ לכיוון מיידי. חזרה סוגרת את הרשימה.</string>
     <string name="player_channel_list_title">ערוצים (%1$d)</string>

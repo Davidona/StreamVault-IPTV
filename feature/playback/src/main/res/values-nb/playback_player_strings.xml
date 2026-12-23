@@ -56,7 +56,7 @@
     <string name="player_buffering">Buffer...</string>
     <string name="player_cancel_scheduled_recording">Avbryt planlagt</string>
     <string name="player_cast">Cast</string>
-    <string name="player_catchup_badge">Ta igjen</string>
+    <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Reprise</string>
     <string name="player_channel_list_hint">Velg en kanal for å stille inn umiddelbart. Tilbake lukker listen.</string>
     <string name="player_channel_list_title">Kanaler (%1$d)</string>

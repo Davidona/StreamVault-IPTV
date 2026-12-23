@@ -83,7 +83,7 @@
     <string name="pin_dialog_cancel">Cancelar</string>
     <string name="pin_dialog_title">Insira o PIN</string>
     <string name="settings_cancel">Cancelar</string>
-    <string name="a11y_catch_up_available">Atualização disponível</string>
+    <string name="a11y_catch_up_available">Catch-up disponível</string>
     <string name="a11y_channel_with_number">Canal %1$d, %2$s</string>
     <string name="a11y_favorite">Favorito</string>
     <string name="a11y_locked">Bloqueado</string>
@@ -222,7 +222,7 @@
     <string name="epg_view_scheduled_only_hint">Ocultar canais sem dados de guia</string>
     <string name="epg_view_scheduled_only_off">Todos os canais carregados</string>
     <string name="epg_view_scheduled_only_on">Somente agendado</string>
-    <string name="epg_watch_archive">Brincar de atualização</string>
+    <string name="epg_watch_archive">Reproduzir Catch-up</string>
     <string name="epg_archive_rejected">A reprodução em diferido já não está disponível para este programa.</string>
     <string name="epg_watch_live">Assistir ao vivo</string>
     <string name="guide_shell_subtitle">Filtros de guia, densidade de programação e detalhes de programa focados em uma única superfície remota.</string>

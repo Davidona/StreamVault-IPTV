@@ -544,6 +544,7 @@ All notable product changes are recorded in this document.
 - In a combined guide, entering the PIN for a channel now unlocks its category instead of asking again each time.
 - The Trakt discovery settings are translated properly, so "Trending" and "Popular" can be told apart in every language.
 - Counts such as pinned channels, Trakt list items, weak guide matches and recordings no longer use wrong words in many languages.
+- The "Play Catch-up" button and the "Catch-up" label no longer talk about playing a game or chasing in many languages.
 
 ## [1.3.0]
 
