@@ -2206,6 +2206,36 @@ class HomeViewModelTest {
         assertThat(programOf(1L)).isEqualTo("A")
     }
 
+    @Test fun `a provider request that keeps failing is repeated less and less often`() = virtualEpgTest {
+        whenever(preferencesRepository.getEmptyGuideKeys(any())).thenReturn(emptyMap())
+        var requests = 0
+        whenever(providerRepository.getProgramsForLiveStreams(eq(71L), any(), any())).thenAnswer { call ->
+            requests++
+            call.getArgument<List<LiveStreamProgramRequest>>(1).associateWith { Result.error("refused") }
+        }
+        prepareProviderReorder(1)
+        whenever(providerRepository.getProvider(71L)).thenReturn(
+            Provider(id = 71L, name = "Provider", type = ProviderType.XTREAM_CODES, serverUrl = "https://test")
+        )
+        viewModel.setEpgScreenActive(false)
+        viewModel.setEpgScreenActive(true)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(1)
+        // The first retries stay quick: after one minute, then after two more.
+        testDispatcher.scheduler.advanceTimeBy(minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(2)
+        testDispatcher.scheduler.advanceTimeBy(2 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(3)
+
+        testDispatcher.scheduler.advanceTimeBy(3 * 60 * minute)
+        testDispatcher.scheduler.runCurrent()
+
+        // Retried every five minutes it would be asked about forty times here.
+        assertThat(requests).isAtMost(10)
+    }
+
     @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
         stubEpg()
         prepareProviderReorder(20)

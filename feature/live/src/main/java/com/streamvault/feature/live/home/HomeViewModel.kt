@@ -149,6 +149,8 @@ class HomeViewModel @Inject constructor(
         // An empty window may only mean the guide is still downloading: ask again soon, less often each time.
         const val EPG_EMPTY_RETRY_MS = 60_000L
         const val EPG_EMPTY_RETRY_MAX_MS = 5L * 60L * 1000L
+        // A channel whose provider request keeps failing is asked less and less often, down to this.
+        const val EPG_FAILED_PAUSE_MAX_MS = 60L * 60L * 1000L
     }
 
     /** Test seam for the wall clock used by the now-playing selection. */
@@ -223,6 +225,9 @@ class HomeViewModel @Inject constructor(
     private var loadedCombinedMembers: Set<Pair<Long, Long>> = emptySet()
     private val sessionEmptyGuideKeys = mutableSetOf<GuideCacheKey>()
     private val persistedEmptyGuideKeys = mutableMapOf<Long, Map<String, Long>>()
+    // Channels whose last now-playing request to the provider failed.
+    private val failedGuideRequests = mutableMapOf<GuideCacheKey, FailedGuideRequest>()
+    private data class FailedGuideRequest(val askAgainAt: Long, val pauseMs: Long)
 
     init {
         loadAllProviders()
@@ -511,6 +516,7 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            var wasSyncing = false
             _uiState.map { it.provider?.id }
                 .distinctUntilChanged()
                 .flatMapLatest { providerId ->
@@ -518,6 +524,12 @@ class HomeViewModel @Inject constructor(
                 }
                 .collectLatest { syncState ->
                     val isSyncing = syncState is SyncState.Syncing
+                    // After a refresh, a provider that failed before is asked at the quick pace again.
+                    if (wasSyncing && !isSyncing && failedGuideRequests.isNotEmpty()) {
+                        failedGuideRequests.clear()
+                        if (epgChannels.isNotEmpty()) fetchEpgForChannels(epgChannels)
+                    }
+                    wasSyncing = isSyncing
                     _uiState.update { state ->
                         state.copy(
                             isSyncing = isSyncing,
@@ -1681,7 +1693,10 @@ class HomeViewModel @Inject constructor(
             persistedEmptyAt = persistedEmptyGuideKeys[providerId].orEmpty(),
             existingProgramsByChannel = existingPrograms.mapValues { (_, program) -> listOf(program) },
             now = now
-        ).take(10)
+        ).filterNot { channel ->
+            val failed = GuideCachePolicy.cacheKey(providerId, channel)?.let(failedGuideRequests::get)
+            failed != null && now < failed.askAgainAt
+        }.take(10)
         if (fallbackChannels.isEmpty()) {
             return emptyMap()
         }
@@ -1696,6 +1711,11 @@ class HomeViewModel @Inject constructor(
             },
             limit = 6
         )
+
+        // The provider answers again, so no channel of it has to wait any longer.
+        if (programsByRequest.values.any { it is Result.Success }) {
+            failedGuideRequests.keys.removeAll { it.providerId == providerId }
+        }
 
         return fallbackChannels.mapNotNull { channel ->
             val result = programsByRequest[
@@ -1712,6 +1732,11 @@ class HomeViewModel @Inject constructor(
                 } else {
                     clearEmptyGuideKeys(providerId, setOf(cacheKey.lookupKey))
                 }
+            } else if (result is Result.Error) {
+                val pauseMs = failedGuideRequests[cacheKey]
+                    ?.let { minOf(it.pauseMs * 2, EPG_FAILED_PAUSE_MAX_MS) }
+                    ?: EPG_EMPTY_RETRY_MS
+                failedGuideRequests[cacheKey] = FailedGuideRequest(now + pauseMs, pauseMs)
             }
             programs.takeIf { it.isNotEmpty() }?.let { found -> channel.guideRowKey()?.let { it to found } }
         }.toMap()
