@@ -884,7 +884,67 @@ class HomeViewModelTest {
         }
     }
 
+    @Test fun `channel menu actions in combined mode use the channel provider`() = runTest {
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 102L)
+        prepareCombinedSource(listOf(news, sports))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.hideChannel(sports)
+        viewModel.removeChannelFromRecent(sports)
+        viewModel.clearRecentChannels()
+        advanceUntilIdle()
+
+        verify(preferencesRepository).setChannelHidden(8L, sports.id, true)
+        verify(playbackHistoryRepository).removeFromHistory(sports.id, ContentType.LIVE, 8L)
+        verify(playbackHistoryRepository).clearLiveHistoryForProvider(7L)
+        verify(playbackHistoryRepository).clearLiveHistoryForProvider(8L)
+    }
+
+    @Test fun `category actions in combined mode reach every member category`() = runTest {
+        val merged = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE),
+            bindings = listOf(7L to 11L, 8L to 22L).map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(merged)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, merged)).thenReturn(flowOf(emptyList()))
+        whenever(categoryRepository.setCategoryProtection(any(), any(), any(), any())).thenReturn(Result.success(Unit))
+        whenever(application.getString(any(), any())).thenReturn("test-message")
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        val category = viewModel.uiState.value.categories.first { it.id == -900L }
+
+        assertThat(viewModel.canToggleCategoryLock(category)).isTrue()
+        assertThat(viewModel.canToggleCategoryLock(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )).isFalse()
+        viewModel.toggleCategoryLock(category)
+        viewModel.hideCategory(category)
+        viewModel.setDefaultCategory(category)
+        advanceUntilIdle()
+
+        verify(categoryRepository).setCategoryProtection(7L, 11L, ContentType.LIVE, true)
+        verify(categoryRepository).setCategoryProtection(8L, 22L, ContentType.LIVE, true)
+        verify(preferencesRepository).setCategoryHidden(7L, ContentType.LIVE, 11L, true)
+        verify(preferencesRepository).setCategoryHidden(8L, ContentType.LIVE, 22L, true)
+        verify(preferencesRepository).setDefaultCategory(-900L)
+    }
+
+    @Test fun `combined source opens on the default category`() = runTest {
+        prepareCombinedSource(emptyList())
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(ChannelRepository.ALL_CHANNELS_ID)
+    }
+
     private suspend fun prepareCombinedSource(
+
         channels: List<Channel>
     ): com.streamvault.domain.model.CombinedM3uProfile {
         val profile = com.streamvault.domain.model.CombinedM3uProfile(

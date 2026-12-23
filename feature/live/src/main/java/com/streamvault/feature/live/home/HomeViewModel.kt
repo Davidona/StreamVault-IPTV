@@ -706,8 +706,9 @@ class HomeViewModel @Inject constructor(
                 combine(
                     combinedM3uRepository.getCombinedCategories(profileId),
                     getCustomCategories(providerIds, ContentType.LIVE),
-                    preferencesRepository.getCombinedLiveCategoryOrder(profileIdentity)
-                ) { combinedCategories, customCats, categoryOrder ->
+                    preferencesRepository.getCombinedLiveCategoryOrder(profileIdentity),
+                    preferencesRepository.defaultCategoryId
+                ) { combinedCategories, customCats, categoryOrder, defaultId ->
                     combinedCategoriesById = combinedCategories.associateBy { it.category.id }
                     val recentCategory = Category(
                         id = VirtualCategoryIds.RECENT,
@@ -736,7 +737,7 @@ class HomeViewModel @Inject constructor(
                             categoryOrder.pinnedCategoryIds,
                             categoryOrder
                         ),
-                        defaultCategoryId = null,
+                        defaultCategoryId = defaultId,
                         lastVisitedCategoryId = null,
                         pinnedCategoryIds = categoryOrder.pinnedCategoryIds,
                         hiddenLiveCategories = emptyList()
@@ -759,10 +760,14 @@ class HomeViewModel @Inject constructor(
                     }
 
                     val currentSelected = _uiState.value.selectedCategory
-                    if (currentSelected == null && categories.isNotEmpty()) {
-                        fallbackLiveCategory(categories)?.let(::selectCategory)
-                    } else if (currentSelected != null && categories.none { it.id == currentSelected.id }) {
-                        fallbackLiveCategory(categories)?.let(::selectCategory)
+                    if (categories.isNotEmpty() && categories.none { it.id == currentSelected?.id }) {
+                        val defaultCat = categories.find { it.id == selectionContext.defaultCategoryId }
+                        if (defaultCat != null) {
+                            _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = true) }
+                            selectCategory(defaultCat)
+                        } else {
+                            fallbackLiveCategory(categories)?.let(::selectCategory)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
@@ -2058,7 +2063,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setDefaultCategory(category: Category) {
-        if (_uiState.value.isCombinedLiveSource) return
         viewModelScope.launch {
             preferencesRepository.setDefaultCategory(category.id)
             _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_msg_set_default, category.name)) }
@@ -2070,22 +2074,36 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(shouldAutoFocusFirstChannelOnEntry = false) }
     }
 
+    /** The (provider, category) pairs a category action writes to; a combined category has one per member. */
+    private fun categoryWriteTargets(category: Category): List<Pair<Long, Long>> {
+        val state = _uiState.value
+        return if (!state.isCombinedLiveSource) {
+            listOfNotNull(state.provider?.id?.let { it to category.id })
+        } else if (category.isVirtual) {
+            emptyList()
+        } else {
+            combinedCategoriesById[category.id]?.bindings.orEmpty().map { it.providerId to it.categoryId }
+        }
+    }
+
+    fun canToggleCategoryLock(category: Category): Boolean = categoryWriteTargets(category).isNotEmpty()
+
     fun toggleCategoryLock(category: Category) {
-        if (_uiState.value.isCombinedLiveSource) return
-        val providerId = _uiState.value.provider?.id ?: return
+        val targets = categoryWriteTargets(category).ifEmpty { return }
         viewModelScope.launch {
             val newStatus = !category.isUserProtected
-            when (categoryRepository.setCategoryProtection(providerId, category.id, category.type, newStatus)) {
-                is Result.Success -> {
-                    val msg = appContext.getString(
-                        if (newStatus) R.string.home_msg_category_locked else R.string.home_msg_category_unlocked,
-                        category.name
-                    )
-                    _uiState.update { it.copy(userMessage = msg) }
-                }
-                is Result.Error -> _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_msg_lock_failed)) }
-                Result.Loading -> Unit
+            val results = targets.map { (providerId, categoryId) ->
+                categoryRepository.setCategoryProtection(providerId, categoryId, category.type, newStatus)
             }
+            val msg = if (results.any { it is Result.Error }) {
+                appContext.getString(R.string.home_msg_lock_failed)
+            } else {
+                appContext.getString(
+                    if (newStatus) R.string.home_msg_category_locked else R.string.home_msg_category_unlocked,
+                    category.name
+                )
+            }
+            _uiState.update { it.copy(userMessage = msg) }
         }
     }
 
@@ -2098,16 +2116,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun hideCategory(category: Category) {
-        if (_uiState.value.isCombinedLiveSource) return
         if (category.isVirtual || category.id == ChannelRepository.ALL_CHANNELS_ID) return
-        val providerId = _uiState.value.provider?.id ?: return
+        val targets = categoryWriteTargets(category).ifEmpty { return }
         viewModelScope.launch {
-            preferencesRepository.setCategoryHidden(
-                providerId = providerId,
-                type = ContentType.LIVE,
-                categoryId = category.id,
-                hidden = true
-            )
+            targets.forEach { (providerId, categoryId) ->
+                preferencesRepository.setCategoryHidden(
+                    providerId = providerId,
+                    type = ContentType.LIVE,
+                    categoryId = categoryId,
+                    hidden = true
+                )
+            }
             if (_uiState.value.selectedCategory?.id == category.id) {
                 val fallbackCategory = _uiState.value.categories.firstOrNull { it.id != category.id }
                 if (fallbackCategory != null) {
@@ -2156,11 +2175,13 @@ class HomeViewModel @Inject constructor(
      */
     val hiddenChannelsLiveTv: StateFlow<List<Channel>> =
         _uiState
-            .map { it.provider?.id }
+            .map(::currentLiveProviderIds)
             .distinctUntilChanged()
-            .flatMapLatest { providerId ->
-                if (providerId == null) flowOf(emptyList())
-                else preferencesRepository.getHiddenChannelIds(providerId)
+            .flatMapLatest { providerIds ->
+                if (providerIds.isEmpty()) flowOf(emptyList())
+                else combine(providerIds.map(preferencesRepository::getHiddenChannelIds)) { sets ->
+                    sets.flatMapTo(mutableSetOf<Long>()) { it }
+                }
                     .flatMapLatest { hiddenIds ->
                         if (hiddenIds.isEmpty()) flowOf(emptyList())
                         else channelRepository.getChannelsByIds(hiddenIds.toList(), includeHidden = true)
@@ -2170,29 +2191,27 @@ class HomeViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
 
     fun hideChannel(channel: Channel) {
-        val providerId = _uiState.value.provider?.id ?: return
         viewModelScope.launch {
             // Every variant of a grouped channel, or the group comes back as another one.
             channel.allVariantRawIds().forEach { id ->
-                preferencesRepository.setChannelHidden(providerId, id, true)
+                preferencesRepository.setChannelHidden(channel.providerId, id, true)
             }
             onDismissDialog()
         }
     }
 
     fun unhideChannel(channel: Channel) {
-        val providerId = _uiState.value.provider?.id ?: return
         viewModelScope.launch {
             channel.allVariantRawIds().forEach { id ->
-                preferencesRepository.setChannelHidden(providerId, id, false)
+                preferencesRepository.setChannelHidden(channel.providerId, id, false)
             }
         }
     }
 
     fun unhideAllChannels() {
-        val providerId = _uiState.value.provider?.id ?: return
+        val providerIds = currentLiveProviderIds()
         viewModelScope.launch {
-            preferencesRepository.setHiddenChannelIds(providerId, emptySet())
+            providerIds.forEach { preferencesRepository.setHiddenChannelIds(it, emptySet()) }
         }
     }
 
@@ -2209,16 +2228,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun clearRecentChannels() {
-        val providerId = _uiState.value.provider?.id ?: return
+        // A combined source filtered to one provider clears only what the list shows.
+        val providerIds = _uiState.value.selectedCombinedSourceProviderId?.let(::listOf)
+            ?: currentLiveProviderIds()
         viewModelScope.launch {
-            playbackHistoryRepository.clearLiveHistoryForProvider(providerId)
+            providerIds.forEach { playbackHistoryRepository.clearLiveHistoryForProvider(it) }
         }
     }
 
     fun removeChannelFromRecent(channel: Channel) {
-        val providerId = _uiState.value.provider?.id ?: return
         viewModelScope.launch {
-            playbackHistoryRepository.removeFromHistory(channel.id, ContentType.LIVE, providerId)
+            playbackHistoryRepository.removeFromHistory(channel.id, ContentType.LIVE, channel.providerId)
         }
     }
 

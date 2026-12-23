@@ -977,8 +977,10 @@ fun LiveHomeScreen(
                                         LiveBrowseRemoteShortcutHandler.Category(
                                             onPinCategory = { viewModel.toggleCategoryPinned(category) },
                                             onToggleCategoryLock = {
-                                                pendingLockToggleCategory = category
-                                                showPinDialog = true
+                                                if (viewModel.canToggleCategoryLock(category)) {
+                                                    pendingLockToggleCategory = category
+                                                    showPinDialog = true
+                                                }
                                             },
                                             onHideCategory = { viewModel.hideCategory(category) },
                                             onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }

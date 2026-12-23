@@ -192,6 +192,7 @@ All notable product changes are recorded in this document.
 - Live translation on a channel with audio passthrough now tells you why there are no captions and which setting to change.
 - Choosing a file or folder on a TV box without a file picker now shows a message instead of closing the app.
 - With a combined source, searching in All Channels, Favorites, Recent or a group now filters the list instead of doing nothing.
+- With a combined source, hiding a channel or category, removing or clearing recent channels, locking a category and setting a default category now work.
 
 ## [1.3.0]
 

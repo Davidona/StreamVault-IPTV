@@ -227,11 +227,13 @@ fun LiveHomeDialogsHost(
             onRename = if (!isCategoryLocked && category.isVirtual && category.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) {
                 { viewModel.requestRenameGroup(category) }
             } else null,
-            onToggleLock = {
-                viewModel.dismissCategoryOptions()
-                onPendingLockToggleCategoryChange(category)
-                onShowPinDialogChange(true)
-            },
+            onToggleLock = if (viewModel.canToggleCategoryLock(category)) {
+                {
+                    viewModel.dismissCategoryOptions()
+                    onPendingLockToggleCategoryChange(category)
+                    onShowPinDialogChange(true)
+                }
+            } else null,
             onDelete = if (!isCategoryLocked && category.isVirtual && category.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) {
                 { viewModel.requestDeleteGroup(category) }
             } else null,
