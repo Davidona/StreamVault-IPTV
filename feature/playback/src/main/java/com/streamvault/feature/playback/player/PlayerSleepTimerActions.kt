@@ -178,5 +178,7 @@ internal fun PlayerViewModel.expirePlaybackTimer(isStopTimer: Boolean) {
         sleepTimerExitEmitted = false
         return
     }
+    // Closing must not give the channel back to the preview, which would play it on.
+    stoppedByViewer = true
     _sleepTimerExitEvent.value += 1
 }

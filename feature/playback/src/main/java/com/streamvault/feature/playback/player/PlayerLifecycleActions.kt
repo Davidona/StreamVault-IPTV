@@ -640,6 +640,11 @@ internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine)
     lastVisitedCategoryJob?.cancel()
     playerThumbnailCoordinator.clearCache()
 
+    return releaseOrHandBackEngine(mainPlayerEngine)
+}
+
+/** True when the live preview took the running stream back. */
+internal fun PlayerViewModel.releaseOrHandBackEngine(mainPlayerEngine: PlayerEngine): Boolean {
     val activeEngine = playerEngine
     val channel = currentChannel.value
     val streamInfo = currentResolvedStreamInfo

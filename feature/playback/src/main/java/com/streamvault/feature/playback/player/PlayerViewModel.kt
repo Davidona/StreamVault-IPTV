@@ -320,7 +320,7 @@ class PlayerViewModel @Inject constructor(
     internal var liveOverlayHideJob: Job? = null
     /** True while a live overlay side sheet (More, Subs, Audio, Delay) is open: it closes only by hand, never by the idle timer. */
     internal var liveOverlayAutoHidePaused = false
-    /** The viewer pressed Stop; see [stopPlaybackByViewer]. */
+    /** The viewer pressed Stop, or a playback timer closes the player: no hand-back to the preview. */
     internal var stoppedByViewer = false
     internal var diagnosticsHideJob: Job? = null
     internal var numericInputCommitJob: Job? = null
