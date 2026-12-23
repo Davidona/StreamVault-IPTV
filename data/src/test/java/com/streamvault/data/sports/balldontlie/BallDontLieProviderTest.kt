@@ -185,6 +185,35 @@ class BallDontLieProviderTest {
     }
 
     @Test
+    fun `games already read are kept when the list has more pages than are asked for`() = runTest {
+        val row = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().toString()
+        var pages = 0
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.requestUrl?.encodedPath) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games" -> {
+                        pages++
+                        MockResponse().setBody(
+                            """{"data":[${row.replace("15907925", "$pages")}],"meta":{"next_cursor":"$pages"}}""",
+                        )
+                    }
+                    else -> MockResponse().setResponseCode(404)
+                }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+
+        val result = provider.events(
+            ProviderEventRequest(Instant.parse("2026-10-17T00:00:00Z"), Instant.parse("2026-10-18T00:00:00Z")),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.map { it.providerEventId })
+            .containsExactly("nba:1", "nba:2", "nba:3")
+        assertThat(pages).isEqualTo(3)
+    }
+
+    @Test
     fun `a sport with only later games gives an empty list, and a wider request still sees them`() = runTest {
         val provider = adapter(FakeStore(config("nba"), credentials()))
         val from = Instant.parse("2026-10-17T00:00:00Z")

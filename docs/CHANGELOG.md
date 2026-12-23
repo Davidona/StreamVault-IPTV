@@ -456,6 +456,7 @@ All notable product changes are recorded in this document.
 - Returning to the guide after Android closed the app in the background no longer reopens the programme you came in with.
 - The guide no longer keeps showing a preview error after the preview has started playing again.
 - Sports scores no longer all disappear because one game has a date but no start time.
+- On very busy days BallDontLie games are shown instead of failing with a "response too large" error.
 
 ## [1.3.0]
 

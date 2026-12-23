@@ -388,9 +388,8 @@ internal class BallDontLieProvider(
                 }
             }
         }
-        return if (nextCursor.isNullOrBlank()) {
-            listedEvents(sport, mapped, rejected, credentials)
-        } else SportsProviderResult.Failure(SportsProviderError.RESPONSE_TOO_LARGE)
+        // More pages than we ask for: show the games already read.
+        return listedEvents(sport, mapped, rejected, credentials)
     }
 
     private fun mapGame(
