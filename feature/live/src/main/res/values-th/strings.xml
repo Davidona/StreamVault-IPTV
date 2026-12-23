@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">มีกลุ่ม \'%1$s\' อยู่แล้ว</string>
     <string name="home_group_requires_provider_scope">เลือกแหล่งผู้ให้บริการรายเดียวเพื่อสร้างกลุ่ม</string>
     <string name="home_group_created">สร้างกลุ่ม \'%1$s\' แล้ว</string>
+    <string name="home_group_create_failed">สร้างกลุ่ม %1$s ไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="home_group_renamed">เปลี่ยนชื่อกลุ่มเป็น %1$s แล้ว</string>
+    <string name="home_group_rename_failed">เปลี่ยนชื่อกลุ่ม %1$s ไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="home_group_deleted">ลบกลุ่ม \'%1$s\' แล้ว</string>
+    <string name="home_group_delete_failed">ลบกลุ่ม %1$s ไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="category_pinned">ปักหมุด %1$s แล้ว</string>
     <string name="category_unpinned">เลิกปักหมุด %1$s แล้ว</string>
     <string name="action_cancel">ยกเลิก</string>

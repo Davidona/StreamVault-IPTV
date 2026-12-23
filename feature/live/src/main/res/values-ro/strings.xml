@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Grupul „%1$s” există deja</string>
     <string name="home_group_requires_provider_scope">Selectează o singură sursă de furnizor pentru a crea grupuri</string>
     <string name="home_group_created">Grupul „%1$s” a fost creat</string>
+    <string name="home_group_create_failed">Grupul %1$s nu a putut fi creat. Încercați din nou.</string>
     <string name="home_group_renamed">Grup redenumit în %1$s</string>
+    <string name="home_group_rename_failed">Grupul %1$s nu a putut fi redenumit. Încercați din nou.</string>
     <string name="home_group_deleted">Grupul „%1$s” a fost șters</string>
+    <string name="home_group_delete_failed">Grupul %1$s nu a putut fi șters. Încercați din nou.</string>
     <string name="category_pinned">Fixat %1$s.</string>
     <string name="category_unpinned">Nefixat %1$s.</string>
     <string name="action_cancel">Anulează</string>

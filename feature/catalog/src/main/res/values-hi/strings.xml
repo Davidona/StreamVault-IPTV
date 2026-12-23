@@ -494,6 +494,7 @@
   <string name="vod_msg_category_pinned">%1$s पिन किया गया</string>
   <string name="vod_msg_category_unpinned">%1$s अनपिन किया गया</string>
   <string name="vod_msg_group_renamed">समूह का नाम बदलकर %1$s किया गया</string>
+  <string name="vod_msg_group_rename_failed">समूह %1$s का नाम बदला नहीं जा सका। फिर कोशिश करें।</string>
   <string name="vod_msg_group_deleted">समूह %1$s हटाया गया</string>
   <string name="vod_error_load_movies">फ़िल्में लोड नहीं हो सकीं</string>
   <string name="vod_error_load_series">सीरीज़ लोड नहीं हो सकीं</string>

@@ -502,6 +502,7 @@
   <string name="vod_msg_category_pinned">Đã ghim %1$s</string>
   <string name="vod_msg_category_unpinned">Đã bỏ ghim %1$s</string>
   <string name="vod_msg_group_renamed">Đã đổi tên nhóm thành %1$s</string>
+  <string name="vod_msg_group_rename_failed">Không thể đổi tên nhóm %1$s. Hãy thử lại.</string>
   <string name="vod_msg_group_deleted">Đã xóa nhóm %1$s</string>
   <string name="vod_error_load_movies">Không thể tải phim</string>
   <string name="vod_error_load_series">Không thể tải phim bộ</string>

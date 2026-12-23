@@ -494,6 +494,7 @@
   <string name="vod_msg_category_pinned">%1$s سنجاق شد</string>
   <string name="vod_msg_category_unpinned">سنجاق %1$s برداشته شد</string>
   <string name="vod_msg_group_renamed">نام گروه به %1$s تغییر یافت</string>
+  <string name="vod_msg_group_rename_failed">تغییر نام گروه %1$s ممکن نشد. دوباره تلاش کنید.</string>
   <string name="vod_msg_group_deleted">گروه %1$s حذف شد</string>
   <string name="vod_error_load_movies">بارگیری فیلم‌ها ناموفق بود</string>
   <string name="vod_error_load_series">بارگیری سریال‌ها ناموفق بود</string>

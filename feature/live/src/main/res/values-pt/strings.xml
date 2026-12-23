@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">O grupo \'%1$s\' já existe</string>
     <string name="home_group_requires_provider_scope">Selecione uma única fonte de provedor para criar grupos</string>
     <string name="home_group_created">Grupo \'%1$s\' criado</string>
+    <string name="home_group_create_failed">Não foi possível criar o grupo %1$s. Tente novamente.</string>
     <string name="home_group_renamed">Grupo renomeado para %1$s</string>
+    <string name="home_group_rename_failed">Não foi possível renomear o grupo %1$s. Tente novamente.</string>
     <string name="home_group_deleted">Grupo \'%1$s\' excluído</string>
+    <string name="home_group_delete_failed">Não foi possível excluir o grupo %1$s. Tente novamente.</string>
     <string name="category_pinned">%1$s fixada.</string>
     <string name="category_unpinned">%1$s desafixado.</string>
     <string name="action_cancel">Cancelar</string>

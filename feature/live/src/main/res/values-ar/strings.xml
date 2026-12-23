@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">المجموعة \'%1$s\' موجودة بالفعل</string>
     <string name="home_group_requires_provider_scope">اختر مزوداً واحداً لإنشاء مجموعات</string>
     <string name="home_group_created">تم إنشاء المجموعة \'%1$s\'</string>
+    <string name="home_group_create_failed">تعذّر إنشاء المجموعة %1$s. حاول مجددًا.</string>
     <string name="home_group_renamed">تمت إعادة تسمية المجموعة إلى %1$s</string>
+    <string name="home_group_rename_failed">تعذّرت إعادة تسمية المجموعة %1$s. حاول مجددًا.</string>
     <string name="home_group_deleted">تم حذف المجموعة \'%1$s\'</string>
+    <string name="home_group_delete_failed">تعذّر حذف المجموعة %1$s. حاول مجددًا.</string>
     <string name="category_pinned">تم تثبيت %1$s.</string>
     <string name="category_unpinned">تم إلغاء تثبيت %1$s.</string>
     <string name="action_cancel">إلغاء</string>

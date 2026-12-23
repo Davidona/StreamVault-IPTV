@@ -550,6 +550,7 @@
   <string name="vod_msg_category_pinned">Pinned %1$s</string>
   <string name="vod_msg_category_unpinned">Unpinned %1$s</string>
   <string name="vod_msg_group_renamed">Renamed group to %1$s</string>
+  <string name="vod_msg_group_rename_failed">Could not rename the group %1$s. Try again.</string>
   <string name="vod_msg_group_deleted">Deleted group %1$s</string>
   <string name="vod_error_load_movies">Failed to load movies</string>
   <string name="vod_error_load_series">Failed to load series</string>

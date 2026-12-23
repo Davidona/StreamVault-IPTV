@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">Група \'%1$s\' вече съществува</string>
     <string name="home_group_requires_provider_scope">Изберете един източник на доставчик, за да създавате групи</string>
     <string name="home_group_created">Създадена е група \'%1$s\'</string>
+    <string name="home_group_create_failed">Групата %1$s не можа да бъде създадена. Опитайте отново.</string>
     <string name="home_group_renamed">Групата е преименувана на %1$s</string>
+    <string name="home_group_rename_failed">Групата %1$s не можа да бъде преименувана. Опитайте отново.</string>
     <string name="home_group_deleted">Група \'%1$s\' е изтрита</string>
+    <string name="home_group_delete_failed">Групата %1$s не можа да бъде изтрита. Опитайте отново.</string>
     <string name="category_pinned">Закачихте %1$s.</string>
     <string name="category_unpinned">Откачихте %1$s.</string>
     <string name="action_cancel">Отказ</string>

@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">グループ「%1$s」はすでに存在します</string>
     <string name="home_group_requires_provider_scope">グループを作成するには単一のプロバイダーソースを選択してください</string>
     <string name="home_group_created">グループ「%1$s」を作成しました</string>
+    <string name="home_group_create_failed">グループ「%1$s」を作成できませんでした。もう一度お試しください。</string>
     <string name="home_group_renamed">グループ名を%1$sに変更しました</string>
+    <string name="home_group_rename_failed">グループ「%1$s」の名前を変更できませんでした。もう一度お試しください。</string>
     <string name="home_group_deleted">グループ「%1$s」を削除しました</string>
+    <string name="home_group_delete_failed">グループ「%1$s」を削除できませんでした。もう一度お試しください。</string>
     <string name="category_pinned">%1$s を固定しました。</string>
     <string name="category_unpinned">%1$s の固定を解除しました。</string>
     <string name="action_cancel">キャンセル</string>

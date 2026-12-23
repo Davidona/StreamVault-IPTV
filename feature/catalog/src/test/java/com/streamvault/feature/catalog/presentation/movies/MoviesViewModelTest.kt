@@ -207,6 +207,33 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `a failed group rename or delete is reported as failed`() = runTest(scheduler) {
+        stubCommon()
+        whenever(favoriteRepository.renameGroup(5L, "Other")).thenReturn(Result.error("disk full"))
+        whenever(favoriteRepository.deleteGroup(5L)).thenReturn(Result.error("disk full"))
+        whenever(context.getString(eq(R.string.vod_msg_group_rename_failed), any())).thenReturn("rename failed")
+        whenever(context.getString(eq(R.string.favorites_msg_group_delete_failed), any())).thenReturn("delete failed")
+        val group = Category(id = -5L, name = "Mine", type = ContentType.MOVIE, isVirtual = true)
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            viewModel.requestRenameGroup(group)
+            viewModel.confirmRenameGroup("Other")
+            runCurrent()
+            assertThat(viewModel.uiState.value.renameGroupError).isEqualTo("rename failed")
+            assertThat(viewModel.uiState.value.showRenameGroupDialog).isTrue()
+
+            viewModel.requestDeleteGroup(group)
+            viewModel.confirmDeleteGroup()
+            runCurrent()
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("delete failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `a category of a combined source is fetched on open and on load more`() = runTest(scheduler) {
         stubCommon()
         val profile = CombinedM3uProfile(

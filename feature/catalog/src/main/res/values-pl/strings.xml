@@ -520,6 +520,7 @@
   <string name="vod_msg_category_pinned">Przypięto %1$s</string>
   <string name="vod_msg_category_unpinned">Odpięto %1$s</string>
   <string name="vod_msg_group_renamed">Zmieniono nazwę grupy na %1$s</string>
+  <string name="vod_msg_group_rename_failed">Nie udało się zmienić nazwy grupy %1$s. Spróbuj ponownie.</string>
   <string name="vod_msg_group_deleted">Usunięto grupę %1$s</string>
   <string name="vod_error_load_movies">Nie udało się wczytać filmów</string>
   <string name="vod_error_load_series">Nie udało się wczytać seriali</string>

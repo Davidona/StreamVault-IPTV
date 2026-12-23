@@ -520,6 +520,7 @@
   <string name="vod_msg_category_pinned">%1$s закріплено</string>
   <string name="vod_msg_category_unpinned">%1$s відкріплено</string>
   <string name="vod_msg_group_renamed">Групу перейменовано на %1$s</string>
+  <string name="vod_msg_group_rename_failed">Не вдалося перейменувати групу «%1$s». Повторіть спробу.</string>
   <string name="vod_msg_group_deleted">Групу %1$s видалено</string>
   <string name="vod_error_load_movies">Не вдалося завантажити фільми</string>
   <string name="vod_error_load_series">Не вдалося завантажити серіали</string>

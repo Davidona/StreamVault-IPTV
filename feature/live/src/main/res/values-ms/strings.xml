@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">Kumpulan \'%1$s\' sudah wujud</string>
     <string name="home_group_requires_provider_scope">Pilih satu sumber penyedia untuk mencipta kumpulan</string>
     <string name="home_group_created">Kumpulan \'%1$s\' dicipta</string>
+    <string name="home_group_create_failed">Kumpulan %1$s tidak dapat dicipta. Cuba lagi.</string>
     <string name="home_group_renamed">Kumpulan dinamakan semula kepada %1$s</string>
+    <string name="home_group_rename_failed">Kumpulan %1$s tidak dapat dinamakan semula. Cuba lagi.</string>
     <string name="home_group_deleted">Kumpulan \'%1$s\' dipadam</string>
+    <string name="home_group_delete_failed">Kumpulan %1$s tidak dapat dipadam. Cuba lagi.</string>
     <string name="category_pinned">%1$s disematkan.</string>
     <string name="category_unpinned">%1$s dinyahsemat.</string>
     <string name="action_cancel">Batal</string>

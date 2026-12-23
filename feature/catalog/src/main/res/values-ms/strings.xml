@@ -488,6 +488,7 @@
   <string name="vod_msg_category_pinned">%1$s disemat</string>
   <string name="vod_msg_category_unpinned">Semat %1$s dibuang</string>
   <string name="vod_msg_group_renamed">Kumpulan dinamakan semula kepada %1$s</string>
+  <string name="vod_msg_group_rename_failed">Kumpulan %1$s tidak dapat dinamakan semula. Cuba lagi.</string>
   <string name="vod_msg_group_deleted">Kumpulan %1$s dipadam</string>
   <string name="vod_error_load_movies">Gagal memuatkan filem</string>
   <string name="vod_error_load_series">Gagal memuatkan siri</string>

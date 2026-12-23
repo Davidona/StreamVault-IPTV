@@ -508,6 +508,7 @@
   <string name="vod_msg_category_pinned">%1$s er festet</string>
   <string name="vod_msg_category_unpinned">%1$s er løsnet</string>
   <string name="vod_msg_group_renamed">Gruppen er omdøpt til %1$s</string>
+  <string name="vod_msg_group_rename_failed">Kunne ikke gi nytt navn til gruppen %1$s. Prøv igjen.</string>
   <string name="vod_msg_group_deleted">Gruppen %1$s er slettet</string>
   <string name="vod_error_load_movies">Kunne ikke laste inn filmer</string>
   <string name="vod_error_load_series">Kunne ikke laste inn serier</string>

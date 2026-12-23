@@ -508,6 +508,7 @@
   <string name="vod_msg_category_pinned">%1$s vastgezet</string>
   <string name="vod_msg_category_unpinned">%1$s losgemaakt</string>
   <string name="vod_msg_group_renamed">Groep hernoemd naar %1$s</string>
+  <string name="vod_msg_group_rename_failed">De naam van de groep %1$s kan niet worden gewijzigd. Probeer het opnieuw.</string>
   <string name="vod_msg_group_deleted">Groep %1$s verwijderd</string>
   <string name="vod_error_load_movies">Films laden mislukt</string>
   <string name="vod_error_load_series">Series laden mislukt</string>

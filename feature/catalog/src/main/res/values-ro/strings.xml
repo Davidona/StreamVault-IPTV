@@ -514,6 +514,7 @@
   <string name="vod_msg_category_pinned">%1$s a fost fixat</string>
   <string name="vod_msg_category_unpinned">%1$s nu mai este fixat</string>
   <string name="vod_msg_group_renamed">Grupul a fost redenumit în %1$s</string>
+  <string name="vod_msg_group_rename_failed">Grupul %1$s nu a putut fi redenumit. Încercați din nou.</string>
   <string name="vod_msg_group_deleted">Grupul %1$s a fost șters</string>
   <string name="vod_error_load_movies">Filmele nu au putut fi încărcate</string>
   <string name="vod_error_load_series">Serialele nu au putut fi încărcate</string>

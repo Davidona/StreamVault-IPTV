@@ -502,6 +502,7 @@
   <string name="vod_msg_category_pinned">%1$s을(를) 고정했습니다</string>
   <string name="vod_msg_category_unpinned">%1$s 고정을 해제했습니다</string>
   <string name="vod_msg_group_renamed">그룹 이름을 %1$s(으)로 변경했습니다</string>
+  <string name="vod_msg_group_rename_failed">%1$s 그룹의 이름을 바꿀 수 없습니다. 다시 시도하세요.</string>
   <string name="vod_msg_group_deleted">그룹 %1$s을(를) 삭제했습니다</string>
   <string name="vod_error_load_movies">영화를 불러오지 못했습니다</string>
   <string name="vod_error_load_series">시리즈를 불러오지 못했습니다</string>

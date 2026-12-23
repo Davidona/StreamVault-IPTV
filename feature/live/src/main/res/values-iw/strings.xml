@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">הקבוצה \'%1$s\' כבר קיימת</string>
     <string name="home_group_requires_provider_scope">בחר מקור ספק יחיד ליצירת קבוצות</string>
     <string name="home_group_created">הקבוצה \'%1$s\' נוצרה</string>
+    <string name="home_group_create_failed">לא ניתן היה ליצור את הקבוצה %1$s. נסו שוב.</string>
     <string name="home_group_renamed">שם הקבוצה שונה ל-%1$s</string>
+    <string name="home_group_rename_failed">לא ניתן היה לשנות את שם הקבוצה %1$s. נסו שוב.</string>
     <string name="home_group_deleted">הקבוצה \'%1$s\' נמחקה</string>
+    <string name="home_group_delete_failed">לא ניתן היה למחוק את הקבוצה %1$s. נסו שוב.</string>
     <string name="category_pinned">הוצמדה %1$s.</string>
     <string name="category_unpinned">בוטלה ההצמדה של %1$s.</string>
     <string name="action_cancel">בטל</string>

@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">समूह \'%1$s\' पहले से मौजूद है</string>
     <string name="home_group_requires_provider_scope">समूह बनाने के लिए एक ही प्रदाता स्रोत चुनें</string>
     <string name="home_group_created">समूह \'%1$s\' बनाया गया</string>
+    <string name="home_group_create_failed">समूह %1$s बनाया नहीं जा सका। फिर कोशिश करें।</string>
     <string name="home_group_renamed">समूह का नाम बदलकर %1$s किया गया</string>
+    <string name="home_group_rename_failed">समूह %1$s का नाम बदला नहीं जा सका। फिर कोशिश करें।</string>
     <string name="home_group_deleted">समूह \'%1$s\' हटाया गया</string>
+    <string name="home_group_delete_failed">समूह %1$s हटाया नहीं जा सका। फिर कोशिश करें।</string>
     <string name="category_pinned">%1$s पिन किया गया।</string>
     <string name="category_unpinned">%1$s अनपिन किया गया।</string>
     <string name="action_cancel">रद्द करें</string>

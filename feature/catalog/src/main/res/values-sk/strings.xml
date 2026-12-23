@@ -506,6 +506,7 @@
   <string name="vod_msg_category_pinned">%1$s pripnuté</string>
   <string name="vod_msg_category_unpinned">%1$s odpnuté</string>
   <string name="vod_msg_group_renamed">Skupina bola premenovaná na %1$s</string>
+  <string name="vod_msg_group_rename_failed">Skupinu %1$s sa nepodarilo premenovať. Skúste to znova.</string>
   <string name="vod_msg_group_deleted">Skupina %1$s bola odstránená</string>
   <string name="vod_error_load_movies">Filmy sa nepodarilo načítať</string>
   <string name="vod_error_load_series">Seriály sa nepodarilo načítať</string>

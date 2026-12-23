@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Группа «%1$s» уже существует</string>
     <string name="home_group_requires_provider_scope">Выберите один источник провайдера для создания групп</string>
     <string name="home_group_created">Группа «%1$s» создана</string>
+    <string name="home_group_create_failed">Не удалось создать группу «%1$s». Повторите попытку.</string>
     <string name="home_group_renamed">Группа переименована в %1$s</string>
+    <string name="home_group_rename_failed">Не удалось переименовать группу «%1$s». Повторите попытку.</string>
     <string name="home_group_deleted">Группа «%1$s» удалена</string>
+    <string name="home_group_delete_failed">Не удалось удалить группу «%1$s». Повторите попытку.</string>
     <string name="category_pinned">Закреплено: %1$s.</string>
     <string name="category_unpinned">Откреплено: %1$s.</string>
     <string name="action_cancel">Отмена</string>

@@ -508,6 +508,7 @@
   <string name="vod_msg_category_pinned">%1$s kitűzve</string>
   <string name="vod_msg_category_unpinned">%1$s kitűzése megszüntetve</string>
   <string name="vod_msg_group_renamed">A csoport új neve: %1$s</string>
+  <string name="vod_msg_group_rename_failed">A(z) %1$s csoportot nem sikerült átnevezni. Próbálja újra.</string>
   <string name="vod_msg_group_deleted">A(z) %1$s csoport törölve</string>
   <string name="vod_error_load_movies">A filmek betöltése sikertelen</string>
   <string name="vod_error_load_series">A sorozatok betöltése sikertelen</string>

@@ -500,6 +500,7 @@
   <string name="vod_msg_category_pinned">%1$s je prikvačeno</string>
   <string name="vod_msg_category_unpinned">%1$s je otkvačeno</string>
   <string name="vod_msg_group_renamed">Grupa je preimenovana u %1$s</string>
+  <string name="vod_msg_group_rename_failed">Grupu %1$s nije bilo moguće preimenovati. Pokušajte ponovno.</string>
   <string name="vod_msg_group_deleted">Grupa %1$s je izbrisana</string>
   <string name="vod_error_load_movies">Učitavanje filmova nije uspjelo</string>
   <string name="vod_error_load_series">Učitavanje serija nije uspjelo</string>

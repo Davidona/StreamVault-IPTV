@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Grup \'%1$s\' sudah ada</string>
     <string name="home_group_requires_provider_scope">Pilih satu sumber penyedia untuk membuat grup</string>
     <string name="home_group_created">Grup \'%1$s\' dibuat</string>
+    <string name="home_group_create_failed">Grup %1$s tidak dapat dibuat. Coba lagi.</string>
     <string name="home_group_renamed">Mengganti nama grup menjadi %1$s</string>
+    <string name="home_group_rename_failed">Nama grup %1$s tidak dapat diubah. Coba lagi.</string>
     <string name="home_group_deleted">Grup \'%1$s\' dihapus</string>
+    <string name="home_group_delete_failed">Grup %1$s tidak dapat dihapus. Coba lagi.</string>
     <string name="category_pinned">Kategori %1$s disematkan.</string>
     <string name="category_unpinned">Sematan %1$s dilepas.</string>
     <string name="action_cancel">Batalkan</string>

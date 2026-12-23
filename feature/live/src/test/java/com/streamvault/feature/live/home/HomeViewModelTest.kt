@@ -1124,6 +1124,26 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.selectedCategory?.count).isEqualTo(2)
     }
 
+    @Test fun `a failed group delete is not reported as deleted`() = runTest {
+        whenever(application.getString(eq(R.string.home_group_delete_failed), any())).thenReturn("delete failed")
+        whenever(application.getString(eq(R.string.home_group_rename_failed), any())).thenReturn("rename failed")
+        whenever(favoriteRepository.deleteGroup(5L)).thenReturn(Result.error("disk full"))
+        whenever(favoriteRepository.renameGroup(5L, "Other")).thenReturn(Result.error("disk full"))
+        val group = Category(id = -5L, name = "Mine", type = ContentType.LIVE, isVirtual = true)
+        advanceUntilIdle()
+
+        viewModel.requestRenameGroup(group)
+        viewModel.confirmRenameGroup("Other")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.renameGroupError).isEqualTo("rename failed")
+        assertThat(viewModel.uiState.value.showRenameGroupDialog).isTrue()
+
+        viewModel.requestDeleteGroup(group)
+        viewModel.confirmDeleteGroup()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("delete failed")
+    }
+
     @Test fun `combined source opens on the default category`() = runTest {
         prepareCombinedSource(emptyList())
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))

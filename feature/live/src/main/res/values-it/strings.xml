@@ -36,6 +36,9 @@
     <string name="home_group_created">Gruppo \"%1$s\" creato</string>
     <string name="home_group_renamed">Gruppo rinominato in %1$s</string>
     <string name="home_group_deleted">Gruppo \"%1$s\" eliminato</string>
+    <string name="home_group_create_failed">Impossibile creare il gruppo %1$s. Riprova.</string>
+    <string name="home_group_rename_failed">Impossibile rinominare il gruppo %1$s. Riprova.</string>
+    <string name="home_group_delete_failed">Impossibile eliminare il gruppo %1$s. Riprova.</string>
     <string name="category_pinned">%1$s fissata.</string>
     <string name="category_unpinned">%1$s sbloccata.</string>
     <string name="action_cancel">Annulla</string>

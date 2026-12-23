@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">分组“%1$s”已存在</string>
     <string name="home_group_requires_provider_scope">选择单一提供商来源以创建分组</string>
     <string name="home_group_created">已创建分组“%1$s”</string>
+    <string name="home_group_create_failed">无法创建分组 %1$s。请重试。</string>
     <string name="home_group_renamed">已将分组重命名为 %1$s</string>
+    <string name="home_group_rename_failed">无法重命名分组 %1$s。请重试。</string>
     <string name="home_group_deleted">已删除分组“%1$s”</string>
+    <string name="home_group_delete_failed">无法删除分组 %1$s。请重试。</string>
     <string name="category_pinned">已固定 %1$s。</string>
     <string name="category_unpinned">已取消固定 %1$s。</string>
     <string name="action_cancel">取消</string>

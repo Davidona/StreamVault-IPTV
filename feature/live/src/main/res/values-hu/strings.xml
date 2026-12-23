@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">A(z) \'%1$s\' csoport már létezik</string>
     <string name="home_group_requires_provider_scope">Csoportok létrehozásához válasszon egyetlen szolgáltatót</string>
     <string name="home_group_created">A(z) \'%1$s\' csoport létrehozva</string>
+    <string name="home_group_create_failed">A(z) %1$s csoportot nem sikerült létrehozni. Próbálja újra.</string>
     <string name="home_group_renamed">A csoport átnevezve erre: %1$s</string>
+    <string name="home_group_rename_failed">A(z) %1$s csoportot nem sikerült átnevezni. Próbálja újra.</string>
     <string name="home_group_deleted">A(z) \'%1$s\' csoport törölve</string>
+    <string name="home_group_delete_failed">A(z) %1$s csoportot nem sikerült törölni. Próbálja újra.</string>
     <string name="category_pinned">%1$s rögzítve.</string>
     <string name="category_unpinned">%1$s rögzítése feloldva.</string>
     <string name="action_cancel">Mégse</string>

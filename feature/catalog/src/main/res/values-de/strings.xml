@@ -508,6 +508,7 @@
   <string name="vod_msg_category_pinned">%1$s angeheftet</string>
   <string name="vod_msg_category_unpinned">%1$s gelöst</string>
   <string name="vod_msg_group_renamed">Gruppe in %1$s umbenannt</string>
+  <string name="vod_msg_group_rename_failed">Die Gruppe %1$s konnte nicht umbenannt werden. Versuche es erneut.</string>
   <string name="vod_msg_group_deleted">Gruppe %1$s gelöscht</string>
   <string name="vod_error_load_movies">Filme konnten nicht geladen werden</string>
   <string name="vod_error_load_series">Serien konnten nicht geladen werden</string>

@@ -514,6 +514,7 @@
   <string name="vod_msg_category_pinned">%1$s fissato</string>
   <string name="vod_msg_category_unpinned">%1$s non più fissato</string>
   <string name="vod_msg_group_renamed">Gruppo rinominato in %1$s</string>
+  <string name="vod_msg_group_rename_failed">Impossibile rinominare il gruppo %1$s. Riprova.</string>
   <string name="vod_msg_group_deleted">Gruppo %1$s eliminato</string>
   <string name="vod_error_load_movies">Impossibile caricare i film</string>
   <string name="vod_error_load_series">Impossibile caricare le serie</string>

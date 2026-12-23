@@ -1467,7 +1467,13 @@ class SeriesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            favoriteRepository.renameGroup(-category.id, normalizedName)
+            if (favoriteRepository.renameGroup(-category.id, normalizedName) is Result.Error) {
+                // The dialog stays open with the name, ready to try again.
+                _uiState.update {
+                    it.copy(renameGroupError = appContext.getString(R.string.vod_msg_group_rename_failed, category.name))
+                }
+                return@launch
+            }
             _uiState.update {
                 it.copy(
                     showRenameGroupDialog = false,
@@ -1497,12 +1503,17 @@ class SeriesViewModel @Inject constructor(
     fun confirmDeleteGroup() {
         val category = _uiState.value.groupToDelete ?: return
         viewModelScope.launch {
-            favoriteRepository.deleteGroup(-category.id)
+            val result = favoriteRepository.deleteGroup(-category.id)
+            val message = if (result is Result.Error) {
+                R.string.favorites_msg_group_delete_failed
+            } else {
+                R.string.vod_msg_group_deleted
+            }
             _uiState.update {
                 it.copy(
                     showDeleteGroupDialog = false,
                     groupToDelete = null,
-                    userMessage = appContext.getString(R.string.vod_msg_group_deleted, category.name)
+                    userMessage = appContext.getString(message, category.name)
                 )
             }
         }

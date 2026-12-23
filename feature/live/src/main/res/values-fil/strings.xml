@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">Umiiral na ang grupong \'%1$s\'</string>
     <string name="home_group_requires_provider_scope">Pumili ng isang provider source para makagawa ng mga grupo</string>
     <string name="home_group_created">Nagawa ang grupong \'%1$s\'</string>
+    <string name="home_group_create_failed">Hindi magawa ang grupong %1$s. Subukang muli.</string>
     <string name="home_group_renamed">Pinalitan ang pangalan ng grupo sa %1$s</string>
+    <string name="home_group_rename_failed">Hindi mapalitan ang pangalan ng grupong %1$s. Subukang muli.</string>
     <string name="home_group_deleted">Nabura ang grupong \'%1$s\'</string>
+    <string name="home_group_delete_failed">Hindi ma-delete ang grupong %1$s. Subukang muli.</string>
     <string name="category_pinned">Na-pin ang %1$s.</string>
     <string name="category_unpinned">Na-unpin ang %1$s.</string>
     <string name="action_cancel">Kanselahin</string>

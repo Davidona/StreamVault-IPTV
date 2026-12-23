@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Nhóm \'%1$s\' đã tồn tại</string>
     <string name="home_group_requires_provider_scope">Chọn một nguồn cung cấp để tạo nhóm</string>
     <string name="home_group_created">Đã tạo nhóm \'%1$s\'</string>
+    <string name="home_group_create_failed">Không thể tạo nhóm %1$s. Hãy thử lại.</string>
     <string name="home_group_renamed">Đã đổi tên nhóm thành %1$s</string>
+    <string name="home_group_rename_failed">Không thể đổi tên nhóm %1$s. Hãy thử lại.</string>
     <string name="home_group_deleted">Đã xóa nhóm \'%1$s\'</string>
+    <string name="home_group_delete_failed">Không thể xóa nhóm %1$s. Hãy thử lại.</string>
     <string name="category_pinned">Đã ghim %1$s.</string>
     <string name="category_unpinned">Đã bỏ ghim %1$s.</string>
     <string name="action_cancel">Hủy</string>

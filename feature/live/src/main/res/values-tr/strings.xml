@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">\'%1$s\' grubu zaten mevcut</string>
     <string name="home_group_requires_provider_scope">Grup oluşturmak için tek bir sağlayıcı kaynağı seçin</string>
     <string name="home_group_created">\'%1$s\' grubu oluşturuldu</string>
+    <string name="home_group_create_failed">%1$s grubu oluşturulamadı. Tekrar deneyin.</string>
     <string name="home_group_renamed">Grup %1$s olarak yeniden adlandırıldı</string>
+    <string name="home_group_rename_failed">%1$s grubunun adı değiştirilemedi. Tekrar deneyin.</string>
     <string name="home_group_deleted">\'%1$s\' grubu silindi</string>
+    <string name="home_group_delete_failed">%1$s grubu silinemedi. Tekrar deneyin.</string>
     <string name="category_pinned">%1$s sabitlendi.</string>
     <string name="category_unpinned">%1$s sabitlemesi kaldırıldı.</string>
     <string name="action_cancel">İptal</string>

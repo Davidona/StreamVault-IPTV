@@ -36,6 +36,9 @@
     <string name="home_group_created">Ryhmä \"%1$s\" luotu</string>
     <string name="home_group_renamed">Ryhmä nimettiin uudelleen %1$s</string>
     <string name="home_group_deleted">Ryhmä \"%1$s\" poistettu</string>
+    <string name="home_group_create_failed">Ryhmää %1$s ei voitu luoda. Yritä uudelleen.</string>
+    <string name="home_group_rename_failed">Ryhmää %1$s ei voitu nimetä uudelleen. Yritä uudelleen.</string>
+    <string name="home_group_delete_failed">Ryhmää %1$s ei voitu poistaa. Yritä uudelleen.</string>
     <string name="category_pinned">Kiinnitetty: %1$s.</string>
     <string name="category_unpinned">Poistettu kiinnitys: %1$s.</string>
     <string name="action_cancel">Peruuta</string>

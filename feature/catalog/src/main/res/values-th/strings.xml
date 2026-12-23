@@ -488,6 +488,7 @@
   <string name="vod_msg_category_pinned">ปักหมุด %1$s แล้ว</string>
   <string name="vod_msg_category_unpinned">เลิกปักหมุด %1$s แล้ว</string>
   <string name="vod_msg_group_renamed">เปลี่ยนชื่อกลุ่มเป็น %1$s แล้ว</string>
+  <string name="vod_msg_group_rename_failed">เปลี่ยนชื่อกลุ่ม %1$s ไม่ได้ โปรดลองอีกครั้ง</string>
   <string name="vod_msg_group_deleted">ลบกลุ่ม %1$s แล้ว</string>
   <string name="vod_error_load_movies">โหลดภาพยนตร์ไม่สำเร็จ</string>
   <string name="vod_error_load_series">โหลดซีรีส์ไม่สำเร็จ</string>

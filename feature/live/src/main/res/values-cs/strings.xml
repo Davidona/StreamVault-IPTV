@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Skupina \'%1$s\' už existuje</string>
     <string name="home_group_requires_provider_scope">Vyberte jeden zdroj poskytovatele pro vytvoření skupin</string>
     <string name="home_group_created">Skupina \'%1$s\' vytvořena</string>
+    <string name="home_group_create_failed">Skupinu %1$s se nepodařilo vytvořit. Zkuste to znovu.</string>
     <string name="home_group_renamed">Přejmenována skupina na %1$s</string>
+    <string name="home_group_rename_failed">Skupinu %1$s se nepodařilo přejmenovat. Zkuste to znovu.</string>
     <string name="home_group_deleted">Skupina \'%1$s\' byla smazána</string>
+    <string name="home_group_delete_failed">Skupinu %1$s se nepodařilo smazat. Zkuste to znovu.</string>
     <string name="category_pinned">Připnuto %1$s.</string>
     <string name="category_unpinned">Odepnuto %1$s.</string>
     <string name="action_cancel">Zrušit</string>

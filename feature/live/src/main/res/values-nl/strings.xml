@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Groep \'%1$s\' bestaat al</string>
     <string name="home_group_requires_provider_scope">Selecteer één providerbron om groepen te maken</string>
     <string name="home_group_created">Groep \'%1$s\' gemaakt</string>
+    <string name="home_group_create_failed">De groep %1$s kan niet worden gemaakt. Probeer het opnieuw.</string>
     <string name="home_group_renamed">Hernoemde groep naar %1$s</string>
+    <string name="home_group_rename_failed">De naam van de groep %1$s kan niet worden gewijzigd. Probeer het opnieuw.</string>
     <string name="home_group_deleted">Groep \'%1$s\' verwijderd</string>
+    <string name="home_group_delete_failed">De groep %1$s kan niet worden verwijderd. Probeer het opnieuw.</string>
     <string name="category_pinned">%1$s vastgezet.</string>
     <string name="category_unpinned">%1$s losgemaakt.</string>
     <string name="action_cancel">Annuleer</string>

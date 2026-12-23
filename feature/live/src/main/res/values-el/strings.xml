@@ -34,8 +34,11 @@
     <string name="home_group_name_duplicate">Η ομάδα \'%1$s\' υπάρχει ήδη</string>
     <string name="home_group_requires_provider_scope">Επιλέξτε έναν πάροχο για δημιουργία ομάδων</string>
     <string name="home_group_created">Η ομάδα \'%1$s\' δημιουργήθηκε</string>
+    <string name="home_group_create_failed">Δεν ήταν δυνατή η δημιουργία της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="home_group_renamed">Η ομάδα μετονομάστηκε σε %1$s</string>
+    <string name="home_group_rename_failed">Δεν ήταν δυνατή η μετονομασία της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="home_group_deleted">Η ομάδα \'%1$s\' διαγράφηκε</string>
+    <string name="home_group_delete_failed">Δεν ήταν δυνατή η διαγραφή της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="category_pinned">Καρφιτσωμένο %1$s.</string>
     <string name="category_unpinned">Ξεκαρφιτσωμένο %1$s.</string>
     <string name="action_cancel">Ακύρωση</string>

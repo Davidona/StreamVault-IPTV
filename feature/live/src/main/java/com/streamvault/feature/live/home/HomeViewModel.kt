@@ -1793,8 +1793,9 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_group_requires_provider_scope)) }
                 return@launch
             }
-            favoriteRepository.createGroup(providerId, trimmed, contentType = ContentType.LIVE)
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.home_group_created, trimmed)) }
+            val result = favoriteRepository.createGroup(providerId, trimmed, contentType = ContentType.LIVE)
+            val message = if (result is Result.Error) R.string.home_group_create_failed else R.string.home_group_created
+            _uiState.update { it.copy(userMessage = appContext.getString(message, trimmed)) }
         }
     }
 
@@ -1888,7 +1889,13 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            favoriteRepository.renameGroup(-category.id, trimmed)
+            if (favoriteRepository.renameGroup(-category.id, trimmed) is Result.Error) {
+                // The dialog stays open with the name, ready to try again.
+                _uiState.update {
+                    it.copy(renameGroupError = appContext.getString(R.string.home_group_rename_failed, category.name))
+                }
+                return@launch
+            }
             _uiState.update {
                 it.copy(
                     showRenameGroupDialog = false,
@@ -1918,12 +1925,13 @@ class HomeViewModel @Inject constructor(
     fun confirmDeleteGroup() {
         val category = _uiState.value.groupToDelete ?: return
         viewModelScope.launch {
-            favoriteRepository.deleteGroup(-category.id)
+            val result = favoriteRepository.deleteGroup(-category.id)
+            val message = if (result is Result.Error) R.string.home_group_delete_failed else R.string.home_group_deleted
             _uiState.update {
                 it.copy(
                     showDeleteGroupDialog = false,
                     groupToDelete = null,
-                    userMessage = appContext.getString(R.string.home_group_deleted, category.name)
+                    userMessage = appContext.getString(message, category.name)
                 )
             }
         }

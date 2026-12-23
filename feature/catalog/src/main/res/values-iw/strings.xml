@@ -520,6 +520,7 @@
   <string name="vod_msg_category_pinned">%1$s ננעץ</string>
   <string name="vod_msg_category_unpinned">הנעיצה של %1$s בוטלה</string>
   <string name="vod_msg_group_renamed">שם הקבוצה שונה ל-%1$s</string>
+  <string name="vod_msg_group_rename_failed">לא ניתן היה לשנות את שם הקבוצה %1$s. נסו שוב.</string>
   <string name="vod_msg_group_deleted">הקבוצה %1$s נמחקה</string>
   <string name="vod_error_load_movies">טעינת הסרטים נכשלה</string>
   <string name="vod_error_load_series">טעינת הסדרות נכשלה</string>

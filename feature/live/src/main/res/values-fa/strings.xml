@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">گروه \'%1$s\' از قبل وجود دارد</string>
     <string name="home_group_requires_provider_scope">برای ایجاد گروه، یک منبع ارائه‌دهنده واحد انتخاب کنید</string>
     <string name="home_group_created">گروه \'%1$s\' ایجاد شد</string>
+    <string name="home_group_create_failed">ساخت گروه %1$s ممکن نشد. دوباره تلاش کنید.</string>
     <string name="home_group_renamed">نام گروه به %1$s تغییر کرد</string>
+    <string name="home_group_rename_failed">تغییر نام گروه %1$s ممکن نشد. دوباره تلاش کنید.</string>
     <string name="home_group_deleted">گروه \'%1$s\' حذف شد</string>
+    <string name="home_group_delete_failed">حذف گروه %1$s ممکن نشد. دوباره تلاش کنید.</string>
     <string name="category_pinned">%1$s سنجاق شد.</string>
     <string name="category_unpinned">%1$s از سنجاق خارج شد.</string>
     <string name="action_cancel">لغو</string>

@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">群組“%1$s”已存在</string>
     <string name="home_group_requires_provider_scope">選擇單一供應商來源以建立群組</string>
     <string name="home_group_created">已建立群組“%1$s”</string>
+    <string name="home_group_create_failed">無法建立群組 %1$s。請再試一次。</string>
     <string name="home_group_renamed">已將群組重新命名為 %1$s</string>
+    <string name="home_group_rename_failed">無法重新命名群組 %1$s。請再試一次。</string>
     <string name="home_group_deleted">已刪除群組“%1$s”</string>
+    <string name="home_group_delete_failed">無法刪除群組 %1$s。請再試一次。</string>
     <string name="category_pinned">已釘選 %1$s。</string>
     <string name="category_unpinned">已取消釘選 %1$s。</string>
     <string name="action_cancel">取消</string>

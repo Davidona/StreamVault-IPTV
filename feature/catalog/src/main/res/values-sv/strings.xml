@@ -508,6 +508,7 @@
   <string name="vod_msg_category_pinned">%1$s fästes</string>
   <string name="vod_msg_category_unpinned">%1$s lossades</string>
   <string name="vod_msg_group_renamed">Gruppen döptes om till %1$s</string>
+  <string name="vod_msg_group_rename_failed">Det gick inte att byta namn på gruppen %1$s. Försök igen.</string>
   <string name="vod_msg_group_deleted">Gruppen %1$s raderades</string>
   <string name="vod_error_load_movies">Det gick inte att läsa in filmer</string>
   <string name="vod_error_load_series">Det gick inte att läsa in serier</string>

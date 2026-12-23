@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">Grupi \'%1$s\' ekziston tashmë</string>
     <string name="home_group_requires_provider_scope">Zgjidh një burim të vetëm ofruesi për të krijuar grupe</string>
     <string name="home_group_created">Grupi \'%1$s\' u krijua</string>
+    <string name="home_group_create_failed">Grupi %1$s nuk mund të krijohej. Provo përsëri.</string>
     <string name="home_group_renamed">Grupi u riemërtua në %1$s</string>
+    <string name="home_group_rename_failed">Grupi %1$s nuk mund të riemërtohej. Provo përsëri.</string>
     <string name="home_group_deleted">Grupi \'%1$s\' u fshi</string>
+    <string name="home_group_delete_failed">Grupi %1$s nuk mund të fshihej. Provo përsëri.</string>
     <string name="category_pinned">U fiksua %1$s.</string>
     <string name="category_unpinned">U hoq fiksimi i %1$s.</string>
     <string name="action_cancel">Anulo</string>

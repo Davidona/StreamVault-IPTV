@@ -12,8 +12,11 @@
     <string name="home_group_name_duplicate">Group \'%1$s\' already exists</string>
     <string name="home_group_requires_provider_scope">Select a single provider source to create groups</string>
     <string name="home_group_created">Group \'%1$s\' created</string>
+    <string name="home_group_create_failed">Could not create the group %1$s. Try again.</string>
     <string name="home_group_renamed">Renamed group to %1$s</string>
+    <string name="home_group_rename_failed">Could not rename the group %1$s. Try again.</string>
     <string name="home_group_deleted">Group \'%1$s\' deleted</string>
+    <string name="home_group_delete_failed">Could not delete the group %1$s. Try again.</string>
     <string name="category_pinned">Pinned %1$s.</string>
     <string name="category_unpinned">Unpinned %1$s.</string>
     <string name="action_cancel">Cancel</string>

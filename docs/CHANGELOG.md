@@ -398,6 +398,7 @@ All notable product changes are recorded in this document.
 - "Favorites only" in the guide now works when a custom group is selected.
 - Internal cleanup of unused guide screen parts, with no visible change.
 - "Retry" on a Live TV category loading error now tries again instead of doing nothing.
+- Creating, renaming or deleting a group no longer claims success when it failed.
 
 ## [1.3.0]
 
