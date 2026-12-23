@@ -4,6 +4,7 @@ import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import com.streamvault.feature.live.presentation.model.guideRowKey
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import kotlin.coroutines.cancellation.CancellationException
 import androidx.lifecycle.viewModelScope
@@ -314,12 +315,15 @@ class EpgViewModel @Inject constructor(
     application: Application,
     private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
     private val clock: GuideClock = GuideClock(),
+    private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
     private val appContext = application
 
     companion object {
         const val MAX_CHANNELS = 60
+        private const val NAVIGATION_FAVORITES_APPLIED = "navigationFavoritesApplied"
+        private const val NAVIGATION_TARGET_APPLIED = "navigationTargetApplied"
         private const val MAX_EXTERNAL_SEARCH_SCOPE_IDS = 2_000
         private const val XTREAM_GUIDE_FALLBACK_CHUNK_SIZE = 12
         private const val MAX_XTREAM_GUIDE_FALLBACK_PROGRAMS = 6
@@ -380,8 +384,15 @@ class EpgViewModel @Inject constructor(
     // DataStore values and can finish after applyNavigationContext(), so it must not overwrite them.
     private var navigationCategoryApplied = false
     private var navigationAnchorApplied = false
-    private var navigationFavoritesApplied = false
-    private var navigationTargetApplied = false
+    // These two are applied once. They are saved, so a restored guide does not apply its route again.
+    private var navigationFavoritesApplied: Boolean
+        get() = savedState[NAVIGATION_FAVORITES_APPLIED] ?: false
+        set(value) { savedState[NAVIGATION_FAVORITES_APPLIED] = value }
+    private var navigationTargetApplied: Boolean
+        get() = savedState[NAVIGATION_TARGET_APPLIED] ?: false
+        set(value) { savedState[NAVIGATION_TARGET_APPLIED] = value }
+    // The route decided the filter in this instance, so the saved preference must not overwrite it.
+    private var navigationSetFavorites = false
     // The channel the guide was opened for. A combined source has categories of its own, so there the requested
     // category, which is the channel's provider category, is looked up through it. Until the user picks a category.
     private var navigationTargetChannelId: Long? = null
@@ -1314,6 +1325,7 @@ class EpgViewModel @Inject constructor(
         // again when it comes back, which must not undo a later toggle.
         if (favoritesOnly == true && !navigationFavoritesApplied) {
             navigationFavoritesApplied = true
+            navigationSetFavorites = true
             showFavoritesOnly.value = true
         }
     }
@@ -1329,6 +1341,7 @@ class EpgViewModel @Inject constructor(
         navigationCategoryApplied = true
         navigationAnchorApplied = true
         navigationFavoritesApplied = true
+        navigationSetFavorites = true
         startupCategoryId.value = null
         selectedCategoryId.value = categoryId ?: ChannelRepository.ALL_CHANNELS_ID
         showFavoritesOnly.value = false
@@ -2094,7 +2107,7 @@ class EpgViewModel @Inject constructor(
             )
             // Checked after the last suspension: navigation arguments may have arrived meanwhile.
             if (!navigationCategoryApplied) startupCategoryId.value = defaultCategoryId
-            if (!navigationFavoritesApplied) showFavoritesOnly.value = favoritesOnly
+            if (!navigationSetFavorites) showFavoritesOnly.value = favoritesOnly
             showScheduledOnly.value = scheduledOnly
             if (!navigationAnchorApplied) restoredAnchor?.let {
                 followingNow = isFollowingNowAnchor(it, clock.nowMs())

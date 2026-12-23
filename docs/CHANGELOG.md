@@ -453,6 +453,7 @@ All notable product changes are recorded in this document.
 - Refreshing only Live TV of a playlist now also picks up changes to the guide addresses in the playlist header.
 - A server can no longer put guide downloads on hold for more than an hour.
 - Searching the guide now finds titles with and without accents.
+- Returning to the guide after Android closed the app in the background no longer reopens the programme you came in with.
 
 ## [1.3.0]
 

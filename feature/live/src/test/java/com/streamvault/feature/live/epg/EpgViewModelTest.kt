@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.google.common.truth.Truth.assertWithMessage
 import android.app.Application
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
@@ -143,8 +144,12 @@ class EpgViewModelTest {
         assertWithMessage(createdViewModels.lastOrNull()?.uiState?.value.toString()).that(condition()).isTrue()
     }
 
-    private fun createViewModel(providerRepository: ProviderRepository = this.providerRepository): EpgViewModel =
+    private fun createViewModel(
+        providerRepository: ProviderRepository = this.providerRepository,
+        savedState: SavedStateHandle = SavedStateHandle()
+    ): EpgViewModel =
         EpgViewModel(
+            savedState = savedState,
             liveChannelOrderRepository = liveChannelOrderRepository,
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
@@ -1696,6 +1701,30 @@ class EpgViewModelTest {
         viewModel.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
         testDispatcher.scheduler.advanceUntilIdle()
         assertThat(viewModel.programTarget.value).isNull()
+    }
+
+    @Test
+    fun `a restored guide does not open the route's programme again`() = runTest(testDispatcher) {
+        val provider = Provider(id = 78L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val tomorrow = now + 20 * 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = tomorrow, endTime = tomorrow + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(tomorrow), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+        val savedState = SavedStateHandle()
+        val first = createViewModel(savedState = savedState)
+        first.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        waitForUiState { first.programTarget.value != null }
+
+        val restored = createViewModel(savedState = savedState)
+        restored.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        waitForUiState { restored.uiState.value.showFavoritesOnly }
+
+        assertThat(restored.programTarget.value).isNull()
+        assertThat(restored.uiState.value.guideAnchorTime).isNotEqualTo(tomorrow)
     }
 
     @Test
