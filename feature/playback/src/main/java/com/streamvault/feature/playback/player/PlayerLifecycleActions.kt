@@ -297,12 +297,7 @@ internal fun PlayerViewModel.startTokenRenewalMonitoring(
         playerEngine.isPlaying.first { isPlaying -> isPlaying }
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
-        val refreshed = resolvePlaybackStreamInfo(
-            logicalUrl = currentStreamUrl,
-            internalContentId = currentContentId,
-            providerId = currentProviderId,
-            contentType = currentContentType
-        ) ?: return@launch
+        val refreshed = resolveCurrentItemStreamInfo(currentStreamUrl) ?: return@launch
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
         val now = System.currentTimeMillis()

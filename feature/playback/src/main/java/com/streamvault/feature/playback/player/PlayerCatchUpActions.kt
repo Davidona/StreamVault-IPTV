@@ -19,6 +19,32 @@ internal suspend fun resolveCatchUpStreamInfo(
 ): StreamInfo? = resolveStreamInfo(candidateUrl, currentContentId, currentProviderId, ContentType.LIVE)
     ?.copy(title = title, playbackContentKind = PlaybackContentKind.CATCH_UP)
 
+/** Resolves the item on screen again: a replay stays a replay, anything else keeps its content type. */
+internal suspend fun resolveSameItemStreamInfo(
+    isCatchUp: Boolean,
+    logicalUrl: String,
+    title: String,
+    currentContentId: Long,
+    currentProviderId: Long,
+    currentContentType: ContentType,
+    resolveStreamInfo: suspend (String, Long, Long, ContentType) -> StreamInfo?
+): StreamInfo? = if (isCatchUp) {
+    resolveCatchUpStreamInfo(logicalUrl, title, currentContentId, currentProviderId, resolveStreamInfo)
+} else {
+    resolveStreamInfo(logicalUrl, currentContentId, currentProviderId, currentContentType)
+}
+
+internal suspend fun PlayerViewModel.resolveCurrentItemStreamInfo(logicalUrl: String): StreamInfo? =
+    resolveSameItemStreamInfo(
+        isCatchUp = isCatchUpPlayback(),
+        logicalUrl = logicalUrl,
+        title = currentTitle,
+        currentContentId = currentContentId,
+        currentProviderId = currentProviderId,
+        currentContentType = currentContentType,
+        resolveStreamInfo = ::resolvePlaybackStreamInfo
+    )
+
 internal suspend fun PlayerViewModel.startCatchUpPlayback(
     urls: List<String>,
     title: String,

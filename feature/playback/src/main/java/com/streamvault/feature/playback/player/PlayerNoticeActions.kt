@@ -143,8 +143,7 @@ fun PlayerViewModel.retryStream(streamUrl: String, epgChannelId: String?) {
         clearPlaybackResolutionFailure()
         val requestVersion = beginPlaybackSession()
         playbackSessionScope(requestVersion)?.launch {
-            val streamInfo = resolvePlaybackStreamInfo(streamUrl, currentContentId, currentProviderId, currentContentType)
-                ?: return@launch
+            val streamInfo = resolveCurrentItemStreamInfo(streamUrl) ?: return@launch
             if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch
             if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
             playerEngine.play()

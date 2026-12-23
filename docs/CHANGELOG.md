@@ -100,6 +100,7 @@ All notable product changes are recorded in this document.
 - Disabling or updating a plugin app no longer deletes its provider, favorites and history, and Deactivate now asks before removing them.
 - Watching progress is now saved while a movie or episode keeps playing in the background, so resuming no longer jumps back to where you left the screen.
 - Pausing or rewinding during the next-episode countdown now works with touch, picture-in-picture, headphones and calls; the next episode no longer starts while you are paused.
+- Retrying a catch-up programme no longer turns it into a live stream, which could restart the replay or record it as the live channel.
 
 ## [1.3.0]
 
