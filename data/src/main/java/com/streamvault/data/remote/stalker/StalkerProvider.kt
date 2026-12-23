@@ -2294,9 +2294,8 @@ is Result.Success -> {
         put("Referer", session.portalReferer)
         put("Accept", "*/*")
         put("Connection", "keep-alive")
-        buildPlaybackHostHeader(url)?.let { host ->
-            put("Host", host)
-        }
+        // No Host header: the player sends these on every request of the stream, so a fixed one would
+        // follow redirects and HLS segments to other hosts. The HTTP client sets the right one.
         put("Cookie", buildPlaybackCookieHeader(serverCookieHeader, profile))
         put("X-User-Agent", profile.xUserAgent)
         session.token.takeIf { it.isNotBlank() && !omitAuthorization }?.let { token ->
@@ -2414,18 +2413,6 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
         }?.let { (_, value) -> return value }
         profile.playerUserAgent.takeIf { it.isNotBlank() }?.let { return it }
         return profile.userAgent.ifBlank { DEFAULT_PLAYER_USER_AGENT }
-    }
-
-    private fun buildPlaybackHostHeader(url: String): String? {
-        val uri = runCatching { URI(url) }.getOrNull() ?: return null
-        val host = uri.host?.trim()?.takeIf { it.isNotBlank() } ?: return null
-        val isDefaultPort = when {
-            uri.port == -1 -> true
-            uri.scheme.equals("http", ignoreCase = true) && uri.port == 80 -> true
-            uri.scheme.equals("https", ignoreCase = true) && uri.port == 443 -> true
-            else -> false
-        }
-        return if (isDefaultPort) host else "$host:${uri.port}"
     }
 
     private fun shouldOmitPlaybackAuthorization(url: String): Boolean {

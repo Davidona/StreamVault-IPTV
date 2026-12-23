@@ -1767,7 +1767,7 @@ class StalkerProviderTest {
         assertThat(success.data.headers["Cookie"]).doesNotContain("signature=")
         assertThat(success.data.headers["Accept"]).isEqualTo("*/*")
         assertThat(success.data.headers["Connection"]).isEqualTo("keep-alive")
-        assertThat(success.data.headers["Host"]).isEqualTo("fdox.org:8080")
+        assertThat(success.data.headers).doesNotContainKey("Host")
         assertThat(success.data.userAgent).isEqualTo("Lavf53.32.100")
         assertThat(success.data.allowInvalidSsl).isFalse()
         assertThat(success.data.transportPolicy).isNull()
@@ -1805,7 +1805,7 @@ class StalkerProviderTest {
         assertThat(success.data.userAgent).isEqualTo("Lavf53.32.100")
         assertThat(success.data.headers["Accept"]).isEqualTo("*/*")
         assertThat(success.data.headers["Connection"]).isEqualTo("keep-alive")
-        assertThat(success.data.headers["Host"]).isEqualTo("cdn.example.com")
+        assertThat(success.data.headers).doesNotContainKey("Host")
     }
 
     @Test

@@ -132,6 +132,7 @@ All notable product changes are recorded in this document.
 - During background playback a longer phone call removed the notification and audio could stall after the call. Background playback now stays ready through calls.
 - After a network outage the player kept showing the error until you pressed Retry. It now tries again by itself when the network is back.
 - Some Stalker channels that only worked on a set-top box failed to play because the app did not ask the portal for a playback link. It asks now.
+- Some Stalker channels did not play when the portal passed the stream on to another server. That server now receives the correct address.
 
 ## [1.3.0]
 
