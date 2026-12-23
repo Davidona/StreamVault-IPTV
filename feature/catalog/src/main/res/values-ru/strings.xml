@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Это видео доступно только как поток (HLS или DASH), поэтому его нельзя скачать</string>
   <string name="download_failed">Ошибка загрузки: %1$s</string>
   <string name="download_started">Загрузка начата</string>
+  <string name="download_already_listed">Это уже есть в ваших загрузках.</string>
   <string name="favorites_add">Добавить в избранное</string>
   <string name="favorites_all_favorites">Все избранное</string>
   <string name="favorites_cancel">Назад: отменить</string>

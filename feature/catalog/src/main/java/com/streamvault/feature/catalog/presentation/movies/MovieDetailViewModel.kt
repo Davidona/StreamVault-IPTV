@@ -8,6 +8,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.ExternalRatingsLookup
 import com.streamvault.domain.model.Movie
@@ -309,8 +310,16 @@ class MovieDetailViewModel @Inject constructor(
                     val result = downloadManager.enqueueDownload(request)
                     when (result) {
                         is Result.Success -> {
-                            downloadStarter.startDownload(result.data.id)
-                            _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStarted))
+                            // A finished download needs no host; a waiting one may.
+                            if (result.data.status != DownloadStatus.COMPLETED) {
+                                downloadStarter.startDownload(result.data.id)
+                            }
+                            val message = if (result.data.alreadyListed) {
+                                CatalogMessage.DownloadAlreadyListed
+                            } else {
+                                CatalogMessage.DownloadStarted
+                            }
+                            _uiEvents.emit(CatalogUiEvent.ShowMessage(message))
                         }
                         is Result.Error ->
                             _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadFailed))

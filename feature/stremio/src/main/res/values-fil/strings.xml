@@ -25,6 +25,7 @@
     <string name="stremio_item_download">I-download</string>
     <string name="stremio_item_download_unavailable">Hindi magagamit ang pag-download</string>
     <string name="stremio_download_queued">Naidagdag sa Mga Download.</string>
+    <string name="stremio_download_already_listed">Nasa mga download mo na ito.</string>
     <string name="stremio_download_failed">Hindi maidagdag ang download na ito.</string>
     <string name="stremio_title">Mga add-on ng Stremio</string>
     <string name="stremio_install_title">Magdagdag ng add-on ng Stremio</string>

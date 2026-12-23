@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Toto video je dostupné iba ako stream (HLS alebo DASH), preto ho nemožno stiahnuť</string>
   <string name="download_failed">Sťahovanie zlyhalo: %1$s</string>
   <string name="download_started">Sťahovanie začalo</string>
+  <string name="download_already_listed">Táto položka už je v stiahnutých.</string>
   <string name="favorites_add">Pridať medzi obľúbené</string>
   <string name="favorites_all_favorites">Všetky obľúbené</string>
   <string name="favorites_cancel">Späť: zrušiť</string>

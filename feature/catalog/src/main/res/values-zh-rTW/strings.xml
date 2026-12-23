@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">此影片僅以串流（HLS 或 DASH）形式提供，無法下載</string>
   <string name="download_failed">下載失敗：%1$s</string>
   <string name="download_started">已開始下載</string>
+  <string name="download_already_listed">此項目已在下載清單中。</string>
   <string name="favorites_add">加入收藏</string>
   <string name="favorites_all_favorites">全部收藏</string>
   <string name="favorites_cancel">返回：取消</string>

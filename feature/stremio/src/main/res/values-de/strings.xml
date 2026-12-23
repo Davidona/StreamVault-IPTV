@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Herunterladen</string>
     <string name="stremio_item_download_unavailable">Download nicht verfügbar</string>
     <string name="stremio_download_queued">Zu Downloads hinzugefügt.</string>
+    <string name="stremio_download_already_listed">Das ist bereits in deinen Downloads.</string>
     <string name="stremio_download_failed">Dieser Download konnte nicht hinzugefügt werden.</string>
     <string name="stremio_title">Stremio-kompatible Add-ons</string>
     <string name="stremio_install_title">Stremio-kompatibles Add-on hinzufügen</string>

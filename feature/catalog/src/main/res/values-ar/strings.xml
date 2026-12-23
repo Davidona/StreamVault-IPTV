@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">هذا الفيديو متاح كبث فقط (HLS أو DASH)، لذا يتعذر تنزيله</string>
   <string name="download_failed">فشل التنزيل: %1$s</string>
   <string name="download_started">بدأ التنزيل</string>
+  <string name="download_already_listed">هذا موجود بالفعل في تنزيلاتك.</string>
   <string name="favorites_add">إضافة إلى المفضلة</string>
   <string name="favorites_all_favorites">كل المفضلة</string>
   <string name="favorites_cancel">رجوع: إلغاء</string>

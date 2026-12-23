@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Video ini hanya tersedia sebagai streaming (HLS atau DASH) sehingga tidak dapat diunduh</string>
   <string name="download_failed">Unduhan gagal: %1$s</string>
   <string name="download_started">Unduhan dimulai</string>
+  <string name="download_already_listed">Ini sudah ada di unduhan Anda.</string>
   <string name="favorites_add">Tambah ke favorit</string>
   <string name="favorites_all_favorites">Semua Favorit</string>
   <string name="favorites_cancel">Kembali: batalkan</string>

@@ -75,6 +75,7 @@
     <string name="stremio_item_download">Download</string>
     <string name="stremio_item_download_unavailable">Download unavailable</string>
     <string name="stremio_download_queued">Added to Downloads.</string>
+    <string name="stremio_download_already_listed">This is already in your downloads.</string>
     <string name="stremio_download_failed">Could not add this download.</string>
     <string name="stremio_stream_kind_direct">Direct</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>

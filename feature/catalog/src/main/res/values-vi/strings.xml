@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Video này chỉ được cung cấp dưới dạng luồng (HLS hoặc DASH) nên không thể tải xuống</string>
   <string name="download_failed">Tải xuống thất bại: %1$s</string>
   <string name="download_started">Đã bắt đầu tải xuống</string>
+  <string name="download_already_listed">Mục này đã có trong danh sách tải xuống.</string>
   <string name="favorites_add">Thêm vào yêu thích</string>
   <string name="favorites_all_favorites">Tất cả mục yêu thích</string>
   <string name="favorites_cancel">Back: hủy</string>

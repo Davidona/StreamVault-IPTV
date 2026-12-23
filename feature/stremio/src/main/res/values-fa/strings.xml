@@ -25,6 +25,7 @@
     <string name="stremio_item_download">بارگیری</string>
     <string name="stremio_item_download_unavailable">دانلود در دسترس نیست</string>
     <string name="stremio_download_queued">به بارگیری‌ها اضافه شد.</string>
+    <string name="stremio_download_already_listed">این مورد از قبل در دانلودهای شما است.</string>
     <string name="stremio_download_failed">این بارگیری اضافه نشد.</string>
     <string name="stremio_title">افزونه‌های سازگار با Stremio</string>
     <string name="stremio_install_title">افزودن افزونهٔ سازگار با Stremio</string>

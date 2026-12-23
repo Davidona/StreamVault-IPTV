@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Αυτό το βίντεο διατίθεται μόνο ως ροή (HLS ή DASH), επομένως δεν είναι δυνατή η λήψη του</string>
   <string name="download_failed">Η λήψη απέτυχε: %1$s</string>
   <string name="download_started">Η λήψη ξεκίνησε</string>
+  <string name="download_already_listed">Αυτό υπάρχει ήδη στις λήψεις σας.</string>
   <string name="favorites_add">Προσθήκη στα αγαπημένα</string>
   <string name="favorites_all_favorites">Όλα τα αγαπημένα</string>
   <string name="favorites_cancel">Πίσω: ακύρωση</string>

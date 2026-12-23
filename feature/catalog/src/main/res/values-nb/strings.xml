@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Denne videoen tilbys bare som strøm (HLS eller DASH) og kan derfor ikke lastes ned</string>
   <string name="download_failed">Nedlasting mislyktes: %1$s</string>
   <string name="download_started">Nedlasting startet</string>
+  <string name="download_already_listed">Dette ligger allerede i nedlastingene dine.</string>
   <string name="favorites_add">Legg til i favoritter</string>
   <string name="favorites_all_favorites">Alle favoritter</string>
   <string name="favorites_cancel">Tilbake: avbryt</string>

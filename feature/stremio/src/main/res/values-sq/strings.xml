@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Shkarko</string>
     <string name="stremio_item_download_unavailable">Shkarkimi nuk është i disponueshëm</string>
     <string name="stremio_download_queued">U shtua te shkarkimet.</string>
+    <string name="stremio_download_already_listed">Kjo është tashmë te shkarkimet tuaja.</string>
     <string name="stremio_download_failed">Ky shkarkim nuk mund të shtohej.</string>
     <string name="stremio_title">Shtesa Stremio</string>
     <string name="stremio_install_title">Shto shtesë Stremio</string>

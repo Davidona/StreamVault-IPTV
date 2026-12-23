@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Unduh</string>
     <string name="stremio_item_download_unavailable">Unduhan tidak tersedia</string>
     <string name="stremio_download_queued">Ditambahkan ke Unduhan.</string>
+    <string name="stremio_download_already_listed">Ini sudah ada di unduhan Anda.</string>
     <string name="stremio_download_failed">Unduhan ini tidak dapat ditambahkan.</string>
     <string name="stremio_title">Add-on Stremio</string>
     <string name="stremio_install_title">Tambah add-on Stremio</string>

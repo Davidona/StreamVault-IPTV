@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Преузми</string>
     <string name="stremio_item_download_unavailable">Преузимање није доступно</string>
     <string name="stremio_download_queued">Додато у преузимања.</string>
+    <string name="stremio_download_already_listed">Ово је већ у вашим преузимањима.</string>
     <string name="stremio_download_failed">Није могуће додати ово преузимање.</string>
     <string name="stremio_title">Stremio додаци</string>
     <string name="stremio_install_title">Додај Stremio додатак</string>

@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Available lang ang video na ito bilang stream (HLS o DASH), kaya hindi ito ma-download</string>
   <string name="download_failed">Nabigo ang download: %1$s</string>
   <string name="download_started">Nagsimula ang download</string>
+  <string name="download_already_listed">Nasa mga download mo na ito.</string>
   <string name="favorites_add">Idagdag sa favorites</string>
   <string name="favorites_all_favorites">Lahat ng Favorites</string>
   <string name="favorites_cancel">Back: kanselahin</string>

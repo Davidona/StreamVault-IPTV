@@ -25,6 +25,7 @@
     <string name="stremio_item_download">다운로드</string>
     <string name="stremio_item_download_unavailable">다운로드할 수 없음</string>
     <string name="stremio_download_queued">다운로드에 추가했습니다.</string>
+    <string name="stremio_download_already_listed">이미 다운로드 목록에 있습니다.</string>
     <string name="stremio_download_failed">이 다운로드를 추가하지 못했습니다.</string>
     <string name="stremio_title">Stremio 애드온</string>
     <string name="stremio_install_title">Stremio 애드온 추가</string>

@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Ten film jest dostępny tylko jako strumień (HLS lub DASH), więc nie można go pobrać</string>
   <string name="download_failed">Pobieranie nie powiodło się: %1$s</string>
   <string name="download_started">Pobieranie rozpoczęte</string>
+  <string name="download_already_listed">To jest już w pobranych.</string>
   <string name="favorites_add">Dodaj do ulubionych</string>
   <string name="favorites_all_favorites">Wszystkie ulubione</string>
   <string name="favorites_cancel">Wstecz: anuluj</string>

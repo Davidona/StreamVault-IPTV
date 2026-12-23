@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">הסרטון הזה זמין רק כשידור זורם (HLS או DASH), ולכן אי אפשר להוריד אותו</string>
   <string name="download_failed">ההורדה נכשלה: %1$s</string>
   <string name="download_started">ההורדה החלה</string>
+  <string name="download_already_listed">הפריט הזה כבר נמצא בהורדות שלך.</string>
   <string name="favorites_add">הוסף למועדפים</string>
   <string name="favorites_all_favorites">כל המועדפים</string>
   <string name="favorites_cancel">גב: בטל</string>

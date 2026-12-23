@@ -62,7 +62,9 @@ data class DownloadItem(
     val episodeNumber: Int? = null,
     val sourceType: DownloadSourceType = DownloadSourceType.PROVIDER,
     /** Name of the series an episode belongs to; the Downloads screen groups episodes by it. */
-    val seriesName: String? = null
+    val seriesName: String? = null,
+    /** Set on the answer to an enqueue that found this download in the list instead of adding one. */
+    val alreadyListed: Boolean = false
 ) {
     init {
         require(id.isNotBlank()) { "id must not be blank" }

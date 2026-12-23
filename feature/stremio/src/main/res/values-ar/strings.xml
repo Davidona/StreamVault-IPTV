@@ -25,6 +25,7 @@
     <string name="stremio_item_download">تنزيل</string>
     <string name="stremio_item_download_unavailable">التنزيل غير متاح</string>
     <string name="stremio_download_queued">تمت الإضافة إلى التنزيلات.</string>
+    <string name="stremio_download_already_listed">هذا موجود بالفعل في تنزيلاتك.</string>
     <string name="stremio_download_failed">تعذرت إضافة هذا التنزيل.</string>
     <string name="stremio_title">إضافات متوافقة مع Stremio</string>
     <string name="stremio_install_title">إضافة وظيفة إضافية متوافقة مع Stremio</string>

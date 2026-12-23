@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Denne video tilbydes kun som stream (HLS eller DASH) og kan derfor ikke downloades</string>
   <string name="download_failed">Download mislykkedes: %1$s</string>
   <string name="download_started">Download startet</string>
+  <string name="download_already_listed">Dette findes allerede i dine downloads.</string>
   <string name="favorites_add">Tilføj til favoritter</string>
   <string name="favorites_all_favorites">Alle favoritter</string>
   <string name="favorites_cancel">Tilbage: annuller</string>

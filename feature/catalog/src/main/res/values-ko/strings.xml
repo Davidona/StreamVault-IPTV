@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">이 동영상은 스트림(HLS 또는 DASH)으로만 제공되므로 다운로드할 수 없습니다</string>
   <string name="download_failed">다운로드 실패: %1$s</string>
   <string name="download_started">다운로드가 시작되었습니다</string>
+  <string name="download_already_listed">이미 다운로드 목록에 있습니다.</string>
   <string name="favorites_add">즐겨찾기에 추가</string>
   <string name="favorites_all_favorites">모든 즐겨찾기</string>
   <string name="favorites_cancel">뒤로: 취소</string>

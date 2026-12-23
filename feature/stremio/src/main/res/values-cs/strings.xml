@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Stáhnout</string>
     <string name="stremio_item_download_unavailable">Stažení není dostupné</string>
     <string name="stremio_download_queued">Přidáno do stahování.</string>
+    <string name="stremio_download_already_listed">Tato položka už je ve stahování.</string>
     <string name="stremio_download_failed">Toto stahování se nepodařilo přidat.</string>
     <string name="stremio_title">Doplňky kompatibilní se Stremio</string>
     <string name="stremio_install_title">Přidat doplněk kompatibilní se Stremio</string>

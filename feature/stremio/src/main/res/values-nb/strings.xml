@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Last ned</string>
     <string name="stremio_item_download_unavailable">Nedlasting er ikke tilgjengelig</string>
     <string name="stremio_download_queued">Lagt til i nedlastinger.</string>
+    <string name="stremio_download_already_listed">Dette ligger allerede i nedlastingene dine.</string>
     <string name="stremio_download_failed">Kunne ikke legge til denne nedlastingen.</string>
     <string name="stremio_title">Stremio-tillegg</string>
     <string name="stremio_install_title">Legg til Stremio-tillegg</string>

@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Video ini hanya ditawarkan sebagai strim (HLS atau DASH), jadi tidak boleh dimuat turun</string>
   <string name="download_failed">Muat turun gagal: %1$s</string>
   <string name="download_started">Muat turun dimulakan</string>
+  <string name="download_already_listed">Ini sudah ada dalam muat turun anda.</string>
   <string name="favorites_add">Tambah ke kegemaran</string>
   <string name="favorites_all_favorites">Semua Kegemaran</string>
   <string name="favorites_cancel">Kembali: batal</string>

@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Hent</string>
     <string name="stremio_item_download_unavailable">Download er ikke tilgængelig</string>
     <string name="stremio_download_queued">Føjet til overførsler.</string>
+    <string name="stremio_download_already_listed">Dette findes allerede i dine downloads.</string>
     <string name="stremio_download_failed">Kunne ikke føje denne overførsel til.</string>
     <string name="stremio_title">Stremio-kompatible tilføjelser</string>
     <string name="stremio_install_title">Tilføj Stremio-kompatibel tilføjelse</string>

@@ -15,6 +15,7 @@ internal fun Context.catalogMessageText(message: CatalogMessage): String = when 
     CatalogMessage.CastSessionFailed,
     CatalogMessage.CastLoadFailed -> getString(R.string.cast_item_unavailable)
     CatalogMessage.DownloadStarted -> getString(R.string.download_started)
+    CatalogMessage.DownloadAlreadyListed -> getString(R.string.download_already_listed)
     CatalogMessage.DownloadFailed -> getString(R.string.download_failed, "")
     CatalogMessage.DownloadUrlUnavailable -> getString(R.string.download_error_no_url)
     CatalogMessage.DownloadStreamOnly -> getString(R.string.download_error_stream_only)

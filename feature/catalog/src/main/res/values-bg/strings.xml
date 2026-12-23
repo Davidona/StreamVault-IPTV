@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Това видео се предлага само като поток (HLS или DASH) и не може да бъде изтеглено</string>
   <string name="download_failed">Изтеглянето се провали: %1$s</string>
   <string name="download_started">Изтеглянето започна</string>
+  <string name="download_already_listed">Това вече е в изтеглянията ви.</string>
   <string name="favorites_add">Добави в Любими</string>
   <string name="favorites_all_favorites">Всички любими</string>
   <string name="favorites_cancel">Назад: отказ</string>

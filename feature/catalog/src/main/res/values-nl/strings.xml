@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Deze video wordt alleen als stream (HLS of DASH) aangeboden en kan daarom niet worden gedownload</string>
   <string name="download_failed">Download mislukt: %1$s</string>
   <string name="download_started">Download gestart</string>
+  <string name="download_already_listed">Dit staat al in je downloads.</string>
   <string name="favorites_add">Toevoegen aan favorieten</string>
   <string name="favorites_all_favorites">Alle favorieten</string>
   <string name="favorites_cancel">Terug: annuleren</string>

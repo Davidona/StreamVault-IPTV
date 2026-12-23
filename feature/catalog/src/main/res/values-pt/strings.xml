@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Este vídeo só está disponível como transmissão (HLS ou DASH), por isso não pode ser descarregado</string>
   <string name="download_failed">Falha no download: %1$s</string>
   <string name="download_started">Download iniciado</string>
+  <string name="download_already_listed">Isto já está nas suas transferências.</string>
   <string name="favorites_add">Adicionar aos favoritos</string>
   <string name="favorites_all_favorites">Todos os favoritos</string>
   <string name="favorites_cancel">Voltar: cancelar</string>

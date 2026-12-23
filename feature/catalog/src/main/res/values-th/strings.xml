@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">วิดีโอนี้มีให้ในรูปแบบสตรีมเท่านั้น (HLS หรือ DASH) จึงดาวน์โหลดไม่ได้</string>
   <string name="download_failed">ดาวน์โหลดล้มเหลว: %1$s</string>
   <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>
+  <string name="download_already_listed">รายการนี้อยู่ในการดาวน์โหลดของคุณแล้ว</string>
   <string name="favorites_add">เพิ่มในรายการโปรด</string>
   <string name="favorites_all_favorites">รายการโปรดทั้งหมด</string>
   <string name="favorites_cancel">กลับ: ยกเลิก</string>

@@ -25,6 +25,7 @@
     <string name="stremio_item_download">İndir</string>
     <string name="stremio_item_download_unavailable">İndirme kullanılamıyor</string>
     <string name="stremio_download_queued">İndirmelere eklendi.</string>
+    <string name="stremio_download_already_listed">Bu zaten indirmelerinizde.</string>
     <string name="stremio_download_failed">Bu indirme eklenemedi.</string>
     <string name="stremio_title">Stremio eklentileri</string>
     <string name="stremio_install_title">Stremio eklentisi ekle</string>

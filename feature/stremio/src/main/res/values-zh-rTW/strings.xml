@@ -25,6 +25,7 @@
     <string name="stremio_item_download">下載</string>
     <string name="stremio_item_download_unavailable">無法下載</string>
     <string name="stremio_download_queued">已加入下載項目。</string>
+    <string name="stremio_download_already_listed">此項目已在下載清單中。</string>
     <string name="stremio_download_failed">無法加入此下載。</string>
     <string name="stremio_title">Stremio 擴充套件</string>
     <string name="stremio_install_title">新增 Stremio 擴充套件</string>

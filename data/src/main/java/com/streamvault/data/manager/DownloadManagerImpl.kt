@@ -87,6 +87,7 @@ class DownloadManagerImpl @Inject constructor(
     private val pendingRetryIds = ConcurrentHashMap.newKeySet<String>()
     private val pendingLeftoverOutputBasenames = ConcurrentHashMap.newKeySet<String>()
     private val schedulerMutex = Mutex()
+    private val enqueueMutex = Mutex()
     private val recoveryMutex = Mutex()
     private val transferStateMachine = DownloadTransferStateMachine(maxRetries = MAX_RETRIES)
     private val transferCopier = DownloadTransferCopier()
@@ -154,20 +155,40 @@ class DownloadManagerImpl @Inject constructor(
 
     override suspend fun enqueueDownload(request: DownloadRequest): Result<DownloadItem> {
         return runSuspendCatching {
-            val entity = DownloadEntity.fromRequest(
-                request = request,
-                outputUri = null,
-                outputDisplayPath = null
-            )
-            downloadDao.insert(entity)
+            // Locked so that two quick presses cannot both find nothing and both add a row.
+            val (entity, alreadyListed) = enqueueMutex.withLock {
+                findListedDownload(request)?.let { it to true }
+                    ?: (DownloadEntity.fromRequest(
+                        request = request,
+                        outputUri = null,
+                        outputDisplayPath = null
+                    ).also { downloadDao.insert(it) } to false)
+            }
             hostSuspended = false
             startNextQueued()
-            entity.toDomain()
+            entity.toDomain().copy(alreadyListed = alreadyListed)
         }.fold(
             onSuccess = { Result.success(it) },
             onFailure = { Result.error("Failed to enqueue download", it) }
         )
     }
+
+    /**
+     * The row that already covers [request]: queued, running, paused, or completed with its file
+     * still there. A failed or cancelled one does not count.
+     */
+    private suspend fun findListedDownload(request: DownloadRequest): DownloadEntity? =
+        downloadDao.getByContentOnce(request.providerId, request.contentType, request.contentId)
+            .firstOrNull { entity ->
+                // Add-on ids and provider ids are counted apart, so they can be equal.
+                val sameKind = (entity.sourceType == DownloadSourceType.PROVIDER.name) ==
+                    (request.sourceType == DownloadSourceType.PROVIDER)
+                sameKind && when (entity.status) {
+                    DownloadStatus.FAILED, DownloadStatus.CANCELLED -> false
+                    DownloadStatus.COMPLETED -> (outputLength(entity) ?: 0L) > 0L
+                    else -> true
+                }
+            }
 
     override suspend fun resumeDownload(id: String): Result<Unit> {
         return runSuspendCatching {

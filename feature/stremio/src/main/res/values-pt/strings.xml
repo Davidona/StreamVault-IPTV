@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Transferir</string>
     <string name="stremio_item_download_unavailable">Download indisponível</string>
     <string name="stremio_download_queued">Adicionado às transferências.</string>
+    <string name="stremio_download_already_listed">Isto já está nas suas transferências.</string>
     <string name="stremio_download_failed">Não foi possível adicionar este download.</string>
     <string name="stremio_title">Complementos do Stremio</string>
     <string name="stremio_install_title">Adicionar complemento do Stremio</string>

@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Ovaj je videozapis dostupan samo kao stream (HLS ili DASH) pa ga nije moguće preuzeti</string>
   <string name="download_failed">Preuzimanje nije uspjelo: %1$s</string>
   <string name="download_started">Preuzimanje je započelo</string>
+  <string name="download_already_listed">Ovo je već u vašim preuzimanjima.</string>
   <string name="favorites_add">Dodaj u omiljene</string>
   <string name="favorites_all_favorites">Sve omiljeno</string>
   <string name="favorites_cancel">Natrag: odustani</string>

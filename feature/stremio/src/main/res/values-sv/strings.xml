@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Ladda ned</string>
     <string name="stremio_item_download_unavailable">Nedladdning är inte tillgänglig</string>
     <string name="stremio_download_queued">Tillagd i nedladdningar.</string>
+    <string name="stremio_download_already_listed">Det här finns redan bland dina nedladdningar.</string>
     <string name="stremio_download_failed">Det gick inte att lägga till nedladdningen.</string>
     <string name="stremio_title">Stremio-tillägg</string>
     <string name="stremio_install_title">Lägg till Stremio-tillägg</string>

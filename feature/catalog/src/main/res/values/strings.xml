@@ -199,6 +199,7 @@
     <string name="download_error_stream_only">This video is only offered as a stream (HLS or DASH), so it cannot be downloaded</string>
   <string name="download_failed">Download failed: %1$s</string>
   <string name="download_started">Download started</string>
+  <string name="download_already_listed">This is already in your downloads.</string>
   <string name="trakt_watchlist_add">Add to Trakt watchlist</string>
   <string name="trakt_watchlist_connect">Connect Trakt in Settings</string>
   <string name="trakt_watchlist_failed">Could not update the Trakt watchlist. Try again.</string>

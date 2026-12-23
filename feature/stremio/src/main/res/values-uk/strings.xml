@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Завантажити</string>
     <string name="stremio_item_download_unavailable">Завантаження недоступне</string>
     <string name="stremio_download_queued">Додано до завантажень.</string>
+    <string name="stremio_download_already_listed">Це вже є у ваших завантаженнях.</string>
     <string name="stremio_download_failed">Не вдалося додати це завантаження.</string>
 
     <string name="stremio_title">Доповнення Stremio</string>

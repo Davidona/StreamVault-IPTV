@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Acest videoclip este oferit doar ca flux (HLS sau DASH), deci nu poate fi descărcat</string>
   <string name="download_failed">Descărcare eșuată: %1$s</string>
   <string name="download_started">Descărcare pornită</string>
+  <string name="download_already_listed">Acesta se află deja în descărcări.</string>
   <string name="favorites_add">Adaugă la favorite</string>
   <string name="favorites_all_favorites">Toate Favoritele</string>
   <string name="favorites_cancel">Înapoi: anulează</string>

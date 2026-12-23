@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Bu video yalnızca akış (HLS veya DASH) olarak sunuluyor, bu yüzden indirilemez</string>
   <string name="download_failed">İndirme başarısız: %1$s</string>
   <string name="download_started">İndirme başladı</string>
+  <string name="download_already_listed">Bu zaten indirmelerinizde.</string>
   <string name="favorites_add">Favorilere ekle</string>
   <string name="favorites_all_favorites">Tüm Favoriler</string>
   <string name="favorites_cancel">Geri: iptal et</string>

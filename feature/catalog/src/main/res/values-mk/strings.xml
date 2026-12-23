@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Ова видео се нуди само како стрим (HLS или DASH), па не може да се преземе</string>
   <string name="download_failed">Преземањето не успеа: %1$s</string>
   <string name="download_started">Преземањето започна</string>
+  <string name="download_already_listed">Ова веќе е во вашите преземања.</string>
   <string name="favorites_add">Додај во омилени</string>
   <string name="favorites_all_favorites">Сите омилени</string>
   <string name="favorites_cancel">Назад: откажи</string>

@@ -83,6 +83,42 @@ class CatalogDownloadBehaviorTest {
     }
 
     @Test
+    fun `a movie that is already downloaded is reported and not started again`() {
+        runBlocking {
+        val movie = movie()
+        val starter = RecordingDownloadStarter()
+        val downloadManager: DownloadManager = mock()
+        whenever(downloadManager.enqueueDownload(any())).thenReturn(
+            Result.success(
+                DownloadItem(
+                    id = "download-42",
+                    providerId = movie.providerId,
+                    contentType = DownloadContentType.MOVIE,
+                    contentId = movie.id,
+                    contentName = movie.name,
+                    streamUrl = "https://example.test/movie.mp4",
+                    status = com.streamvault.domain.model.DownloadStatus.COMPLETED,
+                    alreadyListed = true
+                )
+            )
+        )
+        val viewModel = createViewModel(movie, downloadManager, starter)
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.downloadMovie()
+
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadAlreadyListed))
+            assertThat(starter.startedIds).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+        }
+    }
+
+    @Test
     fun `movie download reports unavailable URL without starting service`() {
         runBlocking {
         val movie = movie()

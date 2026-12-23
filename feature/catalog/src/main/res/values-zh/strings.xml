@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">此视频仅以流媒体（HLS 或 DASH）形式提供，无法下载</string>
   <string name="download_failed">下载失败：%1$s</string>
   <string name="download_started">已开始下载</string>
+  <string name="download_already_listed">此内容已在下载列表中。</string>
   <string name="favorites_add">添加到收藏</string>
   <string name="favorites_all_favorites">全部收藏</string>
   <string name="favorites_cancel">返回：取消</string>

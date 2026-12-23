@@ -438,10 +438,10 @@ private fun StremioItemDetailContent(
                 item(key = "download-message") {
                     StremioDetailMessage(
                         message = stringResource(
-                            if (message == StremioDownloadMessage.QUEUED) {
-                                R.string.stremio_download_queued
-                            } else {
-                                R.string.stremio_download_failed
+                            when (message) {
+                                StremioDownloadMessage.QUEUED -> R.string.stremio_download_queued
+                                StremioDownloadMessage.ALREADY_LISTED -> R.string.stremio_download_already_listed
+                                StremioDownloadMessage.FAILED -> R.string.stremio_download_failed
                             }
                         ),
                         error = message == StremioDownloadMessage.FAILED

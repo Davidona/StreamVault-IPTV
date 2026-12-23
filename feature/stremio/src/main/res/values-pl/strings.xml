@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Pobierz</string>
     <string name="stremio_item_download_unavailable">Pobieranie niedostępne</string>
     <string name="stremio_download_queued">Dodano do pobranych.</string>
+    <string name="stremio_download_already_listed">To jest już w pobranych.</string>
     <string name="stremio_download_failed">Nie udało się dodać tego pobrania.</string>
     <string name="stremio_title">Dodatki Stremio</string>
     <string name="stremio_install_title">Dodaj dodatek Stremio</string>

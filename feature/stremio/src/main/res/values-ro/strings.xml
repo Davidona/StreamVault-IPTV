@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Descarcă</string>
     <string name="stremio_item_download_unavailable">Descărcarea nu este disponibilă</string>
     <string name="stremio_download_queued">Adăugat la descărcări.</string>
+    <string name="stremio_download_already_listed">Acesta se află deja în descărcări.</string>
     <string name="stremio_download_failed">Nu s-a putut adăuga această descărcare.</string>
     <string name="stremio_title">Extensii Stremio</string>
     <string name="stremio_install_title">Adaugă extensie Stremio</string>

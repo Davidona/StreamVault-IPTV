@@ -47,6 +47,7 @@ enum class CatalogMessage {
     CastSessionFailed,
     CastLoadFailed,
     DownloadStarted,
+    DownloadAlreadyListed,
     DownloadFailed,
     DownloadUrlUnavailable,
     DownloadStreamOnly,

@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Це відео доступне лише як потік (HLS або DASH), тому його не можна завантажити</string>
   <string name="download_failed">Помилка завантаження: %1$s</string>
   <string name="download_started">Завантаження розпочато</string>
+  <string name="download_already_listed">Це вже є у ваших завантаженнях.</string>
   <string name="favorites_add">Додати до вибраного</string>
   <string name="favorites_all_favorites">Усі обрані</string>
   <string name="favorites_cancel">Назад: скасувати</string>

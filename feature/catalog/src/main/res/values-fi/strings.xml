@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Tämä video on saatavilla vain suoratoistona (HLS tai DASH), joten sitä ei voi ladata</string>
   <string name="download_failed">Lataus epäonnistui: %1$s</string>
   <string name="download_started">Lataus aloitettu</string>
+  <string name="download_already_listed">Tämä on jo latauksissasi.</string>
   <string name="favorites_add">Lisää suosikkeihin</string>
   <string name="favorites_all_favorites">Kaikki suosikit</string>
   <string name="favorites_cancel">Takaisin: peruuta</string>

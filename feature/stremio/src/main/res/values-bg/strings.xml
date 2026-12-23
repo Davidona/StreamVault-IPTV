@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Изтегляне</string>
     <string name="stremio_item_download_unavailable">Изтеглянето не е налично</string>
     <string name="stremio_download_queued">Добавено е към изтеглянията.</string>
+    <string name="stremio_download_already_listed">Това вече е в изтеглянията ви.</string>
     <string name="stremio_download_failed">Изтеглянето не можа да бъде добавено.</string>
     <string name="stremio_title">Добавки, съвместими със стремио</string>
     <string name="stremio_install_title">Добавяне на добавка, съвместима със стремио</string>

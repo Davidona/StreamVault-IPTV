@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Lataa</string>
     <string name="stremio_item_download_unavailable">Lataus ei ole käytettävissä</string>
     <string name="stremio_download_queued">Lisätty latauksiin.</string>
+    <string name="stremio_download_already_listed">Tämä on jo latauksissasi.</string>
     <string name="stremio_download_failed">Latauksen lisääminen epäonnistui.</string>
     <string name="stremio_title">Stremio-lisäosat</string>
     <string name="stremio_install_title">Lisää Stremio-lisäosa</string>

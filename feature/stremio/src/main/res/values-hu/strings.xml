@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Letöltés</string>
     <string name="stremio_item_download_unavailable">A letöltés nem érhető el</string>
     <string name="stremio_download_queued">Hozzáadva a letöltésekhez.</string>
+    <string name="stremio_download_already_listed">Ez már szerepel a letöltések között.</string>
     <string name="stremio_download_failed">Nem sikerült hozzáadni ezt a letöltést.</string>
     <string name="stremio_title">Stremio-kiegészítők</string>
     <string name="stremio_install_title">Stremio-kiegészítő hozzáadása</string>

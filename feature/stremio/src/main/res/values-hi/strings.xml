@@ -25,6 +25,7 @@
     <string name="stremio_item_download">डाउनलोड</string>
     <string name="stremio_item_download_unavailable">डाउनलोड उपलब्ध नहीं है</string>
     <string name="stremio_download_queued">डाउनलोड में जोड़ा गया।</string>
+    <string name="stremio_download_already_listed">यह पहले से आपके डाउनलोड में है।</string>
     <string name="stremio_download_failed">यह डाउनलोड नहीं जोड़ा जा सका।</string>
     <string name="stremio_title">Stremio ऐड-ऑन</string>
     <string name="stremio_install_title">Stremio ऐड-ऑन जोड़ें</string>

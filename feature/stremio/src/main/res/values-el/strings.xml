@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Λήψη</string>
     <string name="stremio_item_download_unavailable">Η λήψη δεν είναι διαθέσιμη</string>
     <string name="stremio_download_queued">Προστέθηκε στις λήψεις.</string>
+    <string name="stremio_download_already_listed">Αυτό υπάρχει ήδη στις λήψεις σας.</string>
     <string name="stremio_download_failed">Δεν ήταν δυνατή η προσθήκη αυτής της λήψης.</string>
     <string name="stremio_title">Πρόσθετα Stremio</string>
     <string name="stremio_install_title">Προσθήκη πρόσθετου Stremio</string>

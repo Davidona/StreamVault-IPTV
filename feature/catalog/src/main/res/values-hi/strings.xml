@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">यह वीडियो केवल स्ट्रीम (HLS या DASH) के रूप में उपलब्ध है, इसलिए इसे डाउनलोड नहीं किया जा सकता</string>
   <string name="download_failed">डाउनलोड विफल: %1$s</string>
   <string name="download_started">डाउनलोड शुरू हुआ</string>
+  <string name="download_already_listed">यह पहले से आपके डाउनलोड में है।</string>
   <string name="favorites_add">पसंदीदा में जोड़ें</string>
   <string name="favorites_all_favorites">सभी पसंदीदा</string>
   <string name="favorites_cancel">वापस: रद्द करें</string>

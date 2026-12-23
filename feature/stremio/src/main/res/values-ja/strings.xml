@@ -25,6 +25,7 @@
     <string name="stremio_item_download">ダウンロード</string>
     <string name="stremio_item_download_unavailable">ダウンロードできません</string>
     <string name="stremio_download_queued">ダウンロードに追加しました。</string>
+    <string name="stremio_download_already_listed">これはすでにダウンロードに入っています。</string>
     <string name="stremio_download_failed">このダウンロードを追加できませんでした。</string>
     <string name="stremio_title">Stremioアドオン</string>
     <string name="stremio_install_title">Stremioアドオンを追加</string>

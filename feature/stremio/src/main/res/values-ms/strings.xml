@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Muat turun</string>
     <string name="stremio_item_download_unavailable">Muat turun tidak tersedia</string>
     <string name="stremio_download_queued">Ditambahkan pada Muat turun.</string>
+    <string name="stremio_download_already_listed">Ini sudah ada dalam muat turun anda.</string>
     <string name="stremio_download_failed">Tidak dapat menambahkan muat turun ini.</string>
 
     <string name="stremio_title">Alat tambah Stremio</string>

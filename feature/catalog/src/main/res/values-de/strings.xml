@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Dieses Video wird nur als Stream (HLS oder DASH) angeboten und kann daher nicht heruntergeladen werden</string>
   <string name="download_failed">Download fehlgeschlagen: %1$s</string>
   <string name="download_started">Download gestartet</string>
+  <string name="download_already_listed">Das ist bereits in deinen Downloads.</string>
   <string name="favorites_add">Zu Favoriten hinzufügen</string>
   <string name="favorites_all_favorites">Alle Favoriten</string>
   <string name="favorites_cancel">Zurück: abbrechen</string>

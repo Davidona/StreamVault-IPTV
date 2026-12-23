@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Kjo video ofrohet vetëm si transmetim (HLS ose DASH), prandaj nuk mund të shkarkohet</string>
   <string name="download_failed">Shkarkimi dështoi: %1$s</string>
   <string name="download_started">Shkarkimi filloi</string>
+  <string name="download_already_listed">Kjo është tashmë te shkarkimet tuaja.</string>
   <string name="favorites_add">Shto te të preferuarat</string>
   <string name="favorites_all_favorites">Të gjitha të preferuarat</string>
   <string name="favorites_cancel">Kthehu: anulo</string>

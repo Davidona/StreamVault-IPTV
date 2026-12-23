@@ -25,6 +25,7 @@
     <string name="stremio_item_download">Tải xuống</string>
     <string name="stremio_item_download_unavailable">Không thể tải xuống</string>
     <string name="stremio_download_queued">Đã thêm vào mục Tải xuống.</string>
+    <string name="stremio_download_already_listed">Mục này đã có trong danh sách tải xuống.</string>
     <string name="stremio_download_failed">Không thể thêm mục tải xuống này.</string>
     <string name="stremio_title">Tiện ích Stremio</string>
     <string name="stremio_install_title">Thêm tiện ích Stremio</string>

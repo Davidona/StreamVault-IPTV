@@ -25,6 +25,7 @@
     <string name="stremio_item_download">הורדה</string>
     <string name="stremio_item_download_unavailable">ההורדה אינה זמינה</string>
     <string name="stremio_download_queued">נוסף להורדות.</string>
+    <string name="stremio_download_already_listed">הפריט הזה כבר נמצא בהורדות שלך.</string>
     <string name="stremio_download_failed">לא ניתן להוסיף את ההורדה הזו.</string>
     <string name="stremio_title">תוספים תואמי Stremio</string>
     <string name="stremio_install_title">הוספת תוסף תואם Stremio</string>

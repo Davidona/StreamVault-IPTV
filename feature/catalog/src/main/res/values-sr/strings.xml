@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">Овај видео је доступан само као стрим (HLS или DASH), па не може да се преузме</string>
   <string name="download_failed">Преузимање није успело: %1$s</string>
   <string name="download_started">Преузимање је почело</string>
+  <string name="download_already_listed">Ово је већ у вашим преузимањима.</string>
   <string name="favorites_add">Додај у омиљене</string>
   <string name="favorites_all_favorites">Све омиљено</string>
   <string name="favorites_cancel">Назад: откажи</string>

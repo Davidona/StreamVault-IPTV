@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">این ویدیو فقط به‌صورت پخش جریانی (HLS یا DASH) ارائه می‌شود و قابل دانلود نیست</string>
   <string name="download_failed">دانلود ناموفق بود: %1$s</string>
   <string name="download_started">دانلود آغاز شد</string>
+  <string name="download_already_listed">این مورد از قبل در دانلودهای شما است.</string>
   <string name="favorites_add">افزودن به موارد دلخواه</string>
   <string name="favorites_all_favorites">همه موارد دلخواه</string>
   <string name="favorites_cancel">بازگشت: انصراف</string>

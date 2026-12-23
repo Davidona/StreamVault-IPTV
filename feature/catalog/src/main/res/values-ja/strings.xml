@@ -184,6 +184,7 @@
     <string name="download_error_stream_only">この動画はストリーム（HLS または DASH）でのみ提供されているため、ダウンロードできません</string>
   <string name="download_failed">ダウンロードに失敗しました: %1$s</string>
   <string name="download_started">ダウンロードを開始しました</string>
+  <string name="download_already_listed">これはすでにダウンロードに入っています。</string>
   <string name="favorites_add">お気に入りに追加</string>
   <string name="favorites_all_favorites">すべてのお気に入り</string>
   <string name="favorites_cancel">戻る: キャンセル</string>

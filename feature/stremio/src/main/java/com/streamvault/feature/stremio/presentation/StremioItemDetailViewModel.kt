@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.stremio.*
@@ -550,8 +551,14 @@ class StremioItemDetailViewModel @Inject constructor(
                 .getOrElse { Result.error(context.getString(R.string.stremio_error_generic), it) }
             val message = when (result) {
                 is Result.Success -> {
-                    runCatching { downloadStarter.startDownload(result.data.id) }
-                    StremioDownloadMessage.QUEUED
+                    if (result.data.status != DownloadStatus.COMPLETED) {
+                        runCatching { downloadStarter.startDownload(result.data.id) }
+                    }
+                    if (result.data.alreadyListed) {
+                        StremioDownloadMessage.ALREADY_LISTED
+                    } else {
+                        StremioDownloadMessage.QUEUED
+                    }
                 }
                 is Result.Error,
                 Result.Loading -> StremioDownloadMessage.FAILED
@@ -656,6 +663,7 @@ class StremioItemDetailViewModel @Inject constructor(
 
 enum class StremioDownloadMessage {
     QUEUED,
+    ALREADY_LISTED,
     FAILED
 }
 

@@ -25,6 +25,7 @@
     <string name="stremio_item_download">ดาวน์โหลด</string>
     <string name="stremio_item_download_unavailable">ไม่สามารถดาวน์โหลดได้</string>
     <string name="stremio_download_queued">เพิ่มในรายการดาวน์โหลดแล้ว</string>
+    <string name="stremio_download_already_listed">รายการนี้อยู่ในการดาวน์โหลดของคุณแล้ว</string>
     <string name="stremio_download_failed">เพิ่มรายการดาวน์โหลดนี้ไม่สำเร็จ</string>
     <string name="stremio_title">ส่วนเสริม Stremio</string>
     <string name="stremio_install_title">เพิ่มส่วนเสริม Stremio</string>
