@@ -157,6 +157,7 @@ internal fun SettingsSearchSurface(
 private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
     id == "playback.refresh_rate_matching" ||
         id == "live.remote_layout" ||
+        id == "live.auto_hide_categories" ||
         id == "appearance.close_button" ||
         id == "about.close_app" ||
         id == "page.${SettingsPage.REMOTE.name.lowercase()}" ||

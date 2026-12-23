@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.AccentAmber
@@ -88,19 +89,22 @@ public fun LazyListScope.settingsBrowsingSection(
                     onClick = { onShowLiveTvModeDialogChange(true) },
                     modifier = if (targetItemId == "live.mode") targetFocusModifier else Modifier,
                 )
-                SwitchSettingsRow(
-                    label = stringResource(R.string.settings_live_tv_auto_hide_categories),
-                    value = stringResource(
-                        if (uiState.liveTvAutoHideCategories) {
-                            R.string.settings_live_tv_auto_hide_categories_on
-                        } else {
-                            R.string.settings_live_tv_auto_hide_categories_off
-                        }
-                    ),
-                    checked = uiState.liveTvAutoHideCategories,
-                    onCheckedChange = viewModel::setLiveTvAutoHideCategories,
-                    modifier = if (targetItemId == "live.auto_hide_categories") targetFocusModifier else Modifier,
-                )
+                // The phone Live TV screen has no category sidebar to hide.
+                if (!currentAppLayout().isPhone) {
+                    SwitchSettingsRow(
+                        label = stringResource(R.string.settings_live_tv_auto_hide_categories),
+                        value = stringResource(
+                            if (uiState.liveTvAutoHideCategories) {
+                                R.string.settings_live_tv_auto_hide_categories_on
+                            } else {
+                                R.string.settings_live_tv_auto_hide_categories_off
+                            }
+                        ),
+                        checked = uiState.liveTvAutoHideCategories,
+                        onCheckedChange = viewModel::setLiveTvAutoHideCategories,
+                        modifier = if (targetItemId == "live.auto_hide_categories") targetFocusModifier else Modifier,
+                    )
+                }
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_show_live_source_switcher),
                     value = stringResource(R.string.settings_show_live_source_switcher_subtitle),
