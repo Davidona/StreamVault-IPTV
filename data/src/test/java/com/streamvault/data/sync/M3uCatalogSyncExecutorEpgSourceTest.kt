@@ -5,7 +5,6 @@ import com.streamvault.data.parser.M3uParser
 import com.streamvault.domain.model.EpgSource
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.model.LegacyProvider
-import com.streamvault.domain.model.ProviderEpgSourceAssignment
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.EpgSourceRepository
@@ -17,6 +16,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class M3uCatalogSyncExecutorEpgSourceTest {
@@ -40,10 +40,35 @@ class M3uCatalogSyncExecutorEpgSourceTest {
         val importer: SyncManagerM3uImporter = mock()
         whenever(importer.importPlaylist(any(), anyOrNull(), any(), any(), any(), anyOrNull(), any(), any(), any()))
             .thenReturn(M3uImportStats(M3uParser.M3uHeader(tvgUrls = listOf(url)), liveCount = 1, movieCount = 0))
-        val metadataRepository: SyncMetadataRepository = mock()
-        val executor = M3uCatalogSyncExecutor(
+
+        executor(importer, epgSourceRepository).refreshCatalog(provider(), live = true, movies = false)
+
+        assertThat(events).containsExactly("assign:42", "cleanup").inOrder()
+    }
+
+    @Test
+    fun `an entered EPG URL leaves the assigned header guides in place`() = runTest {
+        val epgSourceRepository: EpgSourceRepository = mock()
+        val importer: SyncManagerM3uImporter = mock()
+        whenever(importer.importPlaylist(any(), anyOrNull(), any(), any(), any(), anyOrNull(), any(), any(), any()))
+            .thenReturn(M3uImportStats(M3uParser.M3uHeader(tvgUrls = listOf("https://header")), liveCount = 1, movieCount = 0))
+
+        executor(importer, epgSourceRepository).refreshCatalog(
+            provider().copy(epgUrl = "https://entered"),
+            live = true,
+            movies = false
+        )
+
+        verifyNoInteractions(epgSourceRepository)
+    }
+
+    private fun provider() =
+        LegacyProvider(id = 7L, name = "P", type = ProviderType.M3U, serverUrl = "https://x/y.m3u", m3uUrl = "https://x/y.m3u")
+
+    private fun executor(importer: SyncManagerM3uImporter, epgSourceRepository: EpgSourceRepository) =
+        M3uCatalogSyncExecutor(
             importer = importer,
-            syncMetadataRepository = metadataRepository,
+            syncMetadataRepository = mock<SyncMetadataRepository>(),
             epgSourceRepository = epgSourceRepository,
             countPrograms = { 0 },
             shouldSyncEpgUpfront = { false },
@@ -53,35 +78,4 @@ class M3uCatalogSyncExecutorEpgSourceTest {
             progress = { _, _, _ -> },
             sanitizeThrowableMessage = { it.message.orEmpty() }
         )
-
-        executor.refreshCatalog(
-            LegacyProvider(id = 7L, name = "P", type = ProviderType.M3U, serverUrl = "https://x/y.m3u", m3uUrl = "https://x/y.m3u"),
-            live = true,
-            movies = false
-        )
-
-        assertThat(events).containsExactly("assign:42", "cleanup").inOrder()
-    }
-
-    @Test
-    fun `an entered EPG URL removes header guides and keeps the ones added by hand`() {
-        fun assignment(id: Long, url: String, origin: EpgSourceOrigin = EpgSourceOrigin.PLAYLIST) =
-            ProviderEpgSourceAssignment(providerId = 7L, epgSourceId = id, epgSourceUrl = url, epgSourceOrigin = origin)
-        val assignments = listOf(
-            assignment(1L, "https://header"),
-            assignment(2L, "https://older-header"),
-            assignment(3L, "https://other-playlist"),
-            assignment(4L, "https://mine", EpgSourceOrigin.USER),
-            assignment(5L, "https://entered")
-        )
-
-        val replaced = playlistAssignmentsReplacedByEpgUrl(
-            assignments,
-            epgUrl = "https://entered",
-            headerUrls = setOf("https://header", "https://entered"),
-            sharedSourceIds = setOf(1L, 3L)
-        )
-
-        assertThat(replaced.map { it.epgSourceId }).containsExactly(1L, 2L)
-    }
 }

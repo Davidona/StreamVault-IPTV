@@ -21,12 +21,16 @@ import com.streamvault.data.local.entity.ProviderEpgSourceEntity
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.M3uConfig
+import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.repository.ProviderSnapshotRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -42,6 +46,7 @@ class EpgResolutionEngineTest {
     private val epgProgrammeDao: EpgProgrammeDao = mock()
     private val programDao: ProgramDao = mock()
     private val providerSnapshotDao: ProviderSnapshotDao = mock()
+    private val providerSnapshotRepository: ProviderSnapshotRepository = mock()
 
     private lateinit var engine: EpgResolutionEngine
 
@@ -65,7 +70,8 @@ class EpgResolutionEngineTest {
             epgChannelDao = epgChannelDao,
             epgProgrammeDao = epgProgrammeDao,
             programDao = programDao,
-            providerSnapshotDao = providerSnapshotDao
+            providerSnapshotDao = providerSnapshotDao,
+            providerSnapshotRepository = providerSnapshotRepository
         )
     }
 
@@ -842,6 +848,102 @@ class EpgResolutionEngineTest {
         assertThat(rebound.providerChannelId).isEqualTo(9L)
         assertThat(rebound.xmltvChannelId).isEqualTo("sky")
         assertThat(rebound.source).isEqualTo("override:500")
+    }
+
+    // ── playlist header guide beside an entered EPG URL ────────────
+
+    @Test
+    fun `header guide gives way where the entered EPG URL has programmes and fills the rest`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk"))
+
+        val mappings = resolvedMappings()
+
+        assertThat(mappings.getValue(1L).sourceType).isEqualTo(EpgSourceType.PROVIDER.name)
+        assertThat(mappings.getValue(2L).sourceType).isEqualTo(EpgSourceType.EXTERNAL.name)
+        assertThat(mappings.getValue(2L).epgSourceId).isEqualTo(SOURCE_1)
+    }
+
+    @Test
+    fun `header guide covers every channel while the entered EPG URL has nothing to show`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = emptyList())
+        // Old programmes of a URL that stopped working are still stored.
+        whenever(programDao.getChannelIdsWithPrograms(PROVIDER_ID, listOf("one.uk", "two.uk")))
+            .thenReturn(listOf("one.uk", "two.uk"))
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `header guide is used again once the EPG URL is cleared`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"), epgUrl = "")
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `external only policy keeps the header guide beside an entered EPG URL`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"))
+        whenever(providerSnapshotDao.getConfig(PROVIDER_ID))
+            .thenReturn(makeProviderConfig(GuideSourcePolicy.EXTERNAL_ONLY))
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `a match picked by hand in the header guide beats the entered EPG URL`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(
+            listOf(
+                ChannelEpgMappingEntity(
+                    id = 5, providerChannelId = 1, providerId = PROVIDER_ID,
+                    sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1, xmltvChannelId = "two.uk",
+                    matchType = EpgMatchType.MANUAL.name, confidence = 1.0f, isManualOverride = true
+                )
+            )
+        )
+
+        val picked = resolvedMappings().getValue(1L)
+
+        assertThat(picked.isManualOverride).isTrue()
+        assertThat(picked.xmltvChannelId).isEqualTo("two.uk")
+    }
+
+    /** Channels 1 and 2 are both in the header guide [SOURCE_1] and have EPG ids of their own. */
+    private suspend fun stubHeaderGuide(
+        coveredByEnteredUrl: List<String>,
+        epgUrl: String = "https://entered/epg.xml"
+    ) {
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(
+                makeChannel(id = 1, name = "One", epgChannelId = "one.uk", streamId = 101),
+                makeChannel(id = 2, name = "Two", epgChannelId = "two.uk", streamId = 102)
+            )
+        )
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        whenever(providerEpgSourceDao.getPlaylistSourceIdsExcept(PROVIDER_ID, epgUrl)).thenReturn(listOf(SOURCE_1))
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+            listOf("one.uk", "two.uk").mapIndexed { index, id ->
+                EpgChannelEntity(id = index + 1L, epgSourceId = SOURCE_1, xmltvChannelId = id, displayName = id, normalizedName = id)
+            }
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(programDao.getChannelIdsWithPrograms(PROVIDER_ID, listOf("one.uk", "two.uk")))
+            .thenReturn(coveredByEnteredUrl)
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(PROVIDER_ID), any(), any()))
+            .thenReturn(coveredByEnteredUrl)
+        val snapshot = mock<ProviderSnapshot> {
+            on { configuration } doReturn M3uConfig(playlistUrl = "https://list/a.m3u", epgUrl = epgUrl)
+        }
+        whenever(providerSnapshotRepository.getSnapshot(PROVIDER_ID)).thenReturn(snapshot)
+    }
+
+    private suspend fun resolvedMappings(): Map<Long, ChannelEpgMappingEntity> {
+        engine.resolveForProvider(PROVIDER_ID)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        return captor.firstValue.associateBy { it.providerChannelId }
     }
 
     private fun makeChannel(

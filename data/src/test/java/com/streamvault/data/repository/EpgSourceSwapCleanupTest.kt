@@ -9,6 +9,7 @@ import com.streamvault.data.local.RoomDatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.EpgChannelEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
+import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.EpgSourceEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
@@ -224,6 +225,31 @@ class EpgSourceSwapCleanupTest {
         assertThat(db.epgProgrammeDao().countBySource(-userSource.id)).isEqualTo(0)
         assertThat(db.epgProgrammeDao().countBySource(assigned.id)).isEqualTo(2)
         assertThat(db.epgProgrammeDao().countBySource(userSource.id)).isEqualTo(2)
+    }
+
+    @Test
+    fun `cleanup keeps an unassigned playlist source a hand-picked match points at`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val picked = insertSource("http://picked/epg.xml", EpgSourceOrigin.PLAYLIST, createdAt = 1L)
+        val setAside = insertSource("http://set-aside/epg.xml", EpgSourceOrigin.PLAYLIST, createdAt = 1L)
+        val first = db.channelDao().insert(ChannelEntity(name = "One", streamId = 1, providerId = 1))
+        val second = db.channelDao().insert(ChannelEntity(name = "Two", streamId = 2, providerId = 1))
+        db.channelEpgMappingDao().insertAll(
+            listOf(
+                ChannelEpgMappingEntity(
+                    providerChannelId = first, providerId = 1, sourceType = "EXTERNAL",
+                    epgSourceId = picked.id, xmltvChannelId = "c1", isManualOverride = true
+                ),
+                ChannelEpgMappingEntity(
+                    providerChannelId = second, providerId = 1, sourceType = "NONE",
+                    source = "pin:${setAside.id}:c1"
+                )
+            )
+        )
+
+        repository.cleanupOrphanedSources()
+
+        assertThat(db.epgSourceDao().getAllIdsIncludingStaging()).containsExactly(picked.id, setAside.id)
     }
 
     @Test

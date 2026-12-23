@@ -20,6 +20,7 @@ import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.repository.ProviderSnapshotRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -43,6 +44,7 @@ class EpgResolutionEngineEdgeCasesTest {
     private val epgProgrammeDao: EpgProgrammeDao = mock()
     private val programDao: ProgramDao = mock()
     private val providerSnapshotDao: ProviderSnapshotDao = mock()
+    private val providerSnapshotRepository: ProviderSnapshotRepository = mock()
 
     private lateinit var engine: EpgResolutionEngine
 
@@ -71,7 +73,8 @@ class EpgResolutionEngineEdgeCasesTest {
             epgChannelDao = epgChannelDao,
             epgProgrammeDao = epgProgrammeDao,
             programDao = programDao,
-            providerSnapshotDao = providerSnapshotDao
+            providerSnapshotDao = providerSnapshotDao,
+            providerSnapshotRepository = providerSnapshotRepository
         )
     }
 

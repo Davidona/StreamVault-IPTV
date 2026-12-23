@@ -18,10 +18,12 @@ import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgResolutionSummary
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.overlapsWindow
 import com.streamvault.domain.model.shiftedByMinutes
 import com.streamvault.domain.model.storedGuideWindow
+import com.streamvault.domain.repository.ProviderSnapshotRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -39,6 +41,9 @@ import javax.inject.Singleton
  * 4. Provider-native EPG if available
  * 5. No EPG
  *
+ * A playlist header guide of a playlist with its own EPG URL is only a fallback: it is left out for
+ * the channels that guide has upcoming programmes for.
+ *
  * Results are persisted in `channel_epg_mappings` and used by the guide grid.
  */
 @Singleton
@@ -49,7 +54,8 @@ class EpgResolutionEngine @Inject constructor(
     private val epgChannelDao: EpgChannelDao,
     private val epgProgrammeDao: EpgProgrammeDao,
     private val programDao: ProgramDao,
-    private val providerSnapshotDao: ProviderSnapshotDao
+    private val providerSnapshotDao: ProviderSnapshotDao,
+    private val providerSnapshotRepository: ProviderSnapshotRepository
 ) {
     companion object {
         private const val TAG = "EpgResolutionEngine"
@@ -177,6 +183,21 @@ class EpgResolutionEngine @Inject constructor(
             emptySet()
         }
 
+        val fallbackSourceIds = if (allowProviderNativeMappings && sourceIds.isNotEmpty()) {
+            headerFallbackSourceIds(providerId)
+        } else {
+            emptySet()
+        }
+        val primaryAssignments = enabledAssignments.filterNot { it.epgSourceId in fallbackSourceIds }
+        // Channels the entered EPG URL covers. A dead URL leaves only past programmes, which do not count.
+        val coveredChannelIds = if (fallbackSourceIds.isEmpty()) {
+            emptySet()
+        } else {
+            providerEpgChannelIds.chunked(500).flatMapTo(HashSet()) { chunk ->
+                programDao.getChannelIdsWithProgramsEndingAfter(providerId, chunk, now).orEmpty()
+            }
+        }
+
         val existingMappingsByChannel = existingMappings.associateBy { it.providerChannelId }
 
         var exactIdMatches = 0
@@ -216,7 +237,10 @@ class EpgResolutionEngine @Inject constructor(
                 val channelEpgId = channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
 
                 // 2 and 3. External sources in priority order: exact ID, then normalized name
-                val exactCandidates = enabledAssignments.mapNotNull { assignment ->
+                val assignments =
+                    if (channelEpgId != null && channelEpgId in coveredChannelIds) primaryAssignments
+                    else enabledAssignments
+                val exactCandidates = assignments.mapNotNull { assignment ->
                     val sid = assignment.epgSourceId
                     channelEpgId?.let { exactIdIndex[sid]?.lookup(it) }?.let { sid to it }
                 }
@@ -224,7 +248,7 @@ class EpgResolutionEngine @Inject constructor(
                 // First display names of every source come before any other name.
                 val nameCandidates = if (EpgNameNormalizer.isMatchableKey(channelNormalizedName)) {
                     listOf(nameIndex, otherNameIndex).flatMap { index ->
-                        enabledAssignments.mapNotNull { assignment ->
+                        assignments.mapNotNull { assignment ->
                             val sid = assignment.epgSourceId
                             index[sid]?.get(channelNormalizedName)?.let { sid to it }
                         }
@@ -330,6 +354,13 @@ class EpgResolutionEngine @Inject constructor(
         )
         Log.d(TAG, "Resolution for provider $providerId: $summary")
         summary
+    }
+
+    /** The playlist header guides that the EPG URL entered on the playlist takes priority over. */
+    private suspend fun headerFallbackSourceIds(providerId: Long): Set<Long> {
+        val config = providerSnapshotRepository.getSnapshot(providerId)?.configuration as? M3uConfig
+        val epgUrl = config?.epgUrl?.trim()?.takeIf(String::isNotEmpty) ?: return emptySet()
+        return providerEpgSourceDao.getPlaylistSourceIdsExcept(providerId, epgUrl).orEmpty().toSet()
     }
 
     /** The stored rows, with the pin of a dropped channel moved to the row it came back under. */

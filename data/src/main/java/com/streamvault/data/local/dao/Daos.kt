@@ -4995,11 +4995,19 @@ interface EpgSourceDao {
     @Query("SELECT id FROM epg_sources WHERE id < 0")
     suspend fun getStagingSourceIds(): List<Long>
 
-    /** PLAYLIST-origin sources created before [createdBefore] that no provider is assigned to. */
+    /**
+     * PLAYLIST-origin sources created before [createdBefore] that no provider is assigned to and no
+     * hand-picked match, in use or set aside, points at.
+     */
     @Query("""
         SELECT id FROM epg_sources
         WHERE id > 0 AND origin = 'PLAYLIST' AND created_at < :createdBefore
           AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+          AND NOT EXISTS (
+              SELECT 1 FROM channel_epg_mappings m
+              WHERE (m.is_manual_override = 1 AND m.epg_source_id = epg_sources.id)
+                 OR (m.is_manual_override = 0 AND m.source LIKE 'pin:' || epg_sources.id || ':%')
+          )
     """)
     suspend fun getUnreferencedPlaylistSourceIds(createdBefore: Long): List<Long>
 
@@ -5007,6 +5015,11 @@ interface EpgSourceDao {
         SELECT COUNT(*) FROM epg_sources
         WHERE id = :id AND origin = 'PLAYLIST' AND created_at < :createdBefore
           AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+          AND NOT EXISTS (
+              SELECT 1 FROM channel_epg_mappings m
+              WHERE (m.is_manual_override = 1 AND m.epg_source_id = epg_sources.id)
+                 OR (m.is_manual_override = 0 AND m.source LIKE 'pin:' || epg_sources.id || ':%')
+          )
     """)
     suspend fun countUnreferencedPlaylistSource(id: Long, createdBefore: Long): Int
 
@@ -5053,6 +5066,15 @@ abstract class ProviderEpgSourceDao {
         ORDER BY pes.priority ASC
     """)
     abstract suspend fun getForProviderSync(providerId: Long): List<ProviderEpgSourceEntity>
+
+    /** The provider's sources that came from a playlist header, without the one at [url]. */
+    @Query("""
+        SELECT es.id
+        FROM provider_epg_sources pes
+        JOIN epg_sources es ON es.id = pes.epg_source_id
+        WHERE pes.provider_id = :providerId AND es.origin = 'PLAYLIST' AND es.url != :url
+    """)
+    abstract suspend fun getPlaylistSourceIdsExcept(providerId: Long, url: String): List<Long>
 
     @Query("SELECT DISTINCT provider_id FROM provider_epg_sources WHERE epg_source_id = :epgSourceId")
     abstract suspend fun getProviderIdsForSourceSync(epgSourceId: Long): List<Long>
