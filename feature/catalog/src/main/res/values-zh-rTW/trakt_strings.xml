@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">加入 Trakt 關注列表</string>
     <string name="trakt_watchlist_connect">在設定中連接 Trakt</string>
     <string name="trakt_watchlist_failed">無法更新 Trakt 追蹤清單，請再試一次。</string>
+    <string name="trakt_limit_reached">你的 Trakt 帳號已達上限。請在 Trakt 上移除部分內容或升級帳號。</string>
     <string name="trakt_favorite_sync_failed">StreamVault 儲存了更改，但無法更新 Trakt 收藏夾。再試一次。</string>
     <string name="trakt_watchlist_load">載入 Trakt 關注列表</string>
     <string name="trakt_watchlist_remove">從 Trakt 關注列表中刪除</string>

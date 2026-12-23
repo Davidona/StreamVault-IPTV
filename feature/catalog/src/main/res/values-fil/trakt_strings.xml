@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">Idagdag sa Trakt watchlist</string>
     <string name="trakt_watchlist_connect">Ikonekta ang Trakt sa Mga Setting</string>
     <string name="trakt_watchlist_failed">Hindi ma-update ang Trakt watchlist. Subukan muli.</string>
+    <string name="trakt_limit_reached">Naabot na ng iyong Trakt account ang limitasyon nito. Mag-alis ng isang bagay sa Trakt o i-upgrade ang account.</string>
     <string name="trakt_favorite_sync_failed">Na-save ng StreamVault ang pagbabago, ngunit hindi ma-update ang Mga Paborito ng Trakt. Subukan muli.</string>
     <string name="trakt_watchlist_load">I-load ang Trakt watchlist</string>
     <string name="trakt_watchlist_remove">Alisin sa Trakt watchlist</string>

@@ -69,6 +69,7 @@
     <string name="trakt_custom_lists_empty">Zatiaľ nemáte žiadne vlastné zoznamy. Vytvorte si ho vyššie.</string>
     <string name="trakt_custom_lists_connect_first">Ak chcete používať zoznamy, pripojte Trakt v Nastaveniach.</string>
     <string name="trakt_custom_lists_failed">Nepodarilo sa načítať alebo aktualizovať tento zoznam Trakt. Skúste to znova.</string>
+    <string name="trakt_limit_reached">Váš účet Trakt dosiahol limit. Odstráňte niečo v službe Trakt alebo si účet rozšírte.</string>
     <string name="trakt_custom_lists_incognito">Kým je zapnutý režim inkognito, zoznamy Trakt nie sú k dispozícii.</string>
     <string name="trakt_custom_lists_too_large">Tento zoznam je príliš veľký na to, aby sa mohol úplne načítať do StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Odstrániť</string>

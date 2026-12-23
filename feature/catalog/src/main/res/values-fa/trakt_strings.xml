@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">افزودن به لیست پیگیری Trakt</string>
     <string name="trakt_watchlist_connect">Trakt را در تنظیمات وصل کنید</string>
     <string name="trakt_watchlist_failed">فهرست پیگیری Trakt به‌روزرسانی نشد. دوباره امتحان کنید.</string>
+    <string name="trakt_limit_reached">حساب Trakt شما به سقف مجاز رسیده است. موردی را در Trakt حذف کنید یا حساب را ارتقا دهید.</string>
     <string name="trakt_favorite_sync_failed">StreamVault تغییر را ذخیره کرد، اما نمی تواند Trakt موارد دلخواه را به روز کند. دوباره امتحان کنید.</string>
     <string name="trakt_watchlist_load">بارگیری لیست پیگیری Trakt</string>
     <string name="trakt_watchlist_remove">حذف از فهرست پیگیری Trakt</string>

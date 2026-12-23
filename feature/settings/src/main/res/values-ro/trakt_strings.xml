@@ -66,6 +66,7 @@
     <string name="trakt_custom_lists_empty">Încă nu aveți liste personalizate. Creați unul mai sus.</string>
     <string name="trakt_custom_lists_connect_first">Conectați Trakt în Setări pentru a vă folosi listele.</string>
     <string name="trakt_custom_lists_failed">Nu s-a putut încărca sau actualiza această listă Trakt. Încearcă din nou.</string>
+    <string name="trakt_limit_reached">Contul tău Trakt a atins limita. Elimină ceva din Trakt sau fă upgrade la cont.</string>
     <string name="trakt_custom_lists_incognito">Listele Trakt nu sunt disponibile în timp ce modul incognito este activat.</string>
     <string name="trakt_custom_lists_too_large">Această listă este prea mare pentru a se încărca complet în StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Eliminați</string>

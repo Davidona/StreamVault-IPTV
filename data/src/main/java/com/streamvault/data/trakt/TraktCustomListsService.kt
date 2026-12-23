@@ -212,6 +212,7 @@ class TraktCustomListsService @Inject constructor(
                             TraktCustomListActionResult.Success
                         }
                         TraktCustomListWriteResult.Disconnected -> actionFailure(TraktCustomListsFailure.DISCONNECTED)
+                        TraktCustomListWriteResult.LimitReached -> actionFailure(TraktCustomListsFailure.LIMIT_REACHED)
                         TraktCustomListWriteResult.Failed -> actionFailure(TraktCustomListsFailure.REQUEST_FAILED)
                     }
                 } catch (failure: Exception) {
@@ -266,6 +267,7 @@ class TraktCustomListsService @Inject constructor(
                         else source.reorderLists(requireNotNull(orderedIds))
                     when (response) {
                         TraktCustomListWriteResult.Disconnected -> actionFailure(TraktCustomListsFailure.DISCONNECTED)
+                        TraktCustomListWriteResult.LimitReached -> actionFailure(TraktCustomListsFailure.LIMIT_REACHED)
                         TraktCustomListWriteResult.Failed -> actionFailure(TraktCustomListsFailure.REQUEST_FAILED)
                         TraktCustomListWriteResult.Success -> {
                             if (!account.state.value.connected || account.state.value.username != owner) {
@@ -328,6 +330,7 @@ class TraktCustomListsService @Inject constructor(
 
                     when (source.reorderItems(listId, requestedIds)) {
                         TraktCustomListWriteResult.Disconnected -> actionFailure(TraktCustomListsFailure.DISCONNECTED)
+                        TraktCustomListWriteResult.LimitReached -> actionFailure(TraktCustomListsFailure.LIMIT_REACHED)
                         TraktCustomListWriteResult.Failed -> actionFailure(TraktCustomListsFailure.REQUEST_FAILED)
                         TraktCustomListWriteResult.Success -> {
                             if (!account.state.value.connected || account.state.value.username != owner) {
@@ -405,6 +408,7 @@ class TraktCustomListsService @Inject constructor(
                             TraktCustomListActionResult.Success
                         }
                         TraktCustomListWriteResult.Disconnected -> actionFailure(TraktCustomListsFailure.DISCONNECTED)
+                        TraktCustomListWriteResult.LimitReached -> actionFailure(TraktCustomListsFailure.LIMIT_REACHED)
                         TraktCustomListWriteResult.Failed -> actionFailure(TraktCustomListsFailure.REQUEST_FAILED)
                     }
                 } catch (failure: Exception) {

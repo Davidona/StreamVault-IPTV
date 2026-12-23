@@ -65,6 +65,7 @@
     <string name="trakt_custom_lists_empty">Sie haben noch keine benutzerdefinierten Listen. Erstellen Sie oben eines.</string>
     <string name="trakt_custom_lists_connect_first">Verbinden Sie Trakt in den Einstellungen, um Ihre Listen zu verwenden.</string>
     <string name="trakt_custom_lists_failed">Diese Trakt-Liste konnte nicht geladen oder aktualisiert werden. Versuchen Sie es erneut.</string>
+    <string name="trakt_limit_reached">Dein Trakt-Konto hat sein Limit erreicht. Entferne etwas auf Trakt oder führe ein Upgrade des Kontos durch.</string>
     <string name="trakt_custom_lists_incognito">Trakt-Listen sind nicht verfügbar, während der Inkognito-Modus aktiviert ist.</string>
     <string name="trakt_custom_lists_too_large">Diese Liste ist zu groß, um vollständig in StreamVault geladen zu werden.</string>
     <string name="trakt_custom_list_remove_item">Entfernen Sie</string>

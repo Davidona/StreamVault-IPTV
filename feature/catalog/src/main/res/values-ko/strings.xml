@@ -445,6 +445,7 @@
 <string name="trakt_watchlist_add">Trakt 관심 목록에 추가</string>
 <string name="trakt_watchlist_connect">설정에서 Trakt 연결</string>
 <string name="trakt_watchlist_failed">Trakt 관심 목록을 업데이트할 수 없습니다. 다시 시도하세요.</string>
+<string name="trakt_limit_reached">Trakt 계정이 한도에 도달했습니다. Trakt에서 항목을 삭제하거나 계정을 업그레이드하세요.</string>
 <string name="trakt_watchlist_load">Trakt 관심 목록 불러오기</string>
 <string name="trakt_watchlist_remove">Trakt 관심 목록에서 삭제</string>
 <string name="dashboard_trakt_watchlist_movies">Trakt 관심 목록에 있는 영화</string>

@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">เพิ่มไปยังรายการเฝ้าดู Trakt</string>
     <string name="trakt_watchlist_connect">เชื่อมต่อ Trakt ในการตั้งค่า</string>
     <string name="trakt_watchlist_failed">ไม่สามารถอัปเดตรายการเฝ้าดู Trakt ได้ ลองอีกครั้ง</string>
+    <string name="trakt_limit_reached">บัญชี Trakt ของคุณถึงขีดจำกัดแล้ว ลบบางรายการบน Trakt หรืออัปเกรดบัญชี</string>
     <string name="trakt_favorite_sync_failed">StreamVault บันทึกการเปลี่ยนแปลง แต่ไม่สามารถอัปเดตรายการโปรดของ Trakt ได้ ลองอีกครั้ง</string>
     <string name="trakt_watchlist_load">โหลดรายการเฝ้าดู Trakt</string>
     <string name="trakt_watchlist_remove">ลบออกจากรายการเฝ้าดู Trakt</string>

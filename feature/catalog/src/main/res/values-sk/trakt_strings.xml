@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">Pridať do zoznamu sledovaných Trakt</string>
     <string name="trakt_watchlist_connect">Pripojte Trakt v Nastaveniach</string>
     <string name="trakt_watchlist_failed">Nepodarilo sa aktualizovať zoznam sledovania Trakt. Skúste to znova.</string>
+    <string name="trakt_limit_reached">Váš účet Trakt dosiahol limit. Odstráňte niečo v službe Trakt alebo si účet rozšírte.</string>
     <string name="trakt_favorite_sync_failed">StreamVault uložil zmenu, ale nemohol aktualizovať obľúbené položky Trakt. Skúste to znova.</string>
     <string name="trakt_watchlist_load">Načítať zoznam sledovaných Trakt</string>
     <string name="trakt_watchlist_remove">Odstrániť zo zoznamu sledovaných Trakt</string>

@@ -371,6 +371,7 @@ class TraktAuthService(
                         message = TraktMessage.RECONNECT_REQUIRED)
                     return@withLock TraktWatchlistWriteResult.Disconnected
                 }
+                if (failure.isAccountLimit()) return@withLock TraktWatchlistWriteResult.LimitReached
                 // A write can succeed before a timeout. Do not retry it automatically.
                 TraktWatchlistWriteResult.Failed
             }
@@ -643,6 +644,7 @@ class TraktAuthService(
                             message = TraktMessage.RECONNECT_REQUIRED)
                         return@withLock TraktCustomListWriteResult.Disconnected
                     }
+                    if (failure.isAccountLimit()) return@withLock TraktCustomListWriteResult.LimitReached
                     // Creation is a write and is not retried after an ambiguous transport failure.
                     TraktCustomListWriteResult.Failed
                 }
@@ -780,6 +782,7 @@ class TraktAuthService(
                         message = TraktMessage.RECONNECT_REQUIRED)
                     return@withLock TraktCustomListWriteResult.Disconnected
                 }
+                if (failure.isAccountLimit()) return@withLock TraktCustomListWriteResult.LimitReached
                 // A write can succeed before a timeout. Never retry it automatically.
                 TraktCustomListWriteResult.Failed
             }
@@ -825,14 +828,14 @@ class TraktAuthService(
     }
 
     /**
-     * True when Trakt definitively rejected the refresh (400/401 invalid_grant and other client
-     * errors), or answered successfully with a token we could not read, so the old refresh token
-     * is spent either way.
+     * True when Trakt refused the refresh (400/401 invalid_grant), or answered successfully with a
+     * token we could not read, so the old refresh token is spent either way. Other statuses, such
+     * as a 403 from a proxy or bot filter, can pass and keep the session.
      */
     private fun isDefinitiveRefreshRejection(failure: Exception): Boolean = when (failure) {
         is CancellationException -> false
         is java.io.IOException -> false
-        is TraktApiException -> failure.status in 400..499 && failure.status != 408 && failure.status != 429
+        is TraktApiException -> failure.status == 400 || failure.status == 401
         else -> true
     }
 
@@ -864,6 +867,8 @@ class TraktAuthService(
             }
         }
     }
+
+    private fun Exception.isAccountLimit() = this is TraktApiException && status == 420
 
     private fun message(failure: Exception, fallback: TraktMessage) =
         if (failure is TraktApiException && failure.status == 429) TraktMessage.RATE_LIMITED else fallback

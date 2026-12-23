@@ -52,6 +52,7 @@ enum class CatalogMessage {
     DownloadUrlUnavailable,
     DownloadStreamOnly,
     TraktWatchlistFailed,
+    TraktLimitReached,
     TraktFavoriteSyncFailed,
     TraktRatingSaved,
     TraktRatingFailed,

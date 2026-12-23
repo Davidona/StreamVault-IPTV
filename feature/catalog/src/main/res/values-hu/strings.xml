@@ -451,6 +451,7 @@
 <string name="trakt_watchlist_add">Hozzáadás a Trakt megtekintendő listájához</string>
 <string name="trakt_watchlist_connect">Csatlakoztasd a Traktot a Beállításokban</string>
 <string name="trakt_watchlist_failed">Nem sikerült frissíteni a Trakt listáját. Próbáld újra.</string>
+<string name="trakt_limit_reached">A Trakt-fiókod elérte a korlátot. Távolíts el valamit a Trakton, vagy válts nagyobb csomagra.</string>
 <string name="trakt_watchlist_load">Trakt lista betöltése</string>
 <string name="trakt_watchlist_remove">Eltávolítás a Trakt listájáról</string>
 <string name="dashboard_trakt_watchlist_movies">Filmek a Trakt figyelőlistán</string>

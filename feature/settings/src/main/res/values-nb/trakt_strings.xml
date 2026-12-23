@@ -65,6 +65,7 @@
     <string name="trakt_custom_lists_empty">Du har ingen egendefinerte lister ennå. Lag en ovenfor.</string>
     <string name="trakt_custom_lists_connect_first">Koble til Trakt i Innstillinger for å bruke listene dine.</string>
     <string name="trakt_custom_lists_failed">Kunne ikke laste eller oppdatere denne Trakt-listen. Prøv igjen.</string>
+    <string name="trakt_limit_reached">Trakt-kontoen din har nådd grensen. Fjern noe på Trakt, eller oppgrader kontoen.</string>
     <string name="trakt_custom_lists_incognito">Trakt-lister er utilgjengelige mens inkognitomodus er på.</string>
     <string name="trakt_custom_lists_too_large">Denne listen er for stor til å lastes helt inn i StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Fjern</string>

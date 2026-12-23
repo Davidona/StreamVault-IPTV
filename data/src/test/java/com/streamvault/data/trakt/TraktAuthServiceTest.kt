@@ -319,6 +319,8 @@ class TraktAuthServiceTest {
             java.io.IOException("network"),
             TraktApiException(500),
             TraktApiException(503),
+            TraktApiException(403),
+            TraktApiException(420),
         )
         for (failure in failures) {
             val store = Store(); val api = Api(); val service = service(store, api)

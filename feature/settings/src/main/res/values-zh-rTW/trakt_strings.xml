@@ -66,6 +66,7 @@
     <string name="trakt_custom_lists_empty">您還沒有自訂清單。在上面創建一個。</string>
     <string name="trakt_custom_lists_connect_first">在「設定」中連接 Trakt 以使用您的清單。</string>
     <string name="trakt_custom_lists_failed">無法載入或更新此 Trakt 清單。再試一次。</string>
+    <string name="trakt_limit_reached">你的 Trakt 帳號已達上限。請在 Trakt 上移除部分內容或升級帳號。</string>
     <string name="trakt_custom_lists_incognito">當隱身模式開啟時，Trakt 清單不可用。</string>
     <string name="trakt_custom_lists_too_large">此列表太大，無法在 StreamVault 中完全載入。</string>
     <string name="trakt_custom_list_remove_item">消除</string>

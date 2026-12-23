@@ -161,7 +161,10 @@ class MovieDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val result = traktWatchlist.setWatchlisted(identity, !_uiState.value.traktWatchlisted)
             if (result is TraktWatchlistActionResult.Failure) {
-                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktWatchlistFailed))
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(
+                    if (result.reason == TraktWatchlistFailure.LIMIT_REACHED) CatalogMessage.TraktLimitReached
+                    else CatalogMessage.TraktWatchlistFailed,
+                ))
             }
         }
     }

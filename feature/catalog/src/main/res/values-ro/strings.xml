@@ -457,6 +457,7 @@
 <string name="trakt_watchlist_add">Adaugă în lista de vizionare Trakt</string>
 <string name="trakt_watchlist_connect">Conectează Trakt din Setări</string>
 <string name="trakt_watchlist_failed">Lista Trakt nu a putut fi actualizată. Încearcă din nou.</string>
+<string name="trakt_limit_reached">Contul tău Trakt a atins limita. Elimină ceva din Trakt sau fă upgrade la cont.</string>
 <string name="trakt_watchlist_load">Încarcă lista Trakt</string>
 <string name="trakt_watchlist_remove">Elimină din lista Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Filme din lista dvs. de urmărire Trakt</string>

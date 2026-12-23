@@ -445,6 +445,7 @@
 <string name="trakt_watchlist_add">Tambahkan ke daftar tontonan Trakt</string>
 <string name="trakt_watchlist_connect">Hubungkan Trakt di Setelan</string>
 <string name="trakt_watchlist_failed">Tidak dapat memperbarui daftar tontonan Trakt. Coba lagi.</string>
+<string name="trakt_limit_reached">Akun Trakt Anda telah mencapai batasnya. Hapus sesuatu di Trakt atau tingkatkan akun.</string>
 <string name="trakt_watchlist_load">Muat daftar tontonan Trakt</string>
 <string name="trakt_watchlist_remove">Hapus dari daftar tontonan Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Film dalam daftar pantauan Trakt Anda</string>

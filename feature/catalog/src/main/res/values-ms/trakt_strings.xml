@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">Tambahkan pada senarai pantau Trakt</string>
     <string name="trakt_watchlist_connect">Sambungkan Trakt dalam Tetapan</string>
     <string name="trakt_watchlist_failed">Tidak dapat mengemas kini senarai pantau Trakt. Cuba lagi.</string>
+    <string name="trakt_limit_reached">Akaun Trakt anda telah mencapai hadnya. Alih keluar sesuatu di Trakt atau naik taraf akaun.</string>
     <string name="trakt_favorite_sync_failed">StreamVault menyimpan perubahan itu, tetapi tidak dapat mengemas kini Trakt Kegemaran. Cuba lagi.</string>
     <string name="trakt_watchlist_load">Muatkan senarai pantau Trakt</string>
     <string name="trakt_watchlist_remove">Alih keluar daripada senarai pantau Trakt</string>

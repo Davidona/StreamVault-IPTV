@@ -463,6 +463,7 @@
 <string name="trakt_watchlist_add">Přidat do seznamu ke zhlédnutí Trakt</string>
 <string name="trakt_watchlist_connect">Připojte Trakt v Nastavení</string>
 <string name="trakt_watchlist_failed">Seznam ke zhlédnutí Trakt se nepodařilo aktualizovat. Zkuste to znovu.</string>
+<string name="trakt_limit_reached">Váš účet Trakt dosáhl limitu. Odeberte něco na Traktu nebo si účet rozšiřte.</string>
 <string name="trakt_watchlist_load">Načíst seznam ke zhlédnutí Trakt</string>
 <string name="trakt_watchlist_remove">Odebrat ze seznamu ke zhlédnutí Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Filmy ve vašem seznamu sledovaných Trakt</string>

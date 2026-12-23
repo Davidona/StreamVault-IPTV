@@ -70,6 +70,7 @@ enum class TraktCustomListsFailure {
     ACCOUNT_CHANGED,
     READ_LIMIT,
     REQUEST_FAILED,
+    LIMIT_REACHED,
 }
 
 data class TraktCustomListsState(
@@ -106,6 +107,8 @@ sealed interface TraktCustomListItemsPageResult {
 sealed interface TraktCustomListWriteResult {
     data object Success : TraktCustomListWriteResult
     data object Disconnected : TraktCustomListWriteResult
+    /** The account is full (HTTP 420), so trying again cannot help. */
+    data object LimitReached : TraktCustomListWriteResult
     data object Failed : TraktCustomListWriteResult
 }
 

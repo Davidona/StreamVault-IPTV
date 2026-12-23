@@ -463,6 +463,7 @@
 <string name="trakt_watchlist_add">Додати до списку перегляду Trakt</string>
 <string name="trakt_watchlist_connect">Підключіть Trakt у налаштуваннях</string>
 <string name="trakt_watchlist_failed">Не вдалося оновити список Trakt. Спробуйте ще раз.</string>
+<string name="trakt_limit_reached">Ваш обліковий запис Trakt досяг ліміту. Видаліть щось у Trakt або розширте обліковий запис.</string>
 <string name="trakt_watchlist_load">Завантажити список Trakt</string>
 <string name="trakt_watchlist_remove">Видалити зі списку Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Фільми у вашому списку перегляду Trakt</string>

@@ -451,6 +451,7 @@
 <string name="trakt_watchlist_add">Zur Trakt-Merkliste hinzufügen</string>
 <string name="trakt_watchlist_connect">Trakt in den Einstellungen verbinden</string>
 <string name="trakt_watchlist_failed">Die Trakt-Merkliste konnte nicht aktualisiert werden. Bitte versuche es erneut.</string>
+<string name="trakt_limit_reached">Dein Trakt-Konto hat sein Limit erreicht. Entferne etwas auf Trakt oder führe ein Upgrade des Kontos durch.</string>
 <string name="trakt_watchlist_load">Trakt-Merkliste laden</string>
 <string name="trakt_watchlist_remove">Von der Trakt-Merkliste entfernen</string>
 <string name="dashboard_trakt_watchlist_movies">Filme in Ihrer Trakt-Beobachtungsliste</string>

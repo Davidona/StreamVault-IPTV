@@ -67,6 +67,7 @@
     <string name="trakt_custom_lists_empty">شما هنوز هیچ لیست سفارشی ندارید. یکی از بالا ایجاد کنید.</string>
     <string name="trakt_custom_lists_connect_first">برای استفاده از لیست های خود، Trakt را در تنظیمات وصل کنید.</string>
     <string name="trakt_custom_lists_failed">این فهرست Trakt بارگیری یا به‌روزرسانی نشد. دوباره امتحان کنید.</string>
+    <string name="trakt_limit_reached">حساب Trakt شما به سقف مجاز رسیده است. موردی را در Trakt حذف کنید یا حساب را ارتقا دهید.</string>
     <string name="trakt_custom_lists_incognito">وقتی حالت ناشناس روشن است، لیست‌های Trakt در دسترس نیستند.</string>
     <string name="trakt_custom_lists_too_large">این لیست برای بارگیری کامل در StreamVault بسیار بزرگ است.</string>
     <string name="trakt_custom_list_remove_item">حذف</string>

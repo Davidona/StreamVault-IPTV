@@ -451,6 +451,7 @@
 <string name="trakt_watchlist_add">Legg til på Trakt-listen</string>
 <string name="trakt_watchlist_connect">Koble til Trakt i Innstillinger</string>
 <string name="trakt_watchlist_failed">Kunne ikke oppdatere Trakt-listen. Prøv igjen.</string>
+<string name="trakt_limit_reached">Trakt-kontoen din har nådd grensen. Fjern noe på Trakt, eller oppgrader kontoen.</string>
 <string name="trakt_watchlist_load">Last inn Trakt-listen</string>
 <string name="trakt_watchlist_remove">Fjern fra Trakt-listen</string>
 <string name="dashboard_trakt_watchlist_movies">Filmer i din Trakt overvåkningsliste</string>

@@ -280,6 +280,7 @@ internal fun TraktCustomListsSettings() {
                     TraktCustomListsFailure.DISCONNECTED -> R.string.trakt_custom_lists_connect_first
                     TraktCustomListsFailure.INCOGNITO -> R.string.trakt_custom_lists_incognito
                     TraktCustomListsFailure.READ_LIMIT -> R.string.trakt_custom_lists_too_large
+                    TraktCustomListsFailure.LIMIT_REACHED -> R.string.trakt_limit_reached
                     else -> R.string.trakt_custom_lists_failed
                 }),
                 color = AppColors.Warning,

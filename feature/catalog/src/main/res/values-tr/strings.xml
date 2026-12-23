@@ -451,6 +451,7 @@
 <string name="trakt_watchlist_add">Trakt izleme listesine ekle</string>
 <string name="trakt_watchlist_connect">Trakt\'ı Ayarlar\'dan bağla</string>
 <string name="trakt_watchlist_failed">Trakt izleme listesi güncellenemedi. Tekrar deneyin.</string>
+<string name="trakt_limit_reached">Trakt hesabınız sınırına ulaştı. Trakt üzerinden bir şey kaldırın veya hesabı yükseltin.</string>
 <string name="trakt_watchlist_load">Trakt izleme listesini yükle</string>
 <string name="trakt_watchlist_remove">Trakt izleme listesinden kaldır</string>
 <string name="dashboard_trakt_watchlist_movies">Trakt izleme listenizdeki filmler</string>

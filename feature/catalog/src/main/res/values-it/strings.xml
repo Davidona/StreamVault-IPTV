@@ -457,6 +457,7 @@
 <string name="trakt_watchlist_add">Aggiungi alla lista dei contenuti da guardare di Trakt</string>
 <string name="trakt_watchlist_connect">Collega Trakt nelle Impostazioni</string>
 <string name="trakt_watchlist_failed">Impossibile aggiornare la lista Trakt. Riprova.</string>
+<string name="trakt_limit_reached">Il tuo account Trakt ha raggiunto il limite. Rimuovi qualcosa su Trakt o passa a un piano superiore.</string>
 <string name="trakt_watchlist_load">Carica la lista di Trakt</string>
 <string name="trakt_watchlist_remove">Rimuovi dalla lista di Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Film nella tua lista di titoli Trakt</string>

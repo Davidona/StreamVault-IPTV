@@ -451,6 +451,7 @@
 <string name="trakt_watchlist_add">Toevoegen aan Trakt-volglijst</string>
 <string name="trakt_watchlist_connect">Verbind Trakt via Instellingen</string>
 <string name="trakt_watchlist_failed">De Trakt-volglijst kon niet worden bijgewerkt. Probeer het opnieuw.</string>
+<string name="trakt_limit_reached">Je Trakt-account heeft de limiet bereikt. Verwijder iets op Trakt of upgrade het account.</string>
 <string name="trakt_watchlist_load">Trakt-volglijst laden</string>
 <string name="trakt_watchlist_remove">Verwijderen van Trakt-volglijst</string>
 <string name="dashboard_trakt_watchlist_movies">Films in uw Trakt-kijklijst</string>

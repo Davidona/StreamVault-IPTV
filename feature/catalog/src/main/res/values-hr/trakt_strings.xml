@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">Dodaj na Trakt popis za praćenje</string>
     <string name="trakt_watchlist_connect">Povežite Trakt u postavkama</string>
     <string name="trakt_watchlist_failed">Nije moguće ažurirati Trakt popis za praćenje. Pokušajte ponovno.</string>
+    <string name="trakt_limit_reached">Vaš Trakt račun dosegao je ograničenje. Uklonite nešto na Traktu ili nadogradite račun.</string>
     <string name="trakt_favorite_sync_failed">StreamVault je spremio promjenu, ali nije mogao ažurirati Trakt Favorite. Pokušajte ponovno.</string>
     <string name="trakt_watchlist_load">Učitaj Trakt popis za praćenje</string>
     <string name="trakt_watchlist_remove">Ukloni s Trakt popisa za praćenje</string>

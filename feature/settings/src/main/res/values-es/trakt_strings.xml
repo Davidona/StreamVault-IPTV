@@ -66,6 +66,7 @@
     <string name="trakt_custom_lists_empty">Aún no tienes listas personalizadas. Crea uno arriba.</string>
     <string name="trakt_custom_lists_connect_first">Conecte Trakt en Configuración para usar sus listas.</string>
     <string name="trakt_custom_lists_failed">No se pudo cargar ni actualizar esta lista Trakt. Intentar otra vez.</string>
+    <string name="trakt_limit_reached">Tu cuenta de Trakt ha alcanzado su límite. Elimina algo en Trakt o mejora la cuenta.</string>
     <string name="trakt_custom_lists_incognito">Las listas Trakt no están disponibles mientras el modo incógnito está activado.</string>
     <string name="trakt_custom_lists_too_large">Esta lista es demasiado grande para cargarla completamente en StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Eliminar</string>

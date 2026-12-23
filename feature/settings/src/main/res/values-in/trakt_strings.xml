@@ -64,6 +64,7 @@
     <string name="trakt_custom_lists_empty">Anda belum memiliki daftar khusus. Buat satu di atas.</string>
     <string name="trakt_custom_lists_connect_first">Hubungkan Trakt di Pengaturan untuk menggunakan daftar Anda.</string>
     <string name="trakt_custom_lists_failed">Tidak dapat memuat atau memperbarui daftar Trakt ini. Coba lagi.</string>
+    <string name="trakt_limit_reached">Akun Trakt Anda telah mencapai batasnya. Hapus sesuatu di Trakt atau tingkatkan akun.</string>
     <string name="trakt_custom_lists_incognito">Daftar Trakt tidak tersedia saat mode Penyamaran aktif.</string>
     <string name="trakt_custom_lists_too_large">Daftar ini terlalu besar untuk dimuat seluruhnya di StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Hapus</string>

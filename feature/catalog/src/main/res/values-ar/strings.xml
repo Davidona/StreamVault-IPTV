@@ -475,6 +475,7 @@
 <string name="trakt_watchlist_add">إضافة إلى قائمة متابعة Trakt</string>
 <string name="trakt_watchlist_connect">اتصل بـ Trakt من الإعدادات</string>
 <string name="trakt_watchlist_failed">تعذر تحديث قائمة متابعة Trakt. حاول مرة أخرى.</string>
+<string name="trakt_limit_reached">بلغ حسابك في Trakt الحد المسموح به. احذف عنصرًا على Trakt أو قم بترقية الحساب.</string>
 <string name="trakt_watchlist_load">تحميل قائمة متابعة Trakt</string>
 <string name="trakt_watchlist_remove">إزالة من قائمة متابعة Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">الأفلام في قائمة مراقبتك Trakt</string>

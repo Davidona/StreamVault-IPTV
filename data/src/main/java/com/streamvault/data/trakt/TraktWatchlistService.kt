@@ -144,6 +144,7 @@ class TraktWatchlistService @Inject constructor(
                             TraktWatchlistActionResult.Success
                         }
                         TraktWatchlistWriteResult.Disconnected -> actionFailure(TraktWatchlistFailure.DISCONNECTED)
+                        TraktWatchlistWriteResult.LimitReached -> actionFailure(TraktWatchlistFailure.LIMIT_REACHED)
                         TraktWatchlistWriteResult.Failed -> actionFailure(TraktWatchlistFailure.REQUEST_FAILED)
                     }
                 } catch (failure: Exception) {

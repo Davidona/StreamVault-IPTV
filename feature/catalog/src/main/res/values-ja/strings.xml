@@ -445,6 +445,7 @@
 <string name="trakt_watchlist_add">Trakt のウォッチリストに追加</string>
 <string name="trakt_watchlist_connect">設定で Trakt に接続</string>
 <string name="trakt_watchlist_failed">Trakt のウォッチリストを更新できませんでした。もう一度お試しください。</string>
+<string name="trakt_limit_reached">Traktアカウントが上限に達しました。Traktで項目を削除するか、アカウントをアップグレードしてください。</string>
 <string name="trakt_watchlist_load">Trakt のウォッチリストを読み込む</string>
 <string name="trakt_watchlist_remove">Trakt のウォッチリストから削除</string>
 <string name="dashboard_trakt_watchlist_movies">Trakt ウォッチリスト内の映画</string>

@@ -445,6 +445,7 @@
 <string name="trakt_watchlist_add">Thêm vào danh sách xem sau của Trakt</string>
 <string name="trakt_watchlist_connect">Kết nối Trakt trong Cài đặt</string>
 <string name="trakt_watchlist_failed">Không thể cập nhật danh sách Trakt. Hãy thử lại.</string>
+<string name="trakt_limit_reached">Tài khoản Trakt của bạn đã đạt giới hạn. Hãy xóa bớt mục trên Trakt hoặc nâng cấp tài khoản.</string>
 <string name="trakt_watchlist_load">Tải danh sách Trakt</string>
 <string name="trakt_watchlist_remove">Xóa khỏi danh sách Trakt</string>
 <string name="dashboard_trakt_watchlist_movies">Phim trong danh sách theo dõi Trakt của bạn</string>

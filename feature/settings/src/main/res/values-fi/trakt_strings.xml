@@ -65,6 +65,7 @@
     <string name="trakt_custom_lists_empty">Sinulla ei ole vielä omia luetteloita. Luo sellainen yllä.</string>
     <string name="trakt_custom_lists_connect_first">Liitä Trakt asetuksissa käyttääksesi luetteloitasi.</string>
     <string name="trakt_custom_lists_failed">Tätä Trakt-luetteloa ei voitu ladata tai päivittää. Yritä uudelleen.</string>
+    <string name="trakt_limit_reached">Trakt-tilisi raja on täynnä. Poista jotakin Traktissa tai päivitä tili.</string>
     <string name="trakt_custom_lists_incognito">Trakt-luettelot eivät ole käytettävissä, kun incognito-tila on käytössä.</string>
     <string name="trakt_custom_lists_too_large">Tämä luettelo on liian suuri ladattavaksi kokonaan StreamVault:ssa.</string>
     <string name="trakt_custom_list_remove_item">Poista</string>
