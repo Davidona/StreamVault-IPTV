@@ -193,6 +193,8 @@ data class PortableProviderPreferencesBackup(
     /** Provider-owned custom favorite group used as the Home start category. */
     val homeDefaultVirtualGroup: PortableVirtualGroupReference? = null,
     val homeDefaultCategorySpecified: Boolean = false,
+    /** Combined M3U category used as the Home start category; its synthetic ID is recomputed on restore. */
+    val homeDefaultCombinedCategoryName: String? = null,
     /** Per-movie and per-series VOD track selections, stored without local catalog ids. */
     val vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null,
     /** Sparse quality overrides identified by stable provider/content keys, never local row ids. */

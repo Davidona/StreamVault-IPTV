@@ -2947,6 +2947,7 @@ class BackupManagerImpl @Inject constructor(
         var homeDefaultVirtualCategoryId: Long? = null
         var homeDefaultVirtualGroup: PortableVirtualGroupReference? = null
         var homeDefaultCategorySpecified = false
+        var homeDefaultCombinedCategoryName: String? = null
         var vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null
         var playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null
         var combinedHiddenCategories: List<PortableCombinedHiddenCategoriesBackup>? = null
@@ -3093,6 +3094,14 @@ class BackupManagerImpl @Inject constructor(
                 "homeDefaultVirtualGroup" -> homeDefaultVirtualGroup =
                     readLegacyAwareValue(reader, PORTABLE_GROUP_REFERENCE_TYPE)
                 "homeDefaultCategorySpecified", "x" -> homeDefaultCategorySpecified = reader.nextBoolean()
+                "homeDefaultCombinedCategoryName" -> homeDefaultCombinedCategoryName = if (
+                    reader.peek() == JsonToken.NULL
+                ) {
+                    reader.nextNull()
+                    null
+                } else {
+                    reader.nextString()
+                }
                 "vodTrackPreferences" -> vodTrackPreferences = readLimitedArray(
                     reader,
                     PORTABLE_VOD_TRACK_PREFERENCE_TYPE,
@@ -3168,6 +3177,7 @@ class BackupManagerImpl @Inject constructor(
             homeDefaultVirtualCategoryId = homeDefaultVirtualCategoryId,
             homeDefaultVirtualGroup = homeDefaultVirtualGroup,
             homeDefaultCategorySpecified = homeDefaultCategorySpecified,
+            homeDefaultCombinedCategoryName = homeDefaultCombinedCategoryName,
             vodTrackPreferences = vodTrackPreferences,
             playbackQualityPreferences = playbackQualityPreferences,
             combinedHiddenCategories = combinedHiddenCategories
@@ -3975,19 +3985,32 @@ class BackupManagerImpl @Inject constructor(
         )
     }
 
-    private suspend fun findCombinedGuideDefaultCategoryName(
+    /** The combined category [categoryId] stands for, looked up in the active combined source first. */
+    private suspend fun findCombinedDefaultCategoryName(
         categoryId: Long,
         categoriesByProvider: Map<Long, List<com.streamvault.domain.model.Category>>,
         providers: List<Provider>
     ): String? {
         val source = (preferencesRepository.activeLiveSource ?: flowOf(null)).first()
-        val combinedSource = source as? ActiveLiveSource.CombinedM3uSource ?: return null
+        val activeProfileId = (source as? ActiveLiveSource.CombinedM3uSource)?.profileId
+        val otherProfileIds = (combinedM3uProfileDao?.getAll() ?: flowOf(emptyList())).first().map { it.id }
+        return (listOfNotNull(activeProfileId) + otherProfileIds).distinct().firstNotNullOfOrNull { profileId ->
+            findCombinedCategoryName(profileId, categoryId, categoriesByProvider, providers)
+        }
+    }
+
+    private suspend fun findCombinedCategoryName(
+        profileId: Long,
+        categoryId: Long,
+        categoriesByProvider: Map<Long, List<com.streamvault.domain.model.Category>>,
+        providers: List<Provider>
+    ): String? {
         val members = combinedM3uProfileMemberDao
-            ?.getForProfileSync(combinedSource.profileId)
+            ?.getForProfileSync(profileId)
             ?.filter { it.enabled }
             .orEmpty()
         // Mirrors Combined M3U category generation: split profiles name categories "<provider> > <category>".
-        val mergeLiveCategories = combinedM3uProfileDao?.getById(combinedSource.profileId)?.mergeLiveCategories ?: true
+        val mergeLiveCategories = combinedM3uProfileDao?.getById(profileId)?.mergeLiveCategories ?: true
         val providerNamesById = providers.associate { it.id to it.name }
         val named = members.flatMap { member ->
             categoriesByProvider[member.providerId].orEmpty()
@@ -4110,7 +4133,7 @@ class BackupManagerImpl @Inject constructor(
             ?.takeIf {
                 it != 0L && it !in PORTABLE_VIRTUAL_CATEGORY_IDS && guideDefaultVirtualGroup == null
             }
-            ?.let { categoryId -> findCombinedGuideDefaultCategoryName(categoryId, categoriesByProvider, providers) }
+            ?.let { categoryId -> findCombinedDefaultCategoryName(categoryId, categoriesByProvider, providers) }
         val guideDefaultCategory = guideId
             ?.takeIf {
                 it > 0L && guideDefaultVirtualCategoryId == null &&
@@ -4169,8 +4192,14 @@ class BackupManagerImpl @Inject constructor(
                     PortableVirtualGroupReference(provider, group.name, group.contentType, group.identityKey)
                 }
             }
+        val homeDefaultCombinedCategoryName = homeDefaultId
+            ?.takeIf { it < 0L && it !in PORTABLE_VIRTUAL_CATEGORY_IDS && homeDefaultVirtualGroup == null }
+            ?.let { categoryId -> findCombinedDefaultCategoryName(categoryId, categoriesByProvider, providers) }
         val homeDefaultCategory = homeDefaultId
-            ?.takeIf { it !in PORTABLE_VIRTUAL_CATEGORY_IDS && homeDefaultVirtualGroup == null }
+            ?.takeIf {
+                it !in PORTABLE_VIRTUAL_CATEGORY_IDS && homeDefaultVirtualGroup == null &&
+                    homeDefaultCombinedCategoryName == null
+            }
             ?.let { categoryId ->
                 val preferredProvider = activeProviderId?.let(categoriesByProvider::get)
                     ?.filter { it.id == categoryId }
@@ -4192,6 +4221,7 @@ class BackupManagerImpl @Inject constructor(
         val homeDefaultResolved = homeDefaultId == null ||
             homeDefaultVirtualCategoryId != null ||
             homeDefaultVirtualGroup != null ||
+            homeDefaultCombinedCategoryName != null ||
             homeDefaultCategory != null
         if (!homeDefaultResolved) {
             android.util.Log.w(
@@ -4504,6 +4534,7 @@ class BackupManagerImpl @Inject constructor(
             homeDefaultVirtualCategoryId = homeDefaultVirtualCategoryId,
             homeDefaultVirtualGroup = homeDefaultVirtualGroup,
             homeDefaultCategorySpecified = homeDefaultId != null && homeDefaultResolved,
+            homeDefaultCombinedCategoryName = homeDefaultCombinedCategoryName,
             vodTrackPreferences = vodTrackPreferences,
             playbackQualityPreferences = playbackQualityPreferences.takeIf { playbackQualityPreferenceDao != null },
             combinedHiddenCategories = combinedHiddenCategories
@@ -5535,6 +5566,11 @@ class BackupManagerImpl @Inject constructor(
                 val reference = portable.homeDefaultVirtualGroup!!
                 resolveVirtualGroupId(reference)?.let { preferencesRepository.setDefaultCategory(-it) }
                     ?: run { unresolved.add(reference.unresolvedLabel("Home default group")) }
+            }
+            portable.homeDefaultCombinedCategoryName != null -> {
+                preferencesRepository.setDefaultCategory(
+                    CombinedCategoryIdentity.idForName(portable.homeDefaultCombinedCategoryName!!)
+                )
             }
             portable.homeDefaultCategory != null -> {
                 val reference = portable.homeDefaultCategory!!

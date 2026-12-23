@@ -15,6 +15,7 @@ import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
@@ -67,7 +68,8 @@ class BackupCombinedSettingsRestoreTest {
         val categories: CategoryRepository = mock()
         whenever(categories.getCategories(18)).thenReturn(flowOf(listOf(
             Category(id = 5, name = "Action", type = ContentType.MOVIE),
-            Category(id = 6, name = "Drama", type = ContentType.MOVIE)
+            Category(id = 6, name = "Drama", type = ContentType.MOVIE),
+            Category(id = 8, name = "News", type = ContentType.LIVE)
         )))
         database.providerDao().insert(ProviderEntity(id = 18, name = provider.name, type = provider.type))
         profileId = database.combinedM3uProfileDao().insert(
@@ -103,6 +105,19 @@ class BackupCombinedSettingsRestoreTest {
 
         import(BackupConflictStrategy.REPLACE_EXISTING)
         assertThat(preferences.getHiddenCategoryIds(scopeId, ContentType.MOVIE).first()).containsExactly(action)
+        Unit
+    }
+
+    @Test
+    fun `the default category of a combined source comes back`() = runBlocking {
+        val news = CombinedCategoryIdentity.idForName("News")
+        preferences.setDefaultCategory(news)
+        export()
+        preferences.setDefaultCategory(7)
+
+        import(BackupConflictStrategy.KEEP_EXISTING)
+
+        assertThat(preferences.defaultCategoryId.first()).isEqualTo(news)
         Unit
     }
 
