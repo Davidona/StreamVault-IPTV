@@ -5,7 +5,12 @@
             <item quantity="other">%1$d דקות</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">ניתן להתעדכן (%1$d ימים)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">ניתן להתעדכן (יום %1$d)</item>
+        <item quantity="two">ניתן להתעדכן (%1$d ימים)</item>
+        <item quantity="many">ניתן להתעדכן (%1$d ימים)</item>
+        <item quantity="other">ניתן להתעדכן (%1$d ימים)</item>
+    </plurals>
     <string name="epg_no_info">אין מידע על EPG</string>
     <string name="epg_now_playing">עכשיו משחק</string>
     <string name="epg_title">מדריך טלוויזיה</string>

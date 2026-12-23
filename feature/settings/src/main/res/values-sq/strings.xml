@@ -454,9 +454,15 @@
     <string name="settings_backup_section_multiview">Paravendosjet e ekranit të ndarë</string>
     <string name="settings_backup_section_recordings">Programimet e regjistrimit</string>
     <string name="settings_backup_section_stremio_addons">Shtesa për Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d konflikte</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="other">%1$d konflikte</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Pa konflikte</string>
-    <string name="settings_backup_item_count">%1$d elemente</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="other">%1$d elemente</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kontrollet e kategorive</string>
     <string name="settings_provider_category_controls_subtitle">Kyç, shkyç, fshih dhe rikthe kategoritë e listës aktuale nga një vend i vetëm.</string>
     <string name="settings_provider_category_controls_search">Kërko kategoritë...</string>
@@ -477,7 +483,10 @@
     <string name="settings_category_protection_save_idle">Ruaj kyçjet</string>
     <string name="settings_category_protection_reset">Rivendos</string>
     <string name="settings_category_visibility_summary_title">Ndryshimet e dukshmërisë aplikohen menjëherë</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategori janë aktualisht të fshehura për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategori është aktualisht e fshehur për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</item>
+        <item quantity="other">%1$d kategori janë aktualisht të fshehura për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Kyçur</string>
     <string name="settings_category_status_unlocked">Shkyçur</string>
     <string name="settings_category_status_auto_locked">Autokyçur</string>
@@ -666,7 +675,10 @@
     <string name="settings_recording_space_label">Hapësirë e lirë</string>
     <string name="settings_recording_pattern_title">Modeli i emrit të skedarit</string>
     <string name="settings_recording_retention_title">Politika e mbajtjes</string>
-    <string name="settings_recording_retention_days">%1$d ditë</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ditë</item>
+        <item quantity="other">%1$d ditë</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Mbaji derisa të fshihen</string>
     <string name="settings_recording_concurrency_title">Numri maksimal i regjistrimeve të njëkohshme</string>
     <string name="settings_recording_padding_before">Fillim më herët</string>
@@ -703,7 +715,6 @@
     <string name="settings_recording_output_label">Dalja</string>
     <string name="settings_recording_failure_label">Dështimi</string>
     <string name="settings_recording_retry_count_label">Riprova</string>
-    <string name="settings_recording_item_count">%1$d artikuj</string>
     <string name="settings_recording_empty_title">Nuk ka regjistrime aktive</string>
     <string name="settings_recording_empty_subtitle">Nis një regjistrim manual nga luajtja drejtpërdrejt ose planifiko një nga luajtësi.</string>
     <string name="settings_recording_pattern_hint">Përdor token si ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -813,9 +824,15 @@
     <string name="settings_opensubtitles_sign_out">Dil</string>
     <string name="settings_opensubtitles_sign_out_title">Të dalësh nga OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Kredencialet e ruajtura të OpenSubtitles do të hiqen nga kjo pajisje.</string>
-    <string name="settings_opensubtitles_remaining">%1$d shkarkime të mbetura sot</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d shkarkim i mbetur sot</item>
+        <item quantity="other">%1$d shkarkime të mbetura sot</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 shkarkim i mbetur sot</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d shkarkime në ditë</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d shkarkim në ditë</item>
+        <item quantity="other">%1$d shkarkime në ditë</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Kuota ditore menaxhohet nga OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Duke dalë…</string>
     <string name="settings_title">Cilësimet</string>
@@ -942,7 +959,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plani: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Kërkesa të mbetura: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Kërkesa të mbetura: %1$d</item>
+        <item quantity="other">Kërkesa të mbetura: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Çelësi API premium</string>
     <string name="settings_sports_provider_secret">Çelës API, token ose fjalëkalim</string>
     <string name="settings_sports_provider_keep_credentials">Lëreni bosh për të ruajtur kredencialet e ruajtura.</string>
@@ -1026,7 +1046,10 @@
     <string name="webhook_realtime">Në kohë reale (skadimi 30 sekonda)</string>
     <string name="webhook_history">Historiku (dritar riprovimi 24-orësh)</string>
     <string name="webhook_interval">Intervali i progresit</string>
-    <string name="webhook_seconds">%1$d sekonda</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekondë</item>
+        <item quantity="other">%1$d sekonda</item>
+    </plurals>
     <string name="webhook_threshold">Pragu i pozicionit të shikuar</string>
     <string name="webhook_movies">Filmat</string>
     <string name="webhook_episodes">Episodet</string>

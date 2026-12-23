@@ -90,8 +90,16 @@
     <string name="settings_epg_matches_provider">%1$d de la furnizor</string>
     <string name="settings_epg_matches_manual">%1$d manual</string>
     <string name="settings_epg_matches_unresolved">%1$d fără EPG</string>
-    <string name="settings_epg_matches_weak">%1$d meciuri slabe</string>
-    <string name="settings_epg_matches_review">%1$d trebuie revizuit</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d potrivire slabă</item>
+        <item quantity="few">%1$d potriviri slabe</item>
+        <item quantity="other">%1$d de potriviri slabe</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d trebuie revizuit</item>
+        <item quantity="few">%1$d trebuie revizuite</item>
+        <item quantity="other">%1$d trebuie revizuite</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nu au fost atribuite surse EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritate %2$d</string>
     <string name="settings_epg_remove_assignment">Eliminați</string>
@@ -137,7 +145,11 @@
     <string name="settings_combined_include_series_title">Includeți serialele</string>
     <string name="settings_combined_include_series_on">Seriale afișează serialele tuturor furnizorilor din această sursă.</string>
     <string name="settings_combined_include_series_off">Seriale afișează doar serialele primului furnizor.</string>
-    <string name="settings_recording_items_count">%1$d a înregistrărilor %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d din %2$d înregistrare</item>
+        <item quantity="few">%1$d din %2$d înregistrări</item>
+        <item quantity="other">%1$d din %2$d de înregistrări</item>
+    </plurals>
     <string name="settings_recording_filter_all">Toate</string>
     <string name="settings_recording_search_hint">Căutați înregistrări</string>
     <string name="settings_recording_play">Redă</string>

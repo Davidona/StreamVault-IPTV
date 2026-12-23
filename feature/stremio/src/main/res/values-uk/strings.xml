@@ -82,7 +82,12 @@
     <string name="stremio_item_season_number">Сезон %1$d</string>
     <string name="stremio_item_change_episode">Змінити епізод</string>
     <string name="stremio_item_sources_loading">Перевірка джерел…</string>
-    <string name="stremio_item_sources_remaining">Перевірка джерел · залишилося провайдерів: %1$d</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="few">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="many">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="other">Перевірка джерел · залишилося провайдерів: %1$d</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Жодне увімкнене доповнення не підтримує джерела для цього ідентифікатора елемента.</string>
     <string name="stremio_item_no_streams">Джерел не знайдено.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

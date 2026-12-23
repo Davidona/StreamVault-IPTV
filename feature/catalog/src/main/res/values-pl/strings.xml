@@ -69,7 +69,12 @@
   <string name="continue_watching_time_left_hm">Zostało %1$d godz. %2$d min</string>
   <string name="continue_watching_time_left_m">Zostało %1$d min</string>
   <string name="continue_watching_title">Kontynuuj oglądanie</string>
-  <string name="dashboard_channels_format">%1$d kanałów</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanał</item>
+      <item quantity="few">%1$d kanały</item>
+      <item quantity="many">%1$d kanałów</item>
+      <item quantity="other">%1$d kanałów</item>
+  </plurals>
   <string name="dashboard_continue_watching">Kontynuuj oglądanie</string>
   <string name="dashboard_continue_watching_movies">Kontynuuj oglądanie filmów</string>
   <string name="dashboard_continue_watching_series">Kontynuuj oglądanie seriali</string>
@@ -86,7 +91,12 @@
   <string name="dashboard_open_live_tv">Otwórz TV na żywo</string>
   <string name="dashboard_open_movies">Otwórz filmy</string>
   <string name="dashboard_open_series">Seria otwarta</string>
-  <string name="dashboard_pinned_channels_format">Przypięte · %1$d kanałów</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Przypięte · %1$d kanał</item>
+      <item quantity="few">Przypięte · %1$d kanały</item>
+      <item quantity="many">Przypięte · %1$d kanałów</item>
+      <item quantity="other">Przypięte · %1$d kanałów</item>
+  </plurals>
   <string name="dashboard_provider_connections">Połączenia</string>
   <string name="dashboard_provider_expires_at">Wygasa %1$s</string>
   <string name="dashboard_provider_health_title">Zdrowie dostawcy</string>
@@ -206,7 +216,13 @@
   <string name="favorites_move_down">Przenieś później</string>
   <string name="favorites_move_up">Przenieś wcześniej</string>
   <string name="favorites_no_favorites">Zapisana biblioteka jest pusta</string>
-  <string name="favorites_overview_subtitle">%1$d zapisał elementy w %2$d grupach niestandardowych.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">w %1$d grupie niestandardowej.</item>
+      <item quantity="few">w %1$d grupach niestandardowych.</item>
+      <item quantity="many">w %1$d grupach niestandardowych.</item>
+      <item quantity="other">w %1$d grupach niestandardowych.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Zapisany przegląd biblioteki</string>
   <string name="favorites_pinned_home">Przypięto %1$s do ekranu głównego.</string>
   <string name="favorites_recent_live_subtitle">Wróć jednym kliknięciem do ostatnio oglądanych kanałów na żywo.</string>
@@ -216,7 +232,6 @@
   <string name="favorites_removed_home_priority">Usunięto %1$s z priorytetu Home.</string>
   <string name="favorites_reorder_mode">Tryb zmiany kolejności</string>
   <string name="favorites_reordering">Zmiana kolejności</string>
-  <string name="favorites_saved_items_format">%1$d zapisane elementy</string>
   <string name="favorites_sort_default">Instrukcja</string>
   <string name="favorites_sort_default_hint">Użyj zapisanego porządku i kolejności grup</string>
   <string name="favorites_sort_recent">Najnowsze</string>
@@ -247,7 +262,12 @@
   <string name="library_browse_all">Przeglądaj wszystko</string>
   <string name="library_filter_empty">Brak elementów pasujących do tego filtra.</string>
   <string name="library_filter_title">Filtruj bibliotekę</string>
-  <string name="library_full_browse_subtitle">Dostępne tytuły: %1$d</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">Dostępne tytuły: %1$d</item>
+      <item quantity="few">Dostępne tytuły: %1$d</item>
+      <item quantity="many">Dostępne tytuły: %1$d</item>
+      <item quantity="other">Dostępne tytuły: %1$d</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Przeglądaj pełną bibliotekę filmów</string>
   <string name="library_full_browse_title_series">Przeglądaj pełną bibliotekę serii</string>
   <string name="library_full_browse_category_movies">Wszystkie filmy</string>
@@ -258,7 +278,12 @@
   <string name="library_lens_fresh_series">Niedawno zaktualizowany</string>
   <string name="library_lens_top_rated">Najwyżej oceniane</string>
   <string name="library_load_more">Załaduj więcej (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elementów w tym zapisanym widoku</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d element w tym zapisanym widoku</item>
+      <item quantity="few">%1$d elementy w tym zapisanym widoku</item>
+      <item quantity="many">%1$d elementów w tym zapisanym widoku</item>
+      <item quantity="other">%1$d elementów w tym zapisanym widoku</item>
+  </plurals>
   <string name="library_saved_active_title">Zapisana grupa</string>
   <string name="library_saved_manage_action">Zarządzaj</string>
   <string name="library_saved_manage_hint">Przytrzymaj zapisaną grupę, aby wyświetlić opcje</string>
@@ -307,8 +332,12 @@
   <string name="player_resume">Wznów</string>
   <string name="saved_group_delete_empty">Usuń pustą grupę</string>
   <string name="saved_group_demote_home">Usuń z domu</string>
-  <string name="saved_group_manage_count">%1$d elementów</string>
-  <string name="saved_group_manage_promoted">Przypięte do strony głównej • %1$d elementów</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Przypięte do strony głównej • %1$d element</item>
+      <item quantity="few">Przypięte do strony głównej • %1$d elementy</item>
+      <item quantity="many">Przypięte do strony głównej • %1$d elementów</item>
+      <item quantity="other">Przypięte do strony głównej • %1$d elementów</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Otwórz grupę lub przytrzymaj, aby wykonać akcje scalania, usuwania, zmiany kolejności i priorytetu na stronie głównej.</string>
   <string name="saved_group_manage_title">Zarządzaj grupami niestandardowymi</string>
   <string name="saved_group_merge">Połącz się z inną grupą</string>
@@ -410,7 +439,6 @@
   <string name="vod_classic_continue_watching">Kontynuuj oglądanie</string>
   <string name="vod_classic_empty_category">W tej sekcji nie znaleziono tytułów.</string>
   <string name="vod_classic_recently_added">Ostatnio dodane</string>
-  <string name="vod_classic_results_count">%1$d pozycji</string>
   <string name="vod_external_ratings_heading">Oceny</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

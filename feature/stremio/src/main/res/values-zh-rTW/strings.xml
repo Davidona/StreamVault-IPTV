@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">第 %1$d 季</string>
     <string name="stremio_item_change_episode">變更集數</string>
     <string name="stremio_item_sources_loading">正在檢查來源…</string>
-    <string name="stremio_item_sources_remaining">正在檢查來源 · 剩餘 %1$d 個供應商</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">正在檢查來源 · 剩餘 %1$d 個供應商</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">沒有已啟用的擴充套件支援此項目 ID 的串流。</string>
     <string name="stremio_item_no_streams">找不到任何串流。</string>
     <string name="stremio_item_stream_failed">%1$s：%2$s</string>

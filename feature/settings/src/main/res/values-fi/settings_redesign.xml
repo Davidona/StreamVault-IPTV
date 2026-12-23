@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d toimittajalta</string>
     <string name="settings_epg_matches_manual">%1$d manuaali</string>
     <string name="settings_epg_matches_unresolved">%1$d ilman EPG:tä</string>
-    <string name="settings_epg_matches_weak">%1$d heikot ottelut</string>
-    <string name="settings_epg_matches_review">%1$d tarvitsee tarkistuksen</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d heikko ottelu</item>
+        <item quantity="other">%1$d heikot ottelut</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d tarvitsee tarkistuksen</item>
+        <item quantity="other">%1$d tarvitsee tarkistusta</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">EPG-lähteitä ei ole määritetty</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioriteetti %2$d</string>
     <string name="settings_epg_remove_assignment">Poista</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Sisällytä sarjat</string>
     <string name="settings_combined_include_series_on">Sarjat-osio näyttää kaikkien tämän lähteen palveluntarjoajien sarjat.</string>
     <string name="settings_combined_include_series_off">Sarjat-osio näyttää vain ensimmäisen palveluntarjoajan sarjat.</string>
-    <string name="settings_recording_items_count">%1$d/%2$d-tallenteet</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d/%2$d tallenne</item>
+        <item quantity="other">%1$d/%2$d tallennetta</item>
+    </plurals>
     <string name="settings_recording_filter_all">Kaikki</string>
     <string name="settings_recording_search_hint">Hae tallenteita</string>
     <string name="settings_recording_play">Toista</string>

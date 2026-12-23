@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">%1$d시간 %2$d분 남음</string>
   <string name="continue_watching_time_left_m">%1$d분 남음</string>
   <string name="continue_watching_title">이어보기</string>
-  <string name="dashboard_channels_format">%1$d개 채널</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$d개 채널</item>
+  </plurals>
   <string name="dashboard_continue_watching">시청 계속하기</string>
   <string name="dashboard_continue_watching_movies">영화 이어보기</string>
   <string name="dashboard_continue_watching_series">시리즈 이어보기</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">라이브 TV 열기</string>
   <string name="dashboard_open_movies">영화 열기</string>
   <string name="dashboard_open_series">시리즈 열기</string>
-  <string name="dashboard_pinned_channels_format">고정됨 · %1$d개 채널</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">고정됨 · %1$d개 채널</item>
+  </plurals>
   <string name="dashboard_provider_connections">연결</string>
   <string name="dashboard_provider_expires_at">%1$s에 만료</string>
   <string name="dashboard_provider_health_title">공급자 상태</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">뒤로 이동</string>
   <string name="favorites_move_up">앞으로 이동</string>
   <string name="favorites_no_favorites">저장된 라이브러리가 비어 있습니다</string>
-  <string name="favorites_overview_subtitle">%1$d개의 저장 항목이 %2$d개의 사용자 그룹에 있습니다.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">%1$d개의 사용자 지정 그룹에</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%2$s %1$s</string>
   <string name="favorites_overview_title">저장된 라이브러리 개요</string>
   <string name="favorites_pinned_home">%1$s을(를) 홈에 고정했습니다.</string>
   <string name="favorites_recent_live_subtitle">최근 시청한 라이브 채널로 한 번에 돌아가세요.</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">%1$s을(를) 홈 우선순위에서 제거했습니다.</string>
   <string name="favorites_reorder_mode">순서 변경 모드</string>
   <string name="favorites_reordering">순서 변경 중</string>
-  <string name="favorites_saved_items_format">저장된 항목 %1$d개</string>
   <string name="favorites_sort_default">수동</string>
   <string name="favorites_sort_default_hint">저장 및 그룹 순서를 사용</string>
   <string name="favorites_sort_recent">최근</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">모두 둘러보기</string>
   <string name="library_filter_empty">이 필터와 일치하는 항목이 없습니다.</string>
   <string name="library_filter_title">라이브러리 필터</string>
-  <string name="library_full_browse_subtitle">이용 가능한 제목 %1$d개</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">이용 가능한 제목 %1$d개</item>
+  </plurals>
   <string name="library_full_browse_title_movies">전체 영화 라이브러리 탐색</string>
   <string name="library_full_browse_title_series">전체 시리즈 라이브러리 둘러보기</string>
   <string name="library_full_browse_category_movies">모든 영화</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">최근 업데이트</string>
   <string name="library_lens_top_rated">평점 높은 순</string>
   <string name="library_load_more">더 불러오기 (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">이 저장된 보기의 항목 %1$d개</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">이 저장된 보기의 항목 %1$d개</item>
+  </plurals>
   <string name="library_saved_active_title">저장된 그룹</string>
   <string name="library_saved_manage_action">관리</string>
   <string name="library_saved_manage_hint">저장된 그룹을 길게 눌러 옵션 보기</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">이어보기</string>
   <string name="saved_group_delete_empty">빈 그룹 삭제</string>
   <string name="saved_group_demote_home">홈에서 제거</string>
-  <string name="saved_group_manage_count">%1$d개 항목</string>
-  <string name="saved_group_manage_promoted">홈에 고정됨 • %1$d개 항목</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">홈에 고정됨 • %1$d개 항목</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">그룹을 열거나 길게 눌러 병합, 삭제, 순서 변경, 홈 우선순위 작업을 할 수 있습니다.</string>
   <string name="saved_group_manage_title">사용자 지정 그룹 관리</string>
   <string name="saved_group_merge">다른 그룹에 병합</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">이어보기</string>
   <string name="vod_classic_empty_category">이 섹션에서 제목을 찾을 수 없습니다.</string>
   <string name="vod_classic_recently_added">최근 추가됨</string>
-  <string name="vod_classic_results_count">%1$d개 항목</string>
   <string name="vod_external_ratings_heading">평점</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">메타크리틱</string>

@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">シーズン %1$d</string>
     <string name="stremio_item_change_episode">エピソードを変更</string>
     <string name="stremio_item_sources_loading">再生ソースを確認しています…</string>
-    <string name="stremio_item_sources_remaining">再生ソースを確認中 · 残り%1$dプロバイダー</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">再生ソースを確認中 · 残り%1$dプロバイダー</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">この項目IDのストリームに対応する有効なアドオンがありません。</string>
     <string name="stremio_item_no_streams">ストリームが見つかりませんでした。</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

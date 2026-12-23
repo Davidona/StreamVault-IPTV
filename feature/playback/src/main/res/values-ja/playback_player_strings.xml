@@ -4,7 +4,9 @@
             <item quantity="other">%1$d 分</item>
         </plurals>
     <string name="channel_number_name_format">%1$d。 %2$s</string>
-    <string name="epg_catchup_available">キャッチアップ利用可（%1$d日）</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">キャッチアップ利用可（%1$d日）</item>
+    </plurals>
     <string name="epg_no_info">EPG情報なし</string>
     <string name="epg_now_playing">現在放送中</string>
     <string name="epg_title">テレビガイド</string>

@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Remplacer la séquence manuelle enregistrée par la séquence du fournisseur ?</string>
     <string name="live_order_jump_to_position">Aller à cette position</string>
     <string name="home_recent_ordering_hint">Les chaînes sont classées selon leur dernière heure de visionnage, la plus récente en premier. Regarder une chaîne la place en haut de la liste.</string>
-    <string name="live_channel_count">%1$d chaînes</string>
     <string name="live_parental_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
     <string name="live_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
     <string name="epg_updated_just_now">Mis à jour à l’instant</string>

@@ -89,8 +89,12 @@
     <string name="settings_epg_matches_provider">%1$d từ nhà cung cấp</string>
     <string name="settings_epg_matches_manual">Hướng dẫn sử dụng %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d không có EPG</string>
-    <string name="settings_epg_matches_weak">Trận đấu yếu của %1$d</string>
-    <string name="settings_epg_matches_review">%1$d cần xem xét lại</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">Trận đấu yếu của %1$d</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">%1$d cần xem xét lại</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Không có nguồn EPG nào được chỉ định</string>
     <string name="settings_epg_assignment_priority">%1$s · Ưu tiên %2$d</string>
     <string name="settings_epg_remove_assignment">Xóa</string>
@@ -136,7 +140,9 @@
     <string name="settings_combined_include_series_title">Bao gồm Phim bộ</string>
     <string name="settings_combined_include_series_on">Phim bộ hiển thị phim bộ của mọi nhà cung cấp trong nguồn này.</string>
     <string name="settings_combined_include_series_off">Phim bộ chỉ hiển thị phim bộ của nhà cung cấp đầu tiên.</string>
-    <string name="settings_recording_items_count">%1$d của bản ghi %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d của bản ghi %2$d</item>
+    </plurals>
     <string name="settings_recording_filter_all">Tất cả</string>
     <string name="settings_recording_search_hint">Tìm kiếm bản ghi</string>
     <string name="settings_recording_play">Phát</string>

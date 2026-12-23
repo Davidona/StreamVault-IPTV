@@ -412,9 +412,17 @@
     <string name="settings_backup_section_multiview">Presetări pentru ecran împărțit</string>
     <string name="settings_backup_section_recordings">Programe de înregistrare</string>
     <string name="settings_backup_section_stremio_addons">Suplimente Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflicte</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="few">%1$d conflicte</item>
+        <item quantity="other">%1$d de conflicte</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Fără conflicte</string>
-    <string name="settings_backup_item_count">%1$d articole</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d articol</item>
+        <item quantity="few">%1$d articole</item>
+        <item quantity="other">%1$d de articole</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Controale categorii</string>
     <string name="settings_provider_category_controls_subtitle">Blochează, deblochează, ascunde și restaurează categoriile pentru playlistul curent dintr-un singur loc.</string>
     <string name="settings_provider_category_controls_search">Caută categorii...</string>
@@ -435,7 +443,11 @@
     <string name="settings_category_protection_save_idle">Salvează blocările</string>
     <string name="settings_category_protection_reset">Resetează</string>
     <string name="settings_category_visibility_summary_title">Modificările de vizibilitate se aplică imediat</string>
-    <string name="settings_category_visibility_summary_body">%1$d categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d categorie este ascunsă acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+        <item quantity="few">%1$d categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+        <item quantity="other">%1$d de categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Blocat</string>
     <string name="settings_category_status_unlocked">Deblocat</string>
     <string name="settings_category_status_auto_locked">Blocat automat</string>
@@ -590,7 +602,11 @@
     <string name="settings_recording_space_label">Spațiu liber</string>
     <string name="settings_recording_pattern_title">Model nume fișier</string>
     <string name="settings_recording_retention_title">Politica de păstrare</string>
-    <string name="settings_recording_retention_days">%1$d zile</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d zi</item>
+        <item quantity="few">%1$d zile</item>
+        <item quantity="other">%1$d de zile</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Păstrează până la ștergere</string>
     <string name="settings_recording_concurrency_title">Număr maxim de înregistrări simultane</string>
     <string name="settings_recording_padding_before">Începe Devreme</string>
@@ -626,7 +642,6 @@
     <string name="settings_recording_output_label">Ieșire</string>
     <string name="settings_recording_failure_label">Eșec</string>
     <string name="settings_recording_retry_count_label">Reîncercări</string>
-    <string name="settings_recording_item_count">%1$d elemente</string>
     <string name="settings_recording_empty_title">Nu există înregistrări active</string>
     <string name="settings_recording_empty_subtitle">Pornește o înregistrare manuală din redarea live sau programează una din player.</string>
     <string name="settings_recording_pattern_hint">Folosește tokenuri precum ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -850,9 +865,17 @@
     <string name="settings_opensubtitles_sign_out">Deconectați-vă</string>
     <string name="settings_opensubtitles_sign_out_title">Vă deconectați de la OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Datele de autentificare OpenSubtitles salvate vor fi eliminate de pe acest dispozitiv.</string>
-    <string name="settings_opensubtitles_remaining">Au rămas %1$d descărcări astăzi</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">A rămas %1$d descărcare astăzi</item>
+        <item quantity="few">Au rămas %1$d descărcări astăzi</item>
+        <item quantity="other">Au rămas %1$d de descărcări astăzi</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">A rămas 1 descărcare astăzi</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d descărcări pe zi</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d descărcare pe zi</item>
+        <item quantity="few">%1$d descărcări pe zi</item>
+        <item quantity="other">%1$d de descărcări pe zi</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Limita zilnică este gestionată de OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Se deconectează…</string>
     <string name="settings_recording_smb_title">Folder SMB pentru înregistrări</string>
@@ -947,7 +970,11 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Nivelul planului: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Solicitări rămase: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Solicitări rămase: %1$d</item>
+        <item quantity="few">Solicitări rămase: %1$d</item>
+        <item quantity="other">Solicitări rămase: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Cheie API premium</string>
     <string name="settings_sports_provider_secret">Cheie API, token sau parolă</string>
     <string name="settings_sports_provider_keep_credentials">Lasă necompletat pentru a păstra datele de autentificare salvate.</string>
@@ -1031,7 +1058,11 @@
     <string name="webhook_realtime">Timp real (expirare de 30 de secunde)</string>
     <string name="webhook_history">Istoric (fereastră de reîncercare de 24 de ore)</string>
     <string name="webhook_interval">Interval de progres</string>
-    <string name="webhook_seconds">%1$d secunde</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d secundă</item>
+        <item quantity="few">%1$d secunde</item>
+        <item quantity="other">%1$d de secunde</item>
+    </plurals>
     <string name="webhook_threshold">Pragul de poziție urmărită</string>
     <string name="webhook_movies">Filme</string>
     <string name="webhook_episodes">Episoade</string>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseColors
@@ -57,7 +58,7 @@ public fun RecordingBrowserSidebarControls(
                 color = Primary
             )
             Text(
-                text = stringResource(R.string.settings_recording_items_count, filteredCount, totalCount),
+                text = pluralStringResource(R.plurals.settings_recording_items_count, totalCount, filteredCount, totalCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )

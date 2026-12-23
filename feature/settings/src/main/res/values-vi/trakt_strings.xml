@@ -57,7 +57,9 @@
     <string name="trakt_custom_lists_private_note">Danh sách mới ở chế độ riêng tư trên Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Làm mới để tải danh sách của bạn.</string>
     <string name="trakt_custom_lists_no_items">Danh sách này không có mục phim, chương trình, phần hoặc tập được hỗ trợ.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · Vật phẩm %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · Vật phẩm %2$d · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Đang tải thông tin danh sách…</string>
     <string name="trakt_custom_lists_empty">Bạn chưa có danh sách tùy chỉnh nào. Tạo một cái ở trên.</string>
     <string name="trakt_custom_lists_connect_first">Kết nối Trakt trong Cài đặt để sử dụng danh sách của bạn.</string>

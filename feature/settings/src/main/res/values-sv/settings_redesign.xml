@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d från leverantören</string>
     <string name="settings_epg_matches_manual">%1$d manuella</string>
     <string name="settings_epg_matches_unresolved">%1$d utan EPG</string>
-    <string name="settings_epg_matches_weak">%1$d svaga matcher</string>
-    <string name="settings_epg_matches_review">%1$d behöver ses över</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d svag match</item>
+        <item quantity="other">%1$d svaga matcher</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d behöver ses över</item>
+        <item quantity="other">%1$d behöver ses över</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Inga EPG-källor tilldelade</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritet %2$d</string>
     <string name="settings_epg_remove_assignment">Ta bort</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Ta med serier</string>
     <string name="settings_combined_include_series_on">Serier visar alla leverantörers serier i den här källan.</string>
     <string name="settings_combined_include_series_off">Serier visar bara den första leverantörens serier.</string>
-    <string name="settings_recording_items_count">%1$d av %2$d-inspelningar</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d av %2$d inspelning</item>
+        <item quantity="other">%1$d av %2$d inspelningar</item>
+    </plurals>
     <string name="settings_recording_filter_all">Alla</string>
     <string name="settings_recording_search_hint">Sök inspelningar</string>
     <string name="settings_recording_play">Spela</string>

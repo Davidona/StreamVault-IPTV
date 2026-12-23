@@ -454,9 +454,15 @@
     <string name="settings_backup_section_multiview">Пресети за поделен екран</string>
     <string name="settings_backup_section_recordings">Распореди за снимање</string>
     <string name="settings_backup_section_stremio_addons">Додатоци за Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d конфликти</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d конфликт</item>
+        <item quantity="other">%1$d конфликти</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Нема конфликти</string>
-    <string name="settings_backup_item_count">%1$d ставки</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d ставка</item>
+        <item quantity="other">%1$d ставки</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Контроли за категории</string>
     <string name="settings_provider_category_controls_subtitle">Заклучувајте, отклучувајте, кријте и враќајте категории за тековната плејлиста од едно место.</string>
     <string name="settings_provider_category_controls_search">Пребарај категории...</string>
@@ -477,7 +483,10 @@
     <string name="settings_category_protection_save_idle">Зачувај заклучувања</string>
     <string name="settings_category_protection_reset">Ресетирај</string>
     <string name="settings_category_visibility_summary_title">Промените на видливоста се применуваат веднаш</string>
-    <string name="settings_category_visibility_summary_body">Моментално %1$d категории се скриени за оваа плејлиста. Криењето и враќањето не бараат PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Моментално %1$d категорија е скриена за оваа плејлиста. Криењето и враќањето не бараат PIN.</item>
+        <item quantity="other">Моментално %1$d категории се скриени за оваа плејлиста. Криењето и враќањето не бараат PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Заклучено</string>
     <string name="settings_category_status_unlocked">Отклучено</string>
     <string name="settings_category_status_auto_locked">Автоматски заклучено</string>
@@ -666,7 +675,10 @@
     <string name="settings_recording_space_label">Слободен простор</string>
     <string name="settings_recording_pattern_title">Шаблон за име на датотека</string>
     <string name="settings_recording_retention_title">Политика за задржување</string>
-    <string name="settings_recording_retention_days">%1$d дена</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ден</item>
+        <item quantity="other">%1$d дена</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Чувај додека не се избрише</string>
     <string name="settings_recording_concurrency_title">Макс. истовремени снимања</string>
     <string name="settings_recording_padding_before">Започни порано</string>
@@ -703,7 +715,6 @@
     <string name="settings_recording_output_label">Излез</string>
     <string name="settings_recording_failure_label">Неуспех</string>
     <string name="settings_recording_retry_count_label">Обиди</string>
-    <string name="settings_recording_item_count">%1$d ставки</string>
     <string name="settings_recording_empty_title">Нема активни снимања</string>
     <string name="settings_recording_empty_subtitle">Започнете рачно снимање од репродукцијата во живо или закажете снимање од плеерот.</string>
     <string name="settings_recording_pattern_hint">Користете токени како ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -813,9 +824,15 @@
     <string name="settings_opensubtitles_sign_out">Одјави се</string>
     <string name="settings_opensubtitles_sign_out_title">Да се одјавите од OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Зачуваните податоци за најава на OpenSubtitles ќе бидат отстранети од овој уред.</string>
-    <string name="settings_opensubtitles_remaining">Уште %1$d преземања денес</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Уште %1$d преземање денес</item>
+        <item quantity="other">Уште %1$d преземања денес</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Уште 1 преземање денес</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d преземања дневно</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d преземање дневно</item>
+        <item quantity="other">%1$d преземања дневно</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Дневната дозвола ја управува OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Се одјавува…</string>
     <string name="settings_title">Поставки</string>
@@ -942,7 +959,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">План: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Преостанати барања: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Преостанати барања: %1$d</item>
+        <item quantity="other">Преостанати барања: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Премиум API клуч</string>
     <string name="settings_sports_provider_secret">API-клуч, токен или лозинка</string>
     <string name="settings_sports_provider_keep_credentials">Оставете празно за да ги задржите зачуваните податоци за најава.</string>
@@ -1026,7 +1046,10 @@
     <string name="webhook_realtime">Во реално време (истекување од 30 секунди)</string>
     <string name="webhook_history">Историја (24-часовен прозорец за повторен обид)</string>
     <string name="webhook_interval">Интервал на напредок</string>
-    <string name="webhook_seconds">%1$d секунди</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="other">%1$d секунди</item>
+    </plurals>
     <string name="webhook_threshold">Праг на гледана позиција</string>
     <string name="webhook_movies">Филмови</string>
     <string name="webhook_episodes">Епизоди</string>

@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Sezoni %1$d</string>
     <string name="stremio_item_change_episode">Ndrysho episodin</string>
     <string name="stremio_item_sources_loading">Po kontrollohen burimet…</string>
-    <string name="stremio_item_sources_remaining">Po kontrollohen burimet · %1$d ofrues të mbetur</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Po kontrollohen burimet · %1$d ofrues i mbetur</item>
+        <item quantity="other">Po kontrollohen burimet · %1$d ofrues të mbetur</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Asnjë shtesë e aktivizuar nuk mbështet transmetime për këtë ID elementi.</string>
     <string name="stremio_item_no_streams">Nuk u gjet asnjë transmetim.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

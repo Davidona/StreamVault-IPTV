@@ -57,7 +57,9 @@
     <string name="trakt_custom_lists_private_note">새로운 목록은 Trakt에서 비공개입니다.</string>
     <string name="trakt_custom_lists_not_loaded">목록을 로드하려면 새로고침하세요.</string>
     <string name="trakt_custom_lists_no_items">이 목록에는 지원되는 영화, 프로그램, 시즌 또는 에피소드 항목이 없습니다.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d 항목 · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · %2$d 항목 · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">목록 정보 로드 중...</string>
     <string name="trakt_custom_lists_empty">아직 맞춤 목록이 없습니다. 위에서 하나를 만듭니다.</string>
     <string name="trakt_custom_lists_connect_first">목록을 사용하려면 설정에서 Trakt를 연결하세요.</string>

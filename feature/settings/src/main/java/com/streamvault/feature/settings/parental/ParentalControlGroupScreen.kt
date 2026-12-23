@@ -1,6 +1,7 @@
 package com.streamvault.feature.settings.parental
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.feature.settings.presentation.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -606,7 +607,7 @@ private fun VisibilitySummaryCard(
 ) {
     CategorySummaryPanel(
         title = stringResource(R.string.settings_category_visibility_summary_title),
-        body = stringResource(R.string.settings_category_visibility_summary_body, hiddenCount),
+        body = pluralStringResource(R.plurals.settings_category_visibility_summary_body, hiddenCount, hiddenCount),
         actions = {
             SettingsActionButton(label = stringResource(R.string.settings_hide_all_categories),
                 enabled = visibleCount > 0, emphasized = true, onClick = onHideAll)

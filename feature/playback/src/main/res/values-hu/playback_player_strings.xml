@@ -4,7 +4,10 @@
             <item quantity="other">%1$d perc</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Visszanézés elérhető (%1$d nap)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Visszanézés elérhető (%1$d nap)</item>
+        <item quantity="other">Visszanézés elérhető (%1$d nap)</item>
+    </plurals>
     <string name="epg_no_info">Nincs EPG-információ</string>
     <string name="epg_now_playing">Most játszik</string>
     <string name="epg_title">TV-útmutató</string>

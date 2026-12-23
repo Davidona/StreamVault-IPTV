@@ -57,7 +57,14 @@
     <string name="trakt_custom_lists_private_note">القوائم الجديدة خاصة على Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">قم بالتحديث لتحميل قوائمك.</string>
     <string name="trakt_custom_lists_no_items">لا تحتوي هذه القائمة على عناصر أفلام أو عروض أو مواسم أو حلقات مدعومة.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · عناصر %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="zero">%1$s · %2$d عنصرًا · %3$s</item>
+        <item quantity="one">%1$s · عنصر %2$d · %3$s</item>
+        <item quantity="two">%1$s · عنصران %2$d · %3$s</item>
+        <item quantity="few">%1$s · %2$d عناصر · %3$s</item>
+        <item quantity="many">%1$s · %2$d عنصرًا · %3$s</item>
+        <item quantity="other">%1$s · %2$d عنصرًا · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">جارٍ تحميل معلومات القائمة...</string>
     <string name="trakt_custom_lists_empty">ليس لديك قوائم مخصصة حتى الآن. إنشاء واحد أعلاه.</string>
     <string name="trakt_custom_lists_connect_first">قم بتوصيل Trakt في الإعدادات لاستخدام قوائمك.</string>

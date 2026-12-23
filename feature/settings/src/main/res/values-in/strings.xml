@@ -407,9 +407,13 @@
     <string name="settings_backup_section_multiview">Preset Layar Terpisah</string>
     <string name="settings_backup_section_recordings">Jadwal Perekaman</string>
     <string name="settings_backup_section_stremio_addons">Add-on Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d konflik</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">%1$d konflik</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Tidak ada konflik</string>
-    <string name="settings_backup_item_count">%1$d item</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d item</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kontrol Kategori</string>
     <string name="settings_provider_category_controls_subtitle">Kunci, buka kunci, sembunyikan, dan pulihkan kategori untuk playlist saat ini dari satu tempat.</string>
     <string name="settings_provider_category_controls_search">Cari kategori...</string>
@@ -430,7 +434,9 @@
     <string name="settings_category_protection_save_idle">Simpan Kunci</string>
     <string name="settings_category_protection_reset">Atur Ulang</string>
     <string name="settings_category_visibility_summary_title">Perubahan visibilitas diterapkan segera</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategori saat ini disembunyikan untuk playlist ini. Menyembunyikan dan memulihkan tidak memerlukan PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">%1$d kategori saat ini disembunyikan untuk playlist ini. Menyembunyikan dan memulihkan tidak memerlukan PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Terkunci</string>
     <string name="settings_category_status_unlocked">Tidak Terkunci</string>
     <string name="settings_category_status_auto_locked">Terkunci Otomatis</string>
@@ -580,7 +586,9 @@
     <string name="settings_recording_space_label">Ruang Bebas</string>
     <string name="settings_recording_pattern_title">Pola Nama File</string>
     <string name="settings_recording_retention_title">Kebijakan Penyimpanan</string>
-    <string name="settings_recording_retention_days">%1$d hari</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Simpan sampai dihapus</string>
     <string name="settings_recording_concurrency_title">Maks. Rekaman Bersamaan</string>
     <string name="settings_recording_padding_before">Mulai Lebih Awal</string>
@@ -617,7 +625,6 @@
     <string name="settings_recording_output_label">Keluaran</string>
     <string name="settings_recording_failure_label">Gagal</string>
     <string name="settings_recording_retry_count_label">Percobaan Ulang</string>
-    <string name="settings_recording_item_count">%1$d item</string>
     <string name="settings_recording_empty_title">Tidak ada rekaman aktif</string>
     <string name="settings_recording_empty_subtitle">Mulai perekaman manual dari pemutaran langsung atau jadwalkan dari pemutar.</string>
     <string name="settings_recording_pattern_hint">Gunakan token seperti ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -866,9 +873,13 @@
     <string name="settings_opensubtitles_sign_out">Keluar</string>
     <string name="settings_opensubtitles_sign_out_title">Keluar dari OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Kredensial OpenSubtitles yang tersimpan akan dihapus dari perangkat ini.</string>
-    <string name="settings_opensubtitles_remaining">%1$d unduhan tersisa hari ini</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">%1$d unduhan tersisa hari ini</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 unduhan tersisa hari ini</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d unduhan per hari</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">%1$d unduhan per hari</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Kuota harian dikelola oleh OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Keluar…</string>
     <string name="settings_backup_credentials_notice">File cadangan menyertakan kata sandi penyedia dan URL add-on Stremio yang dikonfigurasi dalam bentuk yang dapat dibaca. URL tersebut mungkin berisi token akses. Simpan cadangan secara pribadi dan bagikan hanya kepada orang yang Anda percaya.</string>
@@ -944,7 +955,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Paket: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Sisa permintaan: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">Sisa permintaan: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Kunci API premium</string>
     <string name="settings_sports_provider_secret">Kunci API, token, atau kata sandi</string>
     <string name="settings_sports_provider_keep_credentials">Biarkan kosong untuk mempertahankan kredensial tersimpan.</string>
@@ -1028,7 +1041,9 @@
     <string name="webhook_realtime">Waktu nyata (kedaluwarsa 30 detik)</string>
     <string name="webhook_history">Riwayat (jendela coba ulang 24 jam)</string>
     <string name="webhook_interval">Interval kemajuan</string>
-    <string name="webhook_seconds">%1$d detik</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d detik</item>
+    </plurals>
     <string name="webhook_threshold">Ambang batas posisi yang diawasi</string>
     <string name="webhook_movies">Film</string>
     <string name="webhook_episodes">Episode</string>

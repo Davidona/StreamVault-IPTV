@@ -6,7 +6,10 @@
   <string name="sync_section_live">Canlı</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Diziler</string>
-  <string name="sync_items_indexed_format">%1$d öğe hazırlandı</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d öğe hazırlandı</item>
+      <item quantity="other">%1$d öğe hazırlandı</item>
+  </plurals>
   <string name="welcome_tagline">Oturma odası için premium IPTV</string>
   <string name="welcome_subtitle">Canlı kanallar, geri sarma izleme, filmler ve dizilerle Android TV\'ye özel bir deneyimde rahatlayın.</string>
   <string name="settings_cancel">İptal</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Bir APK dosyası veya doğrudan APK indirme bağlantısı kullanın. Stremio eklenti manifest URL\'leri için Stremio eklentileri sekmesini kullanın.</string>
     <string name="plugins_empty_title">Yüklü eklenti yok</string>
     <string name="plugins_empty_description">Uyumlu bir StreamVault yardımcı uygulaması yükleyin veya StreamVault dışında yüklediğiniz bir eklentiyi yeniden denetleyin.</string>
-    <string name="plugins_provider_sources_count">%1$d sağlayıcı kaynağı kullanılabilir</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d sağlayıcı kaynağı kullanılabilir</item>
+        <item quantity="other">%1$d sağlayıcı kaynağı kullanılabilir</item>
+    </plurals>
     <string name="plugins_details">Ayrıntılar</string>
     <string name="plugins_hide_details">Ayrıntıları gizle</string>
     <string name="plugins_back_to_plugins">Eklentilere geri dön</string>

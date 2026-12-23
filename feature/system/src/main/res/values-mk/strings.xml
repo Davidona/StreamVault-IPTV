@@ -8,7 +8,10 @@
   <string name="sync_section_live">Во живо</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Серии</string>
-  <string name="sync_items_indexed_format">Подготвени %1$d ставки</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">Подготвена %1$d ставка</item>
+      <item quantity="other">Подготвени %1$d ставки</item>
+  </plurals>
   <string name="welcome_tagline">Премиум IPTV за дневната соба</string>
   <string name="welcome_subtitle">Опушти се со канали во живо, гледање одназад, филмови и серии со искуство за Android TV од прва рака.</string>
   <string name="settings_cancel">Откажи</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Користи APK датотека или директна врска за преземање на APK. За URL-а на манифести на додатоци за Stremio, користи го јазичето Додатоци за Stremio.</string>
     <string name="plugins_empty_title">Нема инсталирани приклучоци</string>
     <string name="plugins_empty_description">Инсталирај компатибилна придружна апликација за StreamVault или провери повторно за приклучок инсталиран надвор од StreamVault.</string>
-    <string name="plugins_provider_sources_count">Достапни %1$d извори од провајдери</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Достапен %1$d извор од провајдери</item>
+        <item quantity="other">Достапни %1$d извори од провајдери</item>
+    </plurals>
     <string name="plugins_details">Детали</string>
     <string name="plugins_hide_details">Скриј детали</string>
     <string name="plugins_back_to_plugins">Назад кон приклучоци</string>

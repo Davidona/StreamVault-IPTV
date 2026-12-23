@@ -59,7 +59,11 @@
     <string name="trakt_custom_lists_private_note">Novi popisi su privatni na Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Osvježite za učitavanje popisa.</string>
     <string name="trakt_custom_lists_no_items">Ovaj popis nema podržane stavke filma, serije, sezone ili epizode.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d stavke · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d stavka · %3$s</item>
+        <item quantity="few">%1$s · %2$d stavke · %3$s</item>
+        <item quantity="other">%1$s · %2$d stavki · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Učitavanje podataka o popisu…</string>
     <string name="trakt_custom_lists_empty">Još nemate prilagođenih popisa. Napravite jedan iznad.</string>
     <string name="trakt_custom_lists_connect_first">Povežite Trakt u Postavkama za korištenje svojih popisa.</string>

@@ -454,9 +454,15 @@
     <string name="settings_backup_section_multiview">स्प्लिट स्क्रीन प्रीसेट</string>
     <string name="settings_backup_section_recordings">रिकॉर्डिंग शेड्यूल</string>
     <string name="settings_backup_section_stremio_addons">Stremio ऐड-ऑन</string>
-    <string name="settings_backup_conflict_count">%1$d टकराव</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d टकराव</item>
+        <item quantity="other">%1$d टकराव</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">कोई टकराव नहीं</string>
-    <string name="settings_backup_item_count">%1$d आइटम</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d आइटम</item>
+        <item quantity="other">%1$d आइटम</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">श्रेणी नियंत्रण</string>
     <string name="settings_provider_category_controls_subtitle">वर्तमान प्लेलिस्ट की श्रेणियाँ एक ही जगह से लॉक, अनलॉक, छिपाएँ और पुनर्स्थापित करें।</string>
     <string name="settings_provider_category_controls_search">श्रेणियाँ खोजें...</string>
@@ -477,7 +483,10 @@
     <string name="settings_category_protection_save_idle">लॉक सहेजें</string>
     <string name="settings_category_protection_reset">रीसेट</string>
     <string name="settings_category_visibility_summary_title">दृश्यता बदलाव तुरंत लागू होते हैं</string>
-    <string name="settings_category_visibility_summary_body">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</item>
+        <item quantity="other">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</item>
+    </plurals>
     <string name="settings_category_status_locked">लॉक</string>
     <string name="settings_category_status_unlocked">अनलॉक</string>
     <string name="settings_category_status_auto_locked">स्वतः लॉक</string>
@@ -666,7 +675,10 @@
     <string name="settings_recording_space_label">खाली जगह</string>
     <string name="settings_recording_pattern_title">फ़ाइल नाम प्रारूप</string>
     <string name="settings_recording_retention_title">रिटेंशन नीति</string>
-    <string name="settings_recording_retention_days">%1$d दिन</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">हटाने तक रखें</string>
     <string name="settings_recording_concurrency_title">एक साथ अधिकतम रिकॉर्डिंग</string>
     <string name="settings_recording_padding_before">जल्दी शुरू करें</string>
@@ -703,7 +715,6 @@
     <string name="settings_recording_output_label">आउटपुट</string>
     <string name="settings_recording_failure_label">विफलता</string>
     <string name="settings_recording_retry_count_label">पुनः प्रयास</string>
-    <string name="settings_recording_item_count">%1$d आइटम</string>
     <string name="settings_recording_empty_title">कोई सक्रिय रिकॉर्डिंग नहीं</string>
     <string name="settings_recording_empty_subtitle">लाइव प्लेबैक से मैन्युअल रिकॉर्डिंग शुरू करें या प्लेयर से इसका शेड्यूल बनाएँ।</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm जैसे टोकन इस्तेमाल करें</string>
@@ -813,9 +824,15 @@
     <string name="settings_opensubtitles_sign_out">साइन आउट करें</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles से साइन आउट करें?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">सहेजे गए OpenSubtitles क्रेडेंशियल इस डिवाइस से हटा दिए जाएँगे।</string>
-    <string name="settings_opensubtitles_remaining">आज %1$d डाउनलोड शेष</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">आज %1$d डाउनलोड शेष</item>
+        <item quantity="other">आज %1$d डाउनलोड शेष</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">आज 1 डाउनलोड शेष</string>
-    <string name="settings_opensubtitles_daily_allowance">प्रति दिन %1$d डाउनलोड</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">प्रति दिन %1$d डाउनलोड</item>
+        <item quantity="other">प्रति दिन %1$d डाउनलोड</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">दैनिक सीमा OpenSubtitles द्वारा प्रबंधित होती है।</string>
     <string name="settings_opensubtitles_signing_out">साइन आउट हो रहा है…</string>
     <string name="settings_title">सेटिंग्स</string>
@@ -942,7 +959,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">योजना: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">शेष अनुरोध: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">शेष अनुरोध: %1$d</item>
+        <item quantity="other">शेष अनुरोध: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">प्रीमियम API कुंजी</string>
     <string name="settings_sports_provider_secret">API कुंजी, टोकन या पासवर्ड</string>
     <string name="settings_sports_provider_keep_credentials">सहेजे गए लॉगिन विवरण रखने के लिए खाली छोड़ें।</string>
@@ -1026,7 +1046,10 @@
     <string name="webhook_realtime">वास्तविक समय (30 सेकंड की समाप्ति)</string>
     <string name="webhook_history">इतिहास (24 घंटे पुनः प्रयास विंडो)</string>
     <string name="webhook_interval">प्रगति अंतराल</string>
-    <string name="webhook_seconds">%1$d सेकंड</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d सेकंड</item>
+        <item quantity="other">%1$d सेकंड</item>
+    </plurals>
     <string name="webhook_threshold">देखी गई स्थिति सीमा</string>
     <string name="webhook_movies">चलचित्र</string>
     <string name="webhook_episodes">एपिसोड</string>

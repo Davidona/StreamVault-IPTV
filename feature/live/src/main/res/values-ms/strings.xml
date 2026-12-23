@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Gantikan susunan manual yang disimpan dengan susunan penyedia?</string>
     <string name="live_order_jump_to_position">Pergi ke kedudukan ini</string>
     <string name="home_recent_ordering_hint">Saluran disusun mengikut masa terakhir ditonton, dengan yang terkini di atas. Apabila anda menonton saluran, saluran itu akan berpindah ke bahagian atas.</string>
-    <string name="live_channel_count">%1$d saluran</string>
     <string name="live_parental_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
     <string name="epg_updated_just_now">Baru dikemas kini</string>

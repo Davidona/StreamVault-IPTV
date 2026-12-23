@@ -6,7 +6,9 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serial</string>
-  <string name="sync_items_indexed_format">%1$d item disiapkan</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d item disiapkan</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium untuk ruang tamu</string>
   <string name="welcome_subtitle">Nikmati kembali saluran langsung, tayangan lanjutan, film, dan serial dengan pengalaman Android TV pihak pertama.</string>
   <string name="settings_cancel">Batalkan</string>
@@ -66,7 +68,9 @@
     <string name="plugins_install_hint">Gunakan file APK atau tautan unduhan APK langsung. Untuk URL manifes add-on Stremio, gunakan tab Add-on Stremio.</string>
     <string name="plugins_empty_title">Tidak ada plugin terpasang</string>
     <string name="plugins_empty_description">Pasang aplikasi pendamping StreamVault yang kompatibel, atau periksa lagi plugin yang Anda pasang di luar StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d sumber penyedia tersedia</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">%1$d sumber penyedia tersedia</item>
+    </plurals>
     <string name="plugins_details">Detail</string>
     <string name="plugins_hide_details">Sembunyikan detail</string>
     <string name="plugins_back_to_plugins">Kembali ke Plugin</string>

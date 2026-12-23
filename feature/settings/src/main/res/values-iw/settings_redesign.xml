@@ -90,8 +90,18 @@
     <string name="settings_epg_matches_provider">%1$d מהספק</string>
     <string name="settings_epg_matches_manual">%1$d ידני</string>
     <string name="settings_epg_matches_unresolved">%1$d ללא EPG</string>
-    <string name="settings_epg_matches_weak">%1$d התאמות חלשות</string>
-    <string name="settings_epg_matches_review">%1$d זקוק לבדיקה</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">התאמה חלשה %1$d</item>
+        <item quantity="two">%1$d התאמות חלשות</item>
+        <item quantity="many">%1$d התאמות חלשות</item>
+        <item quantity="other">%1$d התאמות חלשות</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d זקוק לבדיקה</item>
+        <item quantity="two">%1$d זקוקים לבדיקה</item>
+        <item quantity="many">%1$d זקוקים לבדיקה</item>
+        <item quantity="other">%1$d זקוקים לבדיקה</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">לא הוקצו מקורות EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · עדיפות %2$d</string>
     <string name="settings_epg_remove_assignment">הסר</string>
@@ -137,7 +147,12 @@
     <string name="settings_combined_include_series_title">כלול סדרות</string>
     <string name="settings_combined_include_series_on">הקטע סדרות מציג את הסדרות של כל הספקים במקור זה.</string>
     <string name="settings_combined_include_series_off">הקטע סדרות מציג רק את הסדרות של הספק הראשון.</string>
-    <string name="settings_recording_items_count">%1$d של הקלטות %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d מתוך הקלטה %2$d</item>
+        <item quantity="two">%1$d מתוך %2$d הקלטות</item>
+        <item quantity="many">%1$d מתוך %2$d הקלטות</item>
+        <item quantity="other">%1$d מתוך %2$d הקלטות</item>
+    </plurals>
     <string name="settings_recording_filter_all">הכל</string>
     <string name="settings_recording_search_hint">חפש הקלטות</string>
     <string name="settings_recording_play">נגן</string>

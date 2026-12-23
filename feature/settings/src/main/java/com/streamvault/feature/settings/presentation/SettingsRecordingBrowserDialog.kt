@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextOverflow
@@ -129,7 +130,7 @@ public fun RecordingBrowserDialog(
                             )
                             Text(
                                 text = if (recordingItems.isNotEmpty()) {
-                                    stringResource(R.string.settings_recording_item_count, recordingItems.size)
+                                    pluralStringResource(R.plurals.settings_backup_item_count, recordingItems.size, recordingItems.size)
                                 } else {
                                     stringResource(R.string.settings_recording_empty_title)
                                 },

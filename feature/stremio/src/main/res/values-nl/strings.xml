@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Seizoen %1$d</string>
     <string name="stremio_item_change_episode">Aflevering wijzigen</string>
     <string name="stremio_item_sources_loading">Bronnen controleren…</string>
-    <string name="stremio_item_sources_remaining">Bronnen controleren · nog %1$d aanbieders te gaan</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Bronnen controleren · nog %1$d aanbieder te gaan</item>
+        <item quantity="other">Bronnen controleren · nog %1$d aanbieders te gaan</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Geen ingeschakelde add-on ondersteunt streams voor deze item-ID.</string>
     <string name="stremio_item_no_streams">Geen streams gevonden.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

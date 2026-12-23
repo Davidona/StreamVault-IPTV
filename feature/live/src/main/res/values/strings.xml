@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Replace the saved manual arrangement with provider order?</string>
     <string name="live_order_jump_to_position">Jump to this position</string>
     <string name="home_recent_ordering_hint">Channels are ordered by when you last watched them, newest first. Watching a channel moves it to the top.</string>
-    <string name="live_channel_count">%1$d channels</string>
     <string name="live_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
     <string name="live_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="epg_updated_just_now">Updated just now</string>

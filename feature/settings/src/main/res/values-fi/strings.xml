@@ -411,9 +411,15 @@
     <string name="settings_backup_section_multiview">Jaetun näytön esiasetukset</string>
     <string name="settings_backup_section_recordings">Tallennusaikataulut</string>
     <string name="settings_backup_section_stremio_addons">Stremio-lisäosat</string>
-    <string name="settings_backup_conflict_count">%1$d ristiriitoja</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d ristiriita</item>
+        <item quantity="other">%1$d ristiriitoja</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Ei konflikteja</string>
-    <string name="settings_backup_item_count">%1$d kohdetta</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d kohde</item>
+        <item quantity="other">%1$d kohdetta</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategorian hallinta</string>
     <string name="settings_provider_category_controls_subtitle">Lukitse, avaa, piilota ja palauta nykyisen soittolistan kategoriat yhdestä paikasta.</string>
     <string name="settings_provider_category_controls_search">Hae kategorioita...</string>
@@ -434,7 +440,10 @@
     <string name="settings_category_protection_save_idle">Tallenna lukitukset</string>
     <string name="settings_category_protection_reset">Nollaa</string>
     <string name="settings_category_visibility_summary_title">Näkyvyysmuutokset tulevat voimaan heti</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategoriaa on tällä hetkellä piilotettu tästä soittolistasta. Piilottaminen ja palauttaminen ei vaadi PIN-koodia.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategoria on tällä hetkellä piilotettu tästä soittolistasta. Piilottaminen ja palauttaminen ei vaadi PIN-koodia.</item>
+        <item quantity="other">%1$d kategoriaa on tällä hetkellä piilotettu tästä soittolistasta. Piilottaminen ja palauttaminen ei vaadi PIN-koodia.</item>
+    </plurals>
     <string name="settings_category_status_locked">Lukittu</string>
     <string name="settings_category_status_unlocked">Avattu</string>
     <string name="settings_category_status_auto_locked">Automaattisesti lukittu</string>
@@ -584,7 +593,10 @@
     <string name="settings_recording_space_label">Vapaa tila</string>
     <string name="settings_recording_pattern_title">Tiedostonimen muoto</string>
     <string name="settings_recording_retention_title">Säilytyskäytäntö</string>
-    <string name="settings_recording_retention_days">%1$d päivää</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d päivä</item>
+        <item quantity="other">%1$d päivää</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Säilytä, kunnes poistetaan</string>
     <string name="settings_recording_concurrency_title">Enimmäismäärä samanaikaisia tallennuksia</string>
     <string name="settings_recording_padding_before">Aloita aikaisin</string>
@@ -620,7 +632,6 @@
     <string name="settings_recording_output_label">Tulos</string>
     <string name="settings_recording_failure_label">Virhe</string>
     <string name="settings_recording_retry_count_label">Uusintayritykset</string>
-    <string name="settings_recording_item_count">%1$d kohdetta</string>
     <string name="settings_recording_empty_title">Ei aktiivisia tallennuksia</string>
     <string name="settings_recording_empty_subtitle">Aloita manuaalinen tallennus suoratoistosta tai ajoita tallennus soittimesta.</string>
     <string name="settings_recording_pattern_hint">Käytä tunnisteita kuten ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -810,9 +821,15 @@
     <string name="settings_opensubtitles_sign_out">Kirjaudu ulos</string>
     <string name="settings_opensubtitles_sign_out_title">Kirjaudutaanko ulos OpenSubtitlesista?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Tallennetut OpenSubtitles-tunnistetiedot poistetaan tältä laitteelta.</string>
-    <string name="settings_opensubtitles_remaining">%1$d latausta jäljellä tänään</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d lataus jäljellä tänään</item>
+        <item quantity="other">%1$d latausta jäljellä tänään</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 lataus jäljellä tänään</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d latausta päivässä</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d lataus päivässä</item>
+        <item quantity="other">%1$d latausta päivässä</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Päiväkiintiötä hallinnoi OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Kirjaudutaan ulos…</string>
     <string name="settings_auto_sync_title">Automaattinen synkronointi</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Tilaus: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Pyyntöjä jäljellä: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Pyyntöjä jäljellä: %1$d</item>
+        <item quantity="other">Pyyntöjä jäljellä: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API-avain</string>
     <string name="settings_sports_provider_secret">API-avain, tunniste tai salasana</string>
     <string name="settings_sports_provider_keep_credentials">Jätä tyhjäksi, jos haluat säilyttää tallennetut kirjautumistiedot.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Reaaliaikainen (30 sekunnin vanheneminen)</string>
     <string name="webhook_history">Historia (24 tunnin uudelleenyritysikkuna)</string>
     <string name="webhook_interval">Edistymisväli</string>
-    <string name="webhook_seconds">%1$d sekuntia</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekunti</item>
+        <item quantity="other">%1$d sekuntia</item>
+    </plurals>
     <string name="webhook_threshold">Katsotun sijainnin kynnys</string>
     <string name="webhook_movies">Elokuvat</string>
     <string name="webhook_episodes">Jaksot</string>

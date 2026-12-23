@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Gespeicherte manuelle Reihenfolge durch die Anbieterreihenfolge ersetzen?</string>
     <string name="live_order_jump_to_position">Zu dieser Position springen</string>
     <string name="home_recent_ordering_hint">Die Sender werden nach dem letzten Ansehen sortiert, der zuletzt gesehene steht zuerst. Wenn du einen Sender ansiehst, rückt er nach oben.</string>
-    <string name="live_channel_count">%1$d Kanäle</string>
     <string name="live_parental_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
     <string name="live_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
     <string name="epg_updated_just_now">Gerade aktualisiert</string>

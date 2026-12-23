@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">استبدال الترتيب اليدوي المحفوظ بترتيب المزوّد؟</string>
     <string name="live_order_jump_to_position">الانتقال إلى هذا الموضع</string>
     <string name="home_recent_ordering_hint">تُرتَّب القنوات حسب وقت آخر مشاهدة، من الأحدث إلى الأقدم. تؤدي مشاهدة قناة إلى نقلها إلى الأعلى.</string>
-    <string name="live_channel_count">%1$d قناة</string>
     <string name="live_parental_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
     <string name="live_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="epg_updated_just_now">تم التحديث للتو</string>

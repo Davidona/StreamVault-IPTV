@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d प्रोवाइडर से</string>
     <string name="settings_epg_matches_manual">%1$d मैनुअल</string>
     <string name="settings_epg_matches_unresolved">%1$d बिना EPG</string>
-    <string name="settings_epg_matches_weak">%1$d कमज़ोर मैच</string>
-    <string name="settings_epg_matches_review">%1$d समीक्षा आवश्यक</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d कमज़ोर मैच</item>
+        <item quantity="other">%1$d कमज़ोर मैच</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d समीक्षा आवश्यक</item>
+        <item quantity="other">%1$d समीक्षा आवश्यक</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">कोई EPG स्रोत असाइन नहीं</string>
     <string name="settings_epg_assignment_priority">%1$s · प्राथमिकता %2$d</string>
     <string name="settings_epg_remove_assignment">हटाएँ</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">सीरीज़ शामिल करें</string>
     <string name="settings_combined_include_series_on">सीरीज़ अनुभाग इस स्रोत के सभी प्रोवाइडर की सीरीज़ दिखाता है।</string>
     <string name="settings_combined_include_series_off">सीरीज़ अनुभाग केवल पहले प्रोवाइडर की सीरीज़ दिखाता है।</string>
-    <string name="settings_recording_items_count">%2$d में से %1$d रिकॉर्डिंग</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%2$d में से %1$d रिकॉर्डिंग</item>
+        <item quantity="other">%2$d में से %1$d रिकॉर्डिंग</item>
+    </plurals>
     <string name="settings_recording_filter_all">सभी</string>
     <string name="settings_recording_search_hint">रिकॉर्डिंग खोजें</string>
     <string name="settings_recording_play">चलाएँ</string>

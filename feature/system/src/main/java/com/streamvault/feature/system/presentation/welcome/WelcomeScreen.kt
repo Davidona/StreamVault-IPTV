@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.system.presentation.welcome
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.layout.AdaptiveRow
 import com.streamvault.core.ui.layout.currentAppLayout
 
@@ -341,8 +342,9 @@ private fun WelcomeLoadingCard(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = stringResource(
-                        R.string.sync_items_indexed_format,
+                    text = pluralStringResource(
+                        R.plurals.sync_items_indexed_format,
+                        representativeProgress.itemsIndexed,
                         representativeProgress.itemsIndexed
                     ),
                     style = MaterialTheme.typography.labelLarge,

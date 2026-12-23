@@ -89,8 +89,16 @@
     <string name="settings_epg_matches_provider">%1$d dal fornitore</string>
     <string name="settings_epg_matches_manual">Manuale %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d senza EPG</string>
-    <string name="settings_epg_matches_weak">%1$d corrispondenze deboli</string>
-    <string name="settings_epg_matches_review">%1$d necessita di revisione</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d corrispondenza debole</item>
+        <item quantity="many">%1$d corrispondenze deboli</item>
+        <item quantity="other">%1$d corrispondenze deboli</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d necessita di revisione</item>
+        <item quantity="many">%1$d necessitano di revisione</item>
+        <item quantity="other">%1$d necessitano di revisione</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nessuna sorgente EPG assegnata</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorità %2$d</string>
     <string name="settings_epg_remove_assignment">Rimuovi</string>
@@ -136,7 +144,11 @@
     <string name="settings_combined_include_series_title">Includi Serie</string>
     <string name="settings_combined_include_series_on">Serie mostra le serie di tutti i provider di questa sorgente.</string>
     <string name="settings_combined_include_series_off">Serie mostra solo le serie del primo provider.</string>
-    <string name="settings_recording_items_count">%1$d delle registrazioni %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d di %2$d registrazione</item>
+        <item quantity="many">%1$d di %2$d registrazioni</item>
+        <item quantity="other">%1$d di %2$d registrazioni</item>
+    </plurals>
     <string name="settings_recording_filter_all">Tutto</string>
     <string name="settings_recording_search_hint">Cerca registrazioni</string>
     <string name="settings_recording_play">Riproduci</string>

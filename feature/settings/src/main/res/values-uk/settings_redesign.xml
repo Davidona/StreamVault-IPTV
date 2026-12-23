@@ -91,8 +91,18 @@
     <string name="settings_epg_matches_provider">%1$d від провайдера</string>
     <string name="settings_epg_matches_manual">%1$d посібник</string>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
-    <string name="settings_epg_matches_weak">%1$d слабкі збіги</string>
-    <string name="settings_epg_matches_review">%1$d потребує перевірки</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d слабкий збіг</item>
+        <item quantity="few">%1$d слабкі збіги</item>
+        <item quantity="many">%1$d слабких збігів</item>
+        <item quantity="other">%1$d слабких збігів</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d потребує перевірки</item>
+        <item quantity="few">%1$d потребують перевірки</item>
+        <item quantity="many">%1$d потребують перевірки</item>
+        <item quantity="other">%1$d потребують перевірки</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Джерела EPG не призначено</string>
     <string name="settings_epg_assignment_priority">%1$s · Пріоритет %2$d</string>
     <string name="settings_epg_remove_assignment">видалити</string>
@@ -138,7 +148,12 @@
     <string name="settings_combined_include_series_title">Включити серіали</string>
     <string name="settings_combined_include_series_on">Розділ «Серіали» показує серіали всіх провайдерів цього джерела.</string>
     <string name="settings_combined_include_series_off">Розділ «Серіали» показує лише серіали першого провайдера.</string>
-    <string name="settings_recording_items_count">%1$d із записів %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d із %2$d запису</item>
+        <item quantity="few">%1$d із %2$d записів</item>
+        <item quantity="many">%1$d із %2$d записів</item>
+        <item quantity="other">%1$d із %2$d записів</item>
+    </plurals>
     <string name="settings_recording_filter_all">все</string>
     <string name="settings_recording_search_hint">Пошук записів</string>
     <string name="settings_recording_play">Відтворити</string>

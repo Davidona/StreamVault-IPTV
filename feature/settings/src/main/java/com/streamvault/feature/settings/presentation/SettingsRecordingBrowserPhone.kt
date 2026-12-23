@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.components.phone.PhoneScrollColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -180,7 +181,7 @@ private fun PhoneRecordingList(
         PhoneTopBar(
             title = stringResource(R.string.settings_recording_title),
             subtitle = if (recordingItems.isNotEmpty()) {
-                stringResource(R.string.settings_recording_items_count, filteredItems.size, recordingItems.size)
+                pluralStringResource(R.plurals.settings_recording_items_count, recordingItems.size, filteredItems.size, recordingItems.size)
             } else {
                 stringResource(R.string.settings_recording_empty_title)
             },

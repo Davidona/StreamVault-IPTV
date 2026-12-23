@@ -26,7 +26,11 @@
     <string name="trakt_custom_lists_failed">Није могуће учитати или ажурирати ову Trakt листу. Покушајте поново.</string>
     <string name="trakt_custom_lists_incognito">Trakt листе су недоступне док је режим без архивирања укључен.</string>
     <string name="trakt_custom_lists_too_large">Ова листа је превелика да би се у потпуности учитала у StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d ставке</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d ставка</item>
+        <item quantity="few">%1$s · %2$d ставке</item>
+        <item quantity="other">%1$s · %2$d ставки</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s је на овој листи.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s није на овој листи.</string>
     <string name="trakt_custom_list_add_item">Додај на листу</string>

@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d tim %2$d min kvar</string>
   <string name="continue_watching_time_left_m">%1$d min kvar</string>
   <string name="continue_watching_title">Fortsätt titta</string>
-  <string name="dashboard_channels_format">%1$d kanaler</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanal</item>
+      <item quantity="other">%1$d kanaler</item>
+  </plurals>
   <string name="dashboard_continue_watching">Fortsätt titta</string>
   <string name="dashboard_continue_watching_movies">Fortsätt titta på filmer</string>
   <string name="dashboard_continue_watching_series">Fortsätt titta på serier</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Öppna Live TV</string>
   <string name="dashboard_open_movies">Öppna filmer</string>
   <string name="dashboard_open_series">Öppen serie</string>
-  <string name="dashboard_pinned_channels_format">Fästa · %1$d kanaler</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Fästa · %1$d kanal</item>
+      <item quantity="other">Fästa · %1$d kanaler</item>
+  </plurals>
   <string name="dashboard_provider_connections">Anslutningar</string>
   <string name="dashboard_provider_expires_at">Upphör %1$s</string>
   <string name="dashboard_provider_health_title">Leverantörshälsa</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Flytta senare</string>
   <string name="favorites_move_up">Upp eller vänster: flytta tidigare</string>
   <string name="favorites_no_favorites">Sparat bibliotek är tomt</string>
-  <string name="favorites_overview_subtitle">%1$d sparade objekt i %2$d anpassade grupper.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">i %1$d anpassad grupp.</item>
+      <item quantity="other">i %1$d anpassade grupper.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Översikt över sparat bibliotek</string>
   <string name="favorites_pinned_home">Fäste %1$s till Hem.</string>
   <string name="favorites_recent_live_subtitle">Hoppa tillbaka till nyligen tittade livekanaler med ett klick.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Tog bort %1$s från hemprioritet.</string>
   <string name="favorites_reorder_mode">Ordningsläge</string>
   <string name="favorites_reordering">Omordning</string>
-  <string name="favorites_saved_items_format">%1$d sparade objekt</string>
   <string name="favorites_sort_default">Manuell</string>
   <string name="favorites_sort_default_hint">Använd din sparade och grupporder</string>
   <string name="favorites_sort_recent">Nyligen</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Bläddra bland alla</string>
   <string name="library_filter_empty">Inga objekt matchar detta filter.</string>
   <string name="library_filter_title">Filtrera bibliotek</string>
-  <string name="library_full_browse_subtitle">%1$d titlar tillgängliga</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d titel tillgänglig</item>
+      <item quantity="other">%1$d titlar tillgängliga</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Bläddra i hela filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bläddra i hela seriens bibliotek</string>
   <string name="library_full_browse_category_movies">Alla filmer</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Nyligen uppdaterad</string>
   <string name="library_lens_top_rated">Topprankad</string>
   <string name="library_load_more">Ladda mer (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d objekt i den här sparade vyn</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d objekt i den här sparade vyn</item>
+      <item quantity="other">%1$d objekt i den här sparade vyn</item>
+  </plurals>
   <string name="library_saved_active_title">Sparad grupp</string>
   <string name="library_saved_manage_action">Hantera</string>
   <string name="library_saved_manage_hint">Håll ned en sparad grupp för alternativ</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Återuppta</string>
   <string name="saved_group_delete_empty">Ta bort tom grupp</string>
   <string name="saved_group_demote_home">Ta bort från hemmet</string>
-  <string name="saved_group_manage_count">%1$d objekt</string>
-  <string name="saved_group_manage_promoted">Fäst till hem • %1$d objekt</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Fäst till hem • %1$d objekt</item>
+      <item quantity="other">Fäst till hem • %1$d objekt</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Öppna en grupp eller håll den för att slå ihop, ta bort, ordna om och använda Hem-prioritet.</string>
   <string name="saved_group_manage_title">Hantera anpassade grupper</string>
   <string name="saved_group_merge">Slå samman till en annan grupp</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Fortsätt titta</string>
   <string name="vod_classic_empty_category">Inga titlar hittades i detta avsnitt.</string>
   <string name="vod_classic_recently_added">Nyligen tillagt</string>
-  <string name="vod_classic_results_count">%1$d objekt</string>
   <string name="vod_external_ratings_heading">Betyg</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

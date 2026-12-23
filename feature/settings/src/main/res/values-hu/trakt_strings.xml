@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Az új listák privátak a Trakt-n.</string>
     <string name="trakt_custom_lists_not_loaded">Frissítsen a listák betöltéséhez.</string>
     <string name="trakt_custom_lists_no_items">Ez a lista nem tartalmaz támogatott filmet, műsort, évadot vagy epizódot.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d tételek · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d tételek · %3$s</item>
+        <item quantity="other">%1$s · %2$d tételek · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Betöltési lista információi…</string>
     <string name="trakt_custom_lists_empty">Még nincsenek egyéni listái. Hozzon létre egyet fent.</string>
     <string name="trakt_custom_lists_connect_first">Csatlakoztassa a Trakt-t a Beállításokban a listák használatához.</string>

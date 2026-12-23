@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">残り%1$d時間%2$d分</string>
   <string name="continue_watching_time_left_m">残り%1$d分</string>
   <string name="continue_watching_title">視聴を続ける</string>
-  <string name="dashboard_channels_format">%1$dチャンネル</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$dチャンネル</item>
+  </plurals>
   <string name="dashboard_continue_watching">視聴を続ける</string>
   <string name="dashboard_continue_watching_movies">視聴中の映画</string>
   <string name="dashboard_continue_watching_series">視聴中のシリーズ</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">ライブTVを開く</string>
   <string name="dashboard_open_movies">映画を開く</string>
   <string name="dashboard_open_series">シリーズを開く</string>
-  <string name="dashboard_pinned_channels_format">ピン留め済み · %1$dチャンネル</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">ピン留め済み · %1$dチャンネル</item>
+  </plurals>
   <string name="dashboard_provider_connections">接続数</string>
   <string name="dashboard_provider_expires_at">%1$s に期限切れ</string>
   <string name="dashboard_provider_health_title">プロバイダーの状態</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">後へ移動</string>
   <string name="favorites_move_up">前へ移動</string>
   <string name="favorites_no_favorites">保存済みライブラリは空です</string>
-  <string name="favorites_overview_subtitle">%1$d 件の保存済みアイテムが %2$d 個のカスタムグループにあります。</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">%1$d個のカスタムグループに</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%2$s %1$s</string>
   <string name="favorites_overview_title">保存済みライブラリの概要</string>
   <string name="favorites_pinned_home">%1$s をホームにピン留めしました。</string>
   <string name="favorites_recent_live_subtitle">最近視聴したライブチャンネルにワンクリックで戻れます。</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">%1$s をホーム優先から削除しました。</string>
   <string name="favorites_reorder_mode">並べ替えモード</string>
   <string name="favorites_reordering">並べ替え中</string>
-  <string name="favorites_saved_items_format">保存済みアイテム %1$d件</string>
   <string name="favorites_sort_default">手動</string>
   <string name="favorites_sort_default_hint">保存順とグループ順を使用</string>
   <string name="favorites_sort_recent">最近</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">すべて閲覧</string>
   <string name="library_filter_empty">この条件に一致する項目はありません。</string>
   <string name="library_filter_title">ライブラリを絞り込む</string>
-  <string name="library_full_browse_subtitle">%1$d 件のタイトルを利用可能</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">%1$d 件のタイトルを利用可能</item>
+  </plurals>
   <string name="library_full_browse_title_movies">映画ライブラリ全体を閲覧</string>
   <string name="library_full_browse_title_series">シリーズライブラリ全体を閲覧</string>
   <string name="library_full_browse_category_movies">すべての映画</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">最近更新</string>
   <string name="library_lens_top_rated">高評価</string>
   <string name="library_load_more">さらに読み込む（%1$d/%2$d）</string>
-  <string name="library_saved_active_summary">この保存済み表示には %1$d 件あります</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">この保存済み表示には %1$d 件あります</item>
+  </plurals>
   <string name="library_saved_active_title">保存済みグループ</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">保存済みグループを長押しするとオプションが表示されます</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">再開</string>
   <string name="saved_group_delete_empty">空のグループを削除</string>
   <string name="saved_group_demote_home">ホームから削除</string>
-  <string name="saved_group_manage_count">%1$d アイテム</string>
-  <string name="saved_group_manage_promoted">ホームに固定済み • %1$d 件</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">ホームに固定済み • %1$d 件</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">グループを開くか、長押しして結合、削除、並べ替え、ホーム優先の操作を行います。</string>
   <string name="saved_group_manage_title">カスタムグループを管理</string>
   <string name="saved_group_merge">別のグループに結合</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">視聴を続ける</string>
   <string name="vod_classic_empty_category">このセクションにはタイトルがありません。</string>
   <string name="vod_classic_recently_added">最近追加</string>
-  <string name="vod_classic_results_count">%1$d件</string>
   <string name="vod_external_ratings_heading">評価</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

@@ -81,7 +81,12 @@
     <string name="stremio_item_season_number">עונה %1$d</string>
     <string name="stremio_item_change_episode">החלפת פרק</string>
     <string name="stremio_item_sources_loading">בודק מקורות…</string>
-    <string name="stremio_item_sources_remaining">בודק מקורות · נותרו %1$d ספקים</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">בודק מקורות · נותר ספק %1$d</item>
+        <item quantity="two">בודק מקורות · נותרו %1$d ספקים</item>
+        <item quantity="many">בודק מקורות · נותרו %1$d ספקים</item>
+        <item quantity="other">בודק מקורות · נותרו %1$d ספקים</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">אין תוסף מופעל שמספק מקורות למזהה הפריט הזה.</string>
     <string name="stremio_item_no_streams">לא נמצאו מקורות.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

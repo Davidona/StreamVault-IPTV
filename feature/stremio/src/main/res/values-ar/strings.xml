@@ -81,7 +81,14 @@
     <string name="stremio_item_season_number">الموسم %1$d</string>
     <string name="stremio_item_change_episode">تغيير الحلقة</string>
     <string name="stremio_item_sources_loading">جارٍ التحقق من المصادر...</string>
-    <string name="stremio_item_sources_remaining">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="zero">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="one">التحقق من المصادر · يتبقى مقدم خدمة %1$d</item>
+        <item quantity="two">التحقق من المصادر · يتبقى مقدما خدمة %1$d</item>
+        <item quantity="few">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="many">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="other">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">لا توجد وظيفة إضافية ممكّنة تدعم التدفقات لمعرّف العنصر هذا.</string>
     <string name="stremio_item_no_streams">لم يتم العثور على تدفقات.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

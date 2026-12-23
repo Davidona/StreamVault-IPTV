@@ -820,7 +820,7 @@ private fun MoviesVodContent(
                             VodActionChip(
                                 key = "browse_all",
                                 label = stringResource(R.string.library_full_browse_title_movies),
-                                detail = stringResource(R.string.library_full_browse_subtitle, uiState.libraryCount),
+                                detail = pluralStringResource(R.plurals.library_full_browse_subtitle, uiState.libraryCount, uiState.libraryCount),
                                 onClick = onSelectFullLibraryBrowse
                             )
                         )
@@ -1637,8 +1637,9 @@ private fun MoviesVodClassicContent(
                     selectedKey == "trakt_popular" -> traktPopularLabel
                     else -> uiState.selectedCategory?.let { vodCategoryDisplayName(it, uiState.categoryLabel(it)) } ?: allLabel
                 },
-                subtitle = stringResource(
-                    R.string.vod_classic_results_count,
+                subtitle = pluralStringResource(
+                    R.plurals.vod_chip_items_count,
+                    filteredGridMovies.size,
                     filteredGridMovies.size
                 ),
                 actions = buildList {

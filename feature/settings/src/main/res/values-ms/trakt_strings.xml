@@ -59,7 +59,9 @@
     <string name="trakt_custom_lists_private_note">Senarai baharu adalah peribadi pada Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Muat semula untuk memuatkan senarai anda.</string>
     <string name="trakt_custom_lists_no_items">Senarai ini tidak mempunyai item filem, rancangan, musim atau episod yang disokong.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d item · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · %2$d item · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Memuatkan maklumat senarai…</string>
     <string name="trakt_custom_lists_empty">Anda belum mempunyai senarai tersuai. Buat satu di atas.</string>
     <string name="trakt_custom_lists_connect_first">Sambungkan Trakt dalam Tetapan untuk menggunakan senarai anda.</string>

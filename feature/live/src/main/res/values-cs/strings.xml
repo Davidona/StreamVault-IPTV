@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Nahradit uložené ruční pořadí pořadím poskytovatele?</string>
     <string name="live_order_jump_to_position">Přejít na tuto pozici</string>
     <string name="home_recent_ordering_hint">Kanály jsou seřazeny podle posledního sledování, nejnovější jsou nahoře. Sledováním kanálu se přesune na začátek.</string>
-    <string name="live_channel_count">Počet kanálů: %1$d</string>
     <string name="live_parental_pin_not_set">Rodičovský PIN není nastaven. Vytvořte ho v Nastavení &gt; Soukromí, abyste mohli otevřít chráněný obsah.</string>
     <string name="live_parental_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
     <string name="epg_updated_just_now">Právě aktualizováno</string>

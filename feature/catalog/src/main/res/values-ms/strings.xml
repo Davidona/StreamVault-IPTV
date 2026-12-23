@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">%1$d j %2$d min lagi</string>
   <string name="continue_watching_time_left_m">%1$d min lagi</string>
   <string name="continue_watching_title">Sambung Tontonan</string>
-  <string name="dashboard_channels_format">%1$d saluran</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$d saluran</item>
+  </plurals>
   <string name="dashboard_continue_watching">Sambung Tontonan</string>
   <string name="dashboard_continue_watching_movies">Sambung Tontonan Filem</string>
   <string name="dashboard_continue_watching_series">Sambung Tontonan Siri</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">Buka TV Langsung</string>
   <string name="dashboard_open_movies">Buka Filem</string>
   <string name="dashboard_open_series">Buka Siri</string>
-  <string name="dashboard_pinned_channels_format">Disematkan · %1$d saluran</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">Disematkan · %1$d saluran</item>
+  </plurals>
   <string name="dashboard_provider_connections">Sambungan</string>
   <string name="dashboard_provider_expires_at">Tamat pada %1$s</string>
   <string name="dashboard_provider_health_title">Kesihatan Penyedia</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">Alih ke belakang</string>
   <string name="favorites_move_up">Alih ke hadapan</string>
   <string name="favorites_no_favorites">Pustaka tersimpan kosong</string>
-  <string name="favorites_overview_subtitle">%1$d item disimpan merentas %2$d kumpulan tersuai.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">merentas %1$d kumpulan tersuai.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Gambaran Keseluruhan Pustaka Tersimpan</string>
   <string name="favorites_pinned_home">Menyematkan %1$s ke Utama.</string>
   <string name="favorites_recent_live_subtitle">Kembali ke saluran langsung yang baru ditonton dengan satu klik.</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">Mengalih keluar %1$s daripada keutamaan Utama.</string>
   <string name="favorites_reorder_mode">Mod susun semula</string>
   <string name="favorites_reordering">Menyusun semula</string>
-  <string name="favorites_saved_items_format">%1$d item disimpan</string>
   <string name="favorites_sort_default">Manual</string>
   <string name="favorites_sort_default_hint">Gunakan susunan tersimpan dan kumpulan anda</string>
   <string name="favorites_sort_recent">Terkini</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">Layari Semua</string>
   <string name="library_filter_empty">Tiada item sepadan dengan penapis ini.</string>
   <string name="library_filter_title">Tapis Pustaka</string>
-  <string name="library_full_browse_subtitle">%1$d tajuk tersedia</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">%1$d tajuk tersedia</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Layari Pustaka Filem Penuh</string>
   <string name="library_full_browse_title_series">Layari Pustaka Siri Penuh</string>
   <string name="library_full_browse_category_movies">Semua Filem</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">Baru Dikemas Kini</string>
   <string name="library_lens_top_rated">Penilaian Tertinggi</string>
   <string name="library_load_more">Muat lebih banyak (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d item dalam paparan tersimpan ini</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">%1$d item dalam paparan tersimpan ini</item>
+  </plurals>
   <string name="library_saved_active_title">Kumpulan Tersimpan</string>
   <string name="library_saved_manage_action">Urus</string>
   <string name="library_saved_manage_hint">Tahan kumpulan tersimpan untuk pilihan</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">Sambung</string>
   <string name="saved_group_delete_empty">Padam Kumpulan Kosong</string>
   <string name="saved_group_demote_home">Alih keluar daripada Utama</string>
-  <string name="saved_group_manage_count">%1$d item</string>
-  <string name="saved_group_manage_promoted">Disematkan ke Utama • %1$d item</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">Disematkan ke Utama • %1$d item</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Buka kumpulan atau tahan untuk tindakan gabung, padam, susun semula dan keutamaan Utama.</string>
   <string name="saved_group_manage_title">Urus Kumpulan Tersuai</string>
   <string name="saved_group_merge">Gabung ke Kumpulan Lain</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">Sambung Tontonan</string>
   <string name="vod_classic_empty_category">Tiada tajuk ditemui dalam bahagian ini.</string>
   <string name="vod_classic_recently_added">Baru Ditambah</string>
-  <string name="vod_classic_results_count">%1$d item</string>
   <string name="vod_external_ratings_heading">Penilaian</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

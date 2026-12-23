@@ -373,7 +373,6 @@
     <string name="live_order_reset_manual_prompt">Да се замени ли зачуваниот рачен редослед со редоследот на провајдерот?</string>
     <string name="live_order_jump_to_position">Оди на оваа позиција</string>
     <string name="home_recent_ordering_hint">Каналите се подредени според последното гледање, со најновиот на врвот. Кога гледате канал, тој се преместува на врвот.</string>
-    <string name="live_channel_count">%1$d канали</string>
     <string name="live_parental_pin_not_set">Не е поставен родителски PIN. Креирајте го во Поставки &gt; Приватност за да ја отворите заштитената содржина.</string>
     <string name="live_parental_pin_locked_out">Премногу погрешни PIN-кодови. Обидете се повторно за %1$d мин.</string>
     <string name="epg_updated_just_now">Штотуку ажурирано</string>

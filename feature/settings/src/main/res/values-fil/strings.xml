@@ -454,9 +454,15 @@
     <string name="settings_backup_section_multiview">Mga Split Screen Preset</string>
     <string name="settings_backup_section_recordings">Mga Iskedyul ng Recording</string>
     <string name="settings_backup_section_stremio_addons">Mga add-on ng Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflict</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflict</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Walang conflict</string>
-    <string name="settings_backup_item_count">%1$d item</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d item</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Mga Kontrol sa Kategorya</string>
     <string name="settings_provider_category_controls_subtitle">I-lock, i-unlock, itago, at ibalik ang mga kategorya ng kasalukuyang playlist sa isang lugar.</string>
     <string name="settings_provider_category_controls_search">Maghanap ng kategorya...</string>
@@ -477,7 +483,10 @@
     <string name="settings_category_protection_save_idle">I-save ang Locks</string>
     <string name="settings_category_protection_reset">I-reset</string>
     <string name="settings_category_visibility_summary_title">Agad na nalalapat ang mga pagbabago sa visibility</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</item>
+        <item quantity="other">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</item>
+    </plurals>
     <string name="settings_category_status_locked">Naka-lock</string>
     <string name="settings_category_status_unlocked">Naka-unlock</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
@@ -666,7 +675,10 @@
     <string name="settings_recording_space_label">Libreng Espasyo</string>
     <string name="settings_recording_pattern_title">Filename Pattern</string>
     <string name="settings_recording_retention_title">Retention Policy</string>
-    <string name="settings_recording_retention_days">%1$d araw</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d araw</item>
+        <item quantity="other">%1$d araw</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Itago hanggang tanggalin</string>
     <string name="settings_recording_concurrency_title">Max na Sabay-sabay na Recording</string>
     <string name="settings_recording_padding_before">Magsimula Nang Maaga</string>
@@ -703,7 +715,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Pagkabigo</string>
     <string name="settings_recording_retry_count_label">Mga Retry</string>
-    <string name="settings_recording_item_count">%1$d item</string>
     <string name="settings_recording_empty_title">Walang aktibong recording</string>
     <string name="settings_recording_empty_subtitle">Magsimula ng manual na recording mula sa live playback o mag-iskedyul mula sa player.</string>
     <string name="settings_recording_pattern_hint">Gumamit ng mga token tulad ng ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -813,9 +824,15 @@
     <string name="settings_opensubtitles_sign_out">Mag-sign out</string>
     <string name="settings_opensubtitles_sign_out_title">Mag-sign out sa OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Tatanggalin sa device na ito ang mga naka-save na kredensyal ng OpenSubtitles.</string>
-    <string name="settings_opensubtitles_remaining">%1$d download na natitira ngayong araw</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download na natitira ngayong araw</item>
+        <item quantity="other">%1$d download na natitira ngayong araw</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 download na natitira ngayong araw</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d download bawat araw</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download bawat araw</item>
+        <item quantity="other">%1$d download bawat araw</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Pinamamahalaan ng OpenSubtitles ang pang-araw-araw na allowance.</string>
     <string name="settings_opensubtitles_signing_out">Nag-sign out…</string>
     <string name="settings_title">Mga Setting</string>
@@ -942,7 +959,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plano: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Natitirang kahilingan: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Natitirang kahilingan: %1$d</item>
+        <item quantity="other">Natitirang kahilingan: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium na API key</string>
     <string name="settings_sports_provider_secret">API key, token, o password</string>
     <string name="settings_sports_provider_keep_credentials">Iwanang blangko upang panatilihin ang naka-save na kredensyal.</string>
@@ -1026,7 +1046,10 @@
     <string name="webhook_realtime">Real time (30 segundong pag-expire)</string>
     <string name="webhook_history">Kasaysayan (24-oras na retry window)</string>
     <string name="webhook_interval">Agwat ng pag-unlad</string>
-    <string name="webhook_seconds">%1$d segundo</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundo</item>
+    </plurals>
     <string name="webhook_threshold">Napanood na threshold ng posisyon</string>
     <string name="webhook_movies">Mga pelikula</string>
     <string name="webhook_episodes">Mga episode</string>

@@ -5,7 +5,11 @@
             <item quantity="other">%1$d minute</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Recuperare disponibilă (%1$d zile)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Recuperare disponibilă (%1$d zi)</item>
+        <item quantity="few">Recuperare disponibilă (%1$d zile)</item>
+        <item quantity="other">Recuperare disponibilă (%1$d de zile)</item>
+    </plurals>
     <string name="epg_no_info">Nu există informații EPG</string>
     <string name="epg_now_playing">Acum se joacă</string>
     <string name="epg_title">Ghid TV</string>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -64,12 +65,14 @@ internal fun OpenSubtitlesAccountSettings(
                 value = when {
                     remainingDownloads != null && remainingDownloads == 1 ->
                         stringResource(R.string.settings_opensubtitles_remaining_one)
-                    remainingDownloads != null -> stringResource(
-                        R.string.settings_opensubtitles_remaining,
+                    remainingDownloads != null -> pluralStringResource(
+                        R.plurals.settings_opensubtitles_remaining,
+                        remainingDownloads,
                         remainingDownloads,
                     )
-                    account.allowedDownloads > 0 -> stringResource(
-                        R.string.settings_opensubtitles_daily_allowance,
+                    account.allowedDownloads > 0 -> pluralStringResource(
+                        R.plurals.settings_opensubtitles_daily_allowance,
+                        account.allowedDownloads,
                         account.allowedDownloads,
                     )
                     else -> stringResource(R.string.settings_opensubtitles_quota_unknown)

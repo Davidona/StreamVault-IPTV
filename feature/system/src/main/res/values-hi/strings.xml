@@ -8,7 +8,10 @@
   <string name="sync_section_live">लाइव</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">सीरीज़</string>
-  <string name="sync_items_indexed_format">%1$d आइटम तैयार</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d आइटम तैयार</item>
+      <item quantity="other">%1$d आइटम तैयार</item>
+  </plurals>
   <string name="welcome_tagline">लिविंग रूम के लिए प्रीमियम IPTV</string>
   <string name="welcome_subtitle">फर्स्ट-पार्टी Android TV अनुभव के साथ लाइव चैनल, कैच-अप, फ़िल्में और सीरीज़ आराम से देखें।</string>
   <string name="settings_cancel">रद्द करें</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">APK फ़ाइल या सीधा APK डाउनलोड लिंक इस्तेमाल करें। Stremio ऐड-ऑन मैनिफ़ेस्ट URL के लिए Stremio ऐड-ऑन टैब का उपयोग करें।</string>
     <string name="plugins_empty_title">कोई प्लगइन इंस्टॉल नहीं है</string>
     <string name="plugins_empty_description">संगत StreamVault कंपैनियन ऐप इंस्टॉल करें, या StreamVault के बाहर इंस्टॉल किए गए प्लगइन के लिए फिर से जाँचें।</string>
-    <string name="plugins_provider_sources_count">%1$d प्रोवाइडर स्रोत उपलब्ध</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d प्रोवाइडर स्रोत उपलब्ध</item>
+        <item quantity="other">%1$d प्रोवाइडर स्रोत उपलब्ध</item>
+    </plurals>
     <string name="plugins_details">विवरण</string>
     <string name="plugins_hide_details">विवरण छिपाएँ</string>
     <string name="plugins_back_to_plugins">प्लगइन पर वापस जाएँ</string>

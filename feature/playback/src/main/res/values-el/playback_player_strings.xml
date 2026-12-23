@@ -4,7 +4,10 @@
             <item quantity="other">%1$d λεπτά</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Διαθέσιμο catch-up (%1$d ημέρες)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Διαθέσιμο catch-up (%1$d ημέρα)</item>
+        <item quantity="other">Διαθέσιμο catch-up (%1$d ημέρες)</item>
+    </plurals>
     <string name="epg_no_info">Χωρίς πληροφορίες EPG</string>
     <string name="epg_now_playing">Τώρα παίζει</string>
     <string name="epg_title">Οδηγός TV</string>

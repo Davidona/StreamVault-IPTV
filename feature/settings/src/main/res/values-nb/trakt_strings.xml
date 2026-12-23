@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Nye lister er private på Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Oppdater for å laste inn listene dine.</string>
     <string name="trakt_custom_lists_no_items">Denne listen har ingen støttede film-, serie-, sesong- eller episodeelementer.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d elementer · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d element · %3$s</item>
+        <item quantity="other">%1$s · %2$d elementer · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Laster listeinformasjon...</string>
     <string name="trakt_custom_lists_empty">Du har ingen egendefinerte lister ennå. Lag en ovenfor.</string>
     <string name="trakt_custom_lists_connect_first">Koble til Trakt i Innstillinger for å bruke listene dine.</string>

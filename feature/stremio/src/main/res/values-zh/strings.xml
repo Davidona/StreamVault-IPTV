@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">第 %1$d 季</string>
     <string name="stremio_item_change_episode">更改剧集</string>
     <string name="stremio_item_sources_loading">正在检查播放源…</string>
-    <string name="stremio_item_sources_remaining">正在检查播放源 · 剩余 %1$d 个提供商</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">正在检查播放源 · 剩余 %1$d 个提供商</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">没有已启用的扩展支持此项目 ID 的播放源。</string>
     <string name="stremio_item_no_streams">找不到任何播放源。</string>
     <string name="stremio_item_stream_failed">%1$s：%2$s</string>

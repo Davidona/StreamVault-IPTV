@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Uudet luettelot ovat yksityisiä Trakt:ssa.</string>
     <string name="trakt_custom_lists_not_loaded">Päivitä ladataksesi luettelosi.</string>
     <string name="trakt_custom_lists_no_items">Tässä luettelossa ei ole tuettuja elokuva-, ohjelma-, kausi- tai jaksokohteita.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d tuotteet · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d tuote · %3$s</item>
+        <item quantity="other">%1$s · %2$d tuotteet · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Ladataan luettelotietoja…</string>
     <string name="trakt_custom_lists_empty">Sinulla ei ole vielä omia luetteloita. Luo sellainen yllä.</string>
     <string name="trakt_custom_lists_connect_first">Liitä Trakt asetuksissa käyttääksesi luetteloitasi.</string>

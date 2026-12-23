@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d mula sa provider</string>
     <string name="settings_epg_matches_manual">%1$d manual</string>
     <string name="settings_epg_matches_unresolved">%1$d na walang EPG</string>
-    <string name="settings_epg_matches_weak">%1$d mahinang tugma</string>
-    <string name="settings_epg_matches_review">%1$d ang kailangang i-review</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d mahinang tugma</item>
+        <item quantity="other">%1$d mahinang tugma</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d ang kailangang i-review</item>
+        <item quantity="other">%1$d ang kailangang i-review</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Walang EPG source na naitalaga</string>
     <string name="settings_epg_assignment_priority">%1$s · Priority %2$d</string>
     <string name="settings_epg_remove_assignment">Alisin</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Isama ang Mga Serye</string>
     <string name="settings_combined_include_series_on">Ipinapakita ng Mga Serye ang mga serye ng bawat provider sa source na ito.</string>
     <string name="settings_combined_include_series_off">Ipinapakita lang ng Mga Serye ang mga serye ng unang provider.</string>
-    <string name="settings_recording_items_count">%1$d sa %2$d recording</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d sa %2$d recording</item>
+        <item quantity="other">%1$d sa %2$d recording</item>
+    </plurals>
     <string name="settings_recording_filter_all">Lahat</string>
     <string name="settings_recording_search_hint">Maghanap ng recording</string>
     <string name="settings_recording_play">I-play</string>

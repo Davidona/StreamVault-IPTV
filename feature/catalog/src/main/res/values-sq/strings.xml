@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">Edhe %1$d orë %2$d min</string>
   <string name="continue_watching_time_left_m">Edhe %1$d min</string>
   <string name="continue_watching_title">Vazhdo shikimin</string>
-  <string name="dashboard_channels_format">%1$d kanale</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanal</item>
+      <item quantity="other">%1$d kanale</item>
+  </plurals>
   <string name="dashboard_continue_watching">Vazhdo shikimin</string>
   <string name="dashboard_continue_watching_movies">Vazhdo shikimin e filmave</string>
   <string name="dashboard_continue_watching_series">Vazhdo shikimin e serialeve</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Hap Live TV</string>
   <string name="dashboard_open_movies">Hap filmat</string>
   <string name="dashboard_open_series">Hap serialet</string>
-  <string name="dashboard_pinned_channels_format">Fiksuar · %1$d kanale</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Fiksuar · %1$d kanal</item>
+      <item quantity="other">Fiksuar · %1$d kanale</item>
+  </plurals>
   <string name="dashboard_provider_connections">Lidhjet</string>
   <string name="dashboard_provider_expires_at">Skadon %1$s</string>
   <string name="dashboard_provider_health_title">Shëndeti i ofruesit</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Zhvendos më vonë</string>
   <string name="favorites_move_up">Zhvendos më herët</string>
   <string name="favorites_no_favorites">Biblioteka e ruajtur është bosh</string>
-  <string name="favorites_overview_subtitle">%1$d elemente të ruajtur në %2$d grupe të personalizuara.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">në %1$d grup të personalizuar.</item>
+      <item quantity="other">në %1$d grupe të personalizuara.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Përmbledhje e bibliotekës së ruajtur</string>
   <string name="favorites_pinned_home">U fiksua %1$s te Kreu.</string>
   <string name="favorites_recent_live_subtitle">Kthehu te kanalet live të shikuara së fundmi me një klikim.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">U hoq %1$s nga prioriteti i Kreut.</string>
   <string name="favorites_reorder_mode">Modaliteti i rirenditjes</string>
   <string name="favorites_reordering">Po rirenditet</string>
-  <string name="favorites_saved_items_format">%1$d elemente të ruajtur</string>
   <string name="favorites_sort_default">Manual</string>
   <string name="favorites_sort_default_hint">Përdor renditjen e ruajtur dhe të grupit</string>
   <string name="favorites_sort_recent">Të fundit</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Shfleto të gjitha</string>
   <string name="library_filter_empty">Asnjë element nuk përputhet me këtë filtër.</string>
   <string name="library_filter_title">Filtro bibliotekën</string>
-  <string name="library_full_browse_subtitle">%1$d tituj të disponueshëm</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d titull i disponueshëm</item>
+      <item quantity="other">%1$d tituj të disponueshëm</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Shfleto bibliotekën e plotë të filmave</string>
   <string name="library_full_browse_title_series">Shfleto bibliotekën e plotë të serialeve</string>
   <string name="library_full_browse_category_movies">Të gjitha filmat</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Përditësuar së fundmi</string>
   <string name="library_lens_top_rated">Më të vlerësuar</string>
   <string name="library_load_more">Ngarko më shumë (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elemente në këtë pamje të ruajtur</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d element në këtë pamje të ruajtur</item>
+      <item quantity="other">%1$d elemente në këtë pamje të ruajtur</item>
+  </plurals>
   <string name="library_saved_active_title">Grup i ruajtur</string>
   <string name="library_saved_manage_action">Menaxho</string>
   <string name="library_saved_manage_hint">Mban shtypur një grup të ruajtur për opsionet</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Vazhdo</string>
   <string name="saved_group_delete_empty">Fshi grupin bosh</string>
   <string name="saved_group_demote_home">Hiq nga Kreu</string>
-  <string name="saved_group_manage_count">%1$d elemente</string>
-  <string name="saved_group_manage_promoted">Fiksuar te Kreu • %1$d elemente</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Fiksuar te Kreu • %1$d element</item>
+      <item quantity="other">Fiksuar te Kreu • %1$d elemente</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Hap një grup ose mbaje shtypur për bashkim, fshirje, rirenditje dhe veprime prioriteti për Kreun.</string>
   <string name="saved_group_manage_title">Menaxho grupet e personalizuara</string>
   <string name="saved_group_merge">Bashko me një grup tjetër</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Vazhdo shikimin</string>
   <string name="vod_classic_empty_category">Nuk u gjetën tituj në këtë seksion.</string>
   <string name="vod_classic_recently_added">Shtuar së fundmi</string>
-  <string name="vod_classic_results_count">%1$d elemente</string>
   <string name="vod_external_ratings_heading">Vlerësimet</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

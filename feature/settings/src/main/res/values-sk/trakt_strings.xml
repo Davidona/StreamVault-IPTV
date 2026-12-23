@@ -59,7 +59,12 @@
     <string name="trakt_custom_lists_private_note">Nové zoznamy sú na Trakt súkromné.</string>
     <string name="trakt_custom_lists_not_loaded">Obnovením načítajte zoznamy.</string>
     <string name="trakt_custom_lists_no_items">Tento zoznam neobsahuje žiadne podporované položky filmu, relácie, série ani epizódy.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d položky · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d položka · %3$s</item>
+        <item quantity="few">%1$s · %2$d položky · %3$s</item>
+        <item quantity="many">%1$s · %2$d položiek · %3$s</item>
+        <item quantity="other">%1$s · %2$d položiek · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Načítavajú sa informácie zo zoznamu…</string>
     <string name="trakt_custom_lists_empty">Zatiaľ nemáte žiadne vlastné zoznamy. Vytvorte si ho vyššie.</string>
     <string name="trakt_custom_lists_connect_first">Ak chcete používať zoznamy, pripojte Trakt v Nastaveniach.</string>

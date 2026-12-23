@@ -373,7 +373,6 @@
     <string name="live_order_reset_manual_prompt">Заменить сохранённый ручной порядок порядком провайдера?</string>
     <string name="live_order_jump_to_position">Перейти к этой позиции</string>
     <string name="home_recent_ordering_hint">Каналы расположены по времени последнего просмотра: недавно просмотренные — сверху. При просмотре канал перемещается в начало списка.</string>
-    <string name="live_channel_count">Количество каналов: %1$d</string>
     <string name="live_parental_pin_not_set">Родительский PIN-код не задан. Создайте его в разделе Настройки &gt; Конфиденциальность, чтобы открыть защищённый контент.</string>
     <string name="live_parental_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
     <string name="epg_updated_just_now">Только что обновлено</string>

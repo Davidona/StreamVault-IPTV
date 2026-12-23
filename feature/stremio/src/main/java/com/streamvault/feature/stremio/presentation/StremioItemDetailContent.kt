@@ -3,6 +3,7 @@ package com.streamvault.feature.stremio.presentation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
@@ -462,7 +463,7 @@ private fun StremioItemDetailContent(
                 item(key = "streams-progress") {
                     StremioDetailMessage(
                         if (remaining > 0) {
-                            stringResource(R.string.stremio_item_sources_remaining, remaining)
+                            pluralStringResource(R.plurals.stremio_item_sources_remaining, remaining, remaining)
                         } else {
                             stringResource(R.string.stremio_item_sources_loading)
                         }

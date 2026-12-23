@@ -411,9 +411,15 @@
     <string name="settings_backup_section_multiview">Opdelte skærm-forudindstillinger</string>
     <string name="settings_backup_section_recordings">Optagelsesplaner</string>
     <string name="settings_backup_section_stremio_addons">Stremio-tilføjelser</string>
-    <string name="settings_backup_conflict_count">%1$d konflikter</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="other">%1$d konflikter</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Ingen konflikter</string>
-    <string name="settings_backup_item_count">%1$d varer</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d vare</item>
+        <item quantity="other">%1$d varer</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategorikontrol</string>
     <string name="settings_provider_category_controls_subtitle">Lås, oplås, skjul og gendan kategorier for den aktuelle playliste ét sted.</string>
     <string name="settings_provider_category_controls_search">Søg kategorier...</string>
@@ -434,7 +440,10 @@
     <string name="settings_category_protection_save_idle">Gem låse</string>
     <string name="settings_category_protection_reset">Nulstil</string>
     <string name="settings_category_visibility_summary_title">Ændringer i synlighed træder i kraft med det samme</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorier er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategori er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</item>
+        <item quantity="other">%1$d kategorier er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</item>
+    </plurals>
     <string name="settings_category_status_locked">Låst</string>
     <string name="settings_category_status_unlocked">Ulåst</string>
     <string name="settings_category_status_auto_locked">Automatisk låst</string>
@@ -588,7 +597,10 @@
     <string name="settings_recording_space_label">Fri plads</string>
     <string name="settings_recording_pattern_title">Filnavnsmønster</string>
     <string name="settings_recording_retention_title">Opbevaringspolitik</string>
-    <string name="settings_recording_retention_days">%1$d dage</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Behold indtil slettet</string>
     <string name="settings_recording_concurrency_title">Maks. samtidige optagelser</string>
     <string name="settings_recording_padding_before">Start tidligt</string>
@@ -624,7 +636,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Fejl</string>
     <string name="settings_recording_retry_count_label">Forsøg</string>
-    <string name="settings_recording_item_count">%1$d elementer</string>
     <string name="settings_recording_empty_title">Ingen aktive optagelser</string>
     <string name="settings_recording_empty_subtitle">Start en manuel optagelse fra liveafspilning, eller planlæg en fra afspilleren.</string>
     <string name="settings_recording_pattern_hint">Brug tokens som ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -745,7 +756,10 @@
     <string name="settings_live_clock_font">Urskrifttype</string>
     <string name="settings_auto_sync_status_window">Venter på det foretrukne tidsvindue</string>
     <string name="settings_auto_sync_start">Vinduet starter kl.</string>
-    <string name="settings_opensubtitles_remaining">%1$d downloads tilbage i dag</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download tilbage i dag</item>
+        <item quantity="other">%1$d downloads tilbage i dag</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Brugernavn</string>
     <string name="settings_confirm_close_playback">Bekræft lukning af afspilning</string>
     <string name="settings_auto_sync_overdue">Forfalden nu; kører, når betingelserne tillader det</string>
@@ -849,7 +863,10 @@
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
     <string name="settings_auto_sync_sections_heading">Indhold, der skal opdateres</string>
     <string name="settings_select_live_clock_size">Vælg urstørrelse</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads pr. dag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download pr. dag</item>
+        <item quantity="other">%1$d downloads pr. dag</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">Sikkerhedskopier indeholder udbyderadgangskoder og konfigurerede Stremio-tilføjelseswebadresser i læsbar form. Disse adresser kan indeholde adgangstokens. Hold sikkerhedskopier private, og del dem kun med personer, du har tillid til.</string>
     <string name="settings_theme_m3_purple">M3-lilla</string>
     <string name="settings_auto_sync_status_network">Venter på et egnet netværk</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Abonnement: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Resterende anmodninger: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Resterende anmodninger: %1$d</item>
+        <item quantity="other">Resterende anmodninger: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API-nøgle</string>
     <string name="settings_sports_provider_secret">API-nøgle, token eller adgangskode</string>
     <string name="settings_sports_provider_keep_credentials">Lad feltet være tomt for at beholde de gemte loginoplysninger.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Realtid (30 sekunders udløb)</string>
     <string name="webhook_history">Historik (24-timers genforsøgsvindue)</string>
     <string name="webhook_interval">Fremskridtsinterval</string>
-    <string name="webhook_seconds">%1$d sekunder</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekund</item>
+        <item quantity="other">%1$d sekunder</item>
+    </plurals>
     <string name="webhook_threshold">Overvåget positionstærskel</string>
     <string name="webhook_movies">Film</string>
     <string name="webhook_episodes">Episoder</string>

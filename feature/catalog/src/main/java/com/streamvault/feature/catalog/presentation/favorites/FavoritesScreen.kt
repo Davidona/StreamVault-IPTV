@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.favorites
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
@@ -766,8 +767,12 @@ private fun SavedLibrarySummaryCard(
                 title = stringResource(R.string.favorites_overview_title),
                 subtitle = stringResource(
                     R.string.favorites_overview_subtitle,
-                    summary.totalItems,
-                    summary.customGroupCount
+                    pluralStringResource(R.plurals.library_count_saved_items, summary.totalItems, summary.totalItems),
+                    pluralStringResource(
+                        R.plurals.favorites_overview_groups,
+                        summary.customGroupCount,
+                        summary.customGroupCount
+                    )
                 )
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -951,9 +956,9 @@ private fun SavedGroupManagementRow(
                         )
                         Text(
                             text = if (group.isPromotedOnHome) {
-                                stringResource(R.string.saved_group_manage_promoted, group.itemCount)
+                                pluralStringResource(R.plurals.saved_group_manage_promoted, group.itemCount, group.itemCount)
                             } else {
-                                stringResource(R.string.saved_group_manage_count, group.itemCount)
+                                pluralStringResource(R.plurals.vod_chip_items_count, group.itemCount, group.itemCount)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim

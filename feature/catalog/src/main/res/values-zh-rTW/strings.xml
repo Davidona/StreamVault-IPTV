@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">還剩%1$d小時%2$d分鐘</string>
   <string name="continue_watching_time_left_m">還剩%1$d分鐘</string>
   <string name="continue_watching_title">繼續觀看</string>
-  <string name="dashboard_channels_format">%1$d 個頻道</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$d 個頻道</item>
+  </plurals>
   <string name="dashboard_continue_watching">繼續觀看</string>
   <string name="dashboard_continue_watching_movies">繼續觀看電影</string>
   <string name="dashboard_continue_watching_series">繼續觀看影集</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">開啟直播電視</string>
   <string name="dashboard_open_movies">開啟電影</string>
   <string name="dashboard_open_series">開啟影集</string>
-  <string name="dashboard_pinned_channels_format">已釘選 · %1$d 個頻道</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">已釘選 · %1$d 個頻道</item>
+  </plurals>
   <string name="dashboard_provider_connections">連線</string>
   <string name="dashboard_provider_expires_at">到期 %1$s</string>
   <string name="dashboard_provider_health_title">供應商狀態</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">向後移動</string>
   <string name="favorites_move_up">向前移動</string>
   <string name="favorites_no_favorites">已儲存內容為空</string>
-  <string name="favorites_overview_subtitle">%1$d 個已儲存項目，分布在 %2$d 個自訂群組中。</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">%1$d 個自訂群組中</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%2$s %1$s</string>
   <string name="favorites_overview_title">已儲存內容概覽</string>
   <string name="favorites_pinned_home">已將 %1$s 釘選至首頁。</string>
   <string name="favorites_recent_live_subtitle">一鍵返回最近觀看的直播頻道。</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">已將 %1$s 從首頁優先順序中移除。</string>
   <string name="favorites_reorder_mode">重新排序模式</string>
   <string name="favorites_reordering">重新排序中</string>
-  <string name="favorites_saved_items_format">%1$d 個已儲存項目</string>
   <string name="favorites_sort_default">手動</string>
   <string name="favorites_sort_default_hint">使用您的已儲存與群組順序</string>
   <string name="favorites_sort_recent">最近</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">瀏覽全部</string>
   <string name="library_filter_empty">沒有符合此篩選條件的項目。</string>
   <string name="library_filter_title">篩選媒體庫</string>
-  <string name="library_full_browse_subtitle">%1$d 個可用標題</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">%1$d 個可用標題</item>
+  </plurals>
   <string name="library_full_browse_title_movies">瀏覽完整電影庫</string>
   <string name="library_full_browse_title_series">瀏覽完整影集庫</string>
   <string name="library_full_browse_category_movies">全部電影</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">最近更新</string>
   <string name="library_lens_top_rated">最高評分</string>
   <string name="library_load_more">載入更多 (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">此已儲存檢視中有 %1$d 個項目</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">此已儲存檢視中有 %1$d 個項目</item>
+  </plurals>
   <string name="library_saved_active_title">已儲存群組</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">長按已儲存群組以查看選項</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">繼續</string>
   <string name="saved_group_delete_empty">刪除空白群組</string>
   <string name="saved_group_demote_home">從首頁移除</string>
-  <string name="saved_group_manage_count">%1$d 個項目</string>
-  <string name="saved_group_manage_promoted">已釘選至首頁 • %1$d 個項目</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">已釘選至首頁 • %1$d 個項目</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">開啟群組，或長按以進行合併、刪除、重新排序和首頁優先順序操作。</string>
   <string name="saved_group_manage_title">管理自訂群組</string>
   <string name="saved_group_merge">合併至其他群組</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">繼續觀看</string>
   <string name="vod_classic_empty_category">此區段中找不到標題。</string>
   <string name="vod_classic_recently_added">最近新增</string>
-  <string name="vod_classic_results_count">%1$d 個項目</string>
   <string name="vod_external_ratings_heading">評分</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

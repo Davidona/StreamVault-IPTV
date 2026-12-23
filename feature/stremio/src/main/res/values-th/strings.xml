@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">ซีซัน %1$d</string>
     <string name="stremio_item_change_episode">เปลี่ยนตอน</string>
     <string name="stremio_item_sources_loading">กำลังตรวจสอบแหล่งเล่น…</string>
-    <string name="stremio_item_sources_remaining">กำลังตรวจสอบแหล่งเล่น · เหลือผู้ให้บริการอีก %1$d ราย</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">กำลังตรวจสอบแหล่งเล่น · เหลือผู้ให้บริการอีก %1$d ราย</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">ไม่มีส่วนเสริมที่เปิดใช้งานซึ่งรองรับสตรีมสำหรับรหัสรายการนี้</string>
     <string name="stremio_item_no_streams">ไม่พบสตรีม</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

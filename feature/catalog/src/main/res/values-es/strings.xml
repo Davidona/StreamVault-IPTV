@@ -69,7 +69,11 @@
   <string name="continue_watching_time_left_hm">Quedan %1$d h %2$d min</string>
   <string name="continue_watching_time_left_m">Quedan %1$d min</string>
   <string name="continue_watching_title">Continuar viendo</string>
-  <string name="dashboard_channels_format">%1$d canales</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d canal</item>
+      <item quantity="many">%1$d canales</item>
+      <item quantity="other">%1$d canales</item>
+  </plurals>
   <string name="dashboard_continue_watching">Continuar viendo</string>
   <string name="dashboard_continue_watching_movies">Continuar viendo películas</string>
   <string name="dashboard_continue_watching_series">Continuar viendo series</string>
@@ -86,7 +90,11 @@
   <string name="dashboard_open_live_tv">Abrir TV en vivo</string>
   <string name="dashboard_open_movies">Abrir películas</string>
   <string name="dashboard_open_series">Serie abierta</string>
-  <string name="dashboard_pinned_channels_format">Canales fijados · %1$d</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Canales fijados · %1$d</item>
+      <item quantity="many">Canales fijados · %1$d</item>
+      <item quantity="other">Canales fijados · %1$d</item>
+  </plurals>
   <string name="dashboard_provider_connections">Conexiones</string>
   <string name="dashboard_provider_expires_at">Vence %1$s</string>
   <string name="dashboard_provider_health_title">Salud del proveedor</string>
@@ -206,7 +214,12 @@
   <string name="favorites_move_down">Abajo o Derecha: moverse más tarde</string>
   <string name="favorites_move_up">Arriba o Izquierda: moverse antes</string>
   <string name="favorites_no_favorites">La biblioteca guardada está vacía</string>
-  <string name="favorites_overview_subtitle">%1$d elementos guardados en %2$d grupos personalizados.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">en %1$d grupo personalizado.</item>
+      <item quantity="many">en %1$d grupos personalizados.</item>
+      <item quantity="other">en %1$d grupos personalizados.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Resumen de biblioteca guardada</string>
   <string name="favorites_pinned_home">Fijado %1$s en Inicio.</string>
   <string name="favorites_recent_live_subtitle">Vuelva a los canales en vivo vistos recientemente con un solo clic.</string>
@@ -216,7 +229,6 @@
   <string name="favorites_removed_home_priority">Se eliminó %1$s de la prioridad de Inicio.</string>
   <string name="favorites_reorder_mode">Modo de reorden</string>
   <string name="favorites_reordering">Reordenar</string>
-  <string name="favorites_saved_items_format">%1$d elementos guardados</string>
   <string name="favorites_sort_default">manuales</string>
   <string name="favorites_sort_default_hint">Utilice su orden guardada y grupal</string>
   <string name="favorites_sort_recent">Reciente</string>
@@ -247,7 +259,11 @@
   <string name="library_browse_all">Explorar todo</string>
   <string name="library_filter_empty">Ningún artículo coincide con este filtro.</string>
   <string name="library_filter_title">Biblioteca de filtros</string>
-  <string name="library_full_browse_subtitle">%1$d títulos disponibles</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d título disponible</item>
+      <item quantity="many">%1$d títulos disponibles</item>
+      <item quantity="other">%1$d títulos disponibles</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Explorar la biblioteca de películas completa</string>
   <string name="library_full_browse_title_series">Explorar la biblioteca de series completa</string>
   <string name="library_full_browse_category_movies">Todas las películas</string>
@@ -258,7 +274,11 @@
   <string name="library_lens_fresh_series">Actualizado recientemente</string>
   <string name="library_lens_top_rated">Mejor valorados</string>
   <string name="library_load_more">Cargar más (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elementos en esta vista guardada</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d elemento en esta vista guardada</item>
+      <item quantity="many">%1$d elementos en esta vista guardada</item>
+      <item quantity="other">%1$d elementos en esta vista guardada</item>
+  </plurals>
   <string name="library_saved_active_title">Grupo guardado</string>
   <string name="library_saved_manage_action">Administrar</string>
   <string name="library_saved_manage_hint">Mantenga un grupo guardado para ver opciones</string>
@@ -307,8 +327,11 @@
   <string name="player_resume">Reanudar</string>
   <string name="saved_group_delete_empty">Eliminar grupo vacío</string>
   <string name="saved_group_demote_home">Quitar de casa</string>
-  <string name="saved_group_manage_count">%1$d elementos</string>
-  <string name="saved_group_manage_promoted">Anclado en Inicio • %1$d elementos</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Anclado en Inicio • %1$d elemento</item>
+      <item quantity="many">Anclado en Inicio • %1$d elementos</item>
+      <item quantity="other">Anclado en Inicio • %1$d elementos</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Abra un grupo o manténgalo presionado para fusionar, eliminar, reordenar y realizar acciones de prioridad de Inicio.</string>
   <string name="saved_group_manage_title">Administrar grupos personalizados</string>
   <string name="saved_group_merge">Fusionarse con otro grupo</string>
@@ -410,7 +433,6 @@
   <string name="vod_classic_continue_watching">Seguir viendo</string>
   <string name="vod_classic_empty_category">No se encontraron títulos en esta sección.</string>
   <string name="vod_classic_recently_added">Añadidos recientemente</string>
-  <string name="vod_classic_results_count">%1$d elementos</string>
   <string name="vod_external_ratings_heading">Valoraciones</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

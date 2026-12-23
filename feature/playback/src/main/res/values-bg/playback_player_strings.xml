@@ -38,7 +38,10 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Сесията за Cast е прекъсната.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Налично гледане назад (%1$d дни)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Налично гледане назад (%1$d ден)</item>
+        <item quantity="other">Налично гледане назад (%1$d дни)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Налично гледане назад</string>
     <string name="epg_no_info">Няма информация от EPG</string>
     <string name="epg_now_playing">В момента</string>

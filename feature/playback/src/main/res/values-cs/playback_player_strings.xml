@@ -6,7 +6,12 @@
             <item quantity="other">%1$d minut</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Dostupné zpětné přehrání (%1$d dní)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Dostupné zpětné přehrání (%1$d den)</item>
+        <item quantity="few">Dostupné zpětné přehrání (%1$d dny)</item>
+        <item quantity="many">Dostupné zpětné přehrání (%1$d dní)</item>
+        <item quantity="other">Dostupné zpětné přehrání (%1$d dní)</item>
+    </plurals>
     <string name="epg_no_info">Žádné informace EPG</string>
     <string name="epg_now_playing">Právě se přehrává</string>
     <string name="epg_title">TV průvodce</string>

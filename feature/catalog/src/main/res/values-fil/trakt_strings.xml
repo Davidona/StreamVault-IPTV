@@ -26,7 +26,10 @@
     <string name="trakt_custom_lists_failed">Hindi ma-load o ma-update ang listahan ng Trakt na ito. Subukan muli.</string>
     <string name="trakt_custom_lists_incognito">Hindi available ang mga listahan ng Trakt habang naka-on ang Incognito mode.</string>
     <string name="trakt_custom_lists_too_large">Masyadong malaki ang listahang ito upang ganap na mai-load sa StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d item</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d item</item>
+        <item quantity="other">%1$s · %2$d item</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s ay nasa listahang ito.</string>
     <string name="trakt_custom_list_does_not_contain_item">Ang %1$s ay wala sa listahang ito.</string>
     <string name="trakt_custom_list_add_item">Idagdag sa listahan</string>

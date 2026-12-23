@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d óra %2$d perc van hátra</string>
   <string name="continue_watching_time_left_m">%1$d perc van hátra</string>
   <string name="continue_watching_title">Folytassa a nézést</string>
-  <string name="dashboard_channels_format">%1$d csatorna</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d csatorna</item>
+      <item quantity="other">%1$d csatorna</item>
+  </plurals>
   <string name="dashboard_continue_watching">Folytassa a nézést</string>
   <string name="dashboard_continue_watching_movies">Filmek folytatása</string>
   <string name="dashboard_continue_watching_series">Sorozatok folytatása</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Nyissa meg az Élő TV-t</string>
   <string name="dashboard_open_movies">Nyissa meg a Filmek lehetőséget</string>
   <string name="dashboard_open_series">Nyitott sorozat</string>
-  <string name="dashboard_pinned_channels_format">Rögzítve · %1$d csatorna</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Rögzítve · %1$d csatorna</item>
+      <item quantity="other">Rögzítve · %1$d csatorna</item>
+  </plurals>
   <string name="dashboard_provider_connections">Kapcsolatok</string>
   <string name="dashboard_provider_expires_at">Lejár %1$s</string>
   <string name="dashboard_provider_health_title">Szolgáltató állapota</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Le vagy jobbra: később</string>
   <string name="favorites_move_up">Felfelé vagy balra: lépjen korábban</string>
   <string name="favorites_no_favorites">A mentett könyvtár üres</string>
-  <string name="favorites_overview_subtitle">%1$d mentett elemeket %2$d egyéni csoportokban.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">%1$d egyéni csoportban.</item>
+      <item quantity="other">%1$d egyéni csoportban.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Mentett könyvtár áttekintése</string>
   <string name="favorites_pinned_home">Rögzítve a(z) %1$s a Kezdőlapra.</string>
   <string name="favorites_recent_live_subtitle">Ugorj vissza a nemrég nézett élő csatornákhoz egy kattintással.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Eltávolítva a(z) %1$s a Kezdőlap prioritásából.</string>
   <string name="favorites_reorder_mode">Átrendezési mód</string>
   <string name="favorites_reordering">Átrendezés</string>
-  <string name="favorites_saved_items_format">%1$d mentett elemek</string>
   <string name="favorites_sort_default">Kézi</string>
   <string name="favorites_sort_default_hint">Használja a mentett és csoportos rendelést</string>
   <string name="favorites_sort_recent">Legutóbbi</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Összes böngészése</string>
   <string name="library_filter_empty">Egyetlen elem sem felel meg ennek a szűrőnek.</string>
   <string name="library_filter_title">Könyvtár szűrése</string>
-  <string name="library_full_browse_subtitle">%1$d cím érhető el</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d cím érhető el</item>
+      <item quantity="other">%1$d cím érhető el</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Teljes filmkönyvtár böngészése</string>
   <string name="library_full_browse_title_series">Teljes sorozatkönyvtár böngészése</string>
   <string name="library_full_browse_category_movies">Összes film</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Nemrég frissítve</string>
   <string name="library_lens_top_rated">Legjobbra értékelt</string>
   <string name="library_load_more">További betöltése (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elem ebben a mentett nézetben</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d elem ebben a mentett nézetben</item>
+      <item quantity="other">%1$d elem ebben a mentett nézetben</item>
+  </plurals>
   <string name="library_saved_active_title">Mentett csoport</string>
   <string name="library_saved_manage_action">Kezelése</string>
   <string name="library_saved_manage_hint">Tartsa lenyomva a mentett csoportot az opciókhoz</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Folytatás</string>
   <string name="saved_group_delete_empty">Üres csoport törlése</string>
   <string name="saved_group_demote_home">Eltávolítás a Főoldalról</string>
-  <string name="saved_group_manage_count">%1$d elem</string>
-  <string name="saved_group_manage_promoted">Rögzítve a Főoldalon • %1$d elem</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Rögzítve a Főoldalon • %1$d elem</item>
+      <item quantity="other">Rögzítve a Főoldalon • %1$d elem</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Nyiss meg egy csoportot, vagy tartsd lenyomva egyesítéshez, törléshez, átrendezéshez és Főoldal-prioritás műveletekhez.</string>
   <string name="saved_group_manage_title">Egyéni csoportok kezelése</string>
   <string name="saved_group_merge">Csatlakozzon egy másik csoporthoz</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Nézés folytatása</string>
   <string name="vod_classic_empty_category">Ebben a szekcióban nem található cím.</string>
   <string name="vod_classic_recently_added">Nemrég hozzáadva</string>
-  <string name="vod_classic_results_count">%1$d elem</string>
   <string name="vod_external_ratings_heading">Értékelések</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -556,7 +557,7 @@ internal fun StremioItemDetailPhone(
                 val remaining = (state.streamCandidateCount - settledProviders).coerceAtLeast(0)
                 item(key = "streams-progress") {
                     StremioPhoneMessage(
-                        if (remaining > 0) stringResource(R.string.stremio_item_sources_remaining, remaining)
+                        if (remaining > 0) pluralStringResource(R.plurals.stremio_item_sources_remaining, remaining, remaining)
                         else stringResource(R.string.stremio_item_sources_loading)
                     )
                 }

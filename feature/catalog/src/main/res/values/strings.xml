@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$dh %2$dm left</string>
   <string name="continue_watching_time_left_m">%1$dm left</string>
   <string name="continue_watching_title">Continue Watching</string>
-  <string name="dashboard_channels_format">%1$d channels</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d channel</item>
+      <item quantity="other">%1$d channels</item>
+  </plurals>
   <string name="dashboard_continue_watching">Continue Watching</string>
   <string name="dashboard_continue_watching_movies">Continue Watching Movies</string>
   <string name="dashboard_continue_watching_series">Continue Watching Series</string>
@@ -144,7 +147,10 @@
   <string name="dashboard_open_live_tv">Open Live TV</string>
   <string name="dashboard_open_movies">Open Movies</string>
   <string name="dashboard_open_series">Open Series</string>
-  <string name="dashboard_pinned_channels_format">Pinned · %1$d channels</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Pinned · %1$d channel</item>
+      <item quantity="other">Pinned · %1$d channels</item>
+  </plurals>
   <string name="dashboard_provider_connections">Connections</string>
   <string name="dashboard_provider_expires_at">Expires %1$s</string>
   <string name="dashboard_provider_health_title">Provider Health</string>
@@ -215,7 +221,10 @@
   <string name="trakt_custom_lists_failed">Could not load or update this Trakt list. Try again.</string>
   <string name="trakt_custom_lists_incognito">Trakt lists are unavailable while Incognito mode is on.</string>
   <string name="trakt_custom_lists_too_large">This list is too large to load completely in StreamVault.</string>
-  <string name="trakt_custom_list_open">%1$s · %2$d items</string>
+  <plurals name="trakt_custom_list_open">
+      <item quantity="one">%1$s · %2$d item</item>
+      <item quantity="other">%1$s · %2$d items</item>
+  </plurals>
   <string name="trakt_custom_list_contains_item">%1$s is in this list.</string>
   <string name="trakt_custom_list_does_not_contain_item">%1$s is not in this list.</string>
   <string name="trakt_custom_list_add_item">Add to list</string>
@@ -248,7 +257,11 @@
   <string name="favorites_move_down">Move later</string>
   <string name="favorites_move_up">Move earlier</string>
   <string name="favorites_no_favorites">Saved library is empty</string>
-  <string name="favorites_overview_subtitle">%1$d saved items across %2$d custom groups.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">across %1$d custom group.</item>
+      <item quantity="other">across %1$d custom groups.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Saved Library Overview</string>
   <string name="favorites_pinned_home">Pinned %1$s to Home.</string>
   <string name="favorites_recent_live_subtitle">Jump back into recently watched live channels with one click.</string>
@@ -258,7 +271,6 @@
   <string name="favorites_removed_home_priority">Removed %1$s from Home priority.</string>
   <string name="favorites_reorder_mode">Reorder mode</string>
   <string name="favorites_reordering">Reordering</string>
-  <string name="favorites_saved_items_format">%1$d saved items</string>
   <string name="favorites_sort_default">Manual</string>
   <string name="favorites_sort_default_hint">Use your saved and group order</string>
   <string name="favorites_sort_recent">Recent</string>
@@ -289,7 +301,10 @@
   <string name="library_browse_all">Browse All</string>
   <string name="library_filter_empty">No items match this filter.</string>
   <string name="library_filter_title">Filter Library</string>
-  <string name="library_full_browse_subtitle">%1$d titles available</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d title available</item>
+      <item quantity="other">%1$d titles available</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Browse Full Movie Library</string>
   <string name="library_full_browse_title_series">Browse Full Series Library</string>
   <string name="library_full_browse_category_movies">All Movies</string>
@@ -300,7 +315,10 @@
   <string name="library_lens_fresh_series">Recently Updated</string>
   <string name="library_lens_top_rated">Top Rated</string>
   <string name="library_load_more">Load more (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d items in this saved view</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d item in this saved view</item>
+      <item quantity="other">%1$d items in this saved view</item>
+  </plurals>
   <string name="library_saved_active_title">Saved Group</string>
   <string name="library_saved_manage_action">Manage</string>
   <string name="library_saved_manage_hint">Hold a saved group for options</string>
@@ -349,8 +367,10 @@
   <string name="player_resume">Resume</string>
   <string name="saved_group_delete_empty">Delete Empty Group</string>
   <string name="saved_group_demote_home">Remove from Home</string>
-  <string name="saved_group_manage_count">%1$d items</string>
-  <string name="saved_group_manage_promoted">Pinned to Home • %1$d items</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Pinned to Home • %1$d item</item>
+      <item quantity="other">Pinned to Home • %1$d items</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Open a group or hold it for merge, delete, reorder, and Home priority actions.</string>
   <string name="saved_group_manage_title">Manage Custom Groups</string>
   <string name="saved_group_merge">Merge into Another Group</string>
@@ -452,7 +472,6 @@
   <string name="vod_classic_continue_watching">Continue Watching</string>
   <string name="vod_classic_empty_category">No titles found in this section.</string>
   <string name="vod_classic_recently_added">Recently Added</string>
-  <string name="vod_classic_results_count">%1$d items</string>
   <string name="vod_external_ratings_heading">Ratings</string>
   <string name="trakt_rating_action">Rate on Trakt</string>
   <string name="trakt_rating_dialog_message">Choose a rating from 1 to 10.</string>

@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1023,9 +1024,9 @@ private fun PhoneFavoritesSheets(
                     label = group.group.name,
                     icon = Icons.Filled.Folder,
                     supportingText = if (group.isPromotedOnHome) {
-                        stringResource(R.string.saved_group_manage_promoted, group.itemCount)
+                        pluralStringResource(R.plurals.saved_group_manage_promoted, group.itemCount, group.itemCount)
                     } else {
-                        stringResource(R.string.saved_group_manage_count, group.itemCount)
+                        pluralStringResource(R.plurals.vod_chip_items_count, group.itemCount, group.itemCount)
                     },
                     onClick = { viewModel.showGroupOptions(group) },
                 )

@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -241,7 +242,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
     } else {
         stringResource(R.string.home_all_channels)
     }
-    val countLabel = stringResource(R.string.live_channel_count, uiState.channelResultCount)
+    val countLabel = pluralStringResource(R.plurals.epg_picker_channels_count, uiState.channelResultCount, uiState.channelResultCount)
     val appTimeFormat = LocalLiveTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
 

@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Të zëvendësohet renditja manuale e ruajtur me renditjen e ofruesit?</string>
     <string name="live_order_jump_to_position">Shko te ky pozicion</string>
     <string name="home_recent_ordering_hint">Kanalet renditen sipas kohës së shikimit të fundit, me më të fundit në krye. Kur shikoni një kanal, ai kalon në krye të listës.</string>
-    <string name="live_channel_count">%1$d kanale</string>
     <string name="live_parental_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
     <string name="live_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
     <string name="epg_updated_just_now">U përditësua pikërisht tani</string>

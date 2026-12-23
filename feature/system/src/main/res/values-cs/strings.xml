@@ -6,7 +6,12 @@
   <string name="sync_section_live">Živé</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Seriály</string>
-  <string name="sync_items_indexed_format">%1$d položek připraveno</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d položka připravena</item>
+      <item quantity="few">%1$d položky připraveny</item>
+      <item quantity="many">%1$d položek připraveno</item>
+      <item quantity="other">%1$d položek připraveno</item>
+  </plurals>
   <string name="welcome_tagline">Prémiové IPTV do obýváku</string>
   <string name="welcome_subtitle">Pohodlně si užijte živé kanály, zpětné sledování, filmy a seriály v nativním prostředí Android TV.</string>
   <string name="settings_cancel">Zrušit</string>
@@ -66,7 +71,12 @@
     <string name="plugins_install_hint">Použijte soubor APK nebo přímý odkaz ke stažení APK. Pro adresy URL manifestů doplňků kompatibilních se Stremio použijte kartu Doplňky Stremio.</string>
     <string name="plugins_empty_title">Nejsou nainstalovány žádné pluginy</string>
     <string name="plugins_empty_description">Nainstalujte kompatibilní doprovodnou aplikaci StreamVault nebo znovu zkontrolujte plugin nainstalovaný mimo StreamVault.</string>
-    <string name="plugins_provider_sources_count">K dispozici %1$d zdrojů poskytovatele</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">K dispozici je %1$d zdroj poskytovatele</item>
+        <item quantity="few">K dispozici jsou %1$d zdroje poskytovatele</item>
+        <item quantity="many">K dispozici je %1$d zdrojů poskytovatele</item>
+        <item quantity="other">K dispozici je %1$d zdrojů poskytovatele</item>
+    </plurals>
     <string name="plugins_details">Podrobnosti</string>
     <string name="plugins_hide_details">Skrýt podrobnosti</string>
     <string name="plugins_back_to_plugins">Zpět na pluginy</string>

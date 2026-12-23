@@ -454,9 +454,15 @@
     <string name="settings_backup_section_multiview">پیش‌تنظیم‌های صفحه تقسیم‌شده</string>
     <string name="settings_backup_section_recordings">زمان‌بندی‌های ضبط</string>
     <string name="settings_backup_section_stremio_addons">افزونه‌های Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d تعارض</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d تعارض</item>
+        <item quantity="other">%1$d تعارض</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">بدون تعارض</string>
-    <string name="settings_backup_item_count">%1$d مورد</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d مورد</item>
+        <item quantity="other">%1$d مورد</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">کنترل‌های دسته</string>
     <string name="settings_provider_category_controls_subtitle">قفل، باز کردن قفل، پنهان کردن و بازیابی دسته‌ها برای لیست پخش فعلی از یک مکان.</string>
     <string name="settings_provider_category_controls_search">جستجوی دسته‌ها...</string>
@@ -477,7 +483,10 @@
     <string name="settings_category_protection_save_idle">ذخیره قفل‌ها</string>
     <string name="settings_category_protection_reset">بازنشانی</string>
     <string name="settings_category_visibility_summary_title">تغییرات نمایش فوراً اعمال می‌شوند</string>
-    <string name="settings_category_visibility_summary_body">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</item>
+        <item quantity="other">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</item>
+    </plurals>
     <string name="settings_category_status_locked">قفل‌شده</string>
     <string name="settings_category_status_unlocked">باز</string>
     <string name="settings_category_status_auto_locked">قفل خودکار</string>
@@ -666,7 +675,10 @@
     <string name="settings_recording_space_label">فضای آزاد</string>
     <string name="settings_recording_pattern_title">الگوی نام فایل</string>
     <string name="settings_recording_retention_title">سیاست نگهداری</string>
-    <string name="settings_recording_retention_days">%1$d روز</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d روز</item>
+        <item quantity="other">%1$d روز</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">نگهداری تا حذف</string>
     <string name="settings_recording_concurrency_title">حداکثر ضبط همزمان</string>
     <string name="settings_recording_padding_before">شروع زودتر</string>
@@ -703,7 +715,6 @@
     <string name="settings_recording_output_label">خروجی</string>
     <string name="settings_recording_failure_label">خرابی</string>
     <string name="settings_recording_retry_count_label">تلاش‌های دوباره</string>
-    <string name="settings_recording_item_count">%1$d مورد</string>
     <string name="settings_recording_empty_title">ضبط فعالی وجود ندارد</string>
     <string name="settings_recording_empty_subtitle">از پخش زنده یک ضبط دستی شروع کنید یا از پخش‌کننده یکی زمان‌بندی کنید.</string>
     <string name="settings_recording_pattern_hint">از نشانه‌هایی مانند ChannelName، ProgramTitle، yyyy-MM-dd_HH-mm استفاده کنید</string>
@@ -813,9 +824,15 @@
     <string name="settings_opensubtitles_sign_out">خروج</string>
     <string name="settings_opensubtitles_sign_out_title">از OpenSubtitles خارج شوید؟</string>
     <string name="settings_opensubtitles_sign_out_subtitle">اطلاعات ورود ذخیره‌شده OpenSubtitles از این دستگاه حذف خواهد شد.</string>
-    <string name="settings_opensubtitles_remaining">%1$d دانلود باقی‌مانده امروز</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d دانلود باقی‌مانده امروز</item>
+        <item quantity="other">%1$d دانلود باقی‌مانده امروز</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 دانلود باقی‌مانده امروز</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d دانلود در روز</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d دانلود در روز</item>
+        <item quantity="other">%1$d دانلود در روز</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">سهمیه روزانه توسط OpenSubtitles مدیریت می‌شود.</string>
     <string name="settings_opensubtitles_signing_out">در حال خروج…</string>
     <string name="settings_title">تنظیمات</string>
@@ -942,7 +959,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">طرح: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">درخواست‌های باقی‌مانده: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">درخواست‌های باقی‌مانده: %1$d</item>
+        <item quantity="other">درخواست‌های باقی‌مانده: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">کلید API پریمیوم</string>
     <string name="settings_sports_provider_secret">کلید API، توکن یا گذرواژه</string>
     <string name="settings_sports_provider_keep_credentials">برای نگه‌داشتن اطلاعات ذخیره‌شده خالی بگذارید.</string>
@@ -1026,7 +1046,10 @@
     <string name="webhook_realtime">زمان واقعی (انقضای 30 ثانیه)</string>
     <string name="webhook_history">تاریخچه (پنجره تلاش مجدد 24 ساعته)</string>
     <string name="webhook_interval">فاصله پیشرفت</string>
-    <string name="webhook_seconds">%1$d ثانیه</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d ثانیه</item>
+        <item quantity="other">%1$d ثانیه</item>
+    </plurals>
     <string name="webhook_threshold">آستانه موقعیت تماشا شده</string>
     <string name="webhook_movies">فیلم ها</string>
     <string name="webhook_episodes">اپیزودها</string>

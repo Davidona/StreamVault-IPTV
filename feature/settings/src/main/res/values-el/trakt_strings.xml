@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Οι νέες λίστες είναι ιδιωτικές στο Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Κάντε ανανέωση για να φορτώσετε τις λίστες σας.</string>
     <string name="trakt_custom_lists_no_items">Αυτή η λίστα δεν έχει υποστηριζόμενα στοιχεία ταινίας, εκπομπής, σεζόν ή επεισοδίου.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d αντικείμενα · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d αντικείμενο · %3$s</item>
+        <item quantity="other">%1$s · %2$d αντικείμενα · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Φόρτωση πληροφοριών λίστας…</string>
     <string name="trakt_custom_lists_empty">Δεν έχετε ακόμα προσαρμοσμένες λίστες. Δημιουργήστε ένα παραπάνω.</string>
     <string name="trakt_custom_lists_connect_first">Συνδέστε το Trakt στις Ρυθμίσεις για να χρησιμοποιήσετε τις λίστες σας.</string>

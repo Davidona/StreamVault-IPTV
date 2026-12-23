@@ -407,9 +407,15 @@
     <string name="settings_backup_section_multiview">Προεπιλογές διαίρεσης οθόνης</string>
     <string name="settings_backup_section_recordings">Προγραμματισμένες εγγραφές</string>
     <string name="settings_backup_section_stremio_addons">Πρόσθετα Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d συγκρούσεις</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d σύγκρουση</item>
+        <item quantity="other">%1$d συγκρούσεις</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Χωρίς συγκρούσεις</string>
-    <string name="settings_backup_item_count">%1$d στοιχεία</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d στοιχείο</item>
+        <item quantity="other">%1$d στοιχεία</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Έλεγχοι Κατηγοριών</string>
     <string name="settings_provider_category_controls_subtitle">Κλειδώστε, ξεκλειδώστε, αποκρύψτε και επαναφέρετε κατηγορίες για την τρέχουσα playlist από ένα σημείο.</string>
     <string name="settings_provider_category_controls_search">Αναζήτηση κατηγοριών...</string>
@@ -430,7 +436,10 @@
     <string name="settings_category_protection_save_idle">Αποθήκευση κλειδωμάτων</string>
     <string name="settings_category_protection_reset">Επαναφορά</string>
     <string name="settings_category_visibility_summary_title">Οι αλλαγές ορατότητας εφαρμόζονται άμεσα</string>
-    <string name="settings_category_visibility_summary_body">Οι %1$d κατηγορίες είναι αυτή τη στιγμή κρυφές για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d κατηγορία είναι αυτή τη στιγμή κρυφή για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</item>
+        <item quantity="other">Οι %1$d κατηγορίες είναι αυτή τη στιγμή κρυφές για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Κλειδωμένο</string>
     <string name="settings_category_status_unlocked">Ξεκλείδωτο</string>
     <string name="settings_category_status_auto_locked">Αυτόματο κλείδωμα</string>
@@ -580,7 +589,10 @@
     <string name="settings_recording_space_label">Ελεύθερος χώρος</string>
     <string name="settings_recording_pattern_title">Μορφή ονόματος αρχείου</string>
     <string name="settings_recording_retention_title">Πολιτική διατήρησης</string>
-    <string name="settings_recording_retention_days">%1$d ημέρες</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ημέρα</item>
+        <item quantity="other">%1$d ημέρες</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Διατήρηση μέχρι διαγραφής</string>
     <string name="settings_recording_concurrency_title">Μέγιστες ταυτόχρονες εγγραφές</string>
     <string name="settings_recording_padding_before">Νωρίτερη Έναρξη</string>
@@ -616,7 +628,6 @@
     <string name="settings_recording_output_label">Έξοδος</string>
     <string name="settings_recording_failure_label">Αποτυχία</string>
     <string name="settings_recording_retry_count_label">Επαναπροσπάθειες</string>
-    <string name="settings_recording_item_count">%1$d στοιχεία</string>
     <string name="settings_recording_empty_title">Δεν υπάρχουν ενεργές εγγραφές</string>
     <string name="settings_recording_empty_subtitle">Ξεκινήστε μια χειροκίνητη εγγραφή από τη ζωντανή αναπαραγωγή ή προγραμματίστε μία από το πρόγραμμα αναπαραγωγής.</string>
     <string name="settings_recording_pattern_hint">Χρησιμοποιήστε tokens όπως ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -857,9 +868,15 @@
     <string name="settings_opensubtitles_sign_out">Αποσύνδεση</string>
     <string name="settings_opensubtitles_sign_out_title">Αποσύνδεση από το OpenSubtitles;</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Τα αποθηκευμένα διαπιστευτήρια OpenSubtitles θα αφαιρεθούν από αυτήν τη συσκευή.</string>
-    <string name="settings_opensubtitles_remaining">%1$d λήψεις απομένουν σήμερα</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d λήψη απομένει σήμερα</item>
+        <item quantity="other">%1$d λήψεις απομένουν σήμερα</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 λήψη απομένει σήμερα</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d λήψεις ανά ημέρα</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d λήψη ανά ημέρα</item>
+        <item quantity="other">%1$d λήψεις ανά ημέρα</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Το ημερήσιο όριο διαχειρίζεται το OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Γίνεται αποσύνδεση…</string>
     <string name="settings_recording_smb_title">Φάκελος εγγραφών SMB</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Πρόγραμμα: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Αιτήματα που απομένουν: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Αιτήματα που απομένουν: %1$d</item>
+        <item quantity="other">Αιτήματα που απομένουν: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium κλειδί API</string>
     <string name="settings_sports_provider_secret">Κλειδί API, διακριτικό ή κωδικός πρόσβασης</string>
     <string name="settings_sports_provider_keep_credentials">Αφήστε κενό για να διατηρηθούν τα αποθηκευμένα στοιχεία σύνδεσης.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Σε πραγματικό χρόνο (λήξη 30 δευτερολέπτων)</string>
     <string name="webhook_history">Ιστορικό (παράθυρο επανάληψης 24 ωρών)</string>
     <string name="webhook_interval">Διάστημα προόδου</string>
-    <string name="webhook_seconds">%1$d δευτερόλεπτα</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d δευτερόλεπτο</item>
+        <item quantity="other">%1$d δευτερόλεπτα</item>
+    </plurals>
     <string name="webhook_threshold">Κατώφλι θέσης παρακολούθησης</string>
     <string name="webhook_movies">Ταινίες</string>
     <string name="webhook_episodes">Επεισόδια</string>

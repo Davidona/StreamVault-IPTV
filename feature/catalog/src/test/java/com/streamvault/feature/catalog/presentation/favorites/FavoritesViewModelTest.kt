@@ -53,6 +53,7 @@ class FavoritesViewModelTest {
     private val activeProvider = MutableStateFlow<LegacyProvider?>(null)
     private val favorites = MutableStateFlow<List<Favorite>>(emptyList())
     private val appContext: Context = mock()
+    private val appResources: android.content.res.Resources = mock()
 
     private lateinit var viewModel: FavoritesViewModel
 
@@ -71,6 +72,8 @@ class FavoritesViewModelTest {
             .thenReturn(flowOf(com.streamvault.domain.usecase.ContinueWatchingResult.Items(emptyList())))
         whenever(appContext.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
         whenever(appContext.getString(any(), any())).thenAnswer { "resource-${it.arguments[0]}" }
+        whenever(appContext.resources).thenReturn(appResources)
+        whenever(appResources.getQuantityString(any(), any(), any())).thenAnswer { "resource-${it.arguments[0]}" }
 
         viewModel = FavoritesViewModel(
             appContext = appContext,

@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.system.presentation.plugins
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -366,7 +367,7 @@ internal fun PluginsContent(
                         )
                         uiState.providerSources.takeIf { it.isNotEmpty() }?.let { sources ->
                             Text(
-                                text = stringResource(R.string.plugins_provider_sources_count, sources.size),
+                                text = pluralStringResource(R.plurals.plugins_provider_sources_count, sources.size, sources.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppColors.TextTertiary
                             )

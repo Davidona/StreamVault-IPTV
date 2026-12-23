@@ -88,8 +88,12 @@
     <string name="settings_epg_matches_provider">%1$d daripada penyedia</string>
     <string name="settings_epg_matches_manual">%1$d manual</string>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
-    <string name="settings_epg_matches_weak">%1$d padanan lemah</string>
-    <string name="settings_epg_matches_review">%1$d perlu semakan</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">%1$d padanan lemah</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">%1$d perlu semakan</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Tiada sumber EPG ditetapkan</string>
     <string name="settings_epg_assignment_priority">%1$s · Keutamaan %2$d</string>
     <string name="settings_epg_remove_assignment">Buang</string>
@@ -135,7 +139,9 @@
     <string name="settings_combined_include_series_title">Sertakan Siri</string>
     <string name="settings_combined_include_series_on">Siri memaparkan siri semua penyedia dalam sumber ini.</string>
     <string name="settings_combined_include_series_off">Siri hanya memaparkan siri penyedia pertama.</string>
-    <string name="settings_recording_items_count">%1$d daripada %2$d rakaman</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d daripada %2$d rakaman</item>
+    </plurals>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rakaman</string>
     <string name="settings_recording_play">Main</string>

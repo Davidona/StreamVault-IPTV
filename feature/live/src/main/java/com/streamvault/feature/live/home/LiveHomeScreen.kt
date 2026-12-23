@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 
@@ -1142,12 +1143,13 @@ fun LiveHomeScreen(
                             } else {
                                 stringResource(R.string.home_all_channels)
                             },
-                            resultCountLabel = stringResource(
-                                R.string.live_channel_count,
+                            resultCountLabel = pluralStringResource(
+                                R.plurals.epg_picker_channels_count,
+                                uiState.channelResultCount,
                                 uiState.channelResultCount
                             ),
                             metadataValues = buildList {
-                                add(stringResource(R.string.live_channel_count, uiState.channelResultCount))
+                                add(pluralStringResource(R.plurals.epg_picker_channels_count, uiState.channelResultCount, uiState.channelResultCount))
                                 uiState.lastVisitedCategory?.name?.let {
                                     add(
                                         stringResource(

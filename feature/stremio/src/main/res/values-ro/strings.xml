@@ -81,7 +81,11 @@
     <string name="stremio_item_season_number">Sezonul %1$d</string>
     <string name="stremio_item_change_episode">Schimbă episodul</string>
     <string name="stremio_item_sources_loading">Se verifică sursele…</string>
-    <string name="stremio_item_sources_remaining">Se verifică sursele · %1$d furnizori rămași</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Se verifică sursele · %1$d furnizor rămas</item>
+        <item quantity="few">Se verifică sursele · %1$d furnizori rămași</item>
+        <item quantity="other">Se verifică sursele · %1$d de furnizori rămași</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Nicio extensie activată nu acceptă surse pentru acest ID de element.</string>
     <string name="stremio_item_no_streams">Nu s-au găsit surse.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

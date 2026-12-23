@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -215,7 +216,7 @@ internal fun ParentalControlGroupBodyPhone(
                             }
                             CategoryControlsMode.VISIBILITY -> PhoneSummaryPanel(
                                 title = stringResource(R.string.settings_category_visibility_summary_title),
-                                body = stringResource(R.string.settings_category_visibility_summary_body, hiddenCount)
+                                body = pluralStringResource(R.plurals.settings_category_visibility_summary_body, hiddenCount, hiddenCount)
                             ) {
                                 TvSecondaryButton(
                                     onClick = { viewModel.hideAllCategories(selectedType) },

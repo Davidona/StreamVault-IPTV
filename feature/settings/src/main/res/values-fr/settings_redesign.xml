@@ -89,8 +89,16 @@
     <string name="settings_epg_matches_provider">%1$d du fournisseur</string>
     <string name="settings_epg_matches_manual">Manuel %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d sans EPG</string>
-    <string name="settings_epg_matches_weak">Correspondances faibles %1$d</string>
-    <string name="settings_epg_matches_review">%1$d doit être révisé</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">Correspondance faible %1$d</item>
+        <item quantity="many">Correspondances faibles %1$d</item>
+        <item quantity="other">Correspondances faibles %1$d</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d doit être révisé</item>
+        <item quantity="many">%1$d doivent être révisés</item>
+        <item quantity="other">%1$d doivent être révisés</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Aucune source EPG attribuée</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorité %2$d</string>
     <string name="settings_epg_remove_assignment">Supprimer</string>
@@ -136,7 +144,11 @@
     <string name="settings_combined_include_series_title">Inclure les séries</string>
     <string name="settings_combined_include_series_on">Séries affiche les séries de tous les fournisseurs de cette source.</string>
     <string name="settings_combined_include_series_off">Séries n\'affiche que les séries du premier fournisseur.</string>
-    <string name="settings_recording_items_count">Enregistrements %1$d sur %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">Enregistrements %1$d sur %2$d</item>
+        <item quantity="many">Enregistrements %1$d sur %2$d</item>
+        <item quantity="other">Enregistrements %1$d sur %2$d</item>
+    </plurals>
     <string name="settings_recording_filter_all">Tout</string>
     <string name="settings_recording_search_hint">Rechercher des enregistrements</string>
     <string name="settings_recording_play">Lire</string>

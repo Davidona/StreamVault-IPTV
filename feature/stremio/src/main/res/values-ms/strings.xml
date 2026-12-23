@@ -82,7 +82,9 @@
     <string name="stremio_item_season_number">Musim %1$d</string>
     <string name="stremio_item_change_episode">Tukar episod</string>
     <string name="stremio_item_sources_loading">Menyemak sumber…</string>
-    <string name="stremio_item_sources_remaining">Menyemak sumber · %1$d penyedia tinggal</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">Menyemak sumber · %1$d penyedia tinggal</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Tiada alat tambah yang didayakan menyokong strim untuk ID item ini.</string>
     <string name="stremio_item_no_streams">Tiada strim ditemui.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d sa %2$d dk kaldı</string>
   <string name="continue_watching_time_left_m">%1$d dk kaldı</string>
   <string name="continue_watching_title">İzlemeye Devam Et</string>
-  <string name="dashboard_channels_format">%1$d kanallar</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanallar</item>
+      <item quantity="other">%1$d kanallar</item>
+  </plurals>
   <string name="dashboard_continue_watching">İzlemeye Devam Et</string>
   <string name="dashboard_continue_watching_movies">İzlemeye Devam Edilen Filmler</string>
   <string name="dashboard_continue_watching_series">İzlemeye Devam Edilen Diziler</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Canlı TV\'yi aç</string>
   <string name="dashboard_open_movies">Filmleri Aç</string>
   <string name="dashboard_open_series">Açık Seri</string>
-  <string name="dashboard_pinned_channels_format">Sabitlendi · %1$d kanal</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Sabitlendi · %1$d kanal</item>
+      <item quantity="other">Sabitlendi · %1$d kanal</item>
+  </plurals>
   <string name="dashboard_provider_connections">Bağlantılar</string>
   <string name="dashboard_provider_expires_at">Sona erme %1$s</string>
   <string name="dashboard_provider_health_title">Sağlayıcı Durumu</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Daha sonra taşı</string>
   <string name="favorites_move_up">Yukarı veya Sola: daha erken git</string>
   <string name="favorites_no_favorites">Kaydedilen kitaplık boş</string>
-  <string name="favorites_overview_subtitle">%1$d kayıtlı öğe, %2$d özel grup içinde.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">%1$d özel grupta</item>
+      <item quantity="other">%1$d özel grupta</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%2$s %1$s</string>
   <string name="favorites_overview_title">Kaydedilen Kitaplık Özeti</string>
   <string name="favorites_pinned_home">%1$s Ana Sayfaya sabitlendi.</string>
   <string name="favorites_recent_live_subtitle">Son izlenen canlı kanallara tek tıkla geri dönün.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">%1$s öğesi Ana ekran önceliğinden kaldırıldı.</string>
   <string name="favorites_reorder_mode">Yeniden sıralama modu</string>
   <string name="favorites_reordering">Yeniden sıralama</string>
-  <string name="favorites_saved_items_format">%1$d kayıtlı öğe</string>
   <string name="favorites_sort_default">Manuel</string>
   <string name="favorites_sort_default_hint">Kayıtlı ve grup sıralamanızı kullanın</string>
   <string name="favorites_sort_recent">Son</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Tümüne Göz At</string>
   <string name="library_filter_empty">Bu filtreyle eşleşen öğe yok.</string>
   <string name="library_filter_title">Kütüphaneyi Filtrele</string>
-  <string name="library_full_browse_subtitle">%1$d başlık mevcut</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d başlık mevcut</item>
+      <item quantity="other">%1$d başlık mevcut</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Tam Film Kütüphanesine Göz Atın</string>
   <string name="library_full_browse_title_series">Tam Seri Kütüphanesine Göz Atın</string>
   <string name="library_full_browse_category_movies">Tüm filmler</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Son Güncellenenler</string>
   <string name="library_lens_top_rated">En Çok Oy Alan</string>
   <string name="library_load_more">Daha fazla yükle (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">Bu kayıtlı görünümde %1$d öğe</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">Bu kayıtlı görünümde %1$d öğe</item>
+      <item quantity="other">Bu kayıtlı görünümde %1$d öğe</item>
+  </plurals>
   <string name="library_saved_active_title">Kayıtlı Grup</string>
   <string name="library_saved_manage_action">Yönet</string>
   <string name="library_saved_manage_hint">Seçenekler için kayıtlı bir grubu tutun</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Devam et</string>
   <string name="saved_group_delete_empty">Boş Grubu Sil</string>
   <string name="saved_group_demote_home">Ana Sayfadan Kaldır</string>
-  <string name="saved_group_manage_count">%1$d öğe</string>
-  <string name="saved_group_manage_promoted">Ana Sayfa\'ya sabitlenmiş • %1$d öğe</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Ana Sayfa\'ya sabitlenmiş • %1$d öğe</item>
+      <item quantity="other">Ana Sayfa\'ya sabitlenmiş • %1$d öğe</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Bir grubu açın ya da birleştirme, silme, yeniden sıralama ve Ana Sayfa önceliği işlemleri için basılı tutun.</string>
   <string name="saved_group_manage_title">Özel Grupları Yönet</string>
   <string name="saved_group_merge">Başka Bir Gruba Birleştir</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">İzlemeye Devam Et</string>
   <string name="vod_classic_empty_category">Bu bölümde başlık bulunamadı.</string>
   <string name="vod_classic_recently_added">Yeni Eklenenler</string>
-  <string name="vod_classic_results_count">%1$d öğe</string>
   <string name="vod_external_ratings_heading">Puanlar</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -270,7 +271,7 @@ internal fun TraktCustomListActionButton(
                                 contentColor = AppColors.TextPrimary,
                             ),
                         ) {
-                            Text(stringResource(R.string.trakt_custom_list_open, list.name, list.itemCount))
+                            Text(pluralStringResource(R.plurals.trakt_custom_list_open, list.itemCount, list.name, list.itemCount))
                         }
                     }
                     TvButton(

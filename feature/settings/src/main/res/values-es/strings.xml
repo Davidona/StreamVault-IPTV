@@ -407,9 +407,17 @@
     <string name="settings_backup_section_multiview">Ajustes preestablecidos de pantalla dividida</string>
     <string name="settings_backup_section_recordings">Programaciones de grabación</string>
     <string name="settings_backup_section_stremio_addons">Complementos de Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflictos</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflicto</item>
+        <item quantity="many">%1$d conflictos</item>
+        <item quantity="other">%1$d conflictos</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Sin conflictos</string>
-    <string name="settings_backup_item_count">%1$d elementos</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="many">%1$d elementos</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Controles de categorías</string>
     <string name="settings_provider_category_controls_subtitle">Bloquea, desbloquea, oculta y restaura categorías de la lista actual desde un solo lugar.</string>
     <string name="settings_provider_category_controls_search">Buscar categorías...</string>
@@ -430,7 +438,11 @@
     <string name="settings_category_protection_save_idle">Guardar bloqueos</string>
     <string name="settings_category_protection_reset">Restablecer</string>
     <string name="settings_category_visibility_summary_title">Los cambios de visibilidad se aplican al instante</string>
-    <string name="settings_category_visibility_summary_body">Actualmente hay %1$d categorías ocultas para esta lista de reproducción. Ocultar y restaurar no requiere PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Actualmente hay %1$d categoría oculta para esta lista de reproducción. Ocultar y restaurar no requiere PIN.</item>
+        <item quantity="many">Actualmente hay %1$d categorías ocultas para esta lista de reproducción. Ocultar y restaurar no requiere PIN.</item>
+        <item quantity="other">Actualmente hay %1$d categorías ocultas para esta lista de reproducción. Ocultar y restaurar no requiere PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Bloqueado</string>
     <string name="settings_category_status_unlocked">Desbloqueado</string>
     <string name="settings_category_status_auto_locked">Bloqueado automáticamente</string>
@@ -580,7 +592,11 @@
     <string name="settings_recording_space_label">Espacio libre</string>
     <string name="settings_recording_pattern_title">Patrón de nombre de archivo</string>
     <string name="settings_recording_retention_title">Política de retención</string>
-    <string name="settings_recording_retention_days">%1$d días</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Conservar hasta eliminar</string>
     <string name="settings_recording_concurrency_title">Máx. grabaciones simultáneas</string>
     <string name="settings_recording_padding_before">Comenzar antes</string>
@@ -616,7 +632,6 @@
     <string name="settings_recording_output_label">Salida</string>
     <string name="settings_recording_failure_label">Error</string>
     <string name="settings_recording_retry_count_label">Reintentos</string>
-    <string name="settings_recording_item_count">%1$d elementos</string>
     <string name="settings_recording_empty_title">No hay grabaciones activas</string>
     <string name="settings_recording_empty_subtitle">Inicia una grabación manual desde la reproducción en directo o programa una desde el reproductor.</string>
     <string name="settings_recording_pattern_hint">Usa tokens como ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -806,9 +821,17 @@
     <string name="settings_opensubtitles_sign_out">Cerrar sesión</string>
     <string name="settings_opensubtitles_sign_out_title">¿Cerrar sesión de OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Las credenciales guardadas de OpenSubtitles se eliminarán de este dispositivo.</string>
-    <string name="settings_opensubtitles_remaining">Quedan %1$d descargas hoy</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Queda %1$d descarga hoy</item>
+        <item quantity="many">Quedan %1$d descargas hoy</item>
+        <item quantity="other">Quedan %1$d descargas hoy</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Queda 1 descarga hoy</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d descargas al día</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d descarga al día</item>
+        <item quantity="many">%1$d descargas al día</item>
+        <item quantity="other">%1$d descargas al día</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">La cuota diaria la gestiona OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Cerrando sesión…</string>
     <string name="settings_auto_sync_title">Sincronización automática</string>
@@ -940,7 +963,11 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Nivel del plan: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Solicitudes restantes: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Solicitudes restantes: %1$d</item>
+        <item quantity="many">Solicitudes restantes: %1$d</item>
+        <item quantity="other">Solicitudes restantes: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Clave API prémium</string>
     <string name="settings_sports_provider_secret">Clave de API, token o contraseña</string>
     <string name="settings_sports_provider_keep_credentials">Déjalo en blanco para conservar las credenciales guardadas.</string>
@@ -1024,7 +1051,11 @@
     <string name="webhook_realtime">Tiempo real (vencimiento de 30 segundos)</string>
     <string name="webhook_history">Historial (ventana de reintento de 24 horas)</string>
     <string name="webhook_interval">Intervalo de progreso</string>
-    <string name="webhook_seconds">segundos %1$d</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">segundos %1$d</item>
+        <item quantity="other">segundos %1$d</item>
+    </plurals>
     <string name="webhook_threshold">Umbral de posición vigilada</string>
     <string name="webhook_movies">Películas</string>
     <string name="webhook_episodes">Episodios</string>

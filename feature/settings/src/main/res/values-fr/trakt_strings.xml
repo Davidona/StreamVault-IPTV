@@ -57,7 +57,11 @@
     <string name="trakt_custom_lists_private_note">Les nouvelles listes sont privées sur Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Actualisez pour charger vos listes.</string>
     <string name="trakt_custom_lists_no_items">Cette liste ne contient aucun élément de film, d\'émission, de saison ou d\'épisode pris en charge.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · Articles %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · Article %2$d · %3$s</item>
+        <item quantity="many">%1$s · Articles %2$d · %3$s</item>
+        <item quantity="other">%1$s · Articles %2$d · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Chargement des informations sur la liste…</string>
     <string name="trakt_custom_lists_empty">Vous n\'avez pas encore de listes personnalisées. Créez-en un ci-dessus.</string>
     <string name="trakt_custom_lists_connect_first">Connectez Trakt dans Paramètres pour utiliser vos listes.</string>

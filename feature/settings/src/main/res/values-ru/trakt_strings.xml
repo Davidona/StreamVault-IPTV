@@ -57,7 +57,12 @@
     <string name="trakt_custom_lists_private_note">Новые списки являются частными на Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Обновите, чтобы загрузить списки.</string>
     <string name="trakt_custom_lists_no_items">В этом списке нет поддерживаемых фильмов, шоу, сезонов или серий.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d позиции · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d позиция · %3$s</item>
+        <item quantity="few">%1$s · %2$d позиции · %3$s</item>
+        <item quantity="many">%1$s · %2$d позиций · %3$s</item>
+        <item quantity="other">%1$s · %2$d позиций · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Загрузка информации о списке…</string>
     <string name="trakt_custom_lists_empty">У вас пока нет персонализированных списков. Создайте один выше.</string>
     <string name="trakt_custom_lists_connect_first">Подключите Trakt в настройках, чтобы использовать свои списки.</string>

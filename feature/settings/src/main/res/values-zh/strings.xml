@@ -450,9 +450,13 @@
     <string name="settings_backup_section_multiview">分屏预设</string>
     <string name="settings_backup_section_recordings">录制计划</string>
     <string name="settings_backup_section_stremio_addons">Stremio 插件</string>
-    <string name="settings_backup_conflict_count">%1$d 个冲突</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">%1$d 个冲突</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">无冲突</string>
-    <string name="settings_backup_item_count">%1$d 项</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">分类控制</string>
     <string name="settings_provider_category_controls_subtitle">在一个地方锁定、解锁、隐藏和恢复当前播放列表的分类。</string>
     <string name="settings_provider_category_controls_search">搜索分类...</string>
@@ -473,7 +477,9 @@
     <string name="settings_category_protection_save_idle">保存锁定</string>
     <string name="settings_category_protection_reset">重置</string>
     <string name="settings_category_visibility_summary_title">可见性更改会立即生效</string>
-    <string name="settings_category_visibility_summary_body">此播放列表当前有 %1$d 个分类被隐藏。隐藏和恢复无需 PIN。</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">此播放列表当前有 %1$d 个分类被隐藏。隐藏和恢复无需 PIN。</item>
+    </plurals>
     <string name="settings_category_status_locked">已锁定</string>
     <string name="settings_category_status_unlocked">已解锁</string>
     <string name="settings_category_status_auto_locked">自动锁定</string>
@@ -652,7 +658,9 @@
     <string name="settings_recording_space_label">可用空间</string>
     <string name="settings_recording_pattern_title">文件名格式</string>
     <string name="settings_recording_retention_title">保留策略</string>
-    <string name="settings_recording_retention_days">%1$d 天</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">保留至删除</string>
     <string name="settings_recording_concurrency_title">最大同时录制数</string>
     <string name="settings_recording_padding_before">提前开始</string>
@@ -689,7 +697,6 @@
     <string name="settings_recording_output_label">输出</string>
     <string name="settings_recording_failure_label">失败</string>
     <string name="settings_recording_retry_count_label">重试次数</string>
-    <string name="settings_recording_item_count">%1$d 个项目</string>
     <string name="settings_recording_empty_title">没有正在进行的录制</string>
     <string name="settings_recording_empty_subtitle">可在直播播放中开始手动录制，或在播放器中安排录制。</string>
     <string name="settings_recording_pattern_hint">使用 ChannelName、ProgramTitle、yyyy-MM-dd_HH-mm 等标记</string>
@@ -799,9 +806,13 @@
     <string name="settings_opensubtitles_sign_out">退出登录</string>
     <string name="settings_opensubtitles_sign_out_title">退出 OpenSubtitles？</string>
     <string name="settings_opensubtitles_sign_out_subtitle">已保存的 OpenSubtitles 凭据将从此设备移除。</string>
-    <string name="settings_opensubtitles_remaining">今天还剩 %1$d 次下载</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">今天还剩 %1$d 次下载</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">今天还剩 1 次下载</string>
-    <string name="settings_opensubtitles_daily_allowance">每天 %1$d 次下载</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">每天 %1$d 次下载</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">每日配额由 OpenSubtitles 管理。</string>
     <string name="settings_opensubtitles_signing_out">正在退出…</string>
     <string name="settings_title">设置</string>
@@ -940,7 +951,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">方案：%1$s</string>
-    <string name="settings_sports_provider_usage_remaining">剩餘請求數：%1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">剩餘請求數：%1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">高级 API 密钥</string>
     <string name="settings_sports_provider_secret">API 密钥、令牌或密码</string>
     <string name="settings_sports_provider_keep_credentials">留空以保留已保存的凭据。</string>
@@ -1024,7 +1037,9 @@
     <string name="webhook_realtime">实时（30 秒到期）</string>
     <string name="webhook_history">历史记录（24 小时重试窗口）</string>
     <string name="webhook_interval">进度间隔</string>
-    <string name="webhook_seconds">%1$d 秒</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <string name="webhook_threshold">观看位置阈值</string>
     <string name="webhook_movies">电影</string>
     <string name="webhook_episodes">剧集数</string>

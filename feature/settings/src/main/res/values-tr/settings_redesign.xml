@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">Sağlayıcıdan %1$d</string>
     <string name="settings_epg_matches_manual">%1$d kılavuzu</string>
     <string name="settings_epg_matches_unresolved">EPG\'siz %1$d</string>
-    <string name="settings_epg_matches_weak">%1$d zayıf eşleşmeler</string>
-    <string name="settings_epg_matches_review">%1$d\'in incelenmesi gerekiyor</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d zayıf eşleşmeler</item>
+        <item quantity="other">%1$d zayıf eşleşmeler</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d\'in incelenmesi gerekiyor</item>
+        <item quantity="other">%1$d\'in incelenmesi gerekiyor</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Atanan EPG kaynağı yok</string>
     <string name="settings_epg_assignment_priority">%1$s · Öncelik %2$d</string>
     <string name="settings_epg_remove_assignment">Kaldır</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Dizileri dahil et</string>
     <string name="settings_combined_include_series_on">Diziler, bu kaynaktaki tüm sağlayıcıların dizilerini gösterir.</string>
     <string name="settings_combined_include_series_off">Diziler yalnızca ilk sağlayıcının dizilerini gösterir.</string>
-    <string name="settings_recording_items_count">%2$d kayıtlarının %1$d\'i</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%2$d kayıtlarının %1$d\'i</item>
+        <item quantity="other">%2$d kayıtlarının %1$d\'i</item>
+    </plurals>
     <string name="settings_recording_filter_all">Hepsi</string>
     <string name="settings_recording_search_hint">Kayıtları ara</string>
     <string name="settings_recording_play">Oynat</string>

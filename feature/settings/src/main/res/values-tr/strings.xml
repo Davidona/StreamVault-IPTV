@@ -407,9 +407,15 @@
     <string name="settings_backup_section_multiview">Bölünmüş Ekran Hazır Ayarları</string>
     <string name="settings_backup_section_recordings">Kayıt Programları</string>
     <string name="settings_backup_section_stremio_addons">Stremio eklentileri</string>
-    <string name="settings_backup_conflict_count">%1$d çakışma</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d çakışma</item>
+        <item quantity="other">%1$d çakışma</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Çakışma yok</string>
-    <string name="settings_backup_item_count">%1$d öğe</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d öğe</item>
+        <item quantity="other">%1$d öğe</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategori Kontrolleri</string>
     <string name="settings_provider_category_controls_subtitle">Geçerli oynatma listesi için kategorileri tek yerden kilitleyin, kilidini açın, gizleyin ve geri yükleyin.</string>
     <string name="settings_provider_category_controls_search">Kategori ara...</string>
@@ -430,7 +436,10 @@
     <string name="settings_category_protection_save_idle">Kilitlemeleri Kaydet</string>
     <string name="settings_category_protection_reset">Sıfırla</string>
     <string name="settings_category_visibility_summary_title">Görünürlük değişiklikleri hemen uygulanır</string>
-    <string name="settings_category_visibility_summary_body">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</item>
+        <item quantity="other">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</item>
+    </plurals>
     <string name="settings_category_status_locked">Kilitli</string>
     <string name="settings_category_status_unlocked">Kilitsiz</string>
     <string name="settings_category_status_auto_locked">Otomatik Kilitli</string>
@@ -580,7 +589,10 @@
     <string name="settings_recording_space_label">Boş Alan</string>
     <string name="settings_recording_pattern_title">Dosya Adı Deseni</string>
     <string name="settings_recording_retention_title">Saklama Politikası</string>
-    <string name="settings_recording_retention_days">%1$d gün</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Silinene kadar sakla</string>
     <string name="settings_recording_concurrency_title">En Fazla Eşzamanlı Kayıt</string>
     <string name="settings_recording_padding_before">Erken Başla</string>
@@ -616,7 +628,6 @@
     <string name="settings_recording_output_label">Çıktı</string>
     <string name="settings_recording_failure_label">Hata</string>
     <string name="settings_recording_retry_count_label">Yeniden deneme</string>
-    <string name="settings_recording_item_count">%1$d öğe</string>
     <string name="settings_recording_empty_title">Aktif kayıt yok</string>
     <string name="settings_recording_empty_subtitle">Canlı yayından manuel kayıt başlatın veya oynatıcıdan bir kayıt planlayın.</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm gibi etiketler kullanın</string>
@@ -734,9 +745,15 @@
     <string name="settings_opensubtitles_connect">Hesabı bağla (isteğe bağlı)</string>
     <string name="settings_opensubtitles_username">Kullanıcı adı</string>
     <string name="settings_opensubtitles_password">Parola</string>
-    <string name="settings_opensubtitles_remaining">Bugün kalan indirme: %1$d</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Bugün kalan indirme: %1$d</item>
+        <item quantity="other">Bugün kalan indirme: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Bugün 1 indirme kaldı</string>
-    <string name="settings_opensubtitles_daily_allowance">Günde %1$d indirme</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Günde %1$d indirme</item>
+        <item quantity="other">Günde %1$d indirme</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Günlük kota OpenSubtitles tarafından yönetilir.</string>
     <string name="settings_opensubtitles_signed_out">Bağlı değil</string>
     <string name="settings_opensubtitles_sign_out">Çıkış yap</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plan düzeyi: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Kalan istek: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Kalan istek: %1$d</item>
+        <item quantity="other">Kalan istek: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API anahtarı</string>
     <string name="settings_sports_provider_secret">API anahtarı, belirteç veya parola</string>
     <string name="settings_sports_provider_keep_credentials">Kayıtlı kimlik bilgilerini korumak için boş bırakın.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Gerçek zamanlı (30 saniyelik süre sonu)</string>
     <string name="webhook_history">Geçmiş (24 saatlik yeniden deneme aralığı)</string>
     <string name="webhook_interval">İlerleme aralığı</string>
-    <string name="webhook_seconds">%1$d saniye</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
     <string name="webhook_threshold">İzlenen konum eşiği</string>
     <string name="webhook_movies">Filmler</string>
     <string name="webhook_episodes">Bölümler</string>

@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$dh %2$dm ang natitira</string>
   <string name="continue_watching_time_left_m">%1$dm ang natitira</string>
   <string name="continue_watching_title">Ipagpatuloy ang Panonood</string>
-  <string name="dashboard_channels_format">%1$d channel</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d channel</item>
+      <item quantity="other">%1$d channel</item>
+  </plurals>
   <string name="dashboard_continue_watching">Ipagpatuloy ang Panonood</string>
   <string name="dashboard_continue_watching_movies">Ipagpatuloy ang Mga Pelikula</string>
   <string name="dashboard_continue_watching_series">Ipagpatuloy ang Mga Serye</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Buksan ang Live TV</string>
   <string name="dashboard_open_movies">Buksan ang Mga Pelikula</string>
   <string name="dashboard_open_series">Buksan ang Mga Serye</string>
-  <string name="dashboard_pinned_channels_format">Naka-pin · %1$d channel</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Naka-pin · %1$d channel</item>
+      <item quantity="other">Naka-pin · %1$d channel</item>
+  </plurals>
   <string name="dashboard_provider_connections">Mga Koneksyon</string>
   <string name="dashboard_provider_expires_at">Mag-e-expire sa %1$s</string>
   <string name="dashboard_provider_health_title">Kalusugan ng Provider</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Ilipat pahuli</string>
   <string name="favorites_move_up">Ilipat pauna</string>
   <string name="favorites_no_favorites">Walang laman ang saved library</string>
-  <string name="favorites_overview_subtitle">%1$d saved item sa %2$d custom na grupo.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">sa %1$d custom na grupo.</item>
+      <item quantity="other">sa %1$d custom na grupo.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Overview ng Saved Library</string>
   <string name="favorites_pinned_home">Na-pin ang %1$s sa Home.</string>
   <string name="favorites_recent_live_subtitle">Bumalik sa mga kamakailang pinanood na live channel sa isang click.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Inalis ang %1$s sa Home priority.</string>
   <string name="favorites_reorder_mode">Mode ng Reorder</string>
   <string name="favorites_reordering">Inaayos</string>
-  <string name="favorites_saved_items_format">%1$d saved item</string>
   <string name="favorites_sort_default">Manual</string>
   <string name="favorites_sort_default_hint">Gamitin ang order ng saved at grupo mo</string>
   <string name="favorites_sort_recent">Kamakailan</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">I-browse Lahat</string>
   <string name="library_filter_empty">Walang item na tumutugma sa filter na ito.</string>
   <string name="library_filter_title">I-filter ang Library</string>
-  <string name="library_full_browse_subtitle">%1$d title ang available</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d title ang available</item>
+      <item quantity="other">%1$d title ang available</item>
+  </plurals>
   <string name="library_full_browse_title_movies">I-browse ang Buong Library ng Pelikula</string>
   <string name="library_full_browse_title_series">I-browse ang Buong Library ng Serye</string>
   <string name="library_full_browse_category_movies">Lahat ng Pelikula</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Kamakailang Na-update</string>
   <string name="library_lens_top_rated">Top Rated</string>
   <string name="library_load_more">Mag-load pa (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d item sa saved view na ito</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d item sa saved view na ito</item>
+      <item quantity="other">%1$d item sa saved view na ito</item>
+  </plurals>
   <string name="library_saved_active_title">Naka-save na Grupo</string>
   <string name="library_saved_manage_action">Pamahalaan</string>
   <string name="library_saved_manage_hint">Pindutin nang matagal ang naka-save na grupo para sa mga opsyon</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Ipagpatuloy</string>
   <string name="saved_group_delete_empty">Burahin ang Walang Laman na Grupo</string>
   <string name="saved_group_demote_home">Alisin sa Home</string>
-  <string name="saved_group_manage_count">%1$d item</string>
-  <string name="saved_group_manage_promoted">Naka-pin sa Home • %1$d item</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Naka-pin sa Home • %1$d item</item>
+      <item quantity="other">Naka-pin sa Home • %1$d item</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Buksan ang isang grupo o pindutin nang matagal para sa merge, delete, reorder, at Home priority actions.</string>
   <string name="saved_group_manage_title">Pamahalaan ang Mga Custom na Grupo</string>
   <string name="saved_group_merge">I-merge sa Ibang Grupo</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Ipagpatuloy ang Panonood</string>
   <string name="vod_classic_empty_category">Walang natagpuang title sa section na ito.</string>
   <string name="vod_classic_recently_added">Kamakailang Naidagdag</string>
-  <string name="vod_classic_results_count">%1$d item</string>
   <string name="vod_external_ratings_heading">Mga Rating</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

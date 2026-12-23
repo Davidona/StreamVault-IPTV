@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -276,7 +277,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS.forEachIndexed { index, seconds ->
                     LevelOption(
                         level = index,
-                        text = stringResource(R.string.webhook_seconds, seconds),
+                        text = pluralStringResource(R.plurals.webhook_seconds, seconds, seconds),
                         currentLevel = if (uiState.phoneDoubleTapSeekSeconds == seconds) index else -1,
                         onSelect = {
                             viewModel.setPhoneDoubleTapSeekSeconds(seconds)
@@ -491,7 +492,7 @@ public fun LazyListScope.settingsPlaybackSection(
                     )
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_phone_double_tap_seek),
-                        value = stringResource(R.string.webhook_seconds, uiState.phoneDoubleTapSeekSeconds),
+                        value = pluralStringResource(R.plurals.webhook_seconds, uiState.phoneDoubleTapSeekSeconds, uiState.phoneDoubleTapSeekSeconds),
                         onClick = { showPhoneDoubleTapSeekDialog = true },
                         modifier = if (targetItemId == "playback.phone_double_tap_seek") targetFocusModifier else Modifier,
                     )

@@ -6,7 +6,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serier</string>
-  <string name="sync_items_indexed_format">%1$d elementer klargjort</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d element klargjort</item>
+      <item quantity="other">%1$d elementer klargjort</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV for stuen</string>
   <string name="welcome_subtitle">Len deg tilbake med direktesendte kanaler, opptak, filmer og serier med en førsteparts Android TV-opplevelse.</string>
   <string name="settings_cancel">Avbryt</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Bruk en APK-fil eller en direkte nedlastingslenke til APK. For manifest-URL-er for Stremio-tillegg bruker du fanen Stremio-tillegg.</string>
     <string name="plugins_empty_title">Ingen programtillegg installert</string>
     <string name="plugins_empty_description">Installer en kompatibel ledsagerapp for StreamVault, eller sjekk på nytt etter et programtillegg du installerte utenfor StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d leverandørkilder tilgjengelig</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d leverandørkilde tilgjengelig</item>
+        <item quantity="other">%1$d leverandørkilder tilgjengelig</item>
+    </plurals>
     <string name="plugins_details">Detaljer</string>
     <string name="plugins_hide_details">Skjul detaljer</string>
     <string name="plugins_back_to_plugins">Tilbake til programtillegg</string>

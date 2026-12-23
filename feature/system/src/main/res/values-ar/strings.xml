@@ -6,7 +6,14 @@
   <string name="sync_section_live">البث المباشر</string>
   <string name="sync_section_vod">الأفلام والمسلسلات</string>
   <string name="sync_section_series">المسلسلات</string>
-  <string name="sync_items_indexed_format">تم تجهيز %1$d عنصرًا</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="zero">تم تجهيز %1$d عنصرًا</item>
+      <item quantity="one">تم تجهيز عنصر %1$d</item>
+      <item quantity="two">تم تجهيز عنصرين %1$d</item>
+      <item quantity="few">تم تجهيز %1$d عناصر</item>
+      <item quantity="many">تم تجهيز %1$d عنصرًا</item>
+      <item quantity="other">تم تجهيز %1$d عنصرًا</item>
+  </plurals>
   <string name="welcome_tagline">تجربة IPTV متميّزة مصمَّمة لشاشة غرفة المعيشة</string>
   <string name="welcome_subtitle">ارجع إلى القنوات المباشرة وتابع ما بدأت مشاهدته واستكشف الأفلام والمسلسلات بتجربة Android TV أصيلة.</string>
   <string name="settings_cancel">إلغاء</string>
@@ -66,7 +73,14 @@
     <string name="plugins_install_hint">استخدم ملف APK أو رابط تنزيل APK مباشرًا. بالنسبة لروابط بيان الإضافات المتوافقة مع Stremio، استخدم تبويب إضافات Stremio.</string>
     <string name="plugins_empty_title">لا توجد ملحقات مثبتة</string>
     <string name="plugins_empty_description">ثبّت تطبيقًا مرافقًا متوافقًا مع StreamVault، أو أعد التحقق من ملحق مثبّت خارج StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d مصادر مزوّد متاحة</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="zero">%1$d مصدر مزوّد متاح</item>
+        <item quantity="one">مصدر مزوّد %1$d متاح</item>
+        <item quantity="two">مصدرا مزوّد %1$d متاحان</item>
+        <item quantity="few">%1$d مصادر مزوّد متاحة</item>
+        <item quantity="many">%1$d مصدر مزوّد متاح</item>
+        <item quantity="other">%1$d مصدر مزوّد متاح</item>
+    </plurals>
     <string name="plugins_details">التفاصيل</string>
     <string name="plugins_hide_details">إخفاء التفاصيل</string>
     <string name="plugins_back_to_plugins">العودة إلى الملحقات</string>

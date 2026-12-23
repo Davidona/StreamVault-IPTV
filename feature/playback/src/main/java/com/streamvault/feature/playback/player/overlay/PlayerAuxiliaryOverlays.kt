@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.feature.playback.ui.localizedName
 import androidx.activity.compose.BackHandler
 import android.view.KeyEvent
@@ -188,7 +189,7 @@ fun EpgOverlay(
                         val archiveCapability = currentChannel.archivePlaybackCapability()
                         if (archiveCapability.canBuildReplayCandidate) {
                             val catchUpLabel = archiveCapability.windowDays?.let { days ->
-                                stringResource(R.string.epg_catchup_available, days)
+                                pluralStringResource(R.plurals.epg_catchup_available, days, days)
                             } ?: stringResource(R.string.epg_catchup_available_unknown)
                             Spacer(Modifier.height(8.dp))
                             if (onOpenArchiveBrowser != null) {

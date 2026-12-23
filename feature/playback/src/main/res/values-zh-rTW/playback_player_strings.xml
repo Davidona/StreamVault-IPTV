@@ -37,7 +37,9 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast 工作階段已中斷。</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">可回看（%1$d 天）</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">可回看（%1$d 天）</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">可回看</string>
     <string name="epg_no_info">無 EPG 資訊</string>
     <string name="epg_now_playing">正在播放</string>

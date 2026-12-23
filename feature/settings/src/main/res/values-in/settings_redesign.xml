@@ -89,8 +89,12 @@
     <string name="settings_epg_matches_provider">%1$d dari penyedia</string>
     <string name="settings_epg_matches_manual">Panduan %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
-    <string name="settings_epg_matches_weak">%1$d pertandingan lemah</string>
-    <string name="settings_epg_matches_review">%1$d perlu ditinjau</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">%1$d pertandingan lemah</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">%1$d perlu ditinjau</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Tidak ada sumber EPG yang ditetapkan</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritas %2$d</string>
     <string name="settings_epg_remove_assignment">Hapus</string>
@@ -136,7 +140,9 @@
     <string name="settings_combined_include_series_title">Sertakan Serial</string>
     <string name="settings_combined_include_series_on">Serial menampilkan serial dari semua penyedia dalam sumber ini.</string>
     <string name="settings_combined_include_series_off">Serial hanya menampilkan serial dari penyedia pertama.</string>
-    <string name="settings_recording_items_count">%1$d dari rekaman %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d dari rekaman %2$d</item>
+    </plurals>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rekaman</string>
     <string name="settings_recording_play">Putar</string>

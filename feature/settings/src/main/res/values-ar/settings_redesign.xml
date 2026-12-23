@@ -93,8 +93,22 @@
     <string name="settings_epg_matches_provider">%1$d من الموفر</string>
     <string name="settings_epg_matches_manual">دليل %1$d</string>
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
-    <string name="settings_epg_matches_weak">%1$d مباريات ضعيفة</string>
-    <string name="settings_epg_matches_review">%1$d بحاجة إلى مراجعة</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="zero">%1$d تطابقًا ضعيفًا</item>
+        <item quantity="one">تطابق ضعيف %1$d</item>
+        <item quantity="two">تطابقان ضعيفان %1$d</item>
+        <item quantity="few">%1$d تطابقات ضعيفة</item>
+        <item quantity="many">%1$d تطابقًا ضعيفًا</item>
+        <item quantity="other">%1$d تطابقًا ضعيفًا</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="zero">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="one">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="two">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="few">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="many">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="other">%1$d بحاجة إلى مراجعة</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">لم يتم تعيين مصادر EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · الأولوية %2$d</string>
     <string name="settings_epg_remove_assignment">إزالة</string>
@@ -140,7 +154,14 @@
     <string name="settings_combined_include_series_title">تضمين المسلسلات</string>
     <string name="settings_combined_include_series_on">يعرض قسم المسلسلات مسلسلات جميع المزوّدين في هذا المصدر.</string>
     <string name="settings_combined_include_series_off">يعرض قسم المسلسلات مسلسلات أول مزوّد فقط.</string>
-    <string name="settings_recording_items_count">%1$d من تسجيلات %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="zero">%1$d من %2$d تسجيلًا</item>
+        <item quantity="one">%1$d من %2$d تسجيل</item>
+        <item quantity="two">%1$d من %2$d تسجيلين</item>
+        <item quantity="few">%1$d من %2$d تسجيلات</item>
+        <item quantity="many">%1$d من %2$d تسجيلًا</item>
+        <item quantity="other">%1$d من %2$d تسجيلًا</item>
+    </plurals>
     <string name="settings_recording_filter_all">الكل</string>
     <string name="settings_recording_search_hint">تسجيلات البحث</string>
     <string name="settings_recording_play">تشغيل</string>

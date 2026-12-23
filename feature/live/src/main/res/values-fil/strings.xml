@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Palitan ang naka-save na manu-manong pagkakasunod-sunod ng pagkakasunod-sunod ng provider?</string>
     <string name="live_order_jump_to_position">Pumunta sa posisyong ito</string>
     <string name="home_recent_ordering_hint">Inayos ang mga channel ayon sa pinakahuling panonood, at nauuna ang pinakabago. Kapag nanood ka ng channel, mapupunta ito sa itaas.</string>
-    <string name="live_channel_count">%1$d channel</string>
     <string name="live_parental_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
     <string name="live_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="epg_updated_just_now">Kaka-update lang</string>

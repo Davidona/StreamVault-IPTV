@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Ersätta den sparade manuella ordningen med leverantörens ordning?</string>
     <string name="live_order_jump_to_position">Gå till den här positionen</string>
     <string name="home_recent_ordering_hint">Kanalerna sorteras efter när de senast visades, med den senaste först. När du tittar på en kanal flyttas den högst upp.</string>
-    <string name="live_channel_count">%1$d kanaler</string>
     <string name="live_parental_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
     <string name="live_parental_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
     <string name="epg_updated_just_now">Uppdaterades nyss</string>

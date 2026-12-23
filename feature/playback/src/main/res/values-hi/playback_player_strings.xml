@@ -38,7 +38,10 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast सत्र डिस्कनेक्ट हो गया।</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">कैच-अप उपलब्ध (%1$d दिन)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">कैच-अप उपलब्ध (%1$d दिन)</item>
+        <item quantity="other">कैच-अप उपलब्ध (%1$d दिन)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">कैच-अप उपलब्ध</string>
     <string name="epg_no_info">कोई EPG जानकारी नहीं</string>
     <string name="epg_now_playing">अभी चल रहा है</string>

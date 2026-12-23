@@ -57,7 +57,12 @@
     <string name="trakt_custom_lists_private_note">Нові списки приватні на Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Оновіть, щоб завантажити списки.</string>
     <string name="trakt_custom_lists_no_items">Цей список не містить підтримуваних фільмів, шоу, сезонів чи епізодів.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d елементи · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d елемент · %3$s</item>
+        <item quantity="few">%1$s · %2$d елементи · %3$s</item>
+        <item quantity="many">%1$s · %2$d елементів · %3$s</item>
+        <item quantity="other">%1$s · %2$d елементів · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Завантаження інформації про список…</string>
     <string name="trakt_custom_lists_empty">У вас ще немає спеціальних списків. Створіть один вище.</string>
     <string name="trakt_custom_lists_connect_first">Підключіть Trakt у налаштуваннях, щоб використовувати ваші списки.</string>

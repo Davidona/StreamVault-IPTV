@@ -8,7 +8,11 @@
   <string name="sync_section_live">Uživo</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serije</string>
-  <string name="sync_items_indexed_format">%1$d stavki pripremljeno</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d stavka pripremljena</item>
+      <item quantity="few">%1$d stavke pripremljene</item>
+      <item quantity="other">%1$d stavki pripremljeno</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV za dnevnu sobu</string>
   <string name="welcome_subtitle">Opustite se uz kanale uživo, gledanje unatrag, filmove i serije u izvornom Android TV iskustvu.</string>
   <string name="settings_cancel">Odustani</string>
@@ -66,7 +70,11 @@
     <string name="plugins_install_hint">Upotrijebite APK datoteku ili izravnu poveznicu za preuzimanje APK-a. Za URL-ove manifesta Stremio dodatka upotrijebite karticu Stremio dodaci.</string>
     <string name="plugins_empty_title">Nema instaliranih priključaka</string>
     <string name="plugins_empty_description">Instalirajte kompatibilnu popratnu aplikaciju za StreamVault ili ponovno provjerite priključak koji ste instalirali izvan StreamVaulta.</string>
-    <string name="plugins_provider_sources_count">Dostupno %1$d izvora pružatelja</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Dostupan %1$d izvor pružatelja</item>
+        <item quantity="few">Dostupna %1$d izvora pružatelja</item>
+        <item quantity="other">Dostupno %1$d izvora pružatelja</item>
+    </plurals>
     <string name="plugins_details">Pojedinosti</string>
     <string name="plugins_hide_details">Sakrij pojedinosti</string>
     <string name="plugins_back_to_plugins">Natrag na priključke</string>

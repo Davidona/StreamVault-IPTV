@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Сезона %1$d</string>
     <string name="stremio_item_change_episode">Смени епизода</string>
     <string name="stremio_item_sources_loading">Се проверуваат изворите…</string>
-    <string name="stremio_item_sources_remaining">Се проверуваат изворите · уште %1$d провајдери</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Се проверуваат изворите · уште %1$d провајдер</item>
+        <item quantity="other">Се проверуваат изворите · уште %1$d провајдери</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Ниту еден овозможен додаток не поддржува преноси за овој ID на ставката.</string>
     <string name="stremio_item_no_streams">Не се најдени преноси.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

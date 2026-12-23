@@ -59,7 +59,11 @@
     <string name="trakt_custom_lists_private_note">Нове листе су приватне на Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Освежите да бисте учитали своје листе.</string>
     <string name="trakt_custom_lists_no_items">Ова листа нема подржане ставке за филм, емисију, сезону или епизоду.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d артикли · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d артикал · %3$s</item>
+        <item quantity="few">%1$s · %2$d артикла · %3$s</item>
+        <item quantity="other">%1$s · %2$d артикала · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Учитавање информација о листи…</string>
     <string name="trakt_custom_lists_empty">Још увек немате прилагођене листе. Направите један изнад.</string>
     <string name="trakt_custom_lists_connect_first">Повежите Trakt у подешавањима да бисте користили своје листе.</string>

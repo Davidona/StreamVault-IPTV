@@ -81,7 +81,11 @@
     <string name="stremio_item_season_number">Temporada %1$d</string>
     <string name="stremio_item_change_episode">Cambiar episodio</string>
     <string name="stremio_item_sources_loading">Buscando fuentes…</string>
-    <string name="stremio_item_sources_remaining">Buscando fuentes · quedan %1$d proveedores</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Buscando fuentes · queda %1$d proveedor</item>
+        <item quantity="many">Buscando fuentes · quedan %1$d proveedores</item>
+        <item quantity="other">Buscando fuentes · quedan %1$d proveedores</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Ningún complemento habilitado ofrece fuentes para este ID.</string>
     <string name="stremio_item_no_streams">No se encontraron fuentes.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

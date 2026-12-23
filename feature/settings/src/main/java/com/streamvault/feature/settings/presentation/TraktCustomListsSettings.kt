@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -344,7 +345,8 @@ private fun CustomListRow(
                     contentColor = AppColors.TextPrimary,
                 ),
             ) {
-                Text(stringResource(R.string.trakt_custom_list_open_with_privacy,
+                Text(pluralStringResource(R.plurals.trakt_custom_list_open_with_privacy,
+                    list.itemCount,
                     list.name, list.itemCount, list.privacy))
             }
             TvMaterialButton(onClick = onMoveUp, enabled = !busy && canMoveUp, colors = traktListManageButtonColors()) {

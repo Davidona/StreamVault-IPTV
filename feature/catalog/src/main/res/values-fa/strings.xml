@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d ساعت و %2$d دقیقه مانده</string>
   <string name="continue_watching_time_left_m">%1$d دقیقه مانده</string>
   <string name="continue_watching_title">ادامه تماشا</string>
-  <string name="dashboard_channels_format">%1$d کانال</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d کانال</item>
+      <item quantity="other">%1$d کانال</item>
+  </plurals>
   <string name="dashboard_continue_watching">ادامه تماشا</string>
   <string name="dashboard_continue_watching_movies">ادامه تماشای فیلم‌ها</string>
   <string name="dashboard_continue_watching_series">ادامه تماشای سریال‌ها</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">باز کردن تلویزیون زنده</string>
   <string name="dashboard_open_movies">باز کردن فیلم‌ها</string>
   <string name="dashboard_open_series">باز کردن سریال‌ها</string>
-  <string name="dashboard_pinned_channels_format">سنجاق‌شده · %1$d کانال</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">سنجاق‌شده · %1$d کانال</item>
+      <item quantity="other">سنجاق‌شده · %1$d کانال</item>
+  </plurals>
   <string name="dashboard_provider_connections">اتصال‌ها</string>
   <string name="dashboard_provider_expires_at">انقضا: %1$s</string>
   <string name="dashboard_provider_health_title">سلامت سرویس‌دهنده</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">انتقال به پایین</string>
   <string name="favorites_move_up">انتقال به بالا</string>
   <string name="favorites_no_favorites">کتابخانه ذخیره‌شده خالی است</string>
-  <string name="favorites_overview_subtitle">%1$d مورد ذخیره‌شده در %2$d گروه سفارشی.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">در %1$d گروه سفارشی.</item>
+      <item quantity="other">در %1$d گروه سفارشی.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">نمای کلی کتابخانه ذخیره‌شده</string>
   <string name="favorites_pinned_home">%1$s در صفحه اصلی سنجاق شد.</string>
   <string name="favorites_recent_live_subtitle">با یک کلیک به کانال‌های زنده اخیراً تماشاشده بازگردید.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">%1$s از اولویت صفحه اصلی حذف شد.</string>
   <string name="favorites_reorder_mode">حالت مرتب‌سازی</string>
   <string name="favorites_reordering">در حال مرتب‌سازی</string>
-  <string name="favorites_saved_items_format">%1$d مورد ذخیره‌شده</string>
   <string name="favorites_sort_default">دستی</string>
   <string name="favorites_sort_default_hint">از ترتیب ذخیره‌شده و ترتیب گروه خود استفاده کنید</string>
   <string name="favorites_sort_recent">اخیر</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">مرور همه</string>
   <string name="library_filter_empty">هیچ موردی با این فیلتر مطابقت ندارد.</string>
   <string name="library_filter_title">فیلتر کتابخانه</string>
-  <string name="library_full_browse_subtitle">%1$d عنوان موجود است</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d عنوان موجود است</item>
+      <item quantity="other">%1$d عنوان موجود است</item>
+  </plurals>
   <string name="library_full_browse_title_movies">مرور کل کتابخانه فیلم</string>
   <string name="library_full_browse_title_series">مرور کل کتابخانه سریال</string>
   <string name="library_full_browse_category_movies">همه فیلم‌ها</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">تازه به‌روزرسانی‌شده</string>
   <string name="library_lens_top_rated">برترین‌ها</string>
   <string name="library_load_more">بارگذاری بیشتر (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d مورد در این نمای ذخیره‌شده</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d مورد در این نمای ذخیره‌شده</item>
+      <item quantity="other">%1$d مورد در این نمای ذخیره‌شده</item>
+  </plurals>
   <string name="library_saved_active_title">گروه ذخیره‌شده</string>
   <string name="library_saved_manage_action">مدیریت</string>
   <string name="library_saved_manage_hint">برای گزینه‌ها، یک گروه ذخیره‌شده را نگه دارید</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">ادامه</string>
   <string name="saved_group_delete_empty">حذف گروه خالی</string>
   <string name="saved_group_demote_home">حذف از صفحه اصلی</string>
-  <string name="saved_group_manage_count">%1$d مورد</string>
-  <string name="saved_group_manage_promoted">سنجاق‌شده در صفحه اصلی • %1$d مورد</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">سنجاق‌شده در صفحه اصلی • %1$d مورد</item>
+      <item quantity="other">سنجاق‌شده در صفحه اصلی • %1$d مورد</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">یک گروه را باز کنید یا آن را نگه دارید تا اقدامات ادغام، حذف، مرتب‌سازی و اولویت صفحه اصلی انجام شود.</string>
   <string name="saved_group_manage_title">مدیریت گروه‌های سفارشی</string>
   <string name="saved_group_merge">ادغام در گروه دیگر</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">ادامه تماشا</string>
   <string name="vod_classic_empty_category">عنوانی در این بخش یافت نشد.</string>
   <string name="vod_classic_recently_added">تازه اضافه‌شده</string>
-  <string name="vod_classic_results_count">%1$d مورد</string>
   <string name="vod_external_ratings_heading">امتیازها</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

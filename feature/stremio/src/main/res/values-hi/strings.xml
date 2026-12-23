@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">सीज़न %1$d</string>
     <string name="stremio_item_change_episode">एपिसोड बदलें</string>
     <string name="stremio_item_sources_loading">स्रोत जाँचे जा रहे हैं…</string>
-    <string name="stremio_item_sources_remaining">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</item>
+        <item quantity="other">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">इस आइटम ID के लिए स्ट्रीम समर्थन देने वाला कोई सक्षम ऐड-ऑन नहीं है।</string>
     <string name="stremio_item_no_streams">कोई स्ट्रीम नहीं मिली।</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

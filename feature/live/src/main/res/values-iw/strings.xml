@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">להחליף את הסדר הידני השמור בסדר של הספק?</string>
     <string name="live_order_jump_to_position">קפיצה למיקום הזה</string>
     <string name="home_recent_ordering_hint">הערוצים מסודרים לפי מועד הצפייה האחרון, כשהאחרון מופיע ראשון. צפייה בערוץ מעבירה אותו לראש הרשימה.</string>
-    <string name="live_channel_count">%1$d ערוצים</string>
     <string name="live_parental_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
     <string name="live_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
     <string name="epg_updated_just_now">עודכן הרגע</string>

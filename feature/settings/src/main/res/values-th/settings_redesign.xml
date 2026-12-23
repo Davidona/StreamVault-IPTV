@@ -88,8 +88,12 @@
     <string name="settings_epg_matches_provider">จากผู้ให้บริการ %1$d</string>
     <string name="settings_epg_matches_manual">กำหนดเอง %1$d</string>
     <string name="settings_epg_matches_unresolved">ไม่มี EPG %1$d</string>
-    <string name="settings_epg_matches_weak">จับคู่ไม่ชัดเจน %1$d</string>
-    <string name="settings_epg_matches_review">ต้องตรวจสอบ %1$d</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">จับคู่ไม่ชัดเจน %1$d</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">ต้องตรวจสอบ %1$d</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">ยังไม่ได้กำหนดแหล่ง EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · ลำดับความสำคัญ %2$d</string>
     <string name="settings_epg_remove_assignment">นำออก</string>
@@ -135,7 +139,9 @@
     <string name="settings_combined_include_series_title">รวมซีรีส์</string>
     <string name="settings_combined_include_series_on">ซีรีส์จะแสดงซีรีส์ของผู้ให้บริการทุกรายในแหล่งนี้</string>
     <string name="settings_combined_include_series_off">ซีรีส์จะแสดงเฉพาะซีรีส์ของผู้ให้บริการรายแรก</string>
-    <string name="settings_recording_items_count">%1$d จาก %2$d การบันทึก</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d จาก %2$d การบันทึก</item>
+    </plurals>
     <string name="settings_recording_filter_all">ทั้งหมด</string>
     <string name="settings_recording_search_hint">ค้นหาการบันทึก</string>
     <string name="settings_recording_play">เล่น</string>

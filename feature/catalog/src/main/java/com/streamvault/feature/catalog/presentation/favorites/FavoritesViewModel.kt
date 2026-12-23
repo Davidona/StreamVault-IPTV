@@ -163,7 +163,7 @@ class FavoritesViewModel @Inject constructor(
                 FavoriteSectionUiModel(
                     key = GLOBAL_SECTION_KEY,
                     title = appContext.getString(R.string.favorites_all_favorites),
-                    subtitle = appContext.getString(R.string.favorites_saved_items_format, items.size),
+                    subtitle = appContext.resources.getQuantityString(R.plurals.library_count_saved_items, items.size, items.size),
                     items = items,
                     reorderable = items.size > 1
                 )

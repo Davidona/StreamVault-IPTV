@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d घं %2$d मि शेष</string>
   <string name="continue_watching_time_left_m">%1$d मि शेष</string>
   <string name="continue_watching_title">देखना जारी रखें</string>
-  <string name="dashboard_channels_format">%1$d चैनल</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d चैनल</item>
+      <item quantity="other">%1$d चैनल</item>
+  </plurals>
   <string name="dashboard_continue_watching">देखना जारी रखें</string>
   <string name="dashboard_continue_watching_movies">फ़िल्में देखना जारी रखें</string>
   <string name="dashboard_continue_watching_series">सीरीज़ देखना जारी रखें</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">लाइव TV खोलें</string>
   <string name="dashboard_open_movies">फ़िल्में खोलें</string>
   <string name="dashboard_open_series">सीरीज़ खोलें</string>
-  <string name="dashboard_pinned_channels_format">पिन किए गए · %1$d चैनल</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">पिन किए गए · %1$d चैनल</item>
+      <item quantity="other">पिन किए गए · %1$d चैनल</item>
+  </plurals>
   <string name="dashboard_provider_connections">कनेक्शन</string>
   <string name="dashboard_provider_expires_at">समाप्ति %1$s</string>
   <string name="dashboard_provider_health_title">प्रदाता स्वास्थ्य</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">बाद में ले जाएँ</string>
   <string name="favorites_move_up">पहले ले जाएँ</string>
   <string name="favorites_no_favorites">सहेजी गई लाइब्रेरी खाली है</string>
-  <string name="favorites_overview_subtitle">%2$d कस्टम समूहों में %1$d सहेजे गए आइटम।</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">%1$d कस्टम समूह में</item>
+      <item quantity="other">%1$d कस्टम समूहों में</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%2$s %1$s</string>
   <string name="favorites_overview_title">सहेजी गई लाइब्रेरी अवलोकन</string>
   <string name="favorites_pinned_home">%1$s को होम पर पिन किया गया।</string>
   <string name="favorites_recent_live_subtitle">हाल ही में देखे गए लाइव चैनल एक क्लिक में फिर शुरू करें।</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">%1$s को होम प्राथमिकता से हटाया गया।</string>
   <string name="favorites_reorder_mode">क्रम बदलने का मोड</string>
   <string name="favorites_reordering">क्रम बदला जा रहा है</string>
-  <string name="favorites_saved_items_format">%1$d सहेजे गए आइटम</string>
   <string name="favorites_sort_default">मैनुअल</string>
   <string name="favorites_sort_default_hint">अपना सहेजा और समूह क्रम उपयोग करें</string>
   <string name="favorites_sort_recent">हाल का</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">सभी ब्राउज़ करें</string>
   <string name="library_filter_empty">इस फ़िल्टर से कोई आइटम मेल नहीं खाता।</string>
   <string name="library_filter_title">लाइब्रेरी फ़िल्टर करें</string>
-  <string name="library_full_browse_subtitle">%1$d शीर्षक उपलब्ध</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d शीर्षक उपलब्ध</item>
+      <item quantity="other">%1$d शीर्षक उपलब्ध</item>
+  </plurals>
   <string name="library_full_browse_title_movies">पूरी फ़िल्म लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_title_series">पूरी सीरीज़ लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_category_movies">सभी फ़िल्में</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">हाल ही में अपडेट</string>
   <string name="library_lens_top_rated">टॉप रेटेड</string>
   <string name="library_load_more">और लोड करें (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">इस सहेजे गए दृश्य में %1$d आइटम</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">इस सहेजे गए दृश्य में %1$d आइटम</item>
+      <item quantity="other">इस सहेजे गए दृश्य में %1$d आइटम</item>
+  </plurals>
   <string name="library_saved_active_title">सहेजा गया समूह</string>
   <string name="library_saved_manage_action">प्रबंधित करें</string>
   <string name="library_saved_manage_hint">विकल्पों के लिए सहेजे गए समूह को दबाए रखें</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">फिर शुरू करें</string>
   <string name="saved_group_delete_empty">खाली समूह हटाएँ</string>
   <string name="saved_group_demote_home">होम से हटाएँ</string>
-  <string name="saved_group_manage_count">%1$d आइटम</string>
-  <string name="saved_group_manage_promoted">होम पर पिन किया • %1$d आइटम</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">होम पर पिन किया • %1$d आइटम</item>
+      <item quantity="other">होम पर पिन किया • %1$d आइटम</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">कोई समूह खोलें या मर्ज, हटाने, क्रम बदलने और होम प्राथमिकता क्रियाओं के लिए उसे दबाए रखें।</string>
   <string name="saved_group_manage_title">कस्टम समूह प्रबंधित करें</string>
   <string name="saved_group_merge">किसी अन्य समूह में मर्ज करें</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">देखना जारी रखें</string>
   <string name="vod_classic_empty_category">इस अनुभाग में कोई शीर्षक नहीं मिला।</string>
   <string name="vod_classic_recently_added">हाल ही में जोड़े गए</string>
-  <string name="vod_classic_results_count">%1$d आइटम</string>
   <string name="vod_external_ratings_heading">रेटिंग</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

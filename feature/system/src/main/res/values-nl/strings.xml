@@ -6,7 +6,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Series</string>
-  <string name="sync_items_indexed_format">%1$d items voorbereid</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d item voorbereid</item>
+      <item quantity="other">%1$d items voorbereid</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV voor de woonkamer</string>
   <string name="welcome_subtitle">Geniet van live kanalen, terugblik, films en series met een eersteklas Android TV-ervaring.</string>
   <string name="settings_cancel">Annuleer</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Gebruik een APK-bestand of een directe APK-downloadlink. Gebruik voor manifest-URL\'s van Stremio-add-ons het tabblad Stremio-add-ons.</string>
     <string name="plugins_empty_title">Geen plugins geïnstalleerd</string>
     <string name="plugins_empty_description">Installeer een compatibele begeleidende StreamVault-app of controleer opnieuw op een plugin die u buiten StreamVault hebt geïnstalleerd.</string>
-    <string name="plugins_provider_sources_count">%1$d bronnen van aanbieders beschikbaar</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d bron van aanbieders beschikbaar</item>
+        <item quantity="other">%1$d bronnen van aanbieders beschikbaar</item>
+    </plurals>
     <string name="plugins_details">Details</string>
     <string name="plugins_hide_details">Details verbergen</string>
     <string name="plugins_back_to_plugins">Terug naar Plugins</string>

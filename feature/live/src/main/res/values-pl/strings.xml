@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Zastąpić zapisaną ręczną kolejność kolejnością dostawcy?</string>
     <string name="live_order_jump_to_position">Przejdź do tej pozycji</string>
     <string name="home_recent_ordering_hint">Kanały są uporządkowane według ostatniego oglądania, od najnowszego. Obejrzenie kanału przenosi go na początek listy.</string>
-    <string name="live_channel_count">Liczba kanałów: %1$d</string>
     <string name="live_parental_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
     <string name="live_parental_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
     <string name="epg_updated_just_now">Zaktualizowano przed chwilą</string>

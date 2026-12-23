@@ -37,7 +37,9 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">การแคสต์ถูกตัดการเชื่อมต่อแล้ว</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">เล่นย้อนหลังได้ (%1$d วัน)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">เล่นย้อนหลังได้ (%1$d วัน)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">เล่นย้อนหลังได้</string>
     <string name="epg_no_info">ไม่มีข้อมูล EPG</string>
     <string name="epg_now_playing">กำลังเล่น</string>

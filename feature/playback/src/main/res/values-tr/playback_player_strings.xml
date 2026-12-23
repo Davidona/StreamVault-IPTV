@@ -39,7 +39,10 @@
     </plurals>
     <string name="cast_disconnected">Cast oturumu kesildi.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Geri sarma mevcut (%1$d gün)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Geri sarma mevcut (%1$d gün)</item>
+        <item quantity="other">Geri sarma mevcut (%1$d gün)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown">Geri sarma mevcut</string>
     <string name="epg_no_info">EPG bilgisi yok</string>
     <string name="epg_now_playing">Şimdi Oynuyor</string>

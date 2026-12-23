@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">فصل %1$d</string>
     <string name="stremio_item_change_episode">تغییر قسمت</string>
     <string name="stremio_item_sources_loading">در حال بررسی منابع…</string>
-    <string name="stremio_item_sources_remaining">در حال بررسی منابع · %1$d ارائه‌دهنده باقی‌مانده</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">در حال بررسی منابع · %1$d ارائه‌دهنده باقی‌مانده</item>
+        <item quantity="other">در حال بررسی منابع · %1$d ارائه‌دهنده باقی‌مانده</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">هیچ افزونهٔ فعالی از منابع پخش برای این شناسهٔ مورد پشتیبانی نمی‌کند.</string>
     <string name="stremio_item_no_streams">هیچ منبع پخشی یافت نشد.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

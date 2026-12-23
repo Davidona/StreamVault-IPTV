@@ -373,7 +373,6 @@
     <string name="live_order_reset_manual_prompt">แทนที่ลำดับที่จัดเองที่บันทึกไว้ด้วยลำดับของผู้ให้บริการหรือไม่</string>
     <string name="live_order_jump_to_position">ไปยังตำแหน่งนี้</string>
     <string name="home_recent_ordering_hint">ช่องจะเรียงตามเวลาที่ดูล่าสุด โดยรายการที่ดูล่าสุดจะแสดงก่อน เมื่อคุณดูช่อง ช่องนั้นจะย้ายไปอยู่บนสุด</string>
-    <string name="live_channel_count">%1$d ช่อง</string>
     <string name="live_parental_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
     <string name="live_parental_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
     <string name="epg_updated_just_now">เพิ่งอัปเดต</string>

@@ -8,7 +8,9 @@
   <string name="sync_section_live">สด</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">ซีรีส์</string>
-  <string name="sync_items_indexed_format">เตรียม %1$d รายการแล้ว</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">เตรียม %1$d รายการแล้ว</item>
+  </plurals>
   <string name="welcome_tagline">IPTV ระดับพรีเมียมสำหรับห้องนั่งเล่น</string>
   <string name="welcome_subtitle">เอนหลังรับชมช่องสด รายการย้อนหลัง ภาพยนตร์ และซีรีส์ด้วยประสบการณ์ Android TV จากทีมผู้พัฒนาโดยตรง</string>
   <string name="settings_cancel">ยกเลิก</string>
@@ -66,7 +68,9 @@
     <string name="plugins_install_hint">ใช้ไฟล์ APK หรือลิงก์ดาวน์โหลด APK โดยตรง สำหรับ URL ของ manifest ส่วนเสริม Stremio ให้ใช้แท็บส่วนเสริม Stremio</string>
     <string name="plugins_empty_title">ยังไม่ได้ติดตั้งปลั๊กอิน</string>
     <string name="plugins_empty_description">ติดตั้งแอปเสริมที่เข้ากันได้ของ StreamVault หรือตรวจสอบอีกครั้งสำหรับปลั๊กอินที่คุณติดตั้งไว้นอก StreamVault</string>
-    <string name="plugins_provider_sources_count">มีแหล่งผู้ให้บริการ %1$d แหล่งพร้อมใช้งาน</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">มีแหล่งผู้ให้บริการ %1$d แหล่งพร้อมใช้งาน</item>
+    </plurals>
     <string name="plugins_details">รายละเอียด</string>
     <string name="plugins_hide_details">ซ่อนรายละเอียด</string>
     <string name="plugins_back_to_plugins">กลับไปที่ปลั๊กอิน</string>

@@ -412,9 +412,19 @@
     <string name="settings_backup_section_multiview">הגדרות מראש של מסך מפוצל</string>
     <string name="settings_backup_section_recordings">לוחות זמנים להקלטה</string>
     <string name="settings_backup_section_stremio_addons">תוספים של Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d קונפליקטים</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">קונפליקט %1$d</item>
+        <item quantity="two">%1$d קונפליקטים</item>
+        <item quantity="many">%1$d קונפליקטים</item>
+        <item quantity="other">%1$d קונפליקטים</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">אין קונפליקטים</string>
-    <string name="settings_backup_item_count">%1$d פריטים</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">פריט %1$d</item>
+        <item quantity="two">%1$d פריטים</item>
+        <item quantity="many">%1$d פריטים</item>
+        <item quantity="other">%1$d פריטים</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">בקרות קטגוריות</string>
     <string name="settings_provider_category_controls_subtitle">נעל, בטל נעילה, הסתר ושחזר קטגוריות עבור הפלייליסט הנוכחי במקום אחד.</string>
     <string name="settings_provider_category_controls_search">חיפוש קטגוריות...</string>
@@ -435,7 +445,12 @@
     <string name="settings_category_protection_save_idle">שמור נעילות</string>
     <string name="settings_category_protection_reset">איפוס</string>
     <string name="settings_category_visibility_summary_title">שינויי הנראות חלים מיד</string>
-    <string name="settings_category_visibility_summary_body">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">קטגוריה %1$d מוסתרת כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="two">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="many">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="other">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">נעול</string>
     <string name="settings_category_status_unlocked">לא נעול</string>
     <string name="settings_category_status_auto_locked">נעול אוטומטית</string>
@@ -590,7 +605,12 @@
     <string name="settings_recording_space_label">מקום פנוי</string>
     <string name="settings_recording_pattern_title">תבנית שם קובץ</string>
     <string name="settings_recording_retention_title">מדיניות שמירה</string>
-    <string name="settings_recording_retention_days">%1$d ימים</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">יום %1$d</item>
+        <item quantity="two">%1$d ימים</item>
+        <item quantity="many">%1$d ימים</item>
+        <item quantity="other">%1$d ימים</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">שמור עד למחיקה</string>
     <string name="settings_recording_concurrency_title">מקסימום הקלטות בו-זמנית</string>
     <string name="settings_recording_padding_before">התחל מוקדם</string>
@@ -626,7 +646,6 @@
     <string name="settings_recording_output_label">פלט</string>
     <string name="settings_recording_failure_label">כשל</string>
     <string name="settings_recording_retry_count_label">ניסיונות חוזרים</string>
-    <string name="settings_recording_item_count">%1$d פריטים</string>
     <string name="settings_recording_empty_title">אין הקלטות פעילות</string>
     <string name="settings_recording_empty_subtitle">התחל הקלטה ידנית מהשמעה חיה או תזמן הקלטה מהנגן.</string>
     <string name="settings_recording_pattern_hint">השתמשו בטוקנים כמו ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -752,7 +771,12 @@
     <string name="settings_live_clock_font">גופן שעון</string>
     <string name="settings_auto_sync_status_window">ממתין לחלון הזמן המועדף</string>
     <string name="settings_auto_sync_start">החלון מתחיל ב-</string>
-    <string name="settings_opensubtitles_remaining">נותרו %1$d הורדות היום</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">נותרה הורדה %1$d היום</item>
+        <item quantity="two">נותרו %1$d הורדות היום</item>
+        <item quantity="many">נותרו %1$d הורדות היום</item>
+        <item quantity="other">נותרו %1$d הורדות היום</item>
+    </plurals>
     <string name="settings_opensubtitles_username">שם משתמש</string>
     <string name="settings_confirm_close_playback">אשר סגירת הפעלה</string>
     <string name="settings_auto_sync_overdue">מגיע כעת; יפעל כשהתנאים יאפשרו</string>
@@ -851,7 +875,12 @@
     <string name="settings_live_clock_font_classic_serif">קלאסי סריף</string>
     <string name="settings_auto_sync_sections_heading">תוכן לרענון</string>
     <string name="settings_select_live_clock_size">בחר גודל שעון</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d הורדות ביום</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">הורדה %1$d ביום</item>
+        <item quantity="two">%1$d הורדות ביום</item>
+        <item quantity="many">%1$d הורדות ביום</item>
+        <item quantity="other">%1$d הורדות ביום</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">קובצי גיבוי כוללים סיסמאות של ספקים וכתובות URL מוגדרות של תוספי Stremio בצורה קריאה. כתובות אלה עשויות להכיל אסימוני גישה. שמור את הגיבויים פרטיים ושתף אותם רק עם אנשים שאתה סומך עליהם.</string>
     <string name="settings_theme_m3_purple">סגול M3</string>
     <string name="settings_auto_sync_status_network">ממתין לרשת מתאימה</string>
@@ -947,7 +976,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">תוכנית: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">בקשות שנותרו: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">בקשות שנותרו: %1$d</item>
+        <item quantity="two">בקשות שנותרו: %1$d</item>
+        <item quantity="many">בקשות שנותרו: %1$d</item>
+        <item quantity="other">בקשות שנותרו: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">מפתח API פרימיום</string>
     <string name="settings_sports_provider_secret">מפתח API, אסימון או סיסמה</string>
     <string name="settings_sports_provider_keep_credentials">יש להשאיר ריק כדי לשמור את פרטי הגישה הקיימים.</string>
@@ -1031,7 +1065,12 @@
     <string name="webhook_realtime">זמן אמת (תפוגה של 30 שניות)</string>
     <string name="webhook_history">היסטוריה (חלון ניסיון חוזר של 24 שעות)</string>
     <string name="webhook_interval">מרווח התקדמות</string>
-    <string name="webhook_seconds">%1$d שניות</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">שנייה %1$d</item>
+        <item quantity="two">%1$d שניות</item>
+        <item quantity="many">%1$d שניות</item>
+        <item quantity="other">%1$d שניות</item>
+    </plurals>
     <string name="webhook_threshold">סף מיקום נצפה</string>
     <string name="webhook_movies">סרטים</string>
     <string name="webhook_episodes">פרקים</string>

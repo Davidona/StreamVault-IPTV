@@ -59,7 +59,9 @@
     <string name="trakt_custom_lists_private_note">รายการใหม่เป็นแบบส่วนตัวบน Trakt</string>
     <string name="trakt_custom_lists_not_loaded">รีเฟรชเพื่อโหลดรายการของคุณ</string>
     <string name="trakt_custom_lists_no_items">รายการนี้ไม่มีรายการภาพยนตร์ รายการทีวี ซีซัน หรือตอนที่รองรับ</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d รายการ · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · %2$d รายการ · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">กำลังโหลดข้อมูลรายการ…</string>
     <string name="trakt_custom_lists_empty">คุณยังไม่มีรายการที่กำหนดเอง สร้างหนึ่งรายการด้านบน</string>
     <string name="trakt_custom_lists_connect_first">เชื่อมต่อ Trakt ในการตั้งค่าเพื่อใช้รายการของคุณ</string>

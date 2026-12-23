@@ -8,7 +8,9 @@
   <string name="sync_section_live">Langsung</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Siri</string>
-  <string name="sync_items_indexed_format">%1$d item disediakan</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d item disediakan</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium untuk ruang tamu</string>
   <string name="welcome_subtitle">Bersantai menikmati saluran langsung, tontonan semula, filem dan siri dengan pengalaman Android TV pihak pertama.</string>
   <string name="settings_cancel">Batal</string>
@@ -67,7 +69,9 @@
     <string name="plugins_install_hint">Gunakan fail APK atau pautan muat turun APK terus. Untuk URL manifes alat tambah Stremio, gunakan tab Alat tambah Stremio.</string>
     <string name="plugins_empty_title">Tiada pemalam dipasang</string>
     <string name="plugins_empty_description">Pasang aplikasi pendamping StreamVault yang serasi, atau semak semula untuk pemalam yang anda pasang di luar StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d sumber penyedia tersedia</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">%1$d sumber penyedia tersedia</item>
+    </plurals>
     <string name="plugins_details">Butiran</string>
     <string name="plugins_hide_details">Sembunyikan butiran</string>
     <string name="plugins_back_to_plugins">Kembali ke Pemalam</string>

@@ -6,7 +6,9 @@
   <string name="sync_section_live">Trực tiếp</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Phim bộ</string>
-  <string name="sync_items_indexed_format">Đã chuẩn bị %1$d mục</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">Đã chuẩn bị %1$d mục</item>
+  </plurals>
   <string name="welcome_tagline">IPTV cao cấp cho phòng khách</string>
   <string name="welcome_subtitle">Thư giãn với kênh trực tiếp, xem lại, phim và series với trải nghiệm Android TV chính chủ.</string>
   <string name="settings_cancel">Hủy</string>
@@ -66,7 +68,9 @@
     <string name="plugins_install_hint">Dùng tệp APK hoặc liên kết tải APK trực tiếp. Với URL manifest của tiện ích Stremio, hãy dùng tab Tiện ích Stremio.</string>
     <string name="plugins_empty_title">Chưa cài trình cắm nào</string>
     <string name="plugins_empty_description">Cài ứng dụng đồng hành StreamVault tương thích, hoặc kiểm tra lại trình cắm bạn đã cài bên ngoài StreamVault.</string>
-    <string name="plugins_provider_sources_count">Có %1$d nguồn nhà cung cấp khả dụng</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">Có %1$d nguồn nhà cung cấp khả dụng</item>
+    </plurals>
     <string name="plugins_details">Chi tiết</string>
     <string name="plugins_hide_details">Ẩn chi tiết</string>
     <string name="plugins_back_to_plugins">Quay lại Trình cắm</string>

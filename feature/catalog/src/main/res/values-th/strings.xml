@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">เหลืออีก %1$d ชม. %2$d นาที</string>
   <string name="continue_watching_time_left_m">เหลืออีก %1$d นาที</string>
   <string name="continue_watching_title">ดูต่อ</string>
-  <string name="dashboard_channels_format">%1$d ช่อง</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$d ช่อง</item>
+  </plurals>
   <string name="dashboard_continue_watching">ดูต่อ</string>
   <string name="dashboard_continue_watching_movies">ดูภาพยนตร์ต่อ</string>
   <string name="dashboard_continue_watching_series">ดูซีรีส์ต่อ</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">เปิดทีวีสด</string>
   <string name="dashboard_open_movies">เปิดภาพยนตร์</string>
   <string name="dashboard_open_series">เปิดซีรีส์</string>
-  <string name="dashboard_pinned_channels_format">ปักหมุด · %1$d ช่อง</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">ปักหมุด · %1$d ช่อง</item>
+  </plurals>
   <string name="dashboard_provider_connections">การเชื่อมต่อ</string>
   <string name="dashboard_provider_expires_at">หมดอายุ %1$s</string>
   <string name="dashboard_provider_health_title">สุขภาพผู้ให้บริการ</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">เลื่อนไปทีหลัง</string>
   <string name="favorites_move_up">เลื่อนไปก่อนหน้า</string>
   <string name="favorites_no_favorites">คลังที่บันทึกไว้ยังว่างอยู่</string>
-  <string name="favorites_overview_subtitle">%1$d รายการที่บันทึกไว้ใน %2$d กลุ่มที่กำหนดเอง</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">ใน %1$d กลุ่มที่กำหนดเอง</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">ภาพรวมคลังที่บันทึกไว้</string>
   <string name="favorites_pinned_home">ปักหมุด %1$s ไว้ที่หน้าแรกแล้ว</string>
   <string name="favorites_recent_live_subtitle">กลับไปดูช่องสดที่เพิ่งรับชมได้ในคลิกเดียว</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">นำ %1$s ออกจากรายการลำดับต้นของหน้าแรกแล้ว</string>
   <string name="favorites_reorder_mode">โหมดจัดลำดับ</string>
   <string name="favorites_reordering">กำลังจัดลำดับ</string>
-  <string name="favorites_saved_items_format">%1$d รายการที่บันทึกไว้</string>
   <string name="favorites_sort_default">กำหนดเอง</string>
   <string name="favorites_sort_default_hint">ใช้ลำดับที่บันทึกไว้และลำดับกลุ่มของคุณ</string>
   <string name="favorites_sort_recent">ล่าสุด</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">เรียกดูทั้งหมด</string>
   <string name="library_filter_empty">ไม่มีรายการที่ตรงกับตัวกรองนี้</string>
   <string name="library_filter_title">กรองคลัง</string>
-  <string name="library_full_browse_subtitle">มี %1$d เรื่อง</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">มี %1$d เรื่อง</item>
+  </plurals>
   <string name="library_full_browse_title_movies">เรียกดูคลังภาพยนตร์ทั้งหมด</string>
   <string name="library_full_browse_title_series">เรียกดูคลังซีรีส์ทั้งหมด</string>
   <string name="library_full_browse_category_movies">ภาพยนตร์ทั้งหมด</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">อัปเดตล่าสุด</string>
   <string name="library_lens_top_rated">คะแนนสูงสุด</string>
   <string name="library_load_more">โหลดเพิ่มเติม (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d รายการในมุมมองที่บันทึกไว้</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">%1$d รายการในมุมมองที่บันทึกไว้</item>
+  </plurals>
   <string name="library_saved_active_title">กลุ่มที่บันทึกไว้</string>
   <string name="library_saved_manage_action">จัดการ</string>
   <string name="library_saved_manage_hint">กดค้างที่กลุ่มที่บันทึกไว้เพื่อดูตัวเลือก</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">เล่นต่อ</string>
   <string name="saved_group_delete_empty">ลบกลุ่มว่าง</string>
   <string name="saved_group_demote_home">นำออกจากหน้าแรก</string>
-  <string name="saved_group_manage_count">%1$d รายการ</string>
-  <string name="saved_group_manage_promoted">ปักหมุดที่หน้าแรก • %1$d รายการ</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">ปักหมุดที่หน้าแรก • %1$d รายการ</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">เปิดกลุ่มหรือกดค้างเพื่อรวม ลบ จัดลำดับ และตั้งค่าลำดับความสำคัญบนหน้าแรก</string>
   <string name="saved_group_manage_title">จัดการกลุ่มที่กำหนดเอง</string>
   <string name="saved_group_merge">รวมเข้ากับกลุ่มอื่น</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">ดูต่อ</string>
   <string name="vod_classic_empty_category">ไม่พบเรื่องในส่วนนี้</string>
   <string name="vod_classic_recently_added">เพิ่มล่าสุด</string>
-  <string name="vod_classic_results_count">%1$d รายการ</string>
   <string name="vod_external_ratings_heading">คะแนน</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

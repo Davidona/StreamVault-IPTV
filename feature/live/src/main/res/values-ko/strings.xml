@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">저장된 수동 순서를 제공업체 순서로 바꾸시겠습니까?</string>
     <string name="live_order_jump_to_position">이 위치로 이동</string>
     <string name="home_recent_ordering_hint">채널은 마지막으로 시청한 시간 순으로 정렬되며, 가장 최근 채널이 먼저 표시됩니다. 채널을 시청하면 목록 맨 위로 이동합니다.</string>
-    <string name="live_channel_count">채널 %1$d개</string>
     <string name="live_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
     <string name="live_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="epg_updated_just_now">방금 업데이트됨</string>

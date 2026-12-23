@@ -90,8 +90,16 @@
     <string name="settings_epg_matches_provider">%1$d od pružatelja</string>
     <string name="settings_epg_matches_manual">%1$d ručno</string>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG-a</string>
-    <string name="settings_epg_matches_weak">%1$d slabih podudaranja</string>
-    <string name="settings_epg_matches_review">%1$d za provjeru</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d slabo podudaranje</item>
+        <item quantity="few">%1$d slaba podudaranja</item>
+        <item quantity="other">%1$d slabih podudaranja</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d za provjeru</item>
+        <item quantity="few">%1$d za provjeru</item>
+        <item quantity="other">%1$d za provjeru</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nije dodijeljen nijedan EPG izvor</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritet %2$d</string>
     <string name="settings_epg_remove_assignment">Ukloni</string>
@@ -137,7 +145,11 @@
     <string name="settings_combined_include_series_title">Uključi serije</string>
     <string name="settings_combined_include_series_on">Serije prikazuju serije svih pružatelja u ovom izvoru.</string>
     <string name="settings_combined_include_series_off">Serije prikazuju samo serije prvog pružatelja.</string>
-    <string name="settings_recording_items_count">%1$d od %2$d snimki</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d od %2$d snimke</item>
+        <item quantity="few">%1$d od %2$d snimke</item>
+        <item quantity="other">%1$d od %2$d snimki</item>
+    </plurals>
     <string name="settings_recording_filter_all">Sve</string>
     <string name="settings_recording_search_hint">Pretraži snimke</string>
     <string name="settings_recording_play">Reproduciraj</string>

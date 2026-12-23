@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Nya listor är privata på Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Uppdatera för att ladda dina listor.</string>
     <string name="trakt_custom_lists_no_items">Den här listan har inga filmer, program, säsonger eller avsnitt som stöds.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d artiklar · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d artikel · %3$s</item>
+        <item quantity="other">%1$s · %2$d artiklar · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Laddar listainformation...</string>
     <string name="trakt_custom_lists_empty">Du har inga anpassade listor ännu. Skapa en ovan.</string>
     <string name="trakt_custom_lists_connect_first">Anslut Trakt i Inställningar för att använda dina listor.</string>

@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Να αντικατασταθεί η αποθηκευμένη χειροκίνητη σειρά με τη σειρά του παρόχου;</string>
     <string name="live_order_jump_to_position">Μετάβαση σε αυτήν τη θέση</string>
     <string name="home_recent_ordering_hint">Τα κανάλια ταξινομούνται με βάση την τελευταία προβολή, με το πιο πρόσφατο πρώτο. Όταν παρακολουθείτε ένα κανάλι, μετακινείται στην κορυφή.</string>
-    <string name="live_channel_count">%1$d κανάλια</string>
     <string name="live_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="epg_updated_just_now">Ενημερώθηκε μόλις τώρα</string>

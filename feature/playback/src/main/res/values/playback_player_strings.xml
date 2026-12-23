@@ -38,7 +38,10 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast session disconnected.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Catch-up available (%1$d days)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Catch-up available (%1$d day)</item>
+        <item quantity="other">Catch-up available (%1$d days)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Catch-up available</string>
     <string name="epg_no_info">No EPG information</string>
     <string name="epg_now_playing">Now Playing</string>

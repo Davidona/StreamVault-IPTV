@@ -8,7 +8,12 @@
   <string name="sync_section_live">Прямий ефір</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Серіали</string>
-  <string name="sync_items_indexed_format">%1$d елементів підготовлено</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d елемент підготовлено</item>
+      <item quantity="few">%1$d елементи підготовлено</item>
+      <item quantity="many">%1$d елементів підготовлено</item>
+      <item quantity="other">%1$d елементів підготовлено</item>
+  </plurals>
   <string name="welcome_tagline">Преміум IPTV для вітальні</string>
   <string name="welcome_subtitle">Відпочивайте, переглядаючи прямі канали, архів, фільми та серіали в нативному досвіді Android TV.</string>
   <string name="settings_cancel">Скасувати</string>
@@ -66,7 +71,12 @@
     <string name="plugins_install_hint">Використовуйте APK-файл або пряме посилання на завантаження APK. Для URL-адрес маніфестів доповнень Stremio скористайтеся вкладкою «Доповнення Stremio».</string>
     <string name="plugins_empty_title">Плагіни не встановлено</string>
     <string name="plugins_empty_description">Встановіть сумісний супутній додаток StreamVault або перевірте ще раз плагін, установлений поза StreamVault.</string>
-    <string name="plugins_provider_sources_count">Доступно джерел провайдера: %1$d</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Доступно джерел провайдера: %1$d</item>
+        <item quantity="few">Доступно джерел провайдера: %1$d</item>
+        <item quantity="many">Доступно джерел провайдера: %1$d</item>
+        <item quantity="other">Доступно джерел провайдера: %1$d</item>
+    </plurals>
     <string name="plugins_details">Подробиці</string>
     <string name="plugins_hide_details">Приховати подробиці</string>
     <string name="plugins_back_to_plugins">Назад до плагінів</string>

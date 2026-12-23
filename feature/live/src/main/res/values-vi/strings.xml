@@ -373,7 +373,6 @@
     <string name="live_order_reset_manual_prompt">Thay thứ tự thủ công đã lưu bằng thứ tự của nhà cung cấp?</string>
     <string name="live_order_jump_to_position">Chuyển đến vị trí này</string>
     <string name="home_recent_ordering_hint">Kênh được sắp xếp theo lần xem gần nhất, kênh mới xem nhất ở đầu. Khi xem một kênh, kênh đó sẽ chuyển lên đầu danh sách.</string>
-    <string name="live_channel_count">%1$d kênh</string>
     <string name="live_parental_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
     <string name="live_parental_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
     <string name="epg_updated_just_now">Vừa cập nhật</string>

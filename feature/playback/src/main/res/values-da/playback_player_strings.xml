@@ -4,7 +4,10 @@
             <item quantity="other">%1$d minutter</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Catch-up tilgængelig (%1$d dage)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Catch-up tilgængelig (%1$d dag)</item>
+        <item quantity="other">Catch-up tilgængelig (%1$d dage)</item>
+    </plurals>
     <string name="epg_no_info">Ingen EPG-information</string>
     <string name="epg_now_playing">Spiller nu</string>
     <string name="epg_title">TV guide</string>

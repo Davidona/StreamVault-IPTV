@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">Noch %1$d Std. %2$d Min.</string>
   <string name="continue_watching_time_left_m">Noch %1$d Min.</string>
   <string name="continue_watching_title">Schauen Sie weiter</string>
-  <string name="dashboard_channels_format">%1$d Kanäle</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d Kanal</item>
+      <item quantity="other">%1$d Kanäle</item>
+  </plurals>
   <string name="dashboard_continue_watching">Schauen Sie weiter</string>
   <string name="dashboard_continue_watching_movies">Weiterschauen: Filme</string>
   <string name="dashboard_continue_watching_series">Weiterschauen: Serien</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Öffnen Sie Live-TV</string>
   <string name="dashboard_open_movies">Öffnen Sie Filme</string>
   <string name="dashboard_open_series">Offene Serie</string>
-  <string name="dashboard_pinned_channels_format">Angepinnt · %1$d Kanäle</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Angepinnt · %1$d Kanal</item>
+      <item quantity="other">Angepinnt · %1$d Kanäle</item>
+  </plurals>
   <string name="dashboard_provider_connections">Verbindungen</string>
   <string name="dashboard_provider_expires_at">Läuft ab %1$s</string>
   <string name="dashboard_provider_health_title">Gesundheit des Anbieters</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Nach unten oder rechts: später verschieben</string>
   <string name="favorites_move_up">Früher verschieben</string>
   <string name="favorites_no_favorites">Die gespeicherte Bibliothek ist leer</string>
-  <string name="favorites_overview_subtitle">%1$d hat Elemente in %2$d benutzerdefinierten Gruppen gespeichert.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">in %1$d benutzerdefinierten Gruppe.</item>
+      <item quantity="other">in %1$d benutzerdefinierten Gruppen.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Übersicht der gespeicherten Bibliothek</string>
   <string name="favorites_pinned_home">Angeheftet %1$s an die Startseite.</string>
   <string name="favorites_recent_live_subtitle">Springe mit einem Klick zu zuletzt gesehenen Live-Kanälen zurück.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">%1$s aus der Heimatpriorität entfernt.</string>
   <string name="favorites_reorder_mode">Neuordnungsmodus</string>
   <string name="favorites_reordering">Nachbestellung</string>
-  <string name="favorites_saved_items_format">%1$d gespeicherte Elemente</string>
   <string name="favorites_sort_default">Handbuch</string>
   <string name="favorites_sort_default_hint">Nutzen Sie Ihre gespeicherte und Gruppenbestellung</string>
   <string name="favorites_sort_recent">Neu</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Alle durchsuchen</string>
   <string name="library_filter_empty">Keine Artikel entsprechen diesem Filter.</string>
   <string name="library_filter_title">Filterbibliothek</string>
-  <string name="library_full_browse_subtitle">%1$d Titel verfügbar</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d Titel verfügbar</item>
+      <item quantity="other">%1$d Titel verfügbar</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Durchsuchen Sie die vollständige Filmbibliothek</string>
   <string name="library_full_browse_title_series">Durchsuchen Sie die vollständige Serienbibliothek</string>
   <string name="library_full_browse_category_movies">Alle Filme</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Kürzlich aktualisiert</string>
   <string name="library_lens_top_rated">Bestbewertet</string>
   <string name="library_load_more">Mehr laden (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d Elemente in dieser gespeicherten Ansicht</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d Element in dieser gespeicherten Ansicht</item>
+      <item quantity="other">%1$d Elemente in dieser gespeicherten Ansicht</item>
+  </plurals>
   <string name="library_saved_active_title">Gespeicherte Gruppe</string>
   <string name="library_saved_manage_action">Verwalten</string>
   <string name="library_saved_manage_hint">Halten Sie eine gespeicherte Gruppe für Optionen gedrückt</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Fortsetzen</string>
   <string name="saved_group_delete_empty">Leere Gruppe löschen</string>
   <string name="saved_group_demote_home">Von Zuhause entfernen</string>
-  <string name="saved_group_manage_count">%1$d Artikel</string>
-  <string name="saved_group_manage_promoted">Angeheftet an Startseite • %1$d Elemente</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Angeheftet an Startseite • %1$d Element</item>
+      <item quantity="other">Angeheftet an Startseite • %1$d Elemente</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Öffne eine Gruppe oder halte sie gedrückt für Aktionen wie Zusammenführen, Löschen, Neuordnen und Home-Priorität.</string>
   <string name="saved_group_manage_title">Benutzerdefinierte Gruppen verwalten</string>
   <string name="saved_group_merge">In eine andere Gruppe einbinden</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Weiter ansehen</string>
   <string name="vod_classic_empty_category">In diesem Bereich wurden keine Titel gefunden.</string>
   <string name="vod_classic_recently_added">Neu hinzugefügt</string>
-  <string name="vod_classic_results_count">%1$d Elemente</string>
   <string name="vod_external_ratings_heading">Bewertungen</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

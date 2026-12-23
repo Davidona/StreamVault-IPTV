@@ -57,7 +57,10 @@
     <string name="trakt_custom_lists_private_note">Nieuwe lijsten zijn privé op Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Vernieuw om uw lijsten te laden.</string>
     <string name="trakt_custom_lists_no_items">Deze lijst bevat geen ondersteunde film-, show-, seizoen- of afleveringsitems.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d-artikelen · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d artikel · %3$s</item>
+        <item quantity="other">%1$s · %2$d-artikelen · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Lijstinformatie laden...</string>
     <string name="trakt_custom_lists_empty">Je hebt nog geen aangepaste lijsten. Maak er hierboven één aan.</string>
     <string name="trakt_custom_lists_connect_first">Verbind Trakt in Instellingen om uw lijsten te gebruiken.</string>

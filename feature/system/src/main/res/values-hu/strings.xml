@@ -6,7 +6,10 @@
   <string name="sync_section_live">Élő</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Sorozatok</string>
-  <string name="sync_items_indexed_format">%1$d elem előkészítve</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d elem előkészítve</item>
+      <item quantity="other">%1$d elem előkészítve</item>
+  </plurals>
   <string name="welcome_tagline">Prémium IPTV a nappaliba</string>
   <string name="welcome_subtitle">Dőlj hátra élő csatornák, visszanézés, filmek és sorozatok között egy Android TV-élménnyel.</string>
   <string name="settings_cancel">Mégse</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Használjon APK-fájlt vagy közvetlen APK-letöltési hivatkozást. A Stremio-kompatibilis kiegészítők manifeszt URL-címeihez használja a Stremio-kiegészítők lapot.</string>
     <string name="plugins_empty_title">Nincs telepített bővítmény</string>
     <string name="plugins_empty_description">Telepítsen egy kompatibilis StreamVault-társalkalmazást, vagy ellenőrizze újra a StreamVaulton kívül telepített bővítményt.</string>
-    <string name="plugins_provider_sources_count">%1$d szolgáltatói forrás érhető el</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d szolgáltatói forrás érhető el</item>
+        <item quantity="other">%1$d szolgáltatói forrás érhető el</item>
+    </plurals>
     <string name="plugins_details">Részletek</string>
     <string name="plugins_hide_details">Részletek elrejtése</string>
     <string name="plugins_back_to_plugins">Vissza a bővítményekhez</string>

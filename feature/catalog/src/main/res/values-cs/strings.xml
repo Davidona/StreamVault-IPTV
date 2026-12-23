@@ -69,7 +69,12 @@
   <string name="continue_watching_time_left_hm">Zbývá %1$d h %2$d min</string>
   <string name="continue_watching_time_left_m">Zbývá %1$d min</string>
   <string name="continue_watching_title">Pokračovat ve sledování</string>
-  <string name="dashboard_channels_format">%1$d kanálů</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanál</item>
+      <item quantity="few">%1$d kanály</item>
+      <item quantity="many">%1$d kanálů</item>
+      <item quantity="other">%1$d kanálů</item>
+  </plurals>
   <string name="dashboard_continue_watching">Pokračovat ve sledování</string>
   <string name="dashboard_continue_watching_movies">Pokračovat ve sledování filmů</string>
   <string name="dashboard_continue_watching_series">Pokračovat ve sledování seriálů</string>
@@ -86,7 +91,12 @@
   <string name="dashboard_open_live_tv">Otevřete Live TV</string>
   <string name="dashboard_open_movies">Otevřete aplikaci Filmy</string>
   <string name="dashboard_open_series">Otevřená řada</string>
-  <string name="dashboard_pinned_channels_format">Připnuté · %1$d kanály</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Připnuté · %1$d kanál</item>
+      <item quantity="few">Připnuté · %1$d kanály</item>
+      <item quantity="many">Připnuté · %1$d kanálů</item>
+      <item quantity="other">Připnuté · %1$d kanálů</item>
+  </plurals>
   <string name="dashboard_provider_connections">Spojení</string>
   <string name="dashboard_provider_expires_at">Vyprší %1$s</string>
   <string name="dashboard_provider_health_title">Zdraví poskytovatele</string>
@@ -206,7 +216,13 @@
   <string name="favorites_move_down">Přesunout později</string>
   <string name="favorites_move_up">Nahoru nebo doleva: přesunout dříve</string>
   <string name="favorites_no_favorites">Uložená knihovna je prázdná</string>
-  <string name="favorites_overview_subtitle">%1$d uložených položek v %2$d vlastních skupinách.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">v %1$d vlastní skupině.</item>
+      <item quantity="few">v %1$d vlastních skupinách.</item>
+      <item quantity="many">v %1$d vlastních skupinách.</item>
+      <item quantity="other">v %1$d vlastních skupinách.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Přehled uložené knihovny</string>
   <string name="favorites_pinned_home">Připnuto %1$s na domovskou stránku.</string>
   <string name="favorites_recent_live_subtitle">Vraťte se k nedávno sledovaným živým kanálům jedním kliknutím.</string>
@@ -216,7 +232,6 @@
   <string name="favorites_removed_home_priority">Odebráno %1$s z domovské priority.</string>
   <string name="favorites_reorder_mode">Režim změny pořadí</string>
   <string name="favorites_reordering">Změna pořadí</string>
-  <string name="favorites_saved_items_format">%1$d uložených položek</string>
   <string name="favorites_sort_default">Manuál</string>
   <string name="favorites_sort_default_hint">Použít pořadí uložených položek a skupin</string>
   <string name="favorites_sort_recent">Nedávné</string>
@@ -247,7 +262,12 @@
   <string name="library_browse_all">Procházet vše</string>
   <string name="library_filter_empty">Žádné položky neodpovídají tomuto filtru.</string>
   <string name="library_filter_title">Filtrovat knihovnu</string>
-  <string name="library_full_browse_subtitle">Dostupné tituly: %1$d</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">Dostupné tituly: %1$d</item>
+      <item quantity="few">Dostupné tituly: %1$d</item>
+      <item quantity="many">Dostupné tituly: %1$d</item>
+      <item quantity="other">Dostupné tituly: %1$d</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Procházet celou knihovnu filmů</string>
   <string name="library_full_browse_title_series">Procházet celou knihovnu seriálů</string>
   <string name="library_full_browse_category_movies">Všechny filmy</string>
@@ -258,7 +278,12 @@
   <string name="library_lens_fresh_series">Nedávno aktualizováno</string>
   <string name="library_lens_top_rated">Nejlépe hodnocené</string>
   <string name="library_load_more">Načíst další (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d položek v tomto uloženém zobrazení</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d položka v tomto uloženém zobrazení</item>
+      <item quantity="few">%1$d položky v tomto uloženém zobrazení</item>
+      <item quantity="many">%1$d položek v tomto uloženém zobrazení</item>
+      <item quantity="other">%1$d položek v tomto uloženém zobrazení</item>
+  </plurals>
   <string name="library_saved_active_title">Uložená skupina</string>
   <string name="library_saved_manage_action">Spravovat</string>
   <string name="library_saved_manage_hint">Podržte uloženou skupinu pro možnosti</string>
@@ -307,8 +332,12 @@
   <string name="player_resume">Pokračovat</string>
   <string name="saved_group_delete_empty">Smazat prázdnou skupinu</string>
   <string name="saved_group_demote_home">Odebrat z domova</string>
-  <string name="saved_group_manage_count">%1$d položek</string>
-  <string name="saved_group_manage_promoted">Připnuto na Domů • %1$d položek</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Připnuto na Domů • %1$d položka</item>
+      <item quantity="few">Připnuto na Domů • %1$d položky</item>
+      <item quantity="many">Připnuto na Domů • %1$d položek</item>
+      <item quantity="other">Připnuto na Domů • %1$d položek</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Otevřete skupinu nebo ji podržte pro sloučení, smazání, změnu pořadí a akce priority na Domů.</string>
   <string name="saved_group_manage_title">Správa vlastních skupin</string>
   <string name="saved_group_merge">Sloučit do jiné skupiny</string>
@@ -410,7 +439,6 @@
   <string name="vod_classic_continue_watching">Pokračovat ve sledování</string>
   <string name="vod_classic_empty_category">V této sekci nebyly nalezeny žádné tituly.</string>
   <string name="vod_classic_recently_added">Nedávno přidáno</string>
-  <string name="vod_classic_results_count">%1$d položek</string>
   <string name="vod_external_ratings_heading">Hodnocení</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

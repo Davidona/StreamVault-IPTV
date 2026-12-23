@@ -407,9 +407,15 @@
     <string name="settings_backup_section_multiview">Osztott képernyő előbeállítások</string>
     <string name="settings_backup_section_recordings">Felvételi ütemezések</string>
     <string name="settings_backup_section_stremio_addons">Stremio-bővítmények</string>
-    <string name="settings_backup_conflict_count">%1$d ütközés</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d ütközés</item>
+        <item quantity="other">%1$d ütközés</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Nincsenek konfliktusok</string>
-    <string name="settings_backup_item_count">%1$d elem</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d elem</item>
+        <item quantity="other">%1$d elem</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategóriavezérlés</string>
     <string name="settings_provider_category_controls_subtitle">Zárja le, oldja fel, rejtse el és állítsa vissza a kategóriákat az aktuális lejátszási listához egy helyen.</string>
     <string name="settings_provider_category_controls_search">Kategóriák keresése...</string>
@@ -430,7 +436,10 @@
     <string name="settings_category_protection_save_idle">Zárolások mentése</string>
     <string name="settings_category_protection_reset">Visszaállítás</string>
     <string name="settings_category_visibility_summary_title">A láthatósági módosítások azonnal érvénybe lépnek</string>
-    <string name="settings_category_visibility_summary_body">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</item>
+        <item quantity="other">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</item>
+    </plurals>
     <string name="settings_category_status_locked">Zárolva</string>
     <string name="settings_category_status_unlocked">Feloldva</string>
     <string name="settings_category_status_auto_locked">Automatikusan zárolva</string>
@@ -580,7 +589,10 @@
     <string name="settings_recording_space_label">Szabad hely</string>
     <string name="settings_recording_pattern_title">Fájlnév minta</string>
     <string name="settings_recording_retention_title">Megőrzési szabályzat</string>
-    <string name="settings_recording_retention_days">%1$d nap</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Törlésig megőrizve</string>
     <string name="settings_recording_concurrency_title">Max. egyidejű felvételek</string>
     <string name="settings_recording_padding_before">Korábban kezd</string>
@@ -616,7 +628,6 @@
     <string name="settings_recording_output_label">Kimenet</string>
     <string name="settings_recording_failure_label">Hiba</string>
     <string name="settings_recording_retry_count_label">Újrapróbálkozások</string>
-    <string name="settings_recording_item_count">%1$d elem</string>
     <string name="settings_recording_empty_title">Nincsenek aktív felvételek</string>
     <string name="settings_recording_empty_subtitle">Indíts kézi felvételt élő adásból, vagy ütemezz egyet a lejátszóból.</string>
     <string name="settings_recording_pattern_hint">Használj ilyen tokeneket: ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -738,7 +749,10 @@
     <string name="settings_live_clock_font">Óra betűtípusa</string>
     <string name="settings_auto_sync_status_window">Várakozás az előnyben részesített időablakra</string>
     <string name="settings_auto_sync_start">Az időablak kezdete</string>
-    <string name="settings_opensubtitles_remaining">%1$d letöltés maradt ma</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d letöltés maradt ma</item>
+        <item quantity="other">%1$d letöltés maradt ma</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Felhasználónév</string>
     <string name="settings_confirm_close_playback">Lejátszás bezárásának megerősítése</string>
     <string name="settings_auto_sync_overdue">Eszedékes; fut, amint a feltételek engedik</string>
@@ -837,7 +851,10 @@
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
     <string name="settings_auto_sync_sections_heading">Frissítendő tartalom</string>
     <string name="settings_select_live_clock_size">Óraméret kiválasztása</string>
-    <string name="settings_opensubtitles_daily_allowance">Napi %1$d letöltés</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Napi %1$d letöltés</item>
+        <item quantity="other">Napi %1$d letöltés</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">A biztonsági mentések olvasható formában tartalmazzák a szolgáltatói jelszavakat és a beállított Stremio-bővítmények URL-címeit. Ezek az URL-ek hozzáférési tokeneket tartalmazhatnak. A mentéseket tartsa bizalmasan, és csak megbízható személyekkel ossza meg.</string>
     <string name="settings_theme_m3_purple">M3 lila</string>
     <string name="settings_auto_sync_status_network">Várakozás megfelelő hálózatra</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Csomag: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Hátralévő kérések: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Hátralévő kérések: %1$d</item>
+        <item quantity="other">Hátralévő kérések: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Prémium API-kulcs</string>
     <string name="settings_sports_provider_secret">API-kulcs, token vagy jelszó</string>
     <string name="settings_sports_provider_keep_credentials">Hagyd üresen a mentett hitelesítő adatok megtartásához.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Valós idejű (30 másodperces lejárat)</string>
     <string name="webhook_history">Előzmények (24 órás újrapróbálkozási időszak)</string>
     <string name="webhook_interval">Haladási intervallum</string>
-    <string name="webhook_seconds">%1$d másodperc</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d másodperc</item>
+        <item quantity="other">%1$d másodperc</item>
+    </plurals>
     <string name="webhook_threshold">Figyelt pozíció küszöbe</string>
     <string name="webhook_movies">Filmek</string>
     <string name="webhook_episodes">Epizódok</string>

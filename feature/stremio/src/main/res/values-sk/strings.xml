@@ -81,7 +81,12 @@
     <string name="stremio_item_season_number">Séria %1$d</string>
     <string name="stremio_item_change_episode">Zmeniť epizódu</string>
     <string name="stremio_item_sources_loading">Kontrola zdrojov…</string>
-    <string name="stremio_item_sources_remaining">Kontrola zdrojov · zostáva %1$d poskytovateľov</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Kontrola zdrojov · zostáva %1$d poskytovateľ</item>
+        <item quantity="few">Kontrola zdrojov · zostávajú %1$d poskytovatelia</item>
+        <item quantity="many">Kontrola zdrojov · zostáva %1$d poskytovateľov</item>
+        <item quantity="other">Kontrola zdrojov · zostáva %1$d poskytovateľov</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Žiadny povolený doplnok nepodporuje streamy pre toto ID položky.</string>
     <string name="stremio_item_no_streams">Nenašli sa žiadne streamy.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

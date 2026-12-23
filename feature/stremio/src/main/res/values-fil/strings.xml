@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Season %1$d</string>
     <string name="stremio_item_change_episode">Palitan ang episode</string>
     <string name="stremio_item_sources_loading">Tinitignan ang mga source…</string>
-    <string name="stremio_item_sources_remaining">Tinitignan ang mga source · %1$d provider ang natitira</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Tinitignan ang mga source · %1$d provider ang natitira</item>
+        <item quantity="other">Tinitignan ang mga source · %1$d provider ang natitira</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Walang naka-enable na add-on na sumusuporta ng mga stream para sa item ID na ito.</string>
     <string name="stremio_item_no_streams">Walang nakitang stream.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

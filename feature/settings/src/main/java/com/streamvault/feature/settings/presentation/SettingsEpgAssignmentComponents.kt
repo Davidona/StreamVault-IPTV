@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -61,8 +62,8 @@ internal fun ProviderEpgAssignmentsCard(
                     if (resolutionSummary.providerNativeMatches > 0) add(stringResource(R.string.settings_epg_matches_provider, resolutionSummary.providerNativeMatches))
                     if (resolutionSummary.manualMatches > 0) add(stringResource(R.string.settings_epg_matches_manual, resolutionSummary.manualMatches))
                     if (resolutionSummary.unresolvedChannels > 0) add(stringResource(R.string.settings_epg_matches_unresolved, resolutionSummary.unresolvedChannels))
-                    if (resolutionSummary.lowConfidenceChannels > 0) add(stringResource(R.string.settings_epg_matches_weak, resolutionSummary.lowConfidenceChannels))
-                    if (resolutionSummary.rematchCandidateChannels > 0) add(stringResource(R.string.settings_epg_matches_review, resolutionSummary.rematchCandidateChannels))
+                    if (resolutionSummary.lowConfidenceChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_weak, resolutionSummary.lowConfidenceChannels, resolutionSummary.lowConfidenceChannels))
+                    if (resolutionSummary.rematchCandidateChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_review, resolutionSummary.rematchCandidateChannels, resolutionSummary.rematchCandidateChannels))
                 }
                 Text(
                     text = summaryParts.joinToString(" • "),

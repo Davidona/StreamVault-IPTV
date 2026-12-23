@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Σεζόν %1$d</string>
     <string name="stremio_item_change_episode">Αλλαγή επεισοδίου</string>
     <string name="stremio_item_sources_loading">Έλεγχος πηγών…</string>
-    <string name="stremio_item_sources_remaining">Έλεγχος πηγών · %1$d πάροχοι απομένουν</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Έλεγχος πηγών · %1$d πάροχος απομένει</item>
+        <item quantity="other">Έλεγχος πηγών · %1$d πάροχοι απομένουν</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Κανένα ενεργό πρόσθετο δεν υποστηρίζει ροές για αυτό το αναγνωριστικό στοιχείου.</string>
     <string name="stremio_item_no_streams">Δεν βρέθηκαν ροές.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

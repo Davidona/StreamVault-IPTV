@@ -40,7 +40,12 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Relácia Cast bola odpojená.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Archív dostupný (%1$d dní)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Archív dostupný (%1$d deň)</item>
+        <item quantity="few">Archív dostupný (%1$d dni)</item>
+        <item quantity="many">Archív dostupný (%1$d dní)</item>
+        <item quantity="other">Archív dostupný (%1$d dní)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Archív dostupný</string>
     <string name="epg_no_info">Žiadne informácie EPG</string>
     <string name="epg_now_playing">Práve sa prehráva</string>

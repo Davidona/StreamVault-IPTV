@@ -404,9 +404,23 @@
     <string name="settings_backup_section_multiview">إعدادات تقسيم الشاشة</string>
     <string name="settings_backup_section_recordings">جداول التسجيل</string>
     <string name="settings_backup_section_stremio_addons">إضافات Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d تعارضات</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="zero">%1$d تعارضًا</item>
+        <item quantity="one">تعارض %1$d</item>
+        <item quantity="two">تعارضان %1$d</item>
+        <item quantity="few">%1$d تعارضات</item>
+        <item quantity="many">%1$d تعارضًا</item>
+        <item quantity="other">%1$d تعارضًا</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">لا توجد تعارضات</string>
-    <string name="settings_backup_item_count">%1$d عناصر</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="zero">%1$d عنصرًا</item>
+        <item quantity="one">عنصر %1$d</item>
+        <item quantity="two">عنصران %1$d</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصرًا</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">التحكم بالفئات</string>
     <string name="settings_provider_category_controls_subtitle">اقفل الفئات وافتحها وأخفها واستعدها لقائمة التشغيل الحالية من مكان واحد.</string>
     <string name="settings_provider_category_controls_search">ابحث في الفئات...</string>
@@ -427,7 +441,14 @@
     <string name="settings_category_protection_save_idle">حفظ الأقفال</string>
     <string name="settings_category_protection_reset">إعادة تعيين</string>
     <string name="settings_category_visibility_summary_title">تُطبَّق تغييرات الظهور فورًا</string>
-    <string name="settings_category_visibility_summary_body">تم إخفاء %1$d فئات حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="zero">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="one">تم إخفاء فئة %1$d حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="two">تم إخفاء فئتين %1$d حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="few">تم إخفاء %1$d فئات حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="many">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="other">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">مقفل</string>
     <string name="settings_category_status_unlocked">غير مقفل</string>
     <string name="settings_category_status_auto_locked">مقفل تلقائيًا</string>
@@ -572,7 +593,14 @@
     <string name="settings_recording_space_label">المساحة الحرة</string>
     <string name="settings_recording_pattern_title">نمط اسم الملف</string>
     <string name="settings_recording_retention_title">سياسة الاحتفاظ</string>
-    <string name="settings_recording_retention_days">%1$d يومًا</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="zero">%1$d يومًا</item>
+        <item quantity="one">يوم %1$d</item>
+        <item quantity="two">يومان %1$d</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يومًا</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">الاحتفاظ حتى الحذف</string>
     <string name="settings_recording_concurrency_title">الحد الأقصى للتسجيلات المتزامنة</string>
     <string name="settings_recording_padding_before">البدء مبكراً</string>
@@ -609,7 +637,6 @@
     <string name="settings_recording_output_label">الإخراج</string>
     <string name="settings_recording_failure_label">فشل</string>
     <string name="settings_recording_retry_count_label">إعادات المحاولة</string>
-    <string name="settings_recording_item_count">%1$d عنصر</string>
     <string name="settings_recording_empty_title">لا توجد تسجيلات نشطة</string>
     <string name="settings_recording_empty_subtitle">ابدأ تسجيلًا يدويًا من التشغيل المباشر أو جدوله من المشغل.</string>
     <string name="settings_recording_pattern_hint">استخدم رموزًا مثل ChannelName وProgramTitle وyyyy-MM-dd_HH-mm</string>
@@ -753,9 +780,23 @@
     <string name="settings_opensubtitles_sign_out">تسجيل الخروج</string>
     <string name="settings_opensubtitles_sign_out_title">تسجيل الخروج من OpenSubtitles؟</string>
     <string name="settings_opensubtitles_sign_out_subtitle">ستُزال بيانات اعتماد OpenSubtitles المحفوظة من هذا الجهاز.</string>
-    <string name="settings_opensubtitles_remaining">تبقّى %1$d تنزيل اليوم</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="zero">تبقّى %1$d تنزيلًا اليوم</item>
+        <item quantity="one">تبقّى تنزيل %1$d اليوم</item>
+        <item quantity="two">تبقّى تنزيلان %1$d اليوم</item>
+        <item quantity="few">تبقّى %1$d تنزيلات اليوم</item>
+        <item quantity="many">تبقّى %1$d تنزيلًا اليوم</item>
+        <item quantity="other">تبقّى %1$d تنزيلًا اليوم</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">تبقّى تنزيل واحد اليوم</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d تنزيلات يوميًا</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="zero">%1$d تنزيلًا يوميًا</item>
+        <item quantity="one">تنزيل %1$d يوميًا</item>
+        <item quantity="two">تنزيلان %1$d يوميًا</item>
+        <item quantity="few">%1$d تنزيلات يوميًا</item>
+        <item quantity="many">%1$d تنزيلًا يوميًا</item>
+        <item quantity="other">%1$d تنزيلًا يوميًا</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">تُدار الحصة اليومية بواسطة OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">جارٍ تسجيل الخروج…</string>
     <string name="settings_pinned_subtitle_languages">لغات الترجمة المثبتة</string>
@@ -956,7 +997,14 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">الخطة: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">الطلبات المتبقية: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="zero">الطلبات المتبقية: %1$d</item>
+        <item quantity="one">الطلبات المتبقية: %1$d</item>
+        <item quantity="two">الطلبات المتبقية: %1$d</item>
+        <item quantity="few">الطلبات المتبقية: %1$d</item>
+        <item quantity="many">الطلبات المتبقية: %1$d</item>
+        <item quantity="other">الطلبات المتبقية: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">مفتاح API المميز</string>
     <string name="settings_sports_provider_secret">مفتاح API أو رمز وصول أو كلمة مرور</string>
     <string name="settings_sports_provider_keep_credentials">اتركه فارغًا للاحتفاظ ببيانات الاعتماد المحفوظة.</string>
@@ -1040,7 +1088,14 @@
     <string name="webhook_realtime">الوقت الحقيقي (انتهاء الصلاحية 30 ثانية)</string>
     <string name="webhook_history">السجل (نافذة إعادة المحاولة لمدة 24 ساعة)</string>
     <string name="webhook_interval">الفاصل الزمني للتقدم</string>
-    <string name="webhook_seconds">%1$d ثانية</string>
+    <plurals name="webhook_seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">ثانية %1$d</item>
+        <item quantity="two">ثانيتان %1$d</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
     <string name="webhook_threshold">شاهدت عتبة الموقف</string>
     <string name="webhook_movies">أفلام</string>
     <string name="webhook_episodes">الحلقات</string>

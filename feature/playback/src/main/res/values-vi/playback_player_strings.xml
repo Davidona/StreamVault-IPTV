@@ -4,7 +4,9 @@
             <item quantity="other">%1$d phút</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Có xem lại (%1$d ngày)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">Có xem lại (%1$d ngày)</item>
+    </plurals>
     <string name="epg_no_info">Không có thông tin EPG</string>
     <string name="epg_now_playing">Đang phát</string>
     <string name="epg_title">Hướng dẫn TV</string>

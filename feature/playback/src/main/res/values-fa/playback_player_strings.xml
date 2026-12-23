@@ -38,7 +38,10 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">نشست Cast قطع شد.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">تماشای تأخیری موجود (%1$d روز)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">تماشای تأخیری موجود (%1$d روز)</item>
+        <item quantity="other">تماشای تأخیری موجود (%1$d روز)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">تماشای تأخیری موجود</string>
     <string name="epg_no_info">اطلاعات EPG موجود نیست</string>
     <string name="epg_now_playing">در حال پخش</string>

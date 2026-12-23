@@ -381,6 +381,7 @@ All notable product changes are recorded in this document.
 - The Live TV sync option and the recording storage status now say the right thing in all languages.
 - Favorites no longer keeps headings in the old language after you change the app language.
 - The message after a Trakt import now words the number of items correctly in Arabic, Czech, Polish, Russian, Ukrainian and other languages.
+- Counts of channels, items, days, downloads and similar now use the correct singular and plural forms in every language.
 
 ## [1.3.0]
 

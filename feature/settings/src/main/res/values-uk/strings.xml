@@ -413,9 +413,19 @@
     <string name="settings_backup_section_multiview">Пресети розділеного екрана</string>
     <string name="settings_backup_section_recordings">Розклади запису</string>
     <string name="settings_backup_section_stremio_addons">Доповнення Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d конфліктів</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d конфлікт</item>
+        <item quantity="few">%1$d конфлікти</item>
+        <item quantity="many">%1$d конфліктів</item>
+        <item quantity="other">%1$d конфліктів</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Немає конфліктів</string>
-    <string name="settings_backup_item_count">%1$d елементів</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d елемент</item>
+        <item quantity="few">%1$d елементи</item>
+        <item quantity="many">%1$d елементів</item>
+        <item quantity="other">%1$d елементів</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Керування категоріями</string>
     <string name="settings_provider_category_controls_subtitle">Блокуйте, розблоковуйте, приховуйте й відновлюйте категорії для поточного плейлиста в одному місці.</string>
     <string name="settings_provider_category_controls_search">Пошук категорій...</string>
@@ -436,7 +446,12 @@
     <string name="settings_category_protection_save_idle">Зберегти блокування</string>
     <string name="settings_category_protection_reset">Скинути</string>
     <string name="settings_category_visibility_summary_title">Зміни видимості застосовуються одразу</string>
-    <string name="settings_category_visibility_summary_body">Зараз для цього списку відтворення приховано %1$d категорій. Приховування та відновлення не потребує PIN-коду.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Для цього списку відтворення приховано %1$d категорію. Приховування та відновлення не потребує PIN-коду.</item>
+        <item quantity="few">Для цього списку відтворення приховано %1$d категорії. Приховування та відновлення не потребує PIN-коду.</item>
+        <item quantity="many">Для цього списку відтворення приховано %1$d категорій. Приховування та відновлення не потребує PIN-коду.</item>
+        <item quantity="other">Для цього списку відтворення приховано %1$d категорій. Приховування та відновлення не потребує PIN-коду.</item>
+    </plurals>
     <string name="settings_category_status_locked">Заблоковано</string>
     <string name="settings_category_status_unlocked">Розблоковано</string>
     <string name="settings_category_status_auto_locked">Автоблоковано</string>
@@ -592,7 +607,12 @@
     <string name="settings_recording_space_label">Вільне місце</string>
     <string name="settings_recording_pattern_title">Шаблон імені файлу</string>
     <string name="settings_recording_retention_title">Політика зберігання</string>
-    <string name="settings_recording_retention_days">%1$d днів</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d днів</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Зберігати, доки не буде видалено</string>
     <string name="settings_recording_concurrency_title">Максимум одночасних записів</string>
     <string name="settings_recording_padding_before">Почати раніше</string>
@@ -628,7 +648,6 @@
     <string name="settings_recording_output_label">Вихід</string>
     <string name="settings_recording_failure_label">Помилка</string>
     <string name="settings_recording_retry_count_label">Спроби</string>
-    <string name="settings_recording_item_count">%1$d елементів</string>
     <string name="settings_recording_empty_title">Немає активних записів</string>
     <string name="settings_recording_empty_subtitle">Почніть ручний запис під час перегляду або заплануйте його з плеєра.</string>
     <string name="settings_recording_pattern_hint">Використовуйте токени, як-от ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -750,7 +769,12 @@
     <string name="settings_live_clock_font">Шрифт годинника</string>
     <string name="settings_auto_sync_status_window">Очікування бажаного часового вікна</string>
     <string name="settings_auto_sync_start">Вікно починається о</string>
-    <string name="settings_opensubtitles_remaining">Залишилося завантажень сьогодні: %1$d</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Залишилося завантажень сьогодні: %1$d</item>
+        <item quantity="few">Залишилося завантажень сьогодні: %1$d</item>
+        <item quantity="many">Залишилося завантажень сьогодні: %1$d</item>
+        <item quantity="other">Залишилося завантажень сьогодні: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Ім’я користувача</string>
     <string name="settings_confirm_close_playback">Підтверджувати закриття відтворення</string>
     <string name="settings_auto_sync_overdue">Час настав; запуститься, коли дозволять умови</string>
@@ -849,7 +873,12 @@
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
     <string name="settings_auto_sync_sections_heading">Що оновлювати</string>
     <string name="settings_select_live_clock_size">Виберіть розмір годинника</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d завантажень на день</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d завантаження на день</item>
+        <item quantity="few">%1$d завантаження на день</item>
+        <item quantity="many">%1$d завантажень на день</item>
+        <item quantity="other">%1$d завантажень на день</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">Файли резервних копій містять паролі провайдерів і налаштовані URL доповнень Stremio у читабельному вигляді. Ці URL можуть містити токени доступу. Зберігайте копії приватно та діліться ними лише з тими, кому довіряєте.</string>
     <string name="settings_theme_m3_purple">M3 фіолетова</string>
     <string name="settings_auto_sync_status_network">Очікування відповідної мережі</string>
@@ -950,7 +979,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">План: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Запитів залишилося: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Запитів залишилося: %1$d</item>
+        <item quantity="few">Запитів залишилося: %1$d</item>
+        <item quantity="many">Запитів залишилося: %1$d</item>
+        <item quantity="other">Запитів залишилося: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Преміум ключ API</string>
     <string name="settings_sports_provider_secret">Ключ API, токен або пароль</string>
     <string name="settings_sports_provider_keep_credentials">Залиште порожнім, щоб зберегти поточні облікові дані.</string>
@@ -1034,7 +1068,12 @@
     <string name="webhook_realtime">У реальному часі (закінчення 30 секунд)</string>
     <string name="webhook_history">Історія (24-годинне вікно повторних спроб)</string>
     <string name="webhook_interval">Інтервал прогресу</string>
-    <string name="webhook_seconds">%1$d секунд</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунди</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
     <string name="webhook_threshold">Спостережений поріг позиції</string>
     <string name="webhook_movies">фільми</string>
     <string name="webhook_episodes">епізоди</string>

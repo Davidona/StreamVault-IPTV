@@ -6,7 +6,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serier</string>
-  <string name="sync_items_indexed_format">%1$d objekt förberedda</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d objekt förberett</item>
+      <item quantity="other">%1$d objekt förberedda</item>
+  </plurals>
   <string name="welcome_tagline">Premium-IPTV för vardagsrummet</string>
   <string name="welcome_subtitle">Slappna av med livekanaler, reprisvisning, filmer och serier med en förstklassig Android TV-upplevelse.</string>
   <string name="settings_cancel">Avbryt</string>
@@ -66,7 +69,10 @@
     <string name="plugins_install_hint">Använd en APK-fil eller en direkt nedladdningslänk till en APK. För manifest-URL:er till Stremio-tillägg använder du fliken Stremio-tillägg.</string>
     <string name="plugins_empty_title">Inga insticksprogram installerade</string>
     <string name="plugins_empty_description">Installera en kompatibel kompanjonapp för StreamVault, eller kontrollera igen efter ett insticksprogram som du installerade utanför StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d leverantörskällor tillgängliga</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d leverantörskälla tillgänglig</item>
+        <item quantity="other">%1$d leverantörskällor tillgängliga</item>
+    </plurals>
     <string name="plugins_details">Detaljer</string>
     <string name="plugins_hide_details">Dölj detaljer</string>
     <string name="plugins_back_to_plugins">Tillbaka till insticksprogram</string>

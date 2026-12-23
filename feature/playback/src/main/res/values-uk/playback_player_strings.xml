@@ -6,7 +6,12 @@
             <item quantity="other">%1$d хвилин</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Доступний catch-up (%1$d днів)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Доступний catch-up (%1$d день)</item>
+        <item quantity="few">Доступний catch-up (%1$d дні)</item>
+        <item quantity="many">Доступний catch-up (%1$d днів)</item>
+        <item quantity="other">Доступний catch-up (%1$d днів)</item>
+    </plurals>
     <string name="epg_no_info">Немає даних EPG</string>
     <string name="epg_now_playing">Зараз у ефірі</string>
     <string name="epg_title">ТБ-гід</string>

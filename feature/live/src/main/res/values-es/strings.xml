@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">¿Reemplazar el orden manual guardado por el orden del proveedor?</string>
     <string name="live_order_jump_to_position">Ir a esta posición</string>
     <string name="home_recent_ordering_hint">Los canales se ordenan por la última vez que los viste, con el más reciente primero. Al ver un canal, este pasa al principio.</string>
-    <string name="live_channel_count">%1$d canales</string>
     <string name="live_parental_pin_not_set">No hay un PIN parental configurado. Crea uno en Ajustes &gt; Privacidad para abrir el contenido protegido.</string>
     <string name="live_parental_pin_locked_out">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d min.</string>
     <string name="epg_updated_just_now">Actualizado ahora mismo</string>

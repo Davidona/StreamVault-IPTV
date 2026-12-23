@@ -413,9 +413,19 @@
     <string name="settings_backup_section_multiview">Пресеты разделённого экрана</string>
     <string name="settings_backup_section_recordings">Расписания записи</string>
     <string name="settings_backup_section_stremio_addons">Дополнения Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d конфликтов</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d конфликт</item>
+        <item quantity="few">%1$d конфликта</item>
+        <item quantity="many">%1$d конфликтов</item>
+        <item quantity="other">%1$d конфликтов</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Нет конфликтов</string>
-    <string name="settings_backup_item_count">%1$d элементов</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элементов</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Управление категориями</string>
     <string name="settings_provider_category_controls_subtitle">Блокируйте, разблокируйте, скрывайте и восстанавливайте категории текущего плейлиста в одном месте.</string>
     <string name="settings_provider_category_controls_search">Поиск категорий...</string>
@@ -436,7 +446,12 @@
     <string name="settings_category_protection_save_idle">Сохранить блокировки</string>
     <string name="settings_category_protection_reset">Сбросить</string>
     <string name="settings_category_visibility_summary_title">Изменения видимости применяются сразу</string>
-    <string name="settings_category_visibility_summary_body">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="few">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="many">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="other">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+    </plurals>
     <string name="settings_category_status_locked">Заблокировано</string>
     <string name="settings_category_status_unlocked">Разблокировано</string>
     <string name="settings_category_status_auto_locked">Автоблокировка</string>
@@ -592,7 +607,12 @@
     <string name="settings_recording_space_label">Свободное место</string>
     <string name="settings_recording_pattern_title">Шаблон имени файла</string>
     <string name="settings_recording_retention_title">Политика хранения</string>
-    <string name="settings_recording_retention_days">%1$d дней</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Хранить до удаления</string>
     <string name="settings_recording_concurrency_title">Макс. одновременных записей</string>
     <string name="settings_recording_padding_before">Начать раньше</string>
@@ -628,7 +648,6 @@
     <string name="settings_recording_output_label">Вывод</string>
     <string name="settings_recording_failure_label">Ошибка</string>
     <string name="settings_recording_retry_count_label">Повторы</string>
-    <string name="settings_recording_item_count">%1$d элементов</string>
     <string name="settings_recording_empty_title">Нет активных записей</string>
     <string name="settings_recording_empty_subtitle">Начните ручную запись из прямого эфира или запланируйте её в плеере.</string>
     <string name="settings_recording_pattern_hint">Используйте токены: ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -799,9 +818,19 @@
     <string name="settings_opensubtitles_sign_out">Выйти</string>
     <string name="settings_opensubtitles_sign_out_title">Выйти из OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Сохранённые учётные данные OpenSubtitles будут удалены с этого устройства.</string>
-    <string name="settings_opensubtitles_remaining">Осталось загрузок сегодня: %1$d</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="few">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="many">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="other">Осталось загрузок сегодня: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Осталась 1 загрузка сегодня</string>
-    <string name="settings_opensubtitles_daily_allowance">Загрузок в день: %1$d</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Загрузок в день: %1$d</item>
+        <item quantity="few">Загрузок в день: %1$d</item>
+        <item quantity="many">Загрузок в день: %1$d</item>
+        <item quantity="other">Загрузок в день: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Дневной лимит управляется OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Выход…</string>
     <string name="settings_pinned_subtitle_languages">Закреплённые языки субтитров</string>
@@ -950,7 +979,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Тариф: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Осталось запросов: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Осталось запросов: %1$d</item>
+        <item quantity="few">Осталось запросов: %1$d</item>
+        <item quantity="many">Осталось запросов: %1$d</item>
+        <item quantity="other">Осталось запросов: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Премиум-ключ API</string>
     <string name="settings_sports_provider_secret">Ключ API, токен или пароль</string>
     <string name="settings_sports_provider_keep_credentials">Оставьте поле пустым, чтобы сохранить текущие данные для входа.</string>
@@ -1034,7 +1068,12 @@
     <string name="webhook_realtime">В реальном времени (срок действия 30 секунд)</string>
     <string name="webhook_history">История (24-часовое окно повтора)</string>
     <string name="webhook_interval">Интервал выполнения</string>
-    <string name="webhook_seconds">%1$d секунды</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
     <string name="webhook_threshold">Порог наблюдаемой позиции</string>
     <string name="webhook_movies">Фильмы</string>
     <string name="webhook_episodes">Эпизоды</string>

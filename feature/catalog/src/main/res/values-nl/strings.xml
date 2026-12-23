@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">Nog %1$d u %2$d min</string>
   <string name="continue_watching_time_left_m">Nog %1$d min</string>
   <string name="continue_watching_title">Ga door met kijken</string>
-  <string name="dashboard_channels_format">%1$d kanalen</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanaal</item>
+      <item quantity="other">%1$d kanalen</item>
+  </plurals>
   <string name="dashboard_continue_watching">Ga door met kijken</string>
   <string name="dashboard_continue_watching_movies">Ga door met films kijken</string>
   <string name="dashboard_continue_watching_series">Ga door met series kijken</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Live-tv openen</string>
   <string name="dashboard_open_movies">Films openen</string>
   <string name="dashboard_open_series">Open serie</string>
-  <string name="dashboard_pinned_channels_format">Vastgezette · %1$d kanalen</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Vastgezette · %1$d kanaal</item>
+      <item quantity="other">Vastgezette · %1$d kanalen</item>
+  </plurals>
   <string name="dashboard_provider_connections">Verbindingen</string>
   <string name="dashboard_provider_expires_at">Verloopt op %1$s</string>
   <string name="dashboard_provider_health_title">Gezondheid van de aanbieder</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Omlaag of rechts: ga later</string>
   <string name="favorites_move_up">Omhoog of links: beweeg eerder</string>
   <string name="favorites_no_favorites">Opgeslagen bibliotheek is leeg</string>
-  <string name="favorites_overview_subtitle">%1$d heeft items opgeslagen in %2$d aangepaste groepen.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">in %1$d aangepaste groep.</item>
+      <item quantity="other">in %1$d aangepaste groepen.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Overzicht opgeslagen bibliotheek</string>
   <string name="favorites_pinned_home">%1$s vastgezet op Home.</string>
   <string name="favorites_recent_live_subtitle">Met één klik kunt u teruggaan naar onlangs bekeken livekanalen.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">%1$s is verwijderd uit de prioriteit Thuis.</string>
   <string name="favorites_reorder_mode">Modus voor opnieuw ordenen</string>
   <string name="favorites_reordering">Opnieuw ordenen</string>
-  <string name="favorites_saved_items_format">%1$d opgeslagen items</string>
   <string name="favorites_sort_default">Handmatig</string>
   <string name="favorites_sort_default_hint">Gebruik uw opgeslagen en groepsbestelling</string>
   <string name="favorites_sort_recent">Recent</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Blader door alles</string>
   <string name="library_filter_empty">Er zijn geen artikelen die overeenkomen met dit filter.</string>
   <string name="library_filter_title">Filterbibliotheek</string>
-  <string name="library_full_browse_subtitle">%1$d titels beschikbaar</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d titel beschikbaar</item>
+      <item quantity="other">%1$d titels beschikbaar</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Blader door de volledige filmbibliotheek</string>
   <string name="library_full_browse_title_series">Blader door de volledige seriebibliotheek</string>
   <string name="library_full_browse_category_movies">Alle films</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Onlangs bijgewerkt</string>
   <string name="library_lens_top_rated">Hoogst gewaardeerd</string>
   <string name="library_load_more">Meer laden (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d items in deze opgeslagen weergave</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d item in deze opgeslagen weergave</item>
+      <item quantity="other">%1$d items in deze opgeslagen weergave</item>
+  </plurals>
   <string name="library_saved_active_title">Opgeslagen groep</string>
   <string name="library_saved_manage_action">Beheer</string>
   <string name="library_saved_manage_hint">Houd een opgeslagen groep vast voor opties</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Hervatten</string>
   <string name="saved_group_delete_empty">Verwijder lege groep</string>
   <string name="saved_group_demote_home">Verwijderen uit huis</string>
-  <string name="saved_group_manage_count">%1$d artikelen</string>
-  <string name="saved_group_manage_promoted">Vastgemaakt aan Home • %1$d items</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Vastgemaakt aan Home • %1$d item</item>
+      <item quantity="other">Vastgemaakt aan Home • %1$d items</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Open een groep of houd deze vast voor acties voor samenvoegen, verwijderen, opnieuw ordenen en Thuisprioriteit.</string>
   <string name="saved_group_manage_title">Beheer aangepaste groepen</string>
   <string name="saved_group_merge">Samenvoegen in een andere groep</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Verder kijken</string>
   <string name="vod_classic_empty_category">Geen titels gevonden in deze sectie.</string>
   <string name="vod_classic_recently_added">Recent toegevoegd</string>
-  <string name="vod_classic_results_count">%1$d items</string>
   <string name="vod_external_ratings_heading">Beoordelingen</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

@@ -407,9 +407,13 @@
     <string name="settings_backup_section_multiview">分割画面プリセット</string>
     <string name="settings_backup_section_recordings">録画スケジュール</string>
     <string name="settings_backup_section_stremio_addons">Stremio アドオン</string>
-    <string name="settings_backup_conflict_count">競合 %1$d 件</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">競合 %1$d 件</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">競合なし</string>
-    <string name="settings_backup_item_count">%1$d アイテム</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d アイテム</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">カテゴリ制御</string>
     <string name="settings_provider_category_controls_subtitle">現在のプレイリストのカテゴリを、ロック・解除・非表示・復元を一か所で管理できます。</string>
     <string name="settings_provider_category_controls_search">カテゴリを検索...</string>
@@ -430,7 +434,9 @@
     <string name="settings_category_protection_save_idle">ロックを保存</string>
     <string name="settings_category_protection_reset">リセット</string>
     <string name="settings_category_visibility_summary_title">表示の変更はすぐに反映されます</string>
-    <string name="settings_category_visibility_summary_body">このプレイリストでは現在 %1$d 個のカテゴリが非表示です。非表示と再表示にPINは不要です。</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">このプレイリストでは現在 %1$d 個のカテゴリが非表示です。非表示と再表示にPINは不要です。</item>
+    </plurals>
     <string name="settings_category_status_locked">ロック済み</string>
     <string name="settings_category_status_unlocked">ロック解除</string>
     <string name="settings_category_status_auto_locked">自動ロック</string>
@@ -580,7 +586,9 @@
     <string name="settings_recording_space_label">空き容量</string>
     <string name="settings_recording_pattern_title">ファイル名パターン</string>
     <string name="settings_recording_retention_title">保持ポリシー</string>
-    <string name="settings_recording_retention_days">%1$d日</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d日</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">削除されるまで保持</string>
     <string name="settings_recording_concurrency_title">同時録画の最大数</string>
     <string name="settings_recording_padding_before">早めに開始</string>
@@ -616,7 +624,6 @@
     <string name="settings_recording_output_label">出力</string>
     <string name="settings_recording_failure_label">失敗</string>
     <string name="settings_recording_retry_count_label">再試行回数</string>
-    <string name="settings_recording_item_count">%1$d 件</string>
     <string name="settings_recording_empty_title">アクティブな録画はありません</string>
     <string name="settings_recording_empty_subtitle">ライブ再生中に手動録画を開始するか、プレーヤーから予約してください。</string>
     <string name="settings_recording_pattern_hint">ChannelName、ProgramTitle、yyyy-MM-dd_HH-mm などのトークンを使用</string>
@@ -805,9 +812,13 @@
     <string name="settings_opensubtitles_sign_out">サインアウト</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles からサインアウトしますか？</string>
     <string name="settings_opensubtitles_sign_out_subtitle">保存された OpenSubtitles の認証情報がこのデバイスから削除されます。</string>
-    <string name="settings_opensubtitles_remaining">本日あと %1$d 回ダウンロード可能</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">本日あと %1$d 回ダウンロード可能</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">本日あと 1 回ダウンロード可能</string>
-    <string name="settings_opensubtitles_daily_allowance">1 日あたり %1$d 回ダウンロード</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">1 日あたり %1$d 回ダウンロード</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">1 日の上限は OpenSubtitles によって管理されます。</string>
     <string name="settings_opensubtitles_signing_out">サインアウト中…</string>
     <string name="settings_auto_sync_title">自動同期</string>
@@ -942,7 +953,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">プラン: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">残りのリクエスト数: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">残りのリクエスト数: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">プレミアムAPIキー</string>
     <string name="settings_sports_provider_secret">APIキー、トークン、またはパスワード</string>
     <string name="settings_sports_provider_keep_credentials">保存済みの認証情報を保持するには空欄にします。</string>
@@ -1026,7 +1039,9 @@
     <string name="webhook_realtime">リアルタイム (30 秒有効)</string>
     <string name="webhook_history">履歴 (24 時間の再試行ウィンドウ)</string>
     <string name="webhook_interval">進行間隔</string>
-    <string name="webhook_seconds">%1$d 秒</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <string name="webhook_threshold">監視位置閾値</string>
     <string name="webhook_movies">映画</string>
     <string name="webhook_episodes">エピソード</string>

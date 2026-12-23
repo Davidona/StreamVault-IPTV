@@ -91,8 +91,18 @@
     <string name="settings_epg_matches_provider">%1$d от провайдера</string>
     <string name="settings_epg_matches_manual">%1$d инструкция</string>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
-    <string name="settings_epg_matches_weak">%1$d слабые совпадения</string>
-    <string name="settings_epg_matches_review">%1$d нуждается в проверке</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d слабое совпадение</item>
+        <item quantity="few">%1$d слабых совпадения</item>
+        <item quantity="many">%1$d слабых совпадений</item>
+        <item quantity="other">%1$d слабых совпадений</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d нуждается в проверке</item>
+        <item quantity="few">%1$d нуждаются в проверке</item>
+        <item quantity="many">%1$d нуждаются в проверке</item>
+        <item quantity="other">%1$d нуждаются в проверке</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Источники EPG не назначены</string>
     <string name="settings_epg_assignment_priority">%1$s · Приоритет %2$d</string>
     <string name="settings_epg_remove_assignment">Удалить</string>
@@ -138,7 +148,12 @@
     <string name="settings_combined_include_series_title">Включить сериалы</string>
     <string name="settings_combined_include_series_on">Раздел «Сериалы» показывает сериалы всех провайдеров этого источника.</string>
     <string name="settings_combined_include_series_off">Раздел «Сериалы» показывает только сериалы первого провайдера.</string>
-    <string name="settings_recording_items_count">%1$d из записей %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d из %2$d записи</item>
+        <item quantity="few">%1$d из %2$d записей</item>
+        <item quantity="many">%1$d из %2$d записей</item>
+        <item quantity="other">%1$d из %2$d записей</item>
+    </plurals>
     <string name="settings_recording_filter_all">Все</string>
     <string name="settings_recording_search_hint">Поиск записей</string>
     <string name="settings_recording_play">Воспроизвести</string>

@@ -69,7 +69,9 @@
   <string name="continue_watching_time_left_hm">Còn %1$d giờ %2$d phút</string>
   <string name="continue_watching_time_left_m">Còn %1$d phút</string>
   <string name="continue_watching_title">Tiếp tục xem</string>
-  <string name="dashboard_channels_format">%1$d kênh</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="other">%1$d kênh</item>
+  </plurals>
   <string name="dashboard_continue_watching">Tiếp tục xem</string>
   <string name="dashboard_continue_watching_movies">Phim đang xem dở</string>
   <string name="dashboard_continue_watching_series">Series đang xem dở</string>
@@ -86,7 +88,9 @@
   <string name="dashboard_open_live_tv">Mở TV trực tiếp</string>
   <string name="dashboard_open_movies">Mở Phim</string>
   <string name="dashboard_open_series">Mở Phim bộ</string>
-  <string name="dashboard_pinned_channels_format">Đã ghim · %1$d kênh</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="other">Đã ghim · %1$d kênh</item>
+  </plurals>
   <string name="dashboard_provider_connections">Kết nối</string>
   <string name="dashboard_provider_expires_at">Hết hạn %1$s</string>
   <string name="dashboard_provider_health_title">Tình trạng nhà cung cấp</string>
@@ -206,7 +210,10 @@
   <string name="favorites_move_down">Di chuyển xuống sau</string>
   <string name="favorites_move_up">Di chuyển lên trước</string>
   <string name="favorites_no_favorites">Thư viện đã lưu trống</string>
-  <string name="favorites_overview_subtitle">%1$d mục đã lưu trong %2$d nhóm tùy chỉnh.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="other">trong %1$d nhóm tùy chỉnh.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Tổng quan thư viện đã lưu</string>
   <string name="favorites_pinned_home">Đã ghim %1$s vào Trang chủ.</string>
   <string name="favorites_recent_live_subtitle">Quay lại các kênh live đã xem gần đây chỉ với một lần nhấn.</string>
@@ -216,7 +223,6 @@
   <string name="favorites_removed_home_priority">Đã xóa %1$s khỏi ưu tiên Trang chủ.</string>
   <string name="favorites_reorder_mode">Chế độ sắp xếp lại</string>
   <string name="favorites_reordering">Đang sắp xếp lại</string>
-  <string name="favorites_saved_items_format">%1$d mục đã lưu</string>
   <string name="favorites_sort_default">Thủ công</string>
   <string name="favorites_sort_default_hint">Dùng thứ tự đã lưu và theo nhóm của bạn</string>
   <string name="favorites_sort_recent">Gần đây</string>
@@ -247,7 +253,9 @@
   <string name="library_browse_all">Duyệt tất cả</string>
   <string name="library_filter_empty">Không có mục nào khớp với bộ lọc này.</string>
   <string name="library_filter_title">Lọc thư viện</string>
-  <string name="library_full_browse_subtitle">Có %1$d tựa</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="other">Có %1$d tựa</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Duyệt toàn bộ thư viện phim</string>
   <string name="library_full_browse_title_series">Duyệt toàn bộ thư viện series</string>
   <string name="library_full_browse_category_movies">Tất cả phim</string>
@@ -258,7 +266,9 @@
   <string name="library_lens_fresh_series">Cập nhật gần đây</string>
   <string name="library_lens_top_rated">Đánh giá cao nhất</string>
   <string name="library_load_more">Tải thêm (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d mục trong chế độ xem đã lưu này</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="other">%1$d mục trong chế độ xem đã lưu này</item>
+  </plurals>
   <string name="library_saved_active_title">Nhóm đã lưu</string>
   <string name="library_saved_manage_action">Quản lý</string>
   <string name="library_saved_manage_hint">Nhấn giữ một nhóm đã lưu để xem tùy chọn</string>
@@ -307,8 +317,9 @@
   <string name="player_resume">Tiếp tục</string>
   <string name="saved_group_delete_empty">Xóa Nhóm trống</string>
   <string name="saved_group_demote_home">Xóa khỏi Trang chủ</string>
-  <string name="saved_group_manage_count">%1$d mục</string>
-  <string name="saved_group_manage_promoted">Đã ghim lên Trang chủ • %1$d mục</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="other">Đã ghim lên Trang chủ • %1$d mục</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Mở một nhóm hoặc giữ để gộp, xóa, sắp xếp lại và thao tác ưu tiên trên Trang chủ.</string>
   <string name="saved_group_manage_title">Quản lý Nhóm tùy chỉnh</string>
   <string name="saved_group_merge">Gộp vào Nhóm khác</string>
@@ -410,7 +421,6 @@
   <string name="vod_classic_continue_watching">Tiếp tục xem</string>
   <string name="vod_classic_empty_category">Không tìm thấy tiêu đề nào trong mục này.</string>
   <string name="vod_classic_recently_added">Mới thêm gần đây</string>
-  <string name="vod_classic_results_count">%1$d mục</string>
   <string name="vod_external_ratings_heading">Đánh giá</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

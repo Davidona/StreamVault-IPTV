@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d vom Anbieter</string>
     <string name="settings_epg_matches_manual">%1$d-Handbuch</string>
     <string name="settings_epg_matches_unresolved">%1$d ohne EPG</string>
-    <string name="settings_epg_matches_weak">%1$d schwache Übereinstimmungen</string>
-    <string name="settings_epg_matches_review">%1$d muss überprüft werden</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d schwache Übereinstimmung</item>
+        <item quantity="other">%1$d schwache Übereinstimmungen</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d muss überprüft werden</item>
+        <item quantity="other">%1$d müssen überprüft werden</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Keine EPG-Quellen zugewiesen</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorität %2$d</string>
     <string name="settings_epg_remove_assignment">Entfernen</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Serien einbeziehen</string>
     <string name="settings_combined_include_series_on">Serien zeigt die Serien aller Anbieter in dieser Quelle.</string>
     <string name="settings_combined_include_series_off">Serien zeigt nur die Serien des ersten Anbieters.</string>
-    <string name="settings_recording_items_count">%1$d von %2$d-Aufnahmen</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d von %2$d Aufnahme</item>
+        <item quantity="other">%1$d von %2$d Aufnahmen</item>
+    </plurals>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Aufnahmen suchen</string>
     <string name="settings_recording_play">Abspielen</string>

@@ -69,7 +69,11 @@
   <string name="continue_watching_time_left_hm">Au rămas %1$d h %2$d min</string>
   <string name="continue_watching_time_left_m">Au rămas %1$d min</string>
   <string name="continue_watching_title">Continuați vizionarea</string>
-  <string name="dashboard_channels_format">%1$d canale</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d canal</item>
+      <item quantity="few">%1$d canale</item>
+      <item quantity="other">%1$d de canale</item>
+  </plurals>
   <string name="dashboard_continue_watching">Continuați vizionarea</string>
   <string name="dashboard_continue_watching_movies">Continuați vizionarea filmelor</string>
   <string name="dashboard_continue_watching_series">Continuați vizionarea serialelor</string>
@@ -86,7 +90,11 @@
   <string name="dashboard_open_live_tv">Deschideți Live TV</string>
   <string name="dashboard_open_movies">Deschide Filme</string>
   <string name="dashboard_open_series">Seria deschisă</string>
-  <string name="dashboard_pinned_channels_format">Fixat · %1$d canale</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Fixat · %1$d canal</item>
+      <item quantity="few">Fixat · %1$d canale</item>
+      <item quantity="other">Fixat · %1$d de canale</item>
+  </plurals>
   <string name="dashboard_provider_connections">Conexiuni</string>
   <string name="dashboard_provider_expires_at">Expiră %1$s</string>
   <string name="dashboard_provider_health_title">Sanatatea furnizorului</string>
@@ -206,7 +214,12 @@
   <string name="favorites_move_down">Jos sau Dreapta: mutați mai târziu</string>
   <string name="favorites_move_up">Sus sau Stânga: mutați mai devreme</string>
   <string name="favorites_no_favorites">Biblioteca salvată este goală</string>
-  <string name="favorites_overview_subtitle">%1$d articole salvate în %2$d grupuri personalizate.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">în %1$d grup personalizat.</item>
+      <item quantity="few">în %1$d grupuri personalizate.</item>
+      <item quantity="other">în %1$d de grupuri personalizate.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Prezentare generală a bibliotecii salvate</string>
   <string name="favorites_pinned_home">Fixat %1$s în Acasă.</string>
   <string name="favorites_recent_live_subtitle">Reveniți la canalele live vizionate recent cu un singur clic.</string>
@@ -216,7 +229,6 @@
   <string name="favorites_removed_home_priority">S-a eliminat %1$s din prioritatea Acasă.</string>
   <string name="favorites_reorder_mode">Modul de reordonare</string>
   <string name="favorites_reordering">Reordonare</string>
-  <string name="favorites_saved_items_format">%1$d elemente salvate</string>
   <string name="favorites_sort_default">Manual</string>
   <string name="favorites_sort_default_hint">Utilizați comanda salvată și de grup</string>
   <string name="favorites_sort_recent">Recente</string>
@@ -247,7 +259,11 @@
   <string name="library_browse_all">Răsfoiți toate</string>
   <string name="library_filter_empty">Niciun articol nu se potrivește cu acest filtru.</string>
   <string name="library_filter_title">Biblioteca de filtre</string>
-  <string name="library_full_browse_subtitle">%1$d titluri disponibile</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d titlu disponibil</item>
+      <item quantity="few">%1$d titluri disponibile</item>
+      <item quantity="other">%1$d de titluri disponibile</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Răsfoiți biblioteca completă de filme</string>
   <string name="library_full_browse_title_series">Răsfoiți biblioteca completă a seriei</string>
   <string name="library_full_browse_category_movies">Toate filmele</string>
@@ -258,7 +274,11 @@
   <string name="library_lens_fresh_series">Actualizat recent</string>
   <string name="library_lens_top_rated">Cel mai bine evaluat</string>
   <string name="library_load_more">Încarcă mai multe (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elemente în această vizualizare salvată</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d element în această vizualizare salvată</item>
+      <item quantity="few">%1$d elemente în această vizualizare salvată</item>
+      <item quantity="other">%1$d de elemente în această vizualizare salvată</item>
+  </plurals>
   <string name="library_saved_active_title">Grup salvat</string>
   <string name="library_saved_manage_action">Gestionează</string>
   <string name="library_saved_manage_hint">Ține apăsat pe un grup salvat pentru opțiuni</string>
@@ -307,8 +327,11 @@
   <string name="player_resume">Reluați</string>
   <string name="saved_group_delete_empty">Ștergeți grupul gol</string>
   <string name="saved_group_demote_home">Eliminați din Acasă</string>
-  <string name="saved_group_manage_count">%1$d articole</string>
-  <string name="saved_group_manage_promoted">Fixat în Acasă • %1$d articole</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Fixat în Acasă • %1$d articol</item>
+      <item quantity="few">Fixat în Acasă • %1$d articole</item>
+      <item quantity="other">Fixat în Acasă • %1$d de articole</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Deschideți un grup sau mențineți-l apăsat pentru acțiuni de îmbinare, ștergere, reordonare și acțiuni cu prioritate Acasă.</string>
   <string name="saved_group_manage_title">Gestionați grupuri personalizate</string>
   <string name="saved_group_merge">Fuzionați într-un alt grup</string>
@@ -410,7 +433,6 @@
   <string name="vod_classic_continue_watching">Continuă vizionarea</string>
   <string name="vod_classic_empty_category">Nu s-au găsit titluri în această secțiune.</string>
   <string name="vod_classic_recently_added">Adăugate recent</string>
-  <string name="vod_classic_results_count">%1$d elemente</string>
   <string name="vod_external_ratings_heading">Evaluări</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

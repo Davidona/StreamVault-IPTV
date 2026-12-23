@@ -4,7 +4,10 @@
             <item quantity="other">%1$d minuuttia</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Kiinniotto saatavilla (%1$d päivää)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Kiinniotto saatavilla (%1$d päivä)</item>
+        <item quantity="other">Kiinniotto saatavilla (%1$d päivää)</item>
+    </plurals>
     <string name="epg_no_info">Ei EPG-tietoja</string>
     <string name="epg_now_playing">Nyt pelaa</string>
     <string name="epg_title">TV-opas</string>

@@ -485,9 +485,15 @@
     <string name="settings_backup_section_multiview">Split Screen Presets</string>
     <string name="settings_backup_section_recordings">Recording Schedules</string>
     <string name="settings_backup_section_stremio_addons">Stremio Add-ons</string>
-    <string name="settings_backup_conflict_count">%1$d conflicts</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflicts</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">No conflicts</string>
-    <string name="settings_backup_item_count">%1$d items</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Category Controls</string>
     <string name="settings_provider_category_controls_subtitle">Lock, unlock, hide, and restore categories for the current playlist from one place.</string>
     <string name="settings_provider_category_controls_search">Search categories...</string>
@@ -508,7 +514,10 @@
     <string name="settings_category_protection_save_idle">Save Locks</string>
     <string name="settings_category_protection_reset">Reset</string>
     <string name="settings_category_visibility_summary_title">Visibility changes apply immediately</string>
-    <string name="settings_category_visibility_summary_body">%1$d categories are currently hidden for this playlist. Hiding and restoring does not require a PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d category is currently hidden for this playlist. Hiding and restoring does not require a PIN.</item>
+        <item quantity="other">%1$d categories are currently hidden for this playlist. Hiding and restoring does not require a PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Locked</string>
     <string name="settings_category_status_unlocked">Unlocked</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
@@ -699,7 +708,10 @@
     <string name="settings_recording_space_label">Free Space</string>
     <string name="settings_recording_pattern_title">Filename Pattern</string>
     <string name="settings_recording_retention_title">Retention Policy</string>
-    <string name="settings_recording_retention_days">%1$d days</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Keep until deleted</string>
     <string name="settings_recording_concurrency_title">Max Simultaneous Recordings</string>
     <string name="settings_recording_padding_before">Start Early</string>
@@ -736,7 +748,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Failure</string>
     <string name="settings_recording_retry_count_label">Retries</string>
-    <string name="settings_recording_item_count">%1$d items</string>
     <string name="settings_recording_empty_title">No active recordings</string>
     <string name="settings_recording_empty_subtitle">Start a manual recording from live playback or schedule one from the player.</string>
     <string name="settings_recording_pattern_hint">Use tokens like ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -846,9 +857,15 @@
     <string name="settings_opensubtitles_sign_out">Sign out</string>
     <string name="settings_opensubtitles_sign_out_title">Sign out of OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Saved OpenSubtitles credentials will be removed from this device.</string>
-    <string name="settings_opensubtitles_remaining">%1$d downloads remaining today</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download remaining today</item>
+        <item quantity="other">%1$d downloads remaining today</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 download remaining today</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads per day</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download per day</item>
+        <item quantity="other">%1$d downloads per day</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Daily allowance is managed by OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Signing out…</string>
     <string name="settings_title">Settings</string>
@@ -969,7 +986,10 @@
     <string name="trakt_custom_lists_private_note">New lists are private on Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Refresh to load your lists.</string>
     <string name="trakt_custom_lists_no_items">This list has no supported movie, show, season, or episode items.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d items · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d item · %3$s</item>
+        <item quantity="other">%1$s · %2$d items · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Loading list information…</string>
     <string name="trakt_custom_lists_empty">You have no custom lists yet. Create one above.</string>
     <string name="trakt_custom_lists_connect_first">Connect Trakt in Settings to use your lists.</string>
@@ -1046,7 +1066,10 @@
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_oddspapi_name">OddsPapi</string>
     <string name="settings_sports_provider_plan_tier">Plan: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">%1$d requests remaining</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">%1$d request remaining</item>
+        <item quantity="other">%1$d requests remaining</item>
+    </plurals>
     <string name="settings_sports_provider_openligadb_name">OpenLigaDB</string>
     <string name="settings_sports_provider_openligadb_scopes">Leagues and seasons</string>
     <string name="settings_sports_provider_openligadb_scope_hint">Format: shortcut:season, comma-separated. Example: bl1:2026.</string>
@@ -1103,7 +1126,10 @@
     <string name="webhook_realtime">Real time (30-second expiry)</string>
     <string name="webhook_history">History (24-hour retry window)</string>
     <string name="webhook_interval">Progress interval</string>
-    <string name="webhook_seconds">%1$d seconds</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
     <string name="webhook_threshold">Watched position threshold</string>
     <string name="webhook_movies">Movies</string>
     <string name="webhook_episodes">Episodes</string>

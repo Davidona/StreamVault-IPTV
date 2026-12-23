@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">Ganti urutan manual tersimpan dengan urutan penyedia?</string>
     <string name="live_order_jump_to_position">Lompat ke posisi ini</string>
     <string name="home_recent_ordering_hint">Saluran diurutkan berdasarkan waktu terakhir ditonton, dengan yang terbaru di atas. Saat Anda menonton saluran, saluran itu pindah ke urutan teratas.</string>
-    <string name="live_channel_count">%1$d saluran</string>
     <string name="live_parental_pin_not_set">PIN orang tua belum diatur. Buat PIN di Pengaturan &gt; Privasi untuk membuka konten yang dilindungi.</string>
     <string name="live_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
     <string name="epg_updated_just_now">Baru saja diperbarui</string>

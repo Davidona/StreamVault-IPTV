@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">시즌 %1$d</string>
     <string name="stremio_item_change_episode">에피소드 변경</string>
     <string name="stremio_item_sources_loading">소스 확인 중…</string>
-    <string name="stremio_item_sources_remaining">소스 확인 중 · %1$d개 제공자 남음</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">소스 확인 중 · %1$d개 제공자 남음</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">이 항목 ID의 스트림을 지원하는 활성화된 애드온이 없습니다.</string>
     <string name="stremio_item_no_streams">스트림을 찾을 수 없습니다.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

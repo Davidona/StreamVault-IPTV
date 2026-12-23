@@ -59,7 +59,10 @@
     <string name="trakt_custom_lists_private_note">لیست های جدید در Trakt خصوصی هستند.</string>
     <string name="trakt_custom_lists_not_loaded">برای بارگیری لیست های خود، بازخوانی کنید.</string>
     <string name="trakt_custom_lists_no_items">این فهرست هیچ فیلم، نمایش، فصل یا قسمتی پشتیبانی نمی‌کند.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · اقلام %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · اقلام %2$d · %3$s</item>
+        <item quantity="other">%1$s · اقلام %2$d · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">در حال بارگیری اطلاعات لیست…</string>
     <string name="trakt_custom_lists_empty">شما هنوز هیچ لیست سفارشی ندارید. یکی از بالا ایجاد کنید.</string>
     <string name="trakt_custom_lists_connect_first">برای استفاده از لیست های خود، Trakt را در تنظیمات وصل کنید.</string>

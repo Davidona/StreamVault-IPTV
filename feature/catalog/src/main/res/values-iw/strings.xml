@@ -69,7 +69,12 @@
   <string name="continue_watching_time_left_hm">נותרו %1$d שע׳ %2$d דק׳</string>
   <string name="continue_watching_time_left_m">נותרו %1$d דק׳</string>
   <string name="continue_watching_title">המשך לצפות</string>
-  <string name="dashboard_channels_format">%1$d ערוצים</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">ערוץ %1$d</item>
+      <item quantity="two">%1$d ערוצים</item>
+      <item quantity="many">%1$d ערוצים</item>
+      <item quantity="other">%1$d ערוצים</item>
+  </plurals>
   <string name="dashboard_continue_watching">המשך לצפות</string>
   <string name="dashboard_continue_watching_movies">המשך לצפייה בסרטים</string>
   <string name="dashboard_continue_watching_series">המשך לצפייה בסדרות</string>
@@ -86,7 +91,12 @@
   <string name="dashboard_open_live_tv">פתח את הטלוויזיה בשידור חי</string>
   <string name="dashboard_open_movies">פתח סרטים</string>
   <string name="dashboard_open_series">סדרה פתוחה</string>
-  <string name="dashboard_pinned_channels_format">מוצמד · %1$d ערוצים</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">מוצמד · ערוץ %1$d</item>
+      <item quantity="two">מוצמד · %1$d ערוצים</item>
+      <item quantity="many">מוצמד · %1$d ערוצים</item>
+      <item quantity="other">מוצמד · %1$d ערוצים</item>
+  </plurals>
   <string name="dashboard_provider_connections">חיבורים</string>
   <string name="dashboard_provider_expires_at">יפוג %1$s</string>
   <string name="dashboard_provider_health_title">בריאות הספק</string>
@@ -206,7 +216,13 @@
   <string name="favorites_move_down">העבר למיקום מאוחר יותר</string>
   <string name="favorites_move_up">העבר למיקום מוקדם יותר</string>
   <string name="favorites_no_favorites">הספרייה השמורה ריקה</string>
-  <string name="favorites_overview_subtitle">%1$d פריטים שמורים ב-%2$d קבוצות מותאמות אישית.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">בקבוצה מותאמת אישית %1$d.</item>
+      <item quantity="two">ב-%1$d קבוצות מותאמות אישית.</item>
+      <item quantity="many">ב-%1$d קבוצות מותאמות אישית.</item>
+      <item quantity="other">ב-%1$d קבוצות מותאמות אישית.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">סקירת ספרייה שמורה</string>
   <string name="favorites_pinned_home">הוצמד %1$s לבית.</string>
   <string name="favorites_recent_live_subtitle">קפוץ חזרה לערוצים חיים שנצפו לאחרונה בלחיצה אחת.</string>
@@ -216,7 +232,6 @@
   <string name="favorites_removed_home_priority">הוסר %1$s מהעדיפות הביתית.</string>
   <string name="favorites_reorder_mode">מצב סדר מחדש</string>
   <string name="favorites_reordering">מסדר מחדש</string>
-  <string name="favorites_saved_items_format">%1$d פריטים שמורים</string>
   <string name="favorites_sort_default">ידני</string>
   <string name="favorites_sort_default_hint">השתמש בהזמנה השמורה והקבוצתית שלך</string>
   <string name="favorites_sort_recent">לאחרונה</string>
@@ -247,7 +262,12 @@
   <string name="library_browse_all">עיין בהכל</string>
   <string name="library_filter_empty">אין פריטים שתואמים למסנן זה.</string>
   <string name="library_filter_title">ספריית סינון</string>
-  <string name="library_full_browse_subtitle">%1$d כותרים זמינים</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">כותר %1$d זמין</item>
+      <item quantity="two">%1$d כותרים זמינים</item>
+      <item quantity="many">%1$d כותרים זמינים</item>
+      <item quantity="other">%1$d כותרים זמינים</item>
+  </plurals>
   <string name="library_full_browse_title_movies">עיין בספריית הסרטים המלאה</string>
   <string name="library_full_browse_title_series">עיין בספריית הסדרה המלאה</string>
   <string name="library_full_browse_category_movies">כל הסרטים</string>
@@ -258,7 +278,12 @@
   <string name="library_lens_fresh_series">עודכן לאחרונה</string>
   <string name="library_lens_top_rated">מדורג מוביל</string>
   <string name="library_load_more">טען עוד (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d פריטים בתצוגה השמורה הזו</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">פריט %1$d בתצוגה השמורה הזו</item>
+      <item quantity="two">%1$d פריטים בתצוגה השמורה הזו</item>
+      <item quantity="many">%1$d פריטים בתצוגה השמורה הזו</item>
+      <item quantity="other">%1$d פריטים בתצוגה השמורה הזו</item>
+  </plurals>
   <string name="library_saved_active_title">קבוצה שמורה</string>
   <string name="library_saved_manage_action">נהל</string>
   <string name="library_saved_manage_hint">החזק קבוצה שמורה לאפשרויות</string>
@@ -307,8 +332,12 @@
   <string name="player_resume">המשך</string>
   <string name="saved_group_delete_empty">מחק קבוצה ריקה</string>
   <string name="saved_group_demote_home">הסר מהבית</string>
-  <string name="saved_group_manage_count">%1$d פריטים</string>
-  <string name="saved_group_manage_promoted">מוצמד לבית • %1$d פריטים</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">מוצמד לבית • פריט %1$d</item>
+      <item quantity="two">מוצמד לבית • %1$d פריטים</item>
+      <item quantity="many">מוצמד לבית • %1$d פריטים</item>
+      <item quantity="other">מוצמד לבית • %1$d פריטים</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">פתח קבוצה או החזק אותה לפעולות מיזוג, מחיקה, סדר מחדש ופעולות עדיפות לבית.</string>
   <string name="saved_group_manage_title">נהל קבוצות מותאמות אישית</string>
   <string name="saved_group_merge">התמזג לקבוצה אחרת</string>
@@ -410,7 +439,6 @@
   <string name="vod_classic_continue_watching">המשך צפייה</string>
   <string name="vod_classic_empty_category">לא נמצאו כותרים בקטע זה.</string>
   <string name="vod_classic_recently_added">נוספו לאחרונה</string>
-  <string name="vod_classic_results_count">%1$d פריטים</string>
   <string name="vod_external_ratings_heading">דירוגים</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

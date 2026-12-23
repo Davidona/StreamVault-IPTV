@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">%1$d. évad</string>
     <string name="stremio_item_change_episode">Epizód módosítása</string>
     <string name="stremio_item_sources_loading">Források ellenőrzése…</string>
-    <string name="stremio_item_sources_remaining">Források ellenőrzése · %1$d szolgáltató van hátra</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Források ellenőrzése · %1$d szolgáltató van hátra</item>
+        <item quantity="other">Források ellenőrzése · %1$d szolgáltató van hátra</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Egyetlen engedélyezett kiegészítő sem támogat streameket ehhez az elemazonosítóhoz.</string>
     <string name="stremio_item_no_streams">Nem található stream.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

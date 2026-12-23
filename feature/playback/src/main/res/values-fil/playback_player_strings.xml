@@ -38,7 +38,10 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Nadiskonekta ang Cast session.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">May catch-up (%1$d araw)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">May catch-up (%1$d araw)</item>
+        <item quantity="other">May catch-up (%1$d araw)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">May catch-up</string>
     <string name="epg_no_info">Walang impormasyon sa EPG</string>
     <string name="epg_now_playing">Tumutugtog Ngayon</string>

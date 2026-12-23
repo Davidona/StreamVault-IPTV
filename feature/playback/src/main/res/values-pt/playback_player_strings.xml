@@ -4,7 +4,11 @@
             <item quantity="other">%1$d minutos</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Atualização disponível (%1$d dias)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Atualização disponível (%1$d dia)</item>
+        <item quantity="many">Atualização disponível (%1$d dias)</item>
+        <item quantity="other">Atualização disponível (%1$d dias)</item>
+    </plurals>
     <string name="epg_no_info">Nenhuma informação de EPG</string>
     <string name="epg_now_playing">Agora jogando</string>
     <string name="epg_title">Guia de TV</string>

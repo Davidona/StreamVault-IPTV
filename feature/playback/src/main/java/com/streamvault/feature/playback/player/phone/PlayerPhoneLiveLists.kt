@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -550,7 +551,7 @@ internal fun PlayerPhoneGuidePane(
     val archiveCapability = remember(currentChannel) { currentChannel?.archivePlaybackCapability() }
     val hasArchive = archiveCapability?.canBuildReplayCandidate == true
     val catchUpLabel = archiveCapability?.windowDays?.let { days ->
-        stringResource(R.string.epg_catchup_available, days)
+        pluralStringResource(R.plurals.epg_catchup_available, days, days)
     } ?: stringResource(R.string.epg_catchup_available_unknown)
     val nowKey = currentProgram?.let(::playerProgramOverlayItemKey)
     val nextKey = nextProgram?.let(::playerProgramOverlayItemKey)

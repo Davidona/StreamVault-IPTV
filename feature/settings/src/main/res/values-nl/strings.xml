@@ -407,9 +407,15 @@
     <string name="settings_backup_section_multiview">Voorinstellingen voor gesplitst scherm</string>
     <string name="settings_backup_section_recordings">Opnameschema\'s</string>
     <string name="settings_backup_section_stremio_addons">Stremio-add-ons</string>
-    <string name="settings_backup_conflict_count">%1$d conflicten</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflicten</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Geen conflicten</string>
-    <string name="settings_backup_item_count">%1$d artikelen</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d artikel</item>
+        <item quantity="other">%1$d artikelen</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Categoriebeheer</string>
     <string name="settings_provider_category_controls_subtitle">Vergrendel, ontgrendel, verberg en herstel categorieën voor de huidige playlist op één plek.</string>
     <string name="settings_provider_category_controls_search">Categorieën zoeken...</string>
@@ -430,7 +436,10 @@
     <string name="settings_category_protection_save_idle">Vergrendelingen opslaan</string>
     <string name="settings_category_protection_reset">Opnieuw instellen</string>
     <string name="settings_category_visibility_summary_title">Zichtbaarheidswijzigingen worden direct toegepast</string>
-    <string name="settings_category_visibility_summary_body">%1$d categorieën zijn momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d categorie is momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</item>
+        <item quantity="other">%1$d categorieën zijn momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</item>
+    </plurals>
     <string name="settings_category_status_locked">Vergrendeld</string>
     <string name="settings_category_status_unlocked">Ontgrendeld</string>
     <string name="settings_category_status_auto_locked">Automatisch vergrendeld</string>
@@ -580,7 +589,10 @@
     <string name="settings_recording_space_label">Vrije ruimte</string>
     <string name="settings_recording_pattern_title">Bestandsnaampatroon</string>
     <string name="settings_recording_retention_title">Bewaarbeleid</string>
-    <string name="settings_recording_retention_days">%1$d dagen</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Bewaren tot verwijderd</string>
     <string name="settings_recording_concurrency_title">Max. gelijktijdige opnames</string>
     <string name="settings_recording_padding_before">Vroeger beginnen</string>
@@ -616,7 +628,6 @@
     <string name="settings_recording_output_label">Uitvoer</string>
     <string name="settings_recording_failure_label">Fout</string>
     <string name="settings_recording_retry_count_label">Opnieuw proberen</string>
-    <string name="settings_recording_item_count">%1$d items</string>
     <string name="settings_recording_empty_title">Geen actieve opnames</string>
     <string name="settings_recording_empty_subtitle">Start een handmatige opname vanuit live afspelen of plan er een vanaf de speler.</string>
     <string name="settings_recording_pattern_hint">Gebruik tokens zoals ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -738,7 +749,10 @@
     <string name="settings_live_clock_font">Kloklettertype</string>
     <string name="settings_auto_sync_status_window">Wachten op het voorkeurstijdvenster</string>
     <string name="settings_auto_sync_start">Venster begint om</string>
-    <string name="settings_opensubtitles_remaining">Nog %1$d downloads vandaag</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Nog %1$d download vandaag</item>
+        <item quantity="other">Nog %1$d downloads vandaag</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Gebruikersnaam</string>
     <string name="settings_confirm_close_playback">Afsluiten van afspelen bevestigen</string>
     <string name="settings_auto_sync_overdue">Nu verschuldigd; wordt uitgevoerd zodra de omstandigheden het toelaten</string>
@@ -837,7 +851,10 @@
     <string name="settings_live_clock_font_classic_serif">Klassieke serif</string>
     <string name="settings_auto_sync_sections_heading">Inhoud om te vernieuwen</string>
     <string name="settings_select_live_clock_size">Klokgrootte selecteren</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads per dag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download per dag</item>
+        <item quantity="other">%1$d downloads per dag</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">Back-ups bevatten providerwachtwoorden en ingestelde Stremio-add-on-URL\'s in leesbare vorm. Deze URL\'s kunnen toegangstokens bevatten. Houd back-ups privé en deel ze alleen met mensen die u vertrouwt.</string>
     <string name="settings_theme_m3_purple">M3-paars</string>
     <string name="settings_auto_sync_status_network">Wachten op een geschikt netwerk</string>
@@ -944,7 +961,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Abonnement: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Resterende verzoeken: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Resterende verzoeken: %1$d</item>
+        <item quantity="other">Resterende verzoeken: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API-sleutel</string>
     <string name="settings_sports_provider_secret">API-sleutel, token of wachtwoord</string>
     <string name="settings_sports_provider_keep_credentials">Laat leeg om de opgeslagen aanmeldgegevens te behouden.</string>
@@ -1028,7 +1048,10 @@
     <string name="webhook_realtime">Realtime (vervaldatum van 30 seconden)</string>
     <string name="webhook_history">Geschiedenis (24-uurs periode voor opnieuw proberen)</string>
     <string name="webhook_interval">Voortgangsinterval</string>
-    <string name="webhook_seconds">%1$d seconden</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="other">%1$d seconden</item>
+    </plurals>
     <string name="webhook_threshold">Positiedrempel bekeken</string>
     <string name="webhook_movies">Films</string>
     <string name="webhook_episodes">Afleveringen</string>

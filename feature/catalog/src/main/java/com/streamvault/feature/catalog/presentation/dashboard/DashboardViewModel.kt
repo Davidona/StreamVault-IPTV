@@ -758,9 +758,9 @@ class DashboardViewModel @Inject constructor(
                             DashboardLiveShortcut(
                                 label = category.name,
                                 detail = if (groupId in promotedGroupIds) {
-                                    appContext.getString(R.string.dashboard_pinned_channels_format, category.count)
+                                    appContext.resources.getQuantityString(R.plurals.dashboard_pinned_channels_format, category.count, category.count)
                                 } else {
-                                    appContext.getString(R.string.dashboard_channels_format, category.count)
+                                    appContext.resources.getQuantityString(R.plurals.dashboard_channels_format, category.count, category.count)
                                 },
                                 categoryId = category.id,
                                 type = DashboardShortcutType.CUSTOM_GROUP

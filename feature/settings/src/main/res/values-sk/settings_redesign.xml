@@ -91,8 +91,18 @@
     <string name="settings_epg_matches_provider">%1$d od poskytovateľa</string>
     <string name="settings_epg_matches_manual">%1$d ručných</string>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG</string>
-    <string name="settings_epg_matches_weak">%1$d slabých zhôd</string>
-    <string name="settings_epg_matches_review">%1$d na kontrolu</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d slabá zhoda</item>
+        <item quantity="few">%1$d slabé zhody</item>
+        <item quantity="many">%1$d slabých zhôd</item>
+        <item quantity="other">%1$d slabých zhôd</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d na kontrolu</item>
+        <item quantity="few">%1$d na kontrolu</item>
+        <item quantity="many">%1$d na kontrolu</item>
+        <item quantity="other">%1$d na kontrolu</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nie sú priradené žiadne zdroje EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorita %2$d</string>
     <string name="settings_epg_remove_assignment">Odstrániť</string>
@@ -138,7 +148,12 @@
     <string name="settings_combined_include_series_title">Zahrnúť seriály</string>
     <string name="settings_combined_include_series_on">Seriály zobrazujú seriály všetkých poskytovateľov v tomto zdroji.</string>
     <string name="settings_combined_include_series_off">Seriály zobrazujú iba seriály prvého poskytovateľa.</string>
-    <string name="settings_recording_items_count">%1$d z %2$d nahrávok</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d z %2$d nahrávky</item>
+        <item quantity="few">%1$d z %2$d nahrávok</item>
+        <item quantity="many">%1$d z %2$d nahrávok</item>
+        <item quantity="other">%1$d z %2$d nahrávok</item>
+    </plurals>
     <string name="settings_recording_filter_all">Všetko</string>
     <string name="settings_recording_search_hint">Hľadať v nahrávkach</string>
     <string name="settings_recording_play">Prehrať</string>

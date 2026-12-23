@@ -6,7 +6,9 @@
   <string name="sync_section_live">라이브</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">시리즈</string>
-  <string name="sync_items_indexed_format">%1$d개 항목 준비됨</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d개 항목 준비됨</item>
+  </plurals>
   <string name="welcome_tagline">거실을 위한 프리미엄 IPTV</string>
   <string name="welcome_subtitle">라이브 채널, 다시보기, 영화, 시리즈를 Android TV에 최적화된 환경으로 편하게 즐기세요.</string>
   <string name="settings_cancel">취소</string>
@@ -66,7 +68,9 @@
     <string name="plugins_install_hint">APK 파일 또는 직접 APK 다운로드 링크를 사용하세요. Stremio 애드온 매니페스트 URL은 Stremio 애드온 탭을 사용하세요.</string>
     <string name="plugins_empty_title">설치된 플러그인 없음</string>
     <string name="plugins_empty_description">호환되는 StreamVault 동반 앱을 설치하거나, StreamVault 외부에서 설치한 플러그인을 다시 확인하세요.</string>
-    <string name="plugins_provider_sources_count">사용 가능한 공급자 소스 %1$d개</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">사용 가능한 공급자 소스 %1$d개</item>
+    </plurals>
     <string name="plugins_details">세부 정보</string>
     <string name="plugins_hide_details">세부 정보 숨기기</string>
     <string name="plugins_back_to_plugins">플러그인으로 돌아가기</string>

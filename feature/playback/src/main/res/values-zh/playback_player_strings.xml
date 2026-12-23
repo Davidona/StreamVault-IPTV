@@ -4,7 +4,9 @@
             <item quantity="other">%1$d 分钟</item>
         </plurals>
     <string name="channel_number_name_format">%1$d。 %2$s</string>
-    <string name="epg_catchup_available">可回看（%1$d 天）</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">可回看（%1$d 天）</item>
+    </plurals>
     <string name="epg_no_info">无 EPG 信息</string>
     <string name="epg_now_playing">正在播放</string>
     <string name="epg_title">电视节目指南</string>

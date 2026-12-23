@@ -8,7 +8,12 @@
   <string name="sync_section_live">שידור חי</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">סדרות</string>
-  <string name="sync_items_indexed_format">%1$d פריטים הוכנו</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">פריט %1$d הוכן</item>
+      <item quantity="two">%1$d פריטים הוכנו</item>
+      <item quantity="many">%1$d פריטים הוכנו</item>
+      <item quantity="other">%1$d פריטים הוכנו</item>
+  </plurals>
   <string name="welcome_tagline">IPTV פרימיום לסלון</string>
   <string name="welcome_subtitle">הישען אחורה אל ערוצים חיים, צפייה בהתעדכנות, סרטים וסדרות עם חווית Android TV של צד ראשון.</string>
   <string name="settings_cancel">בטל</string>
@@ -66,7 +71,12 @@
     <string name="plugins_install_hint">יש להשתמש בקובץ APK או בקישור הורדה ישיר של APK. לכתובות מניפסט של תוספים תואמי Stremio, יש להשתמש בלשונית תוספי Stremio.</string>
     <string name="plugins_empty_title">לא הותקנו תוספים</string>
     <string name="plugins_empty_description">יש להתקין אפליקציית לוויין תואמת של StreamVault, או לבדוק שוב תוסף שהותקן מחוץ ל-StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d מקורות ספק זמינים</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">מקור ספק %1$d זמין</item>
+        <item quantity="two">%1$d מקורות ספק זמינים</item>
+        <item quantity="many">%1$d מקורות ספק זמינים</item>
+        <item quantity="other">%1$d מקורות ספק זמינים</item>
+    </plurals>
     <string name="plugins_details">פרטים</string>
     <string name="plugins_hide_details">הסתרת פרטים</string>
     <string name="plugins_back_to_plugins">חזרה לתוספים</string>

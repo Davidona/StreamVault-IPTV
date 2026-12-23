@@ -39,7 +39,11 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast sesija je prekinuta.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Dostupan Catch-up (%1$d dana)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Dostupan Catch-up (%1$d dan)</item>
+        <item quantity="few">Dostupan Catch-up (%1$d dana)</item>
+        <item quantity="other">Dostupan Catch-up (%1$d dana)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Dostupan Catch-up</string>
     <string name="epg_no_info">Nema EPG informacija</string>
     <string name="epg_now_playing">Sada se reproducira</string>

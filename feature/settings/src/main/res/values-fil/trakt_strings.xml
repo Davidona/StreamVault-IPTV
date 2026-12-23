@@ -59,7 +59,10 @@
     <string name="trakt_custom_lists_private_note">Pribado ang mga bagong listahan sa Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">I-refresh para i-load ang iyong mga listahan.</string>
     <string name="trakt_custom_lists_no_items">Walang sinusuportahang pelikula, palabas, season, o mga item ng episode ang listahang ito.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d item · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d item · %3$s</item>
+        <item quantity="other">%1$s · %2$d item · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Nilo-load ang impormasyon ng listahan...</string>
     <string name="trakt_custom_lists_empty">Wala ka pang custom na listahan. Lumikha ng isa sa itaas.</string>
     <string name="trakt_custom_lists_connect_first">Ikonekta ang Trakt sa Mga Setting upang magamit ang iyong mga listahan.</string>

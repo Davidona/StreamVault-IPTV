@@ -4,7 +4,9 @@
             <item quantity="other">%1$d 분</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">다시보기 가능 (%1$d일)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">다시보기 가능 (%1$d일)</item>
+    </plurals>
     <string name="epg_no_info">EPG 정보 없음</string>
     <string name="epg_now_playing">현재 재생 중</string>
     <string name="epg_title">TV 가이드</string>

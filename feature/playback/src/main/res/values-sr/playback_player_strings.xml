@@ -39,7 +39,11 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast сесија је прекинута.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Доступно одложено гледање (%1$d дана)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Доступно одложено гледање (%1$d дан)</item>
+        <item quantity="few">Доступно одложено гледање (%1$d дана)</item>
+        <item quantity="other">Доступно одложено гледање (%1$d дана)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Доступно одложено гледање</string>
     <string name="epg_no_info">Нема EPG информација</string>
     <string name="epg_now_playing">Сада се приказује</string>

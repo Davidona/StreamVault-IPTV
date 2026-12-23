@@ -81,7 +81,11 @@
     <string name="stremio_item_season_number">Sezona %1$d</string>
     <string name="stremio_item_change_episode">Promijeni epizodu</string>
     <string name="stremio_item_sources_loading">Provjera izvora…</string>
-    <string name="stremio_item_sources_remaining">Provjera izvora · još %1$d pružatelja</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Provjera izvora · još %1$d pružatelj</item>
+        <item quantity="few">Provjera izvora · još %1$d pružatelja</item>
+        <item quantity="other">Provjera izvora · još %1$d pružatelja</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Nijedan omogućeni dodatak ne podržava tokove za ovaj ID stavke.</string>
     <string name="stremio_item_no_streams">Nisu pronađeni tokovi.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

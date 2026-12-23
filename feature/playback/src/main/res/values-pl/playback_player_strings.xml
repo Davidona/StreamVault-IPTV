@@ -6,7 +6,12 @@
             <item quantity="other">%1$d minuty</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Dostępne catch-up (%1$d dni)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Dostępne catch-up (%1$d dzień)</item>
+        <item quantity="few">Dostępne catch-up (%1$d dni)</item>
+        <item quantity="many">Dostępne catch-up (%1$d dni)</item>
+        <item quantity="other">Dostępne catch-up (%1$d dni)</item>
+    </plurals>
     <string name="epg_no_info">Brak informacji EPG</string>
     <string name="epg_now_playing">Teraz odtwarzane</string>
     <string name="epg_title">Przewodnik telewizyjny</string>

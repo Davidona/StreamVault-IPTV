@@ -89,8 +89,14 @@
     <string name="settings_epg_matches_provider">%1$d fra udbyderen</string>
     <string name="settings_epg_matches_manual">%1$d manuelle</string>
     <string name="settings_epg_matches_unresolved">%1$d uden EPG</string>
-    <string name="settings_epg_matches_weak">%1$d svage kampe</string>
-    <string name="settings_epg_matches_review">%1$d skal gennemgås</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d svag kamp</item>
+        <item quantity="other">%1$d svage kampe</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d skal gennemgås</item>
+        <item quantity="other">%1$d skal gennemgås</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Ingen EPG-kilder tildelt</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritet %2$d</string>
     <string name="settings_epg_remove_assignment">Fjern</string>
@@ -136,7 +142,10 @@
     <string name="settings_combined_include_series_title">Medtag serier</string>
     <string name="settings_combined_include_series_on">Serier viser alle udbyderes serier i denne kilde.</string>
     <string name="settings_combined_include_series_off">Serier viser kun den første udbyders serier.</string>
-    <string name="settings_recording_items_count">%1$d af %2$d optagelser</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d af %2$d optagelse</item>
+        <item quantity="other">%1$d af %2$d optagelser</item>
+    </plurals>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Søg optagelser</string>
     <string name="settings_recording_play">Afspil</string>

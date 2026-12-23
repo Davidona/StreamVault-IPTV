@@ -81,7 +81,10 @@
     <string name="stremio_item_season_number">Sezon %1$d</string>
     <string name="stremio_item_change_episode">Bölümü değiştir</string>
     <string name="stremio_item_sources_loading">Kaynaklar kontrol ediliyor…</string>
-    <string name="stremio_item_sources_remaining">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</item>
+        <item quantity="other">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Etkin hiçbir eklenti bu öğe kimliği için yayınları desteklemiyor.</string>
     <string name="stremio_item_no_streams">Yayın bulunamadı.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>

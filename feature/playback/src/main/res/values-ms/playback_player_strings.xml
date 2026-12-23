@@ -37,7 +37,9 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Sesi Cast terputus.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Catch-up tersedia (%1$d hari)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">Catch-up tersedia (%1$d hari)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Catch-up tersedia</string>
     <string name="epg_no_info">Tiada maklumat EPG</string>
     <string name="epg_now_playing">Sedang Dimainkan</string>

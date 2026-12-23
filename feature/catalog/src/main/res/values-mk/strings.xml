@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">Преостануваат %1$d ч %2$d мин</string>
   <string name="continue_watching_time_left_m">Преостануваат %1$d мин</string>
   <string name="continue_watching_title">Продолжи со гледање</string>
-  <string name="dashboard_channels_format">%1$d канали</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d канал</item>
+      <item quantity="other">%1$d канали</item>
+  </plurals>
   <string name="dashboard_continue_watching">Продолжи со гледање</string>
   <string name="dashboard_continue_watching_movies">Продолжи со гледање филмови</string>
   <string name="dashboard_continue_watching_series">Продолжи со гледање серии</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Отвори ТВ во живо</string>
   <string name="dashboard_open_movies">Отвори филмови</string>
   <string name="dashboard_open_series">Отвори серии</string>
-  <string name="dashboard_pinned_channels_format">Закачени · %1$d канали</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Закачени · %1$d канал</item>
+      <item quantity="other">Закачени · %1$d канали</item>
+  </plurals>
   <string name="dashboard_provider_connections">Поврзувања</string>
   <string name="dashboard_provider_expires_at">Истекува %1$s</string>
   <string name="dashboard_provider_health_title">Состојба на провајдерот</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Помести подоцна</string>
   <string name="favorites_move_up">Помести порано</string>
   <string name="favorites_no_favorites">Зачуваната библиотека е празна</string>
-  <string name="favorites_overview_subtitle">%1$d зачувани ставки низ %2$d прилагодени групи.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">низ %1$d прилагодена група.</item>
+      <item quantity="other">низ %1$d прилагодени групи.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Преглед на зачуваната библиотека</string>
   <string name="favorites_pinned_home">Закачи %1$s на почетната страница.</string>
   <string name="favorites_recent_live_subtitle">Вратете се на неодамна гледаните канали во живо со еден клик.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Отстрани %1$s од приоритетите на почетната страница.</string>
   <string name="favorites_reorder_mode">Режим на менување редослед</string>
   <string name="favorites_reordering">Се менува редоследот</string>
-  <string name="favorites_saved_items_format">%1$d зачувани ставки</string>
   <string name="favorites_sort_default">Рачно</string>
   <string name="favorites_sort_default_hint">Користи го редоследот на зачувани и групи</string>
   <string name="favorites_sort_recent">Неодамнешни</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Прегледај сè</string>
   <string name="library_filter_empty">Нема ставки што одговараат на овој филтер.</string>
   <string name="library_filter_title">Филтрирај библиотека</string>
-  <string name="library_full_browse_subtitle">Достапни наслови: %1$d</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">Достапни наслови: %1$d</item>
+      <item quantity="other">Достапни наслови: %1$d</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Прегледај ја целата библиотека со филмови</string>
   <string name="library_full_browse_title_series">Прегледај ја целата библиотека со серии</string>
   <string name="library_full_browse_category_movies">Сите филмови</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Неодамна ажурирани</string>
   <string name="library_lens_top_rated">Најдобро оценети</string>
   <string name="library_load_more">Вчитај повеќе (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d ставки во овој зачуван приказ</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d ставка во овој зачуван приказ</item>
+      <item quantity="other">%1$d ставки во овој зачуван приказ</item>
+  </plurals>
   <string name="library_saved_active_title">Зачувана група</string>
   <string name="library_saved_manage_action">Управувај</string>
   <string name="library_saved_manage_hint">Задржете на зачувана група за опции</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Продолжи</string>
   <string name="saved_group_delete_empty">Избриши празна група</string>
   <string name="saved_group_demote_home">Отстрани од почетна</string>
-  <string name="saved_group_manage_count">%1$d ставки</string>
-  <string name="saved_group_manage_promoted">Закачено на почетна • %1$d ставки</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Закачено на почетна • %1$d ставка</item>
+      <item quantity="other">Закачено на почетна • %1$d ставки</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Отворете група или задржете на неа за спојување, бришење, менување редослед и приоритет на почетната страница.</string>
   <string name="saved_group_manage_title">Управувај со прилагодени групи</string>
   <string name="saved_group_merge">Спој со друга група</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Продолжи со гледање</string>
   <string name="vod_classic_empty_category">Не се најдени наслови во овој дел.</string>
   <string name="vod_classic_recently_added">Неодамна додадени</string>
-  <string name="vod_classic_results_count">%1$d ставки</string>
   <string name="vod_external_ratings_heading">Оценки</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

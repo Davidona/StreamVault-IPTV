@@ -69,7 +69,14 @@
   <string name="continue_watching_time_left_hm">متبقي %1$d س %2$d د</string>
   <string name="continue_watching_time_left_m">متبقي %1$d د</string>
   <string name="continue_watching_title">متابعة المشاهدة</string>
-  <string name="dashboard_channels_format">%1$d قناة</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="zero">%1$d قناة</item>
+      <item quantity="one">قناة %1$d</item>
+      <item quantity="two">قناتان %1$d</item>
+      <item quantity="few">%1$d قنوات</item>
+      <item quantity="many">%1$d قناة</item>
+      <item quantity="other">%1$d قناة</item>
+  </plurals>
   <string name="dashboard_continue_watching">متابعة المشاهدة</string>
   <string name="dashboard_continue_watching_movies">متابعة مشاهدة الأفلام</string>
   <string name="dashboard_continue_watching_series">متابعة مشاهدة المسلسلات</string>
@@ -86,7 +93,14 @@
   <string name="dashboard_open_live_tv">فتح البث المباشر</string>
   <string name="dashboard_open_movies">فتح الأفلام</string>
   <string name="dashboard_open_series">فتح المسلسلات</string>
-  <string name="dashboard_pinned_channels_format">مثبّت · %1$d قناة</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="zero">مثبّت · %1$d قناة</item>
+      <item quantity="one">مثبّت · قناة %1$d</item>
+      <item quantity="two">مثبّت · قناتان %1$d</item>
+      <item quantity="few">مثبّت · %1$d قنوات</item>
+      <item quantity="many">مثبّت · %1$d قناة</item>
+      <item quantity="other">مثبّت · %1$d قناة</item>
+  </plurals>
   <string name="dashboard_provider_connections">الاتصالات</string>
   <string name="dashboard_provider_expires_at">تنتهي %1$s</string>
   <string name="dashboard_provider_health_title">حالة المزوّد</string>
@@ -206,7 +220,15 @@
   <string name="favorites_move_down">نقل للأسفل</string>
   <string name="favorites_move_up">نقل للأعلى</string>
   <string name="favorites_no_favorites">المكتبة المحفوظة فارغة</string>
-  <string name="favorites_overview_subtitle">%1$d عنصرًا محفوظًا عبر %2$d من المجموعات المخصصة.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="zero">عبر %1$d مجموعة مخصصة.</item>
+      <item quantity="one">عبر مجموعة مخصصة %1$d.</item>
+      <item quantity="two">عبر مجموعتين مخصصتين %1$d.</item>
+      <item quantity="few">عبر %1$d مجموعات مخصصة.</item>
+      <item quantity="many">عبر %1$d مجموعة مخصصة.</item>
+      <item quantity="other">عبر %1$d مجموعة مخصصة.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">نظرة عامة على المكتبة المحفوظة</string>
   <string name="favorites_pinned_home">تم تثبيت %1$s في الرئيسية.</string>
   <string name="favorites_recent_live_subtitle">ارجع بسرعة إلى القنوات المباشرة التي شاهدتها مؤخرًا بنقرة واحدة.</string>
@@ -216,7 +238,6 @@
   <string name="favorites_removed_home_priority">تمت إزالة %1$s من أولوية الرئيسية.</string>
   <string name="favorites_reorder_mode">وضع إعادة الترتيب</string>
   <string name="favorites_reordering">إعادة الترتيب</string>
-  <string name="favorites_saved_items_format">%1$d عنصر محفوظ</string>
   <string name="favorites_sort_default">يدوي</string>
   <string name="favorites_sort_default_hint">استخدم ترتيب المحفوظات والمجموعات</string>
   <string name="favorites_sort_recent">الأحدث</string>
@@ -247,7 +268,14 @@
   <string name="library_browse_all">تصفح الكل</string>
   <string name="library_filter_empty">لا توجد عناصر تطابق هذا الفلتر.</string>
   <string name="library_filter_title">تصفية المكتبة</string>
-  <string name="library_full_browse_subtitle">%1$d عنوانًا متاحًا</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="zero">%1$d عنوانًا متاحًا</item>
+      <item quantity="one">عنوان %1$d متاح</item>
+      <item quantity="two">عنوانان %1$d متاحان</item>
+      <item quantity="few">%1$d عناوين متاحة</item>
+      <item quantity="many">%1$d عنوانًا متاحًا</item>
+      <item quantity="other">%1$d عنوانًا متاحًا</item>
+  </plurals>
   <string name="library_full_browse_title_movies">تصفّح مكتبة الأفلام الكاملة</string>
   <string name="library_full_browse_title_series">تصفح مكتبة المسلسلات الكاملة</string>
   <string name="library_full_browse_category_movies">كل الأفلام</string>
@@ -258,7 +286,14 @@
   <string name="library_lens_fresh_series">تم التحديث مؤخراً</string>
   <string name="library_lens_top_rated">الأعلى تقييماً</string>
   <string name="library_load_more">تحميل المزيد (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d عناصر في هذا العرض المحفوظ</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="zero">%1$d عنصرًا في هذا العرض المحفوظ</item>
+      <item quantity="one">عنصر %1$d في هذا العرض المحفوظ</item>
+      <item quantity="two">عنصران %1$d في هذا العرض المحفوظ</item>
+      <item quantity="few">%1$d عناصر في هذا العرض المحفوظ</item>
+      <item quantity="many">%1$d عنصرًا في هذا العرض المحفوظ</item>
+      <item quantity="other">%1$d عنصرًا في هذا العرض المحفوظ</item>
+  </plurals>
   <string name="library_saved_active_title">المجموعة المحفوظة</string>
   <string name="library_saved_manage_action">إدارة</string>
   <string name="library_saved_manage_hint">اضغط مطولًا على مجموعة محفوظة لعرض الخيارات</string>
@@ -307,8 +342,14 @@
   <string name="player_resume">استئناف</string>
   <string name="saved_group_delete_empty">حذف المجموعة الفارغة</string>
   <string name="saved_group_demote_home">إزالة من الصفحة الرئيسية</string>
-  <string name="saved_group_manage_count">%1$d عنصر</string>
-  <string name="saved_group_manage_promoted">مثبّت في الصفحة الرئيسية • %1$d عنصر</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="zero">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>
+      <item quantity="one">مثبّت في الصفحة الرئيسية • عنصر %1$d</item>
+      <item quantity="two">مثبّت في الصفحة الرئيسية • عنصران %1$d</item>
+      <item quantity="few">مثبّت في الصفحة الرئيسية • %1$d عناصر</item>
+      <item quantity="many">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>
+      <item quantity="other">مثبّت في الصفحة الرئيسية • %1$d عنصرًا</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">افتح مجموعة أو اضغط مطولًا عليها للدمج أو الحذف أو إعادة الترتيب أو إجراءات أولوية الصفحة الرئيسية.</string>
   <string name="saved_group_manage_title">إدارة المجموعات المخصصة</string>
   <string name="saved_group_merge">دمج في مجموعة أخرى</string>
@@ -410,7 +451,6 @@
   <string name="vod_classic_continue_watching">متابعة المشاهدة</string>
   <string name="vod_classic_empty_category">لا توجد عناوين في هذا القسم.</string>
   <string name="vod_classic_recently_added">أضيف مؤخرًا</string>
-  <string name="vod_classic_results_count">%1$d عنصر</string>
   <string name="vod_external_ratings_heading">التقييمات</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

@@ -57,7 +57,12 @@
     <string name="trakt_custom_lists_private_note">רשימות חדשות הן פרטיות ב-Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">רענן כדי לטעון את הרשימות שלך.</string>
     <string name="trakt_custom_lists_no_items">לרשימה הזו אין פריטים נתמכים של סרט, תוכנית, עונה או פרק.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d פריטים · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · פריט %2$d · %3$s</item>
+        <item quantity="two">%1$s · %2$d פריטים · %3$s</item>
+        <item quantity="many">%1$s · %2$d פריטים · %3$s</item>
+        <item quantity="other">%1$s · %2$d פריטים · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">טוען מידע רשימה...</string>
     <string name="trakt_custom_lists_empty">אין לך עדיין רשימות מותאמות אישית. צור אחד למעלה.</string>
     <string name="trakt_custom_lists_connect_first">חבר את Trakt בהגדרות כדי להשתמש ברשימות שלך.</string>

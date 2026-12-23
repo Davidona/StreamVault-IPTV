@@ -372,7 +372,6 @@
     <string name="live_order_reset_manual_prompt">要以供應商順序取代已儲存的手動順序嗎？</string>
     <string name="live_order_jump_to_position">跳至此位置</string>
     <string name="home_recent_ordering_hint">頻道依最後觀看時間排序，最近觀看的頻道會排在最前面。觀看某個頻道後，它會移至清單頂端。</string>
-    <string name="live_channel_count">%1$d 個頻道</string>
     <string name="live_parental_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
     <string name="live_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
     <string name="epg_updated_just_now">剛剛更新</string>

@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">Απομένουν %1$d ώ. %2$d λ.</string>
   <string name="continue_watching_time_left_m">Απομένουν %1$d λ.</string>
   <string name="continue_watching_title">Συνέχεια παρακολούθησης</string>
-  <string name="dashboard_channels_format">%1$d κανάλια</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d κανάλι</item>
+      <item quantity="other">%1$d κανάλια</item>
+  </plurals>
   <string name="dashboard_continue_watching">Συνέχιση παρακολούθησης</string>
   <string name="dashboard_continue_watching_movies">Συνέχεια παρακολούθησης ταινιών</string>
   <string name="dashboard_continue_watching_series">Συνέχεια παρακολούθησης σειρών</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Άνοιγμα Live TV</string>
   <string name="dashboard_open_movies">Άνοιγμα ταινιών</string>
   <string name="dashboard_open_series">Άνοιγμα σειρών</string>
-  <string name="dashboard_pinned_channels_format">Καρφιτσωμένα · %1$d κανάλια</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Καρφιτσωμένα · %1$d κανάλι</item>
+      <item quantity="other">Καρφιτσωμένα · %1$d κανάλια</item>
+  </plurals>
   <string name="dashboard_provider_connections">Συνδέσεις</string>
   <string name="dashboard_provider_expires_at">Λήγει %1$s</string>
   <string name="dashboard_provider_health_title">Κατάσταση παρόχου</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Μετακίνηση αργότερα</string>
   <string name="favorites_move_up">Μετακίνηση νωρίτερα</string>
   <string name="favorites_no_favorites">Η αποθηκευμένη βιβλιοθήκη είναι κενή</string>
-  <string name="favorites_overview_subtitle">%1$d αποθηκευμένα στοιχεία σε %2$d προσαρμοσμένες ομάδες.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">σε %1$d προσαρμοσμένη ομάδα.</item>
+      <item quantity="other">σε %1$d προσαρμοσμένες ομάδες.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Επισκόπηση αποθηκευμένης βιβλιοθήκης</string>
   <string name="favorites_pinned_home">Το %1$s καρφιτσώθηκε στην Αρχική.</string>
   <string name="favorites_recent_live_subtitle">Επιστρέψτε γρήγορα σε πρόσφατα παρακολουθημένα ζωντανά κανάλια με ένα κλικ.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Το %1$s αφαιρέθηκε από την προτεραιότητα της Αρχικής.</string>
   <string name="favorites_reorder_mode">Λειτουργία αναδιάταξης</string>
   <string name="favorites_reordering">Αναδιάταξη</string>
-  <string name="favorites_saved_items_format">%1$d αποθηκευμένα στοιχεία</string>
   <string name="favorites_sort_default">Χειροκίνητα</string>
   <string name="favorites_sort_default_hint">Χρησιμοποίησε τη σειρά των αποθηκευμένων και των ομάδων σου</string>
   <string name="favorites_sort_recent">Πρόσφατα</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Περιήγηση σε όλα</string>
   <string name="library_filter_empty">Κανένα στοιχείο δεν ταιριάζει με αυτό το φίλτρο.</string>
   <string name="library_filter_title">Φιλτράρισμα βιβλιοθήκης</string>
-  <string name="library_full_browse_subtitle">Διαθέσιμοι τίτλοι: %1$d</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">Διαθέσιμοι τίτλοι: %1$d</item>
+      <item quantity="other">Διαθέσιμοι τίτλοι: %1$d</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Περιήγηση σε όλη τη βιβλιοθήκη ταινιών</string>
   <string name="library_full_browse_title_series">Περιήγηση στην πλήρη βιβλιοθήκη σειρών</string>
   <string name="library_full_browse_category_movies">Όλες οι ταινίες</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Πρόσφατα ενημερωμένα</string>
   <string name="library_lens_top_rated">Κορυφαία αξιολόγηση</string>
   <string name="library_load_more">Φόρτωση περισσότερων (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d στοιχεία σε αυτή την αποθηκευμένη προβολή</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d στοιχείο σε αυτή την αποθηκευμένη προβολή</item>
+      <item quantity="other">%1$d στοιχεία σε αυτή την αποθηκευμένη προβολή</item>
+  </plurals>
   <string name="library_saved_active_title">Αποθηκευμένη ομάδα</string>
   <string name="library_saved_manage_action">Διαχείριση</string>
   <string name="library_saved_manage_hint">Κρατήστε πατημένη μια αποθηκευμένη ομάδα για επιλογές</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Συνέχιση</string>
   <string name="saved_group_delete_empty">Διαγραφή Κενής Ομάδας</string>
   <string name="saved_group_demote_home">Αφαίρεση από την Αρχική</string>
-  <string name="saved_group_manage_count">%1$d στοιχεία</string>
-  <string name="saved_group_manage_promoted">Καρφιτσωμένο στην Αρχική • %1$d στοιχεία</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Καρφιτσωμένο στην Αρχική • %1$d στοιχείο</item>
+      <item quantity="other">Καρφιτσωμένο στην Αρχική • %1$d στοιχεία</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Άνοιξε μια ομάδα ή κράτησέ την πατημένη για συγχώνευση, διαγραφή, αναδιάταξη και ενέργειες προτεραιότητας στην Αρχική.</string>
   <string name="saved_group_manage_title">Διαχείριση Προσαρμοσμένων Ομάδων</string>
   <string name="saved_group_merge">Συγχώνευση σε Άλλη Ομάδα</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Συνέχιση παρακολούθησης</string>
   <string name="vod_classic_empty_category">Δεν βρέθηκαν τίτλοι σε αυτήν την ενότητα.</string>
   <string name="vod_classic_recently_added">Πρόσφατα προστέθηκαν</string>
-  <string name="vod_classic_results_count">%1$d στοιχεία</string>
   <string name="vod_external_ratings_heading">Βαθμολογίες</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

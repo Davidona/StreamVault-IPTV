@@ -407,9 +407,15 @@
     <string name="settings_backup_section_multiview">Split-Screen-Voreinstellungen</string>
     <string name="settings_backup_section_recordings">Aufnahmepläne</string>
     <string name="settings_backup_section_stremio_addons">Stremio-Add-ons</string>
-    <string name="settings_backup_conflict_count">%1$d Konflikte</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d Konflikt</item>
+        <item quantity="other">%1$d Konflikte</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Keine Konflikte</string>
-    <string name="settings_backup_item_count">%1$d Artikel</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d Artikel</item>
+        <item quantity="other">%1$d Artikel</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategoriensteuerung</string>
     <string name="settings_provider_category_controls_subtitle">Kategorien für die aktuelle Playlist an einem Ort sperren, entsperren, ausblenden und wiederherstellen.</string>
     <string name="settings_provider_category_controls_search">Kategorien suchen...</string>
@@ -430,7 +436,10 @@
     <string name="settings_category_protection_save_idle">Sperren speichern</string>
     <string name="settings_category_protection_reset">Zurücksetzen</string>
     <string name="settings_category_visibility_summary_title">Änderungen an der Sichtbarkeit werden sofort übernommen</string>
-    <string name="settings_category_visibility_summary_body">%1$d Kategorien sind für diese Playlist derzeit ausgeblendet. Das Ausblenden und Wiederherstellen erfordert keine PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d Kategorie ist für diese Playlist derzeit ausgeblendet. Das Ausblenden und Wiederherstellen erfordert keine PIN.</item>
+        <item quantity="other">%1$d Kategorien sind für diese Playlist derzeit ausgeblendet. Das Ausblenden und Wiederherstellen erfordert keine PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Gesperrt</string>
     <string name="settings_category_status_unlocked">Entsperrt</string>
     <string name="settings_category_status_auto_locked">Automatisch gesperrt</string>
@@ -580,7 +589,10 @@
     <string name="settings_recording_space_label">Freier Speicherplatz</string>
     <string name="settings_recording_pattern_title">Dateinamensmuster</string>
     <string name="settings_recording_retention_title">Aufbewahrungsrichtlinie</string>
-    <string name="settings_recording_retention_days">%1$d Tage</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Bis zum Löschen behalten</string>
     <string name="settings_recording_concurrency_title">Max. gleichzeitige Aufnahmen</string>
     <string name="settings_recording_padding_before">Früher starten</string>
@@ -616,7 +628,6 @@
     <string name="settings_recording_output_label">Ausgabe</string>
     <string name="settings_recording_failure_label">Fehler</string>
     <string name="settings_recording_retry_count_label">Wiederholungen</string>
-    <string name="settings_recording_item_count">%1$d Elemente</string>
     <string name="settings_recording_empty_title">Keine aktiven Aufnahmen</string>
     <string name="settings_recording_empty_subtitle">Starten Sie eine manuelle Aufnahme aus der Live-Wiedergabe oder planen Sie eine im Player.</string>
     <string name="settings_recording_pattern_hint">Verwende Platzhalter wie ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -806,9 +817,15 @@
     <string name="settings_opensubtitles_sign_out">Abmelden</string>
     <string name="settings_opensubtitles_sign_out_title">Von OpenSubtitles abmelden?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Gespeicherte OpenSubtitles-Zugangsdaten werden von diesem Gerät entfernt.</string>
-    <string name="settings_opensubtitles_remaining">Heute noch %1$d Downloads</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Heute noch %1$d Download</item>
+        <item quantity="other">Heute noch %1$d Downloads</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Heute noch 1 Download</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d Downloads pro Tag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d Download pro Tag</item>
+        <item quantity="other">%1$d Downloads pro Tag</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Das Tageskontingent wird von OpenSubtitles verwaltet.</string>
     <string name="settings_opensubtitles_signing_out">Abmeldung läuft…</string>
     <string name="settings_auto_sync_title">Automatische Synchronisierung</string>
@@ -940,7 +957,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Tarif: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Verbleibende Anfragen: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Verbleibende Anfragen: %1$d</item>
+        <item quantity="other">Verbleibende Anfragen: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium-API-Schlüssel</string>
     <string name="settings_sports_provider_secret">API-Schlüssel, Token oder Passwort</string>
     <string name="settings_sports_provider_keep_credentials">Leer lassen, um die gespeicherten Zugangsdaten beizubehalten.</string>
@@ -1024,7 +1044,10 @@
     <string name="webhook_realtime">Echtzeit (30-Sekunden-Ablauf)</string>
     <string name="webhook_history">Verlauf (24-Stunden-Wiederholungsfenster)</string>
     <string name="webhook_interval">Fortschrittsintervall</string>
-    <string name="webhook_seconds">%1$d Sekunden</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d Sekunde</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
     <string name="webhook_threshold">Schwellenwert für beobachtete Position</string>
     <string name="webhook_movies">Filme</string>
     <string name="webhook_episodes">Episoden</string>

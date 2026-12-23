@@ -69,7 +69,10 @@
   <string name="continue_watching_time_left_hm">%1$d t %2$d min igjen</string>
   <string name="continue_watching_time_left_m">%1$d min igjen</string>
   <string name="continue_watching_title">Fortsett å se</string>
-  <string name="dashboard_channels_format">%1$d kanaler</string>
+  <plurals name="dashboard_channels_format">
+      <item quantity="one">%1$d kanal</item>
+      <item quantity="other">%1$d kanaler</item>
+  </plurals>
   <string name="dashboard_continue_watching">Fortsett å se</string>
   <string name="dashboard_continue_watching_movies">Fortsett å se filmer</string>
   <string name="dashboard_continue_watching_series">Fortsett å se serier</string>
@@ -86,7 +89,10 @@
   <string name="dashboard_open_live_tv">Åpne Live TV</string>
   <string name="dashboard_open_movies">Åpne filmer</string>
   <string name="dashboard_open_series">Åpen serie</string>
-  <string name="dashboard_pinned_channels_format">Festede · %1$d kanaler</string>
+  <plurals name="dashboard_pinned_channels_format">
+      <item quantity="one">Festede · %1$d kanal</item>
+      <item quantity="other">Festede · %1$d kanaler</item>
+  </plurals>
   <string name="dashboard_provider_connections">Tilkoblinger</string>
   <string name="dashboard_provider_expires_at">Utløper %1$s</string>
   <string name="dashboard_provider_health_title">Leverandørstatus</string>
@@ -206,7 +212,11 @@
   <string name="favorites_move_down">Flytt senere</string>
   <string name="favorites_move_up">Opp eller venstre: flytte tidligere</string>
   <string name="favorites_no_favorites">Det lagrede biblioteket er tomt</string>
-  <string name="favorites_overview_subtitle">%1$d lagrede elementer på tvers av %2$d egendefinerte grupper.</string>
+  <plurals name="favorites_overview_groups">
+      <item quantity="one">på tvers av %1$d egendefinert gruppe.</item>
+      <item quantity="other">på tvers av %1$d egendefinerte grupper.</item>
+  </plurals>
+  <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">Oversikt over lagret bibliotek</string>
   <string name="favorites_pinned_home">Festet %1$s til Hjem.</string>
   <string name="favorites_recent_live_subtitle">Hopp tilbake til nylig sett direktesendte kanaler med ett klikk.</string>
@@ -216,7 +226,6 @@
   <string name="favorites_removed_home_priority">Fjernet %1$s fra hjemmeprioritet.</string>
   <string name="favorites_reorder_mode">Ombestillingsmodus</string>
   <string name="favorites_reordering">Ombestilling</string>
-  <string name="favorites_saved_items_format">%1$d lagrede elementer</string>
   <string name="favorites_sort_default">Manuell</string>
   <string name="favorites_sort_default_hint">Bruk din lagrede og gruppebestilling</string>
   <string name="favorites_sort_recent">Nylig</string>
@@ -247,7 +256,10 @@
   <string name="library_browse_all">Bla gjennom alle</string>
   <string name="library_filter_empty">Ingen varer samsvarer med dette filteret.</string>
   <string name="library_filter_title">Filterbibliotek</string>
-  <string name="library_full_browse_subtitle">%1$d tilgjengelige titler</string>
+  <plurals name="library_full_browse_subtitle">
+      <item quantity="one">%1$d tilgjengelig tittel</item>
+      <item quantity="other">%1$d tilgjengelige titler</item>
+  </plurals>
   <string name="library_full_browse_title_movies">Bla gjennom hele filmbiblioteket</string>
   <string name="library_full_browse_title_series">Bla gjennom hele seriens bibliotek</string>
   <string name="library_full_browse_category_movies">Alle filmer</string>
@@ -258,7 +270,10 @@
   <string name="library_lens_fresh_series">Nylig oppdatert</string>
   <string name="library_lens_top_rated">Topp karakter</string>
   <string name="library_load_more">Last inn mer (%1$d/%2$d)</string>
-  <string name="library_saved_active_summary">%1$d elementer i denne lagrede visningen</string>
+  <plurals name="library_saved_active_summary">
+      <item quantity="one">%1$d element i denne lagrede visningen</item>
+      <item quantity="other">%1$d elementer i denne lagrede visningen</item>
+  </plurals>
   <string name="library_saved_active_title">Lagret gruppe</string>
   <string name="library_saved_manage_action">Administrer</string>
   <string name="library_saved_manage_hint">Hold en lagret gruppe for alternativer</string>
@@ -307,8 +322,10 @@
   <string name="player_resume">Fortsett</string>
   <string name="saved_group_delete_empty">Slett tom gruppe</string>
   <string name="saved_group_demote_home">Fjern fra hjemmet</string>
-  <string name="saved_group_manage_count">%1$d varer</string>
-  <string name="saved_group_manage_promoted">Festet til Hjem • %1$d elementer</string>
+  <plurals name="saved_group_manage_promoted">
+      <item quantity="one">Festet til Hjem • %1$d element</item>
+      <item quantity="other">Festet til Hjem • %1$d elementer</item>
+  </plurals>
   <string name="saved_group_manage_subtitle">Åpne en gruppe eller hold den inne for å slå sammen, slette, omorganisere og bruke Hjem-prioritet.</string>
   <string name="saved_group_manage_title">Administrer egendefinerte grupper</string>
   <string name="saved_group_merge">Slå sammen til en annen gruppe</string>
@@ -410,7 +427,6 @@
   <string name="vod_classic_continue_watching">Fortsett å se</string>
   <string name="vod_classic_empty_category">Ingen titler funnet i denne delen.</string>
   <string name="vod_classic_recently_added">Nylig lagt til</string>
-  <string name="vod_classic_results_count">%1$d elementer</string>
   <string name="vod_external_ratings_heading">Vurderinger</string>
   <string name="vod_rating_imdb">IMDb</string>
   <string name="vod_rating_metacritic">Metacritic</string>

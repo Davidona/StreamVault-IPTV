@@ -26,7 +26,9 @@
     <string name="trakt_custom_lists_failed">無法載入或更新此 Trakt 清單。再試一次。</string>
     <string name="trakt_custom_lists_incognito">當隱身模式開啟時，Trakt 清單不可用。</string>
     <string name="trakt_custom_lists_too_large">此列表太大，無法在 StreamVault 中完全載入。</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d 項目</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="other">%1$s · %2$d 項目</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s 在此清單中。</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s 不在此列表中。</string>
     <string name="trakt_custom_list_add_item">新增至清單</string>

@@ -407,9 +407,13 @@
     <string name="settings_backup_section_multiview">분할 화면 프리셋</string>
     <string name="settings_backup_section_recordings">녹화 일정</string>
     <string name="settings_backup_section_stremio_addons">Stremio 애드온</string>
-    <string name="settings_backup_conflict_count">충돌 %1$d개</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">충돌 %1$d개</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">충돌 없음</string>
-    <string name="settings_backup_item_count">항목 %1$d개</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">항목 %1$d개</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">카테고리 제어</string>
     <string name="settings_provider_category_controls_subtitle">현재 재생목록의 카테고리를 한곳에서 잠그고, 잠금 해제하고, 숨기고, 복원하세요.</string>
     <string name="settings_provider_category_controls_search">카테고리 검색...</string>
@@ -430,7 +434,9 @@
     <string name="settings_category_protection_save_idle">잠금 저장</string>
     <string name="settings_category_protection_reset">초기화</string>
     <string name="settings_category_visibility_summary_title">표시 변경은 즉시 적용됩니다</string>
-    <string name="settings_category_visibility_summary_body">현재 이 재생목록에서 %1$d개 카테고리가 숨겨져 있습니다. 숨기기와 복원에는 PIN이 필요하지 않습니다.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">현재 이 재생목록에서 %1$d개 카테고리가 숨겨져 있습니다. 숨기기와 복원에는 PIN이 필요하지 않습니다.</item>
+    </plurals>
     <string name="settings_category_status_locked">잠김</string>
     <string name="settings_category_status_unlocked">잠금 해제</string>
     <string name="settings_category_status_auto_locked">자동 잠김</string>
@@ -580,7 +586,9 @@
     <string name="settings_recording_space_label">남은 공간</string>
     <string name="settings_recording_pattern_title">파일명 패턴</string>
     <string name="settings_recording_retention_title">보관 정책</string>
-    <string name="settings_recording_retention_days">%1$d일</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">삭제할 때까지 유지</string>
     <string name="settings_recording_concurrency_title">최대 동시 녹화</string>
     <string name="settings_recording_padding_before">일찍 시작</string>
@@ -616,7 +624,6 @@
     <string name="settings_recording_output_label">출력</string>
     <string name="settings_recording_failure_label">실패</string>
     <string name="settings_recording_retry_count_label">재시도</string>
-    <string name="settings_recording_item_count">%1$d 개</string>
     <string name="settings_recording_empty_title">활성 녹화 없음</string>
     <string name="settings_recording_empty_subtitle">라이브 재생 중 수동 녹화를 시작하거나 플레이어에서 예약하세요.</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm 같은 토큰을 사용하세요</string>
@@ -774,9 +781,13 @@
     <string name="settings_opensubtitles_sign_out">로그아웃</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles에서 로그아웃하시겠습니까?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">저장된 OpenSubtitles 자격 증명이 이 기기에서 제거됩니다.</string>
-    <string name="settings_opensubtitles_remaining">오늘 남은 다운로드 %1$d회</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">오늘 남은 다운로드 %1$d회</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">오늘 남은 다운로드 1회</string>
-    <string name="settings_opensubtitles_daily_allowance">하루 다운로드 %1$d회</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">하루 다운로드 %1$d회</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">일일 허용량은 OpenSubtitles에서 관리합니다.</string>
     <string name="settings_opensubtitles_signing_out">로그아웃 중…</string>
     <string name="settings_recording_smb_title">SMB 녹화 폴더</string>
@@ -940,7 +951,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">요금제: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">남은 요청 수: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">남은 요청 수: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">프리미엄 API 키</string>
     <string name="settings_sports_provider_secret">API 키, 토큰 또는 비밀번호</string>
     <string name="settings_sports_provider_keep_credentials">저장된 자격 증명을 유지하려면 비워 두세요.</string>
@@ -1024,7 +1037,9 @@
     <string name="webhook_realtime">실시간(30초 만료)</string>
     <string name="webhook_history">기록(24시간 재시도 기간)</string>
     <string name="webhook_interval">진행 간격</string>
-    <string name="webhook_seconds">%1$d 초</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 초</item>
+    </plurals>
     <string name="webhook_threshold">관심 게재순위 기준점</string>
     <string name="webhook_movies">영화</string>
     <string name="webhook_episodes">에피소드</string>

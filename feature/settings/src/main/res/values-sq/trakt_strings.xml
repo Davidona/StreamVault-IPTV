@@ -59,7 +59,10 @@
     <string name="trakt_custom_lists_private_note">Listat e reja janë private në Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Rifresko për të ngarkuar listat tuaja.</string>
     <string name="trakt_custom_lists_no_items">Kjo listë nuk ka asnjë artikull të mbështetur filmi, shfaqjeje, sezoni ose episodi.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · artikuj %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · artikull %2$d · %3$s</item>
+        <item quantity="other">%1$s · artikuj %2$d · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Po ngarkohet informacioni i listës…</string>
     <string name="trakt_custom_lists_empty">Nuk keni ende lista të personalizuara. Krijo një më lart.</string>
     <string name="trakt_custom_lists_connect_first">Lidhni Trakt te \"Cilësimet\" për të përdorur listat tuaja.</string>

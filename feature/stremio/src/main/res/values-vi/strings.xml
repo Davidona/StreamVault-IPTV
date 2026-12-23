@@ -81,7 +81,9 @@
     <string name="stremio_item_season_number">Mùa %1$d</string>
     <string name="stremio_item_change_episode">Đổi tập</string>
     <string name="stremio_item_sources_loading">Đang kiểm tra nguồn phát…</string>
-    <string name="stremio_item_sources_remaining">Đang kiểm tra nguồn phát · còn %1$d nhà cung cấp</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">Đang kiểm tra nguồn phát · còn %1$d nhà cung cấp</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Không có tiện ích nào được bật hỗ trợ luồng phát cho ID nội dung này.</string>
     <string name="stremio_item_no_streams">Không tìm thấy luồng phát nào.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
