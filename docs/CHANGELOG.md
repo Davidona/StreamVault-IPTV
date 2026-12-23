@@ -445,6 +445,7 @@ All notable product changes are recorded in this document.
 - On Stalker portals, opening a screen no longer waits behind background loading that had already asked for the same page.
 - The warning that indexing only partly completed is now shown in your language.
 - A series that the provider replaced with another one under the same number no longer shows the old description and cast.
+- Exporting a backup no longer fails when an old guide match or guide assignment points at a guide source that was deleted.
 
 ## [1.3.0]
 

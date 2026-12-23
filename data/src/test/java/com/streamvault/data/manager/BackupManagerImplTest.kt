@@ -6393,6 +6393,62 @@ class BackupManagerImplTest {
         assertThat(first.values.any { it.contains("\"catalogHours\":48") }).isTrue()
     }
 
+    @Test
+    fun `export leaves out guide assignments and pins whose source is gone`() = runBlocking {
+        val provider = Provider(
+            id = 2L,
+            name = "Source",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user"
+        )
+        val sources: EpgSourceDao = mock()
+        whenever(sources.getById(1L)).thenReturn(
+            EpgSourceEntity(id = 1L, name = "Guide", url = "https://example.com/guide.xml")
+        )
+        val assignments: com.streamvault.data.local.dao.ProviderEpgSourceDao = mock()
+        whenever(assignments.getForProviderSync(provider.id)).thenReturn(
+            listOf(1L, 9L).map { sourceId ->
+                com.streamvault.data.local.entity.ProviderEpgSourceEntity(
+                    providerId = provider.id,
+                    epgSourceId = sourceId
+                )
+            }
+        )
+        val mappings: com.streamvault.data.local.dao.ChannelEpgMappingDao = mock()
+        whenever(mappings.getForProvider(provider.id)).thenReturn(
+            listOf(40L to 1L, 41L to 9L).map { (channelId, sourceId) ->
+                com.streamvault.data.local.entity.ChannelEpgMappingEntity(
+                    providerChannelId = channelId,
+                    providerId = provider.id,
+                    sourceType = "EXTERNAL",
+                    epgSourceId = sourceId,
+                    xmltvChannelId = "news",
+                    isManualOverride = true
+                )
+            }
+        )
+        val channelDao: ChannelDao = mock()
+        whenever(channelDao.getById(40L)).thenReturn(
+            ChannelEntity(id = 40L, streamId = 400L, name = "World News", providerId = provider.id)
+        )
+        val manager = backupManagerForValidation(
+            context = mock(),
+            channelDao = channelDao,
+            epgSourceDao = sources,
+            providerEpgSourceDao = assignments,
+            channelEpgMappingDao = mappings
+        )
+        var channelsMissing = 0
+
+        val exportedAssignments = manager.buildProviderEpgAssignmentBackups(listOf(provider))!!
+        val exportedPins = manager.buildManualEpgMappingBackups(listOf(provider)) { channelsMissing++ }!!
+
+        assertThat(exportedAssignments.map { it.sourceUrl }).containsExactly("https://example.com/guide.xml")
+        assertThat(exportedPins.map { it.channel.name }).containsExactly("World News")
+        assertThat(channelsMissing).isEqualTo(0)
+    }
+
     private fun stubGuidePreferenceExport(
         preferencesRepository: PreferencesRepository,
         guideCategoryId: Long
@@ -6425,6 +6481,8 @@ class BackupManagerImplTest {
         virtualGroupDao: VirtualGroupDao = mock(),
         credentialCrypto: CredentialCrypto = mock(),
         epgSourceDao: EpgSourceDao? = null,
+        providerEpgSourceDao: com.streamvault.data.local.dao.ProviderEpgSourceDao? = null,
+        channelEpgMappingDao: com.streamvault.data.local.dao.ChannelEpgMappingDao? = null,
         combinedM3uProfileMemberDao: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao? = null,
         combinedM3uProfileDao: com.streamvault.data.local.dao.CombinedM3uProfileDao? = null,
         recordingManager: RecordingManager = mock(),
@@ -6479,6 +6537,8 @@ class BackupManagerImplTest {
             seriesDao = mock(),
             categoryDao = categoryDao,
             epgSourceDao = epgSourceDao,
+            providerEpgSourceDao = providerEpgSourceDao,
+            channelEpgMappingDao = channelEpgMappingDao,
             combinedM3uProfileDao = combinedM3uProfileDao,
             combinedM3uProfileMemberDao = combinedM3uProfileMemberDao,
             liveChannelOrderRepository = liveChannelOrderRepository,

@@ -438,6 +438,65 @@ class BackupManagerImpl @Inject constructor(
     // kotlinx Mutex is not reentrant: only the public entry points below may take it.
     private val backupOperationMutex = Mutex()
 
+    // A guide source can be gone while rows still point at it (older versions left them behind).
+    // There is nothing to restore for those, so they are left out instead of failing the export.
+    internal suspend fun buildProviderEpgAssignmentBackups(
+        providers: List<Provider>
+    ): List<ProviderEpgAssignmentBackup>? {
+        val assignmentDao = providerEpgSourceDao ?: return null
+        val sourceDao = epgSourceDao ?: return null
+        return providers.flatMap { provider ->
+            assignmentDao.getForProviderSync(provider.id).mapNotNull { assignment ->
+                sourceDao.getById(assignment.epgSourceId)?.let { source ->
+                    ProviderEpgAssignmentBackup(
+                        provider = provider.toBackupProviderReference(),
+                        sourceUrl = source.url,
+                        priority = assignment.priority,
+                        enabled = assignment.enabled
+                    )
+                }
+            }
+        }
+    }
+
+    internal suspend fun buildManualEpgMappingBackups(
+        providers: List<Provider>,
+        onChannelMissing: () -> Unit
+    ): List<ManualEpgMappingBackup>? {
+        val mappingDao = channelEpgMappingDao ?: return null
+        val sourceDao = epgSourceDao ?: return null
+        return providers.flatMap { provider ->
+            mappingDao.getForProvider(provider.id)
+                .mapNotNull { it.storedPin() }
+                .mapNotNull { mapping ->
+                    val sourceUrl = mapping.epgSourceId?.let { sourceId ->
+                        sourceDao.getById(sourceId)?.url ?: return@mapNotNull null
+                    }
+                    val channel = channelDao.getById(mapping.providerChannelId)
+                        ?.takeIf { it.providerId == provider.id }
+                    if (channel == null) {
+                        onChannelMissing()
+                        return@mapNotNull null
+                    }
+                    ManualEpgMappingBackup(
+                        channel = PortableChannelReference(
+                            provider = provider.toBackupProviderReference(),
+                            streamId = channel.streamId,
+                            name = channel.name,
+                            streamUrl = channel.streamUrl,
+                            remoteCategoryId = channel.categoryId
+                        ),
+                        sourceUrl = sourceUrl,
+                        xmltvChannelId = mapping.xmltvChannelId,
+                        sourceType = mapping.sourceType,
+                        matchType = mapping.matchType,
+                        confidence = mapping.confidence,
+                        source = mapping.source
+                    )
+                }
+        }
+    }
+
     override suspend fun exportConfig(uriString: String, plan: BackupExportPlan): Result<Unit> =
         runDetachedFromCaller { backupOperationMutex.withLock { exportConfigLocked(uriString, plan) } }
 
@@ -626,63 +685,9 @@ class BackupManagerImpl @Inject constructor(
                         )
                     }
             }
-            val providerEpgAssignments = if (plan.exportProviders && providerEpgSourceDao != null && epgSourceDao != null) {
-                providers.flatMap { provider ->
-                    providerEpgSourceDao.getForProviderSync(provider.id).map { assignment ->
-                        val source = epgSourceDao.getById(assignment.epgSourceId)
-                            ?: return@withContext Result.error(
-                                "Cannot export EPG Provider Assignments: '${provider.name}' references missing source ${assignment.epgSourceId}"
-                            )
-                        ProviderEpgAssignmentBackup(
-                            provider = provider.toBackupProviderReference(),
-                            sourceUrl = source.url,
-                            priority = assignment.priority,
-                            enabled = assignment.enabled
-                        )
-                    }
-                }
-            } else {
-                null
-            }
-            val manualEpgMappings = if (plan.exportSavedLibrary && channelEpgMappingDao != null && epgSourceDao != null) {
-                providers.flatMap { provider ->
-                    channelEpgMappingDao.getForProvider(provider.id)
-                        // A pin set aside for a source that no longer exists cannot be exported.
-                        .mapNotNull { row ->
-                            row.storedPin()?.takeIf { pin ->
-                                row.isManualOverride || pin.epgSourceId?.let { epgSourceDao.getById(it) } != null
-                            }
-                        }
-                        .mapNotNull { mapping ->
-                            val channel = channelDao.getById(mapping.providerChannelId)
-                                ?.takeIf { it.providerId == provider.id }
-                            if (channel == null) {
-                                countSkipped("manual EPG mappings", 1)
-                                return@mapNotNull null
-                            }
-                            val sourceUrl = mapping.epgSourceId?.let { sourceId ->
-                                epgSourceDao.getById(sourceId)?.url
-                                    ?: return@withContext Result.error(
-                                        "Cannot export Manual EPG Mappings: source $sourceId is missing for channel '${channel.name}'"
-                                    )
-                            }
-                            ManualEpgMappingBackup(
-                                channel = PortableChannelReference(
-                                    provider = provider.toBackupProviderReference(),
-                                    streamId = channel.streamId,
-                                    name = channel.name,
-                                    streamUrl = channel.streamUrl,
-                                    remoteCategoryId = channel.categoryId
-                                ),
-                                sourceUrl = sourceUrl,
-                                xmltvChannelId = mapping.xmltvChannelId,
-                                sourceType = mapping.sourceType,
-                                matchType = mapping.matchType,
-                                confidence = mapping.confidence,
-                                source = mapping.source
-                            )
-                        }
-                }
+            val providerEpgAssignments = if (plan.exportProviders) buildProviderEpgAssignmentBackups(providers) else null
+            val manualEpgMappings = if (plan.exportSavedLibrary) {
+                buildManualEpgMappingBackups(providers) { countSkipped("manual EPG mappings", 1) }
             } else {
                 null
             }
