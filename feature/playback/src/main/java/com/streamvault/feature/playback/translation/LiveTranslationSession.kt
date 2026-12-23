@@ -7,6 +7,9 @@ import java.io.ByteArrayOutputStream
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -15,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TARGET_SAMPLE_RATE = 16_000
@@ -33,6 +37,9 @@ private const val MIN_CAPTION_DISPLAY_MS = 2_200L
 private const val MIN_PARTIAL_DISPLAY_MS = 1_500L
 // Clear the caption after this much idle time with no new text (TV-caption feel).
 private const val SUBTITLE_LINGER_MS = 20_000L
+
+/** Outlives every playback session, so that closing a server session is never cancelled with it. */
+private val sessionCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 /** The audio is passed through to the output device, so there is nothing to translate. */
 private class PassthroughAudioException : Exception()
@@ -70,17 +77,26 @@ class LiveTranslationSession(
         }
         pollingJob = scope.launch {
             runCatching {
-                sessionId = client.startSession(
-                    logicalUrl = logicalUrl,
-                    providerId = providerId,
-                    contentId = contentId
-                )
+                // Not cancellable: a session the server has created must get its id back to be closed.
+                val startedSessionId = withContext(NonCancellable) {
+                    client.startSession(
+                        logicalUrl = logicalUrl,
+                        providerId = providerId,
+                        contentId = contentId
+                    )
+                }
+                if (!isActive) {
+                    closeRemoteSession(startedSessionId)
+                    return@launch
+                }
+                sessionId = startedSessionId
                 coroutineScope {
                     launch { displayLoop() }
                     audioUploadLoop()
                 }
             }.onFailure {
-                if (it is CancellationException) {
+                // A failure that arrives after stop() is not the viewer's concern.
+                if (it is CancellationException || !isActive) {
                     clearCues()
                     return@onFailure
                 }
@@ -99,10 +115,12 @@ class LiveTranslationSession(
         val currentSessionId = sessionId
         sessionId = null
         clearCues()
-        if (currentSessionId != null) {
-            scope.launch {
-                client.stopSession(currentSessionId)
-            }
+        if (currentSessionId != null) closeRemoteSession(currentSessionId)
+    }
+
+    private fun closeRemoteSession(id: String) {
+        sessionCleanupScope.launch {
+            client.stopSession(id)
         }
     }
 

@@ -318,6 +318,7 @@ All notable product changes are recorded in this document.
 - "Open in external player" now closes the stream in StreamVault first, so providers that allow one connection no longer refuse the other app.
 - Channels, movies and episodes opened in an external player now appear in your watch history and recent channels.
 - If switching a channel's quality or format fails, you now get a message, the screen keeps showing what is playing, and the broken version is not saved as your choice.
+- Switching channels with live translation on no longer leaves sessions open on the translation service.
 
 ## [1.3.0]
 
