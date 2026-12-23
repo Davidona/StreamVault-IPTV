@@ -686,6 +686,44 @@ class RecordingCaptureEngineTest {
         assertThat(upstreamRequests.get()).isEqualTo(0)
     }
 
+    @Test
+    fun sharedRecordingFailsWhenThePlayerShowsAVariantWithoutItsSound() = runTest {
+        val url = "https://fixture.invalid/live/index.m3u8"
+        val identity = LivePlaybackIdentity(1, 2)
+        val source = ResolvedRecordingSource(url, RecordingSourceType.HLS, livePlaybackIdentity = identity)
+        val fingerprint = livePlaybackRequestFingerprint(url, effectiveHttpRequestProperties(source.headers, source.userAgent))
+        val tap = LivePlaybackByteTap()
+        fun publish(name: String, body: String) {
+            val resourceUrl = java.net.URI(url).resolve(name).toString()
+            tap.beginHlsResource(identity, fingerprint, resourceUrl, resourceUrl, true).use { publisher ->
+                val bytes = body.toByteArray()
+                publisher.publish(bytes, 0, bytes.size)
+                publisher.complete()
+            }
+        }
+        publish(
+            "index.m3u8",
+            "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"English\",URI=\"audio.m3u8\"\n" +
+                "#EXT-X-STREAM-INF:BANDWIDTH=4000000,RESOLUTION=1920x1080,AUDIO=\"aud\"\nvideo.m3u8\n" +
+                "#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=640x360\nmuxed.m3u8\n"
+        )
+        publish("video.m3u8", "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nv.ts\n")
+        val client = scriptedClient { throw IOException("A shared recording opens no connection") }
+        val engine = HlsLiveCaptureEngine(RecordingHttpClientFactory { client }, tap).apply {
+            clock = { testScheduler.currentTime }
+            playerGoneAfterMs = 0L
+        }
+
+        val failure = runCatching {
+            engine.capture(
+                source, RecordingOutputTarget.FileTarget(tempFolder.newFile("silent.ts")),
+                mock<ContentResolver>(), 60_000, {}
+            )
+        }.exceptionOrNull()
+
+        assertThat(failure).hasMessageThat().isEqualTo(RecordingFailureReasonCodes.SEPARATE_AUDIO)
+    }
+
     private suspend fun kotlinx.coroutines.test.TestScope.sharedStartupScenario(
         waitForMiddle: Boolean,
         encrypted: Boolean = false

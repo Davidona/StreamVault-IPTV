@@ -576,6 +576,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                 var activeVariantUrls = emptyList<String>()
                 // What tells each variant of the last master playlist apart when its link changes.
                 var variantSignatures = emptyMap<String, String>()
+                var unrecordableVariantUrls = emptySet<String>()
+                var onlyUnrecordableSinceMs: Long? = null
                 // A numbered segment is remembered twice: by its address and by its number alone.
                 val maxSeenSegments = 20_000
                 val seenSegments = object : LinkedHashSet<String>() {
@@ -668,6 +670,22 @@ class HlsLiveCaptureEngine @Inject constructor(
                     }
                     val sharedPlaylist = activeCapture?.resource(currentPlaylistUrl)
                     if (activeCapture != null && sharedPlaylist == null) {
+                        // The player shows a variant that cannot be recorded and never loads another,
+                        // so nothing would arrive. It gets a moment to switch first.
+                        if (bytesWritten == 0L && activeVariantUrls.isNotEmpty() &&
+                            activeCapture.newestResource(unrecordableVariantUrls) != null &&
+                            activeCapture.newestResource(activeVariantUrls) == null
+                        ) {
+                            val since = onlyUnrecordableSinceMs ?: clock().also { onlyUnrecordableSinceMs = it }
+                            if (clock() - since >= playerGoneAfterMs) {
+                                throw UnsupportedRecordingException(
+                                    RecordingFailureReasonCodes.SEPARATE_AUDIO,
+                                    RecordingFailureCategory.FORMAT_UNSUPPORTED
+                                )
+                            }
+                        } else {
+                            onlyUnrecordableSinceMs = null
+                        }
                         delay(HLS_SHARED_POLL_INTERVAL_MS)
                         continue
                     }
@@ -704,6 +722,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                         is ParsedHlsPlaylist.Master -> {
                             activeVariantUrls = playlist.variantUrls
                             variantSignatures = playlist.variantSignatures
+                            unrecordableVariantUrls = playlist.unrecordableVariantUrls
                             currentPlaylistUrl = activeCapture
                                 ?.newestResource(playlist.variantUrls)
                                 ?.url
@@ -1154,7 +1173,8 @@ class HlsLiveCaptureEngine @Inject constructor(
             return ParsedHlsPlaylist.Master(
                 bestVariantUrl = bestVariantUrl,
                 variantUrls = recordable.map { it.url },
-                variantSignatures = recordable.associate { it.url to "${it.bandwidth}x${it.height}" }
+                variantSignatures = recordable.associate { it.url to "${it.bandwidth}x${it.height}" },
+                unrecordableVariantUrls = variants.map { it.url }.toSet() - recordable.map { it.url }.toSet()
             )
         }
 
@@ -1308,7 +1328,9 @@ private sealed interface ParsedHlsPlaylist {
     data class Master(
         val bestVariantUrl: String,
         val variantUrls: List<String>,
-        val variantSignatures: Map<String, String>
+        val variantSignatures: Map<String, String>,
+        /** Variants without their own sound. */
+        val unrecordableVariantUrls: Set<String>
     ) : ParsedHlsPlaylist
     data class Media(
         val targetDurationSeconds: Int,
