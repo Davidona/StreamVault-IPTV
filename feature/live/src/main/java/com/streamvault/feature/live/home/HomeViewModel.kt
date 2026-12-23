@@ -97,10 +97,12 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import android.app.Application
 import javax.inject.Provider as InjectProvider
@@ -935,6 +937,9 @@ class HomeViewModel @Inject constructor(
                     val searchedCategory = profileId?.let { combinedCategoriesById[category.id] }
                         ?.takeIf { category.id != ChannelRepository.ALL_CHANNELS_ID && !category.isVirtual }
                     if (profileId != null && searchedCategory != null) {
+                        val wholeList = keptWhileOpen(this) {
+                            combinedM3uRepository.getCombinedChannels(profileId, searchedCategory)
+                        }
                         queryFlow.flatMapLatest { query ->
                             val trimmedQuery = query.trim()
                             if (trimmedQuery.isBlank()) {
@@ -945,7 +950,7 @@ class HomeViewModel @Inject constructor(
                             } else {
                                 combinedM3uRepository.searchCombinedChannels(profileId, searchedCategory, trimmedQuery)
                                     .map { LoadedChannelList(it) }
-                                    .numberedWithin(combinedM3uRepository.getCombinedChannels(profileId, searchedCategory))
+                                    .numberedWithin(wholeList)
                             }
                         }
                     } else {
@@ -971,6 +976,7 @@ class HomeViewModel @Inject constructor(
                         return@launch
                     }
                     val providerId = provider.id
+                    val wholeList = keptWhileOpen(this) { channelRepository.getChannelsByCategory(providerId, category.id) }
                     channelOrdering.observeSettings(liveChannelOrderScope(provider, category), providerId)
                         .flatMapLatest { snapshot ->
                         if (snapshot.effectiveMode != LiveChannelOrderMode.PROVIDER) {
@@ -1030,7 +1036,7 @@ class HomeViewModel @Inject constructor(
                                                     pageLimit = limit
                                                 )
                                             }
-                                            .numberedWithin(channelRepository.getChannelsByCategory(providerId, category.id))
+                                            .numberedWithin(wholeList)
                                     }
                                 }
                             }
@@ -1049,18 +1055,21 @@ class HomeViewModel @Inject constructor(
                     val byProvider = selectedCombinedSourceProviderId?.let { selectedProviderId ->
                         channels.filter { it.providerId == selectedProviderId }
                     } ?: channels
-                    val numbered = when (numberingMode) {
-                        ChannelNumberingMode.GROUP -> loaded.numberingList?.let { wholeList ->
-                            byProvider.numberedAsIn(
-                                selectedCombinedSourceProviderId?.let { selectedProviderId ->
-                                    wholeList.filter { it.providerId == selectedProviderId }
-                                } ?: wholeList
-                            )
-                        } ?: byProvider.mapIndexed { index, channel ->
-                            channel.copy(number = index + 1)
+                    // Numbering a very large category is too much work for the main thread.
+                    val numbered = withContext(computeDispatcher) {
+                        when (numberingMode) {
+                            ChannelNumberingMode.GROUP -> loaded.numberingList?.let { wholeList ->
+                                byProvider.numberedAsIn(
+                                    selectedCombinedSourceProviderId?.let { selectedProviderId ->
+                                        wholeList.filter { it.providerId == selectedProviderId }
+                                    } ?: wholeList
+                                )
+                            } ?: byProvider.mapIndexed { index, channel ->
+                                channel.copy(number = index + 1)
+                            }
+                            ChannelNumberingMode.PROVIDER -> byProvider
+                            ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(numberVisible = false) }
                         }
-                        ChannelNumberingMode.PROVIDER -> byProvider
-                        ChannelNumberingMode.HIDDEN -> byProvider.map { it.copy(numberVisible = false) }
                     }
                     val isAggregatedSurface = category.id == ChannelRepository.ALL_CHANNELS_ID ||
                         category.id == VirtualCategoryIds.RECENT
@@ -1139,6 +1148,14 @@ class HomeViewModel @Inject constructor(
             }
         }.flowOn(computeDispatcher)
 
+    /** The whole category, loaded by the first search that needs it and then kept until [scope] ends. */
+    private fun keptWhileOpen(scope: CoroutineScope, load: () -> Flow<List<Channel>>): Flow<List<Channel>> =
+        flow { emitAll(load()) }
+            .onStart { emit(emptyList()) }
+            .catch { emit(emptyList()) }
+            .flowOn(computeDispatcher)
+            .shareIn(scope, SharingStarted.Lazily, replay = 1)
+
     /**
      * For a database search in Group numbering: the player counts through the whole category, so the results need
      * it to get their numbers. They are shown at once, without numbers until [wholeList] has loaded.
@@ -1149,7 +1166,7 @@ class HomeViewModel @Inject constructor(
             if (mode != ChannelNumberingMode.GROUP) {
                 results
             } else {
-                combine(results, wholeList.onStart { emit(emptyList()) }) { loaded, whole ->
+                combine(results, wholeList) { loaded, whole ->
                     loaded.copy(numberingList = whole)
                 }
             }

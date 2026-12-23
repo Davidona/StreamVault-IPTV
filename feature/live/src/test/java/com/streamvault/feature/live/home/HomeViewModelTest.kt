@@ -828,6 +828,24 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(17)
     }
 
+    @Test fun `further searches do not load the whole category again for its numbers`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), any(), any()))
+            .thenReturn(flowOf(ChannelPage(listOf(channels[16]), 1)))
+        clearInvocations(channelRepository)
+
+        viewModel.updateChannelSearchQuery("Channel 1")
+        advanceUntilIdle()
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(17)
+        verify(channelRepository, times(1)).getChannelsByCategory(71L, category.id)
+    }
+
     @Test fun `a custom order search keeps the group numbers the player uses`() = runTest {
         whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
