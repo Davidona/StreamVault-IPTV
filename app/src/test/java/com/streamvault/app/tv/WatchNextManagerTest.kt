@@ -271,6 +271,58 @@ class WatchNextManagerTest {
         assertThat(manager.loadWatchNextHistory(5L)).isEmpty()
     }
 
+    @Test
+    fun `a card the viewer removed is deleted and returns only after newer playback`() = runTest {
+        val real = org.robolectric.RuntimeEnvironment.getApplication()
+        val context = mock<Context>()
+        val resolver = mock<ContentResolver>()
+        val packageManager = mock<PackageManager>()
+        val cursor = mock<Cursor>()
+        var rowsRead = 0
+        var rowExists = true
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(context.packageManager).thenReturn(packageManager)
+        whenever(context.packageName).thenReturn("com.streamvault.app")
+        whenever(context.getString(R.string.saved_preset_watch_next)).thenReturn("Continue watching")
+        whenever(context.getSharedPreferences(any(), any()))
+            .thenReturn(real.getSharedPreferences("dismissed-test", Context.MODE_PRIVATE))
+        whenever(packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)).thenReturn(true)
+        whenever(resolver.query(any(), any(), anyOrNull(), anyOrNull(), anyOrNull())).thenAnswer {
+            rowsRead = 0
+            cursor
+        }
+        whenever(cursor.getColumnIndexOrThrow(BaseColumns._ID)).thenReturn(0)
+        whenever(cursor.getColumnIndexOrThrow("internal_provider_id")).thenReturn(1)
+        whenever(cursor.getColumnIndex("browsable")).thenReturn(3)
+        whenever(cursor.moveToNext()).thenAnswer { rowExists && rowsRead++ == 0 }
+        whenever(cursor.getString(1)).thenReturn("5:SERIES_EPISODE:10")
+        whenever(cursor.getString(3)).thenReturn("0")
+        whenever(cursor.getLong(0)).thenReturn(101L)
+        val manager = WatchNextManager(
+            context = context,
+            playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
+            providerRepository = activeProvider(5L),
+            stremioHistory = mock(),
+            stremioAddons = mock(),
+            preferences = mock(),
+            parental = com.streamvault.feature.stremio.presentation.NoopStremioCatalogParentalAccess,
+            parentalGate = allowAllGate()
+        )
+
+        manager.updateWatchNextProgress(history(contentId = 10L, providerId = 5L, lastWatchedAt = 2_000L))
+
+        verify(resolver).delete(any(), anyOrNull(), anyOrNull())
+        verify(resolver, never()).update(any(), any(), anyOrNull(), anyOrNull())
+        verify(resolver, never()).insert(any(), any())
+
+        rowExists = false
+        manager.updateWatchNextProgress(
+            history(contentId = 10L, providerId = 5L, lastWatchedAt = System.currentTimeMillis() + 60_000L)
+        )
+
+        verify(resolver).insert(any(), any())
+    }
+
     private fun allowAllGate(): TvSurfaceParentalGate = mock {
         onBlocking { allowsHistory(any()) } doReturn true
     }

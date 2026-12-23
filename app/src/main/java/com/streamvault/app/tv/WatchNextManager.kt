@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
@@ -81,7 +82,7 @@ class WatchNextManager @Inject constructor(
                         parent.accessFor(StremioCatalogRef(StremioMediaType.fromTypeName(h.mediaType), h.parentSeriesId ?: h.exactVideoId, h.title)).let { !it.hidden && !it.locked }
                 }.take(10)
             runSuspendCatching {
-                val existingEntries = loadExistingEntries()
+                val existingEntries = removeDismissedEntries(loadExistingEntries())
                 val targetKeys = historyEntries.mapTo(mutableSetOf(), ::watchNextKey)
                 targetKeys += stremio.map { "stremio:${it.contentKey}" }
 
@@ -91,6 +92,7 @@ class WatchNextManager @Inject constructor(
                     .forEach { entry -> deleteWatchNextEntry(entry.id) }
 
                 stremio.forEach { history ->
+                    if (isDismissed("stremio:${history.contentKey}", history.lastWatchedAt)) return@forEach
                     val addon = addonByOrigin[history.catalogOriginKey] ?: return@forEach
                     val values = buildStremioWatchNextValues(addon.id, history)
                     val existingId = existingEntries["stremio:${history.contentKey}"]?.id
@@ -98,6 +100,7 @@ class WatchNextManager @Inject constructor(
                     else updateWatchNextEntry(existingId, values)
                 }
                 historyEntries.forEach { history ->
+                    if (isDismissed(watchNextKey(history), history.lastWatchedAt)) return@forEach
                     val values = buildWatchNextValues(history)
                     val existingId = existingEntries[watchNextKey(history)]?.id
                     if (existingId == null) {
@@ -126,7 +129,7 @@ class WatchNextManager @Inject constructor(
             if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
             runSuspendCatching {
                 val key = watchNextKey(history)
-                val allEntries = loadExistingEntries()
+                val allEntries = removeDismissedEntries(loadExistingEntries())
                 // Like Continue watching, a series is its latest episode: its other episodes leave.
                 val superseded = history.seriesId?.takeIf { it > 0L }?.let { seriesId ->
                     allEntries.filter { (otherKey, entry) -> otherKey != key && entry.seriesId == seriesId }
@@ -139,6 +142,7 @@ class WatchNextManager @Inject constructor(
                     return@runSuspendCatching
                 }
 
+                if (isDismissed(key, history.lastWatchedAt)) return@runSuspendCatching
                 val values = buildWatchNextValues(history)
                 if (existing != null) {
                     updateWatchNextEntry(existing.id, values)
@@ -187,7 +191,8 @@ class WatchNextManager @Inject constructor(
             BaseColumns._ID,
             COLUMN_INTERNAL_PROVIDER_ID,
             COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS,
-            COLUMN_SERIES_KEY
+            COLUMN_SERIES_KEY,
+            COLUMN_BROWSABLE
         )
         return context.contentResolver.query(
             watchNextProgramsUri,
@@ -200,6 +205,7 @@ class WatchNextManager @Inject constructor(
             val keyIndex = cursor.getColumnIndexOrThrow(COLUMN_INTERNAL_PROVIDER_ID)
             val lastEngagementIndex = cursor.getColumnIndex(COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS)
             val seriesIndex = cursor.getColumnIndex(COLUMN_SERIES_KEY)
+            val browsableIndex = cursor.getColumnIndex(COLUMN_BROWSABLE)
             buildMap {
                 while (cursor.moveToNext()) {
                     put(
@@ -210,13 +216,50 @@ class WatchNextManager @Inject constructor(
                                 .takeIf { it >= 0 }
                                 ?.let(cursor::getLong)
                                 ?: 0L,
-                            seriesId = seriesIndex.takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L
+                            seriesId = seriesIndex.takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L,
+                            dismissed = browsableIndex >= 0 && cursor.getString(browsableIndex) == "0"
                         )
                     )
                 }
             }
         }.orEmpty()
     }
+
+    /**
+     * The launcher marks a card the viewer removed as not browsable, and an app cannot undo that. Such rows are
+     * deleted and remembered, so a new row is inserted only after the title is played again.
+     */
+    private fun removeDismissedEntries(
+        entries: Map<String, ExistingWatchNextEntry>
+    ): Map<String, ExistingWatchNextEntry> {
+        val dismissed = entries.filterValues { it.dismissed }
+        if (dismissed.isEmpty()) return entries
+        dismissedPreferences()?.let { preferences ->
+            val editor = preferences.edit()
+            // Oldest marks go first, so the file cannot grow without limit.
+            preferences.all.entries
+                .sortedByDescending { it.value as? Long ?: 0L }
+                .drop(MAX_DISMISSED_MARKS)
+                .forEach { editor.remove(it.key) }
+            val now = System.currentTimeMillis()
+            dismissed.keys.forEach { editor.putLong(it, now) }
+            editor.apply()
+        }
+        dismissed.values.forEach { deleteWatchNextEntry(it.id) }
+        return entries - dismissed.keys
+    }
+
+    private fun isDismissed(key: String, lastWatchedAt: Long): Boolean {
+        val preferences = dismissedPreferences() ?: return false
+        val dismissedAt = preferences.getLong(key, 0L)
+        if (dismissedAt == 0L) return false
+        if (lastWatchedAt <= dismissedAt) return true
+        preferences.edit().remove(key).apply()
+        return false
+    }
+
+    private fun dismissedPreferences(): SharedPreferences? =
+        context.getSharedPreferences(DISMISSED_PREFERENCES, Context.MODE_PRIVATE)
 
     private fun updateWatchNextEntry(id: Long, values: ContentValues) {
         context.contentResolver.update(
@@ -307,7 +350,8 @@ class WatchNextManager @Inject constructor(
     private data class ExistingWatchNextEntry(
         val id: Long,
         val lastEngagementAtMs: Long,
-        val seriesId: Long
+        val seriesId: Long,
+        val dismissed: Boolean
     )
 
     private companion object {
@@ -328,6 +372,9 @@ class WatchNextManager @Inject constructor(
         const val COLUMN_WATCH_NEXT_TYPE = "watch_next_type"
         // App-private column of the row; holds the local series id of an episode card.
         const val COLUMN_SERIES_KEY = "internal_provider_flag1"
+        const val COLUMN_BROWSABLE = "browsable"
+        const val DISMISSED_PREFERENCES = "watch_next_dismissed"
+        const val MAX_DISMISSED_MARKS = 200
     }
 
     private val watchNextProgramsUri: Uri
