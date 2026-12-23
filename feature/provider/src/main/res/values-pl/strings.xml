@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Importuj z Dysku Google</string>
+    <string name="setup_backup_none_found">Nie znaleziono tu kopii zapasowych. Kopie zapisane przed ponowną instalacją mogą nie być widoczne. Wyszukaj plik, przywróć z Dysku Google lub otwórz plik kopii w StreamVault z menedżera plików.</string>
+    <string name="setup_backup_browse">Przeglądaj pliki</string>
     <string name="setup_phone_pairing_title">Dodaj z telefonu</string>
     <string name="setup_phone_pairing_body">Zeskanuj kod QR i wprowadź dane logowania dostawcy z telefonu w tej samej sieci Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Pokaż kod QR</string>

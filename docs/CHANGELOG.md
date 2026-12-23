@@ -227,6 +227,7 @@ All notable product changes are recorded in this document.
 - Tapping the Cast notification now opens a full remote control for the TV; before, that screen was missing from the app.
 - Casting from a movie or episode page now converts audio your TV cannot play, and remembers how far you watched.
 - With live rewind on, opening a channel from its preview no longer keeps a second connection to your provider that reconnects every second or so.
+- Restoring a backup file during setup now works on TV boxes without a file picker: you choose from the backups StreamVault finds, or browse for one.
 
 ## [1.3.0]
 

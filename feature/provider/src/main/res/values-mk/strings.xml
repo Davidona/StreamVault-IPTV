@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Увези од Drive</string>
+    <string name="setup_backup_none_found">Тука не се пронајдени резервни копии. Копиите зачувани пред повторна инсталација може да не се прикажат. Побарајте ја датотеката, вратете од Google Drive или отворете ја резервната копија со StreamVault од управник со датотеки.</string>
+    <string name="setup_backup_browse">Прелистај датотеки</string>
     <string name="stalker_transport_invalid_tls_title">Безбедносниот сертификат на овој провајдер не може да се потврди</string>
     <string name="stalker_transport_invalid_tls_body">Врската со %1$s можеби е сè уште шифрирана, но апликацијата не може да потврди дека навистина му припаѓа на овој провајдер. Некој на мрежата може да ги прочита вашите податоци за најава или детали за стримот.</string>
     <string name="stalker_transport_http_title">Овој провајдер користи нешифрирана врска</string>

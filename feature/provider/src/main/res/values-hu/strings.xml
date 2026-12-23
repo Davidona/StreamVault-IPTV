@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Importálás a Drive-ról</string>
+    <string name="setup_backup_none_found">Itt nem található biztonsági mentés. Az újratelepítés előtt készült mentések esetleg nem jelennek meg. Tallózza be a fájlt, állítsa vissza a Google Drive-ról, vagy nyissa meg a mentésfájlt a StreamVaulttal egy fájlkezelőből.</string>
+    <string name="setup_backup_browse">Fájlok tallózása</string>
     <string name="setup_phone_pairing_title">Hozzáadás telefonról</string>
     <string name="setup_phone_pairing_body">Olvasson be egy QR-kódot, és adja meg a szolgáltató hitelesítő adatait egy ugyanazon a Wi-Fi-hálózaton lévő telefonról.</string>
     <string name="setup_phone_pairing_start">QR-kód megjelenítése</string>

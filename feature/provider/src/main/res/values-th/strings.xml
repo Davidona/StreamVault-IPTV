@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">นำเข้าจาก Drive</string>
+    <string name="setup_backup_none_found">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
+    <string name="setup_backup_browse">เรียกดูไฟล์</string>
     <string name="stalker_transport_invalid_tls_title">ยืนยันใบรับรองความปลอดภัยของผู้ให้บริการนี้ไม่ได้</string>
     <string name="stalker_transport_invalid_tls_body">การเชื่อมต่อกับ %1$s อาจยังเข้ารหัสอยู่ แต่แอปยืนยันไม่ได้ว่าเป็นของผู้ให้บริการนี้จริง บุคคลอื่นในเครือข่ายอาจอ่านข้อมูลเข้าสู่ระบบหรือรายละเอียดสตรีมของคุณได้</string>
     <string name="stalker_transport_http_title">ผู้ให้บริการนี้ใช้การเชื่อมต่อที่ไม่มีการเข้ารหัส</string>

@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Uvezi s Drivea</string>
+    <string name="setup_backup_none_found">Ovdje nisu pronađene sigurnosne kopije. Kopije spremljene prije ponovne instalacije možda nisu navedene. Potražite datoteku, vratite s Google diska ili otvorite datoteku kopije aplikacijom StreamVault iz upravitelja datoteka.</string>
+    <string name="setup_backup_browse">Pregledaj datoteke</string>
     <string name="stalker_transport_invalid_tls_title">Sigurnosni certifikat ovog pružatelja nije moguće provjeriti</string>
     <string name="stalker_transport_invalid_tls_body">Veza s %1$s možda je i dalje šifrirana, ali aplikacija ne može potvrditi da zaista pripada ovom pružatelju. Netko na mreži mogao bi pročitati vaše podatke za prijavu ili pojedinosti o streamu.</string>
     <string name="stalker_transport_http_title">Ovaj pružatelj koristi nešifriranu vezu</string>

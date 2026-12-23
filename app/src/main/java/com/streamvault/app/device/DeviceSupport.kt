@@ -38,3 +38,9 @@ fun Context.removableAppStorageDirs(): List<File> =
     ContextCompat.getExternalFilesDirs(this, null)
         .filterNotNull()
         .filter { runCatching { Environment.isExternalStorageRemovable(it) }.getOrDefault(false) }
+
+/** The app folder on a USB drive used for backups. Only Fire TV offers one. */
+fun Context.removableBackupDirectory(): File? {
+    if (!packageManager.hasSystemFeature("amazon.hardware.fire_tv")) return null
+    return removableAppStorageDirs().firstOrNull()
+}

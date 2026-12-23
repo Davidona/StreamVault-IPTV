@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Εισαγωγή από το Drive</string>
+    <string name="setup_backup_none_found">Δεν βρέθηκαν αντίγραφα ασφαλείας εδώ. Τα αντίγραφα που αποθηκεύτηκαν πριν από επανεγκατάσταση ενδέχεται να μην εμφανίζονται. Αναζητήστε το αρχείο, κάντε επαναφορά από το Google Drive ή ανοίξτε το αρχείο με το StreamVault από μια διαχείριση αρχείων.</string>
+    <string name="setup_backup_browse">Αναζήτηση αρχείων</string>
     <string name="setup_phone_pairing_title">Προσθήκη από το τηλέφωνο</string>
     <string name="setup_phone_pairing_body">Σαρώστε έναν κωδικό QR και εισαγάγετε τα διαπιστευτήρια παρόχου από ένα τηλέφωνο στο ίδιο Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Εμφάνιση κωδικού QR</string>

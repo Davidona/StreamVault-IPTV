@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Import dari Drive</string>
+    <string name="setup_backup_none_found">Tiada sandaran ditemui di sini. Sandaran yang disimpan sebelum pemasangan semula mungkin tidak disenaraikan. Semak imbas fail, pulihkan daripada Google Drive atau buka fail sandaran dengan StreamVault daripada pengurus fail.</string>
+    <string name="setup_backup_browse">Semak imbas fail</string>
     <string name="stalker_transport_invalid_tls_title">Sijil keselamatan penyedia ini tidak dapat disahkan</string>
     <string name="stalker_transport_invalid_tls_body">Sambungan ke %1$s mungkin masih disulitkan, tetapi aplikasi tidak dapat mengesahkan bahawa sambungan itu benar-benar milik penyedia ini. Seseorang pada rangkaian mungkin membaca maklumat log masuk atau strim anda.</string>
     <string name="stalker_transport_http_title">Penyedia ini menggunakan sambungan yang tidak disulitkan</string>

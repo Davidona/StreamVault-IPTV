@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">從 Drive 匯入</string>
+    <string name="setup_backup_none_found">這裡找不到備份。重新安裝前儲存的備份可能不會列出。請瀏覽尋找檔案、從 Google 雲端硬碟還原，或在檔案管理員中用 StreamVault 開啟備份檔。</string>
+    <string name="setup_backup_browse">瀏覽檔案</string>
     <string name="stalker_transport_invalid_tls_title">無法驗證此提供者的安全性憑證</string>
     <string name="stalker_transport_invalid_tls_body">與 %1$s 的連線可能仍經過加密，但應用程式無法確認它確實屬於此提供者。網路上的其他人可能會讀取您的登入資訊或串流詳細資料。</string>
     <string name="stalker_transport_http_title">此提供者使用未加密的連線</string>

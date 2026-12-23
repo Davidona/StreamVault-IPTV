@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Importer fra Drive</string>
+    <string name="setup_backup_none_found">Fant ingen sikkerhetskopier her. Kopier lagret før en ny installasjon vises kanskje ikke. Bla etter filen, gjenopprett fra Google Disk, eller åpne sikkerhetskopien med StreamVault fra en filbehandler.</string>
+    <string name="setup_backup_browse">Bla i filer</string>
     <string name="setup_phone_pairing_title">Legg til fra telefon</string>
     <string name="setup_phone_pairing_body">Skann en QR-kode og skriv inn leverandørlegitimasjon fra en telefon på samme Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Vis QR-kode</string>

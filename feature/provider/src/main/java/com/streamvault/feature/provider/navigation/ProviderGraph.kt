@@ -9,6 +9,7 @@ import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.feature.provider.api.ProviderBackupPreviewContent
+import com.streamvault.feature.provider.api.ProviderLocalBackup
 import com.streamvault.feature.provider.setup.ProviderSetupScreen
 import com.streamvault.feature.provider.singlestream.SingleStreamDialog
 import com.streamvault.domain.model.ManagedPlaylistEntry
@@ -18,6 +19,7 @@ fun NavGraphBuilder.registerProviderGraph(
     startupReady: Boolean,
     onStartupNavigationRequested: (AppDestination) -> Unit,
     backupPreviewContent: ProviderBackupPreviewContent,
+    localBackups: () -> List<ProviderLocalBackup> = { emptyList() },
 ) {
     composable(
         route = ProviderRoutePatterns.PROVIDER_SETUP,
@@ -36,6 +38,7 @@ fun NavGraphBuilder.registerProviderGraph(
             initialM3uUrl = m3uUrl,
             onBack = { leaveProviderSetup(actions) },
             backupPreviewContent = backupPreviewContent,
+            localBackups = localBackups,
             onProviderAdded = dropUnlessResumed {
                 // All create-provider protocols finish through this shared route.
                 // Only edits return to the screen that launched setup.

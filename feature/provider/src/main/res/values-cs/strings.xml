@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Importovat z Disku</string>
+    <string name="setup_backup_none_found">Nebyly nalezeny žádné zálohy. Zálohy uložené před přeinstalací se nemusí zobrazit. Vyhledejte soubor, obnovte z Disku Google nebo otevřete soubor zálohy ve StreamVault ze správce souborů.</string>
+    <string name="setup_backup_browse">Procházet soubory</string>
     <string name="setup_phone_pairing_title">Přidat z telefonu</string>
     <string name="setup_phone_pairing_body">Naskenujte QR kód a zadejte přihlašovací údaje poskytovatele z telefonu ve stejné síti Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Zobrazit QR kód</string>

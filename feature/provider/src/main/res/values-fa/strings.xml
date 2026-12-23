@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">وارد کردن از Drive</string>
+    <string name="setup_backup_none_found">هیچ نسخهٔ پشتیبانی اینجا پیدا نشد. ممکن است نسخه‌هایی که پیش از نصب دوباره ذخیره شده‌اند نمایش داده نشوند. فایل را مرور کنید، از Google Drive بازیابی کنید یا فایل پشتیبان را از یک مدیر فایل با StreamVault باز کنید.</string>
+    <string name="setup_backup_browse">مرور فایل‌ها</string>
     <string name="stalker_transport_invalid_tls_title">گواهی امنیتی این ارائه‌دهنده قابل تأیید نیست</string>
     <string name="stalker_transport_invalid_tls_body">ممکن است اتصال به %1$s همچنان رمزگذاری شده باشد، اما برنامه نمی‌تواند تأیید کند که واقعاً متعلق به همین ارائه‌دهنده است. ممکن است فردی در شبکه اطلاعات ورود یا جزئیات پخش شما را بخواند.</string>
     <string name="stalker_transport_http_title">این ارائه‌دهنده از اتصال رمزگذاری‌نشده استفاده می‌کند</string>

@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Fazer login no Google Drive</string>
     <string name="settings_drive_pull">Restaurar do Drive</string>
     <string name="setup_import_from_drive">Importar do Drive</string>
+    <string name="setup_backup_none_found">Nenhum backup encontrado aqui. Backups salvos antes de uma reinstalação podem não aparecer. Procure o arquivo, restaure do Google Drive ou abra o arquivo de backup com o StreamVault em um gerenciador de arquivos.</string>
+    <string name="setup_backup_browse">Procurar arquivos</string>
     <string name="setup_phone_pairing_title">Adicionar do telefone</string>
     <string name="setup_phone_pairing_body">Escaneie um código QR e insira as credenciais do provedor em um telefone na mesma rede Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Mostrar código QR</string>

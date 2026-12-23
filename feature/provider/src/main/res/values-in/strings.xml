@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Impor dari Drive</string>
+    <string name="setup_backup_none_found">Tidak ada cadangan di sini. Cadangan yang disimpan sebelum instal ulang mungkin tidak tercantum. Telusuri file, pulihkan dari Google Drive, atau buka file cadangan dengan StreamVault dari pengelola file.</string>
+    <string name="setup_backup_browse">Telusuri file</string>
     <string name="setup_phone_pairing_title">Tambahkan dari ponsel</string>
     <string name="setup_phone_pairing_body">Pindai kode QR dan masukkan kredensial penyedia dari ponsel di Wi-Fi yang sama.</string>
     <string name="setup_phone_pairing_start">Tampilkan kode QR</string>

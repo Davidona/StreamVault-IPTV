@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Import from Drive</string>
+    <string name="setup_backup_none_found">No backups were found here. Backups saved before a reinstall may not be listed. Browse for the file, restore from Google Drive, or open the backup file with StreamVault from a file manager.</string>
+    <string name="setup_backup_browse">Browse files</string>
     <string name="stalker_transport_invalid_tls_title">This provider’s security certificate can’t be verified</string>
     <string name="stalker_transport_invalid_tls_body">The connection to %1$s may still be encrypted, but the app can’t confirm it is really this provider. Someone on the network could read your login or stream details.</string>
     <string name="stalker_transport_http_title">This provider uses an unencrypted connection</string>

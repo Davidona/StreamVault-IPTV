@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Importo nga Drive</string>
+    <string name="setup_backup_none_found">Nuk u gjetën kopje rezervë këtu. Kopjet e ruajtura para riinstalimit mund të mos shfaqen. Kërkoni skedarin, riktheni nga Google Drive ose hapeni skedarin me StreamVault nga një menaxher skedarësh.</string>
+    <string name="setup_backup_browse">Shfleto skedarët</string>
     <string name="stalker_transport_invalid_tls_title">Certifikata e sigurisë së këtij ofruesi nuk mund të verifikohet</string>
     <string name="stalker_transport_invalid_tls_body">Lidhja me %1$s mund të jetë ende e enkriptuar, por aplikacioni nuk mund të konfirmojë se i përket vërtet këtij ofruesi. Dikush në rrjet mund të lexojë të dhënat e hyrjes ose hollësitë e transmetimit.</string>
     <string name="stalker_transport_http_title">Ky ofrues përdor një lidhje të paenkriptuar</string>

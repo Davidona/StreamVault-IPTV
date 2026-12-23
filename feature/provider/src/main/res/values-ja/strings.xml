@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Drive からインポート</string>
+    <string name="setup_backup_none_found">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
+    <string name="setup_backup_browse">ファイルを参照</string>
     <string name="setup_phone_pairing_title">スマートフォンから追加</string>
     <string name="setup_phone_pairing_body">同じ Wi-Fi 上のスマートフォンで QR コードを読み取り、プロバイダーの認証情報を入力してください。</string>
     <string name="setup_phone_pairing_start">QR コードを表示</string>

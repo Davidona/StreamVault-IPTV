@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Drive से आयात करें</string>
+    <string name="setup_backup_none_found">यहाँ कोई बैकअप नहीं मिला। दोबारा इंस्टॉल करने से पहले सहेजे गए बैकअप शायद सूची में न दिखें। फ़ाइल ब्राउज़ करें, Google Drive से रीस्टोर करें, या किसी फ़ाइल मैनेजर से बैकअप फ़ाइल को StreamVault से खोलें।</string>
+    <string name="setup_backup_browse">फ़ाइलें ब्राउज़ करें</string>
     <string name="stalker_transport_invalid_tls_title">इस प्रदाता के सुरक्षा प्रमाणपत्र की पुष्टि नहीं हो सकी</string>
     <string name="stalker_transport_invalid_tls_body">%1$s से कनेक्शन एन्क्रिप्टेड हो सकता है, लेकिन ऐप पुष्टि नहीं कर सकता कि यह सचमुच इसी प्रदाता का है। नेटवर्क पर कोई व्यक्ति आपके लॉगिन या स्ट्रीम की जानकारी पढ़ सकता है।</string>
     <string name="stalker_transport_http_title">यह प्रदाता बिना एन्क्रिप्शन वाले कनेक्शन का उपयोग करता है</string>

@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Drive\'dan İçe Aktar</string>
+    <string name="setup_backup_none_found">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
+    <string name="setup_backup_browse">Dosyalara göz at</string>
     <string name="setup_phone_pairing_title">Telefondan ekle</string>
     <string name="setup_phone_pairing_body">Aynı Wi-Fi ağındaki bir telefondan QR kodunu tarayın ve sağlayıcı kimlik bilgilerini girin.</string>
     <string name="setup_phone_pairing_start">QR kodunu göster</string>

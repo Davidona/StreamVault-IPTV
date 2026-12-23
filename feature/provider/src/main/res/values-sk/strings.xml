@@ -98,6 +98,8 @@
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Importovať z Disku</string>
+    <string name="setup_backup_none_found">Nenašli sa žiadne zálohy. Zálohy uložené pred preinštalovaním sa nemusia zobraziť. Vyhľadajte súbor, obnovte z Disku Google alebo otvorte súbor zálohy v StreamVault zo správcu súborov.</string>
+    <string name="setup_backup_browse">Prehľadávať súbory</string>
     <string name="stalker_transport_invalid_tls_title">Bezpečnostný certifikát tohto poskytovateľa sa nedá overiť</string>
     <string name="stalker_transport_invalid_tls_body">Pripojenie k %1$s môže byť stále šifrované, ale aplikácia nemôže potvrdiť, že skutočne patrí tomuto poskytovateľovi. Niekto v sieti by mohol čítať vaše prihlasovacie údaje alebo podrobnosti o streame.</string>
     <string name="stalker_transport_http_title">Tento poskytovateľ používa nešifrované pripojenie</string>

@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">تسجيل الدخول إلى Google Drive</string>
     <string name="settings_drive_pull">الاستعادة من Drive</string>
     <string name="setup_import_from_drive">الاستيراد من Drive</string>
+    <string name="setup_backup_none_found">لم يُعثر على نسخ احتياطية هنا. قد لا تظهر النسخ المحفوظة قبل إعادة التثبيت. تصفّح للوصول إلى الملف، أو استعد من Google Drive، أو افتح ملف النسخة الاحتياطية باستخدام StreamVault من مدير الملفات.</string>
+    <string name="setup_backup_browse">تصفّح الملفات</string>
     <string name="setup_phone_pairing_title">الإضافة من الهاتف</string>
     <string name="setup_phone_pairing_body">امسح رمز QR وأدخل بيانات المزوّد من هاتف متصل بشبكة Wi-Fi نفسها.</string>
     <string name="setup_phone_pairing_start">إظهار رمز QR</string>

@@ -81,6 +81,8 @@ import androidx.tv.material3.*
 import com.streamvault.feature.provider.R
 import com.streamvault.feature.provider.api.ProviderBackupPreviewContent
 import com.streamvault.feature.provider.api.ProviderBackupPreviewRequest
+import com.streamvault.feature.provider.api.ProviderLocalBackup
+import com.streamvault.core.ui.device.isTelevisionDevice
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
 import com.streamvault.feature.provider.pairing.ProviderQrPairingStatus
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
@@ -90,6 +92,7 @@ import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.platform.launchPicker
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
 import com.streamvault.domain.model.StalkerCatalogMode
@@ -128,6 +131,7 @@ fun ProviderSetupScreen(
     initialImportUri: String? = null,
     initialM3uUrl: String? = null,
     backupPreviewContent: ProviderBackupPreviewContent,
+    localBackups: () -> List<ProviderLocalBackup> = { emptyList() },
     viewModel: ProviderSetupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -250,6 +254,9 @@ fun ProviderSetupScreen(
     val driveSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result -> viewModel.completeDriveSignIn(result.data) }
+
+    // Null while the list of local backup files is closed.
+    var localBackupChoices by remember { mutableStateOf<List<ProviderLocalBackup>?>(null) }
 
     // ?? Effects ???????????????????????????????????????????????????????????????
     LaunchedEffect(knownLocalM3uUrls) {
@@ -895,7 +902,12 @@ fun ProviderSetupScreen(
             onDismiss = { showImportOptionsDialog = false },
             onImportBackup = {
                 showImportOptionsDialog = false
-                backupImportLauncher.launch(arrayOf("application/json"))
+                // Many TV boxes have no usable file picker, so TV lists the files itself.
+                if (context.isTelevisionDevice()) {
+                    localBackupChoices = localBackups()
+                } else {
+                    backupImportLauncher.launchPicker(context, arrayOf("application/json"))
+                }
             },
             onImportFromDrive = {
                 showImportOptionsDialog = false
@@ -908,6 +920,68 @@ fun ProviderSetupScreen(
         )
     }
 
+    localBackupChoices?.let { backups ->
+        LocalBackupRestoreDialog(
+            backups = backups,
+            onSelect = { backup ->
+                localBackupChoices = null
+                viewModel.inspectBackup(backup.uri)
+            },
+            onBrowse = {
+                localBackupChoices = null
+                backupImportLauncher.launchPicker(context, arrayOf("application/json"))
+            },
+            onDismiss = { localBackupChoices = null }
+        )
+    }
+
+}
+
+@Composable
+private fun LocalBackupRestoreDialog(
+    backups: List<ProviderLocalBackup>,
+    onSelect: (ProviderLocalBackup) -> Unit,
+    onBrowse: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val initialFocus = remember { FocusRequester() }
+    TvInitialFocus(initialFocus, enabled = backups.isEmpty())
+    PremiumDialog(
+        title = stringResource(R.string.setup_import_backup),
+        onDismissRequest = onDismiss,
+        initialBodyFocusRequester = initialFocus.takeIf { backups.isNotEmpty() },
+        content = {
+            if (backups.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.setup_backup_none_found),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppColors.TextSecondary
+                )
+            } else {
+                backups.forEachIndexed { index, backup ->
+                    PremiumDialogFooterButton(
+                        label = backup.fileName,
+                        onClick = { onSelect(backup) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (index == 0) Modifier.focusRequester(initialFocus) else Modifier)
+                    )
+                }
+            }
+        },
+        footer = {
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.add_group_cancel),
+                onClick = onDismiss
+            )
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.setup_backup_browse),
+                onClick = onBrowse,
+                modifier = if (backups.isEmpty()) Modifier.focusRequester(initialFocus) else Modifier,
+                emphasized = true
+            )
+        }
+    )
 }
 
 

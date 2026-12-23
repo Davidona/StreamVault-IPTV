@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Tuo Drivesta</string>
+    <string name="setup_backup_none_found">Varmuuskopioita ei löytynyt. Ennen uudelleenasennusta tallennetut kopiot eivät välttämättä näy. Selaa tiedostoon, palauta Google Drivesta tai avaa varmuuskopiotiedosto StreamVaultilla tiedostonhallinnasta.</string>
+    <string name="setup_backup_browse">Selaa tiedostoja</string>
     <string name="setup_phone_pairing_title">Lisää puhelimesta</string>
     <string name="setup_phone_pairing_body">Skannaa QR-koodi ja syötä palveluntarjoajan tunnistetiedot samassa Wi-Fi-verkossa olevasta puhelimesta.</string>
     <string name="setup_phone_pairing_start">Näytä QR-koodi</string>

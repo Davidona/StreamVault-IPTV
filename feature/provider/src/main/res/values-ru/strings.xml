@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Импортировать из Drive</string>
+    <string name="setup_backup_none_found">Резервные копии здесь не найдены. Копии, сохранённые до переустановки, могут не отображаться. Найдите файл через обзор, восстановите из Google Drive или откройте файл копии в StreamVault из файлового менеджера.</string>
+    <string name="setup_backup_browse">Обзор файлов</string>
     <string name="setup_phone_pairing_title">Добавить с телефона</string>
     <string name="setup_phone_pairing_body">Отсканируйте QR-код и введите данные провайдера с телефона в той же сети Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Показать QR-код</string>

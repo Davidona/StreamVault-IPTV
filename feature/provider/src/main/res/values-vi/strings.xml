@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Nhập từ Drive</string>
+    <string name="setup_backup_none_found">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
+    <string name="setup_backup_browse">Duyệt tệp</string>
     <string name="setup_phone_pairing_title">Thêm từ điện thoại</string>
     <string name="setup_phone_pairing_body">Quét mã QR và nhập thông tin đăng nhập nhà cung cấp từ điện thoại kết nối cùng Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Hiện mã QR</string>

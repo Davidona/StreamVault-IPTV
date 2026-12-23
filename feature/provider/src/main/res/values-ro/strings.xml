@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">Importați din Drive</string>
+    <string name="setup_backup_none_found">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
+    <string name="setup_backup_browse">Răsfoiți fișierele</string>
     <string name="setup_phone_pairing_title">Adăugați de pe telefon</string>
     <string name="setup_phone_pairing_body">Scanați un cod QR și introduceți datele de autentificare ale furnizorului de pe un telefon aflat pe aceeași rețea Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Afișați codul QR</string>

@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">ייבוא מ-Drive</string>
+    <string name="setup_backup_none_found">לא נמצאו כאן גיבויים. ייתכן שגיבויים שנשמרו לפני התקנה מחדש לא יופיעו. אפשר לאתר את הקובץ, לשחזר מ-Google Drive או לפתוח את קובץ הגיבוי באמצעות StreamVault ממנהל קבצים.</string>
+    <string name="setup_backup_browse">עיון בקבצים</string>
     <string name="setup_phone_pairing_title">הוספה מהטלפון</string>
     <string name="setup_phone_pairing_body">סרוק קוד QR והזן את פרטי הספק מטלפון באותה רשת Wi-Fi.</string>
     <string name="setup_phone_pairing_start">הצג קוד QR</string>

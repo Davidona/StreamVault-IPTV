@@ -70,6 +70,8 @@
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_pull">Restore from Drive</string>
     <string name="setup_import_from_drive">从 Drive 导入</string>
+    <string name="setup_backup_none_found">此处未找到备份。重新安装前保存的备份可能不会列出。请浏览查找文件、从 Google 云端硬盘恢复，或在文件管理器中用 StreamVault 打开备份文件。</string>
+    <string name="setup_backup_browse">浏览文件</string>
     <string name="setup_phone_pairing_title">从手机添加</string>
     <string name="setup_phone_pairing_body">扫描二维码，并在同一 Wi-Fi 上的手机中输入提供商凭据。</string>
     <string name="setup_phone_pairing_start">显示二维码</string>

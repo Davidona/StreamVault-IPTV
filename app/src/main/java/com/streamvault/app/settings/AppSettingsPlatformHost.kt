@@ -4,7 +4,7 @@ import com.streamvault.app.R
 import android.content.Context
 import android.net.Uri
 import com.streamvault.app.BuildConfig
-import com.streamvault.app.device.removableAppStorageDirs
+import com.streamvault.app.device.removableBackupDirectory
 import com.streamvault.app.util.OfficialBuildStatus
 import com.streamvault.app.util.OfficialBuildVerifier
 import com.streamvault.domain.model.Result
@@ -58,8 +58,5 @@ class AppSettingsPlatformHost(
     override fun shareCrashReport(): Result<Unit> =
         shareCrashReportOperation()
 
-    override fun removableBackupDirectory(): File? {
-        if (!context.packageManager.hasSystemFeature("amazon.hardware.fire_tv")) return null
-        return context.removableAppStorageDirs().firstOrNull()
-    }
+    override fun removableBackupDirectory(): File? = context.removableBackupDirectory()
 }
