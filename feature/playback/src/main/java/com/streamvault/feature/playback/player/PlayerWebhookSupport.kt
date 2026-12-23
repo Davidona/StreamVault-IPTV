@@ -80,7 +80,10 @@ internal suspend fun PlayerViewModel.reportWebhookPlayback(state: PlaybackState 
         else -> PlaybackMedia(PlaybackMediaType.LIVE, currentTitle.take(300))
     }
     val now = SystemClock.elapsedRealtime()
-    var phase = webhookPlaybackPhase(state, playerEngine.isPlaying.value)
+    // The same test as handlePlaybackEnded: a stream the server closed early was not watched to the end.
+    val cutShort = currentContentType != ContentType.LIVE && autoPlayCountdownJob?.isActive != true &&
+        isEndedShortOfDuration(playerEngine.currentPosition.value, playerEngine.duration.value)
+    var phase = webhookPlaybackPhase(state, playerEngine.isPlaying.value, cutShort)
     if (phase == PlaybackEventPhase.PAUSED && !snapshot.userPaused) {
         val since = snapshot.pauseSinceMs ?: now.also { snapshot.pauseSinceMs = it }
         if (now - since < 300) phase = PlaybackEventPhase.BUFFERING
@@ -93,9 +96,13 @@ internal suspend fun PlayerViewModel.reportWebhookPlayback(state: PlaybackState 
     playbackWebhooks.report(snapshot.owner, observation)
 }
 
-internal fun webhookPlaybackPhase(state: PlaybackState, isPlaying: Boolean): PlaybackEventPhase = when (state) {
+internal fun webhookPlaybackPhase(
+    state: PlaybackState,
+    isPlaying: Boolean,
+    cutShort: Boolean = false
+): PlaybackEventPhase = when (state) {
     PlaybackState.READY -> if (isPlaying) PlaybackEventPhase.PLAYING else PlaybackEventPhase.PAUSED
-    PlaybackState.ENDED -> PlaybackEventPhase.ENDED
+    PlaybackState.ENDED -> if (cutShort) PlaybackEventPhase.FAILED else PlaybackEventPhase.ENDED
     // Recovery is not a user pause or a final failure.
     else -> PlaybackEventPhase.BUFFERING
 }

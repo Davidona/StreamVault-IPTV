@@ -527,6 +527,7 @@ All notable product changes are recorded in this document.
 - Retry, and the automatic retry after a network outage, now carry on where a film or replay was, instead of asking to resume or starting again from the beginning.
 - After Android has closed the app in the background, coming back to a locked channel now asks for the PIN again instead of playing it straight away.
 - Leaving or switching away from a video that had not really started no longer resets its saved resume position.
+- Webhooks no longer report a film or episode as completed when the server cut it off early; it is reported as stopped by an error.
 
 ## [1.3.0]
 
