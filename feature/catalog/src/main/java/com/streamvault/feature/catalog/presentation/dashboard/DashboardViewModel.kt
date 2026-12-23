@@ -204,11 +204,11 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private fun observePinnedMovieCategories(providerId: Long): Flow<Map<String, List<Movie>>> =
+    private fun observePinnedMovieCategories(providerId: Long): Flow<List<DashboardPinnedShelf<Movie>>> =
         preferencesRepository.getPinnedCategoryIds(providerId, ContentType.MOVIE)
             .flatMapLatest { pinnedIds ->
                 if (pinnedIds.isEmpty()) {
-                    flowOf(emptyMap())
+                    flowOf(emptyList())
                 } else {
                     combine(
                         movieRepository.getCategories(providerId),
@@ -222,27 +222,27 @@ class DashboardViewModel @Inject constructor(
                         }
                     }.flatMapLatest { pinned ->
                         if (pinned.isEmpty()) {
-                            flowOf(emptyMap())
+                            flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
                                 movieRepository.getMoviesByCategoryPreview(providerId, category.id, MOVIE_SHELF_LIMIT)
                                     .combine(preferencesRepository.parentalControlLevel) { movies, level ->
-                                        category.oneLineLabel to movies
+                                        DashboardPinnedShelf(category.id, category.oneLineLabel, movies
                                             .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(MOVIE_SHELF_LIMIT)
+                                            .take(MOVIE_SHELF_LIMIT))
                                     }
                             }
-                            combine(flows) { results -> results.toMap() }
+                            combine(flows) { results -> results.toList() }
                         }
                     }
                 }
             }
 
-    private fun observePinnedSeriesCategories(providerId: Long): Flow<Map<String, List<Series>>> =
+    private fun observePinnedSeriesCategories(providerId: Long): Flow<List<DashboardPinnedShelf<Series>>> =
         preferencesRepository.getPinnedCategoryIds(providerId, ContentType.SERIES)
             .flatMapLatest { pinnedIds ->
                 if (pinnedIds.isEmpty()) {
-                    flowOf(emptyMap())
+                    flowOf(emptyList())
                 } else {
                     combine(
                         seriesRepository.getCategories(providerId),
@@ -256,17 +256,17 @@ class DashboardViewModel @Inject constructor(
                         }
                     }.flatMapLatest { pinned ->
                         if (pinned.isEmpty()) {
-                            flowOf(emptyMap())
+                            flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
                                 seriesRepository.getSeriesByCategoryPreview(providerId, category.id, SERIES_SHELF_LIMIT)
                                     .combine(preferencesRepository.parentalControlLevel) { series, level ->
-                                        category.oneLineLabel to series
+                                        DashboardPinnedShelf(category.id, category.oneLineLabel, series
                                             .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(SERIES_SHELF_LIMIT)
+                                            .take(SERIES_SHELF_LIMIT))
                                     }
                             }
-                            combine(flows) { results -> results.toMap() }
+                            combine(flows) { results -> results.toList() }
                         }
                     }
                 }
@@ -466,8 +466,8 @@ class DashboardViewModel @Inject constructor(
                 recommendedMovies = recommendedMovies
             )
         }
-        val pinnedMovieCategoriesShelf = loads.track(observePinnedMovieCategories(provider.id), emptyMap())
-        val pinnedSeriesCategoriesShelf = loads.track(observePinnedSeriesCategories(provider.id), emptyMap())
+        val pinnedMovieCategoriesShelf = loads.track(observePinnedMovieCategories(provider.id), emptyList())
+        val pinnedSeriesCategoriesShelf = loads.track(observePinnedSeriesCategories(provider.id), emptyList())
         val contentShelvesWithPinned = combine(
             contentShelves,
             pinnedMovieCategoriesShelf,
@@ -1160,8 +1160,8 @@ private data class DashboardContentShelves(
     val recentSeries: List<Series>,
     val topRatedMovies: List<Movie> = emptyList(),
     val recommendedMovies: List<Movie> = emptyList(),
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap()
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList()
 )
 
 private data class DashboardSnapshot(
@@ -1172,8 +1172,8 @@ private data class DashboardSnapshot(
     val seriesCount: Int,
     val homeDashboardShelves: List<AppHomeDashboardShelf>,
     val updateNotice: DashboardUpdateNotice?,
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap(),
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList(),
     val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet()
 )
 
@@ -1198,8 +1198,8 @@ data class DashboardUiState(
     val recentSeries: List<Series> = emptyList(),
     val topRatedMovies: List<Movie> = emptyList(),
     val recommendedMovies: List<Movie> = emptyList(),
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap(),
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList(),
     val lastLiveCategory: Category? = null,
     val liveShortcuts: List<DashboardLiveShortcut> = emptyList(),
     val feature: DashboardFeature = DashboardFeature(),
@@ -1212,6 +1212,13 @@ data class DashboardUiState(
     /** Every shelf has delivered its data, so an empty shelf really is empty. */
     val contentSettled: Boolean = false,
     val isLoading: Boolean = true
+)
+
+/** A pinned category's row on Home. Two categories can share a [label], so the id tells them apart. */
+data class DashboardPinnedShelf<T>(
+    val categoryId: Long,
+    val label: String,
+    val items: List<T>
 )
 
 data class DashboardUpdateNotice(

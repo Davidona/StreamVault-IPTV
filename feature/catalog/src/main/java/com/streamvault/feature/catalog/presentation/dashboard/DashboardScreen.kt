@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -1062,14 +1063,14 @@ internal fun AppDestination.emptyHomeLabel(): Int = when (this) {
 
 @Composable
 private fun PinnedCategoriesSection(
-    pinnedMovieCategories: Map<String, List<Movie>>,
-    pinnedSeriesCategories: Map<String, List<Series>>,
+    pinnedMovieCategories: List<DashboardPinnedShelf<Movie>>,
+    pinnedSeriesCategories: List<DashboardPinnedShelf<Series>>,
     onMovieClick: (Movie) -> Unit,
     onSeriesClick: (Series) -> Unit
 ) {
     Column {
-        pinnedMovieCategories.forEach { (categoryName, movies) ->
-            if (movies.isNotEmpty()) {
+        pinnedMovieCategories.forEach { (categoryId, categoryName, movies) ->
+            if (movies.isNotEmpty()) key("movies", categoryId) {
                 CategoryRow(
                     title = categoryName,
                     items = movies,
@@ -1084,8 +1085,8 @@ private fun PinnedCategoriesSection(
                 }
             }
         }
-        pinnedSeriesCategories.forEach { (categoryName, seriesList) ->
-            if (seriesList.isNotEmpty()) {
+        pinnedSeriesCategories.forEach { (categoryId, categoryName, seriesList) ->
+            if (seriesList.isNotEmpty()) key("series", categoryId) {
                 CategoryRow(
                     title = categoryName,
                     items = seriesList,

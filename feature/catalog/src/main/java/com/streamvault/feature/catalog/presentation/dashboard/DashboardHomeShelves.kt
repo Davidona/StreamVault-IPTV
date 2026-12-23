@@ -96,7 +96,7 @@ internal fun DashboardUiState.withContentSwitches(): DashboardUiState {
         recentSeries = if (series) recentSeries else emptyList(),
         topRatedMovies = if (movies) topRatedMovies else emptyList(),
         recommendedMovies = if (movies) recommendedMovies else emptyList(),
-        pinnedMovieCategories = if (movies) pinnedMovieCategories else emptyMap(),
-        pinnedSeriesCategories = if (series) pinnedSeriesCategories else emptyMap(),
+        pinnedMovieCategories = if (movies) pinnedMovieCategories else emptyList(),
+        pinnedSeriesCategories = if (series) pinnedSeriesCategories else emptyList(),
     )
 }

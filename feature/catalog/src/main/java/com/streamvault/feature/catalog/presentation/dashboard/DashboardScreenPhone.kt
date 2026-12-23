@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -589,13 +590,13 @@ private fun PhoneHomeShelf(
         )
 
         AppHomeDashboardShelf.PINNED_CATEGORIES -> Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
-            uiState.pinnedMovieCategories.forEach { (categoryName, movies) ->
-                if (movies.isNotEmpty()) {
+            uiState.pinnedMovieCategories.forEach { (categoryId, categoryName, movies) ->
+                if (movies.isNotEmpty()) key("movies", categoryId) {
                     PhoneMovieShelf(categoryName, movies, null, actions)
                 }
             }
-            uiState.pinnedSeriesCategories.forEach { (categoryName, seriesList) ->
-                if (seriesList.isNotEmpty()) {
+            uiState.pinnedSeriesCategories.forEach { (categoryId, categoryName, seriesList) ->
+                if (seriesList.isNotEmpty()) key("series", categoryId) {
                     PhoneSeriesShelf(categoryName, seriesList, null, actions)
                 }
             }
