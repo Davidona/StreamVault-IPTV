@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">플러그인 설치 프로그램이 열렸습니다</string>
     <string name="plugins_activating">%1$s 활성화하는 중...</string>
     <string name="plugins_deactivating">%1$s 비활성화하는 중...</string>
+    <string name="plugins_deactivate_title">%1$s을(를) 비활성화할까요?</string>
+    <string name="plugins_deactivate_message">이 플러그인이 추가한 제공업체가 즐겨찾기 및 시청 기록과 함께 삭제됩니다.</string>
+    <string name="plugins_deactivate_confirm">비활성화</string>
     <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
     <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
     <string name="downloads_section_movies">영화</string>

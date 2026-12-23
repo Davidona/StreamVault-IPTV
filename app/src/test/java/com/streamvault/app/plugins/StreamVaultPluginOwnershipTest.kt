@@ -2,7 +2,6 @@ package com.streamvault.app.plugins
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.entity.PluginProviderOwnershipEntity
-import com.streamvault.feature.system.api.StreamVaultPluginComponent
 import com.streamvault.feature.system.api.StreamVaultPluginOwner
 import org.junit.Test
 
@@ -44,41 +43,21 @@ class StreamVaultPluginOwnershipTest {
     }
 
     @Test
-    fun `reconciliation ignores manifest IDs while installed component remains`() {
-        val ownership = ownership(
-            packageName = "com.example.plugin",
-            serviceClassName = "PluginService",
-            manifestId = "manifest-unavailable-or-renamed",
-            providerId = 42L
-        )
+    fun `reconciliation keeps an installed plugin whose service no longer resolves`() {
+        // A disabled app or a renamed service class: the package is still there.
+        val ownership = ownership("com.example.plugin", "OldPluginService", "shared-id", 42L)
 
-        val orphaned = orphanedPluginOwnerships(
-            listOf(ownership),
-            setOf(
-                StreamVaultPluginComponent(
-                    ownership.packageName,
-                    ownership.serviceClassName
-                )
-            )
-        )
+        val orphaned = orphanedPluginOwnerships(listOf(ownership)) { it == "com.example.plugin" }
 
         assertThat(orphaned).isEmpty()
     }
 
     @Test
-    fun `reconciliation removes only ownership for an absent component`() {
+    fun `reconciliation removes only ownership of an uninstalled package`() {
         val installed = ownership("com.example.installed", "PluginService", "shared-id", 41L)
         val removed = ownership("com.example.removed", "PluginService", "shared-id", 42L)
 
-        val orphaned = orphanedPluginOwnerships(
-            listOf(installed, removed),
-            setOf(
-                StreamVaultPluginComponent(
-                    installed.packageName,
-                    installed.serviceClassName
-                )
-            )
-        )
+        val orphaned = orphanedPluginOwnerships(listOf(installed, removed)) { it == installed.packageName }
 
         assertThat(orphaned).containsExactly(removed)
     }

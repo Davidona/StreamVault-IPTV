@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Plugin-Installer geöffnet</string>
     <string name="plugins_activating">%1$s wird aktiviert...</string>
     <string name="plugins_deactivating">%1$s wird deaktiviert...</string>
+    <string name="plugins_deactivate_title">%1$s deaktivieren?</string>
+    <string name="plugins_deactivate_message">Dadurch wird der von diesem Plugin hinzugefügte Anbieter samt Favoriten und Wiedergabeverlauf entfernt.</string>
+    <string name="plugins_deactivate_confirm">Deaktivieren</string>
     <string name="plugins_review_settings">Überprüfe die markierten Plugin-Einstellungen</string>
     <string name="plugins_operation_running">Der Plugin-Vorgang läuft noch</string>
     <string name="downloads_section_movies">Filme</string>

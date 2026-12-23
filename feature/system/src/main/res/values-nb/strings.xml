@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Installasjonsprogrammet for programtillegget er åpnet</string>
     <string name="plugins_activating">Aktiverer %1$s...</string>
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktivere %1$s?</string>
+    <string name="plugins_deactivate_message">Dette fjerner leverandøren som dette programtillegget la til, med favoritter og visningslogg.</string>
+    <string name="plugins_deactivate_confirm">Deaktiver</string>
     <string name="plugins_review_settings">Se gjennom de uthevede innstillingene for programtillegget</string>
     <string name="plugins_operation_running">Operasjonen for programtillegget pågår fortsatt</string>
     <string name="downloads_section_movies">Filmer</string>

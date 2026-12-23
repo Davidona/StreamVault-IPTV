@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Инсталаторът на добавката е отворен</string>
     <string name="plugins_activating">Активиране на %1$s...</string>
     <string name="plugins_deactivating">Деактивиране на %1$s...</string>
+    <string name="plugins_deactivate_title">Да се деактивира ли %1$s?</string>
+    <string name="plugins_deactivate_message">Това премахва доставчика, добавен от тази приставка, заедно с любимите и историята на гледане.</string>
+    <string name="plugins_deactivate_confirm">Деактивиране</string>
     <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
     <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
     <string name="downloads_section_movies">Филми</string>

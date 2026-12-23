@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Penginstal plugin dibuka</string>
     <string name="plugins_activating">Mengaktifkan %1$s...</string>
     <string name="plugins_deactivating">Menonaktifkan %1$s...</string>
+    <string name="plugins_deactivate_title">Nonaktifkan %1$s?</string>
+    <string name="plugins_deactivate_message">Penyedia yang ditambahkan plugin ini akan dihapus beserta favorit dan riwayat tontonannya.</string>
+    <string name="plugins_deactivate_confirm">Nonaktifkan</string>
     <string name="plugins_review_settings">Tinjau pengaturan plugin yang disorot</string>
     <string name="plugins_operation_running">Operasi plugin masih berjalan</string>
     <string name="downloads_section_movies">Film</string>

@@ -78,6 +78,9 @@
     <string name="plugins_installer_opened">Pemasang pemalam dibuka</string>
     <string name="plugins_activating">Mengaktifkan %1$s...</string>
     <string name="plugins_deactivating">Menyahaktifkan %1$s...</string>
+    <string name="plugins_deactivate_title">Nyahaktifkan %1$s?</string>
+    <string name="plugins_deactivate_message">Tindakan ini mengalih keluar penyedia yang ditambah oleh pemalam ini, bersama kegemaran dan sejarah tontonan.</string>
+    <string name="plugins_deactivate_confirm">Nyahaktifkan</string>
     <string name="plugins_review_settings">Semak tetapan pemalam yang diserlahkan</string>
     <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
     <string name="downloads_section_movies">Filem</string>

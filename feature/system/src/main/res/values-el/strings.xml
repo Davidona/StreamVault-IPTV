@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Το πρόγραμμα εγκατάστασης πρόσθετου άνοιξε</string>
     <string name="plugins_activating">Ενεργοποίηση του %1$s...</string>
     <string name="plugins_deactivating">Απενεργοποίηση του %1$s...</string>
+    <string name="plugins_deactivate_title">Απενεργοποίηση του %1$s;</string>
+    <string name="plugins_deactivate_message">Αυτό καταργεί τον πάροχο που πρόσθεσε αυτή η προσθήκη, μαζί με τα αγαπημένα και το ιστορικό προβολής.</string>
+    <string name="plugins_deactivate_confirm">Απενεργοποίηση</string>
     <string name="plugins_review_settings">Ελέγξτε τις επισημασμένες ρυθμίσεις του πρόσθετου</string>
     <string name="plugins_operation_running">Η λειτουργία του πρόσθετου εκτελείται ακόμη</string>
     <string name="downloads_section_movies">Ταινίες</string>

@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">प्लगइन इंस्टॉलर खुल गया</string>
     <string name="plugins_activating">%1$s सक्रिय किया जा रहा है...</string>
     <string name="plugins_deactivating">%1$s निष्क्रिय किया जा रहा है...</string>
+    <string name="plugins_deactivate_title">%1$s को निष्क्रिय करें?</string>
+    <string name="plugins_deactivate_message">इससे इस प्लगइन का जोड़ा हुआ प्रोवाइडर, उसके पसंदीदा और देखने का इतिहास हट जाएँगे।</string>
+    <string name="plugins_deactivate_confirm">निष्क्रिय करें</string>
     <string name="plugins_review_settings">हाइलाइट की गई प्लगइन सेटिंग की समीक्षा करें</string>
     <string name="plugins_operation_running">प्लगइन ऑपरेशन अभी चल रहा है</string>
     <string name="downloads_section_movies">फ़िल्में</string>

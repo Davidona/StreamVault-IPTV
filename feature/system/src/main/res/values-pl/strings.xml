@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Otwarto instalator wtyczki</string>
     <string name="plugins_activating">Aktywowanie: %1$s...</string>
     <string name="plugins_deactivating">Dezaktywowanie: %1$s...</string>
+    <string name="plugins_deactivate_title">Dezaktywować %1$s?</string>
+    <string name="plugins_deactivate_message">Spowoduje to usunięcie dostawcy dodanego przez tę wtyczkę wraz z ulubionymi i historią oglądania.</string>
+    <string name="plugins_deactivate_confirm">Dezaktywuj</string>
     <string name="plugins_review_settings">Sprawdź wyróżnione ustawienia wtyczki</string>
     <string name="plugins_operation_running">Operacja wtyczki jest nadal w toku</string>
     <string name="downloads_section_movies">Filmy</string>

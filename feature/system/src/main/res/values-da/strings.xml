@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Plugin-installationsprogrammet er åbnet</string>
     <string name="plugins_activating">Aktiverer %1$s...</string>
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktiver %1$s?</string>
+    <string name="plugins_deactivate_message">Dette fjerner udbyderen, som dette plugin har tilføjet, inklusive favoritter og visningshistorik.</string>
+    <string name="plugins_deactivate_confirm">Deaktiver</string>
     <string name="plugins_review_settings">Gennemgå de markerede plugin-indstillinger</string>
     <string name="plugins_operation_running">Plugin-handlingen kører stadig</string>
     <string name="downloads_section_movies">Film</string>

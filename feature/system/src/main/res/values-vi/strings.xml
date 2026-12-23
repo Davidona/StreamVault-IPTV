@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Đã mở trình cài đặt plugin</string>
     <string name="plugins_activating">Đang kích hoạt %1$s...</string>
     <string name="plugins_deactivating">Đang hủy kích hoạt %1$s...</string>
+    <string name="plugins_deactivate_title">Tắt %1$s?</string>
+    <string name="plugins_deactivate_message">Thao tác này sẽ xóa nhà cung cấp mà plugin này đã thêm, cùng mục yêu thích và lịch sử xem.</string>
+    <string name="plugins_deactivate_confirm">Tắt</string>
     <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
     <string name="downloads_section_movies">Phim</string>

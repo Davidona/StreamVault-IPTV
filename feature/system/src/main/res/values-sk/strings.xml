@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Inštalátor doplnku bol otvorený</string>
     <string name="plugins_activating">Aktivuje sa: %1$s...</string>
     <string name="plugins_deactivating">Deaktivuje sa: %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktivovať %1$s?</string>
+    <string name="plugins_deactivate_message">Týmto sa odstráni poskytovateľ pridaný týmto pluginom vrátane obľúbených položiek a histórie sledovania.</string>
+    <string name="plugins_deactivate_confirm">Deaktivovať</string>
     <string name="plugins_review_settings">Skontrolujte zvýraznené nastavenia doplnku</string>
     <string name="plugins_operation_running">Operácia doplnku stále prebieha</string>
     <string name="downloads_section_movies">Filmy</string>

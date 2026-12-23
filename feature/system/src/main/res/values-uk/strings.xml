@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Засіб встановлення плагіна відкрито</string>
     <string name="plugins_activating">Активація: %1$s...</string>
     <string name="plugins_deactivating">Деактивація: %1$s...</string>
+    <string name="plugins_deactivate_title">Вимкнути %1$s?</string>
+    <string name="plugins_deactivate_message">Провайдера, доданого цим плагіном, буде видалено разом з обраним та історією переглядів.</string>
+    <string name="plugins_deactivate_confirm">Вимкнути</string>
     <string name="plugins_review_settings">Перевірте виділені налаштування плагіна</string>
     <string name="plugins_operation_running">Операція з плагіном ще виконується</string>
     <string name="downloads_section_movies">Фільми</string>

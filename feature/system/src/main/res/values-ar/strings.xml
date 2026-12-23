@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">تم فتح مثبّت الإضافة</string>
     <string name="plugins_activating">جارٍ تفعيل %1$s...</string>
     <string name="plugins_deactivating">جارٍ تعطيل %1$s...</string>
+    <string name="plugins_deactivate_title">هل تريد إلغاء تنشيط %1$s؟</string>
+    <string name="plugins_deactivate_message">سيؤدي هذا إلى إزالة المزوّد الذي أضافته هذه الإضافة، مع المفضلة وسجل المشاهدة.</string>
+    <string name="plugins_deactivate_confirm">إلغاء التنشيط</string>
     <string name="plugins_review_settings">راجع إعدادات الإضافة المميّزة</string>
     <string name="plugins_operation_running">عملية الإضافة لا تزال قيد التشغيل</string>
     <string name="downloads_section_movies">الأفلام</string>

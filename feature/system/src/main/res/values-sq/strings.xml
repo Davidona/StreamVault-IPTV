@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Instaluesi i shtesës u hap</string>
     <string name="plugins_activating">Po aktivizohet %1$s...</string>
     <string name="plugins_deactivating">Po çaktivizohet %1$s...</string>
+    <string name="plugins_deactivate_title">Të çaktivizohet %1$s?</string>
+    <string name="plugins_deactivate_message">Kjo heq ofruesin që shtoi kjo shtojcë, së bashku me të preferuarat dhe historikun e shikimit.</string>
+    <string name="plugins_deactivate_confirm">Çaktivizo</string>
     <string name="plugins_review_settings">Rishikoni cilësimet e theksuara të shtesës</string>
     <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
     <string name="downloads_section_movies">Filmat</string>

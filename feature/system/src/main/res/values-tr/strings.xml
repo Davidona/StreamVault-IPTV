@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Eklenti yükleyicisi açıldı</string>
     <string name="plugins_activating">%1$s etkinleştiriliyor...</string>
     <string name="plugins_deactivating">%1$s devre dışı bırakılıyor...</string>
+    <string name="plugins_deactivate_title">%1$s devre dışı bırakılsın mı?</string>
+    <string name="plugins_deactivate_message">Bu işlem, eklentinin eklediği sağlayıcıyı favorileri ve izleme geçmişiyle birlikte kaldırır.</string>
+    <string name="plugins_deactivate_confirm">Devre dışı bırak</string>
     <string name="plugins_review_settings">Vurgulanan eklenti ayarlarını gözden geçirin</string>
     <string name="plugins_operation_running">Eklenti işlemi hâlâ çalışıyor</string>
     <string name="downloads_section_movies">Filmler</string>

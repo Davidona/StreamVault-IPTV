@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Nabuksan ang plugin installer</string>
     <string name="plugins_activating">Ina-activate ang %1$s...</string>
     <string name="plugins_deactivating">Dini-deactivate ang %1$s...</string>
+    <string name="plugins_deactivate_title">I-deactivate ang %1$s?</string>
+    <string name="plugins_deactivate_message">Aalisin nito ang provider na idinagdag ng plugin na ito, kasama ang mga paborito at history ng panonood.</string>
+    <string name="plugins_deactivate_confirm">I-deactivate</string>
     <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
     <string name="downloads_section_movies">Mga Pelikula</string>

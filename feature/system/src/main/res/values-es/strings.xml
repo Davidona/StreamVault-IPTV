@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Instalador del complemento abierto</string>
     <string name="plugins_activating">Activando %1$s...</string>
     <string name="plugins_deactivating">Desactivando %1$s...</string>
+    <string name="plugins_deactivate_title">¿Desactivar %1$s?</string>
+    <string name="plugins_deactivate_message">Se eliminará el proveedor que añadió este complemento, con sus favoritos y su historial de reproducción.</string>
+    <string name="plugins_deactivate_confirm">Desactivar</string>
     <string name="plugins_review_settings">Revisa los ajustes resaltados del complemento</string>
     <string name="plugins_operation_running">La operación del complemento sigue en curso</string>
     <string name="downloads_section_movies">Películas</string>

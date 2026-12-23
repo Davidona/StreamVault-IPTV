@@ -90,6 +90,7 @@ import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
 import com.streamvault.feature.system.api.PluginConfigurationSection
+import com.streamvault.feature.system.api.StreamVaultPluginContract
 import com.streamvault.feature.system.api.owner
 import com.streamvault.feature.system.api.toBundleSafeKey
 import com.streamvault.feature.system.api.SystemScaffoldContent
@@ -119,6 +120,7 @@ fun PluginsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showInstallUrlDialog by remember { mutableStateOf(false) }
     var showInstallOptionsDialog by remember { mutableStateOf(false) }
+    var pendingDeactivation by remember { mutableStateOf<InstalledStreamVaultPlugin?>(null) }
     val actions = PluginsActions(
         onUpdateInstallUrl = viewModel::updateInstallUrl,
         onInstallFromLocalUri = viewModel::installFromLocalUri,
@@ -127,7 +129,13 @@ fun PluginsScreen(
             viewModel.installFromUrl()
         },
         onRefreshPlugins = viewModel::refreshPlugins,
-        onSetPluginEnabled = viewModel::setPluginEnabled,
+        onSetPluginEnabled = { plugin, enabled ->
+            if (!enabled && deactivationDeletesData(plugin)) {
+                pendingDeactivation = plugin
+            } else {
+                viewModel.setPluginEnabled(plugin, enabled)
+            }
+        },
         onOpenPluginConfiguration = viewModel::openPluginConfiguration,
         onClosePluginConfiguration = viewModel::closePluginConfiguration,
         onRefreshPluginConfiguration = viewModel::refreshPluginConfiguration,
@@ -174,6 +182,54 @@ fun PluginsScreen(
         actions = actions,
         modifier = modifier,
         snackbarHostState = snackbarHostState
+    )
+
+    pendingDeactivation?.let { plugin ->
+        PluginDeactivateDialog(
+            pluginName = plugin.displayName,
+            onConfirm = {
+                pendingDeactivation = null
+                viewModel.setPluginEnabled(plugin, false)
+            },
+            onDismiss = { pendingDeactivation = null }
+        )
+    }
+}
+
+/** Deactivating a plugin that supplies a provider deletes that provider and everything saved under it. */
+internal fun deactivationDeletesData(plugin: InstalledStreamVaultPlugin): Boolean =
+    plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)
+
+@Composable
+private fun PluginDeactivateDialog(
+    pluginName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    PremiumDialog(
+        title = stringResource(R.string.plugins_deactivate_title, pluginName),
+        onDismissRequest = onDismiss,
+        widthFraction = 0.44f,
+        bodyHeightFraction = 0.22f,
+        content = {
+            Text(
+                text = stringResource(R.string.plugins_deactivate_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppColors.TextSecondary
+            )
+        },
+        footer = {
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.settings_cancel),
+                onClick = onDismiss
+            )
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.plugins_deactivate_confirm),
+                onClick = onConfirm,
+                destructive = true,
+                emphasized = true
+            )
+        }
     )
 }
 

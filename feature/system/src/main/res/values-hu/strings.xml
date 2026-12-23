@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">A bővítmény telepítője megnyílt</string>
     <string name="plugins_activating">%1$s aktiválása...</string>
     <string name="plugins_deactivating">%1$s deaktiválása...</string>
+    <string name="plugins_deactivate_title">Deaktiválja a(z) %1$s bővítményt?</string>
+    <string name="plugins_deactivate_message">Ez eltávolítja a bővítmény által hozzáadott szolgáltatót a kedvencekkel és a megtekintési előzményekkel együtt.</string>
+    <string name="plugins_deactivate_confirm">Deaktiválás</string>
     <string name="plugins_review_settings">Ellenőrizze a kiemelt bővítménybeállításokat</string>
     <string name="plugins_operation_running">A bővítmény művelete még folyamatban van</string>
     <string name="downloads_section_movies">Filmek</string>

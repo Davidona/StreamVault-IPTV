@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Инсталаторот на додатокот е отворен</string>
     <string name="plugins_activating">Се активира %1$s...</string>
     <string name="plugins_deactivating">Се деактивира %1$s...</string>
+    <string name="plugins_deactivate_title">Да се деактивира %1$s?</string>
+    <string name="plugins_deactivate_message">Ова го отстранува давателот што го додаде овој приклучок, заедно со омилените и историјата на гледање.</string>
+    <string name="plugins_deactivate_confirm">Деактивирај</string>
     <string name="plugins_review_settings">Прегледајте ги означените поставки на додатокот</string>
     <string name="plugins_operation_running">Операцијата на додатокот сè уште се извршува</string>
     <string name="downloads_section_movies">Филмови</string>

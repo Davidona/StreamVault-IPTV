@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">نصب‌کننده افزونه باز شد</string>
     <string name="plugins_activating">در حال فعال‌سازی %1$s...</string>
     <string name="plugins_deactivating">در حال غیرفعال‌سازی %1$s...</string>
+    <string name="plugins_deactivate_title">%1$s غیرفعال شود؟</string>
+    <string name="plugins_deactivate_message">با این کار ارائه‌دهنده‌ای که این افزونه اضافه کرده است همراه با موارد دلخواه و سابقه تماشا حذف می‌شود.</string>
+    <string name="plugins_deactivate_confirm">غیرفعال کردن</string>
     <string name="plugins_review_settings">تنظیمات برجسته‌شده افزونه را بررسی کنید</string>
     <string name="plugins_operation_running">عملیات افزونه هنوز در حال اجراست</string>
     <string name="downloads_section_movies">فیلم‌ها</string>

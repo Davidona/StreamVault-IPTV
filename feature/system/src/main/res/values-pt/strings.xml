@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Instalador do plugin aberto</string>
     <string name="plugins_activating">A ativar %1$s...</string>
     <string name="plugins_deactivating">A desativar %1$s...</string>
+    <string name="plugins_deactivate_title">Desativar %1$s?</string>
+    <string name="plugins_deactivate_message">Isto remove o fornecedor adicionado por este plugin, com os favoritos e o histórico de visualização.</string>
+    <string name="plugins_deactivate_confirm">Desativar</string>
     <string name="plugins_review_settings">Reveja as definições do plugin realçadas</string>
     <string name="plugins_operation_running">A operação do plugin ainda está em curso</string>
     <string name="downloads_section_movies">Filmes</string>

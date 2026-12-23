@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">已打开插件安装程序</string>
     <string name="plugins_activating">正在启用 %1$s...</string>
     <string name="plugins_deactivating">正在停用 %1$s...</string>
+    <string name="plugins_deactivate_title">要停用 %1$s 吗？</string>
+    <string name="plugins_deactivate_message">这会移除此插件添加的提供商，以及其中的收藏和观看记录。</string>
+    <string name="plugins_deactivate_confirm">停用</string>
     <string name="plugins_review_settings">请检查突出显示的插件设置</string>
     <string name="plugins_operation_running">插件操作仍在运行</string>
     <string name="downloads_section_movies">电影</string>

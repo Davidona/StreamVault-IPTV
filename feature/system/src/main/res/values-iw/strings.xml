@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">מתקין התוסף נפתח</string>
     <string name="plugins_activating">מפעיל את %1$s...</string>
     <string name="plugins_deactivating">משבית את %1$s...</string>
+    <string name="plugins_deactivate_title">להשבית את %1$s?</string>
+    <string name="plugins_deactivate_message">פעולה זו מסירה את הספק שהתוסף הזה הוסיף, כולל המועדפים והיסטוריית הצפייה.</string>
+    <string name="plugins_deactivate_confirm">השבתה</string>
     <string name="plugins_review_settings">בדקו את הגדרות התוסף המסומנות</string>
     <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
     <string name="downloads_section_movies">סרטים</string>

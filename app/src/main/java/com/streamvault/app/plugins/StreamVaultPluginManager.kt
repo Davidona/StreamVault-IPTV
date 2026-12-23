@@ -231,17 +231,18 @@ class StreamVaultPluginManager @Inject constructor(
     }
 
     /**
-     * Removes only providers whose Android service component is no longer installed.
+     * Removes only providers whose plugin app is uninstalled.
      *
-     * Manifest retrieval is intentionally absent from this decision: an unresponsive service,
-     * malformed update, or manifest-ID rename is not proof that its provider is orphaned.
+     * Manifest retrieval and the service query are intentionally absent from this decision: an
+     * unresponsive or disabled app, a malformed update, or a renamed service or manifest ID is not
+     * proof that the user wants the provider and its favorites and history deleted.
      */
     suspend fun reconcilePluginProviders() = withContext(Dispatchers.IO) {
         pluginMutationMutex.withLock {
             val installedComponents = queryPluginServices().mapNotNull { resolveInfo ->
                 componentOf(resolveInfo)
             }.toSet()
-            orphanedPluginOwnerships(pluginProviderOwnershipDao.getAll(), installedComponents)
+            orphanedPluginOwnerships(pluginProviderOwnershipDao.getAll(), ::isPackageInstalled)
                 .forEach { ownership ->
                     if (removeOwnedProvider(ownership) == null) {
                         clearPendingMutation(
@@ -1063,6 +1064,17 @@ class StreamVaultPluginManager @Inject constructor(
         true
     }
 
+    /** Disabled apps count as installed. Anything but a definite "not found" keeps the user's data. */
+    private fun isPackageInstalled(packageName: String): Boolean = try {
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageInfo(packageName, 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    } catch (_: Exception) {
+        true
+    }
+
     private fun queryPluginServices(): List<ResolveInfo> {
         val intent = Intent(StreamVaultPluginContract.ACTION_PLUGIN_SERVICE)
         val packageManager = context.packageManager
@@ -1311,9 +1323,9 @@ private fun String.isSafeHttpHeaderName(): Boolean =
 
 internal fun orphanedPluginOwnerships(
     ownerships: List<PluginProviderOwnershipEntity>,
-    installedComponents: Set<StreamVaultPluginComponent>
-): List<PluginProviderOwnershipEntity> = ownerships.filter { ownership ->
-    StreamVaultPluginComponent(ownership.packageName, ownership.serviceClassName) !in installedComponents
+    isPackageInstalled: (String) -> Boolean
+): List<PluginProviderOwnershipEntity> = ownerships.filterNot { ownership ->
+    isPackageInstalled(ownership.packageName)
 }
 
 internal fun selectPluginOwnership(

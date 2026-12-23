@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Plug-in-installatieprogramma geopend</string>
     <string name="plugins_activating">%1$s activeren...</string>
     <string name="plugins_deactivating">%1$s deactiveren...</string>
+    <string name="plugins_deactivate_title">%1$s deactiveren?</string>
+    <string name="plugins_deactivate_message">Hiermee wordt de door deze plug-in toegevoegde provider verwijderd, inclusief favorieten en kijkgeschiedenis.</string>
+    <string name="plugins_deactivate_confirm">Deactiveren</string>
     <string name="plugins_review_settings">Controleer de gemarkeerde plug-in-instellingen</string>
     <string name="plugins_operation_running">De plug-in-bewerking wordt nog uitgevoerd</string>
     <string name="downloads_section_movies">Films</string>

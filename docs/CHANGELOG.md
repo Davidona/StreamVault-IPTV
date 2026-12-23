@@ -97,6 +97,7 @@ All notable product changes are recorded in this document.
 - Restoring an older backup with Replace no longer removes the favorites, history and settings it has just restored.
 - A download answered with a server error page or an empty reply now fails instead of showing as complete, and an already downloaded part is kept.
 - Videos that are only offered as a stream now show a message instead of downloading a small file that does not play.
+- Disabling or updating a plugin app no longer deletes its provider, favorites and history, and Deactivate now asks before removing them.
 
 ## [1.3.0]
 

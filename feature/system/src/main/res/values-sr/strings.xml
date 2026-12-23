@@ -77,6 +77,9 @@
     <string name="plugins_installer_opened">Инсталер додатка је отворен</string>
     <string name="plugins_activating">Активирање: %1$s...</string>
     <string name="plugins_deactivating">Деактивирање: %1$s...</string>
+    <string name="plugins_deactivate_title">Деактивирати %1$s?</string>
+    <string name="plugins_deactivate_message">Ово уклања добављача којег је додао овај додатак, заједно са омиљеним ставкама и историјом гледања.</string>
+    <string name="plugins_deactivate_confirm">Деактивирај</string>
     <string name="plugins_review_settings">Прегледајте истакнута подешавања додатка</string>
     <string name="plugins_operation_running">Операција додатка још траје</string>
     <string name="downloads_section_movies">Филмови</string>
