@@ -574,7 +574,10 @@ class HlsLiveCaptureEngine @Inject constructor(
             output.use { sink ->
                 var currentPlaylistUrl = startPlaylistUrl
                 var activeVariantUrls = emptyList<String>()
-                val maxSeenSegments = 10_000
+                // What tells each variant of the last master playlist apart when its link changes.
+                var variantSignatures = emptyMap<String, String>()
+                // A numbered segment is remembered twice: by its address and by its number alone.
+                val maxSeenSegments = 20_000
                 val seenSegments = object : LinkedHashSet<String>() {
                     override fun add(element: String): Boolean {
                         val added = super.add(element)
@@ -700,6 +703,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                     when (playlist) {
                         is ParsedHlsPlaylist.Master -> {
                             activeVariantUrls = playlist.variantUrls
+                            variantSignatures = playlist.variantSignatures
                             currentPlaylistUrl = activeCapture
                                 ?.newestResource(playlist.variantUrls)
                                 ?.url
@@ -744,12 +748,29 @@ class HlsLiveCaptureEngine @Inject constructor(
                                 seenSegments.clear()
                                 highestWrittenSequence = -1L
                             }
+                            // Which variant these segments are from, also when its link is not as listed.
+                            val variantSignature = variantSignatures[currentPlaylistUrl]
+                                ?: variantSignatures.entries
+                                    .firstOrNull { activeCapture?.resource(it.key)?.url == playlistBaseUrl }?.value
+                                ?: if (variantSignatures.isEmpty()) "" else currentPlaylistUrl.substringBefore('?')
+                            // Numbers that went back may be a restarted server: then the address decides.
+                            val numberingHolds = newest != null && newest >= highestWrittenSequence
                             val skippedBeforeStart = ArrayList<String>()
                             for (segment in playlist.segments) {
                                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                                 val rangeIdentity = segment.byteRange?.let { "@${it.offset}:${it.length}" }.orEmpty()
-                                val segmentIdentity = "${segment.mediaSequenceNumber}:${segment.identityUri}$rangeIdentity"
-                                if (segmentIdentity in seenSegments) continue
+                                val addressIdentity = "${segment.mediaSequenceNumber}:${segment.identityUri}$rangeIdentity"
+                                // Some servers put the changing part of the link in the path. Without
+                                // EXT-X-MEDIA-SEQUENCE every refresh counts from 0, so the number says nothing.
+                                val numberIdentity = if (segment.numbered) {
+                                    "#$variantSignature#${segment.mediaSequenceNumber}$rangeIdentity"
+                                } else {
+                                    null
+                                }
+                                if (addressIdentity in seenSegments ||
+                                    (numberingHolds && numberIdentity != null && numberIdentity in seenSegments)
+                                ) continue
+                                val segmentIdentities = listOfNotNull(addressIdentity, numberIdentity)
                                 activeCapture?.throwIfFailed()
                                 val segmentRangeStart = segment.byteRange?.offset ?: 0L
                                 val segmentRangeLength = segment.byteRange?.length ?: -1L
@@ -765,7 +786,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                                         // Choose the first available post-attachment segment once;
                                         // after writing starts, every missing segment must be awaited.
                                         if (!sharedRecordingStarted) {
-                                            skippedBeforeStart += segmentIdentity
+                                            skippedBeforeStart += segmentIdentities
                                             continue
                                         } else break
                                     }
@@ -867,7 +888,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                                     seenSegments.addAll(skippedBeforeStart)
                                     sharedRecordingStarted = true
                                 }
-                                seenSegments += segmentIdentity
+                                seenSegments.addAll(segmentIdentities)
                                 highestWrittenSequence = maxOf(highestWrittenSequence, segment.mediaSequenceNumber)
                                 capturedSegment?.let { activeCapture?.consume(it) }
                                 bytesWritten += payload.size
@@ -1132,7 +1153,8 @@ class HlsLiveCaptureEngine @Inject constructor(
                 ?: throw IOException("No playable HLS variants were available.")
             return ParsedHlsPlaylist.Master(
                 bestVariantUrl = bestVariantUrl,
-                variantUrls = recordable.map { it.url }
+                variantUrls = recordable.map { it.url },
+                variantSignatures = recordable.associate { it.url to "${it.bandwidth}x${it.height}" }
             )
         }
 
@@ -1214,6 +1236,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                         identityUri = if (numbered) segmentUrl.substringBefore('?') else segmentUrl,
                         key = currentKey?.copy(),
                         mediaSequenceNumber = segmentSequence,
+                        numbered = numbered,
                         byteRange = segmentRange,
                         initializationSection = currentMap?.copy()
                     )
@@ -1284,7 +1307,8 @@ class HlsLiveCaptureEngine @Inject constructor(
 private sealed interface ParsedHlsPlaylist {
     data class Master(
         val bestVariantUrl: String,
-        val variantUrls: List<String>
+        val variantUrls: List<String>,
+        val variantSignatures: Map<String, String>
     ) : ParsedHlsPlaylist
     data class Media(
         val targetDurationSeconds: Int,
@@ -1298,6 +1322,8 @@ private data class HlsSegment(
     val identityUri: String,
     val key: HlsKey? = null,
     val mediaSequenceNumber: Long = 0,
+    /** The playlist carries EXT-X-MEDIA-SEQUENCE, so the number stays with the segment. */
+    val numbered: Boolean = false,
     val byteRange: HlsByteRange? = null,
     val initializationSection: HlsInitializationSection? = null
 )

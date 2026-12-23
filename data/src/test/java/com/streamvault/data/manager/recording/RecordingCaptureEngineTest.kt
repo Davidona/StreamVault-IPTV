@@ -136,6 +136,62 @@ class RecordingCaptureEngineTest {
     }
 
     @Test
+    fun hlsCaptureRecordsANumberedSegmentOnceWhenTheChangingPartIsInThePath() = runTest {
+        val output = capturePathTokenPlaylists { n ->
+            "#EXT-X-MEDIA-SEQUENCE:7\n#EXTINF:2,\n/hls/$n/a.ts\n" +
+                (if (n >= 2) "#EXTINF:2,\n/hls/$n/b.ts\n" else "")
+        }
+
+        assertThat(output).isEqualTo("ab")
+    }
+
+    @Test
+    fun hlsCaptureTellsUnnumberedSegmentsApartByTheirAddress() = runTest {
+        // Without the sequence tag both refreshes call their only segment number 0.
+        val output = capturePathTokenPlaylists { n ->
+            "#EXTINF:2,\n/hls/$n/" + (if (n == 1) "a.ts" else "b.ts") + "\n"
+        }
+
+        assertThat(output).isEqualTo("abb")
+    }
+
+    @Test
+    fun hlsCaptureKeepsRecordingWhenTheServerNumbersFromTheStartAgain() = runTest {
+        val output = capturePathTokenPlaylists { n ->
+            if (n == 1) {
+                "#EXT-X-MEDIA-SEQUENCE:7\n#EXTINF:2,\n/hls/old/a.ts\n"
+            } else {
+                "#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\n/hls/new/b.ts\n"
+            }
+        }
+
+        assertThat(output).isEqualTo("ab")
+    }
+
+    /** Three refreshes of a playlist; each segment is written as its file name. */
+    private suspend fun kotlinx.coroutines.test.TestScope.capturePathTokenPlaylists(
+        segments: (Int) -> String
+    ): String {
+        var refreshes = 0
+        val client = scriptedClient { chain ->
+            val path = chain.request().url.encodedPath
+            val body = if (path.endsWith(".m3u8")) {
+                val n = ++refreshes
+                "#EXTM3U\n#EXT-X-TARGETDURATION:2\n" + segments(n) + if (n >= 3) "#EXT-X-ENDLIST\n" else ""
+            } else {
+                path.substringAfterLast('/').substringBefore('.')
+            }
+            response(chain, 200, body)
+        }
+        val output = tempFolder.newFile()
+        HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }.capture(
+            ResolvedRecordingSource("https://example.com/live.m3u8", RecordingSourceType.HLS),
+            RecordingOutputTarget.FileTarget(output), mock<ContentResolver>(), 60_000, {}
+        )
+        return output.readText()
+    }
+
+    @Test
     fun tsCaptureRenewsARefusedLink() {
         runTest {
             val client = OkHttpClient.Builder()
