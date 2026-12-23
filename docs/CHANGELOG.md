@@ -134,6 +134,7 @@ All notable product changes are recorded in this document.
 - Some Stalker channels that only worked on a set-top box failed to play because the app did not ask the portal for a playback link. It asks now.
 - Some Stalker channels did not play when the portal passed the stream on to another server. That server now receives the correct address.
 - When a Stalker stream failed or you switched back to a channel, retrying could reuse a link that no longer worked. A retry now asks the portal for a new one.
+- Replay on Stalker channels could offer programmes the portal had already deleted. It now follows the number of days the portal keeps, from the next channel sync.
 
 ## [1.3.0]
 

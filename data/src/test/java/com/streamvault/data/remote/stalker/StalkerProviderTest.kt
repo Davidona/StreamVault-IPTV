@@ -2775,6 +2775,32 @@ class StalkerProviderTest {
         assertThat(api.createLinkCalls).isEqualTo(2)
     }
 
+    @Test
+    fun getLiveStreams_keeps_the_portals_recording_length_as_catch_up_days() = runTest {
+        fun channel(id: String, hours: Int?, archive: Boolean = true) = StalkerItemRecord(
+            id = id,
+            name = "Channel $id",
+            cmd = "ffmpeg http://localhost/ch/${id}_",
+            archiveAvailable = archive,
+            archiveDurationHours = hours
+        )
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            liveStreams = listOf(
+                channel("1", 24),
+                channel("2", 25),
+                channel("3", null),
+                channel("4", 0),
+                channel("5", 48, archive = false)
+            )
+        )
+
+        val result = linkTestProvider(api).getLiveStreams()
+
+        assertThat((result as Result.Success).data.map { it.catchUpDays })
+            .containsExactly(1, 2, 0, 0, 0).inOrder()
+    }
+
     private fun linkTestProvider(api: StalkerApiService) = StalkerProvider(
         providerId = 7,
         api = api,

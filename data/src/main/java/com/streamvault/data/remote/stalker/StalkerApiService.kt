@@ -224,6 +224,8 @@ data class StalkerItemRecord(
     val allowLocalPvr: Boolean? = null,
     val allowRemotePvr: Boolean? = null,
     val archiveAvailable: Boolean? = null,
+    /** How long the portal keeps the channel's recording (`tv_archive_duration`); null when not sent. */
+    val archiveDurationHours: Int? = null,
     val addedAt: Long = 0L,
     val isAdult: Boolean = false,
     val isSeries: Boolean = false,

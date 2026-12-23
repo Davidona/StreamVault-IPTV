@@ -2733,6 +2733,16 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
     private fun resolveChannelLogoUrl(url: String?): String? =
         StalkerLogoUrlResolver.resolveChannelLogoUrl(portalUrl, url)
 
+    /**
+     * The portal's recording length in days, rounded up; 0 (unknown) keeps the app's default window.
+     * Only for channels the portal records: timeshift and PVR flags say nothing about an archive.
+     */
+    private fun catchUpDaysOf(item: StalkerItemRecord): Int {
+        if (item.archiveAvailable != true && !item.portalCapabilities.archiveAvailable) return 0
+        val hours = item.archiveDurationHours?.takeIf { it > 0 } ?: return 0
+        return (hours - 1) / 24 + 1
+    }
+
     private fun toChannel(item: StalkerItemRecord): Channel? {
         val numericId = stableItemId(ContentType.LIVE, item.id)
         val category = resolveCategory(ContentType.LIVE, item.categoryId, item.categoryName)
@@ -2767,7 +2777,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             epgChannelId = item.epgChannelId ?: item.id,
             number = item.number.coerceAtLeast(0),
             catchUpSupported = catchUpSupported,
-            catchUpDays = 0,
+            catchUpDays = catchUpDaysOf(item),
             catchUpSource = streamUrl.takeIf { catchUpSupported },
             providerId = providerId,
             isAdult = item.isAdult || AdultContentClassifier.isAdultCategoryName(category.name),
