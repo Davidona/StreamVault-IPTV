@@ -63,6 +63,11 @@ import com.streamvault.domain.util.KeyedMutexRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** An XMLTV feed with programmes, none of them under a channel id the provider's channels use. */
+internal class EpgNoMatchingIdsException(val skippedProgrammes: Int) : RuntimeException(
+    "No guide channel IDs matched your channels ($skippedProgrammes programmes skipped); kept the existing guide"
+)
+
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
 class EpgRepositoryImpl @Inject constructor(
@@ -450,6 +455,13 @@ class EpgRepositoryImpl @Inject constructor(
                             "EpgRepository",
                             "EPG for provider $providerId: skipped $skippedProgramCount programmes for channels not in the catalog"
                         )
+                    }
+
+                    if (stagedProgramCount == 0 && skippedProgramCount > 0) {
+                        // The feed has programmes, just none under an id of this catalog.
+                        clearProgrammes(stagingProviderId)
+                        val failure = EpgNoMatchingIdsException(skippedProgramCount)
+                        return@withLock Result.error(failure.message.orEmpty(), failure)
                     }
 
                     if (stagedProgramCount == 0) {

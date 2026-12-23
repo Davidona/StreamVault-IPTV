@@ -538,6 +538,7 @@
   <string name="sync_msg_epg_url_invalid">URL panduan tidak diterima: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Impor panduan tidak menghasilkan program; panduan langsung mungkin memerlukan cadangan dari penyedia.</string>
   <string name="sync_msg_epg_xmltv_failed">Sinkronisasi panduan (XMLTV) gagal: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Tidak ada ID saluran panduan yang cocok dengan saluran Anda. Program dilewati: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Sinkronisasi panduan gagal.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL XMLTV portal tidak valid; panduan portal digunakan sebagai gantinya.</string>
   <string name="sync_msg_portal_xmltv_zero">Impor XMLTV portal tidak menghasilkan program; panduan portal digunakan sebagai gantinya.</string>

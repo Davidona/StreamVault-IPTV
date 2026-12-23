@@ -538,6 +538,7 @@
   <string name="sync_msg_epg_url_invalid">节目指南网址未被接受：%1$s</string>
   <string name="sync_msg_epg_zero_programs">节目指南导入未返回任何节目；直播节目指南可能需要使用服务商备用源。</string>
   <string name="sync_msg_epg_xmltv_failed">节目指南（XMLTV）同步失败：%1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">节目指南中没有任何频道 ID 与您的频道匹配。已跳过的节目：%1$s</string>
   <string name="sync_msg_epg_sync_failed">节目指南同步失败。</string>
   <string name="sync_msg_portal_xmltv_invalid">门户 XMLTV 网址无效；改用门户节目指南。</string>
   <string name="sync_msg_portal_xmltv_zero">门户 XMLTV 导入未返回任何节目；改用门户节目指南。</string>

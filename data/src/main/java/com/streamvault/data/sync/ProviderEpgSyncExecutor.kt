@@ -13,6 +13,7 @@ import com.streamvault.data.remote.stalker.StalkerProvider
 import com.streamvault.data.remote.stalker.StalkerRequestCoordinator
 import com.streamvault.data.remote.stalker.StalkerRequestDescriptor
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
+import com.streamvault.data.repository.EpgNoMatchingIdsException
 import com.streamvault.data.util.UrlSecurityPolicy
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.ContentType
@@ -82,7 +83,8 @@ internal class ProviderEpgSyncExecutor(
                 Log.e(TAG, "EPG sync failed (non-fatal): ${sanitizeThrowableMessage(e)}")
                 retryable = isRetryableEpgException(e)
                 // The reason reaches the guide job's lastError, which Settings shows.
-                warnings += syncMessage(SyncMessageCode.WARN_EPG_XMLTV_FAILED, describeGuideFailure(e))
+                warnings += noMatchingIdsWarning(e)
+                    ?: syncMessage(SyncMessageCode.WARN_EPG_XMLTV_FAILED, describeGuideFailure(e))
             }
         }
         retryable
@@ -121,7 +123,7 @@ internal class ProviderEpgSyncExecutor(
                 } catch (e: Exception) {
                     Log.e(TAG, "EPG sync failed (non-fatal): ${sanitizeThrowableMessage(e)}")
                     retryable = isRetryableEpgException(e)
-                    warnings += syncMessage(SyncMessageCode.WARN_EPG_SYNC_FAILED)
+                    warnings += noMatchingIdsWarning(e) ?: syncMessage(SyncMessageCode.WARN_EPG_SYNC_FAILED)
                 }
             }
         }
@@ -700,6 +702,11 @@ internal class ProviderEpgSyncExecutor(
         val described = if (rootType != null && !message.contains(rootType)) "$message ($rootType)" else message
         return described.take(MAX_GUIDE_FAILURE_CHARS)
     }
+
+    private fun noMatchingIdsWarning(error: Throwable): String? =
+        (error.cause as? EpgNoMatchingIdsException)?.let {
+            syncMessage(SyncMessageCode.WARN_EPG_NO_MATCHING_IDS, it.skippedProgrammes)
+        }
 
     private fun isRetryableEpgException(e: Exception): Boolean =
         e is java.io.IOException ||

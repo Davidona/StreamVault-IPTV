@@ -536,6 +536,7 @@
   <string name="sync_msg_epg_url_invalid">Адреса водича није прихваћена: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Увоз водича није вратио ниједан програм; водичу уживо можда треба резервни извор добављача.</string>
   <string name="sync_msg_epg_xmltv_failed">Синхронизација водича (XMLTV) није успела: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Ниједан ID канала у водичу не одговара вашим каналима. Прескочене емисије: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Синхронизација водича није успела.</string>
   <string name="sync_msg_portal_xmltv_invalid">XMLTV адреса портала је неважећа; користи се водич портала.</string>
   <string name="sync_msg_portal_xmltv_zero">Увоз XMLTV-а са портала није вратио ниједан програм; користи се водич портала.</string>

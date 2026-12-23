@@ -152,6 +152,7 @@ All notable product changes are recorded in this document.
 - Channels matched to an extra guide source that has no listings for them now use another source or your provider's guide instead of showing nothing.
 - With a guide time shift set, programmes loaded on the spot now show the shifted times right away instead of jumping a little later.
 - Very large guide files now keep the listings for your own channels, wherever they are in the file.
+- When a guide address has listings but none match your channels, the app now says so, with the number of programmes skipped, instead of calling the guide empty.
 
 ## [1.3.0]
 

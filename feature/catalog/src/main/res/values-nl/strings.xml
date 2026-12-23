@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">De gids-URL is niet geaccepteerd: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Bij het importeren van de gids zijn geen programma\'s opgehaald; voor de live-gids is mogelijk de terugvaloptie van de aanbieder nodig.</string>
   <string name="sync_msg_epg_xmltv_failed">Synchronisatie van de gids (XMLTV) mislukt: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Geen enkele zender-ID in de gids komt overeen met je zenders. Overgeslagen programma’s: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Synchronisatie van de gids mislukt.</string>
   <string name="sync_msg_portal_xmltv_invalid">De XMLTV-URL van de portal is ongeldig; de portalgids wordt in plaats daarvan gebruikt.</string>
   <string name="sync_msg_portal_xmltv_zero">Bij het importeren van de XMLTV van de portal zijn geen programma\'s opgehaald; de portalgids wordt in plaats daarvan gebruikt.</string>

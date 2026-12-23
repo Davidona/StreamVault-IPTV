@@ -40,6 +40,7 @@ internal object SyncWarningFormatter {
         SyncMessageCode.WARN_EPG_ZERO_PROGRAMS to Spec(R.string.sync_msg_epg_zero_programs),
         SyncMessageCode.WARN_EPG_XMLTV_FAILED to Spec(R.string.sync_msg_epg_xmltv_failed),
         SyncMessageCode.WARN_EPG_SYNC_FAILED to Spec(R.string.sync_msg_epg_sync_failed),
+        SyncMessageCode.WARN_EPG_NO_MATCHING_IDS to Spec(R.string.sync_msg_epg_no_matching_ids),
         SyncMessageCode.WARN_PORTAL_XMLTV_INVALID to Spec(R.string.sync_msg_portal_xmltv_invalid),
         SyncMessageCode.WARN_PORTAL_XMLTV_ZERO to Spec(R.string.sync_msg_portal_xmltv_zero),
         SyncMessageCode.WARN_PORTAL_XMLTV_FAILED to Spec(R.string.sync_msg_portal_xmltv_failed),

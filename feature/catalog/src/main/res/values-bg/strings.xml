@@ -529,6 +529,7 @@
   <string name="sync_msg_epg_url_invalid">URL адресът на програмата не беше приет: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Импортирането на програмата не върна предавания; може да е необходима резервната програма от доставчика за телевизията на живо.</string>
   <string name="sync_msg_epg_xmltv_failed">Синхронизирането на програмата (XMLTV) е неуспешно: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Никой идентификатор на канал в програмата не съвпадна с вашите канали. Пропуснати предавания: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Синхронизирането на програмата е неуспешно.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL адресът на XMLTV от портала е невалиден; вместо това се използва програмата на портала.</string>
   <string name="sync_msg_portal_xmltv_zero">Импортирането на XMLTV от портала не върна предавания; вместо това се използва програмата на портала.</string>

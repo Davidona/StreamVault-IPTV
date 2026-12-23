@@ -534,6 +534,7 @@
   <string name="sync_msg_epg_url_invalid">URL vodiča nije prihvaćen: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Uvoz vodiča nije vratio nijednu emisiju; vodiču uživo možda treba zamjensko rješenje pružatelja usluge.</string>
   <string name="sync_msg_epg_xmltv_failed">Sinkronizacija vodiča (XMLTV) nije uspjela: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Nijedan ID kanala u vodiču ne odgovara vašim kanalima. Preskočene emisije: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Sinkronizacija vodiča nije uspjela.</string>
   <string name="sync_msg_portal_xmltv_invalid">XMLTV URL portala nije valjan; umjesto njega koristi se vodič portala.</string>
   <string name="sync_msg_portal_xmltv_zero">XMLTV uvoz portala nije vratio nijednu emisiju; umjesto njega koristi se vodič portala.</string>

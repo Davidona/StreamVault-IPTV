@@ -524,6 +524,7 @@
   <string name="sync_msg_epg_url_invalid">URL ของคู่มือรายการไม่ได้รับการยอมรับ: %1$s</string>
   <string name="sync_msg_epg_zero_programs">การนำเข้าคู่มือรายการไม่พบรายการใดเลย คู่มือรายการสดอาจต้องใช้แหล่งสำรองของผู้ให้บริการ</string>
   <string name="sync_msg_epg_xmltv_failed">ซิงค์คู่มือรายการ (XMLTV) ไม่สำเร็จ: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">ไม่มีรหัสช่องในคู่มือรายการที่ตรงกับช่องของคุณ รายการที่ข้าม: %1$s</string>
   <string name="sync_msg_epg_sync_failed">ซิงค์คู่มือรายการไม่สำเร็จ</string>
   <string name="sync_msg_portal_xmltv_invalid">URL XMLTV ของพอร์ทัลไม่ถูกต้อง จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
   <string name="sync_msg_portal_xmltv_zero">การนำเข้า XMLTV ของพอร์ทัลไม่พบรายการใดเลย จึงใช้คู่มือรายการของพอร์ทัลแทน</string>

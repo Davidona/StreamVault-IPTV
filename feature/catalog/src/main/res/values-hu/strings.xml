@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">A műsorfüzet URL-jét nem fogadta el a rendszer: %1$s</string>
   <string name="sync_msg_epg_zero_programs">A műsorfüzet importálása nem hozott vissza műsort; az élő műsorfüzethez a szolgáltató tartaléka szükséges lehet.</string>
   <string name="sync_msg_epg_xmltv_failed">A műsorfüzet (XMLTV) szinkronizálása sikertelen: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">A műsorfüzet egyetlen csatornaazonosítója sem egyezik a csatornáiddal. Kihagyott műsorok: %1$s</string>
   <string name="sync_msg_epg_sync_failed">A műsorfüzet szinkronizálása sikertelen.</string>
   <string name="sync_msg_portal_xmltv_invalid">A portál XMLTV URL-je érvénytelen; helyette a portál műsorfüzete lesz használva.</string>
   <string name="sync_msg_portal_xmltv_zero">A portál XMLTV-importálása nem hozott vissza műsort; helyette a portál műsorfüzete lesz használva.</string>

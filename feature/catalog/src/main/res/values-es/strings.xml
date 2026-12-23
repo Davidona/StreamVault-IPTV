@@ -548,6 +548,7 @@
   <string name="sync_msg_epg_url_invalid">No se aceptó la URL de la guía: %1$s</string>
   <string name="sync_msg_epg_zero_programs">La importación de la guía no devolvió ningún programa; es posible que la guía de TV en directo necesite la alternativa del proveedor.</string>
   <string name="sync_msg_epg_xmltv_failed">Error al sincronizar la guía (XMLTV): %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Ningún ID de canal de la guía coincide con tus canales. Programas omitidos: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Error al sincronizar la guía.</string>
   <string name="sync_msg_portal_xmltv_invalid">La URL XMLTV del portal no es válida; se usará la guía del portal.</string>
   <string name="sync_msg_portal_xmltv_zero">La importación XMLTV del portal no devolvió ningún programa; se usará la guía del portal.</string>

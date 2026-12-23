@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">Rehber URL’si kabul edilmedi: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Rehber içe aktarımı hiç program döndürmedi; canlı rehber için sağlayıcı yedeği gerekebilir.</string>
   <string name="sync_msg_epg_xmltv_failed">Rehber (XMLTV) senkronizasyonu başarısız oldu: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Rehberdeki hiçbir kanal kimliği kanallarınızla eşleşmedi. Atlanan programlar: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Rehber senkronizasyonu başarısız oldu.</string>
   <string name="sync_msg_portal_xmltv_invalid">Portal XMLTV URL’si geçersiz; bunun yerine portal rehberi kullanılıyor.</string>
   <string name="sync_msg_portal_xmltv_zero">Portal XMLTV içe aktarımı hiç program döndürmedi; bunun yerine portal rehberi kullanılıyor.</string>

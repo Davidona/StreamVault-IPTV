@@ -538,6 +538,7 @@
   <string name="sync_msg_epg_url_invalid">URL hướng dẫn chương trình không được chấp nhận: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Việc nhập hướng dẫn chương trình không trả về chương trình nào; hướng dẫn trực tiếp có thể cần nguồn dự phòng của nhà cung cấp.</string>
   <string name="sync_msg_epg_xmltv_failed">Đồng bộ hướng dẫn chương trình (XMLTV) không thành công: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Không có ID kênh nào trong hướng dẫn khớp với kênh của bạn. Số chương trình bị bỏ qua: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Đồng bộ hướng dẫn chương trình không thành công.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL XMLTV của cổng không hợp lệ; đang dùng hướng dẫn chương trình của cổng thay thế.</string>
   <string name="sync_msg_portal_xmltv_zero">Việc nhập XMLTV của cổng không trả về chương trình nào; đang dùng hướng dẫn chương trình của cổng thay thế.</string>

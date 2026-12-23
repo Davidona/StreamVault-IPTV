@@ -529,6 +529,7 @@
   <string name="sync_msg_epg_url_invalid">गाइड URL स्वीकार नहीं किया गया: %1$s</string>
   <string name="sync_msg_epg_zero_programs">गाइड आयात में कोई कार्यक्रम नहीं मिला; लाइव गाइड के लिए प्रदाता के फ़ॉलबैक की ज़रूरत पड़ सकती है।</string>
   <string name="sync_msg_epg_xmltv_failed">गाइड (XMLTV) सिंक विफल रहा: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">गाइड की कोई भी चैनल आईडी आपके चैनलों से मेल नहीं खाई। छोड़े गए कार्यक्रम: %1$s</string>
   <string name="sync_msg_epg_sync_failed">गाइड सिंक विफल रहा।</string>
   <string name="sync_msg_portal_xmltv_invalid">पोर्टल का XMLTV URL अमान्य है; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
   <string name="sync_msg_portal_xmltv_zero">पोर्टल XMLTV आयात में कोई कार्यक्रम नहीं मिला; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>

@@ -548,6 +548,7 @@
   <string name="sync_msg_epg_url_invalid">URL-ul ghidului nu a fost acceptat: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Importul ghidului nu a returnat nicio emisiune; ghidul TV în direct ar putea necesita soluția alternativă a furnizorului.</string>
   <string name="sync_msg_epg_xmltv_failed">Sincronizarea ghidului (XMLTV) a eșuat: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Niciun ID de canal din ghid nu corespunde canalelor tale. Emisiuni omise: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Sincronizarea ghidului a eșuat.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL-ul XMLTV al portalului este nevalid; se folosește ghidul portalului.</string>
   <string name="sync_msg_portal_xmltv_zero">Importul XMLTV al portalului nu a returnat nicio emisiune; se folosește ghidul portalului.</string>

@@ -553,6 +553,7 @@
   <string name="sync_msg_epg_url_invalid">Adres URL przewodnika programowego nie został zaakceptowany: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Import przewodnika programowego nie zwrócił żadnych programów; przewodnik telewizji na żywo może wymagać rozwiązania zastępczego dostawcy.</string>
   <string name="sync_msg_epg_xmltv_failed">Synchronizacja przewodnika programowego (XMLTV) nie powiodła się: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Żaden identyfikator kanału w przewodniku nie pasuje do Twoich kanałów. Pominięte programy: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Synchronizacja przewodnika programowego nie powiodła się.</string>
   <string name="sync_msg_portal_xmltv_invalid">Adres URL XMLTV portalu jest nieprawidłowy; zamiast niego używany jest przewodnik portalu.</string>
   <string name="sync_msg_portal_xmltv_zero">Import XMLTV z portalu nie zwrócił żadnych programów; zamiast niego używany jest przewodnik portalu.</string>

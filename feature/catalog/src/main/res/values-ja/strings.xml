@@ -538,6 +538,7 @@
   <string name="sync_msg_epg_url_invalid">番組表URLが受け付けられませんでした: %1$s</string>
   <string name="sync_msg_epg_zero_programs">番組表のインポートで番組が返されませんでした。プロバイダーのフォールバック番組表が必要な可能性があります。</string>
   <string name="sync_msg_epg_xmltv_failed">番組表(XMLTV)の同期に失敗しました: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">番組表のチャンネル ID がお使いのチャンネルと一致しませんでした。スキップした番組: %1$s</string>
   <string name="sync_msg_epg_sync_failed">番組表の同期に失敗しました。</string>
   <string name="sync_msg_portal_xmltv_invalid">ポータルのXMLTV URLが無効です。代わりにポータルの番組表を使用します。</string>
   <string name="sync_msg_portal_xmltv_zero">ポータルのXMLTVインポートで番組が返されませんでした。代わりにポータルの番組表を使用します。</string>

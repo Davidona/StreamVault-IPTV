@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">Die Programm-URL wurde nicht akzeptiert: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Der Programmimport hat keine Sendungen geliefert; für das Live-Programm wird möglicherweise der Ersatz des Anbieters benötigt.</string>
   <string name="sync_msg_epg_xmltv_failed">Programmsynchronisierung (XMLTV) fehlgeschlagen: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Keine Kanal-ID der Programmdaten passt zu deinen Sendern. Übersprungene Sendungen: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Programmsynchronisierung fehlgeschlagen.</string>
   <string name="sync_msg_portal_xmltv_invalid">Die XMLTV-URL des Portals ist ungültig; stattdessen wird das Portalprogramm verwendet.</string>
   <string name="sync_msg_portal_xmltv_zero">Der XMLTV-Import des Portals hat keine Sendungen geliefert; stattdessen wird das Portalprogramm verwendet.</string>

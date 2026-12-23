@@ -548,6 +548,7 @@
   <string name="sync_msg_epg_url_invalid">L\'URL della guida non è stato accettato: %1$s</string>
   <string name="sync_msg_epg_zero_programs">L\'importazione della guida non ha restituito programmi; potrebbe essere necessario usare la guida di riserva del provider.</string>
   <string name="sync_msg_epg_xmltv_failed">Sincronizzazione della guida (XMLTV) non riuscita: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Nessun ID canale della guida corrisponde ai tuoi canali. Programmi ignorati: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Sincronizzazione della guida non riuscita.</string>
   <string name="sync_msg_portal_xmltv_invalid">L\'URL XMLTV del portale non è valido; verrà usata la guida del portale.</string>
   <string name="sync_msg_portal_xmltv_zero">L\'importazione XMLTV del portale non ha restituito programmi; verrà usata la guida del portale.</string>

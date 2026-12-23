@@ -524,6 +524,7 @@
   <string name="sync_msg_epg_url_invalid">節目表網址未被接受：%1$s</string>
   <string name="sync_msg_epg_zero_programs">節目表匯入未傳回任何節目；直播節目表可能需要使用供應商備用來源。</string>
   <string name="sync_msg_epg_xmltv_failed">節目表 (XMLTV) 同步失敗：%1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">節目表中沒有任何頻道 ID 與您的頻道相符。已略過的節目：%1$s</string>
   <string name="sync_msg_epg_sync_failed">節目表同步失敗。</string>
   <string name="sync_msg_portal_xmltv_invalid">入口網站 XMLTV 網址無效；改用入口網站節目表。</string>
   <string name="sync_msg_portal_xmltv_zero">入口網站 XMLTV 匯入未傳回任何節目；改用入口網站節目表。</string>

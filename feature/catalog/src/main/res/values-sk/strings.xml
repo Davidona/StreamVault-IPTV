@@ -539,6 +539,7 @@
   <string name="sync_msg_epg_url_invalid">Adresa URL programu nebola prijatá: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Import programu nevrátil žiadne relácie; program živého vysielania môže vyžadovať záložné riešenie poskytovateľa.</string>
   <string name="sync_msg_epg_xmltv_failed">Synchronizácia programu (XMLTV) zlyhala: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Žiadne ID kanála v programe nezodpovedá vašim kanálom. Preskočené relácie: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Synchronizácia programu zlyhala.</string>
   <string name="sync_msg_portal_xmltv_invalid">Adresa URL XMLTV portálu je neplatná; namiesto nej sa použije program portálu.</string>
   <string name="sync_msg_portal_xmltv_zero">Import XMLTV portálu nevrátil žiadne relácie; namiesto neho sa použije program portálu.</string>

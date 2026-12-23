@@ -529,6 +529,7 @@
   <string name="sync_msg_epg_url_invalid">نشانی راهنما پذیرفته نشد: %1$s</string>
   <string name="sync_msg_epg_zero_programs">واردکردن راهنما هیچ برنامه‌ای برنگرداند؛ ممکن است راهنمای زنده به جایگزین ارائه‌دهنده نیاز داشته باشد.</string>
   <string name="sync_msg_epg_xmltv_failed">همگام‌سازی راهنما (XMLTV) ناموفق بود: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">هیچ‌یک از شناسه‌های کانال راهنما با کانال‌های شما مطابقت نداشت. برنامه‌های ردشده: %1$s</string>
   <string name="sync_msg_epg_sync_failed">همگام‌سازی راهنما ناموفق بود.</string>
   <string name="sync_msg_portal_xmltv_invalid">نشانی XMLTV پورتال نامعتبر است؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
   <string name="sync_msg_portal_xmltv_zero">واردکردن XMLTV پورتال هیچ برنامه‌ای برنگرداند؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>

@@ -527,6 +527,7 @@
   <string name="sync_msg_epg_url_invalid">URL panduan tidak diterima: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Import panduan tidak mengembalikan sebarang program; panduan sandaran pembekal mungkin diperlukan.</string>
   <string name="sync_msg_epg_xmltv_failed">Penyegerakan panduan (XMLTV) gagal: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Tiada ID saluran panduan yang sepadan dengan saluran anda. Rancangan dilangkau: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Penyegerakan panduan gagal.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL XMLTV portal tidak sah; panduan portal digunakan sebagai gantinya.</string>
   <string name="sync_msg_portal_xmltv_zero">Import XMLTV portal tidak mengembalikan sebarang program; panduan portal digunakan sebagai gantinya.</string>

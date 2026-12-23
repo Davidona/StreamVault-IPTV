@@ -582,6 +582,7 @@
   <string name="sync_msg_epg_url_invalid">The guide URL was not accepted: %1$s</string>
   <string name="sync_msg_epg_zero_programs">The guide import returned no programs; the live guide may need the provider fallback.</string>
   <string name="sync_msg_epg_xmltv_failed">Guide (XMLTV) sync failed: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">No guide channel IDs matched your channels. Programmes skipped: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Guide sync failed.</string>
   <string name="sync_msg_portal_xmltv_invalid">The portal XMLTV URL is invalid; using the portal guide instead.</string>
   <string name="sync_msg_portal_xmltv_zero">The portal XMLTV import returned no programs; using the portal guide instead.</string>

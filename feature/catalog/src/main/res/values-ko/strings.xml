@@ -538,6 +538,7 @@
   <string name="sync_msg_epg_url_invalid">편성표 URL이 허용되지 않았습니다: %1$s</string>
   <string name="sync_msg_epg_zero_programs">편성표 가져오기에서 프로그램이 반환되지 않았습니다. 제공업체의 대체 편성표가 필요할 수 있습니다.</string>
   <string name="sync_msg_epg_xmltv_failed">편성표(XMLTV) 동기화에 실패했습니다: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">편성표의 채널 ID가 내 채널과 일치하지 않습니다. 건너뛴 프로그램: %1$s</string>
   <string name="sync_msg_epg_sync_failed">편성표 동기화에 실패했습니다.</string>
   <string name="sync_msg_portal_xmltv_invalid">포털 XMLTV URL이 올바르지 않아 포털 편성표를 대신 사용합니다.</string>
   <string name="sync_msg_portal_xmltv_zero">포털 XMLTV 가져오기에서 프로그램이 반환되지 않아 포털 편성표를 대신 사용합니다.</string>

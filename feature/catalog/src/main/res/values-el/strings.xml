@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">Η διεύθυνση URL του οδηγού δεν έγινε δεκτή: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Η εισαγωγή του οδηγού δεν επέστρεψε προγράμματα· ο οδηγός ζωντανής τηλεόρασης ίσως χρειάζεται την εναλλακτική λύση του παρόχου.</string>
   <string name="sync_msg_epg_xmltv_failed">Ο συγχρονισμός του οδηγού (XMLTV) απέτυχε: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Κανένα αναγνωριστικό καναλιού του οδηγού δεν ταίριαξε με τα κανάλια σας. Εκπομπές που παραλείφθηκαν: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Ο συγχρονισμός του οδηγού απέτυχε.</string>
   <string name="sync_msg_portal_xmltv_invalid">Η διεύθυνση URL XMLTV της πύλης δεν είναι έγκυρη· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>
   <string name="sync_msg_portal_xmltv_zero">Η εισαγωγή XMLTV της πύλης δεν επέστρεψε προγράμματα· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>

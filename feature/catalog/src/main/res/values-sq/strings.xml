@@ -529,6 +529,7 @@
   <string name="sync_msg_epg_url_invalid">URL e guidës nuk u pranua: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Importimi i guidës nuk ktheu asnjë program; guida live mund të kërkojë rezervën e ofruesit.</string>
   <string name="sync_msg_epg_xmltv_failed">Sinkronizimi i guidës (XMLTV) dështoi: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Asnjë ID kanali e guidës nuk përputhet me kanalet tuaja. Programe të anashkaluara: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Sinkronizimi i guidës dështoi.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL XMLTV e portalit është e pavlefshme; po përdoret guida e portalit.</string>
   <string name="sync_msg_portal_xmltv_zero">Importimi XMLTV i portalit nuk ktheu asnjë program; po përdoret guida e portalit.</string>

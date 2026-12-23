@@ -553,6 +553,7 @@
   <string name="sync_msg_epg_url_invalid">URL-адресу телепрограми не прийнято: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Імпорт телепрограми не повернув жодної передачі; для телепрограми прямого ефіру може знадобитися резервне джерело провайдера.</string>
   <string name="sync_msg_epg_xmltv_failed">Не вдалося синхронізувати телепрограму (XMLTV): %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Жоден ідентифікатор каналу в телепрограмі не збігся з вашими каналами. Пропущено передач: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Не вдалося синхронізувати телепрограму.</string>
   <string name="sync_msg_portal_xmltv_invalid">URL-адреса XMLTV порталу недійсна; натомість використовується телепрограма порталу.</string>
   <string name="sync_msg_portal_xmltv_zero">Імпорт XMLTV порталу не повернув жодної передачі; натомість використовується телепрограма порталу.</string>

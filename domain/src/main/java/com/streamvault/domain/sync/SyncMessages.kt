@@ -66,6 +66,7 @@ enum class SyncMessageCode(val english: String) {
     WARN_EPG_ZERO_PROGRAMS("EPG imported zero programs; live guide may require provider fallback."),
     WARN_EPG_XMLTV_FAILED("EPG XMLTV sync failed: %1\$s"),
     WARN_EPG_SYNC_FAILED("EPG sync failed"),
+    WARN_EPG_NO_MATCHING_IDS("No guide channel IDs matched your channels. Programmes skipped: %1\$s"),
     WARN_PORTAL_XMLTV_INVALID("Portal XMLTV URL is invalid; using the Stalker portal guide instead."),
     WARN_PORTAL_XMLTV_ZERO("Portal XMLTV imported zero programs; using the Stalker portal guide instead."),
     WARN_PORTAL_XMLTV_FAILED("Portal XMLTV sync failed (%1\$s); using the Stalker portal guide instead."),

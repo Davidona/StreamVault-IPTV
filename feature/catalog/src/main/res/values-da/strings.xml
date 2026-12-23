@@ -543,6 +543,7 @@
   <string name="sync_msg_epg_url_invalid">Guide-URL\'en blev ikke accepteret: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Guideimporten returnerede ingen programmer; live-guiden har muligvis brug for udbyderens reserveløsning.</string>
   <string name="sync_msg_epg_xmltv_failed">Synkronisering af guide (XMLTV) mislykkedes: %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Ingen kanal-id’er i guiden passede til dine kanaler. Oversprungne programmer: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Synkronisering af guiden mislykkedes.</string>
   <string name="sync_msg_portal_xmltv_invalid">Portalens XMLTV-URL er ugyldig; portalens guide bruges i stedet.</string>
   <string name="sync_msg_portal_xmltv_zero">Portalens XMLTV-import returnerede ingen programmer; portalens guide bruges i stedet.</string>

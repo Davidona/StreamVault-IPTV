@@ -529,6 +529,7 @@
   <string name="sync_msg_epg_url_invalid">Hindi tinanggap ang URL ng gabay: %1$s</string>
   <string name="sync_msg_epg_zero_programs">Walang naibalik na program ang pag-import ng gabay; maaaring kailanganin ng live na gabay ang fallback ng provider.</string>
   <string name="sync_msg_epg_xmltv_failed">Nabigo ang pag-sync ng gabay (XMLTV): %1$s</string>
+  <string name="sync_msg_epg_no_matching_ids">Walang channel ID sa gabay na tumugma sa iyong mga channel. Mga nilaktawang programa: %1$s</string>
   <string name="sync_msg_epg_sync_failed">Nabigo ang pag-sync ng gabay.</string>
   <string name="sync_msg_portal_xmltv_invalid">Hindi valid ang XMLTV URL ng portal; gagamitin na lang ang gabay ng portal.</string>
   <string name="sync_msg_portal_xmltv_zero">Walang naibalik na program ang pag-import ng XMLTV ng portal; gagamitin na lang ang gabay ng portal.</string>
