@@ -12,6 +12,7 @@ import com.streamvault.domain.model.Series
 internal data class XtreamIncrementalIndexCallbacks(
     val beginSnapshot: suspend (Long, ContentType) -> Unit,
     val finishSnapshot: suspend (Long, ContentType) -> Unit,
+    val keepUnlistedItems: suspend (Long, ContentType) -> Unit,
     val countStoredItems: suspend (Long, ContentType) -> Int,
     val protectLockedCategoryItems: suspend (Long, ContentType) -> Unit,
     val getCategories: suspend (Long, ContentType) -> List<CategoryEntity>,
@@ -38,6 +39,8 @@ internal class CallbackXtreamIncrementalIndexOperations(
 ) : XtreamIncrementalIndexOperations {
     override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) = callbacks.beginSnapshot(providerId, contentType)
     override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) = callbacks.finishSnapshot(providerId, contentType)
+    override suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType) =
+        callbacks.keepUnlistedItems(providerId, contentType)
     override suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int =
         callbacks.countStoredItems(providerId, contentType)
     override suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType) =

@@ -21,6 +21,7 @@ import com.streamvault.domain.sync.SyncMessageCode
 internal interface XtreamIncrementalIndexOperations {
     suspend fun beginSnapshot(providerId: Long, contentType: ContentType)
     suspend fun finishSnapshot(providerId: Long, contentType: ContentType)
+    suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType)
     suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int
     suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType)
 
@@ -409,6 +410,8 @@ internal class XtreamIncrementalIndexExecutor(
                     keepStoredCatalog(provider.id, contentType, indexedCategories.size, now)
                     return
                 }
+                // Items without a listed category are never returned category by category.
+                operations.keepUnlistedItems(provider.id, contentType)
                 operations.finishSnapshot(provider.id, contentType)
             }
             val priorityWasNotPresent = priorityCategoryId != null &&

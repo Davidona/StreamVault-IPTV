@@ -507,6 +507,18 @@ class XtreamIncrementalIndexExecutorTest {
         assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
     }
 
+    @Test fun `category sweep keeps items outside the listed categories before pruning`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L)),
+            streamMovieResult = Result.error("unreadable"),
+            movieRowsByCategory = mapOf(1L to 3)
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+
+        assertThat(operations.snapshots.takeLast(2)).containsExactly("keep-unlisted", "finish").inOrder()
+    }
+
     @Test fun `empty bulk answer keeps the stored library and leaves the section to be retried`() = runTest {
         val operations = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(0), storedItems = 100)
 
@@ -580,6 +592,7 @@ class XtreamIncrementalIndexExecutorTest {
         }
         override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) { snapshots += "begin" }
         override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) { snapshots += "finish" }
+        override suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType) { snapshots += "keep-unlisted" }
         override suspend fun countStoredItems(providerId: Long, contentType: ContentType) = storedItems
         private var elapsedRealtimeMillis = 0L
 

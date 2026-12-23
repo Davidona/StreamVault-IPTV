@@ -77,6 +77,7 @@ All notable product changes are recorded in this document.
 - Deleting a provider removed its recordings from the app and could leave one recording in the background. Finished recordings are now kept and can still be played and deleted.
 - One press could delete a recording or end a repeating one. The app now asks first, and for a repeating recording you can cancel only the next run or the whole series.
 - After a successful Sync Now or automatic refresh the provider no longer keeps showing an old error and last-synced time.
+- Movies and series without a category no longer disappear when the provider's full list fails and the app loads them category by category.
 
 ## [1.3.0]
 

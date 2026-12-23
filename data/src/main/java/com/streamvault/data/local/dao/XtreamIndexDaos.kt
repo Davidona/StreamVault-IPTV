@@ -249,6 +249,34 @@ abstract class XtreamContentIndexDao {
     )
     protected abstract suspend fun deleteUnseenIndexRowsInRowRange(providerId: Long, contentType: String, afterRowId: Long, toRowId: Long): Int
 
+    /** Stamps unseen movie rows whose stored category is empty or not in the category list. */
+    @Query(
+        """
+        UPDATE xtream_content_index SET indexed_at = :keptAt
+        WHERE provider_id = :providerId AND content_type = 'MOVIE' AND indexed_at = 0
+          AND rowid > :afterRowId AND rowid <= :toRowId
+          AND remote_id IN (
+            SELECT CAST(stream_id AS TEXT) FROM movies
+            WHERE provider_id = :providerId AND (category_id IS NULL OR category_id NOT IN (
+                SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'MOVIE')))
+        """
+    )
+    abstract suspend fun keepUnlistedMoviesInRowRange(providerId: Long, keptAt: Long, afterRowId: Long, toRowId: Long): Int
+
+    /** Series counterpart of [keepUnlistedMoviesInRowRange]. */
+    @Query(
+        """
+        UPDATE xtream_content_index SET indexed_at = :keptAt
+        WHERE provider_id = :providerId AND content_type = 'SERIES' AND indexed_at = 0
+          AND rowid > :afterRowId AND rowid <= :toRowId
+          AND remote_id IN (
+            SELECT COALESCE(NULLIF(provider_series_id, ''), CAST(series_id AS TEXT)) FROM series
+            WHERE provider_id = :providerId AND (category_id IS NULL OR category_id NOT IN (
+                SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'SERIES')))
+        """
+    )
+    abstract suspend fun keepUnlistedSeriesInRowRange(providerId: Long, keptAt: Long, afterRowId: Long, toRowId: Long): Int
+
     /**
      * One batch of the completed-snapshot prune: removes the content rows and then the index rows of the
      * unseen index rows in one rowid range, atomically, so a content row is never deleted while the
