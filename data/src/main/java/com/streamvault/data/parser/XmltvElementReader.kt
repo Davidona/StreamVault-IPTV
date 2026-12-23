@@ -147,7 +147,8 @@ internal class XmltvElementReader(
         currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
         currentStart = parseDate(parser.getAttributeValue(null, "start"))
         currentEnd = parseDate(parser.getAttributeValue(null, "stop"))
-        currentStopMissing = parser.getAttributeValue(null, "stop").isNullOrBlank()
+        // An unreadable stop is inferred like a missing one.
+        currentStopMissing = currentEnd == 0L
         resetProgrammeFields()
     }
 

@@ -380,7 +380,8 @@ class XmltvParser {
                                 currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
                                 currentStart = parseDate(parser.getAttributeValue(null, "start"), parsingZoneId, dateIssues)
                                 currentEnd = parseDate(parser.getAttributeValue(null, "stop"), parsingZoneId, dateIssues)
-                                currentStopMissing = parser.getAttributeValue(null, "stop").isNullOrBlank()
+                                // An unreadable stop is inferred like a missing one.
+                                currentStopMissing = currentEnd == 0L
                                 currentTitle = null
                                 currentDescription = null
                                 currentLang = ""
@@ -741,10 +742,16 @@ class XmltvParser {
         val hour = if (digitEnd >= 10) value.digitsToInt(8, 10) else 0
         val minute = if (digitEnd >= 12) value.digitsToInt(10, 12) else 0
         val second = if (digitEnd >= 14) value.digitsToInt(12, 14) else 0
-        if (month !in 1..12 || hour > 23 || minute > 59 || second > 59) return COMPACT_INVALID
+        // "240000" is the midnight that ends the day.
+        val endOfDay = hour == 24 && minute == 0 && second == 0
+        if (month !in 1..12 || (hour > 23 && !endOfDay) || minute > 59 || second > 59) return COMPACT_INVALID
         if (day < 1 || day > Month.of(month).length(Year.isLeap(year.toLong()))) return COMPACT_INVALID
 
-        val localDateTime = LocalDateTime.of(year, month, day, hour, minute, second)
+        val localDateTime = if (endOfDay) {
+            LocalDateTime.of(year, month, day, 0, 0).plusDays(1)
+        } else {
+            LocalDateTime.of(year, month, day, hour, minute, second)
+        }
         return when {
             offsetSeconds != null ->
                 localDateTime.toEpochSecond(ZoneOffset.ofTotalSeconds(offsetSeconds)) * 1000L

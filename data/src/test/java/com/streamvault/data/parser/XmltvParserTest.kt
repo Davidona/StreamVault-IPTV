@@ -288,7 +288,7 @@ class XmltvParserTest {
     }
 
     @Test
-    fun `parseStreamingWithChannels_unparseableStop_stillDropsProgramme`() = runTest {
+    fun `parseStreamingWithChannels_unparseableStop_infersEndLikeAMissingOne`() = runTest {
         val xml = """
             <tv>
               <programme start="20250101120000 +0000" stop="garbage" channel="a"><title>Bad</title></programme>
@@ -298,7 +298,7 @@ class XmltvParserTest {
         val result = mutableListOf<XmltvProgramme>()
         parser.parseStreamingWithChannels(xml.byteInputStream(), onChannel = {}, onProgramme = { result += it })
 
-        assertThat(result).isEmpty()
+        assertThat(result.single().endTime).isEqualTo(result.single().startTime + 60L * 60L * 1000L)
     }
 
     @Test
