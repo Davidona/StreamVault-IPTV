@@ -34,7 +34,29 @@ class PlayerTraktCoordinatorTest {
         runCurrent()
         coordinator.close()
         runCurrent()
-        assertEquals(listOf(TraktScrobbleAction.START), events.map { it.action })
+        // The start is tried once more; it still fails, so no stop is sent.
+        assertEquals(listOf(TraktScrobbleAction.START, TraktScrobbleAction.START), events.map { it.action })
+    }
+
+    @Test fun `a viewing whose start failed is scrobbled when it ends as watched`() = runTest {
+        val events = mutableListOf<TraktScrobbleEvent>()
+        val sender = object : TraktScrobbler {
+            override suspend fun send(event: TraktScrobbleEvent): TraktScrobbleOutcome {
+                events += event
+                return if (events.size == 1) TraktScrobbleOutcome.FAILED else TraktScrobbleOutcome.SENT
+            }
+        }
+        val coordinator = PlayerTraktCoordinator(account, sender, backgroundScope)
+        coordinator.report(1, movie, TraktPlaybackPhase.PLAYING, 100, 1000)
+        runCurrent()
+        coordinator.report(1, movie, TraktPlaybackPhase.STOPPED, 900, 1000)
+        runCurrent()
+        assertEquals(
+            listOf(TraktScrobbleAction.START, TraktScrobbleAction.START, TraktScrobbleAction.STOP),
+            events.map { it.action },
+        )
+        assertEquals(PlayerTraktTrackingStatus.SENT, coordinator.status.value)
+        coordinator.close()
     }
 
     @Test fun `turning off scrobbling pauses an active Trakt session without stopping it`() = runTest {

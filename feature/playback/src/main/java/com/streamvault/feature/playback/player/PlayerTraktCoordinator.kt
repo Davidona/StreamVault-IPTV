@@ -28,6 +28,9 @@ enum class PlayerTraktTrackingStatus {
     SENT,
 }
 
+/** Trakt marks a title as watched when a stop reports at least this much. */
+private const val TRAKT_WATCHED_PERCENT = 80.0
+
 /** One worker, a bounded transition queue, and no queued position ticks. */
 class PlayerTraktCoordinator @Inject constructor(
     private val account: TraktAccount,
@@ -56,6 +59,7 @@ class PlayerTraktCoordinator @Inject constructor(
     private var generation = 0L
     @Volatile private var latest: Observation? = null
     @Volatile private var remoteMedia: TraktMediaIdentity? = null
+    private var failedStart: TraktMediaIdentity? = null
     private val mutableStatus = MutableStateFlow(PlayerTraktTrackingStatus.HIDDEN)
     val status: StateFlow<PlayerTraktTrackingStatus> = mutableStatus.asStateFlow()
     private val planner = TraktScrobblePlanner()
@@ -94,28 +98,49 @@ class PlayerTraktCoordinator @Inject constructor(
                     if (event.action == TraktScrobbleAction.START &&
                         (!scrobblingEnabled || !featurePreferences.scrobblingAllowed.first())
                     ) continue
-                    // A skipped/failed start must not later create watched history via stop.
-                    if (event.action != TraktScrobbleAction.START && remoteMedia != event.media) continue
+                    // A skipped/failed start must not later create watched history via stop. A failed
+                    // one is tried once more when a viewing ends as watched, so it is not lost.
+                    if (event.action != TraktScrobbleAction.START && remoteMedia != event.media) {
+                        if (!startAgain(event)) continue
+                    }
                     // Turning tracking off ends an active remote session without making a stop
                     // request that could turn a high-progress title into watched history.
                     val outgoing = if (!scrobblingEnabled && event.action == TraktScrobbleAction.STOP) {
                         event.copy(action = TraktScrobbleAction.PAUSE)
                     } else event
-                    val outcome = try {
-                        scrobbler.send(outgoing)
-                    } catch (failure: Exception) {
-                        if (failure is CancellationException) throw failure
-                        // Optional tracking must never crash playback or retry an ambiguous write.
-                        TraktScrobbleOutcome.FAILED
+                    val outcome = send(outgoing)
+                    if (event.action == TraktScrobbleAction.START) {
+                        if (outcome == TraktScrobbleOutcome.SENT) remoteMedia = event.media
+                        failedStart = event.media.takeIf { outcome == TraktScrobbleOutcome.FAILED }
                     }
-                    if (event.action == TraktScrobbleAction.START && outcome == TraktScrobbleOutcome.SENT) {
-                        remoteMedia = event.media
+                    if (event.action == TraktScrobbleAction.STOP) {
+                        remoteMedia = null
+                        failedStart = null
                     }
-                    if (event.action == TraktScrobbleAction.STOP) remoteMedia = null
                     publishOutcome(observation.generation, event.action, outcome)
                 }
             }
         }
+    }
+
+    private suspend fun send(event: TraktScrobbleEvent): TraktScrobbleOutcome = try {
+        scrobbler.send(event)
+    } catch (failure: Exception) {
+        if (failure is CancellationException) throw failure
+        // Optional tracking must never crash playback or retry an ambiguous write.
+        TraktScrobbleOutcome.FAILED
+    }
+
+    /** True when the start behind [stop] had failed and is now accepted. A repeated start adds no history. */
+    private suspend fun startAgain(stop: TraktScrobbleEvent): Boolean {
+        if (stop.action != TraktScrobbleAction.STOP || failedStart != stop.media ||
+            stop.progress < TRAKT_WATCHED_PERCENT ||
+            !scrobblingEnabled || !featurePreferences.scrobblingAllowed.first()
+        ) return false
+        failedStart = null
+        if (send(stop.copy(action = TraktScrobbleAction.START)) != TraktScrobbleOutcome.SENT) return false
+        remoteMedia = stop.media
+        return true
     }
 
     @Synchronized

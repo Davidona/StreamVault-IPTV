@@ -429,6 +429,7 @@ All notable product changes are recorded in this document.
 - When your OpenSubtitles daily download limit is used up you now get a clear message instead of an HTTP error.
 - Searching with the Unwatched filter no longer hides a series just because you finished one of its episodes.
 - The unwatched episode count of a series with several versions no longer includes episodes you already watched.
+- A title you finish is now recorded on Trakt even if Trakt could not be reached when you started it.
 
 ## [1.3.0]
 
