@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Evenimentele sportive care se potrivesc acestei vizualizări vor apărea aici.</string>
     <string name="live_sports_loading">Se caută evenimente sportive…</string>
     <string name="live_sports_error">Sportul nu a putut fi încărcat.</string>
+    <string name="live_sports_provider_key_error">Furnizorul de date sportive a refuzat autentificarea. Verificați cheia API în Setări.</string>
+    <string name="live_sports_provider_limit_reached">S-a atins limita de solicitări a furnizorului de date sportive. Scorurile pot lipsi momentan.</string>
+    <string name="live_sports_provider_unreachable">Furnizorul de date sportive nu a putut fi contactat. Scorurile pot lipsi.</string>
     <string name="live_sports_retry">Încearcă din nou</string>
     <string name="live_sports_play_channel_content_description">Urmărește pe %1$s</string>
     <string name="live_sports_upcoming">În curând</string>

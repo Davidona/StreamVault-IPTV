@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Sports events that match this view will appear here.</string>
     <string name="live_sports_loading">Finding sports events…</string>
     <string name="live_sports_error">Could not load sports.</string>
+    <string name="live_sports_provider_key_error">The sports provider refused the sign-in. Check the API key in Settings.</string>
+    <string name="live_sports_provider_limit_reached">The sports provider\'s request limit is reached. Scores may be missing for now.</string>
+    <string name="live_sports_provider_unreachable">The sports provider could not be reached. Scores may be missing.</string>
     <string name="live_sports_retry">Try again</string>
     <string name="live_sports_play_channel_content_description">Watch on %1$s</string>
     <string name="live_sports_upcoming">Upcoming</string>

@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Sportsbegivenheter som passer til denne visningen, vises her.</string>
     <string name="live_sports_loading">Søker etter sportsbegivenheter…</string>
     <string name="live_sports_error">Kunne ikke laste inn sport.</string>
+    <string name="live_sports_provider_key_error">Sportsleverandøren avviste påloggingen. Sjekk API-nøkkelen i Innstillinger.</string>
+    <string name="live_sports_provider_limit_reached">Grensen for forespørsler hos sportsleverandøren er nådd. Resultater kan mangle inntil videre.</string>
+    <string name="live_sports_provider_unreachable">Kunne ikke nå sportsleverandøren. Resultater kan mangle.</string>
     <string name="live_sports_retry">Prøv igjen</string>
     <string name="live_sports_play_channel_content_description">Se på %1$s</string>
     <string name="live_sports_upcoming">Kommende</string>

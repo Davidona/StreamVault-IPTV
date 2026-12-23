@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Gli eventi sportivi corrispondenti a questa vista appariranno qui.</string>
     <string name="live_sports_loading">Ricerca degli eventi sportivi…</string>
     <string name="live_sports_error">Impossibile caricare gli sport.</string>
+    <string name="live_sports_provider_key_error">Il fornitore sportivo ha rifiutato l\'accesso. Controlla la chiave API nelle Impostazioni.</string>
+    <string name="live_sports_provider_limit_reached">È stato raggiunto il limite di richieste del fornitore sportivo. Per ora i risultati potrebbero mancare.</string>
+    <string name="live_sports_provider_unreachable">Impossibile contattare il fornitore sportivo. I risultati potrebbero mancare.</string>
     <string name="live_sports_retry">Riprova</string>
     <string name="live_sports_play_channel_content_description">Guarda su %1$s</string>
     <string name="live_sports_upcoming">In arrivo</string>

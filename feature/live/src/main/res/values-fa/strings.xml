@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">رویدادهای ورزشی مطابق این نما در اینجا نمایش داده می‌شوند.</string>
     <string name="live_sports_loading">در حال یافتن رویدادهای ورزشی…</string>
     <string name="live_sports_error">بارگیری ورزش ممکن نشد.</string>
+    <string name="live_sports_provider_key_error">ارائه‌دهنده ورزشی ورود را رد کرد. کلید API را در تنظیمات بررسی کنید.</string>
+    <string name="live_sports_provider_limit_reached">به سقف درخواست‌های ارائه‌دهنده ورزشی رسیده‌اید. ممکن است فعلاً نتایج نمایش داده نشوند.</string>
+    <string name="live_sports_provider_unreachable">ارتباط با ارائه‌دهنده ورزشی برقرار نشد. ممکن است نتایج نمایش داده نشوند.</string>
     <string name="live_sports_retry">دوباره تلاش کنید</string>
     <string name="live_sports_play_channel_content_description">تماشا در %1$s</string>
     <string name="live_sports_upcoming">پیش‌رو</string>

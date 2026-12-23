@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">符合此檢視條件的體育賽事會顯示在這裡。</string>
     <string name="live_sports_loading">正在尋找體育賽事…</string>
     <string name="live_sports_error">無法載入體育內容。</string>
+    <string name="live_sports_provider_key_error">體育資料供應商拒絕登入。請在設定中檢查 API 金鑰。</string>
+    <string name="live_sports_provider_limit_reached">已達到體育資料供應商的要求上限。比分可能暫時無法顯示。</string>
+    <string name="live_sports_provider_unreachable">無法連線至體育資料供應商。比分可能無法顯示。</string>
     <string name="live_sports_retry">重試</string>
     <string name="live_sports_play_channel_content_description">在 %1$s 上收看</string>
     <string name="live_sports_upcoming">即將到來</string>

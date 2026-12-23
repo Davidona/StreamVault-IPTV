@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Sportereignisse, die zu dieser Ansicht passen, werden hier angezeigt.</string>
     <string name="live_sports_loading">Sportereignisse werden gesucht…</string>
     <string name="live_sports_error">Sport konnte nicht geladen werden.</string>
+    <string name="live_sports_provider_key_error">Der Sportdatenanbieter hat die Anmeldung abgelehnt. Prüfe den API-Schlüssel in den Einstellungen.</string>
+    <string name="live_sports_provider_limit_reached">Das Anfragelimit des Sportdatenanbieters ist erreicht. Ergebnisse können vorerst fehlen.</string>
+    <string name="live_sports_provider_unreachable">Der Sportdatenanbieter ist nicht erreichbar. Ergebnisse können fehlen.</string>
     <string name="live_sports_retry">Erneut versuchen</string>
     <string name="live_sports_play_channel_content_description">Auf %1$s ansehen</string>
     <string name="live_sports_upcoming">Demnächst</string>

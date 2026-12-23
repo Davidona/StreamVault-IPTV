@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">符合此视图的体育赛事会显示在这里。</string>
     <string name="live_sports_loading">正在查找体育赛事…</string>
     <string name="live_sports_error">无法加载体育内容。</string>
+    <string name="live_sports_provider_key_error">体育数据提供商拒绝了登录。请在设置中检查 API 密钥。</string>
+    <string name="live_sports_provider_limit_reached">已达到体育数据提供商的请求上限。比分可能暂时无法显示。</string>
+    <string name="live_sports_provider_unreachable">无法连接体育数据提供商。比分可能无法显示。</string>
     <string name="live_sports_retry">重试</string>
     <string name="live_sports_play_channel_content_description">在 %1$s 上观看</string>
     <string name="live_sports_upcoming">即将到来</string>

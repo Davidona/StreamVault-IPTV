@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">ستظهر هنا الأحداث الرياضية التي تطابق هذا العرض.</string>
     <string name="live_sports_loading">جارٍ البحث عن الأحداث الرياضية…</string>
     <string name="live_sports_error">تعذر تحميل الرياضة.</string>
+    <string name="live_sports_provider_key_error">رفض مزوّد الرياضة تسجيل الدخول. تحقّق من مفتاح API في الإعدادات.</string>
+    <string name="live_sports_provider_limit_reached">تم بلوغ حد طلبات مزوّد الرياضة. قد تكون النتائج غير متوفرة حاليًا.</string>
+    <string name="live_sports_provider_unreachable">تعذّر الاتصال بمزوّد الرياضة. قد تكون النتائج غير متوفرة.</string>
     <string name="live_sports_retry">حاول مرة أخرى</string>
     <string name="live_sports_play_channel_content_description">مشاهدة على %1$s</string>
     <string name="live_sports_upcoming">القادمة</string>

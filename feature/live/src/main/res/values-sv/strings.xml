@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Sportevenemang som matchar den här vyn visas här.</string>
     <string name="live_sports_loading">Söker efter sportevenemang…</string>
     <string name="live_sports_error">Det gick inte att läsa in sport.</string>
+    <string name="live_sports_provider_key_error">Sportleverantören nekade inloggningen. Kontrollera API-nyckeln i Inställningar.</string>
+    <string name="live_sports_provider_limit_reached">Sportleverantörens gräns för förfrågningar är nådd. Resultat kan saknas tills vidare.</string>
+    <string name="live_sports_provider_unreachable">Det gick inte att nå sportleverantören. Resultat kan saknas.</string>
     <string name="live_sports_retry">Försök igen</string>
     <string name="live_sports_play_channel_content_description">Titta på %1$s</string>
     <string name="live_sports_upcoming">Kommande</string>

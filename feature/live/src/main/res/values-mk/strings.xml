@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Тука ќе се прикажат спортските настани што одговараат на овој приказ.</string>
     <string name="live_sports_loading">Се бараат спортски настани…</string>
     <string name="live_sports_error">Спортот не може да се вчита.</string>
+    <string name="live_sports_provider_key_error">Давателот на спортски податоци ја одби најавата. Проверете го API-клучот во поставките.</string>
+    <string name="live_sports_provider_limit_reached">Достигнато е ограничувањето на барања кај давателот на спортски податоци. Засега резултатите може да недостасуваат.</string>
+    <string name="live_sports_provider_unreachable">Не може да се поврзе со давателот на спортски податоци. Резултатите може да недостасуваат.</string>
     <string name="live_sports_retry">Обиди се повторно</string>
     <string name="live_sports_play_channel_content_description">Гледај на %1$s</string>
     <string name="live_sports_upcoming">Претстојни</string>

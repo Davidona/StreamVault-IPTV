@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Acara sukan yang sepadan dengan paparan ini akan muncul di sini.</string>
     <string name="live_sports_loading">Mencari acara sukan…</string>
     <string name="live_sports_error">Sukan tidak dapat dimuatkan.</string>
+    <string name="live_sports_provider_key_error">Penyedia sukan menolak log masuk. Semak kunci API dalam Tetapan.</string>
+    <string name="live_sports_provider_limit_reached">Had permintaan penyedia sukan telah dicapai. Skor mungkin tiada buat sementara waktu.</string>
+    <string name="live_sports_provider_unreachable">Penyedia sukan tidak dapat dihubungi. Skor mungkin tiada.</string>
     <string name="live_sports_retry">Cuba lagi</string>
     <string name="live_sports_play_channel_content_description">Tonton di %1$s</string>
     <string name="live_sports_upcoming">Akan datang</string>

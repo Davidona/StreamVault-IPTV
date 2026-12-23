@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Тук ще се показват спортните събития, които отговарят на този изглед.</string>
     <string name="live_sports_loading">Търсене на спортни събития…</string>
     <string name="live_sports_error">Спортните предавания не могат да се заредят.</string>
+    <string name="live_sports_provider_key_error">Доставчикът на спортни данни отказа достъпа. Проверете API ключа в настройките.</string>
+    <string name="live_sports_provider_limit_reached">Достигнат е лимитът на заявките към доставчика на спортни данни. Засега резултатите може да липсват.</string>
+    <string name="live_sports_provider_unreachable">Няма връзка с доставчика на спортни данни. Резултатите може да липсват.</string>
     <string name="live_sports_retry">Опитайте отново</string>
     <string name="live_sports_play_channel_content_description">Гледайте по %1$s</string>
     <string name="live_sports_upcoming">Предстоящи</string>

@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Здесь появятся спортивные события, подходящие для этого режима.</string>
     <string name="live_sports_loading">Поиск спортивных событий…</string>
     <string name="live_sports_error">Не удалось загрузить спорт.</string>
+    <string name="live_sports_provider_key_error">Поставщик спортивных данных отклонил вход. Проверьте ключ API в настройках.</string>
+    <string name="live_sports_provider_limit_reached">Достигнут лимит запросов поставщика спортивных данных. Пока результаты могут отсутствовать.</string>
+    <string name="live_sports_provider_unreachable">Не удалось связаться с поставщиком спортивных данных. Результаты могут отсутствовать.</string>
     <string name="live_sports_retry">Повторить</string>
     <string name="live_sports_play_channel_content_description">Смотреть на %1$s</string>
     <string name="live_sports_upcoming">Предстоящие</string>

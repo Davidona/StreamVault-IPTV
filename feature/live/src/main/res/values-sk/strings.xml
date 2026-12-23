@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Tu sa zobrazia športové udalosti zodpovedajúce tomuto zobrazeniu.</string>
     <string name="live_sports_loading">Vyhľadávanie športových udalostí…</string>
     <string name="live_sports_error">Šport sa nepodarilo načítať.</string>
+    <string name="live_sports_provider_key_error">Poskytovateľ športových údajov odmietol prihlásenie. Skontrolujte kľúč API v nastaveniach.</string>
+    <string name="live_sports_provider_limit_reached">Dosiahol sa limit požiadaviek poskytovateľa športových údajov. Výsledky môžu dočasne chýbať.</string>
+    <string name="live_sports_provider_unreachable">Poskytovateľa športových údajov sa nepodarilo kontaktovať. Výsledky môžu chýbať.</string>
     <string name="live_sports_retry">Skúsiť znova</string>
     <string name="live_sports_play_channel_content_description">Sledovať na %1$s</string>
     <string name="live_sports_upcoming">Nadchádzajúce</string>

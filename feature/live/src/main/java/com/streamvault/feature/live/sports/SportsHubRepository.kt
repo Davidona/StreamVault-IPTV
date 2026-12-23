@@ -28,6 +28,7 @@ import com.streamvault.domain.sports.provider.SportsMetadataSourceSettings
 import com.streamvault.domain.sports.provider.SportsMetadataSourcePreference
 import com.streamvault.domain.sports.provider.SportsProviderStore
 import com.streamvault.domain.sports.provider.SportsProviderConfig
+import com.streamvault.domain.sports.provider.SportsProviderError
 import com.streamvault.domain.sports.provider.SportsSourceRef
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,6 +70,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal data class SportsHubUiState(
     val isLoading: Boolean = true,
     val hasError: Boolean = false,
+    /** A sports provider account failed, so scores or provider events may be missing. */
+    val providerIssue: SportsProviderError? = null,
     val events: List<SportsEvent> = emptyList(),
     val selectedTimeRange: SportsTimeRange = SportsTimeRange.ON_NOW,
     val selectedSportFilter: SportsSportFilter = SportsSportFilter.ALL,
@@ -79,6 +82,16 @@ internal data class SportsHubUiState(
     val excludedLeagues: Set<String> = emptySet(),
     val knownLeagues: Map<String, String> = emptyMap(),
 )
+
+/** The failure to tell the user about: one they can act on comes first. */
+internal fun sportsProviderIssue(vararg failures: SportsProviderError?): SportsProviderError? =
+    failures.filterNotNull().minByOrNull { failure ->
+        when (failure) {
+            SportsProviderError.AUTHENTICATION, SportsProviderError.INVALID_CONFIGURATION -> 0
+            SportsProviderError.RATE_LIMITED -> 1
+            else -> 2
+        }
+    }
 
 internal fun shouldRefreshSportsOnClock(
     range: SportsTimeRange,
@@ -306,7 +319,9 @@ internal class SportsHubRepository @Inject constructor(
                     val previous = previousInputs
                     if (previous?.retry != inputs.retry) classificationCache.clear()
                     if (previous == null || requiresFullReset(previous, inputs)) {
-                        _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
+                        _uiState.update {
+                            it.copy(events = emptyList(), isLoading = true, hasError = false, providerIssue = null)
+                        }
                     } else {
                         // Catalog/guide churn (including while nobody observes): keep showing the
                         // retained events, minus anything whose channels are gone, and refresh
@@ -473,7 +488,7 @@ internal class SportsHubRepository @Inject constructor(
                         sportsProviderEventSourceRouter.load(
                             eventProviders, Instant.ofEpochMilli(requestFromMillis), Instant.ofEpochMilli(requestUntilMillis),
                         )
-                    } ?: LoadedSportsProviderEvents()
+                    } ?: LoadedSportsProviderEvents(failure = SportsProviderError.NETWORK)
                 }
                 // A week of guide data can be large. Show API events while that local scan
                 // continues; the final resolver will join them to actual guide broadcasts.
@@ -580,7 +595,12 @@ internal class SportsHubRepository @Inject constructor(
                     from = Instant.ofEpochMilli(requestFromMillis),
                     until = Instant.ofEpochMilli(requestUntilMillis),
                     now = Instant.ofEpochMilli(now),
-                ) } ?: LoadedSportsProviderScores()
+                ) } ?: LoadedSportsProviderScores(
+                    failure = SportsProviderError.NETWORK.takeIf { scoreProviders.isNotEmpty() },
+                )
+            }
+            _uiState.update {
+                it.copy(providerIssue = sportsProviderIssue(reusableProviderEvents.failure, scoreLoad.failure))
             }
             val sourcedScoreEvents = if (scoreLoad.instanceId == null || scoreLoad.typeId == null) {
                 emptyList()

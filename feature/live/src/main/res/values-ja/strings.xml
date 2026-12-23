@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">この表示条件に一致するスポーツイベントがここに表示されます。</string>
     <string name="live_sports_loading">スポーツイベントを検索しています…</string>
     <string name="live_sports_error">スポーツを読み込めませんでした。</string>
+    <string name="live_sports_provider_key_error">スポーツ情報プロバイダーにサインインを拒否されました。設定でAPIキーを確認してください。</string>
+    <string name="live_sports_provider_limit_reached">スポーツ情報プロバイダーのリクエスト上限に達しました。しばらくスコアが表示されない場合があります。</string>
+    <string name="live_sports_provider_unreachable">スポーツ情報プロバイダーに接続できませんでした。スコアが表示されない場合があります。</string>
     <string name="live_sports_retry">再試行</string>
     <string name="live_sports_play_channel_content_description">%1$sで視聴</string>
     <string name="live_sports_upcoming">今後の予定</string>

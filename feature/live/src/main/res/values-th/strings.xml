@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">รายการกีฬาที่ตรงกับมุมมองนี้จะแสดงที่นี่</string>
     <string name="live_sports_loading">กำลังค้นหารายการกีฬา…</string>
     <string name="live_sports_error">โหลดรายการกีฬาไม่สำเร็จ</string>
+    <string name="live_sports_provider_key_error">ผู้ให้บริการข้อมูลกีฬาปฏิเสธการลงชื่อเข้าใช้ โปรดตรวจสอบคีย์ API ในการตั้งค่า</string>
+    <string name="live_sports_provider_limit_reached">ถึงขีดจำกัดคำขอของผู้ให้บริการข้อมูลกีฬาแล้ว ผลคะแนนอาจยังไม่แสดงในตอนนี้</string>
+    <string name="live_sports_provider_unreachable">ติดต่อผู้ให้บริการข้อมูลกีฬาไม่ได้ ผลคะแนนอาจไม่แสดง</string>
     <string name="live_sports_retry">ลองอีกครั้ง</string>
     <string name="live_sports_play_channel_content_description">รับชมทาง %1$s</string>
     <string name="live_sports_upcoming">รายการที่จะมาถึง</string>

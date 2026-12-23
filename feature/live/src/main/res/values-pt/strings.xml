@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Os eventos desportivos que correspondam a esta vista aparecerão aqui.</string>
     <string name="live_sports_loading">A procurar eventos desportivos…</string>
     <string name="live_sports_error">Não foi possível carregar o desporto.</string>
+    <string name="live_sports_provider_key_error">O fornecedor de esportes recusou o acesso. Verifique a chave de API nas Configurações.</string>
+    <string name="live_sports_provider_limit_reached">O limite de solicitações do fornecedor de esportes foi atingido. Os placares podem faltar por enquanto.</string>
+    <string name="live_sports_provider_unreachable">Não foi possível acessar o fornecedor de esportes. Os placares podem faltar.</string>
     <string name="live_sports_retry">Tentar novamente</string>
     <string name="live_sports_play_channel_content_description">Ver em %1$s</string>
     <string name="live_sports_upcoming">Próximos</string>

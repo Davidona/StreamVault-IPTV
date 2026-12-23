@@ -353,6 +353,11 @@ internal fun SportsHubPhoneContent(
                 }
             }
         }
+        state.providerIssue?.takeUnless { state.isLoading }?.let { issue ->
+            item(key = "sports-provider-issue") {
+                PhoneStatusText(stringResource(sportsProviderIssueMessage(issue)))
+            }
+        }
         when {
             state.isLoading -> item(key = "sports-loading") { PhoneSportsLoadingState() }
             state.hasError -> item(key = "sports-error") { PhoneSportsErrorState(onRetry) }

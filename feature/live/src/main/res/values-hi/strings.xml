@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">इस दृश्य से मेल खाने वाले खेल आयोजन यहाँ दिखाई देंगे।</string>
     <string name="live_sports_loading">खेल आयोजनों को खोजा जा रहा है…</string>
     <string name="live_sports_error">खेल लोड नहीं हो सके।</string>
+    <string name="live_sports_provider_key_error">स्पोर्ट्स प्रदाता ने साइन-इन अस्वीकार कर दिया। सेटिंग में API कुंजी जाँचें।</string>
+    <string name="live_sports_provider_limit_reached">स्पोर्ट्स प्रदाता की अनुरोध सीमा पूरी हो गई है। फ़िलहाल स्कोर नहीं दिख सकते।</string>
+    <string name="live_sports_provider_unreachable">स्पोर्ट्स प्रदाता से संपर्क नहीं हो सका। स्कोर नहीं दिख सकते।</string>
     <string name="live_sports_retry">फिर कोशिश करें</string>
     <string name="live_sports_play_channel_content_description">%1$s पर देखें</string>
     <string name="live_sports_upcoming">आगामी</string>

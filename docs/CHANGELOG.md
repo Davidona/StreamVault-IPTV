@@ -278,6 +278,7 @@ All notable product changes are recorded in this document.
 - Home now updates right away after you turn Movies or Series off for a provider or change the members of a combined source.
 - Recent channels no longer shrink or disappear after you watch movies or episodes.
 - Sports no longer lists the same match twice when the guide and the score provider write a team's name differently.
+- Sports now tells you when your sports provider rejects the key, hits its request limit or cannot be reached.
 
 ## [1.3.0]
 

@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Các sự kiện thể thao phù hợp với chế độ xem này sẽ xuất hiện ở đây.</string>
     <string name="live_sports_loading">Đang tìm sự kiện thể thao…</string>
     <string name="live_sports_error">Không thể tải thể thao.</string>
+    <string name="live_sports_provider_key_error">Nhà cung cấp thể thao đã từ chối đăng nhập. Hãy kiểm tra khóa API trong phần Cài đặt.</string>
+    <string name="live_sports_provider_limit_reached">Đã đạt giới hạn yêu cầu của nhà cung cấp thể thao. Tỷ số có thể tạm thời không hiển thị.</string>
+    <string name="live_sports_provider_unreachable">Không thể kết nối với nhà cung cấp thể thao. Tỷ số có thể không hiển thị.</string>
     <string name="live_sports_retry">Thử lại</string>
     <string name="live_sports_play_channel_content_description">Xem trên %1$s</string>
     <string name="live_sports_upcoming">Sắp tới</string>

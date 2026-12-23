@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Ngjarjet sportive që përputhen me këtë pamje do të shfaqen këtu.</string>
     <string name="live_sports_loading">Po kërkohen ngjarje sportive…</string>
     <string name="live_sports_error">Sporti nuk u ngarkua.</string>
+    <string name="live_sports_provider_key_error">Ofruesi i sportit e refuzoi hyrjen. Kontrollo çelësin API te Cilësimet.</string>
+    <string name="live_sports_provider_limit_reached">U arrit kufiri i kërkesave te ofruesi i sportit. Rezultatet mund të mungojnë për momentin.</string>
+    <string name="live_sports_provider_unreachable">Ofruesi i sportit nuk mund të kontaktohej. Rezultatet mund të mungojnë.</string>
     <string name="live_sports_retry">Provo përsëri</string>
     <string name="live_sports_play_channel_content_description">Shiko në %1$s</string>
     <string name="live_sports_upcoming">Të ardhshme</string>

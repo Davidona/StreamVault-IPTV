@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Bu görünüme uyan spor etkinlikleri burada gösterilir.</string>
     <string name="live_sports_loading">Spor etkinlikleri aranıyor…</string>
     <string name="live_sports_error">Spor etkinlikleri yüklenemedi.</string>
+    <string name="live_sports_provider_key_error">Spor sağlayıcısı oturum açmayı reddetti. Ayarlar\'dan API anahtarını kontrol edin.</string>
+    <string name="live_sports_provider_limit_reached">Spor sağlayıcısının istek sınırına ulaşıldı. Skorlar şimdilik eksik olabilir.</string>
+    <string name="live_sports_provider_unreachable">Spor sağlayıcısına ulaşılamadı. Skorlar eksik olabilir.</string>
     <string name="live_sports_retry">Tekrar dene</string>
     <string name="live_sports_play_channel_content_description">%1$s kanalında izle</string>
     <string name="live_sports_upcoming">Yaklaşan</string>

@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Sportevenementen die bij deze weergave passen, verschijnen hier.</string>
     <string name="live_sports_loading">Sportevenementen zoeken…</string>
     <string name="live_sports_error">Sport kon niet worden geladen.</string>
+    <string name="live_sports_provider_key_error">De sportprovider heeft de aanmelding geweigerd. Controleer de API-sleutel in Instellingen.</string>
+    <string name="live_sports_provider_limit_reached">De aanvraaglimiet van de sportprovider is bereikt. Uitslagen kunnen voorlopig ontbreken.</string>
+    <string name="live_sports_provider_unreachable">De sportprovider is niet bereikbaar. Uitslagen kunnen ontbreken.</string>
     <string name="live_sports_retry">Opnieuw proberen</string>
     <string name="live_sports_play_channel_content_description">Kijken op %1$s</string>
     <string name="live_sports_upcoming">Binnenkort</string>

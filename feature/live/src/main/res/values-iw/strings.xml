@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">אירועי ספורט שתואמים לתצוגה הזו יופיעו כאן.</string>
     <string name="live_sports_loading">מחפש אירועי ספורט…</string>
     <string name="live_sports_error">לא ניתן לטעון את הספורט.</string>
+    <string name="live_sports_provider_key_error">ספק הספורט דחה את ההתחברות. בדקו את מפתח ה-API בהגדרות.</string>
+    <string name="live_sports_provider_limit_reached">הגעתם למגבלת הבקשות של ספק הספורט. ייתכן שחלק מהתוצאות חסרות כרגע.</string>
+    <string name="live_sports_provider_unreachable">לא ניתן להתחבר לספק הספורט. ייתכן שחלק מהתוצאות חסרות.</string>
     <string name="live_sports_retry">נסו שוב</string>
     <string name="live_sports_play_channel_content_description">צפייה ב־%1$s</string>
     <string name="live_sports_upcoming">בקרוב</string>

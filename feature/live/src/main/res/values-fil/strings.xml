@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Lalabas dito ang mga sports event na tugma sa view na ito.</string>
     <string name="live_sports_loading">Hinahanap ang mga sports event…</string>
     <string name="live_sports_error">Hindi ma-load ang palakasan.</string>
+    <string name="live_sports_provider_key_error">Tinanggihan ng sports provider ang pag-sign in. Suriin ang API key sa Mga Setting.</string>
+    <string name="live_sports_provider_limit_reached">Naabot na ang limitasyon ng kahilingan sa sports provider. Maaaring wala munang mga iskor.</string>
+    <string name="live_sports_provider_unreachable">Hindi makakonekta sa sports provider. Maaaring walang mga iskor.</string>
     <string name="live_sports_retry">Subukan muli</string>
     <string name="live_sports_play_channel_content_description">Panoorin sa %1$s</string>
     <string name="live_sports_upcoming">Paparating</string>

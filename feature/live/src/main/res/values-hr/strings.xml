@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Ovdje će se prikazati sportski događaji koji odgovaraju ovom prikazu.</string>
     <string name="live_sports_loading">Traženje sportskih događaja…</string>
     <string name="live_sports_error">Sport nije moguće učitati.</string>
+    <string name="live_sports_provider_key_error">Pružatelj sportskih podataka odbio je prijavu. Provjerite API ključ u postavkama.</string>
+    <string name="live_sports_provider_limit_reached">Dosegnuto je ograničenje zahtjeva pružatelja sportskih podataka. Rezultati zasad mogu nedostajati.</string>
+    <string name="live_sports_provider_unreachable">Pružatelj sportskih podataka nije dostupan. Rezultati mogu nedostajati.</string>
     <string name="live_sports_retry">Pokušaj ponovno</string>
     <string name="live_sports_play_channel_content_description">Gledaj na %1$s</string>
     <string name="live_sports_upcoming">Nadolazeće</string>

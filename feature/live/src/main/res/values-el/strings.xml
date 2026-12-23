@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Τα αθλητικά γεγονότα που ταιριάζουν με αυτή την προβολή θα εμφανίζονται εδώ.</string>
     <string name="live_sports_loading">Αναζήτηση αθλητικών γεγονότων…</string>
     <string name="live_sports_error">Δεν ήταν δυνατή η φόρτωση των αθλητικών.</string>
+    <string name="live_sports_provider_key_error">Ο πάροχος αθλητικών δεδομένων απέρριψε τη σύνδεση. Ελέγξτε το κλειδί API στις Ρυθμίσεις.</string>
+    <string name="live_sports_provider_limit_reached">Το όριο αιτημάτων του παρόχου αθλητικών δεδομένων εξαντλήθηκε. Τα σκορ ίσως λείπουν προς το παρόν.</string>
+    <string name="live_sports_provider_unreachable">Δεν ήταν δυνατή η σύνδεση με τον πάροχο αθλητικών δεδομένων. Τα σκορ ίσως λείπουν.</string>
     <string name="live_sports_retry">Δοκιμάστε ξανά</string>
     <string name="live_sports_play_channel_content_description">Παρακολούθηση στο %1$s</string>
     <string name="live_sports_upcoming">Προσεχώς</string>

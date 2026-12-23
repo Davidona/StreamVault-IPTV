@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">W tym miejscu pojawią się wydarzenia sportowe pasujące do tego widoku.</string>
     <string name="live_sports_loading">Wyszukiwanie wydarzeń sportowych…</string>
     <string name="live_sports_error">Nie udało się wczytać sportu.</string>
+    <string name="live_sports_provider_key_error">Dostawca danych sportowych odrzucił logowanie. Sprawdź klucz API w ustawieniach.</string>
+    <string name="live_sports_provider_limit_reached">Osiągnięto limit zapytań u dostawcy danych sportowych. Wyników może na razie brakować.</string>
+    <string name="live_sports_provider_unreachable">Nie można połączyć się z dostawcą danych sportowych. Wyników może brakować.</string>
     <string name="live_sports_retry">Spróbuj ponownie</string>
     <string name="live_sports_play_channel_content_description">Oglądaj w %1$s</string>
     <string name="live_sports_upcoming">Nadchodzące</string>

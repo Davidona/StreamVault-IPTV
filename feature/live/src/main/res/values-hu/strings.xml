@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Az ehhez a nézethez illő sportesemények itt jelennek meg.</string>
     <string name="live_sports_loading">Sportesemények keresése…</string>
     <string name="live_sports_error">A sportműsorok betöltése nem sikerült.</string>
+    <string name="live_sports_provider_key_error">A sportszolgáltató elutasította a bejelentkezést. Ellenőrizze az API-kulcsot a Beállításokban.</string>
+    <string name="live_sports_provider_limit_reached">Elérte a sportszolgáltató kéréskorlátját. Az eredmények egyelőre hiányozhatnak.</string>
+    <string name="live_sports_provider_unreachable">A sportszolgáltató nem érhető el. Az eredmények hiányozhatnak.</string>
     <string name="live_sports_retry">Újra</string>
     <string name="live_sports_play_channel_content_description">Nézd a(z) %1$s csatornán</string>
     <string name="live_sports_upcoming">Közelgő</string>

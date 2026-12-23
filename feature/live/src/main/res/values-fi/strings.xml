@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Tähän näkymään sopivat urheilutapahtumat näkyvät täällä.</string>
     <string name="live_sports_loading">Etsitään urheilutapahtumia…</string>
     <string name="live_sports_error">Urheilun lataaminen epäonnistui.</string>
+    <string name="live_sports_provider_key_error">Urheilutietojen palveluntarjoaja hylkäsi kirjautumisen. Tarkista API-avain asetuksista.</string>
+    <string name="live_sports_provider_limit_reached">Urheilutietojen palveluntarjoajan pyyntöraja on täynnä. Tuloksia voi toistaiseksi puuttua.</string>
+    <string name="live_sports_provider_unreachable">Urheilutietojen palveluntarjoajaan ei saatu yhteyttä. Tuloksia voi puuttua.</string>
     <string name="live_sports_retry">Yritä uudelleen</string>
     <string name="live_sports_play_channel_content_description">Katso kanavalta %1$s</string>
     <string name="live_sports_upcoming">Tulevat</string>

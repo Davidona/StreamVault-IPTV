@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">이 보기와 일치하는 스포츠 경기가 여기에 표시됩니다.</string>
     <string name="live_sports_loading">스포츠 경기를 찾는 중…</string>
     <string name="live_sports_error">스포츠를 불러오지 못했습니다.</string>
+    <string name="live_sports_provider_key_error">스포츠 제공업체에서 로그인을 거부했습니다. 설정에서 API 키를 확인하세요.</string>
+    <string name="live_sports_provider_limit_reached">스포츠 제공업체의 요청 한도에 도달했습니다. 당분간 점수가 표시되지 않을 수 있습니다.</string>
+    <string name="live_sports_provider_unreachable">스포츠 제공업체에 연결할 수 없습니다. 점수가 표시되지 않을 수 있습니다.</string>
     <string name="live_sports_retry">다시 시도</string>
     <string name="live_sports_play_channel_content_description">%1$s에서 시청</string>
     <string name="live_sports_upcoming">예정</string>

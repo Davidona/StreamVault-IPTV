@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.live.sports
 
+import androidx.annotation.StringRes
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.MoreContentFadeHeight
@@ -86,6 +87,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
+import com.streamvault.domain.sports.provider.SportsProviderError
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
@@ -245,6 +247,15 @@ internal fun SportsHubContent(
                 if (availableLeagues.isNotEmpty()) {
                     SportsLeagueFilters(availableLeagues, state.selectedLeagueFilter, onSelectLeagueFilter)
                 }
+            }
+        }
+        state.providerIssue?.takeUnless { state.isLoading }?.let { issue ->
+            item(key = "sports-provider-issue") {
+                Text(
+                    text = stringResource(sportsProviderIssueMessage(issue)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrowseColors.TextSecondary,
+                )
             }
         }
         when {
@@ -1425,6 +1436,13 @@ private fun SportsErrorState(onRetry: () -> Unit) {
             Text(stringResource(R.string.live_sports_retry))
         }
     }
+}
+
+@StringRes
+internal fun sportsProviderIssueMessage(issue: SportsProviderError): Int = when (issue) {
+    SportsProviderError.AUTHENTICATION, SportsProviderError.INVALID_CONFIGURATION -> R.string.live_sports_provider_key_error
+    SportsProviderError.RATE_LIMITED -> R.string.live_sports_provider_limit_reached
+    else -> R.string.live_sports_provider_unreachable
 }
 
 @Composable

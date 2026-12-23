@@ -259,6 +259,9 @@
     <string name="live_sports_empty_message">Acara olahraga yang cocok dengan tampilan ini akan muncul di sini.</string>
     <string name="live_sports_loading">Mencari acara olahraga…</string>
     <string name="live_sports_error">Olahraga tidak dapat dimuat.</string>
+    <string name="live_sports_provider_key_error">Penyedia olahraga menolak proses masuk. Periksa kunci API di Setelan.</string>
+    <string name="live_sports_provider_limit_reached">Batas permintaan penyedia olahraga tercapai. Skor mungkin tidak tersedia untuk sementara.</string>
+    <string name="live_sports_provider_unreachable">Penyedia olahraga tidak dapat dihubungi. Skor mungkin tidak tersedia.</string>
     <string name="live_sports_retry">Coba lagi</string>
     <string name="live_sports_play_channel_content_description">Tonton di %1$s</string>
     <string name="live_sports_upcoming">Mendatang</string>
