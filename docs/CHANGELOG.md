@@ -477,6 +477,7 @@ All notable product changes are recorded in this document.
 - A title you removed from history no longer comes back from Trakt through another provider.
 - The In progress filter no longer shows movies and series you already finished or marked watched.
 - Stopping one scheduled airing of a repeating recording no longer ends the whole series.
+- Removed unused code from the recording settings.
 
 ## [1.3.0]
 
