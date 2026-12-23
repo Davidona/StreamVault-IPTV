@@ -304,6 +304,7 @@ All notable product changes are recorded in this document.
 - Opening a playlist from a file manager no longer lands in backup restore, and unsupported files get a clear message.
 - Downloads and plugin installs no longer fail on devices whose external storage is not available.
 - Internal: a test now catches a sync worker that stops passing on cancellation.
+- Hiding or locking a channel updates Live Channels again after the provider chosen for it has been deleted.
 
 ## [1.3.0]
 

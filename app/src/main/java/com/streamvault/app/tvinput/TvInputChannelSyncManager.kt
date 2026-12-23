@@ -155,7 +155,8 @@ class TvInputChannelSyncManager @Inject constructor(
         if (!visibilityObserverStarted.compareAndSet(false, true)) return
         val changes = tvInputTargetProviderIds(
             active = providerRepository.getActiveProvider().map { it?.id },
-            picked = tvInputProviderIdFlow()
+            picked = tvInputProviderIdFlow(),
+            existing = providerRepository.getProviders().map { providers -> providers.map { it.id } }
         ).flatMapLatest { providerId ->
             if (providerId == null) emptyFlow() else parentalGate.channelVisibility(providerId)
         }
@@ -613,8 +614,15 @@ internal fun shouldReplaceTvPrograms(channel: Channel, programs: List<Program>):
 private const val VISIBILITY_REPUBLISH_DEBOUNCE_MS = 1_500L
 
 /** The provider whose channels are published: the one picked for the TV input, else the active one. */
-internal fun tvInputTargetProviderIds(active: Flow<Long?>, picked: Flow<Long?>): Flow<Long?> =
-    combine(active, picked) { activeId, pickedId -> pickedId ?: activeId }.distinctUntilChanged()
+internal fun tvInputTargetProviderIds(
+    active: Flow<Long?>,
+    picked: Flow<Long?>,
+    existing: Flow<List<Long>>
+): Flow<Long?> =
+    // The same order as selectTvInputProvider, so the watched provider is the published one.
+    combine(active, picked, existing) { activeId, pickedId, ids ->
+        pickedId?.takeIf { it in ids } ?: activeId ?: ids.firstOrNull()
+    }.distinctUntilChanged()
 
 private const val VISIBILITY_OBSERVER_MAX_RESTARTS = 5
 private const val VISIBILITY_OBSERVER_RESTART_DELAY_MS = 5_000L
