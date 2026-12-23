@@ -8,6 +8,9 @@ import com.streamvault.domain.repository.ChannelPage
 /** A channel row this input already published to TvProvider (id plus change fingerprint). */
 internal data class ExistingTvChannel(val id: Long, val providerData: String)
 
+/** A programme row already in TvProvider. */
+internal data class ExistingTvProgram(val id: Long, val channelRowId: Long)
+
 /** What the incremental TV-input sync does with one catalogue channel. */
 internal sealed interface TvChannelSyncAction {
     data object Insert : TvChannelSyncAction

@@ -308,6 +308,7 @@ All notable product changes are recorded in this document.
 - StreamVault no longer lists itself in the device's global search, where it could never show results.
 - Turning on background playback now asks for the notification permission, so the playback controls show.
 - In Live TV, a short pause to buffer no longer looks like the channel is being tuned again.
+- Updating the Live TV guide for very large channel lists uses much less memory on TV boxes.
 
 ## [1.3.0]
 
