@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Không có nhà cung cấp đang hoạt động</string>
   <string name="movie_detail_load_failed">Không thể tải chi tiết phim</string>
   <string name="series_detail_load_failed">Không thể tải chi tiết phim bộ</string>
+    <string name="catalog_retry">Thử lại</string>
   <string name="favorites_msg_removed_from_view">Đã xóa %1$s khỏi chế độ xem đã lưu này.</string>
   <string name="favorites_msg_moved">Đã chuyển %1$s sang nhóm đã chọn.</string>
   <string name="favorites_msg_move_failed">Không thể chuyển %1$s: %2$s</string>

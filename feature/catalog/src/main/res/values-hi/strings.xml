@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">कोई सक्रिय प्रदाता नहीं है</string>
   <string name="movie_detail_load_failed">फ़िल्म का विवरण लोड नहीं हो सका</string>
   <string name="series_detail_load_failed">सीरीज़ का विवरण लोड नहीं हो सका</string>
+    <string name="catalog_retry">फिर कोशिश करें</string>
   <string name="favorites_msg_removed_from_view">%1$s को इस सहेजे गए दृश्य से हटाया गया।</string>
   <string name="favorites_msg_moved">%1$s को चुने गए समूह में ले जाया गया।</string>
   <string name="favorites_msg_move_failed">%1$s को ले जाया नहीं जा सका: %2$s</string>

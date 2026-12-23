@@ -109,6 +109,7 @@ internal fun SeriesDetailPhoneStatus(
     errorMessage: String,
     variants: List<VodSeriesVariant>,
     onSelectVariant: (Long) -> Unit,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     PhoneDetailMessage(
@@ -116,16 +117,24 @@ internal fun SeriesDetailPhoneStatus(
         backContentDescription = stringResource(R.string.series_detail_back),
         onBack = onBack,
         isError = !isLoading,
-        extra = if (!isLoading && variants.size > 1) {
-            {
-                SeriesVersionSelector(
-                    variants = variants,
-                    selectedVariantId = -1L,
-                    onSelectVariant = onSelectVariant,
-                )
-            }
-        } else {
+        extra = if (isLoading) {
             null
+        } else {
+            {
+                DetailActionButton(
+                    label = stringResource(R.string.catalog_retry),
+                    onClick = onRetry,
+                    primary = true,
+                    icon = null,
+                )
+                if (variants.size > 1) {
+                    SeriesVersionSelector(
+                        variants = variants,
+                        selectedVariantId = -1L,
+                        onSelectVariant = onSelectVariant,
+                    )
+                }
+            }
         },
     )
 }

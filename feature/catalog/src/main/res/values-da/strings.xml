@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Ingen aktiv udbyder</string>
   <string name="movie_detail_load_failed">Filmoplysninger kunne ikke indlæses</string>
   <string name="series_detail_load_failed">Serieoplysninger kunne ikke indlæses</string>
+    <string name="catalog_retry">Prøv igen</string>
   <string name="favorites_msg_removed_from_view">%1$s er fjernet fra denne gemte visning.</string>
   <string name="favorites_msg_moved">%1$s er flyttet til den valgte gruppe.</string>
   <string name="favorites_msg_move_failed">%1$s kunne ikke flyttes: %2$s</string>

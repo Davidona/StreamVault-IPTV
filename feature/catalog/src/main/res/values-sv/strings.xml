@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Ingen aktiv leverantör</string>
   <string name="movie_detail_load_failed">Det gick inte att läsa in filmdetaljerna</string>
   <string name="series_detail_load_failed">Det gick inte att läsa in seriedetaljerna</string>
+    <string name="catalog_retry">Försök igen</string>
   <string name="favorites_msg_removed_from_view">%1$s togs bort från den här sparade vyn.</string>
   <string name="favorites_msg_moved">%1$s flyttades till den valda gruppen.</string>
   <string name="favorites_msg_move_failed">Det gick inte att flytta %1$s: %2$s</string>

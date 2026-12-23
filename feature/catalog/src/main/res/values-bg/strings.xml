@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Няма активен доставчик</string>
   <string name="movie_detail_load_failed">Подробностите за филма не можаха да се заредят</string>
   <string name="series_detail_load_failed">Подробностите за сериала не можаха да се заредят</string>
+    <string name="catalog_retry">Опитай отново</string>
   <string name="favorites_msg_removed_from_view">%1$s е премахнато от този запазен изглед.</string>
   <string name="favorites_msg_moved">%1$s е преместено в избраната група.</string>
   <string name="favorites_msg_move_failed">%1$s не може да бъде преместено: %2$s</string>

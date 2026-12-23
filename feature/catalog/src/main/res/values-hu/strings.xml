@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Nincs aktív szolgáltató</string>
   <string name="movie_detail_load_failed">A film részleteinek betöltése sikertelen</string>
   <string name="series_detail_load_failed">A sorozat részleteinek betöltése sikertelen</string>
+    <string name="catalog_retry">Újra</string>
   <string name="favorites_msg_removed_from_view">%1$s eltávolítva ebből a mentett nézetből.</string>
   <string name="favorites_msg_moved">%1$s áthelyezve a kiválasztott csoportba.</string>
   <string name="favorites_msg_move_failed">Nem sikerült áthelyezni: %1$s – %2$s</string>

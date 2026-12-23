@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Walang aktibong provider</string>
   <string name="movie_detail_load_failed">Hindi ma-load ang mga detalye ng pelikula</string>
   <string name="series_detail_load_failed">Hindi ma-load ang mga detalye ng serye</string>
+    <string name="catalog_retry">Subukan Muli</string>
   <string name="favorites_msg_removed_from_view">Inalis ang %1$s sa naka-save na view na ito.</string>
   <string name="favorites_msg_moved">Inilipat ang %1$s sa napiling grupo.</string>
   <string name="favorites_msg_move_failed">Hindi mailipat ang %1$s: %2$s</string>

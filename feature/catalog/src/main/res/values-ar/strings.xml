@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">لا يوجد مزوّد نشط</string>
   <string name="movie_detail_load_failed">تعذّر تحميل تفاصيل الفيلم</string>
   <string name="series_detail_load_failed">تعذّر تحميل تفاصيل المسلسل</string>
+    <string name="catalog_retry">إعادة المحاولة</string>
   <string name="favorites_msg_removed_from_view">تمت إزالة %1$s من هذا العرض المحفوظ.</string>
   <string name="favorites_msg_moved">تم نقل %1$s إلى المجموعة المحددة.</string>
   <string name="favorites_msg_move_failed">تعذّر نقل %1$s: %2$s</string>

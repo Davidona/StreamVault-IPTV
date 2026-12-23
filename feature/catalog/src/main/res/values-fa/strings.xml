@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">هیچ ارائه‌دهنده فعالی وجود ندارد</string>
   <string name="movie_detail_load_failed">بارگیری جزئیات فیلم ناموفق بود</string>
   <string name="series_detail_load_failed">بارگیری جزئیات سریال ناموفق بود</string>
+    <string name="catalog_retry">تلاش دوباره</string>
   <string name="favorites_msg_removed_from_view">%1$s از این نمای ذخیره‌شده حذف شد.</string>
   <string name="favorites_msg_moved">%1$s به گروه انتخاب‌شده منتقل شد.</string>
   <string name="favorites_msg_move_failed">انتقال %1$s ممکن نبود: %2$s</string>

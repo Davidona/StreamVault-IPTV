@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">אין ספק פעיל</string>
   <string name="movie_detail_load_failed">טעינת פרטי הסרט נכשלה</string>
   <string name="series_detail_load_failed">טעינת פרטי הסדרה נכשלה</string>
+    <string name="catalog_retry">נסה שוב</string>
   <string name="favorites_msg_removed_from_view">%1$s הוסר מהתצוגה השמורה הזו.</string>
   <string name="favorites_msg_moved">%1$s הועבר לקבוצה שנבחרה.</string>
   <string name="favorites_msg_move_failed">לא ניתן להעביר את %1$s: %2$s</string>

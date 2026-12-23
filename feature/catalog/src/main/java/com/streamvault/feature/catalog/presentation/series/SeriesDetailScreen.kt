@@ -109,6 +109,7 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
@@ -152,15 +153,20 @@ fun SeriesDetailScreen(
         }
     }
 
+    // The repository's own message is not translated, so it only decides which text is shown.
+    val loadErrorMessage = stringResource(
+        when {
+            uiState.detailsUnavailable -> R.string.series_episodes_load_failed
+            else -> uiState.errorResId
+                ?: if (uiState.error != null) R.string.series_detail_load_failed else R.string.series_not_found
+        }
+    )
+
     if (currentAppLayout().isPhone && series == null) {
         SeriesDetailPhoneStatus(
             isLoading = uiState.isLoading,
-            errorMessage = when {
-                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error
-                    ?: uiState.errorResId?.let { stringResource(it) }
-                    ?: stringResource(R.string.series_not_found)
-            },
+            errorMessage = loadErrorMessage,
+            onRetry = viewModel::retry,
             variants = uiState.availableVariants,
             onSelectVariant = viewModel::selectSeriesVariant,
             onBack = onBack
@@ -183,16 +189,13 @@ fun SeriesDetailScreen(
     }
 
     if (series == null) {
-        SeriesDetailsUnavailableContent(
-            message = when {
-                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error
-                    ?: uiState.errorResId?.let { stringResource(it) }
-                    ?: stringResource(R.string.series_not_found)
-            },
-            variants = uiState.availableVariants,
-            onSelectVariant = viewModel::selectSeriesVariant
-        )
+        DetailLoadError(message = loadErrorMessage, onRetry = viewModel::retry, onBack = onBack) {
+            SeriesVersionSelector(
+                variants = uiState.availableVariants,
+                selectedVariantId = -1L,
+                onSelectVariant = viewModel::selectSeriesVariant
+            )
+        }
         return
     }
 
@@ -251,33 +254,6 @@ fun SeriesDetailScreen(
                 viewModel.rateOnTrakt(rating)
             },
         )
-    }
-}
-
-@Composable
-private fun SeriesDetailsUnavailableContent(
-    message: String,
-    variants: List<VodSeriesVariant>,
-    onSelectVariant: (Long) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Canvas),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(horizontal = 32.dp)
-        ) {
-            Text(message, color = AppColors.Live)
-            SeriesVersionSelector(
-                variants = variants,
-                selectedVariantId = -1L,
-                onSelectVariant = onSelectVariant
-            )
-        }
     }
 }
 

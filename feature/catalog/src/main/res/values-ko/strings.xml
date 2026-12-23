@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">활성 제공자가 없습니다</string>
   <string name="movie_detail_load_failed">영화 상세정보를 불러오지 못했습니다</string>
   <string name="series_detail_load_failed">시리즈 상세정보를 불러오지 못했습니다</string>
+    <string name="catalog_retry">다시 시도</string>
   <string name="favorites_msg_removed_from_view">저장된 이 보기에서 %1$s을(를) 제거했습니다.</string>
   <string name="favorites_msg_moved">%1$s을(를) 선택한 그룹으로 이동했습니다.</string>
   <string name="favorites_msg_move_failed">%1$s을(를) 이동할 수 없습니다: %2$s</string>

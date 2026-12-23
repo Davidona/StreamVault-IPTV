@@ -530,6 +530,7 @@
   <string name="detail_error_no_provider">No active provider</string>
   <string name="movie_detail_load_failed">Failed to load movie details</string>
   <string name="series_detail_load_failed">Failed to load series details</string>
+    <string name="catalog_retry">Retry</string>
   <string name="favorites_msg_removed_from_view">Removed %1$s from this saved view.</string>
   <string name="favorites_msg_moved">Moved %1$s to the selected group.</string>
   <string name="favorites_msg_move_failed">Unable to move %1$s: %2$s</string>

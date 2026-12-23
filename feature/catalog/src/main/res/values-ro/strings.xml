@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Niciun furnizor activ</string>
   <string name="movie_detail_load_failed">Detaliile filmului nu au putut fi încărcate</string>
   <string name="series_detail_load_failed">Detaliile serialului nu au putut fi încărcate</string>
+    <string name="catalog_retry">Reîncearcă</string>
   <string name="favorites_msg_removed_from_view">%1$s a fost eliminat din această vizualizare salvată.</string>
   <string name="favorites_msg_moved">%1$s a fost mutat în grupul selectat.</string>
   <string name="favorites_msg_move_failed">Nu s-a putut muta %1$s: %2$s</string>

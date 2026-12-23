@@ -237,6 +237,7 @@ class MoviesViewModel @Inject constructor(
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
     /** The category grid is read once per request; a new number makes it read again. */
     private val gridRevision = MutableStateFlow(0)
+    private val retryRequest = MutableStateFlow(0)
     private val latestCatalogCounts = MutableStateFlow(MovieCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
@@ -406,6 +407,8 @@ class MoviesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // A failed load ends the collection; Retry starts it again.
+            while (true) {
             try {
             sectionProvider
                 .filterNotNull()
@@ -586,7 +589,11 @@ class MoviesViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                val failedRequest = retryRequest.value
                 _uiState.update { it.copy(isLoading = false, errorMessage = appContext.getString(R.string.vod_error_load_movies)) }
+                retryRequest.first { it != failedRequest }
+                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            }
             }
         }
 
@@ -1032,6 +1039,10 @@ class MoviesViewModel @Inject constructor(
 
     fun selectFullLibraryBrowse() {
         selectCategory(VodBrowseDefaults.FULL_LIBRARY_CATEGORY)
+    }
+
+    fun retry() {
+        retryRequest.update { it + 1 }
     }
 
     fun loadMoreSelectedCategory() {

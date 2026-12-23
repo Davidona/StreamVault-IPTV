@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Žiadny aktívny poskytovateľ</string>
   <string name="movie_detail_load_failed">Podrobnosti o filme sa nepodarilo načítať</string>
   <string name="series_detail_load_failed">Podrobnosti o seriáli sa nepodarilo načítať</string>
+    <string name="catalog_retry">Skúsiť znova</string>
   <string name="favorites_msg_removed_from_view">%1$s bolo odstránené z tohto uloženého zobrazenia.</string>
   <string name="favorites_msg_moved">%1$s bolo presunuté do vybranej skupiny.</string>
   <string name="favorites_msg_move_failed">%1$s sa nepodarilo presunúť: %2$s</string>

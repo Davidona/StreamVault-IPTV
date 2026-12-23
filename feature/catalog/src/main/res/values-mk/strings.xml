@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Нема активен провајдер</string>
   <string name="movie_detail_load_failed">Не успеа вчитувањето на деталите за филмот</string>
   <string name="series_detail_load_failed">Не успеа вчитувањето на деталите за серијата</string>
+    <string name="catalog_retry">Обиди се повторно</string>
   <string name="favorites_msg_removed_from_view">%1$s е отстрането од овој зачуван приказ.</string>
   <string name="favorites_msg_moved">%1$s е преместено во избраната група.</string>
   <string name="favorites_msg_move_failed">%1$s не може да се премести: %2$s</string>

@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Nema aktivnog pružatelja</string>
   <string name="movie_detail_load_failed">Učitavanje detalja filma nije uspjelo</string>
   <string name="series_detail_load_failed">Učitavanje detalja serije nije uspjelo</string>
+    <string name="catalog_retry">Pokušaj ponovno</string>
   <string name="favorites_msg_removed_from_view">%1$s je uklonjeno iz ovog spremljenog prikaza.</string>
   <string name="favorites_msg_moved">%1$s je premješteno u odabranu grupu.</string>
   <string name="favorites_msg_move_failed">Premještanje %1$s nije uspjelo: %2$s</string>

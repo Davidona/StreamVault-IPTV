@@ -312,6 +312,18 @@ class SeriesDetailViewModel @Inject constructor(
             ?: fallbackProviderId
     }
 
+    fun retry() {
+        val providerId = activeProviderId ?: return
+        if (_uiState.value.isLoading) return
+        providerDetailJob?.cancel()
+        providerDetailJob = viewModelScope.launch {
+            _uiState.update { it.copy(errorResId = null, detailsUnavailable = false) }
+            if (loadSeriesDetailsForProvider(providerId, seriesId) !is Result.Success) {
+                loadAvailableVariants(seriesId)
+            }
+        }
+    }
+
     private suspend fun loadSeriesDetailsForProvider(
         providerId: Long,
         requestedSeriesId: Long

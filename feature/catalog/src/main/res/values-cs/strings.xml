@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Žádný aktivní poskytovatel</string>
   <string name="movie_detail_load_failed">Podrobnosti o filmu se nepodařilo načíst</string>
   <string name="series_detail_load_failed">Podrobnosti o seriálu se nepodařilo načíst</string>
+    <string name="catalog_retry">Zkusit znovu</string>
   <string name="favorites_msg_removed_from_view">%1$s bylo odebráno z tohoto uloženého zobrazení.</string>
   <string name="favorites_msg_moved">%1$s bylo přesunuto do vybrané skupiny.</string>
   <string name="favorites_msg_move_failed">%1$s se nepodařilo přesunout: %2$s</string>

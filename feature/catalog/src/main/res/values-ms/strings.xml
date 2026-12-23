@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Tiada penyedia aktif</string>
   <string name="movie_detail_load_failed">Gagal memuatkan butiran filem</string>
   <string name="series_detail_load_failed">Gagal memuatkan butiran siri</string>
+    <string name="catalog_retry">Cuba Lagi</string>
   <string name="favorites_msg_removed_from_view">%1$s dibuang daripada paparan tersimpan ini.</string>
   <string name="favorites_msg_moved">%1$s dialihkan ke kumpulan yang dipilih.</string>
   <string name="favorites_msg_move_failed">Tidak dapat mengalihkan %1$s: %2$s</string>

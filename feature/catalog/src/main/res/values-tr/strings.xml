@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Etkin sağlayıcı yok</string>
   <string name="movie_detail_load_failed">Film ayrıntıları yüklenemedi</string>
   <string name="series_detail_load_failed">Dizi ayrıntıları yüklenemedi</string>
+    <string name="catalog_retry">Yeniden Dene</string>
   <string name="favorites_msg_removed_from_view">%1$s bu kayıtlı görünümden kaldırıldı.</string>
   <string name="favorites_msg_moved">%1$s seçilen gruba taşındı.</string>
   <string name="favorites_msg_move_failed">%1$s taşınamadı: %2$s</string>

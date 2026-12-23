@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Kein aktiver Anbieter</string>
   <string name="movie_detail_load_failed">Filmdetails konnten nicht geladen werden</string>
   <string name="series_detail_load_failed">Seriendetails konnten nicht geladen werden</string>
+    <string name="catalog_retry">Erneut versuchen</string>
   <string name="favorites_msg_removed_from_view">%1$s aus dieser gespeicherten Ansicht entfernt.</string>
   <string name="favorites_msg_moved">%1$s in die ausgewählte Gruppe verschoben.</string>
   <string name="favorites_msg_move_failed">%1$s konnte nicht verschoben werden: %2$s</string>

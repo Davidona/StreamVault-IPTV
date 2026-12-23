@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">沒有使用中的供應商</string>
   <string name="movie_detail_load_failed">無法載入電影詳細資料</string>
   <string name="series_detail_load_failed">無法載入影集詳細資料</string>
+    <string name="catalog_retry">重試</string>
   <string name="favorites_msg_removed_from_view">已從此已儲存檢視中移除 %1$s。</string>
   <string name="favorites_msg_moved">已將 %1$s 移至所選群組。</string>
   <string name="favorites_msg_move_failed">無法移動 %1$s：%2$s</string>

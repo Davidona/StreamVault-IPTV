@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Aucun fournisseur actif</string>
   <string name="movie_detail_load_failed">Impossible de charger les détails du film</string>
   <string name="series_detail_load_failed">Impossible de charger les détails de la série</string>
+    <string name="catalog_retry">Réessayer</string>
   <string name="favorites_msg_removed_from_view">%1$s retiré de cette vue enregistrée.</string>
   <string name="favorites_msg_moved">%1$s déplacé vers le groupe sélectionné.</string>
   <string name="favorites_msg_move_failed">Impossible de déplacer %1$s : %2$s</string>

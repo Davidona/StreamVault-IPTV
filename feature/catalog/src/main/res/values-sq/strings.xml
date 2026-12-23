@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">Nuk ka ofrues aktiv</string>
   <string name="movie_detail_load_failed">Detajet e filmit nuk mund të ngarkoheshin</string>
   <string name="series_detail_load_failed">Detajet e serialit nuk mund të ngarkoheshin</string>
+    <string name="catalog_retry">Provo përsëri</string>
   <string name="favorites_msg_removed_from_view">%1$s u hoq nga ky pamje e ruajtur.</string>
   <string name="favorites_msg_moved">%1$s u zhvendos te grupi i zgjedhur.</string>
   <string name="favorites_msg_move_failed">%1$s nuk mund të zhvendosej: %2$s</string>

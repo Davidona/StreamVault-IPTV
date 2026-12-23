@@ -64,6 +64,23 @@ class MovieDetailViewModelCastingTest {
     private val history = kotlinx.coroutines.flow.MutableStateFlow<List<com.streamvault.domain.model.PlaybackHistory>>(emptyList())
 
     @Test
+    fun `retry loads a movie page that failed`() = runBlocking {
+        val viewModel = createViewModel(failFirstLoad = true)
+
+        try {
+            val failed = withTimeout(5_000L) { viewModel.uiState.first { !it.isLoading } }
+            assertThat(failed.movie).isNull()
+
+            viewModel.retry()
+
+            val loaded = withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            assertThat(loaded.error).isNull()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `rateOnTrakt sends exact movie identity and records successful rating`() = runBlocking {
         val ratings = RecordingTraktRatings()
         val viewModel = createViewModel(movie = movie().copy(tmdbId = 603L), traktRatings = ratings)
@@ -294,6 +311,7 @@ class MovieDetailViewModelCastingTest {
         traktFavorites: TraktFavorites = com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         traktRatings: TraktRatings = com.streamvault.feature.catalog.presentation.NoopTraktRatings(),
         vodCopies: List<com.streamvault.domain.model.VodCopy> = emptyList(),
+        failFirstLoad: Boolean = false,
     ): MovieDetailViewModel {
         val provider = Provider(
             id = movie.providerId,
@@ -309,7 +327,10 @@ class MovieDetailViewModelCastingTest {
 
         whenever(movieRepository.getMovie(movie.id)).thenReturn(movie)
         whenever(movieRepository.getMovieDetails(eq(provider.id), eq(movie.id), anyOrNull()))
-            .thenReturn(Result.success(movie))
+            .thenReturn(
+                if (failFirstLoad) Result.error("offline") else Result.success(movie),
+                Result.success(movie),
+            )
         whenever(movieRepository.getRelatedContent(eq(provider.id), eq(movie.id), any()))
             .thenReturn(flowOf(emptyList()))
         whenever(movieRepository.getStreamInfo(any()))

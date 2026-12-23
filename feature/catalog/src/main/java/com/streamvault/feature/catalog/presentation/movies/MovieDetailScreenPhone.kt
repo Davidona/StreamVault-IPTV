@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 internal fun MovieDetailPhoneStatus(
     isLoading: Boolean,
     errorMessage: String,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     PhoneDetailMessage(
@@ -61,6 +62,18 @@ internal fun MovieDetailPhoneStatus(
         backContentDescription = stringResource(R.string.movie_detail_back),
         onBack = onBack,
         isError = !isLoading,
+        extra = if (isLoading) {
+            null
+        } else {
+            {
+                DetailActionButton(
+                    label = stringResource(R.string.catalog_retry),
+                    onClick = onRetry,
+                    primary = true,
+                    icon = null,
+                )
+            }
+        },
     )
 }
 

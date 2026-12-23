@@ -89,6 +89,7 @@ import com.streamvault.feature.catalog.presentation.components.InfiniteScrollEff
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
 import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.core.ui.components.shell.AppMessageState
+import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import androidx.tv.material3.Border
 import com.streamvault.feature.catalog.presentation.components.dialogs.RenameGroupDialog
 import com.streamvault.feature.catalog.presentation.components.VodActionChip
@@ -308,8 +309,16 @@ private fun MoviesScreenBody(
         } else if (uiState.errorMessage != null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
-                    title = stringResource(R.string.home_error_load_failed),
-                    subtitle = uiState.errorMessage ?: ""
+                    title = uiState.errorMessage.orEmpty(),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.catalog_retry),
+                            onClick = viewModel::retry,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasProviders) {

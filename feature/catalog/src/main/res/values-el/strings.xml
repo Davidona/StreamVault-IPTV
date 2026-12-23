@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Δεν υπάρχει ενεργός πάροχος</string>
   <string name="movie_detail_load_failed">Αποτυχία φόρτωσης λεπτομερειών ταινίας</string>
   <string name="series_detail_load_failed">Αποτυχία φόρτωσης λεπτομερειών σειράς</string>
+    <string name="catalog_retry">Επανάληψη</string>
   <string name="favorites_msg_removed_from_view">Το %1$s αφαιρέθηκε από αυτήν την αποθηκευμένη προβολή.</string>
   <string name="favorites_msg_moved">Το %1$s μετακινήθηκε στην επιλεγμένη ομάδα.</string>
   <string name="favorites_msg_move_failed">Αδυναμία μετακίνησης του %1$s: %2$s</string>

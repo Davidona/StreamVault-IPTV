@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Ei aktiivista palveluntarjoajaa</string>
   <string name="movie_detail_load_failed">Elokuvan tietojen lataaminen epäonnistui</string>
   <string name="series_detail_load_failed">Sarjan tietojen lataaminen epäonnistui</string>
+    <string name="catalog_retry">Yritä uudelleen</string>
   <string name="favorites_msg_removed_from_view">%1$s poistettu tästä tallennetusta näkymästä.</string>
   <string name="favorites_msg_moved">%1$s siirretty valittuun ryhmään.</string>
   <string name="favorites_msg_move_failed">Kohteen %1$s siirtäminen epäonnistui: %2$s</string>

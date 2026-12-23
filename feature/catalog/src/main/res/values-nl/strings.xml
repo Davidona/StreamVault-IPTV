@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Geen actieve aanbieder</string>
   <string name="movie_detail_load_failed">Filmdetails laden mislukt</string>
   <string name="series_detail_load_failed">Seriedetails laden mislukt</string>
+    <string name="catalog_retry">Opnieuw proberen</string>
   <string name="favorites_msg_removed_from_view">%1$s verwijderd uit deze opgeslagen weergave.</string>
   <string name="favorites_msg_moved">%1$s verplaatst naar de geselecteerde groep.</string>
   <string name="favorites_msg_move_failed">%1$s kan niet worden verplaatst: %2$s</string>

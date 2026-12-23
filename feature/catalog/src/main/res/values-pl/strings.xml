@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Brak aktywnego dostawcy</string>
   <string name="movie_detail_load_failed">Nie udało się wczytać szczegółów filmu</string>
   <string name="series_detail_load_failed">Nie udało się wczytać szczegółów serialu</string>
+    <string name="catalog_retry">Ponów</string>
   <string name="favorites_msg_removed_from_view">Usunięto %1$s z tego zapisanego widoku.</string>
   <string name="favorites_msg_moved">Przeniesiono %1$s do wybranej grupy.</string>
   <string name="favorites_msg_move_failed">Nie można przenieść %1$s: %2$s</string>

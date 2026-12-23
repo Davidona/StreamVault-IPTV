@@ -477,6 +477,7 @@
   <string name="detail_error_no_provider">ไม่มีผู้ให้บริการที่ใช้งานอยู่</string>
   <string name="movie_detail_load_failed">โหลดรายละเอียดภาพยนตร์ไม่สำเร็จ</string>
   <string name="series_detail_load_failed">โหลดรายละเอียดซีรีส์ไม่สำเร็จ</string>
+    <string name="catalog_retry">ลองใหม่</string>
   <string name="favorites_msg_removed_from_view">นำ %1$s ออกจากมุมมองที่บันทึกนี้แล้ว</string>
   <string name="favorites_msg_moved">ย้าย %1$s ไปยังกลุ่มที่เลือกแล้ว</string>
   <string name="favorites_msg_move_failed">ไม่สามารถย้าย %1$s: %2$s</string>

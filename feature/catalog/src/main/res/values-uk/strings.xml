@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Немає активного провайдера</string>
   <string name="movie_detail_load_failed">Не вдалося завантажити відомості про фільм</string>
   <string name="series_detail_load_failed">Не вдалося завантажити відомості про серіал</string>
+    <string name="catalog_retry">Повторити</string>
   <string name="favorites_msg_removed_from_view">%1$s видалено з цього збереженого подання.</string>
   <string name="favorites_msg_moved">%1$s переміщено до вибраної групи.</string>
   <string name="favorites_msg_move_failed">Не вдалося перемістити %1$s: %2$s</string>

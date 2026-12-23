@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">没有活动的提供商</string>
   <string name="movie_detail_load_failed">无法加载电影详情</string>
   <string name="series_detail_load_failed">无法加载剧集详情</string>
+    <string name="catalog_retry">重试</string>
   <string name="favorites_msg_removed_from_view">已从此已保存视图中移除 %1$s。</string>
   <string name="favorites_msg_moved">已将 %1$s 移至所选分组。</string>
   <string name="favorites_msg_move_failed">无法移动 %1$s：%2$s</string>

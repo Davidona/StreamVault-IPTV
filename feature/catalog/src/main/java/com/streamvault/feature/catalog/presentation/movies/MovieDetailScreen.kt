@@ -94,6 +94,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
@@ -134,12 +135,17 @@ fun MovieDetailScreen(
         }
     }
 
+    // The repository's own message is not translated, so it only decides which text is shown.
+    val loadErrorMessage = stringResource(
+        uiState.errorResId
+            ?: if (uiState.error != null) R.string.movie_detail_load_failed else R.string.movie_not_found
+    )
+
     if (currentAppLayout().isPhone && (uiState.isLoading || movie == null)) {
         MovieDetailPhoneStatus(
             isLoading = uiState.isLoading,
-            errorMessage = uiState.error
-                ?: uiState.errorResId?.let { stringResource(it) }
-                ?: stringResource(R.string.movie_not_found),
+            errorMessage = loadErrorMessage,
+            onRetry = viewModel::retry,
             onBack = onBack
         )
         return
@@ -158,19 +164,7 @@ fun MovieDetailScreen(
         }
 
         movie == null -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(AppColors.Canvas),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = uiState.error
-                        ?: uiState.errorResId?.let { stringResource(it) }
-                        ?: stringResource(R.string.movie_not_found),
-                    color = AppColors.Live
-                )
-            }
+            DetailLoadError(message = loadErrorMessage, onRetry = viewModel::retry, onBack = onBack)
         }
 
         else -> {

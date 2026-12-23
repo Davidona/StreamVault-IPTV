@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Ingen aktiv leverandør</string>
   <string name="movie_detail_load_failed">Kunne ikke laste inn filmdetaljer</string>
   <string name="series_detail_load_failed">Kunne ikke laste inn seriedetaljer</string>
+    <string name="catalog_retry">Prøv igjen</string>
   <string name="favorites_msg_removed_from_view">%1$s er fjernet fra denne lagrede visningen.</string>
   <string name="favorites_msg_moved">%1$s er flyttet til den valgte gruppen.</string>
   <string name="favorites_msg_move_failed">Kunne ikke flytte %1$s: %2$s</string>

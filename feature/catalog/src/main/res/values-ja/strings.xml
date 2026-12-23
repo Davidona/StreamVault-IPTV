@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">有効なプロバイダーがありません</string>
   <string name="movie_detail_load_failed">映画の詳細を読み込めませんでした</string>
   <string name="series_detail_load_failed">シリーズの詳細を読み込めませんでした</string>
+    <string name="catalog_retry">再試行</string>
   <string name="favorites_msg_removed_from_view">この保存済みビューから %1$s を削除しました。</string>
   <string name="favorites_msg_moved">%1$s を選択したグループに移動しました。</string>
   <string name="favorites_msg_move_failed">%1$s を移動できません: %2$s</string>

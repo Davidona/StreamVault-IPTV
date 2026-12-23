@@ -491,6 +491,7 @@
   <string name="detail_error_no_provider">Tidak ada penyedia aktif</string>
   <string name="movie_detail_load_failed">Gagal memuat detail film</string>
   <string name="series_detail_load_failed">Gagal memuat detail serial</string>
+    <string name="catalog_retry">Coba lagi</string>
   <string name="favorites_msg_removed_from_view">%1$s dihapus dari tampilan tersimpan ini.</string>
   <string name="favorites_msg_moved">%1$s dipindahkan ke grup yang dipilih.</string>
   <string name="favorites_msg_move_failed">Tidak dapat memindahkan %1$s: %2$s</string>

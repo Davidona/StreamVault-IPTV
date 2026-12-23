@@ -425,6 +425,10 @@ class MoviesViewModelTest {
             runCurrent()
             assertThat(viewModel.uiState.value.errorMessage).isEqualTo("resource-" + R.string.vod_error_load_movies)
             assertThat(viewModel.uiState.value.errorMessage).doesNotContain("raw English")
+
+            viewModel.retry()
+            runCurrent()
+            assertThat(viewModel.uiState.value.errorMessage).isNull()
         } finally {
             viewModel.viewModelScope.cancel()
         }

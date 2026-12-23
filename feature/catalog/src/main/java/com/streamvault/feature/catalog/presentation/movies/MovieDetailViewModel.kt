@@ -168,7 +168,7 @@ class MovieDetailViewModel @Inject constructor(
     private fun loadMovieDetails() {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoading = true, error = null, errorResId = null) }
 
                 // Derive the provider from the movie's own row so detail/history remain
                 // correct even when the globally active provider differs from the opened movie.
@@ -205,6 +205,11 @@ class MovieDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun retry() {
+        if (_uiState.value.isLoading) return
+        loadMovieDetails()
     }
 
     fun selectMovieVariant(rawMovieId: Long) {
