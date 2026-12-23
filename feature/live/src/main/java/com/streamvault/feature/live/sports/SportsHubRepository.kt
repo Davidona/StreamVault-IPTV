@@ -768,9 +768,10 @@ internal class SportsHubRepository @Inject constructor(
                 },
                 provenance = provenance,
                 competitors = local.competitors.map { competitor ->
-                    val providerCompetitor = providerEvent?.value?.competitors?.firstOrNull {
-                        SportsAliasRegistry.normalizeTeamName(it.name) == competitor.canonicalName
-                    }
+                    val providerCompetitor = SportsAliasRegistry.findTeam(
+                        providerEvent?.value?.competitors.orEmpty(),
+                        competitor.canonicalName,
+                    ) { it.name }
                     competitor.copy(logoUrl = providerCompetitor?.logoUrl ?: competitor.logoUrl)
                 },
             )

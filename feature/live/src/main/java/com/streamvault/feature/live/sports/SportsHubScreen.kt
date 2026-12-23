@@ -643,9 +643,8 @@ internal fun SportsEvent.localizedLeagueName(localizedLeagueNames: Map<String, S
 
 internal fun SportsEvent.scoreFor(competitor: SportsCompetitor): String? {
     val scores = provenance.score?.value?.scores.orEmpty()
-    return scores.firstOrNull {
-        SportsAliasRegistry.normalizeTeamName(it.competitor.name) == competitor.canonicalName
-    }?.value?.takeIf(String::isNotBlank)
+    return SportsAliasRegistry.findTeam(scores, competitor.canonicalName) { it.competitor.name }
+        ?.value?.takeIf(String::isNotBlank)
 }
 
 @Composable

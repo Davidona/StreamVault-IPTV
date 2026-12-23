@@ -117,6 +117,51 @@ class SportsProviderEventResolverTest {
     }
 
     @Test
+    fun `long provider team names match the short guide names of one fixture`() = runTest {
+        val resolver = SportsProviderEventResolver(TestEventLinkCache())
+        val epg = localEvent().copy(competitors = listOf(SportsCompetitor("Wolves"), SportsCompetitor("Inter")))
+        val event = providerEvent("event-1").copy(
+            title = null,
+            competitors = listOf(
+                team("Wolverhampton Wanderers FC", ProviderCompetitorRole.HOME),
+                team("FC Internazionale Milano", ProviderCompetitorRole.AWAY),
+            ),
+        )
+
+        val resolved = resolver.resolve(
+            epgEvents = listOf(epg),
+            providerEvents = listOf(SourcedValue(event, providerSource("event-account", "event-1"))),
+            selection = SportsEventSourceSelection(eventInstanceId = "event-account"),
+            now = KICKOFF,
+        ).single()
+
+        assertThat(resolved.id).isEqualTo(epg.id)
+        assertThat(resolved.providerEvent?.value).isEqualTo(event)
+    }
+
+    @Test
+    fun `short team names do not join different matches`() {
+        val provider = providerEvent("event-1").copy(
+            title = null,
+            competitors = listOf(
+                team("Manchester City", ProviderCompetitorRole.HOME),
+                team("Brentford", ProviderCompetitorRole.AWAY),
+            ),
+        )
+        fun local(first: String, second: String) =
+            localEvent().copy(competitors = listOf(SportsCompetitor(first), SportsCompetitor(second)))
+
+        assertThat(SportsProviderEventMatcher.match(provider, local("Manchester", "Brentford"))).isNotNull()
+        // Another team, another side of the club, no exact side, or no known competition.
+        assertThat(SportsProviderEventMatcher.match(provider, local("Manchester United", "Brentford"))).isNull()
+        assertThat(SportsProviderEventMatcher.match(provider, local("Manchester Women", "Brentford"))).isNull()
+        assertThat(SportsProviderEventMatcher.match(provider, local("Manchester", "Brentford Town"))).isNull()
+        assertThat(
+            SportsProviderEventMatcher.match(provider, local("Manchester", "Brentford").copy(league = null)),
+        ).isNull()
+    }
+
+    @Test
     fun `selected event provider broadcaster is retained for local channel matching`() = runTest {
         val resolver = SportsProviderEventResolver(TestEventLinkCache())
         val source = providerSource("event-account", "event-1")

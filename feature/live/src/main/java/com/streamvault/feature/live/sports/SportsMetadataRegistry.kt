@@ -18,7 +18,7 @@ internal object SportsTextNormalizer {
 }
 
 internal object SportsAliasRegistry {
-    private val clubPrefixPattern = Regex("\\b(?:fc|cf|sc|ac|club)\\b")
+    private val clubPrefixPattern = Regex("\\b(?:fc|cf|sc|ac|afc|ssc|fk|club)\\b|^as ")
     private val nonNameWordPattern = Regex("\\b(?:football|basketball|the)\\b")
     private val whitespacePattern = Regex("\\s+")
     // A women's, youth or reserve side is another team than the senior one, however the guide or a
@@ -55,6 +55,11 @@ internal object SportsAliasRegistry {
         "juve" to "juventus",
         "juventus" to "juventus",
         "inter milan" to "inter milan",
+        "internazionale" to "inter milan",
+        "internazionale milano" to "inter milan",
+        "inter milano" to "inter milan",
+        "wolves" to "wolverhampton wanderers",
+        "tottenham" to "tottenham hotspur",
         "la lakers" to "los angeles lakers",
         "los angeles lakers" to "los angeles lakers",
         "gs warriors" to "golden state warriors",
@@ -73,6 +78,24 @@ internal object SportsAliasRegistry {
         val name = normalized.removeSuffix(squad)
         return (aliases[name] ?: name) + squad.replace(womenPattern, "women")
     }
+
+    /**
+     * True when one name is the other with words left out ("Inter" and "Inter Milan") and both are the same side of
+     * the club. On its own this is not proof: callers need another reason to think it is the same fixture.
+     */
+    fun isShortForm(first: String, second: String): Boolean {
+        val firstSquad = squadSuffixPattern.find(first)?.value.orEmpty()
+        val secondSquad = squadSuffixPattern.find(second)?.value.orEmpty()
+        if (firstSquad != secondSquad) return false
+        val firstWords = first.removeSuffix(firstSquad).split(' ').toSet()
+        val secondWords = second.removeSuffix(secondSquad).split(' ').toSet()
+        return firstWords != secondWords && (firstWords.containsAll(secondWords) || secondWords.containsAll(firstWords))
+    }
+
+    /** The item of a matched fixture that stands for [canonicalName]: the same name, or else the only short form. */
+    fun <T> findTeam(items: List<T>, canonicalName: String, name: (T) -> String): T? =
+        items.firstOrNull { normalizeTeamName(name(it)) == canonicalName }
+            ?: items.singleOrNull { isShortForm(normalizeTeamName(name(it)), canonicalName) }
 
     /** True when bracketed text such as "W" or "U-21" says which side of a club plays. */
     fun isSquadMarker(value: String): Boolean = squadMarkerPattern.matches(
