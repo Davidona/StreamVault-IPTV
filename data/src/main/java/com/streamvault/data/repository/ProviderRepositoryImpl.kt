@@ -41,7 +41,6 @@ import com.streamvault.data.remote.jellyfin.JellyfinHttpException
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.StalkerResolvedCategoryHandoff
-import com.streamvault.data.remote.stalker.StalkerPlaybackMode
 import com.streamvault.data.remote.stalker.StalkerProvider
 import com.streamvault.data.remote.stalker.StalkerPortalStateStore
 import com.streamvault.domain.model.StalkerCompatibilityRegistry
@@ -2569,100 +2568,6 @@ class ProviderRepositoryImpl @Inject constructor(
             accountRuntime = ProviderAccountRuntime(allowedOutputFormats = allowedOutputFormats)
         )
         return when (val resolution = typedProviderClientFactory.xtream(snapshot)) {
-            is CapabilityResolution.Available -> resolution.capability
-            is CapabilityResolution.ConfigurationError -> throw IllegalArgumentException(resolution.reason)
-            is CapabilityResolution.Restricted -> throw IllegalArgumentException(resolution.reason)
-            is CapabilityResolution.Unsupported -> throw IllegalArgumentException(resolution.reason)
-        }
-    }
-
-    private fun createStalkerProvider(
-        providerId: Long,
-        portalUrl: String,
-        macAddress: String,
-        authMode: StalkerAuthMode,
-        username: String,
-        password: String,
-        httpUserAgent: String = "",
-        httpHeaders: String = "",
-        portalFingerprintHint: StalkerPortalFingerprint = StalkerPortalFingerprint.BASIC_MAC,
-        magPresetHint: StalkerMagPreset = StalkerMagPreset.GENERIC_SAFE,
-        bootstrapRecipeHint: StalkerBootstrapRecipe = StalkerBootstrapRecipe.GENERIC_SAFE,
-        endpointPreferenceHint: StalkerEndpointPreference = StalkerEndpointPreference.AUTO,
-        cookieModeHint: StalkerCookieMode = StalkerCookieMode.NONE,
-        playbackBackendHint: StalkerPlaybackBackendHint = StalkerPlaybackBackendHint.AUTO,
-        portalProfileHint: StalkerPortalProfile = StalkerPortalProfile.MAG_BASIC,
-        preferredPlaybackMode: StalkerPlaybackMode? = null,
-        deviceProfile: String,
-        timezone: String,
-        locale: String,
-        serialNumber: String = "",
-        deviceId: String = "",
-        deviceId2: String = "",
-        signature: String = "",
-        stalkerAdvancedOptionsJson: String = "",
-        protocolPreference: StalkerProtocolPreference = StalkerProtocolPreference.AUTO,
-        transportGrant: StalkerTransportGrant? = null,
-        requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
-        learnedProfileId: String = "",
-        configurationGeneration: Long = 0L,
-        requireCatalogValidation: Boolean = false,
-        catalogLayoutHint: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.UNKNOWN,
-        catalogLayoutDetectionVersionHint: Int = 0,
-        onProgress: ((ProviderSetupProgress) -> Unit)? = null
-    ): StalkerProvider {
-        val generation = configurationGeneration.coerceAtLeast(1L)
-        val learning = StalkerPortalLearning(
-            configurationGeneration = generation,
-            profileId = learnedProfileId.takeIf(String::isNotBlank)?.let {
-                StalkerObservation(it, generation, StalkerObservationSource.DISCOVERY, 0L)
-            },
-            portalProfile = StalkerObservation(portalProfileHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            portalFingerprint = StalkerObservation(portalFingerprintHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            magPreset = StalkerObservation(magPresetHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            bootstrapRecipe = StalkerObservation(bootstrapRecipeHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            endpointPreference = StalkerObservation(endpointPreferenceHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            cookieMode = StalkerObservation(cookieModeHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            playbackBackendHint = StalkerObservation(playbackBackendHint, generation, StalkerObservationSource.DISCOVERY, 0L),
-            lastPlaybackMode = preferredPlaybackMode?.name?.let {
-                StalkerObservation(it, generation, StalkerObservationSource.DISCOVERY, 0L)
-            }
-        )
-        val snapshot = ProviderSnapshot(
-            provider = StableProvider(providerId, "Stalker", ProviderType.STALKER_PORTAL),
-            configuration = StalkerConfig(
-                portalUrl = portalUrl,
-                device = StalkerDeviceIdentity(
-                    macAddress,
-                    deviceProfile,
-                    timezone,
-                    locale,
-                    serialNumber,
-                    deviceId,
-                    deviceId2,
-                    signature
-                ),
-                username = username,
-                password = password,
-                httpUserAgent = httpUserAgent,
-                httpHeaders = httpHeaders,
-                advancedOptionsJson = stalkerAdvancedOptionsJson,
-                authMode = authMode,
-                requestedProfileId = requestedProfileId,
-                protocolPreference = protocolPreference,
-                transportGrant = transportGrant
-            ),
-            configurationGeneration = generation,
-            accountRuntime = ProviderAccountRuntime(
-                catalogLayout = catalogLayoutHint,
-                catalogLayoutDetectionVersion = catalogLayoutDetectionVersionHint
-            ),
-            stalkerLearning = learning
-        )
-        return when (val resolution = typedProviderClientFactory.stalker(
-            snapshot,
-            StalkerClientOptions(requireCatalogValidation, onProgress)
-        )) {
             is CapabilityResolution.Available -> resolution.capability
             is CapabilityResolution.ConfigurationError -> throw IllegalArgumentException(resolution.reason)
             is CapabilityResolution.Restricted -> throw IllegalArgumentException(resolution.reason)

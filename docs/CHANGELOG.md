@@ -438,6 +438,7 @@ All notable product changes are recorded in this document.
 - A catalogue update that was stopped with the app no longer keeps showing as syncing.
 - A refresh that fails because the playlist is empty now says so, instead of only reporting that the refresh failed.
 - You can now add a Stalker portal that offers only series.
+- Removed unused internal code.
 
 ## [1.3.0]
 
