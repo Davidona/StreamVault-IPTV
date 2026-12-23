@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="LocalContextConfigurationRead"
+        message="Reading Configuration using LocalContext.current.resources.configuration"
+        errorLine1="                LocalContext.current.resources.configuration.locales[0]).format(draft.policy.watchedPercent / 100.0)) {"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/PlaybackWebhookSettings.kt"
+            line="124"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextConfigurationRead"
+        message="Reading Configuration using LocalContext.current.resources.configuration"
+        errorLine1="            val context = remember(language) { base.createConfigurationContext(Configuration(base.resources.configuration).apply {"
+        errorLine2="                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidTest/java/com/streamvault/feature/settings/presentation/PlaybackWebhookSettingsJourneyTest.kt"
+            line="86"
+            column="94"/>
+    </issue>
+
+    <issue
+        id="LocalContextConfigurationRead"
+        message="Reading Configuration using LocalContext.current.resources.configuration"
+        errorLine1="            val context = remember(language) { base.createConfigurationContext(Configuration(base.resources.configuration).apply {"
+        errorLine2="                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidTest/java/com/streamvault/feature/settings/presentation/PlaybackWebhookSettingsJourneyTest.kt"
+            line="123"
+            column="94"/>
+    </issue>
+
+    <issue
+        id="LocalContextConfigurationRead"
+        message="Reading Configuration using LocalContext.current.resources.configuration"
+        errorLine1="                val appLocale = LocalContext.current.resources.configuration.locales[0]"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderComponents.kt"
+            line="123"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                                    pinError = context.getString(R.string.settings_pin_mismatch)"
+        errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/parental/ParentalControlGroupScreen.kt"
+            line="387"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                ?.let { (first, second) -> context.getString(R.string.settings_combined_name_pair, first.name, second.name) }"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsCombinedM3uComponents.kt"
+            line="539"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                    context.getString(R.string.settings_combined_name_mix, selectedProviders.first().name)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsCombinedM3uComponents.kt"
+            line="543"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                else -> context.getString("
+        errorLine2="                        ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsCombinedM3uComponents.kt"
+            line="546"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                            context.getString(R.string.settings_quality_cap_auto)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="172"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                    val label = bitrate?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }"
+        errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="190"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt())"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="224"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                            context.getString(R.string.settings_quality_cap_auto)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="599"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                            ?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="607"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        ?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="635"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        ?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsPlaybackSection.kt"
+            line="649"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="    ) { formatQualityCapLabel(it, context.getString(R.string.settings_quality_cap_no_limit)) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="45"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        bitrate?.let { context.getString(R.string.settings_quality_cap_mbps, (it / 1_000_000L).toInt()) }"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="52"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            ?: context.getString(R.string.settings_quality_cap_no_limit)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="53"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                text = context.getString("
+        errorLine2="                       ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="73"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        context.getString(R.string.settings_quality_cap_auto)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="97"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                text = context.getString("
+        errorLine2="                       ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="116"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                    text = context.getString("
+        errorLine2="                           ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="138"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_quality_cap_auto),"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="164"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_remote_selection_global_default),"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="165"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_quality_cap_no_limit)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="166"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_remote_selection_global_default),"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="175"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_quality_cap_no_limit),"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="176"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                context.getString(R.string.settings_quality_cap_mbps)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsProviderQualityControls.kt"
+            line="177"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        put(&quot;playback.av_offset&quot;, context.getString(R.string.settings_search_requires_av_sync))"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="589"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        put(&quot;playback.translation_endpoint&quot;, context.getString(R.string.settings_search_requires_translation))"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="592"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        val explanation = context.getString(R.string.settings_search_requires_live_clock)"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="595"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        val explanation = context.getString(R.string.settings_search_requires_grouping)"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="601"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        put(&quot;vod.variant_preference&quot;, context.getString(R.string.settings_search_requires_duplicate_grouping))"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="606"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        put(&quot;about.auto_update_download&quot;, context.getString(R.string.settings_search_requires_update_checks))"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsScreen.kt"
+            line="609"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            label = context.getString(page.title),"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="188"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            aliases = setOf(context.getString(page.description)),"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="189"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        label = context.getString(labelRes),"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="202"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        label = &quot;${context.getString(profileLabel)} · ${context.getString(buttonLabel)}&quot;,"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="214"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        label = &quot;${context.getString(profileLabel)} · ${context.getString(buttonLabel)}&quot;,"
+        errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="214"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        aliases = setOf(context.getString(R.string.settings_remote_shortcuts_title)),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsSearchSurface.kt"
+            line="215"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            val accountLabel = context.getString("
+        errorLine2="                               ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="107"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            val accountLabel = context.getString("
+        errorLine2="                               ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="142"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            val accountLabel = context.getString("
+        errorLine2="                               ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="176"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="            val accountLabel = context.getString("
+        errorLine2="                               ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="212"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        val label = context.getString("
+        errorLine2="                    ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="366"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="    val accountLabel = context.getString("
+        errorLine2="                       ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="479"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                                        context.getString(R.string.settings_sports_provider_custom_json),"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="727"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        .joinToString(&quot; · &quot;) { context.getString(it.labelResource()) }"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="1012"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        message="BoxWithConstraints scope is not used"
+        errorLine1="    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.TopStart) {"
+        errorLine2="                                                                                   ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SettingsContentPane.kt"
+            line="225"
+            column="84"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `settings_sports_provider_account_index`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        errorLine1="                ordered.indexOfFirst { it.instanceId == config.instanceId } + 1,"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="110"
+            column="17"/>
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1024"
+            column="5"
+            message="Conflicting argument declaration here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `settings_sports_provider_account_index`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        errorLine1="                ordered.indexOfFirst { it.instanceId == config.instanceId } + 1,"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="145"
+            column="17"/>
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1024"
+            column="5"
+            message="Conflicting argument declaration here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `settings_sports_provider_account_index`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        errorLine1="                ordered.indexOfFirst { it.instanceId == config.instanceId } + 1,"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="179"
+            column="17"/>
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1024"
+            column="5"
+            message="Conflicting argument declaration here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `settings_sports_provider_account_index`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        errorLine1="                ordered.indexOfFirst { it.instanceId == config.instanceId } + 1,"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="215"
+            column="17"/>
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1024"
+            column="5"
+            message="Conflicting argument declaration here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `settings_sports_provider_account_index`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        errorLine1="            sortedInstances.filter { it.typeId == pendingRemoval.typeId }"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/streamvault/feature/settings/presentation/SportsDataProviderSettingsPage.kt"
+            line="369"
+            column="13"/>
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1024"
+            column="5"
+            message="Conflicting argument declaration here"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;settings_diagnostic_movie_warnings&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/settings_redesign.xml"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="  &lt;plurals name=&quot;settings_sync_notice_m3u_insecure_streams&quot;>"
+        errorLine2="  ^">
+        <location
+            file="src/main/res/values-iw/settings_sync_notices.xml"
+            line="3"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="  &lt;plurals name=&quot;settings_sync_notice_m3u_skipped_series_episodes&quot;>"
+        errorLine2="  ^">
+        <location
+            file="src/main/res/values-iw/settings_sync_notices.xml"
+            line="8"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;settings_live_tv_quick_filters_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings.xml"
+            line="303"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;settings_provider_inventory_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings.xml"
+            line="576"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;settings_auto_sync_hours&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings.xml"
+            line="724"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;ar&quot; (Arabic) the following quantities should also be defined: `few` (e.g. &quot;3&quot;), `many` (e.g. &quot;11&quot;), `two` (e.g. &quot;2&quot;), `zero` (e.g. &quot;0&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ar/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-cs/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantities should also be defined: `many` (e.g. &quot;20 שנה&quot;), `two` (e.g. &quot;שנתיים&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;pl&quot; (Polish) the following quantities should also be defined: `few` (e.g. &quot;2 miesiące&quot;), `many` (e.g. &quot;5 miesięcy&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-pl/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;ro&quot; (Romanian) the following quantity should also be defined: `few` (e.g. &quot;2 zile&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ro/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;ru&quot; (Russian) the following quantities should also be defined: `few` (e.g. &quot;из 2 книг за 2 дня&quot;), `many` (e.g. &quot;из 5 книг за 5 дней&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-ru/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;uk&quot; (Ukrainian) the following quantities should also be defined: `few` (e.g. &quot;2 дні&quot;), `many` (e.g. &quot;5 днів&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-uk/trakt_strings.xml"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;hr&quot; (Croatian) the following quantity should also be defined: `few` (e.g. &quot;2 dana&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-hr/trakt_strings.xml"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;sk&quot; (Slovak) the following quantities should also be defined: `few` (e.g. &quot;2 dni&quot;), `many` (e.g. &quot;10.0 dňa&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-sk/trakt_strings.xml"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;sr&quot; (Serbian) the following quantity should also be defined: `few` (e.g. &quot;2 sata&quot;)"
+        errorLine1="    &lt;plurals name=&quot;trakt_sync_imported_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-sr/trakt_strings.xml"
+            line="76"
+            column="5"/>
+    </issue>
+
+</issues>

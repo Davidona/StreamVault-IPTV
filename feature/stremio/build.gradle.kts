@@ -17,8 +17,15 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Known errors; only new ones fail the release.
+        baseline = file("lint-baseline.xml")
+        ignoreWarnings = true
     }
 
     buildFeatures {
@@ -41,6 +48,7 @@ kover {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))
     implementation(project(":domain"))

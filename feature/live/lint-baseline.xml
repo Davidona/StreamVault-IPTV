@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        message="Target state parameter `_` is not used"
+        errorLine1="                        ) { _ ->"
+        errorLine2="                            ~">
+        <location
+            file="src/main/java/com/streamvault/feature/live/home/LiveHomeScreen.kt"
+            line="1186"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;epg_picker_matches_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings.xml"
+            line="439"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        message="For locale &quot;iw&quot; (Hebrew) the following quantity should also be defined: `many` (e.g. &quot;20 שנה&quot;)"
+        errorLine1="    &lt;plurals name=&quot;epg_picker_channels_count&quot;>"
+        errorLine2="    ^">
+        <location
+            file="src/main/res/values-iw/strings.xml"
+            line="444"
+            column="5"/>
+    </issue>
+
+</issues>

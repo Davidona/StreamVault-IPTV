@@ -81,10 +81,14 @@ jobs:
           done
 
       - name: Run unit tests, lint, and coverage
-        run: ./gradlew --console=plain testDebugUnitTest :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline koverXmlReportCi koverHtmlReportCi
+        run: ./gradlew --console=plain testDebugUnitTest :domain:test :core:navigation:test :data:lowHeapBackupAdmissionTest :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline koverXmlReportCi koverHtmlReportCi
+
+      # Known errors are in each module's lint-baseline.xml; a new one fails the release.
+      - name: Lint UI and feature modules
+        run: ./gradlew --console=plain :core:ui:lintDebug :feature:catalog:lintDebug :feature:live:lintDebug :feature:playback:lintDebug :feature:provider:lintDebug :feature:settings:lintDebug :feature:stremio:lintDebug :feature:system:lintDebug
 
       - name: Compile instrumentation release gates
-        run: ./gradlew --console=plain :app:assembleDebugAndroidTest :data:assembleDebugAndroidTest
+        run: ./gradlew --console=plain :app:assembleDebugAndroidTest :data:assembleDebugAndroidTest :core:ui:assembleDebugAndroidTest :feature:catalog:assembleDebugAndroidTest :feature:live:assembleDebugAndroidTest :feature:playback:assembleDebugAndroidTest :feature:provider:assembleDebugAndroidTest :feature:settings:assembleDebugAndroidTest :feature:system:assembleDebugAndroidTest
 
       - name: Build release APK
         env:
@@ -129,6 +133,9 @@ jobs:
             data/build/reports/tests/
             domain/build/reports/tests/
             player/build/reports/tests/
+            core/*/build/reports/tests/
+            feature/*/build/reports/tests/
+            **/build/reports/lint-results-*
 
       - name: Upload coverage reports
         if: always()

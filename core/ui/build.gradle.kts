@@ -17,8 +17,15 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Known errors; only new ones fail the release.
+        baseline = file("lint-baseline.xml")
+        ignoreWarnings = true
     }
 }
 
@@ -87,6 +94,7 @@ tasks.named("check") {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.zxing.core)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
