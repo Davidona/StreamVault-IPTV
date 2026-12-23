@@ -2,6 +2,7 @@ package com.streamvault.data.trakt
 
 import com.streamvault.data.local.dao.*
 import com.streamvault.data.mapper.toEntity
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.*
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.trakt.*
@@ -102,6 +103,24 @@ class TraktHistoryUploadSyncTest {
         verify(source).upload(eq("viewer"), events.capture())
         assertEquals(100, events.firstValue.size)
         assertEquals(TraktMediaIdentity.MovieId(1001), events.firstValue.first().media)
+    }
+
+    @Test fun completion_already_synced_and_then_deleted_on_trakt_is_not_uploaded_again() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getTraktUploadMarkMs("viewer")).thenReturn(1_700_000_000_123L)
+        val synced = completedMovie(77, 603, 1_700_000_000_123L)
+        val newer = completedMovie(78, 604, 1_700_000_500_000L)
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(listOf(newer, synced)))
+        whenever(movies.getByIdsSync(listOf(78, 77))).thenReturn(listOf(
+            Movie(id = 77, name = "Movie 77", providerId = 5, tmdbId = 603).toEntity(),
+            Movie(id = 78, name = "Movie 78", providerId = 5, tmdbId = 604).toEntity()))
+        whenever(source.upload(eq("viewer"), any())).thenReturn(TraktHistoryUploadResult.Success(1))
+
+        TraktHistorySyncService(account, source, movies, series, episodes, history, preferences).sync()
+
+        verify(source).upload("viewer",
+            listOf(TraktHistoryUpload(TraktMediaIdentity.MovieId(604), 1_700_000_500_000L)))
+        verify(preferences).setTraktUploadMarkMs("viewer", 1_700_000_500_000L)
     }
 
     @Test fun incognito_stops_before_remote_history_or_catalog_access() = runBlocking {

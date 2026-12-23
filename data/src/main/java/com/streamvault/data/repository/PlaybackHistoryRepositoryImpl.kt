@@ -241,8 +241,16 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                         ?: dao.get(history.contentId, history.contentType.name, history.providerId)?.toDomain()
                     val candidate = com.streamvault.domain.trakt.TraktHistoryMergePolicy.importCandidate(
                         existing ?: history, identity, match) ?: return@inTransaction false
+                    // A play from before the user cleared the history must not come back; a later one does.
+                    if (existing == null &&
+                        match.watchedAtMs <= (preferencesRepository.getHistoryClearedAtMs() ?: 0L)
+                    ) return@inTransaction false
                     val imported = candidate.copy(streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(candidate.streamUrl, candidate.providerId))
                     dao.insertOrUpdate(imported.toEntity())
+                    if (existing == null && wasRemovedSince(imported, match.watchedAtMs)) {
+                        dao.delete(imported.contentId, imported.contentType.name, imported.providerId)
+                        return@inTransaction false
+                    }
                     syncDenormalizedProgress(imported.contentId, imported.contentType, imported.providerId)
                     true
                 }
@@ -371,6 +379,10 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 movieDao.resetAllWatchProgress()
                 episodeDao.resetAllWatchProgress()
             }
+            // Outlasts the removal records, which sync prunes, and covers catalog copies that had no row.
+            if (!preferencesRepository.isIncognitoMode.first()) {
+                preferencesRepository.setHistoryClearedAtMs(System.currentTimeMillis())
+            }
             publishPendingResumeUpdates()
             if (recordRemovals) syncableChanges.tryEmit(Unit)
         }
@@ -482,6 +494,23 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 removedAt = removedAt
             )
         )
+    }
+
+    /**
+     * Whether the title of the just inserted [history] row was removed from history at or after [watchedAtMs].
+     * The row is read back because the database fills in the catalog keys that removals are recorded under.
+     */
+    private suspend fun wasRemovedSince(history: PlaybackHistory, watchedAtMs: Long): Boolean {
+        val removals = removalDao ?: return false
+        val stored = dao.get(history.contentId, history.contentType.name, history.providerId) ?: return false
+        val remoteId = stored.remoteContentId?.takeIf { it.isNotBlank() } ?: return false
+        val removedAt = removals.removedAt(
+            providerId = history.providerId,
+            contentType = history.contentType.name,
+            remoteContentId = remoteId,
+            parentRemoteContentId = stored.parentRemoteContentId.orEmpty()
+        ) ?: return false
+        return watchedAtMs <= removedAt
     }
 
     /**

@@ -4,6 +4,7 @@ import com.streamvault.data.local.dao.EpisodeDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.mapper.toDomain
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
@@ -29,6 +30,8 @@ class TraktHistorySyncService @Inject constructor(
     private val series: SeriesDao,
     private val episodes: EpisodeDao,
     private val history: PlaybackHistoryRepository,
+    /** Holds the upload mark; without it every completion missing on Trakt is uploaded. */
+    private val preferences: PreferencesRepository? = null,
 ) : TraktHistorySync {
     private val mutex = Mutex()
     override suspend fun sync(): TraktHistorySyncResult = withContext(Dispatchers.IO) {
@@ -190,8 +193,11 @@ class TraktHistorySyncService @Inject constructor(
                     hasMoreLocalRows = localRows.size == LOCAL_HISTORY_PAGE_SIZE
                 }
                 // A scrobbled play is recorded when STOP is sent, before lastWatchedAt stops moving.
+                // Older than the mark but not on Trakt means it was deleted there: leave it deleted.
+                val uploadMark = preferences?.getTraktUploadMarkMs(owner) ?: 0L
                 val missingEvents = newestByIdentity.values.filterNot {
-                    index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
+                    it.watchedAtMs <= uploadMark ||
+                        index.contains(it.media, it.watchedAtMs, coverageToleranceByIdentity[it.media] ?: 0L)
                 }
                 val uploadBatch = missingEvents.take(MAX_UPLOADS_PER_SYNC)
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(
@@ -211,6 +217,13 @@ class TraktHistorySyncService @Inject constructor(
                     }
                 } else {
                     unmatched += unresolvedLocal
+                }
+                // Only once nothing is left over: a backlog larger than one batch continues next time.
+                if (missingEvents.size <= MAX_UPLOADS_PER_SYNC) {
+                    // Never beyond now, so a row from a device with a wrong clock cannot hide later viewings.
+                    val newest = newestByIdentity.values.maxOfOrNull { it.watchedAtMs }
+                        ?.coerceAtMost(System.currentTimeMillis())
+                    if (newest != null && newest > uploadMark) preferences?.setTraktUploadMarkMs(owner, newest)
                 }
                 TraktHistorySyncResult.Success(imported, unchanged, unmatched, skipped, uploaded,
                     moreUploads = missingEvents.size > MAX_UPLOADS_PER_SYNC)

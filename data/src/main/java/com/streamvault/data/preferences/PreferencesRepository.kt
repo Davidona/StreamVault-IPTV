@@ -517,6 +517,7 @@ class PreferencesRepository @Inject constructor(
         val SHOW_TRAKT_POPULAR_SERIES = booleanPreferencesKey("show_trakt_popular_series")
         val TRAKT_SCROBBLING_ENABLED = booleanPreferencesKey("trakt_scrobbling_enabled")
         val TRAKT_HISTORY_SYNC_ENABLED = booleanPreferencesKey("trakt_history_sync_enabled")
+        val HISTORY_CLEARED_AT = longPreferencesKey("history_cleared_at")
         val WATCH_PROGRESS_SYNC_ENABLED = booleanPreferencesKey("watch_progress_sync_enabled")
         val WATCH_PROGRESS_SYNC_LAST_AT = longPreferencesKey("watch_progress_sync_last_at")
         val WATCH_PROGRESS_SYNC_DEVICE_ID = stringPreferencesKey("watch_progress_sync_device_id")
@@ -2959,6 +2960,25 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.TRAKT_HISTORY_SYNC_ENABLED] = enabled
         }
+    }
+
+    /** When the user last cleared the watch history; Trakt plays from before that are not imported again. */
+    suspend fun getHistoryClearedAtMs(): Long? =
+        context.dataStore.data.first()[PreferencesKeys.HISTORY_CLEARED_AT]
+
+    suspend fun setHistoryClearedAtMs(value: Long) {
+        context.dataStore.edit { it[PreferencesKeys.HISTORY_CLEARED_AT] = value }
+    }
+
+    /**
+     * Completions up to this time have already been compared with [account]'s Trakt history. One that is missing
+     * there now was removed on Trakt, so it is not uploaded again.
+     */
+    suspend fun getTraktUploadMarkMs(account: String): Long? =
+        context.dataStore.data.first()[longPreferencesKey("trakt_upload_mark_$account")]
+
+    suspend fun setTraktUploadMarkMs(account: String, value: Long) {
+        context.dataStore.edit { it[longPreferencesKey("trakt_upload_mark_$account")] = value }
     }
 
     override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
