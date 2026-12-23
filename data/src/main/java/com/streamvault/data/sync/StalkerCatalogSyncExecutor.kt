@@ -913,8 +913,8 @@ internal class StalkerCatalogSyncExecutor(
         sessionId: Long,
         hiddenLiveCategoryIds: Set<Long>
     ) {
-        val hiddenChannels = channelDao.getByProviderSync(providerId)
-            .filter { it.categoryId != null && it.categoryId in hiddenLiveCategoryIds }
+        val hiddenChannels = hiddenLiveCategoryIds.chunked(900)
+            .flatMap { channelDao.getByCategoryIdsSync(providerId, it) }
         if (hiddenChannels.isNotEmpty()) syncCatalogStore.stageChannelBatch(providerId, sessionId, hiddenChannels)
     }
 

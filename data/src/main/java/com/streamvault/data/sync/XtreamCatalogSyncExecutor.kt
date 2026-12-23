@@ -1006,8 +1006,8 @@ internal class XtreamCatalogSyncExecutor(
         sessionId: Long,
         hiddenLiveCategoryIds: Set<Long>
     ) {
-        val hiddenChannels = channelDao.getByProviderSync(providerId)
-            .filter { channel -> channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds }
+        val hiddenChannels = hiddenLiveCategoryIds.chunked(900)
+            .flatMap { channelDao.getByCategoryIdsSync(providerId, it) }
         if (hiddenChannels.isNotEmpty()) syncCatalogStore.stageChannelBatch(providerId, sessionId, hiddenChannels)
     }
 
@@ -1062,8 +1062,8 @@ internal class XtreamCatalogSyncExecutor(
         if (hiddenLiveCategoryIds.isEmpty()) return LiveCatalogSnapshot(visibleCategories, visibleChannels)
         val hiddenCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name)
             .filter { it.categoryId in hiddenLiveCategoryIds }
-        val hiddenChannels = channelDao.getByProviderSync(providerId)
-            .filter { it.categoryId != null && it.categoryId in hiddenLiveCategoryIds }
+        val hiddenChannels = hiddenLiveCategoryIds.chunked(900)
+            .flatMap { channelDao.getByCategoryIdsSync(providerId, it) }
         return LiveCatalogSnapshot(
             categories = ((visibleCategories ?: emptyList()) + hiddenCategories)
                 .distinctBy { it.categoryId to it.type }

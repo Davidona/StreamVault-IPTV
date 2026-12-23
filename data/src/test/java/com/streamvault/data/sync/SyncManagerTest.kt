@@ -1662,7 +1662,7 @@ class SyncManagerTest {
                     )
                 )
             )
-            org.mockito.kotlin.whenever(channelDao.getByProviderSync(1L)).thenReturn(
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(1L, listOf(2L))).thenReturn(
                 listOf(
                     ChannelEntity(
                         streamId = 2002L,
@@ -1717,6 +1717,8 @@ class SyncManagerTest {
         val streamIds = insertedChannels.allValues.flatten().map { it.streamId }
         assertThat(categoryIds).containsAtLeast(1L, 2L)
         assertThat(streamIds).containsAtLeast(1001L, 2002L)
+        // Only the hidden channels are read, not the whole table.
+        verify(channelDao, org.mockito.kotlin.never()).getByProviderSync(any())
     }
 
     @Test
