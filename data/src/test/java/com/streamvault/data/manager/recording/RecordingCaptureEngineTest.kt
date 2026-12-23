@@ -96,6 +96,44 @@ class RecordingCaptureEngineTest {
     }
 
     @Test
+    fun hlsCaptureDoesNotRepeatSegmentsWhoseLinksAreSignedAnewOnEveryRefresh() {
+        runTest {
+            val refreshes = AtomicInteger(0)
+            val client = OkHttpClient.Builder()
+                .addInterceptor(Interceptor { chain ->
+                    val url = chain.request().url
+                    if (url.encodedPath.endsWith(".m3u8")) {
+                        val n = refreshes.incrementAndGet()
+                        val end = if (n >= 3) "#EXT-X-ENDLIST\n" else ""
+                        response(
+                            chain,
+                            200,
+                            "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:7\n" +
+                                "#EXT-X-MAP:URI=\"https://example.com/init.mp4?t=$n\"\n" +
+                                "#EXTINF:2,\nhttps://example.com/a.ts?t=$n\n" +
+                                (if (n >= 2) "#EXTINF:2,\nhttps://example.com/b.ts?t=$n\n" else "") + end
+                        )
+                    } else {
+                        response(chain, 200, url.encodedPath.substringAfter('/').substringBefore('.'))
+                    }
+                })
+                .build()
+            val engine = HlsLiveCaptureEngine(client).apply { clock = { testScheduler.currentTime } }
+            val outputFile = tempFolder.newFile("resigned.ts")
+
+            engine.capture(
+                source = ResolvedRecordingSource("https://example.com/live.m3u8", RecordingSourceType.HLS),
+                outputTarget = RecordingOutputTarget.FileTarget(outputFile),
+                contentResolver = mock<ContentResolver>(),
+                scheduledEndMs = 10_000,
+                onProgress = {}
+            )
+
+            assertThat(outputFile.readText()).isEqualTo("initab")
+        }
+    }
+
+    @Test
     fun tsCaptureRenewsARefusedLink() {
         runTest {
             val client = OkHttpClient.Builder()

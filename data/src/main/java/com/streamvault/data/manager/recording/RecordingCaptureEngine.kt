@@ -580,6 +580,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                     }
                 }
                 var lastWrittenMapIdentity: String? = null
+                var lastWrittenMapBytes: ByteArray? = null
                 var sharedRecordingStarted = false
                 val byteRangeState = HlsByteRangeState()
                 var highestWrittenSequence = -1L
@@ -744,7 +745,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                             for (segment in playlist.segments) {
                                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                                 val rangeIdentity = segment.byteRange?.let { "@${it.offset}:${it.length}" }.orEmpty()
-                                val segmentIdentity = "${segment.mediaSequenceNumber}:${segment.uri}$rangeIdentity"
+                                val segmentIdentity = "${segment.mediaSequenceNumber}:${segment.identityUri}$rangeIdentity"
                                 if (segmentIdentity in seenSegments) continue
                                 activeCapture?.throwIfFailed()
                                 val segmentRangeStart = segment.byteRange?.offset ?: 0L
@@ -849,8 +850,12 @@ class HlsLiveCaptureEngine @Inject constructor(
                                     null
                                 }
                                 initializationPayload?.let { initBytes ->
-                                    sink.write(initBytes)
-                                    bytesWritten += initBytes.size
+                                    // A new link may still lead to the section already in the file.
+                                    if (!initBytes.contentEquals(lastWrittenMapBytes)) {
+                                        sink.write(initBytes)
+                                        bytesWritten += initBytes.size
+                                        lastWrittenMapBytes = initBytes
+                                    }
                                     lastWrittenMapIdentity = mapIdentity
                                 }
                                 capturedMap?.let { activeCapture?.consume(it) }
@@ -1108,6 +1113,7 @@ class HlsLiveCaptureEngine @Inject constructor(
         var currentKey: HlsKey? = null
         var currentMap: HlsInitializationSection? = null
         var mediaSequence = 0L
+        var numbered = false
         val segments = mutableListOf<HlsSegment>()
         val previousSegmentRangeEndByUri = mutableMapOf<String, Long>()
         val previousMapRangeEndByUri = mutableMapOf<String, Long>()
@@ -1120,6 +1126,7 @@ class HlsLiveCaptureEngine @Inject constructor(
                     targetDuration = line.substringAfter(':', "6").toIntOrNull() ?: 6
                 }
                 line.startsWith("#EXT-X-MEDIA-SEQUENCE", ignoreCase = true) -> {
+                    numbered = true
                     mediaSequence = line.substringAfter(':', "0").toLongOrNull() ?: 0L
                     segmentIndex = 0L
                 }
@@ -1174,6 +1181,9 @@ class HlsLiveCaptureEngine @Inject constructor(
                     segmentRange?.let { previousSegmentRangeEndByUri[segmentUrl] = it.endExclusive() }
                     segments += HlsSegment(
                         uri = segmentUrl,
+                        // Some servers sign the links anew on every refresh. A numbered segment is
+                        // then the same one; unnumbered ones can only be told apart by the full link.
+                        identityUri = if (numbered) segmentUrl.substringBefore('?') else segmentUrl,
                         key = currentKey?.copy(),
                         mediaSequenceNumber = segmentSequence,
                         byteRange = segmentRange,
@@ -1257,6 +1267,7 @@ private sealed interface ParsedHlsPlaylist {
 
 private data class HlsSegment(
     val uri: String,
+    val identityUri: String,
     val key: HlsKey? = null,
     val mediaSequenceNumber: Long = 0,
     val byteRange: HlsByteRange? = null,
