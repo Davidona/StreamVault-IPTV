@@ -127,17 +127,18 @@ class AppCatalogCastPort internal constructor(
                     CastAudioConversion.NONE -> CatalogMessage.CastStarted
                     CastAudioConversion.CONVERTED -> CatalogMessage.CastStartedAudioConverted
                     CastAudioConversion.FAILED -> CatalogMessage.CastAudioConversionFailed
-                }
+                },
+                event.title
             )
         is CastPlaybackEvent.MediaLoadFailed ->
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed)
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed, event.title)
         is CastPlaybackEvent.SessionStartFailed ->
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastSessionFailed)
         is CastPlaybackEvent.ReceiverUnavailable ->
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable)
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable, event.title)
         is CastPlaybackEvent.AudioConversionStopped ->
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastAudioConversionStopped)
+            CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastAudioConversionStopped, event.title)
         is CastPlaybackEvent.ReceiverPlaybackFailed ->
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed)
+            CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastLoadFailed, event.title)
     }
 }

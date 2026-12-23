@@ -73,6 +73,14 @@ sealed interface CatalogCastPlaybackEvent {
     data class Finished(
         val succeeded: Boolean,
         val message: CatalogMessage,
+        /** Title of the cast this is about, when known. */
+        val title: String? = null,
+    ) : CatalogCastPlaybackEvent
+
+    /** Media that had loaded stopped working: no audio conversion anymore, or the receiver failed. */
+    data class Stopped(
+        val message: CatalogMessage,
+        val title: String?,
     ) : CatalogCastPlaybackEvent
 }
 

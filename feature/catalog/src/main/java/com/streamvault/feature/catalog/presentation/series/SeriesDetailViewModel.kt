@@ -124,6 +124,8 @@ class SeriesDetailViewModel @Inject constructor(
     val castEvents: SharedFlow<CatalogUiEvent> = uiEvents
 
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
+    /** Title this page sent to the receiver; null once another screen's cast replaced it. */
+    private var pageCastTitle: String? = null
 
     private var providerDetailJob: Job? = null
     private var traktLookupJob: Job? = null
@@ -816,6 +818,7 @@ class SeriesDetailViewModel @Inject constructor(
                         episodeNumber = episode.episodeNumber
                     )
                 )
+                pageCastTitle = request.title
                 keepCastingPending = emitCastResult(castPort.startCasting(request))
             } finally {
                 if (!keepCastingPending) {
@@ -834,6 +837,22 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     private suspend fun handleCastPlaybackEvent(event: CatalogCastPlaybackEvent) {
+        if (event is CatalogCastPlaybackEvent.Stopped) {
+            // Comes long after the load, so only the title tells whether it is about this page's cast.
+            if (event.title != null && event.title == pageCastTitle) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(event.message))
+            }
+            return
+        }
+        val eventTitle = (event as? CatalogCastPlaybackEvent.Finished)?.title
+        if (eventTitle != null && eventTitle != pageCastTitle) {
+            pageCastTitle = null
+            if (castPlaybackReportMode != CastPlaybackReportMode.NONE) {
+                castPlaybackReportMode = CastPlaybackReportMode.NONE
+                _uiState.update { it.copy(isCasting = false) }
+            }
+            return
+        }
         val reportMode = castPlaybackReportMode
         if (reportMode == CastPlaybackReportMode.NONE) return
         if (event is CatalogCastPlaybackEvent.RouteSelectionCancelled) {
@@ -841,8 +860,10 @@ class SeriesDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isCasting = false) }
             return
         }
-        val isSuccess = event is CatalogCastPlaybackEvent.Finished && event.succeeded
-        if (isSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
+        // "Casting" was already shown; a success that says more, such as failed audio conversion, was not.
+        val isKnownSuccess = event is CatalogCastPlaybackEvent.Finished && event.succeeded &&
+            event.message == CatalogMessage.CastStarted
+        if (isKnownSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
             castPlaybackReportMode = CastPlaybackReportMode.NONE
             _uiState.update { it.copy(isCasting = false) }
             return

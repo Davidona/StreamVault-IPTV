@@ -127,14 +127,18 @@ class AppCatalogAdaptersTest {
         playbackEvents.emit(CastPlaybackEvent.MediaLoadFailed("Movie"))
         playbackEvents.emit(CastPlaybackEvent.SessionStartFailed(7))
         playbackEvents.emit(CastPlaybackEvent.ReceiverUnavailable("Movie"))
+        playbackEvents.emit(CastPlaybackEvent.AudioConversionStopped("Movie"))
+        playbackEvents.emit(CastPlaybackEvent.ReceiverPlaybackFailed("Movie"))
         runCurrent()
 
         assertThat(collected).containsExactly(
             CatalogCastPlaybackEvent.RouteSelectionCancelled,
-            CatalogCastPlaybackEvent.Finished(true, CatalogMessage.CastStarted),
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed),
+            CatalogCastPlaybackEvent.Finished(true, CatalogMessage.CastStarted, "Movie"),
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed, "Movie"),
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastSessionFailed),
-            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable),
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable, "Movie"),
+            CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastAudioConversionStopped, "Movie"),
+            CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastLoadFailed, "Movie"),
         ).inOrder()
         job.cancel()
     }

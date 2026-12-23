@@ -41,12 +41,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Rule
@@ -154,6 +156,37 @@ class MovieDetailViewModelCastingTest {
                 .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.CastStarted))
             assertThat(viewModel.uiState.value.isCasting).isFalse()
         } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a connected receiver still reports failed conversion and later playback errors`() = runBlocking {
+        val castPort = FakeCatalogCastPort(CatalogCastStartResult.Started)
+        val viewModel = createViewModel(castPort = castPort)
+        val shown = mutableListOf<CatalogUiEvent>()
+        val collector = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.castEvents.collect { shown += it } }
+
+        try {
+            viewModel.castMovie()
+            withTimeout(5_000L) { while (shown.isEmpty()) delay(10) }
+            val title = castPort.lastRequest!!.title
+            castPort.emit(CatalogCastPlaybackEvent.Finished(true, CatalogMessage.CastAudioConversionFailed, title))
+            castPort.emit(CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastAudioConversionStopped, title))
+            // Another screen casts something else: its errors are not this page's.
+            castPort.emit(CatalogCastPlaybackEvent.Finished(true, CatalogMessage.CastStarted, "Other"))
+            castPort.emit(CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastLoadFailed, "Other"))
+            castPort.emit(CatalogCastPlaybackEvent.Stopped(CatalogMessage.CastLoadFailed, title))
+            withTimeout(5_000L) { while (shown.size < 3) delay(10) }
+            delay(100)
+
+            assertThat(shown).containsExactly(
+                CatalogUiEvent.ShowMessage(CatalogMessage.CastStarted),
+                CatalogUiEvent.ShowMessage(CatalogMessage.CastAudioConversionFailed),
+                CatalogUiEvent.ShowMessage(CatalogMessage.CastAudioConversionStopped),
+            ).inOrder()
+        } finally {
+            collector.cancel()
             viewModel.viewModelScope.cancel()
         }
     }
