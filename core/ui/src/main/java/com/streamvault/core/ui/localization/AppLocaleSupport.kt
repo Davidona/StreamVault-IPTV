@@ -47,6 +47,14 @@ private val supportedLanguageTags = listOf(
 
 fun supportedAppLanguageTags(): List<String> = supportedLanguageTags
 
+/** The shipped language that serves [languageTag], spelled as in [supportedAppLanguageTags]. */
+fun supportedAppLanguageTag(languageTag: String): String? {
+    if (languageTag.isBlank()) return null
+    val matched = matchSupportedLocale(Locale.forLanguageTag(canonicalLanguageTag(languageTag))) ?: return null
+    val canonical = canonicalLanguageTag(matched.toLanguageTag())
+    return supportedLanguageTags.firstOrNull { canonicalLanguageTag(it) == canonical }
+}
+
 fun localeForLanguageTag(languageTag: String): Locale = Locale.forLanguageTag(canonicalLanguageTag(languageTag))
 
 fun resolveAppLocale(preferredLanguageTag: String, baseConfiguration: Configuration): Locale {

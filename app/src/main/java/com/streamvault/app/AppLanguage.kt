@@ -25,21 +25,40 @@ internal object AppLanguage {
     @Volatile
     private var currentTag: String = SYSTEM
 
+    /** What Android's per-app language setting holds, which can name a region. */
+    @Volatile
+    private var chosenLocales: LocaleList? = null
+
     /** Remember the untouched system configuration so "system" can be restored later. */
-    fun captureSystemConfiguration(configuration: Configuration) {
+    fun captureSystemConfiguration(configuration: Configuration, perAppLocales: LocaleList? = null) {
         systemConfiguration = Configuration(configuration)
+        chosenLocales = perAppLocales
     }
 
     /**
      * The configuration to resolve [languageTag] against. A picked language takes its region from the
      * device's own locales, which [current] may no longer list.
      */
-    fun baseConfiguration(languageTag: String, current: Configuration): Configuration =
-        if (languageTag == SYSTEM) current else systemConfiguration ?: current
+    fun baseConfiguration(languageTag: String, current: Configuration): Configuration {
+        if (languageTag == SYSTEM) return current
+        return withChosenLocales(systemConfiguration ?: return current)
+    }
+
+    private fun withChosenLocales(system: Configuration): Configuration {
+        val chosen = chosenLocales?.takeUnless { it.isEmpty } ?: return system
+        // Android 7 rejects a repeated locale.
+        val locales = (List(chosen.size()) { chosen[it] } + List(system.locales.size()) { system.locales[it] })
+            .distinct()
+        return Configuration(system).apply { setLocales(LocaleList(*locales.toTypedArray())) }
+    }
 
     /** Re-applies the last requested language after the system configuration changed. */
-    fun onSystemConfigurationChanged(resources: Resources, newSystemConfiguration: Configuration) {
-        captureSystemConfiguration(newSystemConfiguration)
+    fun onSystemConfigurationChanged(
+        resources: Resources,
+        newSystemConfiguration: Configuration,
+        perAppLocales: LocaleList? = null
+    ) {
+        captureSystemConfiguration(newSystemConfiguration, perAppLocales)
         apply(resources, currentTag)
     }
 
@@ -88,6 +107,6 @@ internal object AppLanguage {
         if (languageTag == SYSTEM) {
             system.locales[0] ?: Locale.getDefault()
         } else {
-            resolveAppLocale(preferredLanguageTag = languageTag, baseConfiguration = system)
+            resolveAppLocale(preferredLanguageTag = languageTag, baseConfiguration = withChosenLocales(system))
         }
 }
