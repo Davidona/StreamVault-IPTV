@@ -654,14 +654,14 @@ class BackupManagerImplTest {
     }
 
     @Test
-    fun `re-importing a restore that is still waiting for sync resumes the same ledger attempt`() = runBlocking {
+    fun `re-importing a restore that is still waiting for sync starts a new ledger attempt`() = runBlocking {
         val (ledgerDao, result) = importV14FavoriteWithPriorAttempt(
             checkpointState = "WAITING_FOR_SYNC",
             ledgerJobStatus = "WAITING_FOR_SYNC"
         )
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        verify(ledgerDao, never()).resetJobForNewAttempt(any(), any())
+        verify(ledgerDao).resetJobForNewAttempt(any(), any())
         Unit
     }
 

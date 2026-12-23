@@ -1359,15 +1359,12 @@ class BackupManagerImpl @Inject constructor(
 
             val restoreKey = buildRestoreKey(rawBackupData, plan)
             var checkpoint = loadOrCreateCheckpoint(restoreKey)
-            // The ledger never moves the checkpoint past WAITING_FOR_SYNC, so a restore whose
-            // deferred items were all applied (or dismissed) later is also a finished attempt.
-            // A PARTIAL attempt is also finished (SET-24): re-importing explicitly must redo the Room
-            // section instead of skipping it and still reporting it as imported.
+            // Every state but RUNNING is an attempt that ran to its end, including one still waiting
+            // for a provider sync: an explicit import must redo the Room section instead of skipping
+            // it and still reporting it as imported. Only a crashed (RUNNING) attempt resumes.
             val previousAttemptFinished = checkpoint.state == RESTORE_STATE_COMPLETE ||
-                checkpoint.state == RESTORE_STATE_PARTIAL || (
-                checkpoint.state == RESTORE_STATE_WAITING_FOR_SYNC &&
-                    backupRestoreLedgerDao?.getJob(restoreKey)?.status == RESTORE_STATE_COMPLETE
-                )
+                checkpoint.state == RESTORE_STATE_PARTIAL ||
+                checkpoint.state == RESTORE_STATE_WAITING_FOR_SYNC
             if (previousAttemptFinished) {
                 // A completed restore is a durable crash-recovery boundary, not a one-time
                 // consumption marker. The user may intentionally import the same backup again

@@ -231,6 +231,7 @@ All notable product changes are recorded in this document.
 - After restoring a backup, movie and episode cards show your progress right away and the Unwatched filter no longer lists titles you have watched.
 - A device whose clock is slow or fast no longer loses its own newer watch progress when it syncs through Google Drive.
 - When the TV restore list cannot show an older backup, for example after reinstalling, the app now says why and lets you browse for the file.
+- Importing the same backup again while an earlier restore is still waiting for a sync now restores everything again, including providers you deleted in between.
 
 ## [1.3.0]
 
