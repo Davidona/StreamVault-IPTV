@@ -208,6 +208,30 @@ class AppNavigationCoordinatorTest {
     }
 
     @Test
+    fun nothingToPlayAtStartNeverOpensThePlayerLater() = runTest {
+        val ids = sequenceOf(10L, 11L).iterator()
+        val activeLiveSource = kotlinx.coroutines.flow.MutableStateFlow<ActiveLiveSource?>(null)
+        val activeProvider = kotlinx.coroutines.flow.MutableStateFlow<LegacyProvider?>(null)
+        val coordinator = coordinator(
+            ids = NavigationCommandIdSource { ids.next() },
+            startupLanding = AppLandingDestination.FIRST_FAVORITE_LIVE,
+            activeLiveSource = activeLiveSource,
+            activeProvider = activeProvider
+        )
+        runCurrent()
+        coordinator.requestStartupNavigation(AppDestination.Welcome)
+        coordinator.acknowledge(10L)
+        coordinator.onDestinationResumed(AppDestination.LiveTv())
+        assertThat(coordinator.pendingCommand.value).isNull()
+
+        activeLiveSource.value = ActiveLiveSource.ProviderSource(7L)
+        activeProvider.value = LegacyProvider(7L, "TV", ProviderType.XTREAM_CODES, "https://provider.example")
+        runCurrent()
+
+        assertThat(coordinator.pendingCommand.value).isNull()
+    }
+
+    @Test
     fun liveLandingResumedBeforeStartupAcknowledgementStillOpensPlayer() = runTest {
         val ids = sequenceOf(10L, 11L).iterator()
         val coordinator = coordinator(

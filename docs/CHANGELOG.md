@@ -241,6 +241,7 @@ All notable product changes are recorded in this document.
 - Pressing Back after adding a provider from an opened playlist file no longer shows the setup form again.
 - On phones and tablets, tapping a title or a blank spot inside a dialog no longer closes it and throws away what you typed.
 - Coming back to Settings, Search or Live TV no longer reopens the backup import, restores the old voice search or jumps back to the category you first opened.
+- If there was no favourite or last watched channel to open at start, the player no longer opens by itself later, for example while you are changing Settings.
 
 ## [1.3.0]
 

@@ -71,6 +71,10 @@ class AppNavigationCoordinator @Inject constructor(
     private var startupNavigationCommandId: Long? = null
     private var startupPlayerRequest: PlayerNavigationRequest? = null
     private var startupPlayerEnqueued = false
+    // Whether the lookup for the latest startup inputs has finished.
+    private var startupPlayerResolved = false
+    // The first lookup answered after startup was requested is final, also when it found nothing to play.
+    private var startupPlayerDecided = false
     private var startupLiveDestinationResumed = false
     private var resolvedStartupKey: StartupResolutionKey? = null
     private var startupResolutionKey: StartupResolutionKey? = null
@@ -151,7 +155,11 @@ class AppNavigationCoordinator @Inject constructor(
                             )
                         }
                     }
+                    startupPlayerResolved = false
                     val playerRequest = startupResolver.resolvePlayerRequest(landingDestination)
+                    startupPlayerResolved = true
+                    if (startupPlayerDecided) return@collectLatest
+                    startupPlayerDecided = startupNavigationRequested
                     if (!startupNavigationRequested || startupResolutionKey == resolutionKey) {
                         startupPlayerRequest = playerRequest
                         _state.update {
@@ -254,6 +262,7 @@ class AppNavigationCoordinator @Inject constructor(
         startupNavigationRequested = true
         startupResolutionKey = resolvedStartupKey
         startupPlayerRequest = target.playerRequest
+        startupPlayerDecided = startupPlayerResolved
         startupLiveDestinationResumed = false
         startupNavigationCommandId = enqueue(
             NavigationCommand.Navigate(
