@@ -111,7 +111,6 @@ class SeriesRepositoryImpl @Inject constructor(
         const val STALKER_COMPLETE_PAGE_BATCH_SIZE = 200
         const val XTREAM_DETAIL_REFRESH_TTL_MILLIS = 6L * 60L * 60L * 1000L
         const val STALKER_DETAIL_REFRESH_TTL_MILLIS = 24L * 60L * 60L * 1000L
-        const val XTREAM_DETAIL_HYDRATION_TIMEOUT_MILLIS = 8_000L
         const val CACHE_STATE_SUMMARY_ONLY = "SUMMARY_ONLY"
         const val CACHE_STATE_DETAIL_HYDRATED = "DETAIL_HYDRATED"
         val DETAIL_YEAR_REGEX = Regex("""(19|20)\d{2}""")

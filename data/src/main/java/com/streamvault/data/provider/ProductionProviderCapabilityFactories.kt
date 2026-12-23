@@ -196,6 +196,9 @@ private class FixedProviderCapabilitySet(
     override fun catchUp() = catchUp
 }
 
+// A long-running show on a slow panel is a large reply; the detail screen shows loading meanwhile.
+private const val XTREAM_SERIES_HYDRATION_TIMEOUT_MILLIS = 30_000L
+
 private class XtreamCapabilityAdapter(
     private val snapshot: ProviderSnapshot,
     private val clients: TypedProviderClientFactory
@@ -219,7 +222,7 @@ private class XtreamCapabilityAdapter(
     override suspend fun getSeriesList(categoryId: Long?): Result<List<Series>> = execute { it.getSeriesList(categoryId) }
     override suspend fun getSeriesInfo(seriesId: Long): Result<Series> = execute { it.getSeriesInfo(seriesId) }
     override suspend fun hydrateSeries(reference: ProviderContentReference, current: Series): Result<Series> =
-        withTimeoutOrNull(8_000L) { execute { it.hydrateSeries(reference, current) } }
+        withTimeoutOrNull(XTREAM_SERIES_HYDRATION_TIMEOUT_MILLIS) { execute { it.hydrateSeries(reference, current) } }
             ?: Result.error(
                 "Xtream series detail hydration timed out",
                 ProviderCapabilityTimeoutException("Xtream series detail hydration timed out")

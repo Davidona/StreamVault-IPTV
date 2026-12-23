@@ -348,6 +348,7 @@ All notable product changes are recorded in this document.
 - Refreshing a playlist now shows that it is running and applies restored favorites and history straight away.
 - When your provider gives a movie or series ID to a different title, the old plot, cast and artwork are no longer shown for it.
 - Accounts that never expire are now shown as having no expiry instead of "unknown".
+- Series with many episodes now load on slow servers instead of failing after a few seconds.
 
 ## [1.3.0]
 
