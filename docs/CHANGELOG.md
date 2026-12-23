@@ -84,6 +84,7 @@ All notable product changes are recorded in this document.
 - Playlist entries whose links differ only in a number such as ?key=101 are now all imported instead of only the first one.
 - With movie detection on, live channels such as a cinema channel are no longer moved to Movies because of their name or group.
 - Changing a portal's address now takes effect. Before, the app could keep loading channels from the old server.
+- On some Stalker portals Live TV stayed empty although the portal had channels. The channels now load.
 
 ## [1.3.0]
 

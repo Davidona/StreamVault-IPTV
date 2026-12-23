@@ -724,6 +724,7 @@ internal class StalkerCatalogSyncExecutor(
                     else -> "CAPABILITY_PROBE"
                 }
             )
+            var bulkRowsReceived = 0
             val streamResult = if (shouldTryBulk) {
                 var attemptNumber = 0
                 stalkerRequestCoordinator.execute(
@@ -744,6 +745,7 @@ internal class StalkerCatalogSyncExecutor(
                                 stagedSessionId = null
                                 acceptedCount = 0
                                 bulkRowsWithResolvedCategories = 0
+                                bulkRowsReceived = 0
                                 batch.clear()
                                 seenStreamIds.clear()
                                 fallbackCollector = FallbackCategoryCollector(provider.id, ContentType.LIVE)
@@ -762,6 +764,7 @@ internal class StalkerCatalogSyncExecutor(
                             onReadProgress = markBulkProgress,
                             onLocalWork = localWork
                         ) { channel ->
+                            bulkRowsReceived++
                             if (channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds && channel.categoryId !in requiredHiddenLiveCategoryIds) return@streamLiveStreams
                             if (channel.categoryId != null) bulkRowsWithResolvedCategories++
                             if (maxChannels == null || acceptedCount + batch.size < maxChannels) batch += channel
@@ -777,14 +780,20 @@ internal class StalkerCatalogSyncExecutor(
                 stalkerRequestCoordinator.recordFailure(provider.id, streamResult.exception)
             }
             awaitCategoryContext()
+            // Some portals answer get_all_channels with an empty list although their categories
+            // hold channels, so an empty answer is checked category by category.
+            var bulkReturnedNothing = false
             when (streamResult) {
                 is Result.Success -> {
                     flushBatch()
-                    if (maxChannels == null) api.recordBulkLiveCapability(true, acceptedCount == 0 || bulkRowsWithResolvedCategories > 0)
-                    return@coroutineScope finalizeStagedImport(
-                        completeCategoryIds = if (maxChannels != null) emptySet() else null,
-                        coverageComplete = maxChannels == null
-                    )
+                    bulkReturnedNothing = bulkRowsReceived == 0 && !preferredCategories.isNullOrEmpty()
+                    if (!bulkReturnedNothing) {
+                        if (maxChannels == null) api.recordBulkLiveCapability(true, acceptedCount == 0 || bulkRowsWithResolvedCategories > 0)
+                        return@coroutineScope finalizeStagedImport(
+                            completeCategoryIds = if (maxChannels != null) emptySet() else null,
+                            coverageComplete = maxChannels == null
+                        )
+                    }
                 }
                 is Result.Error -> {
                     if (isDefinitiveBulkLiveFailure(streamResult.exception)) api.recordBulkLiveCapability(false)
@@ -839,8 +848,11 @@ internal class StalkerCatalogSyncExecutor(
             fallbackResult.fallbackCategories.forEach { category ->
                 fallbackCollector.record(category.categoryId, category.name, category.isAdult)
             }
+            // Nothing from either route is not proof that the channels are gone: an empty scope
+            // here keeps the last verified catalog instead of pruning every category.
+            val nothingAnywhere = bulkReturnedNothing && acceptedCount == 0
             return@coroutineScope finalizeStagedImport(
-                completeCategoryIds = fallbackResult.completeCategoryIds,
+                completeCategoryIds = if (nothingAnywhere) emptySet() else fallbackResult.completeCategoryIds,
                 truncatedCategoryIds = fallbackResult.truncatedCategoryIds,
                 pruneCategories = categoriesErrorMessage == null,
                 coverageComplete = fallbackResult.coverageComplete,
