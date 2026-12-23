@@ -508,6 +508,7 @@ All notable product changes are recorded in this document.
 - A Stalker portal that changes how it lists films and series no longer removes the parental locks on those categories.
 - A recording that was cut off and cannot continue because storage is full is now kept as a finished recording instead of showing as failed.
 - Linking a Stremio account no longer unmarks episodes you had watched on this device or in the account.
+- On portals with one combined movies and series screen, locked and adult categories and titles opened without the parental PIN. They now ask for it.
 
 ## [1.3.0]
 

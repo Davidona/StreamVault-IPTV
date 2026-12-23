@@ -42,6 +42,10 @@ class VodParentalAccess @Inject constructor(
     suspend fun requiresPin(series: Series): Boolean =
         requiresPin(series.providerId, series.categoryId, series.isAdult || series.isUserProtected, ContentType.SERIES)
 
+    /** True when opening [category] of [providerId] must first be unlocked with the parental PIN. */
+    suspend fun requiresPin(providerId: Long, category: Category): Boolean =
+        requiresPin(providerId, category.id, category.isAdult || category.isUserProtected, category.type)
+
     /** True when resuming or opening a Continue Watching entry must first be unlocked with the parental PIN. */
     suspend fun requiresPin(history: PlaybackHistory): Boolean {
         val title = titleOf(history) ?: return false

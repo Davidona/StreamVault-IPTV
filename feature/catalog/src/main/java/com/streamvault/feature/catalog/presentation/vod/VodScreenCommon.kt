@@ -3,6 +3,9 @@
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -105,6 +108,49 @@ fun HandleVodUserMessage(
         userMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             onShown()
+        }
+    }
+}
+
+/**
+ * For screens that open titles from many places: the returned function runs `action` at once, or after the PIN
+ * when `requiresPin` says so. A dismissed or wrong PIN runs nothing.
+ */
+@Composable
+fun rememberVodPinGate(
+    incorrectPinMessage: String,
+    verifyPin: suspend (String) -> Boolean,
+    explainRejectedPin: suspend () -> ParentalPinRejection
+): (requiresPin: suspend () -> Boolean, action: () -> Unit) -> Unit {
+    val scope = rememberCoroutineScope()
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var pinError by remember { mutableStateOf<String?>(null) }
+    ProtectedVodPinDialog(
+        visible = pendingAction != null,
+        error = pinError,
+        incorrectPinMessage = incorrectPinMessage,
+        onDismissRequest = {
+            pendingAction = null
+            pinError = null
+        },
+        onVerified = {
+            val action = pendingAction
+            pendingAction = null
+            pinError = null
+            action?.invoke()
+        },
+        onErrorChange = { pinError = it },
+        verifyPin = verifyPin,
+        explainRejectedPin = explainRejectedPin
+    )
+    return { requiresPin, action ->
+        scope.launch {
+            if (requiresPin()) {
+                pinError = null
+                pendingAction = action
+            } else {
+                action()
+            }
         }
     }
 }

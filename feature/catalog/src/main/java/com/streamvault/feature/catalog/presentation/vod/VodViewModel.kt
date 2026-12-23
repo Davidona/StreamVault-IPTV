@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.SeriesWatchState
 import com.streamvault.domain.model.VodViewMode
+import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.Category
@@ -152,8 +155,10 @@ class VodViewModel @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val getContinueWatching: GetContinueWatching,
     private val removeContinueWatchingItem: RemoveContinueWatchingItem,
-    preferencesRepository: PreferencesRepository,
-    private val traktFavorites: TraktFavorites
+    private val preferencesRepository: PreferencesRepository,
+    private val traktFavorites: TraktFavorites,
+    private val vodParentalAccess: VodParentalAccess,
+    private val parentalControlManager: ParentalControlManager
 ) : ViewModel() {
     private companion object {
         const val INITIAL_CATEGORY_COUNT = 12
@@ -189,10 +194,12 @@ class VodViewModel @Inject constructor(
             if (provider?.catalogLayout != CatalogLayout.UNIFIED_VOD) {
                 flowOf(emptyList())
             } else {
-                getContinueWatching(
-                    providerId = provider.id,
-                    limit = 20,
-                    scope = ContinueWatchingScope.ALL_VOD
+                vodParentalAccess.filterContinueWatching(
+                    getContinueWatching(
+                        providerId = provider.id,
+                        limit = 20,
+                        scope = ContinueWatchingScope.ALL_VOD
+                    )
                 ).map { result ->
                     when (result) {
                         is ContinueWatchingResult.Items -> result.items
@@ -663,6 +670,10 @@ class VodViewModel @Inject constructor(
         completeHydrationJob = null
         selectedItemLimit.value = SELECTED_PAGE_SIZE
         selectedCategoryId.value = category?.id
+        // As on Movies and Series, an unlock lasts only while its category is the open one.
+        activeProvider.value?.id?.let { providerId ->
+            parentalControlManager.retainUnlockedCategory(providerId, category?.id?.let { kotlin.math.abs(it) })
+        }
         if (category == null) {
             searchQuery.value = ""
             return
@@ -683,6 +694,34 @@ class VodViewModel @Inject constructor(
             }
         }
     }
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    suspend fun requiresPin(series: Series): Boolean = vodParentalAccess.requiresPin(series)
+
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
+
+    suspend fun requiresPin(category: Category): Boolean {
+        val providerId = activeProvider.value?.id ?: return false
+        return vodParentalAccess.requiresPin(providerId, category)
+    }
+
+    /** Opens a category whose PIN check, if it needed one, has passed. */
+    fun openCategory(category: Category) {
+        val providerId = activeProvider.value?.id ?: return
+        if (category.isAdult || category.isUserProtected) {
+            parentalControlManager.unlockCategory(providerId, kotlin.math.abs(category.id))
+        }
+        selectCategory(category)
+    }
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): ParentalPinRejection = parentalPinRejection(
+        hasParentalPin = preferencesRepository.hasParentalPin.first(),
+        lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+    )
 
     fun loadMoreSelectedCategory() {
         val state = uiState.value
