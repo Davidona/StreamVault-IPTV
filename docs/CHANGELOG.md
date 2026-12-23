@@ -531,6 +531,7 @@ All notable product changes are recorded in this document.
 - On Android 16, Back on the "Resume?" question now behaves as it does elsewhere in the player, including asking before closing if you turned that on.
 - A plugin's stream started by the Live TV preview is now ended properly when the channel opens full screen on Fire TV or in another player app.
 - Picking another quality or stream format and then leaving the app at once no longer starts the channel playing in the background.
+- A backup version of a channel that does not work is no longer remembered as your preferred one, and the player now says when it cannot open it.
 
 ## [1.3.0]
 

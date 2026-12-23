@@ -363,6 +363,7 @@ class PlayerViewModel @Inject constructor(
     /** (content id, position) a process-death restore seeks to once that item is prepared. */
     internal var pendingProcessRestorePosition: Pair<Long, Long>? = null
     internal var retryPosition: RetryPosition? = null
+    internal var variantAwaitingPlayback: VariantAwaitingPlayback? = null
     private var restoredInEarlierProcess =
         isSavedByEarlierProcess(savedStateHandle.get<android.os.Bundle>(PLAYER_PROCESS_RESTORE_KEY))
     internal var restoredChannelGate: RestoredChannelGate? = null
@@ -887,6 +888,7 @@ class PlayerViewModel @Inject constructor(
                         livePlaybackReadySinceLastZap = true
                         reportLiveUsage()
                         recordActiveLivePlayback()
+                        saveVariantThatPlayed()
                         currentChannelFlow.value?.sanitizedForPlayer()?.let { channel ->
                             if (channel.errorCount > 0) {
                                 logRepositoryFailure(

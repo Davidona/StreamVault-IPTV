@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
 fun PlayerViewModel.hasAlternateStream(): Boolean {
@@ -87,26 +88,35 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
         refreshCurrentChannelRecording()
         updateChannelDiagnostics(updatedChannel)
         updateStreamClass("Variant")
+        // Saved as preferred only once it plays; see saveVariantThatPlayed.
+        variantAwaitingPlayback = VariantAwaitingPlayback(
+            requestVersion = requestVersion,
+            providerId = updatedChannel.providerId,
+            logicalGroupId = updatedChannel.logicalGroupId,
+            rawChannelId = nextVariant.rawChannelId
+        )
         playbackSessionScope(requestVersion)?.launch {
-            playerPreferencesCoordinator.setPreferredLiveVariant(
-                providerId = updatedChannel.providerId,
-                logicalGroupId = updatedChannel.logicalGroupId,
-                rawChannelId = nextVariant.rawChannelId
-            )
             val streamInfo = resolvePlaybackStreamInfo(
                 logicalUrl = nextVariant.streamUrl,
                 internalContentId = updatedChannel.id,
                 providerId = updatedChannel.providerId,
                 contentType = ContentType.LIVE
-            ) ?: return@launch
+            )
             if (!isActivePlaybackSession(requestVersion, nextVariant.streamUrl)) return@launch
+            if (streamInfo == null) {
+                reportLiveZapResolutionFailure(updatedChannel)
+                return@launch
+            }
             requestEpg(
                 providerId = updatedChannel.providerId,
                 epgChannelId = updatedChannel.epgChannelId,
                 streamId = updatedChannel.streamId,
                 internalChannelId = updatedChannel.id
             )
-            if (!prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            val playsHere = prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)
+            // A receiver or another app plays it: no READY will come from this engine.
+            if (receiverHasPlayback || externalLaunchRequest.value != null) saveVariantThatPlayed()
+            if (!playsHere) return@launch
             playIfForeground()
         }
         return true
@@ -125,8 +135,11 @@ internal fun PlayerViewModel.tryAlternateStreamInternal(
     )
     playbackSessionScope(requestVersion)?.launch {
         val streamInfo = resolvePlaybackStreamInfo(nextStream, channel.id, channel.providerId, ContentType.LIVE)
-            ?: return@launch
         if (!isActivePlaybackSession(requestVersion, nextStream)) return@launch
+        if (streamInfo == null) {
+            reportLiveZapResolutionFailure(channel.copy(streamUrl = nextStream))
+            return@launch
+        }
         if (!prepareOrCast(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
         playIfForeground()
     }
@@ -164,4 +177,25 @@ internal fun PlayerViewModel.tryNextCatchUpVariantInternal(): Boolean {
         playIfForeground()
     }
     return true
+}
+
+/** A version the player switched to by itself, not yet known to play. */
+internal data class VariantAwaitingPlayback(
+    val requestVersion: Long,
+    val providerId: Long,
+    val logicalGroupId: String,
+    val rawChannelId: Long
+)
+
+/** Remembers that version as preferred, so the channel opens with it next time. */
+internal fun PlayerViewModel.saveVariantThatPlayed() {
+    val variant = variantAwaitingPlayback?.takeIf { it.requestVersion == prepareRequestVersion } ?: return
+    variantAwaitingPlayback = null
+    viewModelScope.launch {
+        playerPreferencesCoordinator.setPreferredLiveVariant(
+            providerId = variant.providerId,
+            logicalGroupId = variant.logicalGroupId,
+            rawChannelId = variant.rawChannelId
+        )
+    }
 }
