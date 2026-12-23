@@ -308,7 +308,7 @@ class TvInputChannelSyncManager @Inject constructor(
                     val channelKey = stableTvChannelKey(provider, channel)
                     val tvChannelId = channelIds[channelKey] ?: return@forEach
                     replaceableChannelKeys += channelKey
-                    programs.sortedBy { it.startTime }.take(MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
+                    selectTvPrograms(programs, System.currentTimeMillis(), MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
                         val fingerprint = stableTvProgramKey(provider, channel, program)
                         if (!kept.add(fingerprint) || fingerprint in existing) return@forEach
                         val values = buildProgramValues(tvChannelId, provider.id, channel, program)

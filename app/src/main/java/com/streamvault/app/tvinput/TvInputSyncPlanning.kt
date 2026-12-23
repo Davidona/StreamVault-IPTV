@@ -2,6 +2,7 @@ package com.streamvault.app.tvinput
 
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.repository.ChannelPage
 
 /** A channel row this input already published to TvProvider (id plus change fingerprint). */
@@ -86,4 +87,13 @@ internal suspend fun resolveTvInputProvider(
 ): Provider? {
     if (pickedProviderId == null && activeProvider != null) return activeProvider
     return selectTvInputProvider(activeProvider, pickedProviderId, providers())
+}
+
+/**
+ * The programmes of one channel to publish: everything already over inside the lookback window, then at most
+ * [upcomingLimit] current and future ones. The limit must not be used up by past programmes.
+ */
+internal fun selectTvPrograms(programs: List<Program>, now: Long, upcomingLimit: Int): List<Program> {
+    val (over, upcoming) = programs.sortedBy { it.startTime }.partition { it.endTime <= now }
+    return over + upcoming.take(upcomingLimit)
 }

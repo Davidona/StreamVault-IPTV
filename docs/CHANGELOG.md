@@ -173,6 +173,7 @@ All notable product changes are recorded in this document.
 - The Android TV home screen now updates when you remove or finish a title, clear history, lock or hide a category, or switch provider.
 - The Android TV "Play Next" row now shows one card per series and drops the series when its latest episode is finished.
 - A title you removed from the Android TV "Play Next" row appears there again once you watch more of it.
+- The guide in the TV's Live Channels app no longer runs out when the app has not been opened for a while.
 
 ## [1.3.0]
 

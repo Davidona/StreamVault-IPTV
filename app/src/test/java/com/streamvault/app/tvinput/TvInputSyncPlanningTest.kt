@@ -135,4 +135,15 @@ class TvInputSyncPlanningTest {
         assertThat(selectTvInputProvider(null, 42L, all)).isEqualTo(first)
         assertThat(selectTvInputProvider(null, null, emptyList())).isNull()
     }
+
+    @Test
+    fun programCap_isNotUsedUpByProgrammesThatAreAlreadyOver() {
+        val programs = (1L..10L).map {
+            com.streamvault.domain.model.Program(channelId = "c", title = "$it", startTime = it * 100, endTime = it * 100 + 100)
+        }
+
+        val selected = selectTvPrograms(programs.shuffled(), now = 550L, upcomingLimit = 3)
+
+        assertThat(selected.map { it.title }).containsExactly("1", "2", "3", "4", "5", "6", "7").inOrder()
+    }
 }
