@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Hjemmehylde</string>
   <string name="saved_preset_home_shelf_global_subtitle">Live-favoritter, der er kvalificerede til Home-dashboardet</string>
   <string name="saved_preset_home_shelf_global_title">Hjemmefavoritter</string>
-  <string name="saved_preset_live_recall">Live tilbagekaldelse</string>
+  <string name="saved_preset_live_recall">Seneste kanaler</string>
   <string name="saved_preset_subtitle">Skift mellem se-næste, live-genkald, typefokuserede og brugerdefinerede gruppevisninger.</string>
   <string name="saved_preset_title">Gemte visninger</string>
   <string name="saved_preset_watch_next">Se næste</string>
@@ -381,7 +381,7 @@
   <string name="search_no_provider_subtitle">Tilføj eller aktivér en udbyder, før du søger i biblioteket.</string>
   <string name="search_no_provider_title">Ingen aktiv udbyder</string>
   <string name="search_no_results">Ingen resultater fundet for \'%1$s\'</string>
-  <string name="search_no_results_title">Ingen kampe</string>
+  <string name="search_no_results_title">Ingen match</string>
   <string name="search_recent_title">Seneste søgninger</string>
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>

@@ -50,7 +50,7 @@
     <string name="trakt_custom_lists_choose_item">Piliin kung ano ang idaragdag o aalisin</string>
     <string name="trakt_custom_lists_movies">Pelikula</string>
     <string name="trakt_custom_lists_series">Serye</string>
-    <string name="trakt_custom_lists_seasons_count">Mga Panahon (%1$d)</string>
+    <string name="trakt_custom_lists_seasons_count">Mga Season (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Mga Episode (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Baguhin ang pamagat</string>
 </resources>

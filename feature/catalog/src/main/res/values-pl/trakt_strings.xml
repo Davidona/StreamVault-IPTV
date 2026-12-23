@@ -38,7 +38,7 @@
     <string name="trakt_custom_lists_choose_item">Wybierz, co chcesz dodać lub usunąć</string>
     <string name="trakt_custom_lists_movies">Film</string>
     <string name="trakt_custom_lists_series">Seriale</string>
-    <string name="trakt_custom_lists_seasons_count">Pory roku (%1$d)</string>
+    <string name="trakt_custom_lists_seasons_count">Sezony (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Odcinki (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Zmień tytuł</string>
 </resources>

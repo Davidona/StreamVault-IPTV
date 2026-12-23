@@ -349,7 +349,7 @@
   <string name="saved_preset_home_shelf">Estante del hogar</string>
   <string name="saved_preset_home_shelf_global_subtitle">Favoritos en vivo que son elegibles para el panel de Inicio</string>
   <string name="saved_preset_home_shelf_global_title">Inicio Favoritos</string>
-  <string name="saved_preset_live_recall">Recuerdo en vivo</string>
+  <string name="saved_preset_live_recall">Canales recientes</string>
   <string name="saved_preset_subtitle">Cambia entre vistas de ver después, recuerdo en directo, por tipo y grupos personalizados.</string>
   <string name="saved_preset_title">Vistas guardadas</string>
   <string name="saved_preset_watch_next">Ver siguiente</string>

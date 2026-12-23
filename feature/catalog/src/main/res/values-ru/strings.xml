@@ -403,7 +403,7 @@
   <string name="search_type_to_search">Введите минимум 2 символа для поиска</string>
   <string name="series_categories_title">Категории</string>
   <string name="series_detail_back">Назад к библиотеке</string>
-  <string name="series_detail_play_episode">Играть · Сезон %1$d Эп %2$d</string>
+  <string name="series_detail_play_episode">Смотреть · Сезон %1$d Эп %2$d</string>
   <string name="series_detail_resume">Продолжить · Сезон %1$d Эп %2$d · %3$s</string>
   <string name="series_detail_versions">Версии</string>
   <string name="series_episodes">Эпизоды</string>

@@ -36,7 +36,7 @@
     <string name="trakt_custom_lists_choose_item">Ne ekleyeceğinizi veya kaldıracağınızı seçin</string>
     <string name="trakt_custom_lists_movies">Film</string>
     <string name="trakt_custom_lists_series">Diziler</string>
-    <string name="trakt_custom_lists_seasons_count">Mevsimler (%1$d)</string>
+    <string name="trakt_custom_lists_seasons_count">Sezonlar (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Bölümler (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Başlığı değiştir</string>
 </resources>

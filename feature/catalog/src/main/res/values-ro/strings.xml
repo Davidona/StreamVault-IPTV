@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">Canalul %1$d, %2$s</string>
   <string name="a11y_favorite">Favorit</string>
   <string name="a11y_locked">Blocat</string>
-  <string name="a11y_now_playing">Se joacă acum %1$s</string>
+  <string name="a11y_now_playing">Se redă acum: %1$s</string>
   <string name="a11y_recent_search">Căutare recentă %1$s</string>
   <string name="a11y_selected">Selectat</string>
   <string name="action_cancel">Anulează</string>
@@ -349,7 +349,7 @@
   <string name="saved_preset_home_shelf">Raft de acasă</string>
   <string name="saved_preset_home_shelf_global_subtitle">Favorite live care sunt eligibile pentru tabloul de bord Acasă</string>
   <string name="saved_preset_home_shelf_global_title">Acasă Favorite</string>
-  <string name="saved_preset_live_recall">Rechemare în direct</string>
+  <string name="saved_preset_live_recall">Canale recente</string>
   <string name="saved_preset_subtitle">Treceți între vizualizările vizionare-next, rechemare live, axată pe tip și vizualizarea grupului personalizat.</string>
   <string name="saved_preset_title">Vizualizări salvate</string>
   <string name="saved_preset_watch_next">Urmăriți Următorul</string>
@@ -387,7 +387,7 @@
   <string name="search_no_provider_subtitle">Adăugați sau activați un furnizor înainte de a căuta în bibliotecă.</string>
   <string name="search_no_provider_title">Niciun furnizor activ</string>
   <string name="search_no_results">Nu s-au găsit rezultate pentru \'%1$s\'</string>
-  <string name="search_no_results_title">Fără meciuri</string>
+  <string name="search_no_results_title">Nicio potrivire</string>
   <string name="search_recent_title">Căutări recente</string>
   <string name="search_results_count">%1$s %2$d</string>
   <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>

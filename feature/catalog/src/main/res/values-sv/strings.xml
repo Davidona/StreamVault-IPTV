@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Hem Hylla</string>
   <string name="saved_preset_home_shelf_global_subtitle">Livefavoriter som är berättigade till Hem-panelen</string>
   <string name="saved_preset_home_shelf_global_title">Hem favoriter</string>
-  <string name="saved_preset_live_recall">Live-återkallning</string>
+  <string name="saved_preset_live_recall">Senaste kanalerna</string>
   <string name="saved_preset_subtitle">Hoppa mellan titta på nästa, liveåterkallelse, typfokuserade och anpassade gruppvyer.</string>
   <string name="saved_preset_title">Sparade vyer</string>
   <string name="saved_preset_watch_next">Titta på Nästa</string>

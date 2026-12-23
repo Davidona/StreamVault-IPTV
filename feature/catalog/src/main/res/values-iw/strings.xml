@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">ערוץ %1$d, %2$s</string>
   <string name="a11y_favorite">מועדף</string>
   <string name="a11y_locked">נעול</string>
-  <string name="a11y_now_playing">עכשיו משחק %1$s</string>
+  <string name="a11y_now_playing">מתנגן כעת: %1$s</string>
   <string name="a11y_recent_search">חיפוש אחרון %1$s</string>
   <string name="a11y_selected">נבחר</string>
   <string name="action_cancel">בטל</string>
@@ -89,7 +89,7 @@
   <string name="dashboard_fresh_movie_pick">בחירת סרט טרי</string>
   <string name="dashboard_jump_back_live">קפוץ חזרה לטלוויזיה בשידור חי</string>
   <string name="dashboard_library_ready">ספריית ה-IPTV שלך מוכנה</string>
-  <string name="dashboard_live_shortcuts">קיצורי דרך חיים</string>
+  <string name="dashboard_live_shortcuts">קיצורי דרך לשידור חי</string>
   <string name="dashboard_live_shortcuts_subtitle">מועדפים, ערוצים אחרונים וקבוצה אחרונה.</string>
   <string name="dashboard_open_live_tv">פתח את הטלוויזיה בשידור חי</string>
   <string name="dashboard_open_movies">פתח סרטים</string>
@@ -228,7 +228,7 @@
   <string name="favorites_overview_subtitle">%1$s %2$s</string>
   <string name="favorites_overview_title">סקירת ספרייה שמורה</string>
   <string name="favorites_pinned_home">הוצמד %1$s לבית.</string>
-  <string name="favorites_recent_live_subtitle">קפוץ חזרה לערוצים חיים שנצפו לאחרונה בלחיצה אחת.</string>
+  <string name="favorites_recent_live_subtitle">קפוץ בלחיצה אחת חזרה לערוצי שידור חי שנצפו לאחרונה.</string>
   <string name="favorites_recent_live_title">שידור חי לאחרונה</string>
   <string name="favorites_recent_short">לאחרונה</string>
   <string name="favorites_remove">הסר מהמועדפים</string>
@@ -246,7 +246,7 @@
   <string name="favorites_status_pill_format">%1$s %2$d</string>
   <string name="favorites_title">נשמר</string>
   <string name="home_add_first_provider">הוסף את הספק הראשון שלך</string>
-  <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצים חיים, סרטים, סדרות ונתוני מדריך.</string>
+  <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצי שידור חי, סרטים, סדרות ונתוני מדריך.</string>
   <string name="home_delete_group_body">האם אתה בטוח שברצונך למחוק את \'%1$s\'? פעולה זו תסיר את כל הערוצים מהקבוצה הזו.</string>
   <string name="home_delete_group_cancel">בטל</string>
   <string name="home_delete_group_confirm">מחק</string>
@@ -353,9 +353,9 @@
   <string name="saved_preset_all_saved">הכל נשמר</string>
   <string name="saved_preset_custom_groups">קבוצות מותאמות אישית</string>
   <string name="saved_preset_home_shelf">מדף ביתי</string>
-  <string name="saved_preset_home_shelf_global_subtitle">מועדפים חיים שמתאימים ללוח המחוונים של הבית</string>
+  <string name="saved_preset_home_shelf_global_subtitle">מועדפים של שידור חי שמתאימים ללוח המחוונים של הבית</string>
   <string name="saved_preset_home_shelf_global_title">בית מועדפים</string>
-  <string name="saved_preset_live_recall">ריקול חי</string>
+  <string name="saved_preset_live_recall">ערוצים אחרונים</string>
   <string name="saved_preset_subtitle">קפוץ בין תצוגות \'צפה-הבא\', \'זיכרון חי\', ממוקד-סוג ותצוגות קבוצתיות מותאמות אישית.</string>
   <string name="saved_preset_title">תצוגות שמורות</string>
   <string name="saved_preset_watch_next">צפו בהבא</string>

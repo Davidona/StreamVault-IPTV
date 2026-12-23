@@ -337,7 +337,7 @@
   <string name="saved_preset_home_shelf">Rak Rumah</string>
   <string name="saved_preset_home_shelf_global_subtitle">Favorit langsung yang memenuhi syarat untuk dasbor Beranda</string>
   <string name="saved_preset_home_shelf_global_title">Rumah Favorit</string>
-  <string name="saved_preset_live_recall">Penarikan Langsung</string>
+  <string name="saved_preset_live_recall">Saluran Terakhir</string>
   <string name="saved_preset_subtitle">Beralih antara tampilan tonton berikutnya, tayangan langsung, fokus pada jenis, dan grup khusus.</string>
   <string name="saved_preset_title">Tampilan yang disimpan</string>
   <string name="saved_preset_watch_next">Tonton Selanjutnya</string>

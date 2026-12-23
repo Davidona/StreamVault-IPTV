@@ -334,7 +334,7 @@
   <string name="saved_group_manage_title">Beheer aangepaste groepen</string>
   <string name="saved_group_merge">Samenvoegen in een andere groep</string>
   <string name="saved_group_merge_title">Voeg %1$s samen in…</string>
-  <string name="saved_group_promote_home">Vastzetten op huis</string>
+  <string name="saved_group_promote_home">Vastzetten op Home</string>
   <string name="saved_item_move_to">Verplaatsen naar %1$s</string>
   <string name="saved_item_remove_group">Verwijderen uit deze groep</string>
   <string name="saved_item_remove_saved">Verwijderen uit Opgeslagen</string>
@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Thuis plank</string>
   <string name="saved_preset_home_shelf_global_subtitle">Live favorieten die in aanmerking komen voor het Home-dashboard</string>
   <string name="saved_preset_home_shelf_global_title">Thuisfavorieten</string>
-  <string name="saved_preset_live_recall">Live terugroepen</string>
+  <string name="saved_preset_live_recall">Recente zenders</string>
   <string name="saved_preset_subtitle">Schakel tussen de volgende weergave, live terugroepen, typegerichte en aangepaste groepsweergaven.</string>
   <string name="saved_preset_title">Opgeslagen weergaven</string>
   <string name="saved_preset_watch_next">Kijk Volgende</string>

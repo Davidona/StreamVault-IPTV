@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">Canal %1$d, %2$s</string>
   <string name="a11y_favorite">Favorito</string>
   <string name="a11y_locked">Bloqueado</string>
-  <string name="a11y_now_playing">Agora jogando %1$s</string>
+  <string name="a11y_now_playing">Reproduzindo agora: %1$s</string>
   <string name="a11y_recent_search">Pesquisa recente %1$s</string>
   <string name="a11y_selected">Selecionado</string>
   <string name="action_cancel">Cancelar</string>
@@ -349,7 +349,7 @@
   <string name="saved_preset_home_shelf">Prateleira doméstica</string>
   <string name="saved_preset_home_shelf_global_subtitle">Favoritos ao vivo qualificados para o painel inicial</string>
   <string name="saved_preset_home_shelf_global_title">Favoritos da casa</string>
-  <string name="saved_preset_live_recall">Recuperação ao vivo</string>
+  <string name="saved_preset_live_recall">Canais recentes</string>
   <string name="saved_preset_subtitle">Alterne entre as visualizações assistir a seguir, recall ao vivo, foco no tipo e grupo personalizado.</string>
   <string name="saved_preset_title">Visualizações salvas</string>
   <string name="saved_preset_watch_next">Assistir a seguir</string>

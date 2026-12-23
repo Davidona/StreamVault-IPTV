@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Hjemmehylle</string>
   <string name="saved_preset_home_shelf_global_subtitle">Live-favoritter som er kvalifisert for Home-dashbordet</string>
   <string name="saved_preset_home_shelf_global_title">Hjemmefavoritter</string>
-  <string name="saved_preset_live_recall">Live tilbakekalling</string>
+  <string name="saved_preset_live_recall">Nylige kanaler</string>
   <string name="saved_preset_subtitle">Hopp mellom se-neste, direktegjenkalling, typefokuserte og tilpassede gruppevisninger.</string>
   <string name="saved_preset_title">Lagrede visninger</string>
   <string name="saved_preset_watch_next">Se neste</string>

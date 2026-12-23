@@ -355,7 +355,7 @@
   <string name="saved_preset_home_shelf">Domácí police</string>
   <string name="saved_preset_home_shelf_global_subtitle">Živé oblíbené položky, které lze zobrazit na panelu Domů</string>
   <string name="saved_preset_home_shelf_global_title">Oblíbené na domovské obrazovce</string>
-  <string name="saved_preset_live_recall">Živé připomenutí</string>
+  <string name="saved_preset_live_recall">Nedávné kanály</string>
   <string name="saved_preset_subtitle">Přepínejte mezi zobrazeními další ke sledování, nedávné živé vysílání, podle typu a vlastní skupiny.</string>
   <string name="saved_preset_title">Uložená zobrazení</string>
   <string name="saved_preset_watch_next">Sledujte Další</string>

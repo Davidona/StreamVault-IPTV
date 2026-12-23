@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">Kanal %1$d, %2$s</string>
   <string name="a11y_favorite">Favorit</string>
   <string name="a11y_locked">Gesperrt</string>
-  <string name="a11y_now_playing">Spielt gerade %1$s</string>
+  <string name="a11y_now_playing">Läuft gerade: %1$s</string>
   <string name="a11y_recent_search">Letzte Suche %1$s</string>
   <string name="a11y_selected">Ausgewählt</string>
   <string name="action_cancel">Abbrechen</string>
@@ -223,7 +223,7 @@
   <string name="favorites_overview_title">Übersicht der gespeicherten Bibliothek</string>
   <string name="favorites_pinned_home">Angeheftet %1$s an die Startseite.</string>
   <string name="favorites_recent_live_subtitle">Springe mit einem Klick zu zuletzt gesehenen Live-Kanälen zurück.</string>
-  <string name="favorites_recent_live_title">Aktuelles Live</string>
+  <string name="favorites_recent_live_title">Zuletzt gesehene Sender</string>
   <string name="favorites_recent_short">Neu</string>
   <string name="favorites_remove">Aus Favoriten entfernen</string>
   <string name="favorites_removed_home_priority">%1$s aus der Heimatpriorität entfernt.</string>
@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Heimregal</string>
   <string name="saved_preset_home_shelf_global_subtitle">Live-Favoriten, die für das Home-Dashboard geeignet sind</string>
   <string name="saved_preset_home_shelf_global_title">Home-Favoriten</string>
-  <string name="saved_preset_live_recall">Live-Rückruf</string>
+  <string name="saved_preset_live_recall">Zuletzt gesehen</string>
   <string name="saved_preset_subtitle">Wechsle zwischen Watch-Next-, Live-Recall-, typenbezogenen und benutzerdefinierten Gruppenansichten.</string>
   <string name="saved_preset_title">Gespeicherte Ansichten</string>
   <string name="saved_preset_watch_next">Als Nächstes ansehen</string>

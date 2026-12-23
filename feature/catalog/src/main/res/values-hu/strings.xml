@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">Csatorna %1$d, %2$s</string>
   <string name="a11y_favorite">Kedvenc</string>
   <string name="a11y_locked">Lezárva</string>
-  <string name="a11y_now_playing">Most játszik %1$s</string>
+  <string name="a11y_now_playing">Most megy: %1$s</string>
   <string name="a11y_recent_search">Legutóbbi keresés: %1$s</string>
   <string name="a11y_selected">Kiválasztva</string>
   <string name="action_cancel">Mégse</string>
@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Otthoni polc</string>
   <string name="saved_preset_home_shelf_global_subtitle">Élő kedvencek, amelyek jogosultak a Főoldalra</string>
   <string name="saved_preset_home_shelf_global_title">Otthoni Kedvencek</string>
-  <string name="saved_preset_live_recall">Élő visszahívás</string>
+  <string name="saved_preset_live_recall">Legutóbbi csatornák</string>
   <string name="saved_preset_subtitle">Váltás a következő nézés, élő visszatekintés, típus szerinti és egyéni csoportnézetek között.</string>
   <string name="saved_preset_title">Mentett nézetek</string>
   <string name="saved_preset_watch_next">Nézd meg a Tovább lehetőséget</string>

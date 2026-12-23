@@ -343,7 +343,7 @@
   <string name="saved_preset_home_shelf">Kotihylly</string>
   <string name="saved_preset_home_shelf_global_subtitle">Livesuosikit, jotka ovat kelvollisia etusivun hallintapaneeliin</string>
   <string name="saved_preset_home_shelf_global_title">Kotisuosikit</string>
-  <string name="saved_preset_live_recall">Live-palautus</string>
+  <string name="saved_preset_live_recall">Viimeksi katsotut</string>
   <string name="saved_preset_subtitle">Hyppää katso seuraavaksi, reaaliaikaisen palautuksen, tyyppikohtaisen ja mukautetun ryhmänäkymän välillä.</string>
   <string name="saved_preset_title">Tallennetut näkymät</string>
   <string name="saved_preset_watch_next">Katso Seuraava</string>

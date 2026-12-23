@@ -337,7 +337,7 @@
   <string name="saved_preset_home_shelf">Rak Utama</string>
   <string name="saved_preset_home_shelf_global_subtitle">Kegemaran langsung yang layak untuk papan pemuka Utama</string>
   <string name="saved_preset_home_shelf_global_title">Kegemaran Utama</string>
-  <string name="saved_preset_live_recall">Panggil Semula Langsung</string>
+  <string name="saved_preset_live_recall">Saluran Terkini</string>
   <string name="saved_preset_subtitle">Lompat antara paparan tonton seterusnya, panggil semula langsung, ikut jenis dan kumpulan tersuai.</string>
   <string name="saved_preset_title">Paparan tersimpan</string>
   <string name="saved_preset_watch_next">Tonton Seterusnya</string>

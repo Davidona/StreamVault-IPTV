@@ -36,7 +36,7 @@
     <string name="trakt_custom_lists_choose_item">Valitse lisättävät tai poistettavat tiedot</string>
     <string name="trakt_custom_lists_movies">Elokuva</string>
     <string name="trakt_custom_lists_series">Sarja</string>
-    <string name="trakt_custom_lists_seasons_count">Vuodenajat (%1$d)</string>
+    <string name="trakt_custom_lists_seasons_count">Kaudet (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Jaksot (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Vaihda otsikko</string>
 </resources>

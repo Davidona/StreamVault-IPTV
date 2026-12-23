@@ -4,7 +4,7 @@
   <string name="a11y_channel_with_number">Canal %1$d, %2$s</string>
   <string name="a11y_favorite">Favoris</string>
   <string name="a11y_locked">Verrouillé</string>
-  <string name="a11y_now_playing">Je joue actuellement à %1$s</string>
+  <string name="a11y_now_playing">Lecture en cours : %1$s</string>
   <string name="a11y_recent_search">Recherche récente %1$s</string>
   <string name="a11y_selected">Sélectionné</string>
   <string name="action_cancel">Annuler</string>
@@ -138,7 +138,7 @@
   <string name="dashboard_update_title">StreamVault %1$s est disponible</string>
   <string name="dashboard_updated_series">Rayon des séries mis à jour</string>
   <string name="dashboard_updated_series_badge">Série mise à jour</string>
-  <string name="dashboard_warning_review">Détails du fournisseur ouvert</string>
+  <string name="dashboard_warning_review">Ouvrir les détails du fournisseur</string>
   <string name="dashboard_warning_title">Le fournisseur a besoin d’attention</string>
   <string name="dashboard_account_expired">Votre compte chez ce fournisseur a expiré. Renouvelez-le auprès de votre fournisseur.</string>
   <string name="dashboard_account_disabled">Votre fournisseur a désactivé ou banni ce compte.</string>
@@ -340,7 +340,7 @@
   <string name="saved_group_manage_title">Gérer les groupes personnalisés</string>
   <string name="saved_group_merge">Fusionner dans un autre groupe</string>
   <string name="saved_group_merge_title">Fusionner %1$s dans…</string>
-  <string name="saved_group_promote_home">Épingler à la maison</string>
+  <string name="saved_group_promote_home">Épingler à l’accueil</string>
   <string name="saved_item_move_to">Déplacer vers %1$s</string>
   <string name="saved_item_remove_group">Supprimer de ce groupe</string>
   <string name="saved_item_remove_saved">Supprimer des enregistrements enregistrés</string>
@@ -349,7 +349,7 @@
   <string name="saved_preset_home_shelf">Étagère d’accueil</string>
   <string name="saved_preset_home_shelf_global_subtitle">Favoris en direct éligibles pour le tableau de bord Accueil</string>
   <string name="saved_preset_home_shelf_global_title">Accueil Favoris</string>
-  <string name="saved_preset_live_recall">Rappel en direct</string>
+  <string name="saved_preset_live_recall">Chaînes récentes</string>
   <string name="saved_preset_subtitle">Passez d’une vue à regarder ensuite à une vue de rappel en direct, une vue axée sur le type et une vue de groupe personnalisée.</string>
   <string name="saved_preset_title">Vues enregistrées</string>
   <string name="saved_preset_watch_next">Regarder ensuite</string>
