@@ -136,6 +136,7 @@ All notable product changes are recorded in this document.
 - When a Stalker stream failed or you switched back to a channel, retrying could reuse a link that no longer worked. A retry now asks the portal for a new one.
 - Replay on Stalker channels could offer programmes the portal had already deleted. It now follows the number of days the portal keeps, from the next channel sync.
 - Opening a Stalker category while its preview was still loading could show nothing or a spinner that never stopped. The category now loads.
+- On Stalker portals a PIN lock on a Series category could disappear after new titles were indexed. The lock and the category's position now stay.
 
 ## [1.3.0]
 

@@ -2514,15 +2514,25 @@ class SyncManager @Inject constructor(
                     mergeSeriesSummary(current, summary)
                 }
             }
+            val existingCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.SERIES.name)
+                .associateBy { it.categoryId }
+            val locked = lockedCategoryIds(providerId, ContentType.SERIES)
+            accepted = accepted.map { if (it.categoryId in locked) it.copy(isUserProtected = true) else it }
             val projectedCategories = accepted.mapNotNull { item ->
                 val categoryId = item.categoryId ?: return@mapNotNull null
-                CategoryEntity(
-                    providerId = providerId,
-                    categoryId = categoryId,
-                    name = item.categoryName ?: "Category $categoryId",
-                    type = ContentType.SERIES,
-                    isAdult = item.isAdult,
-                    isUserProtected = item.isUserProtected
+                val current = existingCategories[categoryId]
+                keepingUserCategoryState(
+                    existing = current,
+                    derived = CategoryEntity(
+                        providerId = providerId,
+                        categoryId = categoryId,
+                        name = item.categoryName ?: current?.name ?: "Category $categoryId",
+                        type = ContentType.SERIES,
+                        parentId = current?.parentId,
+                        isAdult = item.isAdult || current?.isAdult == true,
+                        // An existing row decides its own lock; one locked series must not lock it.
+                        isUserProtected = current == null && item.isUserProtected
+                    )
                 )
             }.distinctBy { it.categoryId }
             if (projectedCategories.isNotEmpty()) categoryDao.insertAll(projectedCategories)
