@@ -130,6 +130,7 @@ All notable product changes are recorded in this document.
 - Arabic, Hebrew, Cyrillic, Greek and other subtitle files saved in an older encoding showed as garbled symbols. They now display correctly.
 - When a catch-up programme ended the picture froze. Playback now continues with the next programme or returns to live.
 - During background playback a longer phone call removed the notification and audio could stall after the call. Background playback now stays ready through calls.
+- After a network outage the player kept showing the error until you pressed Retry. It now tries again by itself when the network is back.
 
 ## [1.3.0]
 

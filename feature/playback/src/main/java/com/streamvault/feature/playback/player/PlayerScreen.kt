@@ -638,6 +638,10 @@ fun PlayerScreen(
         }
     }
 
+    RetryOnNetworkReturn(active = engineErrorVisible && isCuredByNetworkReturn(playerError)) {
+        handlePlayerNoticeAction(PlayerNoticeAction.RETRY)
+    }
+
     fun openClosePlaybackConfirmation() {
         closePlaybackConfirmationOpenedAtMs = System.currentTimeMillis()
         showClosePlaybackConfirmation = true
