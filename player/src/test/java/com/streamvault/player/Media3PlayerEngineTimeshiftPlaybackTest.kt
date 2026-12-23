@@ -12,6 +12,7 @@ import com.streamvault.player.timeshift.LiveTimeshiftBackend
 import com.streamvault.player.timeshift.LiveTimeshiftManager
 import com.streamvault.player.timeshift.LiveTimeshiftSnapshot
 import com.streamvault.player.timeshift.LiveTimeshiftState
+import com.streamvault.player.timeshift.LiveTimeshiftStatus
 import com.streamvault.player.timeshift.TimeshiftConfig
 import java.lang.reflect.Proxy
 import kotlinx.coroutines.awaitCancellation
@@ -85,6 +86,26 @@ class Media3PlayerEngineTimeshiftPlaybackTest {
         assertThat(manager.snapshotsRequested).isEqualTo(1)
         assertThat(playerCalls).doesNotContain("stop")
         assertThat(privateField("isPlayingTimeshiftSnapshot")).isEqualTo(true)
+    }
+
+    @Test
+    fun `behind live keeps growing once the rewind window is full`() {
+        // A full 5 minute window, then 10 minutes of capture while paused near its end.
+        playSnapshot(LiveTimeshiftSnapshot("file:///snapshot.m3u8", 300_000L, LiveTimeshiftBackend.MEMORY, 300_000L))
+        durationMs = 300_000L
+        positionMs = 299_800L
+        manager.capturedMs = 900_000L
+        manager.state.value = LiveTimeshiftState(
+            enabled = true,
+            supported = true,
+            status = LiveTimeshiftStatus.LIVE,
+            liveEdgePositionMs = 300_000L
+        )
+
+        engine.pauseTimeshift()
+
+        assertThat(engine.timeshiftState.value.currentOffsetFromLiveMs).isEqualTo(600_200L)
+        assertThat(engine.timeshiftState.value.canSeekToLive).isTrue()
     }
 
     private fun playSnapshot(snapshot: LiveTimeshiftSnapshot) {

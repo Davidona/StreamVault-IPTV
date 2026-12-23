@@ -3016,10 +3016,11 @@ class Media3PlayerEngine @Inject constructor(
         val player = exoPlayer
         val duration = player?.duration?.takeIf { it != C.TIME_UNSET } ?: managerState.liveEdgePositionMs
         val currentPosition = player?.currentPosition ?: duration
-        val offsetFromLive = when {
-            isPlayingTimeshiftSnapshot -> (managerState.liveEdgePositionMs - currentPosition).coerceAtLeast(0L)
-            else -> 0L
-        }
+        // Measured on the captured total: the window length stops growing once it is full, and the
+        // position belongs to the older snapshot.
+        val offsetFromLive = activeTimeshiftSnapshot?.takeIf { isPlayingTimeshiftSnapshot }?.let { snapshot ->
+            (liveTimeshiftManager.capturedTotalMs() - snapshot.capturedPositionOf(currentPosition)).coerceAtLeast(0L)
+        } ?: 0L
         val status = when {
             managerState.status == LiveTimeshiftStatus.FAILED -> LiveTimeshiftStatus.FAILED
             !managerState.supported -> LiveTimeshiftStatus.UNSUPPORTED
