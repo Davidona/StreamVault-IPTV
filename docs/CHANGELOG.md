@@ -302,6 +302,7 @@ All notable product changes are recorded in this document.
 - Downloads of unknown size now show a moving bar and the amount downloaded instead of staying at 0%.
 - Internal: releases can no longer be published unsigned, from the wrong branch or over an existing version.
 - Opening a playlist from a file manager no longer lands in backup restore, and unsupported files get a clear message.
+- Downloads and plugin installs no longer fail on devices whose external storage is not available.
 
 ## [1.3.0]
 
