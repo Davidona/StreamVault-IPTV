@@ -33,6 +33,7 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.streamvault.app.plugins.StreamVaultPluginManager
 import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
@@ -89,6 +90,9 @@ class StreamVaultTvInputService : TvInputService() {
     @Inject
     lateinit var parentalGate: TvSurfaceParentalGate
 
+    @Inject
+    lateinit var pluginManager: StreamVaultPluginManager
+
     // TV input sessions can observe many proxy/transport combinations over the service
     // lifetime. Keep only a small, expiring set of derived clients; eviction drops the cache
     // reference and never closes a client that may still be serving an active tune.
@@ -101,6 +105,11 @@ class StreamVaultTvInputService : TvInputService() {
 
     private inner class StreamVaultSession(context: Context) : Session(context) {
         private val playbackOwner = Any()
+        // The same plugin and torrent preparation the app player does before playing a channel.
+        private val preparedStream = TvPreparedStream(
+            resolve = { pluginManager.preparePlayerStreamInfo(it) },
+            stop = { pluginManager.stopPreparedPlayback(it) }
+        )
         private var tunedProviderId: Long? = null
         // A TIF session runs inside the app process: an escaped exception here would kill it
         // (and any running recording or download), so surface it as an unavailable video instead.
@@ -317,7 +326,11 @@ class StreamVaultTvInputService : TvInputService() {
                 }
             }
             if (generation != tuneGeneration || startupTerminal) return
-            safePrepareStream(fresh ?: previous, preserveEpisode = true)
+            val playable = fresh?.let {
+                preparedStream.prepare(it) { generation == tuneGeneration && !startupTerminal }
+            }
+            if (generation != tuneGeneration || startupTerminal) return
+            safePrepareStream(playable ?: previous, preserveEpisode = true)
         }
 
         private fun retryAfterNetworkError(info: StreamInfo, errorCode: Int): Boolean {
@@ -357,6 +370,7 @@ class StreamVaultTvInputService : TvInputService() {
                 subtitleView?.setCues(emptyList())
                 endPreviousTune(player, playbackOwner)
             }
+            guarded { preparedStream.release() }
             scope.launch {
                 tune(channelUri, generation)
             }
@@ -493,6 +507,7 @@ class StreamVaultTvInputService : TvInputService() {
             scope.cancel()
             subtitleView = null
             player.release()
+            guarded { preparedStream.release() }
             if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                 "lifecycle event=release-end owned=${tunedProviderId?.let { AutomaticSyncActivity.isProviderPlaybackActive(it) } ?: false} globalOwned=${AutomaticSyncActivity.hasPlayback}")
         }
@@ -562,11 +577,18 @@ class StreamVaultTvInputService : TvInputService() {
                 return
             }
 
+            val playable = preparedStream.prepare(streamInfo) { generation == tuneGeneration }
+            if (generation != tuneGeneration) return
+            if (playable == null) {
+                notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
+                return
+            }
+
             notifyContentAllowed()
             notifyChannelRetuned(channelUri)
             tunedProviderId = channel.providerId
             tunedChannel = channel
-            prepareStream(streamInfo, preserveEpisode = false)
+            prepareStream(playable, preserveEpisode = false)
         }
 
         private fun prepareStream(streamInfo: StreamInfo, preserveEpisode: Boolean) {
