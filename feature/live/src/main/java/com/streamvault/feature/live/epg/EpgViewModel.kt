@@ -370,6 +370,8 @@ class EpgViewModel @Inject constructor(
     @Volatile private var lastVisibleChannelIds: List<Long> = emptyList()
     private val showScheduledOnly = MutableStateFlow(false)
     private val selectedChannelMode = MutableStateFlow(GuideChannelMode.ALL)
+    // Moves on each clock tick while a time-based channel mode is on, so its list is filtered again.
+    private val channelModeClock = MutableStateFlow(0L)
     private val selectedDensity = MutableStateFlow(GuideDensity.COMPACT)
     private val showFavoritesOnly = MutableStateFlow(false)
     private val programSearchQuery = MutableStateFlow("")
@@ -437,6 +439,9 @@ class EpgViewModel @Inject constructor(
                 clock.awaitTick()
                 if (followingNow && clock.nowMs() > guideAnchorTime.value + FOLLOW_NOW_REANCHOR_MS) {
                     jumpToNow()
+                }
+                if (selectedChannelMode.value != GuideChannelMode.ALL) {
+                    channelModeClock.value = clock.nowMs()
                 }
             }
         }
@@ -1951,7 +1956,7 @@ class EpgViewModel @Inject constructor(
                 baseGuideSnapshot,
                 programSearchQuery.debounce(150L),
                 showScheduledOnly,
-                selectedChannelMode,
+                combine(selectedChannelMode, channelModeClock) { mode, _ -> mode },
                 selectedDensity
             ) { baseSnapshot, searchQuery, scheduledOnly, channelMode, density ->
                 GuidePresentationState(
@@ -2654,6 +2659,9 @@ class EpgViewModel @Inject constructor(
             buildSearchGuideSnapshot(baseSnapshot, normalizedQuery)
         }
 
+        val nowMs = clock.nowMs()
+        // A following guide's anchor can be hours old; the selected time is then the present.
+        val selectedTimeMs = if (followingNow) nowMs else baseSnapshot.guideAnchorTime
         val displayChannels = candidateChannels.filter { channel ->
             val programs = channel.guideRowKey()
                 ?.let { lookupKey -> candidateProgramsByChannel[lookupKey].orEmpty() }
@@ -2662,10 +2670,10 @@ class EpgViewModel @Inject constructor(
             val matchesMode = when (channelMode) {
                 GuideChannelMode.ALL -> true
                 GuideChannelMode.ANCHORED -> programs.any { program ->
-                    baseSnapshot.guideAnchorTime in program.startTime until program.endTime
+                    selectedTimeMs in program.startTime until program.endTime
                 }
                 GuideChannelMode.ARCHIVE_READY -> programs.any { program ->
-                    channel.isArchivePlayable(program, baseSnapshot.guideAnchorTime)
+                    channel.isArchivePlayable(program, nowMs)
                 }
             }
             matchesScheduled && matchesMode

@@ -13,6 +13,7 @@ import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
@@ -24,6 +25,7 @@ import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.usecase.ScheduleRecording
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
+import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.player.PlayerEngine
 import javax.inject.Provider as InjectProvider
 import kotlin.coroutines.CoroutineContext
@@ -215,6 +217,50 @@ class EpgGuideWindowTest {
         waitForUiState { viewModel.uiState.value.guideAnchorTime == clock.now }
         assertThat(viewModel.uiState.value.guideWindowStart).isEqualTo(clock.now - EpgViewModel.LOOKBACK_MS)
         assertThat(viewModel.uiState.value.guideWindowEnd).isEqualTo(clock.now + EpgViewModel.LOOKAHEAD_MS)
+    }
+
+    @Test
+    fun `at selected time follows the clock while the guide follows now`() = runTest {
+        configureGuide(channels(2))
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            mapOf(
+                "1" to listOf(Program(channelId = "1", title = "Long", startTime = t0 - hour, endTime = t0 + 3 * hour)),
+                "2" to listOf(Program(channelId = "2", title = "Short", startTime = t0 - hour, endTime = t0 + hour / 2))
+            )
+        )
+        val clock = FakeClock(t0)
+        val viewModel = createViewModel(clock)
+        waitForUiState { viewModel.uiState.value.channels.size == 2 }
+        viewModel.selectChannelMode(GuideChannelMode.ANCHORED)
+        waitForUiState { viewModel.uiState.value.selectedChannelMode == GuideChannelMode.ANCHORED }
+        assertThat(viewModel.uiState.value.channels).hasSize(2)
+
+        clock.now = t0 + hour
+        clock.tick()
+
+        waitForUiState { viewModel.uiState.value.channels.map { it.id } == listOf(1L) }
+    }
+
+    @Test
+    fun `archive ready does not list programmes that have not aired`() = runTest {
+        val catchUp = channels(1).map {
+            it.copy(catchUpSupported = true, catchUpDays = 7, catchUpSource = "https://example.test/{utc}",
+                streamUrl = "https://example.test/live")
+        }
+        configureGuide(catchUp)
+        val tomorrow = t0 + 24 * hour
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            mapOf("1" to listOf(Program(channelId = "1", title = "Later", startTime = tomorrow - hour, endTime = tomorrow)))
+        )
+        val viewModel = createViewModel(FakeClock(t0))
+        waitForUiState { viewModel.uiState.value.channels.size == 1 }
+        viewModel.jumpToTomorrow()
+        viewModel.selectChannelMode(GuideChannelMode.ARCHIVE_READY)
+
+        waitForUiState {
+            viewModel.uiState.value.selectedChannelMode == GuideChannelMode.ARCHIVE_READY &&
+                viewModel.uiState.value.channels.isEmpty()
+        }
     }
 
     @Test

@@ -392,6 +392,7 @@ All notable product changes are recorded in this document.
 - An open category in a combined playlist now shows the channels of a newly added source without having to leave the category and come back.
 - "Single stream" is now available in the Live TV source list on phones, as it already was on TV.
 - The channel count above the Live TV list no longer includes hidden channels once the whole category has loaded.
+- The guide's "Archive Ready" filter no longer lists programmes that have not aired, and "At Selected Time" keeps up with the clock while the guide follows the present.
 
 ## [1.3.0]
 
