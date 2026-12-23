@@ -125,6 +125,7 @@ All notable product changes are recorded in this document.
 - Opening a live channel from the preview played it inside the app even with "External player" or "Ask every time" selected. The setting is now followed.
 - With an external player, protected streams showed a black picture and channels needing special request headers were refused. Protected streams now play in the app, and headers and title are passed to the other player.
 - Coming back from an external player left a black screen that did not respond to Play. You now return to where you opened the video from.
+- Channels whose audio the device cannot decode failed and reloaded on every visit. The player now remembers the working audio decoder.
 
 ## [1.3.0]
 

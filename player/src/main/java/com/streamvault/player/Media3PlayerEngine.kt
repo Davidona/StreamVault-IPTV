@@ -1924,7 +1924,8 @@ class Media3PlayerEngine @Inject constructor(
         prepareStartMs = SystemClock.elapsedRealtime()
         audioCodecUnsupportedReported = false
         videoUnplayableReported = false
-        pendingLearnedAudioFallback = null
+        // The FFmpeg fallback re-prepares this same media and is only remembered once it then plays.
+        if (pendingLearnedAudioFallback?.mediaId != mediaId) pendingLearnedAudioFallback = null
         lastSupportErrorMessage = null
         _error.tryEmit(null)
         _mediaTitle.value = null
