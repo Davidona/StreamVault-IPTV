@@ -66,18 +66,18 @@ internal object M3uSourceIdentity {
     // not from the blank-normalized tvgId/tvgName used for EPG mapping: normalizing must not
     // re-key channels whose tvg-id was blank.
     fun fromEntry(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): String =
-        hex(identity(providerId, entry.identityExternalId, entry.url, stripShapes))
+        hex(identity(providerId, entry.identityExternalId, entry.identityUrl, stripShapes))
 
     fun stableLongId(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): Long =
-        longFromIdentity(identity(providerId, entry.identityExternalId, entry.url, stripShapes))
+        longFromIdentity(identity(providerId, entry.identityExternalId, entry.identityUrl, stripShapes))
 
     /** Source key of [entry] when it is imported as a movie (URL only, see the class comment). */
     fun movieSourceKey(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): String =
-        hex(identity(providerId, null, entry.url, stripShapes))
+        hex(identity(providerId, null, entry.identityUrl, stripShapes))
 
     /** Stream id of [entry] when it is imported as a movie (URL only, see the class comment). */
     fun movieStableLongId(providerId: Long, entry: M3uParser.M3uEntry, stripShapes: Boolean = true): Long =
-        longFromIdentity(identity(providerId, null, entry.url, stripShapes))
+        longFromIdentity(identity(providerId, null, entry.identityUrl, stripShapes))
 
     /** Identity of one entry in both its live and movie forms. */
     data class EntryIds(
@@ -112,8 +112,8 @@ internal object M3uSourceIdentity {
         /** Ids of [entry] given what was claimed so far; records nothing. */
         fun peek(entry: M3uParser.M3uEntry): EntryIds {
             val strictHash = strictHash(entry)
-            val live = freeIdentity(liveSeen, entry.identityExternalId, entry.url, strictHash)
-            val movie = freeIdentity(movieSeen, null, entry.url, strictHash)
+            val live = freeIdentity(liveSeen, entry.identityExternalId, entry.identityUrl, strictHash)
+            val movie = freeIdentity(movieSeen, null, entry.identityUrl, strictHash)
             return EntryIds(
                 sourceKey = hex(live),
                 sourceStableId = longFromIdentity(live),
@@ -148,7 +148,8 @@ internal object M3uSourceIdentity {
         }
 
         private fun strictHash(entry: M3uParser.M3uEntry): Long {
-            val strictUrl = urlKey(entry.url, stripShapes = false, keepSelectors = true) ?: entry.url.trim()
+            val strictUrl = urlKey(entry.identityUrl, stripShapes = false, keepSelectors = true)
+                ?: entry.identityUrl.trim()
             // FNV-1a, 64 bit.
             var hash = -0x340d631b7bdddcdbL
             for (ch in strictUrl) {

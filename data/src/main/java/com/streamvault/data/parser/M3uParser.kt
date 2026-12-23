@@ -75,7 +75,13 @@ class M3uParser {
          * (source keys / stream ids) are derived from this value, so it must not change when
          * [tvgId] / [tvgName] are normalized for EPG mapping. Never use it for EPG lookups.
          */
-        val identityExternalId: String? = tvgId ?: tvgName
+        val identityExternalId: String? = tvgId ?: tvgName,
+        /**
+         * The link the persisted identity is derived from. It differs from [url] only for a
+         * relative link in a redirected playlist: [url] follows the redirect, this one stays with
+         * the typed address, so the ids do not change when the redirect target does.
+         */
+        val identityUrl: String = url
     )
 
     data class ParseResult(
@@ -167,10 +173,13 @@ class M3uParser {
         onUnsupportedUrl: suspend () -> Unit = onInvalidEntry,
         // Playlist location used to resolve relative stream URLs (`movies/a.mkv`). Only
         // http, https and file bases can resolve; otherwise relative entries stay invalid.
-        baseUrl: String? = null
+        baseUrl: String? = null,
+        // The typed playlist address, when a redirect led elsewhere. See [M3uEntry.identityUrl].
+        identityBaseUrl: String? = baseUrl
     ) {
         val source = playlistLines(inputStream, declaredCharset)
         val resolver = RelativeUrlResolver.create(baseUrl)
+        val identityResolver = RelativeUrlResolver.create(identityBaseUrl)
         var header = M3uHeader()
         var pendingExtinf: ParsedExtinf? = null
         var pendingPlaybackMetadata: M3uPlaybackMetadataBuilder? = null
@@ -241,7 +250,8 @@ class M3uParser {
                             pendingExtinf!!,
                             resolvedUrl,
                             header,
-                            pendingPlaybackMetadata?.build()
+                            pendingPlaybackMetadata?.build(),
+                            identityUrl = identityResolver.resolve(streamUrl)
                         )
                         when {
                             parsedEntry != null -> onEntry(parsedEntry)
@@ -360,7 +370,8 @@ class M3uParser {
         extinf: ParsedExtinf,
         url: String,
         header: M3uHeader,
-        playbackMetadata: M3uPlaybackMetadata?
+        playbackMetadata: M3uPlaybackMetadata?,
+        identityUrl: String = url
     ): M3uEntry? {
         if (url.isBlank()) return null
         // Real playlists contain unescaped spaces, brackets and similar characters in VOD
@@ -384,6 +395,7 @@ class M3uParser {
             catchUpSource = catchUp.source,
             timeshift = extinf.timeshift.takeUnless { catchUp.turnedOff },
             url = streamUrl,
+            identityUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(identityUrl),
             userAgent = extinf.userAgent ?: playbackMetadata?.userAgent ?: header.userAgent,
             rating = extinf.rating,
             year = extinf.year,

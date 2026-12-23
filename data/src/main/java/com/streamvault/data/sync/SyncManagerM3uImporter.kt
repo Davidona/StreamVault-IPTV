@@ -164,10 +164,18 @@ internal class SyncManagerM3uImporter(
             // A movie (and an override written by M3uSourceIdentity.fromMovie) is keyed by URL only.
             itemOverrides[movieSourceKey]?.let { return it }
             val externalId = entry.identityExternalId
+            // The classification screen keys a row by the link it plays, which differs for a
+            // relative link behind a redirect.
+            if (entry.url != entry.identityUrl) {
+                itemOverrides[M3uSourceIdentity.sourceKeyOf(provider.id, externalId, entry.url)]
+                    ?.let { return it }
+                itemOverrides[M3uSourceIdentity.sourceKeyOf(provider.id, null, entry.url)]
+                    ?.let { return it }
+            }
             val legacyKeys = listOf(
-                M3uSourceIdentity.legacySourceKey(provider.id, externalId, entry.url, entry.name),
+                M3uSourceIdentity.legacySourceKey(provider.id, externalId, entry.identityUrl, entry.name),
                 // v1 fromMovie ignored the tvg-id.
-                M3uSourceIdentity.legacySourceKey(provider.id, null, entry.url, entry.name)
+                M3uSourceIdentity.legacySourceKey(provider.id, null, entry.identityUrl, entry.name)
             ).distinct()
             for (legacyKey in legacyKeys) {
                 val legacy = itemOverrides[legacyKey] ?: continue
@@ -177,7 +185,7 @@ internal class SyncManagerM3uImporter(
             return itemOverridesByStreamId[sourceStableId]
                 ?: itemOverridesByStreamId[movieStableId]
                 ?: itemOverridesByStreamId[
-                    M3uSourceIdentity.legacyStableLongId(provider.id, externalId, entry.url, entry.name)
+                    M3uSourceIdentity.legacyStableLongId(provider.id, externalId, entry.identityUrl, entry.name)
                 ]
         }
         var header = M3uParser.M3uHeader()
@@ -471,6 +479,7 @@ internal class SyncManagerM3uImporter(
                         },
                         declaredCharset = streamed.declaredCharset,
                         baseUrl = streamed.baseUrl,
+                        identityBaseUrl = streamed.sourceName,
                         // Well-formed URLs with a scheme the player cannot open are not
                         // malformed input: warn about them instead of failing the ratio guard.
                         onUnsupportedUrl = {
