@@ -461,6 +461,7 @@ All notable product changes are recorded in this document.
 - Channels showing a women's, youth or reserve match are no longer suggested for the senior team's match.
 - Importing an older backup with "Keep existing" no longer replaces your hidden channels, hidden categories or split-screen presets; it adds what is missing.
 - Importing a backup no longer wipes the aspect ratio and audio delay you saved per channel: "Keep existing" keeps yours, and "Replace" only touches the providers in the backup.
+- Importing a backup with "Keep existing" no longer overwrites the playback quality limits you set for channels, films, series and providers.
 
 ## [1.3.0]
 

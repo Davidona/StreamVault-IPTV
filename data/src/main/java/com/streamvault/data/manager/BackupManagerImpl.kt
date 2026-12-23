@@ -5667,7 +5667,8 @@ class BackupManagerImpl @Inject constructor(
             unresolved += restorePortablePlaybackQualityPreferences(
                 providerReferences = portable.providers,
                 entries = qualityPreferences,
-                storedProviders = storedProviders
+                storedProviders = storedProviders,
+                keepExisting = keepExisting
             )
         }
         return unresolved.distinct()
@@ -5676,7 +5677,8 @@ class BackupManagerImpl @Inject constructor(
     private suspend fun restorePortablePlaybackQualityPreferences(
         providerReferences: List<BackupProviderReference>,
         entries: List<PortablePlaybackQualityPreferenceBackup>,
-        storedProviders: List<Provider>
+        storedProviders: List<Provider>,
+        keepExisting: Boolean
     ): List<String> {
         val dao = playbackQualityPreferenceDao
             ?: return listOf("Scoped playback quality preference storage is unavailable")
@@ -5741,8 +5743,11 @@ class BackupManagerImpl @Inject constructor(
         allProviderReferences.forEach { reference ->
             val provider = resolvedProviders[reference] ?: return@forEach
             if (reference in invalidProviders) return@forEach
-            dao.deleteByProvider(provider.id)
+            if (!keepExisting) dao.deleteByProvider(provider.id)
             validEntries[reference].orEmpty().forEach { (scope, preference) ->
+                if (keepExisting && preferencesRepository.getPlaybackQualityPreference(scope).first() != null) {
+                    return@forEach
+                }
                 preferencesRepository.setPlaybackQualityPreference(scope, preference)
             }
         }

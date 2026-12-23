@@ -17,6 +17,7 @@ import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupProviderReference
 import com.streamvault.domain.manager.PortableChannelPreferenceReference
 import com.streamvault.domain.manager.PortableChannelReference
+import com.streamvault.domain.manager.PortablePlaybackQualityPreferenceBackup
 import com.streamvault.domain.manager.PortableProviderPreferencesBackup
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.LegacyProvider
@@ -25,6 +26,10 @@ import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.ProviderSnapshotRepository
+import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
+import com.streamvault.domain.settings.PlaybackQualityPreferenceScopeType
+import com.streamvault.domain.settings.QualityLimitOverride
+import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -153,6 +158,48 @@ class BackupKeepExistingRestoreTest {
                     PortableChannelReference(reference, 42, "Channel 42", "https://example.com/42"), aspectRatio = "zoom")
             ),
             channelPreferencesSpecified = true
+        )
+    )
+
+    @Test
+    fun `keep existing leaves the playback quality chosen on this device`() = runBlocking {
+        preferences.setPlaybackQualityPreference(movieScope("1"), quality(720))
+
+        import(qualityFile(), BackupConflictStrategy.KEEP_EXISTING)
+
+        assertThat(preferences.getPlaybackQualityPreference(movieScope("1")).first()).isEqualTo(quality(720))
+        assertThat(preferences.getPlaybackQualityPreference(movieScope("2")).first()).isEqualTo(quality(1080))
+        Unit
+    }
+
+    @Test
+    fun `replace takes the playback quality choices of the file`() = runBlocking {
+        preferences.setPlaybackQualityPreference(movieScope("1"), quality(720))
+        preferences.setPlaybackQualityPreference(movieScope("3"), quality(720))
+
+        import(qualityFile(), BackupConflictStrategy.REPLACE_EXISTING)
+
+        assertThat(preferences.getPlaybackQualityPreference(movieScope("1")).first()).isEqualTo(quality(1080))
+        assertThat(preferences.getPlaybackQualityPreference(movieScope("3")).first()).isNull()
+        Unit
+    }
+
+    private fun movieScope(key: String) =
+        PlaybackQualityPreferenceScope(18, PlaybackQualityPreferenceScopeType.MOVIE, key)
+
+    private fun quality(height: Int) =
+        ScopedPlaybackQualityPreference(maxVideoHeight = QualityLimitOverride.Maximum(height))
+
+    private fun qualityFile() = BackupData(
+        version = 16,
+        portableProviderPreferences = PortableProviderPreferencesBackup(
+            providers = listOf(reference),
+            playbackQualityPreferences = listOf("1", "2").map { key ->
+                PortablePlaybackQualityPreferenceBackup(
+                    provider = reference, scopeType = PlaybackQualityPreferenceScopeType.MOVIE.storageValue,
+                    scopeKey = key, heightOverride = "MAXIMUM", maxVideoHeight = 1080, bitrateOverride = "INHERIT"
+                )
+            }
         )
     )
 
