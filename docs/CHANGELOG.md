@@ -224,6 +224,7 @@ All notable product changes are recorded in this document.
 - Changing channel while a cast is still starting no longer plays on the phone and the TV at once, and stopping or a failed cast brings playback back to the phone.
 - Starting a catch-up programme or another stream while casting now plays it on the TV instead of starting it on the phone as well.
 - Watch progress from the TV is now kept when you close the player or open another title while casting.
+- Tapping the Cast notification now opens a full remote control for the TV; before, that screen was missing from the app.
 
 ## [1.3.0]
 

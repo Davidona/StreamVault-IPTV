@@ -7,6 +7,9 @@
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 
+    <!-- The Cast controller is an AppCompatActivity that brings its own toolbar. -->
+    <style name="Theme.StreamVault.CastController" parent="Theme.AppCompat.NoActionBar" />
+
     <style name="Theme.StreamVault.CastChooser" parent="Theme.AppCompat.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>

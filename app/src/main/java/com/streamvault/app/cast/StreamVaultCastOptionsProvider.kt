@@ -8,14 +8,16 @@ import com.google.android.gms.cast.framework.OptionsProvider
 import com.google.android.gms.cast.framework.SessionProvider
 import com.google.android.gms.cast.framework.media.CastMediaOptions
 import com.google.android.gms.cast.framework.media.NotificationOptions
-import com.google.android.gms.cast.framework.media.widget.ExpandedControllerActivity
 
 class StreamVaultCastOptionsProvider : OptionsProvider {
     override fun getCastOptions(context: Context): CastOptions {
-        val notificationOptions = NotificationOptions.Builder().build()
+        val controller = StreamVaultExpandedControllerActivity::class.java.name
+        val notificationOptions = NotificationOptions.Builder()
+            .setTargetActivityClassName(controller)
+            .build()
         val mediaOptions = CastMediaOptions.Builder()
             .setNotificationOptions(notificationOptions)
-            .setExpandedControllerActivityClassName(ExpandedControllerActivity::class.java.name)
+            .setExpandedControllerActivityClassName(controller)
             .build()
 
         return CastOptions.Builder()
