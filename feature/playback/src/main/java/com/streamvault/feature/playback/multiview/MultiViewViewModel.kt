@@ -568,6 +568,20 @@ class MultiViewViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(pinnedAudioSlotIndex = null)
     }
 
+    /** Starts the focused tile's failed playback again. */
+    fun retryFocusedSlot() {
+        if (clearSlotFailure(_uiState.value.focusedSlotIndex)) restartPlaybackIfActive()
+    }
+
+    /** Drops a failed tile's engine and error so the next reconcile starts it afresh. */
+    private fun clearSlotFailure(index: Int): Boolean {
+        if (_uiState.value.slots.getOrNull(index)?.hasError != true) return false
+        failedTileChannels.remove(index)
+        stopSlotEngine(index)
+        updateSlot(index) { it.copy(hasError = false, errorMessage = null, playerEngine = null) }
+        return true
+    }
+
     fun replaceFocusedSlot(channel: Channel) {
         val slotIndex = _uiState.value.focusedSlotIndex
         // Read now: closing the picker right after this drops its category unlock.
@@ -575,6 +589,8 @@ class MultiViewViewModel @Inject constructor(
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             if (withoutLockedChannels(listOf(channel), unlockedIds).isEmpty()) return@launch
             multiViewManager.setChannel(slotIndex, channel)
+            // Picking the failed channel again is a retry.
+            clearSlotFailure(slotIndex)
             restartPlaybackIfActive()
         }
     }
@@ -913,16 +929,7 @@ class MultiViewViewModel @Inject constructor(
                 } else {
                     failedTileChannels.remove(index)
                 }
-                if (error != null) {
-                    updateSlot(index) { current ->
-                        current.copy(
-                            isLoading = false,
-                            hasError = true,
-                            errorMessage = error.message,
-                            playerEngine = engine
-                        )
-                    }
-                }
+                updateSlot(index) { it.withEngineError(error, engine) }
             }
         }
     }
@@ -1250,6 +1257,16 @@ class MultiViewViewModel @Inject constructor(
             MultiViewPerformanceMode.MAXIMUM -> R.string.multiview_policy_maximum
         }
     )
+}
+
+/**
+ * The tile after [engine] reported [error]. An engine reports null once it prepares again, which
+ * takes its own earlier error off the tile; a failure to start (no engine) stays.
+ */
+internal fun MultiViewSlot.withEngineError(error: PlayerError?, engine: PlayerEngine): MultiViewSlot = when {
+    error != null -> copy(isLoading = false, hasError = true, errorMessage = error.message, playerEngine = engine)
+    hasError && playerEngine === engine -> copy(hasError = false, errorMessage = null)
+    else -> this
 }
 
 /** Outcome of a parental PIN entry in the MultiView channel picker. */

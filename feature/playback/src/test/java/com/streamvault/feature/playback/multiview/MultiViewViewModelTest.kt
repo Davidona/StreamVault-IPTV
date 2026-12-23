@@ -23,6 +23,7 @@ import com.streamvault.domain.settings.PlayerPreferences
 import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.PlayerError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -251,6 +252,40 @@ class MultiViewViewModelTest {
             MultiViewSlotAdmission.Active,
             MultiViewSlotAdmission.Active
         ).inOrder()
+    }
+
+    @Test
+    fun engineError_leavesTheTileOnceTheSameEnginePreparesAgain() {
+        val engine: PlayerEngine = mock()
+        val failed = MultiViewSlot(index = 0, channel = channel(1))
+            .withEngineError(PlayerError.NetworkError("timeout"), engine)
+        assertThat(failed.hasError).isTrue()
+
+        val recovered = failed.withEngineError(null, engine)
+
+        assertThat(recovered.hasError).isFalse()
+        assertThat(recovered.errorMessage).isNull()
+        assertThat(recovered.playerEngine).isSameInstanceAs(engine)
+    }
+
+    @Test
+    fun retryFocusedSlot_startsAFailedTileAgain() {
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.MAXIMUM.name))
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        dispatcher.scheduler.runCurrent()
+        // The bare test mocks cannot start a stream, so the tile ends in the error state.
+        assertThat(viewModel.uiState.value.slots[0].hasError).isTrue()
+
+        viewModel.retryFocusedSlot()
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        dispatcher.scheduler.runCurrent()
+
+        verify(playerEngineProvider, times(2)).get()
+        clear(viewModel)
     }
 
     @Test

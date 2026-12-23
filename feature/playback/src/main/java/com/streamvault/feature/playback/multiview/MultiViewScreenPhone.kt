@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -185,7 +186,16 @@ internal fun MultiViewScreenPhone(
     val moreSlot = moreIndex?.let { uiState.slots.getOrNull(it) }
     if (moreIndex != null && moreSlot != null) {
         val isPinned = uiState.pinnedAudioSlotIndex == moreIndex
-        val actions = listOf(
+        val actions = listOfNotNull(
+            if (moreSlot.hasError) {
+                AppSheetAction(
+                    label = stringResource(R.string.player_retry),
+                    icon = Icons.Filled.Refresh,
+                    onClick = viewModel::retryFocusedSlot,
+                )
+            } else {
+                null
+            },
             AppSheetAction(
                 label = stringResource(R.string.multiview_replace_slot),
                 icon = Icons.Filled.SwapHoriz,

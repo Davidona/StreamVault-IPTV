@@ -299,6 +299,7 @@ fun MultiViewScreen(
                             showReplacementPicker = true
                         },
                         onRemoveFocusedSlot = viewModel::removeFocusedSlot,
+                        onRetryFocusedSlot = viewModel::retryFocusedSlot,
                         onClearPinnedAudio = viewModel::clearPinnedAudio,
                         onPinAudioToFocusedSlot = viewModel::pinAudioToFocusedSlot,
                         onLoadPreset = viewModel::loadPreset,

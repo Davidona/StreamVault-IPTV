@@ -36,6 +36,7 @@ internal fun EnhancedMultiViewControlHud(
     firstControlFocusRequester: FocusRequester,
     onShowReplacementPicker: () -> Unit,
     onRemoveFocusedSlot: () -> Unit,
+    onRetryFocusedSlot: () -> Unit,
     onClearPinnedAudio: () -> Unit,
     onPinAudioToFocusedSlot: () -> Unit,
     onLoadPreset: (Int) -> Unit,
@@ -138,6 +139,17 @@ internal fun EnhancedMultiViewControlHud(
                 primary = true
             ) {
                 Text(stringResource(R.string.multiview_replace_slot))
+            }
+            if (focused?.hasError == true) {
+                SplitControlButton(
+                    onClick = {
+                        // This button leaves with the error, so hand the remote's focus on first.
+                        firstControlFocusRequester.requestFocus()
+                        onRetryFocusedSlot()
+                    }
+                ) {
+                    Text(stringResource(R.string.player_retry))
+                }
             }
             SplitControlButton(
                 onClick = onRemoveFocusedSlot,
