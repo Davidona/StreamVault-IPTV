@@ -121,8 +121,7 @@ class FootballDataProviderTest {
     }
 
     @Test
-    fun `same-day event windows do not share a locally filtered response`() = runTest {
-        responses += fixture("football_data_matches.json")
+    fun `same-day event windows share one response and each keeps its own games`() = runTest {
         responses += fixture("football_data_matches.json")
         val provider = provider() as EventProvider
 
@@ -133,7 +132,7 @@ class FootballDataProviderTest {
             .containsExactly("330299")
         assertThat((evening as SportsProviderResult.Success).value.items.map(ProviderEvent::providerEventId))
             .containsExactly("330300")
-        assertThat(requests).hasSize(2)
+        assertThat(requests).hasSize(1)
     }
 
     @Test

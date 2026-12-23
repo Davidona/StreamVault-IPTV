@@ -232,15 +232,13 @@ internal class FootballDataProvider(
         val codes = eventCodes(request) ?: return invalidConfiguration()
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val fingerprint = fingerprint(credentials.secret)
-        // The provider query uses calendar dates, but the public request has exact instants.
-        // Keep the local filter's bounds in the key so same-day windows cannot share a partial result.
-        val cacheKey = cacheKey(
-            "events",
-            "${request.from}|${request.until}|${codes.joinToString(",")}",
-            fingerprint,
-        )
+        // The provider is asked for calendar dates, so whole days are kept and each request is cut to
+        // its own time window. "On now" asks for a new window every time.
+        val cacheKey = cacheKey("events", "$from|$until|${codes.joinToString(",")}", fingerprint)
         val now = clock.instant()
-        cache.get<ProviderBatch<ProviderEvent>>(cacheKey, now)?.let { return SportsProviderResult.Success(it) }
+        cache.get<ProviderBatch<FootballDataMatch>>(cacheKey, now)?.let {
+            return SportsProviderResult.Success(it.within(request.from, request.until))
+        }
 
         val url = apiUrl("/matches") {
             addQueryParameter("dateFrom", from.toString())
@@ -250,12 +248,11 @@ internal class FootballDataProvider(
         } ?: return invalidConfiguration()
         return when (val response = getObject(url, credentials)) {
             is SportsProviderResult.Failure -> response
-            is SportsProviderResult.Success -> when (val mapped = mapMatches(
-                response.value, request.from, request.until,
-            )) {
+            is SportsProviderResult.Success -> when (val mapped = mapMatchSnapshots(response.value)) {
                 is SportsProviderResult.Failure -> mapped
-                is SportsProviderResult.Success -> mapped.also {
-                    cache.put(cacheKey, fingerprint, it.value, EVENT_CACHE_TTL, now)
+                is SportsProviderResult.Success -> {
+                    cache.put(cacheKey, fingerprint, mapped.value, EVENT_CACHE_TTL, now)
+                    SportsProviderResult.Success(mapped.value.within(request.from, request.until))
                 }
             }
         }
@@ -376,22 +373,12 @@ internal class FootballDataProvider(
         return result
     }
 
-    private fun mapMatches(
-        envelope: JsonObject,
-        from: Instant,
-        until: Instant,
-    ): SportsProviderResult<ProviderBatch<ProviderEvent>> = when (val mapped = mapMatchSnapshots(envelope)) {
-        is SportsProviderResult.Failure -> mapped
-        is SportsProviderResult.Success -> {
-            val filtered = mapped.value.items.filter { match ->
-                val start = match.event.eventStart
-                start == null || !start.isBefore(from) && start.isBefore(until)
-            }
-            SportsProviderResult.Success(ProviderBatch(
-                items = filtered.map(FootballDataMatch::event),
-                rejectedItemCount = mapped.value.rejectedItemCount,
-            ))
+    private fun ProviderBatch<FootballDataMatch>.within(from: Instant, until: Instant): ProviderBatch<ProviderEvent> {
+        val filtered = items.filter { match ->
+            val start = match.event.eventStart
+            start == null || !start.isBefore(from) && start.isBefore(until)
         }
+        return ProviderBatch(filtered.map(FootballDataMatch::event), rejectedItemCount)
     }
 
     private fun mapMatchSnapshots(envelope: JsonObject): SportsProviderResult<ProviderBatch<FootballDataMatch>> {

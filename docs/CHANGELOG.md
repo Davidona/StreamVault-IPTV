@@ -457,6 +457,7 @@ All notable product changes are recorded in this document.
 - The guide no longer keeps showing a preview error after the preview has started playing again.
 - Sports scores no longer all disappear because one game has a date but no start time.
 - On very busy days BallDontLie games are shown instead of failing with a "response too large" error.
+- "On now" no longer contacts football-data.org every minute, so its request limit lasts longer.
 
 ## [1.3.0]
 
