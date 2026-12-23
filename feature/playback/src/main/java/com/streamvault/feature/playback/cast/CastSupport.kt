@@ -103,6 +103,34 @@ internal class CastBridgeReceiverWatch(private val url: String) {
 }
 
 /**
+ * Decides when a converted stream has lost its receiver, so the phone stops downloading for nobody.
+ *
+ * A receiver that plays or buffers asks for a file every few seconds, so [NO_REQUEST_LIMIT_MS] of
+ * silence means it is gone or cannot read; the limit leaves room for long stalls and full buffers.
+ * A receiver paused while still connected may rightly be silent. Without the address the stream is
+ * served on, nothing can read it: [ADDRESS_LOST_LIMIT_MS] still covers a short Wi-Fi drop.
+ * The times are on a clock that stands still while the phone sleeps.
+ */
+internal class CastReceiverReachability(startMs: Long) {
+    private var lastSeenMs = startMs
+    private var addressLostSinceMs: Long? = null
+
+    fun isGone(nowMs: Long, lastRequestMs: Long?, hasAddress: Boolean, pausedAndConnected: Boolean): Boolean {
+        lastSeenMs = maxOf(lastSeenMs, lastRequestMs ?: lastSeenMs, if (pausedAndConnected) nowMs else lastSeenMs)
+        addressLostSinceMs = if (hasAddress) null else addressLostSinceMs ?: nowMs
+        val silentMs = nowMs - lastSeenMs
+        val addressLostMs = addressLostSinceMs?.let { nowMs - it } ?: 0L
+        return silentMs >= NO_REQUEST_LIMIT_MS ||
+            (addressLostMs >= ADDRESS_LOST_LIMIT_MS && silentMs >= ADDRESS_LOST_LIMIT_MS)
+    }
+
+    companion object {
+        const val NO_REQUEST_LIMIT_MS = 3 * 60_000L
+        const val ADDRESS_LOST_LIMIT_MS = 60_000L
+    }
+}
+
+/**
  * The Default Media Receiver cannot play raw MPEG-TS, so such a request is castable only when
  * the URL rewriter turned it into an HLS URL. Returns null when the request cannot be cast.
  */

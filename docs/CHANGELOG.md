@@ -216,6 +216,7 @@ All notable product changes are recorded in this document.
 - Reordering Favorites in a combined source now shows and saves the favorites of all its providers, not only the first one.
 - On phones, movie and series pages now show "Also on" so you can open the same title from another provider in a combined source.
 - When the TV cannot play a stream your phone converted for it, the app now tells you and continues on the phone instead of leaving both silent.
+- When the TV can no longer read a stream your phone converts for it, for example after you leave home, the phone now stops downloading it after a few minutes.
 
 ## [1.3.0]
 

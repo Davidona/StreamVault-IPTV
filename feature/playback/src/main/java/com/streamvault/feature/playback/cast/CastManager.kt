@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -500,6 +501,7 @@ class CastManager @Inject constructor(
             val active = ActiveBridge(session, url, request.title)
             activeBridge = active
             active.watchJob = scope.launch {
+                launch { stopWhenReceiverGone(active) }
                 val failed = session.state.first { it is CastBridgeState.Failed }
                 if (activeBridge === active) {
                     Log.w(TAG, "Cast audio bridge stopped during the cast: $failed")
@@ -513,6 +515,28 @@ class CastManager @Inject constructor(
             if (!ready) {
                 mediaServer.unpublishBridge(session)
                 session.stop()
+            }
+        }
+    }
+
+    private suspend fun stopWhenReceiverGone(active: ActiveBridge) {
+        val reachability = CastReceiverReachability(System.nanoTime() / 1_000_000L)
+        while (true) {
+            delay(RECEIVER_CHECK_INTERVAL_MS)
+            val hasAddress = withContext(Dispatchers.IO) { mediaServer.isCurrentAddress(active.url) }
+            if (activeBridge !== active) return
+            val gone = reachability.isGone(
+                nowMs = System.nanoTime() / 1_000_000L,
+                lastRequestMs = mediaServer.lastBridgeRequestMs(active.session),
+                hasAddress = hasAddress,
+                pausedAndConnected = active.client?.isPaused == true &&
+                    _connectionState.value == CastConnectionState.CONNECTED
+            )
+            if (gone) {
+                Log.w(TAG, "The receiver no longer reads the converted stream; stopping the audio bridge")
+                stopBridge()
+                _playbackEvents.tryEmit(CastPlaybackEvent.AudioConversionStopped(active.title))
+                return
             }
         }
     }
@@ -664,6 +688,8 @@ class CastManager @Inject constructor(
 
         /** The bridge gives up on its own after 25 s; this only guards against a lost state. */
         const val BRIDGE_READY_TIMEOUT_MS = 35_000L
+
+        const val RECEIVER_CHECK_INTERVAL_MS = 15_000L
 
         /** Status updates to wait for embedded tracks before choosing among the side-loaded ones. */
         const val TRACK_SELECTION_STATUS_UPDATES = 10
