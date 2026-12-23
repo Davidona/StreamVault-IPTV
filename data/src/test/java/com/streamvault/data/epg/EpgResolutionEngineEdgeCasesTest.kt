@@ -13,6 +13,7 @@ import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.local.entity.ChannelGuideLookupEntity
 import com.streamvault.data.local.entity.EpgChannelEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
+import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
 import com.streamvault.domain.model.EpgMatchType
@@ -127,7 +128,7 @@ class EpgResolutionEngineEdgeCasesTest {
     }
 
     @Test
-    fun `manual external override is ignored while the policy only allows provider guides`() = runTest {
+    fun `manual external override stays stored while the policy only allows provider guides`() = runTest {
         whenever(providerSnapshotDao.getConfig(PROVIDER_ID)).thenReturn(config(GuideSourcePolicy.PROVIDER_ONLY))
         whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel(1, "A")))
         whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(manual(channelId = 1)))
@@ -135,7 +136,23 @@ class EpgResolutionEngineEdgeCasesTest {
         val summary = engine.resolveForProvider(PROVIDER_ID)
 
         assertThat(summary.manualMatches).isEqualTo(0)
-        assertThat(replaced().single().sourceType).isEqualTo(EpgSourceType.NONE.name)
+        assertThat(replaced().single()).isEqualTo(manual(channelId = 1))
+    }
+
+    @Test
+    fun `a pinned channel reads the provider guide while the policy excludes its pin`() = runTest {
+        whenever(providerSnapshotDao.getConfig(PROVIDER_ID)).thenReturn(config(GuideSourcePolicy.PROVIDER_ONLY))
+        whenever(channelEpgMappingDao.getForChannels(PROVIDER_ID, listOf(1L))).thenReturn(listOf(manual(channelId = 1)))
+        whenever(channelDao.getGuideLookupsByIds(listOf(1L))).thenReturn(
+            listOf(ChannelGuideLookupEntity(id = 1, streamId = 0, epgChannelId = "own.id"))
+        )
+        whenever(programDao.getForChannelsSync(PROVIDER_ID, listOf("own.id"), 0L, 10_000L)).thenReturn(
+            listOf(ProgramBrowseEntity(providerId = PROVIDER_ID, channelId = "own.id", title = "Own", startTime = 1L, endTime = 2L))
+        )
+
+        val result = engine.getResolvedProgrammes(PROVIDER_ID, listOf(1L), 0L, 10_000L)
+
+        assertThat(result.getValue("own.id").map { it.title }).containsExactly("Own")
     }
 
     // ── tie breaks ─────────────────────────────────────────────────

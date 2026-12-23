@@ -167,7 +167,10 @@ class EpgResolutionEngine @Inject constructor(
             val existing = existingMappingsByChannel[channel.id]
             // 1. Check for manual override
             val manual = manualOverrides[channel.id]
-            if (manual != null && isMappingAllowed(manual, guideSourcePolicy)) {
+            if (manual != null) {
+                // A pin the guide policy excludes stays stored as it is: reads leave it out,
+                // and it applies again when the policy allows its source.
+                if (!isMappingAllowed(manual, guideSourcePolicy)) return@map manual
                 manualMatches++
                 return@map manual.copy(
                     matchedAt = manual.matchedAt.takeIf { it > 0L } ?: now,
@@ -310,15 +313,18 @@ class EpgResolutionEngine @Inject constructor(
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
         if (guideSourcePolicy == GuideSourcePolicy.DISABLED) return@withContext emptyMap()
 
-        val mappings = if (channelIds.size <= 500) {
+        val storedMappings = if (channelIds.size <= 500) {
             channelEpgMappingDao.getForChannels(providerId, channelIds)
         } else {
             channelIds.chunked(500).flatMap { chunk ->
                 channelEpgMappingDao.getForChannels(providerId, chunk)
             }
-        }.filter { mapping -> isMappingAllowed(mapping, guideSourcePolicy) }
+        }.filter { mapping ->
+            isMappingAllowed(mapping, guideSourcePolicy) ||
+                (mapping.isManualOverride && allowsProviderNativeMappings(guideSourcePolicy))
+        }
 
-        if (mappings.isEmpty()) return@withContext emptyMap()
+        if (storedMappings.isEmpty()) return@withContext emptyMap()
 
         val channels = if (channelIds.size <= 500) {
             channelDao.getGuideLookupsByIds(channelIds)
@@ -328,6 +334,13 @@ class EpgResolutionEngine @Inject constructor(
             }
         }
         val channelById = channels.associateBy { it.id }
+        // A channel whose pin the policy excludes shows the provider's own guide meanwhile.
+        val mappings = storedMappings.mapNotNull { mapping ->
+            if (isMappingAllowed(mapping, guideSourcePolicy)) return@mapNotNull mapping
+            val epgId = channelById[mapping.providerChannelId]?.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
+                ?: return@mapNotNull null
+            mapping.copy(sourceType = EpgSourceType.PROVIDER.name, epgSourceId = null, xmltvChannelId = epgId)
+        }
 
         val result = mutableMapOf<String, List<Program>>()
 

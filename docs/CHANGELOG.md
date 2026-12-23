@@ -86,6 +86,7 @@ All notable product changes are recorded in this document.
 - Changing a portal's address now takes effect. Before, the app could keep loading channels from the old server.
 - On some Stalker portals Live TV stayed empty although the portal had channels. The channels now load.
 - On Stalker portals, channels with their own guide id could be left without a TV guide. Their guide now loads.
+- Changing the Guide source setting no longer deletes the guide matches you picked by hand. They apply again when you switch back.
 
 ## [1.3.0]
 

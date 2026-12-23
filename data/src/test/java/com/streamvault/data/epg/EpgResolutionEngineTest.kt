@@ -365,9 +365,9 @@ class EpgResolutionEngineTest {
                     sourceType = EpgSourceType.EXTERNAL.name,
                     epgSourceId = SOURCE_1,
                     xmltvChannelId = "external.one",
-                    matchType = EpgMatchType.MANUAL.name,
+                    matchType = EpgMatchType.EXACT_ID.name,
                     confidence = 1.0f,
-                    isManualOverride = true,
+                    isManualOverride = false,
                     updatedAt = 1000L
                 )
             )
