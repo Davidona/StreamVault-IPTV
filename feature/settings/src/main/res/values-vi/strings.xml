@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Không có trình chọn thư mục trên thiết bị này.</string>
     <string name="settings_backup_folder_read_failed">Không thể đọc thư mục đó.</string>
     <string name="settings_backup_no_files_in_folder">Không tìm thấy tệp sao lưu (.json) trong thư mục đó.</string>
-    <string name="settings_backup_no_local_files">Không tìm thấy bản sao lưu StreamVault cục bộ. Hãy xuất một bản trước hoặc mở tệp sao lưu bằng StreamVault.</string>
+    <string name="settings_backup_no_local_files">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
+    <string name="settings_backup_browse">Duyệt tệp</string>
     <string name="settings_backup_no_managed_files">Không tìm thấy bản sao lưu cục bộ do StreamVault tạo.</string>
     <string name="settings_backup_picker_free_failed">Không thể lưu bản sao lưu mà không có trình chọn tệp.</string>
     <string name="settings_backup_picker_free_saved">Đã lưu bản sao lưu cục bộ. Trên các TV được hỗ trợ, tệp nằm trong Downloads/StreamVault; hãy mở bằng trình quản lý tệp.</string>

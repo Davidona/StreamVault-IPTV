@@ -230,6 +230,7 @@ All notable product changes are recorded in this document.
 - Restoring a backup file during setup now works on TV boxes without a file picker: you choose from the backups StreamVault finds, or browse for one.
 - After restoring a backup, movie and episode cards show your progress right away and the Unwatched filter no longer lists titles you have watched.
 - A device whose clock is slow or fast no longer loses its own newer watch progress when it syncs through Google Drive.
+- When the TV restore list cannot show an older backup, for example after reinstalling, the app now says why and lets you browse for the file.
 
 ## [1.3.0]
 

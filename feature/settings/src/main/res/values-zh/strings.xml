@@ -770,7 +770,8 @@
     <string name="settings_backup_folder_picker_unavailable">此设备上没有可用的文件夹选择器。</string>
     <string name="settings_backup_folder_read_failed">无法读取该文件夹。</string>
     <string name="settings_backup_no_files_in_folder">该文件夹中未找到备份文件（.json）。</string>
-    <string name="settings_backup_no_local_files">未找到本地 StreamVault 备份。请先导出一个，或用 StreamVault 打开备份文件。</string>
+    <string name="settings_backup_no_local_files">此处未找到备份。重新安装前保存的备份可能不会列出。请浏览查找文件、从 Google 云端硬盘恢复，或在文件管理器中用 StreamVault 打开备份文件。</string>
+    <string name="settings_backup_browse">浏览文件</string>
     <string name="settings_backup_no_managed_files">未找到由 StreamVault 创建的本地备份。</string>
     <string name="settings_backup_picker_free_failed">没有文件选择器，无法保存备份。</string>
     <string name="settings_backup_picker_free_saved">备份已保存到本地。在支持的电视上位于 Downloads/StreamVault；请用文件管理器打开。</string>

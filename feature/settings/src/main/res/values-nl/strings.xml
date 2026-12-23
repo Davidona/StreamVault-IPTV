@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Er is geen mapkiezer beschikbaar op dit apparaat.</string>
     <string name="settings_backup_folder_read_failed">Die map kon niet worden gelezen.</string>
     <string name="settings_backup_no_files_in_folder">Geen back-upbestanden (.json) in die map gevonden.</string>
-    <string name="settings_backup_no_local_files">Geen lokale StreamVault-back-ups gevonden. Exporteer er eerst een of open een back-upbestand met StreamVault.</string>
+    <string name="settings_backup_no_local_files">Hier zijn geen back-ups gevonden. Back-ups van vóór een herinstallatie worden mogelijk niet getoond. Blader naar het bestand, herstel vanaf Google Drive of open het back-upbestand met StreamVault vanuit een bestandsbeheerder.</string>
+    <string name="settings_backup_browse">Bestanden zoeken</string>
     <string name="settings_backup_no_managed_files">Geen door StreamVault gemaakte lokale back-ups gevonden.</string>
     <string name="settings_backup_picker_free_failed">De back-up kon niet worden opgeslagen zonder bestandskiezer.</string>
     <string name="settings_backup_picker_free_saved">Back-up lokaal opgeslagen. Op ondersteunde tv\'s staat deze in Downloads/StreamVault; open hem met een bestandsbeheerder.</string>

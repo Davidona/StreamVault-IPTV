@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">このデバイスではフォルダピッカーを利用できません。</string>
     <string name="settings_backup_folder_read_failed">そのフォルダーを読み取れませんでした。</string>
     <string name="settings_backup_no_files_in_folder">そのフォルダーにバックアップファイル（.json）が見つかりませんでした。</string>
-    <string name="settings_backup_no_local_files">ローカルの StreamVault バックアップが見つかりません。先にエクスポートするか、StreamVault でバックアップファイルを開いてください。</string>
+    <string name="settings_backup_no_local_files">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
+    <string name="settings_backup_browse">ファイルを参照</string>
     <string name="settings_backup_no_managed_files">StreamVault が作成したローカルバックアップが見つかりません。</string>
     <string name="settings_backup_picker_free_failed">ファイルピッカーなしでバックアップを保存できませんでした。</string>
     <string name="settings_backup_picker_free_saved">バックアップをローカルに保存しました。対応 TV ではダウンロード/StreamVault にあり、ファイルマネージャーで開けます。</string>

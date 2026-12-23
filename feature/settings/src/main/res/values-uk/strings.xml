@@ -708,7 +708,8 @@
     <string name="settings_backup_folder_picker_unavailable">На цьому пристрої немає засобу вибору папок.</string>
     <string name="settings_backup_folder_read_failed">Не вдалося прочитати цю папку.</string>
     <string name="settings_backup_no_files_in_folder">У цій папці не знайдено файлів резервних копій (.json).</string>
-    <string name="settings_backup_no_local_files">Локальних резервних копій StreamVault не знайдено. Спершу експортуйте одну або відкрийте файл резервної копії через StreamVault.</string>
+    <string name="settings_backup_no_local_files">Тут не знайдено резервних копій. Копії, збережені до перевстановлення, можуть не відображатися. Знайдіть файл через огляд, відновіть із Google Диска або відкрийте файл копії в StreamVault з файлового менеджера.</string>
+    <string name="settings_backup_browse">Огляд файлів</string>
     <string name="settings_backup_no_managed_files">Локальних резервних копій, створених StreamVault, не знайдено.</string>
     <string name="settings_backup_picker_free_failed">Не вдалося зберегти резервну копію без засобу вибору файлів.</string>
     <string name="settings_backup_picker_free_saved">Резервну копію збережено локально. На підтримуваних ТБ вона в Downloads/StreamVault; відкрийте її менеджером файлів.</string>

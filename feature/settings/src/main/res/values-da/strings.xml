@@ -704,7 +704,8 @@
     <string name="settings_backup_folder_picker_unavailable">Der er ingen mappevælger tilgængelig på denne enhed.</string>
     <string name="settings_backup_folder_read_failed">Kunne ikke læse den mappe.</string>
     <string name="settings_backup_no_files_in_folder">Ingen sikkerhedskopifiler (.json) fundet i den mappe.</string>
-    <string name="settings_backup_no_local_files">Ingen lokale StreamVault-sikkerhedskopier fundet. Eksportér en først, eller åbn en sikkerhedskopifil med StreamVault.</string>
+    <string name="settings_backup_no_local_files">Der blev ikke fundet nogen sikkerhedskopier her. Kopier gemt før en geninstallation vises måske ikke. Find filen, gendan fra Google Drev, eller åbn sikkerhedskopien med StreamVault fra en filhåndtering.</string>
+    <string name="settings_backup_browse">Gennemse filer</string>
     <string name="settings_backup_no_managed_files">Ingen lokale sikkerhedskopier oprettet af StreamVault fundet.</string>
     <string name="settings_backup_picker_free_failed">Kunne ikke gemme sikkerhedskopien uden en filvælger.</string>
     <string name="settings_backup_picker_free_saved">Sikkerhedskopien er gemt lokalt. På understøttede TV\'er ligger den i Downloads/StreamVault; åbn den med en filhåndtering.</string>

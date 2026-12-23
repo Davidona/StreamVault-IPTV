@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Ezen az eszközön nem érhető el mappaválasztó.</string>
     <string name="settings_backup_folder_read_failed">Nem sikerült beolvasni azt a mappát.</string>
     <string name="settings_backup_no_files_in_folder">Nem találhatók biztonsági mentési fájlok (.json) abban a mappában.</string>
-    <string name="settings_backup_no_local_files">Nem találhatók helyi StreamVault biztonsági mentések. Először exportáljon egyet, vagy nyisson meg egy mentési fájlt a StreamVaulttal.</string>
+    <string name="settings_backup_no_local_files">Itt nem található biztonsági mentés. Az újratelepítés előtt készült mentések esetleg nem jelennek meg. Tallózza be a fájlt, állítsa vissza a Google Drive-ról, vagy nyissa meg a mentésfájlt a StreamVaulttal egy fájlkezelőből.</string>
+    <string name="settings_backup_browse">Fájlok tallózása</string>
     <string name="settings_backup_no_managed_files">Nem találhatók StreamVault által létrehozott helyi biztonsági mentések.</string>
     <string name="settings_backup_picker_free_failed">Fájlválasztó nélkül nem sikerült menteni a biztonsági mentést.</string>
     <string name="settings_backup_picker_free_saved">A biztonsági mentés helyben mentve. A támogatott TV-ken a Downloads/StreamVault mappában található; nyissa meg fájlkezelővel.</string>

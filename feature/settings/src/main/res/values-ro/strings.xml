@@ -706,7 +706,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nu există niciun selector de foldere disponibil pe acest dispozitiv.</string>
     <string name="settings_backup_folder_read_failed">Nu s-a putut citi acel folder.</string>
     <string name="settings_backup_no_files_in_folder">Nu s-au găsit fișiere de backup (.json) în acel folder.</string>
-    <string name="settings_backup_no_local_files">Nu s-au găsit backupuri StreamVault locale. Exportați unul mai întâi sau deschideți un fișier de backup cu StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
+    <string name="settings_backup_browse">Răsfoiți fișierele</string>
     <string name="settings_backup_no_managed_files">Nu s-au găsit backupuri locale create de StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Nu s-a putut salva backupul fără un selector de fișiere.</string>
     <string name="settings_backup_picker_free_saved">Backup salvat local. Pe televizoarele acceptate se află în Downloads/StreamVault; deschideți-l cu un manager de fișiere.</string>

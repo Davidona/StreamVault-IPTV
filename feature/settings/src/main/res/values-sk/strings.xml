@@ -788,7 +788,8 @@
     <string name="settings_backup_folder_picker_unavailable">V tomto zariadení nie je k dispozícii výber priečinka.</string>
     <string name="settings_backup_folder_read_failed">Priečinok sa nepodarilo prečítať.</string>
     <string name="settings_backup_no_files_in_folder">V tomto priečinku sa nenašli žiadne záložné súbory (.json).</string>
-    <string name="settings_backup_no_local_files">Nenašli sa žiadne lokálne zálohy StreamVault. Najprv nejakú exportujte alebo otvorte záložný súbor pomocou StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nenašli sa žiadne zálohy. Zálohy uložené pred preinštalovaním sa nemusia zobraziť. Vyhľadajte súbor, obnovte z Disku Google alebo otvorte súbor zálohy v StreamVault zo správcu súborov.</string>
+    <string name="settings_backup_browse">Prehľadávať súbory</string>
     <string name="settings_backup_no_managed_files">Nenašli sa žiadne lokálne zálohy vytvorené aplikáciou StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Zálohu sa bez výberu súboru nepodarilo uložiť.</string>
     <string name="settings_backup_picker_free_saved">Záloha bola uložená lokálne. Na podporovaných televízoroch sa nachádza v priečinku Downloads/StreamVault; otvorte ju v správcovi súborov.</string>

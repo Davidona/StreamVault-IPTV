@@ -782,7 +782,8 @@
     <string name="settings_backup_folder_picker_unavailable">Tiada pemilih folder tersedia pada peranti ini.</string>
     <string name="settings_backup_folder_read_failed">Folder itu tidak dapat dibaca.</string>
     <string name="settings_backup_no_files_in_folder">Tiada fail sandaran (.json) ditemui dalam folder itu.</string>
-    <string name="settings_backup_no_local_files">Tiada sandaran StreamVault setempat ditemui. Eksport satu dahulu atau buka fail sandaran dengan StreamVault.</string>
+    <string name="settings_backup_no_local_files">Tiada sandaran ditemui di sini. Sandaran yang disimpan sebelum pemasangan semula mungkin tidak disenaraikan. Semak imbas fail, pulihkan daripada Google Drive atau buka fail sandaran dengan StreamVault daripada pengurus fail.</string>
+    <string name="settings_backup_browse">Semak imbas fail</string>
     <string name="settings_backup_no_managed_files">Tiada sandaran setempat yang dicipta oleh StreamVault ditemui.</string>
     <string name="settings_backup_picker_free_failed">Sandaran tidak dapat disimpan tanpa pemilih fail.</string>
     <string name="settings_backup_picker_free_saved">Sandaran disimpan secara setempat. Pada TV yang disokong, ia berada dalam Downloads/StreamVault; bukanya dengan pengurus fail.</string>

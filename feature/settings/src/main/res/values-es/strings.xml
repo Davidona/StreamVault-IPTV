@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">No hay ningún selector de carpetas disponible en este dispositivo.</string>
     <string name="settings_backup_folder_read_failed">No se pudo leer esa carpeta.</string>
     <string name="settings_backup_no_files_in_folder">No se encontraron archivos de copia de seguridad (.json) en esa carpeta.</string>
-    <string name="settings_backup_no_local_files">No se encontraron copias de seguridad locales de StreamVault. Exporta una primero o abre un archivo de copia de seguridad con StreamVault.</string>
+    <string name="settings_backup_no_local_files">No se encontraron copias de seguridad aquí. Puede que las copias guardadas antes de reinstalar no aparezcan. Busca el archivo, restaura desde Google Drive o abre el archivo de copia con StreamVault desde un gestor de archivos.</string>
+    <string name="settings_backup_browse">Explorar archivos</string>
     <string name="settings_backup_no_managed_files">No se encontraron copias de seguridad locales creadas por StreamVault.</string>
     <string name="settings_backup_picker_free_failed">No se pudo guardar la copia de seguridad sin un selector de archivos.</string>
     <string name="settings_backup_picker_free_saved">Copia de seguridad guardada localmente. En TVs compatibles está en Downloads/StreamVault; ábrela con un administrador de archivos.</string>

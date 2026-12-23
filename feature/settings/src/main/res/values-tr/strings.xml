@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Bu cihazda kullanılabilir bir klasör seçici yok.</string>
     <string name="settings_backup_folder_read_failed">O klasör okunamadı.</string>
     <string name="settings_backup_no_files_in_folder">O klasörde yedek dosyası (.json) bulunamadı.</string>
-    <string name="settings_backup_no_local_files">Yerel StreamVault yedeği bulunamadı. Önce bir yedek dışa aktarın veya bir yedek dosyasını StreamVault ile açın.</string>
+    <string name="settings_backup_no_local_files">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
+    <string name="settings_backup_browse">Dosyalara göz at</string>
     <string name="settings_backup_no_managed_files">StreamVault tarafından oluşturulmuş yerel yedek bulunamadı.</string>
     <string name="settings_backup_picker_free_failed">Yedek, dosya seçici olmadan kaydedilemedi.</string>
     <string name="settings_backup_picker_free_saved">Yedek yerel olarak kaydedildi. Desteklenen TV\'lerde Downloads/StreamVault içindedir; bir dosya yöneticisiyle açın.</string>

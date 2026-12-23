@@ -782,7 +782,8 @@
     <string name="settings_backup_folder_picker_unavailable">此裝置沒有可用的資料夾選擇器。</string>
     <string name="settings_backup_folder_read_failed">無法讀取該資料夾。</string>
     <string name="settings_backup_no_files_in_folder">在該資料夾中找不到備份檔案（.json）。</string>
-    <string name="settings_backup_no_local_files">找不到本機 StreamVault 備份。請先匯出一個，或以 StreamVault 開啟備份檔案。</string>
+    <string name="settings_backup_no_local_files">這裡找不到備份。重新安裝前儲存的備份可能不會列出。請瀏覽尋找檔案、從 Google 雲端硬碟還原，或在檔案管理員中用 StreamVault 開啟備份檔。</string>
+    <string name="settings_backup_browse">瀏覽檔案</string>
     <string name="settings_backup_no_managed_files">找不到由 StreamVault 建立的本機備份。</string>
     <string name="settings_backup_picker_free_failed">沒有檔案選擇器，無法儲存備份。</string>
     <string name="settings_backup_picker_free_saved">備份已儲存到本機。在支援的電視上，檔案位於 Downloads/StreamVault；請以檔案管理員開啟。</string>

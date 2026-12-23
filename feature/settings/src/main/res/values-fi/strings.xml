@@ -700,7 +700,8 @@
     <string name="settings_backup_folder_picker_unavailable">Tällä laitteella ei ole käytettävissä kansiovalitsinta.</string>
     <string name="settings_backup_folder_read_failed">Kyseisen kansion lukeminen ei onnistunut.</string>
     <string name="settings_backup_no_files_in_folder">Kyseisestä kansiosta ei löytynyt varmuuskopiotiedostoja (.json).</string>
-    <string name="settings_backup_no_local_files">Paikallisia StreamVault-varmuuskopioita ei löytynyt. Vie ensin yksi tai avaa varmuuskopiotiedosto StreamVaultilla.</string>
+    <string name="settings_backup_no_local_files">Varmuuskopioita ei löytynyt. Ennen uudelleenasennusta tallennetut kopiot eivät välttämättä näy. Selaa tiedostoon, palauta Google Drivesta tai avaa varmuuskopiotiedosto StreamVaultilla tiedostonhallinnasta.</string>
+    <string name="settings_backup_browse">Selaa tiedostoja</string>
     <string name="settings_backup_no_managed_files">StreamVaultin luomia paikallisia varmuuskopioita ei löytynyt.</string>
     <string name="settings_backup_picker_free_failed">Varmuuskopiota ei voitu tallentaa ilman tiedostovalitsinta.</string>
     <string name="settings_backup_picker_free_saved">Varmuuskopio tallennettu paikallisesti. Tuetuissa televisioissa se on kansiossa Downloads/StreamVault; avaa se tiedostohallinnalla.</string>

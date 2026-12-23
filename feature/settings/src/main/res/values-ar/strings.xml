@@ -862,7 +862,8 @@
     <string name="settings_backup_folder_picker_unavailable">لا يتوفر منتقي مجلدات على هذا الجهاز.</string>
     <string name="settings_backup_folder_read_failed">تعذّرت قراءة ذلك المجلد.</string>
     <string name="settings_backup_no_files_in_folder">لم يتم العثور على ملفات نسخ احتياطي (.json) في ذلك المجلد.</string>
-    <string name="settings_backup_no_local_files">لم يتم العثور على نسخ احتياطية محلية لـ StreamVault. صدّر واحدة أولًا أو افتح ملف نسخة احتياطية باستخدام StreamVault.</string>
+    <string name="settings_backup_no_local_files">لم يُعثر على نسخ احتياطية هنا. قد لا تظهر النسخ المحفوظة قبل إعادة التثبيت. تصفّح للوصول إلى الملف، أو استعد من Google Drive، أو افتح ملف النسخة الاحتياطية باستخدام StreamVault من مدير الملفات.</string>
+    <string name="settings_backup_browse">تصفّح الملفات</string>
     <string name="settings_backup_no_managed_files">لم يتم العثور على نسخ احتياطية محلية أنشأها StreamVault.</string>
     <string name="settings_backup_picker_free_failed">تعذّر حفظ النسخة الاحتياطية بدون منتقي ملفات.</string>
     <string name="settings_backup_picker_free_saved">تم حفظ النسخة الاحتياطية محليًا. على أجهزة التلفاز المدعومة تكون في Downloads/StreamVault؛ افتحها بمدير ملفات.</string>

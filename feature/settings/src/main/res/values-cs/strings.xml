@@ -714,7 +714,8 @@
     <string name="settings_backup_folder_picker_unavailable">Na tomto zařízení není k dispozici žádný výběr složky.</string>
     <string name="settings_backup_folder_read_failed">Tuto složku se nepodařilo přečíst.</string>
     <string name="settings_backup_no_files_in_folder">V této složce nebyly nalezeny žádné záložní soubory (.json).</string>
-    <string name="settings_backup_no_local_files">Nebyly nalezeny žádné místní zálohy StreamVault. Nejprve nějakou exportujte nebo otevřete záložní soubor pomocí StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nebyly nalezeny žádné zálohy. Zálohy uložené před přeinstalací se nemusí zobrazit. Vyhledejte soubor, obnovte z Disku Google nebo otevřete soubor zálohy ve StreamVault ze správce souborů.</string>
+    <string name="settings_backup_browse">Procházet soubory</string>
     <string name="settings_backup_no_managed_files">Nebyly nalezeny žádné místní zálohy vytvořené aplikací StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Zálohu se nepodařilo uložit bez výběru souboru.</string>
     <string name="settings_backup_picker_free_saved">Záloha uložena místně. Na podporovaných televizorech je ve složce Downloads/StreamVault; otevřete ji pomocí správce souborů.</string>

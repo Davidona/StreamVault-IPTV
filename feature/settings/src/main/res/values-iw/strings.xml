@@ -706,7 +706,8 @@
     <string name="settings_backup_folder_picker_unavailable">אין בורר תיקיות זמין במכשיר זה.</string>
     <string name="settings_backup_folder_read_failed">לא ניתן לקרוא את התיקייה הזו.</string>
     <string name="settings_backup_no_files_in_folder">לא נמצאו קובצי גיבוי (.json) בתיקייה הזו.</string>
-    <string name="settings_backup_no_local_files">לא נמצאו גיבויים מקומיים של StreamVault. ייצא גיבוי קודם או פתח קובץ גיבוי עם StreamVault.</string>
+    <string name="settings_backup_no_local_files">לא נמצאו כאן גיבויים. ייתכן שגיבויים שנשמרו לפני התקנה מחדש לא יופיעו. אפשר לאתר את הקובץ, לשחזר מ-Google Drive או לפתוח את קובץ הגיבוי באמצעות StreamVault ממנהל קבצים.</string>
+    <string name="settings_backup_browse">עיון בקבצים</string>
     <string name="settings_backup_no_managed_files">לא נמצאו גיבויים מקומיים שנוצרו על ידי StreamVault.</string>
     <string name="settings_backup_picker_free_failed">לא ניתן לשמור את הגיבוי ללא בורר קבצים.</string>
     <string name="settings_backup_picker_free_saved">הגיבוי נשמר מקומית. בטלוויזיות נתמכות הוא נמצא ב-Downloads/StreamVault; פתח אותו עם מנהל קבצים.</string>

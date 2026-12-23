@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Ingen mappväljare är tillgänglig på den här enheten.</string>
     <string name="settings_backup_folder_read_failed">Det gick inte att läsa den mappen.</string>
     <string name="settings_backup_no_files_in_folder">Inga säkerhetskopior (.json) hittades i den mappen.</string>
-    <string name="settings_backup_no_local_files">Inga lokala StreamVault-säkerhetskopior hittades. Exportera en först eller öppna en säkerhetskopia med StreamVault.</string>
+    <string name="settings_backup_no_local_files">Inga säkerhetskopior hittades här. Kopior som sparats före en ominstallation visas kanske inte. Bläddra till filen, återställ från Google Drive eller öppna säkerhetskopian med StreamVault från en filhanterare.</string>
+    <string name="settings_backup_browse">Bläddra bland filer</string>
     <string name="settings_backup_no_managed_files">Inga lokala säkerhetskopior skapade av StreamVault hittades.</string>
     <string name="settings_backup_picker_free_failed">Det gick inte att spara säkerhetskopian utan en filväljare.</string>
     <string name="settings_backup_picker_free_saved">Säkerhetskopian sparades lokalt. På TV-apparater som stöds finns den i Downloads/StreamVault; öppna den med en filhanterare.</string>

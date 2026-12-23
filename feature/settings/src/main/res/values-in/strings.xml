@@ -697,7 +697,8 @@
     <string name="settings_backup_folder_picker_unavailable">Tidak ada pemilih folder yang tersedia di perangkat ini.</string>
     <string name="settings_backup_folder_read_failed">Tidak dapat membaca folder itu.</string>
     <string name="settings_backup_no_files_in_folder">Tidak ada file cadangan (.json) yang ditemukan di folder itu.</string>
-    <string name="settings_backup_no_local_files">Tidak ada cadangan StreamVault lokal yang ditemukan. Ekspor dulu atau buka file cadangan dengan StreamVault.</string>
+    <string name="settings_backup_no_local_files">Tidak ada cadangan di sini. Cadangan yang disimpan sebelum instal ulang mungkin tidak tercantum. Telusuri file, pulihkan dari Google Drive, atau buka file cadangan dengan StreamVault dari pengelola file.</string>
+    <string name="settings_backup_browse">Telusuri file</string>
     <string name="settings_backup_no_managed_files">Tidak ada cadangan lokal buatan StreamVault yang ditemukan.</string>
     <string name="settings_backup_picker_free_failed">Tidak dapat menyimpan cadangan tanpa pemilih file.</string>
     <string name="settings_backup_picker_free_saved">Cadangan disimpan secara lokal. Di TV yang didukung, file berada di Downloads/StreamVault; buka dengan pengelola file.</string>

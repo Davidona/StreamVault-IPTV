@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Auf diesem Gerät ist keine Ordnerauswahl verfügbar.</string>
     <string name="settings_backup_folder_read_failed">Dieser Ordner konnte nicht gelesen werden.</string>
     <string name="settings_backup_no_files_in_folder">In diesem Ordner wurden keine Backup-Dateien (.json) gefunden.</string>
-    <string name="settings_backup_no_local_files">Keine lokalen StreamVault-Backups gefunden. Exportiere zuerst eines oder öffne eine Backup-Datei mit StreamVault.</string>
+    <string name="settings_backup_no_local_files">Hier wurden keine Sicherungen gefunden. Vor einer Neuinstallation gespeicherte Sicherungen werden eventuell nicht angezeigt. Suche die Datei, stelle sie aus Google Drive wieder her oder öffne die Sicherungsdatei über einen Dateimanager mit StreamVault.</string>
+    <string name="settings_backup_browse">Dateien durchsuchen</string>
     <string name="settings_backup_no_managed_files">Keine von StreamVault erstellten lokalen Backups gefunden.</string>
     <string name="settings_backup_picker_free_failed">Das Backup konnte ohne Dateiauswahl nicht gespeichert werden.</string>
     <string name="settings_backup_picker_free_saved">Backup lokal gespeichert. Auf unterstützten TVs liegt es unter Downloads/StreamVault; öffne es mit einem Dateimanager.</string>

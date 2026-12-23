@@ -786,7 +786,8 @@
     <string name="settings_backup_folder_picker_unavailable">На овом уређају није доступан избор фасцикле.</string>
     <string name="settings_backup_folder_read_failed">Није могуће прочитати ту фасциклу.</string>
     <string name="settings_backup_no_files_in_folder">У тој фасцикли нема датотека резервне копије (.json).</string>
-    <string name="settings_backup_no_local_files">Нису пронађене локалне StreamVault резервне копије. Прво извезите једну или отворите датотеку резервне копије у StreamVault-у.</string>
+    <string name="settings_backup_no_local_files">Овде нису пронађене резервне копије. Копије сачуване пре поновне инсталације можда нису наведене. Потражите датотеку, вратите са Google диска или отворите датотеку копије помоћу StreamVault-а из менаџера датотека.</string>
+    <string name="settings_backup_browse">Прегледај датотеке</string>
     <string name="settings_backup_no_managed_files">Нема локалних резервних копија које је направио StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Није могуће сачувати резервну копију без избора датотеке.</string>
     <string name="settings_backup_picker_free_saved">Резервна копија је сачувана локално. На подржаним телевизорима налази се у Downloads/StreamVault; отворите је у менаџеру датотека.</string>

@@ -782,7 +782,8 @@
     <string name="settings_backup_folder_picker_unavailable">ไม่มีตัวเลือกโฟลเดอร์บนอุปกรณ์นี้</string>
     <string name="settings_backup_folder_read_failed">ไม่สามารถอ่านโฟลเดอร์นั้นได้</string>
     <string name="settings_backup_no_files_in_folder">ไม่พบไฟล์สำรอง (.json) ในโฟลเดอร์นั้น</string>
-    <string name="settings_backup_no_local_files">ไม่พบข้อมูลสำรอง StreamVault ในเครื่อง ส่งออกก่อนหนึ่งครั้ง หรือเปิดไฟล์สำรองด้วย StreamVault</string>
+    <string name="settings_backup_no_local_files">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
+    <string name="settings_backup_browse">เรียกดูไฟล์</string>
     <string name="settings_backup_no_managed_files">ไม่พบข้อมูลสำรองในเครื่องที่สร้างโดย StreamVault</string>
     <string name="settings_backup_picker_free_failed">ไม่สามารถบันทึกข้อมูลสำรองได้เนื่องจากไม่มีตัวเลือกไฟล์</string>
     <string name="settings_backup_picker_free_saved">บันทึกข้อมูลสำรองในเครื่องแล้ว บนทีวีที่รองรับจะอยู่ใน Downloads/StreamVault ให้เปิดด้วยแอปจัดการไฟล์</string>

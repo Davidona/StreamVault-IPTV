@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nenhum seletor de pasta está disponível neste dispositivo.</string>
     <string name="settings_backup_folder_read_failed">Não foi possível ler essa pasta.</string>
     <string name="settings_backup_no_files_in_folder">Nenhum arquivo de backup (.json) encontrado nessa pasta.</string>
-    <string name="settings_backup_no_local_files">Nenhum backup local do StreamVault encontrado. Exporte um primeiro ou abra um arquivo de backup com o StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nenhum backup encontrado aqui. Backups salvos antes de uma reinstalação podem não aparecer. Procure o arquivo, restaure do Google Drive ou abra o arquivo de backup com o StreamVault em um gerenciador de arquivos.</string>
+    <string name="settings_backup_browse">Procurar arquivos</string>
     <string name="settings_backup_no_managed_files">Nenhum backup local criado pelo StreamVault foi encontrado.</string>
     <string name="settings_backup_picker_free_failed">Não foi possível salvar o backup sem um seletor de arquivos.</string>
     <string name="settings_backup_picker_free_saved">Backup salvo localmente. Em TVs compatíveis, ele fica em Downloads/StreamVault; abra-o com um gerenciador de arquivos.</string>

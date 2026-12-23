@@ -784,7 +784,8 @@
     <string name="settings_backup_folder_picker_unavailable">На това устройство няма наличен избор на папка.</string>
     <string name="settings_backup_folder_read_failed">Папката не можа да бъде прочетена.</string>
     <string name="settings_backup_no_files_in_folder">В тази папка няма файлове за архив (.json).</string>
-    <string name="settings_backup_no_local_files">Не са намерени локални архиви на StreamVault. Първо експортирайте архив или отворете файл за архив със StreamVault.</string>
+    <string name="settings_backup_no_local_files">Тук не са намерени резервни копия. Копията, запазени преди преинсталиране, може да не се показват. Потърсете файла, възстановете от Google Drive или отворете файла с резервно копие със StreamVault от файлов мениджър.</string>
+    <string name="settings_backup_browse">Преглед на файлове</string>
     <string name="settings_backup_no_managed_files">Не са намерени локални архиви, създадени от StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Архивът не можа да бъде запазен без избор на файл.</string>
     <string name="settings_backup_picker_free_saved">Архивът е запазен локално. На поддържаните телевизори е в Downloads/StreamVault; отворете го с файлов мениджър.</string>

@@ -697,7 +697,8 @@
     <string name="settings_backup_folder_picker_unavailable">Na tym urządzeniu nie ma dostępnego selektora folderów.</string>
     <string name="settings_backup_folder_read_failed">Nie udało się odczytać tego folderu.</string>
     <string name="settings_backup_no_files_in_folder">W tym folderze nie znaleziono plików kopii zapasowej (.json).</string>
-    <string name="settings_backup_no_local_files">Nie znaleziono lokalnych kopii zapasowych StreamVault. Najpierw wyeksportuj jedną lub otwórz plik kopii zapasowej za pomocą StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nie znaleziono tu kopii zapasowych. Kopie zapisane przed ponowną instalacją mogą nie być widoczne. Wyszukaj plik, przywróć z Dysku Google lub otwórz plik kopii w StreamVault z menedżera plików.</string>
+    <string name="settings_backup_browse">Przeglądaj pliki</string>
     <string name="settings_backup_no_managed_files">Nie znaleziono lokalnych kopii zapasowych utworzonych przez StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Nie udało się zapisać kopii zapasowej bez selektora plików.</string>
     <string name="settings_backup_picker_free_saved">Kopia zapasowa zapisana lokalnie. Na obsługiwanych telewizorach znajduje się w Downloads/StreamVault; otwórz ją menedżerem plików.</string>

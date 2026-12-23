@@ -27,6 +27,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.streamvault.core.ui.components.shell.UiDestination
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.isTelevisionDevice
+import com.streamvault.core.ui.platform.launchPicker
 import java.io.File
 import com.streamvault.core.ui.theme.*
 import com.streamvault.feature.settings.R
@@ -216,6 +217,9 @@ public fun SettingsScreen(
 
     var pendingImportCandidates by remember { mutableStateOf<List<BackupDialogItem>>(emptyList()) }
 
+    // The app's own list only holds what this install can read, so it always offers the file picker too.
+    var showLocalRestore by remember { mutableStateOf(false) }
+
     fun restoreBackupFromLocalStorage() {
         val candidates = platformHost.backupFiles.listPickerFreeBackups()
             .map {
@@ -228,12 +232,8 @@ public fun SettingsScreen(
                     ),
                 )
             }
-        when {
-            candidates.isEmpty() ->
-                viewModel.showUserMessage(noLocalBackupsMessage)
-            candidates.size == 1 -> viewModel.inspectBackup(candidates.first().id)
-            else -> pendingImportCandidates = candidates
-        }
+        pendingImportCandidates = candidates
+        showLocalRestore = true
     }
 
     val exportTreeLauncher = rememberLauncherForActivityResult(
@@ -779,7 +779,7 @@ public fun SettingsScreen(
         )
     }
 
-    if (pendingImportCandidates.isNotEmpty()) {
+    if (showLocalRestore || pendingImportCandidates.isNotEmpty()) {
         BackupSelectionDialog(
             title = stringResource(R.string.settings_backup_choose_file_title),
             subtitle = stringResource(R.string.settings_restore_subtitle),
@@ -787,9 +787,25 @@ public fun SettingsScreen(
             emptyMessage = noLocalBackupsMessage,
             onSelect = { uri ->
                 pendingImportCandidates = emptyList()
+                showLocalRestore = false
                 viewModel.inspectBackup(uri)
             },
-            onDismiss = { pendingImportCandidates = emptyList() },
+            onDismiss = {
+                pendingImportCandidates = emptyList()
+                showLocalRestore = false
+            },
+            onBrowse = if (showLocalRestore) {
+                {
+                    pendingImportCandidates = emptyList()
+                    showLocalRestore = false
+                    openDocumentLauncher.launchPicker(
+                        context,
+                        arrayOf("application/json", "text/json", "application/x-json", "application/octet-stream", "*/*"),
+                    )
+                }
+            } else {
+                null
+            },
         )
     }
 

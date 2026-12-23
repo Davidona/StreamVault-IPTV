@@ -784,7 +784,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nuk ka zgjedhës dosjesh në këtë pajisje.</string>
     <string name="settings_backup_folder_read_failed">Ajo dosje nuk mund të lexohej.</string>
     <string name="settings_backup_no_files_in_folder">Nuk u gjetën skedarë kopjeje rezervë (.json) në atë dosje.</string>
-    <string name="settings_backup_no_local_files">Nuk u gjetën kopje rezervë lokale të StreamVault. Eksporto një më parë ose hap një skedar kopjeje me StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nuk u gjetën kopje rezervë këtu. Kopjet e ruajtura para riinstalimit mund të mos shfaqen. Kërkoni skedarin, riktheni nga Google Drive ose hapeni skedarin me StreamVault nga një menaxher skedarësh.</string>
+    <string name="settings_backup_browse">Shfleto skedarët</string>
     <string name="settings_backup_no_managed_files">Nuk u gjetën kopje rezervë lokale të krijuara nga StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Kopja rezervë nuk mund të ruhej pa një zgjedhës skedarësh.</string>
     <string name="settings_backup_picker_free_saved">Kopja rezervë u ruajt lokalisht. Në televizorët e mbështetur ndodhet në Downloads/StreamVault; hape me një menaxher skedarësh.</string>

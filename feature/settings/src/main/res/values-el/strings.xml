@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Δεν υπάρχει διαθέσιμος επιλογέας φακέλου σε αυτήν τη συσκευή.</string>
     <string name="settings_backup_folder_read_failed">Δεν ήταν δυνατή η ανάγνωση αυτού του φακέλου.</string>
     <string name="settings_backup_no_files_in_folder">Δεν βρέθηκαν αρχεία αντιγράφου ασφαλείας (.json) σε αυτόν τον φάκελο.</string>
-    <string name="settings_backup_no_local_files">Δεν βρέθηκαν τοπικά αντίγραφα ασφαλείας του StreamVault. Εξάγετε πρώτα ένα ή ανοίξτε ένα αρχείο αντιγράφου με το StreamVault.</string>
+    <string name="settings_backup_no_local_files">Δεν βρέθηκαν αντίγραφα ασφαλείας εδώ. Τα αντίγραφα που αποθηκεύτηκαν πριν από επανεγκατάσταση ενδέχεται να μην εμφανίζονται. Αναζητήστε το αρχείο, κάντε επαναφορά από το Google Drive ή ανοίξτε το αρχείο με το StreamVault από μια διαχείριση αρχείων.</string>
+    <string name="settings_backup_browse">Αναζήτηση αρχείων</string>
     <string name="settings_backup_no_managed_files">Δεν βρέθηκαν τοπικά αντίγραφα ασφαλείας που δημιουργήθηκαν από το StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας χωρίς επιλογέα αρχείου.</string>
     <string name="settings_backup_picker_free_saved">Το αντίγραφο ασφαλείας αποθηκεύτηκε τοπικά. Στις υποστηριζόμενες τηλεοράσεις βρίσκεται στο Downloads/StreamVault· ανοίξτε το με διαχειριστή αρχείων.</string>

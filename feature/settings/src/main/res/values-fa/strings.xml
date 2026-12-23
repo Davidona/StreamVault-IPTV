@@ -784,7 +784,8 @@
     <string name="settings_backup_folder_picker_unavailable">انتخابگر پوشه‌ای روی این دستگاه در دسترس نیست.</string>
     <string name="settings_backup_folder_read_failed">خواندن آن پوشه ممکن نشد.</string>
     <string name="settings_backup_no_files_in_folder">هیچ فایل پشتیبانی (.json) در آن پوشه یافت نشد.</string>
-    <string name="settings_backup_no_local_files">هیچ پشتیبان محلی StreamVault یافت نشد. ابتدا یکی صادر کنید یا فایل پشتیبان را با StreamVault باز کنید.</string>
+    <string name="settings_backup_no_local_files">هیچ نسخهٔ پشتیبانی اینجا پیدا نشد. ممکن است نسخه‌هایی که پیش از نصب دوباره ذخیره شده‌اند نمایش داده نشوند. فایل را مرور کنید، از Google Drive بازیابی کنید یا فایل پشتیبان را از یک مدیر فایل با StreamVault باز کنید.</string>
+    <string name="settings_backup_browse">مرور فایل‌ها</string>
     <string name="settings_backup_no_managed_files">هیچ پشتیبان محلی ساخته‌شده توسط StreamVault یافت نشد.</string>
     <string name="settings_backup_picker_free_failed">ذخیره پشتیبان بدون انتخابگر فایل ممکن نشد.</string>
     <string name="settings_backup_picker_free_saved">پشتیبان به صورت محلی ذخیره شد. در تلویزیون‌های پشتیبانی‌شده در Downloads/StreamVault قرار دارد؛ آن را با مدیر فایل باز کنید.</string>

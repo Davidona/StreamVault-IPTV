@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Aucun sélecteur de dossier n’est disponible sur cet appareil.</string>
     <string name="settings_backup_folder_read_failed">Impossible de lire ce dossier.</string>
     <string name="settings_backup_no_files_in_folder">Aucun fichier de sauvegarde (.json) trouvé dans ce dossier.</string>
-    <string name="settings_backup_no_local_files">Aucune sauvegarde StreamVault locale trouvée. Exportez-en une d’abord ou ouvrez un fichier de sauvegarde avec StreamVault.</string>
+    <string name="settings_backup_no_local_files">Aucune sauvegarde trouvée ici. Les sauvegardes créées avant une réinstallation peuvent ne pas apparaître. Parcourez les fichiers, restaurez depuis Google Drive ou ouvrez le fichier de sauvegarde avec StreamVault depuis un gestionnaire de fichiers.</string>
+    <string name="settings_backup_browse">Parcourir les fichiers</string>
     <string name="settings_backup_no_managed_files">Aucune sauvegarde locale créée par StreamVault trouvée.</string>
     <string name="settings_backup_picker_free_failed">Impossible d’enregistrer la sauvegarde sans sélecteur de fichier.</string>
     <string name="settings_backup_picker_free_saved">Sauvegarde enregistrée localement. Sur les TV compatibles, elle se trouve dans Downloads/StreamVault ; ouvrez-la avec un gestionnaire de fichiers.</string>

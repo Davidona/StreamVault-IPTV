@@ -696,7 +696,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nessun selettore di cartelle è disponibile su questo dispositivo.</string>
     <string name="settings_backup_folder_read_failed">Impossibile leggere quella cartella.</string>
     <string name="settings_backup_no_files_in_folder">Nessun file di backup (.json) trovato in quella cartella.</string>
-    <string name="settings_backup_no_local_files">Nessun backup locale di StreamVault trovato. Esportane uno prima o apri un file di backup con StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nessun backup trovato qui. I backup salvati prima di una reinstallazione potrebbero non essere elencati. Sfoglia per trovare il file, ripristina da Google Drive oppure apri il file di backup con StreamVault da un gestore file.</string>
+    <string name="settings_backup_browse">Sfoglia file</string>
     <string name="settings_backup_no_managed_files">Nessun backup locale creato da StreamVault trovato.</string>
     <string name="settings_backup_picker_free_failed">Impossibile salvare il backup senza un selettore di file.</string>
     <string name="settings_backup_picker_free_saved">Backup salvato localmente. Su TV supportate si trova in Download/StreamVault; aprilo con un gestore di file.</string>

@@ -784,7 +784,8 @@
     <string name="settings_backup_folder_picker_unavailable">Walang folder picker na available sa device na ito.</string>
     <string name="settings_backup_folder_read_failed">Hindi mabasa ang folder na iyon.</string>
     <string name="settings_backup_no_files_in_folder">Walang backup file (.json) na nakita sa folder na iyon.</string>
-    <string name="settings_backup_no_local_files">Walang nakitang lokal na backup ng StreamVault. Mag-export muna ng isa o buksan ang backup file gamit ang StreamVault.</string>
+    <string name="settings_backup_no_local_files">Walang nakitang backup dito. Maaaring hindi nakalista ang mga backup na na-save bago ang muling pag-install. I-browse ang file, i-restore mula sa Google Drive, o buksan ang backup file gamit ang StreamVault mula sa file manager.</string>
+    <string name="settings_backup_browse">I-browse ang mga file</string>
     <string name="settings_backup_no_managed_files">Walang nakitang lokal na backup na ginawa ng StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Hindi mai-save ang backup nang walang file picker.</string>
     <string name="settings_backup_picker_free_saved">Nai-save nang lokal ang backup. Sa mga sinusuportahang TV, nasa Downloads/StreamVault ito; buksan gamit ang file manager.</string>

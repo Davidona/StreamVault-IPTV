@@ -817,7 +817,8 @@
     <string name="settings_backup_folder_picker_unavailable">No folder picker is available on this device.</string>
     <string name="settings_backup_folder_read_failed">Could not read that folder.</string>
     <string name="settings_backup_no_files_in_folder">No backup files (.json) found in that folder.</string>
-    <string name="settings_backup_no_local_files">No local StreamVault backups found. Export one first or open a backup file with StreamVault.</string>
+    <string name="settings_backup_no_local_files">No backups were found here. Backups saved before a reinstall may not be listed. Browse for the file, restore from Google Drive, or open the backup file with StreamVault from a file manager.</string>
+    <string name="settings_backup_browse">Browse files</string>
     <string name="settings_backup_no_managed_files">No StreamVault-created local backups found.</string>
     <string name="settings_backup_picker_free_failed">Could not save the backup without a file picker.</string>
     <string name="settings_backup_picker_free_saved">Backup saved locally. On supported TVs it is in Downloads/StreamVault; open it with a file manager.</string>

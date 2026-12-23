@@ -708,7 +708,8 @@
     <string name="settings_backup_folder_picker_unavailable">На этом устройстве нет выбора папок.</string>
     <string name="settings_backup_folder_read_failed">Не удалось прочитать эту папку.</string>
     <string name="settings_backup_no_files_in_folder">В этой папке не найдены файлы резервных копий (.json).</string>
-    <string name="settings_backup_no_local_files">Локальные резервные копии StreamVault не найдены. Сначала экспортируйте копию или откройте файл резервной копии в StreamVault.</string>
+    <string name="settings_backup_no_local_files">Резервные копии здесь не найдены. Копии, сохранённые до переустановки, могут не отображаться. Найдите файл через обзор, восстановите из Google Drive или откройте файл копии в StreamVault из файлового менеджера.</string>
+    <string name="settings_backup_browse">Обзор файлов</string>
     <string name="settings_backup_no_managed_files">Локальные резервные копии, созданные StreamVault, не найдены.</string>
     <string name="settings_backup_picker_free_failed">Не удалось сохранить резервную копию без выбора файла.</string>
     <string name="settings_backup_picker_free_saved">Резервная копия сохранена локально. На поддерживаемых ТВ она находится в Downloads/StreamVault; откройте её файловым менеджером.</string>

@@ -784,7 +784,8 @@
     <string name="settings_backup_folder_picker_unavailable">На овој уред нема достапен избирач на папки.</string>
     <string name="settings_backup_folder_read_failed">Не можеше да се прочита таа папка.</string>
     <string name="settings_backup_no_files_in_folder">Во таа папка нема датотеки со резервни копии (.json).</string>
-    <string name="settings_backup_no_local_files">Не се најдени локални резервни копии на StreamVault. Прво извезете една или отворете датотека со резервна копија со StreamVault.</string>
+    <string name="settings_backup_no_local_files">Тука не се пронајдени резервни копии. Копиите зачувани пред повторна инсталација може да не се прикажат. Побарајте ја датотеката, вратете од Google Drive или отворете ја резервната копија со StreamVault од управник со датотеки.</string>
+    <string name="settings_backup_browse">Прелистај датотеки</string>
     <string name="settings_backup_no_managed_files">Не се најдени локални резервни копии создадени од StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Не можеше да се зачува резервната копија без избирач на датотеки.</string>
     <string name="settings_backup_picker_free_saved">Резервната копија е зачувана локално. На поддржаните телевизори се наоѓа во Downloads/StreamVault; отворете ја со датотечен менаџер.</string>
