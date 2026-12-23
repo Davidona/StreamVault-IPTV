@@ -99,11 +99,15 @@ internal sealed interface TimeshiftSnapshotEndAction {
     /** More media was captured since the snapshot was cut: continue from [capturedPositionMs] in a fresh one. */
     data class ContinueInFreshSnapshot(val capturedPositionMs: Long) : TimeshiftSnapshotEndAction
 
-    /** Nothing new was captured (or the snapshot is unknown): hand playback back to the live source. */
+    /** Little or nothing new was captured (or the snapshot is unknown): back to the live source. */
     data object ReturnToLive : TimeshiftSnapshotEndAction
 }
 
-internal const val MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS = 1_000L
+/**
+ * With less than this waiting at a snapshot's end, playback goes back to live. A short fresh
+ * snapshot would end as soon as it had played, and the player would be prepared again and again.
+ */
+internal const val MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS = 30_000L
 
 /** [overshootMs] is how far past the snapshot end a fast-forward aimed. */
 internal fun resolveTimeshiftSnapshotEnd(

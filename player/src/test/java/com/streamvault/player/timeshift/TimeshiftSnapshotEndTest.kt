@@ -42,6 +42,14 @@ class TimeshiftSnapshotEndTest {
     }
 
     @Test
+    fun `a little new media returns to live instead of one short snapshot after another`() {
+        val paused = snapshot(durationMs = 60_000L, capturedEndMs = 60_000L)
+
+        assertThat(resolveTimeshiftSnapshotEnd(paused, capturedTotalMs = 70_000L))
+            .isEqualTo(TimeshiftSnapshotEndAction.ReturnToLive)
+    }
+
+    @Test
     fun `fast forward past the end lands that far into the newer media`() {
         val action = resolveTimeshiftSnapshotEnd(
             snapshot(durationMs = 60_000L, capturedEndMs = 60_000L),
