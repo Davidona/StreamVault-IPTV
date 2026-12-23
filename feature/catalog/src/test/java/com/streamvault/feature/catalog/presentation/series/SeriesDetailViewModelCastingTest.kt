@@ -107,6 +107,25 @@ class SeriesDetailViewModelCastingTest {
     }
 
     @Test
+    fun `castEpisode starts a finished episode from the beginning`() = runBlocking {
+        val finished = episode(id = 22L, episodeNumber = 2).let {
+            it.copy(durationSeconds = 100, watchProgress = 99_000L)
+        }
+        val castPort = FakeCatalogCastPort(CatalogCastStartResult.RouteSelectionRequired)
+        val viewModel = createViewModel(series = series(episodes = listOf(finished)), castPort = castPort)
+
+        try {
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.castEvents.first() }
+            viewModel.castEpisode(finished)
+
+            assertThat(withTimeout(5_000L) { event.await() }).isEqualTo(CatalogUiEvent.OpenCastRouteChooser)
+            assertThat(castPort.lastRequest?.startPositionMs).isEqualTo(0L)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `castEpisode emits unavailable message from coordinator result`() = runBlocking {
         val castPort = FakeCatalogCastPort(CatalogCastStartResult.Unavailable)
         val viewModel = createViewModel(castPort = castPort)

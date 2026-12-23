@@ -759,7 +759,12 @@ class SeriesDetailViewModel @Inject constructor(
                     title = "${series.name} - S${episode.seasonNumber}E${episode.episodeNumber}",
                     subtitle = episode.title.takeIf { it.isNotBlank() },
                     artworkUrl = episode.coverUrl ?: series.posterUrl ?: series.backdropUrl,
-                    startPositionMs = episode.watchProgress,
+                    // A finished episode starts over: its saved position is in the credits.
+                    startPositionMs = if (isEpisodeComplete(episode, episodeHistory[episode.id])) {
+                        0L
+                    } else {
+                        episode.watchProgress
+                    },
                     progressItem = PlaybackHistory(
                         contentId = episode.id,
                         contentType = ContentType.SERIES_EPISODE,
