@@ -10,6 +10,48 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Test CI helper scripts
+        shell: bash
+        run: |
+          for test_script in tools/tests/*-test.sh; do
+            bash "$test_script"
+          done
+
+      - name: Run unit tests
+        run: ./gradlew --console=plain testDebugUnitTest :domain:test :core:navigation:test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-test-reports
+          path: |
+            **/build/reports/tests/
+
   build-beta:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
@@ -114,7 +156,7 @@ jobs:
             dist/StreamVault-beta.apk
 
   publish-beta:
-    needs: build-beta
+    needs: [test, build-beta]
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
 
