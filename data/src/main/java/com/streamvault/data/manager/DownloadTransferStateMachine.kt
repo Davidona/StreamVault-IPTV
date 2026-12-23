@@ -112,6 +112,30 @@ internal enum class DownloadFailureKind {
     PERMANENT
 }
 
+/** A successful reply whose content is not a video; it can pass, so it is retried like a network failure. */
+internal class DownloadRejectedReplyException(reason: String) : IOException(reason)
+
+internal const val DOWNLOAD_SNIFF_BYTES = 512
+
+/**
+ * Whether a successful reply can be a video, judged mostly by its first bytes: some servers label real
+ * video `text/plain`, `text/html` or `application/octet-stream`. Video containers carry binary bytes, so
+ * only an empty reply, or plain text that is declared as text or looks like markup or a playlist, is refused.
+ */
+internal fun isVideoReply(contentType: String?, head: ByteArray): Boolean {
+    if (head.isEmpty()) return false
+    val isText = head.all { byte ->
+        val value = byte.toInt() and 0xff
+        value >= 0x20 || value == '\t'.code || value == '\n'.code || value == '\r'.code ||
+            value == 0x0C || value == 0x1B
+    }
+    if (!isText) return true
+    val type = contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+    if (type.startsWith("text/") || listOf("json", "xml", "mpegurl").any { it in type }) return false
+    val start = head.decodeToString().removePrefix("\uFEFF").trimStart()
+    return listOf("<", "{", "[", "#EXTM3U").none { start.startsWith(it) }
+}
+
 internal class HttpDownloadException(val code: Int) : Exception("HTTP $code")
 
 /**

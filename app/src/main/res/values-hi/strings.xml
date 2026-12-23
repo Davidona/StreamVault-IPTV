@@ -294,6 +294,7 @@
     <string name="download_service_preparing">डाउनलोड सेवा तैयार की जा रही है</string>
     <string name="download_service_starting">डाउनलोड सेवा शुरू हो रही है</string>
     <string name="download_failed_generic">डाउनलोड विफल रहा</string>
+    <string name="download_failure_not_video">सर्वर ने वीडियो के बजाय त्रुटि पेज या खाली जवाब भेजा</string>
     <string name="download_notification_progress_total">डाउनलोड हो रहा है: %1$s / %2$s</string>
     <string name="download_notification_progress_written">डाउनलोड हो रहा है: %1$s लिखा गया</string>
     <string name="download_notification_in_progress_named">डाउनलोड जारी है: %1$s</string>

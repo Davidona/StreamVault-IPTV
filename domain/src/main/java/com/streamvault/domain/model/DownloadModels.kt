@@ -27,6 +27,11 @@ enum class DownloadSourceType {
     TORRENT_MAGNET
 }
 
+/** Stored in [DownloadItem.failureReason] when the app words the reason itself, in the user's language. */
+object DownloadFailureReasonCodes {
+    const val NOT_A_VIDEO = "streamvault:download_reply_not_a_video"
+}
+
 /**
  * Represents a single download item with its current state and metadata.
  */

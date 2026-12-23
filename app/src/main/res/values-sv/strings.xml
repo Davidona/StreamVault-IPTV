@@ -242,6 +242,7 @@
     <string name="download_service_preparing">Förbereder nedladdningstjänsten</string>
     <string name="download_service_starting">Startar nedladdningstjänsten</string>
     <string name="download_failed_generic">Nedladdningen misslyckades</string>
+    <string name="download_failure_not_video">servern skickade en felsida eller ett tomt svar i stället för videon</string>
     <string name="download_notification_progress_total">Laddar ned: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Laddar ned: %1$s skrivet</string>
     <string name="download_notification_in_progress_named">Nedladdning pågår: %1$s</string>

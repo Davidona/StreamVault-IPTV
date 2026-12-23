@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Se pregătește serviciul de descărcare</string>
     <string name="download_service_starting">Se pornește serviciul de descărcare</string>
     <string name="download_failed_generic">Descărcarea a eșuat</string>
+    <string name="download_failure_not_video">serverul a trimis o pagină de eroare sau un răspuns gol în loc de videoclip</string>
     <string name="download_notification_progress_total">Se descarcă: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Se descarcă: %1$s scriși</string>
     <string name="download_notification_in_progress_named">Descărcare în curs: %1$s</string>

@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Valmistellaan latauspalvelua</string>
     <string name="download_service_starting">Käynnistetään latauspalvelua</string>
     <string name="download_failed_generic">Lataus epäonnistui</string>
+    <string name="download_failure_not_video">palvelin lähetti videon sijaan virhesivun tai tyhjän vastauksen</string>
     <string name="download_notification_progress_total">Ladataan: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Ladataan: %1$s kirjoitettu</string>
     <string name="download_notification_in_progress_named">Lataus käynnissä: %1$s</string>

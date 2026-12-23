@@ -8,6 +8,7 @@ import com.streamvault.data.local.entity.DownloadEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.domain.model.DownloadContentType
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.DownloadStatus
 import java.io.File
@@ -107,5 +108,53 @@ class DownloadPartialFileTest {
         assertThat(row.status).isEqualTo(DownloadStatus.PAUSED)
         assertThat(row.bytesWritten).isEqualTo(64L)
         assertThat(partial.length()).isEqualTo(64L)
+    }
+
+    @Test
+    fun `an error page answered to a resume keeps the partial file`() = runBlocking {
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody("<html>Max connections</html>"))
+        val partial = File(downloadDir, "Movie.mp4").apply { writeBytes(ByteArray(64)) }
+        database.downloadDao().insert(
+            DownloadEntity(
+                id = "movie",
+                providerId = 1L,
+                contentType = DownloadContentType.MOVIE,
+                contentId = 1L,
+                contentName = "Movie",
+                streamUrl = server.url("/movie.mp4").toString(),
+                sourceType = DownloadSourceType.DIRECT_URL.name,
+                outputUri = "file://${partial.absolutePath}",
+                outputDisplayPath = partial.absolutePath,
+                bytesWritten = 64L,
+                totalBytes = 128L,
+                supportsResume = true
+            )
+        )
+
+        manager.recoverInterruptedDownloads()
+
+        val row = withTimeout(5_000) {
+            database.downloadDao().getById("movie").filterNotNull().first { it.retryCount == 1 }
+        }
+        assertThat(row.status).isEqualTo(DownloadStatus.PAUSED)
+        assertThat(row.failureReason).isEqualTo(DownloadFailureReasonCodes.NOT_A_VIDEO)
+        assertThat(row.bytesWritten).isEqualTo(64L)
+        assertThat(partial.length()).isEqualTo(64L)
+    }
+
+    @Test
+    fun `only empty replies and readable text are refused as video`() {
+        val mp4 = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray()
+        for (type in listOf(null, "video/mp4", "application/octet-stream", "text/plain", "text/html")) {
+            assertThat(isVideoReply(type, mp4)).isTrue()
+        }
+        assertThat(isVideoReply(null, "movie bytes".toByteArray())).isTrue()
+        assertThat(isVideoReply("video/mp4", ByteArray(0))).isFalse()
+        assertThat(isVideoReply("text/plain", "Account expired".toByteArray())).isFalse()
+        assertThat(isVideoReply("application/json", "Account expired".toByteArray())).isFalse()
+        for (body in listOf("<!DOCTYPE html>", " {\"error\":1}", "#EXTM3U\n#EXTINF:1,", "\uFEFF<?xml ?>")) {
+            assertThat(isVideoReply("application/octet-stream", body.toByteArray())).isFalse()
+            assertThat(isVideoReply("video/mp4", body.toByteArray())).isFalse()
+        }
     }
 }

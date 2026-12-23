@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Preparando el servicio de descargas</string>
     <string name="download_service_starting">Iniciando el servicio de descargas</string>
     <string name="download_failed_generic">Error en la descarga</string>
+    <string name="download_failure_not_video">el servidor envió una página de error o una respuesta vacía en lugar del vídeo</string>
     <string name="download_notification_progress_total">Descargando: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Descargando: %1$s escritos</string>
     <string name="download_notification_in_progress_named">Descarga en curso: %1$s</string>

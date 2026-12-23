@@ -294,6 +294,7 @@
     <string name="download_service_preparing">İndirme hizmeti hazırlanıyor</string>
     <string name="download_service_starting">İndirme hizmeti başlatılıyor</string>
     <string name="download_failed_generic">İndirme başarısız oldu</string>
+    <string name="download_failure_not_video">sunucu video yerine bir hata sayfası veya boş bir yanıt gönderdi</string>
     <string name="download_notification_progress_total">İndiriliyor: %1$s / %2$s</string>
     <string name="download_notification_progress_written">İndiriliyor: %1$s yazıldı</string>
     <string name="download_notification_in_progress_named">İndirme devam ediyor: %1$s</string>

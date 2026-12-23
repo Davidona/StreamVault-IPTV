@@ -95,6 +95,7 @@ All notable product changes are recorded in this document.
 - Incognito mode now also stops what you watch from being sent to Trakt.
 - Clear Watch History no longer resets channel aspect ratios and audio delays, your default category or your recent searches.
 - Restoring an older backup with Replace no longer removes the favorites, history and settings it has just restored.
+- A download answered with a server error page or an empty reply now fails instead of showing as complete, and an already downloaded part is kept.
 
 ## [1.3.0]
 

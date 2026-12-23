@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Đang chuẩn bị dịch vụ tải xuống</string>
     <string name="download_service_starting">Đang khởi động dịch vụ tải xuống</string>
     <string name="download_failed_generic">Tải xuống thất bại</string>
+    <string name="download_failure_not_video">máy chủ đã gửi trang lỗi hoặc phản hồi trống thay vì video</string>
     <string name="download_notification_progress_total">Đang tải xuống: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Đang tải xuống: đã ghi %1$s</string>
     <string name="download_notification_in_progress_named">Đang tải xuống: %1$s</string>

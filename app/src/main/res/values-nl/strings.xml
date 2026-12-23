@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Downloadservice wordt voorbereid</string>
     <string name="download_service_starting">Downloadservice wordt gestart</string>
     <string name="download_failed_generic">Download mislukt</string>
+    <string name="download_failure_not_video">de server stuurde een foutpagina of een leeg antwoord in plaats van de video</string>
     <string name="download_notification_progress_total">Downloaden: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Downloaden: %1$s weggeschreven</string>
     <string name="download_notification_in_progress_named">Download bezig: %1$s</string>

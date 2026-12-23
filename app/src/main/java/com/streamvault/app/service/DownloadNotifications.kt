@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.streamvault.app.R
 import com.streamvault.domain.model.DownloadItem
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadStatus
 
 internal const val DOWNLOAD_NOTIFICATION_CHANNEL_ID = "streamvault_downloads"
@@ -36,7 +37,11 @@ internal fun buildDownloadNotification(
             when (downloadItem.status) {
                 DownloadStatus.COMPLETED -> context.getString(R.string.download_completed)
                 DownloadStatus.FAILED -> {
-                    val reason = downloadItem.failureReason
+                    val reason = when (val stored = downloadItem.failureReason) {
+                        DownloadFailureReasonCodes.NOT_A_VIDEO ->
+                            context.getString(R.string.download_failure_not_video)
+                        else -> stored
+                    }
                     if (reason.isNullOrBlank()) {
                         context.getString(R.string.download_failed_generic)
                     } else {

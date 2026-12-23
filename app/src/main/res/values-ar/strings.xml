@@ -243,6 +243,7 @@
     <string name="download_service_preparing">جارٍ تجهيز خدمة التنزيل</string>
     <string name="download_service_starting">جارٍ بدء خدمة التنزيل</string>
     <string name="download_failed_generic">فشل التنزيل</string>
+    <string name="download_failure_not_video">أرسل الخادم صفحة خطأ أو ردًا فارغًا بدلًا من الفيديو</string>
     <string name="download_notification_progress_total">جارٍ التنزيل: %1$s / %2$s</string>
     <string name="download_notification_progress_written">جارٍ التنزيل: تمت كتابة %1$s</string>
     <string name="download_notification_in_progress_named">التنزيل قيد التقدم: %1$s</string>

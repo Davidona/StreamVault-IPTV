@@ -241,6 +241,7 @@
     <string name="download_service_preparing">다운로드 서비스를 준비하는 중</string>
     <string name="download_service_starting">다운로드 서비스를 시작하는 중</string>
     <string name="download_failed_generic">다운로드 실패</string>
+    <string name="download_failure_not_video">서버가 동영상 대신 오류 페이지나 빈 응답을 보냈습니다</string>
     <string name="download_notification_progress_total">다운로드 중: %1$s / %2$s</string>
     <string name="download_notification_progress_written">다운로드 중: %1$s 기록됨</string>
     <string name="download_notification_in_progress_named">다운로드 진행 중: %1$s</string>

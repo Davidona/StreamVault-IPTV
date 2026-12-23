@@ -294,6 +294,7 @@
     <string name="download_service_preparing">Припрема се услуга преузимања</string>
     <string name="download_service_starting">Покреће се услуга преузимања</string>
     <string name="download_failed_generic">Преузимање није успело</string>
+    <string name="download_failure_not_video">сервер је уместо видеа послао страницу са грешком или празан одговор</string>
     <string name="download_notification_progress_total">Преузимање: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Преузимање: уписано %1$s</string>
     <string name="download_notification_in_progress_named">Преузимање је у току: %1$s</string>

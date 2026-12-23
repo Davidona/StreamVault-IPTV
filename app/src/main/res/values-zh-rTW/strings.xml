@@ -263,6 +263,7 @@
     <string name="download_service_preparing">正在準備下載服務</string>
     <string name="download_service_starting">正在啟動下載服務</string>
     <string name="download_failed_generic">下載失敗</string>
+    <string name="download_failure_not_video">伺服器傳回的是錯誤頁面或空白回應，而不是影片</string>
     <string name="download_notification_progress_total">正在下載：%1$s / %2$s</string>
     <string name="download_notification_progress_written">正在下載：已寫入 %1$s</string>
     <string name="download_notification_in_progress_named">下載進行中：%1$s</string>

@@ -20,6 +20,7 @@ import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadRequest
 import com.streamvault.domain.model.DownloadStatus
@@ -546,6 +547,14 @@ class DownloadManagerImpl @Inject constructor(
             activeCalls[initial.id] = call
             call.useCancellableResponse { response ->
                 val body = response.body ?: error("Empty response body")
+                // Checked before anything is deleted: an error page must not cost a good partial file. A 206
+                // that continues one starts mid-file, so there is nothing to recognise there.
+                val continuesPartial = resumeFrom > 0L && response.code == HttpURLConnection.HTTP_PARTIAL
+                if (response.isSuccessful && !continuesPartial &&
+                    !isVideoReply(response.header("Content-Type"), response.peekBody(DOWNLOAD_SNIFF_BYTES.toLong()).bytes())
+                ) {
+                    throw DownloadRejectedReplyException(DownloadFailureReasonCodes.NOT_A_VIDEO)
+                }
                 val resumeDecision = resolveResumeResponse(
                     resumeFrom = resumeFrom,
                     responseCode = response.code,

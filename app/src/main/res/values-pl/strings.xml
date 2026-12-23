@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Przygotowywanie usługi pobierania</string>
     <string name="download_service_starting">Uruchamianie usługi pobierania</string>
     <string name="download_failed_generic">Pobieranie nie powiodło się</string>
+    <string name="download_failure_not_video">serwer zamiast wideo wysłał stronę błędu lub pustą odpowiedź</string>
     <string name="download_notification_progress_total">Pobieranie: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Pobieranie: zapisano %1$s</string>
     <string name="download_notification_in_progress_named">Trwa pobieranie: %1$s</string>

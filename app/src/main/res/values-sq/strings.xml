@@ -294,6 +294,7 @@
     <string name="download_service_preparing">Po përgatitet shërbimi i shkarkimit</string>
     <string name="download_service_starting">Po niset shërbimi i shkarkimit</string>
     <string name="download_failed_generic">Shkarkimi dështoi</string>
+    <string name="download_failure_not_video">serveri dërgoi një faqe gabimi ose një përgjigje bosh në vend të videos</string>
     <string name="download_notification_progress_total">Po shkarkohet: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Po shkarkohet: u shkruan %1$s</string>
     <string name="download_notification_in_progress_named">Shkarkimi është në vazhdim: %1$s</string>

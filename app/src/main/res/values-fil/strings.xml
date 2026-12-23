@@ -294,6 +294,7 @@
     <string name="download_service_preparing">Inihahanda ang serbisyo ng pag-download</string>
     <string name="download_service_starting">Sinisimulan ang serbisyo ng pag-download</string>
     <string name="download_failed_generic">Nabigo ang pag-download</string>
+    <string name="download_failure_not_video">nagpadala ang server ng pahina ng error o walang lamang tugon sa halip na video</string>
     <string name="download_notification_progress_total">Nagda-download: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Nagda-download: %1$s ang naisulat</string>
     <string name="download_notification_in_progress_named">Isinasagawa ang pag-download: %1$s</string>

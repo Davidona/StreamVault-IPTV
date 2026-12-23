@@ -241,6 +241,7 @@
     <string name="download_service_preparing">Forbereder downloadtjenesten</string>
     <string name="download_service_starting">Starter downloadtjenesten</string>
     <string name="download_failed_generic">Download mislykkedes</string>
+    <string name="download_failure_not_video">serveren sendte en fejlside eller et tomt svar i stedet for videoen</string>
     <string name="download_notification_progress_total">Downloader: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Downloader: %1$s skrevet</string>
     <string name="download_notification_in_progress_named">Download i gang: %1$s</string>

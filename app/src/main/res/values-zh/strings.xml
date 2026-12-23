@@ -241,6 +241,7 @@
     <string name="download_service_preparing">正在准备下载服务</string>
     <string name="download_service_starting">正在启动下载服务</string>
     <string name="download_failed_generic">下载失败</string>
+    <string name="download_failure_not_video">服务器返回的是错误页面或空响应，而不是视频</string>
     <string name="download_notification_progress_total">正在下载：%1$s / %2$s</string>
     <string name="download_notification_progress_written">正在下载：已写入 %1$s</string>
     <string name="download_notification_in_progress_named">下载进行中：%1$s</string>
