@@ -1265,4 +1265,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (mọi phiên bản)</string>
     <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
     <string name="settings_live_timeshift_dash_note">Với kênh DASH, tua lại trực tiếp tải luồng thêm một lần nữa. Việc này tốn thêm dữ liệu và một kết nối nữa tới nhà cung cấp.</string>
+    <string name="settings_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
 </resources>

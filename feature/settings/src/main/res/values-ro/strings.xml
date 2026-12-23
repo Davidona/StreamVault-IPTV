@@ -1271,4 +1271,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (toate versiunile)</string>
     <string name="settings_quality_saved_limit_unknown">Elementul nu mai este în listă</string>
     <string name="settings_live_timeshift_dash_note">Pe canalele DASH, derularea în direct descarcă fluxul a doua oară. Folosește date în plus și încă o conexiune la furnizor.</string>
+    <string name="settings_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
 </resources>

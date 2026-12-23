@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Removido da lista. Não foi possível acessar o arquivo, então ele pode continuar na unidade.</string>
     <string name="downloads_free_space">Livre: %1$s</string>
     <string name="plugins_field_required">O campo %1$s é obrigatório</string>
+    <string name="downloads_pin_title">Insira o PIN</string>
+    <string name="downloads_pin_cancel">Cancelar</string>
+    <string name="downloads_pin_incorrect">PIN incorreto</string>
+    <string name="downloads_pin_not_set">Nenhum PIN de controle dos pais foi definido. Crie um em Configurações &gt; Privacidade para abrir o conteúdo protegido.</string>
+    <string name="downloads_pin_locked_out">Muitos PINs incorretos. Tente novamente em %1$d min.</string>
 </resources>

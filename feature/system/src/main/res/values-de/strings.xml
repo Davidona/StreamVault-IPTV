@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Aus der Liste entfernt. Die Datei war nicht erreichbar und ist möglicherweise noch auf dem Datenträger.</string>
     <string name="downloads_free_space">Frei: %1$s</string>
     <string name="plugins_field_required">%1$s ist erforderlich</string>
+    <string name="downloads_pin_title">PIN eingeben</string>
+    <string name="downloads_pin_cancel">Abbrechen</string>
+    <string name="downloads_pin_incorrect">Falsche PIN</string>
+    <string name="downloads_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
+    <string name="downloads_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
 </resources>

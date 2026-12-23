@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s(모든 버전)</string>
     <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
     <string name="settings_live_timeshift_dash_note">DASH 채널에서는 실시간 되감기를 위해 스트림을 한 번 더 다운로드합니다. 데이터가 추가로 사용되고 제공업체 연결이 하나 더 필요합니다.</string>
+    <string name="settings_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
 </resources>

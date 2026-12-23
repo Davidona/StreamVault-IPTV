@@ -17,5 +17,9 @@ data class DownloadsUiState(
     val userMessage: String? = null,
     val deleteConfirmItem: DownloadItem? = null,
     /** Finished downloads whose file cannot be found right now. */
-    val missingFileIds: Set<String> = emptySet()
+    val missingFileIds: Set<String> = emptySet(),
+    /** The protected download waiting for the parental PIN. */
+    val pinItem: DownloadItem? = null,
+    val pinError: String? = null,
+    val playbackToStart: com.streamvault.core.navigation.PlayerNavigationRequest? = null
 )

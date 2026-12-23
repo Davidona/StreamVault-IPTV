@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">सूची से हटा दिया गया। फ़ाइल तक नहीं पहुँचा जा सका, इसलिए वह अब भी ड्राइव पर हो सकती है।</string>
     <string name="downloads_free_space">खाली: %1$s</string>
     <string name="plugins_field_required">%1$s आवश्यक है</string>
+    <string name="downloads_pin_title">PIN दर्ज करें</string>
+    <string name="downloads_pin_cancel">रद्द करें</string>
+    <string name="downloads_pin_incorrect">गलत PIN</string>
+    <string name="downloads_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
+    <string name="downloads_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
 </resources>

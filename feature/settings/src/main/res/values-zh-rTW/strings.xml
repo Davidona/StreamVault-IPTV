@@ -1263,4 +1263,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
     <string name="settings_quality_saved_limit_unknown">該項目已不在清單中</string>
     <string name="settings_live_timeshift_dash_note">在 DASH 頻道上，直播倒轉會再下載一次串流，因此會使用額外流量，並多占用一個供應商連線。</string>
+    <string name="settings_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
 </resources>

@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Borttagen från listan. Filen kunde inte nås, så den kan finnas kvar på enheten.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
     <string name="plugins_field_required">%1$s måste anges</string>
+    <string name="downloads_pin_title">Ange PIN-kod</string>
+    <string name="downloads_pin_cancel">Avbryt</string>
+    <string name="downloads_pin_incorrect">Felaktig PIN-kod</string>
+    <string name="downloads_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
+    <string name="downloads_pin_locked_out">För många felaktiga PIN-koder. Försök igen om %1$d min.</string>
 </resources>

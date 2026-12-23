@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">リストから削除しました。ファイルにアクセスできなかったため、ドライブに残っている可能性があります。</string>
     <string name="downloads_free_space">空き: %1$s</string>
     <string name="plugins_field_required">%1$s は必須です</string>
+    <string name="downloads_pin_title">PIN を入力</string>
+    <string name="downloads_pin_cancel">キャンセル</string>
+    <string name="downloads_pin_incorrect">PINが違います</string>
+    <string name="downloads_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
+    <string name="downloads_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
 </resources>

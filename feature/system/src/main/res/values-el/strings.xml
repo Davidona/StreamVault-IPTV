@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Καταργήθηκε από τη λίστα. Δεν ήταν δυνατή η πρόσβαση στο αρχείο, επομένως ίσως βρίσκεται ακόμη στη μονάδα.</string>
     <string name="downloads_free_space">Ελεύθερα: %1$s</string>
     <string name="plugins_field_required">Το πεδίο %1$s είναι υποχρεωτικό</string>
+    <string name="downloads_pin_title">Εισαγάγετε PIN</string>
+    <string name="downloads_pin_cancel">Ακύρωση</string>
+    <string name="downloads_pin_incorrect">Λάθος PIN</string>
+    <string name="downloads_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
+    <string name="downloads_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
 </resources>

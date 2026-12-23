@@ -1268,4 +1268,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (kaikki versiot)</string>
     <string name="settings_quality_saved_limit_unknown">Kohde ei ole enää listalla</string>
     <string name="settings_live_timeshift_dash_note">DASH-kanavilla suoran lähetyksen kelaus lataa lähetyksen toiseen kertaan. Se kuluttaa lisää dataa ja yhden yhteyden palveluntarjoajaan.</string>
+    <string name="settings_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
 </resources>

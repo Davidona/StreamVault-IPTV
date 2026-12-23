@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle Versionen)</string>
     <string name="settings_quality_saved_limit_unknown">Eintrag nicht mehr in der Liste</string>
     <string name="settings_live_timeshift_dash_note">Bei DASH-Sendern lädt das Live-Zurückspulen den Stream ein zweites Mal herunter. Das verbraucht zusätzliche Daten und eine weitere Verbindung zum Anbieter.</string>
+    <string name="settings_pin_not_set">Es ist keine Jugendschutz-PIN festgelegt. Erstellen Sie eine unter Einstellungen &gt; Privatsphäre, um geschützte Inhalte zu öffnen.</string>
 </resources>

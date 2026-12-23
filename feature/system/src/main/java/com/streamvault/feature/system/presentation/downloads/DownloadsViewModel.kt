@@ -17,6 +17,9 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.TorrentCacheClearResult
 import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.manager.TorrentCacheManager
+import com.streamvault.domain.usecase.LocalMediaParentalAccess
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
 import com.streamvault.feature.system.api.SystemDownloadServiceStarter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,6 +27,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancel
@@ -38,7 +42,8 @@ class DownloadsViewModel @Inject constructor(
     private val downloadManager: DownloadManager,
     private val torrentCacheManager: TorrentCacheManager,
     @param:ApplicationContext private val application: Context,
-    private val downloadServiceStarter: SystemDownloadServiceStarter
+    private val downloadServiceStarter: SystemDownloadServiceStarter,
+    private val parentalAccess: LocalMediaParentalAccess
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DownloadsUiState())
@@ -46,7 +51,9 @@ class DownloadsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            downloadManager.observeAllDownloads().collect { downloads ->
+            combine(downloadManager.observeAllDownloads(), parentalAccess.level) { downloads, level ->
+                parentalAccess.listableDownloads(downloads, level)
+            }.collect { downloads ->
                 _uiState.update {
                     it.copy(downloads = downloads, isLoading = false)
                 }
@@ -73,18 +80,6 @@ class DownloadsViewModel @Inject constructor(
         return missing
     }
 
-    /** Plays [item]'s file, after checking that it is still (or again) there. */
-    fun open(item: DownloadItem, onPlay: (PlayerNavigationRequest) -> Unit) {
-        viewModelScope.launch {
-            if (item.id in findMissingFiles()) {
-                val message = application.getString(R.string.downloads_file_missing)
-                _uiState.update { it.copy(userMessage = message) }
-            } else {
-                playbackRequest(item)?.let(onPlay)
-            }
-        }
-    }
-
     /**
      * Returns the request that plays [item]'s file in the app's player, or null if it has no file.
      */
@@ -105,6 +100,49 @@ class DownloadsViewModel @Inject constructor(
             seasonNumber = item.seasonNumber,
             episodeNumber = item.episodeNumber
         )
+    }
+
+    /** Plays [item] if its file is (still or again) there, asking for the parental PIN first when it is protected. */
+    fun open(item: DownloadItem) {
+        viewModelScope.launch {
+            if (item.id in findMissingFiles()) {
+                val message = application.getString(R.string.downloads_file_missing)
+                _uiState.update { it.copy(userMessage = message) }
+            } else if (parentalAccess.requiresPin(item)) {
+                _uiState.update { it.copy(pinItem = item, pinError = null) }
+            } else {
+                _uiState.update { it.copy(playbackToStart = playbackRequest(item)) }
+            }
+        }
+    }
+
+    fun submitPin(pin: String) {
+        val item = _uiState.value.pinItem ?: return
+        viewModelScope.launch {
+            if (parentalAccess.verifyPin(pin)) {
+                _uiState.update {
+                    it.copy(pinItem = null, pinError = null, playbackToStart = playbackRequest(item))
+                }
+            } else {
+                val message = when (
+                    val rejection = parentalPinRejection(parentalAccess.hasPin(), parentalAccess.pinLockoutRemainingMs())
+                ) {
+                    ParentalPinRejection.NotSet -> application.getString(R.string.downloads_pin_not_set)
+                    is ParentalPinRejection.LockedOut ->
+                        application.getString(R.string.downloads_pin_locked_out, rejection.remainingMinutes)
+                    ParentalPinRejection.Incorrect -> application.getString(R.string.downloads_pin_incorrect)
+                }
+                _uiState.update { it.copy(pinError = message) }
+            }
+        }
+    }
+
+    fun dismissPin() {
+        _uiState.update { it.copy(pinItem = null, pinError = null) }
+    }
+
+    fun playbackStarted() {
+        _uiState.update { it.copy(playbackToStart = null) }
     }
 
     /**

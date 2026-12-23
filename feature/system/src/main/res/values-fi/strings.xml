@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Poistettu luettelosta. Tiedostoon ei saatu yhteyttä, joten se voi olla yhä asemalla.</string>
     <string name="downloads_free_space">Vapaana: %1$s</string>
     <string name="plugins_field_required">%1$s on pakollinen</string>
+    <string name="downloads_pin_title">Anna PIN-koodi</string>
+    <string name="downloads_pin_cancel">Peruuta</string>
+    <string name="downloads_pin_incorrect">Väärä PIN-koodi</string>
+    <string name="downloads_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
+    <string name="downloads_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
 </resources>

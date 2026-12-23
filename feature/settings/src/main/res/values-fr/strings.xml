@@ -1268,4 +1268,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (toutes les versions)</string>
     <string name="settings_quality_saved_limit_unknown">Élément absent de la liste</string>
     <string name="settings_live_timeshift_dash_note">Sur les chaînes DASH, le retour arrière en direct télécharge le flux une seconde fois. Cela consomme des données en plus et une connexion supplémentaire chez le fournisseur.</string>
+    <string name="settings_pin_not_set">Aucun code PIN parental n\'est défini. Créez-en un dans Paramètres &gt; Confidentialité pour ouvrir le contenu protégé.</string>
 </resources>

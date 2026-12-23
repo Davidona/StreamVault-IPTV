@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.streamvault.core.ui.components.dialogs.PinDialog
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -113,12 +114,29 @@ fun DownloadsScreen(
         onShown = viewModel::clearUserMessage
     )
 
+    LaunchedEffect(uiState.playbackToStart) {
+        uiState.playbackToStart?.let { request ->
+            viewModel.playbackStarted()
+            onPlay(request)
+        }
+    }
+
+    if (uiState.pinItem != null) {
+        PinDialog(
+            title = stringResource(R.string.downloads_pin_title),
+            cancelLabel = stringResource(R.string.downloads_pin_cancel),
+            onDismissRequest = viewModel::dismissPin,
+            onPinEntered = viewModel::submitPin,
+            error = uiState.pinError
+        )
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         DownloadsContent(
             uiState = uiState,
             scaffold = scaffold,
             onChangeFolder = { folderPicker.launchPicker(pickerContext, null) },
-            onOpen = { download -> viewModel.open(download, onPlay) },
+            onOpen = viewModel::open,
             onResume = viewModel::resumeDownload,
             onDelete = viewModel::showDeleteConfirm,
             onConfirmDelete = viewModel::confirmDelete,

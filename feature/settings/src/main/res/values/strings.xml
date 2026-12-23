@@ -1343,4 +1343,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (all versions)</string>
     <string name="settings_quality_saved_limit_unknown">Item no longer in the list</string>
     <string name="settings_live_timeshift_dash_note">On DASH channels, live rewind downloads the stream a second time. It uses extra data and one more provider connection.</string>
+    <string name="settings_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
 </resources>

@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Removed from the list. The file could not be reached, so it may still be on the drive.</string>
     <string name="downloads_free_space">Free: %1$s</string>
     <string name="plugins_field_required">%1$s is required</string>
+    <string name="downloads_pin_title">Enter PIN</string>
+    <string name="downloads_pin_cancel">Cancel</string>
+    <string name="downloads_pin_incorrect">Incorrect PIN</string>
+    <string name="downloads_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
+    <string name="downloads_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
 </resources>

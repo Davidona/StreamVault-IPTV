@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Rimosso dall\'elenco. Il file non era raggiungibile, quindi potrebbe essere ancora sull\'unità.</string>
     <string name="downloads_free_space">Libero: %1$s</string>
     <string name="plugins_field_required">Il campo %1$s è obbligatorio</string>
+    <string name="downloads_pin_title">Inserisci il PIN</string>
+    <string name="downloads_pin_cancel">Annulla</string>
+    <string name="downloads_pin_incorrect">PIN errato</string>
+    <string name="downloads_pin_not_set">Nessun PIN parentale impostato. Creane uno in Impostazioni &gt; Privacy per aprire i contenuti protetti.</string>
+    <string name="downloads_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
 </resources>

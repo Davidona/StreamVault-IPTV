@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Премахнато от списъка. Файлът не беше достъпен, затова може още да е на устройството за съхранение.</string>
     <string name="downloads_free_space">Свободни: %1$s</string>
     <string name="plugins_field_required">Полето „%1$s“ е задължително</string>
+    <string name="downloads_pin_title">Въведете PIN</string>
+    <string name="downloads_pin_cancel">Отказ</string>
+    <string name="downloads_pin_incorrect">Неправилен PIN</string>
+    <string name="downloads_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
+    <string name="downloads_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
 </resources>

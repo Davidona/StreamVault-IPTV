@@ -1271,4 +1271,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (כל הגרסאות)</string>
     <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
     <string name="settings_live_timeshift_dash_note">בערוצי DASH, ההרצה לאחור בשידור חי מורידה את השידור פעם נוספת. זה צורך נתונים נוספים וחיבור נוסף לספק.</string>
+    <string name="settings_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
 </resources>

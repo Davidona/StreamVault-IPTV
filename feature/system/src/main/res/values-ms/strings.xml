@@ -103,4 +103,9 @@
     <string name="downloads_delete_file_unreachable">Dialih keluar daripada senarai. Fail tidak dapat dicapai, jadi ia mungkin masih ada pada pemacu.</string>
     <string name="downloads_free_space">Kosong: %1$s</string>
     <string name="plugins_field_required">%1$s diperlukan</string>
+    <string name="downloads_pin_title">Masukkan PIN</string>
+    <string name="downloads_pin_cancel">Batal</string>
+    <string name="downloads_pin_incorrect">PIN salah</string>
+    <string name="downloads_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
+    <string name="downloads_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
 </resources>

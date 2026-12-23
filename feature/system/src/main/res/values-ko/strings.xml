@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">목록에서 삭제했습니다. 파일에 접근할 수 없어 드라이브에 남아 있을 수 있습니다.</string>
     <string name="downloads_free_space">여유 공간: %1$s</string>
     <string name="plugins_field_required">%1$s 항목은 필수입니다</string>
+    <string name="downloads_pin_title">PIN 입력</string>
+    <string name="downloads_pin_cancel">취소</string>
+    <string name="downloads_pin_incorrect">PIN이 올바르지 않습니다</string>
+    <string name="downloads_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
+    <string name="downloads_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
 </resources>

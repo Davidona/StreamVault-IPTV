@@ -39,6 +39,14 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doAnswer
+import com.streamvault.domain.settings.SettingsPreferences
+import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.manager.ParentalPinVerifier
+import com.streamvault.domain.manager.ParentalControlSessionState
+import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.usecase.LocalMediaParentalAccess
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -56,6 +64,44 @@ class DownloadsViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private var level = 0
+    private val movies = mock<MovieRepository>()
+    private val preferences = mock<SettingsPreferences> {
+        on { parentalControlLevel } doAnswer { flowOf(level) }
+        on { hasParentalPin } doReturn flowOf(true)
+    }
+    private val pinVerifier = mock<ParentalPinVerifier> {
+        onBlocking { verifyParentalPin("1234") } doReturn true
+    }
+    private val parentalAccess by lazy {
+        LocalMediaParentalAccess(
+            preferences = preferences,
+            pinVerifier = pinVerifier,
+            parentalControlManager = ParentalControlManager(mock { on { readSessionState() } doReturn ParentalControlSessionState() }),
+            movieRepository = movies,
+            seriesRepository = mock(),
+            channelRepository = mock(),
+            categoryRepository = mock { on { getCategories(any()) } doReturn flowOf(emptyList()) }
+        )
+    }
+
+    @Test
+    fun protectedDownloadPlaysOnlyAfterThePin() = runTest {
+        level = 1
+        val item = downloadFixture("download-7").copy(outputUri = "file:///movie.mp4", contentName = "XXX night")
+        val viewModel = createViewModel(RecordingDownloadManager())
+
+        viewModel.open(item)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.pinItem).isEqualTo(item)
+        assertThat(viewModel.uiState.value.playbackToStart).isNull()
+
+        viewModel.submitPin("1234")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.pinItem).isNull()
+        assertThat(viewModel.uiState.value.playbackToStart).isNotNull()
     }
 
     @Test
@@ -173,12 +219,11 @@ class DownloadsViewModelTest {
     fun aMissingFileIsReportedInsteadOfPlayed() = runTest {
         val manager = RecordingDownloadManager().apply { missingIds = setOf("gone") }
         val viewModel = createViewModel(manager)
-        val played = mutableListOf<String>()
 
-        viewModel.open(downloadFixture("gone").copy(outputUri = "content://downloads/gone")) { played += it.streamUrl }
+        viewModel.open(downloadFixture("gone").copy(outputUri = "content://downloads/gone"))
         advanceUntilIdle()
 
-        assertThat(played).isEmpty()
+        assertThat(viewModel.uiState.value.playbackToStart).isNull()
         assertThat(viewModel.uiState.value.missingFileIds).containsExactly("gone")
         assertThat(viewModel.uiState.value.userMessage).isEqualTo("File missing")
     }
@@ -270,7 +315,8 @@ class DownloadsViewModelTest {
                 override suspend fun clearCache() = TorrentCacheClearResult.CLEARED
             },
             application = application,
-            downloadServiceStarter = serviceStarter
+            downloadServiceStarter = serviceStarter,
+            parentalAccess = parentalAccess
         )
     }
 

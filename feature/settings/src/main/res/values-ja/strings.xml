@@ -1266,4 +1266,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s(すべてのバージョン)</string>
     <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
     <string name="settings_live_timeshift_dash_note">DASHチャンネルでは、ライブ巻き戻しのためにストリームをもう一度ダウンロードします。追加の通信量と、プロバイダーへの接続がもう1つ必要です。</string>
+    <string name="settings_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
 </resources>

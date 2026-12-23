@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">U hoq nga lista. Skedari nuk mund të arrihej, prandaj mund të jetë ende në disk.</string>
     <string name="downloads_free_space">Lirë: %1$s</string>
     <string name="plugins_field_required">Fusha %1$s është e detyrueshme</string>
+    <string name="downloads_pin_title">Vendos PIN</string>
+    <string name="downloads_pin_cancel">Anulo</string>
+    <string name="downloads_pin_incorrect">PIN i pasaktë</string>
+    <string name="downloads_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
+    <string name="downloads_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
 </resources>

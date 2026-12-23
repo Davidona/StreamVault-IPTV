@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Eltávolítva a listáról. A fájl nem volt elérhető, ezért lehet, hogy még a meghajtón van.</string>
     <string name="downloads_free_space">Szabad: %1$s</string>
     <string name="plugins_field_required">A(z) %1$s megadása kötelező</string>
+    <string name="downloads_pin_title">PIN megadása</string>
+    <string name="downloads_pin_cancel">Mégse</string>
+    <string name="downloads_pin_incorrect">Hibás PIN</string>
+    <string name="downloads_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
+    <string name="downloads_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
 </resources>

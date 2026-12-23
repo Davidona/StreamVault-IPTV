@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Odstránené zo zoznamu. K súboru sa nedalo dostať, takže na úložisku možno stále je.</string>
     <string name="downloads_free_space">Voľné: %1$s</string>
     <string name="plugins_field_required">Pole %1$s je povinné</string>
+    <string name="downloads_pin_title">Zadajte PIN</string>
+    <string name="downloads_pin_cancel">Zrušiť</string>
+    <string name="downloads_pin_incorrect">Nesprávny PIN</string>
+    <string name="downloads_pin_not_set">Rodičovský PIN nie je nastavený. Vytvorte ho v časti Nastavenia &gt; Súkromie, aby ste mohli otvoriť chránený obsah.</string>
+    <string name="downloads_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
 </resources>

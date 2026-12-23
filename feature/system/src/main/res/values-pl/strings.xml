@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Usunięto z listy. Plik był niedostępny, więc może nadal być na dysku.</string>
     <string name="downloads_free_space">Wolne: %1$s</string>
     <string name="plugins_field_required">Pole %1$s jest wymagane</string>
+    <string name="downloads_pin_title">Wprowadź PIN</string>
+    <string name="downloads_pin_cancel">Anuluj</string>
+    <string name="downloads_pin_incorrect">Nieprawidłowy PIN</string>
+    <string name="downloads_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
+    <string name="downloads_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
 </resources>

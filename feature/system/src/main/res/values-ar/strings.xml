@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">أُزيل من القائمة. تعذّر الوصول إلى الملف، لذا قد يظل موجودًا على وحدة التخزين.</string>
     <string name="downloads_free_space">المتاح: %1$s</string>
     <string name="plugins_field_required">الحقل %1$s مطلوب</string>
+    <string name="downloads_pin_title">أدخل رمز PIN</string>
+    <string name="downloads_pin_cancel">إلغاء</string>
+    <string name="downloads_pin_incorrect">رمز PIN غير صحيح</string>
+    <string name="downloads_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
+    <string name="downloads_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
 </resources>

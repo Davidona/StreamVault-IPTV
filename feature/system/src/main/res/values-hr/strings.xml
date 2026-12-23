@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Uklonjeno s popisa. Datoteci se nije moglo pristupiti pa je možda još na pogonu.</string>
     <string name="downloads_free_space">Slobodno: %1$s</string>
     <string name="plugins_field_required">Polje %1$s je obavezno</string>
+    <string name="downloads_pin_title">Unesite PIN</string>
+    <string name="downloads_pin_cancel">Odustani</string>
+    <string name="downloads_pin_incorrect">Netočan PIN</string>
+    <string name="downloads_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
+    <string name="downloads_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
 </resources>

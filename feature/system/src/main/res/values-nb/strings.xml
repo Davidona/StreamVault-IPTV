@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den kan fortsatt ligge på stasjonen.</string>
     <string name="downloads_free_space">Ledig: %1$s</string>
     <string name="plugins_field_required">%1$s må fylles ut</string>
+    <string name="downloads_pin_title">Skriv inn PIN</string>
+    <string name="downloads_pin_cancel">Avbryt</string>
+    <string name="downloads_pin_incorrect">Feil PIN-kode</string>
+    <string name="downloads_pin_not_set">Ingen foreldre-PIN er angitt. Opprett en under Innstillinger &gt; Personvern for å åpne beskyttet innhold.</string>
+    <string name="downloads_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
 </resources>

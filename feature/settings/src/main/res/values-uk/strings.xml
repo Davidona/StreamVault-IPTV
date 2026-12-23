@@ -1274,4 +1274,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (усі версії)</string>
     <string name="settings_quality_saved_limit_unknown">Елемента більше немає в списку</string>
     <string name="settings_live_timeshift_dash_note">На каналах DASH перемотування прямого ефіру завантажує потік удруге. Це витрачає додатковий трафік і ще одне підключення до провайдера.</string>
+    <string name="settings_pin_not_set">Батьківський PIN-код не задано. Створіть його в Налаштування &gt; Конфіденційність, щоб відкрити захищений вміст.</string>
 </resources>

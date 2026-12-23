@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Отстрането од списокот. Датотеката не беше достапна, па можеби сè уште е на уредот.</string>
     <string name="downloads_free_space">Слободно: %1$s</string>
     <string name="plugins_field_required">Полето %1$s е задолжително</string>
+    <string name="downloads_pin_title">Внесете PIN</string>
+    <string name="downloads_pin_cancel">Откажи</string>
+    <string name="downloads_pin_incorrect">Неточен PIN</string>
+    <string name="downloads_pin_not_set">Не е поставен родителски PIN. Креирајте го во Поставки &gt; Приватност за да ја отворите заштитената содржина.</string>
+    <string name="downloads_pin_locked_out">Премногу погрешни PIN-кодови. Обидете се повторно за %1$d мин.</string>
 </resources>

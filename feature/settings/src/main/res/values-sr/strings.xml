@@ -1269,4 +1269,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (све верзије)</string>
     <string name="settings_quality_saved_limit_unknown">Ставка више није на листи</string>
     <string name="settings_live_timeshift_dash_note">На DASH каналима премотавање уживо преузима стрим још једном. Троши додатне податке и још једну везу са провајдером.</string>
+    <string name="settings_pin_not_set">Родитељски PIN није подешен. Направите га у Подешавања &gt; Приватност да бисте отворили заштићени садржај.</string>
 </resources>

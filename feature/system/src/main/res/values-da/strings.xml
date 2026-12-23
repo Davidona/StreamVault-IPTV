@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den ligger måske stadig på drevet.</string>
     <string name="downloads_free_space">Ledigt: %1$s</string>
     <string name="plugins_field_required">%1$s skal udfyldes</string>
+    <string name="downloads_pin_title">Indtast PIN-kode</string>
+    <string name="downloads_pin_cancel">Annuller</string>
+    <string name="downloads_pin_incorrect">Forkert pinkode</string>
+    <string name="downloads_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
+    <string name="downloads_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
 </resources>

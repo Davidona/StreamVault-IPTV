@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">Đã xóa khỏi danh sách. Không truy cập được tệp nên tệp có thể vẫn còn trên ổ.</string>
     <string name="downloads_free_space">Trống: %1$s</string>
     <string name="plugins_field_required">%1$s là bắt buộc</string>
+    <string name="downloads_pin_title">Nhập mã PIN</string>
+    <string name="downloads_pin_cancel">Hủy</string>
+    <string name="downloads_pin_incorrect">PIN không đúng</string>
+    <string name="downloads_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
+    <string name="downloads_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
 </resources>

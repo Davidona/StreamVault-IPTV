@@ -102,4 +102,9 @@
     <string name="downloads_delete_file_unreachable">از فهرست حذف شد. دسترسی به فایل ممکن نبود، بنابراین شاید هنوز روی حافظه باشد.</string>
     <string name="downloads_free_space">فضای خالی: %1$s</string>
     <string name="plugins_field_required">%1$s الزامی است</string>
+    <string name="downloads_pin_title">ورود PIN</string>
+    <string name="downloads_pin_cancel">انصراف</string>
+    <string name="downloads_pin_incorrect">PIN نادرست</string>
+    <string name="downloads_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
+    <string name="downloads_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
 </resources>

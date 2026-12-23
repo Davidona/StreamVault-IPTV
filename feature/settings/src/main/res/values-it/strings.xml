@@ -1264,4 +1264,5 @@
     <string name="settings_quality_saved_limit_all_versions">%1$s (tutte le versioni)</string>
     <string name="settings_quality_saved_limit_unknown">Elemento non più presente nell\'elenco</string>
     <string name="settings_live_timeshift_dash_note">Nei canali DASH, il riavvolgimento in diretta scarica il flusso una seconda volta. Consuma più dati e una connessione in più presso il fornitore.</string>
+    <string name="settings_pin_not_set">Nessun PIN parentale impostato. Creane uno in Impostazioni &gt; Privacy per aprire i contenuti protetti.</string>
 </resources>
