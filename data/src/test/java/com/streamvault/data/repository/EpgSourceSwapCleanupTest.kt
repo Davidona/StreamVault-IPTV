@@ -39,6 +39,8 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.SQLiteMode
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
 import com.streamvault.data.epg.storedPin
 import com.streamvault.data.epg.withDormantPin
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
@@ -163,6 +165,23 @@ class EpgSourceSwapCleanupTest {
         val rows = db.channelEpgMappingDao().getForProvider(1)
         assertThat(rows.map { it.providerChannelId }).containsExactly(2L)
         assertThat(rows.single().storedPin()).isNull()
+    }
+
+    @Test
+    fun `picking a guide channel with nothing stored fetches its programmes despite the rate limit`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val source = insertSource(url = "content://epg/pick.xml")
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 1, epgSourceId = source.id))
+        db.epgSourceDao().updateRefreshSuccess(source.id, System.currentTimeMillis())
+        db.epgChannelDao().insertAll(listOf(EpgChannelEntity(epgSourceId = source.id, xmltvChannelId = "a", displayName = "a")))
+        stubFeed(source.url, listOf("a"))
+        val job = Job()
+        repository.pinFetchScope = CoroutineScope(job)
+
+        repository.applyManualOverride(1, channelId = 7, epgSourceId = source.id, xmltvChannelId = "a")
+        job.children.forEach { it.join() }
+
+        assertThat(db.epgProgrammeDao().countBySource(source.id)).isEqualTo(1)
     }
 
     @Test
