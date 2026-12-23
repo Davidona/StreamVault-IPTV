@@ -3,12 +3,30 @@ package com.streamvault.app.plugins
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.StreamVaultPluginManifest
 import java.net.URI
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal suspend fun <T> withPluginPlaybackDeadline(
     timeoutMillis: Long,
     block: suspend () -> T
 ): T? = withTimeoutOrNull(timeoutMillis) { block() }
+
+/**
+ * Runs [block], which reports what it takes hold of. A caller cancelled before the result reaches it
+ * can never release that, so it is released here.
+ */
+internal suspend fun <T> releasingIfCancelled(
+    release: (String) -> Unit,
+    block: suspend (onHeld: (String) -> Unit) -> T
+): T {
+    var held: String? = null
+    return try {
+        block { held = it }
+    } catch (cancelled: CancellationException) {
+        held?.let(release)
+        throw cancelled
+    }
+}
 
 internal sealed interface PlaybackAnswer<out P, out R> {
     data class Handled<P, R>(val plugin: P, val response: R) : PlaybackAnswer<P, R>

@@ -526,11 +526,14 @@ class StreamVaultPluginManager @Inject constructor(
 
     /** For the player: what this returns stays alive until [stopPreparedPlayback] releases it. */
     suspend fun preparePlayerStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
-        preparePlayback(streamInfo, TorrentHold.PLAYER)
+        releasingIfCancelled({ TorrentPlaybackService.stopPlayback(it) }) { onTorrentHeld ->
+            preparePlayback(streamInfo, TorrentHold.PLAYER, onTorrentHeld)
+        }
 
     private suspend fun preparePlayback(
         streamInfo: StreamInfo,
-        torrentHold: TorrentHold
+        torrentHold: TorrentHold,
+        onTorrentHeld: (String) -> Unit = {}
     ): Result<StreamInfo> = withContext(Dispatchers.IO) {
         val url = streamInfo.url
         if (url.isBlank()) return@withContext Result.success(streamInfo)
@@ -549,6 +552,7 @@ class StreamVaultPluginManager @Inject constructor(
                     throw error
                 }
                 preparedTorrentOutputs += prepared.outputUrl
+                onTorrentHeld(prepared.outputUrl)
                 val extension = File(prepared.displayName).extension
                     .takeIf(String::isNotBlank)
                     ?.lowercase()

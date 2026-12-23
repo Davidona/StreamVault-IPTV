@@ -233,9 +233,8 @@ internal class TorrentEngine(
         TorrentStorageLocations.withCacheLock {
             var expired = 0
             sessions.entries.toList().forEach { (token, session) ->
-                val allowedIdleMillis =
-                    if (session.failure == null) SESSION_IDLE_TIMEOUT_MILLIS else FAILED_SESSION_TIMEOUT_MILLIS
-                if (nowElapsedRealtime - session.lastTouchedElapsedRealtime >= allowedIdleMillis &&
+                val idleMillis = nowElapsedRealtime - session.lastTouchedElapsedRealtime
+                if (session.holds.isExpired(session.failure != null, idleMillis) &&
                     sessions.remove(token, session)
                 ) {
                     stopSession(session)
@@ -679,8 +678,6 @@ internal class TorrentEngine(
         private const val METADATA_TIMEOUT_SECONDS = 180L
         private const val STREAM_READY_TIMEOUT_SECONDS = 180L
         private const val PIECE_TIMEOUT_SECONDS = 90L
-        private const val SESSION_IDLE_TIMEOUT_MILLIS = 30L * 60L * 1_000L
-        private const val FAILED_SESSION_TIMEOUT_MILLIS = 60L * 1_000L
         private const val CHUNK_BYTES = 256 * 1024
         private const val IO_BUFFER_BYTES = 64 * 1024
         private const val BYTES_PER_MIB = 1024L * 1024L

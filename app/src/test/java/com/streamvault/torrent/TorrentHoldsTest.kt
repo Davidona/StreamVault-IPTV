@@ -30,4 +30,23 @@ class TorrentHoldsTest {
 
         assertTrue(holds.isHeld)
     }
+
+    @Test
+    fun `a file a paused player holds outlives the idle timeout`() {
+        val holds = TorrentHolds()
+        holds.acquire(TorrentHold.PLAYER)
+
+        assertFalse(holds.isExpired(failed = false, idleMillis = 60L * 60L * 1_000L))
+        assertTrue(holds.isExpired(failed = false, idleMillis = 12L * 60L * 60L * 1_000L))
+        holds.release(TorrentHold.PLAYER)
+        assertTrue(holds.isExpired(failed = false, idleMillis = 30L * 60L * 1_000L))
+    }
+
+    @Test
+    fun `a failed file ends soon even while held`() {
+        val holds = TorrentHolds()
+        holds.acquire(TorrentHold.PLAYER)
+
+        assertTrue(holds.isExpired(failed = true, idleMillis = 60L * 1_000L))
+    }
 }
