@@ -393,6 +393,62 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `replace restore of a version 13 file only queues scopes the file lists`() = runBlocking {
+        val context: Context = mock()
+        val resolver: ContentResolver = mock()
+        val ledgerDao: BackupRestoreLedgerDao = mock()
+        val providerDao: ProviderDao = mock()
+        val provider = BackupProviderReference(
+            serverUrl = "https://example.com/",
+            username = "user",
+            providerType = ProviderType.XTREAM_CODES
+        )
+        val otherProvider = provider.copy(username = "other")
+        val backup = BackupData(
+            version = 13,
+            portableProviderPreferences = com.streamvault.domain.manager.PortableProviderPreferencesBackup(
+                providers = listOf(provider, otherProvider)
+            ),
+            portableFavorites = listOf(
+                PortableFavoriteBackup(
+                    PortableContentReference(provider, ContentType.LIVE, remoteContentId = "42", name = "News")
+                )
+            )
+        )
+        whenever(context.contentResolver).thenReturn(resolver)
+        whenever(resolver.openInputStream(anyOrNull())).thenAnswer {
+            ByteArrayInputStream(Gson().toJson(backup).toByteArray())
+        }
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+
+        val result = backupManagerForValidation(
+            context = context,
+            providerDao = providerDao,
+            restoreLedgerDao = ledgerDao
+        ).importConfig(
+            "content://v13-replace",
+            BackupImportPlan(
+                importPreferences = false,
+                importProviders = false,
+                importSavedLibrary = true,
+                importPlaybackHistory = true,
+                importMultiViewPresets = true,
+                importRecordingSchedules = false,
+                conflictStrategy = BackupConflictStrategy.REPLACE_EXISTING
+            )
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(ledgerDao).insertLedger(
+            any(),
+            argThat { items ->
+                val markers = items.filter { it.section == "REPLACE_SCOPE" }
+                markers.size == 1 && markers.single().stableReferenceKey.endsWith("|scope:FAVORITES:LIVE")
+            }
+        )
+    }
+
+    @Test
     fun `v14 import with Providers unticked never writes provider rows`() = runBlocking {
         val context: Context = mock()
         val resolver: ContentResolver = mock()

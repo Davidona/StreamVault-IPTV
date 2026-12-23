@@ -3577,6 +3577,38 @@ class BackupManagerImpl @Inject constructor(
         val contentType: ContentType? = null
     )
 
+    /** Whether the pre-version-14 file really lists something for this Replace scope. */
+    private fun hasQueuedItems(marker: ReplaceScopePayload, contentPayloads: List<Pair<String, Any>>): Boolean {
+        // Track preferences only ever exist as a portable list, so an empty one is still a list.
+        if (marker.targetSection == RESTORE_SECTION_VOD_TRACK_PREFERENCES) return true
+        val providerKey = marker.provider?.stableIdentityKey()
+        return contentPayloads.any { (section, item) ->
+            val (provider, type) = when (item) {
+                is PortableFavoriteBackup -> item.content.provider to item.content.contentType
+                is PortableCustomGroupBackup -> item.provider to item.contentType
+                is PortablePlaybackHistoryBackup -> item.content.provider to item.content.contentType
+                is PortableCategoryReference -> item.provider to item.type
+                is PortableProtectedContentBackup -> item.content.provider to item.content.contentType
+                is PortableHiddenContentBackup -> item.content.provider to null
+                is PortableContentPreferenceBackup -> item.content.provider to null
+                is PortableVariantChoiceBackup -> item.selectedContent.provider to null
+                is PortableManualEpgMappingV14Backup -> item.content.provider to null
+                is PortableSearchHistoryBackup -> item.provider to null
+                is ScheduledRecordingBackup -> item.channel?.provider to null
+                else -> null to null
+            }
+            provider?.stableIdentityKey() == providerKey && when (marker.targetSection) {
+                // An unmatched history entry queues the provider's whole history, which replaces every type.
+                RESTORE_SECTION_PLAYBACK_HISTORY -> section == marker.targetSection
+                // Group members are favorites too: either list means the file covers this type's favorites.
+                RESTORE_SECTION_FAVORITES -> type == marker.contentType &&
+                    (section == RESTORE_SECTION_FAVORITES || section == RESTORE_SECTION_CUSTOM_GROUPS)
+                else -> section == marker.targetSection &&
+                    (marker.contentType == null || type == null || type == marker.contentType)
+            }
+        }
+    }
+
     private suspend fun queuePortableRestoreItems(
         backupData: BackupData,
         plan: BackupImportPlan,
@@ -3794,7 +3826,12 @@ class BackupManagerImpl @Inject constructor(
                 }
             }
         } else emptyList()
-        val pendingPayloads = replacementMarkers + contentPayloads
+        // Before version 14 most of the file is restored directly from its legacy lists. A marker with nothing
+        // queued for it would later replace its scope with nothing, deleting what was just restored.
+        val backedMarkers = if (backupData.version >= 14) replacementMarkers else replacementMarkers.filter { (_, marker) ->
+            hasQueuedItems(marker as ReplaceScopePayload, contentPayloads)
+        }
+        val pendingPayloads = backedMarkers + contentPayloads
         if (pendingPayloads.isEmpty()) return null
         val ledgerDao = backupRestoreLedgerDao ?: if (backupData.version < 14) {
             // Compatibility for callers built against the pre-ledger constructor. Production
