@@ -243,10 +243,12 @@ class EpgSourceRepositoryImplTest {
     fun `deleteSource_waitsForInFlightRefreshLock`() = runTest {
         val release = kotlinx.coroutines.CompletableDeferred<Unit>()
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
-        whenever(epgSourceDao.getById(10L)).doSuspendableAnswer { release.await(); null }
+        val refreshing = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(epgSourceDao.getById(10L)).doSuspendableAnswer { refreshing.complete(Unit); release.await(); null }
 
         val refresh = launch { repository.refreshSource(10L) }
-        runCurrent()
+        // The refresh runs on an IO thread; wait until it is inside the lock.
+        refreshing.await()
         val delete = launch { repository.deleteSource(10L) }
         runCurrent()
 
