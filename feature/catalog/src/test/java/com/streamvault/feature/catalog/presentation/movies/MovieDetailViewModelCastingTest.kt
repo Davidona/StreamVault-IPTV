@@ -445,6 +445,7 @@ class MovieDetailViewModelCastingTest {
                 override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = vodCopies
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
+            vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
         )
     }
 

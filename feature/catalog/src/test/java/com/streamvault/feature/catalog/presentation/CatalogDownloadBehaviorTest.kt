@@ -233,6 +233,7 @@ class CatalogDownloadBehaviorTest {
                 override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = emptyList<com.streamvault.domain.model.VodCopy>()
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
+            vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
         )
     }
 

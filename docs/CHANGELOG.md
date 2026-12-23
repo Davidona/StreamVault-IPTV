@@ -509,6 +509,7 @@ All notable product changes are recorded in this document.
 - A recording that was cut off and cannot continue because storage is full is now kept as a finished recording instead of showing as failed.
 - Linking a Stremio account no longer unmarks episodes you had watched on this device or in the account.
 - On portals with one combined movies and series screen, locked and adult categories and titles opened without the parental PIN. They now ask for it.
+- The "Related" row on a movie page, and the copies of a movie or series from other providers, opened locked and adult titles without the parental PIN. They now ask for it, and at Private and Hidden "Related" no longer lists them.
 
 ## [1.3.0]
 

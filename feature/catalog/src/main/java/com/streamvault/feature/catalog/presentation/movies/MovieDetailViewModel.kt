@@ -24,6 +24,9 @@ import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.trakt.TraktFavoriteActionResult
 import com.streamvault.domain.trakt.TraktFavoriteFailure
 import com.streamvault.domain.trakt.TraktFavoriteIdentity
@@ -82,6 +85,7 @@ class MovieDetailViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
     private val vodCopyRepository: VodCopyRepository,
+    private val vodParentalAccess: VodParentalAccess,
 ) : ViewModel() {
 
     private val movieId: Long = checkNotNull(
@@ -235,6 +239,19 @@ class MovieDetailViewModel @Inject constructor(
             }
         }
     }
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    /** A copy from another provider has its own category and lock. */
+    suspend fun requiresPin(copy: VodCopy): Boolean = vodParentalAccess.requiresPinForMovie(copy.contentId)
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): ParentalPinRejection = parentalPinRejection(
+        hasParentalPin = preferencesRepository.hasParentalPin.first(),
+        lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+    )
 
     fun toggleFavorite() {
         val movie = _uiState.value.movie ?: return
@@ -470,7 +487,9 @@ class MovieDetailViewModel @Inject constructor(
 
     private fun loadRelatedContent(providerId: Long) {
         viewModelScope.launch {
-            val related = movieRepository.getRelatedContent(providerId, movieId, limit = 10).first()
+            val related = vodParentalAccess.listable(
+                movieRepository.getRelatedContent(providerId, movieId, limit = 10).first()
+            )
             _uiState.update { it.copy(relatedContent = related) }
         }
     }

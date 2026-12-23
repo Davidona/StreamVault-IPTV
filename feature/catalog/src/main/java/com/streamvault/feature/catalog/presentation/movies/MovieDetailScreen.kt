@@ -99,6 +99,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.feature.catalog.presentation.vod.rememberVodPinGate
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodMovieVariant
@@ -122,6 +123,11 @@ fun MovieDetailScreen(
     val movie = uiState.movie
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
+    val runWithPin = rememberVodPinGate(
+        incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
 
     LaunchedEffect(viewModel, context, platformHost) {
         viewModel.uiEvents.collect { event ->
@@ -199,10 +205,14 @@ fun MovieDetailScreen(
                 onCast = viewModel::castMovie,
                 onToggleFavorite = viewModel::toggleFavorite,
                 onSelectVariant = viewModel::selectMovieVariant,
-                onRelatedClick = onOpenRelatedMovie,
+                onRelatedClick = { related ->
+                    runWithPin({ viewModel.requiresPin(related) }) { onOpenRelatedMovie(related) }
+                },
                 // A copy opens like any other movie: its detail page resolves the provider from the row id.
                 onOpenCopy = { copy ->
-                    onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                    runWithPin({ viewModel.requiresPin(copy) }) {
+                        onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                    }
                 },
                 onBack = onBack,
                 viewModel = viewModel

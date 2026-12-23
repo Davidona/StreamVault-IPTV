@@ -30,6 +30,9 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesDetailsUnavailableException
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.trakt.TraktFavoriteActionResult
 import com.streamvault.domain.trakt.TraktFavoriteFailure
 import com.streamvault.domain.trakt.TraktFavoriteIdentity
@@ -103,6 +106,7 @@ class SeriesDetailViewModel @Inject constructor(
     private val traktRatings: TraktRatings,
     private val traktShowLookup: TraktShowLookup,
     private val vodCopyRepository: VodCopyRepository,
+    private val vodParentalAccess: VodParentalAccess,
 ) : ViewModel() {
 
     private val seriesId: Long = checkNotNull(
@@ -582,6 +586,17 @@ class SeriesDetailViewModel @Inject constructor(
             }
         }
     }
+
+    /** A copy from another provider has its own category and lock. */
+    suspend fun requiresPin(copy: VodCopy): Boolean = vodParentalAccess.requiresPinForSeries(copy.contentId)
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): ParentalPinRejection = parentalPinRejection(
+        hasParentalPin = preferencesRepository.hasParentalPin.first(),
+        lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+    )
 
     fun toggleFavorite() {
         val series = _uiState.value.series ?: return

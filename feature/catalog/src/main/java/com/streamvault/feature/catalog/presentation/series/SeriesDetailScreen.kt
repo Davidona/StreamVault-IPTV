@@ -113,6 +113,7 @@ import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.feature.catalog.presentation.vod.rememberVodPinGate
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodSeriesVariant
@@ -140,6 +141,11 @@ fun SeriesDetailScreen(
     val series = uiState.series
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
+    val runWithPin = rememberVodPinGate(
+        incorrectPinMessage = stringResource(R.string.series_incorrect_pin),
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
 
     LaunchedEffect(viewModel, context, platformHost) {
         viewModel.uiEvents.collect { event ->
@@ -205,7 +211,9 @@ fun SeriesDetailScreen(
         alsoOn = uiState.alsoOn,
         // A copy opens like any other series: its detail page resolves the provider from the row id.
         onOpenCopy = { copy ->
-            onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+            runWithPin({ viewModel.requiresPin(copy) }) {
+                onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+            }
         },
         selectedSeason = uiState.selectedSeason,
         resumeEpisode = uiState.resumeEpisode,

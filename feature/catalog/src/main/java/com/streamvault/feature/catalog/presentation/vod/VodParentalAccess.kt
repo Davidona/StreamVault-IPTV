@@ -46,6 +46,26 @@ class VodParentalAccess @Inject constructor(
     suspend fun requiresPin(providerId: Long, category: Category): Boolean =
         requiresPin(providerId, category.id, category.isAdult || category.isUserProtected, category.type)
 
+    /** As [requiresPin], with the stored row's category and lock, for a link that only carries the id. */
+    suspend fun requiresPinForMovie(movieId: Long): Boolean =
+        movieRepository.getMovie(movieId)?.let { requiresPin(it) } ?: false
+
+    suspend fun requiresPinForSeries(seriesId: Long): Boolean =
+        seriesRepository.getSeriesById(seriesId)?.let { requiresPin(it) } ?: false
+
+    /** [movies] as a row of suggestions may list them: protected titles are left out from level 2. */
+    suspend fun listable(movies: List<Movie>): List<Movie> {
+        if (movies.isEmpty() ||
+            AdultContentVisibilityPolicy.showInAggregatedSurfaces(preferencesRepository.parentalControlLevel.first())
+        ) return movies
+        val categories = movies.map { it.providerId }.distinct()
+            .associateWith { categoryRepository.getCategories(it).first() }
+        return movies.filterNot {
+            it.isAdult || it.isUserProtected ||
+                categories.getValue(it.providerId).isLockedCategory(it.categoryId, ContentType.MOVIE)
+        }
+    }
+
     /** True when resuming or opening a Continue Watching entry must first be unlocked with the parental PIN. */
     suspend fun requiresPin(history: PlaybackHistory): Boolean {
         val title = titleOf(history) ?: return false
