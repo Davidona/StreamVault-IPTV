@@ -482,19 +482,7 @@ internal class TheSportsDbProvider(
         val normalized = rawStatus?.trim()?.uppercase(Locale.ROOT)?.takeIf(String::isNotEmpty)
         val clock = progress?.trim()?.takeIf(String::isNotEmpty)
         if (normalized == null && clock == null) return null
-        val state = when (normalized) {
-            "NS", "TBD", "NOT STARTED", "SCHEDULED" -> ProviderGameState.SCHEDULED
-            "FT", "AOT", "AP", "FINAL", "FINISHED", "FULL TIME", "GAME FINISHED", "MATCH FINISHED" ->
-                ProviderGameState.FINAL
-            "POST", "POSTPONED" -> ProviderGameState.POSTPONED
-            "CANC", "CANCELLED", "CANCELED" -> ProviderGameState.CANCELLED
-            "SUSP", "SUSPENDED" -> ProviderGameState.SUSPENDED
-            "DELAYED", "RAIN DELAY", "WEATHER DELAY" -> ProviderGameState.DELAYED
-            "LIVE", "IN PLAY", "IN PROGRESS", "1H", "2H", "HT", "ET", "BT",
-            "Q1", "Q2", "Q3", "Q4", "OT", "P1", "P2", "P3", "SO", "1ST", "2ND", "3RD" ->
-                ProviderGameState.LIVE
-            else -> ProviderGameState.UNKNOWN
-        }
+        val state = theSportsDbGameState(normalized)
         return ProviderGameStatus(
             state = state,
             clock = clock,
@@ -577,4 +565,20 @@ internal class TheSportsDbProvider(
         private const val MAX_SEASONS_PER_REQUEST = 4
         private const val MAX_MAPPED_ITEMS = 10_000
     }
+}
+
+/** [normalized] is the provider's status code, trimmed and upper case. */
+internal fun theSportsDbGameState(normalized: String?): ProviderGameState = when (normalized) {
+    "NS", "TBD", "NOT STARTED", "SCHEDULED" -> ProviderGameState.SCHEDULED
+    "FT", "AOT", "AP", "AET", "PEN", "AWD", "WO", "FINAL", "FINISHED", "FULL TIME", "GAME FINISHED",
+    "MATCH FINISHED",
+    -> ProviderGameState.FINAL
+    "PST", "POST", "POSTPONED" -> ProviderGameState.POSTPONED
+    "CANC", "CANCELLED", "CANCELED", "ABD" -> ProviderGameState.CANCELLED
+    "SUSP", "SUSPENDED" -> ProviderGameState.SUSPENDED
+    "DELAYED", "RAIN DELAY", "WEATHER DELAY" -> ProviderGameState.DELAYED
+    "LIVE", "IN PLAY", "IN PROGRESS", "1H", "2H", "HT", "ET", "BT", "P", "INT",
+    "Q1", "Q2", "Q3", "Q4", "OT", "P1", "P2", "P3", "SO", "1ST", "2ND", "3RD",
+    -> ProviderGameState.LIVE
+    else -> ProviderGameState.UNKNOWN
 }
