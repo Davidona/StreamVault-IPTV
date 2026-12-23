@@ -152,6 +152,9 @@ data class SeriesSearchCandidate(
 
 @Dao
 abstract class ChannelDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM channel_epg_mappings WHERE provider_id = :providerId AND provider_channel_id = :channelId AND source_type = 'EXTERNAL')")
+    abstract suspend fun hasExternalGuide(providerId: Long, channelId: Long): Boolean
+
     @Query("SELECT id FROM channels WHERE provider_id = :providerId AND epg_channel_id = :epgChannelId ORDER BY number ASC, sort_order ASC, id ASC LIMIT 1")
     abstract suspend fun findIdByEpgChannelId(providerId: Long, epgChannelId: String): Long?
 

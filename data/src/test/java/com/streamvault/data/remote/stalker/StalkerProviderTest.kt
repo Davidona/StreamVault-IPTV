@@ -1572,6 +1572,46 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun catch_up_looks_the_recording_up_by_the_portals_own_guide_time() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = plainChannelProvider(api)
+        val liveUrl = StalkerUrlFactory.buildInternalStreamUrl(
+            providerId = 7,
+            kind = StalkerStreamKind.LIVE,
+            itemId = 1200L,
+            cmd = "ffmpeg http://localhost/ch/1200_",
+            playbackDescriptor = checkNotNull(
+                buildStalkerPlaybackDescriptor(
+                    primaryCmd = "ffmpeg http://localhost/ch/1200_",
+                    capabilities = StalkerPortalCapabilities(archiveAvailable = true)
+                )
+            )
+        )
+
+        val urls = provider.buildCatchUpUrls(
+            com.streamvault.domain.provider.CatchUpRequest(
+                streamId = 1200L,
+                start = 10_000L,
+                end = 13_600L,
+                sourceStreamUrl = liveUrl,
+                portalGuideStart = 6_400L
+            )
+        )
+        val token = StalkerUrlFactory.parseInternalStreamUrl(urls.first())!!
+        provider.resolvePlaybackInfo(
+            kind = token.kind,
+            descriptor = token.playbackDescriptor,
+            archiveStartSeconds = token.archiveStartSeconds,
+            archiveEndSeconds = token.archiveEndSeconds,
+            portalArchiveItemId = token.itemId.takeIf { token.portalArchive },
+            portalGuideStartSeconds = token.portalGuideStartSeconds
+        )
+
+        assertThat(api.archiveLinkStarts).containsExactly(6_400L)
+        assertThat(token.archiveStartSeconds).isEqualTo(10_000L)
+    }
+
+    @Test
     fun catch_up_falls_back_to_the_rewritten_live_link_when_the_portal_has_no_recording() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = plainChannelProvider(api)
@@ -2388,6 +2428,7 @@ class StalkerProviderTest {
         var createLinkCalls: Int = 0
             private set
         val archiveLinkChannels: MutableList<String> = mutableListOf()
+        val archiveLinkStarts = mutableListOf<Long>()
         var seriesCategoryCalls: Int = 0
         var vodCategoryCalls: Int = 0
         var authenticateCalls: Int = 0
@@ -2585,6 +2626,7 @@ class StalkerProviderTest {
             startSeconds: Long
         ): Result<String> {
             archiveLinkChannels += channelId
+            archiveLinkStarts += startSeconds
             return archiveLinkResult
         }
 

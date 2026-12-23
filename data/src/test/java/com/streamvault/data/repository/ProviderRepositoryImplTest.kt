@@ -292,6 +292,34 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `Stalker archive request carries the unshifted time only for the portal guide`() = runTest {
+        whenever(providerDao.getById(7L))
+            .thenReturn(ProviderEntity(id = 7L, name = "Portal", type = ProviderType.STALKER_PORTAL))
+        whenever(preferencesRepository.m3uCatchUpQueryFormat).thenReturn(flowOf(""))
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(60)
+        whenever(channelDao.hasExternalGuide(7L, 42L)).thenReturn(false)
+        whenever(channelDao.hasExternalGuide(7L, 43L)).thenReturn(true)
+        val captured = mutableListOf<CatchUpRequest>()
+        val catchUp = object : CatchUpSource {
+            override suspend fun buildCatchUpUrl(streamId: Long, start: Long, end: Long): String? = null
+
+            override suspend fun buildCatchUpUrls(request: CatchUpRequest): List<String> {
+                captured += request
+                return emptyList()
+            }
+        }
+        val capabilities = mock<ProviderCapabilitySet>()
+        whenever(capabilities.catchUp()).thenReturn(CapabilityResolution.Available(catchUp))
+        whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
+
+        repository.buildCatchUpUrls(7L, 42L, 1_710_000_000L, 1_710_003_600L)
+        repository.buildCatchUpUrls(7L, 43L, 1_710_000_000L, 1_710_003_600L)
+
+        assertThat(captured.map { it.portalGuideStart }).containsExactly(1_709_996_400L, null).inOrder()
+        assertThat(captured.map { it.start }).containsExactly(1_710_000_000L, 1_710_000_000L)
+    }
+
+    @Test
     fun `redacted settings update preserves the stored typed credential`() = runTest {
         whenever(credentialCrypto.decryptIfNeeded(any())).thenAnswer { invocation ->
             invocation.getArgument<String>(0)

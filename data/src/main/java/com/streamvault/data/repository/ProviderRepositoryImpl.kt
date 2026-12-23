@@ -2521,7 +2521,7 @@ class ProviderRepositoryImpl @Inject constructor(
     }
 
     override suspend fun buildCatchUpUrls(providerId: Long, streamId: Long, start: Long, end: Long): List<String> {
-        providerDao.getById(providerId) ?: return emptyList()
+        val providerEntity = providerDao.getById(providerId) ?: return emptyList()
         val channel = channelDao.getById(streamId)
         val resolvedStreamId = channel?.streamId?.takeIf { it > 0 } ?: streamId
         val capabilitySet = when (val resolution = providerCapabilityResolver.resolve(providerId)) {
@@ -2541,9 +2541,24 @@ class ProviderRepositoryImpl @Inject constructor(
                 sourceCatchUpTemplate = channel?.catchUpSource,
                 sourceCatchUpType = channel?.catchUpType,
                 catchUpCorrectionSeconds = channel?.catchUpCorrectionSeconds ?: 0,
-                fallbackCatchUpTemplate = preferencesRepository.m3uCatchUpQueryFormat.first()
+                fallbackCatchUpTemplate = preferencesRepository.m3uCatchUpQueryFormat.first(),
+                portalGuideStart = if (providerEntity.type == ProviderType.STALKER_PORTAL) {
+                    portalGuideStart(providerId, streamId, start)
+                } else {
+                    null
+                }
             )
         )
+    }
+
+    /**
+     * Undoes the guide time shift for a programme from the portal's own guide, so that the portal
+     * finds it in its archive list. Times from an added guide source are left as shown.
+     */
+    private suspend fun portalGuideStart(providerId: Long, channelId: Long, start: Long): Long? {
+        val shiftMinutes = preferencesRepository.getEpgTimeShiftMinutes(providerId)
+        if (shiftMinutes == 0 || channelDao.hasExternalGuide(providerId, channelId)) return null
+        return start - shiftMinutes * 60L
     }
 
     suspend fun createXtreamProvider(

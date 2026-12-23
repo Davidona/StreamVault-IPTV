@@ -1119,7 +1119,8 @@ internal companion object {
         seriesNumber: Int? = null,
         archiveStartSeconds: Long? = null,
         archiveEndSeconds: Long? = null,
-        portalArchiveItemId: Long? = null
+        portalArchiveItemId: Long? = null,
+        portalGuideStartSeconds: Long? = null
     ): Result<StalkerPlaybackInfo> {
         validateArchiveWindow(kind, archiveStartSeconds, archiveEndSeconds)?.let { message ->
             return Result.error(message)
@@ -1132,7 +1133,8 @@ internal companion object {
             archiveStartSeconds = archiveStartSeconds,
             archiveEndSeconds = archiveEndSeconds,
             allowRebootstrap = true,
-            portalArchiveItemId = portalArchiveItemId
+            portalArchiveItemId = portalArchiveItemId,
+            portalGuideStartSeconds = portalGuideStartSeconds
         )
     }
 
@@ -1199,7 +1201,8 @@ internal companion object {
         archiveStartSeconds: Long?,
         archiveEndSeconds: Long?,
         allowRebootstrap: Boolean,
-        portalArchiveItemId: Long?
+        portalArchiveItemId: Long?,
+        portalGuideStartSeconds: Long?
     ): Result<StalkerPlaybackInfo> {
         return when (val authResult = ensureAuthenticated()) {
             is Result.Success -> {
@@ -1240,7 +1243,9 @@ internal companion object {
                         ?: portalArchiveItemId.toString()
                     // One bounded attempt; anything but a usable link falls back to the live link below.
                     val recording = withTimeoutOrNull(PORTAL_ARCHIVE_TIMEOUT_MILLIS) {
-                        api.createArchiveLink(session, profile, channelId, archiveStartSeconds)
+                        api.createArchiveLink(
+                            session, profile, channelId, portalGuideStartSeconds ?: archiveStartSeconds
+                        )
                     }
                     if (recording is Result.Success) {
                         return Result.success(
@@ -1266,7 +1271,8 @@ internal companion object {
                             archiveStartSeconds = archiveStartSeconds,
                             archiveEndSeconds = archiveEndSeconds,
                             allowRebootstrap = false,
-                            portalArchiveItemId = portalArchiveItemId
+                            portalArchiveItemId = portalArchiveItemId,
+                            portalGuideStartSeconds = portalGuideStartSeconds
                         )
                     }
                 }
@@ -1453,7 +1459,8 @@ is Result.Success -> {
                         archiveStartSeconds = archiveStartSeconds,
                         archiveEndSeconds = archiveEndSeconds,
                         allowRebootstrap = false,
-                        portalArchiveItemId = portalArchiveItemId
+                        portalArchiveItemId = portalArchiveItemId,
+                        portalGuideStartSeconds = portalGuideStartSeconds
                     )
                     val fallback = directFallback
                     return if (renewed is Result.Error && fallback != null) Result.success(fallback) else renewed
@@ -1588,7 +1595,8 @@ is Result.Success -> {
             seriesNumber = token?.seriesNumber,
             archiveStartSeconds = token?.archiveStartSeconds,
             archiveEndSeconds = token?.archiveEndSeconds,
-            portalArchiveItemId = token?.takeIf { it.portalArchive }?.itemId
+            portalArchiveItemId = token?.takeIf { it.portalArchive }?.itemId,
+            portalGuideStartSeconds = token?.portalGuideStartSeconds
         )) {
             is Result.Success -> {
                 val info = result.data
@@ -1662,7 +1670,8 @@ is Result.Success -> {
         start = request.start,
         end = request.end,
         sourceStreamUrl = request.sourceStreamUrl,
-        sourceCatchUpSource = request.sourceCatchUpTemplate
+        sourceCatchUpSource = request.sourceCatchUpTemplate,
+        portalGuideStart = request.portalGuideStart
     )
 
     suspend fun buildCatchUpUrls(
@@ -1670,7 +1679,8 @@ is Result.Success -> {
         start: Long,
         end: Long,
         sourceStreamUrl: String?,
-        sourceCatchUpSource: String?
+        sourceCatchUpSource: String?,
+        portalGuideStart: Long? = null
     ): List<String> {
         val safeStart = start.takeIf { it > 0L } ?: return emptyList()
         val safeEnd = end.takeIf { it > safeStart } ?: return emptyList()
@@ -1704,7 +1714,8 @@ is Result.Success -> {
                     candidates = listOf(variant.copy(priority = index)),
                     capabilities = seedDescriptor.capabilities
                 ),
-                portalArchive = portalArchive
+                portalArchive = portalArchive,
+                portalGuideStartSeconds = portalGuideStart.takeIf { portalArchive }
             )
 
         val rewrittenLive = orderedCandidates.mapIndexed { index, variant ->
