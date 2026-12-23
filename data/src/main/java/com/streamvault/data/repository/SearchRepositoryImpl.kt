@@ -346,8 +346,10 @@ class SearchRepositoryImpl @Inject constructor(
                 return@flow
             }
 
-            val completeness = catalogCompleteness(providerId, includeMovies, includeSeries)
-            if (completeness == CatalogCompleteness.COMPLETE) {
+            // The user can turn portal search off; a fully indexed catalog does not need it.
+            if (!preferencesRepository.vodPortalSearch.first() ||
+                catalogCompleteness(providerId, includeMovies, includeSeries) == CatalogCompleteness.COMPLETE
+            ) {
                 emitAll(localResults)
                 return@flow
             }

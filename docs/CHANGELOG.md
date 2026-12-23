@@ -402,6 +402,7 @@ All notable product changes are recorded in this document.
 - Home is no longer blank when there is nothing to show yet; it offers to open Live TV or to customise Home.
 - The menu on a recent channel on Home now offers to remove it from favorites for every favorite channel, not only those shown on Home.
 - Pinning two categories with the same name now shows both rows on Home.
+- Turning off portal search now also applies to the main Search screen.
 
 ## [1.3.0]
 

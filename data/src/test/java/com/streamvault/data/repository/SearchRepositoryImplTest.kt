@@ -65,6 +65,7 @@ class SearchRepositoryImplTest {
         on { parentalControlLevel } doReturn(flowOf(0))
         on { getHiddenCategoryIds(any(), any()) } doReturn(flowOf(emptySet()))
         on { getHiddenChannelIds(any()) } doReturn(flowOf(emptySet()))
+        on { vodPortalSearch } doReturn(flowOf(true))
     }
 
     private val repository = SearchRepositoryImpl(
@@ -287,6 +288,20 @@ class SearchRepositoryImplTest {
         assertThat(results.last().isAwaitingRemote).isFalse()
         assertThat(results.last().movies.map { it.id }).containsExactly(5L)
         assertThat(results.last().movies.single().isUserProtected).isTrue()
+    }
+
+    @Test
+    fun `the portal is not asked when portal search is turned off`() = runTest {
+        val stalker: ProviderEntity = mock { on { type } doReturn(ProviderType.STALKER_PORTAL) }
+        whenever(providerDao.getById(PROVIDER_ID)).thenReturn(stalker)
+        whenever(preferences.vodPortalSearch).thenReturn(flowOf(false))
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "grandin")).thenReturn(flowOf(emptyList()))
+
+        repository.searchContent(PROVIDER_ID, "grandin", false, true, false, LIMIT).toList()
+
+        verify(vodRepository, never()).searchVod(any(), any(), any())
     }
 
     @Test
