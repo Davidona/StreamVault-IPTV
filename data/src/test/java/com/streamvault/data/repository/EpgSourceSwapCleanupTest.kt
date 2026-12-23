@@ -24,6 +24,9 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -195,11 +198,13 @@ class EpgSourceSwapCleanupTest {
         stubFeed(source.url, listOf("a"))
         val job = Job()
         repository.pinFetchScope = CoroutineScope(job)
+        val told = async(UnconfinedTestDispatcher(testScheduler)) { repository.observePinnedProgrammeFetches().first() }
 
         repository.applyManualOverride(1, channelId = 7, epgSourceId = source.id, xmltvChannelId = "a")
         job.children.forEach { it.join() }
 
         assertThat(db.epgProgrammeDao().countBySource(source.id)).isEqualTo(1)
+        told.await()
     }
 
     @Test

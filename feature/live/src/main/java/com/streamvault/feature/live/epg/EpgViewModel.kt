@@ -436,6 +436,10 @@ class EpgViewModel @Inject constructor(
         observeEmptyFilteredGuide()
         observeReminderDeliveryIssues()
         observeFollowNow()
+        // A hand-picked match whose programmes were not stored gets them some time later.
+        viewModelScope.launch {
+            epgSourceRepository.observePinnedProgrammeFetches().collect { refresh() }
+        }
         viewModelScope.launch {
             livePreviewHandoffManager.reverseHandoffOrigin.collect { origin ->
                 if (origin == LivePreviewOrigin.GUIDE) {

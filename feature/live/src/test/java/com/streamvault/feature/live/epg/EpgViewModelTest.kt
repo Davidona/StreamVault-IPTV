@@ -101,6 +101,7 @@ class EpgViewModelTest {
         whenever(preferencesRepository.getPinnedCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(playerEngineProvider.get()).thenReturn(playerEngine)
         whenever(parentalControlManager.unlockedCategoriesByProvider).thenReturn(MutableStateFlow(emptyMap()))
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(kotlinx.coroutines.flow.emptyFlow())
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(true))
@@ -549,6 +550,24 @@ class EpgViewModelTest {
 
         assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(180)
         assertThat(viewModel.uiState.value.programsByChannel[key].orEmpty()).isEmpty()
+    }
+
+    @Test
+    fun `an open guide shows programmes fetched later for a picked match`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..3L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        stubPrograms(provider, emptySet())
+        val fetches = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(fetches)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 3 }
+        val key = checkNotNull(channels[1].guideRowKey())
+
+        stubPrograms(provider, setOf(2L))
+        fetches.tryEmit(Unit)
+
+        waitForUiState { viewModel.uiState.value.programsByChannel[key].orEmpty().isNotEmpty() }
     }
 
     @Test

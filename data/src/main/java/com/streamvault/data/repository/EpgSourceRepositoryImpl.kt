@@ -57,6 +57,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.streamvault.domain.util.KeyedMutexRegistry
@@ -174,6 +175,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
 
     /** Outlives the guide picker: fetching the programmes of a pinned channel takes a while. */
     internal var pinFetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val pinnedProgrammeFetches = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun observePinnedProgrammeFetches(): Flow<Unit> = pinnedProgrammeFetches
 
     // Dedicated client for EPG downloads: longer read timeout for large/slow feeds,
     // and no automatic Accept-Encoding: gzip (we inspect XMLTV compression magic manually).
@@ -949,11 +954,12 @@ class EpgSourceRepositoryImpl @Inject constructor(
             runSuspendCatching {
                 val now = System.currentTimeMillis()
                 if (epgProgrammeDao.countUpcomingForChannel(epgSourceId, candidate.xmltvChannelId, now) == 0) {
-                    refreshSourceInternal(
+                    val fetched = refreshSourceInternal(
                         epgSourceId,
                         resolveAffectedProviders = true,
                         missingChannelId = candidate.xmltvChannelId
                     )
+                    if (fetched is Result.Success) pinnedProgrammeFetches.tryEmit(Unit)
                 }
             }
         }

@@ -10,6 +10,7 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.model.XmltvTimezonePolicy
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 interface EpgSourceRepository {
     companion object {
@@ -21,6 +22,10 @@ interface EpgSourceRepository {
     // ── EPG Source CRUD ────────────────────────────────────────────
 
     fun getAllSources(): Flow<List<EpgSource>>
+
+    /** Emits after the programmes of a hand-picked guide channel were fetched in the background. */
+    fun observePinnedProgrammeFetches(): Flow<Unit> = emptyFlow()
+
 
     suspend fun getSourceById(id: Long): EpgSource?
 

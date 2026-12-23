@@ -89,6 +89,7 @@ class EpgPreviewPortTest {
         whenever(playerEngine.error).thenReturn(flowOf(null))
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(kotlinx.coroutines.flow.emptyFlow())
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(true))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
