@@ -199,6 +199,7 @@ class StremioAccountService(
         session.add("addonRemoved",urlArray(removed))
         session.add("addonFailed",JsonArray().apply { failedNames.forEach { add(it) } })
         store.write(session)
+        followChangedAddonAddresses()
         logger.info("Stremio sync: fetching library")
         val remoteArray=api.call("datastoreGet",jsonObject("type" to "DatastoreGet","authKey" to token,"collection" to "libraryItem","ids" to JsonArray(),"all" to true)).asJsonArray
         // No item cap: the response body is already bounded (8 MiB in StremioAccountApi), uploads and
@@ -436,6 +437,24 @@ class StremioAccountService(
                 catalogOriginKey=addon.installFingerprint(),dismissedAtMs=if(takeCloud) 0 else previous?.dismissedAtMs ?: 0)
         }
         if(records.isNotEmpty()) check(!histories.saveAll(records).isError)
+    }
+
+    /**
+     * Cloud titles remember their add-on by a fingerprint of its address. When an installed add-on
+     * gets a new address, they move to the new fingerprint.
+     */
+    private suspend fun followChangedAddonAddresses() {
+        val current=addons.observeAddons().first().associate { it.id.toString() to it.installFingerprint() }
+        val previous=session.getAsJsonObject("addonOrigins") ?: JsonObject()
+        val moved=current.mapNotNull { (id,fingerprint) ->
+            previous.text(id)?.takeIf { it!=fingerprint }?.let { it to fingerprint }
+        }.toMap()
+        session.getAsJsonObject("origins")?.let { origins ->
+            origins.entrySet().map { it.key to it.value.asString }.forEach { (title,fingerprint) ->
+                moved[fingerprint]?.let { origins.addProperty(title,it) }
+            }
+        }
+        session.add("addonOrigins",JsonObject().apply { current.forEach { (id,fingerprint) -> addProperty(id,fingerprint) } })
     }
 
     private fun baseline(): Map<String,String> = session.getAsJsonObject("baseline")?.entrySet()

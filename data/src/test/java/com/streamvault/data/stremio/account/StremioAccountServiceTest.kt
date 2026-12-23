@@ -206,6 +206,15 @@ class StremioAccountServiceTest {
         assertEquals(previous.dismissedAtMs,history.value.single { it.exactVideoId==first }.dismissedAtMs)
         assertEquals(30_000L,history.value.single { it.exactVideoId==second }.resumePositionMs)
     }
+    @Test fun cloudTitlesFollowAnAddonToItsNewAddress()=runBlocking<Unit> {
+        session();cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertEquals(addon.installFingerprint(),store.value.getAsJsonObject("origins").text("tt123"))
+        val moved=addon.copy(installUrl="https://moved.test/manifest.json",catalogSettings=addonFlow.value.single().catalogSettings)
+        addonFlow.value=listOf(moved)
+        assertTrue(service.sync())
+        assertEquals(moved.installFingerprint(),store.value.getAsJsonObject("origins").text("tt123"))
+    }
     @Test fun ambiguousCustomCloudIdsNeverChooseAnArbitraryProvider()=runBlocking {
         addonFlow.value=listOf(addon,addon.copy(id=2,installUrl="https://other.test/manifest.json"))
         session();cloud.add(jsonObject("_id" to "custom:1","type" to "movie","name" to "Custom",

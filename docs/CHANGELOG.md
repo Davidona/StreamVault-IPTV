@@ -490,6 +490,7 @@ All notable product changes are recorded in this document.
 - Updating a plugin that renamed its internal service no longer adds its provider a second time.
 - Plugin settings now reject numbers outside the allowed range and show which range is allowed.
 - A Stremio library title that none of your add-ons can open no longer makes every sync report an error.
+- After you change an add-on's address, titles synced from your Stremio account stay with that add-on.
 
 ## [1.3.0]
 
