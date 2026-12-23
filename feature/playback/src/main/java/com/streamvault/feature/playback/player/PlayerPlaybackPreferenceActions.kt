@@ -2,7 +2,9 @@ package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.settings.VideoQualityIssue
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.VodVariantObservation
 import com.streamvault.domain.model.VideoFormat
@@ -205,10 +207,31 @@ private fun PlayerViewModel.updateQualityLimit(
 }
 
 fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
+    // A later choice replaces one that is still being resolved.
+    liveStreamSwitchJob?.cancel()
     val currentChannel = currentChannelFlow.value?.sanitizedForPlayer() ?: return
     val updatedChannel = currentChannel.withSelectedVariant(rawChannelId)?.sanitizedForPlayer() ?: return
     if (updatedChannel.selectedVariantId == currentChannel.selectedVariantId) return
 
+    // Nothing changes until the new link is known: if it fails, what plays stays as it is shown.
+    val versionAtChoice = prepareRequestVersion
+    liveStreamSwitchJob = viewModelScope.launch {
+        val streamInfo = resolvePlaybackStreamInfo(
+            logicalUrl = updatedChannel.streamUrl,
+            internalContentId = updatedChannel.id,
+            providerId = updatedChannel.providerId,
+            contentType = ContentType.LIVE
+        )
+        if (prepareRequestVersion != versionAtChoice) return@launch
+        if (streamInfo == null) {
+            reportLiveZapResolutionFailure(updatedChannel)
+            return@launch
+        }
+        switchToLiveVariant(updatedChannel, rawChannelId, streamInfo)
+    }
+}
+
+private fun PlayerViewModel.switchToLiveVariant(updatedChannel: Channel, rawChannelId: Long, streamInfo: StreamInfo) {
     val requestVersion = beginPlaybackSession()
     playerRecoveryCoordinator.clearStreamAttempts()
     currentContentId = updatedChannel.id
@@ -233,33 +256,24 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
     updateChannelDiagnostics(updatedChannel)
     updateStreamClass("Variant")
     playbackSessionScope(requestVersion)?.launch {
+        requestEpg(
+            providerId = updatedChannel.providerId,
+            epgChannelId = updatedChannel.epgChannelId,
+            streamId = updatedChannel.streamId,
+            internalChannelId = updatedChannel.id
+        )
+        if (receiverHasPlayback) {
+            // Another stream of the channel: the receiver switches to it.
+            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+        } else {
+            if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            playerEngine.play()
+        }
         playerPreferencesCoordinator.setPreferredLiveVariant(
             providerId = updatedChannel.providerId,
             logicalGroupId = updatedChannel.logicalGroupId,
             rawChannelId = rawChannelId
         )
-        val streamInfo = resolvePlaybackStreamInfo(
-            logicalUrl = updatedChannel.streamUrl,
-            internalContentId = updatedChannel.id,
-            providerId = updatedChannel.providerId,
-            contentType = ContentType.LIVE
-        ) ?: return@launch
-        if (!isActivePlaybackSession(requestVersion, updatedChannel.streamUrl)) return@launch
-        if (currentContentType == ContentType.LIVE) {
-            requestEpg(
-                providerId = updatedChannel.providerId,
-                epgChannelId = updatedChannel.epgChannelId,
-                streamId = updatedChannel.streamId,
-                internalChannelId = updatedChannel.id
-            )
-        }
-        if (receiverHasPlayback) {
-            // Another stream of the channel: the receiver switches to it.
-            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
-            return@launch
-        }
-        if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-        playerEngine.play()
     }
 }
 
@@ -269,28 +283,36 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
  * from the channel's [com.streamvault.domain.model.Channel.qualityOptions].
  */
 fun PlayerViewModel.selectStreamFormat(formatUrl: String) {
+    liveStreamSwitchJob?.cancel()
     val channel = currentChannelFlow.value?.sanitizedForPlayer() ?: return
     if (formatUrl == currentStreamUrl) return
 
-    val requestVersion = beginPlaybackSession()
-    playerRecoveryCoordinator.markStreamAttempt(formatUrl)
-    currentStreamUrl = formatUrl
-    updateStreamClass("Format")
-    playbackSessionScope(requestVersion)?.launch {
+    val versionAtChoice = prepareRequestVersion
+    liveStreamSwitchJob = viewModelScope.launch {
         val streamInfo = resolvePlaybackStreamInfo(
             logicalUrl = formatUrl,
             internalContentId = channel.id,
             providerId = channel.providerId,
             contentType = ContentType.LIVE
-        ) ?: return@launch
-        if (!isActivePlaybackSession(requestVersion, formatUrl)) return@launch
-        if (receiverHasPlayback) {
-            // Another stream of the channel: the receiver switches to it.
-            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+        )
+        if (prepareRequestVersion != versionAtChoice) return@launch
+        if (streamInfo == null) {
+            reportLiveZapResolutionFailure(channel.copy(streamUrl = formatUrl))
             return@launch
         }
-        if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-        playerEngine.play()
+        val requestVersion = beginPlaybackSession()
+        playerRecoveryCoordinator.markStreamAttempt(formatUrl)
+        currentStreamUrl = formatUrl
+        updateStreamClass("Format")
+        playbackSessionScope(requestVersion)?.launch {
+            if (receiverHasPlayback) {
+                // Another stream of the channel: the receiver switches to it.
+                castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+                return@launch
+            }
+            if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            playerEngine.play()
+        }
     }
 }
 

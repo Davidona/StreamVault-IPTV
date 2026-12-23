@@ -295,6 +295,8 @@ class PlayerViewModel @Inject constructor(
     private var internalPlaybackForced = false
     /** Our stream was closed for another app; the item is prepared again when the user is back. */
     internal var awaitingReturnFromExternalPlayer = false
+    /** A chosen live version or format whose link is still being resolved. */
+    internal var liveStreamSwitchJob: Job? = null
     /** The next prepare brings that item back here, whatever the external player setting says. */
     internal var keepInternalForNextPrepare = false
     private var drmKeptInternalVersion = -1L

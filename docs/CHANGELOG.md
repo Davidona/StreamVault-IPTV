@@ -317,6 +317,7 @@ All notable product changes are recorded in this document.
 - A stream that recovers from an error just after you leave the app no longer starts playing in the background, unless background playback is on.
 - "Open in external player" now closes the stream in StreamVault first, so providers that allow one connection no longer refuse the other app.
 - Channels, movies and episodes opened in an external player now appear in your watch history and recent channels.
+- If switching a channel's quality or format fails, you now get a message, the screen keeps showing what is playing, and the broken version is not saved as your choice.
 
 ## [1.3.0]
 
