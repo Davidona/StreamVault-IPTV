@@ -436,6 +436,8 @@ class RecordingManagerImpl @Inject constructor(
                 updatedAt = now
             )
         )
+        // A run that never started has not scheduled the rest of its series yet.
+        if (run.status == RecordingStatus.SCHEDULED) spawnNextOccurrenceSafely(run)
         Result.success(Unit)
     }
 

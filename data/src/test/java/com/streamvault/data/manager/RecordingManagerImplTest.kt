@@ -193,6 +193,27 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `stopping a scheduled run of a series keeps the series going`(): Unit = runBlocking {
+        val series = scheduledRun(
+            id = "series-stop",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-stop"
+        )
+        whenever(recordingRunDao.getById(series.id)).thenReturn(series)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+
+        createManager().stopRecording(series.id)
+
+        verify(recordingRunDao).update(argThat { id == series.id && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao).insert(
+            argThat {
+                recurringRuleId == "rule-stop" && status == RecordingStatus.SCHEDULED &&
+                    scheduledStartMs > series.scheduledStartMs
+            }
+        )
+    }
+
+    @Test
     fun `removing from the list drops the entry and leaves the file`(): Unit = runBlocking {
         val file = File(tempRoot, "unreachable.ts").apply { writeText("video") }
         val run = scheduledRun(id = "run-1", status = RecordingStatus.COMPLETED)

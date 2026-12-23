@@ -476,6 +476,7 @@ All notable product changes are recorded in this document.
 - Titles you removed from history no longer come back from Trakt after about three months.
 - A title you removed from history no longer comes back from Trakt through another provider.
 - The In progress filter no longer shows movies and series you already finished or marked watched.
+- Stopping one scheduled airing of a repeating recording no longer ends the whole series.
 
 ## [1.3.0]
 
