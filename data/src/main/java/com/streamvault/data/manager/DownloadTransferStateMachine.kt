@@ -34,8 +34,14 @@ internal class DownloadTransferStateMachine(
         require(maxRetries >= 0) { "maxRetries must be non-negative" }
     }
 
-    fun canStartQueued(status: DownloadStatus, retryCount: Int): Boolean =
-        (status == DownloadStatus.PENDING || (status == DownloadStatus.PAUSED && retryCount == 0)) &&
+    /**
+     * Besides PENDING, only a download held for playback starts by itself. One that the system or the
+     * user stopped stays PAUSED until the user resumes it, also after a restart of the app.
+     */
+    fun canStartQueued(status: DownloadStatus, retryCount: Int, pauseReason: String?): Boolean =
+        (status == DownloadStatus.PENDING ||
+            (status == DownloadStatus.PAUSED && retryCount == 0 &&
+                pauseReason == DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK)) &&
             retryCount <= maxRetries
 
     /**

@@ -58,11 +58,15 @@ class DownloadHostLossTest {
         }
         downloadDir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "StreamVault")
             .apply { mkdirs() }
+        manager = newManager()
+    }
+
+    private fun newManager(): DownloadManagerImpl {
         val preferences = mock<PreferencesRepository> {
             on { downloadTreeUri } doReturn flowOf(null)
             on { pauseDownloadsDuringPlayback } doReturn MutableStateFlow(false)
         }
-        manager = DownloadManagerImpl(
+        return DownloadManagerImpl(
             context = context,
             downloadDao = database.downloadDao(),
             movieDao = org.mockito.kotlin.mock(),
@@ -101,6 +105,20 @@ class DownloadHostLossTest {
         // The user can resume it explicitly.
         manager.resumeDownload("first")
         assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+    }
+
+    @Test
+    fun `a download the user stopped stays paused after a restart of the app`() = runBlocking {
+        startRunningDownload()
+        manager.pauseActiveForHostLoss(resumeWhenHostReturns = false)
+        database.downloadDao().deleteById("second")
+
+        // A new process: a new manager over the same rows.
+        newManager().recoverInterruptedDownloads()
+
+        Thread.sleep(500)
+        assertThat(server.requestCount).isEqualTo(1)
+        assertThat(database.downloadDao().getByIdOnce("first")?.status).isEqualTo(DownloadStatus.PAUSED)
     }
 
     @Test

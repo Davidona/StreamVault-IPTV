@@ -126,12 +126,7 @@ class DownloadManagerImpl @Inject constructor(
         connectivityManager.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 applicationScope.launch(Dispatchers.IO) {
-                    runSuspendCatching {
-                        downloadDao.getRetryablePausedOnce(MAX_RETRIES)
-                            .filter { it.retryCount == 0 }
-                            .forEach { scheduleExisting(it.id, keepPaused = true) }
-                        startNextQueued()
-                    }.onFailure { error ->
+                    runSuspendCatching { startNextQueued() }.onFailure { error ->
                         Log.w("DownloadManager", "Network-available download resume failed (${error.javaClass.simpleName})")
                     }
                 }
@@ -327,22 +322,6 @@ class DownloadManagerImpl @Inject constructor(
         )
     }
 
-    private suspend fun scheduleExisting(id: String, keepPaused: Boolean = false) {
-        ensureInterruptedDownloadsRecovered()
-        schedulerMutex.withLock {
-            if (activeJobs.containsKey(id)) return
-            val entity = downloadDao.getByIdOnce(id) ?: return
-            if (entity.status == DownloadStatus.COMPLETED || entity.status == DownloadStatus.CANCELLED) return
-            if (hostSuspended || playbackActive || activeJobs.isNotEmpty()) {
-                if (!keepPaused && entity.status != DownloadStatus.PAUSED) {
-                    downloadDao.update(entity.copy(status = DownloadStatus.PENDING, failureReason = null))
-                }
-                return
-            }
-            startDownloadJob(entity)
-        }
-    }
-
     private suspend fun startDownloadJob(entity: DownloadEntity) {
         if (downloadDao.claimForDownload(entity.id, ownerId, System.currentTimeMillis()) != 1) return
         val claimed = downloadDao.getByIdOnce(entity.id)
@@ -363,7 +342,7 @@ class DownloadManagerImpl @Inject constructor(
             val next = downloadDao.getQueuedOnce()
                 .firstOrNull {
                     !activeJobs.containsKey(it.id) &&
-                        transferStateMachine.canStartQueued(it.status, it.retryCount)
+                        transferStateMachine.canStartQueued(it.status, it.retryCount, it.failureReason)
                 }
                 ?: return
             startDownloadJob(next)
@@ -480,6 +459,8 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override suspend fun pauseDownloadForForegroundServiceTimeout(id: String): Result<Unit> = runSuspendCatching {
+        // No host any more, so the cancelled job must not start the next queued download.
+        hostSuspended = true
         activeCalls.remove(id)?.cancel()
         activeJobs.remove(id)?.let { job ->
             job.cancel(ForegroundServiceTimeoutCancellation())
