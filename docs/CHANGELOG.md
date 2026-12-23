@@ -484,6 +484,7 @@ All notable product changes are recorded in this document.
 - "Retry" on a failed recording now says so right away when the connection limit or another recording is in the way.
 - When the player cannot start or schedule a recording because of the connection limit or another recording, it now says so.
 - Resuming a download no longer throws away the part already downloaded when the server gives an odd answer.
+- When a download has to start over, the next one in the queue now waits until it has fully finished.
 
 ## [1.3.0]
 

@@ -582,7 +582,21 @@ class DownloadManagerImpl @Inject constructor(
         onFailure = { Result.error("Failed to pause downloads after the download host stopped", it) }
     )
 
-    private suspend fun captureDownload(initial: DownloadEntity, savedBytes: Long = initial.bytesWritten) {
+    /** Runs one queued download, and starts the next one only when all of its attempt is over. */
+    private suspend fun captureDownload(initial: DownloadEntity) {
+        try {
+            transferDownload(initial, initial.bytesWritten)
+        } finally {
+            activeCalls.remove(initial.id)
+            playbackPausedIds.remove(initial.id)
+            activeJobs.remove(initial.id)
+            runSuspendCatching { startNextQueued() }.onFailure { secondary ->
+                Log.w("DownloadManager", "Unable to start next queued download (${secondary.javaClass.simpleName})")
+            }
+        }
+    }
+
+    private suspend fun transferDownload(initial: DownloadEntity, savedBytes: Long) {
         var current = downloadDao.getByIdOnce(initial.id)
             ?.takeIf { it.ownerId == ownerId && it.ownerEpoch == initial.ownerEpoch }
             ?: return
@@ -818,7 +832,7 @@ class DownloadManagerImpl @Inject constructor(
             )
             deleteOutput(current)
             downloadDao.update(reset)
-            captureDownload(reset, savedBytes)
+            transferDownload(reset, savedBytes)
         } catch (error: Throwable) {
             if (downloadDao.getByIdOnce(initial.id) != null) {
                 if (playbackPausedIds.contains(initial.id)) {
@@ -843,12 +857,6 @@ class DownloadManagerImpl @Inject constructor(
                 runCatching { torrentDownloadStreamResolver.release(url) }.onFailure { error ->
                     Log.w("DownloadManager", "Unable to release torrent (${error.javaClass.simpleName})")
                 }
-            }
-            activeCalls.remove(initial.id)
-            playbackPausedIds.remove(initial.id)
-            activeJobs.remove(initial.id)
-            runSuspendCatching { startNextQueued() }.onFailure { secondary ->
-                Log.w("DownloadManager", "Unable to start next queued download (${secondary.javaClass.simpleName})")
             }
         }
     }
@@ -949,7 +957,7 @@ class DownloadManagerImpl @Inject constructor(
 
     /**
      * Ends this attempt but keeps the partial output and its byte count, so the next attempt sends
-     * `Range: bytes=<bytesWritten>-`. [captureDownload] re-validates the file length first and
+     * `Range: bytes=<bytesWritten>-`. [transferDownload] re-validates the file length first and
      * [resolveResumeResponse] restarts from zero if the server ignores the range.
      */
     private suspend fun keepPartialDownload(

@@ -38,6 +38,7 @@ class DownloadTorrentReleaseTest {
 
     private val context = RuntimeEnvironment.getApplication()
     private val events = LinkedBlockingQueue<String>()
+    private var secondReleaseDelayMs = 0L
     private lateinit var database: StreamVaultDatabase
     private lateinit var scope: CoroutineScope
     private lateinit var server: MockWebServer
@@ -72,6 +73,9 @@ class DownloadTorrentReleaseTest {
                 }
 
                 override fun release(outputUrl: String) {
+                    if (secondReleaseDelayMs > 0L && events.any { it.startsWith("release") }) {
+                        Thread.sleep(secondReleaseDelayMs)
+                    }
                     events.put("release ${outputUrl.substringAfterLast('/')}")
                 }
             },
@@ -112,6 +116,32 @@ class DownloadTorrentReleaseTest {
         manager.cancelDownload("episode-1")
 
         assertThat(nextEvent()).isEqualTo("release 1")
+    }
+
+    @Test
+    fun `the next download waits until a restart from zero is over`() = runBlocking {
+        val partial = File(downloadDir, "episode-1.mkv").apply { writeText("abc") }
+        // A range answer that does not continue the file makes the download start again.
+        server.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-4/5").setBody("first"))
+        server.enqueue(MockResponse().setBody("first"))
+        server.enqueue(MockResponse().setBody("second"))
+        insertEpisodes()
+        val row = database.downloadDao().getByIdOnce("episode-1")!!
+        database.downloadDao().update(
+            row.copy(
+                outputUri = "file://${partial.absolutePath}",
+                outputDisplayPath = partial.absolutePath,
+                bytesWritten = 3L,
+                supportsResume = true
+            )
+        )
+        secondReleaseDelayMs = 500L
+
+        manager.recoverInterruptedDownloads()
+
+        assertThat(List(5) { nextEvent() })
+            .containsExactly("resolve 1", "resolve 1", "release 1", "release 1", "resolve 2")
+            .inOrder()
     }
 
     private fun nextEvent(): String? = events.poll(5, TimeUnit.SECONDS)
