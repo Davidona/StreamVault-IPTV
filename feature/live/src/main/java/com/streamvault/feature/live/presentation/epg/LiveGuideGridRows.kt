@@ -20,6 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +110,24 @@ fun LiveGuideGridRow(
     phoneTablet: Boolean = false
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    // Start order is the D-pad order; invalid, off-window, duplicate and overlapping
+    // programmes are resolved up front so no invisible focus stops are composed.
+    val cells = remember(programs, windowStart, windowEnd) {
+        prepareLiveGuideRowCells(programs, windowStart, windowEnd)
+    }
+    val focusedCell = remember { FocusedGuideCell() }
+    // Read while composing, before the old cells are removed and report that they lost focus.
+    val lostFocusAt = remember(cells) {
+        focusedCell.key?.let { key -> focusedCell.time.takeIf { cells.none { it.key == key } } }
+    }
+    val refocusKey = lostFocusAt?.let { liveGuideRefocusCell(cells, it)?.key }
+    val refocusRequester = remember { FocusRequester() }
+    val railFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(cells) {
+        if (lostFocusAt == null) return@LaunchedEffect
+        val target = if (refocusKey != null) refocusRequester else railFocusRequester
+        target.requestFocusSafely(target = "Live guide programme after a change")
+    }
     // Over video the cell sits on a black scrim of at least 55%, so its text is white (rule 9).
     val onScrim = transparentOverlay && !isFocused
     val ink = if (onScrim) Color.White else BrowseColors.TextPrimary
@@ -146,6 +167,7 @@ fun LiveGuideGridRow(
             modifier = Modifier
                 .width(channelRailWidth)
                 .fillMaxHeight()
+                .focusRequester(railFocusRequester)
                 .then(
                     if (focusRequester != null) {
                         Modifier.focusRequester(focusRequester)
@@ -283,28 +305,42 @@ fun LiveGuideGridRow(
                             Text(labels.noSchedule, color = if (transparentOverlay) Color.White else BrowseColors.TextSecondary)
                         }
                     } else {
-                        // Start order is the D-pad order; invalid, off-window, duplicate and overlapping
-                        // programmes are resolved up front so no invisible focus stops are composed.
-                        val cells = remember(programs, windowStart, windowEnd) {
-                            prepareLiveGuideRowCells(programs, windowStart, windowEnd)
-                        }
                         cells.forEachIndexed { index, cell ->
                             val program = cell.program
-                            LiveGuideProgramItem(
-                                program = program,
-                                visibleStart = cell.visibleStart,
-                                visibleEnd = cell.visibleEnd,
-                                nextProgramStart = cells.getOrNull(index + 1)?.visibleStart,
-                                density = density,
-                                transparentOverlay = transparentOverlay,
-                                windowStart = windowStart,
-                                windowEnd = windowEnd,
-                                totalTimelineWidth = totalTimelineWidth,
-                                onClick = { onProgramClick(program) },
-                                onFocused = { onProgramFocused(program) },
-                                phone = phone,
-                                scrollState = if (phone) scrollState else null
-                            )
+                            // Keyed by programme, so focus follows it when earlier cells come and go.
+                            key(cell.key) {
+                                LiveGuideProgramItem(
+                                    program = program,
+                                    visibleStart = cell.visibleStart,
+                                    visibleEnd = cell.visibleEnd,
+                                    nextProgramStart = cells.getOrNull(index + 1)?.visibleStart,
+                                    density = density,
+                                    transparentOverlay = transparentOverlay,
+                                    windowStart = windowStart,
+                                    windowEnd = windowEnd,
+                                    totalTimelineWidth = totalTimelineWidth,
+                                    onClick = { onProgramClick(program) },
+                                    onFocused = { onProgramFocused(program) },
+                                    modifier = Modifier
+                                        .then(
+                                            if (cell.key == refocusKey) {
+                                                Modifier.focusRequester(refocusRequester)
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .onFocusChanged {
+                                            if (it.isFocused) {
+                                                focusedCell.key = cell.key
+                                                focusedCell.time = cell.visibleStart
+                                            } else if (focusedCell.key == cell.key) {
+                                                focusedCell.key = null
+                                            }
+                                        },
+                                    phone = phone,
+                                    scrollState = if (phone) scrollState else null
+                                )
+                            }
                         }
                     }
                 }
@@ -323,6 +359,7 @@ fun LiveGuideProgramItem(
     totalTimelineWidth: Dp,
     onClick: () -> Unit,
     onFocused: () -> Unit,
+    modifier: Modifier = Modifier,
     visibleStart: Long = max(program.startTime, windowStart),
     visibleEnd: Long = minOf(program.endTime, windowEnd),
     nextProgramStart: Long? = null,
@@ -410,7 +447,7 @@ fun LiveGuideProgramItem(
 
     TvClickableSurface(
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .padding(start = itemStart, top = outerVerticalPadding, bottom = outerVerticalPadding)
             .width(itemWidth)
             .fillMaxHeight()
@@ -534,7 +571,20 @@ internal data class LiveGuideRowCell(
     val program: Program,
     val visibleStart: Long,
     val visibleEnd: Long
-)
+) {
+    /** Identifies the cell across data changes; unique within a row. */
+    val key: Pair<Long, String> get() = program.startTime to program.title
+}
+
+/** The cell that holds focus, so that a change which removes it can hand focus on. */
+private class FocusedGuideCell {
+    var key: Pair<Long, String>? = null
+    var time: Long = 0L
+}
+
+/** The cell to focus when the focused one is gone: the one covering [time], else the nearest after it. */
+internal fun liveGuideRefocusCell(cells: List<LiveGuideRowCell>, time: Long): LiveGuideRowCell? =
+    cells.firstOrNull { it.visibleEnd > time } ?: cells.lastOrNull()
 
 /**
  * Prepares a row's programmes for layout: drops programmes with stop <= start or no overlap with

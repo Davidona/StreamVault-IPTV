@@ -201,6 +201,7 @@ All notable product changes are recorded in this document.
 - A guide filter no longer says there are no channels just because the first 60 channels do not match.
 - Searching the guide by channel name no longer shows "No schedule" for channels whose guide comes from an external XMLTV source.
 - Changing a channel's guide match no longer sends the guide back to the first rows.
+- When the guide updates, the highlight now stays on the programme you selected instead of moving to another one.
 
 ## [1.3.0]
 
