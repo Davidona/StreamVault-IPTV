@@ -88,6 +88,7 @@ All notable product changes are recorded in this document.
 - On Stalker portals, channels with their own guide id could be left without a TV guide. Their guide now loads.
 - Changing the Guide source setting no longer deletes the guide matches you picked by hand. They apply again when you switch back.
 - A guide match you picked or removed while the guide was updating could revert on its own. It now stays.
+- On some Stalker portals the guide update never counted as done and kept repeating. It now finishes.
 
 ## [1.3.0]
 

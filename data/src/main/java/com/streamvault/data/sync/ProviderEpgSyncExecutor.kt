@@ -141,9 +141,9 @@ internal class ProviderEpgSyncExecutor(
         ) {
             // Older versions learned "unsupported" from transient failures. Re-probe so
             // those saved observations cannot permanently suppress guide recovery.
-            val stalkerWarnings = syncStalkerPreferredEpg(provider, now, onProgress)
-            retryable = stalkerWarnings.isNotEmpty()
-            warnings += stalkerWarnings
+            val outcome = syncStalkerPreferredEpg(provider, now, onProgress)
+            retryable = outcome.retryable
+            warnings += outcome.warnings
         }
         retryable
     }
@@ -152,8 +152,9 @@ internal class ProviderEpgSyncExecutor(
         provider: Provider,
         now: Long,
         onProgress: ((String) -> Unit)?
-    ): List<String> {
+    ): StalkerGuideOutcome {
         val warnings = mutableListOf<String>()
+        var retryable = false
         val currentEpgUrl = provider.epgUrl
         var shouldUseNativeGuide = currentEpgUrl.isBlank()
 
@@ -188,6 +189,7 @@ internal class ProviderEpgSyncExecutor(
                     throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Portal XMLTV sync failed for provider ${provider.id}: ${sanitizeThrowableMessage(e)}")
+                    retryable = isRetryableEpgException(e)
                     warnings.add(
                         syncMessage(SyncMessageCode.WARN_PORTAL_XMLTV_FAILED, describeGuideFailure(e))
                     )
@@ -197,23 +199,25 @@ internal class ProviderEpgSyncExecutor(
         }
 
         if (shouldUseNativeGuide) {
-            warnings += syncStalkerPortalEpg(
+            val native = syncStalkerPortalEpg(
                 provider = provider,
                 now = now,
                 onProgress = onProgress
             )
+            warnings += native.warnings
+            retryable = retryable || native.retryable
         }
 
-        return warnings
+        return StalkerGuideOutcome(warnings, retryable)
     }
 
     private suspend fun syncStalkerPortalEpg(
         provider: Provider,
         now: Long,
         onProgress: ((String) -> Unit)?
-    ): List<String> {
+    ): StalkerGuideOutcome {
         val channels = channelDao.getGuideSyncEntriesByProvider(provider.id)
-        if (channels.isEmpty()) return emptyList()
+        if (channels.isEmpty()) return StalkerGuideOutcome()
 
         // Channels sharing a guide id (SD and HD) are one request that keeps every channel's alias.
         val guideRequests = channels
@@ -224,7 +228,7 @@ internal class ProviderEpgSyncExecutor(
                 sharing.first().copy(aliases = sharing.flatMapTo(linkedSetOf()) { it.aliases })
             }
         if (guideRequests.isEmpty()) {
-            return listOf(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_NO_CHANNEL_IDS))
+            return StalkerGuideOutcome(listOf(syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_NO_CHANNEL_IDS)))
         }
 
         val previousProgramCount = programDao.countByProvider(provider.id)
@@ -396,8 +400,9 @@ internal class ProviderEpgSyncExecutor(
         flushPrograms()
 
         if (replacedChannelKeys.isEmpty() && failedChannels.isNotEmpty()) {
-            return listOf(
-                "Stalker portal guide sync failed for all ${failedChannels.size} channels; keeping existing guide data."
+            return StalkerGuideOutcome(
+                listOf("Stalker portal guide sync failed for all ${failedChannels.size} channels; keeping existing guide data."),
+                retryable = true
             )
         }
 
@@ -436,13 +441,26 @@ internal class ProviderEpgSyncExecutor(
                 syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_PARTIAL, epgCount, failedChannels.size, summarizeChannelNames(failedChannels))
             )
         }
-        if (bulkGuideIncomplete || (!guideLooksHealthy && previousProgramCount >= STALKER_MIN_HEALTHY_EPG_PROGRAMS)) {
+        val incompleteGuide = bulkGuideIncomplete ||
+            (!guideLooksHealthy && previousProgramCount >= STALKER_MIN_HEALTHY_EPG_PROGRAMS)
+        if (incompleteGuide) {
             warnings.add(
                 syncMessage(SyncMessageCode.WARN_STALKER_GUIDE_INCOMPLETE, importedProgramCount, replacedChannelKeys.size)
             )
         }
-        return warnings
+        // Some warnings are only information (a large line-up is crawled in windows on purpose),
+        // so a retry follows real failures and a crawl that has windows left.
+        return StalkerGuideOutcome(
+            warnings = warnings,
+            retryable = providerRateLimited || failedChannels.isNotEmpty() ||
+                incompleteGuide || !windowedCrawlComplete
+        )
     }
+
+    private data class StalkerGuideOutcome(
+        val warnings: List<String> = emptyList(),
+        val retryable: Boolean = false
+    )
 
     private data class StalkerGuideRequest(
         /** Guide rows are stored under this key: the XMLTV id, else the portal channel id. */

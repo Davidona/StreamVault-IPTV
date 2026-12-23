@@ -143,6 +143,26 @@ class StalkerNativeGuideInterruptionTest {
         assertThat(fixture.savedPrograms.count { it.channelId == "bbc.uk" }).isEqualTo(2)
     }
 
+    @Test
+    fun `windowed crawl is retried only until every window has run`() = runTest {
+        val fixture = Fixture(
+            bulkFailsAfterPrefix = false,
+            bulkFailsBeforePrefix = true,
+            channels = (1L..96L).map { id ->
+                ChannelGuideSyncEntity(name = "Channel $id", streamId = id, epgChannelId = null)
+            }
+        )
+        fixture.setUp()
+
+        val firstWindow = fixture.run()
+        val lastWindow = fixture.run()
+
+        assertThat(firstWindow.hasRetryableFailure).isTrue()
+        assertThat(lastWindow.hasRetryableFailure).isFalse()
+        assertThat(lastWindow.warnings).isNotEmpty()
+        assertThat(fixture.requestedChannelIds).hasSize(96)
+    }
+
     private class Fixture(
         private val bulkFailsAfterPrefix: Boolean,
         private val bulkFailsBeforePrefix: Boolean = false,
