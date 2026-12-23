@@ -283,6 +283,7 @@ fun PlayerScreen(
     val canSaveSingleStream = isSingleStream && singleStreamSaveContent != null
     val openSaveDialog: (() -> Unit)? = if (canSaveSingleStream) ({ showSaveDialog = true }) else null
     var closePlaybackConfirmationOpenedAtMs by remember { mutableStateOf(0L) }
+    var closeRequestedByStopKey by rememberSaveable { mutableStateOf(false) }
     var showTransientTraktStatus by remember { mutableStateOf(false) }
 
     LaunchedEffect(isInPictureInPictureMode) {
@@ -657,7 +658,25 @@ fun PlayerScreen(
 
     fun openClosePlaybackConfirmation() {
         closePlaybackConfirmationOpenedAtMs = System.currentTimeMillis()
+        closeRequestedByStopKey = false
         showClosePlaybackConfirmation = true
+    }
+
+    fun closePlayback() {
+        if (closeRequestedByStopKey) viewModel.stopPlaybackByViewer()
+        onBack()
+    }
+
+    // Stop still asks first when the viewer wants that; a second Stop confirms.
+    fun handleStopKey() {
+        if (playerPreferences.confirmClosePlayback && !showClosePlaybackConfirmation) {
+            openClosePlaybackConfirmation()
+            closeRequestedByStopKey = true
+        } else {
+            closeRequestedByStopKey = true
+            showClosePlaybackConfirmation = false
+            closePlayback()
+        }
     }
 
     // The BACK press that opens the confirmation can still deliver a tail event
@@ -1085,6 +1104,11 @@ fun PlayerScreen(
                         dismissClosePlaybackConfirmation()
                         true
                     }
+                    PlayerInputAction.StopPlayback -> {
+                        // A held key must not answer the question it has just opened.
+                        if (event.nativeKeyEvent.repeatCount == 0) handleStopKey()
+                        true
+                    }
                 }
             }
     ) {
@@ -1395,7 +1419,7 @@ fun PlayerScreen(
             PlayerClosePlaybackConfirmation(
                 onConfirm = {
                     showClosePlaybackConfirmation = false
-                    onBack()
+                    closePlayback()
                 },
                 onCancel = { showClosePlaybackConfirmation = false }
             )

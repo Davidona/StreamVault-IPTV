@@ -411,6 +411,7 @@ All notable product changes are recorded in this document.
 - When you play a single stream on a phone, the swipe and picture-in-picture buttons for changing channel no longer show, since there is no other channel.
 - In Arabic, Hebrew and other right-to-left languages, swiping or double tapping the video now seeks in the same direction as the seek bar.
 - Swiping up to raise the volume on a phone now also turns off the player's mute.
+- The Stop button on a remote now stops playback even when the controls or a panel are open.
 
 ## [1.3.0]
 

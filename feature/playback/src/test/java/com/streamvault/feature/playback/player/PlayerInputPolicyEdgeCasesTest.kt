@@ -118,11 +118,11 @@ class PlayerInputPolicyEdgeCasesTest {
     }
 
     @Test
-    fun `media stop and back both leave through the back path`() {
-        assertThat(action(state(), PlayerInputKey.MediaStop)).isEqualTo(PlayerInputAction.DelegateBack)
+    fun `back leaves through the back path and media stop ends playback`() {
         assertThat(action(state(), PlayerInputKey.Back)).isEqualTo(PlayerInputAction.DelegateBack)
+        assertThat(action(state(), PlayerInputKey.MediaStop)).isEqualTo(PlayerInputAction.StopPlayback)
         assertThat(action(state(contentType = "MOVIE"), PlayerInputKey.MediaStop))
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.StopPlayback)
     }
 
     @Test

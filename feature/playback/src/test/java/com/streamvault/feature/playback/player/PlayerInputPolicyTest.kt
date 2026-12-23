@@ -292,11 +292,31 @@ class PlayerInputPolicyTest {
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaRewind).action)
             .isEqualTo(PlayerInputAction.SeekBackward)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaStop).action)
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.StopPlayback)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaNext).action)
             .isEqualTo(PlayerInputAction.PlayNext)
         assertThat(playerInputDecision(liveState(contentType = "SERIES_EPISODE"), PlayerInputKey.MediaNext).action)
             .isEqualTo(PlayerInputAction.PlayNextEpisode)
+    }
+
+    @Test
+    fun `media stop ends playback whatever is open`() {
+        val open = listOf(
+            liveState(showControls = true),
+            liveState(showClosePlaybackConfirmation = true),
+            liveState().copy(showChannelListOverlay = true),
+            liveState().copy(showEpgOverlay = true),
+            liveState().copy(showTrackSelection = true),
+            liveState().copy(showConnectionPrompt = true),
+            liveState(contentType = "SERIES_EPISODE").copy(nextEpisodeCountdownVisible = true),
+        )
+
+        open.forEach { state ->
+            assertThat(playerPreviewInputDecision(state, PlayerInputKey.MediaStop).action)
+                .isEqualTo(PlayerInputAction.Pass)
+            assertThat(playerInputDecision(state, PlayerInputKey.MediaStop).action)
+                .isEqualTo(PlayerInputAction.StopPlayback)
+        }
     }
 
     @Test

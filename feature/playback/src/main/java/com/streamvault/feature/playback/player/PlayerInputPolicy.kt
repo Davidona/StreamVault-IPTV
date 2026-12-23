@@ -123,6 +123,8 @@ internal sealed interface PlayerInputAction {
     data class InputNumericDigit(val digit: Int) : PlayerInputAction
     data object DelegateBack : PlayerInputAction
     data object CancelClosePlayback : PlayerInputAction
+    /** The Stop key: ends playback, whatever is open over the video. */
+    data object StopPlayback : PlayerInputAction
 }
 
 internal data class PlayerInputDecision(
@@ -199,6 +201,9 @@ private fun inputDecision(
     state: PlayerInputState,
     key: PlayerInputKey
 ): PlayerInputDecision {
+    // Before the countdown and the dialogs: Stop never only closes what is on top.
+    if (key == PlayerInputKey.MediaStop) return PlayerInputDecision(PlayerInputAction.StopPlayback)
+
     if (state.nextEpisodeCountdownVisible) {
         // Play Now / Cancel own Left, Right and OK; transport keys stay usable (pausing holds the countdown and
         // seeking backward cancels it); everything else must not reach the player behind.
@@ -289,8 +294,6 @@ private fun inputDecision(
             state.contentType == "LIVE" -> PlayerInputDecision(PlayerInputAction.Pass)
             else -> PlayerInputDecision(PlayerInputAction.PlayNextEpisode)
         }
-        // STOP leaves playback through the same path as Back (including the close confirmation).
-        PlayerInputKey.MediaStop -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         is PlayerInputKey.Mute -> PlayerInputDecision(
             if (key.isRepeat) PlayerInputAction.Consume else PlayerInputAction.ToggleMute
         )
@@ -339,6 +342,7 @@ private fun inputDecision(
             PlayerInputDecision(PlayerInputAction.Pass)
         }
         PlayerInputKey.NumpadEnter,
+        PlayerInputKey.MediaStop,
         PlayerInputKey.Other -> PlayerInputDecision(PlayerInputAction.Pass)
     }
 }

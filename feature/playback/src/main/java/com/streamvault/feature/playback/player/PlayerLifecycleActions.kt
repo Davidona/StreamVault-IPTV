@@ -605,6 +605,15 @@ private fun PlayerViewModel.rememberCatchUpPositionForReentry() {
     }
 }
 
+/**
+ * The Stop key: playback ends together with the screen, so a live stream is not handed back to the
+ * preview it came from, as Back would.
+ */
+internal fun PlayerViewModel.stopPlaybackByViewer() {
+    stoppedByViewer = true
+    playerEngine.pause()
+}
+
 /** True when the live preview took the running stream back. */
 internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine): Boolean {
     terminalPlaybackCleanupStarted = true
@@ -632,6 +641,7 @@ internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine)
     val streamInfo = currentResolvedStreamInfo
     val reverseHandoffSource = playerPreviewCoordinator.consumeAdoptedHandoffSource()
     val canReverseHandoff = currentContentType == ContentType.LIVE
+        && !stoppedByViewer
         && !isCatchUpPlayback.value
         && activeEngine !== mainPlayerEngine
         && channel != null
