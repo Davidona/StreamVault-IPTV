@@ -40,6 +40,7 @@ import com.streamvault.data.provider.toProviderSnapshot
 import com.streamvault.data.provider.TypedProviderClientFactory
 import com.streamvault.data.remote.xtream.OkHttpXtreamApiService
 import com.streamvault.data.local.entity.SeriesCategoryHydrationEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.StalkerIndexJobEntity
 import com.streamvault.data.local.entity.StalkerPortalStateEntity
 import com.streamvault.data.local.entity.StalkerRemoteIdentityEntity
@@ -2339,6 +2340,70 @@ class SyncManagerTest {
         val finalMovieJob = jobs.allValues.last { it.section == ContentType.MOVIE.name }
         assertThat(finalMovieJob.state).isEqualTo("SUCCESS")
         verify(xtreamContentIndexDao).pruneStaleLocalContentRows(1L, ContentType.MOVIE.name)
+    }
+
+    @Test
+    fun `Stalker series built from the films of a locked category are indexed locked`() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val categoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "5", name = "Action")))
+        )
+        org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.MOVIE.name)).thenReturn(
+            listOf(
+                CategoryEntity(
+                    categoryId = categoryId,
+                    name = "Action",
+                    type = ContentType.MOVIE,
+                    providerId = 1L,
+                    isUserProtected = true
+                )
+            )
+        )
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
+            XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED", totalCategories = 1)
+        )
+        org.mockito.kotlin.whenever(movieDao.getByStreamIds(eq(1L), any())).thenReturn(emptyList())
+        org.mockito.kotlin.whenever(seriesDao.getBySeriesIds(eq(1L), any())).thenReturn(emptyList())
+        org.mockito.kotlin.whenever(stalkerApiService.getVodStreamsPage(any(), any(), eq("5"), eq(1))).thenReturn(
+            Result.success(
+                StalkerPagedItems(
+                    items = listOf(
+                        StalkerItemRecord(id = "200", name = "Show 200", categoryId = "5", isSeries = true)
+                    ),
+                    page = 1,
+                    totalPages = 1,
+                    pageSize = 14
+                )
+            )
+        )
+
+        val result = manager.processQueuedStalkerIndexJobs(
+            providerId = 1L,
+            section = ContentType.MOVIE,
+            maxCategoriesPerSection = 1
+        )
+
+        if (result is Result.Error) fail(result.exception?.stackTraceToString() ?: result.message)
+        val stored = argumentCaptor<List<SeriesEntity>>()
+        verify(seriesDao, atLeastOnce()).insertAll(stored.capture())
+        assertThat(stored.allValues.flatten().map { it.isUserProtected }).containsExactly(true)
     }
 
     @Test
