@@ -15,6 +15,7 @@ import com.streamvault.domain.model.stremio.StremioMetaResolution
 import com.streamvault.domain.model.stremio.StremioResourceResolution
 import com.streamvault.domain.model.stremio.StremioStream
 import com.streamvault.domain.model.stremio.StremioSubtitle
+import com.streamvault.domain.model.stremio.stremioLibraryKey
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.feature.stremio.R
 import kotlinx.coroutines.CompletableDeferred
@@ -263,12 +264,28 @@ class StremioCatalogBrowseViewModelTest {
         val viewModel = StremioCatalogBrowseViewModel(repository, FakeStremioContentAccess(), context = mock())
         advanceUntilIdle()
 
-        repository.addons.value = repository.addons.value.map { it.copy(updatedAt = 1L) }
+        repository.addons.value = repository.addons.value.map { it.copy(updatedAt = 1L, manifestRefreshedAt = 1L) }
         advanceUntilIdle()
 
         assertThat(repository.calls).hasSize(2)
         assertThat(viewModel.state.value.rows.single().metas.map { it.id })
             .containsExactly("after-refresh")
+    }
+
+    @Test
+    fun `saving an item to the library keeps the loaded rows`() = runTest(dispatcher) {
+        val repository = CatalogRepositoryFake(catalogWithSkip())
+        repository.pages += StremioCatalogPage(listOf(preview("first")), rawItemCount = 1)
+        val viewModel = StremioCatalogBrowseViewModel(repository, FakeStremioContentAccess(), context = mock())
+        advanceUntilIdle()
+
+        repository.addons.value = repository.addons.value.map {
+            it.copy(catalogSettings = mapOf(stremioLibraryKey(StremioMediaType.MOVIE, "first") to true), updatedAt = 5L)
+        }
+        advanceUntilIdle()
+
+        assertThat(repository.calls).hasSize(1)
+        assertThat(viewModel.state.value.rows.single().metas.map { it.id }).containsExactly("first")
     }
 
     @Test

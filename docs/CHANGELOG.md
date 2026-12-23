@@ -185,6 +185,7 @@ All notable product changes are recorded in this document.
 - Stremio account sync no longer shows "failed" every time because of one add-on; it finishes and names the add-ons it could not add.
 - Brazilian Portuguese and Chinese add-on subtitles now show their language instead of "und" and can be selected automatically.
 - Pressing Retry on one add-on no longer stops the other add-ons from delivering their streams.
+- Adding a title to your Library or marking it watched no longer throws the catalog back to the first page.
 
 ## [1.3.0]
 
