@@ -463,6 +463,7 @@ All notable product changes are recorded in this document.
 - Importing a backup no longer wipes the aspect ratio and audio delay you saved per channel: "Keep existing" keeps yours, and "Replace" only touches the providers in the backup.
 - Importing a backup with "Keep existing" no longer overwrites the playback quality limits you set for channels, films, series and providers.
 - Restoring an older backup with "Replace" no longer removes your empty custom groups.
+- Categories you hid in a combined source's Movies and Series are now backed up and restored.
 
 ## [1.3.0]
 

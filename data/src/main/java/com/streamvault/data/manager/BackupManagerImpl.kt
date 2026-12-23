@@ -109,6 +109,7 @@ import com.streamvault.domain.settings.VodTrackPreference
 import com.streamvault.domain.manager.CombinedM3uProfileBackup
 import com.streamvault.domain.manager.CombinedM3uProfileMemberBackup
 import com.streamvault.domain.manager.PortableCategoryReference
+import com.streamvault.domain.manager.PortableCombinedHiddenCategoriesBackup
 import com.streamvault.domain.manager.PortableCategorySortReference
 import com.streamvault.domain.manager.PortableLiveChannelOrderBackup
 import com.streamvault.domain.manager.PortableLiveChannelIdentity
@@ -155,6 +156,7 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedCategoryIdentity
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingRequest
@@ -2947,6 +2949,7 @@ class BackupManagerImpl @Inject constructor(
         var homeDefaultCategorySpecified = false
         var vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null
         var playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null
+        var combinedHiddenCategories: List<PortableCombinedHiddenCategoriesBackup>? = null
         val seenFields = hashSetOf<String>()
 
         reader.beginObject()
@@ -3102,6 +3105,12 @@ class BackupManagerImpl @Inject constructor(
                     MAX_SECTION_ITEMS,
                     "playback quality preferences"
                 )
+                "combinedHiddenCategories" -> combinedHiddenCategories = readLimitedArray(
+                    reader,
+                    PortableCombinedHiddenCategoriesBackup::class.java,
+                    MAX_SECTION_ITEMS,
+                    "combined source hidden categories"
+                )
                 "i" -> {
                     val element = gson.fromJson<JsonElement>(reader, JsonElement::class.java)
                     if (element?.isJsonArray == true && element.asJsonArray.any { it.isJsonObject }) {
@@ -3160,7 +3169,8 @@ class BackupManagerImpl @Inject constructor(
             homeDefaultVirtualGroup = homeDefaultVirtualGroup,
             homeDefaultCategorySpecified = homeDefaultCategorySpecified,
             vodTrackPreferences = vodTrackPreferences,
-            playbackQualityPreferences = playbackQualityPreferences
+            playbackQualityPreferences = playbackQualityPreferences,
+            combinedHiddenCategories = combinedHiddenCategories
         )
     }
 
@@ -4456,6 +4466,7 @@ class BackupManagerImpl @Inject constructor(
                 maxVideoBitrateBps = preference.maxVideoBitrateBps.portableBitrate()
             )
         }.distinctBy { it.provider to it.scopeType to it.scopeKey to it.identityVersion }
+        val combinedHiddenCategories = buildCombinedHiddenCategoryBackups(referencesById, categoriesByProvider)
         return PortableProviderPreferencesBackup(
             providers = referencesById.values.toList(),
             activeProvider = activeProvider,
@@ -4494,8 +4505,75 @@ class BackupManagerImpl @Inject constructor(
             homeDefaultVirtualGroup = homeDefaultVirtualGroup,
             homeDefaultCategorySpecified = homeDefaultId != null && homeDefaultResolved,
             vodTrackPreferences = vodTrackPreferences,
-            playbackQualityPreferences = playbackQualityPreferences.takeIf { playbackQualityPreferenceDao != null }
+            playbackQualityPreferences = playbackQualityPreferences.takeIf { playbackQualityPreferenceDao != null },
+            combinedHiddenCategories = combinedHiddenCategories
         )
+    }
+
+    /** What is hidden on a combined source's screens is stored under its scope id, not under a provider. */
+    private suspend fun buildCombinedHiddenCategoryBackups(
+        referencesById: Map<Long, BackupProviderReference>,
+        categoriesByProvider: Map<Long, List<com.streamvault.domain.model.Category>>
+    ): List<PortableCombinedHiddenCategoriesBackup>? {
+        val profileDao = combinedM3uProfileDao ?: return null
+        val memberDao = combinedM3uProfileMemberDao ?: return null
+        return profileDao.getAll().first().filter { it.id > 0L }.map { profile ->
+            val members = memberDao.getForProfileSync(profile.id)
+            val hidden = COMBINED_VOD_TYPES.flatMap { type ->
+                val ids = (preferencesRepository.getHiddenCategoryIds(CombinedVodScope.scopeId(profile.id), type)
+                    ?: flowOf(emptySet())).first()
+                members.flatMap members@{ member ->
+                    val reference = referencesById[member.providerId] ?: return@members emptyList()
+                    categoriesByProvider[member.providerId].orEmpty()
+                        .filter { it.type == type && CombinedVodScope.categoryId(member.providerId, it.id) in ids }
+                        .map { PortableCategoryReference(reference, it.name, type, it.id) }
+                }
+            }
+            PortableCombinedHiddenCategoriesBackup(profile.identityKey, profile.name, hidden)
+        }
+    }
+
+    private suspend fun restoreCombinedHiddenCategories(
+        saved: List<PortableCombinedHiddenCategoriesBackup>,
+        resolvedProviders: Map<BackupProviderReference, Provider>,
+        categories: Map<Long, List<com.streamvault.domain.model.Category>>,
+        keepExisting: Boolean
+    ): List<String> {
+        val profiles = combinedM3uProfileDao?.getAll()?.first().orEmpty()
+        val unresolved = mutableListOf<String>()
+        saved.forEach { source ->
+            // A "keep existing" restore may have merged into a source of the same name.
+            val profile = profiles.singleOrNull { it.identityKey == source.profileIdentityKey }
+                ?: profiles.singleOrNull { it.name.equals(source.profileName, ignoreCase = true) }
+            if (profile == null) {
+                if (source.hiddenCategories.isNotEmpty()) {
+                    unresolved += "Combined source '${source.profileName}' was not found; its hidden categories were left out"
+                }
+                return@forEach
+            }
+            COMBINED_VOD_TYPES.forEach { type ->
+                val requested = source.hiddenCategories.filter { it.type == type }
+                val ids = requested.mapNotNull { reference ->
+                    val provider = resolvedProviders[reference.provider]
+                    val categoryId = provider?.let {
+                        categories[it.id].orEmpty().resolvePortableCategoryId(reference, it.type == ProviderType.M3U)
+                    }
+                    if (categoryId == null) {
+                        unresolved += reference.unresolvedLabel("Hidden ${type.name} category")
+                        null
+                    } else {
+                        CombinedVodScope.categoryId(provider.id, categoryId)
+                    }
+                }.toSet()
+                val scopeId = CombinedVodScope.scopeId(profile.id)
+                if (keepExisting) {
+                    preferencesRepository.addHiddenCategoryIds(scopeId, type, ids)
+                } else if (ids.size == requested.size) {
+                    preferencesRepository.setHiddenCategoryIds(scopeId, type, ids)
+                }
+            }
+        }
+        return unresolved
     }
 
     /**
@@ -4716,6 +4794,16 @@ class BackupManagerImpl @Inject constructor(
                     RESTORE_SNAPSHOT_PLAYBACK_QUALITY_PREFERENCES,
                     gson.toJson(preferences, PLAYBACK_QUALITY_PREFERENCE_ENTITY_LIST_TYPE)
                 )
+            }
+            combinedM3uProfileDao?.getAll()?.first().orEmpty().filter { it.id > 0L }.forEach { profile ->
+                val scopeId = CombinedVodScope.scopeId(profile.id)
+                COMBINED_VOD_TYPES.forEach { type ->
+                    put(
+                        "hiddenCategories_${scopeId}_${type.name}",
+                        (preferencesRepository.getHiddenCategoryIds(scopeId, type) ?: flowOf(emptySet()))
+                            .first().sorted().joinToString(",")
+                    )
+                }
             }
             providerEntities.forEach { provider ->
                 put(
@@ -4977,6 +5065,9 @@ class BackupManagerImpl @Inject constructor(
             portable.vodVariantSelections.forEach { add(it.provider) }
             portable.channelPreferences.forEach { add(it.channel.provider) }
             portable.playbackQualityPreferences.orEmpty().forEach { add(it.provider) }
+            portable.combinedHiddenCategories.orEmpty().forEach { source ->
+                source.hiddenCategories.forEach { add(it.provider) }
+            }
         }
         val resolvedProviders = referencedProviders.mapNotNull { reference ->
             resolveProvider(reference)?.let { reference to it }
@@ -5666,6 +5757,9 @@ class BackupManagerImpl @Inject constructor(
                     }
                 }
             }
+        }
+        portable.combinedHiddenCategories?.let { saved ->
+            unresolved += restoreCombinedHiddenCategories(saved, resolvedProviders, categories, keepExisting)
         }
         portable.playbackQualityPreferences?.let { qualityPreferences ->
             unresolved += restorePortablePlaybackQualityPreferences(
@@ -8468,6 +8562,7 @@ private const val RESTORE_SNAPSHOT_PRESET_3 = "__restore_snapshot_preset_3"
 private const val RESTORE_SNAPSHOT_CHANNEL_PREFERENCES = "__restore_snapshot_channel_preferences"
 private const val RESTORE_SNAPSHOT_PLAYBACK_QUALITY_PREFERENCES = "__restore_snapshot_playback_quality_preferences"
 private const val CURRENT_BACKUP_VERSION = 19
+private val COMBINED_VOD_TYPES = listOf(ContentType.MOVIE, ContentType.SERIES)
 private const val RESTORE_SECTION_FAVORITES = "FAVORITES"
 private const val RESTORE_SECTION_CUSTOM_GROUPS = "CUSTOM_GROUPS"
 private const val RESTORE_SECTION_PLAYBACK_HISTORY = "PLAYBACK_HISTORY"

@@ -196,7 +196,16 @@ data class PortableProviderPreferencesBackup(
     /** Per-movie and per-series VOD track selections, stored without local catalog ids. */
     val vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null,
     /** Sparse quality overrides identified by stable provider/content keys, never local row ids. */
-    val playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null
+    val playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null,
+    /** Categories hidden on a combined source's Movies and Series screens. Null in older backups. */
+    val combinedHiddenCategories: List<PortableCombinedHiddenCategoriesBackup>? = null
+)
+
+/** One combined source and what is hidden in it; the categories belong to its member providers. */
+data class PortableCombinedHiddenCategoriesBackup(
+    val profileIdentityKey: String,
+    val profileName: String,
+    val hiddenCategories: List<PortableCategoryReference> = emptyList()
 )
 
 data class BackupProviderReference(
