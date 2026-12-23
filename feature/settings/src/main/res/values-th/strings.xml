@@ -1210,10 +1210,18 @@
     <string name="settings_pause_downloads_during_playback">หยุดการดาวน์โหลดชั่วคราวขณะเล่น</string>
     <string name="settings_pause_downloads_during_playback_subtitle">การดาวน์โหลดที่กำลังดำเนินอยู่จะหยุดชั่วคราวขณะเล่นวิดีโอ และดำเนินต่อเมื่อคุณออกจากเครื่องเล่น</string>
     <string name="settings_epg_playlist_source_name">คู่มือรายการเล่น %1$d</string>
-    <string name="settings_msg_delete_removing_guide">กำลังลบรายการผังรายการ %1$d รายการ...</string>
-    <string name="settings_msg_delete_removing_channels">กำลังลบ %1$d ช่อง...</string>
-    <string name="settings_msg_delete_removing_movies">กำลังลบ %1$d ภาพยนตร์...</string>
-    <string name="settings_msg_delete_removing_series">กำลังลบ %1$d ซีรีส์...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">กำลังลบรายการผังรายการ %1$d รายการ...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">กำลังลบ %1$d ช่อง...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">กำลังลบภาพยนตร์ %1$d เรื่อง...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">กำลังลบซีรีส์ %1$d เรื่อง...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">กำลังลบระเบียนผู้ให้บริการ...</string>
     <string name="settings_msg_delete_library_removed">ลบไลบรารีของผู้ให้บริการแล้ว</string>
     <string name="settings_msg_delete_finalizing">กำลังสรุปการล้างข้อมูลผู้ให้บริการ...</string>

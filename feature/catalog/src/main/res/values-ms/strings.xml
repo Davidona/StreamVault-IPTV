@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">Tiada plot tersedia</string>
   <string name="series_reorder_subtitle">Gunakan alat kawalan jauh untuk mengalih poster, kemudian simpan susunan rak untuk kumpulan ini.</string>
   <string name="series_search_placeholder">Cari siri...</string>
-  <string name="series_unwatched_badge">%1$d lagi untuk diselesaikan</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">%1$d lagi untuk diselesaikan</item>
+  </plurals>
   <string name="settings_add_provider">Tambah Penyedia</string>
   <string name="settings_cancel">Batal</string>
   <string name="settings_overview_no_provider">Tiada penyedia aktif</string>

@@ -396,12 +396,18 @@
     <string name="player_diagnostics_seconds_value">%1$s ث</string>
     <string name="player_diag_archive_xtream">پخش مجدد Xtream پشتیبانی می‌شود (%1$s)</string>
     <string name="player_diag_archive_portal">آرشیو پورتال پشتیبانی می‌شود (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d روز</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d روز</item>
+        <item quantity="other">%1$d روز</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">بازه نامشخص</string>
     <string name="player_diag_archive_m3u">الگوی پخش مجدد M3U موجود است (تا حد امکان)</string>
     <string name="player_diag_archive_incomplete">ارائه‌دهنده پخش مجدد را اعلام کرده اما فراداده بازپخش ناقص است.</string>
     <string name="player_diag_archive_none">پشتیبانی از آرشیو اعلام نشده است</string>
-    <string name="player_diag_hint_errors">این کانال اخیراً %1$d بار دچار خطا شده است.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">این کانال اخیراً %1$d بار دچار خطا شده است.</item>
+        <item quantity="other">این کانال اخیراً %1$d بار دچار خطا شده است.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">مسیرهای جایگزین جریان موجود: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">ممکن است بازپخش ناموفق باشد زیرا این ارائه‌دهنده فراداده آرشیو کافی ارائه نکرده است.</string>
     <string name="player_diag_hint_window_unknown">عمق بازه بازپخش نامشخص است؛ برنامه‌های علامت‌گذاری‌شده توسط ارائه‌دهنده از تاریخچه دلخواه قابل‌اعتمادترند.</string>

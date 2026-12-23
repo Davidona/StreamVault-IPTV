@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Опис није доступан</string>
   <string name="series_reorder_subtitle">Користите даљински да померите постере, па сачувајте редослед полице за ову групу.</string>
   <string name="series_search_placeholder">Претражи серије...</string>
-  <string name="series_unwatched_badge">Још %1$d до краја</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Још %1$d до краја</item>
+      <item quantity="few">Још %1$d до краја</item>
+      <item quantity="other">Још %1$d до краја</item>
+  </plurals>
   <string name="settings_add_provider">Додај провајдера</string>
   <string name="settings_cancel">Откажи</string>
   <string name="settings_overview_no_provider">Нема активног провајдера</string>

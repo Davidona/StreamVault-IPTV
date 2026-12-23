@@ -54,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">Doplnky Stremio</string>
   <string name="plugins_add">Pridať plugin</string>
   <string name="plugins_refresh">Skontrolovať nainštalované pluginy</string>
-  <string name="plugins_installed_count">Pluginy · nainštalovaných: %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Pluginy · %1$d nainštalovaný</item>
+      <item quantity="few">Pluginy · %1$d nainštalované</item>
+      <item quantity="many">Pluginy · %1$d nainštalovaných</item>
+      <item quantity="other">Pluginy · %1$d nainštalovaných</item>
+  </plurals>
   <string name="plugins_configure">Nastaviť</string>
     <string name="torrent_cache_title">Dočasná vyrovnávacia pamäť torrentov</string>
     <string name="torrent_cache_description">Dočasné údaje na streamovanie torrentov s limitom 8 GB. Uložené sťahovania sú oddelené.</string>

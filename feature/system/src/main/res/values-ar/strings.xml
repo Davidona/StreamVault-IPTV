@@ -56,7 +56,14 @@
   <string name="extensions_tab_stremio_addons">إضافات Stremio</string>
   <string name="plugins_add">إضافة ملحق</string>
   <string name="plugins_refresh">التحقق من الملحقات المثبتة</string>
-  <string name="plugins_installed_count">الملحقات · تم تثبيت %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="zero">الملحقات · %1$d ملحق مثبت</item>
+      <item quantity="one">الملحقات · %1$d ملحق مثبت</item>
+      <item quantity="two">الملحقات · %1$d ملحقان مثبتان</item>
+      <item quantity="few">الملحقات · %1$d ملحقات مثبتة</item>
+      <item quantity="many">الملحقات · %1$d ملحقًا مثبتًا</item>
+      <item quantity="other">الملحقات · %1$d ملحق مثبت</item>
+  </plurals>
   <string name="plugins_configure">تهيئة</string>
     <string name="torrent_cache_title">ذاكرة تورنت المؤقتة</string>
     <string name="torrent_cache_description">بيانات مؤقتة لبث التورنت بحد أقصى 8 غيغابايت. التنزيلات المحفوظة منفصلة.</string>

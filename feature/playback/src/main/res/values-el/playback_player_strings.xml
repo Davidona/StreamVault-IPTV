@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s δ</string>
     <string name="player_diag_archive_xtream">Υποστηρίζεται catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Υποστηρίζεται αρχείο πύλης (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ημέρα(ες)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ημέρα</item>
+        <item quantity="other">%1$d ημέρες</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">άγνωστο παράθυρο</string>
     <string name="player_diag_archive_m3u">Υπάρχει πρότυπο catch-up M3U (κατά το δυνατόν)</string>
     <string name="player_diag_archive_incomplete">Ο πάροχος δηλώνει catch-up, αλλά τα μεταδεδομένα επανάληψης είναι ελλιπή.</string>
     <string name="player_diag_archive_none">Δεν δηλώνεται υποστήριξη αρχείου</string>
-    <string name="player_diag_hint_errors">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορά(ές).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορά.</item>
+        <item quantity="other">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορές.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Διαθέσιμες εναλλακτικές διαδρομές ροής: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Η επανάληψη μπορεί να αποτύχει επειδή ο πάροχος δεν παρείχε αρκετά μεταδεδομένα αρχείου.</string>
     <string name="player_diag_hint_window_unknown">Το βάθος του παραθύρου επανάληψης είναι άγνωστο· οι εκπομπές που επισημαίνει ο πάροχος είναι πιο αξιόπιστες από τυχαίο ιστορικό.</string>

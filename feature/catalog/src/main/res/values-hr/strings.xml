@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Nema dostupnog opisa</string>
   <string name="series_reorder_subtitle">Daljinskim upravljačem premjestite postere, zatim spremite redoslijed police za ovu grupu.</string>
   <string name="series_search_placeholder">Pretraži serije...</string>
-  <string name="series_unwatched_badge">Još %1$d do kraja</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Još %1$d do kraja</item>
+      <item quantity="few">Još %1$d do kraja</item>
+      <item quantity="other">Još %1$d do kraja</item>
+  </plurals>
   <string name="settings_add_provider">Dodaj pružatelja</string>
   <string name="settings_cancel">Odustani</string>
   <string name="settings_overview_no_provider">Nema aktivnog pružatelja</string>

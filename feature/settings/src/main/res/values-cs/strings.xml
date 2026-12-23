@@ -1245,10 +1245,30 @@
     <string name="settings_pause_downloads_during_playback">Pozastavit stahování během přehrávání</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Probíhající stahování se během přehrávání videa pozastaví a po opuštění přehrávače pokračuje.</string>
     <string name="settings_epg_playlist_source_name">Průvodce playlistu %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Odstraňování %1$d záznamů průvodce...</string>
-    <string name="settings_msg_delete_removing_channels">Odstraňování %1$d kanálů...</string>
-    <string name="settings_msg_delete_removing_movies">Odstraňování %1$d filmů...</string>
-    <string name="settings_msg_delete_removing_series">Odstraňování %1$d seriálů...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Odstraňování %1$d záznamu průvodce...</item>
+        <item quantity="few">Odstraňování %1$d záznamů průvodce...</item>
+        <item quantity="many">Odstraňování %1$d záznamů průvodce...</item>
+        <item quantity="other">Odstraňování %1$d záznamů průvodce...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Odstraňování %1$d kanálu...</item>
+        <item quantity="few">Odstraňování %1$d kanálů...</item>
+        <item quantity="many">Odstraňování %1$d kanálů...</item>
+        <item quantity="other">Odstraňování %1$d kanálů...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Odstraňování %1$d filmu...</item>
+        <item quantity="few">Odstraňování %1$d filmů...</item>
+        <item quantity="many">Odstraňování %1$d filmů...</item>
+        <item quantity="other">Odstraňování %1$d filmů...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Odstraňování %1$d seriálu...</item>
+        <item quantity="few">Odstraňování %1$d seriálů...</item>
+        <item quantity="many">Odstraňování %1$d seriálů...</item>
+        <item quantity="other">Odstraňování %1$d seriálů...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Odstraňování záznamu poskytovatele...</string>
     <string name="settings_msg_delete_library_removed">Knihovna poskytovatele byla odstraněna.</string>
     <string name="settings_msg_delete_finalizing">Dokončování úklidu poskytovatele...</string>

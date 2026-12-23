@@ -1302,10 +1302,22 @@
     <string name="settings_pause_downloads_during_playback">Pause downloads while playing</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Running downloads pause while a video plays and resume when you leave the player.</string>
     <string name="settings_epg_playlist_source_name">Playlist guide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Removing %1$d guide entries...</string>
-    <string name="settings_msg_delete_removing_channels">Removing %1$d channels...</string>
-    <string name="settings_msg_delete_removing_movies">Removing %1$d movies...</string>
-    <string name="settings_msg_delete_removing_series">Removing %1$d series...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Removing %1$d guide entry...</item>
+        <item quantity="other">Removing %1$d guide entries...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Removing %1$d channel...</item>
+        <item quantity="other">Removing %1$d channels...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Removing %1$d movie...</item>
+        <item quantity="other">Removing %1$d movies...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Removing %1$d series...</item>
+        <item quantity="other">Removing %1$d series...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Removing provider record...</string>
     <string name="settings_msg_delete_library_removed">Provider library removed.</string>
     <string name="settings_msg_delete_finalizing">Finalizing provider cleanup...</string>

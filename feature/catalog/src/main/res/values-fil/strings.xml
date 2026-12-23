@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Walang available na plot</string>
   <string name="series_reorder_subtitle">Gamitin ang remote para ilipat ang mga poster, pagkatapos ay i-save ang shelf order para sa grupong ito.</string>
   <string name="series_search_placeholder">Maghanap ng serye...</string>
-  <string name="series_unwatched_badge">%1$d na lang para matapos</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d na lang para matapos</item>
+      <item quantity="other">%1$d na lang para matapos</item>
+  </plurals>
   <string name="settings_add_provider">Magdagdag ng Provider</string>
   <string name="settings_cancel">Kanselahin</string>
   <string name="settings_overview_no_provider">Walang aktibong provider</string>

@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">चलाते समय डाउनलोड रोकें</string>
     <string name="settings_pause_downloads_during_playback_subtitle">वीडियो चलने के दौरान जारी डाउनलोड रुक जाते हैं और प्लेयर छोड़ने पर फिर से शुरू हो जाते हैं।</string>
     <string name="settings_epg_playlist_source_name">प्लेलिस्ट गाइड %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d गाइड प्रविष्टियाँ हटाई जा रही हैं...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d चैनल हटाए जा रहे हैं...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d फ़िल्में हटाई जा रही हैं...</string>
-    <string name="settings_msg_delete_removing_series">%1$d सीरीज़ हटाई जा रही हैं...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d गाइड प्रविष्टि हटाई जा रही है...</item>
+        <item quantity="other">%1$d गाइड प्रविष्टियाँ हटाई जा रही हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d चैनल हटाया जा रहा है...</item>
+        <item quantity="other">%1$d चैनल हटाए जा रहे हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d फ़िल्म हटाई जा रही है...</item>
+        <item quantity="other">%1$d फ़िल्में हटाई जा रही हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d सीरीज़ हटाई जा रही है...</item>
+        <item quantity="other">%1$d सीरीज़ हटाई जा रही हैं...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">प्रदाता रिकॉर्ड हटाया जा रहा है...</string>
     <string name="settings_msg_delete_library_removed">प्रदाता लाइब्रेरी हटा दी गई।</string>
     <string name="settings_msg_delete_finalizing">प्रदाता की सफ़ाई पूरी की जा रही है...</string>

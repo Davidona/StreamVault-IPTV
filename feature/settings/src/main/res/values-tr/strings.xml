@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Oynatma sırasında indirmeleri duraklat</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Devam eden indirmeler video oynatılırken duraklatılır ve oynatıcıdan çıktığınızda devam eder.</string>
     <string name="settings_epg_playlist_source_name">Oynatma listesi rehberi %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d rehber girişi kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d kanal kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d film kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_series">%1$d dizi kaldırılıyor...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d rehber girişi kaldırılıyor...</item>
+        <item quantity="other">%1$d rehber girişi kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d kanal kaldırılıyor...</item>
+        <item quantity="other">%1$d kanal kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film kaldırılıyor...</item>
+        <item quantity="other">%1$d film kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d dizi kaldırılıyor...</item>
+        <item quantity="other">%1$d dizi kaldırılıyor...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Sağlayıcı kaydı kaldırılıyor...</string>
     <string name="settings_msg_delete_library_removed">Sağlayıcı kitaplığı kaldırıldı.</string>
     <string name="settings_msg_delete_finalizing">Sağlayıcı temizliği tamamlanıyor...</string>

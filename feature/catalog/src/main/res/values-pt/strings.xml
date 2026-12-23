@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Nenhum enredo disponível</string>
   <string name="series_reorder_subtitle">Use o controle remoto para mover os pôsteres e salvar a ordem da prateleira deste grupo.</string>
   <string name="series_search_placeholder">Pesquisar série...</string>
-  <string name="series_unwatched_badge">%1$d falta terminar</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d falta terminar</item>
+      <item quantity="many">%1$d faltam terminar</item>
+      <item quantity="other">%1$d faltam terminar</item>
+  </plurals>
   <string name="settings_add_provider">Adicionar provedor</string>
   <string name="settings_cancel">Cancelar</string>
   <string name="settings_overview_no_provider">Nenhum provedor ativo</string>

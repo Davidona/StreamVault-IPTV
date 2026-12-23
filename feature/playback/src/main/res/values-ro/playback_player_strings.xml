@@ -389,12 +389,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream acceptat (%1$s)</string>
     <string name="player_diag_archive_portal">Arhiva portalului este acceptată (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d zi(le)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d zi</item>
+        <item quantity="few">%1$d zile</item>
+        <item quantity="other">%1$d de zile</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">fereastră necunoscută</string>
     <string name="player_diag_archive_m3u">Șablon catch-up M3U prezent (cât mai bine)</string>
     <string name="player_diag_archive_incomplete">Furnizorul anunță catch-up, dar metadatele de reluare sunt incomplete.</string>
     <string name="player_diag_archive_none">Nu este anunțat suport pentru arhivă</string>
-    <string name="player_diag_hint_errors">Acest canal a eșuat recent de %1$d ori.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Acest canal a eșuat recent o dată (%1$d).</item>
+        <item quantity="few">Acest canal a eșuat recent de %1$d ori.</item>
+        <item quantity="other">Acest canal a eșuat recent de %1$d de ori.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Căi de flux alternative disponibile: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Reluarea poate eșua deoarece acest furnizor nu a oferit suficiente metadate de arhivă.</string>
     <string name="player_diag_hint_window_unknown">Adâncimea ferestrei de reluare este necunoscută; emisiunile marcate de furnizor sunt mai fiabile decât un istoric arbitrar.</string>

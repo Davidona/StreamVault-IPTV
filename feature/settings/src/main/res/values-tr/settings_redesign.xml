@@ -27,7 +27,7 @@
     <string name="settings_database_health">Veritabanı sağlığı</string>
     <string name="settings_database_last_maintenance">Son bakım: %1$s</string>
     <string name="settings_database_maintenance_unknown">Mevcut değil</string>
-    <string name="settings_database_pruned_summary">%1$d dahili programları, %2$d harici programları, %3$d yetim bölümleri ve %4$d eski favorileri budandı.</string>
+    <string name="settings_database_pruned_summary">Temizlikte kaldırılanlar — dahili programlar: %1$d, harici programlar: %2$d, yetim bölümler: %3$d, eski favoriler: %4$d.</string>
     <string name="settings_database_size_summary">Ana DB %1$s • WAL %2$s • Geri Kazanılabilir %3$s • VAKUM %4$s</string>
     <string name="settings_database_vacuum_ran">Koştu</string>
     <string name="settings_database_vacuum_skipped">Gerekmiyor veya atlanmıyor</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Kaynak ekle</string>
     <string name="settings_epg_local_source">Yerel: %1$s</string>
     <string name="settings_epg_local_file">Yerel dosya</string>
-    <string name="settings_epg_matches_summary">Eşleşen %1$d/%2$d kanalları</string>
-    <string name="settings_epg_matches_exact">%1$d tam</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d kanal eşleşti</item>
+        <item quantity="other">%1$d/%2$d kanal eşleşti</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d tam eşleşme</item>
+        <item quantity="other">%1$d tam eşleşme</item>
+    </plurals>
     <string name="settings_epg_matches_name">İsme göre %1$d</string>
     <string name="settings_epg_matches_provider">Sağlayıcıdan %1$d</string>
-    <string name="settings_epg_matches_manual">%1$d kılavuzu</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuel eşleşme</item>
+        <item quantity="other">%1$d manuel eşleşme</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">EPG\'siz %1$d</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d zayıf eşleşme</item>

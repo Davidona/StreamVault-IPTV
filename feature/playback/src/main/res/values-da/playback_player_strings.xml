@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up understøttes (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarkiv understøttes (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dag(e)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">vindue ukendt</string>
     <string name="player_diag_archive_m3u">M3U catch-up-skabelon findes (efter bedste evne)</string>
     <string name="player_diag_archive_incomplete">Udbyderen angiver catch-up, men metadata til genafspilning er ufuldstændige.</string>
     <string name="player_diag_archive_none">Ingen arkivunderstøttelse angivet</string>
-    <string name="player_diag_hint_errors">Denne kanal er for nylig fejlet %1$d gang(e).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Denne kanal er for nylig fejlet %1$d gang.</item>
+        <item quantity="other">Denne kanal er for nylig fejlet %1$d gange.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Alternative streamstier tilgængelige: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Genafspilning kan fejle, fordi denne udbyder ikke har givet nok arkivmetadata.</string>
     <string name="player_diag_hint_window_unknown">Dybden af genafspilningsvinduet er ukendt; udbyderens markerede programmer er mere pålidelige end vilkårlig historik.</string>

@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Tiện ích Stremio</string>
   <string name="plugins_add">Thêm trình cắm</string>
   <string name="plugins_refresh">Kiểm tra trình cắm đã cài</string>
-  <string name="plugins_installed_count">Trình cắm · %1$d đã cài</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">Trình cắm · %1$d đã cài</item>
+  </plurals>
   <string name="plugins_configure">Cấu hình</string>
     <string name="torrent_cache_title">Bộ nhớ đệm torrent tạm thời</string>
     <string name="torrent_cache_description">Dữ liệu tạm thời để phát torrent, giới hạn 8 GB. Nội dung đã tải xuống được lưu riêng.</string>

@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Нема информација о програму</string>
     <string name="label_reordering">Преуређивање %1$s</string>
     <string name="label_selected">Изабрано</string>
-    <string name="live_channel_results">%1$d канала у приказу</string>
+    <string name="live_channel_results">Канали у приказу: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Сакривене категорије (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Сакривени канали (%1$d)</string>
     <string name="live_reorder_subtitle">Д-пад помера изабрани канал. Сачувајте редослед када завршите.</string>

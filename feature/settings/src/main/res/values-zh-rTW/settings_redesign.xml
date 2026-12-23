@@ -26,7 +26,7 @@
     <string name="settings_database_health">資料庫健康狀態</string>
     <string name="settings_database_last_maintenance">上次維護：%1$s</string>
     <string name="settings_database_maintenance_unknown">無法使用</string>
-    <string name="settings_database_pruned_summary">已清除 %1$d 個內部節目、%2$d 個外部節目、%3$d 個孤立的劇集，以及 %4$d 個過期的我的最愛。</string>
+    <string name="settings_database_pruned_summary">清理已移除 — 內部節目：%1$d，外部節目：%2$d，孤立劇集：%3$d，過期最愛：%4$d。</string>
     <string name="settings_database_size_summary">主資料庫 %1$s • WAL %2$s • 可回收 %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">已執行</string>
     <string name="settings_database_vacuum_skipped">不需要或已略過</string>
@@ -82,11 +82,17 @@
     <string name="settings_epg_add_source_action">新增來源</string>
     <string name="settings_epg_local_source">本機：%1$s</string>
     <string name="settings_epg_local_file">本機檔案</string>
-    <string name="settings_epg_matches_summary">已比對 %1$d/%2$d 個頻道</string>
-    <string name="settings_epg_matches_exact">%1$d 個完全符合</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">已比對 %1$d/%2$d 個頻道</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d 個完全符合</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d 個依名稱</string>
     <string name="settings_epg_matches_provider">%1$d 個來自供應商</string>
-    <string name="settings_epg_matches_manual">%1$d 個手動</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d 個手動指定</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d 個沒有 EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">%1$d 個微弱比對</item>

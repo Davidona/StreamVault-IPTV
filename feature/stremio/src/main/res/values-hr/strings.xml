@@ -15,7 +15,11 @@
   <string name="extensions_tab_plugins">Priključci</string>
   <string name="extensions_tab_stremio_addons">Stremio dodaci</string>
   <string name="stremio_add">Dodaj Stremio dodatak</string>
-  <string name="stremio_installed_count">Stremio dodaci · %1$d instalirano</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio dodaci · %1$d instaliran</item>
+      <item quantity="few">Stremio dodaci · %1$d instalirana</item>
+      <item quantity="other">Stremio dodaci · %1$d instaliranih</item>
+  </plurals>
     <string name="stremio_item_find_streams">Pronađi izvore reprodukcije</string>
     <string name="pin_dialog_title">Unesite PIN</string>
     <string name="pin_dialog_cancel">Odustani</string>

@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">暂无剧情简介</string>
   <string name="series_reorder_subtitle">使用遥控器移动海报，然后保存此分组的栏顺序。</string>
   <string name="series_search_placeholder">搜索剧集...</string>
-  <string name="series_unwatched_badge">还剩 %1$d 集未看完</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">还剩 %1$d 集未看完</item>
+  </plurals>
   <string name="settings_add_provider">添加提供商</string>
   <string name="settings_cancel">取消</string>
   <string name="settings_overview_no_provider">没有活跃的提供商</string>

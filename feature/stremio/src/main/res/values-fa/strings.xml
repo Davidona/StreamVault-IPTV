@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">افزونه‌ها</string>
   <string name="extensions_tab_stremio_addons">افزونه‌های Stremio</string>
   <string name="stremio_add">افزودن افزونهٔ Stremio</string>
-  <string name="stremio_installed_count">افزونه‌های Stremio · %1$d نصب‌شده</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">افزونه‌های Stremio · %1$d نصب‌شده</item>
+      <item quantity="other">افزونه‌های Stremio · %1$d نصب‌شده</item>
+  </plurals>
     <string name="stremio_item_find_streams">یافتن منابع پخش</string>
     <string name="pin_dialog_title">ورود PIN</string>
     <string name="pin_dialog_cancel">انصراف</string>

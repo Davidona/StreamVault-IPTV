@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">Không có nội dung tóm tắt</string>
   <string name="series_reorder_subtitle">Dùng điều khiển để di chuyển poster, rồi lưu thứ tự kệ cho nhóm này.</string>
   <string name="series_search_placeholder">Tìm series...</string>
-  <string name="series_unwatched_badge">Còn %1$d để xem hết</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">Còn %1$d để xem hết</item>
+  </plurals>
   <string name="settings_add_provider">Thêm nhà cung cấp</string>
   <string name="settings_cancel">Hủy</string>
   <string name="settings_overview_no_provider">Không có nhà cung cấp đang hoạt động</string>

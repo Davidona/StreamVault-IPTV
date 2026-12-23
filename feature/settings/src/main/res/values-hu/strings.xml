@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Letöltések szüneteltetése lejátszás közben</string>
     <string name="settings_pause_downloads_during_playback_subtitle">A folyamatban lévő letöltések szünetelnek, amíg videó játszik, és folytatódnak, amikor kilép a lejátszóból.</string>
     <string name="settings_epg_playlist_source_name">Lejátszási lista útmutatója %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d műsorfüzet-bejegyzés eltávolítása...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d csatorna eltávolítása...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d film eltávolítása...</string>
-    <string name="settings_msg_delete_removing_series">%1$d sorozat eltávolítása...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d műsorfüzet-bejegyzés eltávolítása...</item>
+        <item quantity="other">%1$d műsorfüzet-bejegyzés eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d csatorna eltávolítása...</item>
+        <item quantity="other">%1$d csatorna eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film eltávolítása...</item>
+        <item quantity="other">%1$d film eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d sorozat eltávolítása...</item>
+        <item quantity="other">%1$d sorozat eltávolítása...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Szolgáltatói rekord eltávolítása...</string>
     <string name="settings_msg_delete_library_removed">A szolgáltató könyvtára eltávolítva.</string>
     <string name="settings_msg_delete_finalizing">A szolgáltatói takarítás befejezése...</string>

@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Нема достапен опис</string>
   <string name="series_reorder_subtitle">Користете го далечинскиот управувач за да ги преместите постерите, потоа зачувајте го редоследот на полицата за оваа група.</string>
   <string name="series_search_placeholder">Пребарај серии...</string>
-  <string name="series_unwatched_badge">Уште %1$d до крај</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Уште %1$d до крај</item>
+      <item quantity="other">Уште %1$d до крај</item>
+  </plurals>
   <string name="settings_add_provider">Додај провајдер</string>
   <string name="settings_cancel">Откажи</string>
   <string name="settings_overview_no_provider">Нема активен провајдер</string>

@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">Ganti Slot Difokus</string>
     <string name="multiview_replace_empty">Gunakan kegemaran TV Langsung atau saluran terkini dahulu supaya pilihan gantian muncul di sini.</string>
     <string name="multiview_slot_label">Slot %1$d</string>
-    <string name="multiview_policy_summary">%1$s tahap • %2$d slot aktif</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s tahap • %2$d slot aktif</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservatif</string>
     <string name="multiview_policy_balanced">Seimbang</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">Ditahan oleh dasar %1$s untuk tahap peranti ini.</string>
     <string name="multiview_throttled_thermal">Tekanan haba memaksa Skrin Terbahagi menahan slot tambahan dalam siap sedia.</string>
     <string name="multiview_throttled_load">Beban berterusan memaksa Skrin Terbahagi mengurangkan penyahkod aktif pada peranti ini.</string>
-    <string name="multiview_reco_thermal">Peranti mengalami tekanan haba. Kekalkan Skrin Terbahagi dalam mod %1$s dan hadkan main balik aktif kepada %2$d slot.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">Peranti mengalami tekanan haba. Kekalkan Skrin Terbahagi dalam mod %1$s dan hadkan main balik aktif kepada %2$d slot.</item>
+    </plurals>
     <string name="multiview_reco_load">Beban nyahkod berterusan tinggi. Slot siap sedia akan melindungi peranti Android TV yang lebih rendah daripada tersekat-sekat.</string>
     <string name="multiview_reco_stabilizing">Main balik semakin stabil. Skrin Terbahagi akan memulihkan lebih banyak slot aktif apabila bingkai tercicir dan buffering reda.</string>
     <string name="multiview_reco_healthy">Telemetri masa jalan baik. Peranti ini mampu menampung beban Skrin Terbahagi semasa.</string>

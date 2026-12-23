@@ -68,7 +68,10 @@
   <string name="extensions_tab_stremio_addons">افزونه‌های Stremio</string>
   <string name="plugins_add">افزودن افزونه</string>
   <string name="plugins_refresh">بررسی افزونه‌های نصب‌شده</string>
-  <string name="plugins_installed_count">افزونه‌ها · %1$d نصب‌شده</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">افزونه‌ها · %1$d نصب‌شده</item>
+      <item quantity="other">افزونه‌ها · %1$d نصب‌شده</item>
+  </plurals>
   <string name="plugins_configure">پیکربندی</string>
     <string name="torrent_cache_title">حافظه موقت تورنت</string>
     <string name="torrent_cache_description">داده موقت برای پخش تورنت با محدودیت ۸ گیگابایت. دانلودهای ذخیره‌شده جدا هستند.</string>

@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Δεν υπάρχει διαθέσιμη πλοκή</string>
   <string name="series_reorder_subtitle">Χρησιμοποιήστε το τηλεχειριστήριο για να μετακινήσετε τις αφίσες και μετά αποθηκεύστε τη σειρά του ραφιού για αυτή την ομάδα.</string>
   <string name="series_search_placeholder">Αναζήτηση σειρών...</string>
-  <string name="series_unwatched_badge">Απομένουν %1$d για να ολοκληρωθεί</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Απομένει %1$d για να ολοκληρωθεί</item>
+      <item quantity="other">Απομένουν %1$d για να ολοκληρωθεί</item>
+  </plurals>
   <string name="settings_add_provider">Προσθήκη παρόχου</string>
   <string name="settings_cancel">Ακύρωση</string>
   <string name="settings_overview_no_provider">Δεν υπάρχει ενεργός πάροχος</string>

@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Nincs elérhető telek</string>
   <string name="series_reorder_subtitle">A távirányítóval mozgassa a posztereket, majd mentse a csoport polcrendjét.</string>
   <string name="series_search_placeholder">Sorozat keresése...</string>
-  <string name="series_unwatched_badge">%1$d van hátra a befejezésig</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d van hátra a befejezésig</item>
+      <item quantity="other">%1$d van hátra a befejezésig</item>
+  </plurals>
   <string name="settings_add_provider">Szolgáltató hozzáadása</string>
   <string name="settings_cancel">Mégse</string>
   <string name="settings_overview_no_provider">Nincs aktív szolgáltató</string>

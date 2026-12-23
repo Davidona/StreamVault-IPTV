@@ -1211,10 +1211,18 @@
     <string name="settings_pause_downloads_during_playback">재생 중 다운로드 일시중지</string>
     <string name="settings_pause_downloads_during_playback_subtitle">동영상을 재생하는 동안 진행 중인 다운로드를 일시중지하고 플레이어를 나가면 다시 시작합니다.</string>
     <string name="settings_epg_playlist_source_name">재생목록 가이드 %1$d</string>
-    <string name="settings_msg_delete_removing_guide">가이드 항목 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_channels">채널 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_movies">영화 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_series">시리즈 %1$d개 제거 중...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">가이드 항목 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">채널 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">영화 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">시리즈 %1$d개 제거 중...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">공급자 레코드 제거 중...</string>
     <string name="settings_msg_delete_library_removed">공급자 라이브러리를 제거했습니다.</string>
     <string name="settings_msg_delete_finalizing">공급자 정리 마무리 중...</string>

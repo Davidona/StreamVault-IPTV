@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">Wtyczki</string>
   <string name="extensions_tab_stremio_addons">Dodatki Stremio</string>
   <string name="stremio_add">Dodaj dodatek Stremio</string>
-  <string name="stremio_installed_count">Dodatki Stremio · zainstalowano: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Dodatki Stremio · zainstalowano: %1$d</item>
+      <item quantity="few">Dodatki Stremio · zainstalowano: %1$d</item>
+      <item quantity="many">Dodatki Stremio · zainstalowano: %1$d</item>
+      <item quantity="other">Dodatki Stremio · zainstalowano: %1$d</item>
+  </plurals>
     <string name="stremio_item_find_streams">Znajdź źródła odtwarzania</string>
     <string name="pin_dialog_title">Wprowadź PIN</string>
     <string name="pin_dialog_cancel">Anuluj</string>

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Υγεία βάσης δεδομένων</string>
     <string name="settings_database_last_maintenance">Τελευταία συντήρηση: %1$s</string>
     <string name="settings_database_maintenance_unknown">Μη διαθέσιμο</string>
-    <string name="settings_database_pruned_summary">Κλαδεμένα εσωτερικά προγράμματα %1$d, εξωτερικά προγράμματα %2$d, ορφανά επεισόδια %3$d και μπαγιάτικα αγαπημένα %4$d.</string>
+    <string name="settings_database_pruned_summary">Ο καθαρισμός αφαίρεσε — εσωτερικά προγράμματα: %1$d, εξωτερικά προγράμματα: %2$d, ορφανά επεισόδια: %3$d, παλιά αγαπημένα: %4$d.</string>
     <string name="settings_database_size_summary">Κύριο DB %1$s • WAL %2$s • Ανακτήσιμο %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Έτρεξε</string>
     <string name="settings_database_vacuum_skipped">Δεν χρειάζεται ή παραλείπεται</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Προσθήκη πηγής</string>
     <string name="settings_epg_local_source">Τοπικό: %1$s</string>
     <string name="settings_epg_local_file">Τοπικό αρχείο</string>
-    <string name="settings_epg_matches_summary">Αντιστοιχισμένα κανάλια %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">%1$d ακριβής</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Αντιστοιχίστηκε %1$d/%2$d κανάλι</item>
+        <item quantity="other">Αντιστοιχίστηκαν %1$d/%2$d κανάλια</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d ακριβής αντιστοίχιση</item>
+        <item quantity="other">%1$d ακριβείς αντιστοιχίσεις</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d με το όνομα</string>
     <string name="settings_epg_matches_provider">%1$d από τον πάροχο</string>
-    <string name="settings_epg_matches_manual">Εγχειρίδιο %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d χειροκίνητη αντιστοίχιση</item>
+        <item quantity="other">%1$d χειροκίνητες αντιστοιχίσεις</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d χωρίς EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d αδύναμο ταίριασμα</item>

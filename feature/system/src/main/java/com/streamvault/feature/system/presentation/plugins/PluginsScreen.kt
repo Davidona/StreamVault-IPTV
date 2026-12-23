@@ -362,7 +362,7 @@ internal fun PluginsContent(
                     }
                     else -> {
                         Text(
-                            stringResource(R.string.plugins_installed_count, uiState.plugins.size),
+                            pluralStringResource(R.plurals.plugins_installed_count, uiState.plugins.size, uiState.plugins.size),
                             style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary
                         )
                         uiState.providerSources.takeIf { it.isNotEmpty() }?.let { sources ->

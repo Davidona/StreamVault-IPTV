@@ -405,12 +405,16 @@
     <string name="player_diagnostics_seconds_value">%1$s giây</string>
     <string name="player_diag_archive_xtream">Hỗ trợ xem lại Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Hỗ trợ lưu trữ của cổng (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ngày</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">chưa rõ khoảng thời gian</string>
     <string name="player_diag_archive_m3u">Có mẫu xem lại M3U (cố gắng hết sức)</string>
     <string name="player_diag_archive_incomplete">Nhà cung cấp công bố hỗ trợ xem lại nhưng siêu dữ liệu phát lại chưa đầy đủ.</string>
     <string name="player_diag_archive_none">Không công bố hỗ trợ lưu trữ</string>
-    <string name="player_diag_hint_errors">Kênh này đã lỗi %1$d lần gần đây.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">Kênh này đã lỗi %1$d lần gần đây.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Số đường dẫn luồng thay thế khả dụng: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Xem lại có thể thất bại vì nhà cung cấp này không cung cấp đủ siêu dữ liệu lưu trữ.</string>
     <string name="player_diag_hint_window_unknown">Chưa rõ độ sâu cửa sổ xem lại; các chương trình do nhà cung cấp đánh dấu đáng tin hơn lịch sử tùy ý.</string>

@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">No hay parcela disponible</string>
   <string name="series_reorder_subtitle">Utilice el control remoto para mover carteles y luego guarde el orden de los estantes para este grupo.</string>
   <string name="series_search_placeholder">Buscar serie...</string>
-  <string name="series_unwatched_badge">%1$d queda para terminar</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d queda para terminar</item>
+      <item quantity="many">%1$d quedan para terminar</item>
+      <item quantity="other">%1$d quedan para terminar</item>
+  </plurals>
   <string name="settings_add_provider">Agregar proveedor</string>
   <string name="settings_cancel">Cancelar</string>
   <string name="settings_overview_no_provider">Ningún proveedor activo</string>

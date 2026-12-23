@@ -118,7 +118,7 @@
     <string name="label_no_schedule">اطلاعات برنامه موجود نیست</string>
     <string name="label_reordering">بازچینش %1$s</string>
     <string name="label_selected">انتخاب‌شده</string>
-    <string name="live_channel_results">%1$d کانال در نمای فعلی</string>
+    <string name="live_channel_results">کانال‌ها در نمای فعلی: %1$d</string>
     <string name="live_quick_filter_hidden_categories">دسته‌های پنهان (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">کانال‌های پنهان (%1$d)</string>
     <string name="live_reorder_subtitle">کلیدهای جهت‌دار کانال انتخاب‌شده را جابه‌جا می‌کنند. پس از پایان، ترتیب را ذخیره کنید.</string>

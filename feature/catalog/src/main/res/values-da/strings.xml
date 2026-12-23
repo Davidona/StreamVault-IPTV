@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Ingen grund til rådighed</string>
   <string name="series_reorder_subtitle">Brug fjernbetjeningen til at flytte plakaterne, og gem derefter rækkefølgen for denne gruppe.</string>
   <string name="series_search_placeholder">Søg serier...</string>
-  <string name="series_unwatched_badge">%1$d tilbage til slut</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d tilbage til slut</item>
+      <item quantity="other">%1$d tilbage til slut</item>
+  </plurals>
   <string name="settings_add_provider">Tilføj udbyder</string>
   <string name="settings_cancel">Annuller</string>
   <string name="settings_overview_no_provider">Ingen aktiv udbyder</string>

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Database sundhed</string>
     <string name="settings_database_last_maintenance">Sidste vedligeholdelse: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ikke tilgængelig</string>
-    <string name="settings_database_pruned_summary">Beskærede %1$d interne programmer, %2$d eksterne programmer, %3$d forældreløse episoder og forældede %4$d favoritter.</string>
+    <string name="settings_database_pruned_summary">Oprydningen fjernede — interne programmer: %1$d, eksterne programmer: %2$d, forældreløse episoder: %3$d, forældede favoritter: %4$d.</string>
     <string name="settings_database_size_summary">Main DB %1$s • WAL %2$s • Genanvendelig %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Løb</string>
     <string name="settings_database_vacuum_skipped">Ikke nødvendig eller sprunget over</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Tilføj kilde</string>
     <string name="settings_epg_local_source">Lokalt: %1$s</string>
     <string name="settings_epg_local_file">Lokal fil</string>
-    <string name="settings_epg_matches_summary">Matchede %1$d/%2$d kanaler</string>
-    <string name="settings_epg_matches_exact">%1$d nøjagtig</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matchede %1$d/%2$d kanal</item>
+        <item quantity="other">Matchede %1$d/%2$d kanaler</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d nøjagtigt match</item>
+        <item quantity="other">%1$d nøjagtige match</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d ved navn</string>
     <string name="settings_epg_matches_provider">%1$d fra udbyderen</string>
-    <string name="settings_epg_matches_manual">%1$d manuelle</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuelt match</item>
+        <item quantity="other">%1$d manuelle match</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d uden EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d usikkert match</item>

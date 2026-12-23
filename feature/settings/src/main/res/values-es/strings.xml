@@ -1227,10 +1227,26 @@
     <string name="settings_pause_downloads_during_playback">Pausar descargas durante la reproducción</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Las descargas en curso se pausan mientras se reproduce un vídeo y se reanudan al salir del reproductor.</string>
     <string name="settings_epg_playlist_source_name">Guía de la lista %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Eliminando %1$d entradas de la guía...</string>
-    <string name="settings_msg_delete_removing_channels">Eliminando %1$d canales...</string>
-    <string name="settings_msg_delete_removing_movies">Eliminando %1$d películas...</string>
-    <string name="settings_msg_delete_removing_series">Eliminando %1$d series...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Eliminando %1$d entrada de la guía...</item>
+        <item quantity="many">Eliminando %1$d entradas de la guía...</item>
+        <item quantity="other">Eliminando %1$d entradas de la guía...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Eliminando %1$d canal...</item>
+        <item quantity="many">Eliminando %1$d canales...</item>
+        <item quantity="other">Eliminando %1$d canales...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Eliminando %1$d película...</item>
+        <item quantity="many">Eliminando %1$d películas...</item>
+        <item quantity="other">Eliminando %1$d películas...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Eliminando %1$d serie...</item>
+        <item quantity="many">Eliminando %1$d series...</item>
+        <item quantity="other">Eliminando %1$d series...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Eliminando registro del proveedor...</string>
     <string name="settings_msg_delete_library_removed">Biblioteca del proveedor eliminada.</string>
     <string name="settings_msg_delete_finalizing">Finalizando limpieza del proveedor...</string>

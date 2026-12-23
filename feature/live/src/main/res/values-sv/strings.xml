@@ -120,7 +120,7 @@
     <string name="label_no_schedule">Ingen schemainformation</string>
     <string name="label_reordering">Ombeställning %1$s</string>
     <string name="label_selected">Vald</string>
-    <string name="live_channel_results">%1$d kanaler i sikte</string>
+    <string name="live_channel_results">Visade kanaler: %1$d</string>
     <string name="live_reorder_subtitle">D-pad flyttar den valda kanalen. Spara beställningen när du är klar.</string>
     <string name="live_shell_last_group">Sista gruppen</string>
     <string name="live_source_unavailable_short">Otillgänglig</string>

@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">Опис недоступний</string>
   <string name="series_reorder_subtitle">Використовуйте пульт, щоб переміщати постери, а потім збережіть порядок добірки для цієї групи.</string>
   <string name="series_search_placeholder">Пошук серіалів...</string>
-  <string name="series_unwatched_badge">Залишилося %1$d до завершення</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Залишилося %1$d до завершення</item>
+      <item quantity="few">Залишилося %1$d до завершення</item>
+      <item quantity="many">Залишилося %1$d до завершення</item>
+      <item quantity="other">Залишилося %1$d до завершення</item>
+  </plurals>
   <string name="settings_add_provider">Додати провайдера</string>
   <string name="settings_cancel">Скасувати</string>
   <string name="settings_overview_no_provider">Немає активного провайдера</string>

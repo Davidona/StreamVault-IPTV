@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up tuettu (%1$s)</string>
     <string name="player_diag_archive_portal">Portaalin arkisto tuettu (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d päivää</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d päivä</item>
+        <item quantity="other">%1$d päivää</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">ikkuna tuntematon</string>
     <string name="player_diag_archive_m3u">M3U catch-up -malli löytyy (parhaan kyvyn mukaan)</string>
     <string name="player_diag_archive_incomplete">Palveluntarjoaja ilmoittaa catch-upin, mutta uusintatiedot ovat puutteelliset.</string>
     <string name="player_diag_archive_none">Arkistotukea ei ilmoiteta</string>
-    <string name="player_diag_hint_errors">Tämä kanava on epäonnistunut äskettäin %1$d kertaa.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Tämä kanava on epäonnistunut äskettäin %1$d kerran.</item>
+        <item quantity="other">Tämä kanava on epäonnistunut äskettäin %1$d kertaa.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Vaihtoehtoisia suoratoistopolkuja saatavilla: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Uusinta voi epäonnistua, koska palveluntarjoaja ei antanut riittävästi arkiston tietoja.</string>
     <string name="player_diag_hint_window_unknown">Uusintaikkunan syvyys on tuntematon; palveluntarjoajan merkitsemät ohjelmat ovat luotettavampia kuin mielivaltainen historia.</string>

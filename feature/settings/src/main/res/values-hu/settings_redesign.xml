@@ -27,7 +27,7 @@
     <string name="settings_database_health">Adatbázis állapota</string>
     <string name="settings_database_last_maintenance">Utolsó karbantartás: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nem elérhető</string>
-    <string name="settings_database_pruned_summary">Megnyírt %1$d belső programok, %2$d külső programok, %3$d árva epizódok és %4$d elavult kedvencek.</string>
+    <string name="settings_database_pruned_summary">A tisztítás eltávolította — belső műsorok: %1$d, külső műsorok: %2$d, árva epizódok: %3$d, elavult kedvencek: %4$d.</string>
     <string name="settings_database_size_summary">Fő DB %1$s • WAL %2$s • Újrahasznosítható %3$s • VÁKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Futott</string>
     <string name="settings_database_vacuum_skipped">Nem szükséges vagy kimaradt</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Forrás hozzáadása</string>
     <string name="settings_epg_local_source">Helyi: %1$s</string>
     <string name="settings_epg_local_file">Helyi fájl</string>
-    <string name="settings_epg_matches_summary">Egyező %1$d/%2$d csatornák</string>
-    <string name="settings_epg_matches_exact">%1$d pontos</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d csatorna párosítva</item>
+        <item quantity="other">%1$d/%2$d csatorna párosítva</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d pontos egyezés</item>
+        <item quantity="other">%1$d pontos egyezés</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d név szerint</string>
     <string name="settings_epg_matches_provider">%1$d a szolgáltatótól</string>
-    <string name="settings_epg_matches_manual">%1$d kézikönyv</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d kézi egyezés</item>
+        <item quantity="other">%1$d kézi egyezés</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d EPG nélkül</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d gyenge egyezés</item>

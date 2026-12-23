@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">替换当前焦点槽位</string>
     <string name="multiview_replace_empty">请先使用直播电视收藏或最近频道，这里才会显示可替换选项。</string>
     <string name="multiview_slot_label">槽位 %1$d</string>
-    <string name="multiview_policy_summary">%1$s 级别 • %2$d 个活动槽位</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s 级别 • %2$d 个活动槽位</item>
+    </plurals>
     <string name="multiview_policy_auto">自动</string>
     <string name="multiview_policy_conservative">保守</string>
     <string name="multiview_policy_balanced">均衡</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">因该设备等级的“%1$s”策略而暂缓。</string>
     <string name="multiview_throttled_thermal">受温度压力影响，分屏将多余的分屏位置置于待机状态。</string>
     <string name="multiview_throttled_load">持续高负载迫使分屏减少此设备上的活动解码器。</string>
-    <string name="multiview_reco_thermal">设备温度过高。请将分屏保持在“%1$s”模式，并将活动播放限制在 %2$d 个位置。</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">设备温度过高。请将分屏保持在“%1$s”模式，并将活动播放限制在 %2$d 个位置。</item>
+    </plurals>
     <string name="multiview_reco_load">持续解码负载较高。待机位置可避免低端 Android TV 设备出现卡顿。</string>
     <string name="multiview_reco_stabilizing">播放正在趋于稳定。待丢帧和缓冲减少后，分屏将恢复更多活动位置。</string>
     <string name="multiview_reco_healthy">运行状态良好。此设备可以应对当前的分屏负载。</string>

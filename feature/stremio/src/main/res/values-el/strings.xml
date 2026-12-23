@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Πρόσθετα</string>
   <string name="extensions_tab_stremio_addons">Πρόσθετα Stremio</string>
   <string name="stremio_add">Προσθήκη πρόσθετου Stremio</string>
-  <string name="stremio_installed_count">Πρόσθετα Stremio · %1$d εγκατεστημένα</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Πρόσθετα Stremio · %1$d εγκατεστημένο</item>
+      <item quantity="other">Πρόσθετα Stremio · %1$d εγκατεστημένα</item>
+  </plurals>
     <string name="stremio_item_find_streams">Εύρεση πηγών αναπαραγωγής</string>
     <string name="pin_dialog_title">Εισαγάγετε PIN</string>
     <string name="pin_dialog_cancel">Ακύρωση</string>

@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Insticksprogram</string>
   <string name="extensions_tab_stremio_addons">Stremio-tillägg</string>
   <string name="stremio_add">Lägg till Stremio-tillägg</string>
-  <string name="stremio_installed_count">Stremio-tillägg · %1$d installerade</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-tillägg · %1$d installerat</item>
+      <item quantity="other">Stremio-tillägg · %1$d installerade</item>
+  </plurals>
     <string name="stremio_item_find_streams">Hitta uppspelningskällor</string>
     <string name="pin_dialog_title">Ange PIN-kod</string>
     <string name="pin_dialog_cancel">Avbryt</string>

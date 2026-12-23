@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">あらすじはありません</string>
   <string name="series_reorder_subtitle">リモコンでポスターを移動し、このグループの棚順を保存します。</string>
   <string name="series_search_placeholder">シリーズを検索...</string>
-  <string name="series_unwatched_badge">残り %1$d 件</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">残り %1$d 件</item>
+  </plurals>
   <string name="settings_add_provider">プロバイダーを追加</string>
   <string name="settings_cancel">キャンセル</string>
   <string name="settings_overview_no_provider">有効なプロバイダーなし</string>

@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Приставки</string>
   <string name="extensions_tab_stremio_addons">Добавки за Stremio</string>
   <string name="stremio_add">Добавяне на добавка за Stremio</string>
-  <string name="stremio_installed_count">Добавки за Stremio · %1$d инсталирани</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Добавки за Stremio · %1$d инсталирана</item>
+      <item quantity="other">Добавки за Stremio · %1$d инсталирани</item>
+  </plurals>
     <string name="stremio_item_find_streams">Намери източници</string>
     <string name="pin_dialog_title">Въведете PIN</string>
     <string name="pin_dialog_cancel">Отказ</string>

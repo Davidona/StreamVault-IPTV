@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Няма информация за програмата</string>
     <string name="label_reordering">Пренареждане на %1$s</string>
     <string name="label_selected">Избрано</string>
-    <string name="live_channel_results">%1$d канала в изгледа</string>
+    <string name="live_channel_results">Канали в изгледа: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Скрити категории (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Скрити канали (%1$d)</string>
     <string name="live_reorder_subtitle">Дистанционното премества избрания канал. Запазете реда, когато сте готови.</string>

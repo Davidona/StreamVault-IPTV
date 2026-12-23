@@ -120,7 +120,7 @@
     <string name="label_no_schedule">Không có thông tin lịch</string>
     <string name="label_reordering">Đang sắp xếp lại %1$s</string>
     <string name="label_selected">Đã chọn</string>
-    <string name="live_channel_results">%1$d kênh đang xem</string>
+    <string name="live_channel_results">Số kênh đang xem: %1$d</string>
     <string name="live_reorder_subtitle">D-pad di chuyển kênh đã chọn. Lưu thứ tự khi bạn xong.</string>
     <string name="live_shell_last_group">Nhóm gần nhất</string>
     <string name="live_source_unavailable_short">Không khả dụng</string>

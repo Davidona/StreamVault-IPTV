@@ -410,12 +410,22 @@
     <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Перегляд у записі через Xtream підтримується (%1$s)</string>
     <string name="player_diag_archive_portal">Архів порталу підтримується (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d дн.</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d днів</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">вікно невідоме</string>
     <string name="player_diag_archive_m3u">Шаблон перегляду в записі M3U є (за можливості)</string>
     <string name="player_diag_archive_incomplete">Постачальник заявляє про перегляд у записі, але метадані неповні.</string>
     <string name="player_diag_archive_none">Підтримка архіву не заявлена</string>
-    <string name="player_diag_hint_errors">Цей канал нещодавно давав збій %1$d раз(ів).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Цей канал нещодавно давав збій %1$d раз.</item>
+        <item quantity="few">Цей канал нещодавно давав збій %1$d рази.</item>
+        <item quantity="many">Цей канал нещодавно давав збій %1$d разів.</item>
+        <item quantity="other">Цей канал нещодавно давав збій %1$d разів.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Доступно альтернативних шляхів потоку: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Повтор може не спрацювати: постачальник не надав достатньо метаданих архіву.</string>
     <string name="player_diag_hint_window_unknown">Глибина вікна повтору невідома; передачі, позначені постачальником, надійніші за довільну історію.</string>

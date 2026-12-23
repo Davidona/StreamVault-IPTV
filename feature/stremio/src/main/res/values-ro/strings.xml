@@ -15,7 +15,11 @@
   <string name="extensions_tab_plugins">Pluginuri</string>
   <string name="extensions_tab_stremio_addons">Extensii Stremio</string>
   <string name="stremio_add">Adaugă extensie Stremio</string>
-  <string name="stremio_installed_count">Extensii Stremio · %1$d instalate</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Extensii Stremio · %1$d instalată</item>
+      <item quantity="few">Extensii Stremio · %1$d instalate</item>
+      <item quantity="other">Extensii Stremio · %1$d instalate</item>
+  </plurals>
     <string name="stremio_item_find_streams">Caută surse de redare</string>
     <string name="pin_dialog_title">Introduceți codul PIN</string>
     <string name="pin_dialog_cancel">Anulează</string>

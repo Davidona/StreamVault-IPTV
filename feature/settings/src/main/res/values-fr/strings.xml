@@ -1231,10 +1231,26 @@
     <string name="settings_pause_downloads_during_playback">Suspendre les téléchargements pendant la lecture</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Les téléchargements en cours sont suspendus pendant la lecture d’une vidéo et reprennent quand vous quittez le lecteur.</string>
     <string name="settings_epg_playlist_source_name">Guide de la playlist %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Suppression de %1$d entrées du guide...</string>
-    <string name="settings_msg_delete_removing_channels">Suppression de %1$d chaînes...</string>
-    <string name="settings_msg_delete_removing_movies">Suppression de %1$d films...</string>
-    <string name="settings_msg_delete_removing_series">Suppression de %1$d séries...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Suppression de %1$d entrée du guide...</item>
+        <item quantity="many">Suppression de %1$d entrées du guide...</item>
+        <item quantity="other">Suppression de %1$d entrées du guide...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Suppression de %1$d chaîne...</item>
+        <item quantity="many">Suppression de %1$d chaînes...</item>
+        <item quantity="other">Suppression de %1$d chaînes...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Suppression de %1$d film...</item>
+        <item quantity="many">Suppression de %1$d films...</item>
+        <item quantity="other">Suppression de %1$d films...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Suppression de %1$d série...</item>
+        <item quantity="many">Suppression de %1$d séries...</item>
+        <item quantity="other">Suppression de %1$d séries...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Suppression de l\'enregistrement du fournisseur...</string>
     <string name="settings_msg_delete_library_removed">Bibliothèque du fournisseur supprimée.</string>
     <string name="settings_msg_delete_finalizing">Finalisation du nettoyage du fournisseur...</string>

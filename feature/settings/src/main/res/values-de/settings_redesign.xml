@@ -27,7 +27,7 @@
     <string name="settings_database_health">Datenbankzustand</string>
     <string name="settings_database_last_maintenance">Letzte Wartung: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nicht verfügbar</string>
-    <string name="settings_database_pruned_summary">Beschnittene interne %1$d-Programme, externe %2$d-Programme, verwaiste %3$d-Episoden und veraltete %4$d-Favoriten.</string>
+    <string name="settings_database_pruned_summary">Bei der Bereinigung entfernt — interne Sendungen: %1$d, externe Sendungen: %2$d, verwaiste Episoden: %3$d, veraltete Favoriten: %4$d.</string>
     <string name="settings_database_size_summary">Haupt-DB %1$s • WAL %2$s • Rückgewinnbar %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Ausgeführt</string>
     <string name="settings_database_vacuum_skipped">Nicht erforderlich oder übersprungen</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Quelle hinzufügen</string>
     <string name="settings_epg_local_source">Lokal: %1$s</string>
     <string name="settings_epg_local_file">Lokale Datei</string>
-    <string name="settings_epg_matches_summary">Passende %1$d/%2$d-Kanäle</string>
-    <string name="settings_epg_matches_exact">%1$d genau</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d Sender zugeordnet</item>
+        <item quantity="other">%1$d/%2$d Sendern zugeordnet</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exakter Treffer</item>
+        <item quantity="other">%1$d exakte Treffer</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d mit Namen</string>
     <string name="settings_epg_matches_provider">%1$d vom Anbieter</string>
-    <string name="settings_epg_matches_manual">%1$d-Handbuch</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuelle Zuordnung</item>
+        <item quantity="other">%1$d manuelle Zuordnungen</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ohne EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d schwache Übereinstimmung</item>

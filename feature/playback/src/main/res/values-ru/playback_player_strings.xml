@@ -410,12 +410,22 @@
     <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Просмотр в записи через Xtream поддерживается (%1$s)</string>
     <string name="player_diag_archive_portal">Архив портала поддерживается (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d дн.</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">окно неизвестно</string>
     <string name="player_diag_archive_m3u">Шаблон просмотра в записи M3U найден (по возможности)</string>
     <string name="player_diag_archive_incomplete">Провайдер заявляет о просмотре в записи, но метаданные неполные.</string>
     <string name="player_diag_archive_none">Поддержка архива не заявлена</string>
-    <string name="player_diag_hint_errors">Этот канал недавно давал сбой %1$d раз.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Этот канал недавно давал сбой %1$d раз.</item>
+        <item quantity="few">Этот канал недавно давал сбой %1$d раза.</item>
+        <item quantity="many">Этот канал недавно давал сбой %1$d раз.</item>
+        <item quantity="other">Этот канал недавно давал сбой %1$d раз.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Доступно альтернативных путей потока: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Повтор может не сработать: провайдер не предоставил достаточно метаданных архива.</string>
     <string name="player_diag_hint_window_unknown">Глубина окна повтора неизвестна; передачи, отмеченные провайдером, надёжнее произвольной истории.</string>

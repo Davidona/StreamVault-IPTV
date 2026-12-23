@@ -1212,10 +1212,18 @@
     <string name="settings_pause_downloads_during_playback">Tạm dừng tải xuống khi đang phát</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Các lượt tải xuống đang chạy sẽ tạm dừng khi video đang phát và tiếp tục khi bạn rời trình phát.</string>
     <string name="settings_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Đang xóa %1$d mục hướng dẫn...</string>
-    <string name="settings_msg_delete_removing_channels">Đang xóa %1$d kênh...</string>
-    <string name="settings_msg_delete_removing_movies">Đang xóa %1$d phim...</string>
-    <string name="settings_msg_delete_removing_series">Đang xóa %1$d phim bộ...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">Đang xóa %1$d mục hướng dẫn...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">Đang xóa %1$d kênh...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">Đang xóa %1$d phim...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">Đang xóa %1$d phim bộ...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Đang xóa bản ghi nhà cung cấp...</string>
     <string name="settings_msg_delete_library_removed">Đã xóa thư viện nhà cung cấp.</string>
     <string name="settings_msg_delete_finalizing">Đang hoàn tất dọn dẹp nhà cung cấp...</string>

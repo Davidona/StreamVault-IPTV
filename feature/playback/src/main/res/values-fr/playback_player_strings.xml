@@ -388,12 +388,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Replay Xtream pris en charge (%1$s)</string>
     <string name="player_diag_archive_portal">Archive du portail prise en charge (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d jour(s)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">fenêtre inconnue</string>
     <string name="player_diag_archive_m3u">Modèle de replay M3U présent (au mieux)</string>
     <string name="player_diag_archive_incomplete">Le fournisseur annonce le replay, mais les métadonnées sont incomplètes.</string>
     <string name="player_diag_archive_none">Aucune prise en charge de l’archive annoncée</string>
-    <string name="player_diag_hint_errors">Cette chaîne a échoué %1$d fois récemment.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Cette chaîne a échoué %1$d fois récemment.</item>
+        <item quantity="many">Cette chaîne a échoué %1$d fois récemment.</item>
+        <item quantity="other">Cette chaîne a échoué %1$d fois récemment.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Chemins de flux alternatifs disponibles : %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Le replay peut échouer car ce fournisseur n’a pas fourni assez de métadonnées d’archive.</string>
     <string name="player_diag_hint_window_unknown">La profondeur de la fenêtre de replay est inconnue ; les programmes signalés par le fournisseur sont plus fiables qu’un historique arbitraire.</string>

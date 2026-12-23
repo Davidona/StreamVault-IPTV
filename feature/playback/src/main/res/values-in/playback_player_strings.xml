@@ -386,12 +386,16 @@
     <string name="player_diagnostics_seconds_value">%1$s dtk</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream didukung (%1$s)</string>
     <string name="player_diag_archive_portal">Arsip portal didukung (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d hari</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">jendela tidak diketahui</string>
     <string name="player_diag_archive_m3u">Templat catch-up M3U tersedia (upaya terbaik)</string>
     <string name="player_diag_archive_incomplete">Penyedia mengiklankan catch-up, tetapi metadata putar ulang tidak lengkap.</string>
     <string name="player_diag_archive_none">Tidak ada dukungan arsip yang diiklankan</string>
-    <string name="player_diag_hint_errors">Saluran ini gagal %1$d kali baru-baru ini.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">Saluran ini gagal %1$d kali baru-baru ini.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Jalur siaran alternatif tersedia: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Putar ulang dapat gagal karena penyedia ini tidak menyediakan cukup metadata arsip.</string>
     <string name="player_diag_hint_window_unknown">Kedalaman jendela putar ulang tidak diketahui; acara yang ditandai penyedia lebih andal daripada riwayat acak.</string>

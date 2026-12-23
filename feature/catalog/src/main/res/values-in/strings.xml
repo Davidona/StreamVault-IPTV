@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">Tidak ada plot yang tersedia</string>
   <string name="series_reorder_subtitle">Gunakan remote untuk memindahkan poster, lalu simpan urutan rak untuk grup ini.</string>
   <string name="series_search_placeholder">Seri pencarian...</string>
-  <string name="series_unwatched_badge">%1$d tersisa untuk menyelesaikan</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">%1$d tersisa untuk menyelesaikan</item>
+  </plurals>
   <string name="settings_add_provider">Tambahkan Penyedia</string>
   <string name="settings_cancel">Batalkan</string>
   <string name="settings_overview_no_provider">Tidak ada penyedia aktif</string>

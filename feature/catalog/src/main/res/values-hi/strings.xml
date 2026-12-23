@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">कोई कथानक उपलब्ध नहीं</string>
   <string name="series_reorder_subtitle">पोस्टर खिसकाने के लिए रिमोट का उपयोग करें, फिर इस समूह के लिए शेल्फ़ क्रम सहेजें।</string>
   <string name="series_search_placeholder">सीरीज़ खोजें...</string>
-  <string name="series_unwatched_badge">%1$d पूरे करने बाकी</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d पूरा करना बाकी</item>
+      <item quantity="other">%1$d पूरे करने बाकी</item>
+  </plurals>
   <string name="settings_add_provider">प्रदाता जोड़ें</string>
   <string name="settings_cancel">रद्द करें</string>
   <string name="settings_overview_no_provider">कोई सक्रिय प्रदाता नहीं</string>

@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-kiegészítők</string>
   <string name="plugins_add">Bővítmény hozzáadása</string>
   <string name="plugins_refresh">Telepített bővítmények ellenőrzése</string>
-  <string name="plugins_installed_count">Bővítmények · %1$d telepítve</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Bővítmények · %1$d telepítve</item>
+      <item quantity="other">Bővítmények · %1$d telepítve</item>
+  </plurals>
   <string name="plugins_configure">Beállítás</string>
     <string name="torrent_cache_title">Ideiglenes torrent-gyorsítótár</string>
     <string name="torrent_cache_description">Torrentstreamelés ideiglenes adatai, legfeljebb 8 GB. A mentett letöltések különállók.</string>

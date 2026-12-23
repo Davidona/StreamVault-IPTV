@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Žádné informace o programu</string>
     <string name="label_reordering">Změna pořadí %1$s</string>
     <string name="label_selected">Vybráno</string>
-    <string name="live_channel_results">%1$d kanálů v zobrazení</string>
+    <string name="live_channel_results">Kanálů v zobrazení: %1$d</string>
     <string name="live_reorder_subtitle">Směrová tlačítka přesouvají vybraný kanál. Až budete hotovi, uložte pořadí.</string>
     <string name="live_shell_last_group">Poslední skupina</string>
     <string name="live_source_unavailable_short">Nedostupné</string>

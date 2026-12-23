@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Sæt downloads på pause under afspilning</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Igangværende downloads sættes på pause, mens en video afspilles, og genoptages, når du forlader afspilleren.</string>
     <string name="settings_epg_playlist_source_name">Playlistguide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Fjerner %1$d guideposter...</string>
-    <string name="settings_msg_delete_removing_channels">Fjerner %1$d kanaler...</string>
-    <string name="settings_msg_delete_removing_movies">Fjerner %1$d film...</string>
-    <string name="settings_msg_delete_removing_series">Fjerner %1$d serier...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Fjerner %1$d guidepost...</item>
+        <item quantity="other">Fjerner %1$d guideposter...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Fjerner %1$d kanal...</item>
+        <item quantity="other">Fjerner %1$d kanaler...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Fjerner %1$d film...</item>
+        <item quantity="other">Fjerner %1$d film...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Fjerner %1$d serie...</item>
+        <item quantity="other">Fjerner %1$d serier...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Fjerner udbyderpost...</string>
     <string name="settings_msg_delete_library_removed">Udbyderbibliotek fjernet.</string>
     <string name="settings_msg_delete_finalizing">Afslutter oprydning af udbyder...</string>

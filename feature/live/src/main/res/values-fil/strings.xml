@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Walang impormasyon sa iskedyul</string>
     <string name="label_reordering">Iniisaayos muli ang %1$s</string>
     <string name="label_selected">Napili</string>
-    <string name="live_channel_results">%1$d channel ang nakikita</string>
+    <string name="live_channel_results">Mga channel na nakikita: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Mga nakatagong kategorya (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Mga nakatagong channel (%1$d)</string>
     <string name="live_reorder_subtitle">Ginagalaw ng D-pad ang napiling channel. I-save ang order kapag tapos na.</string>

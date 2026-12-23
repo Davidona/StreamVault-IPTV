@@ -394,12 +394,16 @@
     <string name="player_diagnostics_seconds_value">%1$s วิ</string>
     <string name="player_diag_archive_xtream">รองรับการย้อนดู Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">รองรับที่เก็บถาวรของพอร์ทัล (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d วัน</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d วัน</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">ไม่ทราบช่วงเวลา</string>
     <string name="player_diag_archive_m3u">พบเทมเพลตการย้อนดู M3U (พยายามอย่างเต็มที่)</string>
     <string name="player_diag_archive_incomplete">ผู้ให้บริการระบุว่ามีการย้อนดู แต่ข้อมูลเมตาของการเล่นซ้ำไม่ครบถ้วน</string>
     <string name="player_diag_archive_none">ไม่ได้ระบุว่ารองรับที่เก็บถาวร</string>
-    <string name="player_diag_hint_errors">ช่องนี้ล้มเหลว %1$d ครั้งในช่วงที่ผ่านมา</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">ช่องนี้ล้มเหลว %1$d ครั้งในช่วงที่ผ่านมา</item>
+    </plurals>
     <string name="player_diag_hint_alternates">เส้นทางสตรีมสำรองที่ใช้ได้: %1$d</string>
     <string name="player_diag_hint_replay_metadata">การเล่นซ้ำอาจล้มเหลว เพราะผู้ให้บริการไม่ได้ให้ข้อมูลเมตาของที่เก็บถาวรเพียงพอ</string>
     <string name="player_diag_hint_window_unknown">ไม่ทราบความลึกของช่วงเวลาการเล่นซ้ำ รายการที่ผู้ให้บริการระบุไว้เชื่อถือได้มากกว่าประวัติทั่วไป</string>

@@ -175,7 +175,7 @@ internal fun PluginsPhoneContent(
                         item(key = "summary") {
                             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                                 Text(
-                                    text = stringResource(R.string.plugins_installed_count, uiState.plugins.size),
+                                    text = pluralStringResource(R.plurals.plugins_installed_count, uiState.plugins.size, uiState.plugins.size),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = BrowseColors.TextSecondary,
                                     maxLines = 2,

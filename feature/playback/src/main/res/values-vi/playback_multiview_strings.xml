@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">Thay thế ô đang được chọn</string>
     <string name="multiview_replace_empty">Hãy dùng mục yêu thích Live TV hoặc các kênh gần đây trước để các lựa chọn thay thế xuất hiện ở đây.</string>
     <string name="multiview_slot_label">Khe %1$d</string>
-    <string name="multiview_policy_summary">Gói %1$s • %2$d ô đang hoạt động</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">Gói %1$s • %2$d ô đang hoạt động</item>
+    </plurals>
     <string name="multiview_policy_auto">Tự động</string>
     <string name="multiview_policy_conservative">Tiết kiệm</string>
     <string name="multiview_policy_balanced">Cân bằng</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">Bị giữ lại do chính sách “%1$s” cho hạng thiết bị này.</string>
     <string name="multiview_throttled_thermal">Áp lực nhiệt buộc chế độ chia đôi màn hình giữ các ô bổ sung ở chế độ chờ.</string>
     <string name="multiview_throttled_load">Tải kéo dài buộc chế độ chia đôi màn hình giảm số bộ giải mã đang hoạt động trên thiết bị này.</string>
-    <string name="multiview_reco_thermal">Thiết bị đang chịu áp lực nhiệt. Hãy giữ chế độ chia đôi màn hình ở chế độ “%1$s” và giới hạn phát đang hoạt động ở %2$d ô.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">Thiết bị đang chịu áp lực nhiệt. Hãy giữ chế độ chia đôi màn hình ở chế độ “%1$s” và giới hạn phát đang hoạt động ở %2$d ô.</item>
+    </plurals>
     <string name="multiview_reco_load">Tải giải mã kéo dài ở mức cao. Các ô ở chế độ chờ sẽ bảo vệ thiết bị Android TV cấu hình thấp khỏi giật lag.</string>
     <string name="multiview_reco_stabilizing">Quá trình phát đang ổn định. Chế độ chia đôi màn hình sẽ khôi phục thêm các ô đang hoạt động khi tình trạng rớt khung hình và đệm giảm bớt.</string>
     <string name="multiview_reco_healthy">Số liệu vận hành ổn định. Thiết bị này đáp ứng được tải hiện tại của chế độ chia đôi màn hình.</string>

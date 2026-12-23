@@ -1232,10 +1232,26 @@
     <string name="settings_pause_downloads_during_playback">Pauziraj preuzimanja tijekom reprodukcije</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Preuzimanja u tijeku pauziraju se dok se reproducira videozapis i nastavljaju kada napustite reproduktor.</string>
     <string name="settings_epg_playlist_source_name">Vodič popisa %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Uklanjanje %1$d unosa vodiča...</string>
-    <string name="settings_msg_delete_removing_channels">Uklanjanje %1$d kanala...</string>
-    <string name="settings_msg_delete_removing_movies">Uklanjanje %1$d filmova...</string>
-    <string name="settings_msg_delete_removing_series">Uklanjanje %1$d serija...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Uklanjanje %1$d unosa vodiča...</item>
+        <item quantity="few">Uklanjanje %1$d unosa vodiča...</item>
+        <item quantity="other">Uklanjanje %1$d unosa vodiča...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Uklanjanje %1$d kanala...</item>
+        <item quantity="few">Uklanjanje %1$d kanala...</item>
+        <item quantity="other">Uklanjanje %1$d kanala...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Uklanjanje %1$d filma...</item>
+        <item quantity="few">Uklanjanje %1$d filma...</item>
+        <item quantity="other">Uklanjanje %1$d filmova...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Uklanjanje %1$d serije...</item>
+        <item quantity="few">Uklanjanje %1$d serije...</item>
+        <item quantity="other">Uklanjanje %1$d serija...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Uklanjanje zapisa pružatelja...</string>
     <string name="settings_msg_delete_library_removed">Biblioteka pružatelja uklonjena.</string>
     <string name="settings_msg_delete_finalizing">Završavanje čišćenja pružatelja...</string>

@@ -1245,10 +1245,30 @@
     <string name="settings_pause_downloads_during_playback">השהיית הורדות בזמן ניגון</string>
     <string name="settings_pause_downloads_during_playback_subtitle">הורדות פעילות מושהות בזמן ניגון וידאו וממשיכות כשיוצאים מהנגן.</string>
     <string name="settings_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
-    <string name="settings_msg_delete_removing_guide">מסיר %1$d רשומות מדריך...</string>
-    <string name="settings_msg_delete_removing_channels">מסיר %1$d ערוצים...</string>
-    <string name="settings_msg_delete_removing_movies">מסיר %1$d סרטים...</string>
-    <string name="settings_msg_delete_removing_series">מסיר %1$d סדרות...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">מסיר %1$d רשומת מדריך...</item>
+        <item quantity="two">מסיר %1$d רשומות מדריך...</item>
+        <item quantity="many">מסיר %1$d רשומות מדריך...</item>
+        <item quantity="other">מסיר %1$d רשומות מדריך...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">מסיר %1$d ערוץ...</item>
+        <item quantity="two">מסיר %1$d ערוצים...</item>
+        <item quantity="many">מסיר %1$d ערוצים...</item>
+        <item quantity="other">מסיר %1$d ערוצים...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">מסיר %1$d סרט...</item>
+        <item quantity="two">מסיר %1$d סרטים...</item>
+        <item quantity="many">מסיר %1$d סרטים...</item>
+        <item quantity="other">מסיר %1$d סרטים...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">מסיר %1$d סדרה...</item>
+        <item quantity="two">מסיר %1$d סדרות...</item>
+        <item quantity="many">מסיר %1$d סדרות...</item>
+        <item quantity="other">מסיר %1$d סדרות...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">מסיר את רשומת הספק...</string>
     <string name="settings_msg_delete_library_removed">ספריית הספק הוסרה.</string>
     <string name="settings_msg_delete_finalizing">מסיים את ניקוי הספק...</string>

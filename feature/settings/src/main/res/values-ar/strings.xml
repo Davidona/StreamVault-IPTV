@@ -1267,10 +1267,38 @@
     <string name="settings_pause_downloads_during_playback">إيقاف التنزيلات مؤقتًا أثناء التشغيل</string>
     <string name="settings_pause_downloads_during_playback_subtitle">تتوقف التنزيلات الجارية مؤقتًا أثناء تشغيل فيديو وتُستأنف عند مغادرة المشغّل.</string>
     <string name="settings_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
-    <string name="settings_msg_delete_removing_guide">جارٍ إزالة %1$d من إدخالات الدليل...</string>
-    <string name="settings_msg_delete_removing_channels">جارٍ إزالة %1$d من القنوات...</string>
-    <string name="settings_msg_delete_removing_movies">جارٍ إزالة %1$d من الأفلام...</string>
-    <string name="settings_msg_delete_removing_series">جارٍ إزالة %1$d من المسلسلات...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="zero">جارٍ إزالة %1$d إدخال من الدليل...</item>
+        <item quantity="one">جارٍ إزالة %1$d إدخال من الدليل...</item>
+        <item quantity="two">جارٍ إزالة %1$d إدخالان من الدليل...</item>
+        <item quantity="few">جارٍ إزالة %1$d إدخالات من الدليل...</item>
+        <item quantity="many">جارٍ إزالة %1$d إدخالًا من الدليل...</item>
+        <item quantity="other">جارٍ إزالة %1$d إدخال من الدليل...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="zero">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="one">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="two">جارٍ إزالة %1$d قناتين...</item>
+        <item quantity="few">جارٍ إزالة %1$d قنوات...</item>
+        <item quantity="many">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="other">جارٍ إزالة %1$d قناة...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="zero">جارٍ إزالة %1$d فيلم...</item>
+        <item quantity="one">جارٍ إزالة %1$d فيلم...</item>
+        <item quantity="two">جارٍ إزالة %1$d فيلمين...</item>
+        <item quantity="few">جارٍ إزالة %1$d أفلام...</item>
+        <item quantity="many">جارٍ إزالة %1$d فيلمًا...</item>
+        <item quantity="other">جارٍ إزالة %1$d فيلم...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="zero">جارٍ إزالة %1$d مسلسل...</item>
+        <item quantity="one">جارٍ إزالة %1$d مسلسل...</item>
+        <item quantity="two">جارٍ إزالة %1$d مسلسلين...</item>
+        <item quantity="few">جارٍ إزالة %1$d مسلسلات...</item>
+        <item quantity="many">جارٍ إزالة %1$d مسلسلًا...</item>
+        <item quantity="other">جارٍ إزالة %1$d مسلسل...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">جارٍ إزالة سجل المزوّد...</string>
     <string name="settings_msg_delete_library_removed">تمت إزالة مكتبة المزوّد.</string>
     <string name="settings_msg_delete_finalizing">جارٍ إنهاء تنظيف المزوّد...</string>

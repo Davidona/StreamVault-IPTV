@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Nessuna trama disponibile</string>
   <string name="series_reorder_subtitle">Utilizza il telecomando per spostare i poster, quindi salva l\'ordine sugli scaffali per questo gruppo.</string>
   <string name="series_search_placeholder">Cerca serie...</string>
-  <string name="series_unwatched_badge">%1$d rimasti per finire</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d rimasto per finire</item>
+      <item quantity="many">%1$d rimasti per finire</item>
+      <item quantity="other">%1$d rimasti per finire</item>
+  </plurals>
   <string name="settings_add_provider">Aggiungi fornitore</string>
   <string name="settings_cancel">Annulla</string>
   <string name="settings_overview_no_provider">Nessun fornitore attivo</string>

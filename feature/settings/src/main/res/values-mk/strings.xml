@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">Паузирај ги преземањата за време на репродукција</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Тековните преземања се паузираат додека се репродуцира видео и продолжуваат кога ќе го напуштите плеерот.</string>
     <string name="settings_epg_playlist_source_name">Водич на плејлистата %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Се отстрануваат %1$d записи од водичот...</string>
-    <string name="settings_msg_delete_removing_channels">Се отстрануваат %1$d канали...</string>
-    <string name="settings_msg_delete_removing_movies">Се отстрануваат %1$d филмови...</string>
-    <string name="settings_msg_delete_removing_series">Се отстрануваат %1$d серии...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Се отстранува %1$d запис од водичот...</item>
+        <item quantity="other">Се отстрануваат %1$d записи од водичот...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Се отстранува %1$d канал...</item>
+        <item quantity="other">Се отстрануваат %1$d канали...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Се отстранува %1$d филм...</item>
+        <item quantity="other">Се отстрануваат %1$d филмови...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Се отстранува %1$d серија...</item>
+        <item quantity="other">Се отстрануваат %1$d серии...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Се отстранува записот на провајдерот...</string>
     <string name="settings_msg_delete_library_removed">Библиотеката на провајдерот е отстранета.</string>
     <string name="settings_msg_delete_finalizing">Се завршува чистењето на провајдерот...</string>

@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">אין מגרש זמין</string>
   <string name="series_reorder_subtitle">השתמש בשלט כדי להעביר פוסטרים, ולאחר מכן שמור את סדר המדף עבור הקבוצה הזו.</string>
   <string name="series_search_placeholder">סדרת חיפוש...</string>
-  <string name="series_unwatched_badge">%1$d נותרו לסיום</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d נותר לסיום</item>
+      <item quantity="two">%1$d נותרו לסיום</item>
+      <item quantity="many">%1$d נותרו לסיום</item>
+      <item quantity="other">%1$d נותרו לסיום</item>
+  </plurals>
   <string name="settings_add_provider">הוסף ספק</string>
   <string name="settings_cancel">בטל</string>
   <string name="settings_overview_no_provider">אין ספק פעיל</string>

@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Добавки за Stremio</string>
   <string name="plugins_add">Добавяне на приставка</string>
   <string name="plugins_refresh">Проверка на инсталираните приставки</string>
-  <string name="plugins_installed_count">Приставки · %1$d инсталирани</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Приставки · %1$d инсталирана</item>
+      <item quantity="other">Приставки · %1$d инсталирани</item>
+  </plurals>
   <string name="plugins_configure">Настройки</string>
     <string name="torrent_cache_title">Временен торент кеш</string>
     <string name="torrent_cache_description">Временни данни за поточно възпроизвеждане с лимит от 8 GB. Запазените изтегляния са отделни.</string>

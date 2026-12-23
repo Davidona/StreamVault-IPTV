@@ -53,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Stremio dodaci</string>
   <string name="plugins_add">Dodaj priključak</string>
   <string name="plugins_refresh">Provjeri instalirane priključke</string>
-  <string name="plugins_installed_count">Priključci · %1$d instalirano</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Priključci · %1$d instaliran</item>
+      <item quantity="few">Priključci · %1$d instalirana</item>
+      <item quantity="other">Priključci · %1$d instaliranih</item>
+  </plurals>
   <string name="plugins_configure">Konfiguriraj</string>
     <string name="torrent_cache_title">Privremena torrent predmemorija</string>
     <string name="torrent_cache_description">Privremeni podaci za reprodukciju torrenta do ograničenja od 8 GB. Spremljena preuzimanja su odvojena.</string>

@@ -15,7 +15,14 @@
   <string name="extensions_tab_plugins">الملحقات</string>
   <string name="extensions_tab_stremio_addons">إضافات Stremio</string>
   <string name="stremio_add">إضافة إضافة متوافقة مع Stremio</string>
-  <string name="stremio_installed_count">إضافات Stremio · تم تثبيت %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="zero">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="one">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="two">إضافات Stremio · %1$d إضافتان مثبتتان</item>
+      <item quantity="few">إضافات Stremio · %1$d إضافات مثبتة</item>
+      <item quantity="many">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="other">إضافات Stremio · %1$d إضافة مثبتة</item>
+  </plurals>
     <string name="stremio_item_find_streams">البحث عن مصادر التشغيل</string>
     <string name="pin_dialog_title">أدخل رمز PIN</string>
     <string name="pin_dialog_cancel">إلغاء</string>

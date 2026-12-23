@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">Pemalam</string>
   <string name="extensions_tab_stremio_addons">Alat tambah Stremio</string>
   <string name="stremio_add">Tambah alat tambah Stremio</string>
-  <string name="stremio_installed_count">Alat tambah Stremio · %1$d dipasang</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Alat tambah Stremio · %1$d dipasang</item>
+  </plurals>
     <string name="stremio_item_find_streams">Cari sumber main balik</string>
     <string name="pin_dialog_title">Masukkan PIN</string>
     <string name="pin_dialog_cancel">Batal</string>

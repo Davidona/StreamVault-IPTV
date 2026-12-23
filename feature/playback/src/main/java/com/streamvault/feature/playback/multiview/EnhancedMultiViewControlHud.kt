@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -75,8 +76,9 @@ internal fun EnhancedMultiViewControlHud(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = stringResource(
-                    R.string.multiview_policy_summary,
+                text = pluralStringResource(
+                    R.plurals.multiview_policy_summary,
+                    uiState.telemetry.activeSlotLimit,
                     stringResource(uiState.performancePolicy.tier.labelRes()),
                     uiState.telemetry.activeSlotLimit
                 ),

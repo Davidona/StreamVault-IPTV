@@ -120,7 +120,7 @@
     <string name="label_no_schedule">편성 정보 없음</string>
     <string name="label_reordering">%1$s 재정렬 중</string>
     <string name="label_selected">선택됨</string>
-    <string name="live_channel_results">화면에 %1$d개 채널</string>
+    <string name="live_channel_results">화면의 채널: %1$d</string>
     <string name="live_reorder_subtitle">방향키로 선택한 채널을 이동합니다. 완료되면 순서를 저장하세요.</string>
     <string name="live_shell_last_group">마지막 그룹</string>
     <string name="live_source_unavailable_short">사용 불가</string>

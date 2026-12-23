@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Pausa nedladdningar under uppspelning</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Pågående nedladdningar pausas medan en video spelas upp och återupptas när du lämnar spelaren.</string>
     <string name="settings_epg_playlist_source_name">Spellistguide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Tar bort %1$d guideposter...</string>
-    <string name="settings_msg_delete_removing_channels">Tar bort %1$d kanaler...</string>
-    <string name="settings_msg_delete_removing_movies">Tar bort %1$d filmer...</string>
-    <string name="settings_msg_delete_removing_series">Tar bort %1$d serier...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Tar bort %1$d guidepost...</item>
+        <item quantity="other">Tar bort %1$d guideposter...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Tar bort %1$d kanal...</item>
+        <item quantity="other">Tar bort %1$d kanaler...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Tar bort %1$d film...</item>
+        <item quantity="other">Tar bort %1$d filmer...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Tar bort %1$d serie...</item>
+        <item quantity="other">Tar bort %1$d serier...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Tar bort leverantörsposten...</string>
     <string name="settings_msg_delete_library_removed">Leverantörens bibliotek har tagits bort.</string>
     <string name="settings_msg_delete_finalizing">Slutför leverantörsrensningen...</string>

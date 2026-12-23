@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Αντικατάσταση εστιασμένης θέσης</string>
     <string name="multiview_replace_empty">Χρησιμοποιήστε πρώτα τα αγαπημένα του Live TV ή τα πρόσφατα κανάλια, ώστε οι επιλογές αντικατάστασης να εμφανιστούν εδώ.</string>
     <string name="multiview_slot_label">Θέση %1$d</string>
-    <string name="multiview_policy_summary">Επίπεδο %1$s • %2$d ενεργή θέση(εις)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Επίπεδο %1$s • %2$d ενεργή θέση</item>
+        <item quantity="other">Επίπεδο %1$s • %2$d ενεργές θέσεις</item>
+    </plurals>
     <string name="multiview_policy_auto">Αυτόματο</string>
     <string name="multiview_policy_conservative">Συντηρητικό</string>
     <string name="multiview_policy_balanced">Ισορροπημένο</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Σε αναμονή λόγω της πολιτικής «%1$s» για αυτήν την κατηγορία συσκευής.</string>
     <string name="multiview_throttled_thermal">Η θερμική πίεση ανάγκασε τη διαιρεμένη οθόνη να κρατήσει τις επιπλέον θέσεις σε αναμονή.</string>
     <string name="multiview_throttled_load">Το συνεχές φορτίο ανάγκασε τη διαιρεμένη οθόνη να μειώσει τους ενεργούς αποκωδικοποιητές σε αυτήν τη συσκευή.</string>
-    <string name="multiview_reco_thermal">Η συσκευή βρίσκεται υπό θερμική πίεση. Κρατήστε τη διαιρεμένη οθόνη σε λειτουργία «%1$s» και περιορίστε την ενεργή αναπαραγωγή σε %2$d θέσεις.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Η συσκευή βρίσκεται υπό θερμική πίεση. Κρατήστε τη διαιρεμένη οθόνη σε λειτουργία «%1$s» και περιορίστε την ενεργή αναπαραγωγή σε %2$d θέση.</item>
+        <item quantity="other">Η συσκευή βρίσκεται υπό θερμική πίεση. Κρατήστε τη διαιρεμένη οθόνη σε λειτουργία «%1$s» και περιορίστε την ενεργή αναπαραγωγή σε %2$d θέσεις.</item>
+    </plurals>
     <string name="multiview_reco_load">Το συνεχές φορτίο αποκωδικοποίησης είναι υψηλό. Οι θέσεις σε αναμονή προστατεύουν τις πιο αδύναμες συσκευές Android TV από το κόλλημα.</string>
     <string name="multiview_reco_stabilizing">Η αναπαραγωγή σταθεροποιείται. Η διαιρεμένη οθόνη θα επαναφέρει περισσότερες ενεργές θέσεις όταν ηρεμήσουν τα χαμένα καρέ και η προσωρινή αποθήκευση.</string>
     <string name="multiview_reco_healthy">Η τηλεμετρία λειτουργίας είναι υγιής. Αυτή η συσκευή αντέχει το τρέχον φορτίο της διαιρεμένης οθόνης.</string>

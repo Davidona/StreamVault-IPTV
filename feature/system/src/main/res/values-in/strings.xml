@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Add-on Stremio</string>
   <string name="plugins_add">Tambah plugin</string>
   <string name="plugins_refresh">Periksa plugin terpasang</string>
-  <string name="plugins_installed_count">Plugin · %1$d terpasang</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">Plugin · %1$d terpasang</item>
+  </plurals>
   <string name="plugins_configure">Konfigurasi</string>
     <string name="torrent_cache_title">Cache torrent sementara</string>
     <string name="torrent_cache_description">Data sementara untuk streaming torrent dengan batas 8 GB. Unduhan tersimpan terpisah.</string>

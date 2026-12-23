@@ -54,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">Дополнения Stremio</string>
   <string name="plugins_add">Добавить плагин</string>
   <string name="plugins_refresh">Проверить установленные плагины</string>
-  <string name="plugins_installed_count">Плагины · установлено: %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Плагины · установлено: %1$d</item>
+      <item quantity="few">Плагины · установлено: %1$d</item>
+      <item quantity="many">Плагины · установлено: %1$d</item>
+      <item quantity="other">Плагины · установлено: %1$d</item>
+  </plurals>
   <string name="plugins_configure">Настроить</string>
     <string name="torrent_cache_title">Временный кэш торрентов</string>
     <string name="torrent_cache_description">Временные данные для потокового воспроизведения, лимит 8 ГБ. Сохранённые загрузки хранятся отдельно.</string>

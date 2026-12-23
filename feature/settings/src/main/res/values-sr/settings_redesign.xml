@@ -28,7 +28,7 @@
     <string name="settings_database_health">Здравље базе података</string>
     <string name="settings_database_last_maintenance">Последње одржавање: %1$s</string>
     <string name="settings_database_maintenance_unknown">Није доступно</string>
-    <string name="settings_database_pruned_summary">Очишћено %1$d интерних програма, %2$d спољних програма, %3$d епизода без серије и %4$d застарелих фаворита.</string>
+    <string name="settings_database_pruned_summary">Очишћено — интерни програми: %1$d, спољни програми: %2$d, епизоде без серије: %3$d, застарели фаворити: %4$d.</string>
     <string name="settings_database_size_summary">Главна БД %1$s • WAL %2$s • Може се повратити %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Извршено</string>
     <string name="settings_database_vacuum_skipped">Није потребно или прескочено</string>
@@ -84,11 +84,23 @@
     <string name="settings_epg_add_source_action">Додај извор</string>
     <string name="settings_epg_local_source">Локално: %1$s</string>
     <string name="settings_epg_local_file">Локална датотека</string>
-    <string name="settings_epg_matches_summary">Повезано %1$d/%2$d канала</string>
-    <string name="settings_epg_matches_exact">%1$d тачних</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Повезано %1$d/%2$d канала</item>
+        <item quantity="few">Повезано %1$d/%2$d канала</item>
+        <item quantity="other">Повезано %1$d/%2$d канала</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d тачно подударање</item>
+        <item quantity="few">%1$d тачна подударања</item>
+        <item quantity="other">%1$d тачних подударања</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d по називу</string>
     <string name="settings_epg_matches_provider">%1$d од провајдера</string>
-    <string name="settings_epg_matches_manual">%1$d ручних</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ручно подударање</item>
+        <item quantity="few">%1$d ручна подударања</item>
+        <item quantity="other">%1$d ручних подударања</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d слабо поклапање</item>

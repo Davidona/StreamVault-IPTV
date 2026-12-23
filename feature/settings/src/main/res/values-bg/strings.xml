@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">Пауза на изтеглянията по време на възпроизвеждане</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Текущите изтегляния се спират временно, докато се възпроизвежда видео, и продължават, когато излезете от плейъра.</string>
     <string name="settings_epg_playlist_source_name">Гид на плейлиста %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Премахване на %1$d записа от справочника...</string>
-    <string name="settings_msg_delete_removing_channels">Премахване на %1$d канала...</string>
-    <string name="settings_msg_delete_removing_movies">Премахване на %1$d филма...</string>
-    <string name="settings_msg_delete_removing_series">Премахване на %1$d сериала...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Премахване на %1$d запис от справочника...</item>
+        <item quantity="other">Премахване на %1$d записа от справочника...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Премахване на %1$d канал...</item>
+        <item quantity="other">Премахване на %1$d канала...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Премахване на %1$d филм...</item>
+        <item quantity="other">Премахване на %1$d филма...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Премахване на %1$d сериал...</item>
+        <item quantity="other">Премахване на %1$d сериала...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Премахване на записа на доставчика...</string>
     <string name="settings_msg_delete_library_removed">Библиотеката на доставчика е премахната.</string>
     <string name="settings_msg_delete_finalizing">Завършване на почистването на доставчика...</string>

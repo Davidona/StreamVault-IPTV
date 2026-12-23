@@ -377,12 +377,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Sinusuportahan ang Xtream catch-up (%1$s)</string>
     <string name="player_diag_archive_portal">Sinusuportahan ang archive ng portal (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d araw</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d araw</item>
+        <item quantity="other">%1$d araw</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">hindi alam ang window</string>
     <string name="player_diag_archive_m3u">May M3U catch-up template (best effort)</string>
     <string name="player_diag_archive_incomplete">Inaanunsyo ng provider ang catch-up, ngunit hindi kumpleto ang replay metadata.</string>
     <string name="player_diag_archive_none">Walang inanunsyong suporta sa archive</string>
-    <string name="player_diag_hint_errors">Nabigo ang channel na ito nang %1$d beses kamakailan.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Nabigo ang channel na ito nang %1$d beses kamakailan.</item>
+        <item quantity="other">Nabigo ang channel na ito nang %1$d beses kamakailan.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Mga available na alternatibong stream path: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Maaaring mabigo ang replay dahil hindi nagbigay ang provider na ito ng sapat na archive metadata.</string>
     <string name="player_diag_hint_window_unknown">Hindi alam ang lalim ng replay window; mas maaasahan ang mga programang minarkahan ng provider kaysa sa arbitraryong history.</string>

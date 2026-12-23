@@ -396,12 +396,18 @@
     <string name="player_diagnostics_seconds_value">%1$s सेकंड</string>
     <string name="player_diag_archive_xtream">Xtream कैच-अप समर्थित (%1$s)</string>
     <string name="player_diag_archive_portal">पोर्टल आर्काइव समर्थित (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d दिन</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">विंडो अज्ञात</string>
     <string name="player_diag_archive_m3u">M3U कैच-अप टेम्पलेट मौजूद है (यथासंभव)</string>
     <string name="player_diag_archive_incomplete">प्रदाता कैच-अप का संकेत देता है, लेकिन रीप्ले मेटाडेटा अधूरा है।</string>
     <string name="player_diag_archive_none">आर्काइव सपोर्ट का संकेत नहीं मिला</string>
-    <string name="player_diag_hint_errors">यह चैनल हाल ही में %1$d बार विफल हुआ है।</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">यह चैनल हाल ही में %1$d बार विफल हुआ है।</item>
+        <item quantity="other">यह चैनल हाल ही में %1$d बार विफल हुआ है।</item>
+    </plurals>
     <string name="player_diag_hint_alternates">उपलब्ध वैकल्पिक स्ट्रीम पथ: %1$d।</string>
     <string name="player_diag_hint_replay_metadata">रीप्ले विफल हो सकता है क्योंकि इस प्रदाता ने पर्याप्त आर्काइव मेटाडेटा उपलब्ध नहीं कराया।</string>
     <string name="player_diag_hint_window_unknown">रीप्ले विंडो की गहराई अज्ञात है; प्रदाता द्वारा चिह्नित कार्यक्रम मनमाने इतिहास से अधिक भरोसेमंद हैं।</string>

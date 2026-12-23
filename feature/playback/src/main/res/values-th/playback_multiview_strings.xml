@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">แทนที่สล็อตที่โฟกัส</string>
     <string name="multiview_replace_empty">ใช้ช่องโปรดของทีวีสดหรือช่องล่าสุดก่อน ตัวเลือกการแทนที่จึงจะปรากฏที่นี่</string>
     <string name="multiview_slot_label">สล็อต %1$d</string>
-    <string name="multiview_policy_summary">ระดับ %1$s • ใช้งาน %2$d สล็อต</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">ระดับ %1$s • ใช้งาน %2$d สล็อต</item>
+    </plurals>
     <string name="multiview_policy_auto">อัตโนมัติ</string>
     <string name="multiview_policy_conservative">ประหยัด</string>
     <string name="multiview_policy_balanced">สมดุล</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">ถูกระงับโดยนโยบาย “%1$s” สำหรับระดับอุปกรณ์นี้</string>
     <string name="multiview_throttled_thermal">ความร้อนสูงทำให้หน้าจอแยกต้องพักช่องเพิ่มเติมไว้ในโหมดสแตนด์บาย</string>
     <string name="multiview_throttled_load">โหลดที่สูงต่อเนื่องทำให้หน้าจอแยกต้องลดจำนวนตัวถอดรหัสที่ทำงานบนอุปกรณ์นี้</string>
-    <string name="multiview_reco_thermal">อุปกรณ์มีความร้อนสูง ให้คงหน้าจอแยกไว้ในโหมด “%1$s” และจำกัดการเล่นที่ทำงานอยู่ไว้ที่ %2$d ช่อง</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">อุปกรณ์มีความร้อนสูง ให้คงหน้าจอแยกไว้ในโหมด “%1$s” และจำกัดการเล่นที่ทำงานอยู่ไว้ที่ %2$d ช่อง</item>
+    </plurals>
     <string name="multiview_reco_load">โหลดการถอดรหัสต่อเนื่องสูง ช่องที่อยู่ในโหมดสแตนด์บายจะช่วยป้องกันอุปกรณ์ Android TV ระดับล่างจากอาการกระตุก</string>
     <string name="multiview_reco_stabilizing">การเล่นเริ่มเสถียร หน้าจอแยกจะคืนช่องที่ทำงานอยู่เพิ่มเมื่อเฟรมที่หลุดและการบัฟเฟอร์ลดลง</string>
     <string name="multiview_reco_healthy">ข้อมูลการทำงานปกติดี อุปกรณ์นี้รองรับโหลดของหน้าจอแยกในปัจจุบันได้</string>

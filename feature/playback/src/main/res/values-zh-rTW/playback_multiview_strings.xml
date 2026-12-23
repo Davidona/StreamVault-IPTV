@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">替換目前焦點插槽</string>
     <string name="multiview_replace_empty">請先使用直播電視我的最愛或最近頻道，替換選項才會顯示在這裡。</string>
     <string name="multiview_slot_label">插槽 %1$d</string>
-    <string name="multiview_policy_summary">%1$s 等級 • %2$d 個作用中插槽</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s 等級 • %2$d 個作用中插槽</item>
+    </plurals>
     <string name="multiview_policy_auto">自動</string>
     <string name="multiview_policy_conservative">保守</string>
     <string name="multiview_policy_balanced">平衡</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">因此裝置等級的「%1$s」原則而暫緩。</string>
     <string name="multiview_throttled_thermal">受溫度壓力影響，分割畫面將多餘的位置置於待命狀態。</string>
     <string name="multiview_throttled_load">持續高負載迫使分割畫面減少此裝置上的作用中解碼器。</string>
-    <string name="multiview_reco_thermal">裝置溫度過高。請將分割畫面維持在「%1$s」模式，並將作用中播放限制在 %2$d 個位置。</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">裝置溫度過高。請將分割畫面維持在「%1$s」模式，並將作用中播放限制在 %2$d 個位置。</item>
+    </plurals>
     <string name="multiview_reco_load">持續解碼負載偏高。待命位置可避免低階 Android TV 裝置發生卡頓。</string>
     <string name="multiview_reco_stabilizing">播放正逐漸穩定。待掉格與緩衝減少後，分割畫面將恢復更多作用中位置。</string>
     <string name="multiview_reco_healthy">執行狀態良好。此裝置可應付目前的分割畫面負載。</string>

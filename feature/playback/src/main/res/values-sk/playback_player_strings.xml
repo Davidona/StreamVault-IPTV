@@ -381,12 +381,22 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream je podporovaný (%1$s)</string>
     <string name="player_diag_archive_portal">Archív portálu je podporovaný (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dní</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d deň</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dní</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">okno neznáme</string>
     <string name="player_diag_archive_m3u">Šablóna catch-up M3U je k dispozícii (podľa možností)</string>
     <string name="player_diag_archive_incomplete">Poskytovateľ uvádza catch-up, ale metadáta prehrania sú neúplné.</string>
     <string name="player_diag_archive_none">Podpora archívu nie je uvedená</string>
-    <string name="player_diag_hint_errors">Tento kanál nedávno zlyhal %1$d-krát.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="few">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="many">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="other">Tento kanál nedávno zlyhal %1$d-krát.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostupné alternatívne cesty streamu: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Spätné prehranie môže zlyhať, pretože poskytovateľ neposkytol dostatok metadát archívu.</string>
     <string name="player_diag_hint_window_unknown">Hĺbka okna spätného prehrania je neznáma; relácie označené poskytovateľom sú spoľahlivejšie než ľubovoľná história.</string>

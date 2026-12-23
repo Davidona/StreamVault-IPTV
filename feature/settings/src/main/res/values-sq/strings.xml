@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">Ndalo përkohësisht shkarkimet gjatë luajtjes</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Shkarkimet në vazhdim ndalen përkohësisht ndërsa luhet një video dhe vazhdojnë kur del nga luajtësi.</string>
     <string name="settings_epg_playlist_source_name">Udhëzuesi i listës %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Duke hequr %1$d hyrje të udhëzuesit...</string>
-    <string name="settings_msg_delete_removing_channels">Duke hequr %1$d kanale...</string>
-    <string name="settings_msg_delete_removing_movies">Duke hequr %1$d filma...</string>
-    <string name="settings_msg_delete_removing_series">Duke hequr %1$d seriale...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Duke hequr %1$d hyrje të udhëzuesit...</item>
+        <item quantity="other">Duke hequr %1$d hyrje të udhëzuesit...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Duke hequr %1$d kanal...</item>
+        <item quantity="other">Duke hequr %1$d kanale...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Duke hequr %1$d film...</item>
+        <item quantity="other">Duke hequr %1$d filma...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Duke hequr %1$d serial...</item>
+        <item quantity="other">Duke hequr %1$d seriale...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Duke hequr regjistrimin e ofruesit...</string>
     <string name="settings_msg_delete_library_removed">Biblioteka e ofruesit u hoq.</string>
     <string name="settings_msg_delete_finalizing">Duke përfunduar pastrimin e ofruesit...</string>

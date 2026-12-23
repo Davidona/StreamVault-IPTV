@@ -26,7 +26,7 @@
     <string name="settings_database_health">Kesihatan pangkalan data</string>
     <string name="settings_database_last_maintenance">Penyelenggaraan terakhir: %1$s</string>
     <string name="settings_database_maintenance_unknown">Tidak tersedia</string>
-    <string name="settings_database_pruned_summary">Memangkas %1$d rancangan dalaman, %2$d rancangan luaran, %3$d episod yatim dan %4$d kegemaran luput.</string>
+    <string name="settings_database_pruned_summary">Pembersihan membuang — rancangan dalaman: %1$d, rancangan luaran: %2$d, episod yatim: %3$d, kegemaran lapuk: %4$d.</string>
     <string name="settings_database_size_summary">DB utama %1$s • WAL %2$s • Boleh diklaim semula %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Dijalankan</string>
     <string name="settings_database_vacuum_skipped">Tidak diperlukan atau dilangkau</string>
@@ -82,11 +82,17 @@
     <string name="settings_epg_add_source_action">Tambah sumber</string>
     <string name="settings_epg_local_source">Tempatan: %1$s</string>
     <string name="settings_epg_local_file">Fail tempatan</string>
-    <string name="settings_epg_matches_summary">Dipadankan %1$d/%2$d saluran</string>
-    <string name="settings_epg_matches_exact">%1$d tepat</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">%1$d/%2$d saluran dipadankan</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d padanan tepat</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d mengikut nama</string>
     <string name="settings_epg_matches_provider">%1$d daripada penyedia</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d padanan manual</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">%1$d padanan lemah</item>

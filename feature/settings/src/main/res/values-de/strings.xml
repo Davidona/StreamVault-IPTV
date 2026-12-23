@@ -1219,10 +1219,22 @@
     <string name="settings_pause_downloads_during_playback">Downloads während der Wiedergabe pausieren</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Laufende Downloads werden während der Videowiedergabe pausiert und beim Verlassen des Players fortgesetzt.</string>
     <string name="settings_epg_playlist_source_name">Playlist-Guide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d Guide-Einträge werden entfernt...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d Sender werden entfernt...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d Filme werden entfernt...</string>
-    <string name="settings_msg_delete_removing_series">%1$d Serien werden entfernt...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d Guide-Eintrag wird entfernt...</item>
+        <item quantity="other">%1$d Guide-Einträge werden entfernt...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d Sender wird entfernt...</item>
+        <item quantity="other">%1$d Sender werden entfernt...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d Film wird entfernt...</item>
+        <item quantity="other">%1$d Filme werden entfernt...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d Serie wird entfernt...</item>
+        <item quantity="other">%1$d Serien werden entfernt...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Provider-Eintrag wird entfernt...</string>
     <string name="settings_msg_delete_library_removed">Provider-Bibliothek entfernt.</string>
     <string name="settings_msg_delete_finalizing">Provider-Bereinigung wird abgeschlossen...</string>

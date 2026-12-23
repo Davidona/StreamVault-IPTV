@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Programtillegg</string>
   <string name="extensions_tab_stremio_addons">Stremio-tillegg</string>
   <string name="stremio_add">Legg til Stremio-tillegg</string>
-  <string name="stremio_installed_count">Stremio-tillegg · %1$d installert</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-tillegg · %1$d installert</item>
+      <item quantity="other">Stremio-tillegg · %1$d installert</item>
+  </plurals>
     <string name="stremio_item_find_streams">Finn avspillingskilder</string>
     <string name="pin_dialog_title">Skriv inn PIN</string>
     <string name="pin_dialog_cancel">Avbryt</string>

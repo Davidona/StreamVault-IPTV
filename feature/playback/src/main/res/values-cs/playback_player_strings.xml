@@ -410,12 +410,22 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Zpětné sledování Xtream je podporováno (%1$s)</string>
     <string name="player_diag_archive_portal">Archiv portálu je podporován (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dní</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d den</item>
+        <item quantity="few">%1$d dny</item>
+        <item quantity="many">%1$d dní</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">okno neznámé</string>
     <string name="player_diag_archive_m3u">Šablona zpětného sledování M3U je k dispozici (podle možností)</string>
     <string name="player_diag_archive_incomplete">Poskytovatel zpětné sledování uvádí, ale metadata přehrání jsou neúplná.</string>
     <string name="player_diag_archive_none">Podpora archivu není uvedena</string>
-    <string name="player_diag_hint_errors">Tento kanál nedávno selhal %1$dkrát.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Tento kanál nedávno %1$dkrát selhal.</item>
+        <item quantity="few">Tento kanál nedávno %1$dkrát selhal.</item>
+        <item quantity="many">Tento kanál nedávno %1$dkrát selhal.</item>
+        <item quantity="other">Tento kanál nedávno %1$dkrát selhal.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostupné alternativní cesty streamu: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Přehrání může selhat, protože tento poskytovatel nezpřístupnil dostatek metadat archivu.</string>
     <string name="player_diag_hint_window_unknown">Hloubka okna přehrání není známa; pořady označené poskytovatelem jsou spolehlivější než libovolná historie.</string>

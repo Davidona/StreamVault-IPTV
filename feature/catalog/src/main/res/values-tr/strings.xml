@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Mevcut arsa yok</string>
   <string name="series_reorder_subtitle">Posteri taşımak için kumandayı kullanın, ardından bu grup için raf sırasını kaydedin.</string>
   <string name="series_search_placeholder">Dizi ara...</string>
-  <string name="series_unwatched_badge">%1$d bitirmeye kaldı</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d bitirmeye kaldı</item>
+      <item quantity="other">%1$d bitirmeye kaldı</item>
+  </plurals>
   <string name="settings_add_provider">Sağlayıcı Ekle</string>
   <string name="settings_cancel">İptal</string>
   <string name="settings_overview_no_provider">Etkin sağlayıcı yok</string>

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Состојба на базата на податоци</string>
     <string name="settings_database_last_maintenance">Последно одржување: %1$s</string>
     <string name="settings_database_maintenance_unknown">Недостапно</string>
-    <string name="settings_database_pruned_summary">Исчистени %1$d внатрешни програми, %2$d надворешни програми, %3$d осиротени епизоди и %4$d застарени омилени.</string>
+    <string name="settings_database_pruned_summary">Исчистено — внатрешни програми: %1$d, надворешни програми: %2$d, осиротени епизоди: %3$d, застарени омилени: %4$d.</string>
     <string name="settings_database_size_summary">Главна БД %1$s • WAL %2$s • Ослободлив простор %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Извршено</string>
     <string name="settings_database_vacuum_skipped">Не е потребно или е прескокнато</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Додај извор</string>
     <string name="settings_epg_local_source">Локално: %1$s</string>
     <string name="settings_epg_local_file">Локална датотека</string>
-    <string name="settings_epg_matches_summary">Совпаднати %1$d/%2$d канали</string>
-    <string name="settings_epg_matches_exact">%1$d точни</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Совпаднат %1$d/%2$d канал</item>
+        <item quantity="other">Совпаднати %1$d/%2$d канали</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d точно совпаѓање</item>
+        <item quantity="other">%1$d точни совпаѓања</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d по име</string>
     <string name="settings_epg_matches_provider">%1$d од провајдер</string>
-    <string name="settings_epg_matches_manual">%1$d рачни</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d рачно совпаѓање</item>
+        <item quantity="other">%1$d рачни совпаѓања</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d слабо совпаѓање</item>

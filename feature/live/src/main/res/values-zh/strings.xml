@@ -120,7 +120,7 @@
     <string name="label_no_schedule">无节目安排信息</string>
     <string name="label_reordering">正在重新排序 %1$s</string>
     <string name="label_selected">已选</string>
-    <string name="live_channel_results">视图中有 %1$d 个频道</string>
+    <string name="live_channel_results">视图中的频道：%1$d</string>
     <string name="live_reorder_subtitle">使用方向键移动所选频道。完成后保存顺序。</string>
     <string name="live_shell_last_group">上次分组</string>
     <string name="live_source_unavailable_short">不可用</string>

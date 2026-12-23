@@ -1210,10 +1210,18 @@
     <string name="settings_pause_downloads_during_playback">播放時暫停下載</string>
     <string name="settings_pause_downloads_during_playback_subtitle">播放影片時暫停進行中的下載，離開播放器後繼續。</string>
     <string name="settings_epg_playlist_source_name">播放清單節目表 %1$d</string>
-    <string name="settings_msg_delete_removing_guide">正在移除 %1$d 筆節目表項目...</string>
-    <string name="settings_msg_delete_removing_channels">正在移除 %1$d 個頻道...</string>
-    <string name="settings_msg_delete_removing_movies">正在移除 %1$d 部電影...</string>
-    <string name="settings_msg_delete_removing_series">正在移除 %1$d 部影集...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">正在移除 %1$d 筆節目表項目...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">正在移除 %1$d 個頻道...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">正在移除 %1$d 部電影...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">正在移除 %1$d 部影集...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">正在移除提供者記錄...</string>
     <string name="settings_msg_delete_library_removed">提供者資料庫已移除。</string>
     <string name="settings_msg_delete_finalizing">正在完成提供者清理...</string>

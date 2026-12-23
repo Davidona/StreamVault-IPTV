@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">Описание недоступно</string>
   <string name="series_reorder_subtitle">Используйте пульт, чтобы перемещать постеры, затем сохраните порядок подборки для этой группы.</string>
   <string name="series_search_placeholder">Поиск сериалов...</string>
-  <string name="series_unwatched_badge">Осталось %1$d</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Осталось %1$d</item>
+      <item quantity="few">Осталось %1$d</item>
+      <item quantity="many">Осталось %1$d</item>
+      <item quantity="other">Осталось %1$d</item>
+  </plurals>
   <string name="settings_add_provider">Добавить провайдера</string>
   <string name="settings_cancel">Отмена</string>
   <string name="settings_overview_no_provider">Нет активного провайдера</string>

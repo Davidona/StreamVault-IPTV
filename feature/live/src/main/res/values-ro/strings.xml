@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Fără informații despre program</string>
     <string name="label_reordering">Recomandând %1$s</string>
     <string name="label_selected">Selectat</string>
-    <string name="live_channel_results">%1$d canale vizibile</string>
+    <string name="live_channel_results">Canale vizibile: %1$d</string>
     <string name="live_reorder_subtitle">D-pad-ul mută canalul selectat. Salvați comanda când ați terminat.</string>
     <string name="live_shell_last_group">Ultimul grup</string>
     <string name="live_source_unavailable_short">Indisponibil</string>

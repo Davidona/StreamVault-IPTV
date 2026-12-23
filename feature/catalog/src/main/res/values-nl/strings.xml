@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Geen perceel beschikbaar</string>
   <string name="series_reorder_subtitle">Gebruik de afstandsbediening om posters te verplaatsen en sla vervolgens de plankvolgorde voor deze groep op.</string>
   <string name="series_search_placeholder">Zoek serie...</string>
-  <string name="series_unwatched_badge">%1$d moet nog worden afgerond</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d moet nog worden afgerond</item>
+      <item quantity="other">%1$d moeten nog worden afgerond</item>
+  </plurals>
   <string name="settings_add_provider">Aanbieder toevoegen</string>
   <string name="settings_cancel">Annuleer</string>
   <string name="settings_overview_no_provider">Geen actieve aanbieder</string>

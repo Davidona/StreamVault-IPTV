@@ -53,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Extensii Stremio</string>
   <string name="plugins_add">Adaugă plugin</string>
   <string name="plugins_refresh">Verifică pluginurile instalate</string>
-  <string name="plugins_installed_count">Pluginuri · %1$d instalate</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Pluginuri · %1$d instalat</item>
+      <item quantity="few">Pluginuri · %1$d instalate</item>
+      <item quantity="other">Pluginuri · %1$d instalate</item>
+  </plurals>
   <string name="plugins_configure">Configurează</string>
     <string name="torrent_cache_title">Cache temporar pentru torrente</string>
     <string name="torrent_cache_description">Date temporare pentru redarea torrentelor, cu limită de 8 GB. Descărcările salvate sunt separate.</string>

@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Tiada maklumat jadual</string>
     <string name="label_reordering">Menyusun semula %1$s</string>
     <string name="label_selected">Dipilih</string>
-    <string name="live_channel_results">%1$d saluran dalam paparan</string>
+    <string name="live_channel_results">Saluran dalam paparan: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Kategori tersembunyi (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Saluran tersembunyi (%1$d)</string>
     <string name="live_reorder_subtitle">D-pad mengalihkan saluran yang dipilih. Simpan susunan apabila selesai.</string>

@@ -28,7 +28,7 @@
     <string name="settings_database_health">Sănătatea bazei de date</string>
     <string name="settings_database_last_maintenance">Ultima întreținere: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nu este disponibil</string>
-    <string name="settings_database_pruned_summary">Programe interne %1$d tăiate, programe externe %2$d, episoade orfane %3$d și favorite %4$d învechite.</string>
+    <string name="settings_database_pruned_summary">Curățarea a eliminat — programe interne: %1$d, programe externe: %2$d, episoade orfane: %3$d, favorite învechite: %4$d.</string>
     <string name="settings_database_size_summary">DB principal %1$s • WAL %2$s • %3$s recuperabil • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">a alergat</string>
     <string name="settings_database_vacuum_skipped">Nu este necesar sau omis</string>
@@ -84,11 +84,23 @@
     <string name="settings_epg_add_source_action">Adăugați sursa</string>
     <string name="settings_epg_local_source">Local: %1$s</string>
     <string name="settings_epg_local_file">Fișier local</string>
-    <string name="settings_epg_matches_summary">Canale %1$d/%2$d potrivite</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d canal potrivit</item>
+        <item quantity="few">%1$d/%2$d canale potrivite</item>
+        <item quantity="other">%1$d/%2$d de canale potrivite</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d potrivire exactă</item>
+        <item quantity="few">%1$d potriviri exacte</item>
+        <item quantity="other">%1$d de potriviri exacte</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d după nume</string>
     <string name="settings_epg_matches_provider">%1$d de la furnizor</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d potrivire manuală</item>
+        <item quantity="few">%1$d potriviri manuale</item>
+        <item quantity="other">%1$d de potriviri manuale</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d fără EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d potrivire slabă</item>

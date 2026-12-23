@@ -27,7 +27,7 @@
     <string name="settings_database_health">Shëndeti i bazës së të dhënave</string>
     <string name="settings_database_last_maintenance">Mirëmbajtja e fundit: %1$s</string>
     <string name="settings_database_maintenance_unknown">E padisponueshme</string>
-    <string name="settings_database_pruned_summary">U pastruan %1$d programe të brendshme, %2$d programe të jashtme, %3$d episode jetimë dhe %4$d të preferuara të vjetruara.</string>
+    <string name="settings_database_pruned_summary">Pastrimi hoqi — programe të brendshme: %1$d, programe të jashtme: %2$d, episode jetime: %3$d, të preferuara të vjetruara: %4$d.</string>
     <string name="settings_database_size_summary">DB kryesore %1$s • WAL %2$s • E rikuperueshme %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">U ekzekutua</string>
     <string name="settings_database_vacuum_skipped">Nuk nevojitej ose u anashkalua</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Shto burim</string>
     <string name="settings_epg_local_source">Lokale: %1$s</string>
     <string name="settings_epg_local_file">Skedar lokal</string>
-    <string name="settings_epg_matches_summary">U përputhën %1$d/%2$d kanale</string>
-    <string name="settings_epg_matches_exact">%1$d të sakta</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">U përputh %1$d/%2$d kanal</item>
+        <item quantity="other">U përputhën %1$d/%2$d kanale</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d përputhje e saktë</item>
+        <item quantity="other">%1$d përputhje të sakta</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d sipas emrit</string>
     <string name="settings_epg_matches_provider">%1$d nga ofruesi</string>
-    <string name="settings_epg_matches_manual">%1$d manuale</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d përputhje manuale</item>
+        <item quantity="other">%1$d përputhje manuale</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d pa EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d përputhje e dobët</item>

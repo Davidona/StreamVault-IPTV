@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Shtojcat</string>
   <string name="extensions_tab_stremio_addons">Shtesa Stremio</string>
   <string name="stremio_add">Shto shtesë Stremio</string>
-  <string name="stremio_installed_count">Shtesa Stremio · %1$d të instaluara</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Shtesa Stremio · %1$d e instaluar</item>
+      <item quantity="other">Shtesa Stremio · %1$d të instaluara</item>
+  </plurals>
     <string name="stremio_item_find_streams">Gjej burime riprodhimi</string>
     <string name="pin_dialog_title">Vendos PIN</string>
     <string name="pin_dialog_cancel">Anulo</string>

@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">Плагіни</string>
   <string name="extensions_tab_stremio_addons">Доповнення Stremio</string>
   <string name="stremio_add">Додати доповнення Stremio</string>
-  <string name="stremio_installed_count">Доповнення Stremio · встановлено: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="few">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="many">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="other">Доповнення Stremio · встановлено: %1$d</item>
+  </plurals>
     <string name="stremio_item_find_streams">Знайти джерела відтворення</string>
     <string name="pin_dialog_title">Введіть PIN</string>
     <string name="pin_dialog_cancel">Скасувати</string>

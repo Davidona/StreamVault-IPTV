@@ -15,7 +15,11 @@
   <string name="extensions_tab_plugins">Plugin</string>
   <string name="extensions_tab_stremio_addons">Componenti aggiuntivi Stremio</string>
   <string name="stremio_add">Aggiungi componente Stremio</string>
-  <string name="stremio_installed_count">Componenti Stremio · %1$d installati</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Componenti Stremio · %1$d installato</item>
+      <item quantity="many">Componenti Stremio · %1$d installati</item>
+      <item quantity="other">Componenti Stremio · %1$d installati</item>
+  </plurals>
     <string name="stremio_item_find_streams">Cerca fonti di riproduzione</string>
     <string name="pin_dialog_title">Inserisci il PIN</string>
     <string name="pin_dialog_cancel">Annulla</string>

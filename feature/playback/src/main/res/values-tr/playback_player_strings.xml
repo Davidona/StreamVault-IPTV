@@ -398,12 +398,18 @@
     <string name="player_diagnostics_seconds_value">%1$s sn</string>
     <string name="player_diag_archive_xtream">Xtream catch-up destekleniyor (%1$s)</string>
     <string name="player_diag_archive_portal">Portal arşivi destekleniyor (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d gün</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">pencere bilinmiyor</string>
     <string name="player_diag_archive_m3u">M3U catch-up şablonu var (elden geldiğince)</string>
     <string name="player_diag_archive_incomplete">Sağlayıcı catch-up bildiriyor ancak tekrar meta verileri eksik.</string>
     <string name="player_diag_archive_none">Arşiv desteği bildirilmedi</string>
-    <string name="player_diag_hint_errors">Bu kanal yakın zamanda %1$d kez başarısız oldu.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Bu kanal yakın zamanda %1$d kez başarısız oldu.</item>
+        <item quantity="other">Bu kanal yakın zamanda %1$d kez başarısız oldu.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Kullanılabilir alternatif yayın yolları: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Bu sağlayıcı yeterli arşiv meta verisi sunmadığından tekrar izleme başarısız olabilir.</string>
     <string name="player_diag_hint_window_unknown">Tekrar penceresinin derinliği bilinmiyor; sağlayıcı tarafından işaretlenen programlar rastgele geçmişten daha güvenilirdir.</string>

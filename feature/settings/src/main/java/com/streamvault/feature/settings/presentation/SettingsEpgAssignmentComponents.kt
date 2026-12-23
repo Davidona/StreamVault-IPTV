@@ -56,11 +56,11 @@ internal fun ProviderEpgAssignmentsCard(
             if (resolutionSummary != null) {
                 val matchedChannels = (resolutionSummary.totalChannels - resolutionSummary.unresolvedChannels).coerceAtLeast(0)
                 val summaryParts = buildList {
-                    add(stringResource(R.string.settings_epg_matches_summary, matchedChannels, resolutionSummary.totalChannels))
-                    if (resolutionSummary.exactIdMatches > 0) add(stringResource(R.string.settings_epg_matches_exact, resolutionSummary.exactIdMatches))
+                    add(pluralStringResource(R.plurals.settings_epg_matches_summary, resolutionSummary.totalChannels, matchedChannels, resolutionSummary.totalChannels))
+                    if (resolutionSummary.exactIdMatches > 0) add(pluralStringResource(R.plurals.settings_epg_matches_exact, resolutionSummary.exactIdMatches, resolutionSummary.exactIdMatches))
                     if (resolutionSummary.normalizedNameMatches > 0) add(stringResource(R.string.settings_epg_matches_name, resolutionSummary.normalizedNameMatches))
                     if (resolutionSummary.providerNativeMatches > 0) add(stringResource(R.string.settings_epg_matches_provider, resolutionSummary.providerNativeMatches))
-                    if (resolutionSummary.manualMatches > 0) add(stringResource(R.string.settings_epg_matches_manual, resolutionSummary.manualMatches))
+                    if (resolutionSummary.manualMatches > 0) add(pluralStringResource(R.plurals.settings_epg_matches_manual, resolutionSummary.manualMatches, resolutionSummary.manualMatches))
                     if (resolutionSummary.unresolvedChannels > 0) add(stringResource(R.string.settings_epg_matches_unresolved, resolutionSummary.unresolvedChannels))
                     if (resolutionSummary.lowConfidenceChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_weak, resolutionSummary.lowConfidenceChannels, resolutionSummary.lowConfidenceChannels))
                     if (resolutionSummary.rematchCandidateChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_review, resolutionSummary.rematchCandidateChannels, resolutionSummary.rematchCandidateChannels))

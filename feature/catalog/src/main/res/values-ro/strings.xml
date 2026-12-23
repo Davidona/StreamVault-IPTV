@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Nicio parcelă disponibilă</string>
   <string name="series_reorder_subtitle">Folosiți telecomanda pentru a muta postere, apoi salvați ordinea de raft pentru acest grup.</string>
   <string name="series_search_placeholder">Căutați seriale...</string>
-  <string name="series_unwatched_badge">%1$d au mai rămas pentru a termina</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d a mai rămas pentru a termina</item>
+      <item quantity="few">%1$d au mai rămas pentru a termina</item>
+      <item quantity="other">%1$d au mai rămas pentru a termina</item>
+  </plurals>
   <string name="settings_add_provider">Adăugați furnizorul</string>
   <string name="settings_cancel">Anulează</string>
   <string name="settings_overview_no_provider">Niciun furnizor activ</string>

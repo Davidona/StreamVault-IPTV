@@ -388,12 +388,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream supportato (%1$s)</string>
     <string name="player_diag_archive_portal">Archivio del portale supportato (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d giorno/i</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">finestra sconosciuta</string>
     <string name="player_diag_archive_m3u">Modello catch-up M3U presente (al meglio)</string>
     <string name="player_diag_archive_incomplete">Il provider dichiara il catch-up, ma i metadati di replay sono incompleti.</string>
     <string name="player_diag_archive_none">Nessun supporto all’archivio dichiarato</string>
-    <string name="player_diag_hint_errors">Questo canale ha avuto %1$d errori di recente.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Questo canale ha avuto %1$d errore di recente.</item>
+        <item quantity="many">Questo canale ha avuto %1$d errori di recente.</item>
+        <item quantity="other">Questo canale ha avuto %1$d errori di recente.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Percorsi di flusso alternativi disponibili: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Il replay potrebbe non riuscire perché questo provider non ha fornito abbastanza metadati di archivio.</string>
     <string name="player_diag_hint_window_unknown">La profondità della finestra di replay è sconosciuta; i programmi indicati dal provider sono più affidabili di una cronologia arbitraria.</string>

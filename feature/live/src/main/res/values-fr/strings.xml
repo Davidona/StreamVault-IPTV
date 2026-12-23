@@ -117,7 +117,7 @@
     <string name="label_no_schedule">Aucune information sur les horaires</string>
     <string name="label_reordering">Réorganisation %1$s</string>
     <string name="label_selected">Sélectionné</string>
-    <string name="live_channel_results">%1$d chaînes visibles</string>
+    <string name="live_channel_results">Chaînes visibles : %1$d</string>
     <string name="live_quick_filter_hidden_categories">Catégories masquées (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Chaînes masquées (%1$d)</string>
     <string name="live_reorder_subtitle">Le D-pad déplace la chaîne sélectionnée. Enregistrez la commande lorsque vous avez terminé.</string>

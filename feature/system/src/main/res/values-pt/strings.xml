@@ -53,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Complementos do Stremio</string>
   <string name="plugins_add">Adicionar plugin</string>
   <string name="plugins_refresh">Verificar plugins instalados</string>
-  <string name="plugins_installed_count">Plugins · %1$d instalados</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugins · %1$d instalado</item>
+      <item quantity="many">Plugins · %1$d instalados</item>
+      <item quantity="other">Plugins · %1$d instalados</item>
+  </plurals>
   <string name="plugins_configure">Configurar</string>
     <string name="torrent_cache_title">Cache temporário de torrents</string>
     <string name="torrent_cache_description">Dados temporários para transmissão de torrents, com limite de 8 GB. Os downloads guardados são separados.</string>

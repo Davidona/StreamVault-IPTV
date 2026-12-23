@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">줄거리 정보 없음</string>
   <string name="series_reorder_subtitle">리모컨으로 포스터를 이동한 뒤 이 그룹의 선반 순서를 저장하세요.</string>
   <string name="series_search_placeholder">시리즈 검색...</string>
-  <string name="series_unwatched_badge">%1$d개 남음</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">%1$d개 남음</item>
+  </plurals>
   <string name="settings_add_provider">공급자 추가</string>
   <string name="settings_cancel">취소</string>
   <string name="settings_overview_no_provider">활성 제공자 없음</string>

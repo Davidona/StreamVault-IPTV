@@ -28,7 +28,14 @@
     <string name="multiview_replace_title">استبدال الخانة المحددة</string>
     <string name="multiview_replace_empty">استخدم مفضلات البث المباشر أو القنوات الأخيرة أولًا حتى تظهر خيارات الاستبدال هنا.</string>
     <string name="multiview_slot_label">الفتحة %1$d</string>
-    <string name="multiview_policy_summary">فئة %1$s • %2$d فتحة نشطة</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="zero">فئة %1$s • %2$d فتحة نشطة</item>
+        <item quantity="one">فئة %1$s • %2$d فتحة نشطة</item>
+        <item quantity="two">فئة %1$s • %2$d فتحتان نشطتان</item>
+        <item quantity="few">فئة %1$s • %2$d فتحات نشطة</item>
+        <item quantity="many">فئة %1$s • %2$d فتحة نشطة</item>
+        <item quantity="other">فئة %1$s • %2$d فتحة نشطة</item>
+    </plurals>
     <string name="multiview_policy_auto">تلقائي</string>
     <string name="multiview_policy_conservative">محافظ</string>
     <string name="multiview_policy_balanced">متوازن</string>
@@ -58,7 +65,14 @@
     <string name="multiview_held_device_policy">تم تأجيله بسبب سياسة «%1$s» لفئة هذا الجهاز.</string>
     <string name="multiview_throttled_thermal">أجبر الضغط الحراري الشاشة المقسّمة على إبقاء الخانات الإضافية في وضع الاستعداد.</string>
     <string name="multiview_throttled_load">أجبر الحمل المستمر الشاشة المقسّمة على تقليل أجهزة فك الترميز النشطة على هذا الجهاز.</string>
-    <string name="multiview_reco_thermal">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانات.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="zero">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانة.</item>
+        <item quantity="one">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانة.</item>
+        <item quantity="two">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانتين.</item>
+        <item quantity="few">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانات.</item>
+        <item quantity="many">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانة.</item>
+        <item quantity="other">الجهاز تحت ضغط حراري. أبقِ الشاشة المقسّمة في وضع «%1$s» وحدّ التشغيل النشط بـ %2$d خانة.</item>
+    </plurals>
     <string name="multiview_reco_load">حمل فك الترميز المستمر مرتفع. ستحمي خانات الاستعداد أجهزة Android TV الأضعف من التقطع.</string>
     <string name="multiview_reco_stabilizing">يستقر التشغيل. ستستعيد الشاشة المقسّمة المزيد من الخانات النشطة عندما تهدأ الإطارات المفقودة والتخزين المؤقت.</string>
     <string name="multiview_reco_healthy">بيانات التشغيل سليمة. يمكن لهذا الجهاز مواكبة حمل الشاشة المقسّمة الحالي.</string>

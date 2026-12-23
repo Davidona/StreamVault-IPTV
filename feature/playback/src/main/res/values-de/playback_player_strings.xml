@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream-Catch-up wird unterstützt (%1$s)</string>
     <string name="player_diag_archive_portal">Portal-Archiv wird unterstützt (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d Tag(e)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">Zeitfenster unbekannt</string>
     <string name="player_diag_archive_m3u">M3U-Catch-up-Vorlage vorhanden (nach bestem Bemühen)</string>
     <string name="player_diag_archive_incomplete">Der Anbieter wirbt mit Catch-up, die Wiedergabe-Metadaten sind aber unvollständig.</string>
     <string name="player_diag_archive_none">Keine Archivunterstützung gemeldet</string>
-    <string name="player_diag_hint_errors">Dieser Sender ist zuletzt %1$d Mal ausgefallen.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Dieser Sender ist zuletzt %1$d Mal ausgefallen.</item>
+        <item quantity="other">Dieser Sender ist zuletzt %1$d Mal ausgefallen.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Verfügbare alternative Stream-Pfade: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Die Wiederholung kann fehlschlagen, weil dieser Anbieter nicht genügend Archiv-Metadaten bereitstellt.</string>
     <string name="player_diag_hint_window_unknown">Die Tiefe des Wiederholungsfensters ist unbekannt; vom Anbieter markierte Sendungen sind verlässlicher als beliebiger Verlauf.</string>

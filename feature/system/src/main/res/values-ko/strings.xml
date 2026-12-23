@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremio 애드온</string>
   <string name="plugins_add">플러그인 추가</string>
   <string name="plugins_refresh">설치된 플러그인 확인</string>
-  <string name="plugins_installed_count">플러그인 · %1$d개 설치됨</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">플러그인 · %1$d개 설치됨</item>
+  </plurals>
   <string name="plugins_configure">설정</string>
     <string name="torrent_cache_title">임시 토렌트 캐시</string>
     <string name="torrent_cache_description">토렌트 스트리밍용 임시 데이터입니다(최대 8GB). 저장된 다운로드와는 별개입니다.</string>

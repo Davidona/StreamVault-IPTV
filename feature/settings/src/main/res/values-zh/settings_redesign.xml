@@ -27,7 +27,7 @@
     <string name="settings_database_health">数据库健康状况</string>
     <string name="settings_database_last_maintenance">上次维护：%1$s</string>
     <string name="settings_database_maintenance_unknown">不可用</string>
-    <string name="settings_database_pruned_summary">修剪了 %1$d 内部节目、%2$d 外部节目、%3$d 孤儿剧集和 %4$d 过时的最爱。</string>
+    <string name="settings_database_pruned_summary">清理已移除 — 内部节目：%1$d，外部节目：%2$d，孤立剧集：%3$d，过期收藏：%4$d。</string>
     <string name="settings_database_size_summary">主 DB %1$s • WAL %2$s • 可回收 %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">然</string>
     <string name="settings_database_vacuum_skipped">不需要或跳过</string>
@@ -83,11 +83,17 @@
     <string name="settings_epg_add_source_action">添加来源</string>
     <string name="settings_epg_local_source">本地：%1$s</string>
     <string name="settings_epg_local_file">本地文件</string>
-    <string name="settings_epg_matches_summary">匹配的 %1$d/%2$d 通道</string>
-    <string name="settings_epg_matches_exact">%1$d 准确</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">已匹配 %1$d/%2$d 个频道</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d 个精确匹配</item>
+    </plurals>
     <string name="settings_epg_matches_name">按名称 %1$d</string>
     <string name="settings_epg_matches_provider">来自提供商的 %1$d</string>
-    <string name="settings_epg_matches_manual">%1$d说明书</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d 个手动匹配</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d 无EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">%1$d 个弱匹配</item>

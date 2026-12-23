@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Bytt ut fokusert spor</string>
     <string name="multiview_replace_empty">Bruk favoritter eller nylige kanaler i Live TV først, så vises erstatningsvalg her.</string>
     <string name="multiview_slot_label">Spor %1$d</string>
-    <string name="multiview_policy_summary">%1$s nivå • %2$d aktive spor(er)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s nivå • %2$d aktivt spor</item>
+        <item quantity="other">%1$s nivå • %2$d aktive spor</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">Balansert</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Holdt tilbake av «%1$s»-regelen for dette enhetsnivået.</string>
     <string name="multiview_throttled_thermal">Varmebelastning tvang delt skjerm til å holde ekstra plasser i hvilemodus.</string>
     <string name="multiview_throttled_load">Vedvarende belastning tvang delt skjerm til å redusere aktive dekodere på denne enheten.</string>
-    <string name="multiview_reco_thermal">Enheten er under varmebelastning. La delt skjerm stå i modusen «%1$s», og begrens aktiv avspilling til %2$d plasser.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Enheten er under varmebelastning. La delt skjerm stå i modusen «%1$s», og begrens aktiv avspilling til %2$d plass.</item>
+        <item quantity="other">Enheten er under varmebelastning. La delt skjerm stå i modusen «%1$s», og begrens aktiv avspilling til %2$d plasser.</item>
+    </plurals>
     <string name="multiview_reco_load">Den vedvarende dekodingsbelastningen er høy. Plasser i hvilemodus beskytter svakere Android TV-enheter mot hakking.</string>
     <string name="multiview_reco_stabilizing">Avspillingen stabiliseres. Delt skjerm gjenoppretter flere aktive plasser når tapte bilder og bufring har roet seg.</string>
     <string name="multiview_reco_healthy">Kjøretidsdata ser fine ut. Denne enheten klarer dagens belastning fra delt skjerm.</string>

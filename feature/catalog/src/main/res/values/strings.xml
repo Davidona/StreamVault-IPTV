@@ -453,7 +453,10 @@
   <string name="series_plot_fallback">No plot available</string>
   <string name="series_reorder_subtitle">Use the remote to move posters, then save the shelf order for this group.</string>
   <string name="series_search_placeholder">Search series...</string>
-  <string name="series_unwatched_badge">%1$d left to finish</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d left to finish</item>
+      <item quantity="other">%1$d left to finish</item>
+  </plurals>
   <string name="settings_add_provider">Add Provider</string>
   <string name="settings_cancel">Cancel</string>
   <string name="settings_overview_no_provider">No active provider</string>

@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Žiadne informácie o programe</string>
     <string name="label_reordering">Zmena poradia %1$s</string>
     <string name="label_selected">Vybraté</string>
-    <string name="live_channel_results">%1$d kanálov v zobrazení</string>
+    <string name="live_channel_results">Kanály v zobrazení: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Skryté kategórie (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Skryté kanály (%1$d)</string>
     <string name="live_reorder_subtitle">Smerové tlačidlá presúvajú vybratý kanál. Po dokončení uložte poradie.</string>

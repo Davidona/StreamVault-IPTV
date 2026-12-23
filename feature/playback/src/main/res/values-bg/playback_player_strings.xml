@@ -396,12 +396,18 @@
     <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Поддържа се запис през Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Поддържа се архив на портала (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d дн.</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ден</item>
+        <item quantity="other">%1$d дни</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">прозорецът е неизвестен</string>
     <string name="player_diag_archive_m3u">Налице е шаблон за запис M3U (при възможност)</string>
     <string name="player_diag_archive_incomplete">Доставчикът обявява запис, но метаданните за повторение са непълни.</string>
     <string name="player_diag_archive_none">Не е обявена поддръжка на архив</string>
-    <string name="player_diag_hint_errors">Този канал е получавал грешка %1$d пъти напоследък.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Този канал е получавал грешка %1$d път напоследък.</item>
+        <item quantity="other">Този канал е получавал грешка %1$d пъти напоследък.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Налични алтернативни пътища за поток: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Повторението може да не успее, защото този доставчик не предостави достатъчно метаданни за архива.</string>
     <string name="player_diag_hint_window_unknown">Дълбочината на прозореца за повторение е неизвестна; предаванията, отбелязани от доставчика, са по-надеждни от произволна история.</string>

@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">ส่วนเสริม Stremio</string>
   <string name="plugins_add">เพิ่มปลั๊กอิน</string>
   <string name="plugins_refresh">ตรวจสอบปลั๊กอินที่ติดตั้ง</string>
-  <string name="plugins_installed_count">ปลั๊กอิน · ติดตั้งแล้ว %1$d รายการ</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">ปลั๊กอิน · ติดตั้งแล้ว %1$d รายการ</item>
+  </plurals>
   <string name="plugins_configure">กำหนดค่า</string>
     <string name="torrent_cache_title">แคชทอร์เรนต์ชั่วคราว</string>
     <string name="torrent_cache_description">ข้อมูลชั่วคราวสำหรับสตรีมทอร์เรนต์ จำกัด 8 GB รายการดาวน์โหลดที่บันทึกไว้แยกต่างหาก</string>

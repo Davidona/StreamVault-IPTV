@@ -9,7 +9,10 @@
     <string name="plugins_empty_title">No plugins installed</string>
     <string name="plugins_empty_description">Install a compatible StreamVault companion app, or check again for a plugin you installed outside StreamVault.</string>
     <string name="plugins_add">Add plugin</string>
-    <string name="plugins_installed_count">Plugins · %1$d installed</string>
+    <plurals name="plugins_installed_count">
+        <item quantity="one">Plugins · %1$d installed</item>
+        <item quantity="other">Plugins · %1$d installed</item>
+    </plurals>
     <plurals name="plugins_provider_sources_count">
         <item quantity="one">%1$d provider source available</item>
         <item quantity="other">%1$d provider sources available</item>

@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio eklentileri</string>
   <string name="plugins_add">Eklenti ekle</string>
   <string name="plugins_refresh">Yüklü eklentileri denetle</string>
-  <string name="plugins_installed_count">Eklentiler · %1$d yüklü</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Eklentiler · %1$d yüklü</item>
+      <item quantity="other">Eklentiler · %1$d yüklü</item>
+  </plurals>
   <string name="plugins_configure">Yapılandır</string>
     <string name="torrent_cache_title">Geçici torrent önbelleği</string>
     <string name="torrent_cache_description">8 GB sınırı olan torrent akışı geçici verileri. Kaydedilen indirmeler ayrıdır.</string>

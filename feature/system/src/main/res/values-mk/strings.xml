@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Додатоци за Stremio</string>
   <string name="plugins_add">Додај приклучок</string>
   <string name="plugins_refresh">Провери ги инсталираните приклучоци</string>
-  <string name="plugins_installed_count">Приклучоци · %1$d инсталирани</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Приклучоци · %1$d инсталиран</item>
+      <item quantity="other">Приклучоци · %1$d инсталирани</item>
+  </plurals>
   <string name="plugins_configure">Конфигурирај</string>
     <string name="torrent_cache_title">Привремен кеш за торенти</string>
     <string name="torrent_cache_description">Привремени податоци за емитување торенти со лимит од 8 GB. Зачуваните преземања се одделни.</string>

@@ -119,7 +119,7 @@
     <string name="label_no_schedule">番組情報なし</string>
     <string name="label_reordering">%1$s を並べ替え中</string>
     <string name="label_selected">選択済み</string>
-    <string name="live_channel_results">表示中のチャンネル %1$d件</string>
+    <string name="live_channel_results">表示中のチャンネル: %1$d</string>
     <string name="live_reorder_subtitle">Dパッドで選択中のチャンネルを移動します。完了したら順序を保存してください。</string>
     <string name="live_shell_last_group">最後のグループ</string>
     <string name="live_source_unavailable_short">利用不可</string>

@@ -29,7 +29,7 @@
     <string name="settings_database_health">Состояние базы данных</string>
     <string name="settings_database_last_maintenance">Последнее обслуживание: %1$s</string>
     <string name="settings_database_maintenance_unknown">Недоступно</string>
-    <string name="settings_database_pruned_summary">Удалены внутренние программы %1$d, внешние программы %2$d, бесхозные эпизоды %3$d и устаревшие избранные %4$d.</string>
+    <string name="settings_database_pruned_summary">Очистка выполнена — внутренние передачи: %1$d, внешние передачи: %2$d, эпизоды без сериала: %3$d, устаревшее избранное: %4$d.</string>
     <string name="settings_database_size_summary">Основная БД %1$s • WAL %2$s • Восстанавливаемый %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Ран</string>
     <string name="settings_database_vacuum_skipped">Не требуется или пропускается</string>
@@ -85,11 +85,26 @@
     <string name="settings_epg_add_source_action">Добавить источник</string>
     <string name="settings_epg_local_source">Локальный: %1$s</string>
     <string name="settings_epg_local_file">Локальный файл</string>
-    <string name="settings_epg_matches_summary">Соответствующие каналы %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">%1$d точно</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Сопоставлено %1$d из %2$d канала</item>
+        <item quantity="few">Сопоставлено %1$d из %2$d каналов</item>
+        <item quantity="many">Сопоставлено %1$d из %2$d каналов</item>
+        <item quantity="other">Сопоставлено %1$d из %2$d каналов</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d точное совпадение</item>
+        <item quantity="few">%1$d точных совпадения</item>
+        <item quantity="many">%1$d точных совпадений</item>
+        <item quantity="other">%1$d точных совпадений</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d по имени</string>
     <string name="settings_epg_matches_provider">%1$d от провайдера</string>
-    <string name="settings_epg_matches_manual">%1$d инструкция</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ручное сопоставление</item>
+        <item quantity="few">%1$d ручных сопоставления</item>
+        <item quantity="many">%1$d ручных сопоставлений</item>
+        <item quantity="other">%1$d ручных сопоставлений</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d слабое совпадение</item>

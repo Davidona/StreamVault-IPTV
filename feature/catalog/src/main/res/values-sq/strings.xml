@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Nuk ka përshkrim</string>
   <string name="series_reorder_subtitle">Përdor telekomandën për të lëvizur posterat, pastaj ruaj renditjen e raftit për këtë grup.</string>
   <string name="series_search_placeholder">Kërko seriale...</string>
-  <string name="series_unwatched_badge">%1$d të mbetura për të përfunduar</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d e mbetur për të përfunduar</item>
+      <item quantity="other">%1$d të mbetura për të përfunduar</item>
+  </plurals>
   <string name="settings_add_provider">Shto ofrues</string>
   <string name="settings_cancel">Anulo</string>
   <string name="settings_overview_no_provider">Nuk ka ofrues aktiv</string>

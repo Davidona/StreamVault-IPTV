@@ -29,7 +29,10 @@
     <string name="multiview_replace_title">Odaklanılan Yuvayı Değiştir</string>
     <string name="multiview_replace_empty">Değiştirme seçeneklerinin burada görünmesi için önce Canlı TV favorilerini veya son kanalları kullanın.</string>
     <string name="multiview_slot_label">Yuva %1$d</string>
-    <string name="multiview_policy_summary">%1$s seviyesi • %2$d etkin yuva</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s seviyesi • %2$d etkin yuva</item>
+        <item quantity="other">%1$s seviyesi • %2$d etkin yuva</item>
+    </plurals>
     <string name="multiview_policy_auto">Otomatik</string>
     <string name="multiview_policy_conservative">Koruyucu</string>
     <string name="multiview_policy_balanced">Dengeli</string>
@@ -59,7 +62,10 @@
     <string name="multiview_held_device_policy">Bu cihaz katmanı için “%1$s” politikası nedeniyle bekletiliyor.</string>
     <string name="multiview_throttled_thermal">Isı baskısı, Bölünmüş Ekran’ın ek yuvaları beklemede tutmasına neden oldu.</string>
     <string name="multiview_throttled_load">Sürekli yük, Bölünmüş Ekran’ın bu cihazdaki etkin kod çözücü sayısını azaltmasına neden oldu.</string>
-    <string name="multiview_reco_thermal">Cihaz ısı baskısı altında. Bölünmüş Ekran’ı “%1$s” modunda tutun ve etkin oynatmayı %2$d yuvayla sınırlayın.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Cihaz ısı baskısı altında. Bölünmüş Ekran’ı “%1$s” modunda tutun ve etkin oynatmayı %2$d yuvayla sınırlayın.</item>
+        <item quantity="other">Cihaz ısı baskısı altında. Bölünmüş Ekran’ı “%1$s” modunda tutun ve etkin oynatmayı %2$d yuvayla sınırlayın.</item>
+    </plurals>
     <string name="multiview_reco_load">Sürekli kod çözme yükü yüksek. Beklemedeki yuvalar, düşük seviyeli Android TV cihazlarını takılmalardan korur.</string>
     <string name="multiview_reco_stabilizing">Oynatma dengeleniyor. Atlanan kareler ve arabelleğe alma azaldığında Bölünmüş Ekran daha fazla etkin yuvayı geri getirecek.</string>
     <string name="multiview_reco_healthy">Çalışma zamanı telemetrisi sağlıklı. Bu cihaz, Bölünmüş Ekran’ın mevcut yüküyle başa çıkabiliyor.</string>

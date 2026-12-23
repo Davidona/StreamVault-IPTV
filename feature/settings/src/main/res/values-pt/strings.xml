@@ -1227,10 +1227,26 @@
     <string name="settings_pause_downloads_during_playback">Pausar downloads durante a reprodução</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Os downloads em andamento são pausados enquanto um vídeo é reproduzido e retomados quando você sai do player.</string>
     <string name="settings_epg_playlist_source_name">Guia da lista %1$d</string>
-    <string name="settings_msg_delete_removing_guide">A remover %1$d entradas do guia...</string>
-    <string name="settings_msg_delete_removing_channels">A remover %1$d canais...</string>
-    <string name="settings_msg_delete_removing_movies">A remover %1$d filmes...</string>
-    <string name="settings_msg_delete_removing_series">A remover %1$d séries...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">A remover %1$d entrada do guia...</item>
+        <item quantity="many">A remover %1$d entradas do guia...</item>
+        <item quantity="other">A remover %1$d entradas do guia...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">A remover %1$d canal...</item>
+        <item quantity="many">A remover %1$d canais...</item>
+        <item quantity="other">A remover %1$d canais...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">A remover %1$d filme...</item>
+        <item quantity="many">A remover %1$d filmes...</item>
+        <item quantity="other">A remover %1$d filmes...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">A remover %1$d série...</item>
+        <item quantity="many">A remover %1$d séries...</item>
+        <item quantity="other">A remover %1$d séries...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">A remover o registo do provedor...</string>
     <string name="settings_msg_delete_library_removed">Biblioteca do provedor removida.</string>
     <string name="settings_msg_delete_finalizing">A concluir a limpeza do provedor...</string>

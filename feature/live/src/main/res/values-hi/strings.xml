@@ -118,7 +118,7 @@
     <string name="label_no_schedule">कोई शेड्यूल जानकारी नहीं</string>
     <string name="label_reordering">%1$s का क्रम बदला जा रहा है</string>
     <string name="label_selected">चयनित</string>
-    <string name="live_channel_results">दृश्य में %1$d चैनल</string>
+    <string name="live_channel_results">दृश्य में चैनल: %1$d</string>
     <string name="live_quick_filter_hidden_categories">छिपी श्रेणियाँ (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">छिपे चैनल (%1$d)</string>
     <string name="live_reorder_subtitle">D-pad चयनित चैनल को खिसकाता है। पूरा होने पर क्रम सहेजें।</string>

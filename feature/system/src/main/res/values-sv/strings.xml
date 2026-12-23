@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-tillägg</string>
   <string name="plugins_add">Lägg till insticksprogram</string>
   <string name="plugins_refresh">Kontrollera installerade insticksprogram</string>
-  <string name="plugins_installed_count">Insticksprogram · %1$d installerade</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Insticksprogram · %1$d installerat</item>
+      <item quantity="other">Insticksprogram · %1$d installerade</item>
+  </plurals>
   <string name="plugins_configure">Konfigurera</string>
     <string name="torrent_cache_title">Tillfällig torrentcache</string>
     <string name="torrent_cache_description">Tillfälliga data för torrentströmning med en gräns på 8 GB. Sparade nedladdningar är separata.</string>

@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Udskift fokuseret slot</string>
     <string name="multiview_replace_empty">Brug først Live TV-favoritter eller seneste kanaler, så vises erstatningsvalg her.</string>
     <string name="multiview_slot_label">Plads %1$d</string>
-    <string name="multiview_policy_summary">%1$s niveau • %2$d aktive plads(er)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s niveau • %2$d aktiv plads</item>
+        <item quantity="other">%1$s niveau • %2$d aktive pladser</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">Balanceret</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Holdt tilbage af politikken “%1$s” for dette enhedsniveau.</string>
     <string name="multiview_throttled_thermal">Varmebelastning tvang delt skærm til at holde ekstra pladser i standby.</string>
     <string name="multiview_throttled_load">Vedvarende belastning tvang delt skærm til at reducere aktive dekodere på denne enhed.</string>
-    <string name="multiview_reco_thermal">Enheden er under varmebelastning. Behold delt skærm i tilstanden “%1$s”, og begræns aktiv afspilning til %2$d pladser.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Enheden er under varmebelastning. Behold delt skærm i tilstanden “%1$s”, og begræns aktiv afspilning til %2$d plads.</item>
+        <item quantity="other">Enheden er under varmebelastning. Behold delt skærm i tilstanden “%1$s”, og begræns aktiv afspilning til %2$d pladser.</item>
+    </plurals>
     <string name="multiview_reco_load">Den vedvarende afkodningsbelastning er høj. Standby-pladser beskytter svagere Android TV-enheder mod hakken.</string>
     <string name="multiview_reco_stabilizing">Afspilningen stabiliseres. Delt skærm genopretter flere aktive pladser, når tabte billeder og buffering falder til ro.</string>
     <string name="multiview_reco_healthy">Driftsdata ser fine ud. Denne enhed kan klare den nuværende belastning fra delt skærm.</string>

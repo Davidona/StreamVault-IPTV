@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Tidak ada informasi jadwal</string>
     <string name="label_reordering">Menyusun ulang %1$s</string>
     <string name="label_selected">Dipilih</string>
-    <string name="live_channel_results">%1$d saluran dalam tampilan</string>
+    <string name="live_channel_results">Saluran dalam tampilan: %1$d</string>
     <string name="live_reorder_subtitle">D-pad memindahkan saluran yang dipilih. Simpan pesanan setelah Anda selesai.</string>
     <string name="live_shell_last_group">Kelompok terakhir</string>
     <string name="live_source_unavailable_short">Tidak tersedia</string>

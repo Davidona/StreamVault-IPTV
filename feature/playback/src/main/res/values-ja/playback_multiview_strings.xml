@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">フォーカス中のスロットを置き換え</string>
     <string name="multiview_replace_empty">置き換え候補を表示するには、まず Live TV のお気に入りまたは最近のチャンネルを使用してください。</string>
     <string name="multiview_slot_label">スロット %1$d</string>
-    <string name="multiview_policy_summary">%1$s ティア • アクティブスロット %2$d 個</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s ティア • アクティブスロット %2$d 個</item>
+    </plurals>
     <string name="multiview_policy_auto">自動</string>
     <string name="multiview_policy_conservative">控えめ</string>
     <string name="multiview_policy_balanced">バランス</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">このデバイス階層の「%1$s」ポリシーにより保留されています。</string>
     <string name="multiview_throttled_thermal">温度上昇のため、分割画面は追加のスロットをスタンバイにしました。</string>
     <string name="multiview_throttled_load">高負荷が続いたため、分割画面はこのデバイスのアクティブなデコーダーを減らしました。</string>
-    <string name="multiview_reco_thermal">デバイスが高温になっています。分割画面を「%1$s」モードのままにし、アクティブな再生を %2$d スロットに制限してください。</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">デバイスが高温になっています。分割画面を「%1$s」モードのままにし、アクティブな再生を %2$d スロットに制限してください。</item>
+    </plurals>
     <string name="multiview_reco_load">デコード負荷の高い状態が続いています。スタンバイスロットにより、性能の低い Android TV デバイスでのカクつきを防ぎます。</string>
     <string name="multiview_reco_stabilizing">再生が安定してきています。フレーム落ちとバッファリングが落ち着くと、分割画面はアクティブなスロットを増やします。</string>
     <string name="multiview_reco_healthy">ランタイムの状態は良好です。このデバイスは現在の分割画面の負荷に対応できます。</string>

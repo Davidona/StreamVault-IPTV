@@ -120,7 +120,7 @@
     <string name="label_no_schedule">Ei aikataulutietoja</string>
     <string name="label_reordering">Järjestetään uudelleen %1$s</string>
     <string name="label_selected">Valittu</string>
-    <string name="live_channel_results">%1$d kanavaa näkyvissä</string>
+    <string name="live_channel_results">Näkyvissä olevat kanavat: %1$d</string>
     <string name="live_reorder_subtitle">D-pad siirtää valittua kanavaa. Tallenna tilaus, kun olet valmis.</string>
     <string name="live_shell_last_group">Viimeinen ryhmä</string>
     <string name="live_source_unavailable_short">Ei saatavilla</string>

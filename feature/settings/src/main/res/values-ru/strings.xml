@@ -1245,10 +1245,30 @@
     <string name="settings_pause_downloads_during_playback">Приостанавливать загрузки во время воспроизведения</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Текущие загрузки приостанавливаются во время воспроизведения видео и возобновляются, когда вы выходите из плеера.</string>
     <string name="settings_epg_playlist_source_name">Телегид плейлиста %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Удаление записей телегида: %1$d...</string>
-    <string name="settings_msg_delete_removing_channels">Удаление каналов: %1$d...</string>
-    <string name="settings_msg_delete_removing_movies">Удаление фильмов: %1$d...</string>
-    <string name="settings_msg_delete_removing_series">Удаление сериалов: %1$d...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Удаление %1$d записи телегида...</item>
+        <item quantity="few">Удаление %1$d записей телегида...</item>
+        <item quantity="many">Удаление %1$d записей телегида...</item>
+        <item quantity="other">Удаление %1$d записей телегида...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Удаление %1$d канала...</item>
+        <item quantity="few">Удаление %1$d каналов...</item>
+        <item quantity="many">Удаление %1$d каналов...</item>
+        <item quantity="other">Удаление %1$d каналов...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Удаление %1$d фильма...</item>
+        <item quantity="few">Удаление %1$d фильмов...</item>
+        <item quantity="many">Удаление %1$d фильмов...</item>
+        <item quantity="other">Удаление %1$d фильмов...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Удаление %1$d сериала...</item>
+        <item quantity="few">Удаление %1$d сериалов...</item>
+        <item quantity="many">Удаление %1$d сериалов...</item>
+        <item quantity="other">Удаление %1$d сериалов...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Удаление записи провайдера...</string>
     <string name="settings_msg_delete_library_removed">Библиотека провайдера удалена.</string>
     <string name="settings_msg_delete_finalizing">Завершение очистки провайдера...</string>

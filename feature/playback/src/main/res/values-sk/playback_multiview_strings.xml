@@ -28,7 +28,12 @@
     <string name="multiview_replace_title">Nahradiť pozíciu vo fokuse</string>
     <string name="multiview_replace_empty">Najprv použite obľúbené alebo nedávne kanály Live TV, aby sa tu zobrazili možnosti nahradenia.</string>
     <string name="multiview_slot_label">Pozícia %1$d</string>
-    <string name="multiview_policy_summary">%1$s úroveň • %2$d aktívnych pozícií</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s úroveň • %2$d aktívna pozícia</item>
+        <item quantity="few">%1$s úroveň • %2$d aktívne pozície</item>
+        <item quantity="many">%1$s úroveň • %2$d aktívnych pozícií</item>
+        <item quantity="other">%1$s úroveň • %2$d aktívnych pozícií</item>
+    </plurals>
     <string name="multiview_policy_auto">Automatická</string>
     <string name="multiview_policy_conservative">Konzervatívna</string>
     <string name="multiview_policy_balanced">Vyvážená</string>
@@ -58,7 +63,12 @@
     <string name="multiview_held_device_policy">Pozastavené zásadou „%1$s“ pre túto triedu zariadenia.</string>
     <string name="multiview_throttled_thermal">Kvôli prehriatiu rozdelená obrazovka ponechala ďalšie miesta v pohotovostnom režime.</string>
     <string name="multiview_throttled_load">Trvalé zaťaženie prinútilo rozdelenú obrazovku znížiť počet aktívnych dekodérov v tomto zariadení.</string>
-    <string name="multiview_reco_thermal">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miest.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miesto.</item>
+        <item quantity="few">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miesta.</item>
+        <item quantity="many">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miest.</item>
+        <item quantity="other">Zariadenie je tepelne zaťažené. Ponechajte rozdelenú obrazovku v režime „%1$s“ a obmedzte aktívne prehrávanie na %2$d miest.</item>
+    </plurals>
     <string name="multiview_reco_load">Trvalé zaťaženie dekódovania je vysoké. Miesta v pohotovosti ochránia slabšie zariadenia Android TV pred sekaním.</string>
     <string name="multiview_reco_stabilizing">Prehrávanie sa stabilizuje. Rozdelená obrazovka obnoví viac aktívnych miest, keď sa upokoja vynechané snímky a ukladanie do vyrovnávacej pamäte.</string>
     <string name="multiview_reco_healthy">Telemetria je v poriadku. Toto zariadenie zvláda aktuálnu záťaž rozdelenej obrazovky.</string>

@@ -386,13 +386,19 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up supported (%1$s)</string>
     <string name="player_diag_archive_portal">Portal archive supported (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d day(s)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">window unknown</string>
     <string name="player_diag_archive_m3u">M3U catch-up template present (best effort)</string>
     <string name="player_diag_archive_incomplete">Provider advertises catch-up, but replay metadata is incomplete.</string>
     <string name="player_diag_archive_none">No archive support advertised</string>
-    <string name="player_diag_hint_errors">This channel has failed %1$d time(s) recently.</string>
-    <string name="player_diag_hint_alternates">%1$d alternate stream path(s) available.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">This channel has failed %1$d time recently.</item>
+        <item quantity="other">This channel has failed %1$d times recently.</item>
+    </plurals>
+    <string name="player_diag_hint_alternates">Alternate stream paths available: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Replay may fail because this provider did not expose enough archive metadata.</string>
     <string name="player_diag_hint_window_unknown">Replay window depth is unknown; provider-marked programs are more reliable than arbitrary history.</string>
     <string name="player_recording_failure_time_limit">Android\'s 6-hour daily limit for background recording was reached.</string>

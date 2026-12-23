@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Byt ut fokuserad plats</string>
     <string name="multiview_replace_empty">Använd Live TV-favoriter eller senaste kanaler först så visas ersättningsval här.</string>
     <string name="multiview_slot_label">Ruta %1$d</string>
-    <string name="multiview_policy_summary">%1$s nivå • %2$d aktiv(a) plats(ar)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s nivå • %2$d aktiv plats</item>
+        <item quantity="other">%1$s nivå • %2$d aktiva platser</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">Balanserad</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Hålls tillbaka av principen ”%1$s” för den här enhetsnivån.</string>
     <string name="multiview_throttled_thermal">Värmebelastning tvingade delad skärm att hålla extra platser i viloläge.</string>
     <string name="multiview_throttled_load">Ihållande belastning tvingade delad skärm att minska antalet aktiva avkodare på den här enheten.</string>
-    <string name="multiview_reco_thermal">Enheten är värmebelastad. Behåll delad skärm i läget ”%1$s” och begränsa aktiv uppspelning till %2$d platser.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Enheten är värmebelastad. Behåll delad skärm i läget ”%1$s” och begränsa aktiv uppspelning till %2$d plats.</item>
+        <item quantity="other">Enheten är värmebelastad. Behåll delad skärm i läget ”%1$s” och begränsa aktiv uppspelning till %2$d platser.</item>
+    </plurals>
     <string name="multiview_reco_load">Den ihållande avkodningsbelastningen är hög. Platser i viloläge skyddar svagare Android TV-enheter från hackighet.</string>
     <string name="multiview_reco_stabilizing">Uppspelningen stabiliseras. Delad skärm återställer fler aktiva platser när tappade bildrutor och buffring lugnat sig.</string>
     <string name="multiview_reco_healthy">Körningsdata ser bra ut. Den här enheten klarar den nuvarande belastningen från delad skärm.</string>

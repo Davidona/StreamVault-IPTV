@@ -27,7 +27,7 @@
     <string name="settings_database_health">데이터베이스 상태</string>
     <string name="settings_database_last_maintenance">마지막 유지 관리: %1$s</string>
     <string name="settings_database_maintenance_unknown">사용할 수 없음</string>
-    <string name="settings_database_pruned_summary">%1$d 내부 프로그램, %2$d 외부 프로그램, %3$d 고아 에피소드 및 %4$d 오래된 즐겨찾기를 정리했습니다.</string>
+    <string name="settings_database_pruned_summary">정리로 삭제된 항목 — 내부 프로그램: %1$d, 외부 프로그램: %2$d, 고아 에피소드: %3$d, 오래된 즐겨찾기: %4$d.</string>
     <string name="settings_database_size_summary">메인 DB %1$s • WAL %2$s • 회수 가능 %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">란</string>
     <string name="settings_database_vacuum_skipped">필요하지 않거나 건너뛰었습니다.</string>
@@ -83,11 +83,17 @@
     <string name="settings_epg_add_source_action">소스 추가</string>
     <string name="settings_epg_local_source">지역: %1$s</string>
     <string name="settings_epg_local_file">로컬 파일</string>
-    <string name="settings_epg_matches_summary">일치하는 %1$d/%2$d 채널</string>
-    <string name="settings_epg_matches_exact">%1$d 정확함</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">채널 %2$d개 중 %1$d개 일치</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">정확히 일치 %1$d개</item>
+    </plurals>
     <string name="settings_epg_matches_name">이름으로 %1$d</string>
     <string name="settings_epg_matches_provider">공급자의 %1$d</string>
-    <string name="settings_epg_matches_manual">%1$d 매뉴얼</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">수동 지정 %1$d개</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">EPG가 없는 %1$d</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">약한 일치 %1$d개</item>

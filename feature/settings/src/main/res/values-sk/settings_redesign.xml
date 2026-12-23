@@ -29,7 +29,7 @@
     <string name="settings_database_health">Stav databázy</string>
     <string name="settings_database_last_maintenance">Posledná údržba: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nie je k dispozícii</string>
-    <string name="settings_database_pruned_summary">Odstránené: %1$d interných programov, %2$d externých programov, %3$d osirotených epizód a %4$d zastaraných obľúbených.</string>
+    <string name="settings_database_pruned_summary">Vyčistené — interné programy: %1$d, externé programy: %2$d, osirotené epizódy: %3$d, zastarané obľúbené: %4$d.</string>
     <string name="settings_database_size_summary">Hlavná DB %1$s • WAL %2$s • Uvoľniteľné %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Prebehol</string>
     <string name="settings_database_vacuum_skipped">Nepotrebný alebo preskočený</string>
@@ -85,11 +85,26 @@
     <string name="settings_epg_add_source_action">Pridať zdroj</string>
     <string name="settings_epg_local_source">Lokálne: %1$s</string>
     <string name="settings_epg_local_file">Lokálny súbor</string>
-    <string name="settings_epg_matches_summary">Spárované %1$d/%2$d kanálov</string>
-    <string name="settings_epg_matches_exact">%1$d presných</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Spárované %1$d/%2$d kanála</item>
+        <item quantity="few">Spárované %1$d/%2$d kanálov</item>
+        <item quantity="many">Spárované %1$d/%2$d kanálov</item>
+        <item quantity="other">Spárované %1$d/%2$d kanálov</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d presná zhoda</item>
+        <item quantity="few">%1$d presné zhody</item>
+        <item quantity="many">%1$d presných zhôd</item>
+        <item quantity="other">%1$d presných zhôd</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d podľa názvu</string>
     <string name="settings_epg_matches_provider">%1$d od poskytovateľa</string>
-    <string name="settings_epg_matches_manual">%1$d ručných</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ručné priradenie</item>
+        <item quantity="few">%1$d ručné priradenia</item>
+        <item quantity="many">%1$d ručných priradení</item>
+        <item quantity="other">%1$d ručných priradení</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d slabá zhoda</item>

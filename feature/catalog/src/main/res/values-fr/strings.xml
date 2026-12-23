@@ -413,7 +413,11 @@
   <string name="series_plot_fallback">Aucun terrain disponible</string>
   <string name="series_reorder_subtitle">Utilisez la télécommande pour déplacer les affiches, puis enregistrez l’ordre des rayons pour ce groupe.</string>
   <string name="series_search_placeholder">Rechercher une série...</string>
-  <string name="series_unwatched_badge">Il reste %1$d à terminer</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Il reste %1$d à terminer</item>
+      <item quantity="many">Il reste %1$d à terminer</item>
+      <item quantity="other">Il reste %1$d à terminer</item>
+  </plurals>
   <string name="settings_add_provider">Ajouter un fournisseur</string>
   <string name="settings_cancel">Annuler</string>
   <string name="settings_overview_no_provider">Aucun fournisseur actif</string>

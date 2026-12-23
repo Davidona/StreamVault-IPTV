@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Downloads pauzeren tijdens afspelen</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Lopende downloads worden gepauzeerd terwijl een video wordt afgespeeld en gaan verder wanneer je de speler verlaat.</string>
     <string name="settings_epg_playlist_source_name">Afspeellijstgids %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d gidsitems verwijderen...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d zenders verwijderen...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d films verwijderen...</string>
-    <string name="settings_msg_delete_removing_series">%1$d series verwijderen...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d gidsitem verwijderen...</item>
+        <item quantity="other">%1$d gidsitems verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d zender verwijderen...</item>
+        <item quantity="other">%1$d zenders verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film verwijderen...</item>
+        <item quantity="other">%1$d films verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d serie verwijderen...</item>
+        <item quantity="other">%1$d series verwijderen...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Providerrecord verwijderen...</string>
     <string name="settings_msg_delete_library_removed">Providerbibliotheek verwijderd.</string>
     <string name="settings_msg_delete_finalizing">Provideropschoning afronden...</string>

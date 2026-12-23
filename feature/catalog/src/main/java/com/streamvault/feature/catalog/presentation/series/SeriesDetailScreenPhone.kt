@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -217,7 +218,7 @@ internal fun SeriesDetailPhone(
         .filter { !it.isNullOrBlank() }
         .joinToString("  ·  ")
     val unwatchedLabel = if (unwatchedEpisodeCount > 0) {
-        stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount)
+        pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount)
     } else {
         null
     }

@@ -1223,10 +1223,22 @@
     <string name="settings_pause_downloads_during_playback">Παύση λήψεων κατά την αναπαραγωγή</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Οι λήψεις σε εξέλιξη τίθενται σε παύση όσο παίζει ένα βίντεο και συνεχίζονται όταν βγείτε από το πρόγραμμα αναπαραγωγής.</string>
     <string name="settings_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Αφαίρεση %1$d καταχωρίσεων οδηγού...</string>
-    <string name="settings_msg_delete_removing_channels">Αφαίρεση %1$d καναλιών...</string>
-    <string name="settings_msg_delete_removing_movies">Αφαίρεση %1$d ταινιών...</string>
-    <string name="settings_msg_delete_removing_series">Αφαίρεση %1$d σειρών...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Αφαίρεση %1$d καταχώρισης οδηγού...</item>
+        <item quantity="other">Αφαίρεση %1$d καταχωρίσεων οδηγού...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Αφαίρεση %1$d καναλιού...</item>
+        <item quantity="other">Αφαίρεση %1$d καναλιών...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Αφαίρεση %1$d ταινίας...</item>
+        <item quantity="other">Αφαίρεση %1$d ταινιών...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Αφαίρεση %1$d σειράς...</item>
+        <item quantity="other">Αφαίρεση %1$d σειρών...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Αφαίρεση εγγραφής παρόχου...</string>
     <string name="settings_msg_delete_library_removed">Η βιβλιοθήκη του παρόχου αφαιρέθηκε.</string>
     <string name="settings_msg_delete_finalizing">Ολοκλήρωση εκκαθάρισης παρόχου...</string>

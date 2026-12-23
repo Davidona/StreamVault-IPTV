@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.components.AppFilterChip
 import com.streamvault.core.ui.design.BrowseShapes
@@ -552,7 +553,7 @@ private fun SeriesDetailContent(
                                         }
                                         if (unwatchedEpisodeCount > 0) {
                                             StatusPill(
-                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                label = pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount),
                                                 containerColor = AppColors.SurfaceEmphasis
                                             )
                                         }
@@ -650,7 +651,7 @@ private fun SeriesDetailContent(
                                         }
                                         if (unwatchedEpisodeCount > 0) {
                                             StatusPill(
-                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                label = pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount),
                                                 containerColor = AppColors.SurfaceEmphasis
                                             )
                                         }

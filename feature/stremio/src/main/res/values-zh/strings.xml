@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">插件</string>
   <string name="extensions_tab_stremio_addons">Stremio 扩展</string>
   <string name="stremio_add">添加 Stremio 扩展</string>
-  <string name="stremio_installed_count">Stremio 扩展 · 已安装 %1$d 个</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremio 扩展 · 已安装 %1$d 个</item>
+  </plurals>
     <string name="stremio_item_find_streams">查找播放源</string>
     <string name="pin_dialog_title">输入 PIN</string>
     <string name="pin_dialog_cancel">取消</string>

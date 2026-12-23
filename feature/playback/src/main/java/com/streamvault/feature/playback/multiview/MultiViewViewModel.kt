@@ -1351,7 +1351,7 @@ class MultiViewViewModel @Inject constructor(
     ): String {
         return when {
             thermalStatus == MultiViewThermalStatus.SEVERE || thermalStatus == MultiViewThermalStatus.CRITICAL ->
-                context.getString(R.string.multiview_reco_thermal, policyModeLabel(policy.mode), activeSlotLimit)
+                context.resources.getQuantityString(R.plurals.multiview_reco_thermal, activeSlotLimit, policyModeLabel(policy.mode), activeSlotLimit)
             isLowMemory ->
                 context.getString(R.string.multiview_low_memory_warning)
             sustainedLoadScore >= 8 ->

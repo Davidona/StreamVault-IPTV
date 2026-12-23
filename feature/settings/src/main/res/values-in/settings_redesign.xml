@@ -27,7 +27,7 @@
     <string name="settings_database_health">Kesehatan basis data</string>
     <string name="settings_database_last_maintenance">Maintenance terakhir: %1$s</string>
     <string name="settings_database_maintenance_unknown">Tidak tersedia</string>
-    <string name="settings_database_pruned_summary">Program internal %1$d yang dipangkas, program eksternal %2$d, episode yatim piatu %3$d, dan favorit basi %4$d.</string>
+    <string name="settings_database_pruned_summary">Pembersihan menghapus — program internal: %1$d, program eksternal: %2$d, episode yatim: %3$d, favorit usang: %4$d.</string>
     <string name="settings_database_size_summary">DB Utama %1$s • WAL %2$s • %3$s yang Dapat Direklamasi • VAKUM %4$s</string>
     <string name="settings_database_vacuum_ran">Berlari</string>
     <string name="settings_database_vacuum_skipped">Tidak diperlukan atau dilewati</string>
@@ -83,11 +83,17 @@
     <string name="settings_epg_add_source_action">Tambahkan sumber</string>
     <string name="settings_epg_local_source">Lokal: %1$s</string>
     <string name="settings_epg_local_file">Berkas lokal</string>
-    <string name="settings_epg_matches_summary">Saluran %1$d/%2$d yang cocok</string>
-    <string name="settings_epg_matches_exact">%1$d tepat</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">%1$d/%2$d saluran dicocokkan</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d cocok persis</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d berdasarkan nama</string>
     <string name="settings_epg_matches_provider">%1$d dari penyedia</string>
-    <string name="settings_epg_matches_manual">Panduan %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d dicocokkan manual</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">%1$d kecocokan lemah</item>

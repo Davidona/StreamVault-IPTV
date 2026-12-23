@@ -388,12 +388,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream suportado (%1$s)</string>
     <string name="player_diag_archive_portal">Arquivo do portal suportado (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dia(s)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">janela desconhecida</string>
     <string name="player_diag_archive_m3u">Modelo de catch-up M3U presente (melhor esforço)</string>
     <string name="player_diag_archive_incomplete">O fornecedor indica catch-up, mas os metadados de reposição estão incompletos.</string>
     <string name="player_diag_archive_none">Sem suporte de arquivo indicado</string>
-    <string name="player_diag_hint_errors">Este canal falhou %1$d vez(es) recentemente.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Este canal falhou %1$d vez recentemente.</item>
+        <item quantity="many">Este canal falhou %1$d vezes recentemente.</item>
+        <item quantity="other">Este canal falhou %1$d vezes recentemente.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Caminhos de transmissão alternativos disponíveis: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">A reposição pode falhar porque este fornecedor não disponibilizou metadados de arquivo suficientes.</string>
     <string name="player_diag_hint_window_unknown">A profundidade da janela de reposição é desconhecida; os programas marcados pelo fornecedor são mais fiáveis do que um histórico arbitrário.</string>

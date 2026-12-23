@@ -27,7 +27,7 @@
     <string name="settings_database_health">Databasegezondheid</string>
     <string name="settings_database_last_maintenance">Laatste onderhoud: %1$s</string>
     <string name="settings_database_maintenance_unknown">Niet beschikbaar</string>
-    <string name="settings_database_pruned_summary">Interne programma\'s van %1$d, externe programma\'s van %2$d, verweesde afleveringen van %3$d en oude favorieten van %4$d zijn gesnoeid.</string>
+    <string name="settings_database_pruned_summary">Opschonen heeft verwijderd — interne programma\'s: %1$d, externe programma\'s: %2$d, verweesde afleveringen: %3$d, verouderde favorieten: %4$d.</string>
     <string name="settings_database_size_summary">Hoofddatabase %1$s • WAL %2$s • Terugwinbare %3$s • VACUÜM %4$s</string>
     <string name="settings_database_vacuum_ran">Liep</string>
     <string name="settings_database_vacuum_skipped">Niet nodig of overgeslagen</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Bron toevoegen</string>
     <string name="settings_epg_local_source">Lokaal: %1$s</string>
     <string name="settings_epg_local_file">Lokaal bestand</string>
-    <string name="settings_epg_matches_summary">Overeenkomende %1$d/%2$d-kanalen</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d zender gekoppeld</item>
+        <item quantity="other">%1$d/%2$d zenders gekoppeld</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exacte overeenkomst</item>
+        <item quantity="other">%1$d exacte overeenkomsten</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d op naam</string>
     <string name="settings_epg_matches_provider">%1$d van leverancier</string>
-    <string name="settings_epg_matches_manual">%1$d-handleiding</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d handmatige koppeling</item>
+        <item quantity="other">%1$d handmatige koppelingen</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d zonder EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d zwakke overeenkomst</item>

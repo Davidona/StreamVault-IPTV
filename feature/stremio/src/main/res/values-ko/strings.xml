@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">플러그인</string>
   <string name="extensions_tab_stremio_addons">Stremio 애드온</string>
   <string name="stremio_add">Stremio 애드온 추가</string>
-  <string name="stremio_installed_count">Stremio 애드온 · %1$d개 설치됨</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremio 애드온 · %1$d개 설치됨</item>
+  </plurals>
     <string name="stremio_item_find_streams">재생 소스 찾기</string>
     <string name="pin_dialog_title">PIN 입력</string>
     <string name="pin_dialog_cancel">취소</string>

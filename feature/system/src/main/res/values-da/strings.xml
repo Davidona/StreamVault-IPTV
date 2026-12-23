@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-tilføjelser</string>
   <string name="plugins_add">Tilføj plugin</string>
   <string name="plugins_refresh">Tjek installerede plugins</string>
-  <string name="plugins_installed_count">Plugins · %1$d installeret</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugins · %1$d installeret</item>
+      <item quantity="other">Plugins · %1$d installeret</item>
+  </plurals>
   <string name="plugins_configure">Konfigurer</string>
     <string name="torrent_cache_title">Midlertidig torrentcache</string>
     <string name="torrent_cache_description">Midlertidige data til torrentstreaming med en grænse på 8 GB. Gemte downloads er separate.</string>

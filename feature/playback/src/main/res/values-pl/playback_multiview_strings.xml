@@ -28,7 +28,12 @@
     <string name="multiview_replace_title">Wymień skupione gniazdo</string>
     <string name="multiview_replace_empty">Najpierw użyj ulubionych kanałów Live TV lub ostatnich kanałów, aby pojawiły się tu opcje zamiany.</string>
     <string name="multiview_slot_label">Gniazdo %1$d</string>
-    <string name="multiview_policy_summary">%1$s poziom • %2$d aktywne sloty</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Poziom %1$s • %2$d aktywny slot</item>
+        <item quantity="few">Poziom %1$s • %2$d aktywne sloty</item>
+        <item quantity="many">Poziom %1$s • %2$d aktywnych slotów</item>
+        <item quantity="other">Poziom %1$s • %2$d aktywnych slotów</item>
+    </plurals>
     <string name="multiview_policy_auto">Automat</string>
     <string name="multiview_policy_conservative">Konserwatywny</string>
     <string name="multiview_policy_balanced">Zrównoważony</string>
@@ -58,7 +63,12 @@
     <string name="multiview_held_device_policy">Wstrzymano przez zasadę „%1$s” dla tej klasy urządzenia.</string>
     <string name="multiview_throttled_thermal">Z powodu przegrzania podzielony ekran zostawił dodatkowe miejsca w trybie gotowości.</string>
     <string name="multiview_throttled_load">Długotrwałe obciążenie zmusiło podzielony ekran do ograniczenia aktywnych dekoderów na tym urządzeniu.</string>
-    <string name="multiview_reco_thermal">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsc.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsca.</item>
+        <item quantity="few">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsc.</item>
+        <item quantity="many">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsc.</item>
+        <item quantity="other">Urządzenie jest przegrzane. Pozostaw podzielony ekran w trybie „%1$s” i ogranicz aktywne odtwarzanie do %2$d miejsc.</item>
+    </plurals>
     <string name="multiview_reco_load">Obciążenie dekodowaniem jest stale wysokie. Miejsca w trybie gotowości chronią słabsze urządzenia Android TV przed przycinaniem.</string>
     <string name="multiview_reco_stabilizing">Odtwarzanie się stabilizuje. Podzielony ekran przywróci więcej aktywnych miejsc, gdy ustaną pominięte klatki i buforowanie.</string>
     <string name="multiview_reco_healthy">Telemetria jest w porządku. To urządzenie radzi sobie z bieżącym obciążeniem podzielonego ekranu.</string>

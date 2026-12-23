@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Alat tambah Stremio</string>
   <string name="plugins_add">Tambah pemalam</string>
   <string name="plugins_refresh">Semak pemalam dipasang</string>
-  <string name="plugins_installed_count">Pemalam · %1$d dipasang</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">Pemalam · %1$d dipasang</item>
+  </plurals>
   <string name="plugins_configure">Konfigurasi</string>
     <string name="torrent_cache_title">Cache torrent sementara</string>
     <string name="torrent_cache_description">Data sementara untuk penstriman torrent dengan had 8 GB. Muat turun tersimpan adalah berasingan.</string>

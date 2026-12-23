@@ -28,7 +28,12 @@
     <string name="multiview_replace_title">Vyměňte Focused Slot</string>
     <string name="multiview_replace_empty">Nejprve použijte oblíbené kanály nebo nedávné kanály Live TV, aby se zde zobrazily možnosti nahrazení.</string>
     <string name="multiview_slot_label">Slot %1$d</string>
-    <string name="multiview_policy_summary">%1$s úroveň • %2$d aktivní slot(y)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s úroveň • %2$d aktivní slot</item>
+        <item quantity="few">%1$s úroveň • %2$d aktivní sloty</item>
+        <item quantity="many">%1$s úroveň • %2$d aktivních slotů</item>
+        <item quantity="other">%1$s úroveň • %2$d aktivních slotů</item>
+    </plurals>
     <string name="multiview_policy_auto">Automaticky</string>
     <string name="multiview_policy_conservative">konzervativní</string>
     <string name="multiview_policy_balanced">Vyvážené</string>
@@ -58,7 +63,12 @@
     <string name="multiview_held_device_policy">Pozastaveno zásadou „%1$s“ pro tuto třídu zařízení.</string>
     <string name="multiview_throttled_thermal">Kvůli přehřátí musela rozdělená obrazovka ponechat další pozice v pohotovostním režimu.</string>
     <string name="multiview_throttled_load">Trvalé zatížení přinutilo rozdělenou obrazovku snížit počet aktivních dekodérů v tomto zařízení.</string>
-    <string name="multiview_reco_thermal">Zařízení je tepelně zatížené. Ponechte rozdělenou obrazovku v režimu „%1$s“ a omezte aktivní přehrávání na %2$d pozic.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Zařízení je tepelně zatížené. Ponechte rozdělenou obrazovku v režimu „%1$s“ a omezte aktivní přehrávání na %2$d pozici.</item>
+        <item quantity="few">Zařízení je tepelně zatížené. Ponechte rozdělenou obrazovku v režimu „%1$s“ a omezte aktivní přehrávání na %2$d pozice.</item>
+        <item quantity="many">Zařízení je tepelně zatížené. Ponechte rozdělenou obrazovku v režimu „%1$s“ a omezte aktivní přehrávání na %2$d pozic.</item>
+        <item quantity="other">Zařízení je tepelně zatížené. Ponechte rozdělenou obrazovku v režimu „%1$s“ a omezte aktivní přehrávání na %2$d pozic.</item>
+    </plurals>
     <string name="multiview_reco_load">Trvalé zatížení dekódování je vysoké. Pozice v pohotovosti ochrání slabší zařízení Android TV před sekáním.</string>
     <string name="multiview_reco_stabilizing">Přehrávání se stabilizuje. Rozdělená obrazovka obnoví další aktivní pozice, až se uklidní zahozené snímky a ukládání do vyrovnávací paměti.</string>
     <string name="multiview_reco_healthy">Telemetrie za běhu je v pořádku. Toto zařízení zvládá aktuální zátěž rozdělené obrazovky.</string>

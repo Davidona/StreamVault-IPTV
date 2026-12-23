@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Ingen tomt tillgänglig</string>
   <string name="series_reorder_subtitle">Använd fjärrkontrollen för att flytta affischer och spara sedan hyllordningen för den här gruppen.</string>
   <string name="series_search_placeholder">Sök serier...</string>
-  <string name="series_unwatched_badge">%1$d kvar att avsluta</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d kvar att avsluta</item>
+      <item quantity="other">%1$d kvar att avsluta</item>
+  </plurals>
   <string name="settings_add_provider">Lägg till leverantör</string>
   <string name="settings_cancel">Avbryt</string>
   <string name="settings_overview_no_provider">Ingen aktiv leverantör</string>

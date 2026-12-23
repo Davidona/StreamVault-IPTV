@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">Trình cắm</string>
   <string name="extensions_tab_stremio_addons">Tiện ích Stremio</string>
   <string name="stremio_add">Thêm tiện ích Stremio</string>
-  <string name="stremio_installed_count">Tiện ích Stremio · %1$d đã cài</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Tiện ích Stremio · %1$d đã cài</item>
+  </plurals>
     <string name="stremio_item_find_streams">Tìm nguồn phát</string>
     <string name="pin_dialog_title">Nhập mã PIN</string>
     <string name="pin_dialog_cancel">Hủy</string>

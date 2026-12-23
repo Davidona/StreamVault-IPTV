@@ -1215,10 +1215,18 @@
     <string name="settings_pause_downloads_during_playback">Jeda unduhan saat memutar</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Unduhan yang sedang berjalan dijeda selama video diputar dan dilanjutkan saat Anda keluar dari pemutar.</string>
     <string name="settings_epg_playlist_source_name">Panduan playlist %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Menghapus %1$d entri panduan...</string>
-    <string name="settings_msg_delete_removing_channels">Menghapus %1$d saluran...</string>
-    <string name="settings_msg_delete_removing_movies">Menghapus %1$d film...</string>
-    <string name="settings_msg_delete_removing_series">Menghapus %1$d serial...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">Menghapus %1$d entri panduan...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">Menghapus %1$d saluran...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">Menghapus %1$d film...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">Menghapus %1$d serial...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Menghapus catatan penyedia...</string>
     <string name="settings_msg_delete_library_removed">Pustaka penyedia dihapus.</string>
     <string name="settings_msg_delete_finalizing">Menyelesaikan pembersihan penyedia...</string>

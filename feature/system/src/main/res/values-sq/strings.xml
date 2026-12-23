@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Shtesa Stremio</string>
   <string name="plugins_add">Shto shtojcë</string>
   <string name="plugins_refresh">Kontrollo shtojcat e instaluara</string>
-  <string name="plugins_installed_count">Shtojcat · %1$d të instaluara</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Shtojcat · %1$d e instaluar</item>
+      <item quantity="other">Shtojcat · %1$d të instaluara</item>
+  </plurals>
   <string name="plugins_configure">Konfiguro</string>
     <string name="torrent_cache_title">Memoria e përkohshme e torrenteve</string>
     <string name="torrent_cache_description">Të dhëna të përkohshme për transmetimin e torrenteve me kufi 8 GB. Shkarkimet e ruajtura janë të ndara.</string>

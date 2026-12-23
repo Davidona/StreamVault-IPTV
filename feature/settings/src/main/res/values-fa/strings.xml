@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">توقف موقت دانلودها هنگام پخش</string>
     <string name="settings_pause_downloads_during_playback_subtitle">دانلودهای در حال انجام هنگام پخش ویدیو موقتاً متوقف می‌شوند و پس از خروج از پخش‌کننده ادامه می‌یابند.</string>
     <string name="settings_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
-    <string name="settings_msg_delete_removing_guide">در حال حذف %1$d ورودی راهنما...</string>
-    <string name="settings_msg_delete_removing_channels">در حال حذف %1$d کانال...</string>
-    <string name="settings_msg_delete_removing_movies">در حال حذف %1$d فیلم...</string>
-    <string name="settings_msg_delete_removing_series">در حال حذف %1$d سریال...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">در حال حذف %1$d ورودی راهنما...</item>
+        <item quantity="other">در حال حذف %1$d ورودی راهنما...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">در حال حذف %1$d کانال...</item>
+        <item quantity="other">در حال حذف %1$d کانال...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">در حال حذف %1$d فیلم...</item>
+        <item quantity="other">در حال حذف %1$d فیلم...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">در حال حذف %1$d سریال...</item>
+        <item quantity="other">در حال حذف %1$d سریال...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">در حال حذف رکورد ارائه‌دهنده...</string>
     <string name="settings_msg_delete_library_removed">کتابخانه ارائه‌دهنده حذف شد.</string>
     <string name="settings_msg_delete_finalizing">در حال نهایی‌سازی پاک‌سازی ارائه‌دهنده...</string>

@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Ersetzen Sie den fokussierten Slot</string>
     <string name="multiview_replace_empty">Verwenden Sie zuerst Live-TV-Favoriten oder aktuelle Kanäle, damit hier Ersatzoptionen angezeigt werden.</string>
     <string name="multiview_slot_label">Steckplatz %1$d</string>
-    <string name="multiview_policy_summary">%1$s-Stufe • %2$d aktive(r) Slot(s)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s-Stufe • %2$d aktiver Slot</item>
+        <item quantity="other">%1$s-Stufe • %2$d aktive Slots</item>
+    </plurals>
     <string name="multiview_policy_auto">Automatisch</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">Ausgewogen</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Durch die Richtlinie „%1$s“ für diese Geräteklasse zurückgehalten.</string>
     <string name="multiview_throttled_thermal">Wegen thermischer Belastung hält der geteilte Bildschirm zusätzliche Plätze im Standby.</string>
     <string name="multiview_throttled_load">Durch anhaltende Last hat der geteilte Bildschirm die aktiven Decoder auf diesem Gerät reduziert.</string>
-    <string name="multiview_reco_thermal">Das Gerät ist thermisch belastet. Lasse den geteilten Bildschirm im Modus „%1$s“ und begrenze die aktive Wiedergabe auf %2$d Plätze.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Das Gerät ist thermisch belastet. Lasse den geteilten Bildschirm im Modus „%1$s“ und begrenze die aktive Wiedergabe auf %2$d Platz.</item>
+        <item quantity="other">Das Gerät ist thermisch belastet. Lasse den geteilten Bildschirm im Modus „%1$s“ und begrenze die aktive Wiedergabe auf %2$d Plätze.</item>
+    </plurals>
     <string name="multiview_reco_load">Die anhaltende Decodier-Last ist hoch. Standby-Plätze schützen schwächere Android-TV-Geräte vor Ruckeln.</string>
     <string name="multiview_reco_stabilizing">Die Wiedergabe stabilisiert sich. Der geteilte Bildschirm aktiviert wieder mehr Plätze, sobald sich ausgelassene Frames und Pufferung beruhigt haben.</string>
     <string name="multiview_reco_healthy">Die Laufzeitdaten sind unauffällig. Dieses Gerät kommt mit der aktuellen Last des geteilten Bildschirms zurecht.</string>

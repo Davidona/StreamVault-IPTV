@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Tonttia ei ole saatavilla</string>
   <string name="series_reorder_subtitle">Siirrä julisteita kaukosäätimellä ja tallenna sitten tämän ryhmän hyllyjärjestys.</string>
   <string name="series_search_placeholder">Hae sarjaa...</string>
-  <string name="series_unwatched_badge">%1$d jäljellä</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d jäljellä</item>
+      <item quantity="other">%1$d jäljellä</item>
+  </plurals>
   <string name="settings_add_provider">Lisää palveluntarjoaja</string>
   <string name="settings_cancel">Peruuta</string>
   <string name="settings_overview_no_provider">Ei aktiivista palveluntarjoajaa</string>

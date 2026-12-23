@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">Dej nie je k dispozícii</string>
   <string name="series_reorder_subtitle">Pomocou ovládača presuňte plagáty a potom uložte poradie pre túto skupinu.</string>
   <string name="series_search_placeholder">Hľadať seriály...</string>
-  <string name="series_unwatched_badge">Zostáva dokončiť %1$d</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Zostáva dokončiť %1$d</item>
+      <item quantity="few">Zostáva dokončiť %1$d</item>
+      <item quantity="many">Zostáva dokončiť %1$d</item>
+      <item quantity="other">Zostáva dokončiť %1$d</item>
+  </plurals>
   <string name="settings_add_provider">Pridať poskytovateľa</string>
   <string name="settings_cancel">Zrušiť</string>
   <string name="settings_overview_no_provider">Žiadny aktívny poskytovateľ</string>

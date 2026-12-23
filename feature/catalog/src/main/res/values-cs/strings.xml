@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">Bez dostupného děje</string>
   <string name="series_reorder_subtitle">Pomocí ovladače přesuňte plakáty a pak uložte pořadí polic pro tuto skupinu.</string>
   <string name="series_search_placeholder">Hledat sérii...</string>
-  <string name="series_unwatched_badge">Zbývá dokončit %1$d</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">Zbývá dokončit %1$d</item>
+      <item quantity="few">Zbývá dokončit %1$d</item>
+      <item quantity="many">Zbývá dokončit %1$d</item>
+      <item quantity="other">Zbývá dokončit %1$d</item>
+  </plurals>
   <string name="settings_add_provider">Přidat poskytovatele</string>
   <string name="settings_cancel">Zrušit</string>
   <string name="settings_overview_no_provider">Žádný aktivní poskytovatel</string>

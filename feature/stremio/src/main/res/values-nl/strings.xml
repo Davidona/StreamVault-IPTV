@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Stremio-add-ons</string>
   <string name="stremio_add">Stremio-add-on toevoegen</string>
-  <string name="stremio_installed_count">Stremio-add-ons · %1$d geïnstalleerd</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-add-ons · %1$d geïnstalleerd</item>
+      <item quantity="other">Stremio-add-ons · %1$d geïnstalleerd</item>
+  </plurals>
     <string name="stremio_item_find_streams">Afspeelbronnen zoeken</string>
     <string name="pin_dialog_title">Voer pincode in</string>
     <string name="pin_dialog_cancel">Annuleer</string>

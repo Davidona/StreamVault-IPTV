@@ -118,7 +118,7 @@
     <string name="label_no_schedule">無節目表資訊</string>
     <string name="label_reordering">正在重新排序 %1$s</string>
     <string name="label_selected">已選取</string>
-    <string name="live_channel_results">檢視中有 %1$d 個頻道</string>
+    <string name="live_channel_results">檢視中的頻道：%1$d</string>
     <string name="live_quick_filter_hidden_categories">隱藏的分類（%1$d）</string>
     <string name="live_quick_filter_hidden_channels">隱藏的頻道（%1$d）</string>
     <string name="live_reorder_subtitle">方向鍵可移動所選頻道。完成後請儲存順序。</string>

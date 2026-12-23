@@ -31,7 +31,7 @@
     <string name="settings_database_health">صحة قاعدة البيانات</string>
     <string name="settings_database_last_maintenance">آخر صيانة: %1$s</string>
     <string name="settings_database_maintenance_unknown">غير متوفر</string>
-    <string name="settings_database_pruned_summary">برامج %1$d الداخلية المشذبة، وبرامج %2$d الخارجية، وحلقات %3$d اليتيمة، والمفضلات القديمة %4$d.</string>
+    <string name="settings_database_pruned_summary">أزال التنظيف — البرامج الداخلية: %1$d، البرامج الخارجية: %2$d، الحلقات اليتيمة: %3$d، المفضلات القديمة: %4$d.</string>
     <string name="settings_database_size_summary">قاعدة البيانات الرئيسية %1$s • WAL %2$s • %3$s القابلة للاسترداد • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">ركض</string>
     <string name="settings_database_vacuum_skipped">ليست هناك حاجة أو تخطيها</string>
@@ -87,11 +87,32 @@
     <string name="settings_epg_add_source_action">أضف المصدر</string>
     <string name="settings_epg_local_source">محلي: %1$s</string>
     <string name="settings_epg_local_file">الملف المحلي</string>
-    <string name="settings_epg_matches_summary">قنوات %1$d/%2$d المتطابقة</string>
-    <string name="settings_epg_matches_exact">%1$d بالضبط</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="zero">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="one">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="two">تمت مطابقة %1$d من %2$d قناتين</item>
+        <item quantity="few">تمت مطابقة %1$d من %2$d قنوات</item>
+        <item quantity="many">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="other">تمت مطابقة %1$d من %2$d قناة</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="zero">%1$d تطابق تام</item>
+        <item quantity="one">%1$d تطابق تام</item>
+        <item quantity="two">%1$d تطابقان تامان</item>
+        <item quantity="few">%1$d تطابقات تامة</item>
+        <item quantity="many">%1$d تطابقًا تامًا</item>
+        <item quantity="other">%1$d تطابق تام</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d بالاسم</string>
     <string name="settings_epg_matches_provider">%1$d من الموفر</string>
-    <string name="settings_epg_matches_manual">دليل %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="zero">%1$d تطابق يدوي</item>
+        <item quantity="one">%1$d تطابق يدوي</item>
+        <item quantity="two">%1$d تطابقان يدويان</item>
+        <item quantity="few">%1$d تطابقات يدوية</item>
+        <item quantity="many">%1$d تطابقًا يدويًا</item>
+        <item quantity="other">%1$d تطابق يدوي</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="zero">%1$d تطابقًا ضعيفًا</item>

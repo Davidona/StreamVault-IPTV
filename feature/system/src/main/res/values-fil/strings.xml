@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Mga add-on ng Stremio</string>
   <string name="plugins_add">Magdagdag ng plugin</string>
   <string name="plugins_refresh">Suriin ang mga naka-install na plugin</string>
-  <string name="plugins_installed_count">Mga plugin · %1$d ang naka-install</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Mga plugin · %1$d ang naka-install</item>
+      <item quantity="other">Mga plugin · %1$d ang naka-install</item>
+  </plurals>
   <string name="plugins_configure">I-configure</string>
     <string name="torrent_cache_title">Pansamantalang cache ng torrent</string>
     <string name="torrent_cache_description">Pansamantalang data para sa pag-stream ng torrent na may 8 GB na limit. Hiwalay ang mga naka-save na download.</string>

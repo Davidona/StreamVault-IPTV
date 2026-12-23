@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Replace Focused Slot</string>
     <string name="multiview_replace_empty">Use Live TV favorites or recent channels first so replacement choices appear here.</string>
     <string name="multiview_slot_label">Slot %1$d</string>
-    <string name="multiview_policy_summary">%1$s tier • %2$d active slot(s)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s tier • %2$d active slot</item>
+        <item quantity="other">%1$s tier • %2$d active slots</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Conservative</string>
     <string name="multiview_policy_balanced">Balanced</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Held back by the %1$s policy on this device tier.</string>
     <string name="multiview_throttled_thermal">Thermal pressure forced Split Screen to hold extra slots in standby.</string>
     <string name="multiview_throttled_load">Sustained load forced Split Screen to reduce active decoders on this device.</string>
-    <string name="multiview_reco_thermal">Device is under thermal pressure. Keep Split Screen in %1$s mode and limit active playback to %2$d slots.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Device is under thermal pressure. Keep Split Screen in %1$s mode and limit active playback to %2$d slot.</item>
+        <item quantity="other">Device is under thermal pressure. Keep Split Screen in %1$s mode and limit active playback to %2$d slots.</item>
+    </plurals>
     <string name="multiview_reco_load">Sustained decode load is high. Standby slots will protect lower-end Android TV devices from stutter.</string>
     <string name="multiview_reco_stabilizing">Playback is stabilizing. Split Screen will restore more active slots when dropped frames and buffering settle down.</string>
     <string name="multiview_reco_healthy">Runtime telemetry is healthy. This device can keep up with the current Split Screen load.</string>

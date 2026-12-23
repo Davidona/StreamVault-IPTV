@@ -28,7 +28,9 @@
     <string name="multiview_replace_title">Ganti Slot Terfokus</string>
     <string name="multiview_replace_empty">Gunakan TV Langsung favorit atau saluran terbaru terlebih dahulu sehingga pilihan penggantinya muncul di sini.</string>
     <string name="multiview_slot_label">Slot %1$d</string>
-    <string name="multiview_policy_summary">%1$s tingkat • %2$d slot aktif</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s tingkat • %2$d slot aktif</item>
+    </plurals>
     <string name="multiview_policy_auto">Otomatis</string>
     <string name="multiview_policy_conservative">Konservatif</string>
     <string name="multiview_policy_balanced">Seimbang</string>
@@ -58,7 +60,9 @@
     <string name="multiview_held_device_policy">Ditahan oleh kebijakan %1$s untuk tingkat perangkat ini.</string>
     <string name="multiview_throttled_thermal">Tekanan panas membuat Layar Terpisah menahan slot tambahan dalam mode siaga.</string>
     <string name="multiview_throttled_load">Beban berkelanjutan membuat Layar Terpisah mengurangi dekoder aktif di perangkat ini.</string>
-    <string name="multiview_reco_thermal">Perangkat mengalami tekanan panas. Biarkan Layar Terpisah dalam mode %1$s dan batasi pemutaran aktif hingga %2$d slot.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">Perangkat mengalami tekanan panas. Biarkan Layar Terpisah dalam mode %1$s dan batasi pemutaran aktif hingga %2$d slot.</item>
+    </plurals>
     <string name="multiview_reco_load">Beban dekode berkelanjutan tinggi. Slot siaga akan melindungi perangkat Android TV kelas bawah dari tersendat.</string>
     <string name="multiview_reco_stabilizing">Pemutaran mulai stabil. Layar Terpisah akan memulihkan lebih banyak slot aktif setelah frame yang terlewat dan buffering mereda.</string>
     <string name="multiview_reco_healthy">Telemetri runtime sehat. Perangkat ini mampu menangani beban Layar Terpisah saat ini.</string>

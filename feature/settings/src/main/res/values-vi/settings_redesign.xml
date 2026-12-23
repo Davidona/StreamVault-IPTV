@@ -27,7 +27,7 @@
     <string name="settings_database_health">Tình trạng cơ sở dữ liệu</string>
     <string name="settings_database_last_maintenance">Lần bảo trì cuối cùng: %1$s</string>
     <string name="settings_database_maintenance_unknown">Không có sẵn</string>
-    <string name="settings_database_pruned_summary">Đã cắt bớt các chương trình nội bộ %1$d, các chương trình bên ngoài %2$d, các tập mồ côi %3$d và các chương trình yêu thích cũ của %4$d.</string>
+    <string name="settings_database_pruned_summary">Đã dọn dẹp — chương trình nội bộ: %1$d, chương trình bên ngoài: %2$d, tập mồ côi: %3$d, mục yêu thích cũ: %4$d.</string>
     <string name="settings_database_size_summary">DB chính %1$s • WAL %2$s • %3$s có thể thu hồi được • %4$s chân không</string>
     <string name="settings_database_vacuum_ran">Chạy</string>
     <string name="settings_database_vacuum_skipped">Không cần thiết hoặc bị bỏ qua</string>
@@ -83,11 +83,17 @@
     <string name="settings_epg_add_source_action">Thêm nguồn</string>
     <string name="settings_epg_local_source">Địa phương: %1$s</string>
     <string name="settings_epg_local_file">Tệp cục bộ</string>
-    <string name="settings_epg_matches_summary">Các kênh %1$d/%2$d phù hợp</string>
-    <string name="settings_epg_matches_exact">%1$d chính xác</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">Đã khớp %1$d/%2$d kênh</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d khớp chính xác</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d theo tên</string>
     <string name="settings_epg_matches_provider">%1$d từ nhà cung cấp</string>
-    <string name="settings_epg_matches_manual">Hướng dẫn sử dụng %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d khớp thủ công</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d không có EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">%1$d kết quả khớp yếu</item>

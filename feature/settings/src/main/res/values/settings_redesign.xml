@@ -27,7 +27,7 @@
     <string name="settings_database_health">Database health</string>
     <string name="settings_database_last_maintenance">Last maintenance: %1$s</string>
     <string name="settings_database_maintenance_unknown">Not available</string>
-    <string name="settings_database_pruned_summary">Pruned %1$d internal programs, %2$d external programs, %3$d orphan episodes, and %4$d stale favorites.</string>
+    <string name="settings_database_pruned_summary">Cleanup removed — internal programs: %1$d, external programs: %2$d, orphan episodes: %3$d, stale favorites: %4$d.</string>
     <string name="settings_database_size_summary">Main DB %1$s • WAL %2$s • Reclaimable %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Ran</string>
     <string name="settings_database_vacuum_skipped">Not needed or skipped</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Add source</string>
     <string name="settings_epg_local_source">Local: %1$s</string>
     <string name="settings_epg_local_file">Local file</string>
-    <string name="settings_epg_matches_summary">Matched %1$d/%2$d channels</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matched %1$d/%2$d channel</item>
+        <item quantity="other">Matched %1$d/%2$d channels</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exact</item>
+        <item quantity="other">%1$d exact</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d by name</string>
     <string name="settings_epg_matches_provider">%1$d from provider</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manual</item>
+        <item quantity="other">%1$d manual</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d without EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d weak match</item>

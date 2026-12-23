@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Eklentiler</string>
   <string name="extensions_tab_stremio_addons">Stremio eklentileri</string>
   <string name="stremio_add">Stremio eklentisi ekle</string>
-  <string name="stremio_installed_count">Stremio eklentileri · %1$d yüklü</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio eklentileri · %1$d yüklü</item>
+      <item quantity="other">Stremio eklentileri · %1$d yüklü</item>
+  </plurals>
     <string name="stremio_item_find_streams">Oynatma kaynaklarını bul</string>
     <string name="pin_dialog_title">PIN\'i girin</string>
     <string name="pin_dialog_cancel">İptal</string>

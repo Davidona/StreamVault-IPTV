@@ -14,7 +14,10 @@
     <string name="stremio_status_installed">Add-on installed</string>
     <string name="stremio_status_removed">Add-on removed</string>
     <string name="stremio_status_refreshed">Add-on details refreshed</string>
-    <string name="stremio_installed_count">Stremio add-ons · %1$d installed</string>
+    <plurals name="stremio_installed_count">
+        <item quantity="one">Stremio add-ons · %1$d installed</item>
+        <item quantity="other">Stremio add-ons · %1$d installed</item>
+    </plurals>
     <string name="stremio_browse">Browse</string>
     <string name="stremio_browse_title">Browse Stremio catalogs</string>
     <string name="stremio_manage_addons">Manage add-ons</string>

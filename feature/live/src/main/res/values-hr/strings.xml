@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Nema podataka o rasporedu</string>
     <string name="label_reordering">Promjena redoslijeda: %1$s</string>
     <string name="label_selected">Odabrano</string>
-    <string name="live_channel_results">%1$d kanala u prikazu</string>
+    <string name="live_channel_results">Kanala u prikazu: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Skrivene kategorije (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Skriveni kanali (%1$d)</string>
     <string name="live_reorder_subtitle">D-pad premješta odabrani kanal. Spremite redoslijed kad završite.</string>

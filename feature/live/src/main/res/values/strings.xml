@@ -118,7 +118,7 @@
     <string name="label_no_schedule">No schedule information</string>
     <string name="label_reordering">Reordering %1$s</string>
     <string name="label_selected">Selected</string>
-    <string name="live_channel_results">%1$d channels in view</string>
+    <string name="live_channel_results">Channels in view: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Hidden categories (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Hidden channels (%1$d)</string>
     <string name="live_reorder_subtitle">D-pad moves the selected channel. Save the order when you are done.</string>

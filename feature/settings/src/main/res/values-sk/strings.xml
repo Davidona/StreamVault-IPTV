@@ -1243,10 +1243,30 @@
     <string name="settings_pause_downloads_during_playback">Pozastaviť sťahovanie počas prehrávania</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Prebiehajúce sťahovanie sa počas prehrávania videa pozastaví a po opustení prehrávača pokračuje.</string>
     <string name="settings_epg_playlist_source_name">Sprievodca zoznamu %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Odstraňuje sa %1$d záznamov sprievodcu...</string>
-    <string name="settings_msg_delete_removing_channels">Odstraňuje sa %1$d kanálov...</string>
-    <string name="settings_msg_delete_removing_movies">Odstraňuje sa %1$d filmov...</string>
-    <string name="settings_msg_delete_removing_series">Odstraňuje sa %1$d seriálov...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Odstraňuje sa %1$d záznam sprievodcu...</item>
+        <item quantity="few">Odstraňujú sa %1$d záznamy sprievodcu...</item>
+        <item quantity="many">Odstraňuje sa %1$d záznamov sprievodcu...</item>
+        <item quantity="other">Odstraňuje sa %1$d záznamov sprievodcu...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Odstraňuje sa %1$d kanál...</item>
+        <item quantity="few">Odstraňujú sa %1$d kanály...</item>
+        <item quantity="many">Odstraňuje sa %1$d kanálov...</item>
+        <item quantity="other">Odstraňuje sa %1$d kanálov...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Odstraňuje sa %1$d film...</item>
+        <item quantity="few">Odstraňujú sa %1$d filmy...</item>
+        <item quantity="many">Odstraňuje sa %1$d filmov...</item>
+        <item quantity="other">Odstraňuje sa %1$d filmov...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Odstraňuje sa %1$d seriál...</item>
+        <item quantity="few">Odstraňujú sa %1$d seriály...</item>
+        <item quantity="many">Odstraňuje sa %1$d seriálov...</item>
+        <item quantity="other">Odstraňuje sa %1$d seriálov...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Odstraňuje sa záznam poskytovateľa...</string>
     <string name="settings_msg_delete_library_removed">Knižnica poskytovateľa bola odstránená.</string>
     <string name="settings_msg_delete_finalizing">Dokončuje sa čistenie poskytovateľa...</string>

@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Sin información de programación</string>
     <string name="label_reordering">Reordenando %1$s</string>
     <string name="label_selected">Seleccionado</string>
-    <string name="live_channel_results">%1$d canales a la vista</string>
+    <string name="live_channel_results">Canales a la vista: %1$d</string>
     <string name="live_reorder_subtitle">El D-pad mueve el canal seleccionado. Guarde el pedido cuando haya terminado.</string>
     <string name="live_shell_last_group">último grupo</string>
     <string name="live_source_unavailable_short">No disponible</string>

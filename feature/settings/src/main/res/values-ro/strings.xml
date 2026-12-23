@@ -1234,10 +1234,26 @@
     <string name="settings_pause_downloads_during_playback">Întrerupe descărcările în timpul redării</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Descărcările în curs sunt întrerupte cât timp rulează un videoclip și se reiau când părăsiți playerul.</string>
     <string name="settings_epg_playlist_source_name">Ghid din listă %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Se elimină %1$d intrări de ghid...</string>
-    <string name="settings_msg_delete_removing_channels">Se elimină %1$d canale...</string>
-    <string name="settings_msg_delete_removing_movies">Se elimină %1$d filme...</string>
-    <string name="settings_msg_delete_removing_series">Se elimină %1$d seriale...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Se elimină %1$d intrare din ghid...</item>
+        <item quantity="few">Se elimină %1$d intrări din ghid...</item>
+        <item quantity="other">Se elimină %1$d de intrări din ghid...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Se elimină %1$d canal...</item>
+        <item quantity="few">Se elimină %1$d canale...</item>
+        <item quantity="other">Se elimină %1$d de canale...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Se elimină %1$d film...</item>
+        <item quantity="few">Se elimină %1$d filme...</item>
+        <item quantity="other">Se elimină %1$d de filme...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Se elimină %1$d serial...</item>
+        <item quantity="few">Se elimină %1$d seriale...</item>
+        <item quantity="other">Se elimină %1$d de seriale...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Se elimină înregistrarea furnizorului...</string>
     <string name="settings_msg_delete_library_removed">Biblioteca furnizorului a fost eliminată.</string>
     <string name="settings_msg_delete_finalizing">Se finalizează curățarea furnizorului...</string>

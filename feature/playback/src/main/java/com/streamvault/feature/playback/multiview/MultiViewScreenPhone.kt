@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -258,8 +259,9 @@ internal fun MultiViewScreenPhone(
                 onClick = {},
             )
         }
-        val policyLine = stringResource(
-            R.string.multiview_policy_summary,
+        val policyLine = pluralStringResource(
+            R.plurals.multiview_policy_summary,
+            uiState.telemetry.activeSlotLimit,
             stringResource(uiState.performancePolicy.tier.labelRes()),
             uiState.telemetry.activeSlotLimit
         )

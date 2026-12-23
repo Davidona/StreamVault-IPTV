@@ -401,7 +401,9 @@
   <string name="series_plot_fallback">ไม่มีเรื่องย่อ</string>
   <string name="series_reorder_subtitle">ใช้รีโมตเลื่อนโปสเตอร์ แล้วบันทึกลำดับแถวสำหรับกลุ่มนี้</string>
   <string name="series_search_placeholder">ค้นหาซีรีส์...</string>
-  <string name="series_unwatched_badge">เหลืออีก %1$d ตอน</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="other">เหลืออีก %1$d ตอน</item>
+  </plurals>
   <string name="settings_add_provider">เพิ่มผู้ให้บริการ</string>
   <string name="settings_cancel">ยกเลิก</string>
   <string name="settings_overview_no_provider">ไม่มีผู้ให้บริการที่ใช้งานอยู่</string>

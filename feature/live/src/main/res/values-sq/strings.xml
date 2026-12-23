@@ -118,7 +118,7 @@
     <string name="label_no_schedule">Nuk ka informacion programi</string>
     <string name="label_reordering">Po rirenditet %1$s</string>
     <string name="label_selected">Zgjedhur</string>
-    <string name="live_channel_results">%1$d kanale në pamje</string>
+    <string name="live_channel_results">Kanale në pamje: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Kategoritë e fshehura (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Kanalet e fshehura (%1$d)</string>
     <string name="live_reorder_subtitle">Tasti i drejtimit lëviz kanalin e zgjedhur. Ruaj renditjen kur të mbarosh.</string>

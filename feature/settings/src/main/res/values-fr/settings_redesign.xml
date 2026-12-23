@@ -27,7 +27,7 @@
     <string name="settings_database_health">Santé de la base de données</string>
     <string name="settings_database_last_maintenance">Dernier entretien : %1$s</string>
     <string name="settings_database_maintenance_unknown">Non disponible</string>
-    <string name="settings_database_pruned_summary">Programmes internes %1$d élagués, programmes externes %2$d, épisodes orphelins %3$d et favoris obsolètes %4$d.</string>
+    <string name="settings_database_pruned_summary">Nettoyage effectué — programmes internes : %1$d, programmes externes : %2$d, épisodes orphelins : %3$d, favoris obsolètes : %4$d.</string>
     <string name="settings_database_size_summary">Base de données principale %1$s • WAL %2$s • Récupérable %3$s • VIDE %4$s</string>
     <string name="settings_database_vacuum_ran">Couru</string>
     <string name="settings_database_vacuum_skipped">Pas nécessaire ou ignoré</string>
@@ -83,11 +83,23 @@
     <string name="settings_epg_add_source_action">Ajouter une source</string>
     <string name="settings_epg_local_source">Local : %1$s</string>
     <string name="settings_epg_local_file">Fichier local</string>
-    <string name="settings_epg_matches_summary">Canaux %1$d/%2$d correspondants</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d chaîne associée</item>
+        <item quantity="many">%1$d/%2$d chaînes associées</item>
+        <item quantity="other">%1$d/%2$d chaînes associées</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d correspondance exacte</item>
+        <item quantity="many">%1$d correspondances exactes</item>
+        <item quantity="other">%1$d correspondances exactes</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d par nom</string>
     <string name="settings_epg_matches_provider">%1$d du fournisseur</string>
-    <string name="settings_epg_matches_manual">Manuel %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d correspondance manuelle</item>
+        <item quantity="many">%1$d correspondances manuelles</item>
+        <item quantity="other">%1$d correspondances manuelles</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d sans EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d correspondance faible</item>

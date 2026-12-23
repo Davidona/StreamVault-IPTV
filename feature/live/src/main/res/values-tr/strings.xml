@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Program bilgisi yok</string>
     <string name="label_reordering">%1$s yeniden sıralanıyor</string>
     <string name="label_selected">Seçildi</string>
-    <string name="live_channel_results">Görünümde %1$d kanal</string>
+    <string name="live_channel_results">Görünümdeki kanallar: %1$d</string>
     <string name="live_reorder_subtitle">D-pad seçili kanalı taşır. İşiniz bitince sıralamayı kaydedin.</string>
     <string name="live_shell_last_group">Son grup</string>
     <string name="live_source_unavailable_short">Kullanılamıyor</string>

@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">प्लगइन</string>
   <string name="extensions_tab_stremio_addons">Stremio ऐड-ऑन</string>
   <string name="stremio_add">Stremio ऐड-ऑन जोड़ें</string>
-  <string name="stremio_installed_count">Stremio ऐड-ऑन · %1$d इंस्टॉल किए गए</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio ऐड-ऑन · %1$d इंस्टॉल किया गया</item>
+      <item quantity="other">Stremio ऐड-ऑन · %1$d इंस्टॉल किए गए</item>
+  </plurals>
     <string name="stremio_item_find_streams">प्लेबैक स्रोत खोजें</string>
     <string name="pin_dialog_title">PIN दर्ज करें</string>
     <string name="pin_dialog_cancel">रद्द करें</string>

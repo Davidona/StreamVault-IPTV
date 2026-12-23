@@ -386,12 +386,16 @@
     <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支持 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支持门户存档（%1$s）</string>
-    <string name="player_diag_archive_window_days">%1$d 天</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">时间范围未知</string>
     <string name="player_diag_archive_m3u">存在 M3U 回看模板（尽力而为）</string>
     <string name="player_diag_archive_incomplete">提供商声明支持回看，但回放元数据不完整。</string>
     <string name="player_diag_archive_none">未声明支持存档</string>
-    <string name="player_diag_hint_errors">此频道最近失败了 %1$d 次。</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">此频道最近失败了 %1$d 次。</item>
+    </plurals>
     <string name="player_diag_hint_alternates">可用的备用直播流路径：%1$d。</string>
     <string name="player_diag_hint_replay_metadata">回放可能失败，因为此提供商未提供足够的存档元数据。</string>
     <string name="player_diag_hint_window_unknown">回放时间范围深度未知；提供商标记的节目比任意历史记录更可靠。</string>

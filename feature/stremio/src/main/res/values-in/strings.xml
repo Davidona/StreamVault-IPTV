@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">Plugin</string>
   <string name="extensions_tab_stremio_addons">Add-on Stremio</string>
   <string name="stremio_add">Tambah add-on Stremio</string>
-  <string name="stremio_installed_count">Add-on Stremio · %1$d terpasang</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Add-on Stremio · %1$d terpasang</item>
+  </plurals>
     <string name="stremio_item_find_streams">Cari sumber pemutaran</string>
     <string name="pin_dialog_title">Masukkan PIN</string>
     <string name="pin_dialog_cancel">Batalkan</string>

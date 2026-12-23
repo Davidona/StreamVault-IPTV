@@ -27,7 +27,7 @@
     <string name="settings_database_health">डेटाबेस स्वास्थ्य</string>
     <string name="settings_database_last_maintenance">अंतिम रखरखाव: %1$s</string>
     <string name="settings_database_maintenance_unknown">उपलब्ध नहीं</string>
-    <string name="settings_database_pruned_summary">हटाए गए %1$d आंतरिक प्रोग्राम, %2$d बाहरी प्रोग्राम, %3$d अनाथ एपिसोड और %4$d पुराने पसंदीदा।</string>
+    <string name="settings_database_pruned_summary">सफ़ाई में हटाए गए — आंतरिक प्रोग्राम: %1$d, बाहरी प्रोग्राम: %2$d, अनाथ एपिसोड: %3$d, पुराने पसंदीदा: %4$d।</string>
     <string name="settings_database_size_summary">मुख्य DB %1$s • WAL %2$s • पुनःप्राप्ति योग्य %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">चलाया गया</string>
     <string name="settings_database_vacuum_skipped">आवश्यक नहीं या छोड़ा गया</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">स्रोत जोड़ें</string>
     <string name="settings_epg_local_source">स्थानीय: %1$s</string>
     <string name="settings_epg_local_file">स्थानीय फ़ाइल</string>
-    <string name="settings_epg_matches_summary">%1$d/%2$d चैनल मैच हुए</string>
-    <string name="settings_epg_matches_exact">%1$d सटीक</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d चैनल का मिलान हुआ</item>
+        <item quantity="other">%1$d/%2$d चैनलों का मिलान हुआ</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d सटीक मिलान</item>
+        <item quantity="other">%1$d सटीक मिलान</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d नाम से</string>
     <string name="settings_epg_matches_provider">%1$d प्रोवाइडर से</string>
-    <string name="settings_epg_matches_manual">%1$d मैनुअल</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d मैनुअल मिलान</item>
+        <item quantity="other">%1$d मैनुअल मिलान</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d बिना EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d कमज़ोर मिलान</item>

@@ -414,13 +414,27 @@
     <string name="player_diagnostics_seconds_value">%1$s ث</string>
     <string name="player_diag_archive_xtream">البث المتأخر عبر Xtream مدعوم (%1$s)</string>
     <string name="player_diag_archive_portal">أرشيف البوابة مدعوم (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d يوم</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="zero">%1$d يومًا</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يومًا</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">النافذة غير معروفة</string>
     <string name="player_diag_archive_m3u">قالب البث المتأخر M3U موجود (قدر الإمكان)</string>
     <string name="player_diag_archive_incomplete">يعلن المزوّد عن البث المتأخر لكن بيانات الإعادة غير مكتملة.</string>
     <string name="player_diag_archive_none">لا يُعلن عن دعم الأرشيف</string>
-    <string name="player_diag_hint_errors">فشلت هذه القناة %1$d مرة مؤخرًا.</string>
-    <string name="player_diag_hint_alternates">%1$d مسار بث بديل متاح.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="zero">فشلت هذه القناة %1$d مرة مؤخرًا.</item>
+        <item quantity="one">فشلت هذه القناة %1$d مرة مؤخرًا.</item>
+        <item quantity="two">فشلت هذه القناة %1$d مرتين مؤخرًا.</item>
+        <item quantity="few">فشلت هذه القناة %1$d مرات مؤخرًا.</item>
+        <item quantity="many">فشلت هذه القناة %1$d مرة مؤخرًا.</item>
+        <item quantity="other">فشلت هذه القناة %1$d مرة مؤخرًا.</item>
+    </plurals>
+    <string name="player_diag_hint_alternates">مسارات البث البديلة المتاحة: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">قد تفشل الإعادة لأن هذا المزوّد لم يوفّر بيانات أرشيف كافية.</string>
     <string name="player_diag_hint_window_unknown">عمق نافذة الإعادة غير معروف؛ البرامج التي يحددها المزوّد أكثر موثوقية من السجل العشوائي.</string>
     <string name="player_recording_failure_time_limit">تم بلوغ حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية.</string>

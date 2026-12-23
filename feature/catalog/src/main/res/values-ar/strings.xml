@@ -431,7 +431,14 @@
   <string name="series_plot_fallback">لا تتوفر حبكة</string>
   <string name="series_reorder_subtitle">استخدم جهاز التحكم لتحريك الملصقات، ثم احفظ ترتيب الرف لهذه المجموعة.</string>
   <string name="series_search_placeholder">ابحث عن المسلسلات...</string>
-  <string name="series_unwatched_badge">تبقّى %1$d لإنهاء المشاهدة</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="zero">تبقّى %1$d لإنهاء المشاهدة</item>
+      <item quantity="one">تبقّى %1$d لإنهاء المشاهدة</item>
+      <item quantity="two">تبقّى %1$d لإنهاء المشاهدة</item>
+      <item quantity="few">تبقّى %1$d لإنهاء المشاهدة</item>
+      <item quantity="many">تبقّى %1$d لإنهاء المشاهدة</item>
+      <item quantity="other">تبقّى %1$d لإنهاء المشاهدة</item>
+  </plurals>
   <string name="settings_add_provider">إضافة مزوّد</string>
   <string name="settings_cancel">إلغاء</string>
   <string name="settings_overview_no_provider">لا يوجد مزود نشط</string>

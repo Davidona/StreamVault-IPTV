@@ -27,7 +27,7 @@
     <string name="settings_database_health">سلامت پایگاه داده</string>
     <string name="settings_database_last_maintenance">آخرین نگهداری: %1$s</string>
     <string name="settings_database_maintenance_unknown">در دسترس نیست</string>
-    <string name="settings_database_pruned_summary">حذف شد: %1$d برنامه داخلی، %2$d برنامه خارجی، %3$d قسمت یتیم و %4$d موردعلاقه قدیمی.</string>
+    <string name="settings_database_pruned_summary">پاک‌سازی انجام شد — برنامه‌های داخلی: %1$d، برنامه‌های خارجی: %2$d، قسمت‌های یتیم: %3$d، موردعلاقه‌های قدیمی: %4$d.</string>
     <string name="settings_database_size_summary">پایگاه‌داده اصلی %1$s • WAL %2$s • قابل بازیافت %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">اجرا شد</string>
     <string name="settings_database_vacuum_skipped">لازم نبود یا رد شد</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">افزودن منبع</string>
     <string name="settings_epg_local_source">محلی: %1$s</string>
     <string name="settings_epg_local_file">فایل محلی</string>
-    <string name="settings_epg_matches_summary">%1$d از %2$d کانال مطابقت یافت</string>
-    <string name="settings_epg_matches_exact">%1$d دقیق</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d از %2$d کانال مطابقت یافت</item>
+        <item quantity="other">%1$d از %2$d کانال مطابقت یافت</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d تطبیق دقیق</item>
+        <item quantity="other">%1$d تطبیق دقیق</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d بر اساس نام</string>
     <string name="settings_epg_matches_provider">%1$d از ارائه‌دهنده</string>
-    <string name="settings_epg_matches_manual">%1$d دستی</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d تطبیق دستی</item>
+        <item quantity="other">%1$d تطبیق دستی</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d تطبیق ضعیف</item>

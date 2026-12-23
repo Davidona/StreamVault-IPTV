@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Liitännäiset</string>
   <string name="extensions_tab_stremio_addons">Stremio-lisäosat</string>
   <string name="stremio_add">Lisää Stremio-lisäosa</string>
-  <string name="stremio_installed_count">Stremio-lisäosat · %1$d asennettu</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-lisäosat · %1$d asennettu</item>
+      <item quantity="other">Stremio-lisäosat · %1$d asennettua</item>
+  </plurals>
     <string name="stremio_item_find_streams">Etsi toistolähteitä</string>
     <string name="pin_dialog_title">Anna PIN-koodi</string>
     <string name="pin_dialog_cancel">Peruuta</string>

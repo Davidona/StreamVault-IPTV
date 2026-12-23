@@ -28,7 +28,7 @@
     <string name="settings_database_health">Stanje baze podataka</string>
     <string name="settings_database_last_maintenance">Zadnje održavanje: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nije dostupno</string>
-    <string name="settings_database_pruned_summary">Uklonjeno %1$d internih programa, %2$d vanjskih programa, %3$d epizoda bez serije i %4$d zastarjelih favorita.</string>
+    <string name="settings_database_pruned_summary">Čišćenjem je uklonjeno — interni programi: %1$d, vanjski programi: %2$d, epizode bez serije: %3$d, zastarjeli favoriti: %4$d.</string>
     <string name="settings_database_size_summary">Glavna baza %1$s • WAL %2$s • Oslobodivo %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Izvršeno</string>
     <string name="settings_database_vacuum_skipped">Nije potrebno ili preskočeno</string>
@@ -84,11 +84,23 @@
     <string name="settings_epg_add_source_action">Dodaj izvor</string>
     <string name="settings_epg_local_source">Lokalno: %1$s</string>
     <string name="settings_epg_local_file">Lokalna datoteka</string>
-    <string name="settings_epg_matches_summary">Povezano %1$d/%2$d kanala</string>
-    <string name="settings_epg_matches_exact">%1$d točnih</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Povezano %1$d/%2$d kanala</item>
+        <item quantity="few">Povezano %1$d/%2$d kanala</item>
+        <item quantity="other">Povezano %1$d/%2$d kanala</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d točno podudaranje</item>
+        <item quantity="few">%1$d točna podudaranja</item>
+        <item quantity="other">%1$d točnih podudaranja</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d prema nazivu</string>
     <string name="settings_epg_matches_provider">%1$d od pružatelja</string>
-    <string name="settings_epg_matches_manual">%1$d ručno</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ručno podudaranje</item>
+        <item quantity="few">%1$d ručna podudaranja</item>
+        <item quantity="other">%1$d ručnih podudaranja</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG-a</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d slabo podudaranje</item>

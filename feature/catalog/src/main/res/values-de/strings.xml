@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Keine Handlung verfügbar</string>
   <string name="series_reorder_subtitle">Verwenden Sie die Fernbedienung, um Poster zu verschieben, und speichern Sie dann die Regalreihenfolge für diese Gruppe.</string>
   <string name="series_search_placeholder">Suchserie...</string>
-  <string name="series_unwatched_badge">%1$d muss noch beendet werden</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d muss noch beendet werden</item>
+      <item quantity="other">%1$d müssen noch beendet werden</item>
+  </plurals>
   <string name="settings_add_provider">Anbieter hinzufügen</string>
   <string name="settings_cancel">Abbrechen</string>
   <string name="settings_overview_no_provider">Kein aktiver Anbieter</string>

@@ -391,12 +391,22 @@
     <string name="player_diagnostics_seconds_value">%1$s שנ׳</string>
     <string name="player_diag_archive_xtream">צפייה לאחור ב-Xtream נתמכת (%1$s)</string>
     <string name="player_diag_archive_portal">ארכיון הפורטל נתמך (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ימים</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d יום</item>
+        <item quantity="two">%1$d ימים</item>
+        <item quantity="many">%1$d ימים</item>
+        <item quantity="other">%1$d ימים</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">החלון לא ידוע</string>
     <string name="player_diag_archive_m3u">קיימת תבנית צפייה לאחור של M3U (במאמץ מרבי)</string>
     <string name="player_diag_archive_incomplete">הספק מצהיר על צפייה לאחור, אך מטא-נתוני השידור החוזר חלקיים.</string>
     <string name="player_diag_archive_none">לא הוצהר על תמיכה בארכיון</string>
-    <string name="player_diag_hint_errors">הערוץ הזה נכשל לאחרונה %1$d פעמים.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">הערוץ הזה נכשל לאחרונה %1$d פעם.</item>
+        <item quantity="two">הערוץ הזה נכשל לאחרונה %1$d פעמים.</item>
+        <item quantity="many">הערוץ הזה נכשל לאחרונה %1$d פעמים.</item>
+        <item quantity="other">הערוץ הזה נכשל לאחרונה %1$d פעמים.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">נתיבי שידור חלופיים זמינים: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">השידור החוזר עלול להיכשל מפני שהספק לא סיפק מספיק מטא-נתוני ארכיון.</string>
     <string name="player_diag_hint_window_unknown">עומק חלון השידור החוזר לא ידוע; תוכניות שסומנו על ידי הספק אמינות יותר מהיסטוריה שרירותית.</string>

@@ -388,12 +388,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Reproducción en diferido de Xtream compatible (%1$s)</string>
     <string name="player_diag_archive_portal">Archivo del portal compatible (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d día(s)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">ventana desconocida</string>
     <string name="player_diag_archive_m3u">Hay plantilla de reproducción en diferido M3U (mejor esfuerzo)</string>
     <string name="player_diag_archive_incomplete">El proveedor anuncia reproducción en diferido, pero los metadatos están incompletos.</string>
     <string name="player_diag_archive_none">No se indica compatibilidad con archivo</string>
-    <string name="player_diag_hint_errors">Este canal ha fallado %1$d vez/veces recientemente.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Este canal ha fallado %1$d vez recientemente.</item>
+        <item quantity="many">Este canal ha fallado %1$d veces recientemente.</item>
+        <item quantity="other">Este canal ha fallado %1$d veces recientemente.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Rutas de transmisión alternativas disponibles: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">La reproducción diferida puede fallar porque este proveedor no ofreció suficientes metadatos de archivo.</string>
     <string name="player_diag_hint_window_unknown">Se desconoce la profundidad de la ventana de reproducción; los programas marcados por el proveedor son más fiables que un historial arbitrario.</string>

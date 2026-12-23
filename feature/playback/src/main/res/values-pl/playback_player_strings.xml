@@ -391,12 +391,22 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Obsługa catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Obsługa archiwum portalu (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dni</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dni</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">okno nieznane</string>
     <string name="player_diag_archive_m3u">Szablon catch-up M3U dostępny (w miarę możliwości)</string>
     <string name="player_diag_archive_incomplete">Dostawca deklaruje catch-up, ale metadane powtórek są niekompletne.</string>
     <string name="player_diag_archive_none">Brak deklarowanej obsługi archiwum</string>
-    <string name="player_diag_hint_errors">Ten kanał niedawno zawiódł %1$d razy.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ten kanał niedawno zawiódł %1$d raz.</item>
+        <item quantity="few">Ten kanał niedawno zawiódł %1$d razy.</item>
+        <item quantity="many">Ten kanał niedawno zawiódł %1$d razy.</item>
+        <item quantity="other">Ten kanał niedawno zawiódł %1$d razy.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostępne alternatywne ścieżki strumienia: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Powtórka może się nie udać, ponieważ dostawca nie udostępnił wystarczających metadanych archiwum.</string>
     <string name="player_diag_hint_window_unknown">Głębokość okna powtórek jest nieznana; programy oznaczone przez dostawcę są pewniejsze niż dowolna historia.</string>

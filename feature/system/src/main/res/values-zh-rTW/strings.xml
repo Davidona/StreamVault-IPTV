@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremio 擴充套件</string>
   <string name="plugins_add">新增外掛程式</string>
   <string name="plugins_refresh">檢查已安裝的外掛程式</string>
-  <string name="plugins_installed_count">外掛程式 · 已安裝 %1$d 個</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">外掛程式 · 已安裝 %1$d 個</item>
+  </plurals>
   <string name="plugins_configure">設定</string>
     <string name="torrent_cache_title">暫存 Torrent 快取</string>
     <string name="torrent_cache_description">用於 Torrent 串流播放的暫存資料，上限為 8 GB。已儲存的下載內容會另外保留。</string>

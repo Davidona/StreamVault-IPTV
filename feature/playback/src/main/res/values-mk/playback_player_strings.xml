@@ -396,12 +396,18 @@
     <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Поддржано е закаснето гледање преку Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Поддржана е архива на порталот (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ден(а)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ден</item>
+        <item quantity="other">%1$d дена</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">прозорецот е непознат</string>
     <string name="player_diag_archive_m3u">Постои шаблон за закаснето гледање M3U (најдобар обид)</string>
     <string name="player_diag_archive_incomplete">Операторот објавува закаснето гледање, но метаподатоците за повторување се нецелосни.</string>
     <string name="player_diag_archive_none">Не е објавена поддршка за архива</string>
-    <string name="player_diag_hint_errors">Овој канал неодамна откажал %1$d пат(и).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Овој канал неодамна откажал %1$d пат.</item>
+        <item quantity="other">Овој канал неодамна откажал %1$d пати.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Достапни алтернативни патеки за пренос: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Повторувањето може да не успее бидејќи операторот не дал доволно метаподатоци од архивата.</string>
     <string name="player_diag_hint_window_unknown">Длабочината на прозорецот за повторување е непозната; програмите означени од операторот се посигурни од произволна историја.</string>

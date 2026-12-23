@@ -377,12 +377,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Mbështetet catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Mbështetet arkivi i portalit (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ditë</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ditë</item>
+        <item quantity="other">%1$d ditë</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">dritarja e panjohur</string>
     <string name="player_diag_archive_m3u">Ekziston shablloni catch-up M3U (sa më mirë)</string>
     <string name="player_diag_archive_incomplete">Ofruesi deklaron catch-up, por metadata e rishikimit janë jo të plota.</string>
     <string name="player_diag_archive_none">Nuk deklarohet mbështetje për arkivin</string>
-    <string name="player_diag_hint_errors">Ky kanal ka dështuar kohët e fundit %1$d herë.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ky kanal ka dështuar kohët e fundit %1$d herë.</item>
+        <item quantity="other">Ky kanal ka dështuar kohët e fundit %1$d herë.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Rrugë alternative transmetimi të disponueshme: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Rishikimi mund të dështojë sepse ky ofrues nuk dha mjaftueshëm metadata arkivi.</string>
     <string name="player_diag_hint_window_unknown">Thellësia e dritares së rishikimit është e panjohur; programet e shënuara nga ofruesi janë më të besueshme se historiku i çfarëdoshëm.</string>

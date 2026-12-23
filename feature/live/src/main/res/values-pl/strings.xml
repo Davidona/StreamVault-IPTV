@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Brak informacji o harmonogramie</string>
     <string name="label_reordering">Zmiana kolejności %1$s</string>
     <string name="label_selected">Wybrane</string>
-    <string name="live_channel_results">%1$d kanałów w widoku</string>
+    <string name="live_channel_results">Kanały w widoku: %1$d</string>
     <string name="live_reorder_subtitle">Przyciski D-pad przesuwają wybrany kanał. Zapisz kolejność, gdy skończysz.</string>
     <string name="live_shell_last_group">Ostatnia grupa</string>
     <string name="live_source_unavailable_short">Niedostępne</string>

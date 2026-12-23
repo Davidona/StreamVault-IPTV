@@ -375,12 +375,16 @@
     <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支援 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支援入口網站封存（%1$s）</string>
-    <string name="player_diag_archive_window_days">%1$d 天</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">時間範圍未知</string>
     <string name="player_diag_archive_m3u">存在 M3U 回看範本（盡力而為）</string>
     <string name="player_diag_archive_incomplete">供應商宣告支援回看，但重播中繼資料不完整。</string>
     <string name="player_diag_archive_none">未宣告支援封存</string>
-    <string name="player_diag_hint_errors">此頻道最近失敗了 %1$d 次。</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">此頻道最近失敗了 %1$d 次。</item>
+    </plurals>
     <string name="player_diag_hint_alternates">可用的備用串流路徑：%1$d。</string>
     <string name="player_diag_hint_replay_metadata">重播可能失敗，因為此供應商未提供足夠的封存中繼資料。</string>
     <string name="player_diag_hint_window_unknown">重播時間範圍深度未知；供應商標記的節目比任意歷史記錄更可靠。</string>

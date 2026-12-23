@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremioアドオン</string>
   <string name="plugins_add">プラグインを追加</string>
   <string name="plugins_refresh">インストール済みプラグインを確認</string>
-  <string name="plugins_installed_count">プラグイン · %1$d個インストール済み</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">プラグイン · %1$d個インストール済み</item>
+  </plurals>
   <string name="plugins_configure">設定</string>
     <string name="torrent_cache_title">トレント一時キャッシュ</string>
     <string name="torrent_cache_description">トレント再生用の一時データ（上限8 GB）です。保存済みのダウンロードとは別です。</string>

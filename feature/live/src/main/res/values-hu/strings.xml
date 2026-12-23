@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Nincs műsorinformáció</string>
     <string name="label_reordering">%1$s átrendezése</string>
     <string name="label_selected">Kiválasztva</string>
-    <string name="live_channel_results">%1$d csatorna a nézetben</string>
+    <string name="live_channel_results">Csatornák a nézetben: %1$d</string>
     <string name="live_reorder_subtitle">A D-pad mozgatja a kiválasztott csatornát. Mentse el a rendelést, ha végzett.</string>
     <string name="live_shell_last_group">Utolsó csoport</string>
     <string name="live_source_unavailable_short">Nem elérhető</string>

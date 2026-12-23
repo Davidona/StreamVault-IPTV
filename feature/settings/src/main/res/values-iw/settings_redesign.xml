@@ -29,7 +29,7 @@
     <string name="settings_database_health">בריאות מסד הנתונים</string>
     <string name="settings_database_last_maintenance">תחזוקה אחרונה: %1$s</string>
     <string name="settings_database_maintenance_unknown">לא זמין</string>
-    <string name="settings_database_pruned_summary">תוכניות פנימיות של %1$d גזומות, תוכניות חיצוניות של %2$d, פרקים יתומים של %3$d ומועדפים מיושנים של %4$d.</string>
+    <string name="settings_database_pruned_summary">הניקוי הסיר — תוכניות פנימיות: %1$d, תוכניות חיצוניות: %2$d, פרקים יתומים: %3$d, מועדפים מיושנים: %4$d.</string>
     <string name="settings_database_size_summary">ראשי DB %1$s • WAL %2$s • %3$s שניתן להחזיר • ואקום %4$s</string>
     <string name="settings_database_vacuum_ran">רץ</string>
     <string name="settings_database_vacuum_skipped">לא נחוץ או דילג</string>
@@ -85,11 +85,26 @@
     <string name="settings_epg_add_source_action">הוסף מקור</string>
     <string name="settings_epg_local_source">מקומי: %1$s</string>
     <string name="settings_epg_local_file">קובץ מקומי</string>
-    <string name="settings_epg_matches_summary">ערוצי %1$d/%2$d תואמים</string>
-    <string name="settings_epg_matches_exact">%1$d מדויק</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">הותאם %1$d/%2$d ערוץ</item>
+        <item quantity="two">הותאמו %1$d/%2$d ערוצים</item>
+        <item quantity="many">הותאמו %1$d/%2$d ערוצים</item>
+        <item quantity="other">הותאמו %1$d/%2$d ערוצים</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d התאמה מדויקת</item>
+        <item quantity="two">%1$d התאמות מדויקות</item>
+        <item quantity="many">%1$d התאמות מדויקות</item>
+        <item quantity="other">%1$d התאמות מדויקות</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d לפי השם</string>
     <string name="settings_epg_matches_provider">%1$d מהספק</string>
-    <string name="settings_epg_matches_manual">%1$d ידני</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d התאמה ידנית</item>
+        <item quantity="two">%1$d התאמות ידניות</item>
+        <item quantity="many">%1$d התאמות ידניות</item>
+        <item quantity="other">%1$d התאמות ידניות</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ללא EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d התאמה חלשה</item>

@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">Ingen tomt tilgjengelig</string>
   <string name="series_reorder_subtitle">Bruk fjernkontrollen til å flytte plakater, og lagre deretter hylle-rekkefølgen for denne gruppen.</string>
   <string name="series_search_placeholder">Søk etter serier...</string>
-  <string name="series_unwatched_badge">%1$d igjen å se</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d igjen å se</item>
+      <item quantity="other">%1$d igjen å se</item>
+  </plurals>
   <string name="settings_add_provider">Legg til leverandør</string>
   <string name="settings_cancel">Avbryt</string>
   <string name="settings_overview_no_provider">Ingen aktiv leverandør</string>

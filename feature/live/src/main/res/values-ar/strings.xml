@@ -119,7 +119,7 @@
     <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
     <string name="label_reordering">إعادة ترتيب %1$s</string>
     <string name="label_selected">محدد</string>
-    <string name="live_channel_results">%1$d قناة معروضة</string>
+    <string name="live_channel_results">القنوات المعروضة: %1$d</string>
     <string name="live_reorder_subtitle">تحرّك لوحة الاتجاهات القناة المحددة. احفظ الترتيب عند الانتهاء.</string>
     <string name="live_shell_last_group">آخر مجموعة</string>
     <string name="live_source_unavailable_short">غير متاح</string>

@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Ingen tidsplaninformasjon</string>
     <string name="label_reordering">Ombestilling %1$s</string>
     <string name="label_selected">Valgt</string>
-    <string name="live_channel_results">%1$d kanaler i sikte</string>
+    <string name="live_channel_results">Viste kanaler: %1$d</string>
     <string name="live_reorder_subtitle">D-pad flytter den valgte kanalen. Lagre bestillingen når du er ferdig.</string>
     <string name="live_shell_last_group">Siste gruppe</string>
     <string name="live_source_unavailable_short">Utilgjengelig</string>

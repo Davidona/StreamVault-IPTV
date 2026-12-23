@@ -1245,10 +1245,30 @@
     <string name="settings_pause_downloads_during_playback">Wstrzymuj pobieranie podczas odtwarzania</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Trwające pobieranie jest wstrzymywane podczas odtwarzania wideo i wznawiane po wyjściu z odtwarzacza.</string>
     <string name="settings_epg_playlist_source_name">Przewodnik playlisty %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Usuwanie wpisów przewodnika: %1$d...</string>
-    <string name="settings_msg_delete_removing_channels">Usuwanie kanałów: %1$d...</string>
-    <string name="settings_msg_delete_removing_movies">Usuwanie filmów: %1$d...</string>
-    <string name="settings_msg_delete_removing_series">Usuwanie seriali: %1$d...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Usuwanie %1$d wpisu przewodnika...</item>
+        <item quantity="few">Usuwanie %1$d wpisów przewodnika...</item>
+        <item quantity="many">Usuwanie %1$d wpisów przewodnika...</item>
+        <item quantity="other">Usuwanie %1$d wpisów przewodnika...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Usuwanie %1$d kanału...</item>
+        <item quantity="few">Usuwanie %1$d kanałów...</item>
+        <item quantity="many">Usuwanie %1$d kanałów...</item>
+        <item quantity="other">Usuwanie %1$d kanałów...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Usuwanie %1$d filmu...</item>
+        <item quantity="few">Usuwanie %1$d filmów...</item>
+        <item quantity="many">Usuwanie %1$d filmów...</item>
+        <item quantity="other">Usuwanie %1$d filmów...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Usuwanie %1$d serialu...</item>
+        <item quantity="few">Usuwanie %1$d seriali...</item>
+        <item quantity="many">Usuwanie %1$d seriali...</item>
+        <item quantity="other">Usuwanie %1$d seriali...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Usuwanie rekordu dostawcy...</string>
     <string name="settings_msg_delete_library_removed">Biblioteka dostawcy została usunięta.</string>
     <string name="settings_msg_delete_finalizing">Kończenie czyszczenia dostawcy...</string>

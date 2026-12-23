@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Vervang de gefocuste sleuf</string>
     <string name="multiview_replace_empty">Gebruik eerst Live TV-favorieten of recente kanalen, zodat hier vervangingskeuzes verschijnen.</string>
     <string name="multiview_slot_label">Sleuf %1$d</string>
-    <string name="multiview_policy_summary">%1$s niveau • %2$d actieve slot(s)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s niveau • %2$d actief slot</item>
+        <item quantity="other">%1$s niveau • %2$d actieve slots</item>
+    </plurals>
     <string name="multiview_policy_auto">Automatisch</string>
     <string name="multiview_policy_conservative">Conservatief</string>
     <string name="multiview_policy_balanced">Evenwichtig</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Vastgehouden door het beleid ‘%1$s’ voor dit apparaatniveau.</string>
     <string name="multiview_throttled_thermal">Door thermische belasting houdt het gesplitste scherm extra vakken in stand-by.</string>
     <string name="multiview_throttled_load">Door aanhoudende belasting heeft het gesplitste scherm het aantal actieve decoders op dit apparaat verminderd.</string>
-    <string name="multiview_reco_thermal">Het apparaat wordt thermisch belast. Houd het gesplitste scherm in de modus ‘%1$s’ en beperk actief afspelen tot %2$d vakken.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Het apparaat wordt thermisch belast. Houd het gesplitste scherm in de modus ‘%1$s’ en beperk actief afspelen tot %2$d vak.</item>
+        <item quantity="other">Het apparaat wordt thermisch belast. Houd het gesplitste scherm in de modus ‘%1$s’ en beperk actief afspelen tot %2$d vakken.</item>
+    </plurals>
     <string name="multiview_reco_load">De aanhoudende decodeerbelasting is hoog. Vakken in stand-by beschermen zwakkere Android TV-apparaten tegen haperen.</string>
     <string name="multiview_reco_stabilizing">Het afspelen stabiliseert. Het gesplitste scherm herstelt meer actieve vakken zodra gemiste frames en buffering zijn gekalmeerd.</string>
     <string name="multiview_reco_healthy">De runtimegegevens zijn in orde. Dit apparaat kan de huidige belasting van het gesplitste scherm aan.</string>

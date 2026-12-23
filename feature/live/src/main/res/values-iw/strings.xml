@@ -120,7 +120,7 @@
     <string name="label_no_schedule">אין מידע על לוח זמנים</string>
     <string name="label_reordering">מסדר מחדש %1$s</string>
     <string name="label_selected">נבחר</string>
-    <string name="live_channel_results">%1$d ערוצים בתצוגה</string>
+    <string name="live_channel_results">ערוצים בתצוגה: %1$d</string>
     <string name="live_reorder_subtitle">D-pad מזיז את הערוץ שנבחר. שמור את ההזמנה כשתסיים.</string>
     <string name="live_shell_last_group">קבוצה אחרונה</string>
     <string name="live_source_unavailable_short">לא זמין</string>

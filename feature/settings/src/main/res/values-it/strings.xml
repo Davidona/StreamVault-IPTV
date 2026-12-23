@@ -1227,10 +1227,26 @@
     <string name="settings_pause_downloads_during_playback">Metti in pausa i download durante la riproduzione</string>
     <string name="settings_pause_downloads_during_playback_subtitle">I download in corso vengono messi in pausa durante la riproduzione di un video e riprendono quando esci dal lettore.</string>
     <string name="settings_epg_playlist_source_name">Guida della playlist %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Rimozione di %1$d voci della guida...</string>
-    <string name="settings_msg_delete_removing_channels">Rimozione di %1$d canali...</string>
-    <string name="settings_msg_delete_removing_movies">Rimozione di %1$d film...</string>
-    <string name="settings_msg_delete_removing_series">Rimozione di %1$d serie...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Rimozione di %1$d voce della guida...</item>
+        <item quantity="many">Rimozione di %1$d voci della guida...</item>
+        <item quantity="other">Rimozione di %1$d voci della guida...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Rimozione di %1$d canale...</item>
+        <item quantity="many">Rimozione di %1$d canali...</item>
+        <item quantity="other">Rimozione di %1$d canali...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Rimozione di %1$d film...</item>
+        <item quantity="many">Rimozione di %1$d film...</item>
+        <item quantity="other">Rimozione di %1$d film...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Rimozione di %1$d serie...</item>
+        <item quantity="many">Rimozione di %1$d serie...</item>
+        <item quantity="other">Rimozione di %1$d serie...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Rimozione del record del provider...</string>
     <string name="settings_msg_delete_library_removed">Libreria del provider rimossa.</string>
     <string name="settings_msg_delete_finalizing">Finalizzazione della pulizia del provider...</string>

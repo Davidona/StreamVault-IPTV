@@ -27,7 +27,7 @@
     <string name="settings_database_health">Kalusugan ng database</string>
     <string name="settings_database_last_maintenance">Huling maintenance: %1$s</string>
     <string name="settings_database_maintenance_unknown">Hindi available</string>
-    <string name="settings_database_pruned_summary">Nag-prune ng %1$d internal na programa, %2$d external na programa, %3$d orphan na episode, at %4$d stale na paborito.</string>
+    <string name="settings_database_pruned_summary">Inalis ng paglilinis — internal na programa: %1$d, external na programa: %2$d, naulilang episode: %3$d, lumang paborito: %4$d.</string>
     <string name="settings_database_size_summary">Main DB %1$s • WAL %2$s • Reclaimable %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Tumakbo</string>
     <string name="settings_database_vacuum_skipped">Hindi kailangan o nilaktawan</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Magdagdag ng source</string>
     <string name="settings_epg_local_source">Lokal: %1$s</string>
     <string name="settings_epg_local_file">Lokal na file</string>
-    <string name="settings_epg_matches_summary">Tumugma ang %1$d/%2$d channel</string>
-    <string name="settings_epg_matches_exact">%1$d eksakto</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Tumugma ang %1$d/%2$d channel</item>
+        <item quantity="other">Tumugma ang %1$d/%2$d na channel</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d eksaktong tugma</item>
+        <item quantity="other">%1$d na eksaktong tugma</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d ayon sa pangalan</string>
     <string name="settings_epg_matches_provider">%1$d mula sa provider</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manual na tugma</item>
+        <item quantity="other">%1$d na manual na tugma</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d na walang EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d mahinang tugma</item>

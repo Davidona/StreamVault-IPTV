@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s mp</string>
     <string name="player_diag_archive_xtream">Xtream visszatekintés támogatott (%1$s)</string>
     <string name="player_diag_archive_portal">A portál archívuma támogatott (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d nap</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">az időablak ismeretlen</string>
     <string name="player_diag_archive_m3u">M3U visszatekintési sablon található (legjobb igyekezettel)</string>
     <string name="player_diag_archive_incomplete">A szolgáltató jelzi a visszatekintést, de a visszajátszási metaadatok hiányosak.</string>
     <string name="player_diag_archive_none">Nincs jelezve archívumtámogatás</string>
-    <string name="player_diag_hint_errors">Ez a csatorna mostanában %1$d alkalommal hibázott.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ez a csatorna mostanában %1$d alkalommal hibázott.</item>
+        <item quantity="other">Ez a csatorna mostanában %1$d alkalommal hibázott.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Elérhető alternatív adatfolyam-útvonalak: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">A visszajátszás meghiúsulhat, mert a szolgáltató nem adott elegendő archívum-metaadatot.</string>
     <string name="player_diag_hint_window_unknown">A visszajátszási ablak mélysége ismeretlen; a szolgáltató által megjelölt műsorok megbízhatóbbak a tetszőleges előzménynél.</string>

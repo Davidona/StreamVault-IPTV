@@ -491,10 +491,10 @@ private fun deleteProgressText(
 ): String {
     return when (progress.step) {
         com.streamvault.domain.repository.ProviderDeleteStep.PREPARING -> ctx.getString(R.string.settings_msg_delete_preparing)
-        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_GUIDE_ENTRIES -> ctx.getString(R.string.settings_msg_delete_removing_guide, progress.count)
-        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_CHANNELS -> ctx.getString(R.string.settings_msg_delete_removing_channels, progress.count)
-        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_MOVIES -> ctx.getString(R.string.settings_msg_delete_removing_movies, progress.count)
-        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_SERIES -> ctx.getString(R.string.settings_msg_delete_removing_series, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_GUIDE_ENTRIES -> ctx.resources.getQuantityString(R.plurals.settings_msg_delete_removing_guide, progress.count, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_CHANNELS -> ctx.resources.getQuantityString(R.plurals.settings_msg_delete_removing_channels, progress.count, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_MOVIES -> ctx.resources.getQuantityString(R.plurals.settings_msg_delete_removing_movies, progress.count, progress.count)
+        com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_SERIES -> ctx.resources.getQuantityString(R.plurals.settings_msg_delete_removing_series, progress.count, progress.count)
         com.streamvault.domain.repository.ProviderDeleteStep.REMOVING_PROVIDER_RECORD -> ctx.getString(R.string.settings_msg_delete_removing_record)
         com.streamvault.domain.repository.ProviderDeleteStep.LIBRARY_REMOVED -> ctx.getString(R.string.settings_msg_delete_library_removed)
         com.streamvault.domain.repository.ProviderDeleteStep.FINALIZING_CLEANUP -> ctx.getString(R.string.settings_msg_delete_finalizing)

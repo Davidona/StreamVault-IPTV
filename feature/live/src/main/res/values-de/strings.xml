@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Keine Fahrplaninformationen</string>
     <string name="label_reordering">Neuordnung %1$s</string>
     <string name="label_selected">Ausgewählt</string>
-    <string name="live_channel_results">%1$d Kanäle im Blick</string>
+    <string name="live_channel_results">Angezeigte Sender: %1$d</string>
     <string name="live_reorder_subtitle">D-Pad verschiebt den ausgewählten Kanal. Speichern Sie die Bestellung, wenn Sie fertig sind.</string>
     <string name="live_shell_last_group">Letzte Gruppe</string>
     <string name="live_source_unavailable_short">Nicht verfügbar</string>

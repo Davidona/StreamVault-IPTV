@@ -28,7 +28,11 @@
     <string name="multiview_replace_title">Zamijeni utor u fokusu</string>
     <string name="multiview_replace_empty">Najprije upotrijebite favorite ili nedavne kanale Live TV-a kako bi se ovdje pojavile opcije zamjene.</string>
     <string name="multiview_slot_label">Utor %1$d</string>
-    <string name="multiview_policy_summary">%1$s razina • %2$d aktivnih utora</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s razina • %2$d aktivni utor</item>
+        <item quantity="few">%1$s razina • %2$d aktivna utora</item>
+        <item quantity="other">%1$s razina • %2$d aktivnih utora</item>
+    </plurals>
     <string name="multiview_policy_auto">Automatski</string>
     <string name="multiview_policy_conservative">Konzervativno</string>
     <string name="multiview_policy_balanced">Uravnoteženo</string>
@@ -58,7 +62,11 @@
     <string name="multiview_held_device_policy">Zadržano zbog pravila „%1$s” za ovu razinu uređaja.</string>
     <string name="multiview_throttled_thermal">Zbog toplinskog opterećenja podijeljeni zaslon dodatna mjesta drži u mirovanju.</string>
     <string name="multiview_throttled_load">Zbog trajnog opterećenja podijeljeni zaslon smanjuje aktivne dekodere na ovom uređaju.</string>
-    <string name="multiview_reco_thermal">Uređaj je pod toplinskim opterećenjem. Zadržite podijeljeni zaslon u načinu „%1$s” i ograničite aktivnu reprodukciju na %2$d mjesta.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Uređaj je pod toplinskim opterećenjem. Zadržite podijeljeni zaslon u načinu „%1$s” i ograničite aktivnu reprodukciju na %2$d mjesto.</item>
+        <item quantity="few">Uređaj je pod toplinskim opterećenjem. Zadržite podijeljeni zaslon u načinu „%1$s” i ograničite aktivnu reprodukciju na %2$d mjesta.</item>
+        <item quantity="other">Uređaj je pod toplinskim opterećenjem. Zadržite podijeljeni zaslon u načinu „%1$s” i ograničite aktivnu reprodukciju na %2$d mjesta.</item>
+    </plurals>
     <string name="multiview_reco_load">Trajno opterećenje dekodiranja je visoko. Mjesta u mirovanju štite slabije Android TV uređaje od zapinjanja.</string>
     <string name="multiview_reco_stabilizing">Reprodukcija se stabilizira. Podijeljeni zaslon vratit će više aktivnih mjesta kad se utišaju ispušteni okviri i međuspremnik.</string>
     <string name="multiview_reco_healthy">Telemetrija je u redu. Ovaj uređaj može pratiti trenutačno opterećenje podijeljenog zaslona.</string>

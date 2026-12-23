@@ -26,7 +26,7 @@
     <string name="settings_database_health">สุขภาพฐานข้อมูล</string>
     <string name="settings_database_last_maintenance">บำรุงรักษาล่าสุด: %1$s</string>
     <string name="settings_database_maintenance_unknown">ไม่พร้อมใช้งาน</string>
-    <string name="settings_database_pruned_summary">ล้างรายการจากผู้ให้บริการ %1$d รายการ รายการจากแหล่งภายนอก %2$d รายการ ตอนกำพร้า %3$d ตอน และรายการโปรดที่ค้างอยู่ %4$d รายการ</string>
+    <string name="settings_database_pruned_summary">ล้างข้อมูลแล้ว — รายการจากผู้ให้บริการ: %1$d, รายการจากแหล่งภายนอก: %2$d, ตอนกำพร้า: %3$d, รายการโปรดที่ค้างอยู่: %4$d</string>
     <string name="settings_database_size_summary">ฐานข้อมูลหลัก %1$s • WAL %2$s • พื้นที่กู้คืนได้ %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">ทำงานแล้ว</string>
     <string name="settings_database_vacuum_skipped">ไม่จำเป็นหรือถูกข้าม</string>
@@ -82,11 +82,17 @@
     <string name="settings_epg_add_source_action">เพิ่มแหล่งที่มา</string>
     <string name="settings_epg_local_source">ในเครื่อง: %1$s</string>
     <string name="settings_epg_local_file">ไฟล์ในเครื่อง</string>
-    <string name="settings_epg_matches_summary">จับคู่แล้ว %1$d/%2$d ช่อง</string>
-    <string name="settings_epg_matches_exact">ตรงกันพอดี %1$d</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">จับคู่แล้ว %1$d/%2$d ช่อง</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">ตรงกันพอดี %1$d</item>
+    </plurals>
     <string name="settings_epg_matches_name">ตรงกันตามชื่อ %1$d</string>
     <string name="settings_epg_matches_provider">จากผู้ให้บริการ %1$d</string>
-    <string name="settings_epg_matches_manual">กำหนดเอง %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">กำหนดเอง %1$d</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">ไม่มี EPG %1$d</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="other">จับคู่ไม่ชัดเจน %1$d</item>

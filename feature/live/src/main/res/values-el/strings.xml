@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="label_reordering">Αλλαγή σειράς %1$s</string>
     <string name="label_selected">Επιλεγμένα</string>
-    <string name="live_channel_results">%1$d κανάλια στην προβολή</string>
+    <string name="live_channel_results">Κανάλια στην προβολή: %1$d</string>
     <string name="live_reorder_subtitle">Το D-pad μετακινεί το επιλεγμένο κανάλι. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
     <string name="live_shell_last_group">Τελευταία ομάδα</string>
     <string name="live_source_unavailable_short">Μη διαθέσιμο</string>

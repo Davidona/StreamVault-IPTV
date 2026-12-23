@@ -1221,10 +1221,22 @@
     <string name="settings_pause_downloads_during_playback">I-pause ang mga download habang nagpe-play</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Napo-pause ang mga kasalukuyang download habang nagpe-play ang video at magpapatuloy kapag umalis ka sa player.</string>
     <string name="settings_epg_playlist_source_name">Gabay ng playlist %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Inaalis ang %1$d guide entry...</string>
-    <string name="settings_msg_delete_removing_channels">Inaalis ang %1$d channel...</string>
-    <string name="settings_msg_delete_removing_movies">Inaalis ang %1$d pelikula...</string>
-    <string name="settings_msg_delete_removing_series">Inaalis ang %1$d serye...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Inaalis ang %1$d guide entry...</item>
+        <item quantity="other">Inaalis ang %1$d na guide entry...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Inaalis ang %1$d channel...</item>
+        <item quantity="other">Inaalis ang %1$d na channel...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Inaalis ang %1$d pelikula...</item>
+        <item quantity="other">Inaalis ang %1$d na pelikula...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Inaalis ang %1$d serye...</item>
+        <item quantity="other">Inaalis ang %1$d na serye...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Inaalis ang record ng provider...</string>
     <string name="settings_msg_delete_library_removed">Naalis na ang library ng provider.</string>
     <string name="settings_msg_delete_finalizing">Tinatapos ang paglilinis ng provider...</string>

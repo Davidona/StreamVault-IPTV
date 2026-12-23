@@ -28,7 +28,11 @@
     <string name="multiview_replace_title">Remplacer l’emplacement ciblé</string>
     <string name="multiview_replace_empty">Utilisez d’abord les favoris TV en direct ou les chaînes récentes pour que les choix de remplacement apparaissent ici.</string>
     <string name="multiview_slot_label">Emplacement %1$d</string>
-    <string name="multiview_policy_summary">Niveau %1$s • %2$d emplacement(s) actif(s)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Niveau %1$s • %2$d emplacement actif</item>
+        <item quantity="many">Niveau %1$s • %2$d emplacements actifs</item>
+        <item quantity="other">Niveau %1$s • %2$d emplacements actifs</item>
+    </plurals>
     <string name="multiview_policy_auto">Automatique</string>
     <string name="multiview_policy_conservative">Conservateur</string>
     <string name="multiview_policy_balanced">Équilibré</string>
@@ -58,7 +62,11 @@
     <string name="multiview_held_device_policy">Mis en attente par la politique « %1$s » de ce niveau d’appareil.</string>
     <string name="multiview_throttled_thermal">La surchauffe a forcé l’écran partagé à mettre les emplacements supplémentaires en veille.</string>
     <string name="multiview_throttled_load">La charge soutenue a forcé l’écran partagé à réduire les décodeurs actifs sur cet appareil.</string>
-    <string name="multiview_reco_thermal">L’appareil chauffe. Gardez l’écran partagé en mode « %1$s » et limitez la lecture active à %2$d emplacements.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">L’appareil chauffe. Gardez l’écran partagé en mode « %1$s » et limitez la lecture active à %2$d emplacement.</item>
+        <item quantity="many">L’appareil chauffe. Gardez l’écran partagé en mode « %1$s » et limitez la lecture active à %2$d emplacements.</item>
+        <item quantity="other">L’appareil chauffe. Gardez l’écran partagé en mode « %1$s » et limitez la lecture active à %2$d emplacements.</item>
+    </plurals>
     <string name="multiview_reco_load">La charge de décodage soutenue est élevée. Les emplacements en veille protègent les appareils Android TV d’entrée de gamme des saccades.</string>
     <string name="multiview_reco_stabilizing">La lecture se stabilise. L’écran partagé réactivera davantage d’emplacements lorsque les images perdues et la mise en mémoire tampon se seront calmées.</string>
     <string name="multiview_reco_healthy">La télémétrie est saine. Cet appareil supporte la charge actuelle de l’écran partagé.</string>

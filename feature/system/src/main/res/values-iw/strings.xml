@@ -54,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">תוספי Stremio</string>
   <string name="plugins_add">הוספת תוסף</string>
   <string name="plugins_refresh">בדיקת התוספים המותקנים</string>
-  <string name="plugins_installed_count">תוספים · %1$d מותקנים</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">תוספים · %1$d מותקן</item>
+      <item quantity="two">תוספים · %1$d מותקנים</item>
+      <item quantity="many">תוספים · %1$d מותקנים</item>
+      <item quantity="other">תוספים · %1$d מותקנים</item>
+  </plurals>
   <string name="plugins_configure">הגדרה</string>
     <string name="torrent_cache_title">מטמון טורנטים זמני</string>
     <string name="torrent_cache_description">נתונים זמניים לשידור טורנטים, עד 8 ג׳יגה-בייט. הורדות שמורות נפרדות.</string>

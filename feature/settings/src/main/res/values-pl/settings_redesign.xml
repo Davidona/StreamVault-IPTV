@@ -29,7 +29,7 @@
     <string name="settings_database_health">Kondycja bazy danych</string>
     <string name="settings_database_last_maintenance">Ostatnia konserwacja: %1$s</string>
     <string name="settings_database_maintenance_unknown">Niedostępne</string>
-    <string name="settings_database_pruned_summary">Wyczyszczono programy wewnętrzne %1$d, programy zewnętrzne %2$d, sieroce odcinki %3$d i nieaktualne ulubione %4$d.</string>
+    <string name="settings_database_pruned_summary">Wyczyszczono — programy wewnętrzne: %1$d, programy zewnętrzne: %2$d, osierocone odcinki: %3$d, nieaktualne ulubione: %4$d.</string>
     <string name="settings_database_size_summary">Główny DB %1$s • WAL %2$s • Regenerowalny %3$s • PRÓŻNIA %4$s</string>
     <string name="settings_database_vacuum_ran">Pobiegł</string>
     <string name="settings_database_vacuum_skipped">Nie potrzebne lub pominięte</string>
@@ -85,11 +85,26 @@
     <string name="settings_epg_add_source_action">Dodaj źródło</string>
     <string name="settings_epg_local_source">Lokalny: %1$s</string>
     <string name="settings_epg_local_file">Plik lokalny</string>
-    <string name="settings_epg_matches_summary">Dopasowane kanały %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">Dokładnie %1$d</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Dopasowano %1$d/%2$d kanału</item>
+        <item quantity="few">Dopasowano %1$d/%2$d kanałów</item>
+        <item quantity="many">Dopasowano %1$d/%2$d kanałów</item>
+        <item quantity="other">Dopasowano %1$d/%2$d kanałów</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d dokładne dopasowanie</item>
+        <item quantity="few">%1$d dokładne dopasowania</item>
+        <item quantity="many">%1$d dokładnych dopasowań</item>
+        <item quantity="other">%1$d dokładnych dopasowań</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d według nazwy</string>
     <string name="settings_epg_matches_provider">%1$d od dostawcy</string>
-    <string name="settings_epg_matches_manual">Instrukcja %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ręczne dopasowanie</item>
+        <item quantity="few">%1$d ręczne dopasowania</item>
+        <item quantity="many">%1$d ręcznych dopasowań</item>
+        <item quantity="other">%1$d ręcznych dopasowań</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d słabe dopasowanie</item>

@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">Pluginy</string>
   <string name="extensions_tab_stremio_addons">Doplňky Stremio</string>
   <string name="stremio_add">Přidat doplněk Stremio</string>
-  <string name="stremio_installed_count">Doplňky Stremio · nainstalováno: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Doplňky Stremio · %1$d nainstalovaný</item>
+      <item quantity="few">Doplňky Stremio · %1$d nainstalované</item>
+      <item quantity="many">Doplňky Stremio · %1$d nainstalovaných</item>
+      <item quantity="other">Doplňky Stremio · %1$d nainstalovaných</item>
+  </plurals>
     <string name="stremio_item_find_streams">Najít zdroje</string>
     <string name="pin_dialog_title">Zadejte PIN</string>
     <string name="pin_dialog_cancel">Zrušit</string>

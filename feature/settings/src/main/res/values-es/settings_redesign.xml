@@ -27,7 +27,7 @@
     <string name="settings_database_health">Salud de la base de datos</string>
     <string name="settings_database_last_maintenance">Último mantenimiento: %1$s</string>
     <string name="settings_database_maintenance_unknown">No disponible</string>
-    <string name="settings_database_pruned_summary">Programas internos %1$d eliminados, programas externos %2$d, episodios huérfanos de %3$d y favoritos obsoletos de %4$d.</string>
+    <string name="settings_database_pruned_summary">Limpieza realizada — programas internos: %1$d, programas externos: %2$d, episodios huérfanos: %3$d, favoritos obsoletos: %4$d.</string>
     <string name="settings_database_size_summary">DB principal %1$s • WAL %2$s • %3$s recuperable • VACÍO %4$s</string>
     <string name="settings_database_vacuum_ran">corrió</string>
     <string name="settings_database_vacuum_skipped">No es necesario o se omitió</string>
@@ -83,11 +83,23 @@
     <string name="settings_epg_add_source_action">Agregar fuente</string>
     <string name="settings_epg_local_source">Local: %1$s</string>
     <string name="settings_epg_local_file">archivo local</string>
-    <string name="settings_epg_matches_summary">Canales %1$d/%2$d coincidentes</string>
-    <string name="settings_epg_matches_exact">%1$d exacto</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d canal asignado</item>
+        <item quantity="many">%1$d/%2$d canales asignados</item>
+        <item quantity="other">%1$d/%2$d canales asignados</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exacta</item>
+        <item quantity="many">%1$d exactas</item>
+        <item quantity="other">%1$d exactas</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d por nombre</string>
     <string name="settings_epg_matches_provider">%1$d del proveedor</string>
-    <string name="settings_epg_matches_manual">Manual de usuario %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manual</item>
+        <item quantity="many">%1$d manuales</item>
+        <item quantity="other">%1$d manuales</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d sin EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d coincidencia débil</item>

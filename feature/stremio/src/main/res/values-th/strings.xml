@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">ปลั๊กอิน</string>
   <string name="extensions_tab_stremio_addons">ส่วนเสริม Stremio</string>
   <string name="stremio_add">เพิ่มส่วนเสริม Stremio</string>
-  <string name="stremio_installed_count">ส่วนเสริม Stremio · ติดตั้งแล้ว %1$d รายการ</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">ส่วนเสริม Stremio · ติดตั้งแล้ว %1$d รายการ</item>
+  </plurals>
     <string name="stremio_item_find_streams">ค้นหาแหล่งเล่นวิดีโอ</string>
     <string name="pin_dialog_title">ป้อน PIN</string>
     <string name="pin_dialog_cancel">ยกเลิก</string>

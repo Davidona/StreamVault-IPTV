@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Πρόσθετα Stremio</string>
   <string name="plugins_add">Προσθήκη πρόσθετου</string>
   <string name="plugins_refresh">Έλεγχος εγκατεστημένων πρόσθετων</string>
-  <string name="plugins_installed_count">Πρόσθετα · %1$d εγκατεστημένα</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Πρόσθετα · %1$d εγκατεστημένο</item>
+      <item quantity="other">Πρόσθετα · %1$d εγκατεστημένα</item>
+  </plurals>
   <string name="plugins_configure">Ρύθμιση</string>
     <string name="torrent_cache_title">Προσωρινή cache torrent</string>
     <string name="torrent_cache_description">Προσωρινά δεδομένα για ροή torrent με όριο 8 GB. Οι αποθηκευμένες λήψεις είναι ξεχωριστές.</string>

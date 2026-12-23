@@ -1232,10 +1232,26 @@
     <string name="settings_pause_downloads_during_playback">Паузирај преузимања током репродукције</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Преузимања у току се паузирају док се видео репродукује и настављају када напустите плејер.</string>
     <string name="settings_epg_playlist_source_name">Водич плејлисте %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Уклањање %1$d ставки водича...</string>
-    <string name="settings_msg_delete_removing_channels">Уклањање %1$d канала...</string>
-    <string name="settings_msg_delete_removing_movies">Уклањање %1$d филмова...</string>
-    <string name="settings_msg_delete_removing_series">Уклањање %1$d серија...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Уклањање %1$d ставке водича...</item>
+        <item quantity="few">Уклањање %1$d ставке водича...</item>
+        <item quantity="other">Уклањање %1$d ставки водича...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Уклањање %1$d канала...</item>
+        <item quantity="few">Уклањање %1$d канала...</item>
+        <item quantity="other">Уклањање %1$d канала...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Уклањање %1$d филма...</item>
+        <item quantity="few">Уклањање %1$d филма...</item>
+        <item quantity="other">Уклањање %1$d филмова...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Уклањање %1$d серије...</item>
+        <item quantity="few">Уклањање %1$d серије...</item>
+        <item quantity="other">Уклањање %1$d серија...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Уклањање записа провајдера...</string>
     <string name="settings_msg_delete_library_removed">Библиотека провајдера је уклоњена.</string>
     <string name="settings_msg_delete_finalizing">Завршавање чишћења провајдера...</string>

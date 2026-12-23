@@ -419,7 +419,12 @@
   <string name="series_plot_fallback">Brak działki</string>
   <string name="series_reorder_subtitle">Użyj pilota, aby przesuwać plakaty, a następnie zapisz kolejność półek dla tej grupy.</string>
   <string name="series_search_placeholder">Szukaj serii...</string>
-  <string name="series_unwatched_badge">%1$d pozostało do zakończenia</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d pozostał do zakończenia</item>
+      <item quantity="few">%1$d pozostały do zakończenia</item>
+      <item quantity="many">%1$d pozostało do zakończenia</item>
+      <item quantity="other">%1$d pozostało do zakończenia</item>
+  </plurals>
   <string name="settings_add_provider">Dodaj dostawcę</string>
   <string name="settings_cancel">Anuluj</string>
   <string name="settings_overview_no_provider">Brak aktywnego dostawcy</string>

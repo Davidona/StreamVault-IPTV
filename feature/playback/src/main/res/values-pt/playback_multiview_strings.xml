@@ -28,7 +28,11 @@
     <string name="multiview_replace_title">Substituir Slot Focado</string>
     <string name="multiview_replace_empty">Use primeiro os favoritos da TV ao vivo ou os canais recentes para que as opções de substituição apareçam aqui.</string>
     <string name="multiview_slot_label">Espaço %1$d</string>
-    <string name="multiview_policy_summary">%1$s nível • %2$d slots ativos</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Nível %1$s • %2$d slot ativo</item>
+        <item quantity="many">Nível %1$s • %2$d slots ativos</item>
+        <item quantity="other">Nível %1$s • %2$d slots ativos</item>
+    </plurals>
     <string name="multiview_policy_auto">Automático</string>
     <string name="multiview_policy_conservative">Conservador</string>
     <string name="multiview_policy_balanced">Equilibrado</string>
@@ -58,7 +62,11 @@
     <string name="multiview_held_device_policy">Retido pela política «%1$s» deste nível de dispositivo.</string>
     <string name="multiview_throttled_thermal">A carga térmica obrigou o ecrã dividido a manter os espaços adicionais em espera.</string>
     <string name="multiview_throttled_load">A carga contínua obrigou o ecrã dividido a reduzir os descodificadores ativos neste dispositivo.</string>
-    <string name="multiview_reco_thermal">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaço.</item>
+        <item quantity="many">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</item>
+        <item quantity="other">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</item>
+    </plurals>
     <string name="multiview_reco_load">A carga de descodificação contínua é elevada. Os espaços em espera protegem os dispositivos Android TV mais modestos de engasgos.</string>
     <string name="multiview_reco_stabilizing">A reprodução está a estabilizar. O ecrã dividido restaurará mais espaços ativos quando as imagens perdidas e o carregamento acalmarem.</string>
     <string name="multiview_reco_healthy">A telemetria está saudável. Este dispositivo acompanha a carga atual do ecrã dividido.</string>

@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Geen schema-informatie</string>
     <string name="label_reordering">Herordenen %1$s</string>
     <string name="label_selected">Geselecteerd</string>
-    <string name="live_channel_results">%1$d kanalen in beeld</string>
+    <string name="live_channel_results">Zenders in beeld: %1$d</string>
     <string name="live_reorder_subtitle">D-pad verplaatst het geselecteerde kanaal. Bewaar de bestelling als je klaar bent.</string>
     <string name="live_shell_last_group">Laatste groep</string>
     <string name="live_source_unavailable_short">Niet beschikbaar</string>

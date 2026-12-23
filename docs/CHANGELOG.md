@@ -547,6 +547,7 @@ All notable product changes are recorded in this document.
 - The "Play Catch-up" button and the "Catch-up" label no longer talk about playing a game or chasing in many languages.
 - In Serbian, a few screens (TV input setup, live sports, guide time zone, the welcome screen) no longer switch to Latin script.
 - The Cast button in the player is now translated in the languages that showed the English word, and the Stop Casting button reads correctly.
+- More counts, such as items being removed with a provider, guide matches and installed add-ons, now read correctly in every language.
 
 ## [1.3.0]
 

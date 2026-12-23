@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Vaihda fokusoitu paikka</string>
     <string name="multiview_replace_empty">Käytä ensin suoria TV-suosikkeja tai uusimpia kanavia, jotta korvaavat vaihtoehdot näkyvät täällä.</string>
     <string name="multiview_slot_label">Paikka %1$d</string>
-    <string name="multiview_policy_summary">%1$s taso • %2$d aktiivinen paikka(t)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s taso • %2$d aktiivinen paikka</item>
+        <item quantity="other">%1$s taso • %2$d aktiivista paikkaa</item>
+    </plurals>
     <string name="multiview_policy_auto">Automaattinen</string>
     <string name="multiview_policy_conservative">konservatiivinen</string>
     <string name="multiview_policy_balanced">Tasapainoinen</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">Pidätetty tämän laiteluokan käytännön (%1$s) vuoksi.</string>
     <string name="multiview_throttled_thermal">Lämpökuormitus pakotti jaetun näytön pitämään lisäpaikat valmiustilassa.</string>
     <string name="multiview_throttled_load">Jatkuva kuormitus pakotti jaetun näytön vähentämään aktiivisia dekoodereita tällä laitteella.</string>
-    <string name="multiview_reco_thermal">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</item>
+        <item quantity="other">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</item>
+    </plurals>
     <string name="multiview_reco_load">Jatkuva dekoodauskuormitus on suuri. Valmiustilan paikat suojaavat heikompia Android TV -laitteita pätkimiseltä.</string>
     <string name="multiview_reco_stabilizing">Toisto vakautuu. Jaettu näyttö palauttaa lisää aktiivisia paikkoja, kun pudonneet ruudut ja puskurointi rauhoittuvat.</string>
     <string name="multiview_reco_healthy">Käytönaikainen telemetria on kunnossa. Tämä laite selviää jaetun näytön nykyisestä kuormasta.</string>

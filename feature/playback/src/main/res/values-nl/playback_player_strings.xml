@@ -387,12 +387,18 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream-catch-up wordt ondersteund (%1$s)</string>
     <string name="player_diag_archive_portal">Portalarchief wordt ondersteund (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dag(en)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">venster onbekend</string>
     <string name="player_diag_archive_m3u">M3U-catch-upsjabloon aanwezig (best mogelijk)</string>
     <string name="player_diag_archive_incomplete">De aanbieder meldt catch-up, maar de metadata voor terugkijken is onvolledig.</string>
     <string name="player_diag_archive_none">Geen archiefondersteuning gemeld</string>
-    <string name="player_diag_hint_errors">Dit kanaal is onlangs %1$d keer uitgevallen.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Dit kanaal is onlangs %1$d keer uitgevallen.</item>
+        <item quantity="other">Dit kanaal is onlangs %1$d keer uitgevallen.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Beschikbare alternatieve streampaden: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Terugkijken kan mislukken omdat deze aanbieder onvoldoende archiefmetadata levert.</string>
     <string name="player_diag_hint_window_unknown">De diepte van het terugkijkvenster is onbekend; door de aanbieder gemarkeerde programma’s zijn betrouwbaarder dan willekeurige geschiedenis.</string>

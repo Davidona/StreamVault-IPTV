@@ -119,7 +119,7 @@
     <string name="label_no_schedule">Немає інформації про розклад</string>
     <string name="label_reordering">Сортування %1$s</string>
     <string name="label_selected">Вибрано</string>
-    <string name="live_channel_results">%1$d каналів у перегляді</string>
+    <string name="live_channel_results">Каналів у перегляді: %1$d</string>
     <string name="live_reorder_subtitle">D-pad переміщує вибраний канал. Збережіть порядок, коли закінчите.</string>
     <string name="live_shell_last_group">Остання група</string>
     <string name="live_source_unavailable_short">Недоступно</string>

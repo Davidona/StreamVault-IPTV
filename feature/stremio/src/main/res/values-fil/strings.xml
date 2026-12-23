@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Mga plugin</string>
   <string name="extensions_tab_stremio_addons">Mga add-on ng Stremio</string>
   <string name="stremio_add">Magdagdag ng add-on ng Stremio</string>
-  <string name="stremio_installed_count">Mga add-on ng Stremio · %1$d ang naka-install</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Mga add-on ng Stremio · %1$d ang naka-install</item>
+      <item quantity="other">Mga add-on ng Stremio · %1$d ang naka-install</item>
+  </plurals>
     <string name="stremio_item_find_streams">Maghanap ng mga mapagkukunan ng video</string>
     <string name="pin_dialog_title">Ilagay ang PIN</string>
     <string name="pin_dialog_cancel">Kanselahin</string>

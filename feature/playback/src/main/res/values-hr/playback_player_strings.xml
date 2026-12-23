@@ -379,12 +379,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up je podržan (%1$s)</string>
     <string name="player_diag_archive_portal">Arhiva portala je podržana (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dan(a)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dan</item>
+        <item quantity="few">%1$d dana</item>
+        <item quantity="other">%1$d dana</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">prozor nepoznat</string>
     <string name="player_diag_archive_m3u">Predložak M3U catch-upa postoji (najbolji pokušaj)</string>
     <string name="player_diag_archive_incomplete">Pružatelj navodi catch-up, ali su metapodaci ponovne reprodukcije nepotpuni.</string>
     <string name="player_diag_archive_none">Podrška za arhivu nije navedena</string>
-    <string name="player_diag_hint_errors">Ovaj je kanal nedavno otkazao %1$d put(a).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ovaj je kanal nedavno otkazao %1$d put.</item>
+        <item quantity="few">Ovaj je kanal nedavno otkazao %1$d puta.</item>
+        <item quantity="other">Ovaj je kanal nedavno otkazao %1$d puta.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostupni alternativni putovi prijenosa: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Ponovna reprodukcija može zakazati jer ovaj pružatelj nije dao dovoljno metapodataka arhive.</string>
     <string name="player_diag_hint_window_unknown">Dubina prozora ponovne reprodukcije nije poznata; emisije koje je označio pružatelj pouzdanije su od proizvoljne povijesti.</string>

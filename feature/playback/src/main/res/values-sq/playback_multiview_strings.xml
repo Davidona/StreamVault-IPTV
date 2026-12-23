@@ -28,7 +28,10 @@
     <string name="multiview_replace_title">Zëvendëso vendin në fokus</string>
     <string name="multiview_replace_empty">Përdor fillimisht të preferuarat e Live TV ose kanalet e fundit, që opsionet e zëvendësimit të shfaqen këtu.</string>
     <string name="multiview_slot_label">Vendi %1$d</string>
-    <string name="multiview_policy_summary">Niveli: %1$s • %2$d vende aktive</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Niveli: %1$s • %2$d vend aktiv</item>
+        <item quantity="other">Niveli: %1$s • %2$d vende aktive</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">I balancuar</string>
@@ -58,7 +61,10 @@
     <string name="multiview_held_device_policy">I mbajtur nga politika «%1$s» për këtë nivel pajisjeje.</string>
     <string name="multiview_throttled_thermal">Presioni termik e detyroi ekranin e ndarë t’i mbajë vendet shtesë në gatishmëri.</string>
     <string name="multiview_throttled_load">Ngarkesa e vazhdueshme e detyroi ekranin e ndarë të ulë dekoduesit aktivë në këtë pajisje.</string>
-    <string name="multiview_reco_thermal">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vende.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vend.</item>
+        <item quantity="other">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vende.</item>
+    </plurals>
     <string name="multiview_reco_load">Ngarkesa e vazhdueshme e dekodimit është e lartë. Vendet në gatishmëri i mbrojnë pajisjet më të dobëta Android TV nga ngecjet.</string>
     <string name="multiview_reco_stabilizing">Riprodhimi po stabilizohet. Ekrani i ndarë do të rikthejë më shumë vende aktive kur të qetësohen kuadrot e humbura dhe ngarkimi.</string>
     <string name="multiview_reco_healthy">Telemetria është në rregull. Kjo pajisje e përballon ngarkesën aktuale të ekranit të ndarë.</string>

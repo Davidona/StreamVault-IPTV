@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">תוספים</string>
   <string name="extensions_tab_stremio_addons">תוספי Stremio</string>
   <string name="stremio_add">הוספת תוסף תואם Stremio</string>
-  <string name="stremio_installed_count">תוספי Stremio · %1$d מותקנים</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">תוספי Stremio · %1$d מותקן</item>
+      <item quantity="two">תוספי Stremio · %1$d מותקנים</item>
+      <item quantity="many">תוספי Stremio · %1$d מותקנים</item>
+      <item quantity="other">תוספי Stremio · %1$d מותקנים</item>
+  </plurals>
     <string name="stremio_item_find_streams">חיפוש מקורות ניגון</string>
     <string name="pin_dialog_title">הזן PIN</string>
     <string name="pin_dialog_cancel">בטל</string>

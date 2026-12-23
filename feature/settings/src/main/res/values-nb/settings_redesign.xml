@@ -27,7 +27,7 @@
     <string name="settings_database_health">Database helse</string>
     <string name="settings_database_last_maintenance">Siste vedlikehold: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ikke tilgjengelig</string>
-    <string name="settings_database_pruned_summary">Beskjærte %1$d interne programmer, %2$d eksterne programmer, %3$d foreldreløse episoder og %4$d gamle favoritter.</string>
+    <string name="settings_database_pruned_summary">Oppryddingen fjernet — interne programmer: %1$d, eksterne programmer: %2$d, foreldreløse episoder: %3$d, gamle favoritter: %4$d.</string>
     <string name="settings_database_size_summary">Hoved-DB %1$s • WAL %2$s • Gjenvinnbar %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Løp</string>
     <string name="settings_database_vacuum_skipped">Ikke nødvendig eller hoppet over</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Legg til kilde</string>
     <string name="settings_epg_local_source">Lokalt: %1$s</string>
     <string name="settings_epg_local_file">Lokal fil</string>
-    <string name="settings_epg_matches_summary">Matchende %1$d/%2$d-kanaler</string>
-    <string name="settings_epg_matches_exact">%1$d nøyaktig</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matchet %1$d/%2$d kanal</item>
+        <item quantity="other">Matchet %1$d/%2$d kanaler</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d nøyaktig treff</item>
+        <item quantity="other">%1$d nøyaktige treff</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d etter navn</string>
     <string name="settings_epg_matches_provider">%1$d fra leverandøren</string>
-    <string name="settings_epg_matches_manual">%1$d manuell</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuelt treff</item>
+        <item quantity="other">%1$d manuelle treff</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d uten EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d svakt treff</item>

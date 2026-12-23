@@ -407,7 +407,10 @@
   <string name="series_plot_fallback">خلاصه‌ای موجود نیست</string>
   <string name="series_reorder_subtitle">با کنترل از راه دور پوسترها را جابه‌جا کنید، سپس ترتیب قفسه را برای این گروه ذخیره کنید.</string>
   <string name="series_search_placeholder">جست‌وجوی سریال‌ها...</string>
-  <string name="series_unwatched_badge">%1$d باقی‌مانده تا پایان</string>
+  <plurals name="series_unwatched_badge">
+      <item quantity="one">%1$d باقی‌مانده تا پایان</item>
+      <item quantity="other">%1$d باقی‌مانده تا پایان</item>
+  </plurals>
   <string name="settings_add_provider">افزودن سرویس‌دهنده</string>
   <string name="settings_cancel">انصراف</string>
   <string name="settings_overview_no_provider">سرویس‌دهنده فعالی وجود ندارد</string>

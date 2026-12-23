@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-lisäosat</string>
   <string name="plugins_add">Lisää liitännäinen</string>
   <string name="plugins_refresh">Tarkista asennetut liitännäiset</string>
-  <string name="plugins_installed_count">Liitännäiset · %1$d asennettu</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Liitännäiset · %1$d asennettu</item>
+      <item quantity="other">Liitännäiset · %1$d asennettua</item>
+  </plurals>
   <string name="plugins_configure">Määritä</string>
     <string name="torrent_cache_title">Torrentin väliaikaisvälimuisti</string>
     <string name="torrent_cache_description">Torrenttien suoratoiston väliaikaiset tiedot, enintään 8 Gt. Tallennetut lataukset ovat erillisiä.</string>

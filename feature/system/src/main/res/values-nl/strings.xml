@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-add-ons</string>
   <string name="plugins_add">Plugin toevoegen</string>
   <string name="plugins_refresh">Geïnstalleerde plugins controleren</string>
-  <string name="plugins_installed_count">Plugins · %1$d geïnstalleerd</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugins · %1$d geïnstalleerd</item>
+      <item quantity="other">Plugins · %1$d geïnstalleerd</item>
+  </plurals>
   <string name="plugins_configure">Configureren</string>
     <string name="torrent_cache_title">Tijdelijke torrentcache</string>
     <string name="torrent_cache_description">Tijdelijke gegevens voor torrentstreaming met een limiet van 8 GB. Opgeslagen downloads staan hier los van.</string>

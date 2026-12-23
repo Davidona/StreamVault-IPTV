@@ -27,7 +27,7 @@
     <string name="settings_database_health">Databashälsa</string>
     <string name="settings_database_last_maintenance">Senaste underhåll: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ej tillgängligt</string>
-    <string name="settings_database_pruned_summary">Beskärade %1$d interna program, %2$d externa program, %3$d föräldralösa avsnitt och %4$d inaktuella favoriter.</string>
+    <string name="settings_database_pruned_summary">Rensningen tog bort — interna program: %1$d, externa program: %2$d, föräldralösa avsnitt: %3$d, inaktuella favoriter: %4$d.</string>
     <string name="settings_database_size_summary">Main DB %1$s • WAL %2$s • Återvinningsbar %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Sprang</string>
     <string name="settings_database_vacuum_skipped">Behövs inte eller hoppades över</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Lägg till källa</string>
     <string name="settings_epg_local_source">Lokalt: %1$s</string>
     <string name="settings_epg_local_file">Lokal fil</string>
-    <string name="settings_epg_matches_summary">Matchade %1$d/%2$d-kanaler</string>
-    <string name="settings_epg_matches_exact">%1$d exakt</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matchade %1$d/%2$d kanal</item>
+        <item quantity="other">Matchade %1$d/%2$d kanaler</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exakt träff</item>
+        <item quantity="other">%1$d exakta träffar</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d vid namn</string>
     <string name="settings_epg_matches_provider">%1$d från leverantören</string>
-    <string name="settings_epg_matches_manual">%1$d manuella</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuell träff</item>
+        <item quantity="other">%1$d manuella träffar</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d utan EPG</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d svag träff</item>

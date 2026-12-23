@@ -51,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremio 扩展</string>
   <string name="plugins_add">添加插件</string>
   <string name="plugins_refresh">检查已安装的插件</string>
-  <string name="plugins_installed_count">插件 · 已安装 %1$d 个</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">插件 · 已安装 %1$d 个</item>
+  </plurals>
   <string name="plugins_configure">配置</string>
     <string name="torrent_cache_title">临时种子缓存</string>
     <string name="torrent_cache_description">用于种子流媒体播放的临时数据，上限为 8 GB。已保存的下载内容单独存放。</string>

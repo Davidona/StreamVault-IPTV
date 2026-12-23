@@ -27,7 +27,7 @@
     <string name="settings_database_health">Tietokannan kunto</string>
     <string name="settings_database_last_maintenance">Viimeisin huolto: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ei saatavilla</string>
-    <string name="settings_database_pruned_summary">Leikatut sisäiset %1$d ohjelmat, %2$d ulkoiset ohjelmat, %3$d orpojaksot ja %4$d vanhentuneet suosikit.</string>
+    <string name="settings_database_pruned_summary">Siivouksessa poistettu — sisäiset ohjelmat: %1$d, ulkoiset ohjelmat: %2$d, orvot jaksot: %3$d, vanhentuneet suosikit: %4$d.</string>
     <string name="settings_database_size_summary">Pää DB %1$s • WAL %2$s • Kierrätettävä %3$s • Tyhjiö %4$s</string>
     <string name="settings_database_vacuum_ran">Juoksi</string>
     <string name="settings_database_vacuum_skipped">Ei tarvittu tai ohitettu</string>
@@ -83,11 +83,20 @@
     <string name="settings_epg_add_source_action">Lisää lähde</string>
     <string name="settings_epg_local_source">Paikallinen: %1$s</string>
     <string name="settings_epg_local_file">Paikallinen tiedosto</string>
-    <string name="settings_epg_matches_summary">Vastaavat %1$d/%2$d-kanavat</string>
-    <string name="settings_epg_matches_exact">%1$d tarkka</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Yhdistetty %1$d/%2$d kanava</item>
+        <item quantity="other">Yhdistetty %1$d/%2$d kanavaa</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d tarkka osuma</item>
+        <item quantity="other">%1$d tarkkaa osumaa</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d nimellä</string>
     <string name="settings_epg_matches_provider">%1$d toimittajalta</string>
-    <string name="settings_epg_matches_manual">%1$d manuaali</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuaalinen osuma</item>
+        <item quantity="other">%1$d manuaalista osumaa</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ilman EPG:tä</string>
     <plurals name="settings_epg_matches_weak">
         <item quantity="one">%1$d heikko osuma</item>

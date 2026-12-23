@@ -375,12 +375,16 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream disokong (%1$s)</string>
     <string name="player_diag_archive_portal">Arkib portal disokong (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d hari</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">tetingkap tidak diketahui</string>
     <string name="player_diag_archive_m3u">Templat catch-up M3U wujud (usaha terbaik)</string>
     <string name="player_diag_archive_incomplete">Pembekal mengiklankan catch-up, tetapi metadata main semula tidak lengkap.</string>
     <string name="player_diag_archive_none">Tiada sokongan arkib diiklankan</string>
-    <string name="player_diag_hint_errors">Saluran ini gagal %1$d kali baru-baru ini.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">Saluran ini gagal %1$d kali baru-baru ini.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Laluan strim alternatif tersedia: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Main semula mungkin gagal kerana pembekal ini tidak menyediakan metadata arkib yang mencukupi.</string>
     <string name="player_diag_hint_window_unknown">Kedalaman tetingkap main semula tidak diketahui; program yang ditandakan pembekal lebih boleh dipercayai daripada sejarah sembarangan.</string>

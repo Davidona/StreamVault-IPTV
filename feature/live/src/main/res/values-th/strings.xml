@@ -118,7 +118,7 @@
     <string name="label_no_schedule">ไม่มีข้อมูลผังรายการ</string>
     <string name="label_reordering">กำลังจัดลำดับ %1$s</string>
     <string name="label_selected">เลือกอยู่</string>
-    <string name="live_channel_results">%1$d ช่องที่แสดงอยู่</string>
+    <string name="live_channel_results">ช่องที่แสดงอยู่: %1$d</string>
     <string name="live_quick_filter_hidden_categories">หมวดหมู่ที่ซ่อนไว้ (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">ช่องที่ซ่อนไว้ (%1$d)</string>
     <string name="live_reorder_subtitle">ปุ่มทิศทางใช้เลื่อนช่องที่เลือก บันทึกลำดับเมื่อจัดเสร็จ</string>

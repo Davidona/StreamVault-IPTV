@@ -52,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio ऐड-ऑन</string>
   <string name="plugins_add">प्लगइन जोड़ें</string>
   <string name="plugins_refresh">इंस्टॉल किए गए प्लगइन जाँचें</string>
-  <string name="plugins_installed_count">प्लगइन · %1$d इंस्टॉल किए गए</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">प्लगइन · %1$d इंस्टॉल किया गया</item>
+      <item quantity="other">प्लगइन · %1$d इंस्टॉल किए गए</item>
+  </plurals>
   <string name="plugins_configure">कॉन्फ़िगर करें</string>
     <string name="torrent_cache_title">अस्थायी टोरेंट कैश</string>
     <string name="torrent_cache_description">टोरेंट स्ट्रीमिंग के लिए अस्थायी डेटा, 8 GB सीमा तक। सेव किए गए डाउनलोड अलग हैं।</string>
