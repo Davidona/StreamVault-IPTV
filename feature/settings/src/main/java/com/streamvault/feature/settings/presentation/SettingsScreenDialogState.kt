@@ -294,7 +294,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val categorySortDialogTypeState = rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCategoryState = rememberSaveable { mutableStateOf(initialSelectedCategory) }
     val pinErrorState = rememberSaveable { mutableStateOf<String?>(null) }
-    val pendingActionState = remember { mutableStateOf<ParentalAction?>(null) }
+    val pendingActionState = rememberSaveable { mutableStateOf<ParentalAction?>(null) }
     val pendingProtectionLevelState = rememberSaveable { mutableStateOf<Int?>(null) }
     val pendingDeleteProviderIdState = rememberSaveable { mutableStateOf<Long?>(null) }
 

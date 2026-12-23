@@ -371,6 +371,7 @@ All notable product changes are recorded in this document.
 - Protected downloads and recordings now need the parental PIN to play, and are hidden when adult content is set to hidden.
 - In the TV guide, unlocking a category now opens its channels without asking for the PIN again.
 - Home no longer hides titles such as "Sex Education" or "Young Adult" just because of their name.
+- The parental PIN dialog in Settings now keeps working after the screen is rotated.
 
 ## [1.3.0]
 
