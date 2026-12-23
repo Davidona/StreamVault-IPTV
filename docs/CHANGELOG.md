@@ -350,6 +350,7 @@ All notable product changes are recorded in this document.
 - Accounts that never expire are now shown as having no expiry instead of "unknown".
 - Series with many episodes now load on slow servers instead of failing after a few seconds.
 - Channels without a category no longer disappear when a large playlist is synced category by category.
+- A very busy match day no longer makes the whole sports list fail to load.
 
 ## [1.3.0]
 

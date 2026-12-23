@@ -621,9 +621,8 @@ internal class HighlightlyProvider(
             if (nextOffset <= offset) return invalidResponse()
             offset = nextOffset
         }
-        return if (expectedTotal == null || offset >= expectedTotal) {
-            SportsProviderResult.Success(ProviderBatch(items, rejected))
-        } else responseTooLarge()
+        // A very busy date has more games than the pages we ask for: show the ones already read.
+        return SportsProviderResult.Success(ProviderBatch(items, rejected))
     }
 
     /**

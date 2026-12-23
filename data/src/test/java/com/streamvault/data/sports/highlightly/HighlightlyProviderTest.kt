@@ -184,6 +184,27 @@ class HighlightlyProviderTest {
     }
 
     @Test
+    fun `a date with more games than the page limit keeps the games already read`() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val offset = requireNotNull(request.requestUrl?.queryParameter("offset")).toInt()
+                return matches(total = 301, offset = offset, id = offset + 1, state = "Not started")
+            }
+        }
+
+        val result = (provider(config("football:39")) as EventProvider).events(
+            ProviderEventRequest(
+                from = Instant.parse("2026-10-17T00:00:00Z"),
+                until = Instant.parse("2026-10-18T00:00:00Z"),
+            ),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.map(ProviderEvent::providerEventId))
+            .containsExactly("football:1", "football:101", "football:201")
+        assertThat(server.requestCount).isEqualTo(3)
+    }
+
+    @Test
     fun `malformed scope and oversized event window fail before making requests`() = runTest {
         val events = provider(config("football:39")) as EventProvider
         val badScope = events.events(
@@ -242,6 +263,14 @@ class HighlightlyProviderTest {
             }
         }
     }
+
+    private fun matches(total: Int, offset: Int, id: Int, state: String): MockResponse = MockResponse()
+        .setHeader("Content-Type", "application/json")
+        .setBody(
+            """{"data":[{"id":$id,"date":"2026-10-17T16:30:00Z","homeTeam":{"id":1,"name":"Home"},""" +
+                """"awayTeam":{"id":2,"name":"Away"},"state":{"description":"$state"}}],""" +
+                """"pagination":{"totalCount":$total,"offset":$offset,"limit":100}}""",
+        )
 
     private fun fixture(name: String): MockResponse = MockResponse()
         .setHeader("Content-Type", "application/json")
