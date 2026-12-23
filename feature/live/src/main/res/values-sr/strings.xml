@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Подеси EPG поклапање</string>
     <string name="epg_override_no_candidates">Нема доступних додељених спољних EPG канала. Освежите или доделите извор у подешавањима.</string>
     <string name="epg_override_no_search_results">Ниједан додељени XMLTV канал не одговара овој претрази.</string>
+    <string name="epg_override_more_results">Приказана су само нека подударања. Унесите још да бисте сузили претрагу.</string>
     <string name="epg_override_search_placeholder">Претражи додељене XMLTV канале...</string>
     <string name="epg_override_selected_badge">Тренутно</string>
     <string name="epg_override_title">EPG поклапање</string>

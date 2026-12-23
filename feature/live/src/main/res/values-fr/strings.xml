@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Ajuster la correspondance EPG</string>
     <string name="epg_override_no_candidates">Aucune chaîne EPG externe assignée n’est disponible. Actualisez ou assignez une source dans les paramètres.</string>
     <string name="epg_override_no_search_results">Aucune chaîne XMLTV assignée ne correspond à cette recherche.</string>
+    <string name="epg_override_more_results">Seuls certains résultats sont affichés. Saisissez davantage pour affiner la recherche.</string>
     <string name="epg_override_search_placeholder">Rechercher des chaînes XMLTV assignées...</string>
     <string name="epg_override_selected_badge">Actuelle</string>
     <string name="epg_override_title">Correspondance EPG</string>

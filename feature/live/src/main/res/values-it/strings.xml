@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Regola corrispondenza EPG</string>
     <string name="epg_override_no_candidates">Nessun canale EPG esterno assegnato disponibile. Aggiorna o assegna una sorgente in Impostazioni.</string>
     <string name="epg_override_no_search_results">Nessun canale XMLTV assegnato corrisponde a questa ricerca.</string>
+    <string name="epg_override_more_results">Sono mostrate solo alcune corrispondenze. Digita altro per restringere la ricerca.</string>
     <string name="epg_override_search_placeholder">Cerca canali XMLTV assegnati...</string>
     <string name="epg_override_selected_badge">Attuale</string>
     <string name="epg_override_title">Corrispondenza EPG</string>

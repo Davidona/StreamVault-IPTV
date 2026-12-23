@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Sesuaikan Pencocokan EPG</string>
     <string name="epg_override_no_candidates">Tidak ada saluran EPG eksternal yang ditetapkan. Segarkan atau tetapkan sumber di Setelan.</string>
     <string name="epg_override_no_search_results">Tidak ada saluran XMLTV yang ditetapkan yang cocok dengan pencarian ini.</string>
+    <string name="epg_override_more_results">Hanya sebagian kecocokan yang ditampilkan. Ketik lebih banyak untuk mempersempit pencarian.</string>
     <string name="epg_override_search_placeholder">Cari saluran XMLTV yang ditetapkan...</string>
     <string name="epg_override_selected_badge">Saat ini</string>
     <string name="epg_override_title">Pencocokan EPG</string>

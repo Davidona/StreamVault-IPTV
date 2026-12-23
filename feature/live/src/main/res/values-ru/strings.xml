@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Настроить сопоставление EPG</string>
     <string name="epg_override_no_candidates">Назначенные внешние каналы EPG недоступны. Обновите или назначьте источник в настройках.</string>
     <string name="epg_override_no_search_results">По этому поиску не найдено назначенных каналов XMLTV.</string>
+    <string name="epg_override_more_results">Показаны не все совпадения. Введите больше символов, чтобы сузить поиск.</string>
     <string name="epg_override_search_placeholder">Поиск назначенных каналов XMLTV...</string>
     <string name="epg_override_selected_badge">Текущий</string>
     <string name="epg_override_title">Сопоставление EPG</string>

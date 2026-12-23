@@ -189,6 +189,7 @@
     <string name="epg_override_manage">EPG मिलान समायोजित करें</string>
     <string name="epg_override_no_candidates">कोई असाइन किया गया बाहरी EPG चैनल उपलब्ध नहीं है। सेटिंग्स में रीफ़्रेश करें या स्रोत असाइन करें।</string>
     <string name="epg_override_no_search_results">इस खोज से कोई असाइन किया गया XMLTV चैनल मेल नहीं खाता।</string>
+    <string name="epg_override_more_results">केवल कुछ मिलान दिखाए गए हैं। खोज को सीमित करने के लिए और टाइप करें।</string>
     <string name="epg_override_search_placeholder">असाइन किए गए XMLTV चैनल खोजें...</string>
     <string name="epg_override_selected_badge">वर्तमान</string>
     <string name="epg_override_title">EPG मिलान</string>

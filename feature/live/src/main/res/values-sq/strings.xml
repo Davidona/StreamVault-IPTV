@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Rregullo përputhjen EPG</string>
     <string name="epg_override_no_candidates">Nuk ka kanale të jashtme EPG të caktuara. Rifresko ose cakto një burim te Cilësimet.</string>
     <string name="epg_override_no_search_results">Asnjë kanal XMLTV i caktuar nuk përputhet me këtë kërkim.</string>
+    <string name="epg_override_more_results">Shfaqen vetëm disa përputhje. Shkruani më shumë për të ngushtuar kërkimin.</string>
     <string name="epg_override_search_placeholder">Kërko në kanalet XMLTV të caktuara...</string>
     <string name="epg_override_selected_badge">Aktual</string>
     <string name="epg_override_title">Përputhja EPG</string>

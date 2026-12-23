@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Isaayos ang EPG Match</string>
     <string name="epg_override_no_candidates">Walang available na naka-assign na external EPG channel. I-refresh o mag-assign ng source sa Mga Setting.</string>
     <string name="epg_override_no_search_results">Walang naka-assign na XMLTV channel na tumutugma sa paghahanap na ito.</string>
+    <string name="epg_override_more_results">Ilang tugma lang ang ipinapakita. Mag-type pa para paliitin ang paghahanap.</string>
     <string name="epg_override_search_placeholder">Maghanap ng mga naka-assign na XMLTV channel...</string>
     <string name="epg_override_selected_badge">Kasalukuyan</string>
     <string name="epg_override_title">EPG Match</string>

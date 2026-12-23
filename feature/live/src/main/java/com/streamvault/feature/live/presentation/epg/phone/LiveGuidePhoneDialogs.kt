@@ -33,6 +33,7 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgOverrideCandidate
+import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.home.localizedName
 import com.streamvault.feature.live.home.matchesSearch
@@ -449,6 +450,14 @@ internal fun LiveGuideOverrideSheetPhone(
                 modifier = Modifier.padding(horizontal = spacing.md)
             )
         } else {
+            if (candidates.size >= EpgSourceRepository.OVERRIDE_CANDIDATE_LIMIT) {
+                Text(
+                    text = stringResource(R.string.epg_override_more_results),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(horizontal = spacing.md)
+                )
+            }
             FocusSafeLazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()

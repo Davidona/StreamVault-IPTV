@@ -12,6 +12,11 @@ import com.streamvault.domain.model.XmltvTimezonePolicy
 import kotlinx.coroutines.flow.Flow
 
 interface EpgSourceRepository {
+    companion object {
+        /** Most guide channels [getOverrideCandidates] returns by default. */
+        const val OVERRIDE_CANDIDATE_LIMIT = 150
+    }
+
 
     // ── EPG Source CRUD ────────────────────────────────────────────
 
@@ -72,7 +77,7 @@ interface EpgSourceRepository {
     suspend fun getOverrideCandidates(
         providerId: Long,
         query: String,
-        limit: Int = 150
+        limit: Int = OVERRIDE_CANDIDATE_LIMIT
     ): List<EpgOverrideCandidate>
 
     suspend fun applyManualOverride(

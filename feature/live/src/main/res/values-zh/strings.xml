@@ -193,6 +193,7 @@
     <string name="epg_override_manage">调整 EPG 匹配</string>
     <string name="epg_override_no_candidates">没有可用的已分配外部 EPG 频道。请刷新或在设置中分配来源。</string>
     <string name="epg_override_no_search_results">没有匹配此搜索的已分配 XMLTV 频道。</string>
+    <string name="epg_override_more_results">仅显示部分匹配项。继续输入可缩小搜索范围。</string>
     <string name="epg_override_search_placeholder">搜索已分配的 XMLTV 频道...</string>
     <string name="epg_override_selected_badge">当前</string>
     <string name="epg_override_title">EPG 匹配</string>

@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Настройка на EPG съвпадението</string>
     <string name="epg_override_no_candidates">Няма налични зададени външни EPG канали. Обновете или задайте източник в Настройки.</string>
     <string name="epg_override_no_search_results">Няма зададени XMLTV канали, съвпадащи с това търсене.</string>
+    <string name="epg_override_more_results">Показани са само част от съвпаденията. Напишете още, за да стесните търсенето.</string>
     <string name="epg_override_search_placeholder">Търсене в зададените XMLTV канали...</string>
     <string name="epg_override_selected_badge">Текущо</string>
     <string name="epg_override_title">EPG съвпадение</string>

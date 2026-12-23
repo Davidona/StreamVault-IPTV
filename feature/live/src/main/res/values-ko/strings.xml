@@ -193,6 +193,7 @@
     <string name="epg_override_manage">EPG 매칭 조정</string>
     <string name="epg_override_no_candidates">할당된 외부 EPG 채널이 없습니다. 새로고침하거나 설정에서 소스를 지정하세요.</string>
     <string name="epg_override_no_search_results">이 검색어와 일치하는 할당된 XMLTV 채널이 없습니다.</string>
+    <string name="epg_override_more_results">일치 항목의 일부만 표시됩니다. 더 입력해 검색 범위를 좁히세요.</string>
     <string name="epg_override_search_placeholder">할당된 XMLTV 채널 검색...</string>
     <string name="epg_override_selected_badge">현재</string>
     <string name="epg_override_title">EPG 매칭</string>

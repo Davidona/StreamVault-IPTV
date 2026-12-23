@@ -193,6 +193,7 @@
     <string name="epg_override_manage">התאם התאמת EPG</string>
     <string name="epg_override_no_candidates">אין ערוצי EPG חיצוניים משויכים זמינים. רענן או הקצה מקור בהגדרות.</string>
     <string name="epg_override_no_search_results">אין ערוצי XMLTV משויכים שתואמים לחיפוש זה.</string>
+    <string name="epg_override_more_results">מוצגות רק חלק מההתאמות. הקלידו עוד כדי לצמצם את החיפוש.</string>
     <string name="epg_override_search_placeholder">חפש ערוצי XMLTV משויכים...</string>
     <string name="epg_override_selected_badge">נוכחי</string>
     <string name="epg_override_title">התאמת EPG</string>

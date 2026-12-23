@@ -189,6 +189,7 @@
     <string name="epg_override_manage">調整 EPG 配對</string>
     <string name="epg_override_no_candidates">沒有可用的已指派外部 EPG 頻道。請重新整理或在設定中指派來源。</string>
     <string name="epg_override_no_search_results">沒有符合此搜尋的已指派 XMLTV 頻道。</string>
+    <string name="epg_override_more_results">僅顯示部分相符項目。請繼續輸入以縮小搜尋範圍。</string>
     <string name="epg_override_search_placeholder">搜尋已指派的 XMLTV 頻道...</string>
     <string name="epg_override_selected_badge">目前</string>
     <string name="epg_override_title">EPG 配對</string>

@@ -192,6 +192,7 @@
     <string name="epg_override_manage">EPG-overeenkomst aanpassen</string>
     <string name="epg_override_no_candidates">Er zijn geen toegewezen externe EPG-kanalen beschikbaar. Vernieuw of wijs een bron toe in Instellingen.</string>
     <string name="epg_override_no_search_results">Geen toegewezen XMLTV-kanalen komen overeen met deze zoekopdracht.</string>
+    <string name="epg_override_more_results">Alleen een deel van de resultaten wordt getoond. Typ meer om de zoekopdracht te verfijnen.</string>
     <string name="epg_override_search_placeholder">Toegewezen XMLTV-kanalen zoeken...</string>
     <string name="epg_override_selected_badge">Huidig</string>
     <string name="epg_override_title">EPG-overeenkomst</string>

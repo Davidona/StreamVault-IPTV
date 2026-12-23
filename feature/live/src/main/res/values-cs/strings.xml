@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Upravit shodu EPG</string>
     <string name="epg_override_no_candidates">Nejsou k dispozici žádné přiřazené externí kanály EPG. Obnovte nebo přiřaďte zdroj v Nastavení.</string>
     <string name="epg_override_no_search_results">Tomuto hledání neodpovídají žádné přiřazené kanály XMLTV.</string>
+    <string name="epg_override_more_results">Zobrazena je jen část shod. Pro zúžení hledání napište více.</string>
     <string name="epg_override_search_placeholder">Hledat přiřazené kanály XMLTV...</string>
     <string name="epg_override_selected_badge">Aktuální</string>
     <string name="epg_override_title">Shoda EPG</string>

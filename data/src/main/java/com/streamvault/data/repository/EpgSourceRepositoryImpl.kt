@@ -867,7 +867,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
         // Blank query fetches all (up to limit per source)
         val pattern = if (trimmedQuery.isBlank()) "*" else caseInsensitiveContainsGlob(trimmedQuery)
 
-        return assignments.flatMap { assignment ->
+        val candidatesBySource = assignments.map { assignment ->
             val sourceName = sourceNamesById[assignment.epgSourceId].orEmpty()
             epgChannelDao.searchBySource(assignment.epgSourceId, pattern, limit)
                 .map { candidate ->
@@ -879,8 +879,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         iconUrl = candidate.iconUrl
                     )
                 }
-        }.sortedWith(compareBy<EpgOverrideCandidate>({ it.epgSourceName.lowercase() }, { it.displayName.lowercase() }, { it.xmltvChannelId.lowercase() }))
+        }
+        // The sources take turns, so one large source cannot fill the whole list and hide the others.
+        return (0 until limit).asSequence()
+            .flatMap { index -> candidatesBySource.asSequence().mapNotNull { it.getOrNull(index) } }
             .take(limit)
+            .toList()
+            .sortedWith(compareBy<EpgOverrideCandidate>({ it.epgSourceName.lowercase() }, { it.displayName.lowercase() }, { it.xmltvChannelId.lowercase() }))
     }
 
     override suspend fun applyManualOverride(

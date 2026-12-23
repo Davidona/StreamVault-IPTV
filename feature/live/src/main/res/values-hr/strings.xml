@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Prilagodi EPG podudarnost</string>
     <string name="epg_override_no_candidates">Nema dostupnih dodijeljenih vanjskih EPG kanala. Osvježite ili dodijelite izvor u postavkama.</string>
     <string name="epg_override_no_search_results">Nijedan dodijeljeni XMLTV kanal ne odgovara ovom pretraživanju.</string>
+    <string name="epg_override_more_results">Prikazana su samo neka podudaranja. Upišite više da biste suzili pretragu.</string>
     <string name="epg_override_search_placeholder">Pretraži dodijeljene XMLTV kanale...</string>
     <string name="epg_override_selected_badge">Trenutno</string>
     <string name="epg_override_title">EPG podudarnost</string>

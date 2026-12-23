@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Ajustează potrivirea EPG</string>
     <string name="epg_override_no_candidates">Nu sunt disponibile canale EPG externe atribuite. Actualizează sau atribuie o sursă în Setări.</string>
     <string name="epg_override_no_search_results">Niciun canal XMLTV atribuit nu corespunde acestei căutări.</string>
+    <string name="epg_override_more_results">Se afișează doar o parte din rezultate. Tastați mai mult pentru a restrânge căutarea.</string>
     <string name="epg_override_search_placeholder">Caută canale XMLTV atribuite...</string>
     <string name="epg_override_selected_badge">Curent</string>
     <string name="epg_override_title">Potrivire EPG</string>

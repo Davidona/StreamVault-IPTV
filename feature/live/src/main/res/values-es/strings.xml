@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Ajustar coincidencia de EPG</string>
     <string name="epg_override_no_candidates">No hay canales EPG externos asignados disponibles. Actualiza o asigna una fuente en Ajustes.</string>
     <string name="epg_override_no_search_results">No hay canales XMLTV asignados que coincidan con esta búsqueda.</string>
+    <string name="epg_override_more_results">Solo se muestran algunas coincidencias. Escribe más para acotar la búsqueda.</string>
     <string name="epg_override_search_placeholder">Buscar canales XMLTV asignados...</string>
     <string name="epg_override_selected_badge">Actual</string>
     <string name="epg_override_title">Coincidencia de EPG</string>

@@ -193,6 +193,7 @@
     <string name="epg_override_manage">Điều chỉnh khớp EPG</string>
     <string name="epg_override_no_candidates">Không có kênh EPG ngoài nào đã gán. Hãy làm mới hoặc gán nguồn trong Cài đặt.</string>
     <string name="epg_override_no_search_results">Không có kênh XMLTV nào đã gán khớp với tìm kiếm này.</string>
+    <string name="epg_override_more_results">Chỉ hiển thị một số kết quả khớp. Nhập thêm để thu hẹp tìm kiếm.</string>
     <string name="epg_override_search_placeholder">Tìm kiếm các kênh XMLTV đã gán...</string>
     <string name="epg_override_selected_badge">Hiện tại</string>
     <string name="epg_override_title">Khớp EPG</string>

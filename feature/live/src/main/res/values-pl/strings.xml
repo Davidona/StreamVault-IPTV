@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Dostosuj dopasowanie EPG</string>
     <string name="epg_override_no_candidates">Brak dostępnych przypisanych zewnętrznych kanałów EPG. Odśwież lub przypisz źródło w Ustawieniach.</string>
     <string name="epg_override_no_search_results">Brak przypisanych kanałów XMLTV pasujących do tego wyszukiwania.</string>
+    <string name="epg_override_more_results">Wyświetlane są tylko niektóre wyniki. Wpisz więcej, aby zawęzić wyszukiwanie.</string>
     <string name="epg_override_search_placeholder">Szukaj przypisanych kanałów XMLTV...</string>
     <string name="epg_override_selected_badge">Aktualne</string>
     <string name="epg_override_title">Dopasowanie EPG</string>

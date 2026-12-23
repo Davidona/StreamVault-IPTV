@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Laraskan Padanan EPG</string>
     <string name="epg_override_no_candidates">Tiada saluran EPG luaran yang diberikan tersedia. Muat semula atau tetapkan sumber dalam Tetapan.</string>
     <string name="epg_override_no_search_results">Tiada saluran XMLTV yang diberikan sepadan dengan carian ini.</string>
+    <string name="epg_override_more_results">Hanya sebahagian padanan dipaparkan. Taip lagi untuk mengecilkan carian.</string>
     <string name="epg_override_search_placeholder">Cari saluran XMLTV yang diberikan...</string>
     <string name="epg_override_selected_badge">Semasa</string>
     <string name="epg_override_title">Padanan EPG</string>

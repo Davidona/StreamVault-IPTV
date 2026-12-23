@@ -193,6 +193,7 @@
     <string name="epg_override_manage">Säädä EPG-vastaavuutta</string>
     <string name="epg_override_no_candidates">Määritettyjä ulkoisia EPG-kanavia ei ole saatavilla. Päivitä tai määritä lähde asetuksissa.</string>
     <string name="epg_override_no_search_results">Yksikään määritetty XMLTV-kanava ei vastaa hakua.</string>
+    <string name="epg_override_more_results">Vain osa osumista näytetään. Rajaa hakua kirjoittamalla lisää.</string>
     <string name="epg_override_search_placeholder">Hae määritettyjä XMLTV-kanavia...</string>
     <string name="epg_override_selected_badge">Nykyinen</string>
     <string name="epg_override_title">EPG-vastaavuus</string>

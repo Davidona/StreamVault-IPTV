@@ -339,6 +339,30 @@ class EpgSourceRepositoryImplTest {
     }
 
     @Test
+    fun `getOverrideCandidates_sharesTheLimitBetweenSources`() = runTest {
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(7L)).thenReturn(
+            listOf(10L, 11L).map { ProviderEpgSourceEntity(id = it, providerId = 7L, epgSourceId = it, priority = 0) }
+        )
+        whenever(epgSourceDao.getAllSync()).thenReturn(
+            listOf(
+                EpgSourceEntity(id = 10L, name = "A", url = "https://example.com/a.xml"),
+                EpgSourceEntity(id = 11L, name = "B", url = "https://example.com/b.xml")
+            )
+        )
+        listOf(10L, 11L).forEach { sourceId ->
+            whenever(epgChannelDao.searchBySource(sourceId, "*", 4)).thenReturn(
+                (1L..4L).map {
+                    EpgChannelEntity(id = sourceId * 10 + it, epgSourceId = sourceId, xmltvChannelId = "$sourceId.$it", displayName = "Sport $it")
+                }
+            )
+        }
+
+        val result = repository.getOverrideCandidates(providerId = 7L, query = "", limit = 4)
+
+        assertThat(result.map { it.xmltvChannelId }).containsExactly("10.1", "10.2", "11.1", "11.2").inOrder()
+    }
+
+    @Test
     fun `refreshSource_closesDecompressedXmlStream`() = runTest {
         val source = EpgSourceEntity(
             id = 10L,

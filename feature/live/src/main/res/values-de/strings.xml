@@ -192,6 +192,7 @@
     <string name="epg_override_manage">EPG-Zuordnung anpassen</string>
     <string name="epg_override_no_candidates">Keine zugewiesenen externen EPG-Kanäle verfügbar. Aktualisieren Sie oder weisen Sie in den Einstellungen eine Quelle zu.</string>
     <string name="epg_override_no_search_results">Keine zugewiesenen XMLTV-Kanäle entsprechen dieser Suche.</string>
+    <string name="epg_override_more_results">Es werden nur einige Treffer angezeigt. Geben Sie mehr ein, um die Suche einzugrenzen.</string>
     <string name="epg_override_search_placeholder">Zugewiesene XMLTV-Kanäle suchen...</string>
     <string name="epg_override_selected_badge">Aktuell</string>
     <string name="epg_override_title">EPG-Zuordnung</string>

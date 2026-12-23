@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Προσαρμογή αντιστοίχισης EPG</string>
     <string name="epg_override_no_candidates">Δεν υπάρχουν διαθέσιμα αντιστοιχισμένα εξωτερικά κανάλια EPG. Ανανέωση ή αντιστοίχιση πηγής στις Ρυθμίσεις.</string>
     <string name="epg_override_no_search_results">Δεν βρέθηκαν αντιστοιχίες XMLTV για αυτή την αναζήτηση.</string>
+    <string name="epg_override_more_results">Εμφανίζονται μόνο ορισμένα αποτελέσματα. Πληκτρολογήστε περισσότερα για να περιορίσετε την αναζήτηση.</string>
     <string name="epg_override_search_placeholder">Αναζήτηση αντιστοιχισμένων καναλιών XMLTV...</string>
     <string name="epg_override_selected_badge">Τρέχον</string>
     <string name="epg_override_title">Αντιστοίχιση EPG</string>

@@ -192,6 +192,7 @@
     <string name="epg_override_manage">EPG Eşleşmesini Ayarla</string>
     <string name="epg_override_no_candidates">Atanmış harici EPG kanalı yok. Yenileyin veya Ayarlar\'da bir kaynak atayın.</string>
     <string name="epg_override_no_search_results">Bu aramayla eşleşen atanmış XMLTV kanalı yok.</string>
+    <string name="epg_override_more_results">Eşleşmelerin yalnızca bir kısmı gösteriliyor. Aramayı daraltmak için daha fazla yazın.</string>
     <string name="epg_override_search_placeholder">Atanmış XMLTV kanallarında ara...</string>
     <string name="epg_override_selected_badge">Geçerli</string>
     <string name="epg_override_title">EPG Eşleşmesi</string>

@@ -192,6 +192,7 @@
     <string name="epg_override_manage">EPG一致を調整</string>
     <string name="epg_override_no_candidates">割り当て済みの外部EPGチャンネルはありません。更新するか、設定でソースを割り当ててください。</string>
     <string name="epg_override_no_search_results">この検索に一致する割り当て済みXMLTVチャンネルはありません。</string>
+    <string name="epg_override_more_results">一致する項目の一部のみを表示しています。さらに入力して絞り込んでください。</string>
     <string name="epg_override_search_placeholder">割り当て済みのXMLTVチャンネルを検索...</string>
     <string name="epg_override_selected_badge">現在</string>
     <string name="epg_override_title">EPG一致</string>

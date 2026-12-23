@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Прилагоди EPG совпаѓање</string>
     <string name="epg_override_no_candidates">Нема достапни доделени надворешни EPG канали. Освежете или доделете извор во Поставки.</string>
     <string name="epg_override_no_search_results">Ниту еден доделен XMLTV канал не одговара на ова пребарување.</string>
+    <string name="epg_override_more_results">Прикажани се само некои совпаѓања. Напишете повеќе за да го стесните пребарувањето.</string>
     <string name="epg_override_search_placeholder">Пребарај доделени XMLTV канали...</string>
     <string name="epg_override_selected_badge">Тековно</string>
     <string name="epg_override_title">EPG совпаѓање</string>

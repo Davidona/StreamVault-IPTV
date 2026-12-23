@@ -192,6 +192,7 @@
     <string name="epg_override_manage">تعديل مطابقة EPG</string>
     <string name="epg_override_no_candidates">لا توجد قنوات EPG خارجية معيّنة متاحة. حدّث أو عيّن مصدرًا في الإعدادات.</string>
     <string name="epg_override_no_search_results">لا توجد قنوات XMLTV معيّنة تطابق هذا البحث.</string>
+    <string name="epg_override_more_results">تُعرض بعض النتائج فقط. اكتب المزيد لتضييق البحث.</string>
     <string name="epg_override_search_placeholder">ابحث في قنوات XMLTV المعيّنة...</string>
     <string name="epg_override_selected_badge">الحالي</string>
     <string name="epg_override_title">مطابقة EPG</string>

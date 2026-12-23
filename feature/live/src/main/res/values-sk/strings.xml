@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Upraviť zhodu EPG</string>
     <string name="epg_override_no_candidates">Nie sú k dispozícii žiadne priradené externé kanály EPG. Obnovte alebo priraďte zdroj v Nastaveniach.</string>
     <string name="epg_override_no_search_results">Tomuto vyhľadávaniu nezodpovedajú žiadne priradené kanály XMLTV.</string>
+    <string name="epg_override_more_results">Zobrazená je len časť zhôd. Na zúženie hľadania napíšte viac.</string>
     <string name="epg_override_search_placeholder">Hľadať priradené kanály XMLTV...</string>
     <string name="epg_override_selected_badge">Aktuálne</string>
     <string name="epg_override_title">Zhoda EPG</string>

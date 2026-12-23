@@ -189,6 +189,7 @@
     <string name="epg_override_manage">تنظیم تطبیق EPG</string>
     <string name="epg_override_no_candidates">هیچ کانال EPG خارجی تخصیص‌یافته‌ای در دسترس نیست. در تنظیمات منبع را به‌روزرسانی یا تخصیص دهید.</string>
     <string name="epg_override_no_search_results">هیچ کانال XMLTV تخصیص‌یافته‌ای با این جستجو مطابقت ندارد.</string>
+    <string name="epg_override_more_results">فقط بخشی از نتایج نشان داده می‌شود. برای محدود کردن جستجو بیشتر تایپ کنید.</string>
     <string name="epg_override_search_placeholder">جستجوی کانال‌های XMLTV تخصیص‌یافته...</string>
     <string name="epg_override_selected_badge">فعلی</string>
     <string name="epg_override_title">تطبیق EPG</string>

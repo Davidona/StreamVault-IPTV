@@ -189,6 +189,7 @@
     <string name="epg_override_manage">Adjust EPG Match</string>
     <string name="epg_override_no_candidates">No assigned external EPG channels are available. Refresh or assign a source in Settings.</string>
     <string name="epg_override_no_search_results">No assigned XMLTV channels match this search.</string>
+    <string name="epg_override_more_results">Only some matches are shown. Type more to narrow the search.</string>
     <string name="epg_override_search_placeholder">Search assigned XMLTV channels...</string>
     <string name="epg_override_selected_badge">Current</string>
     <string name="epg_override_title">EPG Match</string>

@@ -192,6 +192,7 @@
     <string name="epg_override_manage">EPG egyezés módosítása</string>
     <string name="epg_override_no_candidates">Nincsenek elérhető hozzárendelt külső EPG csatornák. Frissíts vagy rendelj hozzá egy forrást a Beállításokban.</string>
     <string name="epg_override_no_search_results">Nincs a keresésnek megfelelő hozzárendelt XMLTV csatorna.</string>
+    <string name="epg_override_more_results">Csak néhány találat látható. A keresés szűkítéséhez írjon be többet.</string>
     <string name="epg_override_search_placeholder">Hozzárendelt XMLTV csatornák keresése...</string>
     <string name="epg_override_selected_badge">Jelenlegi</string>
     <string name="epg_override_title">EPG egyezés</string>

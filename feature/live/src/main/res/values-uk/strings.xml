@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Налаштувати відповідність EPG</string>
     <string name="epg_override_no_candidates">Немає доступних призначених зовнішніх EPG-каналів. Оновіть або призначте джерело в Налаштуваннях.</string>
     <string name="epg_override_no_search_results">Немає призначених XMLTV-каналів, що відповідають цьому пошуку.</string>
+    <string name="epg_override_more_results">Показано не всі збіги. Введіть більше, щоб звузити пошук.</string>
     <string name="epg_override_search_placeholder">Пошук призначених XMLTV-каналів...</string>
     <string name="epg_override_selected_badge">Поточний</string>
     <string name="epg_override_title">Відповідність EPG</string>

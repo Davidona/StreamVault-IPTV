@@ -192,6 +192,7 @@
     <string name="epg_override_manage">Juster EPG-match</string>
     <string name="epg_override_no_candidates">Ingen tildelte eksterne EPG-kanaler er tilgængelige. Opdater eller tildel en kilde i Indstillinger.</string>
     <string name="epg_override_no_search_results">Ingen tildelte XMLTV-kanaler matcher denne søgning.</string>
+    <string name="epg_override_more_results">Kun nogle af resultaterne vises. Skriv mere for at indsnævre søgningen.</string>
     <string name="epg_override_search_placeholder">Søg i tildelte XMLTV-kanaler...</string>
     <string name="epg_override_selected_badge">Aktuel</string>
     <string name="epg_override_title">EPG-match</string>

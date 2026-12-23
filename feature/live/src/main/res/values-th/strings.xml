@@ -189,6 +189,7 @@
     <string name="epg_override_manage">ปรับการจับคู่ EPG</string>
     <string name="epg_override_no_candidates">ไม่มีช่อง EPG ภายนอกที่กำหนดไว้ รีเฟรชหรือกำหนดแหล่งที่มาในการตั้งค่า</string>
     <string name="epg_override_no_search_results">ไม่มีช่อง XMLTV ที่กำหนดไว้ตรงกับคำค้นนี้</string>
+    <string name="epg_override_more_results">แสดงผลที่ตรงกันเพียงบางส่วน พิมพ์เพิ่มเพื่อค้นหาให้แคบลง</string>
     <string name="epg_override_search_placeholder">ค้นหาช่อง XMLTV ที่กำหนดไว้...</string>
     <string name="epg_override_selected_badge">ปัจจุบัน</string>
     <string name="epg_override_title">การจับคู่ EPG</string>
