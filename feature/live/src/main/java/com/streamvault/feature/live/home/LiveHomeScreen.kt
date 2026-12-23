@@ -1201,6 +1201,12 @@ fun LiveHomeScreen(
                             }
                         }
 
+                        // Drops a picked-up channel first; with none, the screen's Back handler above leaves reorder mode.
+                        BackHandler(enabled = isReorderMode && draggingChannel != null) {
+                            viewModel.cancelChannelReorderMove()
+                            draggingChannel = null
+                        }
+
                         LiveChannelContentHost(
                             isLoading = uiState.isLoading,
                             errorMessage = uiState.errorMessage,
@@ -1230,7 +1236,6 @@ fun LiveHomeScreen(
                                 contentPaddingBottom = if (isDenseMode) 8.dp else 12.dp,
                                 channelListSpacing = channelListSpacing,
                                 onDraggingChannelChange = { draggingChannel = it },
-                                onExitReorderMode = requestExitReorder,
                                 onMoveChannelUp = viewModel::moveChannelUp,
                                 onMoveChannelDown = viewModel::moveChannelDown,
                                 onCancelMove = viewModel::cancelChannelReorderMove,

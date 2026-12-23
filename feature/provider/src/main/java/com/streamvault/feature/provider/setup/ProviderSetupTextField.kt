@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -163,6 +164,21 @@ internal fun ProviderTextField(
         if (revealedPasswordIndex == idx) revealedPasswordIndex = null
     }
 
+    // Back leaves edit mode on a TV and restores the value from before the edit.
+    BackHandler(enabled = isTelevisionDevice && acceptsInput && hasInputFocus) {
+        fieldValue = TextFieldValue(
+            text = editBaselineValue,
+            selection = TextRange(editBaselineValue.length)
+        )
+        if (editBaselineValue != value) {
+            onValueChange(editBaselineValue)
+        }
+        acceptsInput = false
+        pendingInputActivation = false
+        keyboardController?.hide()
+        containerFocusRequester.requestFocus()
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -231,21 +247,6 @@ internal fun ProviderTextField(
                     }
                     val cursor = fieldValue.selection.end
                     when (event.nativeKeyEvent.keyCode) {
-                        // Back leaves edit mode and restores the value from before the edit.
-                        android.view.KeyEvent.KEYCODE_BACK -> {
-                            fieldValue = TextFieldValue(
-                                text = editBaselineValue,
-                                selection = TextRange(editBaselineValue.length)
-                            )
-                            if (editBaselineValue != value) {
-                                onValueChange(editBaselineValue)
-                            }
-                            acceptsInput = false
-                            pendingInputActivation = false
-                            keyboardController?.hide()
-                            containerFocusRequester.requestFocus()
-                            true
-                        }
                         // Back only hides the keyboard on a TV, which leaves the field in edit mode with no way out
                         // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
                         android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)

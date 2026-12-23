@@ -42,7 +42,7 @@ class LiveChannelPaginationTest {
                     channels = allChannels.take(loaded.value), hasMoreChannels = more.value,
                     isReorderMode = false, draggingChannel = null, focusedChannelId = null,
                     channelFocusRequesters = requesters, contentPaddingBottom = 0.dp,
-                    channelListSpacing = 0.dp, onDraggingChannelChange = {}, onExitReorderMode = {},
+                    channelListSpacing = 0.dp, onDraggingChannelChange = {},
                     onMoveChannelUp = {}, onMoveChannelDown = {}, onVisibleChannelWindowChanged = { _, _ -> },
                     onLoadMore = {
                         requests += version

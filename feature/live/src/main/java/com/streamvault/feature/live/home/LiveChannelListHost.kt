@@ -34,7 +34,6 @@ fun LiveChannelListHost(
     contentPaddingBottom: Dp,
     channelListSpacing: Dp,
     onDraggingChannelChange: (Channel?) -> Unit,
-    onExitReorderMode: () -> Unit,
     onMoveChannelUp: (Channel) -> Unit,
     onMoveChannelDown: (Channel) -> Unit,
     onVisibleChannelWindowChanged: (List<Long>, Long?) -> Unit,
@@ -120,15 +119,6 @@ fun LiveChannelListHost(
             .onPreviewKeyEvent { event ->
                 if (!isReorderMode || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.nativeKeyEvent.keyCode) {
-                    android.view.KeyEvent.KEYCODE_BACK -> {
-                        if (draggingChannel != null) {
-                            onCancelMove()
-                            onDraggingChannelChange(null)
-                        } else {
-                            onExitReorderMode()
-                        }
-                        true
-                    }
                     android.view.KeyEvent.KEYCODE_DPAD_LEFT,
                     android.view.KeyEvent.KEYCODE_DPAD_UP -> {
                         draggingChannel?.let(onMoveChannelUp)

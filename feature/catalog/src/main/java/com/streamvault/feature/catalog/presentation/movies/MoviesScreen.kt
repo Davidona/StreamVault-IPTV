@@ -37,7 +37,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.streamvault.core.ui.components.SearchInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -1056,6 +1055,10 @@ private fun MoviesVodContent(
         if (uiState.isReorderMode) uiState.filteredMovies else baseMovies
     }
     var draggingMovie by remember { mutableStateOf<Movie?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingMovie = null
+        onDismissReorder()
+    }
     var showBrowseOptions by rememberSaveable(uiState.selectedCategory) { mutableStateOf(false) }
     var showSearchBar by rememberSaveable(uiState.selectedCategory) { mutableStateOf(searchQuery.isNotBlank()) }
     val initialGridMovieId = filteredGridMovies.firstOrNull()?.id
@@ -1102,16 +1105,7 @@ private fun MoviesVodContent(
         columns = GridCells.Adaptive(minSize = 136.dp),
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topInset)
-            .onPreviewKeyEvent { event ->
-                if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                    if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                        draggingMovie = null
-                        onDismissReorder()
-                        true
-                    } else false
-                } else false
-            },
+            .padding(top = topInset),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -1401,6 +1395,10 @@ private fun MoviesVodClassicContent(
         if (uiState.isReorderMode) uiState.filteredMovies else baseMovies
     }
     var draggingMovie by remember { mutableStateOf<Movie?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingMovie = null
+        onDismissReorder()
+    }
     val initialGridMovieId = filteredGridMovies.firstOrNull()?.id
 
     LaunchedEffect(uiState.vodViewMode, uiState.selectedCategory, uiState.isReorderMode) {
@@ -1671,16 +1669,7 @@ private fun MoviesVodClassicContent(
                 columns = GridCells.Adaptive(minSize = 100.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .onPreviewKeyEvent { event ->
-                        if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                            if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                                draggingMovie = null
-                                onDismissReorder()
-                                true
-                            } else false
-                        } else false
-                    },
+                    .weight(1f),
                 // The grid adds no ring room of its own, so the padding leaves it.
                 contentPadding = PaddingValues(start = FocusOverflowPadding, top = FocusOverflowPadding, end = FocusOverflowPadding, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
