@@ -545,6 +545,7 @@ All notable product changes are recorded in this document.
 - The Trakt discovery settings are translated properly, so "Trending" and "Popular" can be told apart in every language.
 - Counts such as pinned channels, Trakt list items, weak guide matches and recordings no longer use wrong words in many languages.
 - The "Play Catch-up" button and the "Catch-up" label no longer talk about playing a game or chasing in many languages.
+- In Serbian, a few screens (TV input setup, live sports, guide time zone, the welcome screen) no longer switch to Latin script.
 
 ## [1.3.0]
 

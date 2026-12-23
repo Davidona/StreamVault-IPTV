@@ -26,7 +26,7 @@
     <string name="recording_reason_interrupted">Снимање је прекинуто. Сачуван је само део пре прекида.</string>
     <string name="recording_reason_stopped_before_data">Заустављено пре него што је било шта примљено.</string>
     <string name="recording_failure_unknown">Снимање је заустављено због неочекиване грешке.</string>
-    <string name="recording_failure_background_start">Android je blokirao pokretanje ovog snimanja u pozadini. Dozvolite tačne alarme za StreamVault u podešavanjima sistema.</string>
+    <string name="recording_failure_background_start">Android је блокирао покретање овог снимања у позадини. Дозволите тачне аларме за StreamVault у подешавањима система.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Снимања у току: %1$d</string>
     <string name="recording_service_starting">Покреће се услуга снимања</string>

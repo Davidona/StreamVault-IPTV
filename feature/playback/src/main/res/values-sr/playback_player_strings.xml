@@ -284,9 +284,9 @@
     <string name="player_quality_mode_auto">Аутоматски (прилагодљиви) избор</string>
     <string name="player_quality_mode_fixed">Фиксна нумера</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast пријемник бира квалитет; ова ограничења се не примењују.</string>
-    <string name="player_video_quality_selection_blocked">Ovaj kvalitet video-snimka ne odgovara ograničenjima reprodukcije.</string>
-    <string name="player_diagnostics_quality_height_summary">Rezolucija: %1$d p</string>
-    <string name="player_diagnostics_quality_bitrate_summary">Brzina protoka: %1$s Mbps</string>
+    <string name="player_video_quality_selection_blocked">Овај квалитет видео-снимка не одговара ограничењима репродукције.</string>
+    <string name="player_diagnostics_quality_height_summary">Резолуција: %1$d p</string>
+    <string name="player_diagnostics_quality_bitrate_summary">Брзина протока: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Одредиште снимања није могло да прати репродукцију уживо.</string>
     <string name="player_recording_failure_separate_audio">Овај канал шаље звук одвојено од слике, па се не може снимити.</string>
     <string name="player_schedule_by_time">Закажи по времену</string>
@@ -414,7 +414,7 @@
     <string name="player_episode_label">Епизода %1$d</string>
     <string name="player_vod_ends_at">Завршава се у %1$s</string>
     <string name="player_recording_scheduled_inexact_notice">%1$s је заказан, али почеће само ако је апликација тада отворена. Дозволите аларме и подсетнике да бисте то променили.</string>
-    <string name="player_allow_exact_alarms_action">Dozvoli tačno vreme</string>
+    <string name="player_allow_exact_alarms_action">Дозволи тачно време</string>
     <string name="player_single_stream_invalid_headers">Заглавља захтева за овај стрим нису важећа.</string>
     <string name="player_quality_value_height">%1$d p</string>
     <string name="player_quality_value_bitrate">%1$s Mbps</string>

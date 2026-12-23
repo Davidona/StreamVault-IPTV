@@ -967,7 +967,7 @@
     <string name="settings_sports_provider_invalid_input">Проверите URL и обавезне податке.</string>
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
-    <string name="settings_sports_provider_plan_tier">Nivo paketa: %1$s</string>
+    <string name="settings_sports_provider_plan_tier">Ниво пакета: %1$s</string>
     <plurals name="settings_sports_provider_usage_remaining">
         <item quantity="one">Преостали захтеви: %1$d</item>
         <item quantity="few">Преостали захтеви: %1$d</item>
@@ -986,7 +986,7 @@
     <string name="settings_sports_provider_adapter_unavailable">Адаптер овог добављача није доступан.</string>
     <string name="settings_sports_provider_remove_title">Уклонити спортског добављача?</string>
     <string name="settings_sports_provider_remove_message">Уклонити %1$s и сачуване податке за пријаву?</string>
-    <string name="settings_sports_score_source">Izvor rezultata uživo</string>
+    <string name="settings_sports_score_source">Извор резултата уживо</string>
     <string name="settings_sports_score_source_off">Искључено</string>
     <string name="settings_sports_standings_source">Извор поретка</string>
     <string name="settings_sports_metadata_source">Извор података о тимовима и лигама</string>
