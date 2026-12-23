@@ -1276,9 +1276,11 @@ class EpgViewModel @Inject constructor(
                 guideAnchorTime.value = clock.nowMs()
             }
         }
-        favoritesOnly?.let { requested ->
+        // A route without the filter carries false, so only true is a choice. It is applied once: the screen asks
+        // again when it comes back, which must not undo a later toggle.
+        if (favoritesOnly == true && !navigationFavoritesApplied) {
             navigationFavoritesApplied = true
-            showFavoritesOnly.value = requested
+            showFavoritesOnly.value = true
         }
     }
 

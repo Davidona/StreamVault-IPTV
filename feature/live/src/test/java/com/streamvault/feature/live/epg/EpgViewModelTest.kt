@@ -1573,7 +1573,7 @@ class EpgViewModelTest {
 
         val viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
-        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = requestedAnchor, favoritesOnly = false)
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = requestedAnchor, favoritesOnly = null)
         gate.complete(Unit) // the saved preferences now finish restoring
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -1583,7 +1583,23 @@ class EpgViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.selectedCategoryId).isEqualTo(10L)
         assertThat(state.guideAnchorTime).isEqualTo(requestedAnchor)
-        assertThat(state.showFavoritesOnly).isFalse()
+        assertThat(state.showFavoritesOnly).isTrue()
+    }
+
+    @Test
+    fun `a route without the favourites filter keeps the saved one and a later toggle`() = runTest(testDispatcher) {
+        val provider = Provider(id = 75L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        configureSavedGuidePreferences(provider, System.currentTimeMillis() - 30 * 60 * 1000L, gate = null)
+
+        val viewModel = createViewModel()
+        viewModel.applyNavigationContext(categoryId = null, anchorTime = null, favoritesOnly = false)
+        waitForUiState { viewModel.uiState.value.showFavoritesOnly }
+
+        viewModel.toggleFavoritesOnly()
+        viewModel.applyNavigationContext(categoryId = null, anchorTime = null, favoritesOnly = false)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        waitForUiState { !viewModel.uiState.value.showFavoritesOnly }
     }
 
     @Test

@@ -202,6 +202,7 @@ All notable product changes are recorded in this document.
 - Searching the guide by channel name no longer shows "No schedule" for channels whose guide comes from an external XMLTV source.
 - Changing a channel's guide match no longer sends the guide back to the first rows.
 - When the guide updates, the highlight now stays on the programme you selected instead of moving to another one.
+- The guide now remembers the "Favorites only" filter when you leave and open it again.
 
 ## [1.3.0]
 
