@@ -149,11 +149,11 @@ class GetContinueWatching @Inject constructor(
 }
 
 /**
- * True when a movie or episode row is marked watched or is past the completion threshold, so the shelf drops it.
- * Series and live rows never count as finished. Shared with [RemoveContinueWatchingItem] so both agree on what is
- * still on the shelf.
+ * True when a movie or episode row is marked watched or is past the completion threshold. A watched mark counts
+ * without any position: a title imported from Trakt may have no known duration. Series and live rows never count
+ * as finished. Decides Continue watching, resume and the watched filters.
  */
-internal fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
+fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
     ContentType.MOVIE,
     ContentType.SERIES_EPISODE -> watchedStatus != PlaybackWatchedStatus.IN_PROGRESS ||
         isPlaybackComplete(resumePositionMs, totalDurationMs)

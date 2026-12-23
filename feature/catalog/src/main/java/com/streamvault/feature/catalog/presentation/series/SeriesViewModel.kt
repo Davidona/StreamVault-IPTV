@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
@@ -1917,9 +1918,7 @@ class SeriesViewModel @Inject constructor(
         val historyKeys = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
         val completedSeriesIds = history
             .filter { ph ->
-                ph.contentType == ContentType.SERIES_EPISODE &&
-                    ph.totalDurationMs > 0 &&
-                    ph.resumePositionMs >= (ph.totalDurationMs * 0.95f).toLong()
+                ph.contentType == ContentType.SERIES_EPISODE && ph.isPlaybackFinished()
             }
             .mapNotNullTo(mutableSetOf()) { it.seriesId }
         val lastWatchedAtById = history

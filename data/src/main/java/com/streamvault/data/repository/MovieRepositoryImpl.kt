@@ -17,6 +17,7 @@ import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.catalogSortKey
 import com.streamvault.data.local.entity.MovieBrowseEntity
 import com.streamvault.data.local.entity.MovieCategoryHydrationEntity
+import com.streamvault.data.local.entity.PlaybackHistoryLiteEntity
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.preferences.PreferencesRepository
@@ -55,6 +56,7 @@ import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PagedResult
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.contentPolicy
@@ -1075,10 +1077,11 @@ class MovieRepositoryImpl @Inject constructor(
                 .map { it.contentId }
                 .toSet()
             val history = playbackHistoryDao.getByProvider(query.providerId).first()
+            val watchedIds = watchedMovieIds(history)
             val inProgressIds = history
                 .asSequence()
-                .filter { it.contentType == ContentType.MOVIE }
-                .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
+                .filter { it.contentType == ContentType.MOVIE && it.contentId !in watchedIds }
+                .filter { it.resumePositionMs > 0L }
                 .map { it.contentId }
                 .toSet()
             val lastWatchedAtById = history
@@ -1090,6 +1093,7 @@ class MovieRepositoryImpl @Inject constructor(
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
+                watchedIds = watchedIds,
                 lastWatchedAtById = lastWatchedAtById
             ).let { results -> buildPresentedMovies(results, presentationSettings) }
             val items = filteredResults.drop(query.offset).take(query.limit)
@@ -1308,10 +1312,11 @@ class MovieRepositoryImpl @Inject constructor(
     ): CursorWindowResult<Movie> {
         val movies = movieBrowseSource(query).first().filterNot { it.categoryId in hiddenCategories }
         val history = playbackHistoryDao.getByProvider(query.providerId).first()
+        val watchedIds = watchedMovieIds(history)
         val inProgressIds = history
             .asSequence()
-            .filter { it.contentType == ContentType.MOVIE }
-            .filter { it.resumePositionMs > 0L && (it.totalDurationMs <= 0L || !moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)) }
+            .filter { it.contentType == ContentType.MOVIE && it.contentId !in watchedIds }
+            .filter { it.resumePositionMs > 0L }
             .map { it.contentId }
             .toSet()
         val lastWatchedAtById = history
@@ -1324,6 +1329,7 @@ class MovieRepositoryImpl @Inject constructor(
                 query = query,
                 favoriteIds = favoriteIds,
                 inProgressIds = inProgressIds,
+                watchedIds = watchedIds,
                 lastWatchedAtById = lastWatchedAtById
             ),
             settings
@@ -1522,13 +1528,14 @@ class MovieRepositoryImpl @Inject constructor(
         query: LibraryBrowseQuery,
         favoriteIds: Set<Long>,
         inProgressIds: Set<Long>,
+        watchedIds: Set<Long>,
         lastWatchedAtById: Map<Long, Long>
     ): List<Movie> {
         val withFavoriteState = movies.map { movie ->
             movie.copy(isFavorite = movie.id in favoriteIds)
         }
         val filtered = withFavoriteState.filter { movie ->
-            movieMatchesFilter(movie, query.filterBy.type, inProgressIds) && movieMatchesSearch(movie, query.searchQuery)
+            movieMatchesFilter(movie, query.filterBy.type, inProgressIds, watchedIds) && movieMatchesSearch(movie, query.searchQuery)
         }
 
         val sorted = when (query.sortBy) {
@@ -1555,11 +1562,11 @@ class MovieRepositoryImpl @Inject constructor(
         query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
-    private fun movieMatchesFilter(movie: Movie, filterType: LibraryFilterType, inProgressIds: Set<Long>): Boolean = when (filterType) {
+    private fun movieMatchesFilter(movie: Movie, filterType: LibraryFilterType, inProgressIds: Set<Long>, watchedIds: Set<Long>): Boolean = when (filterType) {
         LibraryFilterType.ALL -> true
         LibraryFilterType.FAVORITES -> movie.isFavorite
-        LibraryFilterType.IN_PROGRESS -> movie.id in inProgressIds || movieIsInProgress(movie)
-        LibraryFilterType.UNWATCHED -> movie.id !in inProgressIds && movie.watchProgress <= 0L
+        LibraryFilterType.IN_PROGRESS -> movie.id !in watchedIds && (movie.id in inProgressIds || movieIsInProgress(movie))
+        LibraryFilterType.UNWATCHED -> movie.id !in watchedIds && movie.id !in inProgressIds && movie.watchProgress <= 0L
         LibraryFilterType.TOP_RATED -> movie.rating > 0f
         LibraryFilterType.RECENTLY_UPDATED -> movieAddedScore(movie) > 0L
     }
@@ -2016,6 +2023,16 @@ class MovieRepositoryImpl @Inject constructor(
         if (lastStatus != "EMPTY_RETRY") return false
         return !ContentCachePolicy.shouldRefresh(lastHydratedAt, XTREAM_EMPTY_CATEGORY_RETRY_COOLDOWN_MILLIS, now)
     }
+
+    private fun watchedMovieIds(history: List<PlaybackHistoryLiteEntity>): Set<Long> = history
+        .asSequence()
+        .filter { it.contentType == ContentType.MOVIE }
+        .filter {
+            it.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS.name ||
+                moviePlaybackComplete(it.resumePositionMs, it.totalDurationMs)
+        }
+        .map { it.contentId }
+        .toSet()
 
     private fun movieIsInProgress(movie: Movie): Boolean {
         if (movie.watchProgress <= 0L) return false

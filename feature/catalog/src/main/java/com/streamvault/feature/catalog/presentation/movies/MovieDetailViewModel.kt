@@ -37,6 +37,7 @@ import com.streamvault.domain.trakt.TraktWatchlistActionResult
 import com.streamvault.domain.trakt.TraktWatchlistFailure
 import com.streamvault.domain.trakt.TraktWatchlistIdentity
 import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
@@ -522,6 +523,7 @@ internal fun movieResumePositionMs(movie: Movie, history: PlaybackHistory?, fall
     val durationMs = history?.totalDurationMs?.takeIf { it > 0L }
         ?: movie.durationSeconds.takeIf { it > 0 }?.times(1000L)
         ?: 0L
+    if (history?.isPlaybackFinished() == true) return 0L
     return positionMs.takeIf { it > 5000L && !isPlaybackComplete(progressMs = it, totalDurationMs = durationMs) } ?: 0L
 }
 

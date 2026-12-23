@@ -1062,6 +1062,7 @@ class SeriesRepositoryImpl @Inject constructor(
             val inProgressIds = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+                .filter { it.watchedStatus == PlaybackWatchedStatus.IN_PROGRESS.name }
                 .filter {
                     it.resumePositionMs > 0L && (
                         it.totalDurationMs <= 0L ||
@@ -1073,7 +1074,10 @@ class SeriesRepositoryImpl @Inject constructor(
             val completedSeriesIds = history
                 .asSequence()
                 .filter { it.contentType == ContentType.SERIES_EPISODE }
-                .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
+                .filter {
+                    it.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS.name ||
+                        it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong()
+                }
                 .mapNotNull { it.seriesId }
                 .toSet()
             val lastWatchedAtById = history
@@ -1306,6 +1310,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val inProgressIds = history
             .asSequence()
             .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+            .filter { it.watchedStatus == PlaybackWatchedStatus.IN_PROGRESS.name }
             .filter {
                 it.resumePositionMs > 0L && (
                     it.totalDurationMs <= 0L ||
@@ -1317,7 +1322,10 @@ class SeriesRepositoryImpl @Inject constructor(
         val completedSeriesIds = history
             .asSequence()
             .filter { it.contentType == ContentType.SERIES_EPISODE }
-            .filter { it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
+            .filter {
+                it.watchedStatus != PlaybackWatchedStatus.IN_PROGRESS.name ||
+                    it.totalDurationMs > 0L && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong()
+            }
             .mapNotNull { it.seriesId }
             .toSet()
         val lastWatchedAtById = history

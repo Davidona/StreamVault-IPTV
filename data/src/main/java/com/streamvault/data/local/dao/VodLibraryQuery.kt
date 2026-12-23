@@ -5,6 +5,9 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 
+/** History statuses that mean watched, whatever the stored position and duration say. */
+private const val WATCHED_STATUSES = "('COMPLETED_AUTO', 'COMPLETED_MANUAL')"
+
 /**
  * Filtered and sorted Movies/Series browse over a whole category or library, for every filter and sort
  * pair that has no cursor query. Filtering, sorting and paging all happen in SQL, so a large library is
@@ -50,10 +53,12 @@ object MovieLibraryQuery {
         LibraryFilterType.IN_PROGRESS ->
             " AND EXISTS (SELECT 1 FROM playback_history h WHERE h.provider_id = movies.provider_id " +
                 "AND h.content_type = 'MOVIE' AND h.content_id = movies.id AND h.resume_position_ms > 0 " +
+                "AND h.watched_status NOT IN $WATCHED_STATUSES " +
                 "AND (h.total_duration_ms <= 0 OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER)))"
         LibraryFilterType.UNWATCHED ->
             " AND NOT EXISTS (SELECT 1 FROM playback_history h WHERE h.provider_id = movies.provider_id " +
-                "AND h.content_type = 'MOVIE' AND h.content_id = movies.id AND h.resume_position_ms > 0)"
+                "AND h.content_type = 'MOVIE' AND h.content_id = movies.id " +
+                "AND (h.resume_position_ms > 0 OR h.watched_status IN $WATCHED_STATUSES))"
         LibraryFilterType.TOP_RATED -> " AND rating > 0"
         LibraryFilterType.RECENTLY_UPDATED -> " AND added_at > 0"
     }
@@ -126,7 +131,8 @@ object SeriesLibraryQuery {
         LibraryFilterType.IN_PROGRESS ->
             " AND id IN (SELECT watched_series_id FROM " + watchedRows(
                 selection.providerId,
-                " AND h.resume_position_ms > 0 AND (h.total_duration_ms <= 0 " +
+                " AND h.resume_position_ms > 0 AND h.watched_status NOT IN $WATCHED_STATUSES " +
+                    "AND (h.total_duration_ms <= 0 " +
                     "OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER))"
             ) + ")"
         // Unwatched while any known episode is unfinished, or no episode is known yet.
@@ -136,8 +142,9 @@ object SeriesLibraryQuery {
                 "OR EXISTS (SELECT 1 FROM episodes e WHERE e.series_id = series.id " +
                 "AND e.provider_id = series.provider_id AND NOT EXISTS (SELECT 1 FROM playback_history h " +
                 "WHERE h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' " +
-                "AND h.provider_id = series.provider_id AND h.total_duration_ms > 0 " +
-                "AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER))))"
+                "AND h.provider_id = series.provider_id AND (h.watched_status IN $WATCHED_STATUSES " +
+                "OR (h.total_duration_ms > 0 " +
+                "AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER))))))"
         LibraryFilterType.TOP_RATED -> " AND rating > 0"
         LibraryFilterType.RECENTLY_UPDATED -> " AND last_modified > 0"
     }

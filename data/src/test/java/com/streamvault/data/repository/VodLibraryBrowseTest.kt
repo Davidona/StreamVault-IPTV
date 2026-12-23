@@ -112,6 +112,18 @@ class VodLibraryBrowseTest {
     }
 
     @Test
+    fun `a watched mark without any position counts as watched`() = runBlocking {
+        insertMovies(count = 3)
+        // Imported from Trakt for a title whose duration is unknown.
+        watch(1L, ContentType.MOVIE, resumeMs = 0L, status = "COMPLETED_AUTO")
+        watch(2L, ContentType.MOVIE, resumeMs = 1_000L, status = "COMPLETED_AUTO")
+
+        assertThat(browseMovies(LibraryFilterType.UNWATCHED, LibrarySortBy.RATING, limit = 10).items.map { it.id })
+            .containsExactly(3L)
+        assertThat(browseMovies(LibraryFilterType.IN_PROGRESS, LibrarySortBy.RATING, limit = 10).items).isEmpty()
+    }
+
+    @Test
     fun `filtered sorts are ordered over the whole category`() = runBlocking {
         insertMovies()
         // The oldest additions: outside the newest 200.
@@ -268,7 +280,8 @@ class VodLibraryBrowseTest {
         type: ContentType,
         resumeMs: Long,
         totalMs: Long = 0L,
-        seriesId: Long? = null
+        seriesId: Long? = null,
+        status: String = "IN_PROGRESS"
     ) {
         database.playbackHistoryDao().insertOrUpdate(
             PlaybackHistoryEntity(
@@ -278,7 +291,8 @@ class VodLibraryBrowseTest {
                 resumePositionMs = resumeMs,
                 totalDurationMs = totalMs,
                 lastWatchedAt = contentId,
-                seriesId = seriesId
+                seriesId = seriesId,
+                watchedStatus = status
             )
         )
     }

@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
@@ -154,6 +155,7 @@ class MoviesViewModel @Inject constructor(
         const val MIN_SEARCH_QUERY_LENGTH = 2
         const val FAVORITE_ID_FETCH_BUFFER = 80
         const val INITIAL_PREVIEW_BATCH_SIZE = 6
+        const val WATCHED_HISTORY_LIMIT = 5_000
     }
 
     private val _uiState = MutableStateFlow(MoviesUiState())
@@ -1884,7 +1886,13 @@ class MoviesViewModel @Inject constructor(
     private fun Movie.rawMovieIdsForActions(): List<Long> =
         variants.map { it.rawMovieId }.ifEmpty { listOf(selectedRawMovieId()) }
 
-    private fun applyLocalBrowseToMovies(
+    private suspend fun watchedMovieIds(items: List<Movie>): Set<Long> =
+        items.map { it.providerId }.distinct().flatMap { providerId ->
+            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = WATCHED_HISTORY_LIMIT).first()
+        }.filter { it.contentType == ContentType.MOVIE && it.isPlaybackFinished() }
+            .mapTo(mutableSetOf()) { it.contentId }
+
+    private suspend fun applyLocalBrowseToMovies(
         items: List<Movie>,
         filterType: LibraryFilterType,
         sortBy: LibrarySortBy,
@@ -1900,16 +1908,22 @@ class MoviesViewModel @Inject constructor(
                     (movie.genre?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true)
             }
         }
+        // A watched title may carry no position at all (imported from Trakt, duration unknown).
+        val watchedIds = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
+            watchedMovieIds(searched)
+        } else {
+            emptySet()
+        }
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter { it.isFavorite }
             LibraryFilterType.IN_PROGRESS -> searched.filter { movie ->
-                movie.watchProgress > 0L && !isPlaybackComplete(
+                movie.id !in watchedIds && movie.watchProgress > 0L && !isPlaybackComplete(
                     movie.watchProgress,
                     movie.durationSeconds.takeIf { it > 0 }?.times(1000L) ?: 0L
                 )
             }
-            LibraryFilterType.UNWATCHED -> searched.filter { it.watchProgress <= 0L }
+            LibraryFilterType.UNWATCHED -> searched.filter { it.id !in watchedIds && it.watchProgress <= 0L }
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { movieAddedScore(it) > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }

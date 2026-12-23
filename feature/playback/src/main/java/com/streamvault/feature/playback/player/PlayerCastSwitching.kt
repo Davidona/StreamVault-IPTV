@@ -4,6 +4,7 @@ import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.stremio.stremioPlaybackContentKey
+import com.streamvault.domain.usecase.isPlaybackFinished
 
 /** Where the transport controls count from: the receiver while casting, otherwise the phone. */
 internal val PlayerViewModel.transportPositionMs: Long
@@ -62,7 +63,7 @@ internal suspend fun PlayerViewModel.castInsteadOfPlaying(
         // The same item again: the receiver's position is newer than anything stored.
         val resumeMs = remote?.takeIf { isCurrentCastItem(it.item) }?.positionMs
             ?: stremioHistory?.takeUnless { it.watched }?.resumePositionMs
-            ?: history?.resumePositionMs
+            ?: history?.takeUnless { it.isPlaybackFinished() }?.resumePositionMs
         startPositionMs = castSwitchStartPositionMs(playbackResumeAction(startMode, resumeMs, savedDurationMs))
         durationMs = savedDurationMs ?: catalogDurationMs()
     }

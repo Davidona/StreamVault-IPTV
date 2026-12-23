@@ -19,6 +19,7 @@ import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryKind
 import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -842,7 +843,7 @@ class VodViewModel @Inject constructor(
         val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
         val historyIds = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
         val completedIds = history
-            .filter { it.totalDurationMs > 0 && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
+            .filter { it.isPlaybackFinished() }
             .mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
         val lastWatchedAtById = history
             .groupBy { it.seriesId ?: it.contentId }

@@ -12,6 +12,7 @@ import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.cast.CastPlaybackReportMode
 import com.streamvault.domain.playback.isPlaybackComplete
@@ -2205,7 +2206,7 @@ class PlayerViewModel @Inject constructor(
                         )
                     } else null
                     val resumePosition = stremioHistory?.takeUnless { it.watched }?.resumePositionMs
-                        ?: providerHistory?.resumePositionMs
+                        ?: providerHistory?.takeUnless { it.isPlaybackFinished() }?.resumePositionMs
                     val resumeDuration = stremioHistory?.totalDurationMs ?: providerHistory?.totalDurationMs
                     if (isActivePlaybackSession(requestVersion, playbackLogicalUrl)) {
                         when (val action = playbackResumeAction(startMode, resumePosition, resumeDuration)) {
