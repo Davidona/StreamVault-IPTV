@@ -188,11 +188,11 @@ class RoomVodGroupIndex @Inject constructor(
             if (type == ContentType.MOVIE) {
                 anchors = dao.getMovieGroupPage(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getMovieGroupMembers(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely, anchors)
+                    else dao.getMovieGroupMembers(providerId, categoryId, hideProtected, hidden, includeLikely, anchors)
             } else {
                 anchors = dao.getSeriesGroupPage(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getSeriesGroupMembers(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely, anchors)
+                    else dao.getSeriesGroupMembers(providerId, categoryId, hideProtected, hidden, includeLikely, anchors)
             }
         }
         val total = groupCount(type, request, hidden)
@@ -216,8 +216,8 @@ class RoomVodGroupIndex @Inject constructor(
         countCache[key]?.let { return it }
         val generation = countGeneration.get()
         val count = with(request) {
-            if (type == ContentType.MOVIE) dao.countMovieGroups(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely)
-            else dao.countSeriesGroups(providerId, categoryId, hideProtected, sortBy, hidden, includeLikely)
+            if (type == ContentType.MOVIE) dao.countMovieGroups(providerId, categoryId, hideProtected, hidden, includeLikely)
+            else dao.countSeriesGroups(providerId, categoryId, hideProtected, hidden, includeLikely)
         }
         if (countGeneration.get() == generation) countCache[key] = count
         return count

@@ -1386,7 +1386,6 @@ interface MovieDao : UserContentBindingQueries {
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
           AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
-          AND (:sortBy != 'RATING' OR rating > 0)
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(year, '') END DESC,
@@ -1806,14 +1805,14 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND rating > 0")
     fun getTopRatedCountByProvider(providerId: Long): Flow<Int>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
+    // The cursor pages below serve the rating sort, so unrated titles are included and come last.
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
     suspend fun getTopRatedCursorPage(providerId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
         SELECT * FROM movies
         WHERE provider_id = :providerId
-          AND rating > 0
           AND (
               rating < :lastRating
               OR (rating = :lastRating AND (name > :lastName OR (name = :lastName AND id > :lastId)))
@@ -1836,7 +1835,7 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND rating > 0")
     fun getTopRatedCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND rating > 0 ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
     suspend fun getTopRatedByCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
@@ -1844,7 +1843,6 @@ interface MovieDao : UserContentBindingQueries {
         SELECT * FROM movies
         WHERE provider_id = :providerId
           AND category_id = :categoryId
-          AND rating > 0
           AND (
               rating < :lastRating
               OR (rating = :lastRating AND (name > :lastName OR (name = :lastName AND id > :lastId)))
@@ -2446,7 +2444,6 @@ interface SeriesDao : UserContentBindingQueries {
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
           AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
-          AND (:sortBy != 'RATING' OR rating > 0)
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN last_modified END DESC,

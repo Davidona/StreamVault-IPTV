@@ -180,13 +180,13 @@ class CombinedVodGroupIndex @Inject constructor(
             if (type == ContentType.MOVIE) {
                 anchors = dao.getMovieGroupPage(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getMovieGroupMembers(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, anchors)
-                total = dao.countMovieGroups(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely)
+                    else dao.getMovieGroupMembers(profileId, providerIds, hideProtected, hidden, includeLikely, anchors)
+                total = dao.countMovieGroups(profileId, providerIds, hideProtected, hidden, includeLikely)
             } else {
                 anchors = dao.getSeriesGroupPage(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getSeriesGroupMembers(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, anchors)
-                total = dao.countSeriesGroups(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely)
+                    else dao.getSeriesGroupMembers(profileId, providerIds, hideProtected, hidden, includeLikely, anchors)
+                total = dao.countSeriesGroups(profileId, providerIds, hideProtected, hidden, includeLikely)
             }
         }
         if (dao.getState(request.profileId, type.name)?.builtAt != builtAt) return null

@@ -205,6 +205,7 @@ All notable product changes are recorded in this document.
 - The guide now remembers the "Favorites only" filter when you leave and open it again.
 - The series page no longer offers to resume an old half-watched episode after you have finished later ones.
 - An open series page no longer jumps back to a loading screen, losing your season and focus, when a sync finishes in the background.
+- Sorting by rating no longer hides movies and series that have no rating; they are listed after the rated ones.
 
 ## [1.3.0]
 

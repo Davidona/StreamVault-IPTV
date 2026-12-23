@@ -54,7 +54,6 @@ interface VodGroupIndexDao {
         WHERE m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
           AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
-          AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         GROUP BY 1
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN MAX(m.rating) END DESC,
@@ -85,7 +84,6 @@ interface VodGroupIndexDao {
         WHERE m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
           AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
-          AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         """
     )
@@ -93,7 +91,6 @@ interface VodGroupIndexDao {
         providerId: Long,
         categoryId: Long?,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryIds: List<Long>,
         includeLikely: Boolean
     ): Int
@@ -108,7 +105,6 @@ interface VodGroupIndexDao {
           AND m.provider_id = :providerId
           AND (:categoryId IS NULL OR m.category_id = :categoryId)
           AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
-          AND (:sortBy != 'RATING' OR m.rating > 0)
           AND (m.category_id IS NULL OR m.category_id NOT IN (:hiddenCategoryIds))
         ORDER BY g.content_id
         """
@@ -117,7 +113,6 @@ interface VodGroupIndexDao {
         providerId: Long,
         categoryId: Long?,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryIds: List<Long>,
         includeLikely: Boolean,
         anchorIds: List<Long>
@@ -132,7 +127,6 @@ interface VodGroupIndexDao {
         WHERE s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
           AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
-          AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         GROUP BY 1
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN MAX(s.rating) END DESC,
@@ -162,7 +156,6 @@ interface VodGroupIndexDao {
         WHERE s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
           AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
-          AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         """
     )
@@ -170,7 +163,6 @@ interface VodGroupIndexDao {
         providerId: Long,
         categoryId: Long?,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryIds: List<Long>,
         includeLikely: Boolean
     ): Int
@@ -185,7 +177,6 @@ interface VodGroupIndexDao {
           AND s.provider_id = :providerId
           AND (:categoryId IS NULL OR s.category_id = :categoryId)
           AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
-          AND (:sortBy != 'RATING' OR s.rating > 0)
           AND (s.category_id IS NULL OR s.category_id NOT IN (:hiddenCategoryIds))
         ORDER BY g.content_id
         """
@@ -194,7 +185,6 @@ interface VodGroupIndexDao {
         providerId: Long,
         categoryId: Long?,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryIds: List<Long>,
         includeLikely: Boolean,
         anchorIds: List<Long>

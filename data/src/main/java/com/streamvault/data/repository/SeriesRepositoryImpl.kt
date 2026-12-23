@@ -1369,8 +1369,7 @@ class SeriesRepositoryImpl @Inject constructor(
         val byId = getSeriesByIds(ids).first().associateBy { it.id }
         val ordered = ids.mapNotNull { id ->
             byId[id]?.takeIf {
-                (query.sortBy != LibrarySortBy.RATING || it.rating > 0) &&
-                    (!hideProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenCategories &&
+                (!hideProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenCategories &&
                     (query.categoryId == null || it.categoryId == query.categoryId)
             }?.let { if (id in favoriteIds) it.copy(isFavorite = true) else it }
         }
