@@ -12,7 +12,7 @@
     <string name="settings_privacy_description">Controlați istoricul vizionărilor și accesul la conținut.</string>
     <string name="settings_recording_description">Gestionați înregistrările, stocarea și setările implicite de înregistrare.</string>
     <string name="settings_backup_description">Păstrați o copie a configurației și restaurați-o pe toate dispozitivele.</string>
-    <string name="settings_guide_description">Gestionați informațiile despre program și sursele de ghidare.</string>
+    <string name="settings_guide_description">Gestionați informațiile despre programe și sursele ghidului TV.</string>
     <string name="settings_about_description">Actualizări ale aplicației, diagnostice și informații despre proiect.</string>
     <string name="settings_page_providers_description">Adăugați, editați, sincronizați și organizați-vă sursele de conținut.</string>
     <string name="settings_page_source_compatibility">Compatibilitate sursă</string>

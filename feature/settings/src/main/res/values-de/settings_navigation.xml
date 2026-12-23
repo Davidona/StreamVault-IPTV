@@ -12,7 +12,7 @@
     <string name="settings_privacy_description">Kontrollieren Sie den Anzeigeverlauf und den Zugriff auf Inhalte.</string>
     <string name="settings_recording_description">Verwalten Sie Aufnahmen, Speicher und Aufnahmestandards.</string>
     <string name="settings_backup_description">Behalten Sie eine Kopie Ihres Setups und stellen Sie es geräteübergreifend wieder her.</string>
-    <string name="settings_guide_description">Verwalten Sie Programminformationen und Leitfadenquellen.</string>
+    <string name="settings_guide_description">Programminformationen und Programmführer-Quellen verwalten.</string>
     <string name="settings_about_description">App-Updates, Diagnose und Projektinformationen.</string>
     <string name="settings_page_providers_description">Fügen Sie Ihre Inhaltsquellen hinzu, bearbeiten, synchronisieren und organisieren Sie sie.</string>
     <string name="settings_page_source_compatibility">Quellenkompatibilität</string>
@@ -31,7 +31,7 @@
     <string name="settings_page_timers_description">Sleep-Timer, Leerlauf-Timeout und den Bildschirm wach halten.</string>
     <string name="settings_page_compatibility">Erweiterte Kompatibilität</string>
     <string name="settings_page_compatibility_description">Decoder- und Anzeigeoptionen zur Fehlerbehebung bei der Wiedergabe.</string>
-    <string name="settings_page_live_layout">Senderliste und Anleitung</string>
+    <string name="settings_page_live_layout">Senderliste und Programmführer</string>
     <string name="settings_page_live_layout_description">Listenlayout, sichtbare Kategorien und Ihre Standard-Guide-Ansicht.</string>
     <string name="settings_page_live_channels">Kanalorganisation</string>
     <string name="settings_page_live_channels_description">Nummerierung, Gruppierung, bevorzugte Varianten und Sortierreihenfolge.</string>

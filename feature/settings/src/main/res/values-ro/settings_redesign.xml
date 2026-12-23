@@ -53,8 +53,8 @@
     <string name="settings_epg_assignments_title">Misiuni de furnizor</string>
     <string name="settings_epg_assignments_description">Alegeți ce surse de ghid folosește fiecare furnizor.</string>
     <string name="settings_epg_time_shift_title">Ghid de schimbare a timpului</string>
-    <string name="settings_epg_time_shift_description">Orele de ghidare corecte care sunt în mod constant devreme sau târziu.</string>
-    <string name="settings_epg_provider_controls">comenzi de ghidare %1$s</string>
+    <string name="settings_epg_time_shift_description">Corectați orele din ghid care sunt în mod constant prea devreme sau prea târziu.</string>
+    <string name="settings_epg_provider_controls">Comenzi ghid pentru %1$s</string>
     <string name="settings_epg_provider_controls_search">Politica surselor ghid</string>
     <string name="settings_epg_provider_controls_description">Alegeți datele ghidului și sursele siglei canalului.</string>
     <string name="settings_epg_policy_auto">Automat</string>

@@ -587,7 +587,7 @@
     <string name="settings_add_provider">Adăugați furnizorul</string>
     <string name="settings_single_stream">Flux unic</string>
     <string name="settings_provider_selector_hint">Selectați un furnizor pentru a-i vedea detaliile. Aceasta nu comută la el.</string>
-    <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele de ghidare și restul experienței TV.</string>
+    <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele ghidului TV și restul experienței TV.</string>
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d furnizor salvat</item>
         <item quantity="few">%d furnizori salvați</item>

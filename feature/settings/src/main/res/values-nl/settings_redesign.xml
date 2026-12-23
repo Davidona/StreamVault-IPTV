@@ -58,7 +58,7 @@
     <string name="settings_epg_provider_controls_description">Kies de bronnen voor gidsgegevens en kanaallogo\'s.</string>
     <string name="settings_epg_policy_auto">Automatisch</string>
     <string name="settings_epg_policy_external_only">Alleen externe gids</string>
-    <string name="settings_epg_policy_provider_only">Alleen handleiding voor aanbieder</string>
+    <string name="settings_epg_policy_provider_only">Alleen gids van aanbieder</string>
     <string name="settings_epg_policy_disabled">Gids uitgeschakeld</string>
     <string name="settings_epg_logo_supplier_preferred">Providerlogo\'s eerst</string>
     <string name="settings_epg_logo_epg_preferred">Begeleid logo\'s eerst</string>

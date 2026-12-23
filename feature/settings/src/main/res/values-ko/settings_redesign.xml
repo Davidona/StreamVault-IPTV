@@ -151,7 +151,7 @@
     </plurals>
     <string name="settings_recording_filter_all">모두</string>
     <string name="settings_recording_search_hint">녹음 검색</string>
-    <string name="settings_recording_play">플레이</string>
+    <string name="settings_recording_play">재생</string>
     <string name="settings_provider_delete_title">제공업체 삭제</string>
     <string name="settings_provider_delete_description">%1$s를 삭제하시겠습니까? 이렇게 하면 채널, 프로그램 및 동기화 데이터가 영구적으로 제거됩니다. 완료된 녹화는 유지되고 예약된 녹화는 삭제됩니다.</string>
     <string name="settings_restore_job_status">%1$s · %2$s 복원</string>

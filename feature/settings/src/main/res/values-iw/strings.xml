@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="dashboard_favorite_channels">ערוצים אהובים</string>
     <string name="dashboard_recent_channels">ערוצים אחרונים</string>
-    <string name="dashboard_live_shortcuts">קיצורי דרך חיים</string>
+    <string name="dashboard_live_shortcuts">קיצורי דרך לשידור חי</string>
     <string name="dashboard_continue_watching">המשך לצפות</string>
     <string name="dashboard_recent_movies">סרטים שנוספו לאחרונה</string>
     <string name="dashboard_recent_series">סדרה שעודכנה לאחרונה</string>
@@ -40,7 +40,7 @@
     <string name="settings_vod_view_mode_classic">קלאסי</string>
     <string name="settings_vod_view_mode_classic_desc">רשימת קטגוריות משמאל וגריד פוסטרים מוערם מימין.</string>
     <string name="settings_live_channel_numbering_mode">מספור ערוצי Live TV</string>
-    <string name="settings_live_channel_numbering_mode_subtitle">בחר אם ערוצים חיים ישתמשו במיקומם בקבוצה הנוכחית או ישמרו על המספרים המקוריים מהספק.</string>
+    <string name="settings_live_channel_numbering_mode_subtitle">בחר אם ערוצי השידור החי ישתמשו במיקומם בקבוצה הנוכחית או ישמרו על המספרים המקוריים מהספק.</string>
     <string name="settings_live_channel_numbering_group">לפי קבוצה</string>
     <string name="settings_live_channel_numbering_group_desc">התנהגות ברירת המחדל. מספור הערוצים מחדש לפי המיקום שלהם בתוך הקטגוריה הנוכחית או הקבוצה המותאמת אישית.</string>
     <string name="settings_live_channel_numbering_provider">מספר הספק</string>
@@ -54,7 +54,7 @@
     <string name="settings_live_channel_grouping_raw_variants">גרסאות גולמיות</string>
     <string name="settings_live_channel_grouping_raw_variants_desc">הצג כל שידור חי מיובא כערך ערוץ נפרד.</string>
     <string name="settings_grouped_channel_label_mode">סגנון תווית ערוץ מקובץ</string>
-    <string name="settings_grouped_channel_label_mode_subtitle">שלוט כיצד ערוצים חיים מקובצים מקבלים שם בממשקי הגלישה והשכבות.</string>
+    <string name="settings_grouped_channel_label_mode_subtitle">שלוט באופן שבו ערוצי שידור חי מקובצים מקבלים שם בממשקי הגלישה והשכבות.</string>
     <string name="settings_grouped_channel_label_canonical">קנוני</string>
     <string name="settings_grouped_channel_label_canonical_desc">השתמש בשם ערוץ נקי ללא תגיות גרסת ספק.</string>
     <string name="settings_grouped_channel_label_original">תווית ספק מקורית</string>

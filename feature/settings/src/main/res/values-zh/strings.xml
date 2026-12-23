@@ -529,7 +529,7 @@
     <string name="settings_capability_xtream_with_epg">Xtream 源具有 XMLTV 指南支持和点播指南后备功能。当提供者公开重播流时，可以进行追赶。</string>
     <string name="settings_capability_xtream_without_epg">具有按需指南回退功能的 Xtream 源。追赶取决于提供商重播支持。</string>
     <string name="settings_capability_m3u_with_epg">带 XMLTV 指南的 M3U 源。存档支持取决于提供商流模板。</string>
-    <string name="settings_capability_m3u_without_epg">M3U 源代码，无指南 URL。指南和档案覆盖范围可能有限。</string>
+    <string name="settings_capability_m3u_without_epg">M3U 源，无指南 URL。指南和存档覆盖范围可能有限。</string>
     <string name="settings_recording_stop_failed">停止失败：%1$s</string>
     <string name="settings_recording_stopped">录音停止</string>
     <string name="settings_recording_cancel_failed">取消失败：%1$s</string>

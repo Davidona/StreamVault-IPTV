@@ -30,7 +30,7 @@
     <string name="settings_playback">Phát lại</string>
     <string name="settings_browsing">Duyệt</string>
     <string name="settings_privacy">Quyền riêng tư</string>
-    <string name="settings_recording_title">ghi âm</string>
+    <string name="settings_recording_title">Ghi hình</string>
     <string name="settings_backup_restore">Sao lưu &amp; Khôi phục</string>
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_vod_view_mode">Bố cục VOD</string>
@@ -603,7 +603,7 @@
     <string name="settings_recording_padding_title">Đệm Ghi</string>
     <string name="settings_recording_wifi_only">Chỉ ghi trên Wi-Fi</string>
     <string name="settings_recording_status_scheduled">Đã lên lịch</string>
-    <string name="settings_recording_status_recording">ghi âm</string>
+    <string name="settings_recording_status_recording">Ghi hình</string>
     <string name="settings_recording_status_completed">Đã hoàn tất</string>
     <string name="settings_recording_status_failed">thất bại</string>
     <string name="settings_recording_status_cancelled">Đã hủy</string>

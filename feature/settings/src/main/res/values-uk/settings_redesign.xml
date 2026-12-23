@@ -52,11 +52,11 @@
     <string name="settings_epg_sources_description">Додайте джерела довідників XMLTV і призначте їх постачальникам. Зовнішні джерела підбирають канали за ідентифікатором або назвою.</string>
     <string name="settings_epg_sources_empty">Зовнішніх джерел довідників ще немає. Додайте джерело, щоб почати.</string>
     <string name="settings_epg_assignments_title">Призначення провайдера</string>
-    <string name="settings_epg_assignments_description">Виберіть, які джерела посібників використовує кожен постачальник.</string>
+    <string name="settings_epg_assignments_description">Виберіть, які джерела телепрограми використовує кожен постачальник.</string>
     <string name="settings_epg_time_shift_title">Керівництво по зсуву часу</string>
     <string name="settings_epg_time_shift_description">Правильний час гіда, який завжди є раннім або пізнім.</string>
     <string name="settings_epg_provider_controls">Керівництво %1$s</string>
-    <string name="settings_epg_provider_controls_search">Політика джерела посібника</string>
+    <string name="settings_epg_provider_controls_search">Правила вибору джерела телепрограми</string>
     <string name="settings_epg_provider_controls_description">Виберіть джерела довідкових даних і логотипу каналу.</string>
     <string name="settings_epg_policy_auto">Авто</string>
     <string name="settings_epg_policy_external_only">Тільки зовнішнє керівництво</string>

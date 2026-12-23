@@ -498,9 +498,9 @@
     <string name="settings_sync_option_movies">Синхронізація фільмів</string>
     <string name="settings_sync_option_series">Серіали</string>
     <string name="settings_sync_option_epg">Синхронізація EPG</string>
-    <string name="settings_capability_xtream_with_epg">Джерело Xtream із підтримкою посібника XMLTV і резервним посібником на вимогу. Наздоганяння доступне, коли провайдер надає відтворення потоків.</string>
-    <string name="settings_capability_xtream_without_epg">Джерело Xtream із резервним посібником на вимогу. Наздоганяння залежить від підтримки відтворення постачальником.</string>
-    <string name="settings_capability_m3u_with_epg">Джерело M3U з посібником XMLTV. Підтримка архіву залежить від шаблонів потоку провайдера.</string>
+    <string name="settings_capability_xtream_with_epg">Джерело Xtream із підтримкою телепрограми XMLTV і резервним завантаженням телепрограми на вимогу. Архів передач доступний, якщо постачальник надає потоки повтору.</string>
+    <string name="settings_capability_xtream_without_epg">Джерело Xtream із резервним завантаженням телепрограми на вимогу. Архів передач залежить від підтримки повтору постачальником.</string>
+    <string name="settings_capability_m3u_with_epg">Джерело M3U з телепрограмою XMLTV. Підтримка архіву залежить від шаблонів потоків постачальника.</string>
     <string name="settings_capability_m3u_without_epg">Джерело M3U без URL програми. Покриття програми та архіву може бути обмеженим.</string>
     <string name="settings_recording_stop_failed">Не вдалося зупинити: %1$s</string>
     <string name="settings_recording_stopped">Запис зупинено</string>

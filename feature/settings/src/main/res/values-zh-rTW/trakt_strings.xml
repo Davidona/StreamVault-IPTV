@@ -51,7 +51,7 @@
     <string name="trakt_reconnect_required">您的 Trakt 會話已過期。請重新連接。</string>
     <string name="trakt_rate_limited">特拉克特很忙。請稍後重試。</string>
     <string name="trakt_custom_lists_title">自訂 Trakt 列表</string>
-    <string name="trakt_custom_lists_description">管理您的清單、更改其順序以及刪除項目。電影和節目詳細資訊可以添加電影、節目、季節或劇集。</string>
+    <string name="trakt_custom_lists_description">管理您的清單、更改其順序以及刪除項目。電影和節目詳細資訊可以添加電影、節目、季或劇集。</string>
     <string name="trakt_custom_lists_refresh">重新整理清單</string>
     <string name="trakt_custom_lists_create">建立私人列表</string>
     <string name="trakt_custom_lists_name">名單名稱</string>

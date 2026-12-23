@@ -498,10 +498,10 @@
     <string name="settings_sync_option_movies">Синхронизировать фильмы</string>
     <string name="settings_sync_option_series">Сериалы</string>
     <string name="settings_sync_option_epg">Синхронизировать EPG</string>
-    <string name="settings_capability_xtream_with_epg">Исходный код Xtream с поддержкой руководства XMLTV и резервным руководством по требованию. Догоняющее соединение доступно, когда провайдер предоставляет потоки повторов.</string>
-    <string name="settings_capability_xtream_without_epg">Исходный код Xtream с резервным руководством по требованию. Догоняющее развитие зависит от поддержки воспроизведения со стороны провайдера.</string>
-    <string name="settings_capability_m3u_with_epg">Исходный код M3U с руководством по XMLTV. Поддержка архивов зависит от шаблонов потоков поставщика.</string>
-    <string name="settings_capability_m3u_without_epg">Источник M3U без URL-адреса руководства. Охват путеводителей и архивов может быть ограничен.</string>
+    <string name="settings_capability_xtream_with_epg">Источник Xtream с поддержкой телепрограммы XMLTV и резервной загрузкой телепрограммы по запросу. Архив передач доступен, если поставщик предоставляет потоки повтора.</string>
+    <string name="settings_capability_xtream_without_epg">Источник Xtream с резервной загрузкой телепрограммы по запросу. Архив передач зависит от поддержки повтора у поставщика.</string>
+    <string name="settings_capability_m3u_with_epg">Источник M3U с телепрограммой XMLTV. Поддержка архива зависит от шаблонов потоков поставщика.</string>
+    <string name="settings_capability_m3u_without_epg">Источник M3U без URL-адреса телепрограммы. Охват телепрограммы и архива может быть ограничен.</string>
     <string name="settings_recording_stop_failed">Остановить не удалось: %1$s</string>
     <string name="settings_recording_stopped">Запись остановлена</string>
     <string name="settings_recording_cancel_failed">Не удалось отменить: %1$s.</string>

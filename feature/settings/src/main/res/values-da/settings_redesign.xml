@@ -54,11 +54,11 @@
     <string name="settings_epg_time_shift_title">Guide tidsforskydning</string>
     <string name="settings_epg_time_shift_description">Korrekt guidetider, der konsekvent er tidlige eller sene.</string>
     <string name="settings_epg_provider_controls">%1$s guide kontroller</string>
-    <string name="settings_epg_provider_controls_search">Vejlednings kildepolitik</string>
+    <string name="settings_epg_provider_controls_search">Politik for programoversigtens kilder</string>
     <string name="settings_epg_provider_controls_description">Vælg guidedata og kanallogokilder.</string>
     <string name="settings_epg_policy_auto">Auto</string>
-    <string name="settings_epg_policy_external_only">Kun ekstern vejledning</string>
-    <string name="settings_epg_policy_provider_only">Kun udbydervejledning</string>
+    <string name="settings_epg_policy_external_only">Kun ekstern programoversigt</string>
+    <string name="settings_epg_policy_provider_only">Kun udbyderens programoversigt</string>
     <string name="settings_epg_policy_disabled">Guide deaktiveret</string>
     <string name="settings_epg_logo_supplier_preferred">Udbyderlogoer først</string>
     <string name="settings_epg_logo_epg_preferred">Guide logoer først</string>
