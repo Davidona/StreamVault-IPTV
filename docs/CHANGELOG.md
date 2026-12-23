@@ -417,6 +417,7 @@ All notable product changes are recorded in this document.
 - A movie or series with several versions now shows the same favorite heart on its page as in the list, and removing it there removes it everywhere.
 - When switching to another version of a movie fails, you now get a message and the app no longer preselects the broken version next time.
 - The Trailer button now shows a message if nothing on your device can open it, and no longer appears for broken trailer values.
+- If your start screen is Stremio add-ons, pressing Back no longer closes the app without warning.
 
 ## [1.3.0]
 
