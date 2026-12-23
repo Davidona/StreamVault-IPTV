@@ -33,8 +33,10 @@ import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlaybackState
+import com.streamvault.player.PlayerError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
@@ -418,6 +420,51 @@ class HomeViewModelTest {
         verify(pluginManager).prepare(any())
         assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("renewal failed")
         verify(livePreviewHandoffManager, never()).registerPreviewSession(any<Channel>(), any(), any(), any())
+    }
+
+    @Test
+    fun `a channel that cannot be resolved does not leave the previous one playing`() = runTest {
+        configurePreviewDependencies()
+        val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+        val first = Channel(id = 110L, name = "First", providerId = 7L)
+        val broken = Channel(id = 111L, name = "Broken", providerId = 7L)
+        whenever(channelRepository.getStreamInfo(eq(first), any())).thenReturn(Result.Success(streamInfo))
+        whenever(channelRepository.getStreamInfo(eq(broken), any())).thenReturn(Result.error("no stream"))
+        whenever(pluginManager.prepare(any())).thenReturn(Result.Success(streamInfo))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.previewChannel(first)
+        advanceUntilIdle()
+        clearInvocations(livePreviewHandoffManager, playerEngine)
+
+        viewModel.previewChannel(broken)
+        advanceUntilIdle()
+
+        verify(playerEngine).stop()
+        verify(livePreviewHandoffManager).clear(same(playerEngine))
+        verify(playerEngine, never()).play()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("no stream")
+    }
+
+    @Test
+    fun `the error of the previous channel does not stay on the next preview`() = runTest {
+        configurePreviewDependencies()
+        val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+        val errors = MutableSharedFlow<PlayerError?>(replay = 1)
+        errors.emit(PlayerError.SourceError("Stream not found (HTTP 404)."))
+        whenever(playerEngine.error).thenReturn(errors)
+        whenever(channelRepository.getStreamInfo(any(), any())).thenReturn(Result.Success(streamInfo))
+        whenever(pluginManager.prepare(any())).thenReturn(Result.Success(streamInfo))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.previewChannel(Channel(id = 112L, name = "Works", providerId = 7L))
+        advanceUntilIdle()
+
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNull()
+        errors.emit(PlayerError.SourceError("its own error"))
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("its own error")
     }
 
     @Test

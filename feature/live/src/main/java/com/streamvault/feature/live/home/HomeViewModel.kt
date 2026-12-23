@@ -1208,6 +1208,9 @@ class HomeViewModel @Inject constructor(
         val engine = previewPlayerEngine ?: playerEngineProvider.get().also { previewPlayerEngine = it }
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        // The previous channel stops now: if this one cannot be resolved, it must not keep playing under its name.
+        livePreviewHandoffManager.clear(engine)
+        engine.stop()
 
         _previewUiState.update {
             it.copy(
@@ -1243,9 +1246,12 @@ class HomeViewModel @Inject constructor(
             }
         }
 
+        // The engine replays its last error to a new listener; until this channel is prepared, that
+        // error belongs to the previous one.
+        var engineErrorsAreOwn = false
         previewErrorJob = viewModelScope.launch {
-            engine.error.collectLatest { error ->
-                if (!isActivePreviewSession(previewVersion, channel.id)) return@collectLatest
+            engine.error.collect { error ->
+                if (!engineErrorsAreOwn || !isActivePreviewSession(previewVersion, channel.id)) return@collect
                 if (error != null) {
                     _previewUiState.update {
                         it.copy(
@@ -1276,7 +1282,6 @@ class HomeViewModel @Inject constructor(
                         Result.Loading -> result.data
                     }
                     if (!isActivePreviewSession(previewVersion, channel.id)) return@launch
-                    engine.stop()
                     engine.setDecoderModes(
                         audioMode = preferencesRepository.playerAudioDecoderMode.first(),
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
@@ -1287,6 +1292,7 @@ class HomeViewModel @Inject constructor(
                     engine.setFastRetryOnTransientFailures(
                         preferencesRepository.playerFastRetryOnTransientFailures.first()
                     )
+                    engineErrorsAreOwn = true
                     engine.prepare(preparedStreamInfo)
                     engine.setVolume(1f)
                     engine.play()
