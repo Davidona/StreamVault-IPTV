@@ -7,6 +7,7 @@ import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ChannelPreferenceEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.provider.toProviderSnapshot
@@ -14,6 +15,7 @@ import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupData
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupProviderReference
+import com.streamvault.domain.manager.PortableChannelPreferenceReference
 import com.streamvault.domain.manager.PortableChannelReference
 import com.streamvault.domain.manager.PortableProviderPreferencesBackup
 import com.streamvault.domain.manager.RecordingManager
@@ -57,7 +59,7 @@ class BackupKeepExistingRestoreTest {
         val recordings: RecordingManager = mock()
         whenever(recordings.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(recordings.observeStorageState()).thenReturn(flowOf(RecordingStorageState()))
-        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES,
+        val provider = LegacyProvider(id = 18, name = "Source", type = ProviderType.XTREAM_CODES))
             serverUrl = "https://example.com", username = "user", password = "secret")
         val snapshots: ProviderSnapshotRepository = mock()
         whenever(snapshots.getSnapshot(18)).thenReturn(provider.toProviderSnapshot())
@@ -108,6 +110,51 @@ class BackupKeepExistingRestoreTest {
         assertThat(preferences.getMultiViewPreset(0).first()).containsExactly(900L)
         Unit
     }
+
+    @Test
+    fun `keep existing adds channel choices and leaves those of this device`() = runBlocking {
+        seedChannelChoices()
+
+        import(channelChoiceFile(), BackupConflictStrategy.KEEP_EXISTING)
+
+        assertThat(channelChoices()).containsExactly(900L to "4:3", 910L to "16:9", 920L to "16:9")
+        Unit
+    }
+
+    @Test
+    fun `replace swaps the channel choices of the providers in the file only`() = runBlocking {
+        seedChannelChoices()
+
+        import(channelChoiceFile(), BackupConflictStrategy.REPLACE_EXISTING)
+
+        assertThat(channelChoices()).containsExactly(900L to "zoom", 920L to "16:9")
+        Unit
+    }
+
+    /** Channels 900 and 910 belong to the file's provider, 920 to another one. */
+    private suspend fun seedChannelChoices() {
+        database.providerDao().insert(ProviderEntity(id = 19, name = "Other", type = ProviderType.XTREAM_CODES))
+        database.channelDao().insert(ChannelEntity(id = 920, streamId = 44, providerId = 19, name = "Channel 44"))
+        listOf(Triple(18L, 910L, "16:9"), Triple(19L, 920L, "16:9"), Triple(18L, 900L, "4:3")).forEach { (provider, channel, ratio) ->
+            database.channelPreferenceDao().upsert(
+                ChannelPreferenceEntity(providerId = provider, channelId = channel, aspectRatio = ratio))
+        }
+    }
+
+    private suspend fun channelChoices() =
+        database.channelPreferenceDao().getAllSync().map { it.channelId to it.aspectRatio }
+
+    private fun channelChoiceFile() = BackupData(
+        version = 13,
+        portableProviderPreferences = PortableProviderPreferencesBackup(
+            providers = listOf(reference),
+            channelPreferences = listOf(
+                PortableChannelPreferenceReference(
+                    PortableChannelReference(reference, 42, "Channel 42", "https://example.com/42"), aspectRatio = "zoom")
+            ),
+            channelPreferencesSpecified = true
+        )
+    )
 
     private fun olderFile(): BackupData {
         val channel = PortableChannelReference(reference, 42, "Channel 42", "https://example.com/42")

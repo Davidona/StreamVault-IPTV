@@ -5648,11 +5648,18 @@ class BackupManagerImpl @Inject constructor(
                         )
                     }
                 }
-                val preferenceReferenceCount = portable.channelPreferences.size
-                val unresolvedPreferenceCount = unresolved.count { it.startsWith("Channel playback preference") }
-                if (unresolvedPreferenceCount == 0 && resolvedPreferences.size == preferenceReferenceCount) {
-                    preferenceDao.deleteAll()
-                    resolvedPreferences.forEach { preference -> preferenceDao.upsert(preference) }
+                if (keepExisting) {
+                    resolvedPreferences.forEach { preference ->
+                        if (preferenceDao.getByChannelId(preference.channelId) == null) preferenceDao.upsert(preference)
+                    }
+                } else {
+                    val preferenceReferenceCount = portable.channelPreferences.size
+                    val unresolvedPreferenceCount = unresolved.count { it.startsWith("Channel playback preference") }
+                    if (unresolvedPreferenceCount == 0 && resolvedPreferences.size == preferenceReferenceCount) {
+                        // Only the providers the file is about; the others keep their choices.
+                        resolvedProviders.values.forEach { preferenceDao.deleteByProvider(it.id) }
+                        resolvedPreferences.forEach { preference -> preferenceDao.upsert(preference) }
+                    }
                 }
             }
         }
