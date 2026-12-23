@@ -368,7 +368,29 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `the player order is the list order when only some channels have numbers`() = runTest {
+        fun row(id: Long, name: String, number: Int) = ChannelBrowseEntity(
+            id = id, streamId = 100L + id, name = name, categoryId = 10L, streamUrl = "https://stream/$id",
+            number = number, sortOrder = id.toInt(), providerId = 7L
+        )
+        // As the query returns them: unnumbered first, in playlist order.
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(
+            flowOf(listOf(row(1L, "Charlie", 0), row(2L, "Alpha", 0), row(3L, "Bravo", 5)))
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.PROVIDER))
+        val repository = createRepository()
+
+        val listed = repository.getChannelsByCategory(7L, 10L).first().map { it.name }
+
+        assertThat(listed).containsExactly("Charlie", "Alpha", "Bravo").inOrder()
+        assertThat(repository.getChannelsByNumber(7L, 10L).first().map { it.name })
+            .containsExactlyElementsIn(listed).inOrder()
+    }
+
+    @Test
     fun `unlocked presentation retains original category protection on variants`() = runTest {
+
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(flowOf(listOf(
             ChannelBrowseEntity(id = 1L, streamId = 101L, name = "News", categoryId = 10L,
                 streamUrl = "https://stream", providerId = 7L, isAdult = true, isUserProtected = true)

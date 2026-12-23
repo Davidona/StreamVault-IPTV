@@ -172,13 +172,6 @@ class ChannelRepositoryImpl @Inject constructor(
         }
     }
 
-    private val channelNumberComparator = compareBy<Channel>(
-        { it.number <= 0 },
-        { it.number.takeIf { number -> number > 0 } ?: Int.MAX_VALUE },
-        { it.sortOrder },
-        { it.name.lowercase() }
-    )
-
     override fun getChannels(providerId: Long): Flow<List<Channel>> =
         observeChannels(channelDao.getByProvider(providerId), providerId)
 
@@ -208,13 +201,13 @@ class ChannelRepositoryImpl @Inject constructor(
         categoryId
     )
 
+    // Every list keeps the order of its query (number, playlist position, id), so the player steps
+    // through channels as the Live list shows them.
     override fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
-            .map(::sortChannelsByNumber)
 
     override fun getChannelsWithoutErrors(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlowWithoutErrors(providerId, categoryId), providerId, categoryId)
-            .map(::sortChannelsByNumber)
 
     override fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannelPage(channelFlow(providerId, categoryId), providerId, categoryId, preferHealthy = true)
@@ -226,7 +219,6 @@ class ChannelRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<List<Channel>> =
         observeChannels(channelFlowWithoutErrorsPage(providerId, categoryId, limit), providerId, categoryId)
-            .map(::sortChannelsByNumber)
 
     override suspend fun getChannelsByCategoryPageOffset(
         providerId: Long,
@@ -550,8 +542,7 @@ class ChannelRepositoryImpl @Inject constructor(
             settings.numberingMode
         )
         ChannelPage(
-            // The healthy list is ordered like getChannelsWithoutErrors, the fallback like the full list.
-            channels = if (healthy.isEmpty()) channels else sortChannelsByNumber(channels),
+            channels = channels,
             rawRowCount = entities.size
         )
     }.flowOn(Dispatchers.Default)
@@ -939,9 +930,6 @@ class ChannelRepositoryImpl @Inject constructor(
             usable
         }
     }
-
-    private fun sortChannelsByNumber(channels: List<Channel>): List<Channel> =
-        channels.sortedWith(channelNumberComparator)
 
     private fun applyNumbering(
         channels: List<Channel>,
