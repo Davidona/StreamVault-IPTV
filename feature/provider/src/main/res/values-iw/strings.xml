@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">הסתרת אפשרויות מתקדמות</string>
     <string name="single_stream_user_agent_label">User-Agent (אופציונלי)</string>
     <string name="single_stream_referer_label">Referer (אופציונלי)</string>
-    <string name="single_stream_header_error">הסירו מהערך הזה מעברי שורה ותווי בקרה.</string>
+    <string name="single_stream_header_error">הסירו מהערך הזה מעברי שורה ותווי בקרה. אורכו יכול להיות 8192 תווים לכל היותר.</string>
     <string name="single_stream_cookie_label">Cookie (אופציונלי)</string>
     <string name="single_stream_origin_label">Origin (אופציונלי)</string>
     <string name="single_stream_other_headers_label">כותרות נוספות (אופציונלי)</string>

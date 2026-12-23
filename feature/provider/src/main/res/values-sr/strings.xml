@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Сакриј напредне опције</string>
     <string name="single_stream_user_agent_label">User-Agent (опционо)</string>
     <string name="single_stream_referer_label">Referer (опционо)</string>
-    <string name="single_stream_header_error">Уклоните прекиде редова и контролне знакове из ове вредности.</string>
+    <string name="single_stream_header_error">Уклоните прекиде редова и контролне знакове из ове вредности. Може да има највише 8192 знака.</string>
     <string name="single_stream_cookie_label">Cookie (опционо)</string>
     <string name="single_stream_origin_label">Origin (опционо)</string>
     <string name="single_stream_other_headers_label">Остала заглавља (опционо)</string>

@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import com.streamvault.domain.model.ManagedPlaylists
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -24,7 +25,7 @@ import java.util.Locale
 private const val METADATA_VERSION = 1
 private const val MAX_HEADER_COUNT = 32
 private const val MAX_HEADER_NAME_LENGTH = 128
-private const val MAX_HEADER_VALUE_LENGTH = 4_096
+private const val MAX_HEADER_VALUE_LENGTH = ManagedPlaylists.MAX_HEADER_VALUE_LENGTH
 private const val MAX_METADATA_LENGTH = 32_768
 private const val EXT_HTTP_TAG = "#EXTHTTP:"
 

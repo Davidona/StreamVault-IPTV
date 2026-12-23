@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Скриване на разширените опции</string>
     <string name="single_stream_user_agent_label">User-Agent (по избор)</string>
     <string name="single_stream_referer_label">Referer (по избор)</string>
-    <string name="single_stream_header_error">Премахнете новите редове и контролните знаци от тази стойност.</string>
+    <string name="single_stream_header_error">Премахнете новите редове и контролните знаци от тази стойност. Може да бъде най-много 8192 знака.</string>
     <string name="single_stream_cookie_label">Cookie (по избор)</string>
     <string name="single_stream_origin_label">Origin (по избор)</string>
     <string name="single_stream_other_headers_label">Други заглавки (по избор)</string>

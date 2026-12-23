@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Сховати додаткові параметри</string>
     <string name="single_stream_user_agent_label">User-Agent (необов\'язково)</string>
     <string name="single_stream_referer_label">Referer (необов\'язково)</string>
-    <string name="single_stream_header_error">Видаліть із цього значення розриви рядків і керувальні символи.</string>
+    <string name="single_stream_header_error">Видаліть із цього значення розриви рядків і керувальні символи. Його довжина — не більше 8192 символів.</string>
     <string name="single_stream_cookie_label">Cookie (необов’язково)</string>
     <string name="single_stream_origin_label">Origin (необов’язково)</string>
     <string name="single_stream_other_headers_label">Інші заголовки (необов’язково)</string>

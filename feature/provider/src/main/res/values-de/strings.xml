@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Erweiterte Optionen ausblenden</string>
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
-    <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert.</string>
+    <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert. Er darf höchstens 8192 Zeichen lang sein.</string>
     <string name="single_stream_cookie_label">Cookie (optional)</string>
     <string name="single_stream_origin_label">Origin (optional)</string>
     <string name="single_stream_other_headers_label">Weitere Header (optional)</string>

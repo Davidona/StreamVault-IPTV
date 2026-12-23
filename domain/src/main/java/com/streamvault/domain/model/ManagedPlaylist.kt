@@ -93,9 +93,12 @@ object ManagedPlaylists {
         return host.isNotBlank()
     }
 
-    /** A header value that can be stored and sent: no line breaks or other control characters. */
+    /**
+     * A header value that can be stored and sent: at most [MAX_HEADER_VALUE_LENGTH] characters and
+     * no line breaks or other control characters.
+     */
     fun isValidHeaderValue(value: String): Boolean =
-        value.none { it == '\n' || it == '\r' || (it.code < 0x20 && it != '\t') }
+        value.length <= MAX_HEADER_VALUE_LENGTH && value.none { it == '\n' || it == '\r' || (it.code < 0x20 && it != '\t') }
 
     /**
      * A request header name that can be stored and sent: an HTTP token, and not one the player
@@ -135,6 +138,8 @@ object ManagedPlaylists {
         headers.entries.joinToString("&") { (name, value) -> "$name=$value" }
 
     const val MAX_HEADERS = 30
+    /** Also the limit of the playlist importer and the player. */
+    const val MAX_HEADER_VALUE_LENGTH = 8_192
     private val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}")
     private val FORBIDDEN_HEADERS = setOf(
         "connection", "content-length", "host", "keep-alive", "proxy-authenticate",

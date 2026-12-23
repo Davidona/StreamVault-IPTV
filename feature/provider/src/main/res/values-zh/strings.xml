@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">隐藏高级选项</string>
     <string name="single_stream_user_agent_label">User-Agent（可选）</string>
     <string name="single_stream_referer_label">Referer（可选）</string>
-    <string name="single_stream_header_error">请从此值中删除换行符和控制字符。</string>
+    <string name="single_stream_header_error">请从此值中删除换行符和控制字符。长度最多为 8192 个字符。</string>
     <string name="single_stream_cookie_label">Cookie（可选）</string>
     <string name="single_stream_origin_label">Origin（可选）</string>
     <string name="single_stream_other_headers_label">其他请求头（可选）</string>

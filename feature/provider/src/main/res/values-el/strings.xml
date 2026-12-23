@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Απόκρυψη σύνθετων επιλογών</string>
     <string name="single_stream_user_agent_label">User-Agent (προαιρετικό)</string>
     <string name="single_stream_referer_label">Referer (προαιρετικό)</string>
-    <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή.</string>
+    <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή. Μπορεί να έχει έως 8192 χαρακτήρες.</string>
     <string name="single_stream_cookie_label">Cookie (προαιρετικό)</string>
     <string name="single_stream_origin_label">Origin (προαιρετικό)</string>
     <string name="single_stream_other_headers_label">Άλλες κεφαλίδες (προαιρετικό)</string>

@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">إخفاء الخيارات المتقدمة</string>
     <string name="single_stream_user_agent_label">User-Agent (اختياري)</string>
     <string name="single_stream_referer_label">Referer (اختياري)</string>
-    <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة.</string>
+    <string name="single_stream_header_error">أزل فواصل الأسطر وأحرف التحكم من هذه القيمة. ويجب ألا يزيد طولها على 8192 حرفًا.</string>
     <string name="single_stream_cookie_label">Cookie (اختياري)</string>
     <string name="single_stream_origin_label">Origin (اختياري)</string>
     <string name="single_stream_other_headers_label">ترويسات أخرى (اختياري)</string>

@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">پنهان کردن گزینه‌های پیشرفته</string>
     <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
     <string name="single_stream_referer_label">Referer (اختیاری)</string>
-    <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید. طول آن حداکثر می‌تواند ۸۱۹۲ نویسه باشد.</string>
     <string name="single_stream_cookie_label">Cookie (اختیاری)</string>
     <string name="single_stream_origin_label">Origin (اختیاری)</string>
     <string name="single_stream_other_headers_label">سرآیندهای دیگر (اختیاری)</string>

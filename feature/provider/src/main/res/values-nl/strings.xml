@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Geavanceerde opties verbergen</string>
     <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
     <string name="single_stream_referer_label">Referer (optioneel)</string>
-    <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde. De waarde mag maximaal 8192 tekens lang zijn.</string>
     <string name="single_stream_cookie_label">Cookie (optioneel)</string>
     <string name="single_stream_origin_label">Origin (optioneel)</string>
     <string name="single_stream_other_headers_label">Andere headers (optioneel)</string>

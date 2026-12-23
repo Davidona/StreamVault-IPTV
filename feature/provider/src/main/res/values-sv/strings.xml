@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Dölj avancerade alternativ</string>
     <string name="single_stream_user_agent_label">User-Agent (valfritt)</string>
     <string name="single_stream_referer_label">Referer (valfritt)</string>
-    <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet.</string>
+    <string name="single_stream_header_error">Ta bort radbrytningar och styrtecken från det här värdet. Det får vara högst 8192 tecken långt.</string>
     <string name="single_stream_cookie_label">Cookie (valfritt)</string>
     <string name="single_stream_origin_label">Origin (valfritt)</string>
     <string name="single_stream_other_headers_label">Andra rubriker (valfritt)</string>

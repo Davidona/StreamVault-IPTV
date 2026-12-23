@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Sembunyikan opsi lanjutan</string>
     <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
     <string name="single_stream_referer_label">Referer (opsional)</string>
-    <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini. Panjangnya maksimal 8192 karakter.</string>
     <string name="single_stream_cookie_label">Cookie (opsional)</string>
     <string name="single_stream_origin_label">Origin (opsional)</string>
     <string name="single_stream_other_headers_label">Header lainnya (opsional)</string>

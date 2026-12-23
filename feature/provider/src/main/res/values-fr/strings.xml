@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Masquer les options avancées</string>
     <string name="single_stream_user_agent_label">User-Agent (facultatif)</string>
     <string name="single_stream_referer_label">Referer (facultatif)</string>
-    <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur.</string>
+    <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur. Elle ne doit pas dépasser 8192 caractères.</string>
     <string name="single_stream_cookie_label">Cookie (facultatif)</string>
     <string name="single_stream_origin_label">Origin (facultatif)</string>
     <string name="single_stream_other_headers_label">Autres en-têtes (facultatif)</string>

@@ -7,6 +7,7 @@ import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
+import com.streamvault.domain.model.ManagedPlaylists
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -47,6 +48,20 @@ class ManagedPlaylistCodecTest {
         assertThat(sport?.userAgent).isEqualTo("Mozilla/5.0 (Linux)")
         assertThat(sport?.referer).isEqualTo("https://sport.example/")
         assertThat(result.entries[0].playbackMetadata?.userAgent).isNull()
+    }
+
+    @Test
+    fun `a long cookie that can be saved is still sent with the imported channel`() {
+        val cookie = "c=" + "x".repeat(5_000)
+        val clean = ManagedPlaylistCodec.sanitize(
+            ManagedPlaylistEntry(name = "a", url = "https://h.example/x", headers = mapOf("Cookie" to cookie))
+        )
+
+        val parsed = M3uParser().parse(ManagedPlaylistCodec.encode(listOf(clean)).byteInputStream())
+
+        val metadata = parsed.entries.single().playbackMetadata!!
+        assertThat((metadata.commonHeaders + metadata.streamHeaders)["Cookie"]).isEqualTo(cookie)
+        assertThat(ManagedPlaylists.isValidHeaderValue("x".repeat(8_193))).isFalse()
     }
 
     @Test

@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">ซ่อนตัวเลือกขั้นสูง</string>
     <string name="single_stream_user_agent_label">User-Agent (ไม่บังคับ)</string>
     <string name="single_stream_referer_label">Referer (ไม่บังคับ)</string>
-    <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้</string>
+    <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้ ความยาวได้ไม่เกิน 8192 อักขระ</string>
     <string name="single_stream_cookie_label">Cookie (ไม่บังคับ)</string>
     <string name="single_stream_origin_label">Origin (ไม่บังคับ)</string>
     <string name="single_stream_other_headers_label">ส่วนหัวอื่นๆ (ไม่บังคับ)</string>

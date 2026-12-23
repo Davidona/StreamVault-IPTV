@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Skryť rozšírené možnosti</string>
     <string name="single_stream_user_agent_label">User-Agent (voliteľné)</string>
     <string name="single_stream_referer_label">Referer (voliteľné)</string>
-    <string name="single_stream_header_error">Odstráňte z tejto hodnoty zalomenia riadkov a riadiace znaky.</string>
+    <string name="single_stream_header_error">Odstráňte z tejto hodnoty zalomenia riadkov a riadiace znaky. Môže mať najviac 8192 znakov.</string>
     <string name="single_stream_cookie_label">Cookie (voliteľné)</string>
     <string name="single_stream_origin_label">Origin (voliteľné)</string>
     <string name="single_stream_other_headers_label">Ďalšie hlavičky (voliteľné)</string>

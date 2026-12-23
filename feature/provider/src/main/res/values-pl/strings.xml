@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Ukryj opcje zaawansowane</string>
     <string name="single_stream_user_agent_label">User-Agent (opcjonalnie)</string>
     <string name="single_stream_referer_label">Referer (opcjonalnie)</string>
-    <string name="single_stream_header_error">Usuń z tej wartości znaki końca wiersza i znaki sterujące.</string>
+    <string name="single_stream_header_error">Usuń z tej wartości znaki końca wiersza i znaki sterujące. Może mieć najwyżej 8192 znaki.</string>
     <string name="single_stream_cookie_label">Cookie (opcjonalnie)</string>
     <string name="single_stream_origin_label">Origin (opcjonalnie)</string>
     <string name="single_stream_other_headers_label">Inne nagłówki (opcjonalnie)</string>

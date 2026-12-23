@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">उन्नत विकल्प छिपाएँ</string>
     <string name="single_stream_user_agent_label">User-Agent (वैकल्पिक)</string>
     <string name="single_stream_referer_label">Referer (वैकल्पिक)</string>
-    <string name="single_stream_header_error">इस मान से लाइन ब्रेक और कंट्रोल कैरेक्टर हटाएँ।</string>
+    <string name="single_stream_header_error">इस मान से लाइन ब्रेक और कंट्रोल कैरेक्टर हटाएँ। यह ज़्यादा से ज़्यादा 8192 कैरेक्टर का हो सकता है।</string>
     <string name="single_stream_cookie_label">Cookie (वैकल्पिक)</string>
     <string name="single_stream_origin_label">Origin (वैकल्पिक)</string>
     <string name="single_stream_other_headers_label">अन्य हेडर (वैकल्पिक)</string>

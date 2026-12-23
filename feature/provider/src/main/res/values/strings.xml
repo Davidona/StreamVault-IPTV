@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Hide advanced options</string>
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
-    <string name="single_stream_header_error">Remove line breaks and control characters from this value.</string>
+    <string name="single_stream_header_error">Remove line breaks and control characters from this value. It can be at most 8192 characters long.</string>
     <string name="single_stream_cookie_label">Cookie (optional)</string>
     <string name="single_stream_origin_label">Origin (optional)</string>
     <string name="single_stream_other_headers_label">Other headers (optional)</string>

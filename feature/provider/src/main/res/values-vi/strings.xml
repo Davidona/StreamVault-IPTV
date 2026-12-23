@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Ẩn tùy chọn nâng cao</string>
     <string name="single_stream_user_agent_label">User-Agent (không bắt buộc)</string>
     <string name="single_stream_referer_label">Referer (không bắt buộc)</string>
-    <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này.</string>
+    <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này. Giá trị này dài tối đa 8192 ký tự.</string>
     <string name="single_stream_cookie_label">Cookie (không bắt buộc)</string>
     <string name="single_stream_origin_label">Origin (không bắt buộc)</string>
     <string name="single_stream_other_headers_label">Tiêu đề khác (không bắt buộc)</string>

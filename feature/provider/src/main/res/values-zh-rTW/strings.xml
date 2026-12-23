@@ -431,7 +431,7 @@
     <string name="single_stream_advanced_hide">隱藏進階選項</string>
     <string name="single_stream_user_agent_label">User-Agent（選填）</string>
     <string name="single_stream_referer_label">Referer（選填）</string>
-    <string name="single_stream_header_error">請從此值中移除換行字元和控制字元。</string>
+    <string name="single_stream_header_error">請從此值中移除換行字元和控制字元。長度最多為 8192 個字元。</string>
     <string name="single_stream_cookie_label">Cookie（選填）</string>
     <string name="single_stream_origin_label">Origin（選填）</string>
     <string name="single_stream_other_headers_label">其他請求標頭（選填）</string>

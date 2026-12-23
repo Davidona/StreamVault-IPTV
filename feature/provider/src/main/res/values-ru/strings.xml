@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Скрыть дополнительные параметры</string>
     <string name="single_stream_user_agent_label">User-Agent (необязательно)</string>
     <string name="single_stream_referer_label">Referer (необязательно)</string>
-    <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы.</string>
+    <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы. Его длина — не более 8192 символов.</string>
     <string name="single_stream_cookie_label">Cookie (необязательно)</string>
     <string name="single_stream_origin_label">Origin (необязательно)</string>
     <string name="single_stream_other_headers_label">Другие заголовки (необязательно)</string>

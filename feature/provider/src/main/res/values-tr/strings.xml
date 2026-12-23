@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Gelişmiş seçenekleri gizle</string>
     <string name="single_stream_user_agent_label">User-Agent (isteğe bağlı)</string>
     <string name="single_stream_referer_label">Referer (isteğe bağlı)</string>
-    <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın.</string>
+    <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın. En fazla 8192 karakter olabilir.</string>
     <string name="single_stream_cookie_label">Cookie (isteğe bağlı)</string>
     <string name="single_stream_origin_label">Origin (isteğe bağlı)</string>
     <string name="single_stream_other_headers_label">Diğer başlıklar (isteğe bağlı)</string>

@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Piilota lisäasetukset</string>
     <string name="single_stream_user_agent_label">User-Agent (valinnainen)</string>
     <string name="single_stream_referer_label">Referer (valinnainen)</string>
-    <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit.</string>
+    <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit. Se saa olla enintään 8192 merkkiä pitkä.</string>
     <string name="single_stream_cookie_label">Cookie (valinnainen)</string>
     <string name="single_stream_origin_label">Origin (valinnainen)</string>
     <string name="single_stream_other_headers_label">Muut otsakkeet (valinnainen)</string>

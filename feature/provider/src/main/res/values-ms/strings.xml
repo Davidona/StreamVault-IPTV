@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Sembunyikan pilihan lanjutan</string>
     <string name="single_stream_user_agent_label">User-Agent (pilihan)</string>
     <string name="single_stream_referer_label">Referer (pilihan)</string>
-    <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini.</string>
+    <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini. Panjangnya paling banyak 8192 aksara.</string>
     <string name="single_stream_cookie_label">Cookie (pilihan)</string>
     <string name="single_stream_origin_label">Origin (pilihan)</string>
     <string name="single_stream_other_headers_label">Pengepala lain (pilihan)</string>

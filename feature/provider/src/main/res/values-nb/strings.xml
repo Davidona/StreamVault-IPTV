@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Skjul avanserte alternativer</string>
     <string name="single_stream_user_agent_label">User-Agent (valgfritt)</string>
     <string name="single_stream_referer_label">Referer (valgfritt)</string>
-    <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien.</string>
+    <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien. Den kan være på høyst 8192 tegn.</string>
     <string name="single_stream_cookie_label">Cookie (valgfritt)</string>
     <string name="single_stream_origin_label">Origin (valgfritt)</string>
     <string name="single_stream_other_headers_label">Andre overskrifter (valgfritt)</string>

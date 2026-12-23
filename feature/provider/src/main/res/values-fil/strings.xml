@@ -432,7 +432,7 @@
     <string name="single_stream_advanced_hide">Itago ang mga advanced na opsyon</string>
     <string name="single_stream_user_agent_label">User-Agent (opsyonal)</string>
     <string name="single_stream_referer_label">Referer (opsyonal)</string>
-    <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito.</string>
+    <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito. Hanggang 8192 character lang ang haba nito.</string>
     <string name="single_stream_cookie_label">Cookie (opsyonal)</string>
     <string name="single_stream_origin_label">Origin (opsyonal)</string>
     <string name="single_stream_other_headers_label">Iba pang header (opsyonal)</string>
