@@ -531,9 +531,12 @@ class CastManager @Inject constructor(
     private fun checkBridgeStillPlaying() {
         val active = activeBridge ?: return
         val status = active.client?.mediaStatus ?: return
-        if (active.receiver.hasMovedOn(status.mediaInfo?.contentId, status.playerState, status.idleReason)) {
-            Log.i(TAG, "Receiver no longer plays the converted stream; stopping the audio bridge")
+        val contentId = status.mediaInfo?.contentId
+        if (active.receiver.hasMovedOn(contentId, status.playerState, status.idleReason)) {
+            val failed = active.receiver.failedToPlay(contentId, status.playerState, status.idleReason)
+            Log.i(TAG, "Receiver no longer plays the converted stream (failed=$failed); stopping the audio bridge")
             stopBridge()
+            if (failed) _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverPlaybackFailed(active.title))
         }
     }
 

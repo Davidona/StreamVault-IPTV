@@ -103,5 +103,7 @@ class AppCatalogCastPort internal constructor(
             CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastUnavailable)
         // Only the player converts audio; its notice is shown there.
         is CastPlaybackEvent.AudioConversionStopped -> null
+        is CastPlaybackEvent.ReceiverPlaybackFailed ->
+            CatalogCastPlaybackEvent.Finished(false, CatalogMessage.CastLoadFailed)
     }
 }

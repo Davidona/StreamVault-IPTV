@@ -215,6 +215,7 @@ All notable product changes are recorded in this document.
 - In unified VOD, sorting or filtering a large category now shows the titles loaded so far instead of a spinner that may never end.
 - Reordering Favorites in a combined source now shows and saves the favorites of all its providers, not only the first one.
 - On phones, movie and series pages now show "Also on" so you can open the same title from another provider in a combined source.
+- When the TV cannot play a stream your phone converted for it, the app now tells you and continues on the phone instead of leaving both silent.
 
 ## [1.3.0]
 

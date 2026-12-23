@@ -49,6 +49,22 @@ class CastBridgeReceiverWatchTest {
         assertThat(idle(null, MediaStatus.IDLE_REASON_CANCELED)).isTrue()
     }
 
+    @Test
+    fun `an error on the converted stream is a failure, a normal end is not`() {
+        fun failed(contentId: String?, reason: Int) =
+            watch.failedToPlay(contentId, MediaStatus.PLAYER_STATE_IDLE, reason)
+
+        // Before the receiver took the stream, an error is about what it played before.
+        assertThat(failed(null, MediaStatus.IDLE_REASON_ERROR)).isFalse()
+
+        watch.onLoadSucceeded()
+
+        assertThat(failed(NEW, MediaStatus.IDLE_REASON_ERROR)).isTrue()
+        assertThat(failed(null, MediaStatus.IDLE_REASON_ERROR)).isTrue()
+        assertThat(failed(OLD, MediaStatus.IDLE_REASON_ERROR)).isFalse()
+        assertThat(failed(NEW, MediaStatus.IDLE_REASON_FINISHED)).isFalse()
+    }
+
     private companion object {
         const val OLD = "http://phone/old/index.m3u8"
         const val NEW = "http://phone/new/index.m3u8"

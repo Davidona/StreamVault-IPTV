@@ -30,6 +30,8 @@ sealed interface CastPlaybackEvent {
     data object RouteSelectionCancelled : CastPlaybackEvent
     /** The phone stopped converting audio for the TV in the middle of a cast. */
     data class AudioConversionStopped(val title: String?) : CastPlaybackEvent
+    /** The receiver could not play the converted stream after it was loaded. */
+    data class ReceiverPlaybackFailed(val title: String?) : CastPlaybackEvent
 }
 
 /** Whether the phone converts the audio for the media it just loaded on the receiver. */

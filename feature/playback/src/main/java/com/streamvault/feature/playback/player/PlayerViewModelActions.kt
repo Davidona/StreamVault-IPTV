@@ -278,6 +278,10 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
         }
         return
     }
+    if (event is CastPlaybackEvent.ReceiverPlaybackFailed) {
+        if (castingFromThisPlayer) returnToPhoneAfterReceiverFailure(event)
+        return
+    }
     if (event is CastPlaybackEvent.MediaLoadFailed) resumeAfterReleasedCast()
     val reportMode = castPlaybackReportMode
     if (reportMode == CastPlaybackReportMode.NONE) return
@@ -303,6 +307,17 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
         recoveryType = if (isSuccess) PlayerRecoveryType.NETWORK else PlayerRecoveryType.SOURCE
     )
     castUnsupportedAudioFormat = null
+}
+
+/** The TV cannot play what the phone made for it: play on the phone again and say so. */
+private fun PlayerViewModel.returnToPhoneAfterReceiverFailure(event: CastPlaybackEvent) {
+    val remote = playerCastCoordinator.peekRemoteProgress()
+    saveCastProgress(remote)
+    castingFromThisPlayer = false
+    lastCastConvertedAudio = false
+    castReleasedLocalPlayback = false
+    resumeLocalPlaybackAfterCast(remote?.takeIf { isCurrentCastItem(it.item) }?.positionMs)
+    showPlayerNotice(message = toPlayerCastPlaybackMessage(event), recoveryType = PlayerRecoveryType.SOURCE)
 }
 
 /**

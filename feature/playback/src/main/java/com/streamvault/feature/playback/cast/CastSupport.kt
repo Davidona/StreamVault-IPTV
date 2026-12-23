@@ -95,6 +95,11 @@ internal class CastBridgeReceiverWatch(private val url: String) {
         if (contentId != null && contentId != url) return true
         return idle && idleReason != MediaStatus.IDLE_REASON_NONE
     }
+
+    /** True when the receiver gave up on the converted stream itself, for example it cannot decode it. */
+    fun failedToPlay(contentId: String?, playerState: Int, idleReason: Int): Boolean =
+        loaded && (contentId == null || contentId == url) &&
+            playerState == MediaStatus.PLAYER_STATE_IDLE && idleReason == MediaStatus.IDLE_REASON_ERROR
 }
 
 /**
