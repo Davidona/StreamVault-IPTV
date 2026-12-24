@@ -1085,6 +1085,13 @@
     <string name="settings_confirm_new_pin">Confirmar nuevo PIN</string>
     <string name="settings_pin_mismatch">Los PIN no coinciden. Introduce el nuevo PIN otra vez.</string>
     <string name="settings_pin_forgot_hint">¿Olvidaste el PIN? Borrar los datos de la app StreamVault en los ajustes de Android lo restablece, pero también elimina tus proveedores y ajustes.</string>
+    <string name="settings_recovery_code">Código de recuperación</string>
+    <string name="settings_recovery_code_explanation">Es la única forma de volver a entrar si olvidas el PIN. Anótalo y guárdalo lejos de los niños. Los códigos anteriores ya no sirven.</string>
+    <string name="settings_recovery_code_saved">Ya lo he guardado</string>
+    <string name="settings_recovery_code_enter">Introduce el código de recuperación</string>
+    <string name="settings_recovery_code_wrong">Código de recuperación incorrecto</string>
+    <string name="settings_forgot_pin">¿Olvidaste el PIN?</string>
+    <string name="settings_recovery_code_missing">No se creó un código de recuperación para este PIN, así que solo se puede quitar borrando los datos de la app StreamVault en los ajustes de Android. Eso también elimina tus proveedores y ajustes.</string>
     <string name="settings_msg_activate_provider_not_found">No se pudo activar el proveedor: proveedor no encontrado</string>
     <string name="settings_msg_activate_provider_failed">No se pudo activar el proveedor: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">No se pudo activar la fuente combinada: perfil no encontrado</string>

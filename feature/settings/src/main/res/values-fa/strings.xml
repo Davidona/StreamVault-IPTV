@@ -1079,6 +1079,13 @@
     <string name="settings_confirm_new_pin">تأیید PIN جدید</string>
     <string name="settings_pin_mismatch">PINها مطابقت نداشتند. PIN جدید را دوباره وارد کنید.</string>
     <string name="settings_pin_forgot_hint">PIN را فراموش کرده‌اید؟ پاک کردن داده‌های برنامه StreamVault در تنظیمات Android آن را بازنشانی می‌کند، اما ارائه‌دهندگان و تنظیمات شما را هم حذف می‌کند.</string>
+    <string name="settings_recovery_code">کد بازیابی</string>
+    <string name="settings_recovery_code_explanation">اگر PIN را فراموش کنید، این تنها راه ورود دوباره است. آن را یادداشت کنید و دور از دسترس کودکان نگه دارید. کدهای قبلی دیگر کار نمی‌کنند.</string>
+    <string name="settings_recovery_code_saved">آن را ذخیره کردم</string>
+    <string name="settings_recovery_code_enter">کد بازیابی را وارد کنید</string>
+    <string name="settings_recovery_code_wrong">کد بازیابی نادرست است</string>
+    <string name="settings_forgot_pin">PIN را فراموش کرده‌اید؟</string>
+    <string name="settings_recovery_code_missing">برای این PIN کد بازیابی ساخته نشده است، بنابراین فقط با پاک کردن داده‌های برنامه StreamVault در تنظیمات Android می‌توان آن را حذف کرد. این کار ارائه‌دهندگان و تنظیمات شما را هم حذف می‌کند.</string>
     <string name="settings_msg_activate_provider_not_found">فعال‌سازی ارائه‌دهنده ممکن نشد: ارائه‌دهنده یافت نشد</string>
     <string name="settings_msg_activate_provider_failed">فعال‌سازی ارائه‌دهنده ممکن نشد: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">فعال‌سازی منبع ترکیبی ممکن نشد: نمایه یافت نشد</string>

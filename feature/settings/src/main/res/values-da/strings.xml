@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Bekræft ny pinkode</string>
     <string name="settings_pin_mismatch">Pinkoderne matchede ikke. Indtast den nye pinkode igen.</string>
     <string name="settings_pin_forgot_hint">Har du glemt din pinkode? Hvis du rydder StreamVaults appdata i Android-indstillinger, nulstilles den, men dine udbydere og indstillinger fjernes også.</string>
+    <string name="settings_recovery_code">Gendannelseskode</string>
+    <string name="settings_recovery_code_explanation">Dette er den eneste vej ind, hvis du glemmer pinkoden. Skriv den ned, og opbevar den utilgængeligt for børn. Ældre koder virker ikke længere.</string>
+    <string name="settings_recovery_code_saved">Jeg har gemt den</string>
+    <string name="settings_recovery_code_enter">Indtast gendannelseskode</string>
+    <string name="settings_recovery_code_wrong">Forkert gendannelseskode</string>
+    <string name="settings_forgot_pin">Glemt pinkode?</string>
+    <string name="settings_recovery_code_missing">Der er ikke oprettet en gendannelseskode til denne pinkode, så den kan kun fjernes ved at rydde StreamVaults appdata i Android-indstillingerne. Det fjerner også dine udbydere og indstillinger.</string>
     <string name="settings_msg_activate_provider_not_found">Udbyderen kunne ikke aktiveres: udbyderen blev ikke fundet</string>
     <string name="settings_msg_activate_provider_failed">Udbyderen kunne ikke aktiveres: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Den kombinerede kilde kunne ikke aktiveres: profilen blev ikke fundet</string>

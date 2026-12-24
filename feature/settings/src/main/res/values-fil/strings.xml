@@ -1079,6 +1079,13 @@
     <string name="settings_confirm_new_pin">Kumpirmahin ang bagong PIN</string>
     <string name="settings_pin_mismatch">Hindi tugma ang mga PIN. Ilagay muli ang bagong PIN.</string>
     <string name="settings_pin_forgot_hint">Nakalimutan ang PIN? Ang pag-clear ng app data ng StreamVault sa Android settings ay magre-reset nito, pero aalisin din ang iyong mga provider at setting.</string>
+    <string name="settings_recovery_code">Recovery code</string>
+    <string name="settings_recovery_code_explanation">Ito lang ang paraan para makapasok muli kapag nakalimutan mo ang PIN. Isulat ito at ilayo sa mga bata. Hindi na gumagana ang mga lumang code.</string>
+    <string name="settings_recovery_code_saved">Na-save ko na</string>
+    <string name="settings_recovery_code_enter">Ilagay ang recovery code</string>
+    <string name="settings_recovery_code_wrong">Maling recovery code</string>
+    <string name="settings_forgot_pin">Nakalimutan ang PIN?</string>
+    <string name="settings_recovery_code_missing">Walang ginawang recovery code para sa PIN na ito, kaya maaalis lang ito sa pag-clear ng app data ng StreamVault sa Android settings. Aalisin din nito ang iyong mga provider at setting.</string>
     <string name="settings_msg_activate_provider_not_found">Hindi ma-activate ang provider: hindi nahanap ang provider</string>
     <string name="settings_msg_activate_provider_failed">Hindi ma-activate ang provider: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Hindi ma-activate ang pinagsamang source: hindi nahanap ang profile</string>

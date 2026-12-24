@@ -1079,6 +1079,13 @@
     <string name="settings_confirm_new_pin">Konfirmo PIN-in e ri</string>
     <string name="settings_pin_mismatch">PIN-et nuk përputhen. Fut përsëri PIN-in e ri.</string>
     <string name="settings_pin_forgot_hint">E harrove PIN-in? Pastrimi i të dhënave të aplikacionit StreamVault te cilësimet e Android e rivendos, por heq edhe ofruesit dhe cilësimet e tua.</string>
+    <string name="settings_recovery_code">Kodi i rikuperimit</string>
+    <string name="settings_recovery_code_explanation">Kjo është mënyra e vetme për t\'u rikthyer nëse e harron PIN-in. Shënoje dhe mbaje larg fëmijëve. Kodet e vjetra nuk funksionojnë më.</string>
+    <string name="settings_recovery_code_saved">E kam ruajtur</string>
+    <string name="settings_recovery_code_enter">Fut kodin e rikuperimit</string>
+    <string name="settings_recovery_code_wrong">Kod rikuperimi i pasaktë</string>
+    <string name="settings_forgot_pin">E harrove PIN-in?</string>
+    <string name="settings_recovery_code_missing">Për këtë PIN nuk u krijua kod rikuperimi, prandaj mund të hiqet vetëm duke pastruar të dhënat e aplikacionit StreamVault te cilësimet e Android. Kjo heq edhe ofruesit dhe cilësimet e tua.</string>
     <string name="settings_msg_activate_provider_not_found">Ofruesi nuk u aktivizua: ofruesi nuk u gjet</string>
     <string name="settings_msg_activate_provider_failed">Ofruesi nuk u aktivizua: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Burimi i kombinuar nuk u aktivizua: profili nuk u gjet</string>

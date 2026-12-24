@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Nieuwe pincode bevestigen</string>
     <string name="settings_pin_mismatch">De pincodes komen niet overeen. Voer de nieuwe pincode opnieuw in.</string>
     <string name="settings_pin_forgot_hint">Pincode vergeten? Als je de appgegevens van StreamVault wist in de Android-instellingen, wordt deze gereset, maar worden ook je providers en instellingen verwijderd.</string>
+    <string name="settings_recovery_code">Herstelcode</string>
+    <string name="settings_recovery_code_explanation">Dit is de enige manier om weer binnen te komen als je de pincode vergeet. Schrijf hem op en houd hem buiten bereik van kinderen. Oudere codes werken niet meer.</string>
+    <string name="settings_recovery_code_saved">Ik heb hem bewaard</string>
+    <string name="settings_recovery_code_enter">Voer de herstelcode in</string>
+    <string name="settings_recovery_code_wrong">Onjuiste herstelcode</string>
+    <string name="settings_forgot_pin">Pincode vergeten?</string>
+    <string name="settings_recovery_code_missing">Voor deze pincode is geen herstelcode gemaakt. Je kunt hem alleen verwijderen door de appgegevens van StreamVault te wissen in de Android-instellingen. Daarmee verdwijnen ook je providers en instellingen.</string>
     <string name="settings_msg_activate_provider_not_found">Aanbieder kon niet worden geactiveerd: aanbieder niet gevonden</string>
     <string name="settings_msg_activate_provider_failed">Aanbieder kon niet worden geactiveerd: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Gecombineerde bron kon niet worden geactiveerd: profiel niet gevonden</string>

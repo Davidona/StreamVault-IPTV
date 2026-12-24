@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import android.view.KeyEvent as AndroidKeyEvent
@@ -65,7 +66,8 @@ import androidx.compose.ui.unit.Dp
 import com.streamvault.core.ui.layout.AppLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 
-private const val PIN_LENGTH = 4
+internal const val PIN_LENGTH = 4
+private const val DIGIT_GROUP_SIZE = 4
 private val PhonePortraitKeyHeight = 56.dp
 private val PhoneLandscapeKeyHeight = 48.dp
 private const val PhoneLandscapeWidthFraction = 0.7f
@@ -79,13 +81,23 @@ internal fun pinDigitForKeyCode(keyCode: Int): String? = when (keyCode) {
     else -> null
 }
 
+/** Splits a long code into groups of four, which are easier to copy down and to check. */
+fun groupedDigits(digits: String): String = digits.chunked(DIGIT_GROUP_SIZE).joinToString(" ")
+
+/**
+ * Asks for [digitCount] digits and submits on the last one. More than four digits are shown as typed, in groups,
+ * because nobody can check a long code from dots. [secondaryLabel] adds a tertiary action above Cancel.
+ */
 @Composable
 fun PinEntryDialog(
     title: String,
     cancelLabel: String,
     onDismissRequest: () -> Unit,
     onPinEntered: (String) -> Unit,
-    error: String? = null
+    error: String? = null,
+    digitCount: Int = PIN_LENGTH,
+    secondaryLabel: String? = null,
+    onSecondaryAction: () -> Unit = {}
 ) {
     var pin by remember { mutableStateOf("") }
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -107,7 +119,7 @@ fun PinEntryDialog(
         canInteract = true
     }
     LaunchedEffect(pin) {
-        if (pin.length == PIN_LENGTH) {
+        if (pin.length == digitCount) {
             val submittedPin = pin
             delay(200)
             if (pin == submittedPin) {
@@ -123,7 +135,7 @@ fun PinEntryDialog(
         if (canInteract) {
             if (key == BACKSPACE_KEY) {
                 if (pin.isNotEmpty()) pin = pin.dropLast(1)
-            } else if (pin.length < PIN_LENGTH) pin += key
+            } else if (pin.length < digitCount) pin += key
         }
     }
     val handleRemoteKey: (KeyEvent) -> Boolean = { event ->
@@ -166,18 +178,27 @@ fun PinEntryDialog(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(PIN_LENGTH) { index ->
-                            val isFilled = index < pin.length
-                            // Filled = solid brand disc; empty = hollow ring. Differ by fill and shape, not only colour.
-                            Box(
-                                modifier = Modifier.size(20.dp).clip(CircleShape)
-                                    .background(if (isFilled) AppColors.Brand else AppColors.ControlContainer)
-                                    .border(1.dp, if (isFilled) AppColors.Brand else AppColors.TextSecondary, CircleShape)
-                            )
+                    if (digitCount > PIN_LENGTH) {
+                        Text(
+                            text = groupedDigits(pin.padEnd(digitCount, '\u2022')),
+                            style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Ltr),
+                            color = AppColors.TextPrimary,
+                            maxLines = 1
+                        )
+                    } else {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            repeat(digitCount) { index ->
+                                val isFilled = index < pin.length
+                                // Filled = solid brand disc; empty = hollow ring. Differ by fill and shape, not only colour.
+                                Box(
+                                    modifier = Modifier.size(20.dp).clip(CircleShape)
+                                        .background(if (isFilled) AppColors.Brand else AppColors.ControlContainer)
+                                        .border(1.dp, if (isFilled) AppColors.Brand else AppColors.TextSecondary, CircleShape)
+                                )
+                            }
                         }
                     }
                     if (error != null) {
@@ -241,12 +262,14 @@ fun PinEntryDialog(
                         }
                     }
                 }
-                val cancel: @Composable () -> Unit = {
-                    val dismissHandler = { if (canInteract) onDismissRequest() }
-                    // Tertiary: text only, no stroke at rest; focus adds the ring and a filled container.
+                // Tertiary: text only, no stroke at rest; focus adds the ring and a filled container.
+                val textButton: @Composable (String, () -> Unit) -> Unit = { label, action ->
+                    val handler = { if (canInteract) action() }
                     CenteredButton(
-                        onClick = dismissHandler,
-                        modifier = Modifier.dialogFooter().mouseClickable(onClick = dismissHandler),
+                        onClick = handler,
+                        modifier = Modifier
+                            .then(if (keyMinHeight != Dp.Unspecified) Modifier.heightIn(min = PhoneLandscapeKeyHeight) else Modifier)
+                            .mouseClickable(onClick = handler),
                         colors = ButtonDefaults.colors(
                             containerColor = Color.Transparent,
                             contentColor = AppColors.TextSecondary,
@@ -255,7 +278,17 @@ fun PinEntryDialog(
                         ),
                         border = focusRingBorder(),
                         scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
-                    ) { Text(text = cancelLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(text = label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                }
+                val actions: @Composable () -> Unit = {
+                    Column(
+                        modifier = Modifier.dialogFooter(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs)
+                    ) {
+                        if (secondaryLabel != null) textButton(secondaryLabel, onSecondaryAction)
+                        textButton(cancelLabel, onDismissRequest)
+                    }
                 }
                 if (appLayout == AppLayout.PhoneLandscape) {
                     // A landscape phone is too short for the stacked layout: the keypad sits beside the prompt.
@@ -269,7 +302,7 @@ fun PinEntryDialog(
                             verticalArrangement = Arrangement.spacedBy(spacing.md)
                         ) {
                             prompt()
-                            cancel()
+                            actions()
                         }
                         Box(modifier = Modifier.weight(1f)) { keypad() }
                     }
@@ -280,7 +313,7 @@ fun PinEntryDialog(
                     ) {
                         prompt()
                         keypad()
-                        cancel()
+                        actions()
                     }
                 }
             }

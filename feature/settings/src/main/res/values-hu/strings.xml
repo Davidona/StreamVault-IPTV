@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Új PIN megerősítése</string>
     <string name="settings_pin_mismatch">A PIN-kódok nem egyeznek. Add meg újra az új PIN-kódot.</string>
     <string name="settings_pin_forgot_hint">Elfelejtetted a PIN-kódot? A StreamVault alkalmazásadatainak törlése az Android beállításaiban visszaállítja, de a szolgáltatóidat és beállításaidat is eltávolítja.</string>
+    <string name="settings_recovery_code">Helyreállítási kód</string>
+    <string name="settings_recovery_code_explanation">Ha elfelejted a PIN-kódot, csak ezzel juthatsz vissza. Írd fel, és tartsd távol a gyerekektől. A korábbi kódok már nem érvényesek.</string>
+    <string name="settings_recovery_code_saved">Elmentettem</string>
+    <string name="settings_recovery_code_enter">Add meg a helyreállítási kódot</string>
+    <string name="settings_recovery_code_wrong">Hibás helyreállítási kód</string>
+    <string name="settings_forgot_pin">Elfelejtetted a PIN-kódot?</string>
+    <string name="settings_recovery_code_missing">Ehhez a PIN-kódhoz nem készült helyreállítási kód, ezért csak a StreamVault alkalmazásadatainak törlésével távolítható el az Android beállításaiban. Ez a szolgáltatóidat és beállításaidat is eltávolítja.</string>
     <string name="settings_msg_activate_provider_not_found">A szolgáltatót nem sikerült aktiválni: a szolgáltató nem található</string>
     <string name="settings_msg_activate_provider_failed">A szolgáltatót nem sikerült aktiválni: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Az összevont forrást nem sikerült aktiválni: a profil nem található</string>

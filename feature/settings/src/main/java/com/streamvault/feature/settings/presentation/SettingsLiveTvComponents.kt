@@ -3,6 +3,7 @@ package com.streamvault.feature.settings.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -43,10 +45,12 @@ public fun ParentalControlCard(
     onChangeLevel: () -> Unit,
     onChangePin: () -> Unit,
     onRemovePin: () -> Unit,
+    onNewRecoveryCode: () -> Unit,
     firstActionModifier: Modifier = Modifier,
     secondActionModifier: Modifier = Modifier,
 ) {
     val phone = currentAppLayout().isPhone
+    val spacing = LocalAppSpacing.current
     // 16dp above and below a 16sp line makes the 48dp touch target on a phone.
     val actionVerticalPadding = if (phone) 16.dp else 10.dp
     Column(
@@ -118,7 +122,25 @@ public fun ParentalControlCard(
         }
 
         if (hasParentalPin) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            // Wraps when the two labels of a long translation do not fit on one line of a phone.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm)
+            ) {
+                TvClickableSurface(
+                    onClick = onNewRecoveryCode,
+                    shape = ClickableSurfaceDefaults.shape(ParentalActionShape),
+                    colors = secondarySurfaceColors(),
+                    border = selectableFocusBorder(ParentalActionShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = FocusSpec.FocusedScale)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_recovery_code),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = actionVerticalPadding)
+                    )
+                }
                 TvClickableSurface(
                     onClick = onRemovePin,
                     shape = ClickableSurfaceDefaults.shape(ParentalActionShape),

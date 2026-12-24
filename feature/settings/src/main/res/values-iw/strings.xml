@@ -1103,6 +1103,13 @@
     <string name="settings_confirm_new_pin">אישור קוד PIN חדש</string>
     <string name="settings_pin_mismatch">קודי ה-PIN אינם תואמים. הזן שוב את קוד ה-PIN החדש.</string>
     <string name="settings_pin_forgot_hint">שכחת את קוד ה-PIN? ניקוי נתוני האפליקציה של StreamVault בהגדרות Android מאפס אותו, אבל גם מסיר את הספקים וההגדרות שלך.</string>
+    <string name="settings_recovery_code">קוד שחזור</string>
+    <string name="settings_recovery_code_explanation">זו הדרך היחידה לחזור אם שוכחים את ה-PIN. כדאי לרשום אותו ולשמור אותו הרחק מילדים. קודים קודמים כבר לא פועלים.</string>
+    <string name="settings_recovery_code_saved">שמרתי אותו</string>
+    <string name="settings_recovery_code_enter">הזנת קוד שחזור</string>
+    <string name="settings_recovery_code_wrong">קוד שחזור שגוי</string>
+    <string name="settings_forgot_pin">שכחת את ה-PIN?</string>
+    <string name="settings_recovery_code_missing">לא נוצר קוד שחזור ל-PIN הזה, ולכן אפשר להסיר אותו רק על ידי ניקוי נתוני האפליקציה של StreamVault בהגדרות Android. הפעולה מסירה גם את הספקים וההגדרות שלך.</string>
     <string name="settings_msg_activate_provider_not_found">לא ניתן להפעיל את הספק: הספק לא נמצא</string>
     <string name="settings_msg_activate_provider_failed">לא ניתן להפעיל את הספק: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">לא ניתן להפעיל את המקור המשולב: הפרופיל לא נמצא</string>

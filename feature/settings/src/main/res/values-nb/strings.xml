@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Bekreft ny PIN-kode</string>
     <string name="settings_pin_mismatch">PIN-kodene samsvarte ikke. Skriv inn den nye PIN-koden på nytt.</string>
     <string name="settings_pin_forgot_hint">Glemt PIN-koden? Hvis du tømmer appdataene til StreamVault i Android-innstillingene, tilbakestilles den, men leverandørene og innstillingene dine fjernes også.</string>
+    <string name="settings_recovery_code">Gjenopprettingskode</string>
+    <string name="settings_recovery_code_explanation">Dette er den eneste veien inn igjen hvis du glemmer PIN-koden. Skriv den ned og oppbevar den utilgjengelig for barn. Eldre koder virker ikke lenger.</string>
+    <string name="settings_recovery_code_saved">Jeg har lagret den</string>
+    <string name="settings_recovery_code_enter">Skriv inn gjenopprettingskoden</string>
+    <string name="settings_recovery_code_wrong">Feil gjenopprettingskode</string>
+    <string name="settings_forgot_pin">Glemt PIN-koden?</string>
+    <string name="settings_recovery_code_missing">Det er ikke laget noen gjenopprettingskode for denne PIN-koden, så den kan bare fjernes ved å tømme appdataene til StreamVault i Android-innstillingene. Da fjernes også leverandørene og innstillingene dine.</string>
     <string name="settings_msg_activate_provider_not_found">Kunne ikke aktivere leverandøren: leverandøren ble ikke funnet</string>
     <string name="settings_msg_activate_provider_failed">Kunne ikke aktivere leverandøren: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kunne ikke aktivere den kombinerte kilden: profilen ble ikke funnet</string>

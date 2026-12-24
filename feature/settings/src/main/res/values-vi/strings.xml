@@ -1070,6 +1070,13 @@
     <string name="settings_confirm_new_pin">Xác nhận mã PIN mới</string>
     <string name="settings_pin_mismatch">Mã PIN không khớp. Hãy nhập lại mã PIN mới.</string>
     <string name="settings_pin_forgot_hint">Quên mã PIN? Xóa dữ liệu ứng dụng StreamVault trong cài đặt Android sẽ đặt lại mã, nhưng cũng xóa các nhà cung cấp và cài đặt của bạn.</string>
+    <string name="settings_recovery_code">Mã khôi phục</string>
+    <string name="settings_recovery_code_explanation">Đây là cách duy nhất để vào lại nếu bạn quên mã PIN. Hãy ghi lại và để xa trẻ em. Các mã cũ không còn dùng được.</string>
+    <string name="settings_recovery_code_saved">Tôi đã lưu mã</string>
+    <string name="settings_recovery_code_enter">Nhập mã khôi phục</string>
+    <string name="settings_recovery_code_wrong">Mã khôi phục không đúng</string>
+    <string name="settings_forgot_pin">Quên mã PIN?</string>
+    <string name="settings_recovery_code_missing">Mã PIN này chưa được tạo mã khôi phục, nên chỉ có thể gỡ bằng cách xóa dữ liệu ứng dụng StreamVault trong cài đặt Android. Thao tác này cũng xóa các nhà cung cấp và cài đặt của bạn.</string>
     <string name="settings_msg_activate_provider_not_found">Không thể kích hoạt nhà cung cấp: không tìm thấy nhà cung cấp</string>
     <string name="settings_msg_activate_provider_failed">Không thể kích hoạt nhà cung cấp: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Không thể kích hoạt nguồn kết hợp: không tìm thấy hồ sơ</string>

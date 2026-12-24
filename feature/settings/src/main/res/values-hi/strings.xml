@@ -1079,6 +1079,13 @@
     <string name="settings_confirm_new_pin">नया PIN पुष्टि करें</string>
     <string name="settings_pin_mismatch">PIN मेल नहीं खाए। नया PIN फिर से दर्ज करें।</string>
     <string name="settings_pin_forgot_hint">PIN भूल गए? Android सेटिंग में StreamVault का ऐप डेटा साफ़ करने से यह रीसेट हो जाता है, लेकिन आपके प्रोवाइडर और सेटिंग भी हट जाती हैं।</string>
+    <string name="settings_recovery_code">रिकवरी कोड</string>
+    <string name="settings_recovery_code_explanation">PIN भूल जाने पर वापस आने का यही एक तरीका है। इसे लिख लें और बच्चों से दूर रखें। पुराने कोड अब काम नहीं करते।</string>
+    <string name="settings_recovery_code_saved">मैंने इसे सहेज लिया है</string>
+    <string name="settings_recovery_code_enter">रिकवरी कोड डालें</string>
+    <string name="settings_recovery_code_wrong">गलत रिकवरी कोड</string>
+    <string name="settings_forgot_pin">PIN भूल गए?</string>
+    <string name="settings_recovery_code_missing">इस PIN के लिए कोई रिकवरी कोड नहीं बनाया गया था, इसलिए इसे केवल Android सेटिंग में StreamVault का ऐप डेटा साफ़ करके हटाया जा सकता है। इससे आपके प्रोवाइडर और सेटिंग भी हट जाती हैं।</string>
     <string name="settings_msg_activate_provider_not_found">प्रदाता सक्रिय नहीं किया जा सका: प्रदाता नहीं मिला</string>
     <string name="settings_msg_activate_provider_failed">प्रदाता सक्रिय नहीं किया जा सका: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">संयुक्त स्रोत सक्रिय नहीं किया जा सका: प्रोफ़ाइल नहीं मिली</string>

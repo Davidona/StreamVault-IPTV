@@ -5,4 +5,5 @@ enum class ParentalAction {
     ChangePin,
     SetNewPin,
     RemovePin,
+    NewRecoveryCode,
 }

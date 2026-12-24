@@ -358,7 +358,8 @@ class SettingsConnectedBehaviorTest {
                         changeActionCount++
                         hasPin = true
                     },
-                    onRemovePin = {}
+                    onRemovePin = {},
+                    onNewRecoveryCode = {}
                 )
             }
         }

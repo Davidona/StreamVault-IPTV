@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Vahvista uusi PIN-koodi</string>
     <string name="settings_pin_mismatch">PIN-koodit eivät täsmänneet. Anna uusi PIN-koodi uudelleen.</string>
     <string name="settings_pin_forgot_hint">Unohditko PIN-koodin? StreamVaultin sovellustietojen tyhjentäminen Androidin asetuksista nollaa sen, mutta poistaa myös palveluntarjoajasi ja asetuksesi.</string>
+    <string name="settings_recovery_code">Palautuskoodi</string>
+    <string name="settings_recovery_code_explanation">Tämä on ainoa keino päästä takaisin, jos unohdat PIN-koodin. Kirjoita se muistiin ja pidä se poissa lasten ulottuvilta. Vanhat koodit eivät enää toimi.</string>
+    <string name="settings_recovery_code_saved">Olen tallentanut sen</string>
+    <string name="settings_recovery_code_enter">Anna palautuskoodi</string>
+    <string name="settings_recovery_code_wrong">Väärä palautuskoodi</string>
+    <string name="settings_forgot_pin">Unohditko PIN-koodin?</string>
+    <string name="settings_recovery_code_missing">Tälle PIN-koodille ei ole luotu palautuskoodia, joten sen voi poistaa vain tyhjentämällä StreamVaultin sovellustiedot Androidin asetuksista. Se poistaa myös palveluntarjoajasi ja asetuksesi.</string>
     <string name="settings_msg_activate_provider_not_found">Palveluntarjoajaa ei voitu ottaa käyttöön: palveluntarjoajaa ei löytynyt</string>
     <string name="settings_msg_activate_provider_failed">Palveluntarjoajaa ei voitu ottaa käyttöön: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Yhdistettyä lähdettä ei voitu ottaa käyttöön: profiilia ei löytynyt</string>

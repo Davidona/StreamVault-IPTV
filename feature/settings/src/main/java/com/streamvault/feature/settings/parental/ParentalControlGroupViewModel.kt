@@ -294,11 +294,9 @@ class ParentalControlGroupViewModel @Inject constructor(
 
     fun pinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
 
-    fun setParentalPin(pin: String) {
-        viewModelScope.launch {
-            preferencesRepository.setParentalPin(pin)
-            _userMessage.value = appContext.getString(R.string.settings_msg_parental_pin_saved)
-        }
+    suspend fun setParentalPin(pin: String) {
+        preferencesRepository.setParentalPin(pin)
+        _userMessage.value = appContext.getString(R.string.settings_msg_parental_pin_saved)
     }
 
     fun saveProtectionChanges() {

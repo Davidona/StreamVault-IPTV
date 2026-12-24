@@ -1068,6 +1068,13 @@
     <string name="settings_confirm_new_pin">ยืนยัน PIN ใหม่</string>
     <string name="settings_pin_mismatch">PIN ไม่ตรงกัน ป้อน PIN ใหม่อีกครั้ง</string>
     <string name="settings_pin_forgot_hint">ลืม PIN ใช่ไหม การล้างข้อมูลแอป StreamVault ในการตั้งค่า Android จะรีเซ็ต PIN แต่จะลบผู้ให้บริการและการตั้งค่าของคุณด้วย</string>
+    <string name="settings_recovery_code">รหัสกู้คืน</string>
+    <string name="settings_recovery_code_explanation">นี่เป็นวิธีเดียวที่จะกลับเข้าได้หากคุณลืม PIN จดไว้และเก็บให้พ้นจากเด็ก รหัสเก่าใช้ไม่ได้อีกต่อไป</string>
+    <string name="settings_recovery_code_saved">บันทึกไว้แล้ว</string>
+    <string name="settings_recovery_code_enter">ป้อนรหัสกู้คืน</string>
+    <string name="settings_recovery_code_wrong">รหัสกู้คืนไม่ถูกต้อง</string>
+    <string name="settings_forgot_pin">ลืม PIN ใช่ไหม</string>
+    <string name="settings_recovery_code_missing">ไม่ได้สร้างรหัสกู้คืนสำหรับ PIN นี้ จึงลบได้ด้วยการล้างข้อมูลแอป StreamVault ในการตั้งค่า Android เท่านั้น ซึ่งจะลบผู้ให้บริการและการตั้งค่าของคุณด้วย</string>
     <string name="settings_msg_activate_provider_not_found">ไม่สามารถเปิดใช้งานผู้ให้บริการ: ไม่พบผู้ให้บริการ</string>
     <string name="settings_msg_activate_provider_failed">ไม่สามารถเปิดใช้งานผู้ให้บริการ: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">ไม่สามารถเปิดใช้งานแหล่งที่มาแบบรวม: ไม่พบโปรไฟล์</string>

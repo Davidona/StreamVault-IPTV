@@ -1101,6 +1101,13 @@
     <string name="settings_confirm_new_pin">Potvrďte nový PIN</string>
     <string name="settings_pin_mismatch">Kódy PIN sa nezhodujú. Zadajte nový PIN znova.</string>
     <string name="settings_pin_forgot_hint">Zabudli ste PIN? Vymazanie údajov aplikácie StreamVault v nastaveniach Androidu ho resetuje, ale odstráni aj vašich poskytovateľov a nastavenia.</string>
+    <string name="settings_recovery_code">Kód na obnovenie</string>
+    <string name="settings_recovery_code_explanation">Ak zabudnete PIN, toto je jediná cesta späť. Zapíšte si ho a uchovajte mimo dosahu detí. Staršie kódy už neplatia.</string>
+    <string name="settings_recovery_code_saved">Mám ho uložený</string>
+    <string name="settings_recovery_code_enter">Zadajte kód na obnovenie</string>
+    <string name="settings_recovery_code_wrong">Nesprávny kód na obnovenie</string>
+    <string name="settings_forgot_pin">Zabudli ste PIN?</string>
+    <string name="settings_recovery_code_missing">K tomuto PIN-u nebol vytvorený kód na obnovenie, takže sa dá odstrániť len vymazaním údajov aplikácie StreamVault v nastaveniach Androidu. Tým sa odstránia aj vaši poskytovatelia a nastavenia.</string>
     <string name="settings_msg_activate_provider_not_found">Poskytovateľa sa nepodarilo aktivovať: poskytovateľ sa nenašiel</string>
     <string name="settings_msg_activate_provider_failed">Poskytovateľa sa nepodarilo aktivovať: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinovaný zdroj sa nepodarilo aktivovať: profil sa nenašiel</string>

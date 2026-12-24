@@ -1090,6 +1090,13 @@
     <string name="settings_confirm_new_pin">Potvrdite novi PIN</string>
     <string name="settings_pin_mismatch">PIN-ovi se ne podudaraju. Ponovno unesite novi PIN.</string>
     <string name="settings_pin_forgot_hint">Zaboravili ste PIN? Brisanje podataka aplikacije StreamVault u postavkama Androida resetira ga, ali uklanja i vaše pružatelje i postavke.</string>
+    <string name="settings_recovery_code">Kôd za oporavak</string>
+    <string name="settings_recovery_code_explanation">To je jedini način za povratak ako zaboravite PIN. Zapišite ga i čuvajte podalje od djece. Stariji kodovi više ne vrijede.</string>
+    <string name="settings_recovery_code_saved">Spremio/la sam ga</string>
+    <string name="settings_recovery_code_enter">Unesite kôd za oporavak</string>
+    <string name="settings_recovery_code_wrong">Neispravan kôd za oporavak</string>
+    <string name="settings_forgot_pin">Zaboravili ste PIN?</string>
+    <string name="settings_recovery_code_missing">Za ovaj PIN nije izrađen kôd za oporavak, pa ga se može ukloniti samo brisanjem podataka aplikacije StreamVault u postavkama Androida. Time se uklanjaju i vaši pružatelji i postavke.</string>
     <string name="settings_msg_activate_provider_not_found">Pružatelj se nije mogao aktivirati: pružatelj nije pronađen</string>
     <string name="settings_msg_activate_provider_failed">Pružatelj se nije mogao aktivirati: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinirani izvor se nije mogao aktivirati: profil nije pronađen</string>

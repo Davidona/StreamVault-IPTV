@@ -1073,6 +1073,13 @@
     <string name="settings_confirm_new_pin">Konfirmasi PIN baru</string>
     <string name="settings_pin_mismatch">PIN tidak cocok. Masukkan PIN baru lagi.</string>
     <string name="settings_pin_forgot_hint">Lupa PIN? Menghapus data aplikasi StreamVault di setelan Android akan meresetnya, tetapi juga menghapus penyedia dan setelan Anda.</string>
+    <string name="settings_recovery_code">Kode pemulihan</string>
+    <string name="settings_recovery_code_explanation">Ini satu-satunya cara masuk kembali jika Anda lupa PIN. Catat dan jauhkan dari anak-anak. Kode lama tidak berlaku lagi.</string>
+    <string name="settings_recovery_code_saved">Sudah saya simpan</string>
+    <string name="settings_recovery_code_enter">Masukkan kode pemulihan</string>
+    <string name="settings_recovery_code_wrong">Kode pemulihan salah</string>
+    <string name="settings_forgot_pin">Lupa PIN?</string>
+    <string name="settings_recovery_code_missing">Tidak ada kode pemulihan yang dibuat untuk PIN ini, jadi PIN hanya bisa dihapus dengan menghapus data aplikasi StreamVault di setelan Android. Tindakan itu juga menghapus penyedia dan setelan Anda.</string>
     <string name="settings_msg_activate_provider_not_found">Tidak dapat mengaktifkan penyedia: penyedia tidak ditemukan</string>
     <string name="settings_msg_activate_provider_failed">Tidak dapat mengaktifkan penyedia: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Tidak dapat mengaktifkan sumber gabungan: profil tidak ditemukan</string>

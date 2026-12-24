@@ -23,12 +23,19 @@ internal fun parentalPinLockoutMinutes(remainingMs: Long): Int {
     return ((remainingMs + MILLIS_PER_MINUTE - 1) / MILLIS_PER_MINUTE).toInt()
 }
 
-/** Message for a rejected PIN: the lockout with its remaining time, or a plain "Incorrect PIN". */
-internal fun parentalPinRejectedMessage(context: Context, lockoutRemainingMs: Long): String {
+/**
+ * Message for a rejected PIN: the lockout with its remaining time, or a plain "Incorrect PIN". The hint that only
+ * clearing the app's data helps is left out when the PIN has a recovery code.
+ */
+internal fun parentalPinRejectedMessage(
+    context: Context,
+    lockoutRemainingMs: Long,
+    hasRecoveryCode: Boolean = false
+): String {
     val minutes = parentalPinLockoutMinutes(lockoutRemainingMs)
     return if (minutes > 0) {
-        context.getString(R.string.settings_pin_locked_out, minutes) + "\n" +
-            context.getString(R.string.settings_pin_forgot_hint)
+        val lockedOut = context.getString(R.string.settings_pin_locked_out, minutes)
+        if (hasRecoveryCode) lockedOut else lockedOut + "\n" + context.getString(R.string.settings_pin_forgot_hint)
     } else {
         context.getString(R.string.home_incorrect_pin)
     }

@@ -1,5 +1,7 @@
 package com.streamvault.data.preferences
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import com.streamvault.domain.model.AppTextSize
 import android.content.Context
 import android.content.SharedPreferences
@@ -471,6 +473,7 @@ class PreferencesRepository @Inject constructor(
         private const val PIN_SALT_BYTES = 16
         private const val PIN_HASH_ITERATIONS = 120_000
         private const val PIN_MAX_ATTEMPTS = 5
+        private const val RECOVERY_CODE_LENGTH = 12
         private const val PIN_LOCKOUT_DURATION_MS = 15 * 60 * 1000L
         private val secureRandom = SecureRandom()
     }
@@ -487,6 +490,8 @@ class PreferencesRepository @Inject constructor(
         val PARENTAL_PIN_SALT = stringPreferencesKey("parental_pin_salt")
         val PROTECTED_RECORDING_IDS = stringSetPreferencesKey("protected_recording_ids")
         val PROTECTED_DOWNLOAD_IDS = stringSetPreferencesKey("protected_download_ids")
+        val PARENTAL_RECOVERY_CODE_HASH = stringPreferencesKey("parental_recovery_code_hash")
+        val PARENTAL_RECOVERY_CODE_SALT = stringPreferencesKey("parental_recovery_code_salt")
         val DEFAULT_CATEGORY_ID = longPreferencesKey("default_category_id")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val APP_LANDING_DESTINATION = stringPreferencesKey("app_landing_destination")
@@ -1172,6 +1177,9 @@ class PreferencesRepository @Inject constructor(
         }.distinctUntilChanged()
 
     override val hasParentalPin: Flow<Boolean> = context.dataStore.data.map(::hasStoredParentalPin).distinctUntilChanged()
+
+    override val hasParentalRecoveryCode: Flow<Boolean> =
+        context.dataStore.data.map(::hasStoredRecoveryCode).distinctUntilChanged()
 
     override suspend fun setLastActiveProviderId(id: Long) {
         context.dataStore.edit { preferences ->
@@ -2274,10 +2282,14 @@ class PreferencesRepository @Inject constructor(
     }
 
     override suspend fun setParentalPin(pin: String) {
-        val salt = ByteArray(PIN_SALT_BYTES).also { secureRandom.nextBytes(it) }
-        val hash = hashPin(pin, salt)
-        val saltBase64 = java.util.Base64.getEncoder().encodeToString(salt)
+        // A new PIN ends the old recovery code; the screen that set it creates the next one.
+        writeParentalPin(pin, keepRecoveryCode = false)
+    }
+
+    private suspend fun writeParentalPin(pin: String, keepRecoveryCode: Boolean) {
+        val (hash, saltBase64) = newSaltedHash(pin)
         context.dataStore.edit { preferences ->
+            if (!keepRecoveryCode) removeRecoveryCode(preferences)
             // A first PIN over level Off (which removing the PIN leaves behind) protects as on a new install.
             if (!hasStoredParentalPin(preferences) && preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] == 0) {
                 preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 1
@@ -2296,6 +2308,7 @@ class PreferencesRepository @Inject constructor(
             preferences.remove(PreferencesKeys.PARENTAL_PIN_HASH)
             preferences.remove(PreferencesKeys.PARENTAL_PIN_SALT)
             preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
+            removeRecoveryCode(preferences)
             // A protection level without a PIN would lock content with no way to open it.
             preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 0
             preferences[PreferencesKeys.PARENTAL_V2_MIGRATED] = true
@@ -2332,13 +2345,56 @@ class PreferencesRepository @Inject constructor(
         val valid = !legacyPin.isNullOrBlank() && pin == legacyPin
 
         if (valid) {
-            // One-way migrate legacy PIN storage to hashed PIN storage.
-            setParentalPin(pin)
+            // One-way migrate legacy PIN storage to hashed PIN storage. The PIN stays the same, so a code stays too.
+            writeParentalPin(pin, keepRecoveryCode = true)
         }
 
         updatePinAttemptState(valid)
 
         return valid
+    }
+
+    override suspend fun createParentalRecoveryCode(): String? = withContext(Dispatchers.Default) {
+        val code = newRecoveryCode()
+        val (hash, saltBase64) = newSaltedHash(code)
+        var stored = false
+        context.dataStore.edit { preferences ->
+            stored = hasStoredParentalPin(preferences)
+            if (stored) {
+                preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH] = hash
+                preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT] = saltBase64
+            }
+        }
+        code.takeIf { stored }
+    }
+
+    override suspend fun verifyParentalRecoveryCode(code: String): Boolean = withContext(Dispatchers.Default) {
+        val preferences = context.dataStore.data.first()
+        // As for the PIN: nothing stored means nothing to guess, so the attempt does not count.
+        if (!hasStoredRecoveryCode(preferences) || isPinLockedOut()) return@withContext false
+        val digits = normalizedRecoveryCode(code) ?: return@withContext false
+        val salt = runCatching {
+            java.util.Base64.getDecoder().decode(preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT].orEmpty())
+        }.getOrNull() ?: return@withContext false
+        val valid = hashPin(digits, salt) == preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH]
+        updatePinAttemptState(valid)
+        valid
+    }
+
+    override suspend fun resetParentalPin(code: String, newPin: String): String? = withContext(Dispatchers.Default) {
+        if (!verifyParentalRecoveryCode(code)) return@withContext null
+        val newCode = newRecoveryCode()
+        val (pinHash, pinSalt) = newSaltedHash(newPin)
+        val (codeHash, codeSalt) = newSaltedHash(newCode)
+        // One edit: the new PIN and the code that replaces the used one are stored together or not at all.
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PARENTAL_PIN_HASH] = pinHash
+            preferences[PreferencesKeys.PARENTAL_PIN_SALT] = pinSalt
+            preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
+            preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH] = codeHash
+            preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT] = codeSalt
+        }
+        newCode
     }
 
     /** True when any PIN (hashed or legacy) is stored right now. */
@@ -2356,6 +2412,11 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun restoreParentalPinBackup(backup: ParentalPinBackupData?) {
         context.dataStore.edit { preferences ->
+            // The recovery code belongs to the PIN on this device and is not in backups.
+            val samePin = backup != null &&
+                backup.hash == preferences[PreferencesKeys.PARENTAL_PIN_HASH] &&
+                backup.saltBase64 == preferences[PreferencesKeys.PARENTAL_PIN_SALT]
+            if (!samePin) removeRecoveryCode(preferences)
             if (backup == null || backup.hash.isBlank() || backup.saltBase64.isBlank()) {
                 preferences.remove(PreferencesKeys.PARENTAL_PIN_HASH)
                 preferences.remove(PreferencesKeys.PARENTAL_PIN_SALT)
@@ -3804,6 +3865,36 @@ class PreferencesRepository @Inject constructor(
 
     private fun hashPin(pin: String, salt: ByteArray): String {
         return java.util.Base64.getEncoder().encodeToString(pbkdf2Sha256(pin, salt, PIN_HASH_ITERATIONS))
+    }
+
+    private fun newSaltedHash(secret: String): Pair<String, String> {
+        val salt = ByteArray(PIN_SALT_BYTES).also { secureRandom.nextBytes(it) }
+        return hashPin(secret, salt) to java.util.Base64.getEncoder().encodeToString(salt)
+    }
+
+    private fun newRecoveryCode(): String =
+        (1..RECOVERY_CODE_LENGTH).joinToString("") { secureRandom.nextInt(10).toString() }
+
+    /** The code as ASCII digits, without the spaces or dashes used to group it; null if it is not a code. */
+    private fun normalizedRecoveryCode(input: String): String? {
+        val digits = StringBuilder()
+        for (char in input) {
+            if (char.isWhitespace() || char == '-') continue
+            val value = Character.digit(char, 10)
+            if (value < 0) return null
+            digits.append(value)
+        }
+        return digits.toString().takeIf { it.length == RECOVERY_CODE_LENGTH }
+    }
+
+    private fun hasStoredRecoveryCode(preferences: Preferences): Boolean =
+        hasStoredParentalPin(preferences) &&
+            !preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH].isNullOrBlank() &&
+            !preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT].isNullOrBlank()
+
+    private fun removeRecoveryCode(preferences: MutablePreferences) {
+        preferences.remove(PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH)
+        preferences.remove(PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT)
     }
 
     private fun hiddenCategoriesKey(providerId: Long, type: ContentType): String =

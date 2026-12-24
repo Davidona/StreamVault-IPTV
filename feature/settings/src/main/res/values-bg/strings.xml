@@ -1079,6 +1079,13 @@
     <string name="settings_confirm_new_pin">Потвърдете новия ПИН</string>
     <string name="settings_pin_mismatch">ПИН кодовете не съвпадат. Въведете новия ПИН отново.</string>
     <string name="settings_pin_forgot_hint">Забравили сте ПИН кода? Изчистването на данните на StreamVault в настройките на Android го нулира, но премахва и доставчиците и настройките ви.</string>
+    <string name="settings_recovery_code">Код за възстановяване</string>
+    <string name="settings_recovery_code_explanation">Това е единственият начин да влезете, ако забравите PIN кода. Запишете го и го пазете далеч от деца. Предишните кодове вече не работят.</string>
+    <string name="settings_recovery_code_saved">Записах го</string>
+    <string name="settings_recovery_code_enter">Въведете код за възстановяване</string>
+    <string name="settings_recovery_code_wrong">Грешен код за възстановяване</string>
+    <string name="settings_forgot_pin">Забравен PIN?</string>
+    <string name="settings_recovery_code_missing">За този PIN код не е създаден код за възстановяване, затова може да бъде премахнат само чрез изчистване на данните на StreamVault в настройките на Android. Това премахва и доставчиците и настройките ви.</string>
     <string name="settings_msg_activate_provider_not_found">Доставчикът не може да бъде активиран: не е намерен</string>
     <string name="settings_msg_activate_provider_failed">Доставчикът не може да бъде активиран: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Комбинираният източник не може да бъде активиран: профилът не е намерен</string>

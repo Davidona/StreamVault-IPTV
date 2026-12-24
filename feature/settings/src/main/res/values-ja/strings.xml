@@ -1071,6 +1071,13 @@
     <string name="settings_confirm_new_pin">新しいPINを確認</string>
     <string name="settings_pin_mismatch">PINが一致しません。新しいPINをもう一度入力してください。</string>
     <string name="settings_pin_forgot_hint">PINを忘れた場合は、Androidの設定でStreamVaultのアプリデータを消去するとリセットされますが、プロバイダと設定も削除されます。</string>
+    <string name="settings_recovery_code">復旧コード</string>
+    <string name="settings_recovery_code_explanation">PINを忘れた場合に戻る唯一の方法です。書き留めて、子どもの手の届かない場所に保管してください。以前のコードは使えなくなりました。</string>
+    <string name="settings_recovery_code_saved">保存しました</string>
+    <string name="settings_recovery_code_enter">復旧コードを入力</string>
+    <string name="settings_recovery_code_wrong">復旧コードが違います</string>
+    <string name="settings_forgot_pin">PINを忘れた場合</string>
+    <string name="settings_recovery_code_missing">このPINの復旧コードは作成されていないため、削除するにはAndroidの設定でStreamVaultのアプリデータを消去するしかありません。プロバイダと設定も削除されます。</string>
     <string name="settings_msg_activate_provider_not_found">プロバイダーを有効にできませんでした: プロバイダーが見つかりません</string>
     <string name="settings_msg_activate_provider_failed">プロバイダーを有効にできませんでした: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">結合ソースを有効にできませんでした: プロファイルが見つかりません</string>

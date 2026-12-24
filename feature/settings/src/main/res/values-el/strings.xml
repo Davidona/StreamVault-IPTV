@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Επιβεβαίωση νέου PIN</string>
     <string name="settings_pin_mismatch">Τα PIN δεν ταιριάζουν. Εισαγάγετε ξανά το νέο PIN.</string>
     <string name="settings_pin_forgot_hint">Ξεχάσατε το PIN; Η εκκαθάριση των δεδομένων της εφαρμογής StreamVault στις ρυθμίσεις Android το επαναφέρει, αλλά αφαιρεί επίσης τους παρόχους και τις ρυθμίσεις σας.</string>
+    <string name="settings_recovery_code">Κωδικός ανάκτησης</string>
+    <string name="settings_recovery_code_explanation">Είναι ο μόνος τρόπος να ξαναμπείτε αν ξεχάσετε το PIN. Σημειώστε τον και κρατήστε τον μακριά από παιδιά. Οι παλαιότεροι κωδικοί δεν ισχύουν πια.</string>
+    <string name="settings_recovery_code_saved">Τον αποθήκευσα</string>
+    <string name="settings_recovery_code_enter">Εισαγάγετε τον κωδικό ανάκτησης</string>
+    <string name="settings_recovery_code_wrong">Λάθος κωδικός ανάκτησης</string>
+    <string name="settings_forgot_pin">Ξεχάσατε το PIN;</string>
+    <string name="settings_recovery_code_missing">Δεν δημιουργήθηκε κωδικός ανάκτησης για αυτό το PIN, επομένως αφαιρείται μόνο με εκκαθάριση των δεδομένων της εφαρμογής StreamVault στις ρυθμίσεις Android. Έτσι αφαιρούνται επίσης οι πάροχοι και οι ρυθμίσεις σας.</string>
     <string name="settings_msg_activate_provider_not_found">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: ο πάροχος δεν βρέθηκε</string>
     <string name="settings_msg_activate_provider_failed">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Δεν ήταν δυνατή η ενεργοποίηση της συνδυασμένης πηγής: το προφίλ δεν βρέθηκε</string>

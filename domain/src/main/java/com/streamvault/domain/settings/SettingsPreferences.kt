@@ -426,7 +426,26 @@ interface SettingsPreferences {
         estimated: Boolean
     )
 
+    /** Also ends the recovery code of the previous PIN; see [createParentalRecoveryCode]. */
     suspend fun setParentalPin(pin: String)
+
+    /** True when the stored PIN has a recovery code. */
+    val hasParentalRecoveryCode: Flow<Boolean>
+
+    /**
+     * Replaces the recovery code and returns the new one (ASCII digits), which is not stored and cannot be read
+     * again. Null without a PIN. The caller must have verified the PIN, or just set it.
+     */
+    suspend fun createParentalRecoveryCode(): String?
+
+    /**
+     * Checks a recovery code without using it up. Spaces and dashes are ignored. Wrong codes count towards the same
+     * lockout as wrong PINs; nothing counts while no code is stored.
+     */
+    suspend fun verifyParentalRecoveryCode(code: String): Boolean
+
+    /** Sets [newPin] if [code] is right and returns the recovery code that replaces it; null otherwise. */
+    suspend fun resetParentalPin(code: String, newPin: String): String?
 
     /** Removes the PIN and turns parental control off. The caller must verify the current PIN first. */
     suspend fun removeParentalPin()

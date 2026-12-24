@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Yeni PIN\'i onayla</string>
     <string name="settings_pin_mismatch">PIN\'ler eşleşmedi. Yeni PIN\'i tekrar girin.</string>
     <string name="settings_pin_forgot_hint">PIN\'inizi mi unuttunuz? Android ayarlarında StreamVault uygulama verilerini temizlemek onu sıfırlar, ancak sağlayıcılarınızı ve ayarlarınızı da kaldırır.</string>
+    <string name="settings_recovery_code">Kurtarma kodu</string>
+    <string name="settings_recovery_code_explanation">PIN\'i unutursanız geri dönmenin tek yolu budur. Bir yere yazın ve çocuklardan uzak tutun. Eski kodlar artık çalışmaz.</string>
+    <string name="settings_recovery_code_saved">Kaydettim</string>
+    <string name="settings_recovery_code_enter">Kurtarma kodunu girin</string>
+    <string name="settings_recovery_code_wrong">Kurtarma kodu yanlış</string>
+    <string name="settings_forgot_pin">PIN\'inizi mi unuttunuz?</string>
+    <string name="settings_recovery_code_missing">Bu PIN için kurtarma kodu oluşturulmadı; bu nedenle yalnızca Android ayarlarında StreamVault uygulama verileri temizlenerek kaldırılabilir. Bu işlem sağlayıcılarınızı ve ayarlarınızı da kaldırır.</string>
     <string name="settings_msg_activate_provider_not_found">Sağlayıcı etkinleştirilemedi: sağlayıcı bulunamadı</string>
     <string name="settings_msg_activate_provider_failed">Sağlayıcı etkinleştirilemedi: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Birleşik kaynak etkinleştirilemedi: profil bulunamadı</string>

@@ -25,9 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.streamvault.core.ui.components.dialogs.PinDialog
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.parental.ParentalPinLockoutViewModel
+import com.streamvault.feature.settings.parental.ParentalPinRecoveryViewModel
 import com.streamvault.feature.settings.parental.parentalPinRejectedMessage
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -65,6 +67,8 @@ public fun SettingsScreenDialogs(
 ) {
     val providerState = rememberSettingsProviderSectionState(dialogState)
     val importPinLockout: ParentalPinLockoutViewModel = hiltViewModel()
+    val recovery: ParentalPinRecoveryViewModel = hiltViewModel()
+    val hasRecoveryCode by recovery.hasRecoveryCode.collectAsStateWithLifecycle()
     var showImportPinDialog by remember { mutableStateOf(false) }
     var importPinError by remember { mutableStateOf<String?>(null) }
 
@@ -331,7 +335,9 @@ public fun SettingsScreenDialogs(
                 viewModel.confirmBackupImport(
                     pin = pin,
                     onPinRejected = {
-                        importPinError = parentalPinRejectedMessage(context, importPinLockout.lockoutRemainingMs())
+                        importPinError = parentalPinRejectedMessage(
+                            context, importPinLockout.lockoutRemainingMs(), hasRecoveryCode
+                        )
                     }
                 )
             },

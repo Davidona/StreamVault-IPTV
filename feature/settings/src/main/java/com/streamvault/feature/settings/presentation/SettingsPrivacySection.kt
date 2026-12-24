@@ -65,6 +65,11 @@ public fun LazyListScope.settingsPrivacySection(
                 onPendingActionChange(ParentalAction.RemovePin)
                 onShowPinDialogChange(true)
             },
+            onNewRecoveryCode = {
+                onPendingProtectionLevelChange(null)
+                onPendingActionChange(ParentalAction.NewRecoveryCode)
+                onShowPinDialogChange(true)
+            },
             firstActionModifier = if (targetItemId == "privacy.protection_level") {
                 targetFocusModifier
             } else {

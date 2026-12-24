@@ -358,7 +358,7 @@ private fun resolvedSettingsCatalog(
         setting("privacy.incognito", SettingsCategory.PRIVACY, null, R.string.settings_incognito_mode, "private viewing", "history"),
         setting("privacy.clear_history", SettingsCategory.PRIVACY, null, R.string.settings_clear_history, "watch progress", "recents"),
         setting("privacy.protection_level", SettingsCategory.PRIVACY, null, R.string.settings_protection_level, "parental controls", "lock"),
-        setting("privacy.pin", SettingsCategory.PRIVACY, null, R.string.settings_parental_pin, "password", "change pin"),
+        setting("privacy.pin", SettingsCategory.PRIVACY, null, R.string.settings_parental_pin, "password", "change pin", "recovery code", "forgot pin"),
         setting("privacy.category_protection", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "protected categories"),
         setting("privacy.category_visibility", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "hidden categories"),
         setting("recording.browser", SettingsCategory.RECORDING, SettingsPage.RECORDING_STATUS, R.string.settings_recording_open_browser, "files"),

@@ -1069,6 +1069,13 @@
     <string name="settings_confirm_new_pin">确认新 PIN 码</string>
     <string name="settings_pin_mismatch">PIN 码不一致。请重新输入新 PIN 码。</string>
     <string name="settings_pin_forgot_hint">忘记 PIN 码？在 Android 设置中清除 StreamVault 的应用数据即可重置，但也会删除你的提供商和设置。</string>
+    <string name="settings_recovery_code">恢复码</string>
+    <string name="settings_recovery_code_explanation">忘记 PIN 码时，这是重新进入的唯一方法。请记下来，并放在孩子拿不到的地方。旧的恢复码已失效。</string>
+    <string name="settings_recovery_code_saved">我已保存</string>
+    <string name="settings_recovery_code_enter">输入恢复码</string>
+    <string name="settings_recovery_code_wrong">恢复码错误</string>
+    <string name="settings_forgot_pin">忘记 PIN 码？</string>
+    <string name="settings_recovery_code_missing">此 PIN 码没有创建恢复码，因此只能在 Android 设置中清除 StreamVault 的应用数据来移除。这也会删除你的提供商和设置。</string>
     <string name="settings_msg_activate_provider_not_found">无法启用服务提供商：未找到该服务提供商</string>
     <string name="settings_msg_activate_provider_failed">无法启用服务提供商：%1$s</string>
     <string name="settings_msg_combined_profile_not_found">无法启用组合源：未找到配置文件</string>

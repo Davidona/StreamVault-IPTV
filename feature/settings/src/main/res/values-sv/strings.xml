@@ -1081,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Bekräfta ny pinkod</string>
     <string name="settings_pin_mismatch">Pinkoderna matchade inte. Ange den nya pinkoden igen.</string>
     <string name="settings_pin_forgot_hint">Glömt pinkoden? Om du rensar StreamVaults appdata i Android-inställningarna återställs den, men dina leverantörer och inställningar tas också bort.</string>
+    <string name="settings_recovery_code">Återställningskod</string>
+    <string name="settings_recovery_code_explanation">Det här är enda vägen in igen om du glömmer pinkoden. Skriv ner den och förvara den utom räckhåll för barn. Äldre koder fungerar inte längre.</string>
+    <string name="settings_recovery_code_saved">Jag har sparat den</string>
+    <string name="settings_recovery_code_enter">Ange återställningskoden</string>
+    <string name="settings_recovery_code_wrong">Felaktig återställningskod</string>
+    <string name="settings_forgot_pin">Glömt pinkoden?</string>
+    <string name="settings_recovery_code_missing">Ingen återställningskod har skapats för den här pinkoden, så den kan bara tas bort genom att rensa StreamVaults appdata i Android-inställningarna. Då tas även dina leverantörer och inställningar bort.</string>
     <string name="settings_msg_activate_provider_not_found">Det gick inte att aktivera leverantören: leverantören hittades inte</string>
     <string name="settings_msg_activate_provider_failed">Det gick inte att aktivera leverantören: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Det gick inte att aktivera den kombinerade källan: profilen hittades inte</string>

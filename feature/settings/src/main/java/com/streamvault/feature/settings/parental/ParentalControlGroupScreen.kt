@@ -126,6 +126,9 @@ fun ParentalControlGroupScreen(
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
     // First entry of a new PIN, held in memory only until a second entry confirms it.
     var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
+    val recovery: ParentalPinRecoveryViewModel = hiltViewModel()
+    val recoveryStep by recovery.step.collectAsStateWithLifecycle()
+    val hasRecoveryCode by recovery.hasRecoveryCode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val filteredCategories = uiState.categories.filter { item ->
         item.category.type == selectedType &&
@@ -154,8 +157,10 @@ fun ParentalControlGroupScreen(
         onBack = viewModel::requestExit
     )
 
-    LaunchedEffect(exitRequested) {
-        if (exitRequested) {
+    // "Save and leave" must not take the new recovery code off the screen before it was read.
+    val recoveryOpen = recoveryStep != ParentalPinRecoveryStep.Hidden
+    LaunchedEffect(exitRequested, recoveryOpen) {
+        if (exitRequested && !recoveryOpen) {
             viewModel.onExitHandled()
             onBack()
         }
@@ -389,7 +394,7 @@ fun ParentalControlGroupScreen(
                                 }
                                 is NewPinEntryStep.Confirmed -> {
                                     newPinAwaitingConfirmation = null
-                                    viewModel.setParentalPin(step.pin)
+                                    recovery.savePinAndShowCode { viewModel.setParentalPin(step.pin) }
                                     viewModel.saveProtectionChanges()
                                     showPinDialog = false
                                     pinAction = null
@@ -404,7 +409,9 @@ fun ParentalControlGroupScreen(
                                 pinAction = null
                                 pinError = null
                             } else {
-                                pinError = parentalPinRejectedMessage(context, viewModel.pinLockoutRemainingMs())
+                                pinError = parentalPinRejectedMessage(
+                                    context, viewModel.pinLockoutRemainingMs(), hasRecoveryCode
+                                )
                             }
                         }
                         null -> Unit
@@ -420,9 +427,24 @@ fun ParentalControlGroupScreen(
             } else {
                 stringResource(R.string.settings_enter_pin)
             },
-            error = pinError
+            error = pinError,
+            secondaryLabel = if (pinAction == CategoryPinAction.VERIFY_EXISTING) {
+                stringResource(R.string.settings_forgot_pin)
+            } else {
+                null
+            },
+            onSecondaryAction = {
+                // The pending lock changes stay on screen, to be saved with the new PIN.
+                viewModel.cancelSaveAndExit()
+                showPinDialog = false
+                pinAction = null
+                pinError = null
+                recovery.forgotPin()
+            }
         )
     }
+
+    ParentalPinRecoveryDialogs(recovery)
 
     if (showUnsavedChangesPrompt) {
         UnsavedCategoryLockChangesDialog(

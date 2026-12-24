@@ -1068,6 +1068,13 @@
     <string name="settings_confirm_new_pin">Sahkan PIN baharu</string>
     <string name="settings_pin_mismatch">PIN tidak sepadan. Masukkan PIN baharu sekali lagi.</string>
     <string name="settings_pin_forgot_hint">Terlupa PIN? Mengosongkan data apl StreamVault dalam tetapan Android akan menetapkannya semula, tetapi turut membuang pembekal dan tetapan anda.</string>
+    <string name="settings_recovery_code">Kod pemulihan</string>
+    <string name="settings_recovery_code_explanation">Ini satu-satunya cara untuk masuk semula jika anda terlupa PIN. Tulis dan jauhkan daripada kanak-kanak. Kod lama tidak lagi berfungsi.</string>
+    <string name="settings_recovery_code_saved">Saya sudah menyimpannya</string>
+    <string name="settings_recovery_code_enter">Masukkan kod pemulihan</string>
+    <string name="settings_recovery_code_wrong">Kod pemulihan salah</string>
+    <string name="settings_forgot_pin">Terlupa PIN?</string>
+    <string name="settings_recovery_code_missing">Tiada kod pemulihan dibuat untuk PIN ini, jadi ia hanya boleh dibuang dengan mengosongkan data apl StreamVault dalam tetapan Android. Tindakan itu turut membuang pembekal dan tetapan anda.</string>
     <string name="settings_msg_activate_provider_not_found">Tidak dapat mengaktifkan penyedia: penyedia tidak ditemui</string>
     <string name="settings_msg_activate_provider_failed">Tidak dapat mengaktifkan penyedia: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Tidak dapat mengaktifkan sumber gabungan: profil tidak ditemui</string>

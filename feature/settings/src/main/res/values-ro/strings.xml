@@ -1092,6 +1092,13 @@
     <string name="settings_confirm_new_pin">Confirmă noul PIN</string>
     <string name="settings_pin_mismatch">Codurile PIN nu se potrivesc. Introdu din nou noul PIN.</string>
     <string name="settings_pin_forgot_hint">Ai uitat codul PIN? Ștergerea datelor aplicației StreamVault din setările Android îl resetează, dar elimină și furnizorii și setările tale.</string>
+    <string name="settings_recovery_code">Cod de recuperare</string>
+    <string name="settings_recovery_code_explanation">Este singura cale de a reveni dacă uiți codul PIN. Notează-l și ține-l departe de copii. Codurile mai vechi nu mai funcționează.</string>
+    <string name="settings_recovery_code_saved">L-am salvat</string>
+    <string name="settings_recovery_code_enter">Introdu codul de recuperare</string>
+    <string name="settings_recovery_code_wrong">Cod de recuperare incorect</string>
+    <string name="settings_forgot_pin">Ai uitat codul PIN?</string>
+    <string name="settings_recovery_code_missing">Pentru acest PIN nu a fost creat un cod de recuperare, așa că poate fi eliminat doar ștergând datele aplicației StreamVault din setările Android. Astfel se elimină și furnizorii și setările tale.</string>
     <string name="settings_msg_activate_provider_not_found">Furnizorul nu a putut fi activat: furnizorul nu a fost găsit</string>
     <string name="settings_msg_activate_provider_failed">Furnizorul nu a putut fi activat: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Sursa combinată nu a putut fi activată: profilul nu a fost găsit</string>

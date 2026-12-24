@@ -1125,6 +1125,13 @@
     <string name="settings_confirm_new_pin">تأكيد رمز PIN الجديد</string>
     <string name="settings_pin_mismatch">رمزا PIN غير متطابقين. أدخل رمز PIN الجديد مرة أخرى.</string>
     <string name="settings_pin_forgot_hint">هل نسيت رمز PIN؟ يؤدي مسح بيانات تطبيق StreamVault من إعدادات Android إلى إعادة تعيينه، لكنه يزيل أيضًا مزوّديك وإعداداتك.</string>
+    <string name="settings_recovery_code">رمز الاسترداد</string>
+    <string name="settings_recovery_code_explanation">هذه هي الطريقة الوحيدة للدخول إذا نسيت رمز PIN. دوّنه واحفظه بعيدًا عن الأطفال. لم تعد الرموز السابقة تعمل.</string>
+    <string name="settings_recovery_code_saved">لقد حفظته</string>
+    <string name="settings_recovery_code_enter">أدخل رمز الاسترداد</string>
+    <string name="settings_recovery_code_wrong">رمز الاسترداد غير صحيح</string>
+    <string name="settings_forgot_pin">هل نسيت رمز PIN؟</string>
+    <string name="settings_recovery_code_missing">لم يُنشأ رمز استرداد لرمز PIN هذا، لذا لا يمكن إزالته إلا بمسح بيانات تطبيق StreamVault من إعدادات Android. يؤدي ذلك أيضًا إلى إزالة مزوّديك وإعداداتك.</string>
     <string name="settings_msg_activate_provider_not_found">تعذر تفعيل المزوّد: لم يتم العثور على المزوّد</string>
     <string name="settings_msg_activate_provider_failed">تعذر تفعيل المزوّد: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">تعذر تفعيل المصدر المدمج: لم يتم العثور على الملف الشخصي</string>

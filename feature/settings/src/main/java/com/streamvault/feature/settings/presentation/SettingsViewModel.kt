@@ -1507,12 +1507,10 @@ class SettingsViewModel @Inject constructor(
         return preferencesRepository.verifyParentalPin(pin)
     }
 
-    fun changePin(newPin: String) {
-        viewModelScope.launch {
-            preferencesRepository.setParentalPin(newPin)
-            parentalControlManager.clearUnlockedCategories()
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_pin_changed)) }
-        }
+    suspend fun changePin(newPin: String) {
+        preferencesRepository.setParentalPin(newPin)
+        parentalControlManager.clearUnlockedCategories()
+        _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_pin_changed)) }
     }
 
     fun removePin() {
