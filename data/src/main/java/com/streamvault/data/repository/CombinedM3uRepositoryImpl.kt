@@ -34,6 +34,7 @@ import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.LiveWatchUsageRepository
+import com.streamvault.domain.policy.combinedCategoryMemberOrderKeys
 import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.policy.liveProviderOrderIdentity
 import com.streamvault.domain.policy.liveOrderKeys
@@ -184,7 +185,11 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     override suspend fun deleteProfile(profileId: Long): Result<Unit> {
         return try {
         val activeSource = preferencesRepository.activeLiveSource.first()
+        val identity = profileDao.getById(profileId)?.identityKey.orEmpty()
         profileDao.delete(profileId)
+        if (identity.isNotBlank() && profileDao.getAll().first().none { it.identityKey == identity }) {
+            liveChannelOrders.removeSource("combined:$identity")
+        }
         // Hidden and pinned categories and the sort order of this source's screens belong to it alone.
         val vodScopeId = CombinedVodScope.scopeId(profileId)
         listOf(ContentType.MOVIE, ContentType.SERIES).forEach { type ->
@@ -376,7 +381,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                 }
                             }.toMap()
                         }.orEmpty()
-                        val ids = CombinedCategoryIdentity.splitIds(
+                        val composedNames =
                             storedNames + memberCategories.flatMap { (member, categories, _) ->
                                 categories
                                     .filter {
@@ -391,7 +396,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                         )
                                     }
                             }.toMap()
-                        )
+                        val ids = CombinedCategoryIdentity.splitIds(composedNames)
+                        val orderKeys = settleSameNamedOrders(checkNotNull(profile), composedNames)
                         return@combine memberCategories.asList()
                             .sortedBy { it.first.priority }
                             .flatMap { (member, categories, hiddenCategoryIds) ->
@@ -417,7 +423,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                                 name = composedName,
                                                 displayName = category.name.takeIf { composedName != category.name },
                                                 providerLabel = member.providerName.takeIf { composedName != category.name },
-                                                isVirtual = false
+                                                isVirtual = false,
+                                                orderKey = orderKeys[member.providerId to category.id]
                                             ),
                                             bindings = listOf(
                                                 CombinedCategoryBinding(
@@ -484,6 +491,19 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+    /** The order key of every category that shares its name with another, after giving each its own order. */
+    private suspend fun settleSameNamedOrders(
+        profile: CombinedM3uProfile,
+        composedNames: Map<Pair<Long, Long>, String>
+    ): Map<Pair<Long, Long>, String> {
+        val identities = composedNames.keys.map { it.first }.distinct().mapNotNull { providerId ->
+            providerRepository.getProvider(providerId)?.let { providerId to liveProviderOrderIdentity(it) }
+        }.toMap()
+        val memberKeys = combinedCategoryMemberOrderKeys(composedNames, identities)
+        liveChannelOrders.settleCategoryScopes("combined:${profile.identityKey}", memberKeys.mapValues { it.value.values })
+        return buildMap { memberKeys.values.filter { it.size > 1 }.forEach { putAll(it) } }
+    }
 
     override fun getCombinedChannels(profileId: Long, category: CombinedCategory): Flow<List<Channel>> =
         combineMemberChannelFlows(profileId, category, query = null, applyOrder = true)

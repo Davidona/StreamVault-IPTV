@@ -111,8 +111,10 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlin.system.measureTimeMillis
@@ -4434,13 +4436,17 @@ class BackupManagerImplTest {
     }
 
     /** Two M3U members of a combined profile whose categories share the raw name "News". */
-    private class SplitCombinedFixture(mergeLiveCategories: Boolean = false) {
+    private class SplitCombinedFixture(
+        mergeLiveCategories: Boolean = false,
+        providerBName: String = "Playlist B",
+        realOrders: LiveChannelOrderRepository? = null
+    ) {
         val providerA = Provider(
             id = 29L, name = "Playlist A", type = ProviderType.M3U,
             serverUrl = "https://a.example.test/list.m3u", m3uUrl = "https://a.example.test/list.m3u", createdAt = 1L
         )
         val providerB = Provider(
-            id = 30L, name = "Playlist B", type = ProviderType.M3U,
+            id = 30L, name = providerBName, type = ProviderType.M3U,
             serverUrl = "https://b.example.test/list.m3u", m3uUrl = "https://b.example.test/list.m3u", createdAt = 1L
         )
         val refA = BackupProviderReference(providerA.serverUrl, providerA.username, providerType = providerA.type)
@@ -4454,7 +4460,7 @@ class BackupManagerImplTest {
         val newsB = Category(id = 91L, name = "News", type = ContentType.LIVE)
         val newsAName = "Playlist A › News"
         val sportsAName = "Playlist A › Sports"
-        val newsBName = "Playlist B › News"
+        val newsBName = "$providerBName › News"
         val newsAId = com.streamvault.domain.model.CombinedCategoryIdentity.idForName(newsAName)
         val sportsAId = com.streamvault.domain.model.CombinedCategoryIdentity.idForName(sportsAName)
         val newsBId = com.streamvault.domain.model.CombinedCategoryIdentity.idForName(newsBName)
@@ -4464,7 +4470,7 @@ class BackupManagerImplTest {
         )
         val identityA = com.streamvault.domain.policy.liveProviderOrderIdentity(providerA)
         val preferencesRepository: PreferencesRepository = mock()
-        val orders: LiveChannelOrderRepository = mock()
+        val orders: LiveChannelOrderRepository = realOrders ?: mock()
         val categoryRepository: CategoryRepository = mock()
         val profileDao: com.streamvault.data.local.dao.CombinedM3uProfileDao = mock()
         val memberDao: com.streamvault.data.local.dao.CombinedM3uProfileMemberDao = mock()
@@ -4490,19 +4496,22 @@ class BackupManagerImplTest {
                     flowOf(
                         LiveCategoryOrder(
                             sortMode = com.streamvault.domain.model.CategorySortMode.MANUAL,
-                            normalIds = listOf(newsBId, newsAId, sportsAId),
+                            // Playlists named alike share the id of a category name.
+                            normalIds = listOf(newsBId, newsAId, sportsAId).distinct(),
                             pinnedIds = listOf(sportsAId),
                             pinnedCategoryIds = setOf(sportsAId),
                             revision = 6L
                         )
                     )
                 )
+                if (realOrders == null) {
                 whenever(orders.observe(any())).thenReturn(flowOf(LiveChannelOrder()))
                 whenever(orders.observe(eq(newsAScope))).thenReturn(
                     flowOf(LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("$identityA|stream:7401"), revision = 3L))
                 )
                 whenever(orders.save(any(), any(), any())).thenAnswer { invocation ->
                     LiveChannelOrderSaveResult.Saved(invocation.getArgument<LiveChannelOrder>(2))
+                }
                 }
                 whenever(preferencesRepository.saveCombinedLiveCategoryOrder(any(), any(), any())).thenReturn(
                     com.streamvault.domain.model.SaveLiveCategoryOrderResult.Saved(LiveCategoryOrder(revision = 7L))
@@ -4521,6 +4530,92 @@ class BackupManagerImplTest {
         combinedM3uProfileMemberDao = memberDao,
         liveChannelOrderRepository = orders
     )
+
+    @Test
+    fun `same-named split categories keep their own channel order through a backup`() = runBlocking<Unit> {
+        // In memory: a file store cannot replace its file in a plain JVM test on Windows.
+        class MemoryStore : androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> {
+            override val data = kotlinx.coroutines.flow.MutableStateFlow(
+                androidx.datastore.preferences.core.emptyPreferences()
+            )
+            override suspend fun updateData(
+                transform: suspend (androidx.datastore.preferences.core.Preferences) ->
+                androidx.datastore.preferences.core.Preferences
+            ) = transform(data.value).also { data.value = it }
+        }
+        fun orderStore(): LiveChannelOrderRepository =
+            com.streamvault.data.repository.LiveChannelOrderRepositoryImpl(MemoryStore())
+        val sourceOrders = orderStore()
+        val source = SplitCombinedFixture(providerBName = "Playlist A", realOrders = sourceOrders)
+        val identityB = com.streamvault.domain.policy.liveProviderOrderIdentity(source.providerB)
+        val shared = source.newsAScope
+        val scopeA = shared.copy(categoryKey = "${shared.categoryKey}\u0000${source.identityA}:81")
+        val scopeB = shared.copy(categoryKey = "${shared.categoryKey}\u0000$identityB:91")
+        // Saved by an earlier version: one order for both categories.
+        sourceOrders.initializeIfAbsent(shared, LiveChannelOrder(
+            LiveChannelOrderMode.MANUAL, listOf("${source.identityA}|stream:7401", "$identityB|stream:7501")
+        ))
+        val context: Context = mock()
+        whenever(context.getString(any<Int>())).thenReturn("live order issue")
+        val providers = listOf(source.providerA, source.providerB)
+        val unresolved = mutableListOf<String>()
+        val exporter = source.exportManager(context)
+        exporter.buildCombinedLiveChannelOrderBackups(providers, source.references, unresolved)
+        val chosen = sourceOrders.observe(scopeB).first()
+        sourceOrders.save(scopeB, chosen.revision, chosen.copy(mode = LiveChannelOrderMode.TITLE_ASC))
+        val exported = exporter.buildCombinedLiveChannelOrderBackups(providers, source.references, unresolved)!!
+        assertThat(unresolved).isEmpty()
+        assertThat(exported.map { it.categoryRemoteId }).containsExactly(81L, 91L, null).inOrder()
+
+        suspend fun restore(orders: List<com.streamvault.domain.manager.PortableCombinedLiveChannelOrderBackup>):
+            LiveChannelOrderRepository {
+            val targetOrders = orderStore()
+            val target = SplitCombinedFixture(providerBName = "Playlist A", realOrders = targetOrders)
+            val contentResolver: ContentResolver = mock()
+            val providerDao: ProviderDao = mock()
+            val channelDao: ChannelDao = mock()
+            val portable = PortableProviderPreferencesBackup(
+                providers = listOf(target.refA, target.refB),
+                combinedLiveChannelOrdersSpecified = true,
+                combinedLiveChannelOrders = orders
+            )
+            whenever(context.contentResolver).thenReturn(contentResolver)
+            whenever(providerDao.getAllSync()).thenReturn(listOf(target.providerA.toEntity(), target.providerB.toEntity()))
+            whenever(channelDao.getSecondaryMembershipsSync(any())).thenReturn(emptyList())
+            whenever(channelDao.getByProviderSync(target.providerA.id)).thenReturn(listOf(
+                ChannelEntity(id = 405L, streamId = 7401L, name = "One", categoryId = 81L, providerId = target.providerA.id)
+            ))
+            whenever(channelDao.getByProviderSync(target.providerB.id)).thenReturn(listOf(
+                ChannelEntity(id = 505L, streamId = 7501L, name = "Two", categoryId = 91L, providerId = target.providerB.id)
+            ))
+            whenever(contentResolver.openInputStream(Uri.parse("content://same-named"))).thenReturn(
+                ByteArrayInputStream(Gson().toJson(BackupData(portableProviderPreferences = portable)).toByteArray())
+            )
+            val result = backupManagerForValidation(
+                context = context,
+                preferencesRepository = target.preferencesRepository,
+                providerDao = providerDao,
+                channelDao = channelDao,
+                categoryRepository = target.categoryRepository,
+                storedProviders = providers,
+                combinedM3uProfileDao = target.profileDao,
+                combinedM3uProfileMemberDao = target.memberDao,
+                liveChannelOrderRepository = targetOrders
+            ).importConfig("content://same-named", preferencesOnlyPlan())
+            assertThat((result as Result.Success).data.unresolvedReferences).isEmpty()
+            return targetOrders
+        }
+
+        val restored = restore(exported)
+        assertThat(restored.observe(scopeA).first().mode).isEqualTo(LiveChannelOrderMode.MANUAL)
+        assertThat(restored.observe(scopeA).first().manualKeys).containsExactly("${source.identityA}|stream:7401")
+        assertThat(restored.observe(scopeB).first().mode).isEqualTo(LiveChannelOrderMode.TITLE_ASC)
+
+        // An earlier backup holds one order per name, which both categories take.
+        val old = restore(listOf(exported.last()))
+        assertThat(old.observe(scopeA).first().manualKeys).containsExactly("${source.identityA}|stream:7401")
+        assertThat(old.observe(scopeB).first().manualKeys).containsExactly("$identityB|stream:7501")
+    }
 
     @Test
     fun `split combined profile exports composed category names for order pins and channel order`() = runBlocking {

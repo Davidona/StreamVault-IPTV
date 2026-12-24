@@ -31,8 +31,30 @@ fun liveProviderOrderIdentity(provider: LegacyProvider): String {
 fun combinedLiveChannelOrderScope(profile: CombinedM3uProfile, category: Category): LiveChannelOrderScope =
     LiveChannelOrderScope("combined:${profile.identityKey}", when {
         category.id == com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID -> "live:all"
-        else -> "live:category:${CombinedCategoryIdentity.keyForName(category.name)}"
+        else -> category.orderKey ?: combinedCategoryOrderKey(category.name)
     })
+
+fun combinedCategoryOrderKey(composedName: String): String =
+    "live:category:${CombinedCategoryIdentity.keyForName(composedName)}"
+
+/**
+ * For a combined source that lists each provider's categories separately: the categories behind every
+ * name key, by (provider id, category id), each with the key it uses when the name is shared. The keys
+ * hold the provider's portable identity, not its local id.
+ */
+fun combinedCategoryMemberOrderKeys(
+    composedNames: Map<Pair<Long, Long>, String>,
+    providerIdentities: Map<Long, String>
+): Map<String, Map<Pair<Long, Long>, String>> =
+    composedNames.entries
+        .filter { it.key.first in providerIdentities }
+        .sortedWith(compareBy({ it.key.first }, { it.key.second }))
+        .groupBy { combinedCategoryOrderKey(it.value) }
+        .mapValues { (nameKey, sources) ->
+            sources.associate { (source, _) ->
+                source to "$nameKey\u0000${providerIdentities.getValue(source.first)}:${source.second}"
+            }
+        }
 
 /** Favorites inherit the selected provider/profile source while retaining their own override. */
 fun liveFavoritesOrderScope(sourceIdentity: String): LiveChannelOrderScope =

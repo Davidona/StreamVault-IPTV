@@ -11,8 +11,13 @@ import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedCategoryIdentity
+import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.repository.ProviderRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -29,13 +34,14 @@ class CombinedCategoryModesTest {
     private val channelRepository: ChannelRepository = mock()
     private val preferencesRepository: PreferencesRepository = mock()
     private val categoryDao: CategoryDao = mock()
+    private val providerRepository: ProviderRepository = mock()
 
     private val repository = CombinedM3uRepositoryImpl(
         profileDao = profileDao,
         memberDao = memberDao,
         channelRepository = channelRepository,
         preferencesRepository = preferencesRepository,
-        providerRepository = mock(),
+        providerRepository = providerRepository,
         liveChannelOrders = mock(),
         settings = mock(),
         liveUsage = mock(),
@@ -120,6 +126,28 @@ class CombinedCategoryModesTest {
         // Hiding it must not hand its id to the other one.
         whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
         assertThat(idsByCategory()).containsExactly(13L, first.getValue(13L))
+    }
+
+    @Test
+    fun notMerged_categoriesSharingANameKeepTheirOwnChannelOrder() = runTest {
+        arrange(mergeLiveCategories = false)
+        whenever(providerRepository.getProvider(1L)).thenReturn(
+            LegacyProvider(id = 1L, name = "A", type = ProviderType.M3U, serverUrl = "https://a")
+        )
+        whenever(providerRepository.getProvider(2L)).thenReturn(
+            LegacyProvider(id = 2L, name = "B", type = ProviderType.M3U, serverUrl = "https://b")
+        )
+        whenever(channelRepository.getCategories(1L)).thenReturn(
+            flowOf(listOf(Category(id = 10L, name = "Sports"), Category(id = 13L, name = "SPORTS"), Category(id = 11L, name = "News")))
+        )
+        val profile = CombinedM3uProfile(id = 7L, name = "Mix", identityKey = "mix")
+
+        val categories = repository.getCombinedCategories(7L).first().map { it.category }
+        val scopes = categories.map { combinedLiveChannelOrderScope(profile, it).categoryKey }
+
+        assertThat(scopes.toSet()).hasSize(categories.size)
+        // A name of its own keeps the key that saved orders already use.
+        assertThat(categories.single { it.name == "A \u203A News" }.orderKey).isNull()
     }
 
     @Test

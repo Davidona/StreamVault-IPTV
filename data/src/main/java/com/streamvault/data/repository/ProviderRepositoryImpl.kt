@@ -531,6 +531,10 @@ class ProviderRepositoryImpl @Inject constructor(
         reportProgress("Preparing to remove provider...", ProviderDeleteStep.PREPARING)
         // Before anything is deleted, or a crash in between would lose the lock.
         rememberLocksOfKeptFiles(id, estimatedRecordingRunIds)
+        // Read while the provider row still exists: saved channel orders are keyed on it.
+        val orderIdentity = runSuspendCatching {
+            loadLegacyProvider(id)?.let { com.streamvault.domain.policy.liveProviderOrderIdentity(it) }
+        }.getOrNull()
         // Before the catalogue goes: a running capture still uses the connection.
         recordingManager.get().releaseProviderRecordings(id)
         // Large child tables go first, in bounded chunks with one short transaction each, so the
@@ -592,6 +596,7 @@ class ProviderRepositoryImpl @Inject constructor(
         runCatching { M3uEpisodeMetadataStore.deleteProvider(appContext.filesDir, id) }
         try {
             preferencesRepository.clearProviderPreferences(id)
+            orderIdentity?.let { liveChannelOrderRepository.removeProvider(it) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
@@ -2377,6 +2382,9 @@ class ProviderRepositoryImpl @Inject constructor(
                 }) return@forEach
             val membership = linkedMapOf<String, MutableList<String>>()
             val all = membership.getOrPut("live:all") { mutableListOf() }
+            val composedNames = mutableMapOf<Pair<Long, Long>, String>()
+            val categoryChannelKeys = mutableMapOf<Pair<Long, Long>, List<String>>()
+            val identities = mutableMapOf<Long, String>()
             for (member in members) {
                 val provider = loadLegacyProvider(member.providerId) ?: return@forEach
                 val identity = com.streamvault.domain.policy.liveProviderOrderIdentity(provider)
@@ -2386,14 +2394,28 @@ class ProviderRepositoryImpl @Inject constructor(
                     channel.streamId.takeIf { it != 0L }?.let { "$identity|stream:$it" }
                 }
                 all += keys(rows)
+                identities[member.providerId] = identity
                 categoryDao.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name).forEach { category ->
+                    val source = member.providerId to category.categoryId
                     // Same name as the list uses: the raw name would look like a removed category and clear its order.
-                    val name = CombinedCategoryIdentity.effectiveName(
+                    composedNames[source] = CombinedCategoryIdentity.effectiveName(
                         profile.mergeLiveCategories, member.providerName, category.name
                     )
-                    val key = "live:category:${CombinedCategoryIdentity.keyForName(name)}"
-                    membership.getOrPut(key) { mutableListOf() } += keys(rows.filter { it.isMemberOf(category.categoryId, secondaryMembers) })
+                    categoryChannelKeys[source] = keys(rows.filter { it.isMemberOf(category.categoryId, secondaryMembers) })
                 }
+            }
+            // Same-named categories of a split source each have their own order; merged ones share it.
+            val memberKeys = if (profile.mergeLiveCategories) emptyMap() else {
+                com.streamvault.domain.policy.combinedCategoryMemberOrderKeys(composedNames, identities)
+            }
+            // Before the reconcile: it would drop the other categories' channels from the order under the name.
+            liveChannelOrderRepository.settleCategoryScopes("combined:${profile.identityKey}",
+                memberKeys.mapValues { it.value.values })
+            val ownKeys = memberKeys.values.filter { it.size > 1 }.flatMap { it.entries }.associate { it.toPair() }
+            categoryChannelKeys.forEach { (source, channelKeys) ->
+                val key = ownKeys[source]
+                    ?: com.streamvault.domain.policy.combinedCategoryOrderKey(composedNames.getValue(source))
+                membership.getOrPut(key) { mutableListOf() } += channelKeys
             }
             liveChannelOrderRepository.reconcileCompleteCatalog("combined:${profile.identityKey}",
                 membership.mapValues { it.value.distinct() })

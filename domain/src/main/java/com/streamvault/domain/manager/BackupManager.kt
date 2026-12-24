@@ -290,7 +290,13 @@ data class PortableCombinedLiveChannelOrderBackup(
     val categoryKey: String,
     val categoryName: String? = null,
     val mode: String,
-    val manualChannels: List<PortableLiveChannelIdentity> = emptyList()
+    val manualChannels: List<PortableLiveChannelIdentity> = emptyList(),
+    /**
+     * Set, with [categoryRemoteId], on the order of one of several categories that share [categoryName].
+     * An entry without them covers every category of the name that no other entry names.
+     */
+    val categoryProvider: BackupProviderReference? = null,
+    val categoryRemoteId: Long? = null
 )
 
 /** Combined category IDs are derived at runtime; backups contain normalized category identities. */

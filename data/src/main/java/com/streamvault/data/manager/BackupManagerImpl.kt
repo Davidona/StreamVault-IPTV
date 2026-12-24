@@ -144,6 +144,7 @@ import com.streamvault.domain.repository.LiveChannelOrderSaveResult
 import com.streamvault.domain.policy.liveChannelOrderScope
 import com.streamvault.domain.policy.liveFavoritesOrderScope
 import com.streamvault.domain.policy.liveCustomGroupOrderScope
+import com.streamvault.domain.policy.combinedCategoryMemberOrderKeys
 import com.streamvault.domain.policy.liveProviderOrderIdentity
 import com.streamvault.domain.policy.liveOrderKeys
 import com.streamvault.domain.model.LiveChannelOrderScope
@@ -3400,32 +3401,40 @@ class BackupManagerImpl @Inject constructor(
                     liveProviderOrderIdentity(provider) to reference
                 }.toMap()
                 val categoryNames = linkedMapOf<String, String>()
+                val memberNames = mutableMapOf<Pair<Long, Long>, String>()
                 members.forEach { member ->
                     val names = categoryDao?.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name)
-                        ?.map { it.name }
+                        ?.map { it.categoryId to it.name }
                         ?: categoryRepository.getCategories(member.providerId).first()
                             .filter { it.type == ContentType.LIVE && !it.isVirtual }
-                            .map { it.name }
+                            .map { it.id to it.name }
                     val memberProviderName = providers.firstOrNull { it.id == member.providerId }?.name.orEmpty()
-                    names.forEach { rawName ->
+                    names.forEach { (categoryId, rawName) ->
                         val name = CombinedCategoryIdentity.effectiveName(
                             mergeLiveCategories = profileEntity.mergeLiveCategories,
                             providerName = memberProviderName,
                             categoryName = rawName
                         )
                         val key = CombinedCategoryIdentity.keyForName(name)
-                        if (key.isNotBlank()) categoryNames.putIfAbsent(key, name)
+                        if (key.isNotBlank()) {
+                            categoryNames.putIfAbsent(key, name)
+                            if (member.enabled) memberNames[member.providerId to categoryId] = name
+                        }
                     }
                 }
-                val categoryScopes = buildList {
-                    add("live:all" to null)
-                    add("live:favorites" to null)
-                    categoryNames.forEach { (key, name) -> add("live:category:$key" to name) }
+                val memberKeys = if (profileEntity.mergeLiveCategories) emptyMap() else {
+                    combinedCategoryMemberOrderKeys(memberNames, providers
+                        .filter { provider -> members.any { it.providerId == provider.id } }
+                        .associate { it.id to liveProviderOrderIdentity(it) })
                 }
-                categoryScopes.forEach { (categoryKey, categoryName) ->
-                    val scope = LiveChannelOrderScope("combined:${profileEntity.identityKey}", categoryKey)
-                    val order = orderRepository.observe(scope).first()
-                    if (order.mode == LiveChannelOrderMode.USE_DEFAULT && order.manualKeys.isEmpty()) return@forEach
+                val source = "combined:${profileEntity.identityKey}"
+                orderRepository.settleCategoryScopes(source, memberKeys.mapValues { it.value.values })
+                suspend fun read(categoryKey: String) =
+                    orderRepository.observe(LiveChannelOrderScope(source, categoryKey)).first()
+                fun isDefault(order: LiveChannelOrder) =
+                    order.mode == LiveChannelOrderMode.USE_DEFAULT && order.manualKeys.isEmpty()
+                fun portable(categoryKey: String, categoryName: String?, order: LiveChannelOrder):
+                    PortableCombinedLiveChannelOrderBackup {
                     val manualChannels = order.manualKeys.mapNotNull { key ->
                         val marker = key.lastIndexOf("|stream:")
                         val identity = key.substringBeforeLast("|stream:", missingDelimiterValue = "")
@@ -3438,15 +3447,39 @@ class BackupManagerImpl @Inject constructor(
                             PortableLiveChannelIdentity(providerReference, streamId)
                         }
                     }
-                    add(
-                        PortableCombinedLiveChannelOrderBackup(
-                            profileIdentityKey = profileEntity.identityKey,
-                            categoryKey = categoryKey,
-                            categoryName = categoryName,
-                            mode = order.mode.name,
-                            manualChannels = manualChannels.distinctBy { it.provider to it.streamId }
-                        )
+                    return PortableCombinedLiveChannelOrderBackup(
+                        profileIdentityKey = profileEntity.identityKey,
+                        categoryKey = categoryKey,
+                        categoryName = categoryName,
+                        mode = order.mode.name,
+                        manualChannels = manualChannels.distinctBy { it.provider to it.streamId }
                     )
+                }
+                val categoryScopes = buildList {
+                    add("live:all" to null)
+                    add("live:favorites" to null)
+                    categoryNames.forEach { (key, name) -> add("live:category:$key" to name) }
+                }
+                categoryScopes.forEach { (categoryKey, categoryName) ->
+                    val sameNamed = memberKeys[categoryKey].orEmpty()
+                    if (sameNamed.size <= 1) {
+                        val order = read(categoryKey)
+                        if (!isDefault(order)) add(portable(categoryKey, categoryName, order))
+                        return@forEach
+                    }
+                    val orders = sameNamed.mapValues { (_, memberKey) -> read(memberKey) }
+                    val chosen = orders.values.firstOrNull { !isDefault(it) } ?: return@forEach
+                    val entries = orders.map { (member, order) ->
+                        val entry = portable(categoryKey, categoryName, order)
+                        referencesById[member.first]?.let {
+                            add(entry.copy(categoryProvider = it, categoryRemoteId = member.second))
+                        }
+                        entry
+                    }
+                    // Last, for app versions that keep one order per name: it wins there.
+                    add(portable(categoryKey, categoryName, LiveChannelOrder(chosen.mode)).copy(
+                        manualChannels = entries.flatMap { it.manualChannels }.distinctBy { it.provider to it.streamId }
+                    ))
                 }
             }
         }
@@ -5091,6 +5124,7 @@ class BackupManagerImpl @Inject constructor(
                 order.manualChannels.forEach { add(it.provider) }
             }
             portable.combinedLiveChannelOrders.forEach { order ->
+                order.categoryProvider?.let(::add)
                 order.manualChannels.forEach { add(it.provider) }
             }
             portable.epgTimeShifts.forEach { add(it.provider) }
@@ -5404,7 +5438,9 @@ class BackupManagerImpl @Inject constructor(
                     if (saved.profileIdentityKey.isBlank() ||
                         saved.categoryKey != "live:all" && saved.categoryKey != "live:favorites" && !isCategory ||
                         isCategory && CombinedCategoryIdentity.keyForName(saved.categoryName.orEmpty()) != saved.categoryKey.removePrefix("live:category:") ||
-                        !isCategory && saved.categoryName != null
+                        !isCategory && saved.categoryName != null ||
+                        (saved.categoryProvider == null) != (saved.categoryRemoteId == null) ||
+                        !isCategory && saved.categoryProvider != null
                     ) {
                         unresolved += context.getString(R.string.backup_live_order_restore_issue)
                         return@forEach
@@ -5437,79 +5473,113 @@ class BackupManagerImpl @Inject constructor(
                             .groupBy({ it.providerId }, { it.contentId })
                             .mapValues { it.value.toSet() }
                     } else emptyMap()
-                    val categoryIdsByProvider = if (isCategory) {
-                        memberProviders.mapValues { (_, provider) ->
-                            categoryRepository.getCategories(provider.id).first()
-                                .filter { it.type == ContentType.LIVE && !it.isVirtual }
-                                .filter {
-                                    // Split profiles scope orders by "<provider> > <category>", so only the owning provider binds.
-                                    CombinedCategoryIdentity.keyForName(
-                                        CombinedCategoryIdentity.effectiveName(
-                                            mergeLiveCategories = profile.mergeLiveCategories,
-                                            providerName = provider.name,
-                                            categoryName = it.name
-                                        )
-                                    ) == saved.categoryKey.removePrefix("live:category:")
-                                }
-                                .map { it.id }
-                                .toSet()
-                        }
+                    val categoryNames = if (isCategory) {
+                        memberProviders.values.flatMap { provider ->
+                            val categories = categoryDao?.getByProviderAndTypeSync(provider.id, ContentType.LIVE.name)
+                                ?.map { it.categoryId to it.name }
+                                ?: categoryRepository.getCategories(provider.id).first()
+                                    .filter { it.type == ContentType.LIVE && !it.isVirtual }
+                                    .map { it.id to it.name }
+                            categories.map { (categoryId, rawName) ->
+                                (provider.id to categoryId) to CombinedCategoryIdentity.effectiveName(
+                                    mergeLiveCategories = profile.mergeLiveCategories,
+                                    providerName = provider.name,
+                                    categoryName = rawName
+                                )
+                            }
+                        }.toMap()
                     } else emptyMap()
+                    // Split profiles scope orders by "<provider> > <category>", so only the owning provider binds.
+                    val sameNamed = categoryNames.filterValues {
+                        CombinedCategoryIdentity.keyForName(it) == saved.categoryKey.removePrefix("live:category:")
+                    }.keys
+                    val memberKeys = if (profile.mergeLiveCategories) emptyMap() else {
+                        combinedCategoryMemberOrderKeys(categoryNames,
+                            memberProviders.mapValues { liveProviderOrderIdentity(it.value) })
+                    }
+                    val source = "combined:${profile.identityKey}"
+                    orderRepository.settleCategoryScopes(source, memberKeys.mapValues { it.value.values })
+                    fun sourceOf(reference: BackupProviderReference?, categoryId: Long?) =
+                        reference?.let(resolvedProviders::get)?.let { provider -> categoryId?.let { provider.id to it } }
+                    val targets = if (saved.categoryProvider != null) {
+                        val target = sourceOf(saved.categoryProvider, saved.categoryRemoteId)
+                        if (target == null || target !in sameNamed) {
+                            unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                            return@forEach
+                        }
+                        setOf(target)
+                    } else {
+                        val named = portable.combinedLiveChannelOrders
+                            .filter { it.profileIdentityKey == saved.profileIdentityKey && it.categoryKey == saved.categoryKey }
+                            .mapNotNull { sourceOf(it.categoryProvider, it.categoryRemoteId) }
+                            .toSet()
+                        (sameNamed - named).also {
+                            // Every category of this name has an entry of its own.
+                            if (it.isEmpty() && sameNamed.isNotEmpty()) return@forEach
+                        }
+                    }
+                    val ownKeys = memberKeys[saved.categoryKey]?.takeIf { it.size > 1 }.orEmpty()
+                    val categoriesByScopeKey: Map<String, List<Pair<Long, Long>>> =
+                        if (targets.isEmpty()) mapOf(saved.categoryKey to emptyList())
+                        else targets.groupBy { ownKeys[it] ?: saved.categoryKey }
                     val secondaryCategoriesByChannel = if (isCategory) {
                         memberProviders.mapValues { (_, provider) ->
                             channels.getSecondaryMembershipsSync(provider.id)
                                 .groupBy({ it.channelId }, { it.categoryId })
                         }
                     } else emptyMap()
-                    fun isInScope(providerId: Long, channel: Channel): Boolean = when (saved.categoryKey) {
-                        "live:all" -> true
-                        "live:favorites" -> channel.id in favoriteIdsByProvider[providerId].orEmpty()
-                        else -> {
-                            val categoryIds = categoryIdsByProvider[providerId].orEmpty()
-                            channel.categoryId in categoryIds ||
-                                secondaryCategoriesByChannel[providerId]?.get(channel.id).orEmpty().any { it in categoryIds }
-                        }
-                    }
-                    val completeRows = enabledMemberIds.flatMap { providerId ->
-                        localRows[providerId].orEmpty().filter { isInScope(providerId, it) }
-                    }
-                    val completeKeys = completeRows.flatMap { channel ->
-                        memberProviders[channel.providerId]?.let { provider ->
-                            channel.liveOrderKeys(liveProviderOrderIdentity(provider))
-                        }.orEmpty()
-                    }.distinct()
-                    val manualKeys = saved.manualChannels.mapNotNull { identity ->
-                        val provider = resolvedProviders[identity.provider]
-                        if (provider == null || identity.streamId == 0L) {
-                            unresolved += context.getString(R.string.backup_live_order_restore_issue)
-                            null
-                        } else if (provider.id !in enabledMemberIdSet) {
-                            // A removed or disabled member is pruned; stable provider identity prevents ID reuse.
-                            null
-                        } else {
-                            val channel = localRows[provider.id].orEmpty().singleOrNull { it.streamId == identity.streamId }
-                            if (channel == null) {
-                                unresolved += context.getString(R.string.backup_live_order_restore_issue)
-                                null
-                            } else if (!isInScope(provider.id, channel)) {
-                                null
-                            } else {
-                                "${liveProviderOrderIdentity(provider)}|stream:${identity.streamId}"
+                    for ((scopeKey, scopeCategories) in categoriesByScopeKey) {
+                        val categoryIdsByProvider = scopeCategories.groupBy({ it.first }, { it.second })
+                        fun isInScope(providerId: Long, channel: Channel): Boolean = when (saved.categoryKey) {
+                            "live:all" -> true
+                            "live:favorites" -> channel.id in favoriteIdsByProvider[providerId].orEmpty()
+                            else -> {
+                                val categoryIds = categoryIdsByProvider[providerId].orEmpty()
+                                channel.categoryId in categoryIds ||
+                                    secondaryCategoriesByChannel[providerId]?.get(channel.id).orEmpty().any { it in categoryIds }
                             }
                         }
-                    }
-                    if (manualKeys.distinct().size != manualKeys.size) {
-                        unresolved += context.getString(R.string.backup_live_order_restore_issue)
-                        return@forEach
-                    }
-                    val scope = LiveChannelOrderScope("combined:${profile.identityKey}", saved.categoryKey)
-                    val current = orderRepository.observe(scope).first()
-                    val base = if (mode == LiveChannelOrderMode.MANUAL || manualKeys.isNotEmpty()) {
-                        LiveChannelOrder(mode, manualKeys).reconcile(completeKeys)
-                    } else LiveChannelOrder(mode)
-                    val requested = base.copy(revision = current.revision, catalogRevision = current.catalogRevision)
-                    if (orderRepository.save(scope, current.revision, requested) is LiveChannelOrderSaveResult.Conflict) {
-                        unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                        val completeRows = enabledMemberIds.flatMap { providerId ->
+                            localRows[providerId].orEmpty().filter { isInScope(providerId, it) }
+                        }
+                        val completeKeys = completeRows.flatMap { channel ->
+                            memberProviders[channel.providerId]?.let { provider ->
+                                channel.liveOrderKeys(liveProviderOrderIdentity(provider))
+                            }.orEmpty()
+                        }.distinct()
+                        val manualKeys = saved.manualChannels.mapNotNull { identity ->
+                            val provider = resolvedProviders[identity.provider]
+                            if (provider == null || identity.streamId == 0L) {
+                                unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                                null
+                            } else if (provider.id !in enabledMemberIdSet) {
+                                // A removed or disabled member is pruned; stable provider identity prevents ID reuse.
+                                null
+                            } else {
+                                val channel = localRows[provider.id].orEmpty().singleOrNull { it.streamId == identity.streamId }
+                                if (channel == null) {
+                                    unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                                    null
+                                } else if (!isInScope(provider.id, channel)) {
+                                    null
+                                } else {
+                                    "${liveProviderOrderIdentity(provider)}|stream:${identity.streamId}"
+                                }
+                            }
+                        }
+                        if (manualKeys.distinct().size != manualKeys.size) {
+                            unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                            return@forEach
+                        }
+                        val scope = LiveChannelOrderScope(source, scopeKey)
+                        val current = orderRepository.observe(scope).first()
+                        val base = if (mode == LiveChannelOrderMode.MANUAL || manualKeys.isNotEmpty()) {
+                            LiveChannelOrder(mode, manualKeys).reconcile(completeKeys)
+                        } else LiveChannelOrder(mode)
+                        val requested = base.copy(revision = current.revision, catalogRevision = current.catalogRevision)
+                        if (orderRepository.save(scope, current.revision, requested) is LiveChannelOrderSaveResult.Conflict) {
+                            unresolved += context.getString(R.string.backup_live_order_restore_issue)
+                        }
                     }
                 }
             }
