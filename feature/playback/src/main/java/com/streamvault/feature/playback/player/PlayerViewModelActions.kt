@@ -37,6 +37,7 @@ import com.streamvault.feature.playback.cast.CastStartResult
 import com.streamvault.feature.playback.cast.castUnsupportedAudioFormatName
 import com.streamvault.feature.playback.cast.shouldConvertCastAudio
 import com.streamvault.feature.playback.cast.toCastBuildFailureMessageRes
+import com.streamvault.feature.playback.cast.toCastBridgeAudioTrack
 import com.streamvault.feature.playback.cast.toCastPlaybackMessageRes
 import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
 import kotlinx.coroutines.flow.first
@@ -83,6 +84,12 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
     val vodDurationMs = if (switched != null) switched.durationMs else playerEngine.duration.value.takeIf { it > 0L }
     val audioLanguage = playerEngine.availableAudioTracks.value.firstOrNull { it.isSelected }
         ?.language?.takeIf { it.isNotBlank() }
+    // Read before the conversion stops the phone's player, which forgets them.
+    val phoneAudioTracks = if (switched != null) {
+        emptyList()
+    } else {
+        playerEngine.availableAudioTracks.value.map { it.toCastBridgeAudioTrack() }
+    }
     castLoadPending = true
     playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
@@ -121,6 +128,8 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
                 audioLanguage = audioLanguage,
                 liveIdentity = LivePlaybackIdentity(requested.providerId, requested.contentId)
                     .takeIf { request.isLive && requested.providerId > 0L && requested.contentId > 0L },
+                audioTrack = phoneAudioTracks.firstOrNull { it.isSelected },
+                phoneAudioTracks = phoneAudioTracks,
                 releaseLocalPlayback = ::releaseLocalPlaybackForCast
             )
         }
@@ -208,7 +217,7 @@ private suspend fun PlayerViewModel.switchedCastRequestResult(switched: CastSwit
 }
 
 /** Stops the phone's own playback so the audio bridge is the only connection to the provider. */
-private fun PlayerViewModel.releaseLocalPlaybackForCast() {
+internal fun PlayerViewModel.releaseLocalPlaybackForCast() {
     // Stopping resets position and duration, so save them first. A 0 would overwrite a saved position.
     if (playerEngine.currentPosition.value > 0L) queueForcedProgressFlush()
     castReleasedLocalPlayback = true

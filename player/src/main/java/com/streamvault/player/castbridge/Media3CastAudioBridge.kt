@@ -18,7 +18,6 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.BehindLiveWindowException
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.streamvault.player.playback.PlaybackLogSanitizer
 import com.streamvault.player.playback.PlaybackRetryContext
@@ -70,6 +69,8 @@ private class Media3CastBridgeSession(
     private val _state = MutableStateFlow<CastBridgeState>(CastBridgeState.Starting)
     override val state: StateFlow<CastBridgeState> = _state.asStateFlow()
     override val isLive: Boolean = request.isLive
+    private val _audioTracks = MutableStateFlow<List<CastBridgeAudioTrack>>(emptyList())
+    override val audioTracks: StateFlow<List<CastBridgeAudioTrack>> = _audioTracks.asStateFlow()
 
     private val vodDurationUs = (request.durationMs ?: 0L).coerceAtLeast(0L) * 1_000L
     private val startVodIndex: Int = if (isLive) 0 else {
@@ -151,7 +152,7 @@ private class Media3CastBridgeSession(
             fail(CastBridgeFailure.SOURCE_ERROR)
             return
         }
-        val trackSelector = DefaultTrackSelector(context).apply {
+        val trackSelector = CastBridgeTrackSelector(context, request.audioTrack).apply {
             parameters = buildUponParameters()
                 .setPreferredAudioLanguage(request.audioLanguage)
                 // Most Chromecasts decode at most 1080p, and one fixed variant avoids a new init
@@ -241,6 +242,7 @@ private class Media3CastBridgeSession(
             if (tracks.groups.isEmpty()) return
             val videoGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+            _audioTracks.value = castBridgeAudioTracks(audioGroups)
             // First: a stream the receiver plays itself need not be one the phone can convert.
             if (!request.needsConversion(playingMimeType(audioGroups), playingMimeType(videoGroups))) {
                 fail(CastBridgeFailure.NOT_NEEDED)

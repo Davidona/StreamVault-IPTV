@@ -15,6 +15,7 @@ import com.streamvault.feature.playback.cast.CastReceiverMedia
 import com.streamvault.feature.playback.cast.CastRemotePlayback
 import com.streamvault.feature.playback.cast.CastRemoteProgress
 import com.streamvault.feature.playback.cast.CastStartResult
+import com.streamvault.player.castbridge.CastBridgeAudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +45,13 @@ class PlayerCastCoordinator @Inject constructor(
     val remotePlayback: StateFlow<CastRemotePlayback?> = castManager.remotePlayback
 
     internal val isConverting: Boolean get() = castManager.isConverting
+
+    /** See [CastManager.audioTracks]. */
+    internal val audioTracks: StateFlow<List<CastBridgeAudioTrack>> get() = castManager.audioTracks
+
+    /** See [CastManager.selectAudioTrack]. */
+    internal fun selectAudioTrack(trackId: String, itemKey: String?, releaseLocalPlayback: () -> Unit): Boolean =
+        castManager.selectAudioTrack(trackId, itemKey, releaseLocalPlayback)
 
     internal fun play() = castManager.play()
 

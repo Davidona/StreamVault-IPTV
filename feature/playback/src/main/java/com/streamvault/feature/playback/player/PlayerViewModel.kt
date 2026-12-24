@@ -1414,7 +1414,13 @@ class PlayerViewModel @Inject constructor(
     val playerStats: StateFlow<com.streamvault.player.PlayerStats> =
         activeEngineState(com.streamvault.player.PlayerStats()) { it.playerStats }
     val availableAudioTracks: StateFlow<List<com.streamvault.player.PlayerTrack>> by lazy(LazyThreadSafetyMode.NONE) {
-        activeEngineState(emptyList()) { it.availableAudioTracks }
+        // A converted cast has its own tracks: the phone's player is stopped.
+        combine(
+            activeEngineState(emptyList()) { it.availableAudioTracks },
+            playerCastCoordinator.audioTracks,
+            castingFromThisPlayerFlow
+        ) { phone, cast, casting -> if (casting && cast.isNotEmpty()) castAudioMenu(cast) else phone }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     }
     val availableSubtitleTracks: StateFlow<List<com.streamvault.player.PlayerTrack>> by lazy(LazyThreadSafetyMode.NONE) {
         activeEngineState(emptyList()) { it.availableSubtitleTracks }

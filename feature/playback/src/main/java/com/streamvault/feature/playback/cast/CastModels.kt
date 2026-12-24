@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.cast
 
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.player.castbridge.CastBridgeAudioTrack
 
 enum class CastConnectionState {
     UNAVAILABLE,
@@ -62,9 +63,23 @@ class CastAudioBridgeSource(
     val liveIdentity: LivePlaybackIdentity? = null,
     /** See [com.streamvault.player.castbridge.CastBridgeRequest.needsConversion]. */
     val needsConversion: (audioMimeType: String?, videoMimeType: String?) -> Boolean = { _, _ -> true },
+    /** The track to convert; [audioLanguage] decides when the stream has no such track. */
+    val audioTrack: CastBridgeAudioTrack? = null,
+    /** The tracks the phone's player listed, offered until the conversion has listed its own. */
+    val phoneAudioTracks: List<CastBridgeAudioTrack> = emptyList(),
     /** Stops the phone's own playback first, so the provider sees a single connection. */
     val releaseLocalPlayback: () -> Unit
-)
+) {
+    /** The same conversion with [track], which the user chose, so it converts whatever the codec. */
+    fun withAudioTrack(track: CastBridgeAudioTrack, releaseLocalPlayback: () -> Unit) = CastAudioBridgeSource(
+        streamInfo = streamInfo,
+        durationMs = durationMs,
+        audioLanguage = track.language ?: audioLanguage,
+        liveIdentity = liveIdentity,
+        audioTrack = track,
+        releaseLocalPlayback = releaseLocalPlayback
+    )
+}
 
 enum class CastPlaybackReportMode {
     NONE,

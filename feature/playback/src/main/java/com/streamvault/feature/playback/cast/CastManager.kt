@@ -29,6 +29,7 @@ import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.feature.playback.api.CastTrackPreferences
 import com.streamvault.feature.playback.api.CastUrlRewriter
 import com.streamvault.player.castbridge.CastAudioBridge
+import com.streamvault.player.castbridge.CastBridgeAudioTrack
 import com.streamvault.player.castbridge.CastBridgeRequest
 import com.streamvault.player.castbridge.CastBridgeState
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,9 +37,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,6 +80,15 @@ class CastManager @Inject constructor(
     private var requestedItemKey: String? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Deferred<Boolean>? = null
+    /** Also a cancelled load, which may still be closing its provider connection. */
+    private var lastLoadJob: Job? = null
+    private val _audioTracks = MutableStateFlow<List<CastBridgeAudioTrack>>(emptyList())
+    /** Audio tracks of the item the phone converts, the one being cast marked; empty when it converts none. */
+    val audioTracks: StateFlow<List<CastBridgeAudioTrack>> = _audioTracks.asStateFlow()
+    /** The newest conversion that was started, which a track choice starts again. */
+    private var conversionCast: PendingCast? = null
+    /** The track chosen during this session, with the item it belongs to. */
+    private var chosenAudio: Pair<String, CastBridgeAudioTrack>? = null
     /** Counts load attempts, so the result of a replaced one is not reported. */
     private var loadGeneration = 0
 
@@ -90,7 +102,9 @@ class CastManager @Inject constructor(
         val bridged: CastMediaRequest?,
         val bridge: CastAudioBridgeSource?,
         val progressItem: PlaybackHistory?,
-        val itemKey: String?
+        val itemKey: String?,
+        /** The same item again with another audio track, from where the receiver was. */
+        val audioTrackChange: Boolean = false
     )
 
     /** The phone's converted-audio stream that the receiver plays now. */
@@ -176,6 +190,63 @@ class CastManager @Inject constructor(
                 itemKey = last.itemKey
             )
         )
+    }
+
+    /**
+     * Converts the item again with the audio track [trackId] of [audioTracks], from where the
+     * receiver is, or from the live edge. False when there is nothing to change: the track is being
+     * cast, [itemKey] is not the item being converted, or no receiver is connected.
+     * [releaseLocalPlayback] is that of the player asking.
+     */
+    fun selectAudioTrack(trackId: String, itemKey: String?, releaseLocalPlayback: () -> Unit): Boolean {
+        val current = conversionCast?.takeIf { it.itemKey == itemKey } ?: return false
+        val bridge = current.bridge ?: return false
+        val bridged = current.bridged ?: return false
+        val track = _audioTracks.value.firstOrNull { it.id == trackId && !it.isSelected } ?: return false
+        val session = castContext?.sessionManager?.currentCastSession?.takeIf { it.isConnected } ?: return false
+        val positionMs = if (bridged.isLive) 0L else receiverPositionMs(bridged.startPositionMs)
+        // Ending the old conversion may leave the receiver without a position.
+        remoteProgress.onProgress(positionMs)
+        saveRemoteProgress()
+        chosenAudio = itemKey?.let { it to track }
+        launchPendingCast(
+            session,
+            PendingCast(
+                title = current.title,
+                // Should the conversion fail, the receiver is asked for that language itself.
+                direct = current.direct?.let {
+                    it.copy(
+                        startPositionMs = positionMs,
+                        trackPreferences = it.trackPreferences.copy(
+                            audioLanguage = track.language ?: it.trackPreferences.audioLanguage
+                        )
+                    )
+                },
+                bridged = bridged.copy(startPositionMs = positionMs),
+                bridge = bridge.withAudioTrack(track, releaseLocalPlayback),
+                progressItem = current.progressItem,
+                itemKey = current.itemKey,
+                audioTrackChange = true
+            )
+        )
+        return true
+    }
+
+    /** Where the receiver is in the item being converted, which started at [startPositionMs]. */
+    private fun receiverPositionMs(startPositionMs: Long): Long {
+        // While it is still being converted, the receiver knows nothing newer.
+        if (loadJob?.isActive == true) return startPositionMs
+        pendingSeekMs?.let { return it }
+        val client = progressClient?.takeIf { it.mediaInfo?.contentId == loadedUrl }
+        return client?.approximateStreamPosition?.takeIf { it > 0L }
+            ?: remoteProgress.peek()?.positionMs
+            ?: startPositionMs
+    }
+
+    /** The phone converts nothing for the receiver any more. */
+    private fun endConversion() {
+        conversionCast = null
+        _audioTracks.value = emptyList()
     }
 
     fun pause() {
@@ -327,6 +398,8 @@ class CastManager @Inject constructor(
             subtitlePreparer.stop()
             cancelLoad()
             stopBridge()
+            endConversion()
+            chosenAudio = null
             val request = pendingRequest
             pendingRequest = null
             if (request != null) {
@@ -347,6 +420,8 @@ class CastManager @Inject constructor(
             subtitlePreparer.stop()
             cancelLoad()
             stopBridge()
+            endConversion()
+            chosenAudio = null
             _connectionState.value = CastConnectionState.DISCONNECTED
             pendingRequest = null
         }
@@ -365,6 +440,8 @@ class CastManager @Inject constructor(
             subtitlePreparer.stop()
             cancelLoad()
             stopBridge()
+            endConversion()
+            chosenAudio = null
             val request = pendingRequest
             pendingRequest = null
             if (request != null) {
@@ -437,13 +514,21 @@ class CastManager @Inject constructor(
             return CastStartResult.UNSUPPORTED
         }
         val subtitleTracks = subtitlePreparer.prepare((receiverRequest ?: request).subtitleTracks)
+        val key = itemKey ?: progressItem?.let { castItemKey(it) }
+        // The same item again from a phone that no longer plays it keeps the track chosen for it.
+        val chosen = chosenAudio?.takeIf { it.first == key }?.second
+        val source = if (bridge != null && chosen != null && bridge.audioTrack == null && bridge.audioLanguage == null) {
+            bridge.withAudioTrack(chosen, bridge.releaseLocalPlayback)
+        } else {
+            bridge
+        }
         val pending = PendingCast(
             title = request.title,
             direct = receiverRequest?.copy(subtitleTracks = subtitleTracks),
             bridged = bridge?.let { request.copy(subtitleTracks = subtitleTracks) },
-            bridge = bridge,
+            bridge = source,
             progressItem = progressItem,
-            itemKey = itemKey ?: progressItem?.let { castItemKey(it) }
+            itemKey = key
         )
 
         requestedItemKey = pending.itemKey
@@ -482,6 +567,8 @@ class CastManager @Inject constructor(
         subtitlePreparer.stop()
         cancelLoad()
         stopBridge()
+        endConversion()
+        chosenAudio = null
         castContext?.sessionManager?.currentCastSession?.let(::captureFinalPosition)
         castContext?.sessionManager?.endCurrentSession(true)
         _connectionState.value = CastConnectionState.DISCONNECTED
@@ -496,6 +583,7 @@ class CastManager @Inject constructor(
         // A late answer to the last load must not report anything.
         loadGeneration++
         stopBridge()
+        endConversion()
         clearPendingTrackSelection()
         // Nothing to save or play again from here on.
         loadedUrl = null
@@ -524,7 +612,27 @@ class CastManager @Inject constructor(
     private fun launchPendingCast(session: CastSession, pending: PendingCast): Deferred<Boolean> {
         cancelLoad()
         loadGeneration++
-        return scope.async { loadPendingCast(session, pending) }.also { loadJob = it }
+        if (pending.bridge == null) {
+            endConversion()
+        } else {
+            conversionCast = pending
+            val track = pending.bridge.audioTrack
+            _audioTracks.value = if (pending.audioTrackChange) {
+                _audioTracks.value.map { it.copy(isSelected = it.id == track?.id) }
+            } else {
+                pending.bridge.phoneAudioTracks
+            }
+        }
+        val previous = lastLoadJob
+        return scope.async {
+            // The replaced load has to end its conversion before this one opens the provider.
+            withContext(NonCancellable) { previous?.join() }
+            ensureActive()
+            loadPendingCast(session, pending)
+        }.also {
+            loadJob = it
+            lastLoadJob = it
+        }
     }
 
     private fun cancelLoad() {
@@ -552,6 +660,7 @@ class CastManager @Inject constructor(
             }
             val direct = pending.direct
             stopBridge()
+            endConversion()
             if (direct == null) {
                 _playbackEvents.tryEmit(CastPlaybackEvent.MediaLoadFailed(pending.title))
                 return false
@@ -584,6 +693,7 @@ class CastManager @Inject constructor(
                 startPositionMs = request.startPositionMs,
                 durationMs = source.durationMs,
                 audioLanguage = source.audioLanguage,
+                audioTrack = source.audioTrack,
                 // Without a URL the receiver can play, the conversion is also what repackages it.
                 needsConversion = source.needsConversion.takeIf { canSendDirect } ?: { _, _ -> true }
             ),
@@ -595,10 +705,16 @@ class CastManager @Inject constructor(
         activeBridge = active
         active.watchJob = scope.launch {
             launch { stopWhenReceiverGone(active) }
+            launch {
+                active.session.audioTracks.collect { tracks ->
+                    if (activeBridge === active && tracks.isNotEmpty()) _audioTracks.value = tracks
+                }
+            }
             val failed = active.session.state.first { it is CastBridgeState.Failed }
             if (activeBridge === active) {
                 Log.w(TAG, "Cast audio bridge stopped during the cast: $failed")
                 stopBridge()
+                endConversion()
                 _playbackEvents.tryEmit(CastPlaybackEvent.AudioConversionStopped(active.title))
             }
         }
@@ -621,6 +737,7 @@ class CastManager @Inject constructor(
             if (gone) {
                 Log.w(TAG, "The receiver no longer reads the converted stream; stopping the audio bridge")
                 stopBridge()
+                endConversion()
                 _playbackEvents.tryEmit(CastPlaybackEvent.AudioConversionStopped(active.title))
                 return
             }
@@ -645,6 +762,7 @@ class CastManager @Inject constructor(
             Log.i(TAG, "Receiver no longer plays the converted stream (failed=$failed); stopping the audio bridge")
             saveRemoteProgress()
             stopBridge()
+            endConversion()
             if (failed) _playbackEvents.tryEmit(CastPlaybackEvent.ReceiverPlaybackFailed(active.title))
         }
     }
@@ -666,6 +784,8 @@ class CastManager @Inject constructor(
         lastLoadedConversion = conversion
         replayWatch.onLoad(request.url)
         remoteProgress.onMediaLoaded(request.isLive, pending.progressItem)
+        // Should the receiver not take this load, the item is still where it was.
+        if (pending.audioTrackChange) remoteProgress.onProgress(request.startPositionMs)
         pendingSeekMs = null
         attachProgressListener(session)
         val metadataType = if (request.isLive) MediaMetadata.MEDIA_TYPE_TV_SHOW else MediaMetadata.MEDIA_TYPE_MOVIE
@@ -739,7 +859,10 @@ class CastManager @Inject constructor(
                 _playbackEvents.tryEmit(CastPlaybackEvent.MediaLoadSucceeded(request.title, conversion))
             } else {
                 Log.w(TAG, "Cast media load failed: ${result.status.statusCode}")
-                if (activeBridge?.url == request.url) stopBridge()
+                if (activeBridge?.url == request.url) {
+                    stopBridge()
+                    endConversion()
+                }
                 _playbackEvents.tryEmit(
                     CastPlaybackEvent.MediaLoadFailed(
                         title = request.title,

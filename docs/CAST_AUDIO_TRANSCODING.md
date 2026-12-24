@@ -95,15 +95,33 @@ Gradle boundary that bans `androidx.media3` in `:feature:playback` holds.
    `http://<lan-ip>:<port>/<token>/live.m3u8` with `application/x-mpegURL`, `HlsSegmentFormat.FMP4`
    and `HlsVideoSegmentFormat.FMP4`.
 4. The output has a single audio track (the converted one), so the receiver-side audio language
-   switch does nothing. The audio track cannot be changed while casting either: the phone's player
-   is stopped and its track list is gone. To get another language, stop casting, choose the track on
-   the phone and cast again.
+   switch does nothing. The track is chosen on the phone, in the player's audio menu, see
+   [Changing the audio track](#changing-the-audio-track).
 5. When the Cast session ends, the bridge, server and service stop, and the phone resumes local
    playback as it does today.
 
 The "Casting" notice becomes "Casting with converted audio". If the bridge fails (no LAN address,
 encoder error, source not reachable), the app falls back to today's direct cast plus the
 existing warning.
+
+### Changing the audio track
+
+- The bridge lists the audio tracks it can decode once it has opened the stream
+  (`CastBridgeSession.audioTracks`), with the converted one marked. Until then the list the phone's
+  player had before it was stopped stands in. `CastManager.audioTracks` publishes it, and the player
+  of the cast shows it in its usual audio menu. Tracks of one language are told apart by codec and
+  channels, or a number.
+- A choice names the track (container id, language, label, codec, channels), not only its language.
+  `CastBridgeTrackSelector` selects it before any audio is converted; if the reopened stream has no
+  such track, the language decides.
+- Choosing restarts the bridge as a new load: a VOD from the receiver's position, live from the
+  live edge. The old conversion ends before the new one opens the provider. A later choice replaces
+  a restart that is still running and keeps its start position.
+- A restart that fails is handled like a failed first conversion: direct cast with the notice, or
+  "load failed" and playback on the phone when the receiver cannot fetch the stream.
+- For movies and episodes the choice is saved like a track choice on the phone. For live it lasts
+  for the cast session.
+- A direct (not converted) cast has no such list, and its audio menu is unchanged.
 
 ## Scope
 

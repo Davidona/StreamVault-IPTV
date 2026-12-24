@@ -18,6 +18,7 @@ All notable product changes are recorded in this document.
 - Portals that mix movies and series in one library: with parental control set to Hidden, adult and locked titles no longer appear inside a category.
 - Home shelves and the Continue Watching and favorites rows of Movies and Series are filled with the next titles when hidden or protected ones are left out, instead of coming out short or empty.
 - Movie and series lists no longer come out short, or empty, because hidden titles used up the places: with parental control set to Hidden, in searches and in libraries with more than 900 hidden categories.
+- Casting with converted audio: the player's audio menu now lists the item's audio tracks and marks the one on the TV. Choosing another restarts the conversion with it, from where the TV is (live TV from the current moment). Before, the track could not be changed while casting.
 - The parental PIN no longer relies on an encryption feature that only exists from Android 8, so setting and entering it works on Android 7.1.
 - Going back to Search from a movie, series, channel or guide programme keeps your place in the results, instead of jumping to the top. If you had opened Search by voice, it also keeps what you typed since.
 - On a phone, the clear (X) button in a search field now works on the first tap, also when the field is not being edited. Before, that tap only opened the keyboard.

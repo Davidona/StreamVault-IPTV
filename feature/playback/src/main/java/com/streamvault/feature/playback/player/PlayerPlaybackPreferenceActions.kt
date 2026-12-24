@@ -13,6 +13,8 @@ import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.QualityLimitOverride
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
+import com.streamvault.feature.playback.cast.CastPlaybackReportMode
+import com.streamvault.feature.playback.cast.castAudioMenuTracks
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MAX_MS
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MIN_MS
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
@@ -20,7 +22,10 @@ import com.streamvault.player.SUBTITLE_OFFSET_MAX_MS
 import com.streamvault.player.SUBTITLE_OFFSET_MIN_MS
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerError
+import com.streamvault.player.PlayerTrack
+import com.streamvault.player.castbridge.CastBridgeAudioTrack
 import com.streamvault.player.SubtitleTrackSource
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -29,6 +34,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
 fun PlayerViewModel.selectAudioTrack(trackId: String) {
+    // During a converted cast the menu lists the conversion's tracks, and the phone's player is stopped.
+    if (castingFromThisPlayer && playerCastCoordinator.audioTracks.value.isNotEmpty()) {
+        selectCastAudioTrack(trackId)
+        return
+    }
     val selectedTrack = playerEngine.availableAudioTracks.value.firstOrNull { it.id == trackId }
     playerEngine.selectAudioTrack(trackId)
     selectedTrack?.let { track ->
@@ -39,6 +49,32 @@ fun PlayerViewModel.selectAudioTrack(trackId: String) {
         )
     }
 }
+
+/** Restarts the conversion with [trackId] and remembers it as a choice on the phone is remembered. */
+private fun PlayerViewModel.selectCastAudioTrack(trackId: String) {
+    val tracks = playerCastCoordinator.audioTracks.value
+    val index = tracks.indexOfFirst { it.id == trackId }
+    if (index < 0) return
+    if (!playerCastCoordinator.selectAudioTrack(trackId, currentCastItemKey(), ::releaseLocalPlaybackForCast)) return
+    // Its load is reported like the first one, and a failure brings playback back here.
+    castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
+    val track = tracks[index]
+    persistVodTrackPreferences(
+        updated = (activeVodTrackPreferences ?: VodTrackPreferences()).copy(
+            audio = VodTrackPreference(
+                trackId = track.formatId ?: track.id,
+                language = track.language,
+                label = castAudioMenu(tracks)[index].name
+            )
+        )
+    )
+}
+
+/** [tracks] of a converted cast as the audio menu shows them. */
+internal fun PlayerViewModel.castAudioMenu(tracks: List<CastBridgeAudioTrack>): List<PlayerTrack> =
+    castAudioMenuTracks(tracks, Locale.getDefault()) { number ->
+        appContext.getString(com.streamvault.player.R.string.player_track_audio_numbered, number)
+    }
 
 fun PlayerViewModel.selectSubtitleTrack(trackId: String?) {
     // Capture the track before changing the engine selection. Some engines emit a
