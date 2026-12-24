@@ -556,6 +556,7 @@ All notable product changes are recorded in this document.
 - Recordings and downloads of a locked or adult channel, film or series stay locked after you delete the provider they came from.
 - Stalker: when a series category is built from locked films and you unlock just the series category, it now stays unlocked at the next library update. Locking the films again locks it again.
 - Split screen: the channel picker opens a category, "All Channels" included, much faster on large playlists, and combined playlists no longer hold up the screen while their channels are put in order.
+- Live TV: scrolling far down a long channel list no longer stalls longer at each new block of channels.
 
 ## [1.3.0]
 

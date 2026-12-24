@@ -1151,6 +1151,52 @@ class ChannelRepositoryImplTest {
         }
     }
 
+    @Test
+    fun `a larger page reuses unchanged rows and matches a fresh build`() = runTest {
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "News"),
+            pickerChannel(3L, "Sport"),
+            pickerChannel(4L, "Action 4K", group = "7_action")
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val repository = createRepository()
+        suspend fun page(source: ChannelRepositoryImpl, table: List<ChannelBrowseEntity>, limit: Int): List<Channel> {
+            whenever(channelDao.getByProviderBrowsePage(7L, limit)).thenReturn(flowOf(table.take(limit)))
+            return source.getChannelsByCategoryPage(7L, ChannelRepository.ALL_CHANNELS_ID, limit).first().channels
+        }
+
+        val first = page(repository, rows, 3)
+        val second = page(repository, rows, 4)
+
+        assertThat(second).isEqualTo(page(createRepository(), rows, 4))
+        assertThat(second[1]).isSameInstanceAs(first[1])
+        assertThat(second[2]).isSameInstanceAs(first[2])
+        // The group gained a variant from the new page, so its row was built again.
+        assertThat(second[0].variants).hasSize(2)
+
+        // A sync renamed and locked one row, removed one and added one at the top.
+        val changed = listOf(
+            pickerChannel(5L, "New"),
+            rows[0],
+            rows[1].copy(name = "World News", isUserProtected = true),
+            rows[3]
+        )
+        val third = page(repository, changed, 4)
+        assertThat(third).isEqualTo(page(createRepository(), changed, 4))
+        assertThat(third.map { it.name }).containsExactly("New", second[0].name, "World News").inOrder()
+
+        // Hiding, then a preferred variant and another label mode.
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+        whenever(preferencesRepository.liveVariantSelections).thenReturn(flowOf(mapOf("7|7_action" to 1L)))
+        assertThat(page(repository, changed, 4)).isEqualTo(page(createRepository(), changed, 4))
+        whenever(preferencesRepository.groupedChannelLabelMode)
+            .thenReturn(flowOf(GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL))
+        val relabelled = page(repository, changed, 4)
+        assertThat(relabelled).isEqualTo(page(createRepository(), changed, 4))
+        assertThat(relabelled.first().name).isEqualTo("Action HD")
+    }
+
     private fun pickerChannel(
         id: Long,
         name: String,

@@ -114,6 +114,54 @@ class ChannelRepositoryImpl @Inject constructor(
         val hideDecorativeRows: Boolean
     )
 
+    /** Everything a built row depends on, apart from its database rows. */
+    private data class RowInputs(
+        val groupingMode: LiveChannelGroupingMode,
+        val labelMode: GroupedChannelLabelMode,
+        val preferenceMode: LiveVariantPreferenceMode,
+        val catchUpFallbackAvailable: Boolean,
+        val preferredVariantId: Long?,
+        val observedQualities: List<LiveChannelObservedQuality?>,
+        val stalkerPortalUrl: String?
+    )
+
+    private class BuiltRow(val entities: List<ChannelBrowseEntity>, val inputs: RowInputs, val channel: Channel)
+
+    /**
+     * Keeps the rows of the previous page build that did not change. A larger page reads all its rows
+     * again, so nothing is doubled or skipped when the table changed, but only builds the new ones.
+     */
+    private class RowReuse(private val previous: Map<String, BuiltRow>) {
+        val rows = HashMap<String, BuiltRow>()
+
+        fun channel(
+            key: String,
+            entities: List<ChannelBrowseEntity>,
+            settings: ChannelPresentationSettings,
+            stalkerPortalUrl: String?,
+            build: () -> Channel
+        ): Channel {
+            val first = entities.first()
+            val inputs = RowInputs(
+                groupingMode = settings.groupingMode,
+                labelMode = settings.labelMode,
+                preferenceMode = settings.preferenceMode,
+                catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
+                preferredVariantId = settings.preferredVariants["${first.providerId}|${first.logicalGroupId.trim()}"],
+                observedQualities = entities.map { settings.observedQualities[it.id] },
+                stalkerPortalUrl = stalkerPortalUrl
+            )
+            val row = previous[key]?.takeIf { it.inputs == inputs && it.entities == entities }
+                ?: BuiltRow(entities, inputs, build())
+            rows[key] = row
+            return row.channel
+        }
+    }
+
+    /** Rows of the last paged list. Only one, so it never holds more than the list on screen. */
+    @Volatile
+    private var lastPageRows: Map<String, BuiltRow> = emptyMap()
+
     /**
      * True when the two settings differ in observed stream quality at most, and in no way that
      * would change the list built from [entities]. The player saves an observation for every
@@ -194,7 +242,7 @@ class ChannelRepositoryImpl @Inject constructor(
         observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
 
     override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage> =
-        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId, categoryId)
+        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId, categoryId, paged = true)
 
     override fun searchChannelsByCategoryPaged(
         providerId: Long,
@@ -204,7 +252,8 @@ class ChannelRepositoryImpl @Inject constructor(
     ): Flow<ChannelPage> = observeChannelPage(
         searchChannelEntities(providerId, categoryId, query, limit),
         providerId,
-        categoryId
+        categoryId,
+        paged = true
     )
 
     // Every list keeps the order of its query (number, playlist position, id), so the player steps
@@ -308,7 +357,7 @@ class ChannelRepositoryImpl @Inject constructor(
                 settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS -> shown.name
                 // Only a real group needs the variants scored, to know which one stands for it.
                 group.size > 1 -> {
-                    val channel = buildGroupedChannels(group, settings) { null }.single()
+                    val channel = buildGroupedChannels(group, settings, { null }).single()
                     shown = group.first { it.id == channel.id }
                     channel.name
                 }
@@ -601,7 +650,8 @@ class ChannelRepositoryImpl @Inject constructor(
         source: Flow<List<ChannelBrowseEntity>>,
         providerId: Long,
         browsedCategoryId: Long? = null,
-        preferHealthy: Boolean = false
+        preferHealthy: Boolean = false,
+        paged: Boolean = false
     ): Flow<ChannelPage> = combine(
         combine(
             source,
@@ -632,16 +682,19 @@ class ChannelRepositoryImpl @Inject constructor(
             .filterNot { it.id in hiddenIds }
         // Failing channels drop out before variants are grouped, as in the *WithoutErrors queries.
         val healthy = if (preferHealthy) visible.filter { it.errorCount == 0 } else emptyList()
+        val reuse = if (paged) RowReuse(lastPageRows) else null
         val channels = applyNumbering(
             buildPresentedChannels(
                 healthy.ifEmpty { visible },
                 settings,
                 unlockedCats,
                 categoryUnlocked = categoryUnlocked,
-                stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
+                stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) },
+                reuse = reuse
             ),
             settings.numberingMode
         )
+        if (reuse != null) lastPageRows = reuse.rows
         ChannelPage(
             channels = channels,
             rawRowCount = entities.size
@@ -770,7 +823,8 @@ class ChannelRepositoryImpl @Inject constructor(
         settings: ChannelPresentationSettings,
         unlockedCats: Set<Long>,
         stalkerPortalUrlForProvider: (Long) -> String?,
-        categoryUnlocked: Boolean = false
+        categoryUnlocked: Boolean = false,
+        reuse: RowReuse? = null
     ): List<Channel> {
         // Resolve once per provider for this presentation pass, including absent portal configs.
         // The callback may query Room, so invoking it for every channel is very expensive.
@@ -779,14 +833,18 @@ class ChannelRepositoryImpl @Inject constructor(
         val portalRootForProvider: (Long) -> String? = { portalRoots[it] }
         val base = if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
             entities.map { entity ->
-                entity.toPresentedRawChannel(
-                    settings.observedQualities[entity.id],
-                    portalRootForProvider(entity.providerId),
-                    settings.catchUpFallbackAvailable
-                )
+                val portalRoot = portalRootForProvider(entity.providerId)
+                val build = {
+                    entity.toPresentedRawChannel(
+                        settings.observedQualities[entity.id],
+                        portalRoot,
+                        settings.catchUpFallbackAvailable
+                    )
+                }
+                reuse?.channel(entity.id.toString(), listOf(entity), settings, portalRoot, build) ?: build()
             }
         } else {
-            buildGroupedChannels(entities, settings, portalRootForProvider)
+            buildGroupedChannels(entities, settings, portalRootForProvider, reuse)
         }
         return base.map { channel ->
             if (categoryUnlocked || (channel.categoryId != null && unlockedCats.contains(channel.categoryId))) {
@@ -800,80 +858,91 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun buildGroupedChannels(
         entities: List<ChannelBrowseEntity>,
         settings: ChannelPresentationSettings,
-        stalkerPortalUrlForProvider: (Long) -> String?
+        stalkerPortalUrlForProvider: (Long) -> String?,
+        reuse: RowReuse? = null
     ): List<Channel> {
         val grouped = linkedMapOf<String, MutableList<ChannelBrowseEntity>>()
         entities.forEach { entity ->
             val key = channelGroupKey(entity)
             grouped.getOrPut(key) { mutableListOf() }.add(entity)
         }
-        return grouped.values.map { groupEntities ->
-            val variants = groupEntities.map { entity ->
-                entity.toVariant(settings.observedQualities[entity.id])
-            }
-            val canonicalName = variants.firstNotNullOfOrNull { variant ->
-                variant.canonicalName.takeIf(String::isNotBlank)
-            } ?: groupEntities.first().name
-            val selectedVariant = resolveSelectedVariant(
-                providerId = groupEntities.first().providerId,
-                logicalGroupId = groupEntities.first().logicalGroupId,
-                variants = variants,
-                preferenceMode = settings.preferenceMode,
-                preferredVariants = settings.preferredVariants
-            )
-            val representative = groupEntities.first { it.id == selectedVariant.rawChannelId }
-            val orderedVariants = variants
-                .sortedWith(compareByDescending<LiveChannelVariant> {
-                    variantScore(it, settings.preferenceMode)
-                }.thenBy { it.errorCount }.thenBy { it.originalName.length })
-                .let { sorted ->
-                    listOf(selectedVariant) + sorted.filterNot { it.rawChannelId == selectedVariant.rawChannelId }
-                }
-            val displayName = when (settings.labelMode) {
-                GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL -> selectedVariant.originalName
-                GroupedChannelLabelMode.CANONICAL,
-                GroupedChannelLabelMode.HYBRID -> canonicalName
-            }
-            val qualityOptions = orderedVariants.mapNotNull(::variantQualityOption)
-                .distinctBy { option -> option.url ?: "${option.height}:${option.label}" }
-            val alternativeStreams = orderedVariants
-                .map(LiveChannelVariant::streamUrl)
-                .filter { it.isNotBlank() && it != selectedVariant.streamUrl }
-                .distinct()
-
-            Channel(
-                id = selectedVariant.rawChannelId,
-                name = displayName,
-                canonicalName = canonicalName,
-                logoUrl = representative.resolveLogoUrl(stalkerPortalUrlForProvider(representative.providerId)),
-                groupTitle = representative.groupTitle,
-                categoryId = representative.categoryId,
-                categoryName = representative.categoryName,
-                streamUrl = selectedVariant.streamUrl,
-                epgChannelId = selectedVariant.epgChannelId,
-                number = representative.number,
-                // The group sits where the playlist first lists it, whichever variant is selected.
-                sortOrder = groupEntities.minOf { it.sortOrder },
-                isFavorite = false,
-                catchUpSupported = selectedVariant.catchUpSupported,
-                catchUpDays = selectedVariant.catchUpDays,
-                catchUpSource = selectedVariant.catchUpSource,
-                catchUpType = selectedVariant.catchUpType,
-                catchUpCorrectionSeconds = selectedVariant.catchUpCorrectionSeconds,
-                epgShiftMinutes = selectedVariant.epgShiftMinutes,
-                catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
-                providerId = representative.providerId,
-                isAdult = representative.isAdult,
-                isUserProtected = representative.isUserProtected,
-                logicalGroupId = representative.logicalGroupId,
-                selectedVariantId = selectedVariant.rawChannelId,
-                errorCount = selectedVariant.errorCount,
-                qualityOptions = qualityOptions,
-                alternativeStreams = alternativeStreams,
-                variants = orderedVariants,
-                streamId = selectedVariant.streamId
-            )
+        return grouped.map { (key, groupEntities) ->
+            val portalRoot = stalkerPortalUrlForProvider(groupEntities.first().providerId)
+            val build = { buildGroupedChannel(groupEntities, settings, portalRoot) }
+            reuse?.channel(key, groupEntities, settings, portalRoot, build) ?: build()
         }
+    }
+
+    private fun buildGroupedChannel(
+        groupEntities: List<ChannelBrowseEntity>,
+        settings: ChannelPresentationSettings,
+        stalkerPortalUrl: String?
+    ): Channel {
+        val variants = groupEntities.map { entity ->
+            entity.toVariant(settings.observedQualities[entity.id])
+        }
+        val canonicalName = variants.firstNotNullOfOrNull { variant ->
+            variant.canonicalName.takeIf(String::isNotBlank)
+        } ?: groupEntities.first().name
+        val selectedVariant = resolveSelectedVariant(
+            providerId = groupEntities.first().providerId,
+            logicalGroupId = groupEntities.first().logicalGroupId,
+            variants = variants,
+            preferenceMode = settings.preferenceMode,
+            preferredVariants = settings.preferredVariants
+        )
+        val representative = groupEntities.first { it.id == selectedVariant.rawChannelId }
+        val orderedVariants = variants
+            .sortedWith(compareByDescending<LiveChannelVariant> {
+                variantScore(it, settings.preferenceMode)
+            }.thenBy { it.errorCount }.thenBy { it.originalName.length })
+            .let { sorted ->
+                listOf(selectedVariant) + sorted.filterNot { it.rawChannelId == selectedVariant.rawChannelId }
+            }
+        val displayName = when (settings.labelMode) {
+            GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL -> selectedVariant.originalName
+            GroupedChannelLabelMode.CANONICAL,
+            GroupedChannelLabelMode.HYBRID -> canonicalName
+        }
+        val qualityOptions = orderedVariants.mapNotNull(::variantQualityOption)
+            .distinctBy { option -> option.url ?: "${option.height}:${option.label}" }
+        val alternativeStreams = orderedVariants
+            .map(LiveChannelVariant::streamUrl)
+            .filter { it.isNotBlank() && it != selectedVariant.streamUrl }
+            .distinct()
+
+        return Channel(
+            id = selectedVariant.rawChannelId,
+            name = displayName,
+            canonicalName = canonicalName,
+            logoUrl = representative.resolveLogoUrl(stalkerPortalUrl),
+            groupTitle = representative.groupTitle,
+            categoryId = representative.categoryId,
+            categoryName = representative.categoryName,
+            streamUrl = selectedVariant.streamUrl,
+            epgChannelId = selectedVariant.epgChannelId,
+            number = representative.number,
+            // The group sits where the playlist first lists it, whichever variant is selected.
+            sortOrder = groupEntities.minOf { it.sortOrder },
+            isFavorite = false,
+            catchUpSupported = selectedVariant.catchUpSupported,
+            catchUpDays = selectedVariant.catchUpDays,
+            catchUpSource = selectedVariant.catchUpSource,
+            catchUpType = selectedVariant.catchUpType,
+            catchUpCorrectionSeconds = selectedVariant.catchUpCorrectionSeconds,
+            epgShiftMinutes = selectedVariant.epgShiftMinutes,
+            catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
+            providerId = representative.providerId,
+            isAdult = representative.isAdult,
+            isUserProtected = representative.isUserProtected,
+            logicalGroupId = representative.logicalGroupId,
+            selectedVariantId = selectedVariant.rawChannelId,
+            errorCount = selectedVariant.errorCount,
+            qualityOptions = qualityOptions,
+            alternativeStreams = alternativeStreams,
+            variants = orderedVariants,
+            streamId = selectedVariant.streamId
+        )
     }
 
     private fun resolveSelectedVariant(
