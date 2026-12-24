@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +45,13 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --console=plain testDebugUnitTest :domain:test :core:navigation:test
 
+      # The same lint gate as the release. Known errors are in each module's lint-baseline.xml.
+      - name: Lint
+        run: ./gradlew --console=plain :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline
+
+      - name: Lint UI and feature modules
+        run: ./gradlew --console=plain :core:ui:lintDebug :feature:catalog:lintDebug :feature:live:lintDebug :feature:playback:lintDebug :feature:provider:lintDebug :feature:settings:lintDebug :feature:stremio:lintDebug :feature:system:lintDebug
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,10 +59,12 @@ jobs:
           name: beta-test-reports
           path: |
             **/build/reports/tests/
+            **/build/reports/lint-results-*
 
   build-beta:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     outputs:
       version_name: ${{ steps.app_version.outputs.version_name }}
       beta_sequence: ${{ steps.app_version.outputs.beta_sequence }}
