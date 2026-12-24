@@ -76,6 +76,21 @@ class PlayerExternalPlayerSupportTest {
     }
 
     @Test
+    fun `progress of another copy of a title is taken over without reusing its entry`() {
+        val started = PlaybackHistory(
+            contentId = 1L, contentType = ContentType.MOVIE, providerId = 2L, title = "Movie",
+            streamUrl = "https://example.test/this.mp4"
+        )
+        val sibling = started.copy(
+            id = 7L, contentId = 3L, streamUrl = "https://example.test/other.mp4",
+            resumePositionMs = 90_000L, totalDurationMs = 600_000L
+        )
+
+        assertThat(externalStartHistory(sibling, started))
+            .isEqualTo(started.copy(resumePositionMs = 90_000L, totalDurationMs = 600_000L))
+    }
+
+    @Test
     fun `a stremio title handed to another app keeps its stored progress`() {
         val stored = StremioPlaybackHistory(
             contentKey = "movie:tt1", mediaType = "movie", exactVideoId = "tt1", title = "Old",

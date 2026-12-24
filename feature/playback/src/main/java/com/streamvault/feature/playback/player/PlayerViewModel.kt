@@ -364,6 +364,8 @@ class PlayerViewModel @Inject constructor(
         PlayerProcessRestoreSnapshot.fromBundle(savedStateHandle.get<android.os.Bundle>(PLAYER_PROCESS_RESTORE_KEY))
     /** (content id, position) a process-death restore seeks to once that item is prepared. */
     internal var pendingProcessRestorePosition: Pair<Long, Long>? = null
+    /** How the item on screen was asked to start; an external player gets the same. */
+    internal var currentStartMode = PlaybackStartMode.PROMPT
     internal var retryPosition: RetryPosition? = null
     internal var variantAwaitingPlayback: VariantAwaitingPlayback? = null
     private var restoredInEarlierProcess =
@@ -2044,6 +2046,7 @@ class PlayerViewModel @Inject constructor(
         singleStreamDrm: com.streamvault.domain.model.StreamDrmSettings? = null,
         stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
     ) {
+        currentStartMode = startMode
         _resumePrompt.value = ResumePromptState()
         internalPlaybackForced = keepInternalForNextPrepare
         keepInternalForNextPrepare = false

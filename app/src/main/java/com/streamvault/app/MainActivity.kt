@@ -2,13 +2,16 @@ package com.streamvault.app
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.streamvault.app.playback.ExternalPlaybackTracker
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.components.streamcheck.LocalStreamCheckColors
 import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.domain.model.AppTextSize
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Intent
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureControl
+import com.streamvault.feature.playback.api.ExternalPlaybackRecorder
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Build
@@ -101,8 +104,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.backup.BackupFileBridge
 import com.streamvault.app.navigation.playerNavigationRequest
@@ -156,6 +161,21 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     @Inject
     lateinit var castManager: CastManager
+
+    @Inject
+    lateinit var externalPlaybackRecorder: ExternalPlaybackRecorder
+
+    internal val externalPlaybackTracker by lazy {
+        ExternalPlaybackTracker(activityResultRegistry) { subject, report ->
+            // The write must not be cancelled with an activity that is closing again.
+            lifecycleScope.launch {
+                withContext(NonCancellable) {
+                    runSuspendCatching { externalPlaybackRecorder.save(subject, report) }
+                        .onFailure { android.util.Log.w("MainActivity", "External position not saved: ${it.javaClass.simpleName}") }
+                }
+            }
+        }
+    }
 
     @Inject
     lateinit var databaseStartupCoordinator: DatabaseStartupCoordinator
@@ -259,6 +279,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         // ignored when the theme sets windowFullscreen=true.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         applyImmersiveSystemUi()
+        externalPlaybackTracker.restore(savedInstanceState)
         _pictureInPictureModeFlow.value = isInPictureInPictureMode
         if (supportsPictureInPicture()) {
             androidx.core.content.ContextCompat.registerReceiver(
@@ -530,6 +551,11 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         if (keyCode != KeyEvent.KEYCODE_MEDIA_STOP || handler == null) return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) handler()
         return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        externalPlaybackTracker.save(outState)
     }
 
     override fun onDestroy() {

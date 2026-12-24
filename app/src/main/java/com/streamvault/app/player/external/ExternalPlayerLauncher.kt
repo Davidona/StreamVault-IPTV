@@ -99,12 +99,13 @@ object ExternalPlayerLauncher {
      *    filter accepts the same intent.  Returns [ExternalPlayerLaunchResult.NoHandler] when no
      *    other app is left.
      * 3. Add [Intent.FLAG_ACTIVITY_NEW_TASK] when [context] is not an [Activity].
-     * 4. Call [Context.startActivity] wrapped in try/catch blocks:
+     * 4. Call [start] ([Context.startActivity] unless a result is wanted) wrapped in try/catch blocks:
      *    - [ActivityNotFoundException] → [ExternalPlayerLaunchResult.NoHandler]
      *    - Other [RuntimeException] → [ExternalPlayerLaunchResult.Failed]
      *
      * @param context the application or activity context used to launch the intent
      * @param url     the stream URL to play in an external player
+     * @param resume  set to ask the player for its position, see [putResumeExtras]
      * @return the launch result indicating success or the specific failure mode
      */
     fun launch(
@@ -113,6 +114,8 @@ object ExternalPlayerLauncher {
         chooserTitle: String? = null,
         headers: Map<String, String> = emptyMap(),
         title: String? = null,
+        resume: ExternalResumeRequest? = null,
+        start: (Intent) -> Unit = context::startActivity,
     ): ExternalPlayerLaunchResult {
         val trimmed = url.trim()
 
@@ -129,19 +132,35 @@ object ExternalPlayerLauncher {
         val packageManager: PackageManager = context.packageManager
         val handlers = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .mapNotNull { info -> info.activityInfo?.let { ComponentName(it.packageName, it.name) } }
+        val defaultHandler = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.let { ComponentName(it.packageName, it.name) }
         val route = planExternalPlayerRoute(
             handlers = handlers,
-            defaultHandler = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-                ?.activityInfo?.let { ComponentName(it.packageName, it.name) },
+            defaultHandler = defaultHandler,
             ownPackage = context.packageName,
             chooserRequested = chooserTitle != null,
         ) ?: return ExternalPlayerLaunchResult.NoHandler(url = url)
 
+        // The app that will open, when that is already settled.
+        val target = when (route) {
+            ExternalPlayerRoute.AsIs -> defaultHandler?.takeIf { it in handlers }
+            is ExternalPlayerRoute.Direct -> route.component
+            is ExternalPlayerRoute.Chooser -> null
+        }
+        if (resume != null) {
+            intent.putResumeExtras(resume.startPositionMs, target?.packageName)
+            mxPlayerResultComponent(target?.packageName)
+                ?.takeIf { packageManager.isExported(Intent(intent).setComponent(it)) }
+                ?.let { intent.component = it }
+        }
+
         // 3. Wrap in the system app chooser when requested (ask-every-time mode) or needed
         val launchIntent = when (route) {
             ExternalPlayerRoute.AsIs -> intent
-            is ExternalPlayerRoute.Direct -> intent.setComponent(route.component)
+            is ExternalPlayerRoute.Direct ->
+                if (intent.component == null) intent.setComponent(route.component) else intent
             is ExternalPlayerRoute.Chooser -> Intent.createChooser(intent, chooserTitle).apply {
+                if (resume != null) putChooserReplacementExtras(resume.startPositionMs)
                 if (route.excluded.isNotEmpty()) {
                     putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, route.excluded.toTypedArray())
                 }
@@ -155,7 +174,7 @@ object ExternalPlayerLauncher {
 
         // 5. Launch the intent with error handling
         return try {
-            context.startActivity(launchIntent)
+            start(launchIntent)
             val mimeType = inferExternalPlayerMimeType(trimmed)
             ExternalPlayerLaunchResult.Success(url = url, mimeType = mimeType)
         } catch (e: ActivityNotFoundException) {
@@ -173,6 +192,12 @@ object ExternalPlayerLauncher {
         }
     }
 }
+
+private fun PackageManager.isExported(intent: Intent): Boolean =
+    resolveActivity(intent, 0)?.activityInfo?.exported == true
+
+/** A position is wanted back; [startPositionMs] is where to start, see [putResumeExtras]. */
+data class ExternalResumeRequest(val startPositionMs: Long?)
 
 /** How to start an external player without ever starting StreamVault itself. */
 internal sealed interface ExternalPlayerRoute {

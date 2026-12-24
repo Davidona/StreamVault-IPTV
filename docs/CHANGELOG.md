@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Movies, episodes and add-on titles watched in VLC, MX Player, Just Player, mpv or Vimu now start where you left off and save where you stopped, if the player reports it back.
 - If live rewind stops working because of a connection problem, it now tries again by itself a few times instead of staying off until you change channel.
 - Pressing rewind or pause twice in quick succession no longer leaves unused rewind files on the device until playback stops.
 - When a portal (Stalker) stream drops, the player's own reconnect attempts now ask the portal for a new link instead of reusing the old, often single-use one.

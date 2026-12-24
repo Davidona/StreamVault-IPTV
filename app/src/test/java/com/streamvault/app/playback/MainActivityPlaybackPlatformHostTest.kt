@@ -1,6 +1,7 @@
 package com.streamvault.app.playback
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.playback.api.ExternalPlaybackSubject
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -123,7 +124,8 @@ class MainActivityPlaybackPlatformHostTest {
             url: String,
             chooserTitle: String?,
             headers: Map<String, String>,
-            title: String?
+            title: String?,
+            playback: ExternalPlaybackSubject?
         ): ExternalPlayerLaunchOutcome {
             externalPlayerLaunches += url to chooserTitle
             return externalPlayerOutcome

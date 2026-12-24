@@ -28,8 +28,17 @@ internal fun externalReturnPositionMs(
 ): Long? = positionMs.takeIf { contentType != ContentType.LIVE && engineMediaIsCurrent && it > 0L }
 
 /** [started] has no position, so a stored entry keeps its own and its watched mark. */
-internal fun externalStartHistory(stored: PlaybackHistory?, started: PlaybackHistory): PlaybackHistory =
-    stored?.copy(title = started.title, posterUrl = started.posterUrl, streamUrl = started.streamUrl) ?: started
+internal fun externalStartHistory(stored: PlaybackHistory?, started: PlaybackHistory): PlaybackHistory = when {
+    stored == null -> started
+    stored.contentId == started.contentId ->
+        stored.copy(title = started.title, posterUrl = started.posterUrl, streamUrl = started.streamUrl)
+    // Another copy of the same title: take its progress, but leave its row alone.
+    else -> started.copy(
+        resumePositionMs = stored.resumePositionMs,
+        totalDurationMs = stored.totalDurationMs,
+        watchedStatus = stored.watchedStatus
+    )
+}
 
 /** [externalStartHistory] for a Stremio title. */
 internal fun externalStartStremioHistory(

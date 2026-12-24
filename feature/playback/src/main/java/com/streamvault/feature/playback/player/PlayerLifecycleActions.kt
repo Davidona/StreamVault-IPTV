@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.api.ExternalPlaybackReturn
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerEngine
 import kotlinx.coroutines.FlowPreview
@@ -560,7 +561,11 @@ internal fun PlayerViewModel.handOffPlaybackToExternalPlayer() {
         positionMs = playerEngine.currentPosition.value
     )
     pendingProcessRestorePosition = returnPositionMs?.let { currentContentId to it }
-    queueForcedProgressFlush()
+    val flush = queueForcedProgressFlush()
+    viewModelScope.launch {
+        flush?.join()
+        recordExternalStartIfMissing()
+    }
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
     rememberCatchUpPositionForReentry()
@@ -622,10 +627,16 @@ private suspend fun PlayerViewModel.recordExternalStremioStart(
     )
 }
 
-/** Brings back the item that [handOffPlaybackToExternalPlayer] closed. */
-internal fun PlayerViewModel.resumeAfterExternalPlayer() {
+/**
+ * Brings back the item that [handOffPlaybackToExternalPlayer] closed, where the other app stopped
+ * when it said so.
+ */
+internal fun PlayerViewModel.resumeAfterExternalPlayer(returned: ExternalPlaybackReturn? = null) {
     if (!awaitingReturnFromExternalPlayer) return
     awaitingReturnFromExternalPlayer = false
+    if (returned != null && isForCurrentItem(returned)) {
+        pendingProcessRestorePosition = currentContentId to returned.positionMs
+    }
     keepInternalForNextPrepare = true
     resumeCurrentItemAfterReentry()
 }

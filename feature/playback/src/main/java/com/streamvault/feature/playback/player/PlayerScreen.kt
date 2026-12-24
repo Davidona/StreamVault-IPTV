@@ -82,6 +82,7 @@ import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
+import com.streamvault.feature.playback.api.ExternalPlaybackSubject
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
@@ -319,13 +320,20 @@ fun PlayerScreen(
     val externalLaunchContext = androidx.compose.ui.platform.LocalContext.current
     val externalPlayerChooserTitle = stringResource(R.string.player_open_in_external_player)
     val leaveAfterExternalHandoff by androidx.compose.runtime.rememberUpdatedState(onBack)
+    val externalLaunchScope = androidx.compose.runtime.rememberCoroutineScope()
     val launchExternalPlayer = remember(playbackPlatformHost, viewModel, externalLaunchContext) {
-        { request: ExternalPlayerLaunchRequest, fallbackToInternal: Boolean ->
+        var pendingLaunch: kotlinx.coroutines.Job? = null
+        fun launchNow(
+            request: ExternalPlayerLaunchRequest,
+            fallbackToInternal: Boolean,
+            playback: ExternalPlaybackSubject?
+        ) {
             val outcome = playbackPlatformHost?.launchExternalPlayer(
                 url = request.url,
                 chooserTitle = externalPlayerChooserTitle.takeIf { request.showChooser },
                 headers = request.headers,
-                title = request.title
+                title = request.title,
+                playback = playback
             ) ?: ExternalPlayerLaunchOutcome.NO_HANDLER
             when (outcome) {
                 ExternalPlayerLaunchOutcome.LAUNCHED ->
@@ -353,6 +361,18 @@ fun PlayerScreen(
                         )
                     )
                     if (fallbackToInternal) viewModel.playResolvedStreamInternally()
+                }
+            }
+        }
+        { request: ExternalPlayerLaunchRequest, fallbackToInternal: Boolean ->
+            // A second press while the history is read must not start a second player.
+            if (pendingLaunch?.isActive != true) {
+                pendingLaunch = externalLaunchScope.launch {
+                    val playback = viewModel.externalPlaybackSubject(automaticHandoff = fallbackToInternal)
+                    // The viewer may have moved to another item meanwhile.
+                    if (request.requestVersion == viewModel.prepareRequestVersion) {
+                        launchNow(request, fallbackToInternal, playback)
+                    }
                 }
             }
             Unit
@@ -447,7 +467,8 @@ fun PlayerScreen(
         isInPictureInPictureMode = isInPictureInPictureMode,
         showControls = showControls,
         preventStandbyDuringPlayback = preventStandbyDuringPlayback,
-        viewModel = viewModel
+        viewModel = viewModel,
+        onFinishedInExternalPlayer = onBack
     )
 
     // Consolidated focus management for all overlays

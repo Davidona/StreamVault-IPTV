@@ -29,8 +29,10 @@ internal fun PlayerLifecycleHost(
     isInPictureInPictureMode: Boolean,
     showControls: Boolean,
     preventStandbyDuringPlayback: Boolean,
-    viewModel: PlayerViewModel
+    viewModel: PlayerViewModel,
+    onFinishedInExternalPlayer: () -> Unit = {}
 ) {
+    val currentOnFinishedInExternalPlayer by rememberUpdatedState(onFinishedInExternalPlayer)
     val currentPictureInPictureMode by rememberUpdatedState(isInPictureInPictureMode)
 
     // Set while the small window was open and the activity has not been resumed since.
@@ -51,7 +53,13 @@ internal fun PlayerLifecycleHost(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         pictureInPictureSinceResume[0] = false
-        viewModel.resumeAfterExternalPlayer()
+        // Taken on every resume, so a position nobody waited for does not linger.
+        val returned = playbackPlatformHost?.takeExternalPlaybackReturn()
+        if (viewModel.wasFinishedInExternalPlayer(returned)) {
+            currentOnFinishedInExternalPlayer()
+        } else {
+            viewModel.resumeAfterExternalPlayer(returned)
+        }
     }
 
     // The keep-alive service follows the view model's decision to continue in the background. This

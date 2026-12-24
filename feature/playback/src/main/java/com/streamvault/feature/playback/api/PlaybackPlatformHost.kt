@@ -65,11 +65,18 @@ interface PlaybackPlatformHost {
      * chooser is shown with that title instead of launching the default handler directly.
      * [headers] and [title] are passed on for players that read them. Headers can hold
      * credentials, so they must not be logged.
+     *
+     * With a [playback] subject the player is asked to report where the viewer stopped, and that
+     * position is saved. Pass null when no position is kept for the item.
      */
     fun launchExternalPlayer(
         url: String,
         chooserTitle: String?,
         headers: Map<String, String> = emptyMap(),
-        title: String? = null
+        title: String? = null,
+        playback: ExternalPlaybackSubject? = null
     ): ExternalPlayerLaunchOutcome
+
+    /** The position the last external player reported, handed out once. */
+    fun takeExternalPlaybackReturn(): ExternalPlaybackReturn? = null
 }

@@ -20,6 +20,8 @@ class PlayerHistoryCoordinator @Inject constructor(
     private val markAsWatched: MarkAsWatched,
     private val watchProgressSync: WatchProgressSync
 ) {
+    internal suspend fun isIncognito(): Boolean = repository.isIncognitoModeEnabled()
+
     /** Asks for an upload of this device's progress now, after the player has flushed it. Never blocks. */
     internal fun requestImmediateProgressUpload() = watchProgressSync.requestPush(immediate = true)
 
