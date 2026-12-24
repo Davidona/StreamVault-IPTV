@@ -29,6 +29,11 @@ data class RemoteIdMapping(
     @ColumnInfo(name = "remote_id") val remoteId: Long
 )
 
+data class ChannelLogicalGroupRow(
+    @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "logical_group_id") val logicalGroupId: String
+)
+
 data class SeriesRemoteIdMapping(
     @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "remote_id") val remoteId: String
@@ -613,6 +618,17 @@ abstract class ChannelDao {
 
     @Query("SELECT * FROM channels WHERE id = :id")
     abstract suspend fun getById(id: Long): ChannelEntity?
+
+    /** At most 900 [ids] a call: old SQLite binds no more than 999 values. */
+    @Query("SELECT id, logical_group_id FROM channels WHERE id IN (:ids) AND +provider_id = :providerId")
+    abstract suspend fun getLogicalGroupsByIds(providerId: Long, ids: List<Long>): List<ChannelLogicalGroupRow>
+
+    /** At most 900 [logicalGroupIds] a call. The `+` keeps SQLite on the logical group index. */
+    @Query("SELECT id, logical_group_id FROM channels WHERE logical_group_id IN (:logicalGroupIds) AND +provider_id = :providerId")
+    abstract suspend fun getRowsByLogicalGroups(providerId: Long, logicalGroupIds: List<String>): List<ChannelLogicalGroupRow>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM channels")
+    abstract suspend fun getMaxId(): Long
 
     /**
      * Inserts the channel, or updates the existing row of the same (provider, stream) in place, and

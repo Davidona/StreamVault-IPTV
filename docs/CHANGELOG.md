@@ -544,6 +544,7 @@ All notable product changes are recorded in this document.
 - The Cast button in the player is now translated in the languages that showed the English word, and the Stop Casting button reads correctly.
 - More counts, such as items being removed with a provider, guide matches and installed add-ons, now read correctly in every language.
 - Many wrongly translated words are corrected, for example "Seasons" of a series as seasons of the year and "live" as "alive".
+- A hidden channel that groups several qualities stays hidden when your provider adds another quality. With "Raw variants" the new row shows, as before.
 
 ## [1.3.0]
 

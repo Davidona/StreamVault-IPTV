@@ -85,6 +85,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.LegacyProvider as Provider
@@ -258,7 +259,19 @@ class SyncManager @Inject constructor(
         tmdbIdentityDao = tmdbIdentityDao,
         transactionRunner = transactionRunner,
         workflowCommitFence = providerWorkflowCommitFence,
-        sectionPolicy = providerSectionGate::policy
+        sectionPolicy = providerSectionGate::policy,
+        hiddenVariants = HiddenVariantKeeper(
+            channelDao = channelDao,
+            hiddenIds = { providerId ->
+                // Nullable on purpose: mocked preferences in unit tests return null for this call.
+                val hidden: Flow<Set<Long>>? = preferencesRepository.getHiddenChannelIds(providerId)
+                hidden?.first().orEmpty()
+            },
+            groupsChannels = {
+                preferencesRepository.liveChannelGroupingMode.first() != LiveChannelGroupingMode.RAW_VARIANTS
+            },
+            hide = preferencesRepository::addHiddenChannelIds
+        )
     )
     private val catalogIndexJobStore = CatalogIndexJobStore(
         providerDao = providerDao,
