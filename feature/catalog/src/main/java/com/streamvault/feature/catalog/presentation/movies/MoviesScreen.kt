@@ -111,6 +111,7 @@ import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.focusDownTo
+import com.streamvault.core.ui.design.focusMemoryItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.rememberGridToTopScroller
 import com.streamvault.core.ui.design.scrollGridToTopOnFirstRowFocus
@@ -1295,7 +1296,8 @@ private fun MoviesVodContent(
                             } else Modifier
                         )
                         .scrollGridToTopOnFirstRowFocus(gridToTop, movie.id, position)
-                        .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                        .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                        .focusMemoryItem("grid:${movie.id}"),
                     onClick = {
                         if (uiState.isReorderMode) {
                             draggingMovie = if (isDraggingThis) null else movie
@@ -1771,7 +1773,8 @@ private fun MoviesVodClassicContent(
                                     }
                                 } else Modifier
                             )
-                            .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                            .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                            .focusMemoryItem("grid:${movie.id}"),
                             onClick = {
                                 if (uiState.isReorderMode) {
                                     draggingMovie = if (isDraggingThis) null else movie

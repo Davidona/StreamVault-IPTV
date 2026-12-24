@@ -14,6 +14,7 @@ All notable product changes are recorded in this document.
 ### Fixed
 
 - Combined sources that list each playlist's categories separately: two categories with the same name (for example from two playlists you named alike) no longer share one channel sort choice. Each keeps its own, starting from what you had.
+- On TV, going back from a movie or series to the full library or an opened category puts the focus on the title you opened, instead of on the menu at the top or the first title.
 - While you watch a movie, the Movies screen behind the player no longer re-reads your library every time the resume position is saved, which could cause stutter with very large libraries. It catches up when you come back.
 - Portals that mix movies and series in one library: with parental control set to Hidden, adult and locked titles no longer appear inside a category.
 - Home shelves and the Continue Watching and favorites rows of Movies and Series are filled with the next titles when hidden or protected ones are left out, instead of coming out short or empty.

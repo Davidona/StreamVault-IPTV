@@ -111,6 +111,7 @@ import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.focusDownTo
+import com.streamvault.core.ui.design.focusMemoryItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.rememberGridToTopScroller
 import com.streamvault.core.ui.design.scrollGridToTopOnFirstRowFocus
@@ -1322,7 +1323,8 @@ private fun SeriesVodContent(
                             } else Modifier
                         )
                         .scrollGridToTopOnFirstRowFocus(gridToTop, series.id, position)
-                        .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                        .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                        .focusMemoryItem("grid:${series.id}"),
                     onClick = {
                         if (uiState.isReorderMode) {
                             draggingSeries = if (isDraggingThis) null else series
@@ -1799,7 +1801,8 @@ private fun SeriesVodClassicContent(
                                     }
                                 } else Modifier
                             )
-                            .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                            .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                            .focusMemoryItem("grid:${series.id}"),
                             onClick = {
                                 if (uiState.isReorderMode) {
                                     draggingSeries = if (isDraggingThis) null else series

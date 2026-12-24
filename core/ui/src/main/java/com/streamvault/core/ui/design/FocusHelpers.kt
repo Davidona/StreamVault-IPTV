@@ -382,7 +382,7 @@ private const val RESTORE_MAX_ATTEMPTS = 30 // about 1.5 s
 /**
  * Remembers which item of a screen was opened (selected) so returning to the screen focuses that item again, not the
  * screen's default target. Items register a requester while composed ([Modifier.focusMemoryItem]); the screen's
- * [FocusRestoreHost] consumes the committed key once on return. The key survives the screen leaving composition.
+ * [FocusRestoreHost] focuses the committed item on return. The key survives the screen leaving composition.
  */
 @Stable
 class FocusMemory internal constructor(committed: String?) {
@@ -401,7 +401,15 @@ class FocusMemory internal constructor(committed: String?) {
         committedKey = id
     }
 
-    /** Focuses the committed item once it attaches; the key is consumed either way. False means use the default. */
+    internal fun forget() {
+        committedKey = null
+    }
+
+    /**
+     * Focuses the committed item once it attaches. False means use the default, and the key is dropped. A key that
+     * landed stays until the user presses one: a return restores twice, when the screen composes and again when the
+     * transition ends, and the second must not move on to the default.
+     */
     internal suspend fun restoreCommitted(aborted: () -> Boolean): Boolean {
         val key = committedKey ?: return false
         val landed = retryUntilFocused(RESTORE_MAX_ATTEMPTS, RESTORE_RETRY_INTERVAL_MS, aborted) {
@@ -413,7 +421,7 @@ class FocusMemory internal constructor(committed: String?) {
             kotlinx.coroutines.delay(RESTORE_RETRY_INTERVAL_MS)
             if (!aborted()) requesters[key]?.requestFocusSafely(target = "Remembered item")
         }
-        if (landed || !aborted()) committedKey = null
+        if (!landed && !aborted()) committedKey = null
         return landed
     }
 
@@ -514,7 +522,10 @@ fun FocusRestoreHost(
     CompositionLocalProvider(LocalFocusMemory provides memory) {
         Box(
             modifier = Modifier.onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown) userMoved[0] = true
+                if (event.type == KeyEventType.KeyDown) {
+                    userMoved[0] = true
+                    memory.forget()
+                }
                 false
             }
         ) {
