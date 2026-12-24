@@ -6,6 +6,7 @@ import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
+import com.streamvault.feature.catalog.presentation.vod.firstVisibleByIds
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
 import com.streamvault.feature.catalog.presentation.vod.VodLibrarySync
@@ -830,7 +831,6 @@ class SeriesViewModel @Inject constructor(
                         .filter { it.groupId == null }
                         .sortedBy { it.position }
                         .map { it.contentId }
-                        .take(VodBrowseDefaults.PREVIEW_ROW_LIMIT)
                         .toList()
                     val continueIds = dependencies.history
                         .asSequence()
@@ -840,23 +840,20 @@ class SeriesViewModel @Inject constructor(
                         .sortedByDescending { it.lastWatchedAt }
                         .distinctBy { it.seriesId ?: it.contentId }
                         .map { it.seriesId ?: it.contentId }
-                        .take(VodBrowseDefaults.PREVIEW_ROW_LIMIT)
                         .toList()
 
-                    val favoritePreview = if (favoriteIds.isEmpty()) {
-                        emptyList()
-                    } else {
-                        seriesRepository.getSeriesByIds(favoriteIds).first()
-                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
-                            .orderByIds(favoriteIds)
-                    }.markSeriesFavorites(globalFavoriteIds)
-                    val continuePreview = if (continueIds.isEmpty()) {
-                        emptyList()
-                    } else {
-                        seriesRepository.getSeriesByIds(continueIds).first()
-                            .filterNot { isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
-                            .orderByIds(continueIds)
-                    }.markSeriesFavorites(globalFavoriteIds)
+                    val favoritePreview = firstVisibleByIds(
+                        ids = favoriteIds,
+                        limit = VodBrowseDefaults.PREVIEW_ROW_LIMIT,
+                        idOf = Series::id,
+                        visible = { !isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                    ) { seriesRepository.getSeriesByIds(it).first() }.markSeriesFavorites(globalFavoriteIds)
+                    val continuePreview = firstVisibleByIds(
+                        ids = continueIds,
+                        limit = VodBrowseDefaults.PREVIEW_ROW_LIMIT,
+                        idOf = Series::id,
+                        visible = { !isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                    ) { seriesRepository.getSeriesByIds(it).first() }.markSeriesFavorites(globalFavoriteIds)
 
                     _uiState.update {
                         it.copy(

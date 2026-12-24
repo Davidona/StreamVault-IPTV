@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.orderedByRequestedRawIds
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.sync.ProviderSyncStateSource
+import com.streamvault.feature.catalog.presentation.vod.filledShelf
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogAppUpdatePort
 import com.streamvault.feature.catalog.api.CatalogUpdateAction
@@ -230,12 +231,11 @@ class DashboardViewModel @Inject constructor(
                             flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
-                                movieRepository.getMoviesByCategoryPreview(providerId, category.id, MOVIE_SHELF_LIMIT)
-                                    .combine(preferencesRepository.parentalControlLevel) { movies, level ->
-                                        DashboardPinnedShelf(category.id, category.oneLineLabel, movies
-                                            .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(MOVIE_SHELF_LIMIT))
+                                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                                        movieRepository.getMoviesByCategoryPreview(providerId, category.id, limit)
                                     }
+                                }.map { DashboardPinnedShelf(category.id, category.oneLineLabel, it) }
                             }
                             combine(flows) { results -> results.toList() }
                         }
@@ -264,12 +264,11 @@ class DashboardViewModel @Inject constructor(
                             flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
-                                seriesRepository.getSeriesByCategoryPreview(providerId, category.id, SERIES_SHELF_LIMIT)
-                                    .combine(preferencesRepository.parentalControlLevel) { series, level ->
-                                        DashboardPinnedShelf(category.id, category.oneLineLabel, series
-                                            .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(SERIES_SHELF_LIMIT))
+                                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                                    filledShelf<Series>(SERIES_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                                        seriesRepository.getSeriesByCategoryPreview(providerId, category.id, limit)
                                     }
+                                }.map { DashboardPinnedShelf(category.id, category.oneLineLabel, it) }
                             }
                             combine(flows) { results -> results.toList() }
                         }
@@ -285,55 +284,31 @@ class DashboardViewModel @Inject constructor(
         val combinedScopeId = combinedProfileId?.let(CombinedVodScope::scopeId)
         val movieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    movieRepository.getFreshPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        MOVIE_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { movies, level ->
-                    movies
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(MOVIE_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        movieRepository.getFreshPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
         val topRatedMovieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    movieRepository.getTopRatedPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        MOVIE_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { movies, level ->
-                    movies
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(MOVIE_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        movieRepository.getTopRatedPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
-        val recommendedMovieShelf = combine(
-            movieRepository.getRecommendations(provider.id, MOVIE_SHELF_LIMIT),
-            preferencesRepository.parentalControlLevel
-        ) { movies, level ->
-            movies
-                .filter { !shouldHideVodFromHome(it, level) }
-                .take(MOVIE_SHELF_LIMIT)
+        val recommendedMovieShelf = preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+            filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                movieRepository.getRecommendations(provider.id, limit)
+            }
         }
         val seriesShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    seriesRepository.getFreshPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        SERIES_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { series, level ->
-                    series
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(SERIES_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Series>(SERIES_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        seriesRepository.getFreshPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
         val activeTraktWatchlistState = combine(traktAccount.state, traktWatchlist.state) { account, watchlist ->

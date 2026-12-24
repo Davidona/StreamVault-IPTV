@@ -15,6 +15,7 @@ All notable product changes are recorded in this document.
 
 - Combined sources that list each playlist's categories separately: two categories with the same name (for example from two playlists you named alike) no longer share one channel sort choice. Each keeps its own, starting from what you had.
 - While you watch a movie, the Movies screen behind the player no longer re-reads your library every time the resume position is saved, which could cause stutter with very large libraries. It catches up when you come back.
+- Home shelves and the Continue Watching and favorites rows of Movies and Series are filled with the next titles when hidden or protected ones are left out, instead of coming out short or empty.
 - Movie and series lists no longer come out short, or empty, because hidden titles used up the places: with parental control set to Hidden, in searches and in libraries with more than 900 hidden categories.
 - The parental PIN no longer relies on an encryption feature that only exists from Android 8, so setting and entering it works on Android 7.1.
 - Going back to Search from a movie, series, channel or guide programme keeps your place in the results, instead of jumping to the top. If you had opened Search by voice, it also keeps what you typed since.
