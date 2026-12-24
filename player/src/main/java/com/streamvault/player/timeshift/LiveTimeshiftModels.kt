@@ -1,6 +1,7 @@
 package com.streamvault.player.timeshift
 
 import com.streamvault.domain.model.TimeshiftBackendPreference
+import java.io.IOException
 
 data class TimeshiftConfig(
     val enabled: Boolean = false,
@@ -76,6 +77,21 @@ data class LiveTimeshiftState(
     fun isMemoryTimeshiftHoldingMedia(): Boolean =
         isActive && backend == LiveTimeshiftBackend.MEMORY && status != LiveTimeshiftStatus.FAILED
 }
+
+/** When rewind capture that failed is started again. The limits keep it from reconnecting for ever. */
+internal data class TimeshiftCaptureRetryPolicy(
+    /** The wait before each new start; after the last one rewind stays off. */
+    val delaysMs: List<Long> = listOf(30_000L, 60_000L, 120_000L),
+    /** A run that captured this much media earns all the retries again. */
+    val healthyCaptureMs: Long = 5 * 60_000L,
+    /** Failed polls or connections in a row before one run gives up. */
+    val maxConsecutiveErrors: Int = 10,
+    /** How often a waiting retry checks whether it may connect again. */
+    val blockedRecheckMs: Long = 5_000L
+)
+
+/** The stream has a layout rewind cannot capture; trying again would not help. */
+internal class TimeshiftUnsupportedFormatException(message: String) : IOException(message)
 
 internal data class LiveTimeshiftSnapshot(
     val url: String,

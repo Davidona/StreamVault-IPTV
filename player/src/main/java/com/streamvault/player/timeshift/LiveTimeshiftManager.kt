@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -192,6 +193,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     /** Told about a connection rewind opens itself, so the connection limit counts it. */
     private val liveSessions: LivePlaybackSessionRegistry? = null,
     private val isPlayerPlaying: () -> Boolean = { false },
+    private val retryPolicy: TimeshiftCaptureRetryPolicy = TimeshiftCaptureRetryPolicy(),
     /**
      * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
      * DVB TDT) must never affect them. Injectable for tests.
@@ -389,27 +391,68 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                     status = LiveTimeshiftStatus.PREPARING,
                     message = text(R.string.player_timeshift_preparing)
                 )
-                session.job = scope.launch {
-                    try {
-                        session.capture()
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (t: Throwable) {
-                        Log.w("LiveTimeshift", "Local live rewind capture failed: ${t.message}", t)
-                        _state.value = _state.value.copy(
-                            enabled = true,
-                            supported = true,
-                            backend = session.backend,
-                            status = LiveTimeshiftStatus.FAILED,
-                            message = text(R.string.player_timeshift_failed)
-                        )
-                    } finally {
-                        session.releaseProviderConnection()
-                    }
-                }
+                // Started only once the job is set: a request made without it would be cancelled at once.
+                val job = scope.launch(start = CoroutineStart.LAZY) { captureWithRetries(session) }
+                session.job = job
+                job.start()
             }
         }
     }
+
+    /**
+     * Runs the session's capture, and starts it again a few times after a failure. The buffer and its
+     * snapshots are kept, and the state stays FAILED until a new run has captured something.
+     * Stopping the session cancels the wait.
+     */
+    private suspend fun captureWithRetries(session: Session) {
+        var retries = 0
+        while (true) {
+            val capturedBeforeMs = session.capturedTotalMs
+            try {
+                session.capture()
+                return
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (t: Throwable) {
+                currentCoroutineContext().ensureActive()
+                // The message can carry the stream URL.
+                Log.w("LiveTimeshift", "Local live rewind capture failed: ${t.javaClass.simpleName}")
+                _state.value = _state.value.copy(
+                    enabled = true,
+                    supported = true,
+                    backend = session.backend,
+                    status = LiveTimeshiftStatus.FAILED,
+                    message = text(R.string.player_timeshift_failed)
+                )
+                session.releaseProviderConnection()
+                if (session.capturedTotalMs - capturedBeforeMs >= retryPolicy.healthyCaptureMs) retries = 0
+                val waitMs = retryPolicy.delaysMs.getOrNull(retries) ?: return
+                if (!isWorthRetrying(t, session)) return
+                retries++
+                delay(waitMs)
+                while (isRetryBlocked(session)) delay(retryPolicy.blockedRecheckMs)
+            } finally {
+                session.releaseProviderConnection()
+            }
+        }
+    }
+
+    /** False for failures that would only repeat: no memory, no storage, or a format we cannot capture. */
+    private fun isWorthRetrying(error: Throwable, session: Session): Boolean {
+        if (error !is Exception || error is TimeshiftUnsupportedFormatException) return false
+        if (generateSequence<Throwable>(error) { it.cause }.any { it.message?.contains("ENOSPC") == true }) return false
+        if (!session.sessionDir.isDirectory) return false
+        return session.backend != LiveTimeshiftBackend.DISK ||
+            runCatching { usableTimeshiftDiskBytes() >= MIN_FREE_DISK_BYTES }.getOrDefault(false)
+    }
+
+    /**
+     * A retry waits while the app is left paused in the background. DASH always reads on its own
+     * connection, so it also waits while a recording of the channel needs the provider.
+     */
+    private fun isRetryBlocked(session: Session): Boolean =
+        isLeftPausedInBackground() ||
+            session is DashSession && session.streamInfo.livePlaybackIdentity?.let(isChannelRecording) == true
 
     override suspend fun stopSession() {
         withContext(Dispatchers.IO) {
@@ -933,6 +976,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         private suspend fun captureFromPlayback(identity: LivePlaybackIdentity) {
+            // After a failed run the next bytes come from another connection: their timestamps restart.
+            continuity.markJoin()
             var current: ActiveProgressiveChunk? = null
             captureFromLivePlaybackTap(
                 attach = {
@@ -1097,7 +1142,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 } catch (t: Throwable) {
                     currentCoroutineContext().ensureActive()
                     retryCount++
-                    if (retryCount > MAX_PROGRESSIVE_RETRIES) throw t
+                    if (retryCount > retryPolicy.maxConsecutiveErrors) throw t
                     delay(retryDelay)
                     retryDelay = (retryDelay * 2).coerceAtMost(MAX_RETRY_DELAY_MS)
                 }
@@ -1267,7 +1312,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             continue
                         }
                         consecutiveErrors++
-                        if (consecutiveErrors > MAX_HLS_CONSECUTIVE_ERRORS) throw t
+                        if (consecutiveErrors > retryPolicy.maxConsecutiveErrors) throw t
                         delay(consecutiveErrors.coerceAtMost(5) * HLS_ERROR_RETRY_DELAY_MS)
                     }
                 }
@@ -1699,7 +1744,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 } catch (t: Throwable) {
                     currentCoroutineContext().ensureActive()
                     consecutiveErrors++
-                    if (consecutiveErrors > MAX_DASH_CONSECUTIVE_ERRORS) throw t
+                    if (consecutiveErrors > retryPolicy.maxConsecutiveErrors) throw t
                     delay(consecutiveErrors.coerceAtMost(5) * DASH_ERROR_RETRY_DELAY_MS)
                 }
             }
@@ -1787,8 +1832,6 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private const val MAX_PROGRESSIVE_RETRIES = 10
         private const val PROGRESSIVE_EOF_RECONNECT_DELAY_MS = 500L
         private const val BACKGROUND_PAUSED_CAPTURE_MS = 5 * 60_000L
-        private const val MAX_HLS_CONSECUTIVE_ERRORS = 10
-        private const val MAX_DASH_CONSECUTIVE_ERRORS = 10
         private const val MAX_RETRY_DELAY_MS = 30_000L
         private const val HLS_ERROR_RETRY_DELAY_MS = 2_000L
         private const val DASH_ERROR_RETRY_DELAY_MS = 2_000L
