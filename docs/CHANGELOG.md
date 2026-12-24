@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- "Clear Watch History" now also deletes the history and watched ticks of Stremio add-on titles. Your Stremio library stays, and syncing your Stremio account does not bring the old history back.
 - In incognito mode, the player no longer tells Stremio add-ons with the activity setting on what you play.
 - Incognito mode now covers Stremio add-on titles too: what you play is no longer saved to the watch history or Continue Watching.
 - Sports and very large channel lists open faster. In a test with 50,000 channels, Sports needed less than half the time.

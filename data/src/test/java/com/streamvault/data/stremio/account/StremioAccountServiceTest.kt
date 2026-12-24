@@ -33,6 +33,7 @@ class StremioAccountServiceTest {
     private var uploadFailure=false
     private var readFailure=false
     private var privateMode=false
+    private var clearedAt=0L
     private var accountId="account-one"
     private val uploaded=mutableListOf<JsonObject>()
     private lateinit var service:StremioAccountService
@@ -78,7 +79,7 @@ class StremioAccountServiceTest {
             }
         }
         server.start()
-        service=StremioAccountService(StremioAccountApi(OkHttpClient(),server.url("/api/").toString(),server.url("/link/").toString()),store,addons,histories,{now},{!privateMode})
+        service=StremioAccountService(StremioAccountApi(OkHttpClient(),server.url("/api/").toString(),server.url("/link/").toString()),store,addons,histories,{now},{!privateMode},{clearedAt})
     }
     @After fun after() { server.shutdown() }
     private fun ok(value:com.google.gson.JsonElement)=MockResponse().setBody(jsonObject("result" to value).toString())
@@ -242,6 +243,63 @@ class StremioAccountServiceTest {
         session()
         assertTrue(service.sync())
         assertBothEpisodesWatched()
+    }
+    /** Synced once, then cleared the way "clear watch history" does it. */
+    private suspend fun syncThenClear(at:Long) {
+        session();assertTrue(service.sync());assertFalse(history.value.isEmpty())
+        uploaded.clear();history.value=emptyList();clearedAt=at
+    }
+    @Test fun clearedHistoryStaysGoneAndTheAccountKeepsItsOwn()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        assertTrue(service.sync())
+        assertTrue(uploaded.isEmpty())
+        // Something else about the title changes in the account.
+        cloud.set(0,cloudMovie(now-9_000).apply { addProperty("name","Renamed");addProperty("_mtime",Instant.ofEpochMilli(now).toString()) })
+        assertTrue(service.sync())
+        assertTrue(history.value.isEmpty())
+        assertTrue(uploaded.isEmpty())
+        assertTrue(addonFlow.value.single().catalogSettings[stremioLibraryKey(StremioMediaType.MOVIE,"tt123")]!!)
+    }
+    @Test fun whatIsWatchedElsewhereAfterTheClearIsImported()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        cloud.set(0,cloudMovie(now-1_000))
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
+    }
+    @Test fun aNewEpisodeAfterTheClearDoesNotBringTheOldOnesBack()=runBlocking {
+        stubSeries()
+        cloud.add(cloudSeries(episodeIds[1],now-9_000,episodeIds[0],episodeIds[1]))
+        syncThenClear(now-5_000)
+        cloud.set(0,cloudSeries(episodeIds[2],now-1_000,episodeIds[0],episodeIds[1],episodeIds[2]))
+        assertTrue(service.sync())
+        assertEquals(listOf(episodeIds[2]),history.value.filter { it.watched }.map { it.exactVideoId })
+        assertEquals(listOf(episodeIds[2]),history.value.filter { it.lastWatchedAt>0 }.map { it.exactVideoId })
+    }
+    @Test fun watchingAgainAfterTheClearKeepsTheEpisodesTheAccountKnows()=runBlocking {
+        stubSeries()
+        cloud.add(cloudSeries(episodeIds[1],now-9_000,episodeIds[0],episodeIds[1]))
+        syncThenClear(now-5_000)
+        history.value=listOf(episode(episodeIds[2],true,now))
+        assertTrue(service.sync())
+        val field=uploaded.single().getAsJsonObject("state").text("watched")
+        assertEquals(episodeIds.take(3).toSet(),StremioWatchedField.decode(field,episodeIds))
+        assertEquals(listOf(episodeIds[2]),history.value.map { it.exactVideoId })
+    }
+    @Test fun removingATitleAfterTheClearStillReachesTheAccount()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        addonFlow.value=listOf(addon.copy(catalogSettings=addonFlow.value.single().catalogSettings+
+            (stremioLibraryKey(StremioMediaType.MOVIE,"tt123") to false)))
+        assertTrue(service.sync())
+        assertTrue(uploaded.single().flag("removed"))
+    }
+    @Test fun anAccountLinkedAfterTheClearComesInFull()=runBlocking {
+        clearedAt=now-15_000
+        session();cloud.add(cloudMovie(now-20_000))
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
     }
     @Test fun cloudTitlesFollowAnAddonToItsNewAddress()=runBlocking<Unit> {
         session();cloud.add(cloudMovie())

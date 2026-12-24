@@ -57,7 +57,9 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     private val transactionRunner: DatabaseTransactionRunner,
     private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
     /** Records removed rows for watch progress sync; without it removals are simply not recorded. */
-    private val removalDao: PlaybackHistoryRemovalDao? = null
+    private val removalDao: PlaybackHistoryRemovalDao? = null,
+    /** Holds the watched state of Stremio titles, which "clear watch history" deletes too. */
+    private val stremioAddonDao: com.streamvault.data.local.dao.StremioAddonDao? = null
 ) : PlaybackHistoryRepository {
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncableChanges = MutableSharedFlow<Unit>(
@@ -431,11 +433,12 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 dao.deleteAll()
                 movieDao.resetAllWatchProgress()
                 episodeDao.resetAllWatchProgress()
+                stremioAddonDao?.clearWatchHistory()
             }
             // Outlasts the removal records, which sync prunes, and covers catalog copies that had no row.
-            if (!preferencesRepository.isIncognitoMode.first()) {
-                preferencesRepository.setHistoryClearedAtMs(System.currentTimeMillis())
-            }
+            // Also kept in incognito mode: it says nothing about what was watched, and without it Trakt
+            // and Stremio would bring the cleared history back later.
+            preferencesRepository.setHistoryClearedAtMs(System.currentTimeMillis())
             publishPendingResumeUpdates()
             if (recordRemovals) syncableChanges.tryEmit(Unit)
         }

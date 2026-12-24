@@ -620,6 +620,8 @@ private class FakeStremioAddonDao : StremioAddonDao {
 
     override fun observeAll(): Flow<List<StremioAddonEntity>> = addons.asStateFlow()
 
+    override suspend fun deleteAllHistory() = Unit
+
     // Room serialises transactions; the fake does the same, while plain reads yield so that any
     // read-then-write done outside a transaction would interleave and lose an update.
     private val transactionLock = Mutex()

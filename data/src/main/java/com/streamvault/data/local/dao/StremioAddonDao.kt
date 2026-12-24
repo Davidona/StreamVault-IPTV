@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.streamvault.data.local.entity.StremioAddonEntity
 import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.repository.StremioCatalogSettingsCodec
+import com.streamvault.domain.model.stremio.isStremioWatchedKey
 import kotlinx.coroutines.flow.Flow
 
 private fun historyUsedAt(row: StremioPlaybackHistoryEntity) = maxOf(row.lastWatchedAt, row.dismissedAtMs)
@@ -130,6 +131,22 @@ interface StremioAddonDao {
         "UPDATE stremio_addons SET catalog_settings_json = :catalogSettingsJson, updated_at = :updatedAt WHERE id = :id"
     )
     suspend fun setCatalogSettings(id: Long, catalogSettingsJson: String, updatedAt: Long)
+
+    @Query("DELETE FROM stremio_playback_history")
+    suspend fun deleteAllHistory()
+
+    /** Forgets what was watched, also the ticks an add-on row keeps. The library and its add-ons stay. */
+    @Transaction
+    suspend fun clearWatchHistory() {
+        deleteAllHistory()
+        getAll().forEach { addon ->
+            val settings = StremioCatalogSettingsCodec.decode(addon.catalogSettingsJson)
+            val kept = settings.filterKeys { !isStremioWatchedKey(it) }
+            if (kept.size != settings.size) {
+                setCatalogSettings(addon.id, StremioCatalogSettingsCodec.encode(kept), addon.updatedAt)
+            }
+        }
+    }
 
     @Query("DELETE FROM stremio_addons WHERE id = :id")
     suspend fun delete(id: Long)

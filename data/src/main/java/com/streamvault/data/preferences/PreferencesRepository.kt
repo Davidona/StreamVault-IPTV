@@ -3036,8 +3036,8 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
-    /** When the user last cleared the watch history; Trakt plays from before that are not imported again. */
-    suspend fun getHistoryClearedAtMs(): Long? =
+    /** When the user last cleared the watch history; Trakt and Stremio do not bring back what is older. */
+    override suspend fun getHistoryClearedAtMs(): Long? =
         context.dataStore.data.first()[PreferencesKeys.HISTORY_CLEARED_AT]
 
     suspend fun setHistoryClearedAtMs(value: Long) {

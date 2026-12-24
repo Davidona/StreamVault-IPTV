@@ -672,6 +672,9 @@ interface SettingsPreferences {
     suspend fun setMultiViewRespectProviderConnectionLimit(enabled: Boolean)
 
     suspend fun clearAllRecentData()
+
+    /** When the watch history was last cleared, or null when it never was. */
+    suspend fun getHistoryClearedAtMs(): Long? = null
 }
 
 /** The limit saved for [scope], else the one at [fallback]: a limit saved earlier for all versions of a channel. */

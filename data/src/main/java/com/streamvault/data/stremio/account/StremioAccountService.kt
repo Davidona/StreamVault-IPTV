@@ -27,7 +27,8 @@ class StremioAccountService(
     private val addons: StremioAddonRepository,
     private val histories: StremioPlaybackHistoryRepository,
     private val now: () -> Long = System::currentTimeMillis,
-    private val allowed: suspend () -> Boolean = { true }
+    private val allowed: suspend () -> Boolean = { true },
+    private val historyClearedAt: suspend () -> Long = { 0L }
 ) : StremioAccount {
     private val logger = Logger.getLogger(StremioAccountService::class.java.name)
     private val mutableState = MutableStateFlow(StremioAccountState())
@@ -248,6 +249,9 @@ class StremioAccountService(
                 continue
             }
             if (oldBaseline[id]==item.signature()) continue
+            // Only the history was cleared here. The account keeps its own record of the title.
+            if (cloud!=null && item.records.isEmpty() && clearedAt()>0 && cloud.inLibrary()==item.saved &&
+                (cloud.getAsJsonObject("state")?.flag("noNotif")==true)==!item.notifications) continue
             val oldMtime=knownRemote.getAsJsonObject(id)?.text("_mtime")
             val cloudChanged=cloud!=null && cloud.text("_mtime")!=oldMtime
             val localAt=item.changedAt.coerceAtLeast(session.number("connectedAt"))
@@ -412,6 +416,9 @@ class StremioAccountService(
         return cloudAt>=localAt
     }
 
+    /** When the history was cleared while this account was linked, or 0. An account linked later comes in full. */
+    private suspend fun clearedAt(): Long = historyClearedAt().takeIf { it>session.number("connectedAt") } ?: 0L
+
     private fun JsonObject.inLibrary(): Boolean = !flag("removed") && !flag("temp")
 
     /**
@@ -441,15 +448,22 @@ class StremioAccountService(
         if(!keepLocal) check(!addons.setCatalogEnabled(addon.id,stremioNotificationsKey(type,id),!progress.flag("noNotif")).isError)
         val video=progress.text("video_id") ?: id.takeIf { type==StremioMediaType.MOVIE }
         val last=progress.text("lastWatched").instantMs()
+        val clearedAt=clearedAt()
+        // Nothing was watched since the history was cleared here, so none of it comes back.
+        if(clearedAt>0 && (last ?: 0)<=clearedAt) return
         val meta=if(type==StremioMediaType.SERIES && !progress.text("watched").isNullOrBlank()) metadata(addon,type,id) else null
         val videos=meta?.let { StremioWatchedField.orderedVideos(it.videos).map { v -> v.id } }.orEmpty()
         val watched=StremioWatchedField.decode(progress.text("watched"),videos)
+        // A series has one date for all its episodes. Those the account already had as watched are the old ones.
+        val watchedBefore=if(clearedAt>0) StremioWatchedField.decode(session.getAsJsonObject("remote")?.getAsJsonObject(id)
+            ?.getAsJsonObject("state")?.text("watched"),videos).orEmpty() else emptySet()
         val ids=(videos+listOfNotNull(video)).distinct()
         val records=ids.mapNotNull { exact ->
             val key=stremioPlaybackContentKey(type.typeName,exact,if(type==StremioMediaType.SERIES) id else null,addon.installFingerprint()) ?: return@mapNotNull null
             val previous=histories.get(key)
             if(keepLocal && previous!=null && !mergeWatched) return@mapNotNull null
             val current=exact==video
+            if(previous==null && !current && exact in watchedBefore) return@mapNotNull null
             // Any change to the cloud item brings it here, also one that did not move the playback
             // position, so a position watched later on this device stays.
             val localIsNewer=current && previous!=null && last!=null && previous.lastWatchedAt>last

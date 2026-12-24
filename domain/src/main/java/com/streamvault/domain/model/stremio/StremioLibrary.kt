@@ -6,6 +6,7 @@ private fun itemToken(type: StremioMediaType, id: String): String =
     Base64.getUrlEncoder().withoutPadding().encodeToString((type.typeName + "\u0000" + id).toByteArray(Charsets.UTF_8))
 fun stremioLibraryKey(type: StremioMediaType, id: String) = "__library:" + itemToken(type, id)
 fun stremioWatchedKey(type: StremioMediaType, id: String) = "__watched:" + itemToken(type, id)
+fun isStremioWatchedKey(key: String): Boolean = key.startsWith("__watched:")
 fun decodeStremioLibraryKey(key: String): Pair<StremioMediaType, String>? = runCatching {
     if (!key.startsWith("__library:") || key.length > 16_384) return@runCatching null
     val parts = String(Base64.getUrlDecoder().decode(key.substringAfter(':')), Charsets.UTF_8).split('\u0000', limit = 2)

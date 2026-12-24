@@ -106,6 +106,7 @@ class StremioBackgroundWorker(
             }
             val ledger=context.getSharedPreferences("stremio_release_delivery",Context.MODE_PRIVATE)
             val history=histories.observeHistory().first()
+            val historyClearedAt=preferences.getHistoryClearedAtMs() ?: 0L
             val now=Instant.now()
             val followed=addons.observeAddons().first().filter { it.enabled }.flatMap { addon ->
                 addon.catalogSettings.filterValues { it }.keys.mapNotNull(::decodeStremioLibraryKey)
@@ -132,7 +133,8 @@ class StremioBackgroundWorker(
                     ?: now.toEpochMilli().also { baseline ->
                         ledger.edit(commit = true) { putLong(baselineKey,baseline) }
                     }
-                val baseline=maxOf(records.maxOfOrNull { it.lastWatchedAt } ?: 0L,followedAt)
+                // Clearing the history must not announce every older episode as new.
+                val baseline=maxOf(records.maxOfOrNull { it.lastWatchedAt } ?: 0L,followedAt,historyClearedAt)
                 val new=meta.videos.filter { video ->
                     video.releaseInstant()?.let { it<=now && it.toEpochMilli()>baseline }==true &&
                         records.none { it.exactVideoId==video.id && it.watched } &&
