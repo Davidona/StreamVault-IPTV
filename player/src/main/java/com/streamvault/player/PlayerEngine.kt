@@ -99,6 +99,12 @@ interface PlayerEngine {
 
     fun prepare(streamInfo: StreamInfo)
     fun renewStreamUrl(streamInfo: StreamInfo)
+
+    /**
+     * Asked before the engine retries a failed source by itself, for a new link to the same item.
+     * A null answer retries the link the engine already has.
+     */
+    fun setStreamLinkRefresher(refresher: (suspend (StreamInfo) -> StreamInfo?)?) = Unit
     fun play()
     fun pause()
 

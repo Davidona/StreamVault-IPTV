@@ -795,6 +795,12 @@ class PlayerViewModel @Inject constructor(
         observeCastPlaybackEvents()
         observeCastConnectionForLocalPlayback()
         viewModelScope.launch {
+            // A preview adopted as the player is another engine, so each active one is told.
+            activePlayerEngineFlow.collect { engine ->
+                engine.setStreamLinkRefresher { failed -> refreshStreamLink(failed) }
+            }
+        }
+        viewModelScope.launch {
             dropUnlocksOnRelock(
                 parentalControlManager.clearGeneration,
                 parentalSessionUnlockedChannelIds,

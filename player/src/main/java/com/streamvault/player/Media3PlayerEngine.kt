@@ -119,6 +119,7 @@ import com.streamvault.player.playback.RETRY_STABILITY_WINDOW_MS
 import com.streamvault.player.playback.runGuardedTickLoop
 import com.streamvault.player.playback.resolveRetryAttemptAfterStablePlayback
 import com.streamvault.player.playback.isScheduledAppSourceRetryCurrent
+import com.streamvault.player.playback.requestFreshStreamLink
 import com.streamvault.player.playback.resolveNextAppSourceRetryAttempt
 import com.streamvault.player.playback.preservesPositionOnReprepare
 import com.streamvault.player.playback.resolveRetrySeekPositionMs
@@ -387,6 +388,9 @@ class Media3PlayerEngine @Inject constructor(
     private var retryStabilityGeneration = -1L
     /** The re-prepare a scheduled whole-source retry will run; kept so pause() can defer it to play(). */
     private var pendingSourceRetryAction: (() -> Unit)? = null
+    private var streamLinkRefresher: (suspend (StreamInfo) -> StreamInfo?)? = null
+    /** Compatibility id of a link fetched for a retry, to the media id it keeps. */
+    private var refreshedLinkMediaId: Pair<String, String>? = null
     /** A whole-source retry cancelled by pause(); play() runs it so an IDLE player can restart. */
     private var deferredSourceRetryAction: (() -> Unit)? = null
     private var retryGeneration = 0L
@@ -698,7 +702,7 @@ class Media3PlayerEngine @Inject constructor(
             )) {
                 StartupRefreshGate.Action.READY -> {
                     Log.i(TAG, "live-ts-end transfers-drained refresh=1")
-                    lastStreamInfo?.let { prepareInternal(it, true, null, true) }
+                    reprepareAfterDrain()
                 }
                 StartupRefreshGate.Action.GIVE_UP -> {
                     Log.w(TAG, "live-ts-end refresh-abandoned reason=transfers-not-drained")
@@ -720,7 +724,7 @@ class Media3PlayerEngine @Inject constructor(
             )
             if (gateAction == StartupRefreshGate.Action.READY) {
                 Log.i(TAG, "startup-watchdog transfers-drained")
-                lastStreamInfo?.let { prepareInternal(it, true, null, true) }
+                reprepareAfterDrain()
             } else if (gateAction == StartupRefreshGate.Action.GIVE_UP) {
                 handleStartupWatchdog(LiveStartupWatchdog.Action.GIVE_UP)
             }
@@ -870,6 +874,7 @@ class Media3PlayerEngine @Inject constructor(
         vodTrackPreferencesConfiguredForNextPrepare = false
         // An explicit prepare replaces any timeshift snapshot; never let a stale snapshot switch win.
         clearTimeshiftSnapshotPlayback()
+        refreshedLinkMediaId = null
         val streamType = hlsSniffMemory.beginSession(
             mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo),
             declaredStreamType = streamInfo.streamType
@@ -913,11 +918,7 @@ class Media3PlayerEngine @Inject constructor(
         )
 
         lastStreamInfo = streamInfo
-        if (activeLiveTimeshiftStreamInfo != null && !isPlayingTimeshiftSnapshot) {
-            // Keep "go live" and the MPEG-TS byte-tap capture on the renewed live URL.
-            activeLiveTimeshiftStreamInfo = streamInfo
-            liveTimeshiftManager.updatePlaybackSource(streamInfo)
-        }
+        followLiveTimeshiftSource(streamInfo)
         lastMediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
         currentResolvedStreamType = playbackPlan.resolvedStreamType
         currentTimeoutProfile = playbackPlan.timeoutProfile
@@ -963,6 +964,17 @@ class Media3PlayerEngine @Inject constructor(
             TAG,
             "renew-url resolvedStreamType=$currentResolvedStreamType target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}"
         )
+    }
+
+    /** Keeps "go live" and the MPEG-TS byte-tap capture on the new live URL. */
+    private fun followLiveTimeshiftSource(streamInfo: StreamInfo) {
+        if (activeLiveTimeshiftStreamInfo == null || isPlayingTimeshiftSnapshot) return
+        activeLiveTimeshiftStreamInfo = streamInfo
+        liveTimeshiftManager.updatePlaybackSource(streamInfo)
+    }
+
+    override fun setStreamLinkRefresher(refresher: (suspend (StreamInfo) -> StreamInfo?)?) {
+        streamLinkRefresher = refresher
     }
 
     override val isResumePendingAfterFocusLoss: StateFlow<Boolean>
@@ -1860,6 +1872,7 @@ class Media3PlayerEngine @Inject constructor(
         preloadWindowManager = null
         lastStreamInfo = null
         lastMediaId = null
+        refreshedLinkMediaId = null
         currentRetryPolicy = null
         currentRetryContext = null
         currentBufferIsLive = null
@@ -1940,7 +1953,8 @@ class Media3PlayerEngine @Inject constructor(
         retryGeneration++
         pendingRetrySeekPositionOverrideMs = null
         lastStreamInfo = streamInfo
-        val mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val linkMediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val mediaId = refreshedLinkMediaId?.takeIf { it.first == linkMediaId }?.second ?: linkMediaId
         val mediaChanged = lastMediaId != mediaId
         if (mediaChanged || !preserveRetryState) {
             // A fresh session re-reads the remembered state; retries of the same media keep it.
@@ -3497,18 +3511,11 @@ class Media3PlayerEngine @Inject constructor(
             delayMs = VIDEO_STALL_STOP_REPREPARE_DELAY_MS
         )
         Log.w(TAG, "retry scope=source category=VIDEO_STALL attempt=$nextAttempt/1 delayMs=$VIDEO_STALL_STOP_REPREPARE_DELAY_MS")
-        val run: () -> Unit = {
-            prepareInternal(
-                streamInfo = streamInfo,
-                preserveRetryState = true,
-                seekPositionMs = null,
-                autoPlay = wasPlaying
-            )
-        }
-        pendingSourceRetryAction = run
-        retryJob = scope.launch {
-            delay(VIDEO_STALL_STOP_REPREPARE_DELAY_MS)
-            if (!isScheduledAppSourceRetryCurrent(
+        scheduleSourceRetry(
+            delayMs = VIDEO_STALL_STOP_REPREPARE_DELAY_MS,
+            streamInfo = streamInfo,
+            isStillCurrent = {
+                isScheduledAppSourceRetryCurrent(
                     scheduledGeneration = scheduledGeneration,
                     currentGeneration = retryGeneration,
                     scheduledMediaId = mediaId,
@@ -3516,11 +3523,67 @@ class Media3PlayerEngine @Inject constructor(
                     scheduledAttempt = nextAttempt,
                     currentAttempt = retryAttempt
                 )
-            ) return@launch
+            }
+        ) { source ->
+            prepareInternal(
+                streamInfo = source,
+                preserveRetryState = true,
+                seekPositionMs = null,
+                autoPlay = wasPlaying
+            )
+        }
+    }
+
+    /** The live connection ended or never started and is closed now: open it again. */
+    private fun reprepareAfterDrain() {
+        val streamInfo = lastStreamInfo ?: return
+        val mediaId = lastMediaId
+        val generation = retryGeneration
+        scheduleSourceRetry(
+            delayMs = 0L,
+            streamInfo = streamInfo,
+            isStillCurrent = { generation == retryGeneration && mediaId == lastMediaId }
+        ) { source -> prepareInternal(source, preserveRetryState = true, seekPositionMs = null, autoPlay = true) }
+    }
+
+    /**
+     * Runs [retry] after [delayMs] with a new link for [streamInfo] when the app has one, else with
+     * [streamInfo] itself. play() after a pause runs it at once through [pendingSourceRetryAction].
+     */
+    private fun scheduleSourceRetry(
+        delayMs: Long,
+        streamInfo: StreamInfo,
+        isStillCurrent: () -> Boolean,
+        retry: (StreamInfo) -> Unit
+    ) {
+        pendingSourceRetryAction = { scheduleSourceRetry(0L, streamInfo, isStillCurrent, retry) }
+        retryJob = scope.launch {
+            delay(delayMs)
+            if (!isStillCurrent()) return@launch
+            // A local rewind snapshot has no provider link.
+            val refresher = streamLinkRefresher?.takeUnless {
+                isPlayingTimeshiftSnapshot ||
+                    streamInfo.playbackContentKind == PlaybackContentKind.TIMESHIFT_LOCAL
+            }
+            val fresh = refresher?.let { requestFreshStreamLink(streamInfo, it) }
+            if (!isStillCurrent()) return@launch
             retryJob = null
             pendingSourceRetryAction = null
-            run()
+            retry(fresh?.let { adoptRefreshedLink(streamInfo, it) } ?: streamInfo)
         }
+    }
+
+    /** A new link is still the same media: retry counts and everything learned about it stay. */
+    private fun adoptRefreshedLink(failed: StreamInfo, fresh: StreamInfo): StreamInfo {
+        val source = fresh.copy(
+            title = failed.title,
+            playbackContentKind = failed.playbackContentKind,
+            livePlaybackIdentity = failed.livePlaybackIdentity,
+            streamType = hlsSniffMemory.renewedStreamType(failed.streamType, fresh.streamType)
+        )
+        lastMediaId?.let { refreshedLinkMediaId = mediaSourceFactory.compatibilityMediaIdFor(source) to it }
+        followLiveTimeshiftSource(source)
+        return source
     }
 
     private fun shouldIgnoreLiveHlsStartupStall(): Boolean {
@@ -4166,7 +4229,7 @@ class Media3PlayerEngine @Inject constructor(
                     "errorCode=${error.errorCodeName} causeChain=${formatErrorCauseChain(error)} " +
                     "target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}"
             )
-            val runSourceRetry: () -> Unit = {
+            val runSourceRetry: (StreamInfo) -> Unit = { source ->
                 val scheduledSeekPositionMs = resolveScheduledRetrySeekPositionMs(
                     category = category,
                     plannedPositionMs = retrySeekPositionMs,
@@ -4179,7 +4242,7 @@ class Media3PlayerEngine @Inject constructor(
                     exoPlayer?.seekToDefaultPosition()
                 }
                 prepareInternal(
-                    streamInfo,
+                    source,
                     preserveRetryState = category == PlaybackErrorCategory.LIVE_WINDOW ||
                         shouldPreservePlaybackStateForRetry(
                             category = category,
@@ -4190,10 +4253,11 @@ class Media3PlayerEngine @Inject constructor(
                     autoPlay = if (mediaRefusalRefresh) exoPlayer?.playWhenReady == true else true
                 )
             }
-            pendingSourceRetryAction = runSourceRetry
-            retryJob = scope.launch {
-                delay(delayMs)
-                if (!isScheduledAppSourceRetryCurrent(
+            scheduleSourceRetry(
+                delayMs = delayMs,
+                streamInfo = streamInfo,
+                isStillCurrent = {
+                    isScheduledAppSourceRetryCurrent(
                         scheduledGeneration = scheduledRetryGeneration,
                         currentGeneration = retryGeneration,
                         scheduledMediaId = mediaId,
@@ -4201,13 +4265,9 @@ class Media3PlayerEngine @Inject constructor(
                         scheduledAttempt = nextAttempt,
                         currentAttempt = retryAttempt
                     )
-                ) {
-                    return@launch
-                }
-                retryJob = null
-                pendingSourceRetryAction = null
-                runSourceRetry()
-            }
+                },
+                retry = runSourceRetry
+            )
             return
         }
 

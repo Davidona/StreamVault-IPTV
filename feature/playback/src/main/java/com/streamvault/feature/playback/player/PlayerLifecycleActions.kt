@@ -676,6 +676,9 @@ internal fun PlayerViewModel.releaseOrHandBackEngine(mainPlayerEngine: PlayerEng
     val channel = currentChannel.value
     val streamInfo = currentResolvedStreamInfo
     val reverseHandoffSource = playerPreviewCoordinator.consumeAdoptedHandoffSource()
+    // Neither a handed back preview nor the shared main engine may keep asking this player for links.
+    activeEngine.setStreamLinkRefresher(null)
+    mainPlayerEngine.setStreamLinkRefresher(null)
     val canReverseHandoff = currentContentType == ContentType.LIVE
         && !stoppedByViewer
         && !isCatchUpPlayback.value
