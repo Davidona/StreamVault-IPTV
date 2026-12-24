@@ -696,9 +696,9 @@ internal fun ReplaceSlotDialog(
     onUpdateSearch: (String) -> Unit,
     onVerifyPin: suspend (String) -> MultiViewPinResult,
     onUnlockCategory: (Long) -> Unit,
-    isChannelLocked: (com.streamvault.domain.model.Channel) -> Boolean,
-    onUnlockChannel: (com.streamvault.domain.model.Channel) -> Unit,
-    onReplace: (com.streamvault.domain.model.Channel) -> Unit
+    isChannelLocked: (com.streamvault.domain.repository.ChannelPickerEntry) -> Boolean,
+    onUnlockChannel: (com.streamvault.domain.repository.ChannelPickerEntry) -> Unit,
+    onReplace: (com.streamvault.domain.repository.ChannelPickerEntry) -> Unit
 ) {
     var catSearch by remember { mutableStateOf("") }
     val selectedCategory = pickerState.selectedCategory
@@ -717,7 +717,7 @@ internal fun ReplaceSlotDialog(
     var showPinDialog by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
     var pendingLockedCategory by remember { mutableStateOf<com.streamvault.domain.model.Category?>(null) }
-    var pendingLockedChannel by remember { mutableStateOf<com.streamvault.domain.model.Channel?>(null) }
+    var pendingLockedChannel by remember { mutableStateOf<com.streamvault.domain.repository.ChannelPickerEntry?>(null) }
 
     fun isCategoryLocked(cat: com.streamvault.domain.model.Category): Boolean =
         parentalControlLevel in 1..2 && (cat.isAdult || cat.isUserProtected)

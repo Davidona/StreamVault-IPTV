@@ -27,6 +27,8 @@ import com.streamvault.domain.model.LiveVariantPreferenceMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
+import com.streamvault.data.local.entity.ChannelPickerRow
+import com.streamvault.domain.repository.ChannelRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.runBlocking
@@ -1096,6 +1098,91 @@ class ChannelRepositoryImplTest {
         assertThat(withTimeout(5_000) { lists.receive() }).hasSize(1)
         lists.cancel()
     }
+
+    @Test
+    fun `picker entries and picked channels match the full list`() = runTest {
+        // A two-variant group, a locked and an adult row, a hidden row, a heading row and a lone row.
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "Action 4K", group = "7_action"),
+            pickerChannel(3L, "Kids [FHD]", categoryId = 11L, isUserProtected = true),
+            pickerChannel(4L, "Late Night", isAdult = true),
+            pickerChannel(5L, "Hidden"),
+            pickerChannel(6L, "##### NEWS #####"),
+            pickerChannel(7L, "UK: News HEVC")
+        )
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+        whenever(channelDao.getByProvider(7L)).thenReturn(flowOf(rows))
+        whenever(channelDao.getPickerRows(7L)).thenReturn(rows.map(::pickerRow))
+        whenever(channelDao.getBrowseByIds(eq(7L), any())).thenAnswer { invocation ->
+            val ids = invocation.getArgument<List<Long>>(1)
+            rows.filter { it.id in ids }.reversed()
+        }
+
+        for (level in listOf(1, 3)) {
+            for (grouping in LiveChannelGroupingMode.entries) {
+                for (label in GroupedChannelLabelMode.entries) {
+                    for (numbering in ChannelNumberingMode.entries) {
+                        for (unlocked in listOf(emptySet(), setOf(11L))) {
+                            whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(level))
+                            whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(flowOf(grouping))
+                            whenever(preferencesRepository.groupedChannelLabelMode).thenReturn(flowOf(label))
+                            whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(numbering))
+                            whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(unlocked))
+                            val repository = createRepository()
+
+                            val full = repository.getChannels(7L).first()
+                            val entries = repository.getChannelPickerEntries(7L, ChannelRepository.ALL_CHANNELS_ID)
+                            val picked = entries.map { repository.getPickedChannel(it) }
+
+                            assertThat(picked).containsExactlyElementsIn(full).inOrder()
+                            assertThat(entries.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) })
+                                .containsExactlyElementsIn(
+                                    full.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) }
+                                ).inOrder()
+                            for (query in listOf("action", "4k", "uk:", "kids", "hidden")) {
+                                assertThat(entries.filter { it.matchesNameSearch(query) }.map { it.id })
+                                    .isEqualTo(full.filter { it.matchesNameSearch(query) }.map { it.id })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun pickerChannel(
+        id: Long,
+        name: String,
+        group: String = "",
+        categoryId: Long = 10L,
+        isAdult: Boolean = false,
+        isUserProtected: Boolean = false
+    ) = ChannelBrowseEntity(
+        id = id,
+        name = name,
+        providerId = 7L,
+        categoryId = categoryId,
+        number = id.toInt() * 10,
+        streamUrl = "https://example.test/$id.m3u8",
+        logicalGroupId = group,
+        isAdult = isAdult,
+        isUserProtected = isUserProtected
+    )
+
+    private fun pickerRow(channel: ChannelBrowseEntity) = ChannelPickerRow(
+        id = channel.id,
+        name = channel.name,
+        streamUrl = channel.streamUrl,
+        categoryId = channel.categoryId,
+        number = channel.number,
+        sortOrder = channel.sortOrder,
+        providerId = channel.providerId,
+        isAdult = channel.isAdult,
+        isUserProtected = channel.isUserProtected,
+        logicalGroupId = channel.logicalGroupId,
+        errorCount = channel.errorCount
+    )
 
     private fun twoVariantsOfOneChannel() = listOf(1L, 2L).map { id ->
         ChannelBrowseEntity(id = id, streamId = 100L + id, name = "News", categoryId = 10L,

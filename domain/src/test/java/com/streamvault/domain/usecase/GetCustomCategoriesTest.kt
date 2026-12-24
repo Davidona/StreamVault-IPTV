@@ -8,6 +8,7 @@ import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.VirtualCategoryIds
 import com.streamvault.domain.model.VirtualGroup
 import com.streamvault.domain.repository.ChannelPage
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import kotlinx.coroutines.flow.Flow
@@ -196,6 +197,8 @@ class GetCustomCategoriesTest {
         override fun getChannelsWithoutErrors(providerId: Long, categoryId: Long): Flow<List<Channel>> = error("Not used in test")
         override fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>> = error("Not used in test")
         override fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long): Flow<List<Channel>> = error("Not used in test")
+        override suspend fun getChannelPickerEntries(providerId: Long, categoryId: Long): List<ChannelPickerEntry> = error("Not used in test")
+        override suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel? = error("Not used in test")
         override suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel> = error("Not used in test")
         override suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel> = error("Not used in test")
         override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> = error("Not used in test")

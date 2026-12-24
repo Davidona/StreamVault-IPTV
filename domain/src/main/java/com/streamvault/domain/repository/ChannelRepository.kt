@@ -22,6 +22,27 @@ data class ChannelPage(
     fun hasMoreAfter(limit: Int): Boolean = limit > 0 && rawRowCount >= limit
 }
 
+/**
+ * A channel as the split screen picker lists it, without logos, qualities or streams.
+ * [ChannelRepository.getPickedChannel] builds the full [Channel] of the one that is picked.
+ */
+data class ChannelPickerEntry(
+    val id: Long,
+    val name: String,
+    val providerId: Long,
+    val categoryId: Long?,
+    val isAdult: Boolean,
+    val isUserProtected: Boolean,
+    val number: Int,
+    /** Raw rows grouped into this entry, and the provider's own name of each. */
+    val variantIds: List<Long>,
+    val variantNames: List<String>
+) {
+    /** Same rule as [com.streamvault.domain.model.matchesNameSearch] for a full channel. */
+    fun matchesNameSearch(query: String): Boolean =
+        name.contains(query, ignoreCase = true) || variantNames.any { it.contains(query, ignoreCase = true) }
+}
+
 interface ChannelRepository {
     fun getChannels(providerId: Long): Flow<List<Channel>>
     fun getChannelCount(providerId: Long): Flow<Int>
@@ -47,6 +68,14 @@ interface ChannelRepository {
         val channels = getChannelsByCategoryPageOffset(providerId, ALL_CHANNELS_ID, limit, offset)
         return ChannelPage(channels, channels.size)
     }
+    /**
+     * The entries of [getChannelsByCategory] ([ALL_CHANNELS_ID] for all channels), in the same order
+     * and with the same names, filters and grouping, read once and without building full channels.
+     */
+    suspend fun getChannelPickerEntries(providerId: Long, categoryId: Long): List<ChannelPickerEntry>
+
+    /** The full channel of [entry], or null when its rows are gone. */
+    suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel?
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
     fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>

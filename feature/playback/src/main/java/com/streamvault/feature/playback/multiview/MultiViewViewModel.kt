@@ -16,7 +16,6 @@ import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
-import com.streamvault.domain.model.matchesNameSearch
 import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
@@ -24,6 +23,7 @@ import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.playback.player.resolvePlaybackErrorMessage
 import com.streamvault.domain.model.RecordingStatus
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.DownloadManager
@@ -254,18 +254,25 @@ class MultiViewViewModel @Inject constructor(
         parentalControlManager.unlockCategory(providerId, categoryId)
     }
 
-    fun isPickerChannelLocked(channel: Channel): Boolean =
+    fun isPickerChannelLocked(entry: ChannelPickerEntry): Boolean =
         isPlayerChannelLocked(
-            channel = channel,
+            channel = Channel(
+                id = entry.id,
+                name = entry.name,
+                providerId = entry.providerId,
+                categoryId = entry.categoryId,
+                isAdult = entry.isAdult,
+                isUserProtected = entry.isUserProtected
+            ),
             categories = _uiState.value.pickerState.categories,
             activeCategory = null,
             parentalControlLevel = _uiState.value.parentalControlLevel,
             unlockedCategoryIds = unlockedCategoryIds(),
             unlockedChannelIds = emptySet()
-        ) && !parentalControlManager.isChannelUnlocked(channel.providerId, channel.id)
+        ) && !parentalControlManager.isChannelUnlocked(entry.providerId, entry.id)
 
-    fun unlockPickerChannel(channel: Channel) {
-        parentalControlManager.unlockChannel(channel.providerId, channel.id)
+    fun unlockPickerChannel(entry: ChannelPickerEntry) {
+        parentalControlManager.unlockChannel(entry.providerId, entry.id)
     }
 
     fun releasePlayersForBackground() {
@@ -678,12 +685,26 @@ class MultiViewViewModel @Inject constructor(
         // Read now: closing the picker right after this drops its category unlock.
         val unlockedIds = unlockedCategoryIds()
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            if (withoutLockedChannels(listOf(channel), unlockedIds).isEmpty()) return@launch
-            multiViewManager.setChannel(slotIndex, channel)
-            // Picking the failed channel again is a retry.
-            clearSlotFailure(slotIndex)
-            restartPlaybackIfActive()
+            placeInSlot(slotIndex, channel, unlockedIds)
         }
+    }
+
+    fun replaceFocusedSlot(entry: ChannelPickerEntry) {
+        val slotIndex = _uiState.value.focusedSlotIndex
+        // Read now: closing the picker right after this drops its category unlock.
+        val unlockedIds = unlockedCategoryIds()
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val channel = channelRepository.getPickedChannel(entry) ?: return@launch
+            placeInSlot(slotIndex, channel, unlockedIds)
+        }
+    }
+
+    private suspend fun placeInSlot(slotIndex: Int, channel: Channel, unlockedIds: Set<Long>) {
+        if (withoutLockedChannels(listOf(channel), unlockedIds).isEmpty()) return
+        multiViewManager.setChannel(slotIndex, channel)
+        // Picking the failed channel again is a retry.
+        clearSlotFailure(slotIndex)
+        restartPlaybackIfActive()
     }
 
     fun removeFocusedSlot() {
@@ -895,11 +916,7 @@ class MultiViewViewModel @Inject constructor(
                     filteredChannels = emptyList()
                 )
             )
-            val channels = if (category.id == com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID) {
-                channelRepository.getChannels(providerId).first()
-            } else {
-                channelRepository.getChannelsByCategory(providerId, category.id).first()
-            }
+            val channels = channelRepository.getChannelPickerEntries(providerId, category.id)
             _uiState.value = _uiState.value.copy(
                 pickerState = _uiState.value.pickerState.copy(
                     channels = channels,

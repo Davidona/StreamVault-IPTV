@@ -54,7 +54,9 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOn
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -665,7 +667,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                     keySelector = { channel -> channel.liveOrderKeys(checkNotNull(providerIdentity[channel.providerId])) }
                 )
             }
-        }
+            // Merging and ordering every member's channels is too slow for the collector's (main) thread.
+        }.flowOn(Dispatchers.Default)
     }
 
     private fun buildCombinedProfileFlow(profileId: Long): Flow<CombinedM3uProfile?> = flow {

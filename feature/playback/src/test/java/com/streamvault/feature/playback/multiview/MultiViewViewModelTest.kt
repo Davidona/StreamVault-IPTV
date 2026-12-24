@@ -22,6 +22,7 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -34,6 +35,7 @@ import com.streamvault.player.PlayerError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -608,12 +610,31 @@ class MultiViewViewModelTest {
         viewModel.replaceFocusedSlot(locked)
         dispatcher.scheduler.runCurrent()
         assertThat(manager.slots.value[0]).isNull()
-        assertThat(viewModel.isPickerChannelLocked(locked)).isTrue()
+        assertThat(viewModel.isPickerChannelLocked(entry(locked))).isTrue()
 
-        viewModel.unlockPickerChannel(locked)
+        viewModel.unlockPickerChannel(entry(locked))
         viewModel.replaceFocusedSlot(locked)
         dispatcher.scheduler.runCurrent()
         assertThat(manager.slots.value[0]?.id).isEqualTo(5L)
+        clear(viewModel)
+    }
+
+    @Test
+    fun replaceFocusedSlot_loadsTheFullChannelOfAPickerEntry_andKeepsTheLock() {
+        val session = givenParentalSession(level = 1)
+        val locked = channel(5).copy(isAdult = true)
+        runBlocking { whenever(channels.getPickedChannel(entry(locked))).thenReturn(locked) }
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.replaceFocusedSlot(entry(locked))
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isNull()
+
+        viewModel.unlockPickerChannel(entry(locked))
+        viewModel.replaceFocusedSlot(entry(locked))
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isEqualTo(locked)
         clear(viewModel)
     }
 
@@ -641,6 +662,18 @@ class MultiViewViewModelTest {
         },
         downloadManager = downloadManager,
         recordingManager = recordingManager
+    )
+
+    private fun entry(channel: Channel) = ChannelPickerEntry(
+        id = channel.id,
+        name = channel.name,
+        providerId = channel.providerId,
+        categoryId = channel.categoryId,
+        isAdult = channel.isAdult,
+        isUserProtected = channel.isUserProtected,
+        number = channel.number,
+        variantIds = listOf(channel.id),
+        variantNames = listOf(channel.name)
     )
 
     private fun channel(id: Long) = Channel(
