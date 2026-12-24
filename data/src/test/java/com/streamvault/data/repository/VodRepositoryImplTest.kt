@@ -216,6 +216,7 @@ class VodRepositoryImplTest {
 
     @Test
     fun categoryItems_followPersistedProviderOrderAcrossTypes() = runTest {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
         whenever(entryDao.observeByCategory(3, 100)).thenReturn(
             flowOf(
                 listOf(
@@ -246,6 +247,33 @@ class VodRepositoryImplTest {
             }
         }).containsExactly("First Series", "Movie", "Second Series").inOrder()
         verifyNoInteractions(syncManager)
+    }
+
+    @Test
+    fun categoryPreview_leavesHiddenTitlesOutBeforeTheRowLimit() = runTest {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(entryDao.observeByCategory(3, 100)).thenReturn(
+            flowOf(
+                (1..4).map { VodCatalogEntryEntity(3, 100, "movie-$it", ContentType.MOVIE, it.toLong(), 1, it) }
+            )
+        )
+        whenever(movieDao.observeByStreamIds(3, listOf(1L, 2L, 3L, 4L))).thenReturn(
+            flowOf(
+                listOf(
+                    MovieEntity(streamId = 1, providerId = 3, name = "Adult", isAdult = true),
+                    MovieEntity(streamId = 2, providerId = 3, name = "Locked", isUserProtected = true),
+                    MovieEntity(streamId = 3, providerId = 3, name = "Third"),
+                    MovieEntity(streamId = 4, providerId = 3, name = "Fourth")
+                )
+            )
+        )
+        whenever(syncManager.hydrateUnifiedVodCategory(any(), any(), any()))
+            .thenReturn(Result.success(Unit))
+
+        val items = repository().getCategoryPreview(3, 100, 2).first()
+
+        assertThat(items.map { (it as VodCatalogItem.MovieItem).movie.name })
+            .containsExactly("Third", "Fourth").inOrder()
     }
 
     @Test
