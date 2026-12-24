@@ -145,6 +145,18 @@ jobs:
       - name: Verify native 16 KiB page alignment
         run: python3 tools/check-native-page-alignment.py app/build/outputs/apk/beta/*.apk
 
+      - name: Verify beta SMB crypto retention
+        run: python3 tools/verify-smb-release-crypto.py --check-only --mapping app/build/outputs/mapping/beta/mapping.txt
+
+      # Needed to read crash reports from this build: R8 renames classes and methods.
+      - name: Upload beta R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-mapping
+          path: app/build/outputs/mapping/beta/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Prepare beta artifact
         shell: bash
         run: |

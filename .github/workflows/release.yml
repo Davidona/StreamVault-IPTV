@@ -134,6 +134,15 @@ jobs:
       - name: Verify release SMB crypto retention
         run: python3 tools/verify-smb-release-crypto.py --check-only
 
+      # Needed to read crash reports from this build: R8 renames classes and methods.
+      - name: Upload release R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-mapping
+          path: app/build/outputs/mapping/release/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Prepare release artifact
         if: github.event_name == 'workflow_dispatch'
         shell: bash

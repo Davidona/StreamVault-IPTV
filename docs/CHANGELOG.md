@@ -559,6 +559,7 @@ All notable product changes are recorded in this document.
 - Split screen: the channel picker opens a category, "All Channels" included, much faster on large playlists, and combined playlists no longer hold up the screen while their channels are put in order.
 - Live TV: scrolling far down a long channel list no longer stalls longer at each new block of channels.
 - Player: CH+ and CH- work straight away on a very large "All Channels" list, instead of only after the whole list has loaded (lists with their own sort or manual order, and combined playlists, still wait).
+- Beta builds are now shrunk the same way as releases, so a problem that only shows up in a shrunk app reaches beta testers before everyone else.
 
 ## [1.3.0]
 
