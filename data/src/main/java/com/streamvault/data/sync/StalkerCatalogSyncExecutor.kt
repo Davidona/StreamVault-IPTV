@@ -47,6 +47,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -66,14 +67,16 @@ private const val FALLBACK_STAGE_BATCH_SIZE = 500
 /**
  * A change of catalog layout stores the portal's categories under other types, and the locked
  * rows of the old types are kept. Moves each of those locks to the category with the same name.
- * A row with no namesake yet stays, so its lock is not lost.
+ * A row with no namesake yet stays, so its lock is not lost. A series category the user unlocked
+ * while the films of the same name stayed locked is not locked again.
  */
 internal suspend fun moveCategoryLocksToLayout(
     categoryDao: CategoryDao,
     movieDao: MovieDao,
     seriesDao: SeriesDao,
     providerId: Long,
-    layout: CatalogLayout
+    layout: CatalogLayout,
+    unlockedSeriesCategoryIds: Set<Long> = emptySet()
 ) {
     val (oldTypes, newTypes) = when (layout) {
         CatalogLayout.UNIFIED_VOD -> listOf(ContentType.MOVIE, ContentType.SERIES) to listOf(ContentType.VOD)
@@ -84,6 +87,7 @@ internal suspend fun moveCategoryLocksToLayout(
         .filter { it.isUserProtected }
     if (locked.isEmpty()) return
     val targets = newTypes.flatMap { categoryDao.getByProviderAndTypeSync(providerId, it.name) }
+        .filterNot { it.type == ContentType.SERIES && it.categoryId in unlockedSeriesCategoryIds }
     val moved = locked.filter { old ->
         val namesakes = targets.filter { it.name.trim().equals(old.name.trim(), ignoreCase = true) }
         namesakes.forEach { categoryDao.updateProtectionStatus(providerId, it.categoryId, it.type.name, true) }
@@ -345,7 +349,11 @@ internal class StalkerCatalogSyncExecutor(
             queuedSeriesIndex = true
         }
 
-        moveCategoryLocksToLayout(categoryDao, movieDao, seriesDao, provider.id, effectiveCatalogLayout)
+        // Nullable on purpose: mocked preferences in unit tests return null for this call.
+        val unlockedSeries: Flow<Set<Long>>? = preferencesRepository.getUnlockedSeriesCategoryIds(provider.id)
+        moveCategoryLocksToLayout(
+            categoryDao, movieDao, seriesDao, provider.id, effectiveCatalogLayout, unlockedSeries?.first().orEmpty()
+        )
 
         if (liveCount == 0 && movieCategoryCount == 0 && seriesCategoryCount == 0) {
             val diagnostic = warnings.firstOrNull { it.contains("no accessible catalog data", ignoreCase = true) }

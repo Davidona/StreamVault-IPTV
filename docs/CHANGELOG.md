@@ -546,6 +546,7 @@ All notable product changes are recorded in this document.
 - Many wrongly translated words are corrected, for example "Seasons" of a series as seasons of the year and "live" as "alive".
 - A hidden channel that groups several qualities stays hidden when your provider adds another quality. With "Raw variants" the new row shows, as before.
 - Recordings and downloads of a locked or adult channel, film or series stay locked after you delete the provider they came from.
+- Stalker: when a series category is built from locked films and you unlock just the series category, it now stays unlocked at the next library update. Locking the films again locks it again.
 
 ## [1.3.0]
 

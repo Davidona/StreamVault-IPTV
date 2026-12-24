@@ -136,7 +136,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.security.MessageDigest
-import java.util.Locale
 import java.util.zip.GZIPInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -2572,6 +2571,7 @@ class SyncManager @Inject constructor(
             )
         }
         var accepted = emptyList<SeriesEntity>()
+        val unlockedByUser = unlockedSeriesCategoryIds(providerId)
         transactionRunner.inTransaction {
             providerWorkflowCommitFence.assertCanCommit(providerId)
             val existing = chunkedQuery(incoming.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
@@ -2587,16 +2587,7 @@ class SyncManager @Inject constructor(
             val existingCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.SERIES.name)
                 .associateBy { it.categoryId }
             val locked = lockedCategoryIds(providerId, ContentType.SERIES)
-            // With separate film and series lists, the series built from a film category has a
-            // category id of its own. It shares the name, so a lock on the films is found by it.
-            val lockedFilmNames = categoryDao.getByProviderAndTypeSync(providerId, ContentType.MOVIE.name)
-                .filter { it.isUserProtected }
-                .mapTo(mutableSetOf()) { it.name.trim().lowercase(Locale.ROOT) }
-            accepted = accepted.map {
-                val inLockedCategory = it.categoryId in locked ||
-                    it.categoryName?.trim()?.lowercase(Locale.ROOT) in lockedFilmNames
-                if (inLockedCategory) it.copy(isUserProtected = true) else it
-            }
+            accepted = lockVodDerivedSeries(categoryDao, providerId, accepted, locked, unlockedByUser)
             val projectedCategories = accepted.mapNotNull { item ->
                 val categoryId = item.categoryId ?: return@mapNotNull null
                 val current = existingCategories[categoryId]
@@ -2632,6 +2623,13 @@ class SyncManager @Inject constructor(
             }
         }
         return accepted.size
+    }
+
+    /** Series categories the user unlocked although the films of the same name are locked. */
+    private suspend fun unlockedSeriesCategoryIds(providerId: Long): Set<Long> {
+        // Nullable on purpose: mocked preferences in unit tests return null for this call.
+        val ids: Flow<Set<Long>>? = preferencesRepository.getUnlockedSeriesCategoryIds(providerId)
+        return ids?.first().orEmpty()
     }
 
     private suspend fun lockedCategoryIds(providerId: Long, section: ContentType): Set<Long> =

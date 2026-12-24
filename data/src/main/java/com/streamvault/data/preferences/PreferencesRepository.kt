@@ -3330,6 +3330,27 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Series categories the user unlocked although the film category of the same name is locked. */
+    fun getUnlockedSeriesCategoryIds(providerId: Long): Flow<Set<Long>> {
+        val key = stringPreferencesKey(unlockedSeriesCategoriesKey(providerId))
+        return context.dataStore.data.map { preferences ->
+            preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet().orEmpty()
+        }.distinctUntilChanged()
+    }
+
+    suspend fun addUnlockedSeriesCategoryId(providerId: Long, categoryId: Long) {
+        addIds(stringPreferencesKey(unlockedSeriesCategoriesKey(providerId)), setOf(categoryId))
+    }
+
+    suspend fun removeUnlockedSeriesCategoryIds(providerId: Long, categoryIds: Set<Long>) {
+        val key = stringPreferencesKey(unlockedSeriesCategoriesKey(providerId))
+        context.dataStore.edit { preferences ->
+            val current = preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() } ?: return@edit
+            val left = current.toSet() - categoryIds
+            if (left.isEmpty()) preferences.remove(key) else preferences[key] = left.sorted().joinToString(",")
+        }
+    }
+
     fun getHiddenChannelIds(providerId: Long): Flow<Set<Long>> {
         val key = stringPreferencesKey(hiddenChannelsKey(providerId))
         return context.dataStore.data.map { preferences ->
@@ -3757,6 +3778,7 @@ class PreferencesRepository @Inject constructor(
             "last_live_category_id_$providerId",
             "last_split_catalog_type_$providerId",
             hiddenChannelsKey(providerId),
+            unlockedSeriesCategoriesKey(providerId),
             xtreamTextImportAppliedGenerationKey(providerId)
         )
         val prefixes = listOf(
@@ -3791,6 +3813,9 @@ class PreferencesRepository @Inject constructor(
 
     private fun hiddenCategoriesKey(providerId: Long, type: ContentType): String =
         "hidden_categories_${providerId}_${type.name}"
+
+    private fun unlockedSeriesCategoriesKey(providerId: Long): String =
+        "unlocked_series_categories_${providerId}"
 
     private fun hiddenChannelsKey(providerId: Long): String =
         "hidden_channels_${providerId}"
