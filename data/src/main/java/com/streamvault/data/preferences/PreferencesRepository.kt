@@ -93,8 +93,6 @@ import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -472,7 +470,6 @@ class PreferencesRepository @Inject constructor(
         private const val AUDIO_VIDEO_OFFSET_MAX_MS = 2_000
         private const val PIN_SALT_BYTES = 16
         private const val PIN_HASH_ITERATIONS = 120_000
-        private const val PIN_HASH_KEY_BITS = 256
         private const val PIN_MAX_ATTEMPTS = 5
         private const val PIN_LOCKOUT_DURATION_MS = 15 * 60 * 1000L
         private val secureRandom = SecureRandom()
@@ -3806,9 +3803,7 @@ class PreferencesRepository @Inject constructor(
     }
 
     private fun hashPin(pin: String, salt: ByteArray): String {
-        val spec = PBEKeySpec(pin.toCharArray(), salt, PIN_HASH_ITERATIONS, PIN_HASH_KEY_BITS)
-        val secret = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec)
-        return java.util.Base64.getEncoder().encodeToString(secret.encoded)
+        return java.util.Base64.getEncoder().encodeToString(pbkdf2Sha256(pin, salt, PIN_HASH_ITERATIONS))
     }
 
     private fun hiddenCategoriesKey(providerId: Long, type: ContentType): String =

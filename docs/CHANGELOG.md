@@ -11,6 +11,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- The parental PIN no longer relies on an encryption feature that only exists from Android 8, so setting and entering it works on Android 7.1.
 - Going back to Search from a movie, series, channel or guide programme keeps your place in the results, instead of jumping to the top. If you had opened Search by voice, it also keeps what you typed since.
 - On a phone, the clear (X) button in a search field now works on the first tap, also when the field is not being edited. Before, that tap only opened the keyboard.
 - Greek, Hebrew, Chinese, Croatian, Polish, Norwegian, Korean and Romanian: the texts for "Schedule by time" and for starting, scheduling and stopping a recording were unreadable symbols. They are readable again.
