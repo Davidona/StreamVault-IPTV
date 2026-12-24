@@ -29,4 +29,27 @@ class PlayerChannelOrderTest {
         assertThat(coordinator.orderVirtual(7, null, VirtualCategoryIds.FAVORITES, flowOf(rows)).first().map { it.id })
             .containsExactly(2L, 1L).inOrder()
     }
+
+    @Test fun `early zap query is used only in provider order`() = runTest {
+        val channels: ChannelRepository = mock()
+        val providers: ProviderRepository = mock()
+        val ordering: ObserveLiveChannelOrdering = mock()
+        val provider = LegacyProvider(id = 7, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 1)
+        whenever(providers.getProvider(7)).thenReturn(provider)
+        val scope = liveChannelOrderScope(provider, Category(ChannelRepository.ALL_CHANNELS_ID, name = "", type = ContentType.LIVE))
+        val next = Channel(id = 2, providerId = 7, name = "Two")
+        val skip: (Channel) -> Boolean = { false }
+        whenever(channels.getAdjacentChannel(7, 1, 1, skip)).thenReturn(next)
+        val coordinator = PlayerChannelCoordinator(channels, ordering, providers, mock(), mock())
+        suspend fun adjacentIn(mode: LiveChannelOrderMode): Channel? {
+            whenever(ordering.observeSettings(eq(scope), eq(7L))).thenReturn(flowOf(
+                LiveChannelOrderSnapshot(LiveChannelOrder(mode), LiveChannelOrderMode.PROVIDER)
+            ))
+            return coordinator.getAdjacentChannel(7, 1, 1, skip)
+        }
+
+        assertThat(adjacentIn(LiveChannelOrderMode.USE_DEFAULT)).isEqualTo(next)
+        assertThat(adjacentIn(LiveChannelOrderMode.MANUAL)).isNull()
+        assertThat(adjacentIn(LiveChannelOrderMode.TITLE_ASC)).isNull()
+    }
 }

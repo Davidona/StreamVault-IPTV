@@ -1197,6 +1197,71 @@ class ChannelRepositoryImplTest {
         assertThat(relabelled.first().name).isEqualTo("Action HD")
     }
 
+    @Test
+    fun `adjacent channel query steps through the same list as the full one`() = runTest {
+        // Grouped rows far apart, equal numbers, a locked, an adult, a hidden and a heading row.
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "News").copy(number = 20),
+            pickerChannel(3L, "Kids", categoryId = 11L, isUserProtected = true).copy(number = 20),
+            pickerChannel(4L, "Late Night", isAdult = true),
+            pickerChannel(5L, "Hidden"),
+            pickerChannel(6L, "##### NEWS #####"),
+            pickerChannel(7L, "Sport"),
+            pickerChannel(8L, "Action 4K", group = "7_action")
+        )
+        val order = compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id })
+        fun keyset(arguments: Array<Any?>, after: Boolean): List<ChannelBrowseEntity> {
+            val key = pickerChannel(arguments[3] as Long, "").copy(number = arguments[1] as Int, sortOrder = arguments[2] as Int)
+            val found = rows.filter { if (after) order.compare(it, key) > 0 else order.compare(it, key) < 0 }
+            // A page of two, so that stepping also crosses pages.
+            return found.sortedWith(if (after) order else order.reversed()).take(2)
+        }
+        whenever(channelDao.getByProvider(7L)).thenReturn(flowOf(rows))
+        whenever(channelDao.getByProviderBrowseAfter(any(), any(), any(), any(), any()))
+            .thenAnswer { keyset(it.arguments, after = true) }
+        whenever(channelDao.getByProviderBrowseBefore(any(), any(), any(), any(), any()))
+            .thenAnswer { keyset(it.arguments, after = false) }
+        whenever(channelDao.getBrowseById(any())).thenAnswer { invocation ->
+            rows.firstOrNull { it.id == invocation.getArgument<Long>(0) }
+        }
+        whenever(channelDao.getByLogicalGroupId(7L, "7_action")).thenReturn(rows.filter { it.logicalGroupId == "7_action" })
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+
+        for (level in listOf(1, 3)) {
+            for (grouping in LiveChannelGroupingMode.entries) {
+                for (numbering in ChannelNumberingMode.entries) {
+                    for (unlocked in listOf(emptySet(), setOf(11L))) {
+                        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(level))
+                        whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(flowOf(grouping))
+                        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(numbering))
+                        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(unlocked))
+                        val repository = createRepository()
+                        val full = repository.getChannelsByNumber(7L, ChannelRepository.ALL_CHANNELS_ID).first()
+                            .map { if (numbering == ChannelNumberingMode.GROUP) it.copy(number = 0) else it }
+                        // What CH+/CH- pass over in the player, and every other channel locked.
+                        val skips = listOf<(Channel) -> Boolean>(
+                            { false },
+                            { it.isAdult || it.isUserProtected },
+                            { true }
+                        )
+                        full.forEachIndexed { index, channel ->
+                            for (skip in skips) {
+                                for (direction in listOf(1, -1)) {
+                                    val expected = (1..full.size)
+                                        .map { full[Math.floorMod(index + direction * it, full.size)] }
+                                        .firstOrNull { it.id == channel.id || !skip(it) }
+                                    assertThat(repository.getAdjacentChannel(7L, channel.id, direction, skip))
+                                        .isEqualTo(expected)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun pickerChannel(
         id: Long,
         name: String,

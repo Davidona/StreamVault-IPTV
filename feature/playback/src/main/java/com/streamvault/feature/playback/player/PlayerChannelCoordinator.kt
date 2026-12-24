@@ -14,7 +14,9 @@ import com.streamvault.domain.policy.liveFavoritesOrderScope
 import com.streamvault.domain.policy.liveCustomGroupOrderScope
 import com.streamvault.domain.policy.liveProviderOrderIdentity
 import com.streamvault.domain.policy.liveOrderKeys
+import com.streamvault.domain.model.LiveChannelOrderMode
 import com.streamvault.domain.model.LiveChannelOrderScope
+import com.streamvault.domain.policy.liveChannelOrderScope
 import com.streamvault.domain.usecase.ObserveLiveChannelOrdering
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -39,6 +41,25 @@ class PlayerChannelCoordinator @Inject constructor(
 
     internal fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeLiveChannelOrdering(providerId, categoryId, repository.getChannelsByNumber(providerId, categoryId))
+
+    /**
+     * [ChannelRepository.getAdjacentChannel] for All Channels, or null when a saved sort or manual
+     * order applies there: only the whole list knows that order.
+     */
+    internal suspend fun getAdjacentChannel(
+        providerId: Long,
+        channelId: Long,
+        direction: Int,
+        skip: (Channel) -> Boolean
+    ): Channel? {
+        val provider = providers.getProvider(providerId) ?: return null
+        val allChannels = Category(ChannelRepository.ALL_CHANNELS_ID, name = "", type = ContentType.LIVE)
+        val ordering = observeLiveChannelOrdering
+            .observeSettings(liveChannelOrderScope(provider, allChannels), providerId)
+            .first()
+        if (ordering.effectiveMode != LiveChannelOrderMode.PROVIDER) return null
+        return repository.getAdjacentChannel(providerId, channelId, direction, skip)
+    }
 
     internal fun orderVirtual(providerId: Long, profileId: Long?, categoryId: Long, membership: Flow<List<Channel>>): Flow<List<Channel>> = flow {
         val profile = profileId?.let { combined.getProfile(it) }

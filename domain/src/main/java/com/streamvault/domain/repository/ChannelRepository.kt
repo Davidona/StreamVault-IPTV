@@ -76,6 +76,19 @@ interface ChannelRepository {
 
     /** The full channel of [entry], or null when its rows are gone. */
     suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel?
+    /**
+     * The channel after ([direction] > 0) or before [channelId] in the provider's whole
+     * [getChannelsByNumber] list, wrapping around and passing over the ones [skip] accepts, found
+     * without loading that list. Returns [channelId]'s own channel when it is the only one. In
+     * Group numbering the number is 0, as only the list knows it. Null when it cannot be told
+     * cheaply: the caller then waits for the list.
+     */
+    suspend fun getAdjacentChannel(
+        providerId: Long,
+        channelId: Long,
+        direction: Int,
+        skip: (Channel) -> Boolean
+    ): Channel? = null
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
     fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>

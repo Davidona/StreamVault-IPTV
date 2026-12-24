@@ -388,6 +388,52 @@ abstract class ChannelDao {
     )
     abstract suspend fun getByProviderBrowsePageOffset(providerId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
 
+    /** The rows that follow one in the order of [getByProvider]. */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (c.number > :number OR (c.number = :number AND (c.sort_order > :sortOrder OR (c.sort_order = :sortOrder AND c.id > :id))))
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getByProviderBrowseAfter(providerId: Long, number: Int, sortOrder: Int, id: Long, limit: Int): List<ChannelBrowseEntity>
+
+    /** The rows that precede one in the order of [getByProvider], nearest first. */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (c.number < :number OR (c.number = :number AND (c.sort_order < :sortOrder OR (c.sort_order = :sortOrder AND c.id < :id))))
+        ORDER BY c.number DESC, c.sort_order DESC, c.id DESC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getByProviderBrowseBefore(providerId: Long, number: Int, sortOrder: Int, id: Long, limit: Int): List<ChannelBrowseEntity>
+
     /** Cheap keyset page (primary key order, no joins) used by the normalized search fallback. */
     @Query(
         """

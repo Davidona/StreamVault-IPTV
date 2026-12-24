@@ -124,6 +124,8 @@ class PlayerViewModel @Inject constructor(
     /** True while a zap the viewer already approved is being committed, so it is not gated again. */
     internal var zapGateBypass = false
     internal var zapConnectionCheckJob: Job? = null
+    /** A CH+/CH- answered by a query while the channel list is still loading. */
+    internal var earlyZapJob: Job? = null
     /** Channel a pending connection check will tune to; CH+/CH- step from it, not the playing channel. */
     internal var zapPendingTargetChannelId: Long? = null
     companion object {

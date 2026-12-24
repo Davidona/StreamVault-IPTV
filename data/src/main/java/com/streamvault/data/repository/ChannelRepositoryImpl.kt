@@ -85,6 +85,9 @@ class ChannelRepositoryImpl @Inject constructor(
         const val CATEGORY_SEARCH_LIMIT = 300
         const val MIN_SEARCH_QUERY_LENGTH = 2
         const val SEARCH_FALLBACK_PAGE_SIZE = 512
+        const val ADJACENT_PAGE_SIZE = 64
+        // Past this many rows without a channel to play, waiting for the whole list is as fast.
+        const val ADJACENT_SCAN_LIMIT = 2_000
     }
 
     private data class ChannelPresentationSettings(
@@ -412,6 +415,81 @@ class ChannelRepositoryImpl @Inject constructor(
         logicalGroupId = logicalGroupId,
         errorCount = errorCount
     )
+
+    override suspend fun getAdjacentChannel(
+        providerId: Long,
+        channelId: Long,
+        direction: Int,
+        skip: (Channel) -> Boolean
+    ): Channel? = withContext(Dispatchers.Default) {
+        val settings = currentPresentationSettings()
+        val level = preferencesRepository.parentalControlLevel.first()
+        val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
+        val hiddenIds = preferencesRepository.getHiddenChannelIds(providerId).first()
+        val hideDecorativeRows = preferencesRepository.hideDecorativeLiveRows.first()
+        val portalUrl = withContext(Dispatchers.IO) { stalkerPortalRoot(providerId) }
+        val listOrder = compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id })
+
+        fun visible(rows: List<ChannelBrowseEntity>) =
+            applyVisibilityFilter(rows, level, unlockedCats, hideDecorativeRows).filterNot { it.id in hiddenIds }
+
+        // The rows of the list entry [row] belongs to; the entry stands where the first of them is.
+        suspend fun entryRows(row: ChannelBrowseEntity): List<ChannelBrowseEntity> =
+            if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS || row.logicalGroupId.isBlank()) {
+                listOf(row)
+            } else {
+                visible(channelDao.getByLogicalGroupId(providerId, row.logicalGroupId)).sortedWith(listOrder)
+            }
+
+        fun present(rows: List<ChannelBrowseEntity>): Channel = applyNumbering(
+            buildPresentedChannels(rows, settings, unlockedCats, stalkerPortalUrlForProvider = { portalUrl }),
+            settings.numberingMode
+        ).single().let { channel ->
+            if (settings.numberingMode == ChannelNumberingMode.GROUP) channel.copy(number = 0) else channel
+        }
+
+        val from = channelDao.getBrowseById(channelId)
+            ?.takeIf { it.providerId == providerId && visible(listOf(it)).isNotEmpty() }
+            ?: return@withContext null
+        val fromRows = entryRows(from)
+        // A variant that does not stand for its group is not found by the list either.
+        if (fromRows.isEmpty() || present(fromRows).id != channelId) return@withContext null
+
+        val head = fromRows.first()
+        var cursor = head
+        var wrapped = false
+        var scanned = 0
+        while (scanned < ADJACENT_SCAN_LIMIT) {
+            val rows = if (direction > 0) {
+                channelDao.getByProviderBrowseAfter(
+                    providerId, cursor.number, cursor.sortOrder, cursor.id, ADJACENT_PAGE_SIZE
+                )
+            } else {
+                channelDao.getByProviderBrowseBefore(
+                    providerId, cursor.number, cursor.sortOrder, cursor.id, ADJACENT_PAGE_SIZE
+                )
+            }
+            if (rows.isEmpty()) {
+                if (wrapped) break
+                wrapped = true
+                val edge = if (direction > 0) Int.MIN_VALUE else Int.MAX_VALUE
+                val edgeId = if (direction > 0) Long.MIN_VALUE else Long.MAX_VALUE
+                cursor = head.copy(number = edge, sortOrder = edge, id = edgeId)
+                continue
+            }
+            for (row in visible(rows)) {
+                val members = entryRows(row)
+                if (members.firstOrNull()?.id != row.id) continue
+                // Back where it started: there is no other channel to step to.
+                if (row.id == head.id) return@withContext present(fromRows)
+                val channel = present(members)
+                if (!skip(channel)) return@withContext channel
+            }
+            scanned += rows.size
+            cursor = rows.last()
+        }
+        null
+    }
 
     override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> =
         searchChannelEntities(providerId, categoryId, query, CATEGORY_SEARCH_LIMIT)

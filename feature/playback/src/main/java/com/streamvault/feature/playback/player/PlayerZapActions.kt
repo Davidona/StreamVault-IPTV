@@ -199,7 +199,10 @@ internal val PlayerViewModel.reverseChannelSwipe: Boolean
 private fun PlayerViewModel.stepLiveChannel(direction: Int) {
     if (isSingleStreamFlow.value) return
     clearNumericChannelInput()
-    if (channelList.isEmpty()) return
+    if (channelList.isEmpty()) {
+        stepBeforeListLoaded(direction)
+        return
+    }
     // While a recording-conflict check is pending the playing channel has not changed yet, so step
     // from the pending target; otherwise every press would recompute the same next channel.
     val pendingId = zapPendingTargetChannelId
@@ -216,6 +219,69 @@ private fun PlayerViewModel.stepLiveChannel(direction: Int) {
         return
     }
     changeChannel(index)
+}
+
+/**
+ * A very large All Channels takes seconds to load. Until then the neighbour is asked for with a
+ * query; other lists (a category, a virtual or combined one, a custom order) are waited for.
+ */
+private fun PlayerViewModel.stepBeforeListLoaded(direction: Int) {
+    if (currentContentType != ContentType.LIVE || isVirtualCategory || currentCombinedProfileId != null) return
+    if (currentCategoryId != ChannelRepository.ALL_CHANNELS_ID) return
+    if (earlyZapJob?.isActive == true) return
+    val providerId = currentProviderId
+    val playingId = currentContentId
+    val pendingId = zapPendingTargetChannelId
+    val fromId = pendingId ?: playingId
+    if (providerId <= 0L || fromId <= 0L) return
+    earlyZapJob = viewModelScope.launch {
+        // Read here: at start-up the screen's own copies of these may not have arrived yet.
+        val level = playerPreferencesCoordinator.parentalControlLevel.first()
+        val categories = playerPlaylistCoordinator.getCategories(providerId).first()
+        val target = playerChannelCoordinator.getAdjacentChannel(providerId, fromId, direction) { channel ->
+            isPlayerChannelLocked(
+                channel = channel,
+                categories = categories,
+                activeCategory = categories.firstOrNull { it.id == ChannelRepository.ALL_CHANNELS_ID },
+                parentalControlLevel = level,
+                unlockedCategoryIds = parentalUnlockedCategoryIds(),
+                unlockedChannelIds = parentalSessionUnlockedChannelIds
+            )
+        }?.sanitizedForPlayer()
+        val playing = if (target != null && currentChannelFlow.value == null) {
+            playerChannelCoordinator.getChannel(playingId)?.sanitizedForPlayer()
+        } else {
+            null
+        }
+        // Something else may have been picked meanwhile.
+        if (currentProviderId != providerId || currentContentId != playingId ||
+            zapPendingTargetChannelId != pendingId || currentCategoryId != ChannelRepository.ALL_CHANNELS_ID
+        ) {
+            return@launch
+        }
+        if (channelList.isNotEmpty()) {
+            stepLiveChannel(direction)
+            return@launch
+        }
+        if (target == null) return@launch
+        if (target.id == playingId) {
+            clearPendingZapConnectionCheck(cancelJob = true)
+            return@launch
+        }
+        if (currentChannelFlow.value == null) currentChannelFlow.value = playing
+        playBeforeListLoaded(target)
+    }
+}
+
+private fun PlayerViewModel.playBeforeListLoaded(channel: Channel) {
+    if (deferZapForConnectionCheck(channel) { playBeforeListLoaded(channel) }) return
+    playChannelOutsideZappingList(channel)
+    if (currentContentId != channel.id) return
+    // The playlist is unchanged, so nothing else puts the new channel on the banner until it loads.
+    currentChannelFlow.value = channel
+    displayChannelNumberFlow.value = resolveChannelNumber(channel, -1)
+    refreshCurrentChannelRecording()
+    refreshCurrentPlaybackQualityPreferenceScope()
 }
 
 /**
