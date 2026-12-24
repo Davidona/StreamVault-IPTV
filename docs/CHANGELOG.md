@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- When a live channel's connection is closed again right after the player reconnected, the player now says so and offers Retry, instead of staying on a frozen picture.
 - Movies, episodes and add-on titles watched in VLC, MX Player, Just Player, mpv or Vimu now start where you left off and save where you stopped, if the player reports it back.
 - If live rewind stops working because of a connection problem, it now tries again by itself a few times instead of staying off until you change channel.
 - Pressing rewind or pause twice in quick succession no longer leaves unused rewind files on the device until playback stops.

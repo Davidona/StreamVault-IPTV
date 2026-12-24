@@ -155,7 +155,11 @@ internal fun PlayerViewModel.handlePlaybackEnded() {
         handleCatchUpEnded()
         return
     }
-    if (currentContentType == ContentType.LIVE) return
+    if (currentContentType == ContentType.LIVE) {
+        // Live TV has no end: the player already reconnected and the provider closed the stream again.
+        showPlaybackFailure(appContext.getString(R.string.player_error_network))
+        return
+    }
     val requestVersion = prepareRequestVersion
     playbackSessionScope(requestVersion)?.launch {
         // A running countdown means the viewer already reached the credits.
