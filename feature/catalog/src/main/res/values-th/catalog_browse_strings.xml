@@ -19,9 +19,6 @@
   <string name="library_chip_sort_recent_activity">กิจกรรมล่าสุด</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="other">%d รายการที่บันทึก</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">โหลดรายละเอียดซีรีส์ไม่สำเร็จ</string>

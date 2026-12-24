@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Неодамнешна активност</string>
 
   <!-- Броеви под плочките и во зачуваните секции -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d зачувана ставка</item>
-    <item quantity="other">%d зачувани ставки</item>
-  </plurals>
 
   <!-- Пораки за филмови, серии и управување со групи -->
   <string name="series_detail_error_load_failed">Неуспешно вчитување на деталите за серијата</string>

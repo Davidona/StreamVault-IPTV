@@ -19,9 +19,6 @@
   <string name="library_chip_sort_recent_activity">最近活動</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="other">%d 個已儲存項目</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">無法載入影集詳細資料</string>

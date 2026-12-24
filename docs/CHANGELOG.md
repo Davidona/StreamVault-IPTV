@@ -282,7 +282,6 @@ All notable product changes are recorded in this document.
 - Sports now tells you when your sports provider rejects the key, hits its request limit or cannot be reached.
 - When Movies, Series or a title's page fails to load you can now press Retry instead of leaving and coming back.
 - An empty Movies or Series page now shows that the import is still running, or gives you a button to refresh or add a provider.
-- Deleting a saved group now asks you to confirm, and you are told if deleting or removing did not work.
 - Playing a partly captured recording stored on a network share now works after it failed or was cancelled.
 - Scheduling a long recording is no longer refused when earlier recordings in that time run one after another and a slot stays free.
 - Scheduling the same programme a second time no longer creates a duplicate recording.
@@ -378,7 +377,6 @@ All notable product changes are recorded in this document.
 - Quotation marks around titles and names in messages are shown again.
 - Backup, sync, update-check and provider check times and the Stremio guide now follow your 12-hour or 24-hour clock setting.
 - The Live TV sync option and the recording storage status now say the right thing in all languages.
-- Favorites no longer keeps headings in the old language after you change the app language.
 - The message after a Trakt import now words the number of items correctly in Arabic, Czech, Polish, Russian, Ukrainian and other languages.
 - Many counts of channels, items, days, downloads and similar now use the correct singular and plural forms.
 - A remote colour button set to favourite or lock can now undo what it just did without moving focus away first.

@@ -19,11 +19,6 @@
   <string name="library_chip_sort_recent_activity">Nedavna aktivnost</string>
 
   <!-- Brojači ispod pločica i u spremljenim odjeljcima -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d spremljena stavka</item>
-    <item quantity="few">%d spremljene stavke</item>
-    <item quantity="other">%d spremljenih stavki</item>
-  </plurals>
 
   <!-- Poruke o filmovima, serijama i upravljanju grupama -->
   <string name="series_detail_error_load_failed">Učitavanje pojedinosti o seriji nije uspjelo</string>
