@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- In incognito mode, the player no longer tells Stremio add-ons with the activity setting on what you play.
 - Incognito mode now covers Stremio add-on titles too: what you play is no longer saved to the watch history or Continue Watching.
 - Sports and very large channel lists open faster. In a test with 50,000 channels, Sports needed less than half the time.
 - When a live channel's connection is closed again right after the player reconnected, the player now says so and offers Retry, instead of staying on a frozen picture.

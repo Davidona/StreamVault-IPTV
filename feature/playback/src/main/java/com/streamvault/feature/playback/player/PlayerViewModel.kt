@@ -777,7 +777,8 @@ class PlayerViewModel @Inject constructor(
         )
     }
 
-    private val stremioEventDispatcher = StremioPlaybackEventDispatcher(stremioAddonRepository)
+    private val stremioEventDispatcher =
+        StremioPlaybackEventDispatcher(stremioAddonRepository, playbackHistoryCoordinator::isIncognito)
     init {
         // Captured lazily when the activity saves its state, so the position is the current one.
         savedStateHandle.setSavedStateProvider(PLAYER_PROCESS_RESTORE_KEY) {
