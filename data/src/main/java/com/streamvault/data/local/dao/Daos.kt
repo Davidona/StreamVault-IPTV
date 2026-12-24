@@ -1441,6 +1441,10 @@ interface MovieDao : UserContentBindingQueries {
     @RawQuery
     suspend fun getLibraryRows(query: SupportSQLiteQuery): List<MovieBrowseEntity>
 
+    /** As [getLibraryRows], read again when the table changes; for hidden-category lists too long to bind. */
+    @RawQuery(observedEntities = [MovieEntity::class])
+    fun observeLibraryRows(query: SupportSQLiteQuery): Flow<List<MovieBrowseEntity>>
+
     @RawQuery
     suspend fun countLibraryRows(query: SupportSQLiteQuery): Int
 
@@ -2604,6 +2608,10 @@ interface SeriesDao : UserContentBindingQueries {
     /** Statements come from [SeriesLibraryQuery]. */
     @RawQuery
     suspend fun getLibraryRows(query: SupportSQLiteQuery): List<SeriesBrowseEntity>
+
+    /** As [getLibraryRows], read again when the table changes; for hidden-category lists too long to bind. */
+    @RawQuery(observedEntities = [SeriesEntity::class])
+    fun observeLibraryRows(query: SupportSQLiteQuery): Flow<List<SeriesBrowseEntity>>
 
     @RawQuery
     suspend fun countLibraryRows(query: SupportSQLiteQuery): Int

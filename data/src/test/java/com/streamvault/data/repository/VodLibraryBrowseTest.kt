@@ -19,6 +19,8 @@ import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.FeaturedPoolOrder
+import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.LibraryBrowseQuery
 import com.streamvault.domain.model.LibraryFilterBy
@@ -270,6 +272,81 @@ class VodLibraryBrowseTest {
             .hasSize(20)
         assertThat(repository.getLibraryCount(PROVIDER).first()).isEqualTo(280)
         assertThat(repository.getCategoryItemCounts(PROVIDER).first()).containsExactly(CATEGORY, 280)
+    }
+
+    @Test
+    fun `at the hidden level a category page is filled with visible titles`() = runBlocking<Unit> {
+        insertMovies { if (it.id > 280) it.copy(isAdult = true) else it }
+        database.seriesDao().insertAll(
+            (1L..300L).map {
+                SeriesEntity(
+                    id = it, seriesId = it, name = "Series %04d".format(it), providerId = PROVIDER,
+                    categoryId = CATEGORY, lastModified = it, isUserProtected = it > 280
+                )
+            }
+        )
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+
+        assertThat(movieRepository().getMoviesByCategoryPage(PROVIDER, CATEGORY, 20, 20).first().map { it.id })
+            .containsExactlyElementsIn((241L..260L).reversed()).inOrder()
+        assertThat(seriesRepository().getSeriesByCategoryPage(PROVIDER, CATEGORY, 20, 20).first().map { it.id })
+            .containsExactlyElementsIn((241L..260L).reversed()).inOrder()
+    }
+
+    @Test
+    fun `more hidden categories than can be bound are still left out before the row limit`() = runBlocking<Unit> {
+        // Everything newer and better rated than the 20 wanted rows is hidden.
+        val hidden = (1_000L..2_100L).toSet()
+        insertMovies { movie ->
+            if (movie.id > 100) movie.copy(categoryId = 1_000L + movie.id, rating = 9f) else movie
+        }
+        database.seriesDao().insertAll(
+            (1L..300L).map {
+                SeriesEntity(
+                    id = it, seriesId = it, name = "Series %04d".format(it), providerId = PROVIDER,
+                    categoryId = if (it > 100) 1_000L + it else CATEGORY, lastModified = it,
+                    rating = if (it > 100) 9f else it / 100f
+                )
+            }
+        )
+        val movies = movieRepository()
+        val series = seriesRepository()
+        val newest = (81L..100L).reversed()
+
+        assertThat(movies.getFreshPreviewExcludingHiddenCategories(PROVIDER, hidden, 20).first().map { it.id })
+            .containsExactlyElementsIn(newest).inOrder()
+        assertThat(movies.getTopRatedPreviewExcludingHiddenCategories(PROVIDER, hidden, 20).first().map { it.id })
+            .containsExactlyElementsIn(1L..20L).inOrder()
+        assertThat(series.getFreshPreviewExcludingHiddenCategories(PROVIDER, hidden, 20).first().map { it.id })
+            .containsExactlyElementsIn(newest).inOrder()
+        assertThat(series.getTopRatedPreviewExcludingHiddenCategories(PROVIDER, hidden, 20).first().map { it.id })
+            .containsExactlyElementsIn(newest).inOrder()
+        for (order in FeaturedPoolOrder.entries) {
+            val request = FeaturedPoolRequest(order, hidden, excludeAdult = true, seed = 3, limit = 20)
+            val movieIds = movies.getFeaturedPool(PROVIDER, request).first().map { it.id }
+            val seriesIds = series.getFeaturedPool(PROVIDER, request).first().map { it.id }
+            for (ids in listOf(movieIds, seriesIds)) {
+                assertThat(ids).hasSize(20)
+                assertThat(ids.max()).isAtMost(100L)
+            }
+        }
+    }
+
+    @Test
+    fun `a short query under All reads past hidden categories`() = runBlocking<Unit> {
+        insertMovies { if (it.id > 20) it.copy(categoryId = HIDDEN_CATEGORY) else it }
+        whenever(preferences.getHiddenCategoryIds(PROVIDER, ContentType.MOVIE)).thenReturn(flowOf(setOf(HIDDEN_CATEGORY)))
+
+        val page = movieRepository().browseMovies(
+            LibraryBrowseQuery(
+                providerId = PROVIDER,
+                searchQuery = "M",
+                filterBy = LibraryFilterBy(LibraryFilterType.UNWATCHED),
+                limit = 60
+            )
+        ).first()
+
+        assertThat(page.items.map { it.id }).containsExactlyElementsIn(1L..20L)
     }
 
     @Test

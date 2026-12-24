@@ -151,15 +151,19 @@ class SeriesRepositoryImpl @Inject constructor(
     private val seriesPresentationSettingsFlow = preferencesRepository.observeVodPresentationSettings()
 
     override fun getFeaturedPool(providerId: Long, request: FeaturedPoolRequest): Flow<List<Series>> =
-        seriesDao.getFeaturedPool(
-            providerId = providerId,
-            orderBy = request.order.name,
-            // SQLite on older Android takes under 1000 variables; the caller filters the rest.
-            excludedCategoryIds = request.excludedCategoryIds.take(900),
-            excludeAdult = request.excludeAdult,
-            sampleMultiplier = request.sampleMultiplier,
-            limit = request.limit
-        ).distinctUntilChanged()
+        // SQLite on older Android takes under 1000 variables; beyond that the ids go into the statement.
+        (if (request.excludedCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
+            seriesDao.observeLibraryRows(SeriesLibraryQuery.featuredPool(providerId, request))
+        } else {
+            seriesDao.getFeaturedPool(
+                providerId = providerId,
+                orderBy = request.order.name,
+                excludedCategoryIds = request.excludedCategoryIds.toList(),
+                excludeAdult = request.excludeAdult,
+                sampleMultiplier = request.sampleMultiplier,
+                limit = request.limit
+            )
+        }).distinctUntilChanged()
             .combine(seriesPresentationSettingsFlow) { entities, settings ->
                 buildPresentedSeries(entities.map { it.toDomain() }, settings)
             }.flowOn(Dispatchers.Default)
@@ -219,16 +223,12 @@ class SeriesRepositoryImpl @Inject constructor(
     ): Flow<List<Series>> = flow {
         ensureXtreamCategoryLoaded(providerId, categoryId, requiredCount = offset + limit)
         emitAll(
-            combine(
-                seriesDao.getByCategoryPage(providerId, categoryId, limit, offset),
-                preferencesRepository.parentalControlLevel
-            ) { entities, level: Int ->
-                if (level >= 3) {
-                    entities.filter { !it.isAdult && !it.isUserProtected }
-                } else {
-                    entities
+            byParentalLevel(
+                all = { seriesDao.getByCategoryPage(providerId, categoryId, limit, offset) },
+                unprotected = {
+                    observeLibraryPage(providerId, categoryId, hideProtected = true, limit = limit, offset = offset)
                 }
-            }.map { list -> list.map { it.toDomain() } }
+            ).map { list -> list.map { it.toDomain() } }
                 .combine(seriesPresentationSettingsFlow) { list, settings ->
                     buildPresentedSeries(list, settings)
                 }.flowOn(Dispatchers.Default)
@@ -334,12 +334,25 @@ class SeriesRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<List<Series>> {
         if (hiddenCategoryIds.isEmpty()) return getTopRatedPreview(providerId, limit)
-        // SQLite caps bound variables (999 on older devices); beyond that, over-fetch and filter in memory.
+        // SQLite caps bound variables (999 on older devices); beyond that the ids go into the statement.
         if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
-            return getTopRatedPreview(providerId, limit * 8).map { series ->
-                series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
-                    .take(limit)
-            }
+            return byParentalLevel(
+                all = {
+                    observeLibraryPage(
+                        providerId, null, LibraryFilterType.ALL, LibrarySortBy.RATING,
+                        hideProtected = false, hiddenCategoryIds = hiddenCategoryIds, limit = limit
+                    )
+                },
+                unprotected = {
+                    observeLibraryPage(
+                        providerId, null, LibraryFilterType.ALL, LibrarySortBy.RATING,
+                        hideProtected = true, hiddenCategoryIds = hiddenCategoryIds, limit = limit
+                    )
+                }
+            ).map { list -> list.map { it.toDomain() } }
+                .combine(seriesPresentationSettingsFlow) { rows, settings ->
+                    buildPresentedSeries(rows, settings).take(limit)
+                }.flowOn(Dispatchers.Default)
         }
         return byParentalLevel(
             all = {
@@ -374,10 +387,23 @@ class SeriesRepositoryImpl @Inject constructor(
     ): Flow<List<Series>> {
         if (hiddenCategoryIds.isEmpty()) return getFreshPreview(providerId, limit)
         if (hiddenCategoryIds.size > MAX_SQL_HIDDEN_CATEGORY_IDS) {
-            return getFreshPreview(providerId, limit * 8).map { series ->
-                series.filterNot { item -> item.categoryId?.let(hiddenCategoryIds::contains) == true }
-                    .take(limit)
-            }
+            return byParentalLevel(
+                all = {
+                    observeLibraryPage(
+                        providerId, null, LibraryFilterType.RECENTLY_UPDATED, LibrarySortBy.LIBRARY,
+                        hideProtected = false, hiddenCategoryIds = hiddenCategoryIds, limit = limit
+                    )
+                },
+                unprotected = {
+                    observeLibraryPage(
+                        providerId, null, LibraryFilterType.RECENTLY_UPDATED, LibrarySortBy.LIBRARY,
+                        hideProtected = true, hiddenCategoryIds = hiddenCategoryIds, limit = limit
+                    )
+                }
+            ).map { list -> list.map { it.toDomain() } }
+                .combine(seriesPresentationSettingsFlow) { rows, settings ->
+                    buildPresentedSeries(rows, settings).take(limit)
+                }.flowOn(Dispatchers.Default)
         }
         return byParentalLevel(
             all = {
@@ -430,6 +456,27 @@ class SeriesRepositoryImpl @Inject constructor(
             all = { seriesDao.getCount(providerId) },
             unprotected = { seriesDao.getCountUnprotected(providerId) }
         )
+
+    /**
+     * A page in the order and with the filter of the matching static query, with the parental rule and the hidden
+     * categories applied before the row limit.
+     */
+    private fun observeLibraryPage(
+        providerId: Long,
+        categoryId: Long?,
+        filter: LibraryFilterType = LibraryFilterType.ALL,
+        sortBy: LibrarySortBy = LibrarySortBy.LIBRARY,
+        hideProtected: Boolean,
+        hiddenCategoryIds: Set<Long> = emptySet(),
+        limit: Int,
+        offset: Int = 0
+    ): Flow<List<SeriesBrowseEntity>> = seriesDao.observeLibraryRows(
+        SeriesLibraryQuery.page(
+            VodLibrarySelection(providerId, categoryId, filter, sortBy, hideProtected, hiddenCategoryIds),
+            limit,
+            offset
+        )
+    )
 
     /** Reads [unprotected] at the hidden parental level, so that its row limit and counts leave hidden titles out. */
     private fun <T> byParentalLevel(all: () -> Flow<T>, unprotected: () -> Flow<T>): Flow<T> =
@@ -1024,20 +1071,23 @@ class SeriesRepositoryImpl @Inject constructor(
         series.releaseDate?.filter(Char::isDigit)?.take(4)?.toIntOrNull()
             ?: DETAIL_YEAR_REGEX.find(series.name)?.value?.toIntOrNull()
 
-    private fun seriesBrowseSource(query: LibraryBrowseQuery): Flow<List<Series>> {
+    private suspend fun seriesBrowseSource(query: LibraryBrowseQuery, hiddenCategories: Set<Long>): Flow<List<Series>> {
         val normalizedSearch = query.searchQuery.trim()
         val fetchLimit = browseFetchLimit(query)
+        // Titles left out below are left out of the rows read too, or they would use up the row limit.
+        val hideProtected = preferencesRepository.parentalControlLevel.first() >= 3
+        val categoryLimit = if (hideProtected) FILTERED_SEARCH_LIMIT else SEARCH_OVERSAMPLE_LIMIT
         val fastFlow = when {
             (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) -> {
                 query.categoryId?.let { categoryId ->
                     combine(
                         safeSeriesSearchFlow(
-                            source = seriesSearchSource(query.providerId, normalizedSearch, categoryId, SEARCH_OVERSAMPLE_LIMIT),
+                            source = seriesSearchSource(query.providerId, normalizedSearch, categoryId, categoryLimit),
                             fallback = {
                                 fallbackSeriesSearch(
                                     query.providerId,
                                     normalizedSearch,
-                                    SEARCH_OVERSAMPLE_LIMIT,
+                                    categoryLimit,
                                     categoryId
                                 )
                             },
@@ -1058,7 +1108,12 @@ class SeriesRepositoryImpl @Inject constructor(
         val categoryId = query.categoryId
         return fastFlow ?: flow {
             categoryId?.let { ensureXtreamCategoryLoaded(query.providerId, it, fetchLimit) }
-            val source = if (categoryId == null) {
+            val source = if (hideProtected || (categoryId == null && hiddenCategories.isNotEmpty())) {
+                observeLibraryPage(
+                    query.providerId, categoryId, hideProtected = hideProtected,
+                    hiddenCategoryIds = hiddenCategories, limit = fetchLimit
+                )
+            } else if (categoryId == null) {
                 seriesDao.getByProviderPage(query.providerId, fetchLimit, 0)
             } else {
                 seriesDao.getByCategoryPage(query.providerId, categoryId, fetchLimit, 0)
@@ -1092,7 +1147,7 @@ class SeriesRepositoryImpl @Inject constructor(
         }
 
         if ((normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk())) {
-            val searchResults = seriesBrowseSource(query).first().filterNot { it.categoryId in hiddenCategories }
+            val searchResults = seriesBrowseSource(query, hiddenCategories).first().filterNot { it.categoryId in hiddenCategories }
             val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
                 .first()
                 .asSequence()
@@ -1358,7 +1413,7 @@ class SeriesRepositoryImpl @Inject constructor(
         settings: VodPresentationSettings,
         hiddenCategories: Set<Long>
     ): CursorWindowResult<Series> {
-        val series = seriesBrowseSource(query).first().filterNot { it.categoryId in hiddenCategories }
+        val series = seriesBrowseSource(query, hiddenCategories).first().filterNot { it.categoryId in hiddenCategories }
         val history = playbackHistoryDao.getByProvider(query.providerId).first()
         val inProgressIds = history
             .asSequence()

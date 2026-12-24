@@ -2,6 +2,8 @@ package com.streamvault.data.local.dao
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.streamvault.domain.model.FeaturedPoolOrder
+import com.streamvault.domain.model.FeaturedPoolRequest
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 
@@ -33,6 +35,14 @@ object MovieLibraryQuery {
     fun page(selection: VodLibrarySelection, limit: Int, offset: Int): SupportSQLiteQuery = SimpleSQLiteQuery(
         "SELECT $COLUMNS FROM movies WHERE ${where(selection)} ORDER BY ${order(selection)} LIMIT ? OFFSET ?",
         arrayOf<Any>(selection.providerId, limit, offset)
+    )
+
+    /** MovieDao.getFeaturedPool, for more excluded categories than can be bound. */
+    fun featuredPool(providerId: Long, request: FeaturedPoolRequest): SupportSQLiteQuery = featuredPoolQuery(
+        "movies", COLUMNS, providerId, request,
+        newest = "added_at DESC",
+        latestRelease = "(CASE WHEN release_date GLOB '[0-9][0-9][0-9][0-9]*' THEN release_date " +
+            "ELSE COALESCE(year, '') END) DESC"
     )
 
     fun count(selection: VodLibrarySelection): SupportSQLiteQuery = SimpleSQLiteQuery(
@@ -106,6 +116,13 @@ object SeriesLibraryQuery {
         arrayOf<Any>(selection.providerId, limit, offset)
     )
 
+    /** SeriesDao.getFeaturedPool, for more excluded categories than can be bound. */
+    fun featuredPool(providerId: Long, request: FeaturedPoolRequest): SupportSQLiteQuery = featuredPoolQuery(
+        "series", COLUMNS, providerId, request,
+        newest = "last_modified DESC",
+        latestRelease = "release_date DESC"
+    )
+
     fun count(selection: VodLibrarySelection): SupportSQLiteQuery = SimpleSQLiteQuery(
         "SELECT COUNT(*) FROM series WHERE ${where(selection)}",
         arrayOf<Any>(selection.providerId)
@@ -166,6 +183,32 @@ object SeriesLibraryQuery {
     private const val BY_TITLE = "sort_name ASC, id ASC"
     private const val BY_UPDATED = "last_modified DESC, name ASC, id ASC"
     private const val BY_RATING = "rating DESC, name ASC, id ASC"
+}
+
+private fun featuredPoolQuery(
+    table: String,
+    columns: String,
+    providerId: Long,
+    request: FeaturedPoolRequest,
+    newest: String,
+    latestRelease: String
+): SupportSQLiteQuery {
+    val order = when (request.order) {
+        FeaturedPoolOrder.NEWEST -> newest
+        FeaturedPoolOrder.LATEST_RELEASE -> latestRelease
+        FeaturedPoolOrder.SAMPLE -> "(id * ${request.sampleMultiplier}) % 1000003"
+    }
+    val where = commonWhere(
+        table,
+        VodLibrarySelection(
+            providerId, null, LibraryFilterType.ALL, LibrarySortBy.LIBRARY,
+            request.excludeAdult, request.excludedCategoryIds
+        )
+    )
+    return SimpleSQLiteQuery(
+        "SELECT $columns FROM $table WHERE $where ORDER BY $order, id DESC LIMIT ?",
+        arrayOf<Any>(providerId, request.limit)
+    )
 }
 
 private fun commonWhere(table: String, selection: VodLibrarySelection): String = buildString {
