@@ -4,14 +4,17 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.stremio.StremioPlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.StremioPlaybackHistoryRepository
 import com.streamvault.domain.usecase.MarkAsWatched
 import com.streamvault.feature.playback.api.PlaybackSurfaceRefreshPort
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -43,6 +46,32 @@ class PlayerHistoryCoordinatorTest {
 
         assertThat(result).isEqualTo(expected)
         verify(repository).markAsWatched(eq(history))
+    }
+
+    @Test
+    fun `a stremio title is saved only outside incognito mode`() = runTest {
+        val repository = mock<PlaybackHistoryRepository>()
+        val stremio = mock<StremioPlaybackHistoryRepository>()
+        val history = StremioPlaybackHistory(
+            contentKey = "key", mediaType = "movie", exactVideoId = "tt1", title = "Title",
+            resumePositionMs = 60_000L, totalDurationMs = 600_000L, catalogOriginKey = "origin"
+        )
+        whenever(stremio.save(history)).thenReturn(Result.success(Unit))
+        val coordinator = PlayerHistoryCoordinator(
+            repository = repository,
+            stremioRepository = stremio,
+            playbackSurfaceRefreshPort = mock<PlaybackSurfaceRefreshPort>(),
+            markAsWatched = MarkAsWatched(repository),
+            watchProgressSync = mock<com.streamvault.domain.sync.progress.WatchProgressSync>()
+        )
+
+        whenever(repository.isIncognitoModeEnabled()).thenReturn(true)
+        assertThat(coordinator.saveStremioPlaybackHistory(history).isSuccess).isTrue()
+        verify(stremio, never()).save(any())
+
+        whenever(repository.isIncognitoModeEnabled()).thenReturn(false)
+        coordinator.saveStremioPlaybackHistory(history)
+        verify(stremio).save(history)
     }
 
     @Test

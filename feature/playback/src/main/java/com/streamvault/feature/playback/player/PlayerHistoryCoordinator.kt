@@ -65,8 +65,12 @@ class PlayerHistoryCoordinator @Inject constructor(
     internal suspend fun getStremioPlaybackHistory(contentKey: String): StremioPlaybackHistory? =
         stremioRepository.get(contentKey)
 
+    /**
+     * Saves nothing in incognito mode, like the provider history does itself. The check is here and
+     * not in the Stremio repository, which also stores what the viewer sets by hand (watched, start over).
+     */
     internal suspend fun saveStremioPlaybackHistory(history: StremioPlaybackHistory): Result<Unit> =
-        stremioRepository.save(history)
+        if (isIncognito()) Result.success(Unit) else stremioRepository.save(history)
 
     internal suspend fun refreshPlaybackSurfaces() {
         playbackSurfaceRefreshPort.refreshWatchNext()
