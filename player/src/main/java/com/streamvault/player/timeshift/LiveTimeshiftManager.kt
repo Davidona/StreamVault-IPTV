@@ -44,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -64,7 +65,13 @@ internal interface LiveTimeshiftManager {
     suspend fun startSession(streamInfo: StreamInfo, channelKey: String, config: TimeshiftConfig)
     suspend fun stopSession()
     suspend fun createSnapshot(): LiveTimeshiftSnapshot?
-    suspend fun releaseRetiredSnapshots()
+
+    /**
+     * Releases replaced snapshots. [playing] is the snapshot the player was just prepared with: it and
+     * any newer one are kept, even if a later [createSnapshot] has replaced it meanwhile. Null when
+     * the player reads no snapshot.
+     */
+    suspend fun releaseRetiredSnapshots(playing: LiveTimeshiftSnapshot? = null)
 
     /** The player left [snapshot] (back to live): release its pins at the next [releaseRetiredSnapshots]. */
     suspend fun retireSnapshot(snapshot: LiveTimeshiftSnapshot)
@@ -272,6 +279,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
+    /** One snapshot at a time, so each new one finds the one before it. Taken before [mutex]. */
+    private val snapshotCreationMutex = Mutex()
     private val _state = MutableStateFlow(LiveTimeshiftState())
     override val state: StateFlow<LiveTimeshiftState> = _state.asStateFlow()
     private val diskManager = TimeshiftDiskManager(context)
@@ -433,16 +442,25 @@ internal class DefaultLiveTimeshiftManager internal constructor(
 
     override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
         return withContext(Dispatchers.IO) {
-            // Hold the outer mutex only long enough to register the old snapshot as retired
-            // and grab a reference to the active session. File I/O runs outside the lock
-            // so startSession/stopSession are not blocked for hundreds of milliseconds.
-            val session = mutex.withLock {
-                val s = activeSession ?: return@withLock null
-                s.activeSnapshot?.let { retiredSnapshots.addLast(it) }
-                s.activeSnapshot = null
-                s
-            } ?: return@withContext null
-            session.writeSnapshot()
+            snapshotCreationMutex.withLock {
+                // File I/O runs outside the outer mutex so startSession/stopSession are not blocked
+                // for hundreds of milliseconds.
+                val session = mutex.withLock { activeSession } ?: return@withLock null
+                val lease = session.writeSnapshot() ?: return@withLock null
+                // The old snapshot is retired only once the new one exists: the player may still read it.
+                withContext(NonCancellable) {
+                    mutex.withLock {
+                        if (activeSession !== session) {
+                            lease.release()
+                            null
+                        } else {
+                            session.activeSnapshot?.let { retiredSnapshots.addLast(it) }
+                            session.activeSnapshot = lease
+                            lease.snapshot
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -459,14 +477,15 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         activeSession?.onPlayerReadingLiveChanged(reading)
     }
 
-    override suspend fun releaseRetiredSnapshots() {
+    override suspend fun releaseRetiredSnapshots(playing: LiveTimeshiftSnapshot?) {
         withContext(Dispatchers.IO) {
             // Grab the list under the mutex, then release it before the potentially slow
             // deleteRecursively() calls so startSession/stopSession are not blocked.
             val leases = mutex.withLock {
-                val copy = retiredSnapshots.toList()
-                retiredSnapshots.clear()
-                copy
+                // Retired in the order they were made: only those older than the playing one are unused.
+                val playingAt = retiredSnapshots.indexOfFirst { it.snapshot.url == playing?.url }
+                val unused = if (playingAt >= 0) playingAt else retiredSnapshots.size
+                List(unused) { retiredSnapshots.removeFirst() }
             }
             leases.forEach { it.release() }
         }
@@ -477,7 +496,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             mutex.withLock {
                 val session = activeSession ?: return@withLock
                 // Only the snapshot the player left: a newer one may already be active.
-                val lease = session.activeSnapshot?.takeIf { it.url == snapshot.url } ?: return@withLock
+                val lease = session.activeSnapshot?.takeIf { it.snapshot.url == snapshot.url } ?: return@withLock
                 session.activeSnapshot = null
                 retiredSnapshots.addLast(lease)
             }
@@ -569,7 +588,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
      * which lets files the rolling window pruned meanwhile be deleted.
      */
     private class SnapshotLease(
-        val url: String,
+        val snapshot: LiveTimeshiftSnapshot,
         val dir: File,
         private val releasePins: () -> Unit
     ) {
@@ -615,7 +634,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @Volatile private var lastFreeSpaceCheckMs = 0L
 
         abstract suspend fun capture()
-        protected abstract suspend fun createSnapshot(): LiveTimeshiftSnapshot?
+        abstract suspend fun createSnapshot(): SnapshotLease?
 
         /**
          * Held while a snapshot is written and while [stop] deletes the session files. Capture never
@@ -630,7 +649,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * [createSnapshot], but a failed write (full or unwritable storage) leaves nothing behind and
          * returns null. Also null once the session is stopping: its files are about to be deleted.
          */
-        suspend fun writeSnapshot(): LiveTimeshiftSnapshot? = snapshotMutex.withLock {
+        suspend fun writeSnapshot(): SnapshotLease? = snapshotMutex.withLock {
             if (stopped) return@withLock null
             try {
                 createSnapshot().takeUnless { stopped }
@@ -1089,12 +1108,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * The snapshot is a concat manifest over the live chunk files (read back by
          * [TimeshiftConcatDataSource] as one continuous TS stream), not a copy of them.
          */
-        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        override suspend fun createSnapshot(): SnapshotLease? {
             awayFromMs = window.capturedTotalMs
-            val lease = leaseWindow(window) { "ts" } ?: run {
-                activeSnapshot = null
-                return null
-            }
+            val lease = leaseWindow(window) { "ts" } ?: return null
             val snapshotDir = newSnapshotDir()
             val manifest = File(snapshotDir, "buffer$TIMESHIFT_CONCAT_SUFFIX")
             val parts = lease.items.mapNotNull { chunk ->
@@ -1102,13 +1118,13 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
             manifest.writeText(buildTimeshiftConcatManifest(parts))
             val url = manifest.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) { window.release(lease) }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = lease.durationMs,
                 backend = backend,
                 capturedEndMs = lease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) { window.release(lease) }
         }
 
         private fun createChunk(): ActiveProgressiveChunk {
@@ -1536,12 +1552,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             return target
         }
 
-        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        override suspend fun createSnapshot(): SnapshotLease? {
             val videoTrack = video
-            val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: run {
-                activeSnapshot = null
-                return null
-            }
+            val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: return null
             val audioTrack = audio
             val audioLease = audioTrack?.let { track -> leaseWindow(track.window) { hlsLocalFileExtension(it.remote.uri, "aac") } }
             val snapshotDir = newSnapshotDir()
@@ -1564,16 +1577,16 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 index.writeText(snapshotMediaPlaylist(videoLease))
             }
             val url = index.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) {
-                videoTrack.window.release(videoLease)
-                if (withAudio && audioLease != null) audioTrack?.window?.release(audioLease)
-            }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = videoLease.durationMs,
                 backend = backend,
                 capturedEndMs = videoLease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) {
+                videoTrack.window.release(videoLease)
+                if (withAudio && audioLease != null) audioTrack?.window?.release(audioLease)
+            }
         }
 
         private fun snapshotMediaPlaylist(lease: TimeshiftWindowLease<HlsSegmentItem>): String =
@@ -1718,11 +1731,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
         }
 
-        protected override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val videoLease = leaseWindow(video.window) { "mp4" } ?: run {
-                activeSnapshot = null
-                return null
-            }
+        override suspend fun createSnapshot(): SnapshotLease? {
+            val videoLease = leaseWindow(video.window) { "mp4" } ?: return null
             val manifest = lastManifest
             val audioInfo = manifest?.audio
             val audioLease = if (audioInfo != null) leaseWindow(audio.window) { "mp4" } else null
@@ -1750,16 +1760,16 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 index.writeText(dashSnapshotPlaylist(videoLease))
             }
             val url = index.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) {
-                video.window.release(videoLease)
-                if (withAudio && audioLease != null) audio.window.release(audioLease)
-            }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = videoLease.durationMs,
                 backend = backend,
                 capturedEndMs = videoLease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) {
+                video.window.release(videoLease)
+                if (withAudio && audioLease != null) audio.window.release(audioLease)
+            }
         }
 
         private fun dashSnapshotPlaylist(lease: TimeshiftWindowLease<DashSegmentItem>): String =

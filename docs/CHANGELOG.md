@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Pressing rewind or pause twice in quick succession no longer leaves unused rewind files on the device until playback stops.
 - When a portal (Stalker) stream drops, the player's own reconnect attempts now ask the portal for a new link instead of reusing the old, often single-use one.
 - Sports now opens faster and uses less memory with very large channel lists.
 - Combined sources that list each playlist's categories separately: two categories with the same name (for example from two playlists you named alike) no longer share one channel sort choice. Each keeps its own, starting from what you had.

@@ -3080,7 +3080,7 @@ class Media3PlayerEngine @Inject constructor(
                 playbackContentKind = PlaybackContentKind.TIMESHIFT_LOCAL
             )
             prepareInternal(snapshotInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = autoPlay)
-            liveTimeshiftManager.releaseRetiredSnapshots()
+            liveTimeshiftManager.releaseRetiredSnapshots(snapshot)
             syncTimeshiftState()
         }
     }

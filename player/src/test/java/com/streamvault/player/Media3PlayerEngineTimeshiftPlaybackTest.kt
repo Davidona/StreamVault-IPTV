@@ -134,7 +134,7 @@ class Media3PlayerEngineTimeshiftPlaybackTest {
             awaitCancellation()
         }
 
-        override suspend fun releaseRetiredSnapshots() = Unit
+        override suspend fun releaseRetiredSnapshots(playing: LiveTimeshiftSnapshot?) = Unit
         override suspend fun retireSnapshot(snapshot: LiveTimeshiftSnapshot) = Unit
         override fun capturedTotalMs(): Long = capturedMs
         override fun updatePlaybackSource(streamInfo: StreamInfo) = Unit
