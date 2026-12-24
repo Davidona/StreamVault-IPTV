@@ -475,6 +475,75 @@ class MoviesViewModelTest {
     }
 
     @Test
+    fun `library queries pause behind the player and catch up on the way back`() = runTest(scheduler) {
+        stubCommon()
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(MutableStateFlow(0))
+        val counts = MutableStateFlow(mapOf(5L to 1))
+        val previews = MutableStateFlow<Map<Long?, List<Movie>>>(mapOf(5L to listOf(Movie(id = 1L, name = "Old"))))
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(counts)
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenReturn(previews)
+        whenever(repository.browseMovies(any()))
+            .thenReturn(flowOf(PagedResult(emptyList<Movie>(), totalCount = 0, offset = 0, limit = 40)))
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodCategoryKey.provider(5L))
+            runCurrent()
+            val shown = viewModel.uiState.value.moviesByCategory
+
+            viewModel.setScreenVisible(false)
+            advanceTimeBy(15_000)
+            runCurrent()
+            assertThat(counts.subscriptionCount.value).isEqualTo(0)
+            assertThat(previews.subscriptionCount.value).isEqualTo(0)
+            assertThat(viewModel.uiState.value.moviesByCategory).isEqualTo(shown)
+            assertThat(viewModel.uiState.value.selectedCategory).isEqualTo(VodCategoryKey.provider(5L))
+
+            counts.value = mapOf(5L to 2)
+            viewModel.setScreenVisible(true)
+            runCurrent()
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(previews.subscriptionCount.value).isEqualTo(1)
+            assertThat(viewModel.uiState.value.categoryCounts.values).contains(2)
+            assertThat(viewModel.uiState.value.selectedCategory).isEqualTo(VodCategoryKey.provider(5L))
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `hiding a category while the screen is away reads the library again`() = runTest(scheduler) {
+        stubCommon()
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(MutableStateFlow(0))
+        val hidden = MutableStateFlow(emptySet<Long>())
+        val counts = MutableStateFlow(mapOf(5L to 1))
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(hidden)
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(counts)
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            viewModel.setScreenVisible(false)
+            advanceTimeBy(15_000)
+            runCurrent()
+            assertThat(counts.subscriptionCount.value).isEqualTo(0)
+
+            hidden.value = setOf(5L)
+            advanceTimeBy(1_000)
+            runCurrent()
+
+            assertThat(counts.subscriptionCount.value).isEqualTo(1)
+            assertThat(viewModel.uiState.value.providerCategories).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `categories and counts are subscribed once even though three pipelines consume them`() = runTest(scheduler) {
         stubCommon()
         var categorySubscriptions = 0

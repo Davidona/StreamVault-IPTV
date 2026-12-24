@@ -85,6 +85,8 @@ import com.streamvault.feature.catalog.presentation.vod.traktListTmdbIds
 import com.streamvault.feature.catalog.presentation.dashboard.orderedDiscoveryItems
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryForKey
 import com.streamvault.feature.catalog.presentation.vod.vodCategoryLabel
+import com.streamvault.feature.catalog.presentation.vod.vodLibraryActive
+import com.streamvault.feature.catalog.presentation.vod.whileActive
 import com.streamvault.feature.catalog.presentation.vod.orderedTraktDiscoveryItems
 import com.streamvault.feature.catalog.presentation.dashboard.orderedWatchlistItems
 import com.streamvault.domain.playback.isPlaybackComplete
@@ -108,6 +110,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -117,6 +120,7 @@ import kotlinx.coroutines.flow.map
 import com.streamvault.domain.model.VodSectionSource
 import com.streamvault.domain.usecase.ObserveVodSectionSource
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -242,6 +246,39 @@ class MoviesViewModel @Inject constructor(
         )
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
+    private val screenVisible = MutableStateFlow(true)
+
+    // The player's position saves write to the movies table, which re-runs every library query on it. None of
+    // them need to run while this screen is hidden behind the player.
+    private val libraryActive = vodLibraryActive(
+        screenVisible,
+        combine(
+            sectionProvider.flatMapLatest { provider ->
+                if (provider == null) {
+                    flowOf(null)
+                } else {
+                    combine(
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.MOVIE),
+                        movieRepository.getCategories(provider.id)
+                    ) { hidden, categories ->
+                        Triple(
+                            provider.id to membersOf(provider.id),
+                            hidden,
+                            categories.filter { it.isAdult || it.isUserProtected }.map { it.id }.toSet()
+                        )
+                    }
+                }
+            },
+            preferencesRepository.parentalControlLevel,
+            ::Pair
+        )
+    ).stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    /** Called by the screen as it starts and stops. */
+    fun setScreenVisible(visible: Boolean) {
+        screenVisible.value = visible
+    }
+
     private val _selectedCategoryLoadLimit = MutableStateFlow(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
@@ -272,7 +309,13 @@ class MoviesViewModel @Inject constructor(
             com.streamvault.feature.catalog.presentation.vod.observeVodFeatured(
                 series = false, preferences = preferencesRepository, sources = sectionSource,
                 movies = movieRepository, shows = null, playback = playbackHistoryRepository, watchlist = traktWatchlist, account = traktAccount,
-            ).collectLatest { featured -> _uiState.update { it.copy(featured = featured) } }
+            )
+                .withIndex()
+                // Reading again starts with an empty card; keep the shown one until the new pick is ready.
+                .filterNot { (index, featured) -> index == 0 && featured == null && _uiState.value.featured != null }
+                .map { it.value }
+                .whileActive(libraryActive)
+                .collectLatest { featured -> _uiState.update { it.copy(featured = featured) } }
         }
     }
 
@@ -565,6 +608,7 @@ class MoviesViewModel @Inject constructor(
                         }
                     }
                 }
+                .whileActive(libraryActive)
                 .collect { result ->
                     val snapshot = result.snapshot
                     val isReordering = _uiState.value.isReorderMode
@@ -650,6 +694,7 @@ class MoviesViewModel @Inject constructor(
                 .flatMapLatest { provider ->
                     catalogSnapshots.filter { it.providerId == provider.id }
                 }
+                .whileActive(libraryActive)
                 .collectLatest { snapshot ->
                     val counts = snapshot.categoryCounts
                     val libraryCount = snapshot.libraryCount
@@ -764,6 +809,7 @@ class MoviesViewModel @Inject constructor(
                         emit(loadSelectedCategoryItems(request))
                     }
                 }
+                .whileActive(libraryActive)
                 .collect { snapshot ->
                     _uiState.update {
                         it.copy(
@@ -842,6 +888,7 @@ class MoviesViewModel @Inject constructor(
                             }
                         }
                 }
+                .whileActive(libraryActive)
                 .collectLatest { dependencies ->
                     val globalFavoriteIds = dependencies.allFavorites
                         .asSequence()

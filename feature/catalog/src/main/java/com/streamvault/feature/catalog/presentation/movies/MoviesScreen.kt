@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.text.BasicTextField
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -144,6 +145,11 @@ fun MoviesScreen(
 ) {
     // A combined source: tiles name the provider each title comes from.
     val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
+    // Stopped or left for another screen, such as the player: the library queries pause until it is back.
+    LifecycleStartEffect(viewModel) {
+        viewModel.setScreenVisible(true)
+        onStopOrDispose { viewModel.setScreenVisible(false) }
+    }
     CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
         MoviesScreenBody(
             onMovieClick = { movie -> viewModel.onTitleOpened(); onMovieClick(movie) },
