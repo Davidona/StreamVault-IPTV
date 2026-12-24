@@ -545,6 +545,7 @@ All notable product changes are recorded in this document.
 - More counts, such as items being removed with a provider, guide matches and installed add-ons, now read correctly in every language.
 - Many wrongly translated words are corrected, for example "Seasons" of a series as seasons of the year and "live" as "alive".
 - A hidden channel that groups several qualities stays hidden when your provider adds another quality. With "Raw variants" the new row shows, as before.
+- Recordings and downloads of a locked or adult channel, film or series stay locked after you delete the provider they came from.
 
 ## [1.3.0]
 

@@ -635,6 +635,34 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `deleteProvider remembers the locked recordings before anything is deleted`() = runTest {
+        val run = RecordingRunEntity(
+            id = "run-1", scheduleId = 1L, providerId = 7L, channelId = 100L, channelName = "Films",
+            streamUrl = "http://example.test/100", scheduledStartMs = 1L, scheduledEndMs = 2L,
+            status = com.streamvault.domain.model.RecordingStatus.COMPLETED, bytesWritten = 10L
+        )
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(listOf("run-1", "run-2"))
+        whenever(recordingRunDao.getById("run-1")).thenReturn(run)
+        whenever(recordingRunDao.getById("run-2")).thenReturn(run.copy(id = "run-2", channelId = 101L))
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        val channel = ChannelEntity(id = 100L, streamId = 100L, name = "Films", streamUrl = run.streamUrl,
+            categoryId = 5L, providerId = 7L)
+        whenever(channelDao.getById(100L)).thenReturn(channel)
+        whenever(channelDao.getById(101L)).thenReturn(channel.copy(id = 101L, categoryId = 6L))
+        whenever(categoryDao.getByProviderAndTypeSync(eq(7L), any())).thenReturn(emptyList())
+        whenever(categoryDao.getByProviderAndTypeSync(7L, "LIVE")).thenReturn(
+            listOf(CategoryEntity(categoryId = 5L, name = "Night", type = com.streamvault.domain.model.ContentType.LIVE,
+                providerId = 7L, isUserProtected = true))
+        )
+
+        repository.deleteProvider(7L)
+
+        val order = org.mockito.kotlin.inOrder(preferencesRepository, recordingManager)
+        order.verify(preferencesRepository).addProtectedRecordingIds(setOf("run-1"))
+        order.verify(recordingManager).releaseProviderRecordings(7L)
+    }
+
+    @Test
     fun `deleteProvider cancels recording and reminder alarms before deleting provider rows`() = runTest {
         whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(listOf("run-1", "run-2"))
         whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(listOf(11L, 12L))

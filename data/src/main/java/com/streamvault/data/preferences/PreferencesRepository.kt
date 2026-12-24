@@ -488,6 +488,8 @@ class PreferencesRepository @Inject constructor(
         val LEGACY_PARENTAL_PIN = stringPreferencesKey("parental_pin")
         val PARENTAL_PIN_HASH = stringPreferencesKey("parental_pin_hash")
         val PARENTAL_PIN_SALT = stringPreferencesKey("parental_pin_salt")
+        val PROTECTED_RECORDING_IDS = stringSetPreferencesKey("protected_recording_ids")
+        val PROTECTED_DOWNLOAD_IDS = stringSetPreferencesKey("protected_download_ids")
         val DEFAULT_CATEGORY_ID = longPreferencesKey("default_category_id")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val APP_LANDING_DESTINATION = stringPreferencesKey("app_landing_destination")
@@ -3297,6 +3299,34 @@ class PreferencesRepository @Inject constructor(
             } else {
                 preferences[key] = categoryIds.sorted().joinToString(",")
             }
+        }
+    }
+
+    override val protectedRecordingIds: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PROTECTED_RECORDING_IDS].orEmpty()
+    }.distinctUntilChanged()
+
+    override val protectedDownloadIds: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PROTECTED_DOWNLOAD_IDS].orEmpty()
+    }.distinctUntilChanged()
+
+    suspend fun addProtectedRecordingIds(ids: Set<String>) = addToSet(PreferencesKeys.PROTECTED_RECORDING_IDS, ids)
+
+    suspend fun removeProtectedRecordingId(id: String) = removeFromSet(PreferencesKeys.PROTECTED_RECORDING_IDS, id)
+
+    suspend fun addProtectedDownloadIds(ids: Set<String>) = addToSet(PreferencesKeys.PROTECTED_DOWNLOAD_IDS, ids)
+
+    suspend fun removeProtectedDownloadId(id: String) = removeFromSet(PreferencesKeys.PROTECTED_DOWNLOAD_IDS, id)
+
+    private suspend fun addToSet(key: Preferences.Key<Set<String>>, values: Set<String>) {
+        if (values.isEmpty()) return
+        context.dataStore.edit { preferences -> preferences[key] = preferences[key].orEmpty() + values }
+    }
+
+    private suspend fun removeFromSet(key: Preferences.Key<Set<String>>, value: String) {
+        context.dataStore.edit { preferences ->
+            val current = preferences[key] ?: return@edit
+            if (value in current) preferences[key] = current - value
         }
     }
 

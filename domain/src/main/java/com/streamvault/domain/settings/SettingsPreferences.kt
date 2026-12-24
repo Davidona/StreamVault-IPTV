@@ -193,6 +193,9 @@ interface SettingsPreferences {
     val parentalControlLevel: Flow<Int>
 
     val hasParentalPin: Flow<Boolean>
+    /** Recordings and downloads that stay locked after their provider, and so their catalog item, is gone. */
+    val protectedRecordingIds: Flow<Set<String>>
+    val protectedDownloadIds: Flow<Set<String>>
 
     suspend fun setLastActiveProviderId(id: Long)
 

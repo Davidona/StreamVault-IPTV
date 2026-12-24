@@ -352,6 +352,7 @@ class DownloadManagerImpl @Inject constructor(
                 throw IOException("Download file could not be deleted")
             }
             downloadDao.deleteById(id)
+            preferencesRepository.removeProtectedDownloadId(id)
             validators.put(id, null)
             entity?.let { deleteLeftoverOutputs(it) }
             startNextQueued()

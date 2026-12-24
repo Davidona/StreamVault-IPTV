@@ -128,6 +128,16 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a removed recording forgets its remembered lock`(): Unit = runBlocking {
+        whenever(recordingRunDao.getById("run-1"))
+            .thenReturn(scheduledRun(id = "run-1", status = RecordingStatus.COMPLETED))
+
+        createManager().removeRecordingFromList("run-1")
+
+        verify(preferencesRepository).removeProtectedRecordingId("run-1")
+    }
+
+    @Test
     fun `releasing a provider removes pending runs and keeps what a running capture recorded`(): Unit = runBlocking {
         val manager = createManager()
         val pending = scheduledRun(id = "pending")

@@ -71,6 +71,8 @@ class DownloadsViewModelTest {
     private val preferences = mock<SettingsPreferences> {
         on { parentalControlLevel } doAnswer { flowOf(level) }
         on { hasParentalPin } doReturn flowOf(true)
+        on { protectedRecordingIds } doReturn flowOf(emptySet())
+        on { protectedDownloadIds } doReturn flowOf(emptySet())
     }
     private val pinVerifier = mock<ParentalPinVerifier> {
         onBlocking { verifyParentalPin("1234") } doReturn true

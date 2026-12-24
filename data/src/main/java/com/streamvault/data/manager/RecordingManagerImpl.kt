@@ -790,7 +790,7 @@ class RecordingManagerImpl @Inject constructor(
             val failure = RecordingFileNotDeletedException()
             return@withContext userError(failure.message, failure, R.string.recording_failure_storage)
         }
-        recordingRunDao.delete(recordingId)
+        deleteRun(recordingId)
         Result.success(Unit)
     }
 
@@ -799,8 +799,13 @@ class RecordingManagerImpl @Inject constructor(
         if (run.status == RecordingStatus.SCHEDULED || run.status == RecordingStatus.RECORDING) {
             return@withContext userError("Only finished recordings can be removed.", fallback = R.string.recording_failure_unknown)
         }
-        recordingRunDao.delete(recordingId)
+        deleteRun(recordingId)
         Result.success(Unit)
+    }
+
+    private suspend fun deleteRun(recordingId: String) {
+        recordingRunDao.delete(recordingId)
+        preferencesRepository.removeProtectedRecordingId(recordingId)
     }
 
     /** False when [run] recorded something and its file could not be deleted. */
@@ -829,7 +834,7 @@ class RecordingManagerImpl @Inject constructor(
                 .forEach { run ->
                     releasedRunIds.add(run.id)
                     alarmScheduler.cancel(run.id)
-                    recordingRunDao.delete(run.id)
+                    deleteRun(run.id)
                 }
         }
     }
@@ -854,7 +859,7 @@ class RecordingManagerImpl @Inject constructor(
                 stopped.outputCredentialsEncrypted,
                 credentialCrypto
             )
-            recordingRunDao.delete(run.id)
+            deleteRun(run.id)
         }
     }
 
@@ -1604,7 +1609,7 @@ class RecordingManagerImpl @Inject constructor(
                 if (share != null && isShareUnreachable(error)) unreachableShares += share
             }
         }
-        pruned.forEach { recordingRunDao.delete(it.id) }
+        pruned.forEach { deleteRun(it.id) }
         if (pruned.isNotEmpty()) {
             Log.i(TAG, "Pruned ${pruned.size} recording(s) older than $retentionDays days")
         }

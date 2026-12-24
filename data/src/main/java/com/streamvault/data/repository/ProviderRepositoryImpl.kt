@@ -152,6 +152,7 @@ class ProviderRepositoryImpl @Inject constructor(
     private val searchHistoryDao: SearchHistoryDao,
     private val combinedProfileDao: CombinedM3uProfileDao? = null,
     private val combinedMemberDao: CombinedM3uProfileMemberDao? = null,
+    private val downloadDao: DownloadDao? = null,
     private val sectionTransitions: ProviderSectionTransitions? = null,
     // Lazy: the recording manager sits on top of the provider data.
     private val recordingManager: dagger.Lazy<RecordingManager>,
@@ -445,6 +446,54 @@ class ProviderRepositoryImpl @Inject constructor(
         // caller (leaving Settings) would leave a half-deleted provider. Run it to completion.
         withContext(NonCancellable) { deleteProviderToCompletion(id, onProgress) }
 
+    /**
+     * Recordings and downloads outlive their provider, but their parental lock is read from the
+     * catalog. Remembers which of them are locked: adult or locked by the user, themselves or their
+     * category, whether or not the category is unlocked for the moment.
+     */
+    private suspend fun rememberLocksOfKeptFiles(providerId: Long, recordingRunIds: List<String>) {
+        val runs = recordingRunIds.mapNotNull { recordingRunDao.getById(it) }
+            // These are deleted with the provider.
+            .filterNot {
+                (it.status == RecordingStatus.FAILED || it.status == RecordingStatus.CANCELLED) && it.bytesWritten <= 0L
+            }
+        val downloads = downloadDao?.getAll()?.first().orEmpty()
+            .filter { it.providerId == providerId && it.sourceType == DownloadSourceType.PROVIDER.name }
+        if (runs.isEmpty() && downloads.isEmpty()) return
+
+        val lockedCategories = listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES, ContentType.VOD)
+            .associateWith { type ->
+                categoryDao.getByProviderAndTypeSync(providerId, type.name)
+                    .filter { it.isAdult || it.isUserProtected }
+                    .mapTo(mutableSetOf()) { it.categoryId }
+            }
+        fun inLockedCategory(type: ContentType, categoryId: Long?): Boolean = categoryId != null &&
+            (categoryId in lockedCategories.getValue(type) || categoryId in lockedCategories.getValue(ContentType.VOD))
+
+        val recordingIds = runs.filter { run ->
+            val channel = channelDao.getById(run.channelId)?.takeIf { it.providerId == providerId }
+            channel != null && (channel.isAdult || channel.isUserProtected ||
+                inLockedCategory(ContentType.LIVE, channel.categoryId))
+        }.mapTo(mutableSetOf()) { it.id }
+        val downloadIds = downloads.filter { download ->
+            when (download.contentType) {
+                DownloadContentType.MOVIE -> {
+                    val movie = movieDao.getById(download.contentId)?.takeIf { it.providerId == providerId }
+                    movie != null && (movie.isAdult || movie.isUserProtected ||
+                        inLockedCategory(ContentType.MOVIE, movie.categoryId))
+                }
+                DownloadContentType.SERIES_EPISODE -> {
+                    val series = download.seriesId?.let { seriesDao.getById(it) }
+                        ?.takeIf { it.providerId == providerId }
+                    series != null && (series.isAdult || series.isUserProtected ||
+                        inLockedCategory(ContentType.SERIES, series.categoryId))
+                }
+            }
+        }.mapTo(mutableSetOf()) { it.id }
+        preferencesRepository.addProtectedRecordingIds(recordingIds)
+        preferencesRepository.addProtectedDownloadIds(downloadIds)
+    }
+
     private suspend fun deleteProviderToCompletion(
         id: Long,
         onProgress: ((ProviderDeleteProgress) -> Unit)?
@@ -480,6 +529,8 @@ class ProviderRepositoryImpl @Inject constructor(
         }
 
         reportProgress("Preparing to remove provider...", ProviderDeleteStep.PREPARING)
+        // Before anything is deleted, or a crash in between would lose the lock.
+        rememberLocksOfKeptFiles(id, estimatedRecordingRunIds)
         // Before the catalogue goes: a running capture still uses the connection.
         recordingManager.get().releaseProviderRecordings(id)
         // Large child tables go first, in bounded chunks with one short transaction each, so the

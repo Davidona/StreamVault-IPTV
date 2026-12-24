@@ -21,7 +21,8 @@ import kotlinx.coroutines.flow.first
 
 /**
  * The parental rules for downloads and recordings. The lock is read from the catalog item the file
- * was made from, or its category. When that item is gone, only the name is left to judge.
+ * was made from, or its category. When that item is gone, what is left is the lock remembered when
+ * its provider was deleted, and the name.
  */
 class LocalMediaParentalAccess @Inject constructor(
     private val preferences: SettingsPreferences,
@@ -71,7 +72,15 @@ class LocalMediaParentalAccess @Inject constructor(
                 (it.isAdult || it.isUserProtected)
         })
 
-    private suspend fun originOf(item: DownloadItem): Origin {
+    private suspend fun originOf(item: DownloadItem): Origin =
+        catalogOriginOf(item).lockedIf(item.id in preferences.protectedDownloadIds.first())
+
+    private suspend fun originOf(item: RecordingItem): Origin =
+        catalogOriginOf(item).lockedIf(item.id in preferences.protectedRecordingIds.first())
+
+    private fun Origin.lockedIf(remembered: Boolean) = if (remembered) copy(flagged = true) else this
+
+    private suspend fun catalogOriginOf(item: DownloadItem): Origin {
         // Only provider downloads hold catalog ids.
         if (item.sourceType == DownloadSourceType.PROVIDER) {
             when (item.contentType) {
@@ -91,7 +100,7 @@ class LocalMediaParentalAccess @Inject constructor(
         return byName(item.providerId, item.contentName, item.seriesName)
     }
 
-    private suspend fun originOf(item: RecordingItem): Origin =
+    private suspend fun catalogOriginOf(item: RecordingItem): Origin =
         channelRepository.getChannel(item.channelId)
             ?.takeIf { it.providerId == item.providerId }
             ?.let { Origin(it.providerId, it.categoryId, ContentType.LIVE, it.isAdult || it.isUserProtected) }
