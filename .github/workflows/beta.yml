@@ -189,10 +189,20 @@ jobs:
             dist/${{ steps.app_version.outputs.apk_name }}
             dist/StreamVault-beta.apk
 
+  apk-smoke:
+    needs: build-beta
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact-name: beta-apk
+      apk-file: StreamVault-beta.apk
+
   publish-beta:
-    needs: [test, build-beta]
+    needs: [test, build-beta, apk-smoke]
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4

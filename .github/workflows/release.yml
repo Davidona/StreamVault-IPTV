@@ -9,6 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       TRAKT_REDIRECT_URI: ${{ vars.TRAKT_REDIRECT_URI }}
@@ -189,8 +190,9 @@ jobs:
 
   publish-release:
     if: github.event_name == 'workflow_dispatch'
-    needs: [build, platform-smoke]
+    needs: [build, platform-smoke, apk-smoke]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -259,3 +261,12 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/platform-smoke.yml
+
+  apk-smoke:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact-name: release-apk
+      apk-file: StreamVault.apk
