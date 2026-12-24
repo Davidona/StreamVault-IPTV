@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Nyomja meg ismét az OK gombot a csatorna megnyitásához</string>
     <string name="live_preview_placeholder_subtitle">Pro módban az első kattintás előnézetet nyit, a második teljes lejátszást indít.</string>
     <string name="live_preview_placeholder_title">Válasszon egy csatornát az előnézethez</string>
+    <string name="live_preview_recording_uses_connection">A felvétel a kapcsolatkorlátodat használja</string>
     <string name="live_preview_title">Csatorna előnézete</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Mégse</string>

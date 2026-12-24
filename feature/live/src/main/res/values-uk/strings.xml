@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Натисніть OK ще раз, щоб відкрити цей канал</string>
     <string name="live_preview_placeholder_subtitle">У режимі Pro перше натискання показує попередній перегляд потоку, а друге відкриває повне відтворення.</string>
     <string name="live_preview_placeholder_title">Виберіть канал для перегляду</string>
+    <string name="live_preview_recording_uses_connection">Запис використовує ваш ліміт підключень</string>
     <string name="live_preview_title">Попередній перегляд каналу</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Скасувати</string>

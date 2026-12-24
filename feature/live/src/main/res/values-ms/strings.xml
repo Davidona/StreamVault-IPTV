@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">Tekan OK sekali lagi untuk membuka saluran ini</string>
     <string name="live_preview_placeholder_subtitle">Dalam mod Pro, klik pertama mempratonton strim dan klik kedua membuka main balik penuh.</string>
     <string name="live_preview_placeholder_title">Pilih saluran untuk pratonton</string>
+    <string name="live_preview_recording_uses_connection">Rakaman menggunakan had sambungan anda</string>
     <string name="live_preview_title">Pratonton Saluran</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Batal</string>

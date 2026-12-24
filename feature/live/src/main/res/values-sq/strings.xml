@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">Shtyp përsëri OK për të hapur këtë kanal</string>
     <string name="live_preview_placeholder_subtitle">Në modalitetin Pro, klikimi i parë shfaq pamjen paraprake të transmetimit dhe klikimi i dytë hap riprodhimin e plotë.</string>
     <string name="live_preview_placeholder_title">Zgjidh një kanal për pamje paraprake</string>
+    <string name="live_preview_recording_uses_connection">Regjistrimi po përdor kufirin tuaj të lidhjeve</string>
     <string name="live_preview_title">Pamja paraprake e kanalit</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Anulo</string>

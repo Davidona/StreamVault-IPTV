@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Tryck OK igen för att öppna den här kanalen</string>
     <string name="live_preview_placeholder_subtitle">I Pro-läge visar första klicket förhandsvisningen av strömmen och andra klicket öppnar full uppspelning.</string>
     <string name="live_preview_placeholder_title">Välj en kanal att förhandsvisa</string>
+    <string name="live_preview_recording_uses_connection">Inspelningen använder din anslutningsgräns</string>
     <string name="live_preview_title">Kanalförhandsvisning</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Avbryt</string>

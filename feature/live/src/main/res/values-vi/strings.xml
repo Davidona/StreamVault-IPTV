@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Nhấn OK lần nữa để mở kênh này</string>
     <string name="live_preview_placeholder_subtitle">Ở chế độ Pro, nhấn lần đầu để xem trước luồng và nhấn lần hai để mở phát toàn màn hình.</string>
     <string name="live_preview_placeholder_title">Chọn một kênh để xem trước</string>
+    <string name="live_preview_recording_uses_connection">Bản ghi đang dùng giới hạn kết nối của bạn</string>
     <string name="live_preview_title">Xem trước kênh</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Hủy</string>

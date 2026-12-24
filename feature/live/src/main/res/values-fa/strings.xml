@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">برای باز کردن این کانال دوباره OK را فشار دهید</string>
     <string name="live_preview_placeholder_subtitle">در حالت Pro، کلیک اول پخش را پیش‌نمایش می‌دهد و کلیک دوم پخش کامل را باز می‌کند.</string>
     <string name="live_preview_placeholder_title">برای پیش‌نمایش یک کانال انتخاب کنید</string>
+    <string name="live_preview_recording_uses_connection">ضبط از سقف اتصال شما استفاده می‌کند</string>
     <string name="live_preview_title">پیش‌نمایش کانال</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">لغو</string>

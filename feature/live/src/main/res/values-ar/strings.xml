@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">اضغط «موافق» مرة أخرى لفتح هذه القناة</string>
     <string name="live_preview_placeholder_subtitle">في الوضع الاحترافي، النقرة الأولى تعرض معاينة البث، والنقرة الثانية تفتح التشغيل بكامل الشاشة.</string>
     <string name="live_preview_placeholder_title">اختر قناة لمعاينتها</string>
+    <string name="live_preview_recording_uses_connection">التسجيل يستخدم الحد الأقصى لاتصالاتك</string>
     <string name="live_preview_title">معاينة القناة</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">إلغاء</string>

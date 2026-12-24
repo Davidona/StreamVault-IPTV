@@ -169,6 +169,24 @@ class ChannelStreamCheckerTest {
     }
 
     @Test
+    fun `a preview stops for a check, a split screen tile does not`() = runTest {
+        connectionLimit = 1
+        var stopped = 0
+        sessions.holdSide("preview", LivePlaybackIdentity(PROVIDER, 50L), onYield = { { stopped++ } })
+        script(1, visible)
+
+        checker().start(this, listOf(channel(1)))
+        advanceUntilIdle()
+        assertThat(stopped).isEqualTo(1)
+        assertThat(probed).containsExactly(1L)
+
+        sessions.holdSide("tile", LivePlaybackIdentity(PROVIDER, 50L))
+        checker().start(this, listOf(channel(2)))
+        advanceUntilIdle()
+        assertThat(probed).containsExactly(1L)
+    }
+
+    @Test
     fun `stopping closes the open stream, keeps finished results and clears the rest`() = runTest {
         script(1L, visible)
         val checker = checker()

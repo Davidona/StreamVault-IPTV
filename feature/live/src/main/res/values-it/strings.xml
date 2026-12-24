@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Premere nuovamente OK per aprire questo canale</string>
     <string name="live_preview_placeholder_subtitle">In modalità Pro, il primo clic visualizza l\'anteprima dello streaming e il secondo clic apre la riproduzione completa.</string>
     <string name="live_preview_placeholder_title">Seleziona un canale per l\'anteprima</string>
+    <string name="live_preview_recording_uses_connection">La registrazione usa il tuo limite di connessioni</string>
     <string name="live_preview_title">Anteprima del canale</string>
     <string name="time_range_format">%1$s - %2$s</string>
     <string name="add_group_cancel">Annulla</string>

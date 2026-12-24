@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">กด OK อีกครั้งเพื่อเปิดช่องนี้</string>
     <string name="live_preview_placeholder_subtitle">ในโหมด Pro การคลิกครั้งแรกจะแสดงตัวอย่างสตรีม และครั้งที่สองจะเปิดการเล่นเต็มรูปแบบ</string>
     <string name="live_preview_placeholder_title">เลือกช่องเพื่อดูตัวอย่าง</string>
+    <string name="live_preview_recording_uses_connection">การบันทึกใช้ขีดจำกัดการเชื่อมต่อของคุณ</string>
     <string name="live_preview_title">ตัวอย่างช่อง</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">ยกเลิก</string>

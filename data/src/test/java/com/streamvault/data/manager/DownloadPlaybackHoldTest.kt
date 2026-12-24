@@ -122,6 +122,22 @@ class DownloadPlaybackHoldTest {
     }
 
     @Test
+    fun `a preview on the only connection holds the queue until it closes`() = runBlocking {
+        pauseSetting.value = true
+        val screen = Any()
+        manager.setPreviewStreaming(screen, true)
+        settle()
+
+        queueDownload()
+        settle()
+        assertThat(server.requestCount).isEqualTo(0)
+
+        manager.setPreviewStreaming(screen, false)
+
+        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+    }
+
+    @Test
     fun `hold policy needs both playback and the setting`() {
         assertThat(shouldHoldDownloadsForPlayback(playerPlaying = true, pauseDuringPlaybackEnabled = true)).isTrue()
         assertThat(shouldHoldDownloadsForPlayback(playerPlaying = true, pauseDuringPlaybackEnabled = false)).isFalse()

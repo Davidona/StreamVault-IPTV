@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">Pindutin muli ang OK para buksan ang channel na ito</string>
     <string name="live_preview_placeholder_subtitle">Sa Pro mode, ang unang click ay nagpi-preview ng stream at ang pangalawa ay nagbubukas ng full playback.</string>
     <string name="live_preview_placeholder_title">Pumili ng channel na i-preview</string>
+    <string name="live_preview_recording_uses_connection">Ginagamit ng recording ang limitasyon mo sa koneksyon</string>
     <string name="live_preview_title">Preview ng Channel</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Kanselahin</string>

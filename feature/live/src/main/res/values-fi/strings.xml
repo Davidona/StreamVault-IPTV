@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Avaa tämä kanava painamalla OK-painiketta uudelleen</string>
     <string name="live_preview_placeholder_subtitle">Pro-tilassa ensimmäinen napsautus esikatselee streamia ja toinen napsautus avaa koko toiston.</string>
     <string name="live_preview_placeholder_title">Valitse esikatseltava kanava</string>
+    <string name="live_preview_recording_uses_connection">Tallennus käyttää yhteysrajaasi</string>
     <string name="live_preview_title">Kanavan esikatselu</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Peruuta</string>

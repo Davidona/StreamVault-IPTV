@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Trykk OK igjen for å åpne denne kanalen</string>
     <string name="live_preview_placeholder_subtitle">I Pro-modus viser første klikk en forhåndsvisning av strømmen, og andre klikk åpner full avspilling.</string>
     <string name="live_preview_placeholder_title">Velg en kanal du vil forhåndsvise</string>
+    <string name="live_preview_recording_uses_connection">Opptaket bruker tilkoblingsgrensen din</string>
     <string name="live_preview_title">Forhåndsvisning av kanal</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Avbryt</string>

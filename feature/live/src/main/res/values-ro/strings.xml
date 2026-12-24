@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Apăsați din nou OK pentru a deschide acest canal</string>
     <string name="live_preview_placeholder_subtitle">În modul Pro, primul clic previzualizează fluxul, iar al doilea deschide redarea completă.</string>
     <string name="live_preview_placeholder_title">Selectați un canal pentru previzualizare</string>
+    <string name="live_preview_recording_uses_connection">Înregistrarea folosește limita ta de conexiuni</string>
     <string name="live_preview_title">Previzualizare canal</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Anulează</string>

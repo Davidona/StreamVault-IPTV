@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">इस चैनल को खोलने के लिए फिर OK दबाएँ</string>
     <string name="live_preview_placeholder_subtitle">प्रो मोड में, पहला क्लिक स्ट्रीम का पूर्वावलोकन करता है और दूसरा क्लिक पूर्ण प्लेबैक खोलता है।</string>
     <string name="live_preview_placeholder_title">पूर्वावलोकन के लिए चैनल चुनें</string>
+    <string name="live_preview_recording_uses_connection">रिकॉर्डिंग आपकी कनेक्शन सीमा इस्तेमाल कर रही है</string>
     <string name="live_preview_title">चैनल पूर्वावलोकन</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">रद्द करें</string>

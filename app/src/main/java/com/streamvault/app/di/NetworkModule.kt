@@ -30,6 +30,7 @@ import com.streamvault.player.playback.applyPlaybackTransportPolicy
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.player.di.MainPlayerEngine
+import com.streamvault.player.di.PreviewPlayerEngine
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import dagger.Module
@@ -189,7 +190,7 @@ object NetworkModule {
     )
 
     /**
-     * Factory binding for preview and multiview playback.
+     * Factory binding for multiview playback.
      * Each Provider.get() call returns a fresh engine instance.
      */
     @Provides
@@ -199,14 +200,47 @@ object NetworkModule {
         okHttpClient: OkHttpClient,
         playbackCompatibilityRepository: com.streamvault.domain.repository.PlaybackCompatibilityRepository,
         audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
-        playbackSupportSnapshotStore: PlaybackSupportSnapshotStore
+        playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
+        livePlaybackSessionRegistry: LivePlaybackSessionRegistry
     ): PlayerEngine = Media3PlayerEngine(
         context,
         okHttpClient,
         playbackCompatibilityRepository,
         audioCompatibilityMemoryStore,
-        playbackSupportSnapshotStore
+        playbackSupportSnapshotStore,
+        // A tile's bytes are its own: a recording never reads them.
+        LivePlaybackByteTap(),
+        livePlaybackSessionRegistry
     ).apply {
+        isSidePlayer = true
+        enableMediaSession = false
+        bypassAudioFocus = true
+    }
+
+    /**
+     * Factory binding for the live preview. Its engine becomes the player when the channel is opened
+     * full screen, so it publishes to the shared tap that recordings read from.
+     */
+    @Provides
+    @PreviewPlayerEngine
+    fun providePreviewPlayerEngine(
+        @ApplicationContext context: Context,
+        okHttpClient: OkHttpClient,
+        playbackCompatibilityRepository: com.streamvault.domain.repository.PlaybackCompatibilityRepository,
+        audioCompatibilityMemoryStore: AudioCompatibilityMemoryStore,
+        playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
+        livePlaybackByteTap: LivePlaybackByteTap,
+        livePlaybackSessionRegistry: LivePlaybackSessionRegistry
+    ): PlayerEngine = Media3PlayerEngine(
+        context,
+        okHttpClient,
+        playbackCompatibilityRepository,
+        audioCompatibilityMemoryStore,
+        playbackSupportSnapshotStore,
+        livePlaybackByteTap,
+        livePlaybackSessionRegistry
+    ).apply {
+        isSidePlayer = true
         enableMediaSession = false
         bypassAudioFocus = true
     }

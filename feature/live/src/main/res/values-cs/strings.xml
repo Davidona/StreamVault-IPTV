@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Stiskněte znovu OK pro otevření tohoto kanálu</string>
     <string name="live_preview_placeholder_subtitle">V režimu Pro první kliknutí zobrazí náhled streamu a druhé kliknutí otevře přehrávání na celou obrazovku.</string>
     <string name="live_preview_placeholder_title">Vyberte kanál k náhledu</string>
+    <string name="live_preview_recording_uses_connection">Nahrávání využívá váš limit připojení</string>
     <string name="live_preview_title">Náhled kanálu</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Zrušit</string>

@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">もう一度OKを押すとこのチャンネルを開きます</string>
     <string name="live_preview_placeholder_subtitle">Proモードでは、1回目のクリックでストリームをプレビューし、2回目のクリックで全画面再生を開きます。</string>
     <string name="live_preview_placeholder_title">プレビューするチャンネルを選択</string>
+    <string name="live_preview_recording_uses_connection">録画が接続数の上限を使用しています</string>
     <string name="live_preview_title">チャンネルプレビュー</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">キャンセル</string>

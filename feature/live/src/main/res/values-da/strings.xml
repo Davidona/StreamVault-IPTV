@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Tryk på OK igen for at åbne denne kanal</string>
     <string name="live_preview_placeholder_subtitle">I Pro-tilstand viser første klik forhåndsvisning af streamen, og andet klik åbner fuld afspilning.</string>
     <string name="live_preview_placeholder_title">Vælg en kanal for at forhåndsvise</string>
+    <string name="live_preview_recording_uses_connection">Optagelsen bruger din forbindelsesgrænse</string>
     <string name="live_preview_title">Kanalforhåndsvisning</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Annuller</string>

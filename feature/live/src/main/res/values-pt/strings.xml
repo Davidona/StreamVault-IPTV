@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Pressione OK novamente para abrir este canal</string>
     <string name="live_preview_placeholder_subtitle">No modo Pro, o primeiro clique visualiza o stream e o segundo clique abre a reprodução completa.</string>
     <string name="live_preview_placeholder_title">Selecione um canal para visualizar</string>
+    <string name="live_preview_recording_uses_connection">A gravação usa seu limite de conexões</string>
     <string name="live_preview_title">Visualização do canal</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Cancelar</string>

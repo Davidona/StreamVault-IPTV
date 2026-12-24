@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">확인을 다시 누르면 이 채널을 엽니다</string>
     <string name="live_preview_placeholder_subtitle">Pro 모드에서는 첫 클릭으로 스트림을 미리 보고, 두 번째 클릭으로 전체 재생을 엽니다.</string>
     <string name="live_preview_placeholder_title">미리볼 채널을 선택하세요</string>
+    <string name="live_preview_recording_uses_connection">녹화가 연결 한도를 사용 중입니다</string>
     <string name="live_preview_title">채널 미리보기</string>
     <string name="time_range_format">%1$s ~ %2$s</string>
     <string name="add_group_cancel">취소</string>

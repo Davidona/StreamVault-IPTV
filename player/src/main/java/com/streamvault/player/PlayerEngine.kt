@@ -209,6 +209,18 @@ interface PlayerEngine {
     fun clearRenderBinding()
     fun releaseRenderView(renderView: View)
     fun resetLiveHandoffGrace() {}
+
+    /**
+     * Whether this player is what the viewer watches full screen, as opposed to a preview or a tile.
+     * Changing it moves the player's provider connection over, so it stays counted exactly once.
+     */
+    fun setForegroundPlayback(foreground: Boolean) {}
+
+    /**
+     * Makes this player a preview that may be stopped for a recording: [onYield] is called, possibly
+     * off the main thread, when its connection is needed. Null takes that back.
+     */
+    fun setConnectionYield(onYield: (() -> Unit)?) {}
 }
 
 private val NoResumePending: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)

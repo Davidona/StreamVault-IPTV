@@ -91,6 +91,12 @@ interface DownloadManager {
     fun setMultiViewStreaming(active: Boolean) = Unit
 
     /**
+     * The live preview of [screen] uses (or no longer uses) the account's only connection. Downloads
+     * are held for it like for the player, when "pause while playing" is on.
+     */
+    fun setPreviewStreaming(screen: Any, active: Boolean) = Unit
+
+    /**
      * Delete a download by [id], removing its persisted state.
      */
     suspend fun deleteDownload(id: String): Result<Unit>

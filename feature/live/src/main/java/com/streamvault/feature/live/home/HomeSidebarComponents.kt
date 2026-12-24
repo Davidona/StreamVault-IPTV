@@ -166,12 +166,15 @@ fun LivePreviewPane(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(horizontal = 20.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.live_preview_placeholder_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
+                        // A message means a channel is selected already.
+                        if (errorMessage == null) {
+                            Text(
+                                text = stringResource(R.string.live_preview_placeholder_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color.White,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         Text(
                             text = errorMessage ?: stringResource(R.string.live_preview_placeholder_subtitle),
                             style = MaterialTheme.typography.bodySmall,

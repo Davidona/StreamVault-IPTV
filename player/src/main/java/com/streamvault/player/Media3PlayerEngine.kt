@@ -194,8 +194,9 @@ class Media3PlayerEngine @Inject constructor(
     private val playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
     private val livePlaybackByteTap: LivePlaybackByteTap,
     /**
-     * Only the foreground (main) engine passes one: preview and multiview engines never register,
-     * so a recording can only share the stream the user is actually watching.
+     * Where this engine's live connection is counted. Preview and multiview engines also set
+     * [isSidePlayer]: they only count, so a recording shares the stream the user is actually
+     * watching.
      */
     private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry? = null
 ) : PlayerEngine {
@@ -242,6 +243,19 @@ class Media3PlayerEngine @Inject constructor(
     )
 
     var constrainResolutionForMultiView: Boolean = false
+    /** True for a preview or split-screen tile; see [setForegroundPlayback]. */
+    var isSidePlayer: Boolean = false
+    @Volatile private var connectionYield: (() -> Unit)? = null
+
+    override fun setForegroundPlayback(foreground: Boolean) {
+        if (isDisposed || isSidePlayer != foreground) return
+        isSidePlayer = !foreground
+        lastStreamInfo?.let { publishLivePlaybackSession(it, alreadyOpen = true) }
+    }
+
+    override fun setConnectionYield(onYield: (() -> Unit)?) {
+        connectionYield = onYield
+    }
     var bypassAudioFocus: Boolean = false
         set(value) {
             field = value
@@ -1776,16 +1790,28 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     /**
-     * Publishes the foreground live request (exact url/headers/transport and stream kind) so a recording
+     * Counts this engine's live connection. For the foreground engine it also
+     * publishes the live request (exact url/headers/transport and stream kind) so a recording
      * of the same channel reads the player's bytes instead of opening another provider connection, and
      * so a recording that already has its own connection to this channel hands it over before we open ours.
      * Called before the media source is built. Non-live playback clears it.
      */
-    private fun publishLivePlaybackSession(streamInfo: StreamInfo) {
+    private fun publishLivePlaybackSession(streamInfo: StreamInfo, alreadyOpen: Boolean = false) {
         val registry = livePlaybackSessionRegistry ?: return
         val identity = streamInfo.livePlaybackIdentity
         if (identity == null || streamInfo.playbackContentKind != PlaybackContentKind.LIVE) {
             registry.clear(this)
+            return
+        }
+        if (isSidePlayer) {
+            registry.holdSide(
+                owner = this,
+                identity = identity,
+                isOpen = {
+                    _playbackState.value != PlaybackState.ERROR && _playbackState.value != PlaybackState.ENDED
+                },
+                onYield = { connectionYield }
+            )
             return
         }
         registry.register(
@@ -1805,7 +1831,8 @@ class Media3PlayerEngine @Inject constructor(
                     else -> LivePlaybackStreamKind.OTHER
                 },
                 expirationTime = streamInfo.expirationTime
-            )
+            ),
+            alreadyOpen = alreadyOpen
         )
     }
 

@@ -113,6 +113,8 @@ class DownloadManagerImpl @Inject constructor(
     @Volatile private var castStreaming = false
     /** Multiview tiles are streaming (see [setMultiViewStreaming]). */
     @Volatile private var multiViewStreaming = false
+    /** Screens whose live preview uses the account's only connection (see [setPreviewStreaming]). */
+    private val previewScreens = ConcurrentHashMap.newKeySet<Any>()
     /** "Pause downloads while playing" setting (default off). */
     @Volatile private var pauseDuringPlaybackEnabled = false
     private val playbackGateLock = Any()
@@ -324,9 +326,16 @@ class DownloadManagerImpl @Inject constructor(
         applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
     }
 
+    override fun setPreviewStreaming(screen: Any, active: Boolean) {
+        val changed = if (active) previewScreens.add(screen) else previewScreens.remove(screen)
+        if (!changed) return
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
     private fun updatePlaybackHold(): Boolean = synchronized(playbackGateLock) {
         shouldHoldDownloadsForPlayback(
-            playerPlaying || castStreaming || multiViewStreaming,
+            playerPlaying || castStreaming || multiViewStreaming || previewScreens.isNotEmpty(),
             pauseDuringPlaybackEnabled
         )
             .also { playbackActive = it }

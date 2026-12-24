@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Tekan OK lagi untuk membuka saluran ini</string>
     <string name="live_preview_placeholder_subtitle">Dalam mode Pro, klik pertama untuk melihat pratinjau streaming dan klik kedua untuk membuka pemutaran penuh.</string>
     <string name="live_preview_placeholder_title">Pilih saluran untuk dipratinjau</string>
+    <string name="live_preview_recording_uses_connection">Rekaman memakai batas koneksi Anda</string>
     <string name="live_preview_title">Pratinjau Saluran</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Batalkan</string>

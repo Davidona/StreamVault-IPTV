@@ -505,7 +505,8 @@ fun LiveEpgScreen(
                 loading = stringResource(R.string.epg_loading),
                 preview = LiveGuidePreviewLabels(
                     title = stringResource(R.string.epg_title),
-                    placeholderTitle = stringResource(R.string.live_preview_placeholder_title),
+                    placeholderTitle = uiState.previewErrorMessage
+                        ?: stringResource(R.string.live_preview_placeholder_title),
                     noSchedule = stringResource(R.string.epg_no_schedule)
                 ),
                 toolbar = LiveGuideToolbarLabels(

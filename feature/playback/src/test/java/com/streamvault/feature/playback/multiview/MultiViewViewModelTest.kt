@@ -251,6 +251,18 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun planMultiViewSlotAdmission_fourTilesOnATwoConnectionAccountFollowTheSetting() {
+        val tiles = (1L..4L).map { channel(it).copy(providerId = 7) }
+
+        val respecting = planMultiViewSlotAdmission(tiles, 4, providerConnectionLimits = mapOf(7L to 2))
+        // With the setting off no limit is handed to the plan.
+        val ignoring = planMultiViewSlotAdmission(tiles, 4, providerConnectionLimits = emptyMap())
+
+        assertThat(respecting.count { it == MultiViewSlotAdmission.Active }).isEqualTo(2)
+        assertThat(ignoring.count { it == MultiViewSlotAdmission.Active }).isEqualTo(4)
+    }
+
+    @Test
     fun planMultiViewSlotAdmission_leavesRoomForRunningRecordings() {
         val tiles = listOf(channel(1).copy(providerId = 7), channel(2).copy(providerId = 7), null, null)
 

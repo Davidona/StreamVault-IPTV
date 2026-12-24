@@ -93,7 +93,7 @@ import javax.inject.Inject
 import android.app.Application
 import com.streamvault.feature.live.R
 import com.streamvault.player.applyLivePlaybackQualityLimits
-import com.streamvault.player.di.AuxiliaryPlayerEngine
+import com.streamvault.player.di.PreviewPlayerEngine
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewOrigin
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
@@ -310,13 +310,14 @@ class EpgViewModel @Inject constructor(
     private val getCustomCategories: GetCustomCategories,
     private val scheduleRecording: ScheduleRecording,
     private val recordingManager: RecordingManager,
-    @param:AuxiliaryPlayerEngine private val playerEngineProvider: InjectProvider<PlayerEngine>,
+    @param:PreviewPlayerEngine private val playerEngineProvider: InjectProvider<PlayerEngine>,
     private val pluginManager: LivePreviewStreamPreparer,
     private val livePreviewHandoffManager: LivePreviewHandoffPort,
     application: Application,
     private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
     private val clock: GuideClock = GuideClock(),
     private val savedState: SavedStateHandle = SavedStateHandle(),
+    private val previewGate: com.streamvault.domain.manager.LivePreviewConnectionGate? = null,
 ) : ViewModel() {
 
     private val appContext = application
@@ -522,6 +523,7 @@ class EpgViewModel @Inject constructor(
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
         previewLoadJob?.cancel()
+        yieldToRecordings(engine)
         _uiState.update {
             it.copy(
                 previewChannelId = channel.id,
@@ -566,6 +568,7 @@ class EpgViewModel @Inject constructor(
             }
         }
         previewLoadJob = viewModelScope.launch {
+            if (!mayPreview(channel.providerId, engine, version, channel.id)) return@launch
             when (val result = channelRepository.getStreamInfo(channel)) {
                 is Result.Success -> {
                     if (!isActivePreviewSession(version, channel.id)) return@launch
@@ -593,6 +596,8 @@ class EpgViewModel @Inject constructor(
                     engine.setSurfaceMode(preferencesRepository.playerSurfaceMode.first())
                     engine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                     engine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
+                    // A recording may have started meanwhile.
+                    if (!mayPreview(channel.providerId, engine, version, channel.id)) return@launch
                     engine.prepare(preparedStreamInfo)
                     engine.setVolume(1f)
                     engine.play()
@@ -602,6 +607,9 @@ class EpgViewModel @Inject constructor(
                         engine = engine,
                         origin = LivePreviewOrigin.GUIDE
                     )
+                    previewGate?.opened(this@EpgViewModel, channel.providerId) {
+                        isActivePreviewSession(version, channel.id)
+                    }
                 }
                 is Result.Error -> {
                     if (!isActivePreviewSession(version, channel.id)) return@launch
@@ -617,6 +625,9 @@ class EpgViewModel @Inject constructor(
         if (_uiState.value.previewChannelId != channel.id) return false
         if (!livePreviewHandoffManager.beginFullscreenHandoff(channel.id, engine)) return false
         previewStreams.handOff()
+        // Opening full screen: a recording must not stop this player any more.
+        engine.setConnectionYield(null)
+        previewGate?.closed(this)
 
         previewSessionVersion++
         previewPlaybackJob?.cancel()
@@ -652,6 +663,8 @@ class EpgViewModel @Inject constructor(
         previewPlayerEngine = engine
         engine.setMediaSessionEnabled(false)
         engine.setAudioFocusBypassed(true)
+        yieldToRecordings(engine)
+        engine.setForegroundPlayback(false)
         engine.play()
         livePreviewHandoffManager.registerPreviewSession(
             channelId = session.channelId,
@@ -679,6 +692,62 @@ class EpgViewModel @Inject constructor(
                 }
             }
         }
+        previewLoadJob = viewModelScope.launch {
+            if (!mayPreview(session.providerId, engine, version, session.channelId, session.channelId)) return@launch
+            previewGate?.opened(this@EpgViewModel, session.providerId) {
+                isActivePreviewSession(version, session.channelId)
+            }
+        }
+    }
+
+    /** A recording that needs the connection stops the preview; the channel stays selected. */
+    private fun yieldToRecordings(engine: PlayerEngine) {
+        engine.setConnectionYield {
+            viewModelScope.launch {
+                if (previewPlayerEngine === engine) blockPreview(byRecording = true)
+            }
+        }
+    }
+
+    /** False, with the preview showing no video, when the account has no connection left for it. */
+    private suspend fun mayPreview(
+        providerId: Long,
+        engine: PlayerEngine,
+        version: Long,
+        channelId: Long,
+        sharedChannelId: Long? = null
+    ): Boolean {
+        val allowed = previewGate?.mayOpen(providerId, engine, sharedChannelId) != false
+        if (!isActivePreviewSession(version, channelId)) return false
+        if (!allowed) blockPreview(byRecording = previewGate?.isRecording(providerId) == true)
+        return allowed
+    }
+
+    /**
+     * Stops the preview's stream and leaves its channel selected without video, so that opening it
+     * full screen still takes one more press. The preview says so when a recording is the reason.
+     */
+    private fun blockPreview(byRecording: Boolean) {
+        val engine = previewPlayerEngine ?: return
+        previewSessionVersion++
+        previewPlaybackJob?.cancel()
+        previewErrorJob?.cancel()
+        previewLoadJob?.cancel()
+        livePreviewHandoffManager.clear(engine)
+        previewStreams.release()
+        engine.stop()
+        previewGate?.closed(this)
+        _uiState.update {
+            it.copy(
+                previewPlayerEngine = null,
+                isPreviewLoading = false,
+                previewErrorMessage = if (byRecording) {
+                    appContext.getString(R.string.live_preview_recording_uses_connection)
+                } else {
+                    null
+                }
+            )
+        }
     }
 
     fun clearPreview() {
@@ -691,6 +760,7 @@ class EpgViewModel @Inject constructor(
         previewErrorJob = null
         livePreviewHandoffManager.clear(engine)
         previewStreams.release()
+        previewGate?.closed(this)
         engine.stop()
         engine.release()
         previewPlayerEngine = null

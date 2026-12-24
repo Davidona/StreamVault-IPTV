@@ -593,6 +593,39 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a recording stops the preview that holds the only connection`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-preview")
+        scheduledConflictSetup(run)
+        val registry = LivePlaybackSessionRegistry()
+        var stopped = 0
+        registry.holdSide("preview", LivePlaybackIdentity(7L, 55L), onYield = { { stopped++ } })
+
+        val result = withTimeout(2_000L) {
+            createManager(registry, snapshotDaoWithLimit(1)).promoteScheduledRecording(run.id)
+        }
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(stopped).isEqualTo(1)
+        assertThat(registry.playerConnections(7L)).isEqualTo(0)
+    }
+
+    @Test
+    fun `a recording leaves the preview alone when the account has room for both`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-room")
+        scheduledConflictSetup(run)
+        val registry = LivePlaybackSessionRegistry()
+        var stopped = 0
+        registry.holdSide("preview", LivePlaybackIdentity(7L, 55L), onYield = { { stopped++ } })
+
+        withTimeout(2_000L) {
+            createManager(registry, snapshotDaoWithLimit(2)).promoteScheduledRecording(run.id)
+        }
+
+        assertThat(stopped).isEqualTo(0)
+        assertThat(registry.playerConnections(7L)).isEqualTo(1)
+    }
+
+    @Test
     fun `active recording connections and limit are exposed for the UI`() = runBlocking {
         whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
         whenever(recordingRunDao.getRecordingRuns()).thenReturn(

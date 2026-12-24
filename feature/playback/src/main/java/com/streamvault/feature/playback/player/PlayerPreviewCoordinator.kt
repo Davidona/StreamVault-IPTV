@@ -125,6 +125,9 @@ class PlayerPreviewCoordinator @Inject constructor(
             adoptedEngine.clearRenderBinding()
             engineCoordinator.mainEngine.setMediaSessionEnabled(false)
             engineCoordinator.switchTo(adoptedEngine)
+            // The preview's connection is now the player's: counted once, and recordings can share it.
+            adoptedEngine.setConnectionYield(null)
+            adoptedEngine.setForegroundPlayback(true)
             adoptedEngine.setAudioFocusBypassed(false)
             adoptedEngine.setMediaSessionEnabled(mediaSessionEnabled)
             adoptedEngine.setResolutionConstrainedForMultiView(false)

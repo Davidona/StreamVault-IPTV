@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">Притиснете OK повторно за да го отворите каналот</string>
     <string name="live_preview_placeholder_subtitle">Во Pro режим, првиот клик го прегледува стримот, а вториот отвора целосна репродукција.</string>
     <string name="live_preview_placeholder_title">Изберете канал за преглед</string>
+    <string name="live_preview_recording_uses_connection">Снимањето го користи вашето ограничување на врски</string>
     <string name="live_preview_title">Преглед на канал</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Откажи</string>

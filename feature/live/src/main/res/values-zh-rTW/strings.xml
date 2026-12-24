@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">再次按下 OK 鍵以開啟此頻道</string>
     <string name="live_preview_placeholder_subtitle">在專業模式下，第一次點選會預覽串流，第二次點選則開啟完整播放。</string>
     <string name="live_preview_placeholder_title">選擇一個頻道以進行預覽</string>
+    <string name="live_preview_recording_uses_connection">錄製正在佔用您的連線上限</string>
     <string name="live_preview_title">頻道預覽</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">取消</string>

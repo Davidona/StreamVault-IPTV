@@ -166,7 +166,10 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(usage: com.streamvault.domain.repository.LiveWatchUsageRepository? = null): HomeViewModel =
+    private fun createViewModel(
+        usage: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
+        previewGate: com.streamvault.domain.manager.LivePreviewConnectionGate? = null
+    ): HomeViewModel =
         HomeViewModel(
             application = application,
             providerRepository = providerRepository,
@@ -188,7 +191,8 @@ class HomeViewModelTest {
             livePreviewHandoffManager = livePreviewHandoffManager,
             pluginManager = pluginManager,
             playerEngineProvider = playerEngineProvider,
-            liveWatchUsageRepository = usage
+            liveWatchUsageRepository = usage,
+            previewGate = previewGate
         ).also {
             it.computeDispatcher = testDispatcher
             it.epgRolloverEnabled = useVirtualClock
@@ -381,6 +385,31 @@ class HomeViewModelTest {
 
         assertThat(previewViewModel.isPreviewing(channel.id)).isTrue()
         assertThat(previewViewModel.isPreviewing(channel.id + 1L)).isFalse()
+    }
+
+    @Test
+    fun `a preview over the connection limit stays without video and opens on the next press`() = runTest {
+        configurePreviewDependencies()
+        val recordingManager: com.streamvault.domain.manager.RecordingManager = mock()
+        whenever(recordingManager.getProviderConnectionLimit(7L)).thenReturn(1)
+        whenever(recordingManager.getActiveRecordingConnections(7L)).thenReturn(
+            listOf(com.streamvault.domain.manager.ActiveRecordingConnection("rec", 7L, 9L, "Nine"))
+        )
+        val viewModel = createViewModel(
+            previewGate = com.streamvault.domain.manager.LivePreviewConnectionGate(
+                com.streamvault.domain.util.LivePlaybackSessionRegistry(), recordingManager, mock()
+            )
+        )
+        advanceUntilIdle()
+        val channel = Channel(id = 42L, name = "Preview Channel", providerId = 7L)
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        assertThat(viewModel.previewUiState.value.previewPlayerEngine).isNull()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("test-message")
+        assertThat(viewModel.isPreviewing(channel.id)).isTrue()
     }
 
     @Test

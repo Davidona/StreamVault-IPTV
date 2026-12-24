@@ -42,6 +42,7 @@
     <string name="live_preview_open_hint">Appuyez à nouveau sur OK pour ouvrir cette chaîne</string>
     <string name="live_preview_placeholder_subtitle">En mode Pro, le premier clic prévisualise le flux et le second ouvre la lecture complète.</string>
     <string name="live_preview_placeholder_title">Sélectionnez une chaîne à prévisualiser</string>
+    <string name="live_preview_recording_uses_connection">L\'enregistrement utilise votre limite de connexions</string>
     <string name="live_preview_title">Aperçu de la chaîne</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Annuler</string>

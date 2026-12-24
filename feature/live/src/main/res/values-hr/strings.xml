@@ -30,6 +30,7 @@
     <string name="live_preview_open_hint">Pritisnite OK ponovno za otvaranje ovog kanala</string>
     <string name="live_preview_placeholder_subtitle">U Pro načinu rada prvi klik prikazuje pretpregled toka, a drugi otvara punu reprodukciju.</string>
     <string name="live_preview_placeholder_title">Odaberite kanal za pretpregled</string>
+    <string name="live_preview_recording_uses_connection">Snimanje koristi vaše ograničenje veza</string>
     <string name="live_preview_title">Pretpregled kanala</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Odustani</string>

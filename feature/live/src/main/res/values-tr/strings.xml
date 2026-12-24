@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Bu kanalı açmak için tekrar Tamam\'a basın</string>
     <string name="live_preview_placeholder_subtitle">Pro modunda, ilk tıklama yayını önizler; ikinci tıklama tam oynatmayı açar.</string>
     <string name="live_preview_placeholder_title">Önizlemek için bir kanal seçin</string>
+    <string name="live_preview_recording_uses_connection">Kayıt bağlantı sınırınızı kullanıyor</string>
     <string name="live_preview_title">Kanal Önizlemesi</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">İptal</string>

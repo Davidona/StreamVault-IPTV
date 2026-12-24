@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Naciśnij ponownie OK, aby otworzyć ten kanał</string>
     <string name="live_preview_placeholder_subtitle">W trybie Pro pierwsze kliknięcie wyświetla podgląd strumienia, a drugie kliknięcie otwiera pełne odtwarzanie.</string>
     <string name="live_preview_placeholder_title">Wybierz kanał do podglądu</string>
+    <string name="live_preview_recording_uses_connection">Nagrywanie zajmuje Twój limit połączeń</string>
     <string name="live_preview_title">Podgląd kanału</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Anuluj</string>

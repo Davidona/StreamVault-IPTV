@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">Drücken Sie OK erneut, um diesen Kanal zu öffnen</string>
     <string name="live_preview_placeholder_subtitle">Im Pro-Modus zeigt der erste Klick eine Vorschau des Streams, der zweite öffnet die Vollwiedergabe.</string>
     <string name="live_preview_placeholder_title">Wählen Sie einen Kanal zur Vorschau aus</string>
+    <string name="live_preview_recording_uses_connection">Aufnahme belegt Ihr Verbindungslimit</string>
     <string name="live_preview_title">Kanalvorschau</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Abbrechen</string>

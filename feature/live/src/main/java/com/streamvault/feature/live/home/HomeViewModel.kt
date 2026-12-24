@@ -5,7 +5,7 @@ import com.streamvault.core.ui.localization.AppliedAppLocale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.player.applyLivePlaybackQualityLimits
-import com.streamvault.player.di.AuxiliaryPlayerEngine
+import com.streamvault.player.di.PreviewPlayerEngine
 import com.streamvault.feature.live.api.LiveMultiViewStatusPort
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewOrigin
@@ -131,9 +131,10 @@ class HomeViewModel @Inject constructor(
     private val multiViewStatusPort: LiveMultiViewStatusPort,
     private val livePreviewHandoffManager: LivePreviewHandoffPort,
     private val pluginManager: LivePreviewStreamPreparer,
-    @param:AuxiliaryPlayerEngine
+    @param:PreviewPlayerEngine
     private val playerEngineProvider: InjectProvider<PlayerEngine>,
-    private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null
+    private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
+    private val previewGate: com.streamvault.domain.manager.LivePreviewConnectionGate? = null
 ) : ViewModel() {
     private companion object {
         const val MIN_CHANNEL_SEARCH_QUERY_LENGTH = 2
@@ -1338,9 +1339,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Also true for a preview held back by the connection limit: the next press plays the channel. */
     fun isPreviewing(channelId: Long): Boolean =
-        _previewUiState.value.previewChannelId == channelId &&
-            _previewUiState.value.previewPlayerEngine != null
+        _previewUiState.value.previewChannelId == channelId
 
     fun previewChannel(channel: Channel) {
         if (_uiState.value.liveTvChannelMode != LiveTvChannelMode.PRO) return
@@ -1351,6 +1352,7 @@ class HomeViewModel @Inject constructor(
         val engine = previewPlayerEngine ?: playerEngineProvider.get().also { previewPlayerEngine = it }
         previewPlaybackJob?.cancel()
         previewErrorJob?.cancel()
+        yieldToRecordings(engine)
         // The previous channel stops now: if this one cannot be resolved, it must not keep playing under its name.
         livePreviewHandoffManager.clear(engine)
         engine.stop()
@@ -1370,6 +1372,7 @@ class HomeViewModel @Inject constructor(
         observePreviewEngine(engine, previewVersion, channel.id) { engineErrorsAreOwn }
 
         viewModelScope.launch {
+            if (!mayPreview(channel.providerId, engine, previewVersion, channel.id)) return@launch
             when (val result = channelRepository.getStreamInfo(channel)) {
                 is Result.Success -> {
                     if (!isActivePreviewSession(previewVersion, channel.id)) return@launch
@@ -1404,6 +1407,8 @@ class HomeViewModel @Inject constructor(
                     )
                     // Another channel may have been picked while the settings were read.
                     if (!isActivePreviewSession(previewVersion, channel.id)) return@launch
+                    // A recording may have started meanwhile.
+                    if (!mayPreview(channel.providerId, engine, previewVersion, channel.id)) return@launch
                     engineErrorsAreOwn = true
                     engine.prepare(preparedStreamInfo)
                     engine.setVolume(1f)
@@ -1414,6 +1419,9 @@ class HomeViewModel @Inject constructor(
                         engine = engine,
                         origin = LivePreviewOrigin.HOME
                     )
+                    previewGate?.opened(this@HomeViewModel, channel.providerId) {
+                        isActivePreviewSession(previewVersion, channel.id)
+                    }
                     scheduleAdaptivePreviewReprime(
                         previewVersion = previewVersion,
                         channel = channel,
@@ -1513,6 +1521,9 @@ class HomeViewModel @Inject constructor(
         if (_previewUiState.value.previewChannelId != channel.id) return false
         if (!livePreviewHandoffManager.beginFullscreenHandoff(channel.id, engine)) return false
         previewStreams.handOff()
+        // Opening full screen: a recording must not stop this player any more.
+        engine.setConnectionYield(null)
+        previewGate?.closed(this)
 
         previewSessionVersion++
         previewPlaybackJob?.cancel()
@@ -1547,6 +1558,8 @@ class HomeViewModel @Inject constructor(
         // Restore auxiliary-engine defaults that the fullscreen handoff flipped.
         engine.setMediaSessionEnabled(false)
         engine.setAudioFocusBypassed(true)
+        yieldToRecordings(engine)
+        engine.setForegroundPlayback(false)
         engine.play()
         // Re-register the forward-handoff slot so a subsequent click can open fullscreen again.
         livePreviewHandoffManager.registerPreviewSession(
@@ -1568,6 +1581,61 @@ class HomeViewModel @Inject constructor(
         offListPreviewChannelId = session.channelId
             .takeIf { id -> _uiState.value.filteredChannels.none { it.id == id } }
         observePreviewEngine(engine, version, session.channelId) { true }
+        viewModelScope.launch {
+            if (!mayPreview(session.providerId, engine, version, session.channelId, session.channelId)) return@launch
+            previewGate?.opened(this@HomeViewModel, session.providerId) {
+                isActivePreviewSession(version, session.channelId)
+            }
+        }
+    }
+
+    /** A recording that needs the connection stops the preview; the channel stays selected. */
+    private fun yieldToRecordings(engine: PlayerEngine) {
+        engine.setConnectionYield {
+            viewModelScope.launch {
+                if (previewPlayerEngine === engine) blockPreview(byRecording = true)
+            }
+        }
+    }
+
+    /** False, with the preview showing no video, when the account has no connection left for it. */
+    private suspend fun mayPreview(
+        providerId: Long,
+        engine: PlayerEngine,
+        version: Long,
+        channelId: Long,
+        sharedChannelId: Long? = null
+    ): Boolean {
+        val allowed = previewGate?.mayOpen(providerId, engine, sharedChannelId) != false
+        if (!isActivePreviewSession(version, channelId)) return false
+        if (!allowed) blockPreview(byRecording = previewGate?.isRecording(providerId) == true)
+        return allowed
+    }
+
+    /**
+     * Stops the preview's stream and leaves its channel selected without video, so that opening it
+     * full screen still takes one more press. The preview says so when a recording is the reason.
+     */
+    private fun blockPreview(byRecording: Boolean) {
+        val engine = previewPlayerEngine ?: return
+        previewSessionVersion++
+        previewPlaybackJob?.cancel()
+        previewErrorJob?.cancel()
+        livePreviewHandoffManager.clear(engine)
+        previewStreams.release()
+        engine.stop()
+        previewGate?.closed(this)
+        _previewUiState.update {
+            it.copy(
+                previewPlayerEngine = null,
+                isPreviewLoading = false,
+                previewErrorMessage = if (byRecording) {
+                    appContext.getString(R.string.live_preview_recording_uses_connection)
+                } else {
+                    null
+                }
+            )
+        }
     }
 
     fun clearPreview() {
@@ -1579,6 +1647,7 @@ class HomeViewModel @Inject constructor(
         previewErrorJob = null
         livePreviewHandoffManager.clear(previewPlayerEngine)
         previewStreams.release()
+        previewGate?.closed(this)
         previewPlayerEngine?.stop()
         previewPlayerEngine?.release()
         previewPlayerEngine = null

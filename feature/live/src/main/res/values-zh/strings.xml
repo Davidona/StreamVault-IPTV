@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">再次按确定键打开此频道</string>
     <string name="live_preview_placeholder_subtitle">在专业模式下，第一次点击预览流，第二次点击打开完整播放。</string>
     <string name="live_preview_placeholder_title">选择一个频道进行预览</string>
+    <string name="live_preview_recording_uses_connection">录制正在占用您的连接上限</string>
     <string name="live_preview_title">频道预览</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">取消</string>

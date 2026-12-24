@@ -18,6 +18,74 @@ class LivePlaybackSessionRegistryTest {
         )
 
     @Test
+    fun everySidePlayerCountsForItsOwnProvider() {
+        val registry = LivePlaybackSessionRegistry()
+        val tiles = List(3) { Any() }
+        registry.holdSide(tiles[0], x)
+        registry.holdSide(tiles[1], x)
+        registry.holdSide(tiles[2], LivePlaybackIdentity(2L, 10L))
+        registry.register(Any(), session(y))
+
+        // Two tiles of one channel are two connections.
+        assertThat(registry.playerConnections(1L)).isEqualTo(3)
+        assertThat(registry.playerConnections(1L, except = tiles[0])).isEqualTo(2)
+        assertThat(registry.playerConnections(2L)).isEqualTo(1)
+        // Side players are never what a recording reads from.
+        assertThat(registry.currentFor(x)).isNull()
+    }
+
+    @Test
+    fun aSidePlayerThatTurnsForegroundAndBackStaysOneConnection() {
+        val registry = LivePlaybackSessionRegistry()
+        val player = Any()
+        registry.holdSide(player, x)
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+
+        registry.register(player, session(x))
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+        assertThat(registry.current.value?.identity).isEqualTo(x)
+
+        registry.holdSide(player, x)
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+        assertThat(registry.current.value).isNull()
+    }
+
+    @Test
+    fun clearingAPlayerOrAFailureFreesItsConnection() {
+        val registry = LivePlaybackSessionRegistry()
+        val tile = Any()
+        val main = Any()
+        var open = true
+        registry.holdSide(tile, x, isOpen = { open })
+        registry.register(main, session(y))
+
+        open = false
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+        open = true
+        registry.clear(tile)
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+        registry.clear(main)
+        assertThat(registry.playerConnections(1L)).isEqualTo(0)
+    }
+
+    @Test
+    fun yieldingStopsOnlyThePreviewsOfThatProvider() {
+        val registry = LivePlaybackSessionRegistry()
+        val stopped = mutableListOf<String>()
+        registry.holdSide("preview", x, onYield = { { stopped += "preview" } })
+        registry.holdSide("other provider", LivePlaybackIdentity(2L, 10L), onYield = { { stopped += "other" } })
+        registry.holdSide("tile", y)
+        assertThat(registry.previewConnections(1L)).isEqualTo(1)
+
+        registry.yieldPreviews(1L)
+        registry.yieldPreviews(1L)
+
+        assertThat(stopped).containsExactly("preview")
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+        assertThat(registry.playerConnections(2L)).isEqualTo(1)
+    }
+
+    @Test
     fun registerPublishesAndClearRemovesForTheOwner() {
         val registry = LivePlaybackSessionRegistry()
         val owner = Any()

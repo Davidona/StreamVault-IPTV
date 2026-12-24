@@ -209,11 +209,18 @@ class ChannelStreamChecker internal constructor(
         if (playbackSessions.current.value?.url != streamInfo.url) source.release(streamInfo)
     }
 
-    /** False when playback and recordings already use every connection the provider reported. */
+    /**
+     * False when playback, split screen and recordings already use every connection the provider
+     * reported. A live preview does not stand in the way of a check the user asked for: it stops.
+     */
     private suspend fun hasFreeConnection(providerId: Long): Boolean {
         val limit = recordingManager.getProviderConnectionLimit(providerId) ?: return true
-        val playing = if (playbackSessions.current.value?.identity?.providerId == providerId) 1 else 0
-        return recordingManager.getActiveRecordingConnections(providerId).size + playing < limit
+        val used = recordingManager.getActiveRecordingConnections(providerId).size +
+            playbackSessions.playerConnections(providerId)
+        val previews = playbackSessions.previewConnections(providerId)
+        if (used - previews >= limit) return false
+        if (used >= limit) playbackSessions.yieldPreviews(providerId)
+        return true
     }
 
     /** The final result, or null when the channel needs another look. */

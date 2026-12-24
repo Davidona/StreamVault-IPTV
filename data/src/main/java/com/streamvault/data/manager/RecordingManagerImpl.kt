@@ -1373,6 +1373,7 @@ class RecordingManagerImpl @Inject constructor(
 
     private suspend fun startCapture(run: RecordingRunEntity): Result<Unit> {
         if (isActiveJob(run.id)) return Result.success(Unit)
+        stopPreviewForRecording(run)
         val target = existingOutputTarget(run)
         val source = ResolvedRecordingSource(
             url = run.resolvedUrl ?: return Result.error("Recording stream URL could not be resolved."),
@@ -2432,6 +2433,19 @@ class RecordingManagerImpl @Inject constructor(
             }
         }
         return null
+    }
+
+    /**
+     * A recording the user asked for wins over the small live preview: when the account has no
+     * connection for both, the preview stops. Every start of a capture comes through here.
+     */
+    private suspend fun stopPreviewForRecording(run: RecordingRunEntity) {
+        if (livePlaybackSessionRegistry.previewConnections(run.providerId) == 0) return
+        val limit = getProviderConnectionLimit(run.providerId) ?: return
+        val recordings = getActiveRecordingConnections(run.providerId).count { it.recordingId != run.id } + 1
+        if (recordings + livePlaybackSessionRegistry.playerConnections(run.providerId) > limit) {
+            livePlaybackSessionRegistry.yieldPreviews(run.providerId)
+        }
     }
 
     override suspend fun getActiveRecordingConnections(providerId: Long): List<ActiveRecordingConnection> =

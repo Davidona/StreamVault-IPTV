@@ -52,6 +52,7 @@
     <string name="live_preview_open_hint">לחץ שוב על OK כדי לפתוח ערוץ זה</string>
     <string name="live_preview_placeholder_subtitle">במצב Pro, לחיצה ראשונה מציגה את הזרם ולחיצה שנייה פותחת הפעלה מלאה.</string>
     <string name="live_preview_placeholder_title">בחר ערוץ לתצוגה מקדימה</string>
+    <string name="live_preview_recording_uses_connection">ההקלטה משתמשת במגבלת החיבורים שלך</string>
     <string name="live_preview_title">תצוגה מקדימה של הערוץ</string>
     <string name="time_range_format">%1$s עד %2$s</string>
     <string name="add_group_cancel">בטל</string>
