@@ -18,7 +18,7 @@ internal fun PlayerDiagnosticsHost(
 
     val playerStats by viewModel.playerStats.collectAsStateWithLifecycle()
     val playerDiagnostics by viewModel.playerDiagnostics.collectAsStateWithLifecycle()
-    val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+    val castConnectionState by viewModel.castControlsState.collectAsStateWithLifecycle()
     DiagnosticsOverlay(
         stats = playerStats,
         diagnostics = playerDiagnostics,

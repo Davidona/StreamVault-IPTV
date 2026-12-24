@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Beralih ke %1$s dan rakam</string>
     <string name="player_conn_cancel">Batal</string>
+    <string name="player_cast_open_title">Di mana hendak dimainkan?</string>
+    <string name="player_cast_open_body_named">%1$s sedang memainkan kandungan lain.</string>
+    <string name="player_cast_open_body">TV sedang memainkan kandungan lain.</string>
+    <string name="player_cast_open_settings_hint">Anda boleh menukarnya dalam Tetapan.</string>
+    <string name="player_cast_open_tv">Main di TV</string>
+    <string name="player_cast_open_phone">Main pada telefon ini</string>
     <string name="player_conn_sched_title">Rakaman %1$s akan bermula</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Akaun anda membenarkan %1$d sambungan dan anda sedang menonton %2$s. Beralih ke %3$s untuk merakamnya, atau terus menonton dan langkau rakaman ini.</item>

@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Desteklenmeyen sesi dönüştür</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby sesi koru</string>
     <string name="settings_cast_audio_conversion_off">Kapalı</string>
+    <string name="settings_cast_open_behavior">Yayın sırasında yeni içerikleri aç</string>
+    <string name="settings_cast_open_behavior_description">TV\'de sizin yayınladığınız bir içerik zaten oynatılırken kullanılır.</string>
+    <string name="settings_cast_open_behavior_ask">Her seferinde sor</string>
+    <string name="settings_cast_open_behavior_tv">TV\'de</string>
+    <string name="settings_cast_open_behavior_phone">Bu telefonda</string>
     <string name="settings_cast_audio_conversion_description">Yayın yaparken telefon, TV\'nin oynatamadığı sesi (MP2, DTS veya Dolby gibi) sesli oynatılabilmesi için dönüştürür. Daha fazla pil harcar. TV\'niz Dolby sesi bir soundbar\'a veya AV alıcıya gönderiyorsa Dolby sesi koru seçeneğini belirleyin.</string>
     <string name="settings_quality_saved_limits_title">Kayıtlı kalite sınırları</string>
     <string name="settings_quality_saved_limits_none">Yok</string>

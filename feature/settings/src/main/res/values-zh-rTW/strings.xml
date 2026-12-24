@@ -1274,6 +1274,11 @@
     <string name="settings_cast_audio_conversion_convert">轉換不支援的音訊</string>
     <string name="settings_cast_audio_conversion_keep_dolby">保留 Dolby 音訊</string>
     <string name="settings_cast_audio_conversion_off">關閉</string>
+    <string name="settings_cast_open_behavior">投放時開啟新內容</string>
+    <string name="settings_cast_open_behavior_description">當電視正在播放您投放的內容時適用。</string>
+    <string name="settings_cast_open_behavior_ask">每次都詢問</string>
+    <string name="settings_cast_open_behavior_tv">在電視上</string>
+    <string name="settings_cast_open_behavior_phone">在這支手機上</string>
     <string name="settings_cast_audio_conversion_description">投放時，手機會轉換電視無法播放的音訊（例如 MP2、DTS 或 Dolby），讓影片能有聲音播放。會消耗較多電量。如果您的電視會將 Dolby 傳送到劇院音響或 AV 接收器，請選擇「保留 Dolby 音訊」。</string>
     <string name="settings_quality_saved_limits_title">已儲存的畫質上限</string>
     <string name="settings_quality_saved_limits_none">無</string>

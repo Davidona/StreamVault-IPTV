@@ -1321,6 +1321,11 @@
     <string name="settings_cast_audio_conversion_convert">המרת אודיו שאינו נתמך</string>
     <string name="settings_cast_audio_conversion_keep_dolby">שמירת אודיו Dolby</string>
     <string name="settings_cast_audio_conversion_off">כבוי</string>
+    <string name="settings_cast_open_behavior">בזמן הפעלת Cast, פתיחת תוכן חדש</string>
+    <string name="settings_cast_open_behavior_description">בשימוש כשהטלוויזיה כבר מנגנת משהו ששידרת אליה.</string>
+    <string name="settings_cast_open_behavior_ask">לשאול בכל פעם</string>
+    <string name="settings_cast_open_behavior_tv">בטלוויזיה</string>
+    <string name="settings_cast_open_behavior_phone">בטלפון הזה</string>
     <string name="settings_cast_audio_conversion_description">בעת העברה, הטלפון ממיר אודיו שהטלוויזיה לא יכולה להפעיל (כמו MP2, DTS או Dolby) כדי שיושמע עם קול. צורך יותר סוללה. בחרו בשמירת אודיו Dolby אם הטלוויזיה שולחת Dolby למקרן קול או לרסיבר AV.</string>
     <string name="settings_quality_saved_limits_title">מגבלות איכות שמורות</string>
     <string name="settings_quality_saved_limits_none">אין</string>

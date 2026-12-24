@@ -1319,6 +1319,11 @@
     <string name="settings_cast_audio_conversion_convert">Prevádzať nepodporovaný zvuk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Ponechať zvuk Dolby</string>
     <string name="settings_cast_audio_conversion_off">Vypnuté</string>
+    <string name="settings_cast_open_behavior">Pri prenose otvárať nové tituly</string>
+    <string name="settings_cast_open_behavior_description">Použije sa, keď televízor už prehráva niečo, čo ste naň preniesli.</string>
+    <string name="settings_cast_open_behavior_ask">Vždy sa opýtať</string>
+    <string name="settings_cast_open_behavior_tv">Na televízore</string>
+    <string name="settings_cast_open_behavior_phone">V tomto telefóne</string>
     <string name="settings_cast_audio_conversion_description">Pri prenose telefón prevádza zvuk, ktorý televízor nevie prehrať (napríklad MP2, DTS alebo Dolby), aby sa prehrával so zvukom. Spotrebúva viac batérie. Zvoľte Ponechať zvuk Dolby, ak televízor posiela Dolby do soundbaru alebo AV receivera.</string>
     <string name="settings_quality_saved_limits_title">Uložené limity kvality</string>
     <string name="settings_quality_saved_limits_none">Žiadne</string>

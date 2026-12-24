@@ -1299,6 +1299,11 @@
     <string name="settings_cast_audio_conversion_convert">Convertir audio no compatible</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Mantener audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Desactivada</string>
+    <string name="settings_cast_open_behavior">Al enviar a la TV, abrir los títulos nuevos</string>
+    <string name="settings_cast_open_behavior_description">Se usa cuando la TV ya está reproduciendo algo que has enviado.</string>
+    <string name="settings_cast_open_behavior_ask">Preguntar siempre</string>
+    <string name="settings_cast_open_behavior_tv">En la TV</string>
+    <string name="settings_cast_open_behavior_phone">En este teléfono</string>
     <string name="settings_cast_audio_conversion_description">Al transmitir, el teléfono convierte el audio que el televisor no puede reproducir (como MP2, DTS o Dolby) para que se oiga con sonido. Consume más batería. Elige Mantener audio Dolby si tu televisor envía Dolby a una barra de sonido o a un receptor AV.</string>
     <string name="settings_quality_saved_limits_title">Límites de calidad guardados</string>
     <string name="settings_quality_saved_limits_none">Ninguno</string>

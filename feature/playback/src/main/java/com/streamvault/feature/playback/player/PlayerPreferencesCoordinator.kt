@@ -38,6 +38,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal val playerAudioDecoderMode get() = preferencesRepository.playerAudioDecoderMode
     internal val playerAudioOutputPreference get() = preferencesRepository.playerAudioOutputPreference
     internal val castAudioConversionPreference get() = preferencesRepository.castAudioConversionPreference
+    internal val castOpenBehavior get() = preferencesRepository.castOpenBehavior
     internal val playerAudioVideoOffsetMs get() = preferencesRepository.playerAudioVideoOffsetMs
     internal val playerAudioVideoSyncEnabled get() = preferencesRepository.playerAudioVideoSyncEnabled
     internal val playerBackButtonVisibility get() = preferencesRepository.playerBackButtonVisibility

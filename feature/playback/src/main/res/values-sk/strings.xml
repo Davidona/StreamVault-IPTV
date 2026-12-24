@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">Prepnúť na %1$s a nahrávať</string>
     <string name="player_conn_cancel">Zrušiť</string>
+    <string name="player_cast_open_title">Kde to chcete prehrať?</string>
+    <string name="player_cast_open_body_named">%1$s už prehráva niečo iné.</string>
+    <string name="player_cast_open_body">Televízor už prehráva niečo iné.</string>
+    <string name="player_cast_open_settings_hint">Môžete to zmeniť v Nastaveniach.</string>
+    <string name="player_cast_open_tv">Prehrať na televízore</string>
+    <string name="player_cast_open_phone">Prehrať v tomto telefóne</string>
     <string name="player_conn_sched_title">Začína nahrávanie kanála %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Váš účet umožňuje %1$d pripojenie a sledujete %2$s. Prepnite na %3$s, aby sa nahral, alebo pokračujte v sledovaní a toto nahrávanie preskočte.</item>

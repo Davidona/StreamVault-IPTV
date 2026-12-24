@@ -1321,6 +1321,11 @@
     <string name="settings_cast_audio_conversion_convert">Konwertuj nieobsługiwany dźwięk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Zachowaj dźwięk Dolby</string>
     <string name="settings_cast_audio_conversion_off">Wyłączona</string>
+    <string name="settings_cast_open_behavior">Podczas przesyłania otwieraj nowe tytuły</string>
+    <string name="settings_cast_open_behavior_description">Używane, gdy telewizor odtwarza już coś, co zostało na niego przesłane.</string>
+    <string name="settings_cast_open_behavior_ask">Zawsze pytaj</string>
+    <string name="settings_cast_open_behavior_tv">Na telewizorze</string>
+    <string name="settings_cast_open_behavior_phone">Na tym telefonie</string>
     <string name="settings_cast_audio_conversion_description">Podczas przesyłania telefon konwertuje dźwięk, którego telewizor nie potrafi odtworzyć (np. MP2, DTS lub Dolby), aby film odtwarzał się z dźwiękiem. Zużywa więcej baterii. Wybierz Zachowaj dźwięk Dolby, jeśli telewizor przekazuje Dolby do soundbaru lub amplitunera AV.</string>
     <string name="settings_quality_saved_limits_title">Zapisane limity jakości</string>
     <string name="settings_quality_saved_limits_none">Brak</string>

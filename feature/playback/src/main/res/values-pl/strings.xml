@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">Przełącz na %1$s i nagrywaj</string>
     <string name="player_conn_cancel">Anuluj</string>
+    <string name="player_cast_open_title">Gdzie to odtworzyć?</string>
+    <string name="player_cast_open_body_named">%1$s odtwarza już coś innego.</string>
+    <string name="player_cast_open_body">Telewizor odtwarza już coś innego.</string>
+    <string name="player_cast_open_settings_hint">Możesz to zmienić w Ustawieniach.</string>
+    <string name="player_cast_open_tv">Odtwórz na telewizorze</string>
+    <string name="player_cast_open_phone">Odtwórz na tym telefonie</string>
     <string name="player_conn_sched_title">Rozpoczyna się nagrywanie kanału %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Twoje konto pozwala na %1$d połączenie, a oglądasz kanał %2$s. Przełącz na %3$s, aby nagrać, lub oglądaj dalej i pomiń to nagranie.</item>

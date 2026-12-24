@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">Перемкнутися на %1$s і записати</string>
     <string name="player_conn_cancel">Скасувати</string>
+    <string name="player_cast_open_title">Де відтворити?</string>
+    <string name="player_cast_open_body_named">%1$s вже відтворює щось інше.</string>
+    <string name="player_cast_open_body">Телевізор уже відтворює щось інше.</string>
+    <string name="player_cast_open_settings_hint">Це можна змінити в налаштуваннях.</string>
+    <string name="player_cast_open_tv">Відтворити на телевізорі</string>
+    <string name="player_cast_open_phone">Відтворити на цьому телефоні</string>
     <string name="player_conn_sched_title">Починається запис %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ваш обліковий запис дозволяє %1$d підключення, а ви дивитеся %2$s. Перемкніться на %3$s, щоб записати його, або продовжуйте дивитися й пропустіть цей запис.</item>

@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Превключи към %1$s и запиши</string>
     <string name="player_conn_cancel">Отказ</string>
+    <string name="player_cast_open_title">Къде да се пусне това?</string>
+    <string name="player_cast_open_body_named">%1$s вече възпроизвежда нещо друго.</string>
+    <string name="player_cast_open_body">Телевизорът вече възпроизвежда нещо друго.</string>
+    <string name="player_cast_open_settings_hint">Можете да промените това в настройките.</string>
+    <string name="player_cast_open_tv">Пусни на телевизора</string>
+    <string name="player_cast_open_phone">Пусни на този телефон</string>
     <string name="player_conn_sched_title">Записът на %1$s започва</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Акаунтът ви позволява %1$d връзка и гледате %2$s. Превключете към %3$s, за да го запишете, или продължете да гледате и пропуснете този запис.</item>

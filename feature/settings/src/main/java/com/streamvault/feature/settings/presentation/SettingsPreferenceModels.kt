@@ -13,6 +13,7 @@ import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -71,6 +72,7 @@ data class SettingsPreferenceSnapshot(
     val playerPlaybackBufferMode: PlaybackBufferMode,
     val playerAudioOutputPreference: AudioOutputPreference,
     val castAudioConversionPreference: CastAudioConversionPreference,
+    val castOpenBehavior: CastOpenBehavior,
     val playerCompatibilityMemoryEnabled: Boolean,
     val playerSurfaceMode: PlayerSurfaceMode,
     val playerVodHttpProtocolMode: VodHttpProtocolMode,

@@ -1306,6 +1306,11 @@
     <string name="settings_cast_audio_conversion_convert">Convertește audio neacceptat</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Păstrează audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Dezactivat</string>
+    <string name="settings_cast_open_behavior">La proiectare, deschide titlurile noi</string>
+    <string name="settings_cast_open_behavior_description">Se aplică atunci când televizorul redă deja ceva proiectat de tine.</string>
+    <string name="settings_cast_open_behavior_ask">Întreabă de fiecare dată</string>
+    <string name="settings_cast_open_behavior_tv">Pe televizor</string>
+    <string name="settings_cast_open_behavior_phone">Pe acest telefon</string>
     <string name="settings_cast_audio_conversion_description">La transmitere, telefonul convertește sunetul pe care televizorul nu îl poate reda (cum ar fi MP2, DTS sau Dolby), astfel încât să fie redat cu sunet. Consumă mai multă baterie. Alege Păstrează audio Dolby dacă televizorul trimite Dolby către o soundbar sau un receiver AV.</string>
     <string name="settings_quality_saved_limits_title">Limite de calitate salvate</string>
     <string name="settings_quality_saved_limits_none">Niciuna</string>

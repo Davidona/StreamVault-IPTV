@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Mudar para %1$s e gravar</string>
     <string name="player_conn_cancel">Cancelar</string>
+    <string name="player_cast_open_title">Onde você quer reproduzir?</string>
+    <string name="player_cast_open_body_named">%1$s já está reproduzindo outra coisa.</string>
+    <string name="player_cast_open_body">A TV já está reproduzindo outra coisa.</string>
+    <string name="player_cast_open_settings_hint">Você pode mudar isso nas Configurações.</string>
+    <string name="player_cast_open_tv">Reproduzir na TV</string>
+    <string name="player_cast_open_phone">Reproduzir neste telefone</string>
     <string name="player_conn_sched_title">A gravação de %1$s vai começar</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Sua conta permite %1$d conexão e você está assistindo a %2$s. Mude para %3$s para gravar, ou continue assistindo e pule esta gravação.</item>

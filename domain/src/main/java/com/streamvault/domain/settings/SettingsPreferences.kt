@@ -5,6 +5,7 @@ import com.streamvault.domain.model.AppTextSize
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -96,6 +97,8 @@ interface SettingsPreferences {
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
 
     val castAudioConversionPreference: Flow<CastAudioConversionPreference>
+
+    val castOpenBehavior: Flow<CastOpenBehavior>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
 
@@ -343,6 +346,8 @@ interface SettingsPreferences {
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
 
     suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
+
+    suspend fun setCastOpenBehavior(behavior: CastOpenBehavior)
 
     suspend fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean)
 

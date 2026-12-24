@@ -1369,6 +1369,11 @@
     <string name="settings_cast_audio_conversion_convert">Convert unsupported audio</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Keep Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Off</string>
+    <string name="settings_cast_open_behavior">When casting, open new titles</string>
+    <string name="settings_cast_open_behavior_description">Used when the TV already plays something you cast.</string>
+    <string name="settings_cast_open_behavior_ask">Ask every time</string>
+    <string name="settings_cast_open_behavior_tv">On the TV</string>
+    <string name="settings_cast_open_behavior_phone">On this phone</string>
     <string name="settings_cast_audio_conversion_description">When casting, the phone converts audio the TV can\'t play (such as MP2, DTS or Dolby) so it plays with sound. Uses more battery. Keep Dolby audio if your TV sends Dolby to a soundbar or AV receiver.</string>
     <string name="settings_quality_saved_limits_title">Saved quality limits</string>
     <string name="settings_quality_saved_limits_none">None</string>

@@ -1287,6 +1287,11 @@
     <string name="settings_cast_audio_conversion_convert">Nicht unterstütztes Audio konvertieren</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-Audio beibehalten</string>
     <string name="settings_cast_audio_conversion_off">Aus</string>
+    <string name="settings_cast_open_behavior">Beim Streamen neue Titel öffnen</string>
+    <string name="settings_cast_open_behavior_description">Gilt, wenn auf dem Fernseher bereits etwas läuft, das du gestreamt hast.</string>
+    <string name="settings_cast_open_behavior_ask">Jedes Mal fragen</string>
+    <string name="settings_cast_open_behavior_tv">Auf dem Fernseher</string>
+    <string name="settings_cast_open_behavior_phone">Auf diesem Smartphone</string>
     <string name="settings_cast_audio_conversion_description">Beim Casten wandelt das Smartphone Audio um, das der Fernseher nicht wiedergeben kann (etwa MP2, DTS oder Dolby), damit es mit Ton abgespielt wird. Verbraucht mehr Akku. Wählen Sie „Dolby-Audio beibehalten“, wenn Ihr Fernseher Dolby an eine Soundbar oder einen AV-Receiver weitergibt.</string>
     <string name="settings_quality_saved_limits_title">Gespeicherte Qualitätsgrenzen</string>
     <string name="settings_quality_saved_limits_none">Keine</string>

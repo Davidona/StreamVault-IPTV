@@ -1303,6 +1303,11 @@
     <string name="settings_cast_audio_conversion_convert">Convertir l\'audio non pris en charge</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Conserver l\'audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Désactivée</string>
+    <string name="settings_cast_open_behavior">Pendant la diffusion, ouvrir les nouveaux titres</string>
+    <string name="settings_cast_open_behavior_description">S\'applique quand la TV lit déjà un contenu que vous avez diffusé.</string>
+    <string name="settings_cast_open_behavior_ask">Toujours demander</string>
+    <string name="settings_cast_open_behavior_tv">Sur la TV</string>
+    <string name="settings_cast_open_behavior_phone">Sur ce téléphone</string>
     <string name="settings_cast_audio_conversion_description">Lors de la diffusion, le téléphone convertit l\'audio que le téléviseur ne peut pas lire (comme MP2, DTS ou Dolby) pour qu\'il soit lu avec le son. Consomme plus de batterie. Choisissez Conserver l\'audio Dolby si votre téléviseur envoie le Dolby à une barre de son ou à un récepteur AV.</string>
     <string name="settings_quality_saved_limits_title">Limites de qualité enregistrées</string>
     <string name="settings_quality_saved_limits_none">Aucune</string>

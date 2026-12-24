@@ -81,6 +81,7 @@ class FocusSafeLazyRowGuardTest {
             "MovieDetailScreen.kt" to 1, // FADED, keeps the comfort-zone bring-into-view spec
             "ParentalControlGroupScreen.kt" to 4, // chip rows: three FITS, one narrow-window PHONE
             "PlayerAuxiliaryOverlays.kt" to 2, // over video, key-driven EPG list and diagnostics text (NOT FOCUSABLE)
+            "PlayerConnectionPromptDialog.kt" to 1, // two-answer dialog on a short window (FITS on a TV)
             "PluginsScreen.kt" to 1, // capability pills (NOT FOCUSABLE)
             "PortraitNavigation.kt" to 1, // portrait sheet (PHONE)
             "PremiumDialog.kt" to 1, // FADED

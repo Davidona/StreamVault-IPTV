@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Passer sur %1$s et enregistrer</string>
     <string name="player_conn_cancel">Annuler</string>
+    <string name="player_cast_open_title">Où lire ce titre ?</string>
+    <string name="player_cast_open_body_named">%1$s lit déjà autre chose.</string>
+    <string name="player_cast_open_body">La TV lit déjà autre chose.</string>
+    <string name="player_cast_open_settings_hint">Vous pouvez modifier ce choix dans les paramètres.</string>
+    <string name="player_cast_open_tv">Lire sur la TV</string>
+    <string name="player_cast_open_phone">Lire sur ce téléphone</string>
     <string name="player_conn_sched_title">L\'enregistrement de %1$s va démarrer</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Votre compte autorise %1$d connexion et vous regardez %2$s. Passez sur %3$s pour l\'enregistrer, ou continuez à regarder et ignorez cet enregistrement.</item>

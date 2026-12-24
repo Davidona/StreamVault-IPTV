@@ -1289,6 +1289,11 @@
     <string name="settings_cast_audio_conversion_convert">تبدیل صدای پشتیبانی‌نشده</string>
     <string name="settings_cast_audio_conversion_keep_dolby">حفظ صدای Dolby</string>
     <string name="settings_cast_audio_conversion_off">خاموش</string>
+    <string name="settings_cast_open_behavior">هنگام ارسال به تلویزیون، عنوان‌های جدید باز شوند</string>
+    <string name="settings_cast_open_behavior_description">وقتی تلویزیون از قبل چیزی را که ارسال کرده‌اید پخش می‌کند استفاده می‌شود.</string>
+    <string name="settings_cast_open_behavior_ask">هر بار پرسیده شود</string>
+    <string name="settings_cast_open_behavior_tv">روی تلویزیون</string>
+    <string name="settings_cast_open_behavior_phone">روی این تلفن</string>
     <string name="settings_cast_audio_conversion_description">هنگام پخش، گوشی صدایی را که تلویزیون نمی‌تواند پخش کند (مانند MP2، DTS یا Dolby) تبدیل می‌کند تا با صدا پخش شود. باتری بیشتری مصرف می‌کند. اگر تلویزیون شما صدای Dolby را به ساندبار یا گیرنده AV می‌فرستد، «حفظ صدای Dolby» را انتخاب کنید.</string>
     <string name="settings_quality_saved_limits_title">محدودیت‌های کیفیت ذخیره‌شده</string>
     <string name="settings_quality_saved_limits_none">هیچ‌کدام</string>

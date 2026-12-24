@@ -11,7 +11,8 @@ interface CastPlaybackCoordinator {
     suspend fun startCasting(
         request: CastMediaRequest,
         bridge: CastAudioBridgeSource? = null,
-        progressItem: PlaybackHistory? = null
+        progressItem: PlaybackHistory? = null,
+        itemKey: String? = null
     ): CastStartResult
 }
 
@@ -24,8 +25,9 @@ class DefaultCastPlaybackCoordinator @Inject constructor(
     override suspend fun startCasting(
         request: CastMediaRequest,
         bridge: CastAudioBridgeSource?,
-        progressItem: PlaybackHistory?
+        progressItem: PlaybackHistory?,
+        itemKey: String?
     ): CastStartResult {
-        return castManager.startCasting(request, bridge, progressItem)
+        return castManager.startCasting(request, bridge, progressItem, itemKey)
     }
 }

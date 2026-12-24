@@ -234,7 +234,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
             val currentChannelRecording by viewModel.currentChannelRecording.collectAsStateWithLifecycle()
             val isMuted by viewModel.isMuted.collectAsStateWithLifecycle()
             val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsStateWithLifecycle()
-            val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+            val castConnectionState by viewModel.castControlsState.collectAsStateWithLifecycle()
             val timeshiftUiState by viewModel.timeshiftUiState.collectAsStateWithLifecycle()
             val isSingleStream by viewModel.isSingleStream.collectAsStateWithLifecycle()
             val singleStreamLabel by viewModel.singleStreamLabel.collectAsStateWithLifecycle()

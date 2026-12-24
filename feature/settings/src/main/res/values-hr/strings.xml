@@ -1304,6 +1304,11 @@
     <string name="settings_cast_audio_conversion_convert">Pretvori nepodržani zvuk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Zadrži Dolby zvuk</string>
     <string name="settings_cast_audio_conversion_off">Isključeno</string>
+    <string name="settings_cast_open_behavior">Tijekom emitiranja nove naslove otvaraj</string>
+    <string name="settings_cast_open_behavior_description">Primjenjuje se kad televizor već reproducira nešto što ste emitirali.</string>
+    <string name="settings_cast_open_behavior_ask">Pitaj svaki put</string>
+    <string name="settings_cast_open_behavior_tv">Na televizoru</string>
+    <string name="settings_cast_open_behavior_phone">Na ovom telefonu</string>
     <string name="settings_cast_audio_conversion_description">Pri castanju telefon pretvara zvuk koji televizor ne može reproducirati (kao što su MP2, DTS ili Dolby) kako bi se reproducirao sa zvukom. Troši više baterije. Odaberite Zadrži Dolby zvuk ako vaš televizor šalje Dolby na soundbar ili AV risiver.</string>
     <string name="settings_quality_saved_limits_title">Spremljena ograničenja kvalitete</string>
     <string name="settings_quality_saved_limits_none">Nema</string>

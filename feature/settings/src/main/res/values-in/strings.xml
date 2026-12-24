@@ -1279,6 +1279,11 @@
     <string name="settings_cast_audio_conversion_convert">Konversi audio yang tidak didukung</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Pertahankan audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Nonaktif</string>
+    <string name="settings_cast_open_behavior">Saat melakukan cast, buka judul baru</string>
+    <string name="settings_cast_open_behavior_description">Digunakan saat TV sudah memutar sesuatu yang Anda cast.</string>
+    <string name="settings_cast_open_behavior_ask">Selalu tanya</string>
+    <string name="settings_cast_open_behavior_tv">Di TV</string>
+    <string name="settings_cast_open_behavior_phone">Di ponsel ini</string>
     <string name="settings_cast_audio_conversion_description">Saat melakukan cast, ponsel mengonversi audio yang tidak dapat diputar TV (seperti MP2, DTS, atau Dolby) agar diputar dengan suara. Menggunakan lebih banyak baterai. Pilih Pertahankan audio Dolby jika TV Anda mengirim Dolby ke soundbar atau receiver AV.</string>
     <string name="settings_quality_saved_limits_title">Batas kualitas tersimpan</string>
     <string name="settings_quality_saved_limits_none">Tidak ada</string>

@@ -356,6 +356,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
+            put("castOpenBehavior", preferencesRepository.castOpenBehavior.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
             put("playerSurfaceMode", preferencesRepository.playerSurfaceMode.first().name)
             put("playerLiveStreamFormatMode", preferencesRepository.playerLiveStreamFormatMode.first().name)
@@ -4742,6 +4743,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
+            put("castOpenBehavior", preferencesRepository.castOpenBehavior.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
             put("playerSurfaceMode", preferencesRepository.playerSurfaceMode.first().name)
             put("playerLiveStreamFormatMode", preferencesRepository.playerLiveStreamFormatMode.first().name)
@@ -6152,6 +6154,13 @@ class BackupManagerImpl @Inject constructor(
                 .firstOrNull { entry -> entry.name == savedPreference }
             if (preference != null) {
                 preferencesRepository.setCastAudioConversionPreference(preference)
+            }
+        }
+        prefs["castOpenBehavior"]?.takeIf { it.isNotBlank() }?.let { savedBehavior ->
+            val behavior = com.streamvault.domain.model.CastOpenBehavior.entries
+                .firstOrNull { entry -> entry.name == savedBehavior }
+            if (behavior != null) {
+                preferencesRepository.setCastOpenBehavior(behavior)
             }
         }
         prefs["playerCompatibilityMemoryEnabled"]?.toBooleanStrictOrNull()

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -25,6 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
@@ -91,29 +95,78 @@ private fun connectionPromptCopy(prompt: PlayerConnectionPrompt): ConnectionProm
     )
 }
 
-/**
- * Provider connection-limit dialog. One filled-brand primary (focused on entry) and one
- * surfaceElevated secondary; the only stroke is the focus ring. The panel is opaque so no
- * translucent layer is added over the video. Back is routed by the player to
- * [PlayerConnectionPromptController.onBack].
- */
+/** Provider connection-limit dialog. Back is routed by the player to [PlayerConnectionPromptController.onBack]. */
 @Composable
 internal fun PlayerConnectionPromptDialog(
     prompt: PlayerConnectionPrompt,
     onPrimary: () -> Unit,
     onSecondary: () -> Unit
 ) {
+    val copy = connectionPromptCopy(prompt)
+    PlayerChoiceDialog(
+        title = copy.title,
+        body = copy.body,
+        countdown = copy.countdown,
+        primaryLabel = copy.primaryLabel,
+        secondaryLabel = copy.secondaryLabel,
+        // A new kind of prompt (not each countdown tick) re-takes focus on the primary action.
+        focusKey = prompt::class,
+        onPrimary = onPrimary,
+        onSecondary = onSecondary
+    )
+}
+
+/**
+ * Where a title opened during a cast goes. It has a window of its own: an upright phone gives the
+ * player only a band at the top, too low for this dialog. [onBack] leaves the player.
+ */
+@Composable
+internal fun PlayerCastOpenDialog(
+    prompt: CastOpenPrompt,
+    onPlayOnTv: () -> Unit,
+    onPlayHere: () -> Unit,
+    onBack: () -> Unit
+) = Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    PlayerChoiceDialog(
+        title = stringResource(R.string.player_cast_open_title),
+        body = prompt.receiverName?.takeIf { it.isNotBlank() }
+            ?.let { stringResource(R.string.player_cast_open_body_named, it) }
+            ?: stringResource(R.string.player_cast_open_body),
+        footnote = stringResource(R.string.player_cast_open_settings_hint),
+        primaryLabel = stringResource(R.string.player_cast_open_tv),
+        secondaryLabel = stringResource(R.string.player_cast_open_phone),
+        focusKey = Unit,
+        onPrimary = onPlayOnTv,
+        onSecondary = onPlayHere
+    )
+}
+
+/**
+ * The player's two-answer dialog. One filled-brand primary (focused on entry) and one
+ * surfaceElevated secondary; the only stroke is the focus ring. The panel is opaque so no
+ * translucent layer is added over the video.
+ */
+@Composable
+private fun PlayerChoiceDialog(
+    title: String,
+    body: String,
+    primaryLabel: String,
+    secondaryLabel: String,
+    focusKey: Any,
+    onPrimary: () -> Unit,
+    onSecondary: () -> Unit,
+    countdown: String? = null,
+    footnote: String? = null
+) {
     // The browse palette is the contrast-adjusted AppPalette (the raw brand fails onPrimary 4.5:1 in classic_blue).
     val palette = BrowseColors.current
     val spacing = LocalAppSpacing.current
     val shape = LocalAppShapes.current.medium
     val buttonShape = ButtonDefaults.shape(LocalAppShapes.current.small)
-    val copy = connectionPromptCopy(prompt)
     val primaryFocus = remember { FocusRequester() }
     val secondaryFocus = remember { FocusRequester() }
-    // A new kind of prompt (not each countdown tick) re-takes focus on the primary action.
-    LaunchedEffect(prompt::class) {
-        primaryFocus.requestFocusSafely(tag = "PlayerConnectionPrompt", target = "Primary action")
+    LaunchedEffect(focusKey) {
+        primaryFocus.requestFocusSafely(tag = "PlayerChoiceDialog", target = "Primary action")
     }
 
     val focusRing = ButtonDefaults.border(
@@ -137,12 +190,13 @@ internal fun PlayerConnectionPromptDialog(
                         (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
                             event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
                 }
+                .verticalScroll(rememberScrollState())
                 .padding(spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = copy.title,
+                text = title,
                 style = MaterialTheme.typography.headlineMedium,
                 color = palette.textPrimary,
                 textAlign = TextAlign.Center,
@@ -150,17 +204,17 @@ internal fun PlayerConnectionPromptDialog(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = copy.body,
+                text = body,
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.textSecondary,
                 textAlign = TextAlign.Center,
                 maxLines = 8,
                 overflow = TextOverflow.Ellipsis
             )
-            copy.countdown?.let { countdown ->
+            countdown?.let {
                 // Text, not color, carries the state: the default action and its deadline are spelled out.
                 Text(
-                    text = countdown,
+                    text = it,
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.textPrimary,
                     textAlign = TextAlign.Center,
@@ -190,7 +244,7 @@ internal fun PlayerConnectionPromptDialog(
                 )
             ) {
                 Text(
-                    text = copy.primaryLabel,
+                    text = primaryLabel,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -220,12 +274,22 @@ internal fun PlayerConnectionPromptDialog(
                 )
             ) {
                 Text(
-                    text = copy.secondaryLabel,
+                    text = secondaryLabel,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+            footnote?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textSecondary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

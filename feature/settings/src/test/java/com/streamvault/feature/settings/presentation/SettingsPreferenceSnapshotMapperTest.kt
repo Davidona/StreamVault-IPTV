@@ -10,6 +10,7 @@ import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
@@ -89,6 +90,7 @@ class SettingsPreferenceSnapshotMapperTest {
         playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
         playerAudioOutputPreference = AudioOutputPreference.AUTO,
         castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
+        castOpenBehavior = CastOpenBehavior.ON_TV,
         playerCompatibilityMemoryEnabled = true,
         playerSurfaceMode = PlayerSurfaceMode.AUTO,
         playerVodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,

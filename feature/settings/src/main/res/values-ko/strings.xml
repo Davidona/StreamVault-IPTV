@@ -1275,6 +1275,11 @@
     <string name="settings_cast_audio_conversion_convert">지원되지 않는 오디오 변환</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby 오디오 유지</string>
     <string name="settings_cast_audio_conversion_off">끔</string>
+    <string name="settings_cast_open_behavior">전송 중 새 콘텐츠 열기</string>
+    <string name="settings_cast_open_behavior_description">전송한 콘텐츠가 이미 TV에서 재생 중일 때 적용됩니다.</string>
+    <string name="settings_cast_open_behavior_ask">매번 묻기</string>
+    <string name="settings_cast_open_behavior_tv">TV에서</string>
+    <string name="settings_cast_open_behavior_phone">이 휴대전화에서</string>
     <string name="settings_cast_audio_conversion_description">캐스트할 때 TV에서 재생할 수 없는 오디오(MP2, DTS, Dolby 등)를 휴대전화가 변환하여 소리와 함께 재생되도록 합니다. 배터리를 더 많이 사용합니다. TV가 Dolby를 사운드바나 AV 리시버로 보내는 경우 Dolby 오디오 유지를 선택하세요.</string>
     <string name="settings_quality_saved_limits_title">저장된 화질 제한</string>
     <string name="settings_quality_saved_limits_none">없음</string>

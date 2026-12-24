@@ -19,6 +19,7 @@ import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import com.streamvault.domain.model.CastOpenBehavior
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -67,6 +68,15 @@ class ProviderlessBackupExportTest {
         assertThat(preferences.lastActiveProviderId.first()).isNull()
         assertExportSucceeds()
         Unit
+    }
+
+    @Test
+    fun `where a title opened during a cast goes is asked until set, and the choice is exported`() = runBlocking {
+        assertThat(preferences.castOpenBehavior.first()).isEqualTo(CastOpenBehavior.ASK)
+        preferences.setCastOpenBehavior(CastOpenBehavior.ON_PHONE)
+        assertThat(preferences.castOpenBehavior.first()).isEqualTo(CastOpenBehavior.ON_PHONE)
+        assertThat(assertExportSucceeds().preferences?.get("castOpenBehavior")).isEqualTo("ON_PHONE")
+        preferences.setCastOpenBehavior(CastOpenBehavior.ASK)
     }
 
     @Test

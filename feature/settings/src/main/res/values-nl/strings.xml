@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Niet-ondersteunde audio converteren</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-audio behouden</string>
     <string name="settings_cast_audio_conversion_off">Uit</string>
+    <string name="settings_cast_open_behavior">Tijdens het casten nieuwe titels openen</string>
+    <string name="settings_cast_open_behavior_description">Geldt wanneer de tv al iets afspeelt dat je hebt gecast.</string>
+    <string name="settings_cast_open_behavior_ask">Elke keer vragen</string>
+    <string name="settings_cast_open_behavior_tv">Op de tv</string>
+    <string name="settings_cast_open_behavior_phone">Op deze telefoon</string>
     <string name="settings_cast_audio_conversion_description">Tijdens het casten zet de telefoon audio om die de tv niet kan afspelen (zoals MP2, DTS of Dolby), zodat deze met geluid wordt afgespeeld. Gebruikt meer batterij. Kies Dolby-audio behouden als je tv Dolby doorstuurt naar een soundbar of AV-receiver.</string>
     <string name="settings_quality_saved_limits_title">Opgeslagen kwaliteitslimieten</string>
     <string name="settings_quality_saved_limits_none">Geen</string>

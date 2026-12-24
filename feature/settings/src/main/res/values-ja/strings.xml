@@ -1277,6 +1277,11 @@
     <string name="settings_cast_audio_conversion_convert">非対応の音声を変換</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby音声をそのまま使用</string>
     <string name="settings_cast_audio_conversion_off">オフ</string>
+    <string name="settings_cast_open_behavior">キャスト中に新しいタイトルを開く場所</string>
+    <string name="settings_cast_open_behavior_description">キャストしたコンテンツがテレビで再生中のときに適用されます。</string>
+    <string name="settings_cast_open_behavior_ask">毎回確認する</string>
+    <string name="settings_cast_open_behavior_tv">テレビ</string>
+    <string name="settings_cast_open_behavior_phone">このスマートフォン</string>
     <string name="settings_cast_audio_conversion_description">キャスト中、テレビで再生できない音声（MP2、DTS、Dolbyなど）をスマートフォンが変換し、音声付きで再生できるようにします。バッテリーの消費が増えます。テレビがDolbyをサウンドバーやAVレシーバーに送る場合は「Dolby音声をそのまま使用」を選んでください。</string>
     <string name="settings_quality_saved_limits_title">保存済みの画質上限</string>
     <string name="settings_quality_saved_limits_none">なし</string>

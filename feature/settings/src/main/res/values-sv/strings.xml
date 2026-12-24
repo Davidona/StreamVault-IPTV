@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Konvertera ljud som inte stöds</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Behåll Dolby-ljud</string>
     <string name="settings_cast_audio_conversion_off">Av</string>
+    <string name="settings_cast_open_behavior">Öppna nya titlar under castning</string>
+    <string name="settings_cast_open_behavior_description">Används när tv:n redan spelar något som du har castat.</string>
+    <string name="settings_cast_open_behavior_ask">Fråga varje gång</string>
+    <string name="settings_cast_open_behavior_tv">På tv:n</string>
+    <string name="settings_cast_open_behavior_phone">På den här telefonen</string>
     <string name="settings_cast_audio_conversion_description">Vid cast konverterar telefonen ljud som tv:n inte kan spela upp (som MP2, DTS eller Dolby) så att det spelas upp med ljud. Använder mer batteri. Välj Behåll Dolby-ljud om din tv skickar Dolby till en soundbar eller AV-receiver.</string>
     <string name="settings_quality_saved_limits_title">Sparade kvalitetsgränser</string>
     <string name="settings_quality_saved_limits_none">Inga</string>

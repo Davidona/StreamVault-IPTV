@@ -1289,6 +1289,11 @@
     <string name="settings_cast_audio_conversion_convert">Конвертирај неподдржан звук</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Задржи Dolby звук</string>
     <string name="settings_cast_audio_conversion_off">Исклучено</string>
+    <string name="settings_cast_open_behavior">При емитување, отворај нови наслови</string>
+    <string name="settings_cast_open_behavior_description">Се користи кога телевизорот веќе пушта нешто што сте го емитувале.</string>
+    <string name="settings_cast_open_behavior_ask">Прашувај секогаш</string>
+    <string name="settings_cast_open_behavior_tv">На телевизорот</string>
+    <string name="settings_cast_open_behavior_phone">На овој телефон</string>
     <string name="settings_cast_audio_conversion_description">При емитување, телефонот го конвертира звукот што телевизорот не може да го репродуцира (како MP2, DTS или Dolby) за да се репродуцира со звук. Троши повеќе батерија. Изберете Задржи Dolby звук ако телевизорот испраќа Dolby до саундбар или AV приемник.</string>
     <string name="settings_quality_saved_limits_title">Зачувани ограничувања на квалитетот</string>
     <string name="settings_quality_saved_limits_none">Нема</string>

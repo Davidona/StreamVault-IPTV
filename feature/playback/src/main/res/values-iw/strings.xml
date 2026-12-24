@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">עבור ל-%1$s והקלט</string>
     <string name="player_conn_cancel">ביטול</string>
+    <string name="player_cast_open_title">איפה להפעיל את זה?</string>
+    <string name="player_cast_open_body_named">ב-%1$s כבר מתנגן תוכן אחר.</string>
+    <string name="player_cast_open_body">בטלוויזיה כבר מתנגן תוכן אחר.</string>
+    <string name="player_cast_open_settings_hint">אפשר לשנות זאת בהגדרות.</string>
+    <string name="player_cast_open_tv">להפעיל בטלוויזיה</string>
+    <string name="player_cast_open_phone">להפעיל בטלפון הזה</string>
     <string name="player_conn_sched_title">ההקלטה של %1$s מתחילה</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">החשבון שלך מאפשר %1$d חיבור ואתה צופה ב-%2$s. עבור ל-%3$s כדי להקליט, או המשך לצפות ודלג על הקלטה זו.</item>

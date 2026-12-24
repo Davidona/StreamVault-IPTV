@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Muunna tuettumaton ääni</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Säilytä Dolby-ääni</string>
     <string name="settings_cast_audio_conversion_off">Pois</string>
+    <string name="settings_cast_open_behavior">Suoratoiston aikana avaa uudet nimikkeet</string>
+    <string name="settings_cast_open_behavior_description">Käytetään, kun televisio jo toistaa jotain, minkä suoratoistit siihen.</string>
+    <string name="settings_cast_open_behavior_ask">Kysy joka kerta</string>
+    <string name="settings_cast_open_behavior_tv">Televisiossa</string>
+    <string name="settings_cast_open_behavior_phone">Tässä puhelimessa</string>
     <string name="settings_cast_audio_conversion_description">Lähetettäessä puhelin muuntaa äänen, jota televisio ei voi toistaa (kuten MP2, DTS tai Dolby), jotta se toistetaan äänen kanssa. Kuluttaa enemmän akkua. Valitse Säilytä Dolby-ääni, jos televisiosi lähettää Dolbyn soundbarille tai AV-vastaanottimelle.</string>
     <string name="settings_quality_saved_limits_title">Tallennetut laaturajat</string>
     <string name="settings_quality_saved_limits_none">Ei mitään</string>

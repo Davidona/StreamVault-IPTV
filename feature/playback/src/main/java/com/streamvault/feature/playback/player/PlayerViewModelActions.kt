@@ -47,7 +47,8 @@ import kotlinx.coroutines.launch
  * meanwhile takes the cast over, so the item goes to the TV and the phone opens no second stream.
  */
 internal fun PlayerViewModel.adoptRunningConversion() {
-    if (castingFromThisPlayer || !playerCastCoordinator.isConverting) return
+    // A title the viewer put on this device stays here, whatever the TV converts.
+    if (castingFromThisPlayer || playsBesideCast.value || !playerCastCoordinator.isConverting) return
     castingFromThisPlayer = true
     lastCastConvertedAudio = true
 }
@@ -126,7 +127,12 @@ internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, sw
         // Warn about audio the TV may not play only when the phone does not convert it.
         castUnsupportedAudioFormat = unsupportedAudioFormat.takeIf { bridgeSource == null }
 
-        val startResult = playerCastCoordinator.startCasting(request, bridgeSource, castProgressItem(vodDurationMs))
+        val startResult = playerCastCoordinator.startCasting(
+            request,
+            bridgeSource,
+            castProgressItem(vodDurationMs),
+            currentCastItemKey()
+        )
         if (!shouldTrackCastAfterContentChange(startResult)) {
             castLoadPending = false
             // A newer choice brings its own cast; this one must not take the TV away from it.
@@ -271,7 +277,12 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
                 // Also when the cast had only stopped the phone's playback and not reached the TV.
                 val resumeHere = castSessionWasActive && (castingFromThisPlayer || castReleasedLocalPlayback)
-                if (castSessionWasActive) castLoadPending = false
+                if (castSessionWasActive) {
+                    castLoadPending = false
+                    // Nothing left to ask about, or to stay beside.
+                    playsBesideCast.value = false
+                    playOpenedTitleHere()
+                }
                 // Always consume so a stale position cannot leak into a later session.
                 val remoteProgress = playerCastCoordinator.consumeRemoteProgress()
                 val remotePositionMs = remoteProgress?.takeIf { isCurrentCastItem(it.item) }?.positionMs
@@ -306,6 +317,14 @@ internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long
             isScreenActive = isLiveUsageScreenActive,
             engineHasMedia = engineHasMedia
         )
+        return
+    }
+    // This player took over a cast it never loaded here: open the title as the screen asked for it.
+    val takenOver = takenOverCast?.takeIf { it.requestVersion == prepareRequestVersion }
+    if (takenOver != null) {
+        takenOverCast = null
+        pendingProcessRestorePosition = remotePositionMs?.let { currentContentId to it }
+        takenOver.open()
         return
     }
     if (engineHasMedia) {

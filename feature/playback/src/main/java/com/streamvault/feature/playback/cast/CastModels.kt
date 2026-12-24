@@ -17,6 +17,9 @@ enum class CastStartResult {
     UNSUPPORTED
 }
 
+/** The receiver plays something: [itemKey] names it when this app knows what it is. */
+data class CastReceiverMedia(val itemKey: String?, val receiverName: String?)
+
 /** What the receiver is doing with the media this app loaded. [durationMs] is 0 for live or unknown. */
 data class CastRemotePlayback(val isPlaying: Boolean, val positionMs: Long, val durationMs: Long)
 

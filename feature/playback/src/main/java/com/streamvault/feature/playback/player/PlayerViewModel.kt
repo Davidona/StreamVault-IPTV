@@ -658,6 +658,21 @@ class PlayerViewModel @Inject constructor(
             castingFromThisPlayerFlow.value = value
         }
     private val castingFromThisPlayerFlow = MutableStateFlow(false)
+    /** The viewer opened this title on this device while the TV goes on with another cast. */
+    internal val playsBesideCast = MutableStateFlow(false)
+    /** What the controls show: a player beside the cast has this device's controls and a Cast button. */
+    val castControlsState: StateFlow<CastConnectionState> = combine(
+        playerCastCoordinator.connectionState,
+        playsBesideCast,
+        castingFromThisPlayerFlow
+    ) { state, beside, casting -> castControlsConnectionState(state, beside, casting) }.stateIn(viewModelScope, SharingStarted.Eagerly, playerCastCoordinator.connectionState.value)
+    /** A title opened while the TV plays something else, held until the viewer says where it goes. */
+    internal var castOpenGate: CastOpenGate? = null
+    internal val castOpenPromptFlow = MutableStateFlow<CastOpenPrompt?>(null)
+    internal val castOpenPrompt: StateFlow<CastOpenPrompt?> = castOpenPromptFlow.asStateFlow()
+    /** The next prepare leaves the item on the TV and only takes its controls. */
+    internal var takeOverNextPrepare: (() -> Unit)? = null
+    internal var takenOverCast: TakenOverCast? = null
     /** Non-null while this player casts: the controls show and drive the receiver, not the phone. */
     val castPlayback: StateFlow<com.streamvault.feature.playback.cast.CastRemotePlayback?> =
         combine(castingFromThisPlayerFlow, playerCastCoordinator.remotePlayback) { casting, remote ->
@@ -2019,6 +2034,9 @@ class PlayerViewModel @Inject constructor(
         internalPlaybackForced = keepInternalForNextPrepare
         keepInternalForNextPrepare = false
         _externalLaunchRequest.value = null
+        val takeOverOpen = takeOverNextPrepare
+        takeOverNextPrepare = null
+        takenOverCast = null
         adoptRunningConversion()
         val hasArchiveRequest = hasArchivePlaybackIdentity(
             contentType = contentType,
@@ -2062,6 +2080,7 @@ class PlayerViewModel @Inject constructor(
         livePlaybackReadySinceLastZap = false
         restorePreferredDecoderModesAfterSoftwareFallback()
         val requestVersion = beginPlaybackSession()
+        if (takeOverOpen != null) takenOverCast = TakenOverCast(requestVersion, takeOverOpen)
         val shouldReloadPlaylist = applyPrepareSessionState(
             streamUrl = streamUrl,
             internalChannelId = internalChannelId,
@@ -2093,6 +2112,23 @@ class PlayerViewModel @Inject constructor(
             playbackSessionScope(requestVersion)?.launch {
                 contentSwitchFlush?.join()
                 if (!isActivePlaybackSession(requestVersion)) return@launch
+                // Already on the TV: the controls are all this player needs.
+                if (takeOverOpen != null) {
+                    _playbackResolutionUiState.value = PlaybackResolutionUiState.Idle
+                    // The episode list and Next still need the series.
+                    val takenSeriesId = currentSeriesId
+                    if (currentContentType == ContentType.SERIES_EPISODE && providerId > 0 && takenSeriesId != null) {
+                        loadSeriesEpisodeContext(
+                            requestVersion = requestVersion,
+                            providerId = providerId,
+                            seriesId = takenSeriesId,
+                            episodeId = currentStableEpisodeId?.takeIf { it > 0 } ?: internalChannelId,
+                            seasonNumber = seasonNumber,
+                            episodeNumber = episodeNumber
+                        )
+                    }
+                    return@launch
+                }
                 if (stremioPlaybackReference == null && !receiverHasPlayback &&
                     playerPreviewCoordinator.tryAdoptFullscreenHandoff(
                         channelId = internalChannelId,
@@ -2350,8 +2386,15 @@ class PlayerViewModel @Inject constructor(
         channelId: Long,
         providerId: Long,
         categoryId: Long,
+        castTarget: CastOpenTarget? = null,
         prepareRoute: () -> Unit
     ) {
+        castOpenGate?.let { gate ->
+            // Recreated while the question is open: it stays, and nothing starts.
+            if (routeKey == preparedRouteKey) return
+            castOpenGate = null
+            castOpenPromptFlow.value = null
+        }
         restoredChannelGate?.let { gate ->
             if (routeKey == preparedRouteKey) {
                 openRestoredChannel(gate)
@@ -2377,9 +2420,13 @@ class PlayerViewModel @Inject constructor(
         } else {
             restoredChannel(contentType, channelId, providerId, categoryId)
         }.takeIf { restoredInEarlierProcess }
+        // A recreated player carries on as it was; only a title the viewer opens may be asked about.
+        val opened = castTarget.takeIf { restore == null && !restoredInEarlierProcess }
         restoredInEarlierProcess = false
         if (lockable != null) {
             openRestoredChannel(RestoredChannelGate(lockable, restore, open))
+        } else if (opened != null) {
+            openBesideCast(opened, open)
         } else {
             open()
         }

@@ -70,7 +70,7 @@ internal fun PlayerControlsModalHost(
     onOpenSettings: () -> Unit,
     onDismissModal: () -> Unit,
 ) {
-    val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+    val castConnectionState by viewModel.castControlsState.collectAsStateWithLifecycle()
     val isCastConnected = castConnectionState == com.streamvault.feature.playback.cast.CastConnectionState.CONNECTED
 
     if (showAudioVideoOffsetDialog) {

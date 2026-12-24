@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">رفتن به %1$s و ضبط</string>
     <string name="player_conn_cancel">لغو</string>
+    <string name="player_cast_open_title">کجا پخش شود؟</string>
+    <string name="player_cast_open_body_named">%1$s در حال پخش چیز دیگری است.</string>
+    <string name="player_cast_open_body">تلویزیون در حال پخش چیز دیگری است.</string>
+    <string name="player_cast_open_settings_hint">می‌توانید این را در تنظیمات تغییر دهید.</string>
+    <string name="player_cast_open_tv">پخش روی تلویزیون</string>
+    <string name="player_cast_open_phone">پخش روی این تلفن</string>
     <string name="player_conn_sched_title">ضبط %1$s در حال شروع است</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">حساب شما %1$d اتصال را مجاز می‌داند و در حال تماشای %2$s هستید. برای ضبط به %3$s بروید یا تماشا را ادامه دهید و این ضبط را رد کنید.</item>

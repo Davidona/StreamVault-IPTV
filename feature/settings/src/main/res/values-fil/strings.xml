@@ -1289,6 +1289,11 @@
     <string name="settings_cast_audio_conversion_convert">I-convert ang hindi suportadong audio</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Panatilihin ang Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Naka-off</string>
+    <string name="settings_cast_open_behavior">Habang nagka-cast, buksan ang mga bagong pamagat</string>
+    <string name="settings_cast_open_behavior_description">Ginagamit kapag may pinapatugtog na sa TV na na-cast mo.</string>
+    <string name="settings_cast_open_behavior_ask">Magtanong bawat beses</string>
+    <string name="settings_cast_open_behavior_tv">Sa TV</string>
+    <string name="settings_cast_open_behavior_phone">Sa teleponong ito</string>
     <string name="settings_cast_audio_conversion_description">Kapag nagka-cast, kino-convert ng telepono ang audio na hindi kayang i-play ng TV (gaya ng MP2, DTS o Dolby) para may tunog ito. Mas malakas gumamit ng baterya. Piliin ang Panatilihin ang Dolby audio kung ipinapadala ng TV mo ang Dolby sa soundbar o AV receiver.</string>
     <string name="settings_quality_saved_limits_title">Mga naka-save na limitasyon sa kalidad</string>
     <string name="settings_quality_saved_limits_none">Wala</string>

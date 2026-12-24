@@ -73,6 +73,8 @@ class CastManager @Inject constructor(
     private var castContext: CastContext? = null
     private var initialized = false
     private var pendingRequest: PendingCast? = null
+    /** The item of the newest cast request, which may still be on its way. */
+    private var requestedItemKey: String? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Deferred<Boolean>? = null
     /** Counts load attempts, so the result of a replaced one is not reported. */
@@ -87,7 +89,8 @@ class CastManager @Inject constructor(
         val direct: CastMediaRequest?,
         val bridged: CastMediaRequest?,
         val bridge: CastAudioBridgeSource?,
-        val progressItem: PlaybackHistory?
+        val progressItem: PlaybackHistory?,
+        val itemKey: String?
     )
 
     /** The phone's converted-audio stream that the receiver plays now. */
@@ -130,7 +133,11 @@ class CastManager @Inject constructor(
     private val _remotePlayback = MutableStateFlow<CastRemotePlayback?>(null)
     val remotePlayback: StateFlow<CastRemotePlayback?> = _remotePlayback.asStateFlow()
     private val remoteStateCallback = object : RemoteMediaClient.Callback() {
-        override fun onStatusUpdated() = publishRemotePlayback()
+        override fun onStatusUpdated() {
+            publishRemotePlayback()
+            // Ended or stopped from the TV: nothing may load after it, so save how far it got now.
+            if (progressClient?.playerState == MediaStatus.PLAYER_STATE_IDLE) saveRemoteProgress()
+        }
     }
     /** A seek the receiver has not confirmed yet, so quick skips add up. */
     private var pendingSeekMs: Long? = null
@@ -165,7 +172,8 @@ class CastManager @Inject constructor(
                 direct = last.direct?.copy(startPositionMs = 0L),
                 bridged = last.bridged?.takeIf { converted }?.copy(startPositionMs = 0L),
                 bridge = last.bridge?.takeIf { converted },
-                progressItem = last.progressItem
+                progressItem = last.progressItem,
+                itemKey = last.itemKey
             )
         )
     }
@@ -412,7 +420,8 @@ class CastManager @Inject constructor(
     suspend fun startCasting(
         request: CastMediaRequest,
         bridge: CastAudioBridgeSource? = null,
-        progressItem: PlaybackHistory? = null
+        progressItem: PlaybackHistory? = null,
+        itemKey: String? = null
     ): CastStartResult {
         ensureInitialized()
         val resolvedContext = castContext ?: return CastStartResult.UNAVAILABLE
@@ -433,9 +442,11 @@ class CastManager @Inject constructor(
             direct = receiverRequest?.copy(subtitleTracks = subtitleTracks),
             bridged = bridge?.let { request.copy(subtitleTracks = subtitleTracks) },
             bridge = bridge,
-            progressItem = progressItem
+            progressItem = progressItem,
+            itemKey = itemKey ?: progressItem?.let { castItemKey(it) }
         )
 
+        requestedItemKey = pending.itemKey
         pendingRequest = pending
         val activeSession = resolvedContext.sessionManager.currentCastSession
         return if (activeSession?.isConnected == true) {
@@ -449,6 +460,20 @@ class CastManager @Inject constructor(
         } else {
             CastStartResult.ROUTE_SELECTION_REQUIRED
         }
+    }
+
+    /** What the connected receiver plays, or is about to; null when it plays nothing. */
+    fun receiverMedia(): CastReceiverMedia? {
+        val session = castContext?.sessionManager?.currentCastSession?.takeIf { it.isConnected } ?: return null
+        val client = session.remoteMediaClient ?: return null
+        val loading = isConverting || loadJob?.isActive == true
+        if (!loading && !castReceiverHasMedia(client.playerState)) return null
+        val itemKey = when {
+            loading -> requestedItemKey
+            client.mediaInfo?.contentId == loadedUrl -> lastLoaded?.itemKey
+            else -> null
+        }
+        return CastReceiverMedia(itemKey, session.castDevice?.friendlyName)
     }
 
     fun stopCasting() {

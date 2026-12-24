@@ -1274,6 +1274,11 @@
     <string name="settings_cast_audio_conversion_convert">Tukar audio yang tidak disokong</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Kekalkan audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Mati</string>
+    <string name="settings_cast_open_behavior">Semasa menghantar, buka tajuk baharu</string>
+    <string name="settings_cast_open_behavior_description">Digunakan apabila TV sudah memainkan sesuatu yang anda hantar.</string>
+    <string name="settings_cast_open_behavior_ask">Tanya setiap kali</string>
+    <string name="settings_cast_open_behavior_tv">Di TV</string>
+    <string name="settings_cast_open_behavior_phone">Pada telefon ini</string>
     <string name="settings_cast_audio_conversion_description">Semasa melakukan cast, telefon menukar audio yang tidak boleh dimainkan oleh TV (seperti MP2, DTS atau Dolby) supaya dimainkan dengan bunyi. Menggunakan lebih banyak bateri. Pilih Kekalkan audio Dolby jika TV anda menghantar Dolby ke soundbar atau penerima AV.</string>
     <string name="settings_quality_saved_limits_title">Had kualiti disimpan</string>
     <string name="settings_quality_saved_limits_none">Tiada</string>

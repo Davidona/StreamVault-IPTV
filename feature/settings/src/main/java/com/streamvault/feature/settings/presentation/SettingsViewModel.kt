@@ -51,6 +51,7 @@ import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -1180,6 +1181,12 @@ class SettingsViewModel @Inject constructor(
     fun setPlayerAudioOutputPreference(preference: AudioOutputPreference) {
         viewModelScope.launch {
             preferencesRepository.setPlayerAudioOutputPreference(preference)
+        }
+    }
+
+    fun setCastOpenBehavior(behavior: CastOpenBehavior) {
+        viewModelScope.launch {
+            preferencesRepository.setCastOpenBehavior(behavior)
         }
     }
 

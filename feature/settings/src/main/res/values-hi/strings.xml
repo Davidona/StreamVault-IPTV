@@ -1289,6 +1289,11 @@
     <string name="settings_cast_audio_conversion_convert">असमर्थित ऑडियो बदलें</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby ऑडियो रखें</string>
     <string name="settings_cast_audio_conversion_off">बंद</string>
+    <string name="settings_cast_open_behavior">कास्ट करते समय नए टाइटल खोलें</string>
+    <string name="settings_cast_open_behavior_description">तब लागू होता है जब टीवी पर आपका कास्ट किया हुआ कुछ पहले से चल रहा हो।</string>
+    <string name="settings_cast_open_behavior_ask">हर बार पूछें</string>
+    <string name="settings_cast_open_behavior_tv">टीवी पर</string>
+    <string name="settings_cast_open_behavior_phone">इस फ़ोन पर</string>
     <string name="settings_cast_audio_conversion_description">कास्ट करते समय फ़ोन वह ऑडियो बदल देता है जिसे टीवी नहीं चला सकता (जैसे MP2, DTS या Dolby), ताकि वह आवाज़ के साथ चले। इसमें ज़्यादा बैटरी लगती है। अगर आपका टीवी Dolby को साउंडबार या AV रिसीवर को भेजता है, तो Dolby ऑडियो रखें चुनें।</string>
     <string name="settings_quality_saved_limits_title">सहेजी गई क्वालिटी सीमाएँ</string>
     <string name="settings_quality_saved_limits_none">कोई नहीं</string>

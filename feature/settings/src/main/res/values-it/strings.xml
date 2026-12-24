@@ -1299,6 +1299,11 @@
     <string name="settings_cast_audio_conversion_convert">Converti l\'audio non supportato</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Mantieni l\'audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Disattivata</string>
+    <string name="settings_cast_open_behavior">Durante la trasmissione, apri i nuovi titoli</string>
+    <string name="settings_cast_open_behavior_description">Si usa quando la TV sta già riproducendo qualcosa che hai trasmesso.</string>
+    <string name="settings_cast_open_behavior_ask">Chiedi ogni volta</string>
+    <string name="settings_cast_open_behavior_tv">Sulla TV</string>
+    <string name="settings_cast_open_behavior_phone">Su questo telefono</string>
     <string name="settings_cast_audio_conversion_description">Durante la trasmissione, il telefono converte l\'audio che la TV non può riprodurre (come MP2, DTS o Dolby) in modo che venga riprodotto con il sonoro. Consuma più batteria. Scegli Mantieni l\'audio Dolby se la TV invia il Dolby a una soundbar o a un ricevitore AV.</string>
     <string name="settings_quality_saved_limits_title">Limiti di qualità salvati</string>
     <string name="settings_quality_saved_limits_none">Nessuno</string>

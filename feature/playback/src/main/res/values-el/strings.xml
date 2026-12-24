@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Μετάβαση στο %1$s και εγγραφή</string>
     <string name="player_conn_cancel">Ακύρωση</string>
+    <string name="player_cast_open_title">Πού να γίνει η αναπαραγωγή;</string>
+    <string name="player_cast_open_body_named">Η συσκευή %1$s αναπαράγει ήδη κάτι άλλο.</string>
+    <string name="player_cast_open_body">Η τηλεόραση αναπαράγει ήδη κάτι άλλο.</string>
+    <string name="player_cast_open_settings_hint">Μπορείτε να το αλλάξετε στις Ρυθμίσεις.</string>
+    <string name="player_cast_open_tv">Αναπαραγωγή στην τηλεόραση</string>
+    <string name="player_cast_open_phone">Αναπαραγωγή σε αυτό το τηλέφωνο</string>
     <string name="player_conn_sched_title">Ξεκινά η εγγραφή του %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ο λογαριασμός σας επιτρέπει %1$d σύνδεση και παρακολουθείτε το %2$s. Μεταβείτε στο %3$s για να εγγραφεί ή συνεχίστε να παρακολουθείτε και παραλείψτε αυτή την εγγραφή.</item>

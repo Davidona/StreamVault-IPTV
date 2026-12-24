@@ -121,7 +121,7 @@ internal fun PlayerControlsOverlayHost(
     val playbackSpeed by viewModel.playbackSpeed.collectAsControlsState(observeControls)
     val aspectRatio by viewModel.aspectRatio.collectAsControlsState(observeControls)
     val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsControlsState(observeControls)
-    val castConnectionState by viewModel.castConnectionState.collectAsControlsState(observeControls)
+    val castConnectionState by viewModel.castControlsState.collectAsControlsState(observeControls)
     val seekPreview by viewModel.seekPreview.collectAsControlsState(observeControls)
     val timeshiftUiState by viewModel.timeshiftUiState.collectAsControlsState(observeControls)
     val sleepTimerUiState by viewModel.sleepTimerUiState.collectAsControlsState(observeControls)

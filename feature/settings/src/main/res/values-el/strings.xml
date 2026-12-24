@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Μετατροπή μη υποστηριζόμενου ήχου</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Διατήρηση ήχου Dolby</string>
     <string name="settings_cast_audio_conversion_off">Ανενεργό</string>
+    <string name="settings_cast_open_behavior">Κατά τη μετάδοση, άνοιγμα νέων τίτλων</string>
+    <string name="settings_cast_open_behavior_description">Ισχύει όταν η τηλεόραση αναπαράγει ήδη κάτι που μεταδώσατε.</string>
+    <string name="settings_cast_open_behavior_ask">Ερώτηση κάθε φορά</string>
+    <string name="settings_cast_open_behavior_tv">Στην τηλεόραση</string>
+    <string name="settings_cast_open_behavior_phone">Σε αυτό το τηλέφωνο</string>
     <string name="settings_cast_audio_conversion_description">Κατά το cast, το τηλέφωνο μετατρέπει τον ήχο που η τηλεόραση δεν μπορεί να αναπαραγάγει (όπως MP2, DTS ή Dolby), ώστε να παίζει με ήχο. Καταναλώνει περισσότερη μπαταρία. Επιλέξτε Διατήρηση ήχου Dolby αν η τηλεόρασή σας στέλνει Dolby σε soundbar ή δέκτη AV.</string>
     <string name="settings_quality_saved_limits_title">Αποθηκευμένα όρια ποιότητας</string>
     <string name="settings_quality_saved_limits_none">Κανένα</string>

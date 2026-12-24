@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Bytt til %1$s og ta opp</string>
     <string name="player_conn_cancel">Avbryt</string>
+    <string name="player_cast_open_title">Hvor skal dette spilles av?</string>
+    <string name="player_cast_open_body_named">%1$s spiller allerede av noe annet.</string>
+    <string name="player_cast_open_body">TV-en spiller allerede av noe annet.</string>
+    <string name="player_cast_open_settings_hint">Du kan endre dette i Innstillinger.</string>
+    <string name="player_cast_open_tv">Spill av på TV-en</string>
+    <string name="player_cast_open_phone">Spill av på denne telefonen</string>
     <string name="player_conn_sched_title">Opptaket av %1$s starter</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Kontoen din tillater %1$d tilkobling, og du ser på %2$s. Bytt til %3$s for å ta opp, eller fortsett å se og hopp over dette opptaket.</item>

@@ -25,6 +25,15 @@ class CastLoadJobHolder {
     }
 }
 
+/** Whether the receiver has media on its screen; a finished or stopped item leaves it idle. */
+internal fun castReceiverHasMedia(playerState: Int): Boolean = when (playerState) {
+    MediaStatus.PLAYER_STATE_PLAYING,
+    MediaStatus.PLAYER_STATE_PAUSED,
+    MediaStatus.PLAYER_STATE_BUFFERING,
+    MediaStatus.PLAYER_STATE_LOADING -> true
+    else -> false
+}
+
 /** Where the receiver got to, and the item that was loaded on it (null when the loader gave none). */
 data class CastRemoteProgress(val positionMs: Long, val item: PlaybackHistory?)
 

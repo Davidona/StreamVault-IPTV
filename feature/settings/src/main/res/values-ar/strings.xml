@@ -1351,6 +1351,11 @@
     <string name="settings_cast_audio_conversion_convert">تحويل الصوت غير المدعوم</string>
     <string name="settings_cast_audio_conversion_keep_dolby">الإبقاء على صوت Dolby</string>
     <string name="settings_cast_audio_conversion_off">إيقاف</string>
+    <string name="settings_cast_open_behavior">عند البث، فتح العناوين الجديدة</string>
+    <string name="settings_cast_open_behavior_description">يُستخدم عندما يعرض التلفزيون بالفعل شيئًا بثثته.</string>
+    <string name="settings_cast_open_behavior_ask">اسأل في كل مرة</string>
+    <string name="settings_cast_open_behavior_tv">على التلفزيون</string>
+    <string name="settings_cast_open_behavior_phone">على هذا الهاتف</string>
     <string name="settings_cast_audio_conversion_description">عند البث، يحوّل الهاتف الصوت الذي لا يستطيع التلفزيون تشغيله (مثل MP2 أو DTS أو Dolby) ليُشغَّل مع الصوت. يستهلك مزيدًا من البطارية. اختر الإبقاء على صوت Dolby إذا كان تلفزيونك يرسل Dolby إلى مكبر صوت شريطي أو جهاز استقبال AV.</string>
     <string name="settings_quality_saved_limits_title">حدود الجودة المحفوظة</string>
     <string name="settings_quality_saved_limits_none">لا شيء</string>

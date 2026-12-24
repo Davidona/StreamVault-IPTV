@@ -18,6 +18,12 @@
     </plurals>
     <string name="player_conn_record_switch">Пређи на %1$s и сними</string>
     <string name="player_conn_cancel">Откажи</string>
+    <string name="player_cast_open_title">Где да се пусти ово?</string>
+    <string name="player_cast_open_body_named">%1$s већ пушта нешто друго.</string>
+    <string name="player_cast_open_body">Телевизор већ пушта нешто друго.</string>
+    <string name="player_cast_open_settings_hint">Ово можете променити у Подешавањима.</string>
+    <string name="player_cast_open_tv">Пусти на телевизору</string>
+    <string name="player_cast_open_phone">Пусти на овом телефону</string>
     <string name="player_conn_sched_title">Почиње снимање канала %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ваш налог дозвољава %1$d везу, а гледате %2$s. Пређите на %3$s да бисте га снимили или наставите да гледате и прескочите ово снимање.</item>

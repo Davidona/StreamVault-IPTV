@@ -2609,6 +2609,30 @@ class BackupManagerImplTest {
     }
 
     @Test
+    fun `importConfig restores where a title opened during a cast goes`() = runBlocking {
+        val context: Context = mock()
+        val contentResolver: ContentResolver = mock()
+        val preferencesRepository: PreferencesRepository = mock()
+        val providerDao: ProviderDao = mock()
+        whenever(context.contentResolver).thenReturn(contentResolver)
+        whenever(providerDao.getAllSync()).thenReturn(emptyList())
+        whenever(contentResolver.openInputStream(Uri.parse("content://backup-cast-open"))).thenReturn(
+            ByteArrayInputStream(
+                Gson().toJson(BackupData(preferences = mapOf("castOpenBehavior" to "ON_TV"))).toByteArray()
+            )
+        )
+
+        val result = backupManagerForValidation(
+            context = context,
+            preferencesRepository = preferencesRepository,
+            providerDao = providerDao
+        ).importConfig(uriString = "content://backup-cast-open", plan = preferencesOnlyPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(preferencesRepository).setCastOpenBehavior(com.streamvault.domain.model.CastOpenBehavior.ON_TV)
+    }
+
+    @Test
     fun `importConfig restores the channel check colors choice`() = runBlocking {
         val context: Context = mock()
         val contentResolver: ContentResolver = mock()

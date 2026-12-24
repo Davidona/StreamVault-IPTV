@@ -1321,6 +1321,11 @@
     <string name="settings_cast_audio_conversion_convert">Převádět nepodporovaný zvuk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Ponechat zvuk Dolby</string>
     <string name="settings_cast_audio_conversion_off">Vypnuto</string>
+    <string name="settings_cast_open_behavior">Při odesílání otevírat nové tituly</string>
+    <string name="settings_cast_open_behavior_description">Použije se, když televizor už přehrává něco, co jste na něj odeslali.</string>
+    <string name="settings_cast_open_behavior_ask">Pokaždé se zeptat</string>
+    <string name="settings_cast_open_behavior_tv">Na televizoru</string>
+    <string name="settings_cast_open_behavior_phone">V tomto telefonu</string>
     <string name="settings_cast_audio_conversion_description">Při přenosu telefon převádí zvuk, který televizor nepřehraje (například MP2, DTS nebo Dolby), aby se přehrával se zvukem. Spotřebovává více baterie. Zvolte Ponechat zvuk Dolby, pokud televizor posílá Dolby do soundbaru nebo AV receiveru.</string>
     <string name="settings_quality_saved_limits_title">Uložené limity kvality</string>
     <string name="settings_quality_saved_limits_none">Žádné</string>

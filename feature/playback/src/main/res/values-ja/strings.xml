@@ -14,6 +14,12 @@
     </plurals>
     <string name="player_conn_record_switch">%1$s に切り替えて録画</string>
     <string name="player_conn_cancel">キャンセル</string>
+    <string name="player_cast_open_title">どこで再生しますか？</string>
+    <string name="player_cast_open_body_named">%1$sでは別のコンテンツを再生中です。</string>
+    <string name="player_cast_open_body">テレビでは別のコンテンツを再生中です。</string>
+    <string name="player_cast_open_settings_hint">この設定は「設定」で変更できます。</string>
+    <string name="player_cast_open_tv">テレビで再生</string>
+    <string name="player_cast_open_phone">このスマートフォンで再生</string>
     <string name="player_conn_sched_title">%1$s の録画を開始します</string>
     <plurals name="player_conn_sched_body">
         <item quantity="other">お使いのアカウントでは%1$d 件の接続まで使用でき、現在 %2$s を視聴中です。録画するには %3$s に切り替えるか、視聴を続けてこの録画をスキップしてください。</item>

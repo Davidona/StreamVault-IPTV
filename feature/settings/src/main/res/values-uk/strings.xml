@@ -1321,6 +1321,11 @@
     <string name="settings_cast_audio_conversion_convert">Перетворювати непідтримуваний звук</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Зберігати звук Dolby</string>
     <string name="settings_cast_audio_conversion_off">Вимкнено</string>
+    <string name="settings_cast_open_behavior">Під час трансляції відкривати нові відео</string>
+    <string name="settings_cast_open_behavior_description">Застосовується, коли телевізор уже відтворює те, що ви транслювали.</string>
+    <string name="settings_cast_open_behavior_ask">Щоразу запитувати</string>
+    <string name="settings_cast_open_behavior_tv">На телевізорі</string>
+    <string name="settings_cast_open_behavior_phone">На цьому телефоні</string>
     <string name="settings_cast_audio_conversion_description">Під час трансляції телефон перетворює звук, який телевізор не може відтворити (наприклад, MP2, DTS або Dolby), щоб він відтворювався зі звуком. Витрачає більше заряду батареї. Виберіть «Зберігати звук Dolby», якщо телевізор передає Dolby на саундбар або AV-ресивер.</string>
     <string name="settings_quality_saved_limits_title">Збережені обмеження якості</string>
     <string name="settings_quality_saved_limits_none">Немає</string>

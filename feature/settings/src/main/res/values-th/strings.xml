@@ -1274,6 +1274,11 @@
     <string name="settings_cast_audio_conversion_convert">แปลงเสียงที่ไม่รองรับ</string>
     <string name="settings_cast_audio_conversion_keep_dolby">คงเสียง Dolby ไว้</string>
     <string name="settings_cast_audio_conversion_off">ปิด</string>
+    <string name="settings_cast_open_behavior">ขณะแคสต์ ให้เปิดเนื้อหาใหม่</string>
+    <string name="settings_cast_open_behavior_description">ใช้เมื่อทีวีกำลังเล่นสิ่งที่คุณแคสต์อยู่แล้ว</string>
+    <string name="settings_cast_open_behavior_ask">ถามทุกครั้ง</string>
+    <string name="settings_cast_open_behavior_tv">บนทีวี</string>
+    <string name="settings_cast_open_behavior_phone">บนโทรศัพท์เครื่องนี้</string>
     <string name="settings_cast_audio_conversion_description">เมื่อแคสต์ โทรศัพท์จะแปลงเสียงที่ทีวีเล่นไม่ได้ (เช่น MP2, DTS หรือ Dolby) เพื่อให้เล่นพร้อมเสียงได้ ใช้แบตเตอรี่มากขึ้น เลือก คงเสียง Dolby ไว้ หากทีวีของคุณส่ง Dolby ไปยังซาวด์บาร์หรือเครื่องรับ AV</string>
     <string name="settings_quality_saved_limits_title">ขีดจำกัดคุณภาพที่บันทึกไว้</string>
     <string name="settings_quality_saved_limits_none">ไม่มี</string>

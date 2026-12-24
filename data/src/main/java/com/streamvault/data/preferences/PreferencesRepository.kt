@@ -44,6 +44,7 @@ import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveZapAxis
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -580,6 +581,7 @@ class PreferencesRepository @Inject constructor(
         val LEGACY_PLAYER_MOVIE_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_movie_http_protocol_mode")
         val PLAYER_AUDIO_OUTPUT_PREFERENCE = stringPreferencesKey("player_audio_output_preference")
         val CAST_AUDIO_CONVERSION_PREFERENCE = stringPreferencesKey("cast_audio_conversion_preference")
+        val CAST_OPEN_BEHAVIOR = stringPreferencesKey("cast_open_behavior")
         val PLAYER_COMPATIBILITY_MEMORY_ENABLED = booleanPreferencesKey("player_compatibility_memory_enabled")
         val PLAYER_SURFACE_MODE = stringPreferencesKey("player_surface_mode")
         val PLAYER_PLAYBACK_SPEED = stringPreferencesKey("player_playback_speed")
@@ -899,6 +901,12 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE]
             ?.let { saved -> CastAudioConversionPreference.entries.firstOrNull { it.name == saved } }
             ?: CastAudioConversionPreference.CONVERT_UNSUPPORTED
+    }.distinctUntilChanged()
+
+    override val castOpenBehavior: Flow<CastOpenBehavior> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR]
+            ?.let { saved -> CastOpenBehavior.entries.firstOrNull { it.name == saved } }
+            ?: CastOpenBehavior.ASK
     }.distinctUntilChanged()
 
     override val playerCompatibilityMemoryEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1793,6 +1801,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE] = preference.name
+        }
+    }
+
+    override suspend fun setCastOpenBehavior(behavior: CastOpenBehavior) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR] = behavior.name
         }
     }
 

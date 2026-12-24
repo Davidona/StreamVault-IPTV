@@ -1291,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Nem támogatott hang átalakítása</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-hang megtartása</string>
     <string name="settings_cast_audio_conversion_off">Ki</string>
+    <string name="settings_cast_open_behavior">Átküldés közben az új címek megnyitása</string>
+    <string name="settings_cast_open_behavior_description">Akkor érvényes, amikor a tévé már lejátszik valamit, amit átküldött.</string>
+    <string name="settings_cast_open_behavior_ask">Kérdezzen rá minden alkalommal</string>
+    <string name="settings_cast_open_behavior_tv">A tévén</string>
+    <string name="settings_cast_open_behavior_phone">Ezen a telefonon</string>
     <string name="settings_cast_audio_conversion_description">Átküldéskor a telefon átalakítja azt a hangot, amelyet a TV nem tud lejátszani (például MP2, DTS vagy Dolby), hogy hanggal szóljon. Több akkumulátort használ. Válassza a Dolby-hang megtartása lehetőséget, ha a TV a Dolbyt hangprojektornak vagy AV-erősítőnek küldi.</string>
     <string name="settings_quality_saved_limits_title">Mentett minőségi korlátok</string>
     <string name="settings_quality_saved_limits_none">Nincs</string>

@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Kalo te %1$s dhe regjistro</string>
     <string name="player_conn_cancel">Anulo</string>
+    <string name="player_cast_open_title">Ku të luhet?</string>
+    <string name="player_cast_open_body_named">%1$s po luan tashmë diçka tjetër.</string>
+    <string name="player_cast_open_body">Televizori po luan tashmë diçka tjetër.</string>
+    <string name="player_cast_open_settings_hint">Mund ta ndryshoni këtë te Cilësimet.</string>
+    <string name="player_cast_open_tv">Luaje në televizor</string>
+    <string name="player_cast_open_phone">Luaje në këtë telefon</string>
     <string name="player_conn_sched_title">Regjistrimi i %1$s po fillon</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Kaloni te %3$s për ta regjistruar, ose vazhdoni të shihni dhe kapërceni këtë regjistrim.</item>

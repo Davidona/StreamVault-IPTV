@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">%1$s पर जाएँ और रिकॉर्ड करें</string>
     <string name="player_conn_cancel">रद्द करें</string>
+    <string name="player_cast_open_title">इसे कहाँ चलाएँ?</string>
+    <string name="player_cast_open_body_named">%1$s पर पहले से कुछ और चल रहा है।</string>
+    <string name="player_cast_open_body">टीवी पर पहले से कुछ और चल रहा है।</string>
+    <string name="player_cast_open_settings_hint">आप इसे सेटिंग में बदल सकते हैं।</string>
+    <string name="player_cast_open_tv">टीवी पर चलाएँ</string>
+    <string name="player_cast_open_phone">इस फ़ोन पर चलाएँ</string>
     <string name="player_conn_sched_title">%1$s की रिकॉर्डिंग शुरू हो रही है</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">आपका खाता %1$d कनेक्शन की अनुमति देता है और आप %2$s देख रहे हैं। इसे रिकॉर्ड करने के लिए %3$s पर जाएँ, या देखते रहें और यह रिकॉर्डिंग छोड़ दें।</item>

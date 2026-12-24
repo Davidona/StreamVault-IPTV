@@ -284,6 +284,7 @@ fun PlayerScreen(
     var channelInfoPanelCloseRequests by remember { mutableIntStateOf(0) }
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
     val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
+    val castOpenPrompt by viewModel.castOpenPrompt.collectAsStateWithLifecycle()
     var showScheduleByTimeDialog by remember { mutableStateOf(false) }
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
     val canSaveSingleStream = isSingleStream && singleStreamSaveContent != null
@@ -428,7 +429,7 @@ fun PlayerScreen(
 
     val refreshRateMatchingEnabled by viewModel.refreshRateMatchingEnabled.collectAsStateWithLifecycle()
     val refreshRatePlaybackSpeed by playerEngine.playbackSpeed.collectAsStateWithLifecycle()
-    val refreshRateCastState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+    val refreshRateCastState by viewModel.castControlsState.collectAsStateWithLifecycle()
     PlayerRefreshRateHost(
         engine = playerEngine,
         enabled = refreshRateMatchingEnabled,
@@ -464,13 +465,14 @@ fun PlayerScreen(
     // lock, so its buttons and Back can be used to get out.
     val playerPhoneState = remember { PlayerPhoneState() }
     val touchLockActive = playerPhoneState.locked && !errorOverlayVisible
-    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
+    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || castOpenPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
             nextEpisodeCountdownVisible ||
             modalState.hasVisibleModal ||
             showDiagnostics ||
             resumePrompt.show ||
+            castOpenPrompt != null ||
             playbackResolutionUiState != PlaybackResolutionUiState.Idle ||
             playbackState == PlaybackState.ERROR
     val backButtonPlacement = playerBackButtonPlacement(
@@ -559,7 +561,22 @@ fun PlayerScreen(
             contentType = contentType,
             channelId = internalChannelId,
             providerId = providerId ?: -1,
-            categoryId = categoryId ?: -1
+            categoryId = categoryId ?: -1,
+            castTarget = buildCastOpenTarget(
+                streamUrl = streamUrl,
+                contentType = contentType,
+                internalChannelId = internalChannelId,
+                seriesId = seriesId,
+                seasonNumber = seasonNumber,
+                episodeNumber = episodeNumber,
+                archiveStartMs = archiveStartMs,
+                archiveEndMs = archiveEndMs,
+                startMode = startMode,
+                stremioPlaybackReference = stremioPlaybackReference,
+                isSingleStream = isSingleStream,
+                hasScopedHeaders = requestHeaders.isNotEmpty() || stremioMediaRequestHeaders.isNotEmpty(),
+                hasDrm = isSingleStream && singleStreamDrm != null
+            )
         ) {
             viewModel.prepare(
                 streamUrl = streamUrl,
@@ -681,7 +698,10 @@ fun PlayerScreen(
 
     // Stop still asks first when the viewer wants that; a second Stop confirms.
     fun handleStopKey() {
-        if (playerPreferences.confirmClosePlayback && !showClosePlaybackConfirmation) {
+        // Nothing plays behind the cast question: there is nothing to confirm.
+        if (castOpenPrompt != null) {
+            onBack()
+        } else if (playerPreferences.confirmClosePlayback && !showClosePlaybackConfirmation) {
             openClosePlaybackConfirmation()
             closeRequestedByStopKey = true
         } else {
@@ -711,6 +731,7 @@ fun PlayerScreen(
     val handleBackPress: () -> Unit = {
             when (playerBackActionAtEvent {
                 PlayerBackNavigationState(
+                    hasCastOpenPrompt = castOpenPrompt != null,
                     hasConnectionPrompt = connectionPrompt != null,
                     showClosePlaybackConfirmation = showClosePlaybackConfirmation,
                     touchLocked = playerPhoneState.locked && !errorOverlayVisible,
@@ -739,6 +760,7 @@ fun PlayerScreen(
                     showControls = showControls
                 )
             }) {
+                PlayerBackAction.LEAVE_CAST_QUESTION -> onBack()
                 PlayerBackAction.ANSWER_CONNECTION_PROMPT -> viewModel.connectionPromptController.onBack()
                 PlayerBackAction.SHOW_UNLOCK_BUTTON -> playerPhoneState.showUnlockButton()
                 PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT -> viewModel.clearNumericChannelInput()
@@ -813,7 +835,7 @@ fun PlayerScreen(
                 viewModel.currentSeries.value?.seasons.sanitizedForPlayer()
                     ?.any { it.episodes.isNotEmpty() } == true,
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
-            showConnectionPrompt = connectionPrompt != null,
+            showConnectionPrompt = connectionPrompt != null || castOpenPrompt != null,
             showResumePrompt = resumePrompt.show,
             showErrorOverlay = errorOverlayVisible,
             channelInfoPassive = channelInfoPassive,
@@ -1425,6 +1447,14 @@ fun PlayerScreen(
 
         if (!isInPictureInPictureMode) {
             PlayerParentalPinDialogHost(viewModel = viewModel)
+            castOpenPrompt?.let { prompt ->
+                PlayerCastOpenDialog(
+                    prompt = prompt,
+                    onPlayOnTv = viewModel::sendOpenedTitleToTv,
+                    onPlayHere = viewModel::playBesideReceiver,
+                    onBack = onBack,
+                )
+            }
             connectionPrompt?.let { prompt ->
                 PlayerConnectionPromptDialog(
                     prompt = prompt,

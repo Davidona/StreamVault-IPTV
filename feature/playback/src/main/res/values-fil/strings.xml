@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Lumipat sa %1$s at mag-record</string>
     <string name="player_conn_cancel">Kanselahin</string>
+    <string name="player_cast_open_title">Saan ito ipe-play?</string>
+    <string name="player_cast_open_body_named">May iba nang pine-play ang %1$s.</string>
+    <string name="player_cast_open_body">May iba nang pine-play ang TV.</string>
+    <string name="player_cast_open_settings_hint">Mababago mo ito sa Mga Setting.</string>
+    <string name="player_cast_open_tv">I-play sa TV</string>
+    <string name="player_cast_open_phone">I-play sa teleponong ito</string>
     <string name="player_conn_sched_title">Magsisimula ang recording ng %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Pinapayagan ng account mo ang %1$d koneksyon at pinapanood mo ang %2$s. Lumipat sa %3$s para i-record ito, o ipagpatuloy ang panonood at laktawan ang recording na ito.</item>

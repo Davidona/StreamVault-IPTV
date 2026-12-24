@@ -1276,6 +1276,11 @@
     <string name="settings_cast_audio_conversion_convert">Chuyển đổi âm thanh không được hỗ trợ</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Giữ nguyên âm thanh Dolby</string>
     <string name="settings_cast_audio_conversion_off">Tắt</string>
+    <string name="settings_cast_open_behavior">Khi đang truyền, mở nội dung mới</string>
+    <string name="settings_cast_open_behavior_description">Áp dụng khi TV đang phát nội dung bạn đã truyền.</string>
+    <string name="settings_cast_open_behavior_ask">Luôn hỏi</string>
+    <string name="settings_cast_open_behavior_tv">Trên TV</string>
+    <string name="settings_cast_open_behavior_phone">Trên điện thoại này</string>
     <string name="settings_cast_audio_conversion_description">Khi truyền, điện thoại sẽ chuyển đổi âm thanh mà TV không phát được (như MP2, DTS hoặc Dolby) để phát có tiếng. Tốn pin hơn. Chọn Giữ nguyên âm thanh Dolby nếu TV của bạn gửi Dolby tới loa thanh hoặc bộ thu AV.</string>
     <string name="settings_quality_saved_limits_title">Giới hạn chất lượng đã lưu</string>
     <string name="settings_quality_saved_limits_none">Không có</string>

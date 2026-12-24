@@ -8,6 +8,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlayerSurfaceMode
@@ -34,7 +35,9 @@ public fun SettingsPlayerPreferenceDialogs(
     showAudioOutputPreferenceDialog: Boolean,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
     showCastAudioConversionDialog: Boolean,
+    showCastOpenBehaviorDialog: Boolean,
     onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
+    onShowCastOpenBehaviorDialogChange: (Boolean) -> Unit,
     showSurfaceModeDialog: Boolean,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     showVodHttpProtocolDialog: Boolean,
@@ -210,6 +213,29 @@ public fun SettingsPlayerPreferenceDialogs(
                     onSelect = {
                         viewModel.setPlayerAudioOutputPreference(option.first)
                         onShowAudioOutputPreferenceDialogChange(false)
+                    }
+                )
+            }
+        }
+    }
+
+    if (showCastOpenBehaviorDialog) {
+        val behaviorOptions = remember(context) {
+            CastOpenBehavior.entries.map { it to formatCastOpenBehaviorLabel(it, context) }
+        }
+        PremiumSelectionDialog(
+            title = stringResource(R.string.settings_cast_open_behavior),
+            subtitle = stringResource(R.string.settings_cast_open_behavior_description),
+            onDismiss = { onShowCastOpenBehaviorDialogChange(false) }
+        ) {
+            behaviorOptions.forEachIndexed { index, option ->
+                LevelOption(
+                    level = index,
+                    text = option.second,
+                    currentLevel = if (uiState.castOpenBehavior == option.first) index else -1,
+                    onSelect = {
+                        viewModel.setCastOpenBehavior(option.first)
+                        onShowCastOpenBehaviorDialogChange(false)
                     }
                 )
             }

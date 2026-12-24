@@ -11,6 +11,7 @@ import com.streamvault.feature.playback.cast.CastMediaRequestBuildResult
 import com.streamvault.feature.playback.cast.CastMediaRequestFactory
 import com.streamvault.feature.playback.cast.CastPlaybackCoordinator
 import com.streamvault.feature.playback.cast.CastPlaybackEvent
+import com.streamvault.feature.playback.cast.CastReceiverMedia
 import com.streamvault.feature.playback.cast.CastRemotePlayback
 import com.streamvault.feature.playback.cast.CastRemoteProgress
 import com.streamvault.feature.playback.cast.CastStartResult
@@ -32,9 +33,13 @@ class PlayerCastCoordinator @Inject constructor(
     internal suspend fun startCasting(
         request: CastMediaRequest,
         bridge: CastAudioBridgeSource? = null,
-        progressItem: PlaybackHistory? = null
+        progressItem: PlaybackHistory? = null,
+        itemKey: String? = null
     ): CastStartResult =
-        playbackCoordinator.startCasting(request, bridge, progressItem)
+        playbackCoordinator.startCasting(request, bridge, progressItem, itemKey)
+
+    /** See [CastManager.receiverMedia]. */
+    internal fun receiverMedia(): CastReceiverMedia? = castManager.receiverMedia()
 
     val remotePlayback: StateFlow<CastRemotePlayback?> = castManager.remotePlayback
 
