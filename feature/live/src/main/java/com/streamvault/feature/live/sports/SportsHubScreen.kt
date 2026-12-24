@@ -837,12 +837,13 @@ private fun SportsEventDetailsDialog(
     var extraDetails by remember(event.id) { mutableStateOf<LoadedSportsEventExtraDetails?>(null) }
     var extraDetailsLoading by remember(event.id) { mutableStateOf(false) }
     var extraDetailsRequested by remember(event.id) { mutableStateOf(false) }
-    LaunchedEffect(event.id) {
-        if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocusSafely()
-    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
         usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false,
     )) {
+        // Inside the dialog, once its content exists. Without it focus falls on "Check channels" above the list.
+        LaunchedEffect(event.id) {
+            if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocusSafely()
+        }
         Surface(
             modifier = Modifier.padding(24.dp).widthIn(max = 720.dp).maxHeightFraction(0.92f),
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.SurfaceElevated),
