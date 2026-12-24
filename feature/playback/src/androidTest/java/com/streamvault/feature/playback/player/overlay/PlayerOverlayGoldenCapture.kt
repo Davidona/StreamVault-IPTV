@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
 import androidx.test.platform.app.InstrumentationRegistry
+import com.streamvault.testing.assertMatchesGolden
 import java.io.File
 import java.io.FileNotFoundException
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 
 private const val RECORD_GOLDENS_ARGUMENT = "recordGoldens"
@@ -40,12 +40,5 @@ internal fun SemanticsNodeInteraction.assertPlayerOverlayGolden(goldenName: Stri
                 "and copy the generated file into feature/playback/src/androidTest/assets/ui-goldens/"
         )
     }
-    assertEquals(expected.width, bitmap.width)
-    assertEquals(expected.height, bitmap.height)
-
-    for (y in 0 until expected.height) {
-        for (x in 0 until expected.width) {
-            assertEquals("$goldenName@$x,$y", expected.getPixel(x, y), bitmap.getPixel(x, y))
-        }
-    }
+    assertMatchesGolden(goldenName, expected, bitmap)
 }

@@ -28,7 +28,11 @@ android {
         minSdk = 25
         testOptions.targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Remote-focus tests need an image without touch mode; see the class.
+        testInstrumentationRunnerArguments["listener"] = "com.streamvault.testing.RemoteModeListener"
     }
+
+    sourceSets.getByName("androidTest").java.srcDir(rootProject.file("core/ui/src/sharedAndroidTest/java"))
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
