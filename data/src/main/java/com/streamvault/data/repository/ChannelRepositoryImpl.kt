@@ -344,29 +344,60 @@ class ChannelRepositoryImpl @Inject constructor(
         val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
         val hiddenIds = preferencesRepository.getHiddenChannelIds(providerId).first()
         val hideDecorativeRows = preferencesRepository.hideDecorativeLiveRows.first()
-        val categoryUnlocked = isBrowsedCategoryUnlocked(categoryId, unlockedCats)
-        val visible = applyVisibilityFilter(
-            rows.map { it.toBrowseEntity() }, level, unlockedCats, hideDecorativeRows, categoryUnlocked
-        ).filterNot { it.id in hiddenIds }
+        buildPickerEntries(
+            rows.map { it.toBrowseEntity() }, level, unlockedCats, settings, hiddenIds, hideDecorativeRows,
+            isBrowsedCategoryUnlocked(categoryId, unlockedCats)
+        )
+    }
+
+    override fun observeChannelPickerEntries(providerId: Long): Flow<List<ChannelPickerEntry>> =
+        observePageInputs(
+            channelDao.observePickerRows(providerId).map { rows -> rows.map { it.toBrowseEntity() } },
+            providerId
+        ).map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
+            buildPickerEntries(entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows)
+        }.flowOn(Dispatchers.Default)
+
+    private fun buildPickerEntries(
+        entities: List<ChannelBrowseEntity>,
+        level: Int,
+        unlockedCats: Set<Long>,
+        settings: ChannelPresentationSettings,
+        hiddenIds: Set<Long>,
+        hideDecorativeRows: Boolean,
+        categoryUnlocked: Boolean = false
+    ): List<ChannelPickerEntry> {
+        val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
+            .filterNot { it.id in hiddenIds }
         val groups: Collection<List<ChannelBrowseEntity>> =
             if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
                 visible.map(::listOf)
             } else {
                 visible.groupByTo(linkedMapOf(), ::channelGroupKey).values
             }
-        groups.mapIndexed { index, group ->
+        return groups.mapIndexed { index, group ->
             var shown = group.first()
-            val name = when {
-                settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS -> shown.name
-                // Only a real group needs the variants scored, to know which one stands for it.
-                group.size > 1 -> {
-                    val channel = buildGroupedChannels(group, settings, { null }).single()
-                    shown = group.first { it.id == channel.id }
-                    channel.name
+            val name: String
+            val canonicalName: String
+            // Only a real group needs the variants scored, to know which one stands for it.
+            if (settings.groupingMode != LiveChannelGroupingMode.RAW_VARIANTS && group.size > 1) {
+                val channel = buildGroupedChannels(group, settings, { null }).single()
+                shown = group.first { it.id == channel.id }
+                name = channel.name
+                canonicalName = channel.canonicalName
+            } else {
+                val classified = ChannelNormalizer.classify(shown.name, shown.providerId).canonicalName
+                if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
+                    name = shown.name
+                    canonicalName = classified
+                } else {
+                    canonicalName = classified.ifBlank { shown.name }
+                    name = if (settings.labelMode == GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL) {
+                        shown.name
+                    } else {
+                        canonicalName
+                    }
                 }
-                settings.labelMode == GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL -> shown.name
-                else -> ChannelNormalizer.classify(shown.name, shown.providerId)
-                    .canonicalName.ifBlank { shown.name }
             }
             val unlocked = categoryUnlocked || (shown.categoryId != null && shown.categoryId in unlockedCats)
             ChannelPickerEntry(
@@ -378,29 +409,50 @@ class ChannelRepositoryImpl @Inject constructor(
                 isUserProtected = shown.isUserProtected && !unlocked,
                 number = if (settings.numberingMode == ChannelNumberingMode.GROUP) index + 1 else shown.number,
                 variantIds = group.map { it.id },
-                variantNames = group.map { it.name }
+                variantNames = group.map { it.name },
+                canonicalName = canonicalName,
+                groupTitle = shown.groupTitle,
+                streamUrl = shown.streamUrl,
+                epgChannelId = shown.epgChannelId,
+                streamId = shown.streamId
             )
         }
     }
 
-    override suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel? = withContext(Dispatchers.Default) {
-        // SQLite on Android 7-10 caps bound variables at 999.
-        val entities = entry.variantIds.chunked(500)
-            .flatMap { ids -> channelDao.getBrowseByIds(entry.providerId, ids) }
-            .sortedWith(compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id }))
-        if (entities.isEmpty()) return@withContext null
-        val settings = currentPresentationSettings()
-        val portalUrl = withContext(Dispatchers.IO) { stalkerPortalRoot(entry.providerId) }
-        buildPresentedChannels(entities, settings, emptySet(), stalkerPortalUrlForProvider = { portalUrl })
-            .firstOrNull { entry.id in it.allVariantRawIds() }
-            // Lock flags and number as listed: a category unlock may be gone by now.
-            ?.copy(
-                isAdult = entry.isAdult,
-                isUserProtected = entry.isUserProtected,
-                number = entry.number,
-                numberVisible = settings.numberingMode != ChannelNumberingMode.HIDDEN
-            )
-    }
+    override suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel? =
+        getPickedChannels(listOf(entry))[entry.id]
+
+    override suspend fun getPickedChannels(entries: List<ChannelPickerEntry>): Map<Long, Channel> =
+        withContext(Dispatchers.Default) {
+            if (entries.isEmpty()) return@withContext emptyMap()
+            val settings = currentPresentationSettings()
+            val built = HashMap<Long, Channel>()
+            entries.groupBy { it.providerId }.forEach { (providerId, picked) ->
+                // SQLite on Android 7-10 caps bound variables at 999.
+                val entities = picked.flatMap { it.variantIds }.chunked(500)
+                    .flatMap { ids -> channelDao.getBrowseByIds(providerId, ids) }
+                    .sortedWith(compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id }))
+                val portalUrl = withContext(Dispatchers.IO) { stalkerPortalRoot(providerId) }
+                val byRawId = buildRawVariantLookup(
+                    buildPresentedChannels(entities, settings, emptySet(), stalkerPortalUrlForProvider = { portalUrl })
+                )
+                picked.forEach { entry ->
+                    byRawId[entry.id]?.let { channel ->
+                        // Lock flags and number as listed: a category unlock may be gone by now.
+                        built.put(
+                            entry.id,
+                            channel.copy(
+                                isAdult = entry.isAdult,
+                                isUserProtected = entry.isUserProtected,
+                                number = entry.number,
+                                numberVisible = settings.numberingMode != ChannelNumberingMode.HIDDEN
+                            )
+                        )
+                    }
+                }
+            }
+            built
+        }
 
     private fun ChannelPickerRow.toBrowseEntity() = ChannelBrowseEntity(
         id = id,
@@ -413,7 +465,10 @@ class ChannelRepositoryImpl @Inject constructor(
         isAdult = isAdult,
         isUserProtected = isUserProtected,
         logicalGroupId = logicalGroupId,
-        errorCount = errorCount
+        errorCount = errorCount,
+        groupTitle = groupTitle,
+        epgChannelId = epgChannelId,
+        streamId = streamId
     )
 
     override suspend fun getAdjacentChannel(
@@ -730,7 +785,37 @@ class ChannelRepositoryImpl @Inject constructor(
         browsedCategoryId: Long? = null,
         preferHealthy: Boolean = false,
         paged: Boolean = false
-    ): Flow<ChannelPage> = combine(
+    ): Flow<ChannelPage> = observePageInputs(source, providerId)
+        .map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
+            val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
+            val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
+                .filterNot { it.id in hiddenIds }
+            // Failing channels drop out before variants are grouped, as in the *WithoutErrors queries.
+            val healthy = if (preferHealthy) visible.filter { it.errorCount == 0 } else emptyList()
+            val reuse = if (paged) RowReuse(lastPageRows) else null
+            val channels = applyNumbering(
+                buildPresentedChannels(
+                    healthy.ifEmpty { visible },
+                    settings,
+                    unlockedCats,
+                    categoryUnlocked = categoryUnlocked,
+                    stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) },
+                    reuse = reuse
+                ),
+                settings.numberingMode
+            )
+            if (reuse != null) lastPageRows = reuse.rows
+            ChannelPage(
+                channels = channels,
+                rawRowCount = entities.size
+            )
+        }.flowOn(Dispatchers.Default)
+
+    /** The rows of [source] with every preference a list built from them depends on. */
+    private fun observePageInputs(
+        source: Flow<List<ChannelBrowseEntity>>,
+        providerId: Long
+    ): Flow<ChannelPageInputs> = combine(
         combine(
             source,
             preferencesRepository.parentalControlLevel,
@@ -754,30 +839,7 @@ class ChannelRepositoryImpl @Inject constructor(
     }.distinctUntilChanged { old, new ->
         old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&
             onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.entities)
-    }.map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
-        val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
-        val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
-            .filterNot { it.id in hiddenIds }
-        // Failing channels drop out before variants are grouped, as in the *WithoutErrors queries.
-        val healthy = if (preferHealthy) visible.filter { it.errorCount == 0 } else emptyList()
-        val reuse = if (paged) RowReuse(lastPageRows) else null
-        val channels = applyNumbering(
-            buildPresentedChannels(
-                healthy.ifEmpty { visible },
-                settings,
-                unlockedCats,
-                categoryUnlocked = categoryUnlocked,
-                stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) },
-                reuse = reuse
-            ),
-            settings.numberingMode
-        )
-        if (reuse != null) lastPageRows = reuse.rows
-        ChannelPage(
-            channels = channels,
-            rawRowCount = entities.size
-        )
-    }.flowOn(Dispatchers.Default)
+    }
 
     private fun decorativeAwareCategoryCountFlow(providerId: Long): Flow<List<LiveCategoryCount>> =
         combine(

@@ -23,8 +23,8 @@ data class ChannelPage(
 }
 
 /**
- * A channel as the split screen picker lists it, without logos, qualities or streams.
- * [ChannelRepository.getPickedChannel] builds the full [Channel] of the one that is picked.
+ * A channel as the split screen picker and Sports list it, without logos, qualities or alternative
+ * streams. [ChannelRepository.getPickedChannel] builds the full [Channel] of one that is needed.
  */
 data class ChannelPickerEntry(
     val id: Long,
@@ -36,7 +36,13 @@ data class ChannelPickerEntry(
     val number: Int,
     /** Raw rows grouped into this entry, and the provider's own name of each. */
     val variantIds: List<Long>,
-    val variantNames: List<String>
+    val variantNames: List<String>,
+    /** As on the full [Channel]; [streamUrl], [epgChannelId] and [streamId] are the shown variant's. */
+    val canonicalName: String = name,
+    val groupTitle: String? = null,
+    val streamUrl: String = "",
+    val epgChannelId: String? = null,
+    val streamId: Long = 0L
 ) {
     /** Same rule as [com.streamvault.domain.model.matchesNameSearch] for a full channel. */
     fun matchesNameSearch(query: String): Boolean =
@@ -74,8 +80,16 @@ interface ChannelRepository {
      */
     suspend fun getChannelPickerEntries(providerId: Long, categoryId: Long): List<ChannelPickerEntry>
 
+    /**
+     * The entries of all of [getChannels], following changes like it does.
+     */
+    fun observeChannelPickerEntries(providerId: Long): Flow<List<ChannelPickerEntry>>
+
     /** The full channel of [entry], or null when its rows are gone. */
     suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel?
+
+    /** [getPickedChannel] for many entries at once, by entry id. Entries whose rows are gone are left out. */
+    suspend fun getPickedChannels(entries: List<ChannelPickerEntry>): Map<Long, Channel>
     /**
      * The channel after ([direction] > 0) or before [channelId] in the provider's whole
      * [getChannelsByNumber] list, wrapping around and passing over the ones [skip] accepts, found

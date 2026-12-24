@@ -1114,6 +1114,7 @@ class ChannelRepositoryImplTest {
         whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
         whenever(channelDao.getByProvider(7L)).thenReturn(flowOf(rows))
         whenever(channelDao.getPickerRows(7L)).thenReturn(rows.map(::pickerRow))
+        whenever(channelDao.observePickerRows(7L)).thenReturn(flowOf(rows.map(::pickerRow)))
         whenever(channelDao.getBrowseByIds(eq(7L), any())).thenAnswer { invocation ->
             val ids = invocation.getArgument<List<Long>>(1)
             rows.filter { it.id in ids }.reversed()
@@ -1136,6 +1137,15 @@ class ChannelRepositoryImplTest {
                             val picked = entries.map { repository.getPickedChannel(it) }
 
                             assertThat(picked).containsExactlyElementsIn(full).inOrder()
+                            assertThat(repository.observeChannelPickerEntries(7L).first())
+                                .containsExactlyElementsIn(entries).inOrder()
+                            assertThat(repository.getPickedChannels(entries).values)
+                                .containsExactlyElementsIn(full)
+                            // Sports matches guide programmes and names on these.
+                            assertThat(entries.map { listOf(it.canonicalName, it.groupTitle, it.streamUrl, it.epgChannelId, it.streamId, it.number) })
+                                .containsExactlyElementsIn(
+                                    full.map { listOf(it.canonicalName, it.groupTitle, it.streamUrl, it.epgChannelId, it.streamId, it.number) }
+                                ).inOrder()
                             assertThat(entries.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) })
                                 .containsExactlyElementsIn(
                                     full.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) }
@@ -1149,6 +1159,24 @@ class ChannelRepositoryImplTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `picker entries follow the table and the hidden channels`() = runBlocking<Unit> {
+        val rows = MutableStateFlow(listOf(pickerRow(pickerChannel(1L, "News")), pickerRow(pickerChannel(2L, "Sport"))))
+        val hidden = MutableStateFlow(emptySet<Long>())
+        whenever(channelDao.observePickerRows(7L)).thenReturn(rows)
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(hidden)
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val lists = createRepository().observeChannelPickerEntries(7L).produceIn(this)
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 2L).inOrder()
+
+        rows.value = rows.value + pickerRow(pickerChannel(3L, "Movies"))
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+
+        hidden.value = setOf(2L)
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 3L).inOrder()
+        lists.cancel()
     }
 
     @Test
@@ -1278,7 +1306,10 @@ class ChannelRepositoryImplTest {
         streamUrl = "https://example.test/$id.m3u8",
         logicalGroupId = group,
         isAdult = isAdult,
-        isUserProtected = isUserProtected
+        isUserProtected = isUserProtected,
+        groupTitle = "Group $id",
+        epgChannelId = "epg.$id",
+        streamId = 100L + id
     )
 
     private fun pickerRow(channel: ChannelBrowseEntity) = ChannelPickerRow(
@@ -1292,7 +1323,10 @@ class ChannelRepositoryImplTest {
         isAdult = channel.isAdult,
         isUserProtected = channel.isUserProtected,
         logicalGroupId = channel.logicalGroupId,
-        errorCount = channel.errorCount
+        errorCount = channel.errorCount,
+        groupTitle = channel.groupTitle,
+        epgChannelId = channel.epgChannelId,
+        streamId = channel.streamId
     )
 
     private fun twoVariantsOfOneChannel() = listOf(1L, 2L).map { id ->

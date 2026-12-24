@@ -276,7 +276,7 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
 )
 
-/** The columns the split screen picker needs; [streamUrl] only decides which variant of a group shows. */
+/** The columns the split screen picker and Sports need. */
 data class ChannelPickerRow(
     val id: Long = 0,
     val name: String,
@@ -288,7 +288,10 @@ data class ChannelPickerRow(
     @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
     @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false,
     @ColumnInfo(name = "logical_group_id") val logicalGroupId: String = "",
-    @ColumnInfo(name = "error_count") val errorCount: Int = 0
+    @ColumnInfo(name = "error_count") val errorCount: Int = 0,
+    @ColumnInfo(name = "group_title") val groupTitle: String? = null,
+    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
+    @ColumnInfo(name = "stream_id") val streamId: Long = 0
 )
 
 data class ChannelGuideLookupEntity(

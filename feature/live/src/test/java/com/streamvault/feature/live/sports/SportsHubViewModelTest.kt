@@ -11,6 +11,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.EpgRepository
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -113,6 +115,8 @@ class SportsHubViewModelTest {
     private val channelRows = MutableStateFlow(listOf(channel))
     private val activeSource = MutableStateFlow<ActiveLiveSource?>(ActiveLiveSource.ProviderSource(7L))
     private val hiddenCategories = MutableStateFlow(emptySet<Long>())
+    /** Ids of the channels that were built in full. */
+    private val builtIds = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
 
     @Before
     fun setUp() = runBlocking<Unit> {
@@ -123,11 +127,18 @@ class SportsHubViewModelTest {
         whenever(providers.getProviders()).thenReturn(flowOf(listOf(provider)))
         whenever(combined.getActiveLiveSource()).thenReturn(activeSource)
         whenever(combined.getProfiles()).thenReturn(flowOf(emptyList()))
-        whenever(channels.getChannels(7L)).thenReturn(flow {
+        whenever(channels.getPickedChannels(any())).thenAnswer { invocation ->
+            invocation.getArgument<List<ChannelPickerEntry>>(0).mapNotNull { entry ->
+                builtIds.add(entry.id)
+                channelRows.value.firstOrNull { it.id == entry.id }
+                    ?.let { entry.id to it.copy(providerId = entry.providerId, logoUrl = FULL_LOGO) }
+            }.toMap()
+        }
+        whenever(channels.observeChannelPickerEntries(7L)).thenReturn(flow {
             subscriptions.incrementAndGet()
             activeChannelCollectors.incrementAndGet()
             try {
-                emitAll(channelRows)
+                emitAll(channelRows.map { rows -> rows.map { it.entry() } })
             } finally {
                 activeChannelCollectors.decrementAndGet()
             }
@@ -354,8 +365,51 @@ class SportsHubViewModelTest {
     }
 
     @Test
+    fun `only shown and searched channels are built in full`() = sportsTest {
+        channelRows.value = listOf(channel, channel.copy(id = 2L, streamId = 2L, name = "Cooking"))
+        val model = createModel()
+        await { !model.uiState.value.isLoading }
+        val event = model.uiState.value.events.single()
+
+        assertThat(event.broadcasts.map { it.channel.logoUrl }).containsExactly(FULL_LOGO)
+        assertThat(builtIds).containsExactly(1L)
+
+        val matches = model.searchChannels(event, "Cooking")
+
+        assertThat(matches.map { it.channel.id to it.channel.logoUrl }).containsExactly(2L to FULL_LOGO)
+        assertThat(builtIds).containsExactly(1L, 2L)
+    }
+
+    @Test
+    fun `fallback matches carry full channels`() = sportsTest {
+        channelRows.value = listOf(
+            channel.copy(name = "Arsenal vs Chelsea"),
+            channel.copy(id = 2L, streamId = 2L, name = "Cooking"),
+        )
+        whenever(epg.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(emptyMap())
+        val factory = enrichmentFactory(events = {
+            listOf(ProviderEvent(
+                providerEventId = "match", sport = "soccer", title = "Arsenal vs Chelsea",
+                eventStart = java.time.Instant.now().minusSeconds(60),
+                competitors = listOf(ProviderCompetitor("Arsenal", "arsenal"), ProviderCompetitor("Chelsea", "chelsea")),
+            ))
+        })
+        sportsProviderConfigs = listOf(SportsProviderConfig("test-api", factory.descriptor.typeId))
+        val registry = SportsProviderRegistry(listOf(factory), SportsProviderReleasePolicy(development = true))
+        val model = createModel(createRepository(registry))
+
+        await { model.uiState.value.events.singleOrNull()?.broadcasts?.isNotEmpty() == true }
+
+        val broadcast = model.uiState.value.events.single().broadcasts.single()
+        assertThat(broadcast.fallbackMatch).isNotNull()
+        assertThat(broadcast.channel.logoUrl).isEqualTo(FULL_LOGO)
+        assertThat(builtIds).containsExactly(1L)
+    }
+
+    @Test
     fun `changing provider replaces channel subscription and playback choices`() = sportsTest {
-        whenever(channels.getChannels(8L)).thenReturn(flowOf(listOf(channel.copy(providerId = 8L))))
+        whenever(channels.observeChannelPickerEntries(8L))
+            .thenReturn(flowOf(listOf(channel.copy(providerId = 8L).entry())))
         whenever(preferences.getHiddenCategoryIds(8L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
         val model = createModel()
         await { !model.uiState.value.isLoading }
@@ -370,9 +424,9 @@ class SportsHubViewModelTest {
     @Test
     fun `retry recovers a failed initial channel subscription`() = sportsTest {
         val attempts = AtomicInteger()
-        whenever(channels.getChannels(7L)).thenReturn(flow {
+        whenever(channels.observeChannelPickerEntries(7L)).thenReturn(flow {
             if (attempts.incrementAndGet() == 1) error("Catalog temporarily unavailable")
-            emitAll(channelRows)
+            emitAll(channelRows.map { rows -> rows.map { it.entry() } })
         })
         val model = createModel()
         await { model.uiState.value.hasError }
@@ -524,6 +578,13 @@ class SportsHubViewModelTest {
         assertThat(observed.all { state -> state.events.isNotEmpty() && state.events.all { it.provenance.score != null } }).isTrue()
     }
 
+    private fun Channel.entry() = ChannelPickerEntry(
+        id = id, name = name, providerId = providerId, categoryId = categoryId,
+        isAdult = isAdult, isUserProtected = isUserProtected, number = number,
+        variantIds = listOf(id), variantNames = listOf(name), canonicalName = canonicalName,
+        groupTitle = groupTitle, streamUrl = streamUrl, epgChannelId = epgChannelId, streamId = streamId,
+    )
+
     private fun sportsTest(block: suspend TestScope.() -> Unit) = runTest(scheduler) {
         repositoryScope.cancel()
         repositoryScope = backgroundScope
@@ -598,5 +659,9 @@ class SportsHubViewModelTest {
                 scheduler.runCurrent()
             }
         }
+    }
+
+    private companion object {
+        const val FULL_LOGO = "https://example.test/logo.png"
     }
 }

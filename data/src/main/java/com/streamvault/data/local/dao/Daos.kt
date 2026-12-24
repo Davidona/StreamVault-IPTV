@@ -177,7 +177,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
-               is_adult, is_user_protected, logical_group_id, error_count
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
         FROM channels
         WHERE provider_id = :providerId
         ORDER BY number ASC, sort_order ASC, id ASC
@@ -185,10 +185,22 @@ abstract class ChannelDao {
     )
     abstract suspend fun getPickerRows(providerId: Long): List<ChannelPickerRow>
 
+    /** [getPickerRows], emitted again when the channels table changes. */
     @Query(
         """
         SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
-               is_adult, is_user_protected, logical_group_id, error_count
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
+        FROM channels
+        WHERE provider_id = :providerId
+        ORDER BY number ASC, sort_order ASC, id ASC
+        """
+    )
+    abstract fun observePickerRows(providerId: Long): Flow<List<ChannelPickerRow>>
+
+    @Query(
+        """
+        SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
         FROM channels
         WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
         ORDER BY number ASC, sort_order ASC, id ASC
