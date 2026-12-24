@@ -7,4 +7,23 @@ package com.streamvault.domain.trakt
 interface TraktShowLookup {
     /** Prefers [imdbId] (exact); falls back to an exact normalised title match, checked against [year]. */
     suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long?
+
+    /**
+     * The strict lookup behind automatic tracking: exact title and [year], and only one such show.
+     * Null means there is no such single show. Throws when the search could not be completed, so
+     * the caller can try again later instead of treating it as "no match".
+     */
+    suspend fun findShowForTracking(title: String, year: Int): Long?
 }
+
+data class TraktShowSearchTerm(val title: String, val year: Int?)
+
+/** Takes a trailing "(YYYY)" off a provider title; it supplies the year when [releaseYear] is unknown. */
+fun traktShowSearchTerm(title: String, releaseYear: Int?): TraktShowSearchTerm {
+    val suffix = TITLE_YEAR_SUFFIX.find(title) ?: return TraktShowSearchTerm(title, releaseYear)
+    val stripped = title.substring(0, suffix.range.first).trim()
+    if (stripped.isEmpty()) return TraktShowSearchTerm(title, releaseYear)
+    return TraktShowSearchTerm(stripped, releaseYear ?: suffix.groupValues[1].toInt())
+}
+
+private val TITLE_YEAR_SUFFIX = Regex("""\(((?:19|20)\d{2})\)\s*$""")

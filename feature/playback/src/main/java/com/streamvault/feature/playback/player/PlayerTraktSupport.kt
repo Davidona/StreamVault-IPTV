@@ -8,6 +8,14 @@ import kotlinx.coroutines.CancellationException
 
 internal suspend fun PlayerViewModel.reportTraktPlayback(state: PlaybackState = playerEngine.playbackState.value) {
     val version = prepareRequestVersion
+    val eligibility = when {
+        isCatchUpPlayback() -> TraktPlaybackEligibility.CATCH_UP
+        currentContentType == ContentType.LIVE -> TraktPlaybackEligibility.LIVE
+        currentContentType == ContentType.MOVIE || currentContentType == ContentType.SERIES_EPISODE ->
+            TraktPlaybackEligibility.SUPPORTED
+        else -> TraktPlaybackEligibility.OTHER
+    }
+    var isLookupPending = false
     val identity = if (readySideEffectsRequestVersion != version) null else when (currentContentType) {
         ContentType.MOVIE -> {
             if (traktMovieSession != version) {
@@ -24,8 +32,15 @@ internal suspend fun PlayerViewModel.reportTraktPlayback(state: PlaybackState = 
             }
             traktMovieIdentity
         }
-        ContentType.SERIES_EPISODE -> currentSeries.value?.let { series ->
-            currentEpisode.value?.let { episode -> TraktMediaIdentityResolver.episode(series, episode) }
+        // A catch-up episode is not reported, so its title must not be looked up either.
+        ContentType.SERIES_EPISODE -> currentSeries.value?.takeIf {
+            eligibility == TraktPlaybackEligibility.SUPPORTED
+        }?.let { series ->
+            currentEpisode.value?.let { episode ->
+                val tracked = playerTraktCoordinator.episodeIdentity(series, episode)
+                isLookupPending = tracked.isLookupPending
+                tracked.identity
+            }
         }
         else -> null // Live, catch-up, recordings, trailers, and unidentified external URLs are excluded.
     }
@@ -35,13 +50,7 @@ internal suspend fun PlayerViewModel.reportTraktPlayback(state: PlaybackState = 
         else traktPlaybackPhase(state, playerEngine.isPlaying.value)
     playerTraktCoordinator.report(version, identity, phase,
         playerEngine.currentPosition.value, playerEngine.duration.value,
-        eligibility = when {
-            isCatchUpPlayback() -> TraktPlaybackEligibility.CATCH_UP
-            currentContentType == ContentType.LIVE -> TraktPlaybackEligibility.LIVE
-            currentContentType == ContentType.MOVIE || currentContentType == ContentType.SERIES_EPISODE ->
-                TraktPlaybackEligibility.SUPPORTED
-            else -> TraktPlaybackEligibility.OTHER
-        })
+        eligibility = eligibility, isLookupPending = isLookupPending)
 }
 
 internal fun traktPlaybackPhase(state: PlaybackState, isPlaying: Boolean): TraktPlaybackPhase =

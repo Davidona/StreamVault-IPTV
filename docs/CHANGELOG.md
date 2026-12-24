@@ -36,6 +36,7 @@ All notable product changes are recorded in this document.
 - Restoring a backup with "Keep existing" no longer unhides channels and categories you hid on this device, and restoring only preferences now brings back the backup's hidden channels.
 - Restoring a backup with "Keep existing" no longer overwrites newer watch progress, your track and version choices, manual guide matches or split-screen presets.
 - One episode that Trakt does not know no longer stops your watch history from uploading; it is counted as unmatched and the rest is sent.
+- Trakt now tracks episodes of series your provider does not identify, when the exact title and year match one show. Without a known year nothing is tracked.
 - Linking or re-linking a Stremio account no longer replaces newer watch progress on this device with older account data, and saved titles stay saved.
 - Backups of very large libraries no longer fail for lack of memory while collecting protected titles.
 - Large channel lists open and update faster, and starting a channel no longer rebuilds them when nothing visible would change.

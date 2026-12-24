@@ -1,5 +1,7 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.Series
 import com.streamvault.domain.trakt.*
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import kotlinx.coroutines.CoroutineScope
@@ -31,13 +33,30 @@ enum class PlayerTraktTrackingStatus {
 /** Trakt marks a title as watched when a stop reports at least this much. */
 private const val TRAKT_WATCHED_PERCENT = 80.0
 
+private const val SHOW_LOOKUP_RETRY_MS = 30_000L
+private const val SHOW_LOOKUP_MAX_RETRY_MS = 10 * 60_000L
+
+/** [isLookupPending]: the show is still being looked up, so it is too early to say "no match". */
+data class PlayerTraktEpisode(
+    val identity: TraktMediaIdentity.EpisodeId?,
+    val isLookupPending: Boolean = false,
+)
+
 /** One worker, a bounded transition queue, and no queued position ticks. */
 class PlayerTraktCoordinator @Inject constructor(
     private val account: TraktAccount,
     private val scrobbler: TraktScrobbler,
     private val featurePreferences: TraktFeaturePreferences,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    private val showLookup: TraktShowLookup,
 ) {
+    constructor(
+        account: TraktAccount,
+        scrobbler: TraktScrobbler,
+        featurePreferences: TraktFeaturePreferences,
+        scope: CoroutineScope,
+    ) : this(account, scrobbler, featurePreferences, scope, NoShowLookup)
+
     constructor(account: TraktAccount, scrobbler: TraktScrobbler, scope: CoroutineScope) : this(
         account,
         scrobbler,
@@ -49,6 +68,19 @@ class PlayerTraktCoordinator @Inject constructor(
         },
         scope,
     )
+
+    private object NoShowLookup : TraktShowLookup {
+        override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? = null
+        override suspend fun findShowForTracking(title: String, year: Int): Long? = null
+    }
+
+    private class ShowLookup {
+        var job: Job? = null
+        var answered = false
+        var tmdbId: Long? = null
+        var failures = 0
+        var retryAtMs = 0L
+    }
 
     private data class Observation(val generation: Long, val identity: TraktMediaIdentity?,
         val phase: TraktPlaybackPhase, val position: Long, val duration: Long)
@@ -65,6 +97,9 @@ class PlayerTraktCoordinator @Inject constructor(
     private val planner = TraktScrobblePlanner()
     private var terminalStatus: PlayerTraktTrackingStatus? = null
     private val preferenceJob: Job
+    /** By series row, for as long as the player lives, so the next episode reuses the answer. */
+    private val showLookups = mutableMapOf<Long, ShowLookup>()
+    internal var clockMs: () -> Long = { System.nanoTime() / 1_000_000 }
 
     init {
         preferenceJob = scope.launch {
@@ -123,6 +158,57 @@ class PlayerTraktCoordinator @Inject constructor(
         }
     }
 
+    /**
+     * The identity playback may report for [episode]. A series without a TMDb id is looked up on
+     * Trakt in the background, by exact title and year only; nothing is sent while Trakt is not
+     * connected or tracking is off. Returns at once, so call it again on later ticks.
+     */
+    @Synchronized
+    fun episodeIdentity(series: Series, episode: Episode): PlayerTraktEpisode {
+        if ((series.tmdbId ?: 0L) > 0L) {
+            return PlayerTraktEpisode(TraktMediaIdentityResolver.episode(series, episode))
+        }
+        val unmatched = PlayerTraktEpisode(null)
+        // Season, number and owner must be usable, or the show id would not help.
+        if (TraktMediaIdentityResolver.episode(series.copy(tmdbId = 1L), episode) == null) return unmatched
+        if (!account.state.value.connected || !scrobblingEnabled) return unmatched
+        val term = traktShowSearchTerm(
+            series.name,
+            series.releaseDate?.trim()?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2099 },
+        )
+        val year = term.year ?: return unmatched
+        val lookup = showLookups.getOrPut(series.id) { ShowLookup() }
+        if (lookup.answered) {
+            return PlayerTraktEpisode(lookup.tmdbId?.let {
+                TraktMediaIdentityResolver.episode(series.copy(tmdbId = it), episode)
+            })
+        }
+        if (lookup.job?.isActive != true && clockMs() >= lookup.retryAtMs) {
+            lookup.job = scope.launch { lookUpShow(lookup, term.title, year) }
+        }
+        return PlayerTraktEpisode(null, isLookupPending = true)
+    }
+
+    private suspend fun lookUpShow(lookup: ShowLookup, title: String, year: Int) {
+        try {
+            // The collected copy of the choice may not have arrived yet.
+            if (!featurePreferences.scrobblingAllowed.first()) return
+            val tmdbId = showLookup.findShowForTracking(title, year)
+            synchronized(this) {
+                lookup.tmdbId = tmdbId
+                lookup.answered = true
+            }
+        } catch (failure: Exception) {
+            if (failure is CancellationException) throw failure
+            // Not an answer: try again later, waiting longer after each failure.
+            synchronized(this) {
+                val wait = SHOW_LOOKUP_RETRY_MS shl lookup.failures.coerceAtMost(5)
+                lookup.failures++
+                lookup.retryAtMs = clockMs() + wait.coerceAtMost(SHOW_LOOKUP_MAX_RETRY_MS)
+            }
+        }
+    }
+
     private suspend fun send(event: TraktScrobbleEvent): TraktScrobbleOutcome = try {
         scrobbler.send(event)
     } catch (failure: Exception) {
@@ -146,7 +232,8 @@ class PlayerTraktCoordinator @Inject constructor(
     @Synchronized
     fun report(session: Long, identity: TraktMediaIdentity?, phase: TraktPlaybackPhase,
         positionMs: Long, durationMs: Long,
-        eligibility: TraktPlaybackEligibility = TraktPlaybackEligibility.SUPPORTED) {
+        eligibility: TraktPlaybackEligibility = TraktPlaybackEligibility.SUPPORTED,
+        isLookupPending: Boolean = false) {
         if (session < sourceSession) return
         val isConnected = account.state.value.connected
         val isTrackingEnabled = scrobblingEnabled
@@ -169,7 +256,8 @@ class PlayerTraktCoordinator @Inject constructor(
             durationMs,
         )
         latest = observation
-        updateVisibleStatus(identity, phase, durationMs, isConnected, eligibility, isTrackingEnabled)
+        updateVisibleStatus(identity, phase, durationMs, isConnected, eligibility, isTrackingEnabled,
+            isLookupPending)
         val durationBecameAvailable = (previous?.duration ?: 0L) <= 0L && durationMs > 0L
         if (changedSession || previous?.identity != observation.identity || previous?.phase != phase || durationBecameAvailable) {
             observations.trySend(observation)
@@ -184,11 +272,13 @@ class PlayerTraktCoordinator @Inject constructor(
         isConnected: Boolean,
         eligibility: TraktPlaybackEligibility,
         isTrackingEnabled: Boolean,
+        isLookupPending: Boolean,
     ) {
         val next = when {
             // Trakt is optional; account setup belongs in settings, never over playback.
             !isTrackingEnabled || !isConnected -> PlayerTraktTrackingStatus.HIDDEN
             eligibility != TraktPlaybackEligibility.SUPPORTED -> PlayerTraktTrackingStatus.NOT_SUPPORTED
+            identity == null && isLookupPending -> PlayerTraktTrackingStatus.HIDDEN
             identity == null -> PlayerTraktTrackingStatus.NO_MATCH
             terminalStatus != null -> terminalStatus!!
             phase == TraktPlaybackPhase.STOPPED || phase == TraktPlaybackPhase.ENDED -> mutableStatus.value
@@ -234,6 +324,7 @@ class PlayerTraktCoordinator @Inject constructor(
     @Synchronized
     fun close() {
         preferenceJob.cancel()
+        showLookups.values.forEach { it.job?.cancel() }
         latest?.copy(phase = TraktPlaybackPhase.STOPPED)?.let { observations.trySend(it) }
         observations.close()
     }

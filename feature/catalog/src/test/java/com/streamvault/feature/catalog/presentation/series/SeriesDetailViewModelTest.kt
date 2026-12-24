@@ -225,6 +225,8 @@ class SeriesDetailViewModelTest {
             calls += Triple(imdbId, title, year)
             return result
         }
+
+        override suspend fun findShowForTracking(title: String, year: Int): Long? = result
     }
 
     private class FakeWatchlist(connected: Boolean) : TraktWatchlist {
