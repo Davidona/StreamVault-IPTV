@@ -48,13 +48,13 @@ class DownloadTransferJobService : JobService() {
     @InstallIn(SingletonComponent::class)
     interface DownloadTransferJobEntryPoint {
         fun downloadManager(): DownloadManager
+        fun repositoryScope(): CoroutineScope
     }
 
     private val exceptionHandler = CoroutineExceptionHandler { _, error ->
         Log.e(TAG, "Unhandled download job failure (${error.javaClass.simpleName})")
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + exceptionHandler)
-    private val hostLossScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private var hostJob: Job? = null
     private var estimatedDownloadId: String? = null
 
@@ -112,10 +112,10 @@ class DownloadTransferJobService : JobService() {
         // Transfers run in the application scope, so they would otherwise keep going without a
         // host. Pause them (partial output is kept); when the job comes back, onStartJob's
         // recovery resumes the queue with Range.
-        val manager = EntryPointAccessors
+        val entryPoint = EntryPointAccessors
             .fromApplication(applicationContext, DownloadTransferJobEntryPoint::class.java)
-            .downloadManager()
-        hostLossScope.launch {
+        val manager = entryPoint.downloadManager()
+        entryPoint.repositoryScope().launch(Dispatchers.IO) {
             manager.pauseActiveForHostLoss(resumeWhenHostReturns = reschedule)
         }
         return reschedule

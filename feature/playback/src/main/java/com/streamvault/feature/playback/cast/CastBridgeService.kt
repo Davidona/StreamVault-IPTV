@@ -66,6 +66,11 @@ class CastBridgeService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        startForegroundCompat(receiverName = null)
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -76,20 +81,7 @@ class CastBridgeService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
-                val notification = buildNotification(intent?.getStringExtra(EXTRA_RECEIVER_NAME))
-                try {
-                    ServiceCompat.startForeground(
-                        this,
-                        NOTIFICATION_ID,
-                        notification,
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                        } else {
-                            0
-                        }
-                    )
-                } catch (error: RuntimeException) {
-                    Log.w(TAG, "Cast bridge could not enter the foreground: ${error.javaClass.simpleName}")
+                if (!startForegroundCompat(intent?.getStringExtra(EXTRA_RECEIVER_NAME))) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
@@ -101,8 +93,28 @@ class CastBridgeService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         releaseLocks()
         super.onDestroy()
+    }
+
+    private fun startForegroundCompat(receiverName: String?): Boolean {
+        val notification = buildNotification(receiverName)
+        return runCatching {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                notification,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                } else {
+                    0
+                }
+            )
+            true
+        }.onFailure { error ->
+            Log.w(TAG, "Cast bridge could not enter the foreground: ${error.javaClass.simpleName}")
+        }.getOrDefault(false)
     }
 
     @SuppressLint("WakelockTimeout") // Held exactly as long as the cast converts; released in onDestroy.
@@ -126,9 +138,9 @@ class CastBridgeService : Service() {
     }
 
     private fun releaseLocks() {
-        wakeLock?.takeIf { it.isHeld }?.release()
+        runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null
-        wifiLock?.takeIf { it.isHeld }?.release()
+        runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
         wifiLock = null
     }
 

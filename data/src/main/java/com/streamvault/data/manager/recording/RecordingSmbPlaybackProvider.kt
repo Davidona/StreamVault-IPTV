@@ -17,6 +17,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -52,8 +53,10 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
             RecordingSmbPlaybackEntryPoint::class.java,
         )
         val run = runBlocking(Dispatchers.IO) {
-            entryPoint.database().recordingRunDao().getById(recordingId)
-        } ?: throw FileNotFoundException("Recording not found.")
+            lookupRecordingWithTimeout(LOOKUP_TIMEOUT_MS) {
+                entryPoint.database().recordingRunDao().getById(recordingId)
+            }
+        }
         if (run.status != RecordingStatus.COMPLETED) {
             throw FileNotFoundException("Only completed recordings can be played.")
         }
@@ -105,5 +108,16 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
         const val RECORDING_PATH = "recording"
         const val MIME_TYPE = "video/mp2t"
         const val COPY_BUFFER_SIZE = 128 * 1024
+        const val LOOKUP_TIMEOUT_MS = 3_000L
     }
+}
+
+internal suspend fun <T : Any> lookupRecordingWithTimeout(
+    timeoutMs: Long,
+    lookup: suspend () -> T?
+): T {
+    val result = withTimeoutOrNull(timeoutMs) {
+        lookup() to true
+    } ?: throw FileNotFoundException("Recording lookup timed out.")
+    return result.first ?: throw FileNotFoundException("Recording not found.")
 }
