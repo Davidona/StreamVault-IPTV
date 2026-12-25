@@ -125,8 +125,10 @@ internal fun buildRetryNoticeMessage(
     }
 }
 
+/** Plays the programme on screen from its start: the replayed one during a replay, else the one on air. */
 fun PlayerViewModel.restartCurrentProgram() {
-    val program = currentProgram.value ?: return
+    val replayed = playerPlaybackContextCoordinator.selectedCatchUpProgram?.takeIf { isCatchUpPlayback.value }
+    val program = replayed ?: currentProgram.value ?: return
     val channel = currentChannelFlow.value ?: return
     if (channel.isArchivePlayable(program)) {
         playCatchUp(program)

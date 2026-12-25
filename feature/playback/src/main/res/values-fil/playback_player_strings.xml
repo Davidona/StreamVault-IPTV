@@ -52,19 +52,8 @@
     <string name="nav_live_tv">Live TV</string>
     <string name="notification_permission_recording_alert_required">I-enable ang mga notification para sa StreamVault upang makatanggap ng mga alerto sa pagkabigo ng recording.</string>
     <string name="notification_permission_reminder_required">I-enable ang mga notification para sa StreamVault upang makatanggap ng mga paalala sa programa.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Diagnostics</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Grupo</string>
     <string name="player_action_guide">Gabay</string>
     <string name="player_action_add_to_playlist">Idagdag sa playlist</string>
-    <string name="player_action_mute">I-mute</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Playback</string>
-    <string name="player_action_quality">Kalidad</string>
-    <string name="player_action_split">Split</string>
-    <string name="player_action_variants">Mga Variant</string>
-    <string name="player_action_view">View</string>
     <string name="player_archive">Archive</string>
     <string name="player_aspect_ratio_label">Aspect %1$s</string>
     <string name="player_audio">Audio</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Mode ng Video Decoder</string>
     <string name="player_diagnostics_video_stalls">Mga Video Stall</string>
     <string name="player_epg_overlay_hint">I-browse ang mga detalye ng gabay dito. Piliin ang catch-up pill para buksan ang archive history.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Mga Episode</string>
     <string name="player_previous_episode">Nakaraang episode</string>
     <string name="player_next_episode">Susunod na episode</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">Wala pang naunang channel</string>
     <string name="player_last_group_label">Huli: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
-    <string name="player_live_buffer_end">Live edge</string>
-    <string name="player_live_buffer_start">Simula ng buffer</string>
-    <string name="player_live_channel">Channel %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Nagpe-play Ngayon</string>
     <string name="player_live_offset">Nahuhuli ng %1$s sa live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Timeline ng live rewind. Gamitin ang kaliwa at kanan para mag-seek.</string>
     <string name="player_live_timeshift_buffering">Nagba-buffer pa ang local live rewind.</string>
     <string name="player_minutes_remaining">%1$d min ang natitira</string>
-    <string name="player_more_controls">Higit pang mga control</string>
     <string name="player_multiview_short">Multiview</string>
     <string name="player_mute">I-mute</string>
     <string name="player_more">Higit pa</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">Picture in picture</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">I-play</string>
-    <string name="player_playback_label">Playback</string>
     <string name="player_playback_speed_title">Bilis ng Playback</string>
     <string name="player_playback_speed_value">Bilis %1$s</string>
     <string name="player_quality_short">Kalidad</string>
@@ -247,8 +228,6 @@
     <string name="player_track_subs">Pumili ng Subtitle</string>
     <string name="player_try_alternate_stream">Subukan ang ibang path</string>
     <string name="player_type_channel_number">I-type ang channel number</string>
-    <string name="player_type_movie">Pelikula</string>
-    <string name="player_type_series">Serye</string>
     <string name="player_unmute">I-unmute</string>
     <string name="player_up_next">Susunod</string>
     <string name="player_variants_short">Mga Variant</string>

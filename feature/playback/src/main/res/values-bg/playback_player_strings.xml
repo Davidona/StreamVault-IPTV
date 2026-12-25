@@ -52,19 +52,8 @@
     <string name="nav_live_tv">Телевизия на живо</string>
     <string name="notification_permission_recording_alert_required">Разрешете известия за StreamVault, за да получавате предупреждения за неуспешен запис.</string>
     <string name="notification_permission_reminder_required">Разрешете известия за StreamVault, за да получавате напомняния за предавания.</string>
-    <string name="player_action_cast">Излъчи</string>
-    <string name="player_action_diagnostics">Диагностика</string>
-    <string name="player_action_format">Формат</string>
-    <string name="player_action_group">Група</string>
     <string name="player_action_guide">Програма</string>
     <string name="player_action_add_to_playlist">Добавяне към плейлиста</string>
-    <string name="player_action_mute">Заглушаване</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Възпроизвеждане</string>
-    <string name="player_action_quality">Качество</string>
-    <string name="player_action_split">Разделяне</string>
-    <string name="player_action_variants">Варианти</string>
-    <string name="player_action_view">Изглед</string>
     <string name="player_archive">Архив</string>
     <string name="player_aspect_ratio_label">Съотношение %1$s</string>
     <string name="player_audio">Аудио</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Режим на видео декодера</string>
     <string name="player_diagnostics_video_stalls">Забавяния на видеото</string>
     <string name="player_epg_overlay_hint">Прегледайте подробностите за програмата тук. Изберете бутона за гледане назад, за да отворите историята на архива.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Епизоди</string>
     <string name="player_previous_episode">Предишен епизод</string>
     <string name="player_next_episode">Следващ епизод</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">Все още няма предишен канал</string>
     <string name="player_last_group_label">Последна: %1$s</string>
     <string name="player_live_buffer_depth">Буфер %1$s</string>
-    <string name="player_live_buffer_end">Край на живото</string>
-    <string name="player_live_buffer_start">Начало на буфера</string>
-    <string name="player_live_channel">Канал %1$d</string>
     <string name="player_live_dvr_controls">Плеър</string>
-    <string name="player_live_now">В момента</string>
     <string name="player_live_offset">%1$s зад живото</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Времева линия за връщане на живо. Използвайте наляво и надясно за превъртане.</string>
     <string name="player_live_timeshift_buffering">Локалното връщане на живо все още се буферира.</string>
     <string name="player_minutes_remaining">Остават %1$d мин</string>
-    <string name="player_more_controls">Още контроли</string>
     <string name="player_multiview_short">Мултиизглед</string>
     <string name="player_mute">Заглуши</string>
     <string name="player_more">Още</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">Картина в картината</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Пусни</string>
-    <string name="player_playback_label">Възпроизвеждане</string>
     <string name="player_playback_speed_title">Скорост на възпроизвеждане</string>
     <string name="player_playback_speed_value">Скорост %1$s</string>
     <string name="player_quality_short">Качество</string>
@@ -247,8 +228,6 @@
     <string name="player_track_subs">Избор на субтитри</string>
     <string name="player_try_alternate_stream">Опитай друг път</string>
     <string name="player_type_channel_number">Въведете номер на канал</string>
-    <string name="player_type_movie">Филм</string>
-    <string name="player_type_series">Сериал</string>
     <string name="player_unmute">Включи звука</string>
     <string name="player_up_next">Следва</string>
     <string name="player_variants_short">Варианти</string>

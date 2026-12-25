@@ -50,19 +50,8 @@
     <string name="nav_live_tv">TV Langsung</string>
     <string name="notification_permission_recording_alert_required">Dayakan pemberitahuan untuk StreamVault untuk menerima makluman kegagalan rakaman.</string>
     <string name="notification_permission_reminder_required">Dayakan pemberitahuan untuk StreamVault untuk menerima peringatan program.</string>
-    <string name="player_action_cast">Hantar</string>
-    <string name="player_action_diagnostics">Diagnostik</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Kumpulan</string>
     <string name="player_action_guide">Panduan</string>
     <string name="player_action_add_to_playlist">Tambah ke senarai main</string>
-    <string name="player_action_mute">Bisukan</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Main Balik</string>
-    <string name="player_action_quality">Kualiti</string>
-    <string name="player_action_split">Pisah</string>
-    <string name="player_action_variants">Varian</string>
-    <string name="player_action_view">Paparan</string>
     <string name="player_archive">Arkib</string>
     <string name="player_aspect_ratio_label">Aspek %1$s</string>
     <string name="player_audio">Audio</string>
@@ -148,7 +137,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Mod Penyahkod Video</string>
     <string name="player_diagnostics_video_stalls">Kesekatan Video</string>
     <string name="player_epg_overlay_hint">Layari butiran panduan di sini. Pilih butang catch-up untuk membuka sejarah arkib.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Episod</string>
     <string name="player_previous_episode">Episod sebelumnya</string>
     <string name="player_next_episode">Episod seterusnya</string>
@@ -170,18 +158,12 @@
     <string name="player_no_last_channel">Belum ada saluran sebelumnya</string>
     <string name="player_last_group_label">Terakhir: %1$s</string>
     <string name="player_live_buffer_depth">Penimbal %1$s</string>
-    <string name="player_live_buffer_end">Tepi langsung</string>
-    <string name="player_live_buffer_start">Permulaan penimbal</string>
-    <string name="player_live_channel">Saluran %1$d</string>
     <string name="player_live_dvr_controls">Pemain</string>
-    <string name="player_live_now">Sedang Dimainkan</string>
     <string name="player_live_offset">%1$s di belakang langsung</string>
     <string name="player_live_ready">LANGSUNG</string>
     <string name="player_live_rewind_badge">DVR TEMPATAN</string>
-    <string name="player_live_scrubber_cd">Garis masa putar balik langsung. Guna kiri dan kanan untuk mencari.</string>
     <string name="player_live_timeshift_buffering">Putar balik langsung tempatan masih dalam penimbalan.</string>
     <string name="player_minutes_remaining">%1$d min lagi</string>
-    <string name="player_more_controls">Lebih banyak kawalan</string>
     <string name="player_multiview_short">Paparan Berbilang</string>
     <string name="player_mute">Bisukan</string>
     <string name="player_more">Lagi</string>
@@ -194,7 +176,6 @@
     <string name="player_picture_in_picture">Gambar dalam gambar</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Main</string>
-    <string name="player_playback_label">Main Balik</string>
     <string name="player_playback_speed_title">Kelajuan Main Balik</string>
     <string name="player_playback_speed_value">Kelajuan %1$s</string>
     <string name="player_quality_short">Kualiti</string>
@@ -245,8 +226,6 @@
     <string name="player_track_subs">Pilih Sari Kata</string>
     <string name="player_try_alternate_stream">Cuba laluan lain</string>
     <string name="player_type_channel_number">Taip nombor saluran</string>
-    <string name="player_type_movie">Filem</string>
-    <string name="player_type_series">Siri</string>
     <string name="player_unmute">Nyahbisukan</string>
     <string name="player_up_next">Seterusnya</string>
     <string name="player_variants_short">Varian</string>

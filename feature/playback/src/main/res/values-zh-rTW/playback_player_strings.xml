@@ -50,19 +50,8 @@
     <string name="nav_live_tv">直播電視</string>
     <string name="notification_permission_recording_alert_required">為 StreamVault 啟用通知，以接收錄影失敗警示。</string>
     <string name="notification_permission_reminder_required">為 StreamVault 啟用通知，以接收節目提醒。</string>
-    <string name="player_action_cast">投放</string>
-    <string name="player_action_diagnostics">診斷</string>
-    <string name="player_action_format">格式</string>
-    <string name="player_action_group">群組</string>
     <string name="player_action_guide">節目表</string>
     <string name="player_action_add_to_playlist">加入播放清單</string>
-    <string name="player_action_mute">靜音</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">播放</string>
-    <string name="player_action_quality">畫質</string>
-    <string name="player_action_split">分割畫面</string>
-    <string name="player_action_variants">變體</string>
-    <string name="player_action_view">檢視</string>
     <string name="player_archive">歸檔</string>
     <string name="player_aspect_ratio_label">比例 %1$s</string>
     <string name="player_audio">音訊</string>
@@ -148,7 +137,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">視訊解碼器模式</string>
     <string name="player_diagnostics_video_stalls">視訊停頓</string>
     <string name="player_epg_overlay_hint">在此瀏覽節目表詳細資料。選擇回看按鈕以開啟歸檔記錄。</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">集數</string>
     <string name="player_previous_episode">上一集</string>
     <string name="player_next_episode">下一集</string>
@@ -170,18 +158,12 @@
     <string name="player_no_last_channel">還沒有上一個頻道</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">緩衝 %1$s</string>
-    <string name="player_live_buffer_end">直播末端</string>
-    <string name="player_live_buffer_start">緩衝起點</string>
-    <string name="player_live_channel">頻道 %1$d</string>
     <string name="player_live_dvr_controls">播放器</string>
-    <string name="player_live_now">正在播放</string>
     <string name="player_live_offset">落後直播 %1$s</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">直播倒轉時間軸。使用左右鍵進行定位。</string>
     <string name="player_live_timeshift_buffering">本機直播倒轉仍在緩衝中。</string>
     <string name="player_minutes_remaining">剩餘 %1$d 分鐘</string>
-    <string name="player_more_controls">更多控制項</string>
     <string name="player_multiview_short">多畫面</string>
     <string name="player_mute">靜音</string>
     <string name="player_more">更多</string>
@@ -194,7 +176,6 @@
     <string name="player_picture_in_picture">子母畫面</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">播放</string>
-    <string name="player_playback_label">播放</string>
     <string name="player_playback_speed_title">播放速度</string>
     <string name="player_playback_speed_value">速度 %1$s</string>
     <string name="player_quality_short">畫質</string>
@@ -245,8 +226,6 @@
     <string name="player_track_subs">選擇字幕</string>
     <string name="player_try_alternate_stream">嘗試其他路徑</string>
     <string name="player_type_channel_number">輸入頻道號碼</string>
-    <string name="player_type_movie">電影</string>
-    <string name="player_type_series">影集</string>
     <string name="player_unmute">取消靜音</string>
     <string name="player_up_next">即將播放</string>
     <string name="player_variants_short">變體</string>

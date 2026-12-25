@@ -52,19 +52,8 @@
     <string name="nav_live_tv">تلویزیون زنده</string>
     <string name="notification_permission_recording_alert_required">برای دریافت هشدارهای شکست ضبط، اعلانهای StreamVault را فعال کنید.</string>
     <string name="notification_permission_reminder_required">برای دریافت یادآورهای برنامه، اعلانهای StreamVault را فعال کنید.</string>
-    <string name="player_action_cast">ارسال</string>
-    <string name="player_action_diagnostics">عیبیابی</string>
-    <string name="player_action_format">قالب</string>
-    <string name="player_action_group">گروه</string>
     <string name="player_action_guide">راهنما</string>
     <string name="player_action_add_to_playlist">افزودن به لیست پخش</string>
-    <string name="player_action_mute">بیصدا</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">پخش</string>
-    <string name="player_action_quality">کیفیت</string>
-    <string name="player_action_split">تقسیم</string>
-    <string name="player_action_variants">نسخهها</string>
-    <string name="player_action_view">نمایش</string>
     <string name="player_archive">آرشیو</string>
     <string name="player_aspect_ratio_label">نسبت تصویر %1$s</string>
     <string name="player_audio">صدا</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">حالت رمزگشای ویدیو</string>
     <string name="player_diagnostics_video_stalls">توقفهای ویدیو</string>
     <string name="player_epg_overlay_hint">جزئیات راهنما را اینجا مرور کنید. برای باز کردن تاریخچه آرشیو، دکمه تماشای تأخیری را انتخاب کنید.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">قسمتها</string>
     <string name="player_previous_episode">قسمت قبلی</string>
     <string name="player_next_episode">قسمت بعدی</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">هنوز کانال قبلی وجود ندارد</string>
     <string name="player_last_group_label">آخرین: %1$s</string>
     <string name="player_live_buffer_depth">بافر %1$s</string>
-    <string name="player_live_buffer_end">لبه زنده</string>
-    <string name="player_live_buffer_start">شروع بافر</string>
-    <string name="player_live_channel">کانال %1$d</string>
     <string name="player_live_dvr_controls">پخشکننده</string>
-    <string name="player_live_now">در حال پخش</string>
     <string name="player_live_offset">%1$s عقبتر از زنده</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">خط زمانی عقببری زنده. برای جابهجایی از چپ و راست استفاده کنید.</string>
     <string name="player_live_timeshift_buffering">عقببری زنده محلی هنوز در حال بافر است.</string>
     <string name="player_minutes_remaining">%1$d دقیقه باقیمانده</string>
-    <string name="player_more_controls">کنترلهای بیشتر</string>
     <string name="player_multiview_short">چندصفحه</string>
     <string name="player_mute">بیصدا</string>
     <string name="player_more">بیشتر</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">تصویر در تصویر</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">پخش</string>
-    <string name="player_playback_label">پخش</string>
     <string name="player_playback_speed_title">سرعت پخش</string>
     <string name="player_playback_speed_value">سرعت %1$s</string>
     <string name="player_quality_short">کیفیت</string>
@@ -247,8 +228,6 @@
     <string name="player_track_subs">انتخاب زیرنویس</string>
     <string name="player_try_alternate_stream">امتحان مسیر دیگر</string>
     <string name="player_type_channel_number">شماره کانال را وارد کنید</string>
-    <string name="player_type_movie">فیلم</string>
-    <string name="player_type_series">سریال</string>
     <string name="player_unmute">باصدا</string>
     <string name="player_up_next">برنامه بعدی</string>
     <string name="player_variants_short">نسخهها</string>

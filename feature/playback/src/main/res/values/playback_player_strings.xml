@@ -52,19 +52,8 @@
     <string name="nav_live_tv">Live TV</string>
     <string name="notification_permission_recording_alert_required">Enable notifications for StreamVault to receive recording failure alerts.</string>
     <string name="notification_permission_reminder_required">Enable notifications for StreamVault to receive program reminders.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Diagnostics</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Group</string>
     <string name="player_action_guide">Guide</string>
     <string name="player_action_add_to_playlist">Add to playlist</string>
-    <string name="player_action_mute">Mute</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Playback</string>
-    <string name="player_action_quality">Quality</string>
-    <string name="player_action_split">Split</string>
-    <string name="player_action_variants">Variants</string>
-    <string name="player_action_view">View</string>
     <string name="player_archive">Archive</string>
     <string name="player_aspect_ratio_label">Aspect %1$s</string>
     <string name="player_audio">Audio</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Video Decoder Mode</string>
     <string name="player_diagnostics_video_stalls">Video Stalls</string>
     <string name="player_epg_overlay_hint">Browse guide details here. Select the catch-up pill to open archive history.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Episodes</string>
     <string name="player_previous_episode">Previous episode</string>
     <string name="player_next_episode">Next episode</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">No previous channel yet</string>
     <string name="player_last_group_label">Last: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
-    <string name="player_live_buffer_end">Live edge</string>
-    <string name="player_live_buffer_start">Buffer start</string>
-    <string name="player_live_channel">Channel %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Now Playing</string>
     <string name="player_live_offset">%1$s behind live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Live rewind timeline. Use left and right to seek.</string>
     <string name="player_live_timeshift_buffering">Local live rewind is still buffering.</string>
     <string name="player_minutes_remaining">%1$d min remaining</string>
-    <string name="player_more_controls">More controls</string>
     <string name="player_multiview_short">Multiview</string>
     <string name="player_mute">Mute</string>
     <string name="player_more">More</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">Picture in picture</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Play</string>
-    <string name="player_playback_label">Playback</string>
     <string name="player_playback_speed_title">Playback Speed</string>
     <string name="player_playback_speed_value">Speed %1$s</string>
     <string name="player_quality_short">Quality</string>
@@ -251,8 +232,6 @@
     <string name="player_stremio_subtitles_retry">Retry add-on subtitles</string>
     <string name="player_try_alternate_stream">Try another path</string>
     <string name="player_type_channel_number">Type channel number</string>
-    <string name="player_type_movie">Movie</string>
-    <string name="player_type_series">Series</string>
 
 
 

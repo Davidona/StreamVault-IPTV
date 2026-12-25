@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Catch-up on TV and on tablets held sideways now has the same controls as movies, with Restart and the programme archive, instead of an older panel.
 - Tablets held sideways now show the same live TV overlay as a TV, instead of an older panel.
 - On TV, the Menu button now opens the same live TV overlay as OK and Info, instead of an older panel.
 - "Clear Watch History" now also deletes the history and watched ticks of Stremio add-on titles. Your Stremio library stays, and syncing your Stremio account does not bring the old history back.

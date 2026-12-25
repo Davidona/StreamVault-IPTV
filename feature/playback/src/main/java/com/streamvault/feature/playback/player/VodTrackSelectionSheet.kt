@@ -63,6 +63,8 @@ internal fun VodTrackSelectionSheet(
     onSetOpacity: (Int) -> Unit,
     onSelectStremioSubtitle: (StremioPlayerSubtitleOption) -> Unit = {},
     onRetryStremioSubtitles: () -> Unit = {},
+    /** False for a replay: subtitle sites have movies and episodes, not broadcasts. */
+    showOnlineSearch: Boolean = true,
 ) {
     if (trackType == TrackType.TEXT) {
         VodSubtitlePanel(
@@ -82,6 +84,7 @@ internal fun VodTrackSelectionSheet(
             onSetOpacity = onSetOpacity,
             onSelectStremioSubtitle = onSelectStremioSubtitle,
             onRetryStremioSubtitles = onRetryStremioSubtitles,
+            showOnlineSearch = showOnlineSearch,
         )
     } else {
         VodAudioPanel(tracks = tracks, onDismiss = onDismiss, onSelectTrack = onSelectTrack)
@@ -151,11 +154,14 @@ private fun VodSubtitlePanel(
     onSetOpacity: (Int) -> Unit,
     onSelectStremioSubtitle: (StremioPlayerSubtitleOption) -> Unit,
     onRetryStremioSubtitles: () -> Unit,
+    showOnlineSearch: Boolean,
 ) {
     var appearance by remember { mutableStateOf(false) }
     // After the appearance page closes, focus goes back to the row that opened it instead of the selected track.
     var cameFromAppearance by remember { mutableStateOf(false) }
-    val rows = remember(tracks, stremioSubtitlePicker) { buildVodSubtitleRows(tracks, stremioSubtitlePicker) }
+    val rows = remember(tracks, stremioSubtitlePicker, showOnlineSearch) {
+        buildVodSubtitleRows(tracks, stremioSubtitlePicker, showOnlineSearch)
+    }
     val pageFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val startKey = startSideKey()

@@ -306,7 +306,6 @@ fun PlayerScreen(
     val categoryListFocusRequester = remember { FocusRequester() }
     val playButtonFocusRequester = remember { FocusRequester() }
     val vodPanelOpenerFocus = remember { VodPanelOpenerFocus() }
-    val quickActionsFocusRequester = remember { FocusRequester() }
     val channelInfoFocusRequester = remember { FocusRequester() }
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
@@ -490,7 +489,8 @@ fun PlayerScreen(
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
             nextEpisodeCountdownVisible ||
-            modalState.hasVisibleModal ||
+            // A replay's panels open over its controls, so the button stays and the title does not jump.
+            (modalState.hasVisibleModal && !(showControls && isCatchUpPlayback && !phonePlayerLayout)) ||
             showDiagnostics ||
             resumePrompt.show ||
             castOpenPrompt != null ||
@@ -650,11 +650,7 @@ fun PlayerScreen(
     LaunchedEffect(showControls) {
         if (showControls) {
             delay(100)
-            if (contentType == "LIVE") {
-                quickActionsFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player quick actions")
-            } else {
-                playButtonFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player transport")
-            }
+            playButtonFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player transport")
         } else {
             viewModel.cancelControlsAutoHide()
             focusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player root")
@@ -664,12 +660,7 @@ fun PlayerScreen(
     LaunchedEffect(modalState.active, showControls, contentType) {
         if (modalState.active == null && showControls) {
             delay(100)
-            if (contentType == "LIVE") {
-                quickActionsFocusRequester.requestFocusSafely(
-                    tag = "PlayerScreen",
-                    target = "Player quick actions after modal"
-                )
-            } else if (!vodPanelOpenerFocus.restore()) {
+            if (!vodPanelOpenerFocus.restore()) {
                 playButtonFocusRequester.requestFocusSafely(
                     tag = "PlayerScreen",
                     target = "Player transport after modal"
@@ -1253,12 +1244,15 @@ fun PlayerScreen(
             )
         }
 
-        PlayerRecordingIndicatorHost(
-            viewModel = viewModel,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 18.dp, top = 18.dp)
-        )
+        // A replay's overlay has its title here; its settings say "Stop recording" meanwhile.
+        if (!(showControls && isCatchUpPlayback && !phonePlayerLayout)) {
+            PlayerRecordingIndicatorHost(
+                viewModel = viewModel,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 18.dp, top = 18.dp)
+            )
+        }
 
         AnimatedVisibility(
             visible = traktTrackingStatus != PlayerTraktTrackingStatus.HIDDEN &&
@@ -1329,6 +1323,7 @@ fun PlayerScreen(
             )
         }
 
+        val vodOverlay = usesVodOverlay(contentType, isCatchUpPlayback, phonePlayerLayout)
         PlayerControlsOverlayHost(
             playerEngine = playerEngine,
             viewModel = viewModel,
@@ -1344,7 +1339,6 @@ fun PlayerScreen(
             aspectRatioLabel = aspectRatioName,
             playButtonFocusRequester = playButtonFocusRequester,
             vodPanelOpenerFocus = vodPanelOpenerFocus,
-            quickActionsFocusRequester = quickActionsFocusRequester,
             modifier = Modifier.fillMaxSize(),
             onOpenArchive = { modalState = modalState.open(PlayerModal.ProgramHistory) },
             onOpenSubtitleTracks = { modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT)) },
@@ -1384,7 +1378,7 @@ fun PlayerScreen(
 
         PlayerAspectRatioToast(
             aspectRatioChanges = aspectRatioChangeLabels,
-            allowVisible = !showControls || isVodPlayback(contentType, isCatchUpPlayback),
+            allowVisible = !showControls || vodOverlay,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 32.dp)
@@ -1397,7 +1391,7 @@ fun PlayerScreen(
 
         // VOD shows the same decoded-format chips as its overlay (flashed at start, then faded), so a
         // second badge with a different label would contradict them. Live keeps its resolution badge.
-        if (isVodPlayback(contentType, isCatchUpPlayback)) {
+        if (vodOverlay) {
             val startBadges = remember(videoFormat) { vodStreamBadges(videoFormat) }
             VodStartBadges(
                 badges = startBadges,

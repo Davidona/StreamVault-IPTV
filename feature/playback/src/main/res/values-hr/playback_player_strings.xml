@@ -54,19 +54,8 @@
     <string name="nav_live_tv">TV uživo</string>
     <string name="notification_permission_recording_alert_required">Omogućite obavijesti za StreamVault da biste primali upozorenja o neuspješnim snimanjima.</string>
     <string name="notification_permission_reminder_required">Omogućite obavijesti za StreamVault da biste primali podsjetnike za emisije.</string>
-    <string name="player_action_cast">Emitiraj</string>
-    <string name="player_action_diagnostics">Dijagnostika</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Grupa</string>
     <string name="player_action_guide">Vodič</string>
     <string name="player_action_add_to_playlist">Dodaj na playlistu</string>
-    <string name="player_action_mute">Isključi zvuk</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Reprodukcija</string>
-    <string name="player_action_quality">Kvaliteta</string>
-    <string name="player_action_split">Podijeli</string>
-    <string name="player_action_variants">Varijante</string>
-    <string name="player_action_view">Prikaz</string>
     <string name="player_archive">Arhiva</string>
     <string name="player_aspect_ratio_label">Omjer %1$s</string>
     <string name="player_audio">Zvuk</string>
@@ -152,7 +141,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Način rada video dekodera</string>
     <string name="player_diagnostics_video_stalls">Zastoji videa</string>
     <string name="player_epg_overlay_hint">Ovdje pregledajte pojedinosti vodiča. Odaberite Catch-up za otvaranje povijesti arhive.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Epizode</string>
     <string name="player_previous_episode">Prethodna epizoda</string>
     <string name="player_next_episode">Sljedeća epizoda</string>
@@ -174,18 +162,12 @@
     <string name="player_no_last_channel">Još nema prethodnog kanala</string>
     <string name="player_last_group_label">Posljednje: %1$s</string>
     <string name="player_live_buffer_depth">Međuspremnik %1$s</string>
-    <string name="player_live_buffer_end">Rub uživo</string>
-    <string name="player_live_buffer_start">Početak međuspremnika</string>
-    <string name="player_live_channel">Kanal %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Sada se reproducira</string>
     <string name="player_live_offset">%1$s iza prijenosa uživo</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Vremenska crta premotavanja uživo. Za traženje koristite lijevo i desno.</string>
     <string name="player_live_timeshift_buffering">Lokalno premotavanje uživo još se učitava.</string>
     <string name="player_minutes_remaining">Još %1$d min</string>
-    <string name="player_more_controls">Više kontrola</string>
     <string name="player_multiview_short">Višestruki prikaz</string>
     <string name="player_mute">Isključi zvuk</string>
     <string name="player_more">Više</string>
@@ -198,7 +180,6 @@
     <string name="player_picture_in_picture">Slika u slici</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Reproduciraj</string>
-    <string name="player_playback_label">Reprodukcija</string>
     <string name="player_playback_speed_title">Brzina reprodukcije</string>
     <string name="player_playback_speed_value">Brzina %1$s</string>
     <string name="player_quality_short">Kvaliteta</string>
@@ -249,8 +230,6 @@
     <string name="player_track_subs">Odaberi titlove</string>
     <string name="player_try_alternate_stream">Pokušaj drugu putanju</string>
     <string name="player_type_channel_number">Upišite broj kanala</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Serija</string>
     <string name="player_unmute">Uključi zvuk</string>
     <string name="player_up_next">Slijedi</string>
     <string name="player_variants_short">Varijante</string>

@@ -100,14 +100,15 @@ private val EndsAtWideShadow = Shadow(color = Color.Black, offset = Offset(0f, 2
 private const val ENDS_AT_REFRESH_MS = 30_000L
 private const val MS_PER_MINUTE = 60_000L
 
-/** Top-start block: title, season and episode chips, episode name, current chapter. Sits on the overlay's top gradient. */
+/** Top-start block: title, [subtitle] (the channel of a replay), season and episode chips, episode name, current chapter. Sits on the overlay's top gradient. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VodHeader(
     title: String,
     episode: VodEpisodeHeader?,
     currentChapter: PlayerChapter?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtitle: String? = null
 ) {
     val spacing = LocalAppSpacing.current
     Column(
@@ -125,6 +126,16 @@ internal fun VodHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                modifier = Modifier.padding(top = spacing.xs),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (episode != null) {
             FlowRow(
                 modifier = Modifier.padding(top = spacing.xs),
@@ -256,7 +267,7 @@ private fun VodChip(text: String, container: Color = VodChipContainer) {
     )
 }
 
-/** Elapsed at the start of the bar, remaining at its end. Leaf so a position tick recomposes only this row. */
+/** Elapsed at the start of the bar, remaining at its end when the duration is known. Leaf so a position tick recomposes only this row. */
 @Composable
 internal fun VodTimeRow(positionMs: Long, durationMs: Long, modifier: Modifier = Modifier) {
     Row(
@@ -273,11 +284,13 @@ internal fun VodTimeRow(positionMs: Long, durationMs: Long, modifier: Modifier =
             color = Color.White,
             fontWeight = FontWeight.Bold
         )
-        Text(
-            text = "-${formatVodDuration((durationMs - positionMs).coerceAtLeast(0L))}",
-            style = MaterialTheme.typography.titleSmall,
-            color = Color.White
-        )
+        if (durationMs > 0L) {
+            Text(
+                text = "-${formatVodDuration((durationMs - positionMs).coerceAtLeast(0L))}",
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White
+            )
+        }
     }
 }
 

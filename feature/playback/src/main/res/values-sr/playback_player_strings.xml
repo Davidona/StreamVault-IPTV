@@ -54,19 +54,8 @@
     <string name="nav_live_tv">ТВ уживо</string>
     <string name="notification_permission_recording_alert_required">Омогућите обавештења за StreamVault да бисте примали упозорења о неуспелом снимању.</string>
     <string name="notification_permission_reminder_required">Омогућите обавештења за StreamVault да бисте примали подсетнике о програму.</string>
-    <string name="player_action_cast">Емитуј</string>
-    <string name="player_action_diagnostics">Дијагностика</string>
-    <string name="player_action_format">Формат</string>
-    <string name="player_action_group">Група</string>
     <string name="player_action_guide">Водич</string>
     <string name="player_action_add_to_playlist">Додај у плејлисту</string>
-    <string name="player_action_mute">Искључи звук</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Репродукција</string>
-    <string name="player_action_quality">Квалитет</string>
-    <string name="player_action_split">Подели</string>
-    <string name="player_action_variants">Варијанте</string>
-    <string name="player_action_view">Приказ</string>
     <string name="player_archive">Архива</string>
     <string name="player_aspect_ratio_label">Однос %1$s</string>
     <string name="player_audio">Звук</string>
@@ -152,7 +141,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Режим видео декодера</string>
     <string name="player_diagnostics_video_stalls">Застоји видеа</string>
     <string name="player_epg_overlay_hint">Прегледајте детаље водича овде. Изаберите ознаку за одложено гледање да отворите историју архиве.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Епизоде</string>
     <string name="player_previous_episode">Претходна епизода</string>
     <string name="player_next_episode">Следећа епизода</string>
@@ -174,18 +162,12 @@
     <string name="player_no_last_channel">Још нема претходног канала</string>
     <string name="player_last_group_label">Последње: %1$s</string>
     <string name="player_live_buffer_depth">Пуфер %1$s</string>
-    <string name="player_live_buffer_end">Ивица уживо</string>
-    <string name="player_live_buffer_start">Почетак пуфера</string>
-    <string name="player_live_channel">Канал %1$d</string>
     <string name="player_live_dvr_controls">Плејер</string>
-    <string name="player_live_now">Сада се приказује</string>
     <string name="player_live_offset">%1$s заостатка у односу на уживо</string>
     <string name="player_live_ready">УЖИВО</string>
     <string name="player_live_rewind_badge">ЛОКАЛНИ DVR</string>
-    <string name="player_live_scrubber_cd">Временска линија враћања уживо. Користите лево и десно за премотавање.</string>
     <string name="player_live_timeshift_buffering">Локално враћање уживо још увек пуферује.</string>
     <string name="player_minutes_remaining">Још %1$d мин</string>
-    <string name="player_more_controls">Још контрола</string>
     <string name="player_multiview_short">Мултиприказ</string>
     <string name="player_mute">Искључи звук</string>
     <string name="player_more">Још</string>
@@ -198,7 +180,6 @@
     <string name="player_picture_in_picture">Слика у слици</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Пусти</string>
-    <string name="player_playback_label">Репродукција</string>
     <string name="player_playback_speed_title">Брзина репродукције</string>
     <string name="player_playback_speed_value">Брзина %1$s</string>
     <string name="player_quality_short">Квалитет</string>
@@ -249,8 +230,6 @@
     <string name="player_track_subs">Изабери титлове</string>
     <string name="player_try_alternate_stream">Пробај другу путању</string>
     <string name="player_type_channel_number">Унесите број канала</string>
-    <string name="player_type_movie">Филм</string>
-    <string name="player_type_series">Серија</string>
     <string name="player_unmute">Укључи звук</string>
     <string name="player_up_next">Следи</string>
     <string name="player_variants_short">Варијанте</string>

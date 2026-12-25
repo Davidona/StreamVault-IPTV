@@ -52,19 +52,8 @@
     <string name="nav_live_tv">TV drejtpërdrejt</string>
     <string name="notification_permission_recording_alert_required">Aktivizo njoftimet për StreamVault që të marrësh alarme për dështimet e regjistrimeve.</string>
     <string name="notification_permission_reminder_required">Aktivizo njoftimet për StreamVault që të marrësh kujtues për programet.</string>
-    <string name="player_action_cast">Transmeto</string>
-    <string name="player_action_diagnostics">Diagnostifikimi</string>
-    <string name="player_action_format">Formati</string>
-    <string name="player_action_group">Grupi</string>
     <string name="player_action_guide">Udhëzuesi</string>
     <string name="player_action_add_to_playlist">Shto në listën e luajtjes</string>
-    <string name="player_action_mute">Pa zë</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Luajtja</string>
-    <string name="player_action_quality">Cilësia</string>
-    <string name="player_action_split">Ndarje</string>
-    <string name="player_action_variants">Variantet</string>
-    <string name="player_action_view">Pamja</string>
     <string name="player_archive">Arkivi</string>
     <string name="player_aspect_ratio_label">Raporti %1$s</string>
     <string name="player_audio">Audio</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Regjimi i dekoderit video</string>
     <string name="player_diagnostics_video_stalls">Ndalimet e videos</string>
     <string name="player_epg_overlay_hint">Shfleto detajet e guidës këtu. Zgjidh butonin Catch-up për të hapur historikun e arkivit.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Episodet</string>
     <string name="player_previous_episode">Episodi i mëparshëm</string>
     <string name="player_next_episode">Episodi tjetër</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">Ende nuk ka kanal të mëparshëm</string>
     <string name="player_last_group_label">I fundit: %1$s</string>
     <string name="player_live_buffer_depth">Buferi %1$s</string>
-    <string name="player_live_buffer_end">Kufiri i transmetimit drejtpërdrejt</string>
-    <string name="player_live_buffer_start">Fillimi i buferit</string>
-    <string name="player_live_channel">Kanali %1$d</string>
     <string name="player_live_dvr_controls">Luajtësi</string>
-    <string name="player_live_now">Po shfaqet tani</string>
     <string name="player_live_offset">%1$s pas transmetimit drejtpërdrejt</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Vija kohore e rikthimit në transmetimin drejtpërdrejt. Përdor majtas dhe djathtas për të lëvizur në kohë.</string>
     <string name="player_live_timeshift_buffering">Rikthimi lokal i transmetimit drejtpërdrejt është ende duke u ngarkuar.</string>
     <string name="player_minutes_remaining">%1$d min të mbetura</string>
-    <string name="player_more_controls">Më shumë kontrolle</string>
     <string name="player_multiview_short">Pamje e shumëfishtë</string>
     <string name="player_mute">Pa zë</string>
     <string name="player_more">Më shumë</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">Pamje brenda pamjes</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Luaj</string>
-    <string name="player_playback_label">Luajtja</string>
     <string name="player_playback_speed_title">Shpejtësia e luajtjes</string>
     <string name="player_playback_speed_value">Shpejtësia %1$s</string>
     <string name="player_quality_short">Cilësia</string>
@@ -247,8 +228,6 @@
     <string name="player_track_subs">Zgjidh titrat</string>
     <string name="player_try_alternate_stream">Provo një rrugë tjetër</string>
     <string name="player_type_channel_number">Shkruaj numrin e kanalit</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Serial</string>
     <string name="player_unmute">Aktivizo zërin</string>
     <string name="player_up_next">Në vijim</string>
     <string name="player_variants_short">Variantet</string>

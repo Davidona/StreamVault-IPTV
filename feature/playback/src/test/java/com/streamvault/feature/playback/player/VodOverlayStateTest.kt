@@ -117,8 +117,8 @@ class VodOverlayStateTest {
     }
 
     @Test
-    fun `catch up playback does not expose vod actions`() {
-        val state = buildVodOverlayState(
+    fun `catch up playback gets no chapter or episode actions and none at all on a phone`() {
+        fun state(phoneLayout: Boolean) = buildVodOverlayState(
             contentType = "MOVIE",
             isCatchUpPlayback = true,
             chapters = listOf(chapter),
@@ -129,16 +129,20 @@ class VodOverlayStateTest {
             videoQualityCount = 1,
             onlineSubtitleSearchAvailable = true,
             showExternalPlayerAction = true,
-            isCastConnected = false
+            isCastConnected = false,
+            phoneLayout = phoneLayout
         )
 
-        assertThat(state.isVod).isFalse()
-        assertThat(state.showChapterAction).isFalse()
-        assertThat(state.showEpisodesAction).isFalse()
-        assertThat(state.showSubtitleAction).isFalse()
-        assertThat(state.showAudioAction).isFalse()
-        assertThat(state.showVideoQualityAction).isFalse()
-        assertThat(state.showExternalPlayerAction).isFalse()
+        listOf(false, true).forEach { phoneLayout ->
+            assertThat(state(phoneLayout).isVod).isFalse()
+            assertThat(state(phoneLayout).showChapterAction).isFalse()
+            assertThat(state(phoneLayout).showEpisodesAction).isFalse()
+        }
+        val phone = state(phoneLayout = true)
+        assertThat(phone.showSubtitleAction).isFalse()
+        assertThat(phone.showAudioAction).isFalse()
+        assertThat(phone.showVideoQualityAction).isFalse()
+        assertThat(phone.showExternalPlayerAction).isFalse()
     }
 
     @Test
@@ -237,4 +241,85 @@ class VodOverlayStateTest {
         assertThat(isVodPlayback("LIVE", false)).isFalse()
         assertThat(isVodPlayback("MOVIE", true)).isFalse()
     }
+
+    @Test
+    fun `a replay shares the video overlay everywhere but on a phone`() {
+        assertThat(usesVodOverlay("LIVE", isCatchUpPlayback = true, phoneLayout = false)).isTrue()
+        assertThat(usesVodOverlay("LIVE", isCatchUpPlayback = true, phoneLayout = true)).isFalse()
+        assertThat(usesVodOverlay("LIVE", isCatchUpPlayback = false, phoneLayout = false)).isFalse()
+        assertThat(usesVodOverlay("MOVIE", isCatchUpPlayback = false, phoneLayout = true)).isTrue()
+    }
+
+    @Test
+    fun `a replay offers its tracks, settings and channel actions`() {
+        val state = replayState()
+
+        assertThat(state.isVod).isFalse()
+        assertThat(state.isCatchUp).isTrue()
+        assertThat(state.showAudioAction).isTrue()
+        assertThat(state.showSubtitleAction).isTrue()
+        assertThat(state.showVideoQualityAction).isTrue()
+        assertThat(state.showSettingsAction).isTrue()
+        assertThat(state.showRestartAction).isTrue()
+        assertThat(state.showArchiveAction).isTrue()
+        assertThat(state.showRecordingActions).isTrue()
+        assertThat(state.showEpisodesAction).isFalse()
+        assertThat(state.showChapterAction).isFalse()
+    }
+
+    @Test
+    fun `a replay on a phone keeps the phone controls`() {
+        val state = replayState(phoneLayout = true)
+
+        assertThat(state.isCatchUp).isFalse()
+        assertThat(state.showSettingsAction).isFalse()
+        assertThat(state.showRestartAction).isFalse()
+    }
+
+    @Test
+    fun `movies and live TV get no replay actions`() {
+        listOf("MOVIE", "LIVE").forEach { type ->
+            val state = replayState(contentType = type, isCatchUpPlayback = false)
+            assertThat(state.showRestartAction).isFalse()
+            assertThat(state.showArchiveAction).isFalse()
+            assertThat(state.showRecordingActions).isFalse()
+            assertThat(state.isRecording).isFalse()
+        }
+    }
+
+    @Test
+    fun `a replay without a known length has no seek bar`() {
+        assertThat(replayState().showsTimeline(durationMs = 0L)).isFalse()
+        assertThat(replayState().showsTimeline(durationMs = 60_000L)).isTrue()
+        // A movie's length is known a moment later, so its bar stays in place.
+        assertThat(replayState("MOVIE", isCatchUpPlayback = false).showsTimeline(durationMs = 0L)).isTrue()
+    }
+
+    @Test
+    fun `the channel line of a replay leaves out what is missing`() {
+        assertThat(replayChannelLine(12, "Zulu News")).isEqualTo("12 · Zulu News")
+        assertThat(replayChannelLine(0, "Zulu News")).isEqualTo("Zulu News")
+        assertThat(replayChannelLine(0, null)).isEmpty()
+    }
+
+    private fun replayState(
+        contentType: String = "LIVE",
+        isCatchUpPlayback: Boolean = true,
+        phoneLayout: Boolean = false
+    ) = buildVodOverlayState(
+        contentType = contentType,
+        isCatchUpPlayback = isCatchUpPlayback,
+        chapters = emptyList(),
+        currentPositionMs = 0L,
+        showEpisodesAction = false,
+        subtitleTrackCount = 1,
+        audioTrackCount = 2,
+        videoQualityCount = 2,
+        showExternalPlayerAction = false,
+        isCastConnected = false,
+        phoneLayout = phoneLayout,
+        canRestartReplay = true,
+        canBrowseArchive = true,
+        isRecording = true
+    )
 }

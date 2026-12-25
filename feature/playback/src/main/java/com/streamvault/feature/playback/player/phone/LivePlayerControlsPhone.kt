@@ -131,7 +131,6 @@ internal fun LivePlayerControlsPhone(
     sleepTimerUiState: SleepTimerUiState = SleepTimerUiState(),
     timeshiftUiState: PlayerTimeshiftUiState = PlayerTimeshiftUiState(),
     playButtonFocusRequester: FocusRequester,
-    quickActionsFocusRequester: FocusRequester = FocusRequester(),
     onClose: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onSeekBackward: () -> Unit,

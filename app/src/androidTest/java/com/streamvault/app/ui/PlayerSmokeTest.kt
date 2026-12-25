@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.streamvault.app.ui.components.shell.CategoryRailPanel
-import com.streamvault.feature.playback.player.overlay.PlayerControlsOverlay
 import com.streamvault.feature.playback.player.overlay.PlayerSubtitleOffsetDialog
 import com.streamvault.feature.playback.player.overlay.PlayerTrackSelectionDialog
 import com.streamvault.app.ui.test.TestFixtures
@@ -55,104 +54,6 @@ class PlayerSmokeTest {
         composeRule.onNode(hasSetTextAction()).assertIsFocused()
         composeRule.onNode(hasSetTextAction()).performTextInput("Sports")
         composeRule.onNodeWithText("Sports").assertExists()
-    }
-
-    @Test
-    fun playerControlsOverlay_playButton_canReceiveFocus() {
-        val playButtonFocusRequester = FocusRequester()
-
-        composeRule.setContent {
-            StreamVaultTheme {
-                PlayerControlsOverlay(
-                    visible = true,
-                    title = TestFixtures.vodTitle,
-                    contentType = "MOVIE",
-                    isPlaying = false,
-                    currentProgram = null,
-                    currentChannel = null,
-                    currentChannelName = null,
-                    displayChannelNumber = TestFixtures.displayChannelNumber,
-                    currentPosition = TestFixtures.currentPositionMs,
-                    duration = TestFixtures.durationMs,
-                    aspectRatioLabel = TestFixtures.aspectRatioLabel,
-                    subtitleTrackCount = 1,
-                    audioTrackCount = 2,
-                    videoQualityCount = 2,
-                    currentRecordingStatus = null,
-                    isMuted = false,
-                    mediaTitle = null,
-                    playButtonFocusRequester = playButtonFocusRequester,
-                    onClose = {},
-                    onTogglePlayPause = {},
-                    onSeekBackward = {},
-                    onSeekForward = {},
-                    onRestartProgram = {},
-                    onOpenArchive = {},
-                    onStartRecording = {},
-                    onStopRecording = {},
-                    onScheduleRecording = {},
-                    onToggleAspectRatio = {},
-                    onOpenSubtitleTracks = {},
-                    onOpenAudioTracks = {},
-                    onOpenVideoTracks = {},
-                    onOpenSplitScreen = {},
-                    onToggleMute = {},
-                    clockLabelOverride = TestFixtures.fixedClock
-                )
-                LaunchedEffect(Unit) {
-                    playButtonFocusRequester.requestFocus()
-                }
-            }
-        }
-
-        composeRule.onNodeWithText(">").assertIsFocused()
-    }
-
-    @Test
-    fun playerControlsOverlay_showsMuteActionWhenMuted() {
-        composeRule.setContent {
-            StreamVaultTheme {
-                PlayerControlsOverlay(
-                    visible = true,
-                    title = TestFixtures.liveTitle,
-                    contentType = "LIVE",
-                    isPlaying = true,
-                    currentProgram = null,
-                    currentChannel = null,
-                    currentChannelName = TestFixtures.liveTitle,
-                    displayChannelNumber = TestFixtures.displayChannelNumber,
-                    currentPosition = 0L,
-                    duration = 0L,
-                    aspectRatioLabel = TestFixtures.aspectRatioLabel,
-                    subtitleTrackCount = 1,
-                    audioTrackCount = 2,
-                    videoQualityCount = 2,
-                    currentRecordingStatus = null,
-                    isMuted = true,
-                    mediaTitle = null,
-                    playButtonFocusRequester = FocusRequester(),
-                    onClose = {},
-                    onTogglePlayPause = {},
-                    onSeekBackward = {},
-                    onSeekForward = {},
-                    onRestartProgram = {},
-                    onOpenArchive = {},
-                    onStartRecording = {},
-                    onStopRecording = {},
-                    onScheduleRecording = {},
-                    onToggleAspectRatio = {},
-                    onOpenSubtitleTracks = {},
-                    onOpenAudioTracks = {},
-                    onOpenVideoTracks = {},
-                    onOpenSplitScreen = {},
-                    onToggleMute = {},
-                    clockLabelOverride = TestFixtures.fixedClock
-                )
-            }
-        }
-
-        composeRule.onNodeWithText("Muted").assertExists()
-        composeRule.onNodeWithText("Unmute").assertExists()
     }
 
     @Test

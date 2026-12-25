@@ -51,6 +51,7 @@ internal sealed interface VodSubtitleRow {
 internal fun buildVodSubtitleRows(
     tracks: List<PlayerTrack>,
     stremio: StremioSubtitlePickerState,
+    showOnlineSearch: Boolean = true,
 ): List<VodSubtitleRow> = buildList {
     add(VodSubtitleRow.Off)
     tracks.forEach { add(VodSubtitleRow.Track(it)) }
@@ -61,7 +62,7 @@ internal fun buildVodSubtitleRows(
         if (!stremio.loading && !stremio.failed && stremio.options.isEmpty()) add(VodSubtitleRow.StremioEmpty)
         stremio.options.forEach { add(VodSubtitleRow.StremioOption(it)) }
     }
-    add(VodSubtitleRow.SearchOnline)
+    if (showOnlineSearch) add(VodSubtitleRow.SearchOnline)
     add(VodSubtitleRow.LoadFromDevice)
     add(VodSubtitleRow.Appearance)
 }

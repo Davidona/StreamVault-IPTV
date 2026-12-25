@@ -56,19 +56,8 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="notification_permission_recording_alert_required">Povoľte oznámenia pre StreamVault, aby ste dostávali upozornenia na zlyhanie nahrávania.</string>
     <string name="notification_permission_reminder_required">Povoľte oznámenia pre StreamVault, aby ste dostávali pripomienky programov.</string>
-    <string name="player_action_cast">Vysielať</string>
-    <string name="player_action_diagnostics">Diagnostika</string>
-    <string name="player_action_format">Formát</string>
-    <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
     <string name="player_action_add_to_playlist">Pridať do playlistu</string>
-    <string name="player_action_mute">Stlmiť</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Prehrávanie</string>
-    <string name="player_action_quality">Kvalita</string>
-    <string name="player_action_split">Rozdeliť</string>
-    <string name="player_action_variants">Varianty</string>
-    <string name="player_action_view">Zobrazenie</string>
     <string name="player_archive">Archív</string>
     <string name="player_aspect_ratio_label">Pomer strán %1$s</string>
     <string name="player_audio">Zvuk</string>
@@ -154,7 +143,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Režim video dekodéra</string>
     <string name="player_diagnostics_video_stalls">Zaseknutia videa</string>
     <string name="player_epg_overlay_hint">Tu si prezrite podrobnosti programu. Výberom tlačidla archívu otvoríte históriu archívu.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Epizódy</string>
     <string name="player_previous_episode">Predchádzajúca epizóda</string>
     <string name="player_next_episode">Ďalšia epizóda</string>
@@ -176,18 +164,12 @@
     <string name="player_no_last_channel">Zatiaľ žiadny predchádzajúci kanál</string>
     <string name="player_last_group_label">Posledná: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávacia pamäť %1$s</string>
-    <string name="player_live_buffer_end">Živý okraj</string>
-    <string name="player_live_buffer_start">Začiatok vyrovnávacej pamäte</string>
-    <string name="player_live_channel">Kanál %1$d</string>
     <string name="player_live_dvr_controls">Prehrávač</string>
-    <string name="player_live_now">Práve sa prehráva</string>
     <string name="player_live_offset">%1$s za živým vysielaním</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Časová os živého posunu. Na posun použite šípky vľavo a vpravo.</string>
     <string name="player_live_timeshift_buffering">Miestny posun živého vysielania sa stále ukladá do vyrovnávacej pamäte.</string>
     <string name="player_minutes_remaining">Zostáva %1$d min</string>
-    <string name="player_more_controls">Ďalšie ovládacie prvky</string>
     <string name="player_multiview_short">Multiview</string>
     <string name="player_mute">Stlmiť</string>
     <string name="player_more">Viac</string>
@@ -200,7 +182,6 @@
     <string name="player_picture_in_picture">Obraz v obraze</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Prehrať</string>
-    <string name="player_playback_label">Prehrávanie</string>
     <string name="player_playback_speed_title">Rýchlosť prehrávania</string>
     <string name="player_playback_speed_value">Rýchlosť %1$s</string>
     <string name="player_quality_short">Kvalita</string>
@@ -251,8 +232,6 @@
     <string name="player_track_subs">Vyberte titulky</string>
     <string name="player_try_alternate_stream">Skúsiť inú cestu</string>
     <string name="player_type_channel_number">Zadajte číslo kanála</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Seriál</string>
     <string name="player_unmute">Zrušiť stlmenie</string>
     <string name="player_up_next">Nasleduje</string>
     <string name="player_variants_short">Varianty</string>

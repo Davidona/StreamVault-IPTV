@@ -50,19 +50,8 @@
     <string name="nav_live_tv">ทีวีสด</string>
     <string name="notification_permission_recording_alert_required">เปิดการแจ้งเตือนสำหรับ StreamVault เพื่อรับการแจ้งเตือนเมื่อการบันทึกล้มเหลว</string>
     <string name="notification_permission_reminder_required">เปิดการแจ้งเตือนสำหรับ StreamVault เพื่อรับการแจ้งเตือนรายการที่ตั้งไว้</string>
-    <string name="player_action_cast">แคสต์</string>
-    <string name="player_action_diagnostics">การวินิจฉัย</string>
-    <string name="player_action_format">รูปแบบ</string>
-    <string name="player_action_group">กลุ่ม</string>
     <string name="player_action_guide">ผังรายการ</string>
     <string name="player_action_add_to_playlist">เพิ่มลงในเพลย์ลิสต์</string>
-    <string name="player_action_mute">ปิดเสียง</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">การเล่น</string>
-    <string name="player_action_quality">คุณภาพ</string>
-    <string name="player_action_split">แยก</string>
-    <string name="player_action_variants">รูปแบบอื่น</string>
-    <string name="player_action_view">มุมมอง</string>
     <string name="player_archive">ย้อนหลัง</string>
     <string name="player_aspect_ratio_label">อัตราส่วน %1$s</string>
     <string name="player_audio">เสียง</string>
@@ -148,7 +137,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">โหมดตัวถอดรหัสวิดีโอ</string>
     <string name="player_diagnostics_video_stalls">การหยุดชะงักของวิดีโอ</string>
     <string name="player_epg_overlay_hint">เรียกดูรายละเอียดผังรายการได้ที่นี่ เลือกปุ่มย้อนหลังเพื่อเปิดประวัติคลังย้อนหลัง</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">ตอน</string>
     <string name="player_previous_episode">ตอนก่อนหน้า</string>
     <string name="player_next_episode">ตอนถัดไป</string>
@@ -170,18 +158,12 @@
     <string name="player_no_last_channel">ยังไม่มีช่องก่อนหน้า</string>
     <string name="player_last_group_label">ล่าสุด: %1$s</string>
     <string name="player_live_buffer_depth">บัฟเฟอร์ %1$s</string>
-    <string name="player_live_buffer_end">ตำแหน่งสด</string>
-    <string name="player_live_buffer_start">จุดเริ่มบัฟเฟอร์</string>
-    <string name="player_live_channel">ช่อง %1$d</string>
     <string name="player_live_dvr_controls">เครื่องเล่น</string>
-    <string name="player_live_now">กำลังเล่น</string>
     <string name="player_live_offset">ช้ากว่าสด %1$s</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">DVR ในเครื่อง</string>
-    <string name="player_live_scrubber_cd">ไทม์ไลน์ย้อนหลังสด ใช้ปุ่มซ้ายและขวาเพื่อเลื่อนตำแหน่ง</string>
     <string name="player_live_timeshift_buffering">การย้อนหลังสดในเครื่องยังคงบัฟเฟอร์อยู่</string>
     <string name="player_minutes_remaining">เหลือ %1$d นาที</string>
-    <string name="player_more_controls">ตัวควบคุมเพิ่มเติม</string>
     <string name="player_multiview_short">มุมมองหลายจอ</string>
     <string name="player_mute">ปิดเสียง</string>
     <string name="player_more">เพิ่มเติม</string>
@@ -194,7 +176,6 @@
     <string name="player_picture_in_picture">ภาพในภาพ</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">เล่น</string>
-    <string name="player_playback_label">การเล่น</string>
     <string name="player_playback_speed_title">ความเร็วการเล่น</string>
     <string name="player_playback_speed_value">ความเร็ว %1$s</string>
     <string name="player_quality_short">คุณภาพ</string>
@@ -245,8 +226,6 @@
     <string name="player_track_subs">เลือกคำบรรยาย</string>
     <string name="player_try_alternate_stream">ลองเส้นทางอื่น</string>
     <string name="player_type_channel_number">พิมพ์หมายเลขช่อง</string>
-    <string name="player_type_movie">ภาพยนตร์</string>
-    <string name="player_type_series">ซีรีส์</string>
     <string name="player_unmute">เปิดเสียง</string>
     <string name="player_up_next">ถัดไป</string>
     <string name="player_variants_short">รูปแบบอื่น</string>

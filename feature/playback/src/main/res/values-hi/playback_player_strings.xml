@@ -52,19 +52,8 @@
     <string name="nav_live_tv">लाइव TV</string>
     <string name="notification_permission_recording_alert_required">रिकॉर्डिंग विफलता अलर्ट पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
     <string name="notification_permission_reminder_required">कार्यक्रम रिमाइंडर पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
-    <string name="player_action_cast">कास्ट</string>
-    <string name="player_action_diagnostics">डायग्नोस्टिक्स</string>
-    <string name="player_action_format">फ़ॉर्मेट</string>
-    <string name="player_action_group">समूह</string>
     <string name="player_action_guide">गाइड</string>
     <string name="player_action_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
-    <string name="player_action_mute">म्यूट</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">प्लेबैक</string>
-    <string name="player_action_quality">क्वालिटी</string>
-    <string name="player_action_split">स्प्लिट</string>
-    <string name="player_action_variants">वेरिएंट</string>
-    <string name="player_action_view">व्यू</string>
     <string name="player_archive">आर्काइव</string>
     <string name="player_aspect_ratio_label">आस्पेक्ट %1$s</string>
     <string name="player_audio">ऑडियो</string>
@@ -150,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">वीडियो डिकोडर मोड</string>
     <string name="player_diagnostics_video_stalls">वीडियो रुकावटें</string>
     <string name="player_epg_overlay_hint">गाइड विवरण यहाँ ब्राउज़ करें। आर्काइव इतिहास खोलने के लिए कैच-अप पिल चुनें।</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">एपिसोड</string>
     <string name="player_previous_episode">पिछला एपिसोड</string>
     <string name="player_next_episode">अगला एपिसोड</string>
@@ -172,18 +160,12 @@
     <string name="player_no_last_channel">अभी तक कोई पिछला चैनल नहीं</string>
     <string name="player_last_group_label">अंतिम: %1$s</string>
     <string name="player_live_buffer_depth">बफ़र %1$s</string>
-    <string name="player_live_buffer_end">लाइव एज</string>
-    <string name="player_live_buffer_start">बफ़र प्रारंभ</string>
-    <string name="player_live_channel">चैनल %1$d</string>
     <string name="player_live_dvr_controls">प्लेयर</string>
-    <string name="player_live_now">अभी चल रहा है</string>
     <string name="player_live_offset">%1$s लाइव से पीछे</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">लाइव रिवाइंड टाइमलाइन। सीक करने के लिए बाएँ और दाएँ का उपयोग करें।</string>
     <string name="player_live_timeshift_buffering">स्थानीय लाइव रिवाइंड अभी भी बफ़र हो रहा है।</string>
     <string name="player_minutes_remaining">%1$d मिनट शेष</string>
-    <string name="player_more_controls">और कंट्रोल</string>
     <string name="player_multiview_short">मल्टीव्यू</string>
     <string name="player_mute">म्यूट</string>
     <string name="player_more">और</string>
@@ -196,7 +178,6 @@
     <string name="player_picture_in_picture">पिक्चर इन पिक्चर</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">चलाएँ</string>
-    <string name="player_playback_label">प्लेबैक</string>
     <string name="player_playback_speed_title">प्लेबैक गति</string>
     <string name="player_playback_speed_value">गति %1$s</string>
     <string name="player_quality_short">क्वालिटी</string>
@@ -247,8 +228,6 @@
     <string name="player_track_subs">सबटाइटल चुनें</string>
     <string name="player_try_alternate_stream">दूसरा पथ आज़माएँ</string>
     <string name="player_type_channel_number">चैनल नंबर टाइप करें</string>
-    <string name="player_type_movie">फ़िल्म</string>
-    <string name="player_type_series">सीरीज़</string>
     <string name="player_unmute">अनम्यूट</string>
     <string name="player_up_next">आगे</string>
     <string name="player_variants_short">वेरिएंट</string>
