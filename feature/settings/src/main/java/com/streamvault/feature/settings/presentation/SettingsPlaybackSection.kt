@@ -2,16 +2,22 @@ package com.streamvault.feature.settings.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +26,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.domain.model.LiveRemoteLayout
@@ -29,6 +36,9 @@ import com.streamvault.domain.model.LiveClockPosition
 import com.streamvault.domain.model.LiveClockSize
 import com.streamvault.domain.model.PlayerBackButtonVisibility
 import com.streamvault.domain.settings.PlaybackQualityProfile
+import com.streamvault.player.playback.AudioDeviceCapabilities
+import com.streamvault.player.playback.AudioRouteKind
+import com.streamvault.player.playback.formatAudioCodecDisplayName
 
 public fun LazyListScope.settingsPlaybackSection(
     uiState: SettingsUiState,
@@ -815,12 +825,46 @@ public fun LazyListScope.settingsPlaybackSection(
                     modifier = if (targetItemId == "playback.surface") targetFocusModifier else Modifier,)
             }
             if (page == null || page == SettingsPage.AUDIO) {
+                val stereoDownmixFocusRequester = remember { FocusRequester() }
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_audio_output_mode),
                     value = audioOutputPreferenceLabel,
                     onClick = { onShowAudioOutputPreferenceDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.audio_output") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_audio_stereo_downmix),
+                    value = stringResource(R.string.settings_audio_stereo_downmix_subtitle),
+                    checked = uiState.playerAudioStereoDownmixEnabled,
+                    onCheckedChange = viewModel::setPlayerAudioStereoDownmixEnabled,
+                    modifier = Modifier
+                        .focusRequester(stereoDownmixFocusRequester)
+                        .then(if (targetItemId == "playback.audio_stereo_downmix") targetFocusModifier else Modifier),
+                )
+                if (uiState.blockedPassthroughMimeTypes.isNotEmpty()) {
+                    val blockedCodecsLabel = uiState.blockedPassthroughMimeTypes
+                        .map(::formatAudioCodecDisplayName)
+                        .distinct()
+                        .sorted()
+                        .joinToString(", ")
+                    ClickableSettingsRow(
+                        label = stringResource(R.string.settings_audio_blocked_passthrough),
+                        value = stringResource(R.string.settings_audio_blocked_passthrough_subtitle, blockedCodecsLabel),
+                        onClick = {
+                            stereoDownmixFocusRequester.requestFocusSafely(
+                                tag = "SettingsPlaybackSection",
+                                target = "Stereo downmix row",
+                            )
+                            viewModel.clearBlockedPassthroughCodecs()
+                        },
+                        modifier = if (targetItemId == "playback.audio_blocked_passthrough") targetFocusModifier else Modifier,
+                    )
+                }
+                AudioCapabilitiesSummaryRow(
+                    capabilities = uiState.audioDeviceCapabilities,
+                    onRefresh = viewModel::refreshAudioDeviceCapabilities,
+                    modifier = if (targetItemId == "playback.audio_capabilities") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_cast_audio_conversion),
                     value = castAudioConversionPreferenceLabel,
@@ -880,5 +924,74 @@ public fun LazyListScope.settingsPlaybackSection(
             onApplyEthernet = viewModel::applySpeedTestRecommendationToEthernet,
             modifier = if (targetItemId == "playback.speed_test") targetFocusModifier else Modifier,
         )
+    }
+}
+
+@Composable
+private fun AudioCapabilitiesSummaryRow(
+    capabilities: AudioDeviceCapabilities,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SettingsDesignTokens.colors(AppColors.current)
+    val spacing = LocalAppSpacing.current
+    val routeLabel = when (capabilities.routeKind) {
+        AudioRouteKind.HDMI_EARC -> "HDMI eARC"
+        AudioRouteKind.HDMI_ARC -> "HDMI ARC"
+        AudioRouteKind.HDMI -> "HDMI"
+        AudioRouteKind.SPDIF -> "S/PDIF"
+        AudioRouteKind.BLUETOOTH -> stringResource(R.string.settings_audio_route_bluetooth)
+        AudioRouteKind.SPEAKER -> stringResource(R.string.settings_audio_route_speakers)
+        AudioRouteKind.UNKNOWN -> stringResource(R.string.settings_audio_route_unknown)
+    }
+    val maxPcmLabel = when {
+        capabilities.maxPcmChannelCount >= 8 -> "7.1"
+        capabilities.maxPcmChannelCount >= 6 -> "5.1"
+        capabilities.maxPcmChannelCount <= 2 -> "2.0"
+        else -> "${capabilities.maxPcmChannelCount}.0"
+    }
+    val noneLabel = stringResource(R.string.settings_audio_codecs_none)
+    val passthroughLabel = capabilities.passthroughMimeTypes
+        .map(::formatAudioCodecDisplayName)
+        .distinct()
+        .sorted()
+        .joinToString(", ")
+        .ifEmpty { noneLabel }
+    val ffmpegLabel = capabilities.ffmpegDecodedMimeTypes
+        .map(::formatAudioCodecDisplayName)
+        .distinct()
+        .sorted()
+        .joinToString(", ")
+        .ifEmpty { noneLabel }
+    SettingsActionSurface(onClick = onRefresh, modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = SettingsDesignTokens.explanatoryRowMinHeight)
+                .padding(horizontal = spacing.md, vertical = spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_audio_device_capabilities),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = colors.primaryText,
+            )
+            Text(
+                text = stringResource(
+                    R.string.settings_audio_capabilities_summary,
+                    routeLabel,
+                    maxPcmLabel,
+                    passthroughLabel,
+                    ffmpegLabel,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                color = colors.secondaryText,
+            )
+        }
     }
 }

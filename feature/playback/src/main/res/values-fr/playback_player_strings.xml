@@ -183,6 +183,8 @@
     <string name="player_timer_warning_idle">Veille autorisée dans %1$s</string>
     <string name="player_timer_warning_stop">La lecture s’arrête dans %1$s</string>
     <string name="player_track_audio">Sélectionnez la piste audio</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Pas de son ? Forcer FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Réactiver le passthrough (%1$s)</string>
     <string name="player_track_off">Désactivé</string>
     <string name="player_track_subs">Sélectionnez les sous-titres</string>
     <string name="player_try_alternate_stream">Flux alternatif</string>

@@ -556,6 +556,7 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_VOD_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_vod_http_protocol_mode")
         val LEGACY_PLAYER_MOVIE_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_movie_http_protocol_mode")
         val PLAYER_AUDIO_OUTPUT_PREFERENCE = stringPreferencesKey("player_audio_output_preference")
+        val PLAYER_AUDIO_STEREO_DOWNMIX_ENABLED = booleanPreferencesKey("player_audio_stereo_downmix_enabled")
         val CAST_AUDIO_CONVERSION_PREFERENCE = stringPreferencesKey("cast_audio_conversion_preference")
         val PLAYER_COMPATIBILITY_MEMORY_ENABLED = booleanPreferencesKey("player_compatibility_memory_enabled")
         val PLAYER_SURFACE_MODE = stringPreferencesKey("player_surface_mode")
@@ -865,6 +866,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.PLAYER_AUDIO_OUTPUT_PREFERENCE]
             ?.let { saved -> AudioOutputPreference.entries.firstOrNull { it.name == saved } }
             ?: AudioOutputPreference.AUTO
+    }.distinctUntilChanged()
+
+    override val playerAudioStereoDownmixEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PLAYER_AUDIO_STEREO_DOWNMIX_ENABLED] ?: false
     }.distinctUntilChanged()
 
     override val castAudioConversionPreference: Flow<CastAudioConversionPreference> = context.dataStore.data.map { preferences ->
@@ -1760,6 +1765,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PLAYER_AUDIO_OUTPUT_PREFERENCE] = preference.name
+        }
+    }
+
+    override suspend fun setPlayerAudioStereoDownmixEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_AUDIO_STEREO_DOWNMIX_ENABLED] = enabled
         }
     }
 

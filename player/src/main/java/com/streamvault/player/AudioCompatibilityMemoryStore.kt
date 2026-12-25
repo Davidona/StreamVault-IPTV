@@ -3,9 +3,15 @@ package com.streamvault.player
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import androidx.media3.common.util.UnstableApi
+import com.streamvault.player.playback.SelectivePassthroughAudioOutputProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 data class LearnedAudioCompatibility(
     val mediaId: String,
@@ -20,8 +26,11 @@ data class LearnedAudioCompatibility(
 class AudioCompatibilityMemoryStore @Inject constructor(
     @ApplicationContext context: Context
 ) {
+    private val lock = Any()
     private val preferences: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val _blockedPassthroughMimeTypes = MutableStateFlow(blockedPassthroughMimeTypes())
+    val blockedPassthroughMimeTypesFlow: StateFlow<Set<String>> = _blockedPassthroughMimeTypes.asStateFlow()
 
     fun lookup(mediaId: String, streamType: String): LearnedAudioCompatibility? {
         val encoded = preferences.getString(key(mediaId, streamType), null) ?: return null
@@ -54,33 +63,89 @@ class AudioCompatibilityMemoryStore @Inject constructor(
             .filter(String::isNotEmpty)
             .distinct()
         val now = System.currentTimeMillis()
-        preferences.edit()
-            .putString(
-                key(mediaId, streamType),
-                listOf(
-                    FORMAT_VERSION,
-                    now.toString(),
-                    normalizedMimeTypes.joinToString(LIST_SEPARATOR.toString()),
-                    DECISION_SOFTWARE_FFMPEG,
-                    detail.orEmpty().replace(FIELD_SEPARATOR.toString(), " ")
-                ).joinToString(FIELD_SEPARATOR.toString())
-            )
-            .apply()
-        trimToBound()
+        synchronized(lock) {
+            preferences.edit()
+                .putString(
+                    key(mediaId, streamType),
+                    listOf(
+                        FORMAT_VERSION,
+                        now.toString(),
+                        normalizedMimeTypes.joinToString(LIST_SEPARATOR.toString()),
+                        DECISION_SOFTWARE_FFMPEG,
+                        detail.orEmpty().replace(FIELD_SEPARATOR.toString(), " ")
+                    ).joinToString(FIELD_SEPARATOR.toString())
+                )
+                .apply()
+            trimToBound()
+        }
     }
 
     fun clear() {
-        preferences.edit().clear().apply()
+        synchronized(lock) {
+            preferences.edit().clear().apply()
+            _blockedPassthroughMimeTypes.value = emptySet()
+        }
+    }
+
+    fun blockedPassthroughMimeTypes(): Set<String> = synchronized(lock) {
+        val encoded = preferences.getString(passthroughBlocklistKey(), null) ?: return@synchronized emptySet()
+        encoded
+            .split(LIST_SEPARATOR)
+            .map { it.trim().lowercase(Locale.ROOT) }
+            .filter(String::isNotEmpty)
+            .toSet()
+    }
+
+    fun blockPassthroughMimeType(mimeType: String) {
+        val normalized = mimeType.trim().lowercase(Locale.ROOT)
+        if (normalized.isEmpty()) return
+        synchronized(lock) {
+            val updated = blockedPassthroughMimeTypes() + normalized
+            preferences.edit()
+                .putString(passthroughBlocklistKey(), updated.sorted().joinToString(LIST_SEPARATOR.toString()))
+                .apply()
+            _blockedPassthroughMimeTypes.value = updated
+        }
+    }
+
+    @OptIn(UnstableApi::class)
+    fun unblockPassthroughMimeType(mimeType: String) {
+        val toRemove = SelectivePassthroughAudioOutputProvider.unblockRelatedMimeTypes(mimeType)
+        if (toRemove.isEmpty()) return
+        synchronized(lock) {
+            val updated = blockedPassthroughMimeTypes() - toRemove
+            val editor = preferences.edit()
+            if (updated.isEmpty()) {
+                editor.remove(passthroughBlocklistKey())
+            } else {
+                editor.putString(passthroughBlocklistKey(), updated.sorted().joinToString(LIST_SEPARATOR.toString()))
+            }
+            editor.apply()
+            _blockedPassthroughMimeTypes.value = updated
+        }
+    }
+
+    fun clearBlockedPassthroughMimeTypes() {
+        synchronized(lock) {
+            preferences.edit().remove(passthroughBlocklistKey()).apply()
+            _blockedPassthroughMimeTypes.value = emptySet()
+        }
     }
 
     private fun key(mediaId: String, streamType: String): String {
         return "${Build.FINGERPRINT}|${Build.MODEL}|$streamType|$mediaId"
     }
 
-    private fun trimToBound() {
-        val excess = preferences.all.size - MAX_ENTRIES
-        if (excess <= 0) return
-        val oldestKeys = preferences.all.entries
+    private fun passthroughBlocklistKey(): String {
+        return "${Build.FINGERPRINT}|${Build.MODEL}|$PASSTHROUGH_BLOCKLIST_KEY"
+    }
+
+    private fun trimToBound() = synchronized(lock) {
+        val blocklistKey = passthroughBlocklistKey()
+        val mediaEntries = preferences.all.entries.filter { it.key != blocklistKey }
+        val excess = mediaEntries.size - MAX_ENTRIES
+        if (excess <= 0) return@synchronized
+        val oldestKeys = mediaEntries
             .sortedBy { (_, value) ->
                 (value as? String)?.split(FIELD_SEPARATOR)?.getOrNull(1)?.toLongOrNull() ?: Long.MIN_VALUE
             }
@@ -97,6 +162,7 @@ class AudioCompatibilityMemoryStore @Inject constructor(
         private const val MAX_ENTRIES = 512
         private const val FIELD_SEPARATOR = '|'
         private const val LIST_SEPARATOR = ','
+        private const val PASSTHROUGH_BLOCKLIST_KEY = "blocked_passthrough_mimes"
         const val DECISION_SOFTWARE_FFMPEG = "software-ffmpeg"
     }
 }

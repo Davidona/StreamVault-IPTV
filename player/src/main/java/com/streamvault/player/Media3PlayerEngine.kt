@@ -16,6 +16,7 @@ import androidx.media3.common.AudioAttributes as Media3AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.Metadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -63,7 +64,10 @@ import com.streamvault.domain.repository.PlaybackCompatibilityRepository
 import com.streamvault.domain.util.rethrowIfCancellation
 import com.streamvault.player.audio.PlayerAudioFocusController
 import com.streamvault.player.playback.ActiveDecoderPolicy
+import com.streamvault.player.playback.AudioDeviceCapabilities
+import com.streamvault.player.playback.AudioDeviceCapabilityProber
 import com.streamvault.player.playback.AudioRendererRecoveryPolicy
+import com.streamvault.player.playback.AudioRouteKind
 import com.streamvault.player.playback.AdaptiveDecodePressurePolicy
 import com.streamvault.player.playback.DecodePressureSample
 import com.streamvault.player.playback.DefaultDecoderPreferencePolicy
@@ -73,11 +77,11 @@ import com.streamvault.player.playback.AudioVideoOffsetAudioSink
 import com.streamvault.player.playback.audioSinkPlaybackHealthy
 import com.streamvault.player.playback.audioVideoSyncSinkNeedsRebuild
 import com.streamvault.player.playback.LiveAudioTapAudioSink
-import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
+import com.streamvault.player.playback.SelectivePassthroughAudioOutputProvider
+import com.streamvault.player.playback.StereoDownmixAudioProcessorFactory
 import com.streamvault.player.playback.createLivePlaybackSpeedControl
 import com.streamvault.player.playback.PlaybackCodecSelector
-import com.streamvault.player.playback.PlaybackExtensionRendererMode
-import com.streamvault.player.playback.toMedia3RendererMode
+import com.streamvault.player.playback.resolveEffectiveAudioExtensionRendererMode
 import com.streamvault.player.playback.PlaybackCompatibilityProfile
 import com.streamvault.player.playback.PlaybackBufferPolicies
 import com.streamvault.player.playback.PlaybackBufferPolicy
@@ -288,13 +292,43 @@ class Media3PlayerEngine @Inject constructor(
     @Volatile private var knownBadDecoderNames: Set<String> = emptySet()
     // Video decoders that failed (init or runtime) for the current media; AUTO mode skips them next time.
     @Volatile private var sessionFailedVideoDecoderNames: Set<String> = emptySet()
+    @Volatile private var sessionFailedAudioDecoderNames: Set<String> = emptySet()
+    @Volatile private var sessionBlockedPassthroughMimeTypes: Set<String> = emptySet()
     @Volatile private var knownBadSurfaceTypes: Set<String> = emptySet()
     private val knownBadRefreshDebounce = KnownBadRefreshDebounce()
     private var selectedVideoDecoderName: String = "Unknown"
     private var selectedAudioDecoderName: String = "Unknown"
     private var audioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO
+    private var forceStereoDownmix: Boolean = false
     /** The preference baked into the current player's renderers and audio sink. */
     private var playerAudioOutputPreference: AudioOutputPreference? = null
+    private var playerStereoDownmixActive: Boolean? = null
+    private var playerBlockedPassthroughMimeTypes: Set<String>? = null
+    private var playerProbedPassthroughMimeTypes: Set<String>? = null
+    private val ffmpegExtensionSupport = FfmpegExtensionSupport()
+    private val audioDeviceCapabilityProber = AudioDeviceCapabilityProber(
+        context = context,
+        ffmpegExtensionSupport = ffmpegExtensionSupport,
+        handler = Handler(context.mainLooper),
+        onCapabilitiesChanged = ::onAudioDeviceCapabilitiesChanged
+    )
+    override val audioDeviceCapabilities: StateFlow<AudioDeviceCapabilities> = audioDeviceCapabilityProber.capabilities
+    override val blockedPassthroughMimeTypes: StateFlow<Set<String>>
+        get() = audioCompatibilityMemoryStore.blockedPassthroughMimeTypesFlow
+    private val audioCapabilitiesReprepareRunnable = Runnable {
+        if (isDisposed || exoPlayer == null || lastStreamInfo == null) return@Runnable
+        val latest = audioDeviceCapabilityProber.capabilities.value
+        if (latest.routeKind == AudioRouteKind.UNKNOWN) return@Runnable
+        val downmixChanged = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = forceStereoDownmix,
+            capabilities = latest
+        ) != playerStereoDownmixActive
+        val passthroughChanged = audioOutputPreference == AudioOutputPreference.AUTO &&
+            latest.passthroughMimeTypes != playerProbedPassthroughMimeTypes
+        if (downmixChanged || passthroughChanged) {
+            reprepareForAudioConfigChange()
+        }
+    }
     private var playerAudioVideoSyncSink: Boolean? = null
     /** Media3 reads the back buffer once, when the player is built. */
     private var playerBackBufferMs: Int? = null
@@ -443,7 +477,6 @@ class Media3PlayerEngine @Inject constructor(
     private val viewBinder = PlayerViewBinder(subtitleStyleController)
     override fun setDisplayFrameRate(frameRate: Float?) = viewBinder.setDisplayFrameRate(frameRate)
     private val trackController = PlayerTrackController(context)
-    private val ffmpegExtensionSupport = FfmpegExtensionSupport()
     private var ffmpegAvailability = ffmpegExtensionSupport.availability()
     override val availableAudioTracks: StateFlow<List<PlayerTrack>> = trackController.availableAudioTracks
     override val availableSubtitleTracks: StateFlow<List<PlayerTrack>> = trackController.availableSubtitleTracks
@@ -1226,14 +1259,65 @@ class Media3PlayerEngine @Inject constructor(
     override fun setAudioOutputPreference(preference: AudioOutputPreference) {
         if (audioOutputPreference == preference) return
         audioOutputPreference = preference
+        reprepareForAudioConfigChange()
+    }
+
+    override fun setForceStereoDownmix(enabled: Boolean) {
+        if (forceStereoDownmix == enabled) return
+        forceStereoDownmix = enabled
+        reprepareForAudioConfigChange()
+    }
+
+    override fun blockPassthroughCodec(mimeType: String) {
+        val normalized = SelectivePassthroughAudioOutputProvider.normalizeMimeType(mimeType) ?: return
+        audioCompatibilityMemoryStore.blockPassthroughMimeType(normalized)
+        sessionBlockedPassthroughMimeTypes = sessionBlockedPassthroughMimeTypes + normalized
+        reprepareForAudioConfigChange()
+    }
+
+    override fun unblockPassthroughCodec(mimeType: String) {
+        val related = SelectivePassthroughAudioOutputProvider.unblockRelatedMimeTypes(mimeType)
+        if (related.isEmpty()) return
+        audioCompatibilityMemoryStore.unblockPassthroughMimeType(mimeType)
+        sessionBlockedPassthroughMimeTypes = sessionBlockedPassthroughMimeTypes - related
+        reprepareForAudioConfigChange()
+    }
+
+    override fun clearBlockedPassthroughCodecs() {
+        audioCompatibilityMemoryStore.clearBlockedPassthroughMimeTypes()
+        sessionBlockedPassthroughMimeTypes = emptySet()
+        reprepareForAudioConfigChange()
+    }
+
+    private fun reprepareForAudioConfigChange() {
         val streamInfo = lastStreamInfo ?: return
         val player = exoPlayer ?: return
         prepareInternal(
             streamInfo = streamInfo,
             preserveRetryState = true,
-            seekPositionMs = player.currentPosition.takeIf { it > 0L },
+            seekPositionMs = player.currentPosition.takeIf { !isCurrentStreamLive() && it > 0L },
             autoPlay = player.playWhenReady
         )
+    }
+
+    private fun effectiveBlockedPassthroughMimeTypes(): Set<String> =
+        audioCompatibilityMemoryStore.blockedPassthroughMimeTypesFlow.value + sessionBlockedPassthroughMimeTypes
+
+    private fun onAudioDeviceCapabilitiesChanged(updated: AudioDeviceCapabilities) {
+        if (isDisposed || exoPlayer == null || lastStreamInfo == null) return
+        if (updated.routeKind == AudioRouteKind.UNKNOWN) return
+        val downmixChanged = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = forceStereoDownmix,
+            capabilities = updated
+        ) != playerStereoDownmixActive
+        val passthroughChanged = audioOutputPreference == AudioOutputPreference.AUTO &&
+            updated.passthroughMimeTypes != playerProbedPassthroughMimeTypes
+        if (!downmixChanged && !passthroughChanged) {
+            preloadPriorityHandler.removeCallbacks(audioCapabilitiesReprepareRunnable)
+            return
+        }
+        preloadPriorityHandler.removeCallbacks(audioCapabilitiesReprepareRunnable)
+        preloadPriorityHandler.post(audioCapabilitiesReprepareRunnable)
     }
 
     override fun setCompatibilityMemoryEnabled(enabled: Boolean) {
@@ -1242,6 +1326,7 @@ class Media3PlayerEngine @Inject constructor(
 
     override fun clearLearnedPlaybackCompatibility() {
         audioCompatibilityMemoryStore.clear()
+        sessionBlockedPassthroughMimeTypes = emptySet()
     }
 
     @MainThread
@@ -1699,6 +1784,7 @@ class Media3PlayerEngine @Inject constructor(
         if (isDisposed) return
         isDisposed = true
         unregisterQualityNetworkCallback()
+        audioDeviceCapabilityProber.stop()
         liveTimeshiftManager.detachComponentCallbacks()
         resetEngineState(restartCollectors = false)
     }
@@ -1756,6 +1842,8 @@ class Media3PlayerEngine @Inject constructor(
         retryGeneration++
         pendingRetrySeekPositionOverrideMs = null
         statsCollector.stop()
+        preloadPriorityHandler.removeCallbacks(audioCapabilitiesReprepareRunnable)
+        audioDeviceCapabilityProber.stop()
         audioFocusController.release()
         mediaSession?.release()
         mediaSession = null
@@ -1801,6 +1889,11 @@ class Media3PlayerEngine @Inject constructor(
         clearDecoderRecoveryOverrides()
         knownBadDecoderNames = emptySet()
         sessionFailedVideoDecoderNames = emptySet()
+        sessionFailedAudioDecoderNames = emptySet()
+        sessionBlockedPassthroughMimeTypes = emptySet()
+        playerStereoDownmixActive = null
+        playerBlockedPassthroughMimeTypes = null
+        playerProbedPassthroughMimeTypes = null
         knownBadSurfaceTypes = emptySet()
         knownBadRefreshDebounce.reset()
         sessionSurfaceModeOverride = null
@@ -1984,6 +2077,13 @@ class Media3PlayerEngine @Inject constructor(
             streamInfo = streamInfo,
             learnedHeavyLive = learnedHeavyLiveFor(streamInfo)
         )
+        audioDeviceCapabilityProber.start()
+        val currentAudioCapabilities = audioDeviceCapabilityProber.capabilities.value
+        val effectiveBlockedPassthrough = effectiveBlockedPassthroughMimeTypes()
+        val effectiveStereoDownmix = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = forceStereoDownmix,
+            capabilities = currentAudioCapabilities
+        )
         val needsRecreate = activeAudioDecoderMode != preferredAudioDecoderMode ||
             activeVideoDecoderMode != preferredVideoDecoderMode ||
             previousAudioDecoderPolicy != nextAudioDecoderPolicy ||
@@ -1994,6 +2094,10 @@ class Media3PlayerEngine @Inject constructor(
             requestedVideoDecoderMode == DecoderMode.COMPATIBILITY ||
             // Passthrough mode is fixed in the renderers factory and audio sink at player creation.
             (exoPlayer != null && playerAudioOutputPreference != audioOutputPreference) ||
+            (exoPlayer != null && playerStereoDownmixActive != effectiveStereoDownmix) ||
+            (exoPlayer != null && playerBlockedPassthroughMimeTypes != effectiveBlockedPassthrough) ||
+            (exoPlayer != null && audioOutputPreference == AudioOutputPreference.AUTO &&
+                playerProbedPassthroughMimeTypes != currentAudioCapabilities.passthroughMimeTypes) ||
             // The A/V offset sink is only installed by the renderers factory at player creation.
             (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value)) ||
             // The back buffer is read once at player creation; labels can share a policy with a different value.
@@ -2351,25 +2455,50 @@ class Media3PlayerEngine @Inject constructor(
             useAudioVideoSyncSink = _audioVideoSyncEnabled.value,
             useVideoRendererWorkaround = compatibilityProfile.shouldDisableDecoderReuseWorkaround()
         )
-        val rendererFactorySettings = buildPlaybackRendererFactorySettings(rendererPlan).let { settings ->
-            // The FFmpeg renderer decodes to PCM and would drop the Atmos layer, so passthrough needs the
-            // platform renderer (which owns the passthrough path) to be tried first.
-            if (audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH) {
-                settings.copy(
-                    audioExtensionRendererMode = PlaybackExtensionRendererMode.PLATFORM_FIRST.toMedia3RendererMode()
-                )
-            } else {
-                settings
-            }
+        val currentAudioCapabilities = audioDeviceCapabilityProber.capabilities.value
+        val effectiveBlockedPassthrough = effectiveBlockedPassthroughMimeTypes()
+        val activeAudioMimes = audioMimeTypes()
+        val hasBlockedAudioCodec = if (activeAudioMimes.isNotEmpty()) {
+            SelectivePassthroughAudioOutputProvider.isAnyBlocked(activeAudioMimes, effectiveBlockedPassthrough)
+        } else {
+            effectiveBlockedPassthrough.isNotEmpty()
         }
+        val engageStereoDownmix = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = forceStereoDownmix,
+            capabilities = currentAudioCapabilities
+        )
+        val rendererFactorySettings = buildPlaybackRendererFactorySettings(rendererPlan).copy(
+            audioExtensionRendererMode = resolveEffectiveAudioExtensionRendererMode(
+                plan = rendererPlan,
+                audioOutputPreference = audioOutputPreference,
+                activeAudioDecoderMode = activeAudioDecoderMode,
+                hasBlockedAudioCodec = hasBlockedAudioCodec
+            )
+        )
         val disablePassthrough = audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
+        val supportedPassthroughMimeTypes = when (audioOutputPreference) {
+            AudioOutputPreference.DISABLE_PASSTHROUGH -> null
+            AudioOutputPreference.AUTO ->
+                currentAudioCapabilities.passthroughMimeTypes.takeIf {
+                    currentAudioCapabilities.routeKind != AudioRouteKind.UNKNOWN
+                }
+            AudioOutputPreference.PREFER_PASSTHROUGH -> null
+        }
         playerAudioOutputPreference = audioOutputPreference
+        playerStereoDownmixActive = engageStereoDownmix
+        playerBlockedPassthroughMimeTypes = effectiveBlockedPassthrough
+        playerProbedPassthroughMimeTypes = currentAudioCapabilities.passthroughMimeTypes
         playerAudioVideoSyncSink = rendererPlan.useAudioVideoSyncSink
         audioVideoSyncSinkActive = false
         val audioCodecSelector = if (rendererPlan.useAudioManagedCodecSelector) {
             PlaybackCodecSelector(
                 policyProvider = { audioDecoderPolicy },
-                knownBadProvider = { emptySet() }
+                knownBadProvider = { knownBadDecoderNames + sessionFailedAudioDecoderNames }
+            )
+        } else if (requestedAudioDecoderMode == DecoderMode.AUTO) {
+            AutoModeVideoCodecSelector(
+                policyProvider = { audioDecoderPolicy },
+                avoidedDecoderProvider = { knownBadDecoderNames + sessionFailedAudioDecoderNames }
             )
         } else {
             MediaCodecSelector.DEFAULT
@@ -2400,19 +2529,23 @@ class Media3PlayerEngine @Inject constructor(
                 enableFloatOutput: Boolean,
                 enableAudioTrackPlaybackParams: Boolean
             ): AudioSink {
-                val audioSink = if (disablePassthrough) {
-                    DefaultAudioSink.Builder(context)
-                        .setAudioOutputProvider(
-                            PcmOnlyAudioOutputProvider(AudioTrackAudioOutputProvider.Builder(context).build())
+                val audioSink = DefaultAudioSink.Builder(context)
+                    .setAudioOutputProvider(
+                        SelectivePassthroughAudioOutputProvider(
+                            delegate = AudioTrackAudioOutputProvider.Builder(context).build(),
+                            pcmOnly = disablePassthrough,
+                            blockedMimeTypes = effectiveBlockedPassthrough,
+                            supportedPassthroughMimeTypes = supportedPassthroughMimeTypes
                         )
-                        .setEnableFloatOutput(enableFloatOutput)
-                        .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
-                        .build()
-                } else {
-                    requireNotNull(
-                        super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
-                    ) { "DefaultRenderersFactory did not provide an AudioSink." }
-                }
+                    )
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
+                    .apply {
+                        if (engageStereoDownmix) {
+                            setAudioProcessors(arrayOf(StereoDownmixAudioProcessorFactory.buildStereoDownmixAudioProcessor()))
+                        }
+                    }
+                    .build()
                 val syncAwareSink = if (rendererPlan.useAudioVideoSyncSink) {
                     audioVideoSyncSinkActive = true
                     AudioVideoOffsetAudioSink(
@@ -2592,6 +2725,10 @@ class Media3PlayerEngine @Inject constructor(
                 eventTime: AnalyticsListener.EventTime,
                 audioCodecError: Exception
             ) {
+                val decoderName = selectedAudioDecoderName
+                if (decoderName.isNotBlank() && decoderName != "Unknown") {
+                    sessionFailedAudioDecoderNames = sessionFailedAudioDecoderNames + decoderName
+                }
                 handleAudioRendererIssue(audioCodecError, "audio-codec")
             }
 
@@ -3635,6 +3772,20 @@ class Media3PlayerEngine @Inject constructor(
                     detail = error.message
                 )
             ) return@post
+            if (source == "audio-sink-confirmed") {
+                val encodedMimes = audioMimeTypes()
+                    .filter { it != MimeTypes.AUDIO_RAW }
+                    .mapNotNull(SelectivePassthroughAudioOutputProvider::normalizeMimeType)
+                if (encodedMimes.isNotEmpty()) {
+                    sessionBlockedPassthroughMimeTypes = sessionBlockedPassthroughMimeTypes + encodedMimes
+                    if (tryFfmpegAudioFallback(
+                            trigger = "audio-renderer-$source",
+                            mimeTypes = encodedMimes,
+                            detail = error.message
+                        )
+                    ) return@post
+                }
+            }
 
             val seekPosition = exoPlayer?.currentPosition?.takeIf {
                 currentStreamPreservesPositionOnReprepare() && it > 0L
@@ -3695,6 +3846,10 @@ class Media3PlayerEngine @Inject constructor(
             return false
         }
         audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
+        val blockedMimes = supportedMimeTypes.mapNotNull(SelectivePassthroughAudioOutputProvider::normalizeMimeType)
+        if (blockedMimes.isNotEmpty()) {
+            sessionBlockedPassthroughMimeTypes = sessionBlockedPassthroughMimeTypes + blockedMimes
+        }
         compatibilityDecisionSource = "FFMPEG_RETRY:$trigger"
         pendingLearnedAudioFallback = PendingLearnedAudioFallback(
             mediaId = mediaId,

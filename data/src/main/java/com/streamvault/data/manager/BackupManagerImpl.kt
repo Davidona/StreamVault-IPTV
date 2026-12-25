@@ -354,6 +354,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
+            put("playerAudioStereoDownmixEnabled", preferencesRepository.playerAudioStereoDownmixEnabled.first().toString())
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
             put("playerSurfaceMode", preferencesRepository.playerSurfaceMode.first().name)
@@ -4532,6 +4533,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
+            put("playerAudioStereoDownmixEnabled", preferencesRepository.playerAudioStereoDownmixEnabled.first().toString())
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
             put("playerSurfaceMode", preferencesRepository.playerSurfaceMode.first().name)
@@ -5875,6 +5877,8 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.setPlayerAudioOutputPreference(preference)
             }
         }
+        prefs["playerAudioStereoDownmixEnabled"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPlayerAudioStereoDownmixEnabled(it) }
         prefs["castAudioConversionPreference"]?.takeIf { it.isNotBlank() }?.let { savedPreference ->
             val preference = com.streamvault.domain.model.CastAudioConversionPreference.entries
                 .firstOrNull { entry -> entry.name == savedPreference }

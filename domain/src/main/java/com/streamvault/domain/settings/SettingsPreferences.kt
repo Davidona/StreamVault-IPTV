@@ -95,6 +95,8 @@ interface SettingsPreferences {
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
 
+    val playerAudioStereoDownmixEnabled: Flow<Boolean>
+
     val castAudioConversionPreference: Flow<CastAudioConversionPreference>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
@@ -338,6 +340,8 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+
+    suspend fun setPlayerAudioStereoDownmixEnabled(enabled: Boolean)
 
     suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
 

@@ -6,6 +6,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackCompatibilityRecord
 import java.util.Locale
@@ -77,6 +78,25 @@ internal fun buildPlaybackRendererFactorySettings(
     // Strict hardware video filters the candidate list; another hardware codec is still allowed.
     enableDecoderFallback = true
 )
+
+@UnstableApi
+internal fun resolveEffectiveAudioExtensionRendererMode(
+    plan: PlaybackRendererPlan,
+    audioOutputPreference: AudioOutputPreference,
+    activeAudioDecoderMode: DecoderMode,
+    hasBlockedAudioCodec: Boolean
+): Int {
+    if (activeAudioDecoderMode == DecoderMode.SOFTWARE ||
+        activeAudioDecoderMode == DecoderMode.COMPATIBILITY ||
+        hasBlockedAudioCodec
+    ) {
+        return PlaybackExtensionRendererMode.EXTENSIONS_FIRST.toMedia3RendererMode()
+    }
+    if (audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH) {
+        return PlaybackExtensionRendererMode.PLATFORM_FIRST.toMedia3RendererMode()
+    }
+    return plan.audioExtensionRendererMode.toMedia3RendererMode()
+}
 
 @UnstableApi
 internal fun PlaybackExtensionRendererMode.toMedia3RendererMode(): Int = when (this) {

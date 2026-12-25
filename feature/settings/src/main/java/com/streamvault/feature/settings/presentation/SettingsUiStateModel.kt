@@ -22,6 +22,7 @@ import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.player.playback.AudioDeviceCapabilities
 import com.streamvault.domain.model.CastAudioConversionPreference
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
@@ -109,6 +110,9 @@ data class SettingsUiState(
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerPlaybackBufferMode: PlaybackBufferMode = PlaybackBufferMode.AUTO,
     val playerAudioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO,
+    val playerAudioStereoDownmixEnabled: Boolean = false,
+    val audioDeviceCapabilities: AudioDeviceCapabilities = AudioDeviceCapabilities.UNKNOWN,
+    val blockedPassthroughMimeTypes: Set<String> = emptySet(),
     val castAudioConversionPreference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
     val playerCompatibilityMemoryEnabled: Boolean = true,
     val playerSurfaceMode: PlayerSurfaceMode = PlayerSurfaceMode.AUTO,

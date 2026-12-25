@@ -117,6 +117,16 @@ internal fun PlayerControlsModalHost(
         val liveTranslationActive by viewModel.liveTranslationActive.collectAsStateWithLifecycle()
         val stremioSubtitlePicker by viewModel.stremioSubtitlePickerState.collectAsStateWithLifecycle()
         val subtitleOffsetMs by viewModel.subtitleOffsetMs.collectAsStateWithLifecycle()
+        val blockedPassthroughMimeTypes by viewModel.blockedPassthroughMimeTypes.collectAsStateWithLifecycle()
+        val audioOutputPreference by viewModel.audioOutputPreference.collectAsStateWithLifecycle()
+        val audioEscapeHatch = remember(availableAudioTracks, blockedPassthroughMimeTypes, audioOutputPreference, isCastConnected) {
+            resolveAudioPassthroughEscapeHatch(
+                tracks = availableAudioTracks,
+                blockedPassthroughMimeTypes = blockedPassthroughMimeTypes,
+                audioOutputPreference = audioOutputPreference,
+                isCastConnected = isCastConnected,
+            )
+        }
         if (viewModel.currentContentType != com.streamvault.domain.model.ContentType.LIVE &&
             showTrackSelection != TrackType.VIDEO) {
             val textScale by viewModel.subtitleTextScale.collectAsStateWithLifecycle()
@@ -129,6 +139,9 @@ internal fun PlayerControlsModalHost(
                 backgroundColor = backgroundColor,
                 onlineAvailable = onlineSubtitleSearchAvailable,
                 stremioSubtitlePicker = stremioSubtitlePicker,
+                audioEscapeHatch = audioEscapeHatch,
+                onForceSoftwareAudioForCodec = viewModel::forceSoftwareAudioForCodec,
+                onResetPassthroughForCodec = viewModel::resetPassthroughForCodec,
                 onDismiss = onDismissModal,
                 onSelectTrack = { id ->
                     if (showTrackSelection == TrackType.TEXT) {
@@ -177,6 +190,9 @@ internal fun PlayerControlsModalHost(
                     )
                 },
                 onQualityLimitAction = viewModel::applyQualityLimitAction,
+                audioEscapeHatch = audioEscapeHatch,
+                onForceSoftwareAudioForCodec = viewModel::forceSoftwareAudioForCodec,
+                onResetPassthroughForCodec = viewModel::resetPassthroughForCodec,
                 onDismiss = onDismissModal,
                 onSelectAudio = viewModel::selectAudioTrack,
                 onSelectVideo = { viewModel.selectVideoQuality(it) },
