@@ -110,15 +110,12 @@ class ChannelListDrawerTest(private val theme: String, private val language: Str
         assertEquals(1, openedLastGroup)
         instrumentation.sendKeyDownUpSync(towardStart)
         compose.onNodeWithContentDescription(categories).assertIsFocused()
-        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        compose.waitForIdle()
-        assertEquals(2, dismissed)
         compose.onNodeWithText(channels[2].name).performScrollTo()
             .performSemanticsAction(SemanticsActions.RequestFocus)
         instrumentation.sendKeyDownUpSync(towardStart)
         compose.waitForIdle()
         assertEquals(2, openedCategories)
-        assertEquals(2, dismissed)
+        assertEquals(1, dismissed)
     }
 
     private fun capture(state: String) {

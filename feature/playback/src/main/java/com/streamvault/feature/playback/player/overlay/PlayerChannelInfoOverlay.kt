@@ -1,6 +1,5 @@
 package com.streamvault.feature.playback.player.overlay
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -134,14 +133,6 @@ fun ChannelInfoOverlay(
         onDispose {
             onTransientPanelVisibilityChanged(false)
             onSideSheetVisibilityChanged(false)
-        }
-    }
-
-    BackHandler {
-        if (expandedPanel != null) {
-            expandedPanel = null
-        } else {
-            onDismiss()
         }
     }
 

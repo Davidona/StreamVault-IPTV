@@ -103,21 +103,21 @@ class PlayerInputPolicyTest {
     }
 
     @Test
-    fun `audio video offset Back dismisses preview and directional keys pass through`() {
+    fun `audio video offset leaves Back and directional keys alone`() {
         val state = liveState(showAudioVideoOffsetDialog = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DismissAudioVideoOffset)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadRight).action)
             .isEqualTo(PlayerInputAction.Pass)
     }
 
     @Test
-    fun `subtitle offset Back dismisses the dialog and directional keys pass through`() {
+    fun `subtitle offset leaves Back and directional keys alone`() {
         val state = liveState(showSubtitleOffsetDialog = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DismissSubtitleOffset)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadRight).action)
             .isEqualTo(PlayerInputAction.Pass)
     }
@@ -127,7 +127,7 @@ class PlayerInputPolicyTest {
         val state = liveState(showSpeedSelection = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.CloseSpeedSelection)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.Info).action)
             .isEqualTo(PlayerInputAction.Consume)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadCenter).action)
@@ -342,11 +342,11 @@ class PlayerInputPolicyTest {
     }
 
     @Test
-    fun `close playback confirmation cancels on back and consumes other keys`() {
+    fun `close playback confirmation leaves back alone and consumes other keys`() {
         val state = liveState(showClosePlaybackConfirmation = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.CancelClosePlayback)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadCenter).action)
             .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.Info).action)
@@ -385,7 +385,7 @@ class PlayerInputPolicyTest {
             assertThat(playerInputDecision(state, key).action).isEqualTo(PlayerInputAction.Pass)
         }
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.Pass)
     }
 
     @Test

@@ -95,12 +95,6 @@ internal sealed interface PlayerInputAction {
     data object Consume : PlayerInputAction
     data object PlayNext : PlayerInputAction
     data object PlayPrevious : PlayerInputAction
-    data object CancelAutoPlay : PlayerInputAction
-    data object DismissAudioVideoOffset : PlayerInputAction
-    data object DismissSubtitleOffset : PlayerInputAction
-    data object CloseSpeedSelection : PlayerInputAction
-    data object CloseVariantSelection : PlayerInputAction
-    data object CloseStopIdleTimersAndTrackSelection : PlayerInputAction
     data object CommitNumericChannelInput : PlayerInputAction
     data object OpenChannelInfo : PlayerInputAction
     data object CloseChannelInfoPanel : PlayerInputAction
@@ -123,8 +117,6 @@ internal sealed interface PlayerInputAction {
     data object OpenSubtitleTracks : PlayerInputAction
     data object ShowEpisodePicker : PlayerInputAction
     data class InputNumericDigit(val digit: Int) : PlayerInputAction
-    data object DelegateBack : PlayerInputAction
-    data object CancelClosePlayback : PlayerInputAction
     /** The Stop key: ends playback, whatever is open over the video. */
     data object StopPlayback : PlayerInputAction
 }
@@ -205,12 +197,14 @@ private fun inputDecision(
 ): PlayerInputDecision {
     // Before the countdown and the dialogs: Stop never only closes what is on top.
     if (key == PlayerInputKey.MediaStop) return PlayerInputDecision(PlayerInputAction.StopPlayback)
+    // Back belongs to the screen's BackHandler (see playerBackAction). Android 16 sends both the key and the Back
+    // callback for one press, so answering the key too would go two steps back.
+    if (key == PlayerInputKey.Back) return PlayerInputDecision(PlayerInputAction.Pass)
 
     if (state.nextEpisodeCountdownVisible) {
         // Play Now / Cancel own Left, Right and OK; transport keys stay usable (pausing holds the countdown and
         // seeking backward cancels it); everything else must not reach the player behind.
         return when (key) {
-            PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
             PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
             PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
             PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
@@ -225,21 +219,18 @@ private fun inputDecision(
         }
     }
 
-    when {
-        state.showConnectionPrompt ->
-            return modalInputDecision(PlayerInputAction.DelegateBack, key)
-        state.showClosePlaybackConfirmation ->
-            return modalInputDecision(PlayerInputAction.CancelClosePlayback, key)
-        state.showAudioVideoOffsetDialog ->
-            return modalInputDecision(PlayerInputAction.DismissAudioVideoOffset, key)
-        state.showSubtitleOffsetDialog ->
-            return modalInputDecision(PlayerInputAction.DismissSubtitleOffset, key)
-        state.showSpeedSelection ->
-            return modalInputDecision(PlayerInputAction.CloseSpeedSelection, key)
-        state.showVariantSelection ->
-            return modalInputDecision(PlayerInputAction.CloseVariantSelection, key)
-        state.showTrackSelection || state.showStopPlaybackTimerDialog || state.showIdleStandbyTimerDialog ->
-            return modalInputDecision(PlayerInputAction.CloseStopIdleTimersAndTrackSelection, key)
+    if (
+        state.showConnectionPrompt ||
+        state.showClosePlaybackConfirmation ||
+        state.showAudioVideoOffsetDialog ||
+        state.showSubtitleOffsetDialog ||
+        state.showSpeedSelection ||
+        state.showVariantSelection ||
+        state.showTrackSelection ||
+        state.showStopPlaybackTimerDialog ||
+        state.showIdleStandbyTimerDialog
+    ) {
+        return modalInputDecision(key)
     }
 
     // The error panel's buttons own D-pad navigation; seeking or toggling the controls here
@@ -282,7 +273,6 @@ private fun inputDecision(
         PlayerInputKey.DpadRight -> directionalInputDecision(state, LiveArrow.RIGHT)
         PlayerInputKey.DpadUp -> verticalInputDecision(state, LiveArrow.UP)
         PlayerInputKey.DpadDown -> verticalInputDecision(state, LiveArrow.DOWN)
-        PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
         PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
         PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
@@ -341,6 +331,7 @@ private fun inputDecision(
         }
         PlayerInputKey.NumpadEnter,
         PlayerInputKey.MediaStop,
+        PlayerInputKey.Back,
         PlayerInputKey.Other -> PlayerInputDecision(PlayerInputAction.Pass)
     }
 }
@@ -351,11 +342,7 @@ private fun toggleChannelInfoAction(state: PlayerInputState): PlayerInputAction 
     else -> PlayerInputAction.OpenChannelInfo
 }
 
-private fun modalInputDecision(
-    backAction: PlayerInputAction,
-    key: PlayerInputKey
-): PlayerInputDecision = when {
-    key == PlayerInputKey.Back -> PlayerInputDecision(backAction)
+private fun modalInputDecision(key: PlayerInputKey): PlayerInputDecision = when {
     key.isDialogNavigationKey() -> PlayerInputDecision(PlayerInputAction.Pass)
     else -> PlayerInputDecision(PlayerInputAction.Consume)
 }

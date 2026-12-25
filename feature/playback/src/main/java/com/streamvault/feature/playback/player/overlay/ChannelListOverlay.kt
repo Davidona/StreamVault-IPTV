@@ -1,7 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
 import android.view.KeyEvent
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -77,8 +76,6 @@ fun ChannelListOverlay(
         if (channels.isEmpty()) categoriesFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
-    BackHandler(onBack = onDismiss)
-
     PlayerBrowsePanel {
         Row(
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),

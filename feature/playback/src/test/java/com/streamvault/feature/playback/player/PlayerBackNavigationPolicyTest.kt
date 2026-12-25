@@ -66,6 +66,18 @@ class PlayerBackNavigationPolicyTest {
     }
 
     @Test
+    fun `an open dialog closes before the live overlay under it`() {
+        val overlay = PlayerBackNavigationState(showChannelInfoOverlay = true, showControls = true)
+        assertThat(playerBackAction(overlay.copy(hasTrackSelection = true)))
+            .isEqualTo(PlayerBackAction.CLOSE_TRACK_SELECTION)
+        assertThat(playerBackAction(overlay.copy(showAudioVideoOffsetDialog = true)))
+            .isEqualTo(PlayerBackAction.CLOSE_AUDIO_VIDEO_OFFSET_DIALOG)
+        assertThat(playerBackAction(overlay.copy(hasAutoPlayCountdown = true)))
+            .isEqualTo(PlayerBackAction.CANCEL_AUTO_PLAY)
+        assertThat(playerBackAction(overlay)).isEqualTo(PlayerBackAction.CLOSE_CHANNEL_INFO)
+    }
+
+    @Test
     fun `chapter sheet closes before controls`() {
         val state = PlayerBackNavigationState(
             showChapterSelection = true,

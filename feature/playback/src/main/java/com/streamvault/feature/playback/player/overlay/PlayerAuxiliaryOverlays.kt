@@ -2,7 +2,6 @@ package com.streamvault.feature.playback.player.overlay
 
 import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.feature.playback.ui.localizedName
-import androidx.activity.compose.BackHandler
 import android.view.KeyEvent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -121,8 +120,6 @@ fun EpgOverlay(
     val displayPrograms = remember(filteredUpcoming, nextProgram) {
         if (nextProgram != null) listOf(nextProgram) + filteredUpcoming else filteredUpcoming
     }
-
-    BackHandler { onDismiss() }
 
     Box(
         modifier = Modifier

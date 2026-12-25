@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- On Android 16, one press of Back in the player, in split screen or in a guide source field in Settings no longer goes back two steps.
 - Catch-up on TV and on tablets held sideways now has the same controls as movies, with Restart and the programme archive, instead of an older panel.
 - Tablets held sideways now show the same live TV overlay as a TV, instead of an older panel.
 - On TV, the Menu button now opens the same live TV overlay as OK and Info, instead of an older panel.

@@ -362,12 +362,6 @@ fun EpgSourceTextField(
                         if (event.nativeKeyEvent.action != android.view.KeyEvent.ACTION_DOWN) {
                             return@onPreviewKeyEvent false
                         }
-                        if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK &&
-                            (hasInputFocus || (isTelevisionDevice && acceptsInput))
-                        ) {
-                            dismissInput()
-                            return@onPreviewKeyEvent true
-                        }
                         if (!isTelevisionDevice || !acceptsInput) {
                             return@onPreviewKeyEvent false
                         }

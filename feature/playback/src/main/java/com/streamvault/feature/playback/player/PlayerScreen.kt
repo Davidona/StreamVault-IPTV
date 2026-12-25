@@ -281,7 +281,7 @@ fun PlayerScreen(
 
     var modalState by remember { mutableStateOf(PlayerModalState()) }
     var channelInfoSubPanelOpen by remember { mutableStateOf(false) }
-    // Remote Back is consumed here before the overlay's BackHandler sees it, so panel closes are signalled down.
+    // Back is answered by this screen, not by the overlay, so panel closes are signalled down.
     var channelInfoPanelCloseRequests by remember { mutableIntStateOf(0) }
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
     val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
@@ -813,8 +813,8 @@ fun PlayerScreen(
             }
     }
 
-    // Always on: with predictive back (Android 16) no Back key reaches the key handlers, not even
-    // while the resume question is open.
+    // Always on, and the only place that answers Back: the overlays have no handler of their own and the key
+    // handlers leave the Back key alone, so one press is one step on every Android version.
     BackHandler {
         handleBackPress()
     }
@@ -972,7 +972,7 @@ fun PlayerScreen(
             //   for live-TV channel zapping when no overlay/dialog is open. Fires BEFORE
             //   child composables see the event, so overlays that consume DPAD_UP/DOWN
             //   internally get priority (early returns above).
-            // onKeyEvent (bottom-up): all other keys ג€” DPAD_CENTER, BACK, MEDIA_*,
+            // onKeyEvent (bottom-up): all other keys ג€” DPAD_CENTER, MEDIA_*,
             //   numeric digits, MUTE, GUIDE, INFO, MENU, and the CHANNEL_UP/DOWN
             //   fallback for non-LIVE content types or when channelInfoSubPanelOpen.
             // CHANNEL_UP/DOWN appear in BOTH handlers. onPreviewKeyEvent intercepts them
@@ -1034,31 +1034,6 @@ fun PlayerScreen(
                 when (val action = decision.action) {
                     PlayerInputAction.Pass -> false
                     PlayerInputAction.Consume -> true
-                    PlayerInputAction.CancelAutoPlay -> {
-                        viewModel.cancelAutoPlay()
-                        true
-                    }
-                    PlayerInputAction.DismissAudioVideoOffset -> {
-                        modalState = modalState.dismiss()
-                        viewModel.dismissAudioVideoOffsetPreview()
-                        true
-                    }
-                    PlayerInputAction.DismissSubtitleOffset -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseSpeedSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseVariantSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseStopIdleTimersAndTrackSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
                     PlayerInputAction.CommitNumericChannelInput -> {
                         viewModel.commitNumericChannelInput()
                         true
@@ -1149,14 +1124,6 @@ fun PlayerScreen(
                     }
                     is PlayerInputAction.InputNumericDigit -> {
                         viewModel.inputNumericChannelDigit(action.digit)
-                        true
-                    }
-                    PlayerInputAction.DelegateBack -> {
-                        handleBackPress()
-                        true
-                    }
-                    PlayerInputAction.CancelClosePlayback -> {
-                        dismissClosePlaybackConfirmation()
                         true
                     }
                     PlayerInputAction.StopPlayback -> {

@@ -188,24 +188,12 @@ fun MultiViewScreen(
             .focusRequester(firstSlotFocusRequester)
             .onKeyEvent { event ->
                 if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onKeyEvent false
+                // Back is left to the BackHandlers above: Android 16 sends the key as well as the Back callback.
                 when (event.nativeKeyEvent.keyCode) {
                     KeyEvent.KEYCODE_MENU,
                     KeyEvent.KEYCODE_INFO -> {
                         showControls = !showControls
                         true
-                    }
-                    KeyEvent.KEYCODE_BACK -> {
-                        when {
-                            showReplacementPicker -> {
-                                showReplacementPicker = false
-                                true
-                            }
-                            showControls -> {
-                                showControls = false
-                                true
-                            }
-                            else -> false
-                        }
                     }
                     else -> false
                 }
