@@ -71,7 +71,9 @@ internal data class PlayerInputState(
      * treats it as a clear screen; [showChannelInfoOverlay] then still reports it as visible.
      */
     val channelInfoPassive: Boolean = false,
-    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
+    /** A phone layout: live TV has touch controls there instead of the channel info overlay. */
+    val phoneControls: Boolean = false
 ) {
     /** The Live TV arrows resolved to physical keys for the current layout direction. */
     val liveKeyMap: LiveKeyMap get() = resolveLiveKeyMap(liveRemoteLayout, isRtl)
@@ -314,23 +316,19 @@ private fun inputDecision(
             PlayerInputDecision(PlayerInputAction.Pass)
         }
         PlayerInputKey.Info -> PlayerInputDecision(
-            action = if (state.contentType == "LIVE") {
-                when {
-                    state.showChannelInfoOverlay && state.channelInfoSubPanelOpen ->
-                        PlayerInputAction.CloseChannelInfoPanel
-                    state.showChannelInfoOverlay -> PlayerInputAction.CloseChannelInfo
-                    else -> PlayerInputAction.OpenChannelInfo
-                }
-            } else {
-                PlayerInputAction.ToggleControls
-            },
+            action = if (state.contentType == "LIVE") toggleChannelInfoAction(state) else PlayerInputAction.ToggleControls,
             notifyLiveOverlayInteraction = state.showChannelListOverlay ||
                 state.showEpgOverlay ||
                 state.showChannelInfoOverlay ||
                 state.showDiagnostics
         )
         PlayerInputKey.Menu -> PlayerInputDecision(
-            action = PlayerInputAction.ToggleControls,
+            // Live TV has one overlay: Menu opens the same one as OK and Info. A replay has the video controls.
+            action = if (state.contentType == "LIVE" && !state.isCatchUpPlayback && !state.phoneControls) {
+                toggleChannelInfoAction(state)
+            } else {
+                PlayerInputAction.ToggleControls
+            },
             notifyLiveOverlayInteraction = state.showChannelListOverlay ||
                 state.showEpgOverlay ||
                 state.showChannelInfoOverlay ||
@@ -345,6 +343,12 @@ private fun inputDecision(
         PlayerInputKey.MediaStop,
         PlayerInputKey.Other -> PlayerInputDecision(PlayerInputAction.Pass)
     }
+}
+
+private fun toggleChannelInfoAction(state: PlayerInputState): PlayerInputAction = when {
+    state.showChannelInfoOverlay && state.channelInfoSubPanelOpen -> PlayerInputAction.CloseChannelInfoPanel
+    state.showChannelInfoOverlay -> PlayerInputAction.CloseChannelInfo
+    else -> PlayerInputAction.OpenChannelInfo
 }
 
 private fun modalInputDecision(

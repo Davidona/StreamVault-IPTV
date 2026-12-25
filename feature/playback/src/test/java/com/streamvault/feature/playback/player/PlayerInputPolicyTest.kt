@@ -271,14 +271,36 @@ class PlayerInputPolicyTest {
             .isEqualTo(PlayerInputAction.OpenEpg)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Info).action)
             .isEqualTo(PlayerInputAction.OpenChannelInfo)
-        assertThat(playerInputDecision(liveState(), PlayerInputKey.Menu).action)
-            .isEqualTo(PlayerInputAction.ToggleControls)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaPrevious).action)
             .isEqualTo(PlayerInputAction.ZapToLastChannel)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Mute(isRepeat = false)).action)
             .isEqualTo(PlayerInputAction.ToggleMute)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Mute(isRepeat = true)).action)
             .isEqualTo(PlayerInputAction.Consume)
+    }
+
+    @Test
+    fun `menu opens and closes the live overlay instead of a second set of controls`() {
+        val open = liveState().copy(showChannelInfoOverlay = true)
+
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.OpenChannelInfo)
+        assertThat(playerInputDecision(open, PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfo)
+        assertThat(playerInputDecision(open.copy(channelInfoSubPanelOpen = true), PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfoPanel)
+    }
+
+    @Test
+    fun `menu keeps toggling the controls for a replay, a movie and the phone layouts`() {
+        listOf(
+            liveState().copy(isCatchUpPlayback = true),
+            liveState(contentType = "MOVIE"),
+            liveState().copy(phoneControls = true)
+        ).forEach { state ->
+            assertThat(playerInputDecision(state, PlayerInputKey.Menu).action)
+                .isEqualTo(PlayerInputAction.ToggleControls)
+        }
     }
 
     @Test

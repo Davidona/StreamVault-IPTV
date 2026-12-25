@@ -860,7 +860,8 @@ fun PlayerScreen(
             showResumePrompt = resumePrompt.show,
             showErrorOverlay = errorOverlayVisible,
             channelInfoPassive = channelInfoPassive,
-            liveRemoteLayout = playerPreferences.liveRemoteLayout
+            liveRemoteLayout = playerPreferences.liveRemoteLayout,
+            phoneControls = phonePlayerLayout
         )
     }
 
