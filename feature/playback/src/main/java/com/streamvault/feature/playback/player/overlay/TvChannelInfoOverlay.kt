@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -98,6 +100,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -138,6 +141,11 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+
+// A tablet window can be narrower than a television (960dp). Below the first width the programme and the
+// buttons no longer fit side by side; below the second a tray of labelled buttons may need to scroll.
+private const val StackedPanelMaxWidthDp = 840
+private const val ScrollingTrayMaxWidthDp = 960
 
 private val SafeHorizontal = 48.dp
 private val SafeVertical = 27.dp
@@ -217,8 +225,9 @@ data class TvTrackSheetInputs(
 )
 
 /**
- * Full-bleed live overlay for TV. Everything focusable sits in one bottom row because, with the
- * overlay open and no panel showing, D-pad Up and Down change channel (see playerPreviewInputDecision).
+ * Full-bleed live overlay for TV and for a tablet on its side. Everything focusable sits in one bottom
+ * row because, with the overlay open and no panel showing, D-pad Up and Down change channel (see
+ * playerPreviewInputDecision).
  */
 @Composable
 internal fun TvChannelInfoOverlay(
@@ -369,19 +378,19 @@ internal fun TvChannelInfoOverlay(
                 .padding(horizontal = PanelPaddingHorizontal, vertical = PanelPaddingVertical),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
+            val programInfo: @Composable (Modifier) -> Unit = { infoModifier ->
                 TvProgramInfo(
                     currentChannel = currentChannel,
                     displayChannelNumber = displayChannelNumber,
                     currentProgram = currentProgram,
                     singleStreamLabel = singleStreamLabel,
                     chips = tvInfoChips(actionInputs, resolutionLabel, variantLabel),
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(end = programInfoEndInset(rowActions.size))
+                    modifier = infoModifier
                 )
+            }
+            val actionRow: @Composable (Modifier) -> Unit = { rowModifier ->
                 TvActionRow(
-                    modifier = Modifier.align(Alignment.BottomEnd),
+                    modifier = rowModifier,
                     actionInputs = actionInputs,
                     rowActions = rowActions,
                     onFocusedRowActionChange = { focusedRowAction = it },
@@ -399,6 +408,19 @@ internal fun TvChannelInfoOverlay(
                     callbacks = callbacks,
                     onDismissOverlay = ::dismissOverlay
                 )
+            }
+            if (LocalConfiguration.current.screenWidthDp < StackedPanelMaxWidthDp) {
+                programInfo(Modifier.fillMaxWidth())
+                actionRow(Modifier.align(Alignment.End))
+            } else {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    programInfo(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(end = programInfoEndInset(rowActions.size))
+                    )
+                    actionRow(Modifier.align(Alignment.BottomEnd))
+                }
             }
             TvLiveProgress(
                 currentProgram = currentProgram,
@@ -1265,7 +1287,16 @@ private fun TvTrayButtons(
     ownerFocusRequester: FocusRequester,
     onInteraction: () -> Unit
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    val scrollModifier = if (LocalConfiguration.current.screenWidthDp < ScrollingTrayMaxWidthDp) {
+        Modifier.horizontalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = scrollModifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         entries.forEachIndexed { index, entry ->
             key(entry.key) {
                 TvTrayButton(

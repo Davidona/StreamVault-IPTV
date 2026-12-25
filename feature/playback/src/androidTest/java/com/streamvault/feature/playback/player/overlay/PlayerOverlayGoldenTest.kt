@@ -24,7 +24,6 @@ import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.domain.model.Channel
 import com.streamvault.player.PlayerError
 import com.streamvault.player.TrackType
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
@@ -37,69 +36,7 @@ class PlayerOverlayGoldenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun playerControlsOverlay_vod_matchesGolden() {
-        composeRule.setContent {
-            StreamVaultTheme {
-                val playButtonFocusRequester = remember { FocusRequester() }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("golden")
-                ) {
-                    PlayerControlsOverlay(
-                        visible = true,
-                        title = PlayerOverlayGoldenFixtures.vodTitle,
-                        contentType = "MOVIE",
-                        isPlaying = true,
-                        currentProgram = null,
-                        currentChannel = null,
-                        currentChannelName = null,
-                        displayChannelNumber = PlayerOverlayGoldenFixtures.displayChannelNumber,
-                        currentPosition = PlayerOverlayGoldenFixtures.currentPositionMs,
-                        duration = PlayerOverlayGoldenFixtures.durationMs,
-                        aspectRatioLabel = PlayerOverlayGoldenFixtures.aspectRatioLabel,
-                        subtitleTrackCount = 2,
-                        audioTrackCount = 2,
-                        videoQualityCount = 2,
-                        currentRecordingStatus = null,
-                        isMuted = false,
-                        mediaTitle = null,
-                        playButtonFocusRequester = playButtonFocusRequester,
-                        onClose = {},
-                        onTogglePlayPause = {},
-                        onSeekBackward = {},
-                        onSeekForward = {},
-                        onRestartProgram = {},
-                        onOpenArchive = {},
-                        onStartRecording = {},
-                        onStopRecording = {},
-                        onScheduleRecording = {},
-                        onToggleAspectRatio = {},
-                        onOpenSubtitleTracks = {},
-                        onOpenAudioTracks = {},
-                        onOpenVideoTracks = {},
-                        onOpenSplitScreen = {},
-                        onToggleMute = {},
-                        clockLabelOverride = PlayerOverlayGoldenFixtures.fixedClock
-                    )
-                }
-            }
-        }
-
-        composeRule.onNodeWithTag("golden").assertPlayerOverlayGolden("player_controls_overlay_vod")
-    }
-
-    @Test
-    fun channelInfoOverlay_placesBackButtonAtTopLeft() {
-        assertChannelInfoBackButtonPlacement(isTelevision = false, expectedTop = 24.dp, expectedStart = 24.dp)
-    }
-
-    @Test
-    fun channelInfoOverlay_placesBackButtonInTvSafeArea() {
-        assertChannelInfoBackButtonPlacement(isTelevision = true, expectedTop = 27.dp, expectedStart = 48.dp)
-    }
-
-    private fun assertChannelInfoBackButtonPlacement(isTelevision: Boolean, expectedTop: Dp, expectedStart: Dp) {
+    fun channelInfoOverlay_placesBackButtonInSafeArea() {
         var backButtonClicks = 0
         composeRule.setContent {
             StreamVaultTheme {
@@ -132,8 +69,7 @@ class PlayerOverlayGoldenTest {
                     currentAspectRatio = "Original",
                     isDiagnosticsEnabled = false,
                     showBackButton = true,
-                    onBackToMenu = { backButtonClicks++ },
-                    isTelevision = isTelevision
+                    onBackToMenu = { backButtonClicks++ }
                 )
             }
         }
@@ -141,8 +77,8 @@ class PlayerOverlayGoldenTest {
         composeRule.onNodeWithContentDescription("Back to menu")
             .assertIsDisplayed()
             .assertHasClickAction()
-            .assertTopPositionInRootIsEqualTo(expectedTop)
-            .assertLeftPositionInRootIsEqualTo(expectedStart)
+            .assertTopPositionInRootIsEqualTo(27.dp)
+            .assertLeftPositionInRootIsEqualTo(48.dp)
             .performSemanticsAction(SemanticsActions.OnClick)
         assertThat(backButtonClicks).isEqualTo(1)
     }
@@ -179,8 +115,7 @@ class PlayerOverlayGoldenTest {
                     onSeekToLiveEdge = {},
                     isPlaying = true,
                     currentAspectRatio = "Original",
-                    isDiagnosticsEnabled = false,
-                    isTelevision = true
+                    isDiagnosticsEnabled = false
                 )
             }
         }

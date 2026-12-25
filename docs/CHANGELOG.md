@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Tablets held sideways now show the same live TV overlay as a TV, instead of an older panel.
 - On TV, the Menu button now opens the same live TV overlay as OK and Info, instead of an older panel.
 - "Clear Watch History" now also deletes the history and watched ticks of Stremio add-on titles. Your Stremio library stays, and syncing your Stremio account does not bring the old history back.
 - In incognito mode, the player no longer tells Stremio add-ons with the activity setting on what you play.

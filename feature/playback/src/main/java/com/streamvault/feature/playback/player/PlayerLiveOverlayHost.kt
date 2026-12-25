@@ -282,8 +282,6 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 channelVariantCount = currentChannel?.variants?.size ?: 0,
                 isMuted = isMuted,
                 onToggleMute = viewModel::toggleMute,
-                onOpenSubtitleTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.TEXT)) },
-                onOpenAudioTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.AUDIO)) },
                 onOpenVideoTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.VIDEO)) },
                 trackSheetInputs = TvTrackSheetInputs(
                     subtitleTracks = availableSubtitleTracks,

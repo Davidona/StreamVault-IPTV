@@ -93,6 +93,7 @@ class FocusSafeLazyRowGuardTest {
             "SettingsScreenDialogs.kt" to 1, // crash report text (FADED)
             "SportsHubScreen.kt" to 4, // two FITS chip rows, details dialog body (FADED), standings table (NOT FOCUSABLE)
             "StremioAccountContent.kt" to 1, // mixed form (FADED)
+            "TvChannelInfoOverlay.kt" to 1, // tray of labelled buttons, scrolls only on a narrow tablet, over video
             "VodPlayerControlsOverlay.kt" to 1, // scrolls only when the controls do not fit (PHONE width), over video
             "DashboardScreen.kt" to 1 // empty-state column (FADED)
         )
