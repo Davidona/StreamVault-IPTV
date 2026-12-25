@@ -20,9 +20,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -151,18 +150,25 @@ class DownloadRecoveryReceiver : BroadcastReceiver() {
     interface DownloadRecoveryReceiverEntryPoint {
         fun downloadManager(): DownloadManager
         fun downloadHostLauncher(): DownloadHostLauncher
+        fun repositoryScope(): CoroutineScope
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val appContext = context.applicationContext
         val pending = goAsync()
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        val entryPoint = runCatching {
+            EntryPointAccessors.fromApplication(
+                appContext,
+                DownloadRecoveryReceiverEntryPoint::class.java
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Boot download recovery failed (${error.javaClass.simpleName})")
+            runCatching { DownloadRecoveryWorker.enqueue(appContext) }
+            pending.finish()
+        }.getOrNull() ?: return
+        entryPoint.repositoryScope().launch(Dispatchers.IO) {
             try {
-                val entryPoint = EntryPointAccessors.fromApplication(
-                    appContext,
-                    DownloadRecoveryReceiverEntryPoint::class.java
-                )
                 val needsHost = withTimeoutOrNull(RECEIVER_QUERY_TIMEOUT_MS) {
                     selectForegroundDownload(entryPoint.downloadManager().observeAllDownloads().first()) != null
                 } ?: true

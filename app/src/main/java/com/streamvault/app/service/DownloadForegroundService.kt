@@ -43,6 +43,7 @@ class DownloadForegroundService : Service() {
         fun downloadManager(): DownloadManager
         fun dataSyncQuotaOwner(): DataSyncQuotaOwner
         fun downloadDao(): DownloadDao
+        fun repositoryScope(): CoroutineScope
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -119,8 +120,9 @@ class DownloadForegroundService : Service() {
         if (!queueDrained && !hostLossHandled && observeJob != null) {
             // Transfers run in the application scope; without this host they must not continue.
             // START_STICKY / recovery brings the queue back, so ask for it to be re-queued.
-            val manager = entryPoint().downloadManager()
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val entryPoint = entryPoint()
+            val manager = entryPoint.downloadManager()
+            entryPoint.repositoryScope().launch(Dispatchers.IO) {
                 manager.pauseActiveForHostLoss(resumeWhenHostReturns = true)
             }
         }

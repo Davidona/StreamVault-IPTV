@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.os.StatFs
 import android.os.Looper
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.streamvault.app.R
 import com.streamvault.domain.model.TorrentCacheClearResult
@@ -35,6 +36,7 @@ class TorrentPlaybackService : Service() {
     }
     private val refreshNotification = object : Runnable {
         override fun run() {
+            if (destroyed) return
             val activeEngine = engine ?: return
             activeEngine.expireIdleSessions()
             val snapshot = activeEngine.statusSnapshot()
@@ -89,7 +91,10 @@ class TorrentPlaybackService : Service() {
             runCatching { createdServer?.close() }
             runCatching { createdEngine?.close() }
             startupGate.fail(error)
-            mainHandler.post { stopSelf() }
+            mainHandler.post {
+                runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+                stopSelf()
+            }
         }
     }
 
@@ -115,6 +120,7 @@ class TorrentPlaybackService : Service() {
             runCatching { closingServer?.close() }
             runCatching { closingEngine?.close() }
         }
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         super.onDestroy()
     }
 
