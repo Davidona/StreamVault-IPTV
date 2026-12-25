@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Teljes szolgáltató</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (minden verzió)</string>
     <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
+    <string name="settings_audio_stereo_downmix">Sztereó PCM lekeverés kényszerítése (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Többcsatornás PCM lekeverése 2.0 sztereóra TV-hangszórókhoz, HDMI ARC-hez vagy optikai S/PDIF-hez.</string>
+    <string name="settings_audio_device_capabilities">Eszköz hangképességei</string>
+    <string name="settings_audio_capabilities_summary">Kimenet: %1$s · Max. PCM: %2$s\nÁtengedés: %3$s\nFFmpeg tartalék: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV-hangszórók</string>
+    <string name="settings_audio_route_unknown">Ismeretlen</string>
+    <string name="settings_audio_codecs_none">Nincs</string>
+    <string name="settings_audio_blocked_passthrough">Letiltott átengedési kodekek visszaállítása</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Letiltva: %1$s. Válassza ki az átengedés újbóli engedélyezéséhez.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Letiltott átengedési kodekek törölve.</string>
 </resources>

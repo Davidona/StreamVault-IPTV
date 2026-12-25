@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Tüm sağlayıcı</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (tüm sürümler)</string>
     <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
+    <string name="settings_audio_stereo_downmix">Stereo PCM downmix zorla (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">TV hoparlörleri, HDMI ARC veya optik S/PDIF için çok kanallı PCM sesini 2.0 stereoya düşürür.</string>
+    <string name="settings_audio_device_capabilities">Cihaz Ses Özellikleri</string>
+    <string name="settings_audio_capabilities_summary">Çıkış: %1$s · Maks. PCM: %2$s\nDoğrudan geçiş: %3$s\nFFmpeg yedeği: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV Hoparlörleri</string>
+    <string name="settings_audio_route_unknown">Bilinmiyor</string>
+    <string name="settings_audio_codecs_none">Yok</string>
+    <string name="settings_audio_blocked_passthrough">Engellenen passthrough kodeklerini sıfırla</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Engellenen: %1$s. Doğrudan geçişe tekrar izin vermek için seçin.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Engellenen passthrough kodekleri temizlendi.</string>
 </resources>

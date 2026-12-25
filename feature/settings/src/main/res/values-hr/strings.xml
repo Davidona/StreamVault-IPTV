@@ -1261,4 +1261,15 @@
     <string name="settings_quality_saved_limit_provider">Cijeli pružatelj</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (sve verzije)</string>
     <string name="settings_quality_saved_limit_unknown">Stavka više nije na popisu</string>
+    <string name="settings_audio_stereo_downmix">Prisili stereo PCM downmix (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Pretvara višekanalni PCM u 2.0 stereo za zvučnike TV-a, HDMI ARC ili optički S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Zvučne mogućnosti uređaja</string>
+    <string name="settings_audio_capabilities_summary">Izlaz: %1$s · Maks. PCM: %2$s\nProlaz zvuka: %3$s\nFFmpeg pričuva: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Zvučnici TV-a</string>
+    <string name="settings_audio_route_unknown">Nepoznato</string>
+    <string name="settings_audio_codecs_none">Nema</string>
+    <string name="settings_audio_blocked_passthrough">Poništi blokirane passthrough kodeke</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blokirano: %1$s. Odaberite za ponovno dopuštanje prolaza zvuka.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blokirani passthrough kodeci su očišćeni.</string>
 </resources>

@@ -1255,4 +1255,15 @@
     <string name="settings_quality_saved_limit_provider">整個供應商</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
     <string name="settings_quality_saved_limit_unknown">該項目已不在清單中</string>
+    <string name="settings_audio_stereo_downmix">強制立體聲 PCM 下混 (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">將多聲道 PCM 下混為 2.0 立體聲，適用於電視揚聲器、HDMI ARC 或光纖 S/PDIF。</string>
+    <string name="settings_audio_device_capabilities">裝置音訊能力</string>
+    <string name="settings_audio_capabilities_summary">輸出：%1$s · 最大 PCM：%2$s\n直通：%3$s\nFFmpeg 備援：%4$s</string>
+    <string name="settings_audio_route_bluetooth">藍牙</string>
+    <string name="settings_audio_route_speakers">電視揚聲器</string>
+    <string name="settings_audio_route_unknown">未知</string>
+    <string name="settings_audio_codecs_none">無</string>
+    <string name="settings_audio_blocked_passthrough">重設已封鎖的直通編解碼器</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">已封鎖：%1$s。選取以重新允許直通。</string>
+    <string name="settings_audio_blocked_passthrough_cleared">已清除封鎖的直通編解碼器。</string>
 </resources>

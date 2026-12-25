@@ -432,4 +432,6 @@
     <string name="player_quality_no_limit_channel">Без лимит за този канал</string>
     <string name="player_quality_no_limit_title">Без лимит за това заглавие</string>
     <string name="player_quality_no_limit_value">без лимит</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Няма звук? Принудителен FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Нулиране на директното предаване (%1$s)</string>
 </resources>

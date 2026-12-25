@@ -1256,4 +1256,15 @@
     <string name="settings_quality_saved_limit_provider">공급자 전체</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(모든 버전)</string>
     <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
+    <string name="settings_audio_stereo_downmix">스테레오 PCM 다운믹스 강제 (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">TV 스피커, HDMI ARC 또는 광 S/PDIF 연결을 위해 멀티채널 PCM을 2.0 스테레오로 다운믹스합니다.</string>
+    <string name="settings_audio_device_capabilities">기기 오디오 기능</string>
+    <string name="settings_audio_capabilities_summary">출력: %1$s · 최대 PCM: %2$s\n패스스루: %3$s\nFFmpeg 대체: %4$s</string>
+    <string name="settings_audio_route_bluetooth">블루투스</string>
+    <string name="settings_audio_route_speakers">TV 스피커</string>
+    <string name="settings_audio_route_unknown">알 수 없음</string>
+    <string name="settings_audio_codecs_none">없음</string>
+    <string name="settings_audio_blocked_passthrough">차단된 패스스루 코덱 재설정</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">차단됨: %1$s. 패스스루를 다시 허용하려면 선택하세요.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">차단된 패스스루 코덱이 초기화되었습니다.</string>
 </resources>

@@ -432,4 +432,6 @@
     <string name="player_quality_no_limit_channel">بدون محدودیت برای این کانال</string>
     <string name="player_quality_no_limit_title">بدون محدودیت برای این عنوان</string>
     <string name="player_quality_no_limit_value">بدون محدودیت</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">صدا ندارید؟ اجبار FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">بازنشانی عبور مستقیم (%1$s)</string>
 </resources>

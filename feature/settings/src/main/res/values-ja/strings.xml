@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">プロバイダー全体</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(すべてのバージョン)</string>
     <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
+    <string name="settings_audio_stereo_downmix">ステレオPCMダウンミックスを強制 (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">TVスピーカー、HDMI ARC、光S/PDIF向けにマルチチャンネルPCMを2.0ステレオにダウンミックスします。</string>
+    <string name="settings_audio_device_capabilities">デバイスのオーディオ機能</string>
+    <string name="settings_audio_capabilities_summary">出力: %1$s · 最大PCM: %2$s\nパススルー: %3$s\nFFmpegフォールバック: %4$s</string>
+    <string name="settings_audio_route_bluetooth">ブルートゥース</string>
+    <string name="settings_audio_route_speakers">TVスピーカー</string>
+    <string name="settings_audio_route_unknown">不明</string>
+    <string name="settings_audio_codecs_none">なし</string>
+    <string name="settings_audio_blocked_passthrough">ブロックされたパススルーコーデックをリセット</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">ブロック中: %1$s。選択するとパススルーを再び許可します。</string>
+    <string name="settings_audio_blocked_passthrough_cleared">ブロックされたパススルーコーデックをクリアしました。</string>
 </resources>

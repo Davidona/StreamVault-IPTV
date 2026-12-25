@@ -1266,4 +1266,15 @@
     <string name="settings_quality_saved_limit_provider">Весь провайдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (все версии)</string>
     <string name="settings_quality_saved_limit_unknown">Элемента больше нет в списке</string>
+    <string name="settings_audio_stereo_downmix">Принудительное стерео PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Сводит многоканальный PCM в стерео 2.0 для динамиков ТВ, HDMI ARC или оптического S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Аудиовозможности устройства</string>
+    <string name="settings_audio_capabilities_summary">Выход: %1$s · Макс. PCM: %2$s\nСквозной вывод: %3$s\nРезерв FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Блютуз</string>
+    <string name="settings_audio_route_speakers">Динамики ТВ</string>
+    <string name="settings_audio_route_unknown">Неизвестно</string>
+    <string name="settings_audio_codecs_none">Нет</string>
+    <string name="settings_audio_blocked_passthrough">Сбросить заблокированные кодеки</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Заблокированы: %1$s. Выберите, чтобы снова разрешить сквозной вывод.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Заблокированные кодеки сквозного вывода очищены.</string>
 </resources>

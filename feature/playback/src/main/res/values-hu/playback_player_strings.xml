@@ -423,4 +423,6 @@
     <string name="player_quality_no_limit_channel">Nincs korlát ehhez a csatornához</string>
     <string name="player_quality_no_limit_title">Nincs korlát ehhez a címhez</string>
     <string name="player_quality_no_limit_value">nincs korlát</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Nincs hang? FFmpeg PCM kényszerítése (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Átengedés visszaállítása (%1$s)</string>
 </resources>

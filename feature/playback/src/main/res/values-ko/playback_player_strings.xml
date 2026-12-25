@@ -442,4 +442,6 @@
     <string name="player_quality_no_limit_channel">이 채널은 제한 없음</string>
     <string name="player_quality_no_limit_title">이 제목은 제한 없음</string>
     <string name="player_quality_no_limit_value">제한 없음</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">소리가 안 나나요? FFmpeg PCM 강제 (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">패스스루 재설정 (%1$s)</string>
 </resources>

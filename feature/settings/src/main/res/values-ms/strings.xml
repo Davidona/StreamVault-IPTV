@@ -1255,4 +1255,15 @@
     <string name="settings_quality_saved_limit_provider">Seluruh penyedia</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (semua versi)</string>
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam senarai</string>
+    <string name="settings_audio_stereo_downmix">Paksa Adunan Stereo PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Turunkan PCM berbilang saluran kepada stereo 2.0 untuk pembesar suara TV, HDMI ARC atau S/PDIF optik.</string>
+    <string name="settings_audio_device_capabilities">Keupayaan Audio Peranti</string>
+    <string name="settings_audio_capabilities_summary">Output: %1$s · Maks PCM: %2$s\nPassthrough: %3$s\nSandaran FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Pembesar Suara TV</string>
+    <string name="settings_audio_route_unknown">Tidak diketahui</string>
+    <string name="settings_audio_codecs_none">Tiada</string>
+    <string name="settings_audio_blocked_passthrough">Set semula kodek passthrough disekat</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Disekat: %1$s. Pilih untuk membenarkan passthrough semula.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Kodek passthrough yang disekat telah dikosongkan.</string>
 </resources>

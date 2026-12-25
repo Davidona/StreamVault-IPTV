@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">Целиот провајдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (сите верзии)</string>
     <string name="settings_quality_saved_limit_unknown">Ставката веќе не е на листата</string>
+    <string name="settings_audio_stereo_downmix">Присилен стерео PCM микс (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Го меша повеќеканалниот PCM во 2.0 стерео за ТВ звучници, HDMI ARC или оптички S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Аудио можности на уредот</string>
+    <string name="settings_audio_capabilities_summary">Излез: %1$s · Макс. PCM: %2$s\nДиректен пренос: %3$s\nFFmpeg резерва: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Блутут</string>
+    <string name="settings_audio_route_speakers">ТВ звучници</string>
+    <string name="settings_audio_route_unknown">Непознато</string>
+    <string name="settings_audio_codecs_none">Нема</string>
+    <string name="settings_audio_blocked_passthrough">Ресетирај блокирани кодеци</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Блокирани: %1$s. Изберете за повторно да дозволите директен пренос.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Блокираните кодеци за директен пренос се исчистени.</string>
 </resources>

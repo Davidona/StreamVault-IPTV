@@ -442,4 +442,6 @@
     <string name="player_quality_no_limit_channel">このチャンネルは上限なし</string>
     <string name="player_quality_no_limit_title">このタイトルは上限なし</string>
     <string name="player_quality_no_limit_value">制限なし</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">音が出ませんか？FFmpeg PCMを強制 (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">パススルーをリセット (%1$s)</string>
 </resources>

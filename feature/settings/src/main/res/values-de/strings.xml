@@ -1256,4 +1256,15 @@
     <string name="settings_quality_saved_limit_provider">Gesamter Anbieter</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle Versionen)</string>
     <string name="settings_quality_saved_limit_unknown">Eintrag nicht mehr in der Liste</string>
+    <string name="settings_audio_stereo_downmix">Stereo-PCM-Downmix erzwingen (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Mischt Mehrkanal-PCM auf 2.0-Stereo für TV-Lautsprecher, HDMI ARC oder optisches S/PDIF herunter.</string>
+    <string name="settings_audio_device_capabilities">Audiofunktionen des Geräts</string>
+    <string name="settings_audio_capabilities_summary">Ausgang: %1$s · Max. PCM: %2$s\nPassthrough: %3$s\nFFmpeg-Fallback: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV-Lautsprecher</string>
+    <string name="settings_audio_route_unknown">Unbekannt</string>
+    <string name="settings_audio_codecs_none">Keine</string>
+    <string name="settings_audio_blocked_passthrough">Blockierte Passthrough-Codecs zurücksetzen</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blockiert: %1$s. Auswählen, um Passthrough wieder zuzulassen.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blockierte Passthrough-Codecs gelöscht.</string>
 </resources>

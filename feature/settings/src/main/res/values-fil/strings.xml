@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">Buong provider</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (lahat ng bersyon)</string>
     <string name="settings_quality_saved_limit_unknown">Wala na ang item sa listahan</string>
+    <string name="settings_audio_stereo_downmix">Pilitin ang stereo PCM downmix (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">I-downmix ang multichannel PCM sa 2.0 stereo para sa speaker ng TV, HDMI ARC, o optical S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Kakayahan sa Audio ng Device</string>
+    <string name="settings_audio_capabilities_summary">Output: %1$s · Max PCM: %2$s\nPassthrough: %3$s\nFFmpeg fallback: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Mga Speaker ng TV</string>
+    <string name="settings_audio_route_unknown">Hindi alam</string>
+    <string name="settings_audio_codecs_none">Wala</string>
+    <string name="settings_audio_blocked_passthrough">I-reset ang naka-block na passthrough codecs</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Naka-block: %1$s. Piliin upang payagan muli ang passthrough.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Na-clear na ang mga naka-block na passthrough codec.</string>
 </resources>

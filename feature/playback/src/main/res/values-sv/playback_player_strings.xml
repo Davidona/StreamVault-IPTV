@@ -423,4 +423,6 @@
     <string name="player_quality_no_limit_channel">Ingen gräns för den här kanalen</string>
     <string name="player_quality_no_limit_title">Ingen gräns för den här titeln</string>
     <string name="player_quality_no_limit_value">ingen gräns</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Inget ljud? Tvinga FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Återställ passthrough (%1$s)</string>
 </resources>

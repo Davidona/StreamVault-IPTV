@@ -446,4 +446,6 @@
     <string name="player_quality_no_limit_channel">لا حد لهذه القناة</string>
     <string name="player_quality_no_limit_title">لا حد لهذا العنوان</string>
     <string name="player_quality_no_limit_value">بلا حد</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">لا يوجد صوت؟ فرض FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">إعادة تعيين التمرير المباشر (%1$s)</string>
 </resources>

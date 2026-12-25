@@ -1266,4 +1266,15 @@
     <string name="settings_quality_saved_limit_provider">Весь провайдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (усі версії)</string>
     <string name="settings_quality_saved_limit_unknown">Елемента більше немає в списку</string>
+    <string name="settings_audio_stereo_downmix">Примусове стерео PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Зводить багатоканальний PCM до стерео 2.0 для динаміків ТВ, HDMI ARC або оптичного S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Аудіоможливості пристрою</string>
+    <string name="settings_audio_capabilities_summary">Вихід: %1$s · Макс. PCM: %2$s\nПрямий вивід: %3$s\nРезерв FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Блютуз</string>
+    <string name="settings_audio_route_speakers">Динаміки ТВ</string>
+    <string name="settings_audio_route_unknown">Невідомо</string>
+    <string name="settings_audio_codecs_none">Немає</string>
+    <string name="settings_audio_blocked_passthrough">Скинути заблоковані кодеки</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Заблоковані: %1$s. Виберіть, щоб знову дозволити прямий вивід.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Заблоковані кодеки прямого виводу очищено.</string>
 </resources>

@@ -1264,4 +1264,15 @@
     <string name="settings_quality_saved_limit_provider">Celý poskytovateľ</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (všetky verzie)</string>
     <string name="settings_quality_saved_limit_unknown">Položka už nie je v zozname</string>
+    <string name="settings_audio_stereo_downmix">Vynútiť stereo PCM downmix (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Zmieša viackanálový PCM do sterea 2.0 pre reproduktory TV, HDMI ARC alebo optický S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Zvukové možnosti zariadenia</string>
+    <string name="settings_audio_capabilities_summary">Výstup: %1$s · Max. PCM: %2$s\nPassthrough: %3$s\nZáloha FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Reproduktory TV</string>
+    <string name="settings_audio_route_unknown">Neznáme</string>
+    <string name="settings_audio_codecs_none">Žiadne</string>
+    <string name="settings_audio_blocked_passthrough">Resetovať blokované passthrough kodeky</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blokované: %1$s. Vyberte na opätovné povolenie passthrough.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blokované passthrough kodeky vymazané.</string>
 </resources>
