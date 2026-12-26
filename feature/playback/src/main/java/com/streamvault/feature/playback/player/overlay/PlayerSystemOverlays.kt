@@ -1426,7 +1426,7 @@ fun PlayerResumePrompt(
                         .weight(1f)
                         .focusRequester(startOverFocusRequester)
                         .focusProperties {
-                            right = resumeFocusRequester
+                            end = resumeFocusRequester
                         }
                 ) {
                     Text(
@@ -1449,7 +1449,7 @@ fun PlayerResumePrompt(
                         .weight(1f)
                         .focusRequester(resumeFocusRequester)
                         .focusProperties {
-                            left = startOverFocusRequester
+                            start = startOverFocusRequester
                         }
                 ) {
                     Text(
@@ -1533,7 +1533,7 @@ fun PlayerClosePlaybackConfirmation(
                         .weight(1f)
                         .focusRequester(cancelFocusRequester)
                         .focusProperties {
-                            right = confirmFocusRequester
+                            end = confirmFocusRequester
                         }
                 ) {
                     Text(
@@ -1558,7 +1558,7 @@ fun PlayerClosePlaybackConfirmation(
                         .weight(1f)
                         .focusRequester(confirmFocusRequester)
                         .focusProperties {
-                            left = cancelFocusRequester
+                            start = cancelFocusRequester
                         }
                 ) {
                     Text(
@@ -1713,7 +1713,7 @@ fun NextEpisodeCountdownOverlay(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(playNowFocusRequester)
-                        .focusProperties { right = cancelFocusRequester }
+                        .focusProperties { end = cancelFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_play_now),
@@ -1734,7 +1734,7 @@ fun NextEpisodeCountdownOverlay(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(cancelFocusRequester)
-                        .focusProperties { left = playNowFocusRequester }
+                        .focusProperties { start = playNowFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_cancel),
