@@ -137,6 +137,7 @@ import com.streamvault.player.playback.AutomaticRecoveryAction
 import com.streamvault.player.playback.buildDecoderReuseWorkaroundEvaluation
 import com.streamvault.player.playback.buildPlaybackRendererPlan
 import com.streamvault.player.playback.buildPlaybackRendererFactorySettings
+import com.streamvault.player.playback.passthroughNeedsPlatformAudioRenderer
 import com.streamvault.player.playback.shouldAttemptAutomaticRecovery
 import com.streamvault.player.playback.hasEffectivePlaybackStarted
 import com.streamvault.player.playback.shouldArmPlaybackStartedRecovery
@@ -2477,7 +2478,10 @@ class Media3PlayerEngine @Inject constructor(
         val rendererFactorySettings = buildPlaybackRendererFactorySettings(rendererPlan).let { settings ->
             // The FFmpeg renderer decodes to PCM and would drop the Atmos layer, so passthrough needs the
             // platform renderer (which owns the passthrough path) to be tried first.
-            if (audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH) {
+            if (passthroughNeedsPlatformAudioRenderer(
+                    audioOutputPreference, requestedAudioDecoderMode, activeAudioDecoderMode
+                )
+            ) {
                 settings.copy(
                     audioExtensionRendererMode = PlaybackExtensionRendererMode.PLATFORM_FIRST.toMedia3RendererMode()
                 )
