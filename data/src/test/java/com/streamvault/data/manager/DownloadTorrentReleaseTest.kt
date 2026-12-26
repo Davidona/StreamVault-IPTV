@@ -13,6 +13,7 @@ import com.streamvault.domain.model.DownloadSourceType
 import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +39,8 @@ class DownloadTorrentReleaseTest {
 
     private val context = RuntimeEnvironment.getApplication()
     private val events = LinkedBlockingQueue<String>()
+    /** Counted apart from [events], which the test empties while the manager is still working. */
+    private val releases = AtomicInteger()
     private var secondReleaseDelayMs = 0L
     private lateinit var database: StreamVaultDatabase
     private lateinit var scope: CoroutineScope
@@ -73,9 +76,7 @@ class DownloadTorrentReleaseTest {
                 }
 
                 override fun release(outputUrl: String) {
-                    if (secondReleaseDelayMs > 0L && events.any { it.startsWith("release") }) {
-                        Thread.sleep(secondReleaseDelayMs)
-                    }
+                    if (releases.incrementAndGet() == 2) Thread.sleep(secondReleaseDelayMs)
                     events.put("release ${outputUrl.substringAfterLast('/')}")
                 }
             },
@@ -111,7 +112,7 @@ class DownloadTorrentReleaseTest {
         insertEpisodes()
         manager.recoverInterruptedDownloads()
         assertThat(nextEvent()).isEqualTo("resolve 1")
-        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+        assertThat(server.takeRequest(WAIT_SECONDS, TimeUnit.SECONDS)).isNotNull()
 
         manager.cancelDownload("episode-1")
 
@@ -125,17 +126,15 @@ class DownloadTorrentReleaseTest {
         server.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-4/5").setBody("first"))
         server.enqueue(MockResponse().setBody("first"))
         server.enqueue(MockResponse().setBody("second"))
-        insertEpisodes()
-        val row = database.downloadDao().getByIdOnce("episode-1")!!
-        database.downloadDao().update(
-            row.copy(
+        secondReleaseDelayMs = 500L
+        insertEpisodes { episode ->
+            episode.copy(
                 outputUri = "file://${partial.absolutePath}",
                 outputDisplayPath = partial.absolutePath,
                 bytesWritten = 3L,
                 supportsResume = true
             )
-        )
-        secondReleaseDelayMs = 500L
+        }
 
         manager.recoverInterruptedDownloads()
 
@@ -144,24 +143,32 @@ class DownloadTorrentReleaseTest {
             .inOrder()
     }
 
-    private fun nextEvent(): String? = events.poll(5, TimeUnit.SECONDS)
+    private fun nextEvent(): String? = events.poll(WAIT_SECONDS, TimeUnit.SECONDS)
 
-    private suspend fun insertEpisodes() {
+    /**
+     * Queues episodes 1 and 2. The manager starts the queue by itself soon after it is created, so a row can be
+     * taken as soon as it is there: [first] shapes episode 1 before it is inserted, never in a later update.
+     */
+    private suspend fun insertEpisodes(first: (DownloadEntity) -> DownloadEntity = { it }) {
         (1..2).forEach { episode ->
-            database.downloadDao().insert(
-                DownloadEntity(
-                    id = "episode-$episode",
-                    providerId = 1L,
-                    contentType = DownloadContentType.SERIES_EPISODE,
-                    contentId = episode.toLong(),
-                    contentName = "Show",
-                    seasonNumber = 1,
-                    episodeNumber = episode,
-                    streamUrl = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&so=$episode",
-                    sourceType = DownloadSourceType.TORRENT_MAGNET.name,
-                    createdAt = episode.toLong()
-                )
+            val row = DownloadEntity(
+                id = "episode-$episode",
+                providerId = 1L,
+                contentType = DownloadContentType.SERIES_EPISODE,
+                contentId = episode.toLong(),
+                contentName = "Show",
+                seasonNumber = 1,
+                episodeNumber = episode,
+                streamUrl = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&so=$episode",
+                sourceType = DownloadSourceType.TORRENT_MAGNET.name,
+                createdAt = episode.toLong()
             )
+            database.downloadDao().insert(if (episode == 1) first(row) else row)
         }
+    }
+
+    private companion object {
+        /** Only a failing test waits this long. On a busy machine one request can take more than 5 seconds. */
+        const val WAIT_SECONDS = 30L
     }
 }
