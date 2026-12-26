@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.createTimeFormat
+import com.streamvault.core.ui.time.LocalUiTimeFormat
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -125,10 +127,8 @@ public fun ProviderSettingsCard(
                     text = formatProviderSummary(
                         listOf(
                             stringResource(R.string.settings_provider_connection_last_checked),
-                            java.text.DateFormat.getTimeInstance(
-                                java.text.DateFormat.SHORT,
-                                appLocale
-                            ).format(java.util.Date(availability.checkedAt))
+                            LocalUiTimeFormat.current.createTimeFormat(appLocale)
+                                .format(java.util.Date(availability.checkedAt))
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -262,9 +262,10 @@ public fun ProviderSettingsCard(
                 }
             }
             guideLastError?.let { reason ->
-                // Technical reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                // The reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                val reasonText = formatGuideLastError(LocalContext.current, reason)
                 Text(
-                    text = stringResource(R.string.settings_provider_guide_last_error, reason),
+                    text = stringResource(R.string.settings_provider_guide_last_error, reasonText),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim,
                     maxLines = 3,

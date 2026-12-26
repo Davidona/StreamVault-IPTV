@@ -22,6 +22,7 @@ import com.streamvault.feature.playback.player.seekForward
 internal fun rememberPlayerPictureInPictureControls(
     contentType: String,
     isCatchUpPlayback: Boolean,
+    isSingleStream: Boolean,
     isPlaying: Boolean,
 ): List<PlaybackPictureInPictureControl> {
     val live = contentType == "LIVE" && !isCatchUpPlayback
@@ -33,22 +34,32 @@ internal fun rememberPlayerPictureInPictureControls(
     val forwardLabel = stringResource(
         if (live) R.string.player_phone_next_channel else R.string.player_forward_10_seconds
     )
-    return remember(live, isPlaying, playLabel, pauseLabel, backLabel, forwardLabel) {
-        listOf(
+    return remember(live, isSingleStream, isPlaying, playLabel, pauseLabel, backLabel, forwardLabel) {
+        pictureInPictureActions(live, isSingleStream, isPlaying).map { action ->
             PlaybackPictureInPictureControl(
-                action = if (live) PlaybackPictureInPictureAction.PREVIOUS else PlaybackPictureInPictureAction.REWIND,
-                label = backLabel,
-            ),
-            if (isPlaying) {
-                PlaybackPictureInPictureControl(PlaybackPictureInPictureAction.PAUSE, pauseLabel)
-            } else {
-                PlaybackPictureInPictureControl(PlaybackPictureInPictureAction.PLAY, playLabel)
-            },
-            PlaybackPictureInPictureControl(
-                action = if (live) PlaybackPictureInPictureAction.NEXT else PlaybackPictureInPictureAction.FORWARD,
-                label = forwardLabel,
-            ),
-        )
+                action = action,
+                label = when (action) {
+                    PlaybackPictureInPictureAction.PLAY -> playLabel
+                    PlaybackPictureInPictureAction.PAUSE -> pauseLabel
+                    PlaybackPictureInPictureAction.PREVIOUS, PlaybackPictureInPictureAction.REWIND -> backLabel
+                    PlaybackPictureInPictureAction.NEXT, PlaybackPictureInPictureAction.FORWARD -> forwardLabel
+                },
+            )
+        }
+    }
+}
+
+/** A single live stream has no other channel to step to, so it keeps only play or pause. */
+internal fun pictureInPictureActions(
+    live: Boolean,
+    isSingleStream: Boolean,
+    isPlaying: Boolean,
+): List<PlaybackPictureInPictureAction> {
+    val playPause = if (isPlaying) PlaybackPictureInPictureAction.PAUSE else PlaybackPictureInPictureAction.PLAY
+    return when {
+        !live -> listOf(PlaybackPictureInPictureAction.REWIND, playPause, PlaybackPictureInPictureAction.FORWARD)
+        isSingleStream -> listOf(playPause)
+        else -> listOf(PlaybackPictureInPictureAction.PREVIOUS, playPause, PlaybackPictureInPictureAction.NEXT)
     }
 }
 

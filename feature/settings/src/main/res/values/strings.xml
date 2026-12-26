@@ -32,7 +32,6 @@
     <string name="settings_syncing_title">Syncing data...</string>
     <string name="settings_providers">Providers</string>
     <string name="settings_playback">Playback</string>
-    <string name="settings_browsing">Browsing</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Recording</string>
     <string name="settings_backup_restore">Backup &amp; Restore</string>
@@ -166,8 +165,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Show a 10-second countdown and automatically advance to the next episode when one ends.</string>
     <string name="settings_default_playback_speed">Default Playback Speed</string>
     <string name="settings_ethernet_quality_cap">Ethernet Quality Preference</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Fast retry on transient failures</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
     <string name="settings_ffmpeg_compatibility_clear">Clear learned compatibility data</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Reset</string>
     <string name="settings_ffmpeg_compatibility_memory">Remember compatibility fixes</string>
@@ -242,6 +241,8 @@
     <string name="settings_guide_default_category">Guide default category</string>
     <string name="settings_hide_decorative_live_rows">Hide decorative provider rows</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Hide non-playable section headers such as `#### GENERAL HD/4K ####` from Live TV lists and counts.</string>
+    <string name="settings_stream_check_colors">Color channel check results</string>
+    <string name="settings_stream_check_colors_subtitle">After “Check channels”, good values are green and weak ones amber. When off, only the small bars show how good they are.</string>
     <string name="settings_live_tv_quick_filters">Live TV Quick Filters</string>
     <string name="settings_remote_shortcuts_subtitle">Works on remotes that send the Android red, green, yellow, and blue color key codes.</string>
     <string name="settings_remote_shortcuts_title">Colored Remote Buttons</string>
@@ -255,9 +256,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Display recently watched channels in Live TV browsing and on the Home screen.</string>
     <string name="settings_time_format">Time Format</string>
     <string name="settings_top_navigation">Top navigation</string>
-    <string name="settings_vod_complete_on_open">Load entire VOD category on open</string>
-    <string name="settings_vod_complete_on_open_off">Show the first Stalker page immediately, then load more as needed.</string>
-    <string name="settings_vod_complete_on_open_on">Fetch every Stalker page before finishing the initial load.</string>
     <string name="settings_vod_infinite_scroll">Infinite scroll</string>
     <string name="settings_vod_infinite_scroll_off">Show a Load more button for the next page.</string>
     <string name="settings_vod_infinite_scroll_on">Load the next page as you scroll near the end.</string>
@@ -301,6 +299,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio Output</string>
+    <string name="settings_force_stereo">Force stereo</string>
+    <string name="settings_force_stereo_subtitle">Play all sound in stereo, with passthrough off.</string>
     <string name="settings_audio_video_sync_default">A/V Sync Default</string>
     <string name="settings_audio_video_sync_default_subtitle">Positive values delay audio relative to video.</string>
     <string name="settings_default_idle_standby_timer">Default idle standby timer</string>
@@ -446,6 +446,9 @@
     <string name="settings_change">Change</string>
     <string name="settings_parental_pin">Parental PIN</string>
     <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_remove_pin">Remove PIN</string>
+    <string name="settings_remove_pin_title">Enter PIN to turn parental control off</string>
+    <string name="settings_msg_pin_removed">PIN removed. Parental control is off.</string>
     <string name="settings_set_pin">Set PIN</string>
     <string name="settings_live_tv_channel_mode">Live TV Channel Mode</string>
     <string name="settings_live_tv_channel_mode_subtitle">Choose how the Live TV browser should present channels and whether it should preview before playback.</string>
@@ -483,9 +486,15 @@
     <string name="settings_backup_section_multiview">Split Screen Presets</string>
     <string name="settings_backup_section_recordings">Recording Schedules</string>
     <string name="settings_backup_section_stremio_addons">Stremio Add-ons</string>
-    <string name="settings_backup_conflict_count">%1$d conflicts</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflicts</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">No conflicts</string>
-    <string name="settings_backup_item_count">%1$d items</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Category Controls</string>
     <string name="settings_provider_category_controls_subtitle">Lock, unlock, hide, and restore categories for the current playlist from one place.</string>
     <string name="settings_provider_category_controls_search">Search categories...</string>
@@ -506,16 +515,18 @@
     <string name="settings_category_protection_save_idle">Save Locks</string>
     <string name="settings_category_protection_reset">Reset</string>
     <string name="settings_category_visibility_summary_title">Visibility changes apply immediately</string>
-    <string name="settings_category_visibility_summary_body">%1$d categories are currently hidden for this playlist. Hiding and restoring does not require a PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d category is currently hidden for this playlist. Hiding and restoring does not require a PIN.</item>
+        <item quantity="other">%1$d categories are currently hidden for this playlist. Hiding and restoring does not require a PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Locked</string>
     <string name="settings_category_status_unlocked">Unlocked</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
-    <string name="settings_category_status_hidden">Hidden</string>
     <string name="settings_unhide_category">Unhide</string>
+    <string name="settings_category_hidden_in">Hidden in %1$s</string>
     <string name="settings_hide_category">Hide</string>
     <string name="settings_hide_all_categories">Hide All</string>
     <string name="settings_unhide_all_categories">Unhide All</string>
-    <string name="parental_group_auto_protected">Adult Category (Auto-Protected)</string>
     <string name="parental_group_back">Back</string>
     <string name="settings_category_controls_empty">No categories match this search.</string>
     <string name="settings_update_auto_check">Automatically check for updates</string>
@@ -595,6 +606,7 @@
     <string name="settings_sync_no_result">No sync result received.</string>
     <string name="settings_sync_provider_missing">Provider is no longer available.</string>
     <string name="settings_sync_incomplete">Refresh is incomplete; cached content was preserved.</string>
+    <string name="settings_sync_server_retry_later">The server asked the app to wait before loading more. Minutes left: %1$s.</string>
     <string name="settings_sync_failed">Sync failed: %1$s</string>
     <string name="settings_sync_stop_refresh">Stop refresh</string>
     <string name="settings_sync_background_note">Stopping this refresh leaves already queued library and guide work running.</string>
@@ -628,12 +640,6 @@
     <string name="nav_addons">Stremio-compatible Add-ons</string>
     <string name="nav_extensions">Extensions</string>
     <string name="nav_settings">Settings</string>
-    <string name="settings_overview_title">Control Center</string>
-    <string name="settings_overview_subtitle">Review your provider, protection, and playback setup at a glance.</string>
-    <string name="settings_overview_provider_label">Provider</string>
-    <string name="settings_overview_count_label">Sources</string>
-    <string name="settings_overview_protection_label">Protection</string>
-    <string name="settings_overview_language_label">Language</string>
     <string name="settings_top_navigation_dialog_title">Customize top navigation</string>
     <string name="settings_top_navigation_dialog_subtitle">Choose which tabs appear and arrange them in the order you want. Settings always stays available.</string>
     <string name="settings_top_navigation_landing_note">Only visible tabs can be used as the startup landing screen.</string>
@@ -695,7 +701,10 @@
     <string name="settings_recording_space_label">Free Space</string>
     <string name="settings_recording_pattern_title">Filename Pattern</string>
     <string name="settings_recording_retention_title">Retention Policy</string>
-    <string name="settings_recording_retention_days">%1$d days</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Keep until deleted</string>
     <string name="settings_recording_concurrency_title">Max Simultaneous Recordings</string>
     <string name="settings_recording_padding_before">Start Early</string>
@@ -732,7 +741,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Failure</string>
     <string name="settings_recording_retry_count_label">Retries</string>
-    <string name="settings_recording_item_count">%1$d items</string>
     <string name="settings_recording_empty_title">No active recordings</string>
     <string name="settings_recording_empty_subtitle">Start a manual recording from live playback or schedule one from the player.</string>
     <string name="settings_recording_pattern_hint">Use tokens like ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -749,8 +757,6 @@
     <string name="settings_backup_usb_subtitle">Save a backup to the connected USB drive.</string>
     <string name="settings_restore_usb_data">Import from USB</string>
     <string name="settings_restore_usb_subtitle">Restore a backup from the connected USB drive.</string>
-    <string name="settings_drive_section_title">Google Drive backup</string>
-    <string name="settings_drive_section_subtitle">Push and pull your StreamVault configuration to a private Drive folder.</string>
     <string name="settings_drive_signin">Sign in to Google Drive</string>
     <string name="settings_drive_signin_description">Connect a Google account to enable cloud backup.</string>
     <string name="settings_drive_push">Send to Drive</string>
@@ -813,7 +819,8 @@
     <string name="settings_backup_folder_picker_unavailable">No folder picker is available on this device.</string>
     <string name="settings_backup_folder_read_failed">Could not read that folder.</string>
     <string name="settings_backup_no_files_in_folder">No backup files (.json) found in that folder.</string>
-    <string name="settings_backup_no_local_files">No local StreamVault backups found. Export one first or open a backup file with StreamVault.</string>
+    <string name="settings_backup_no_local_files">No backups were found here. Backups saved before a reinstall may not be listed. Browse for the file, restore from Google Drive, or open the backup file with StreamVault from a file manager.</string>
+    <string name="settings_backup_browse">Browse files</string>
     <string name="settings_backup_no_managed_files">No StreamVault-created local backups found.</string>
     <string name="settings_backup_picker_free_failed">Could not save the backup without a file picker.</string>
     <string name="settings_backup_picker_free_saved">Backup saved locally. On supported TVs it is in Downloads/StreamVault; open it with a file manager.</string>
@@ -827,7 +834,6 @@
     <string name="settings_drive_choose_backup_title">Choose a Drive backup</string>
     <string name="settings_drive_manage_subtitle">Delete only snapshots you no longer need.</string>
     <string name="settings_drive_manage_title">Saved Drive backups</string>
-    <string name="settings_providers_subtitle">Switch, sync, edit, and troubleshoot your IPTV sources.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Anonymous access depends on this app’s OpenSubtitles settings. Sign in optionally to use your account-specific download allowance.</string>
     <string name="settings_opensubtitles_connect">Connect account (optional)</string>
@@ -841,9 +847,15 @@
     <string name="settings_opensubtitles_sign_out">Sign out</string>
     <string name="settings_opensubtitles_sign_out_title">Sign out of OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Saved OpenSubtitles credentials will be removed from this device.</string>
-    <string name="settings_opensubtitles_remaining">%1$d downloads remaining today</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download remaining today</item>
+        <item quantity="other">%1$d downloads remaining today</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 download remaining today</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads per day</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download per day</item>
+        <item quantity="other">%1$d downloads per day</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Daily allowance is managed by OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Signing out…</string>
     <string name="settings_title">Settings</string>
@@ -895,7 +907,6 @@
     <string name="settings_auto_sync_last_epg">Guide last successful refresh</string>
     <string name="settings_auto_sync_next_due">Next refresh due (approximate)</string>
     <string name="settings_auto_sync_overdue">Due now; will run when conditions allow</string>
-    <string name="settings_auto_sync_last_check">Last automatic check</string>
     <string name="settings_auto_sync_save_failed">Could not save automatic sync settings. Try again.</string>
     <string name="settings_auto_sync_configure">Configure automatic sync</string>
     <string name="settings_auto_sync_frequency_heading">Refresh frequency</string>
@@ -913,16 +924,19 @@
         <item quantity="other">Every %d hours</item>
     </plurals>
     <string name="settings_recording_failure_output_too_slow">The recording destination could not keep up with live playback.</string>
+    <string name="settings_recording_failure_file_size_limit">The file reached the largest size this drive allows (4 GB on FAT32). The part recorded so far was kept. Use an exFAT drive for longer recordings.</string>
+    <string name="settings_recording_failure_separate_audio">This channel sends its sound separately from the picture, so it cannot be recorded.</string>
     <string name="trakt_sync_now">Sync Now</string>
     <string name="trakt_sync_description">Sync your watched movies and episodes with Trakt. Newer local progress and manual completion are preserved.</string>
-    <string name="trakt_sync_complete">Imported %1$d · Uploaded %2$d · Unchanged %3$d · Unmatched %4$d · Skipped %5$d</string>
+    <string name="trakt_sync_complete">Imported %1$d · Uploaded %2$d · Unchanged %3$d · Not found in your library %4$d · Skipped %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Watched episodes that are marked when you open their series: %1$d</string>
+    <string name="trakt_sync_not_sent">Watched here but not found on Trakt: %1$d</string>
     <string name="trakt_sync_failed">Sync could not finish. Trakt history is checked before another upload.</string>
     <string name="trakt_sync_limit">Your history exceeds this sync’s limit. No items were imported.</string>
     <string name="trakt_sync_incognito">Turn off Incognito mode to sync watch history.</string>
     <string name="trakt_sync_more_uploads">There may be more local history to upload. Select Sync Now again to continue.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Connect your Trakt account and sync watched history.</string>
-    <string name="trakt_connect">Connect Trakt</string>
     <string name="trakt_disconnect">Disconnect</string>
     <string name="trakt_connected">Connected</string>
     <string name="trakt_disconnected">Disconnected</string>
@@ -962,11 +976,15 @@
     <string name="trakt_custom_lists_private_note">New lists are private on Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Refresh to load your lists.</string>
     <string name="trakt_custom_lists_no_items">This list has no supported movie, show, season, or episode items.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d items · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d item · %3$s</item>
+        <item quantity="other">%1$s · %2$d items · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Loading list information…</string>
     <string name="trakt_custom_lists_empty">You have no custom lists yet. Create one above.</string>
     <string name="trakt_custom_lists_connect_first">Connect Trakt in Settings to use your lists.</string>
     <string name="trakt_custom_lists_failed">Could not load or update this Trakt list. Try again.</string>
+    <string name="trakt_limit_reached">Your Trakt account has reached its limit. Remove something on Trakt or upgrade the account.</string>
     <string name="trakt_custom_lists_incognito">Trakt lists are unavailable while Incognito mode is on.</string>
     <string name="trakt_custom_lists_too_large">This list is too large to load completely in StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Remove</string>
@@ -1039,7 +1057,10 @@
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_oddspapi_name">OddsPapi</string>
     <string name="settings_sports_provider_plan_tier">Plan: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">%1$d requests remaining</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">%1$d request remaining</item>
+        <item quantity="other">%1$d requests remaining</item>
+    </plurals>
     <string name="settings_sports_provider_openligadb_name">OpenLigaDB</string>
     <string name="settings_sports_provider_openligadb_scopes">Leagues and seasons</string>
     <string name="settings_sports_provider_openligadb_scope_hint">Format: shortcut:season, comma-separated. Example: bl1:2026.</string>
@@ -1096,7 +1117,10 @@
     <string name="webhook_realtime">Real time (30-second expiry)</string>
     <string name="webhook_history">History (24-hour retry window)</string>
     <string name="webhook_interval">Progress interval</string>
-    <string name="webhook_seconds">%1$d seconds</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
     <string name="webhook_threshold">Watched position threshold</string>
     <string name="webhook_movies">Movies</string>
     <string name="webhook_episodes">Episodes</string>
@@ -1139,6 +1163,13 @@
     <string name="settings_confirm_new_pin">Confirm New PIN</string>
     <string name="settings_pin_mismatch">PINs did not match. Enter the new PIN again.</string>
     <string name="settings_pin_forgot_hint">Forgot your PIN? Clearing StreamVault app data in Android settings resets it, but also removes your providers and settings.</string>
+    <string name="settings_recovery_code">Recovery code</string>
+    <string name="settings_recovery_code_explanation">This is the only way back in if you forget the PIN. Write it down and keep it away from children. Older codes no longer work.</string>
+    <string name="settings_recovery_code_saved">I have saved it</string>
+    <string name="settings_recovery_code_enter">Enter recovery code</string>
+    <string name="settings_recovery_code_wrong">Incorrect recovery code</string>
+    <string name="settings_forgot_pin">Forgot PIN?</string>
+    <string name="settings_recovery_code_missing">No recovery code was made for this PIN, so it can only be removed by clearing StreamVault app data in Android settings. That also removes your providers and settings.</string>
     <string name="settings_msg_activate_provider_not_found">Could not activate provider: provider not found</string>
     <string name="settings_msg_activate_provider_failed">Could not activate provider: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Could not activate combined source: profile not found</string>
@@ -1257,7 +1288,10 @@
     <string name="settings_speedtest_http_error">Server responded with HTTP %1$d</string>
     <string name="settings_speedtest_no_data">The test server returned no data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream text decoding changed. Refresh each Xtream provider once to re-import titles.</string>
+    <string name="settings_msg_adult_detection_changed">Adult detection changed. Refresh each Xtream provider once to re-import titles.</string>
     <string name="settings_recording_failure_time_limit">Stopped early by Android\'s 6-hour daily limit for background recording.</string>
+    <string name="settings_recording_failure_interrupted">The recording was interrupted. Only the part before the interruption was saved.</string>
+    <string name="settings_recording_failure_stopped_before_data">Stopped before anything was received.</string>
     <string name="settings_category_lock_unsaved_title">Save category lock changes?</string>
     <string name="settings_category_lock_unsaved_body">You changed category locks but have not saved them yet.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Keep editing</string>
@@ -1265,10 +1299,22 @@
     <string name="settings_pause_downloads_during_playback">Pause downloads while playing</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Running downloads pause while a video plays and resume when you leave the player.</string>
     <string name="settings_epg_playlist_source_name">Playlist guide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Removing %1$d guide entries...</string>
-    <string name="settings_msg_delete_removing_channels">Removing %1$d channels...</string>
-    <string name="settings_msg_delete_removing_movies">Removing %1$d movies...</string>
-    <string name="settings_msg_delete_removing_series">Removing %1$d series...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Removing %1$d guide entry...</item>
+        <item quantity="other">Removing %1$d guide entries...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Removing %1$d channel...</item>
+        <item quantity="other">Removing %1$d channels...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Removing %1$d movie...</item>
+        <item quantity="other">Removing %1$d movies...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Removing %1$d series...</item>
+        <item quantity="other">Removing %1$d series...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Removing provider record...</string>
     <string name="settings_msg_delete_library_removed">Provider library removed.</string>
     <string name="settings_msg_delete_finalizing">Finalizing provider cleanup...</string>
@@ -1327,6 +1373,11 @@
     <string name="settings_cast_audio_conversion_convert">Convert unsupported audio</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Keep Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Off</string>
+    <string name="settings_cast_open_behavior">When casting, open new titles</string>
+    <string name="settings_cast_open_behavior_description">Used when the TV already plays something you cast.</string>
+    <string name="settings_cast_open_behavior_ask">Ask every time</string>
+    <string name="settings_cast_open_behavior_tv">On the TV</string>
+    <string name="settings_cast_open_behavior_phone">On this phone</string>
     <string name="settings_cast_audio_conversion_description">When casting, the phone converts audio the TV can\'t play (such as MP2, DTS or Dolby) so it plays with sound. Uses more battery. Keep Dolby audio if your TV sends Dolby to a soundbar or AV receiver.</string>
     <string name="settings_quality_saved_limits_title">Saved quality limits</string>
     <string name="settings_quality_saved_limits_none">None</string>
@@ -1335,4 +1386,25 @@
     <string name="settings_quality_saved_limit_provider">Whole provider</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (all versions)</string>
     <string name="settings_quality_saved_limit_unknown">Item no longer in the list</string>
+    <string name="settings_live_timeshift_dash_note">On DASH channels, live rewind downloads the stream a second time. It uses extra data and one more provider connection.</string>
+    <string name="settings_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
+    <string name="settings_guide_error_epg_url_invalid">The guide URL was not accepted: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">The guide import returned no programs; the live guide may need the provider fallback.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Guide (XMLTV) sync failed: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">No guide channel IDs matched your channels. Programmes skipped: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Guide sync failed.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">The portal XMLTV URL is invalid; using the portal guide instead.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">The portal XMLTV import returned no programs; using the portal guide instead.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Portal XMLTV sync failed (%1$s); using the portal guide instead.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Portal guide sync was skipped because no valid guide channel IDs were available.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">The portal rate limit was reached; the remaining guide requests were cancelled.</string>
+    <string name="settings_guide_error_stalker_guide_zero">The portal guide import returned no programs.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portal guide imported with gaps. Programs imported: %1$s. Channels that failed: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">The portal guide fallback was limited to %1$d channel this run; later background runs rotate through the remaining channels.</item>
+    <item quantity="other">The portal guide fallback was limited to %1$d channels this run; later background runs rotate through the remaining channels.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">The portal guide import looked incomplete. Programs: %1$s. Channels: %2$s. Existing guide data was kept for the rest.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Refreshing the external guide source failed.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Matching external guide data failed.</string>
 </resources>

@@ -7,6 +7,7 @@ import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.EpgRepository
@@ -28,11 +29,11 @@ import com.streamvault.domain.sports.provider.SportsMetadataSourceSettings
 import com.streamvault.domain.sports.provider.SportsMetadataSourcePreference
 import com.streamvault.domain.sports.provider.SportsProviderStore
 import com.streamvault.domain.sports.provider.SportsProviderConfig
+import com.streamvault.domain.sports.provider.SportsProviderError
 import com.streamvault.domain.sports.provider.SportsSourceRef
 import javax.inject.Inject
 import javax.inject.Singleton
 import java.time.Instant
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.async
@@ -70,6 +71,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal data class SportsHubUiState(
     val isLoading: Boolean = true,
     val hasError: Boolean = false,
+    /** A sports provider account failed, so scores or provider events may be missing. */
+    val providerIssue: SportsProviderError? = null,
     val events: List<SportsEvent> = emptyList(),
     val selectedTimeRange: SportsTimeRange = SportsTimeRange.ON_NOW,
     val selectedSportFilter: SportsSportFilter = SportsSportFilter.ALL,
@@ -80,6 +83,16 @@ internal data class SportsHubUiState(
     val excludedLeagues: Set<String> = emptySet(),
     val knownLeagues: Map<String, String> = emptyMap(),
 )
+
+/** The failure to tell the user about: one they can act on comes first. */
+internal fun sportsProviderIssue(vararg failures: SportsProviderError?): SportsProviderError? =
+    failures.filterNotNull().minByOrNull { failure ->
+        when (failure) {
+            SportsProviderError.AUTHENTICATION, SportsProviderError.INVALID_CONFIGURATION -> 0
+            SportsProviderError.RATE_LIMITED -> 1
+            else -> 2
+        }
+    }
 
 internal fun shouldRefreshSportsOnClock(
     range: SportsTimeRange,
@@ -132,6 +145,10 @@ internal class SportsHubRepository @Inject constructor(
     private val eventIndexCache = linkedMapOf<SportsIndexKey, CachedSportsEvents>()
     @Volatile private var fallbackChannelIndexCache: CachedSportsChannelIndex? = null
     @Volatile private var availableChannelEntries: List<SportsChannelIndexEntry> = emptyList()
+    /** The rows behind each grouped channel of the current lists. */
+    private var groupVariantIds: Map<Long, List<Long>> = emptyMap()
+    /** Channels built in full for the load that is showing; replaced on each load. */
+    private var fullChannels = HashMap<Long, Channel>()
     private val initialLoadStartedAt = SystemClock.elapsedRealtime()
     private var initialContentLogged = false
     private var lastPublishedAtMillis = 0L
@@ -217,16 +234,19 @@ internal class SportsHubRepository @Inject constructor(
                             val startedAt = SystemClock.elapsedRealtime()
                             var initialSnapshot = true
                             combine(
-                                channelRepository.getChannels(providerId),
+                                channelRepository.observeChannelPickerEntries(providerId),
                                 preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
-                            ) { channels, hiddenCategories ->
+                            ) { entries, hiddenCategories ->
+                                val visible = entries.filter { entry ->
+                                    entry.categoryId?.let { it !in hiddenCategories } != false &&
+                                        !entry.isAdult && !entry.isUserProtected
+                                }
                                 ProviderChannels(
                                     providerId = providerId,
                                     combinedProfileId = combinedProfileId,
-                                    channels = channels.filter { channel ->
-                                        channel.categoryId?.let { it !in hiddenCategories } != false &&
-                                            !channel.isAdult && !channel.isUserProtected
-                                    },
+                                    channels = visible.map { it.toMatchingChannel() },
+                                    groupVariantIds = visible.filter { it.variantIds.size > 1 }
+                                        .associate { it.id to it.variantIds },
                                 ).also { snapshot ->
                                     if (initialSnapshot) {
                                         SportsDiagnostics.performance(
@@ -304,10 +324,14 @@ internal class SportsHubRepository @Inject constructor(
                     eventIndexCache.clear()
                     fallbackChannelIndexCache = null
                     availableChannelEntries = emptyList()
+                    groupVariantIds = buildMap { inputs.providers.forEach { putAll(it.groupVariantIds) } }
+                    fullChannels = HashMap()
                     val previous = previousInputs
                     if (previous?.retry != inputs.retry) classificationCache.clear()
                     if (previous == null || requiresFullReset(previous, inputs)) {
-                        _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
+                        _uiState.update {
+                            it.copy(events = emptyList(), isLoading = true, hasError = false, providerIssue = null)
+                        }
                     } else {
                         // Catalog/guide churn (including while nobody observes): keep showing the
                         // retained events, minus anything whose channels are gone, and refresh
@@ -332,11 +356,7 @@ internal class SportsHubRepository @Inject constructor(
                 prunePresentation(now)
                 val today = localDate(now)
                 val range = selectedTimeRange.value
-                val hasLiveEvents = _uiState.value.events.any { event ->
-                    event.provenance.status?.value?.state ==
-                        com.streamvault.domain.sports.provider.ProviderGameState.LIVE ||
-                        event.broadcastStatusAt(now) == SportsBroadcastStatus.ON_AIR
-                }
+                val hasLiveEvents = _uiState.value.events.any { event -> event.needsRefreshAt(now) }
                 if (_uiState.subscriptionCount.value > 0 && !loadInProgress &&
                     shouldRefreshSportsOnClock(range, hasLiveEvents, lastRequestedLocalDate != today)
                 ) {
@@ -396,7 +416,7 @@ internal class SportsHubRepository @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 events = state.events.filter { event ->
-                    programMatchesRange(event.startTime, event.endTime, state.selectedTimeRange, now, window)
+                    eventMatchesRange(event, state.selectedTimeRange, now, window)
                 },
                 nowMillis = now,
             )
@@ -441,6 +461,8 @@ internal class SportsHubRepository @Inject constructor(
     private suspend fun loadEvents(inputs: SportsLoadInputs, range: SportsTimeRange, now: Long) {
         val loadStartedAt = SystemClock.elapsedRealtime()
         loadInProgress = true
+        // Build shown channels again: logos and alternative streams can change without the lists changing.
+        fullChannels = HashMap()
         progressiveLoad = _uiState.value.events.isEmpty() || _uiState.value.isLoading
         val providerChannels = inputs.providers
         val window = windowFor(range, now)
@@ -478,7 +500,7 @@ internal class SportsHubRepository @Inject constructor(
                         sportsProviderEventSourceRouter.load(
                             eventProviders, Instant.ofEpochMilli(requestFromMillis), Instant.ofEpochMilli(requestUntilMillis),
                         )
-                    } ?: LoadedSportsProviderEvents()
+                    } ?: LoadedSportsProviderEvents(failure = SportsProviderError.NETWORK)
                 }
                 // A week of guide data can be large. Show API events while that local scan
                 // continues; the final resolver will join them to actual guide broadcasts.
@@ -493,7 +515,7 @@ internal class SportsHubRepository @Inject constructor(
                         )
                         withContext(Dispatchers.Main.immediate) {
                             publishEvents(
-                                resolved.mapNotNull { it.toSportsHubEvent() }, range, now, window,
+                                resolved.mapNotNull { it.toSportsHubEvent(now) }, range, now, window,
                                 isSuperseded = publishOrder::isProvisionalSuperseded,
                             )
                         }
@@ -539,7 +561,7 @@ internal class SportsHubRepository @Inject constructor(
                         now = Instant.ofEpochMilli(now),
                 )
                 withContext(Dispatchers.Main.immediate) {
-                    publishEvents(catalogResolved.mapNotNull { it.toSportsHubEvent() }, range, now, window)
+                    publishEvents(catalogResolved.mapNotNull { it.toSportsHubEvent(now) }, range, now, window)
                 }
                 val providerResolved = withTimeoutOrNull(ENRICHMENT_TIMEOUT_MS) {
                     sportsProviderEventSourceRouter.enrichBroadcasters(
@@ -554,8 +576,8 @@ internal class SportsHubRepository @Inject constructor(
                 )
                 val resolved = providerResolved.mapNotNull { resolved ->
                     currentCoroutineContext().ensureActive()
-                    resolved.toSportsHubEvent()?.takeIf { event ->
-                        programMatchesRange(event.startTime, event.endTime, range, now, window)
+                    resolved.toSportsHubEvent(now)?.takeIf { event ->
+                        eventMatchesRange(event, range, now, window)
                     }?.let { event ->
                         val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() }) {
                             SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, channelIndex)
@@ -585,7 +607,12 @@ internal class SportsHubRepository @Inject constructor(
                     from = Instant.ofEpochMilli(requestFromMillis),
                     until = Instant.ofEpochMilli(requestUntilMillis),
                     now = Instant.ofEpochMilli(now),
-                ) } ?: LoadedSportsProviderScores()
+                ) } ?: LoadedSportsProviderScores(
+                    failure = SportsProviderError.NETWORK.takeIf { scoreProviders.isNotEmpty() },
+                )
+            }
+            _uiState.update {
+                it.copy(providerIssue = sportsProviderIssue(reusableProviderEvents.failure, scoreLoad.failure))
             }
             val sourcedScoreEvents = if (scoreLoad.instanceId == null || scoreLoad.typeId == null) {
                 emptyList()
@@ -618,7 +645,7 @@ internal class SportsHubRepository @Inject constructor(
                     itemCount = baseEvents.size,
                     groupCount = sourcedScoreEvents.size,
                 )
-                resolved.mapNotNull { it.toSportsHubEvent() }
+                resolved.mapNotNull { it.toSportsHubEvent(now) }
             }
             val eventCatalogs = listOf(
                 reusableProviderEvents,
@@ -679,24 +706,27 @@ internal class SportsHubRepository @Inject constructor(
         if (!complete && !progressiveLoad) return
         if (isSuperseded()) return
         val previous = _uiState.value.events.associateBy(SportsEvent::id)
-        val currentEvents = events.filter { event ->
-            programMatchesRange(event.startTime, event.endTime, range, now, window)
-        }
+        val currentEvents = events.filter { event -> eventMatchesRange(event, range, now, window) }
         val rememberedPicks = preferencesRepository.getSportsEventChannelPicks(
-            eventIds = currentEvents.mapTo(mutableSetOf(), SportsEvent::id),
+            // The plain event id finds picks saved by earlier versions.
+            eventIds = currentEvents.flatMapTo(mutableSetOf()) { listOf(it.channelPickKey(), it.id) },
             nowMillis = now,
         )
         val availableChannels = availableChannelEntries
-        val presentedEvents = currentEvents.map { event ->
+        val chosenEvents = currentEvents.map { event ->
             val retained = retainSportsPresentation(event, previous[event.id], Instant.ofEpochMilli(now))
             SportsEventChannelPreferencePolicy.apply(
                 event = retained,
-                pick = rememberedPicks[event.id],
+                pick = rememberedPicks[event.channelPickKey()] ?: rememberedPicks[event.id],
                 availableChannels = availableChannels,
                 nowMillis = now,
             ).copy(providerAttributions = sportsProviderEventSourceRouter.attributions(retained.provenance))
         }
-        // The picks lookup above suspends; a newer, richer publish may have started meanwhile.
+        val full = fullChannelsFor(chosenEvents.flatMap { event -> event.broadcasts.map { it.channel } })
+        val presentedEvents = chosenEvents.map { event ->
+            event.copy(broadcasts = event.broadcasts.map { it.withFullChannel(full) })
+        }
+        // The lookups above suspend; a newer, richer publish may have started meanwhile.
         if (isSuperseded()) return
         val currentState = _uiState.value
         val selectedLeague = currentState.selectedLeagueFilter?.takeIf { league ->
@@ -763,7 +793,7 @@ internal class SportsHubRepository @Inject constructor(
         sportsProviderExtraDetailsRouter.load(event)
     }
 
-    private fun SportsResolvedEvent.toSportsHubEvent(): SportsEvent? {
+    private fun SportsResolvedEvent.toSportsHubEvent(now: Long): SportsEvent? {
         val local = epgEvent
         if (local != null) {
             val resolvedLeague = provenance.league?.value?.name?.takeIf(String::isNotBlank) ?: local.league
@@ -775,9 +805,10 @@ internal class SportsHubRepository @Inject constructor(
                 },
                 provenance = provenance,
                 competitors = local.competitors.map { competitor ->
-                    val providerCompetitor = providerEvent?.value?.competitors?.firstOrNull {
-                        SportsAliasRegistry.normalizeTeamName(it.name) == competitor.canonicalName
-                    }
+                    val providerCompetitor = SportsAliasRegistry.findTeam(
+                        providerEvent?.value?.competitors.orEmpty(),
+                        competitor.canonicalName,
+                    ) { it.name }
                     competitor.copy(logoUrl = providerCompetitor?.logoUrl ?: competitor.logoUrl)
                 },
             )
@@ -790,23 +821,25 @@ internal class SportsHubRepository @Inject constructor(
                 ?.joinToString(" vs ") { it.name }
             ?: return null
         val startTime = eventStart.toEpochMilli()
-        val endTime = providerEvent.eventEnd?.toEpochMilli() ?: when (providerEvent.status?.state) {
+        val league = providerEvent.league?.name?.takeIf(String::isNotBlank)
+        val sport = SportsProgrammeClassifier.sportForProvider(
+            providerEvent.sport ?: providerEvent.league?.sport, league,
+        ).takeUnless { it == SportType.UNKNOWN } ?: SportType.OTHER
+        val state = providerEvent.status?.state
+        val endTime = providerEvent.eventEnd?.toEpochMilli() ?: when (state) {
             com.streamvault.domain.sports.provider.ProviderGameState.FINAL,
             com.streamvault.domain.sports.provider.ProviderGameState.CANCELLED,
             com.streamvault.domain.sports.provider.ProviderGameState.POSTPONED -> startTime + 1L
-            else -> eventStart.plus(PROVIDER_EVENT_DEFAULT_DURATION).toEpochMilli()
+            else -> assumedSportsEndTime(startTime, sport, state, now)
         }
         val safeEndTime = endTime.coerceAtLeast(startTime + MIN_PROVIDER_EVENT_DURATION_MS)
-        val league = providerEvent.league?.name?.takeIf(String::isNotBlank)
         return SportsEvent(
             id = id,
             title = title,
             league = league,
             categoryLabel = null,
             description = "",
-            sport = SportsProgrammeClassifier.sportForProvider(
-                providerEvent.sport ?: providerEvent.league?.sport, league,
-            ).takeUnless { it == SportType.UNKNOWN } ?: SportType.OTHER,
+            sport = sport,
             startTime = startTime,
             endTime = safeEndTime,
             broadcasts = emptyList(),
@@ -826,6 +859,7 @@ internal class SportsHubRepository @Inject constructor(
         com.streamvault.domain.sports.provider.ProviderGameState.LIVE -> SportsEventType.LIVE_EVENT
         com.streamvault.domain.sports.provider.ProviderGameState.SCHEDULED,
         com.streamvault.domain.sports.provider.ProviderGameState.DELAYED,
+        com.streamvault.domain.sports.provider.ProviderGameState.STARTED_UNCONFIRMED,
         com.streamvault.domain.sports.provider.ProviderGameState.SUSPENDED -> SportsEventType.SCHEDULED_EVENT
         com.streamvault.domain.sports.provider.ProviderGameState.FINAL,
         com.streamvault.domain.sports.provider.ProviderGameState.CANCELLED,
@@ -892,7 +926,7 @@ internal class SportsHubRepository @Inject constructor(
     suspend fun searchChannels(event: SportsEvent, query: String): List<SportsBroadcast> {
         val entries = availableChannelEntries
         if (entries.isEmpty()) return emptyList()
-        return withContext(dispatchers.default) {
+        val matches = withContext(dispatchers.default) {
             val index = getFallbackChannelIndex(entries)
             if (availableChannelEntries != entries) return@withContext emptyList()
             SportsChannelFallbackMatcher.searchChannels(event, index, query).map { match ->
@@ -903,7 +937,52 @@ internal class SportsHubRepository @Inject constructor(
                 )
             }
         }
+        val full = fullChannelsFor(matches.map { it.channel })
+        return matches.map { it.withFullChannel(full) }
     }
+
+    /** Full channels, with logos and streams, for the light ones that are about to be shown. */
+    private suspend fun fullChannelsFor(channels: List<Channel>): Map<Long, Channel> {
+        val built = fullChannels
+        val missing = channels.filter { it.id !in built }.distinctBy { it.id }
+        if (missing.isNotEmpty()) {
+            val entries = missing.map { channel ->
+                ChannelPickerEntry(
+                    id = channel.id,
+                    name = channel.name,
+                    providerId = channel.providerId,
+                    categoryId = channel.categoryId,
+                    isAdult = channel.isAdult,
+                    isUserProtected = channel.isUserProtected,
+                    number = channel.number,
+                    variantIds = groupVariantIds[channel.id] ?: listOf(channel.id),
+                    variantNames = emptyList(),
+                )
+            }
+            // A light channel still plays, so a failed lookup does not lose the choice.
+            built.putAll(runSuspendCatching { channelRepository.getPickedChannels(entries) }.getOrDefault(emptyMap()))
+        }
+        return built
+    }
+
+    private fun SportsBroadcast.withFullChannel(full: Map<Long, Channel>): SportsBroadcast =
+        full[channel.id]?.let { copy(channel = it) } ?: this
+
+    /** What the guide lookup and the matchers read from a channel. */
+    private fun ChannelPickerEntry.toMatchingChannel() = Channel(
+        id = id,
+        name = name,
+        canonicalName = canonicalName,
+        groupTitle = groupTitle,
+        categoryId = categoryId,
+        streamUrl = streamUrl,
+        epgChannelId = epgChannelId,
+        number = number,
+        providerId = providerId,
+        isAdult = isAdult,
+        isUserProtected = isUserProtected,
+        streamId = streamId,
+    )
 
     suspend fun rememberChannelForEvent(event: SportsEvent, broadcast: SportsBroadcast): Boolean {
         val entry = availableChannelEntries.firstOrNull { candidate ->
@@ -913,7 +992,7 @@ internal class SportsHubRepository @Inject constructor(
         val channel = entry.channel
         if (channel.streamUrl.isBlank() || channel.isAdult || channel.isUserProtected) return false
         preferencesRepository.saveSportsEventChannelPick(
-            eventId = event.id,
+            eventId = event.channelPickKey(),
             providerId = channel.providerId,
             channelId = channel.id,
             expiresAtMillis = System.currentTimeMillis() + SPORTS_EVENT_CHANNEL_PICK_TTL_MILLIS,
@@ -923,6 +1002,7 @@ internal class SportsHubRepository @Inject constructor(
     }
 
     suspend fun forgetChannelForEvent(event: SportsEvent) {
+        preferencesRepository.forgetSportsEventChannelPick(event.channelPickKey())
         preferencesRepository.forgetSportsEventChannelPick(event.id)
         refreshRequest.update { it + 1 }
     }
@@ -1087,10 +1167,17 @@ internal class SportsHubRepository @Inject constructor(
         range: SportsTimeRange,
         now: Long,
         window: SportsTimeWindow,
-    ): Boolean = when (range) {
-        SportsTimeRange.ON_NOW -> startTime <= now && endTime > now
-        SportsTimeRange.TODAY -> endTime > now && startTime < window.endTime
-        SportsTimeRange.UPCOMING -> startTime >= window.startTime && startTime < window.endTime
+    ): Boolean = sportsTimeInRange(startTime, endTime, range, now, window.startTime, window.endTime)
+
+    private fun eventMatchesRange(
+        event: SportsEvent,
+        range: SportsTimeRange,
+        now: Long,
+        window: SportsTimeWindow,
+    ): Boolean {
+        val zone = ZoneId.systemDefault()
+        val startOfToday = localDate(now).atStartOfDay(zone).toInstant().toEpochMilli()
+        return event.isInRange(range, now, startOfToday, window.startTime, window.endTime)
     }
 
     private fun localDate(timestamp: Long): LocalDate =
@@ -1103,7 +1190,9 @@ internal class SportsHubRepository @Inject constructor(
     private data class ProviderChannels(
         val providerId: Long,
         val combinedProfileId: Long?,
+        /** Light channels, see [toMatchingChannel]. */
         val channels: List<Channel>,
+        val groupVariantIds: Map<Long, List<Long>>,
     ) {
         val contexts = java.util.concurrent.ConcurrentHashMap<Long, SportsProgrammeClassifier.ChannelContext>()
     }
@@ -1202,6 +1291,5 @@ internal class SportsHubRepository @Inject constructor(
         const val MAX_EVENT_INDEX_ENTRIES = 8
         const val PROVIDER_EVENT_LOOKBACK_MS = 18 * 60 * 60_000L
         const val MIN_PROVIDER_EVENT_DURATION_MS = 30 * 60_000L
-        val PROVIDER_EVENT_DEFAULT_DURATION: Duration = Duration.ofHours(6)
     }
 }

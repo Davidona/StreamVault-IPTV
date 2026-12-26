@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Vaihda kanavaan %1$s ja tallenna</string>
     <string name="player_conn_cancel">Peruuta</string>
+    <string name="player_cast_open_title">Missä tämä toistetaan?</string>
+    <string name="player_cast_open_body_named">%1$s toistaa jo jotain muuta.</string>
+    <string name="player_cast_open_body">Televisio toistaa jo jotain muuta.</string>
+    <string name="player_cast_open_settings_hint">Voit muuttaa tämän asetuksissa.</string>
+    <string name="player_cast_open_tv">Toista televisiossa</string>
+    <string name="player_cast_open_phone">Toista tässä puhelimessa</string>
     <string name="player_conn_sched_title">Kanavan %1$s tallennus alkaa</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Tilisi sallii %1$d yhteyden ja katsot kanavaa %2$s. Vaihda kanavaan %3$s tallentaaksesi sen tai jatka katsomista ja ohita tämä tallennus.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Käännä näyttö</string>
     <string name="player_phone_fullscreen">Koko näyttö</string>
     <string name="player_phone_channels">Kanavat</string>
+    <string name="player_live_translation_passthrough">Äänen läpivienti on käytössä. Valitse Asetukset > Toisto -kohdasta ”Poista läpivienti käytöstä”.</string>
+    <string name="player_recording_wifi_only">”Tallenna vain Wi-Fi:llä” on käytössä, eikä tämä laite ole Wi-Fi-verkossa.</string>
 </resources>

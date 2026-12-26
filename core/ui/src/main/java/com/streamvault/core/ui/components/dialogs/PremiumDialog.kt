@@ -217,6 +217,7 @@ fun PremiumDialog(
                         .fillMaxWidth(widthFraction)
                         .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
+                        .dialogPanel()
                     Surface(
                         modifier = dialogModifier,
                         shape = if (LocalBrowseVisuals.current) BrowseShapes.Hero else RoundedCornerShape(28.dp),
@@ -288,6 +289,7 @@ fun PremiumDialog(
                         .fillMaxWidth(resolvedWidthFraction)
                         .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
+                        .dialogPanel()
 
                     Surface(
                         modifier = dialogModifier,

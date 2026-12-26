@@ -25,7 +25,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -126,6 +128,9 @@ internal fun DashboardScreenPhone(
     onSeriesClick: (Series) -> Unit,
     onPlaybackHistoryClick: (PlaybackHistory) -> Unit,
     onOpenHistoryDetails: (PlaybackHistory) -> Unit,
+    showHomeEmpty: Boolean,
+    onStremioShown: (Boolean) -> Unit,
+    onCustomizeHome: () -> Unit,
     stremioContent: @Composable () -> Boolean,
 ) {
     val spacing = LocalAppSpacing.current
@@ -201,7 +206,10 @@ internal fun DashboardScreenPhone(
                 )
             }
         }
-        item(key = "stremio_viewing") { stremioContent() }
+        item(key = "stremio_viewing") {
+            val shown = stremioContent()
+            SideEffect { onStremioShown(shown) }
+        }
         if (uiState.isLoading && orderedSections.isEmpty()) {
             item(key = "dashboard_loading") {
                 Box(
@@ -226,6 +234,15 @@ internal fun DashboardScreenPhone(
                     notice = notice,
                     onOpenSettings = { onDestinationRequested(AppDestination.Settings()) },
                     onInstallUpdate = viewModel::installDownloadedUpdate,
+                )
+            }
+        }
+        if (showHomeEmpty) {
+            item(key = "home_empty") {
+                PhoneEmptyHomeShelves(
+                    destination = uiState.emptyHomeDestination(),
+                    onOpen = onDestinationRequested,
+                    onCustomize = onCustomizeHome,
                 )
             }
         }
@@ -388,6 +405,63 @@ private fun PhoneUpdateCard(
 }
 
 @Composable
+private fun PhoneEmptyHomeShelves(
+    destination: AppDestination,
+    onOpen: (AppDestination) -> Unit,
+    onCustomize: () -> Unit,
+) {
+    val spacing = LocalAppSpacing.current
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = phoneInnerGutter(), vertical = spacing.lg),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        Text(
+            text = stringResource(R.string.dashboard_home_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = BrowseColors.TextPrimary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.dashboard_home_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = BrowseColors.TextSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TvButton(
+            onClick = { onOpen(destination) },
+            modifier = Modifier
+                .padding(top = spacing.xs)
+                .widthIn(max = CatalogPhoneMetrics.HeroActionsMaxWidth)
+                .fillMaxWidth()
+                .heightIn(min = CatalogPhoneMetrics.MinTouchTarget),
+            colors = browsePrimaryButtonColors(),
+        ) {
+            Text(
+                text = stringResource(destination.emptyHomeLabel()),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TvSecondaryButton(
+            onClick = onCustomize,
+            modifier = Modifier.widthIn(max = CatalogPhoneMetrics.HeroActionsMaxWidth).fillMaxWidth(),
+            minHeight = CatalogPhoneMetrics.MinTouchTarget,
+        ) {
+            Text(
+                text = stringResource(R.string.dashboard_home_customize),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 private fun PhoneEmptyDashboard(onAddProvider: () -> Unit, onOpenSettings: () -> Unit) {
     val spacing = LocalAppSpacing.current
     Column(
@@ -516,13 +590,13 @@ private fun PhoneHomeShelf(
         )
 
         AppHomeDashboardShelf.PINNED_CATEGORIES -> Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
-            uiState.pinnedMovieCategories.forEach { (categoryName, movies) ->
-                if (movies.isNotEmpty()) {
+            uiState.pinnedMovieCategories.forEach { (categoryId, categoryName, movies) ->
+                if (movies.isNotEmpty()) key("movies", categoryId) {
                     PhoneMovieShelf(categoryName, movies, null, actions)
                 }
             }
-            uiState.pinnedSeriesCategories.forEach { (categoryName, seriesList) ->
-                if (seriesList.isNotEmpty()) {
+            uiState.pinnedSeriesCategories.forEach { (categoryId, categoryName, seriesList) ->
+                if (seriesList.isNotEmpty()) key("series", categoryId) {
                     PhoneSeriesShelf(categoryName, seriesList, null, actions)
                 }
             }

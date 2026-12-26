@@ -33,6 +33,7 @@ class StremioAccountServiceTest {
     private var uploadFailure=false
     private var readFailure=false
     private var privateMode=false
+    private var clearedAt=0L
     private var accountId="account-one"
     private val uploaded=mutableListOf<JsonObject>()
     private lateinit var service:StremioAccountService
@@ -78,7 +79,7 @@ class StremioAccountServiceTest {
             }
         }
         server.start()
-        service=StremioAccountService(StremioAccountApi(OkHttpClient(),server.url("/api/").toString(),server.url("/link/").toString()),store,addons,histories,{now},{!privateMode})
+        service=StremioAccountService(StremioAccountApi(OkHttpClient(),server.url("/api/").toString(),server.url("/link/").toString()),store,addons,histories,{now},{!privateMode},{clearedAt})
     }
     @After fun after() { server.shutdown() }
     private fun ok(value:com.google.gson.JsonElement)=MockResponse().setBody(jsonObject("result" to value).toString())
@@ -105,6 +106,55 @@ class StremioAccountServiceTest {
         val body=JsonParser.parseString(exchange.body.readUtf8()).asJsonObject
         assertEquals("LoginWithToken",body.text("type"));assertEquals("transfer-token",body.text("token"))
     }
+    @Test fun firstSyncKeepsNewerLocalProgressAndUploadsIt()=runBlocking {
+        history.value=listOf(movie());cloud.add(cloudMovie())
+        service.beginLink();service.pollLink()
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+        val change=uploaded.single()
+        assertEquals(15_000L,change.getAsJsonObject("state").number("timeOffset"))
+        assertFalse(change.flag("removed"))
+        assertEquals("keep",change.text("serverExtra"))
+        assertTrue(addonFlow.value.single().catalogSettings[stremioLibraryKey(StremioMediaType.MOVIE,"tt123")]!!)
+    }
+    @Test fun anUnrelatedCloudChangeKeepsTheProgressWatchedLaterOnThisDevice()=runBlocking {
+        history.value=listOf(movie());cloud.add(cloudMovie())
+        session()
+        assertTrue(service.sync())
+        // The same older progress, with another name.
+        cloud.set(0,cloudMovie().apply { addProperty("name","Renamed") })
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+    }
+    @Test fun firstSyncDoesNotLetAnOlderRemovedCloudItemDropLocalProgressOrSave()=runBlocking {
+        val key=stremioLibraryKey(StremioMediaType.MOVIE,"tt123")
+        addonFlow.value=listOf(addon.copy(catalogSettings=mapOf(key to true)))
+        history.value=listOf(movie())
+        cloud.add(cloudMovie().apply { addProperty("removed",true);addProperty("_mtime",Instant.ofEpochMilli(now+5_000).toString()) })
+        session()
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+        assertTrue(addonFlow.value.single().catalogSettings[key]!!)
+        assertFalse(uploaded.single().flag("removed"))
+    }
+    @Test fun firstSyncImportsNewerCloudProgressButKeepsTheLocalSave()=runBlocking {
+        val key=stremioLibraryKey(StremioMediaType.MOVIE,"tt123")
+        addonFlow.value=listOf(addon.copy(catalogSettings=mapOf(key to true)))
+        history.value=listOf(movie().copy(lastWatchedAt=now-50_000))
+        cloud.add(cloudMovie().apply { addProperty("removed",true) })
+        session()
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
+        assertTrue(addonFlow.value.single().catalogSettings[key]!!)
+        assertFalse(uploaded.single().flag("removed"))
+        assertEquals(40_000L,uploaded.single().getAsJsonObject("state").number("timeOffset"))
+    }
+    @Test fun firstSyncKeepsLocalProgressWhenTheCloudTimeCannotBeRead()=runBlocking {
+        history.value=listOf(movie().copy(lastWatchedAt=now-50_000))
+        cloud.add(cloudMovie().apply { getAsJsonObject("state").addProperty("lastWatched","yesterday") })
+        session()
+        assertTrue(service.sync())
+        assertEquals(15_000L,history.value.single().resumePositionMs)
+    }
     @Test fun cloudLibraryAndProgressImportWithCanonicalIdentity()=runBlocking {
         session();cloud.add(cloudMovie())
         assertTrue(service.sync())
@@ -116,10 +166,28 @@ class StremioAccountServiceTest {
     @Test fun unavailableAccountAddonDoesNotBlockOtherLibraryProgress()=runBlocking {
         session();cloud.add(cloudMovie())
         collection.add(jsonObject("transportName" to "http","transportUrl" to "https://unavailable.test/manifest.json"))
-        whenever(addons.installAddon(any())).thenReturn(Result.error("Unavailable"))
-        assertFalse(service.sync())
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("Unavailable"))
+        assertTrue(service.sync())
         assertEquals(40_000L,history.value.single().resumePositionMs)
-        assertEquals(StremioAccountError.SYNC,service.state.value.error)
+        assertNull(service.state.value.error)
+        assertEquals(listOf("unavailable.test"),service.state.value.failedAddons)
+        assertEquals(now,store.value.number("lastSyncAt"))
+    }
+    @Test fun loopbackAccountAddonIsSkippedWithoutAWarning()=runBlocking<Unit> {
+        session();collection.add(cloudAddon("http://127.0.0.1:11470/local-addon/manifest.json"))
+        assertTrue(service.sync())
+        verify(addons,never()).installAddonIfNew(any())
+        assertTrue(service.state.value.failedAddons.isEmpty())
+        assertEquals(now,store.value.number("lastSyncAt"))
+    }
+    @Test fun itemsWaitingForAFailedAddonDoNotFailTheSync()=runBlocking<Unit> {
+        session();collection.add(cloudAddon(other).apply { add("manifest",jsonObject("name" to "Other add-on")) })
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("down"))
+        addonFlow.value=emptyList()
+        cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertEquals(listOf("Other add-on"),service.state.value.failedAddons)
+        assertTrue(store.value.getAsJsonObject("importing").has("tt123"))
     }
     @Test fun seriesBitmapImportPreservesOtherEpisodeResumeAndDismissal()=runBlocking {
         val first="tt123:1:1";val second="tt123:1:2"
@@ -139,6 +207,109 @@ class StremioAccountServiceTest {
         assertEquals(previous.dismissedAtMs,history.value.single { it.exactVideoId==first }.dismissedAtMs)
         assertEquals(30_000L,history.value.single { it.exactVideoId==second }.resumePositionMs)
     }
+    private val episodeIds=listOf("tt123:1:1","tt123:1:2","tt123:1:3","tt123:1:4","tt123:1:5")
+    private fun stubSeries()=runBlocking<Unit> {
+        val metadata=StremioMetaDetail("tt123",StremioMediaType.SERIES,"Series",
+            videos=episodeIds.mapIndexed { index,id -> StremioVideo(id,season=1,episode=index+1) })
+        whenever(addons.resolveMeta(any(),any(),any())).thenReturn(StremioMetaResolution(
+            StremioAttributedResource(StremioAddonSource(1,"Fixture","fixture",addon.installFingerprint()),metadata)))
+    }
+    private fun episode(id:String,watched:Boolean,at:Long)=StremioPlaybackHistory(
+        stremioPlaybackContentKey("series",id,"tt123",addon.installFingerprint())!!,"series",id,"tt123","Series",
+        totalDurationMs=60_000,watched=watched,lastWatchedAt=at,catalogOriginKey=addon.installFingerprint())
+    private fun cloudSeries(current:String,at:Long,vararg watched:String)=jsonObject("_id" to "tt123","type" to "series","name" to "Series",
+        "removed" to false,"temp" to false,"_mtime" to Instant.ofEpochMilli(at).toString(),
+        "state" to jsonObject("video_id" to current,"timeOffset" to 0,"duration" to 60_000,"flaggedWatched" to 1,
+            "lastWatched" to Instant.ofEpochMilli(at).toString(),"watched" to StremioWatchedField.encode(episodeIds,watched.toSet())))
+    private fun assertBothEpisodesWatched() {
+        for (id in listOf(episodeIds[0],episodeIds[4])) {
+            assertTrue(history.value.single { it.exactVideoId==id }.watched)
+        }
+        val field=uploaded.single().getAsJsonObject("state").text("watched")
+        assertEquals(setOf(episodeIds[0],episodeIds[4]),StremioWatchedField.decode(field,episodeIds))
+    }
+    @Test fun firstSyncKeepsEpisodesWatchedHereWhenTheCloudShowIsNewer()=runBlocking {
+        stubSeries()
+        history.value=listOf(episode(episodeIds[4],true,now-50_000))
+        cloud.add(cloudSeries(episodeIds[0],now,episodeIds[0]))
+        session()
+        assertTrue(service.sync())
+        assertBothEpisodesWatched()
+    }
+    @Test fun firstSyncKeepsEpisodesWatchedInTheCloudWhenThisDeviceIsNewer()=runBlocking {
+        stubSeries()
+        history.value=listOf(episode(episodeIds[4],true,now),episode(episodeIds[0],false,now-90_000))
+        cloud.add(cloudSeries(episodeIds[0],now-50_000,episodeIds[0]))
+        session()
+        assertTrue(service.sync())
+        assertBothEpisodesWatched()
+    }
+    /** Synced once, then cleared the way "clear watch history" does it. */
+    private suspend fun syncThenClear(at:Long) {
+        session();assertTrue(service.sync());assertFalse(history.value.isEmpty())
+        uploaded.clear();history.value=emptyList();clearedAt=at
+    }
+    @Test fun clearedHistoryStaysGoneAndTheAccountKeepsItsOwn()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        assertTrue(service.sync())
+        assertTrue(uploaded.isEmpty())
+        // Something else about the title changes in the account.
+        cloud.set(0,cloudMovie(now-9_000).apply { addProperty("name","Renamed");addProperty("_mtime",Instant.ofEpochMilli(now).toString()) })
+        assertTrue(service.sync())
+        assertTrue(history.value.isEmpty())
+        assertTrue(uploaded.isEmpty())
+        assertTrue(addonFlow.value.single().catalogSettings[stremioLibraryKey(StremioMediaType.MOVIE,"tt123")]!!)
+    }
+    @Test fun whatIsWatchedElsewhereAfterTheClearIsImported()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        cloud.set(0,cloudMovie(now-1_000))
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
+    }
+    @Test fun aNewEpisodeAfterTheClearDoesNotBringTheOldOnesBack()=runBlocking {
+        stubSeries()
+        cloud.add(cloudSeries(episodeIds[1],now-9_000,episodeIds[0],episodeIds[1]))
+        syncThenClear(now-5_000)
+        cloud.set(0,cloudSeries(episodeIds[2],now-1_000,episodeIds[0],episodeIds[1],episodeIds[2]))
+        assertTrue(service.sync())
+        assertEquals(listOf(episodeIds[2]),history.value.filter { it.watched }.map { it.exactVideoId })
+        assertEquals(listOf(episodeIds[2]),history.value.filter { it.lastWatchedAt>0 }.map { it.exactVideoId })
+    }
+    @Test fun watchingAgainAfterTheClearKeepsTheEpisodesTheAccountKnows()=runBlocking {
+        stubSeries()
+        cloud.add(cloudSeries(episodeIds[1],now-9_000,episodeIds[0],episodeIds[1]))
+        syncThenClear(now-5_000)
+        history.value=listOf(episode(episodeIds[2],true,now))
+        assertTrue(service.sync())
+        val field=uploaded.single().getAsJsonObject("state").text("watched")
+        assertEquals(episodeIds.take(3).toSet(),StremioWatchedField.decode(field,episodeIds))
+        assertEquals(listOf(episodeIds[2]),history.value.map { it.exactVideoId })
+    }
+    @Test fun removingATitleAfterTheClearStillReachesTheAccount()=runBlocking {
+        cloud.add(cloudMovie(now-9_000))
+        syncThenClear(now-5_000)
+        addonFlow.value=listOf(addon.copy(catalogSettings=addonFlow.value.single().catalogSettings+
+            (stremioLibraryKey(StremioMediaType.MOVIE,"tt123") to false)))
+        assertTrue(service.sync())
+        assertTrue(uploaded.single().flag("removed"))
+    }
+    @Test fun anAccountLinkedAfterTheClearComesInFull()=runBlocking {
+        clearedAt=now-15_000
+        session();cloud.add(cloudMovie(now-20_000))
+        assertTrue(service.sync())
+        assertEquals(40_000L,history.value.single().resumePositionMs)
+    }
+    @Test fun cloudTitlesFollowAnAddonToItsNewAddress()=runBlocking<Unit> {
+        session();cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertEquals(addon.installFingerprint(),store.value.getAsJsonObject("origins").text("tt123"))
+        val moved=addon.copy(installUrl="https://moved.test/manifest.json",catalogSettings=addonFlow.value.single().catalogSettings)
+        addonFlow.value=listOf(moved)
+        assertTrue(service.sync())
+        assertEquals(moved.installFingerprint(),store.value.getAsJsonObject("origins").text("tt123"))
+    }
     @Test fun ambiguousCustomCloudIdsNeverChooseAnArbitraryProvider()=runBlocking {
         addonFlow.value=listOf(addon,addon.copy(id=2,installUrl="https://other.test/manifest.json"))
         session();cloud.add(jsonObject("_id" to "custom:1","type" to "movie","name" to "Custom",
@@ -146,6 +317,14 @@ class StremioAccountServiceTest {
         assertFalse(service.sync())
         assertTrue(history.value.isEmpty())
         assertTrue(addonFlow.value.all { it.catalogSettings.isEmpty() })
+    }
+    @Test fun aTitleNoAddonCanOpenStaysPendingWithoutFailingTheSync()=runBlocking<Unit> {
+        addonFlow.value=emptyList()
+        session();cloud.add(cloudMovie())
+        assertTrue(service.sync())
+        assertNull(service.state.value.error)
+        assertEquals(now,store.value.number("lastSyncAt"))
+        assertTrue(store.value.getAsJsonObject("importing").has("tt123"))
     }
     @Test fun partialImportRetriesOnlyUnfinishedItemsAndDoesNotRecordSuccess()=runBlocking {
         session()
@@ -231,7 +410,7 @@ class StremioAccountServiceTest {
 
     private fun cloudAddon(url:String)=jsonObject("transportName" to "http","transportUrl" to url)
     private fun stubInstall()=runBlocking<Unit> {
-        whenever(addons.installAddon(any())).thenAnswer { call ->
+        whenever(addons.installAddonIfNew(any())).thenAnswer { call ->
             val url=call.getArgument<String>(0)
             val installed=StremioAddon(addonFlow.value.size+10L,url,"installed","Installed","1")
             addonFlow.value=addonFlow.value+installed;Result.success(installed)
@@ -250,11 +429,11 @@ class StremioAccountServiceTest {
         collection.add(cloudAddon(addon.installUrl))
         addonFlow.value=emptyList() // user removed it locally
         assertTrue(service.sync())
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
         assertTrue(addonFlow.value.isEmpty())
         assertEquals(listOf(addon.installUrl),store.value.getAsJsonArray("addonRemoved").map { it.asString })
         assertTrue(service.sync())
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
     }
     @Test fun addonNewInTheCloudIsInstalledButRemovedOneIsNot()=runBlocking<Unit> {
         stubInstall()
@@ -262,7 +441,7 @@ class StremioAccountServiceTest {
         collection.add(cloudAddon(addon.installUrl));collection.add(cloudAddon(other))
         addonFlow.value=emptyList()
         assertTrue(service.sync())
-        verify(addons).installAddon(other);verify(addons,never()).installAddon(addon.installUrl)
+        verify(addons).installAddonIfNew(other);verify(addons,never()).installAddonIfNew(addon.installUrl)
         assertEquals(listOf(other),addonFlow.value.map { it.installUrl })
     }
     @Test fun manualReinstallClearsTheTombstoneAndKeepsLocalOrder()=runBlocking<Unit> {
@@ -274,32 +453,38 @@ class StremioAccountServiceTest {
         assertTrue(service.sync())
         assertEquals(listOf(second,first),addonFlow.value)
         assertTrue(store.value.getAsJsonArray("addonRemoved").size()==0)
-        verify(addons,never()).installAddon(any())
+        verify(addons,never()).installAddonIfNew(any())
     }
     @Test fun firstSyncAfterConnectInstallsEveryCloudAddonAndReconnectStartsFresh()=runBlocking<Unit> {
         stubInstall();session()
         collection.add(cloudAddon(other))
         assertTrue(service.sync())
-        verify(addons).installAddon(other)
+        verify(addons).installAddonIfNew(other)
         service.disconnect()
         assertEquals(0,store.value.size())
         addonFlow.value=emptyList()
         accountId="account-two";service.beginLink();service.pollLink()
         assertTrue(service.sync())
-        verify(addons,times(2)).installAddon(other) // new account ledger: no baseline, so cloud add-ons install again
+        verify(addons,times(2)).installAddonIfNew(other) // new account ledger: no baseline, so cloud add-ons install again
+    }
+    @Test fun syncNeverUsesTheReplacingInstall()=runBlocking<Unit> {
+        stubInstall();session()
+        collection.add(cloudAddon(other))
+        assertTrue(service.sync())
+        verify(addons).installAddonIfNew(other);verify(addons,never()).installAddon(any())
     }
     @Test fun failedAddonInstallStaysOutOfTheBaselineSoItRetries()=runBlocking<Unit> {
         session();collection.add(cloudAddon(other))
-        whenever(addons.installAddon(any())).thenReturn(Result.error("down"))
-        assertFalse(service.sync())
+        whenever(addons.installAddonIfNew(any())).thenReturn(Result.error("down"))
+        assertTrue(service.sync())
         assertEquals(0,store.value.getAsJsonArray("addonCloud").size())
-        assertFalse(service.sync())
-        verify(addons,times(2)).installAddon(other)
+        assertTrue(service.sync())
+        verify(addons,times(2)).installAddonIfNew(other)
     }
     @Test fun disconnectDuringSyncKeepsTheAutoSyncObserverRunningForTheNextAccount()=runBlocking<Unit> {
         session();collection.add(cloudAddon(other))
         val entered=CompletableDeferred<Unit>()
-        whenever(addons.installAddon(any())).doSuspendableAnswer { entered.complete(Unit);awaitCancellation() }
+        whenever(addons.installAddonIfNew(any())).doSuspendableAnswer { entered.complete(Unit);awaitCancellation() }
         service.start()
         withTimeout(10_000) { entered.await() }
         service.disconnect()

@@ -48,6 +48,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.debounce
@@ -138,8 +139,9 @@ class LauncherRecommendationsManager @Inject constructor(
     }
     @Volatile
     private var lastRefreshAtMs: Long = 0L
+    private var deferredRefresh: Job? = null
 
-    suspend fun refreshRecommendations(force: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun refreshRecommendations(force: Boolean = false): Unit = withContext(Dispatchers.IO) {
         if (!context.isTelevisionDevice()) return@withContext
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@withContext
 
@@ -149,8 +151,20 @@ class LauncherRecommendationsManager @Inject constructor(
         refreshMutex.withLock {
             val now = System.currentTimeMillis()
             if (!force && lastRefreshAtMs > 0L && now - lastRefreshAtMs < MIN_REFRESH_INTERVAL_MS) {
+                // Not dropped: the change that asked for it shows once the interval is over.
+                if (deferredRefresh?.isActive != true) {
+                    val wait = MIN_REFRESH_INTERVAL_MS - (now - lastRefreshAtMs)
+                    deferredRefresh = scope.launch {
+                        delay(wait)
+                        deferredRefresh = null
+                        refreshRecommendations(force = true)
+                    }
+                }
                 return@withLock
             }
+            // This run covers whatever was waiting.
+            deferredRefresh?.cancel()
+            deferredRefresh = null
 
             val provider = resolveActiveProvider()
             if (provider == null) {
@@ -244,12 +258,15 @@ class LauncherRecommendationsManager @Inject constructor(
                 )
             }
 
-        val recommendationsResult = getRecommendations(provider.id, limit = 12).first()
+        // Ask for more than the rows hold, so they stay full after the same parental filter.
+        val recommendationsResult = getRecommendations(provider.id, limit = RECOMMENDATION_FETCH_LIMIT).first()
         val recommendedMovies: List<RecommendationProgramSpec>?
         val recommendationsDegraded: Boolean
         when (recommendationsResult) {
             is RecommendationsResult.Success -> {
-                recommendedMovies = recommendationsResult.movies.mapIndexed { index, movie ->
+                val allowedMovies = parentalGate.filterMovies(provider.id, recommendationsResult.movies)
+                    .take(RECOMMENDATION_MAX_ITEMS)
+                recommendedMovies = allowedMovies.mapIndexed { index, movie ->
                     RecommendationProgramSpec(
                         key = "movie:${movie.id}",
                         title = movie.name,
@@ -272,8 +289,11 @@ class LauncherRecommendationsManager @Inject constructor(
             }
         }
 
-        val freshSeries = seriesRepository.getFreshPreview(provider.id, limit = 12)
+        val freshSeriesCandidates = seriesRepository
+            .getFreshPreview(provider.id, limit = RECOMMENDATION_FETCH_LIMIT)
             .first()
+        val freshSeries = parentalGate.filterSeries(provider.id, freshSeriesCandidates)
+            .take(RECOMMENDATION_MAX_ITEMS)
             .mapIndexed { index, series ->
                 RecommendationProgramSpec(
                     key = "series:${series.id}",
@@ -534,6 +554,8 @@ class LauncherRecommendationsManager @Inject constructor(
         const val CONTINUE_WATCHING_MAX_ITEMS = 12
         const val CONTINUE_WATCHING_FETCH_LIMIT = 24
         const val FRESH_SERIES_WEIGHT_BASE = 9_000
+        const val RECOMMENDATION_MAX_ITEMS = 12
+        const val RECOMMENDATION_FETCH_LIMIT = 60
         const val CHANNEL_COLUMN_TYPE = "type"
         const val CHANNEL_COLUMN_DISPLAY_NAME = "display_name"
         const val CHANNEL_COLUMN_DESCRIPTION = "description"

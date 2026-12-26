@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -21,6 +22,7 @@ import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.platform.rememberNotificationPermissionAsk
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveStreamFormatMode
@@ -41,6 +43,7 @@ public fun LazyListScope.settingsPlaybackSection(
     playbackBufferModeLabel: String,
     audioOutputPreferenceLabel: String,
     castAudioConversionPreferenceLabel: String,
+    castOpenBehaviorLabel: String,
     externalPlaybackModeLabel: String,
     surfaceModeLabel: String,
     vodHttpProtocolLabel: String,
@@ -70,6 +73,7 @@ public fun LazyListScope.settingsPlaybackSection(
     onShowPlaybackBufferModeDialogChange: (Boolean) -> Unit,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
     onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
+    onShowCastOpenBehaviorDialogChange: (Boolean) -> Unit,
     onShowExternalPlaybackModeDialogChange: (Boolean) -> Unit,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     onShowVodHttpProtocolDialogChange: (Boolean) -> Unit,
@@ -275,7 +279,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 com.streamvault.domain.settings.PHONE_DOUBLE_TAP_SEEK_SECONDS_OPTIONS.forEachIndexed { index, seconds ->
                     LevelOption(
                         level = index,
-                        text = stringResource(R.string.webhook_seconds, seconds),
+                        text = pluralStringResource(R.plurals.webhook_seconds, seconds, seconds),
                         currentLevel = if (uiState.phoneDoubleTapSeekSeconds == seconds) index else -1,
                         onSelect = {
                             viewModel.setPhoneDoubleTapSeekSeconds(seconds)
@@ -290,12 +294,6 @@ public fun LazyListScope.settingsPlaybackSection(
         var showLiveClockFontDialog by rememberSaveable { mutableStateOf(false) }
 
         if (showLiveClockPositionDialog) {
-            val positionLabels = mapOf(
-                LiveClockPosition.TOP_START to stringResource(R.string.settings_live_clock_position_top_left),
-                LiveClockPosition.TOP_END to stringResource(R.string.settings_live_clock_position_top_right),
-                LiveClockPosition.BOTTOM_START to stringResource(R.string.settings_live_clock_position_bottom_left),
-                LiveClockPosition.BOTTOM_END to stringResource(R.string.settings_live_clock_position_bottom_right)
-            )
             PremiumSelectionDialog(
                 title = stringResource(R.string.settings_select_live_clock_position),
                 onDismiss = { showLiveClockPositionDialog = false }
@@ -303,7 +301,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 LiveClockPosition.entries.forEachIndexed { index, position ->
                     LevelOption(
                         level = index,
-                        text = positionLabels.getValue(position),
+                        text = clockPositionLabel(position),
                         currentLevel = if (uiState.playerLiveClockPosition == position) index else -1,
                         onSelect = {
                             viewModel.setPlayerLiveClockPosition(position)
@@ -407,12 +405,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 if (uiState.anyPlayerClockEnabled) {
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_live_clock_position),
-                        value = when (uiState.playerLiveClockPosition) {
-                            LiveClockPosition.TOP_START -> stringResource(R.string.settings_live_clock_position_top_left)
-                            LiveClockPosition.TOP_END -> stringResource(R.string.settings_live_clock_position_top_right)
-                            LiveClockPosition.BOTTOM_START -> stringResource(R.string.settings_live_clock_position_bottom_left)
-                            LiveClockPosition.BOTTOM_END -> stringResource(R.string.settings_live_clock_position_bottom_right)
-                        },
+                        value = clockPositionLabel(uiState.playerLiveClockPosition),
                         onClick = { showLiveClockPositionDialog = true }
                     ,
                         modifier = if (targetItemId == "live.clock_position") targetFocusModifier else Modifier,)
@@ -462,6 +455,8 @@ public fun LazyListScope.settingsPlaybackSection(
             if (page == null || page == SettingsPage.CONTROLS) {
                 // Touch settings of the phone player. A television has no touch player, so it never shows them.
                 if (isPhone) {
+                    // Background playback is controlled from its notification, so ask when it is turned on.
+                    val askNotifications = rememberNotificationPermissionAsk()
                     SwitchSettingsRow(
                         label = stringResource(R.string.settings_phone_rotate_on_start),
                         value = stringResource(R.string.settings_phone_rotate_on_start_subtitle),
@@ -473,7 +468,10 @@ public fun LazyListScope.settingsPlaybackSection(
                         label = stringResource(R.string.settings_phone_background_playback),
                         value = stringResource(R.string.settings_phone_background_playback_subtitle),
                         checked = uiState.continuePlaybackInBackground,
-                        onCheckedChange = viewModel::setContinuePlaybackInBackground,
+                        onCheckedChange = { enabled ->
+                            viewModel.setContinuePlaybackInBackground(enabled)
+                            if (enabled) askNotifications {}
+                        },
                         modifier = if (targetItemId == "playback.phone_background_playback") targetFocusModifier else Modifier,
                     )
                     SwitchSettingsRow(
@@ -485,7 +483,7 @@ public fun LazyListScope.settingsPlaybackSection(
                     )
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_phone_double_tap_seek),
-                        value = stringResource(R.string.webhook_seconds, uiState.phoneDoubleTapSeekSeconds),
+                        value = pluralStringResource(R.plurals.webhook_seconds, uiState.phoneDoubleTapSeekSeconds, uiState.phoneDoubleTapSeekSeconds),
                         onClick = { showPhoneDoubleTapSeekDialog = true },
                         modifier = if (targetItemId == "playback.phone_double_tap_seek") targetFocusModifier else Modifier,
                     )
@@ -749,6 +747,14 @@ public fun LazyListScope.settingsPlaybackSection(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = spacing.xs)
                 )
+                Text(
+                    text = stringResource(R.string.settings_live_timeshift_dash_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppColors.current.textSecondary,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = spacing.xs)
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_live_stream_format_title),
                     value = formatLiveStreamFormatModeLabel(liveStreamFormatMode),
@@ -821,12 +827,25 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { onShowAudioOutputPreferenceDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.audio_output") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_force_stereo),
+                    value = stringResource(R.string.settings_force_stereo_subtitle),
+                    checked = uiState.playerForceStereoAudio,
+                    onCheckedChange = viewModel::setPlayerForceStereoAudio,
+                    modifier = if (targetItemId == "playback.force_stereo") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_cast_audio_conversion),
                     value = castAudioConversionPreferenceLabel,
                     onClick = { onShowCastAudioConversionDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.cast_audio_conversion") targetFocusModifier else Modifier,)
+                ClickableSettingsRow(
+                    label = stringResource(R.string.settings_cast_open_behavior),
+                    value = castOpenBehaviorLabel,
+                    onClick = { onShowCastOpenBehaviorDialogChange(true) }
+                ,
+                    modifier = if (targetItemId == "playback.cast_open_behavior") targetFocusModifier else Modifier,)
                 SwitchSettingsRow(
                     label = stringResource(R.string.settings_audio_video_sync_enabled),
                     value = stringResource(R.string.settings_audio_video_sync_enabled_subtitle),

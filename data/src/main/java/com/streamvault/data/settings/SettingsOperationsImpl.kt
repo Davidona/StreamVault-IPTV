@@ -41,16 +41,22 @@ class SettingsOperationsImpl @Inject constructor(
 
     override fun requestAutomaticSyncCheck() { syncCommands.scheduleAutomaticSyncCheck() }
 
-    override suspend fun syncProvider(providerId: Long, force: Boolean): Result<Unit> =
-        syncCommands.sync(providerId = providerId, force = force)
+    override fun requestAccountCheck(providerId: Long) { syncCommands.requestAccountCheck(providerId) }
+
+    override suspend fun syncProvider(providerId: Long, force: Boolean): Result<Unit> {
+        syncCommands.allowManualRequests(providerId)
+        syncCommands.requestAccountCheck(providerId)
+        return syncCommands.sync(providerId = providerId, force = force)
+    }
 
     override suspend fun syncProviderSection(
         providerId: Long,
         section: SettingsSyncSection,
         onProgress: ((String) -> Unit)?
-    ): Result<ProviderSectionSyncResult> = syncCommands.syncSection(
-        providerId, section.toSyncRepairSection(), onProgress
-    )
+    ): Result<ProviderSectionSyncResult> {
+        syncCommands.allowManualRequests(providerId)
+        return syncCommands.syncSection(providerId, section.toSyncRepairSection(), onProgress)
+    }
 
     override suspend fun syncPlaylistCatalog(providerId: Long, onProgress: ((String) -> Unit)?): Result<ProviderSectionSyncResult> =
         syncCommands.refreshPlaylistCatalog(providerId, onProgress)
@@ -59,16 +65,22 @@ class SettingsOperationsImpl @Inject constructor(
         providerId: Long,
         section: SettingsSyncSection,
         onProgress: ((String) -> Unit)?
-    ): Result<Unit> = syncCommands.retrySection(
-        providerId = providerId,
-        section = section.toSyncRepairSection(),
-        onProgress = onProgress
-    )
+    ): Result<Unit> {
+        syncCommands.allowManualRequests(providerId)
+        return syncCommands.retrySection(
+            providerId = providerId,
+            section = section.toSyncRepairSection(),
+            onProgress = onProgress
+        )
+    }
 
     override suspend fun rebuildXtreamIndex(
         providerId: Long,
         onProgress: ((String) -> Unit)?
-    ): Result<ProviderSectionSyncResult> = syncCommands.rebuildIndex(providerId, onProgress)
+    ): Result<ProviderSectionSyncResult> {
+        syncCommands.allowManualRequests(providerId)
+        return syncCommands.rebuildIndex(providerId, onProgress)
+    }
 
     override fun scheduleBackgroundEpgSync(providerId: Long) {
         syncCommands.scheduleManualEpgSync(providerId)

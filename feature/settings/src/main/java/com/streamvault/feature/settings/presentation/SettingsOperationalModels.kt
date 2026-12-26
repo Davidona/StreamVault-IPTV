@@ -2,7 +2,6 @@ package com.streamvault.feature.settings.presentation
 
 import com.streamvault.domain.settings.SettingsXtreamLiveOnboarding
 import com.streamvault.domain.settings.DatabaseMaintenanceSnapshot
-import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.VodSyncMode
@@ -155,6 +154,5 @@ data class InternetSpeedTestUiModel(
 )
 
 data class CategoryManagementSnapshot(
-    val categorySortModes: Map<ContentType, CategorySortMode> = emptyMap(),
-    val hiddenCategories: List<Category> = emptyList()
+    val categorySortModes: Map<ContentType, CategorySortMode> = emptyMap()
 )

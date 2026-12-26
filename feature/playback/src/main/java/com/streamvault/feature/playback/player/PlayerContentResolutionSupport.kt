@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Series
@@ -31,6 +32,22 @@ internal fun shouldUseStoredLiveStreamInfo(
     val requestedUrl = logicalUrl.trim()
     val storedUrl = storedStreamUrl.trim()
     return requestedUrl.isBlank() || requestedUrl == storedUrl
+}
+
+/**
+ * The version of [channel] that [logicalUrl] belongs to, so it plays with its own playlist headers,
+ * DRM and stream type. The repository returns a grouped channel with its preferred version selected,
+ * which is not the one being opened while the user or the player switches to another.
+ * Null when no version has that link, for example an MPEG-TS fallback.
+ */
+internal fun selectLiveVersionToPlay(channel: Channel, contentId: Long, logicalUrl: String): Channel? {
+    if (logicalUrl.isBlank()) return channel
+    return channel.withSelectedVariant(contentId)
+        ?.takeIf { shouldUseStoredLiveStreamInfo(logicalUrl, it.streamUrl) }
+        ?: channel.takeIf { shouldUseStoredLiveStreamInfo(logicalUrl, it.streamUrl) }
+        ?: channel.variants
+            .firstOrNull { shouldUseStoredLiveStreamInfo(logicalUrl, it.streamUrl) && it.streamUrl.isNotBlank() }
+            ?.let { channel.withSelectedVariant(it.rawChannelId) }
 }
 
 internal fun shouldStartLiveTimeshiftForStreamClass(streamClassLabel: String): Boolean =

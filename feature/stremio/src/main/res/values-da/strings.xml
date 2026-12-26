@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Gennemse Stremio-kataloger</string>
     <string name="stremio_browse_hint">Film, serier og live-tv fra dine tilføjelser</string>
     <string name="stremio_media_movies">Film</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serier</string>
     <string name="stremio_media_tv">Live-tv</string>
     <string name="stremio_continue_watching">Fortsæt med at se</string>
     <string name="stremio_cancel">Annuller</string>
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Stremio-tilføjelser</string>
   <string name="stremio_add">Tilføj Stremio-tilføjelse</string>
-  <string name="stremio_installed_count">Stremio-tilføjelser · %1$d installeret</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-tilføjelser · %1$d installeret</item>
+      <item quantity="other">Stremio-tilføjelser · %1$d installeret</item>
+  </plurals>
     <string name="stremio_item_find_streams">Find afspilningskilder</string>
     <string name="pin_dialog_title">Indtast PIN-kode</string>
     <string name="pin_dialog_cancel">Annuller</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Hent</string>
     <string name="stremio_item_download_unavailable">Download er ikke tilgængelig</string>
     <string name="stremio_download_queued">Føjet til overførsler.</string>
+    <string name="stremio_download_already_listed">Dette findes allerede i dine downloads.</string>
     <string name="stremio_download_failed">Kunne ikke føje denne overførsel til.</string>
     <string name="stremio_title">Stremio-kompatible tilføjelser</string>
     <string name="stremio_install_title">Tilføj Stremio-kompatibel tilføjelse</string>
@@ -78,20 +82,23 @@
     <string name="stremio_item_no_episode_ids">Episode-streams er ikke tilgængelige, før metadata leverer et nøjagtigt video-id.</string>
     <string name="stremio_item_streams_for">Streams for %1$s</string>
     <string name="stremio_item_season_number">Sæson %1$d</string>
+    <string name="stremio_item_season_other">Andet</string>
     <string name="stremio_item_change_episode">Skift episode</string>
     <string name="stremio_item_sources_loading">Kontrollerer kilder...</string>
-    <string name="stremio_item_sources_remaining">Kontrollerer kilder · %1$d udbydere tilbage</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Kontrollerer kilder · %1$d udbyder tilbage</item>
+        <item quantity="other">Kontrollerer kilder · %1$d udbydere tilbage</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Ingen aktiveret tilføjelse understøtter streams for dette element-id.</string>
     <string name="stremio_item_no_streams">Ingen streams blev fundet.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
-    <string name="stremio_item_play">Spil</string>
+    <string name="stremio_item_play">Afspil</string>
     <string name="stremio_stream_kind_direct">Direkte</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>
     <string name="stremio_stream_kind_youtube">YouTube</string>
     <string name="stremio_stream_kind_external">Eksternt link</string>
     <string name="stremio_stream_kind_unknown">Ukendt</string>
     <string name="stremio_item_episode_id_fallback">Afsnit %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Kræver et &quot;%1$s &quot;-filter, der ikke understøttes.</string>
     <string name="stremio_catalog_type_unsupported">%1$s kataloger understøttes ikke endnu.</string>
     <string name="stremio_catalog_repeated_page">Tilføjelsen gentog en side; indlæsningen stoppede.</string>
     <string name="stremio_catalog_page_limit">Katalogsidegrænsen er nået.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
     <string name="stremio_more_actions">Flere handlinger</string>
     <string name="stremio_open_link">Åbn i browser</string>
+    <string name="stremio_sync_addons_failed">Synkroniseret, men disse tilføjelser fra din konto kunne ikke tilføjes: %1$s</string>
 </resources>

@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">Заместване на слота на фокус</string>
     <string name="multiview_replace_empty">Използвайте първо любими или последни канали от Live TV, за да се появят опциите за замяна тук.</string>
     <string name="multiview_slot_label">Слот %1$d</string>
-    <string name="multiview_policy_summary">Ниво %1$s • %2$d активни слота</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Ниво %1$s • %2$d активен слот</item>
+        <item quantity="other">Ниво %1$s • %2$d активни слота</item>
+    </plurals>
     <string name="multiview_policy_auto">Автоматично</string>
     <string name="multiview_policy_conservative">Пестеливо</string>
     <string name="multiview_policy_balanced">Балансирано</string>
     <string name="multiview_policy_maximum">Максимално</string>
     <string name="multiview_policy_blocked">Слот в готовност</string>
     <string name="multiview_telemetry_snapshot">%1$d активни • %2$d в готовност • %3$d буфериране • %4$d грешки</string>
-    <string name="multiview_telemetry_detail">%1$d изпуснати общо • +%2$d наскоро • натоварване %3$d • термо състояние: %4$s</string>
-    <string name="multiview_thermal_unknown">Неизвестно</string>
-    <string name="multiview_thermal_normal">Нормално</string>
-    <string name="multiview_thermal_light">Леко</string>
-    <string name="multiview_thermal_moderate">Умерено</string>
-    <string name="multiview_thermal_severe">Сериозно</string>
-    <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Натоварването на паметта е високо. Допълнителните слотове остават в готовност, докато възпроизвеждането се стабилизира.</string>
     <string name="multiview_controls_title">Управление на разделения екран</string>
     <string name="multiview_standby_active">Режим на готовност е активен</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">Не са намерени канали</string>
     <string name="multiview_replace_back">Назад</string>
     <string name="multiview_held_provider_limit">Задържан заради ограничението на връзките на доставчика (макс. потоци: %1$d).</string>
+    <string name="multiview_held_recording">Задържан: запис използва една от връзките на доставчика (макс. потоци: %1$d).</string>
     <string name="multiview_held_device_policy">Задържан от политиката „%1$s“ за това ниво на устройството.</string>
     <string name="multiview_throttled_thermal">Високата температура принуди разделения екран да държи допълнителните позиции в готовност.</string>
     <string name="multiview_throttled_load">Продължителното натоварване принуди разделения екран да намали активните декодери на това устройство.</string>
-    <string name="multiview_reco_thermal">Устройството е под термичен натиск. Дръжте разделения екран в режим „%1$s“ и ограничете активното възпроизвеждане до %2$d позиции.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Устройството е под термичен натиск. Дръжте разделения екран в режим „%1$s“ и ограничете активното възпроизвеждане до %2$d позиция.</item>
+        <item quantity="other">Устройството е под термичен натиск. Дръжте разделения екран в режим „%1$s“ и ограничете активното възпроизвеждане до %2$d позиции.</item>
+    </plurals>
     <string name="multiview_reco_load">Продължителното натоварване на декодирането е високо. Позициите в готовност защитават по-слабите устройства с Android TV от засичане.</string>
     <string name="multiview_reco_stabilizing">Възпроизвеждането се стабилизира. Разделеният екран ще възстанови още активни позиции, когато загубените кадри и буферирането се нормализират.</string>
     <string name="multiview_reco_healthy">Данните за работата са в ред. Това устройство може да се справи с текущото натоварване на разделения екран.</string>

@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Mga plugin</string>
   <string name="extensions_tab_stremio_addons">Mga add-on ng Stremio</string>
   <string name="stremio_add">Magdagdag ng add-on ng Stremio</string>
-  <string name="stremio_installed_count">Mga add-on ng Stremio · %1$d ang naka-install</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Mga add-on ng Stremio · %1$d ang naka-install</item>
+      <item quantity="other">Mga add-on ng Stremio · %1$d ang naka-install</item>
+  </plurals>
     <string name="stremio_item_find_streams">Maghanap ng mga mapagkukunan ng video</string>
     <string name="pin_dialog_title">Ilagay ang PIN</string>
     <string name="pin_dialog_cancel">Kanselahin</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">I-download</string>
     <string name="stremio_item_download_unavailable">Hindi magagamit ang pag-download</string>
     <string name="stremio_download_queued">Naidagdag sa Mga Download.</string>
+    <string name="stremio_download_already_listed">Nasa mga download mo na ito.</string>
     <string name="stremio_download_failed">Hindi maidagdag ang download na ito.</string>
     <string name="stremio_title">Mga add-on ng Stremio</string>
     <string name="stremio_install_title">Magdagdag ng add-on ng Stremio</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Hindi available ang mga stream ng episode hangga\'t walang ibinigay na eksaktong video ID ang metadata.</string>
     <string name="stremio_item_streams_for">Mga stream para sa %1$s</string>
     <string name="stremio_item_season_number">Season %1$d</string>
+    <string name="stremio_item_season_other">Iba pa</string>
     <string name="stremio_item_change_episode">Palitan ang episode</string>
     <string name="stremio_item_sources_loading">Tinitignan ang mga source…</string>
-    <string name="stremio_item_sources_remaining">Tinitignan ang mga source · %1$d provider ang natitira</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Tinitignan ang mga source · %1$d provider ang natitira</item>
+        <item quantity="other">Tinitignan ang mga source · %1$d provider ang natitira</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Walang naka-enable na add-on na sumusuporta ng mga stream para sa item ID na ito.</string>
     <string name="stremio_item_no_streams">Walang nakitang stream.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">External na link</string>
     <string name="stremio_stream_kind_unknown">Hindi alam</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Nangangailangan ng hindi sinusuportahang “%1$s” filter.</string>
     <string name="stremio_catalog_type_unsupported">Hindi pa sinusuportahan ang %1$s na katalogo.</string>
     <string name="stremio_catalog_repeated_page">Inulit ng add-on ang isang page; huminto ang pag-load.</string>
     <string name="stremio_catalog_page_limit">Naabot na ang limitasyon ng page ng katalogo.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="stremio_more_actions">Higit pang aksyon</string>
     <string name="stremio_open_link">Buksan sa browser</string>
+    <string name="stremio_sync_addons_failed">Na-sync, pero hindi naidagdag ang mga add-on na ito mula sa iyong account: %1$s</string>
 </resources>

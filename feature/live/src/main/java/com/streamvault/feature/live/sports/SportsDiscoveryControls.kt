@@ -37,6 +37,7 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.Icon
 import androidx.tv.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.requestFocusSafely
@@ -158,7 +159,7 @@ internal fun SportsInclusionsDialog(
         .sortedBy { it.value }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            modifier = Modifier.padding(24.dp).widthIn(max = 880.dp).fillMaxHeight(0.92f),
+            modifier = Modifier.padding(24.dp).widthIn(max = 880.dp).fillMaxHeight(0.92f).dialogPanel(),
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.SurfaceElevated),
             shape = BrowseShapes.Panel,
         ) {

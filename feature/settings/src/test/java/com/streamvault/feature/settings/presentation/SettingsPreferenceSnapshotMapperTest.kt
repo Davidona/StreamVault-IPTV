@@ -10,6 +10,7 @@ import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
@@ -23,7 +24,6 @@ import com.streamvault.domain.model.PlayerSurfaceMode
 import com.streamvault.domain.model.PlayerBackButtonVisibility
 import com.streamvault.domain.model.RemoteShortcutPreferences
 import com.streamvault.domain.model.TimeshiftBackendPreference
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodHttpProtocolMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
@@ -89,7 +89,9 @@ class SettingsPreferenceSnapshotMapperTest {
         playerVideoDecoderMode = DecoderMode.AUTO,
         playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
         playerAudioOutputPreference = AudioOutputPreference.AUTO,
+        playerForceStereoAudio = false,
         castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
+        castOpenBehavior = CastOpenBehavior.ON_TV,
         playerCompatibilityMemoryEnabled = true,
         playerSurfaceMode = PlayerSurfaceMode.AUTO,
         playerVodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -133,13 +135,13 @@ class SettingsPreferenceSnapshotMapperTest {
         liveTvCategoryFilters = emptyList(),
         liveTvQuickFilterVisibilityMode = LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE,
         hideDecorativeLiveRows = true,
+        streamCheckColors = true,
         liveChannelNumberingMode = ChannelNumberingMode.GROUP,
         liveChannelGroupingMode = LiveChannelGroupingMode.RAW_VARIANTS,
         groupedChannelLabelMode = GroupedChannelLabelMode.HYBRID,
         liveVariantPreferenceMode = LiveVariantPreferenceMode.BALANCED,
         vodViewMode = VodViewMode.MODERN,
         vodTypeBadgeAsIcon = true,
-        vodCategoryLoadMode = VodCategoryLoadMode.PAGED,
         vodInfiniteScroll = true,
         vodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
         vodVariantPreferenceMode = VodVariantPreferenceMode.BALANCED,

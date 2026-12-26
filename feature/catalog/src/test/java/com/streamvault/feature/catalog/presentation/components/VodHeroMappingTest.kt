@@ -122,6 +122,16 @@ class VodHeroMappingTest {
     }
 
     @Test
+    fun `unlocking a combined category opens the titles of the provider behind it`() {
+        val unlocked = setOf(kotlin.math.abs(com.streamvault.domain.model.CombinedVodScope.categoryId(2L, 5L)))
+        fun locked(providerId: Long) =
+            isVodTitleLocked(false, true, 5L, 1, unlocked, providerId = providerId)
+
+        assertThat(locked(2L)).isFalse()
+        assertThat(locked(3L)).isTrue()
+    }
+
+    @Test
     fun `every featured mode has a label and series renames recently added`() {
         com.streamvault.domain.model.VodFeaturedMode.entries.forEach {
             assertThat(featuredModeLabelRes(it, series = false)).isNotEqualTo(0)

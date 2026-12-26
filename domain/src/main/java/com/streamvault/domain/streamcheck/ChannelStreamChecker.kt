@@ -3,6 +3,7 @@ package com.streamvault.domain.streamcheck
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -182,9 +183,13 @@ class ChannelStreamChecker internal constructor(
         }
     }
 
-    private suspend fun lookAt(channel: Channel): StreamProbeOutcome =
-        try {
-            when (val stream = withTimeoutOrNull(RESOLVE_TIMEOUT_MS) { source.resolve(channel) }) {
+    private suspend fun lookAt(channel: Channel): StreamProbeOutcome {
+        var opened: StreamInfo? = null
+        return try {
+            val resolved = withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
+                source.resolve(channel).also { if (it is Result.Success) opened = it.data }
+            }
+            when (val stream = resolved) {
                 is Result.Success -> probe.probe(stream.data)
                 // The portal or plugin gave no link. That can be the account as well as the channel.
                 is Result.Error -> StreamProbeOutcome.Failed(StreamFailure.REFUSED)
@@ -194,13 +199,28 @@ class ChannelStreamChecker internal constructor(
             throw cancelled
         } catch (_: Exception) {
             StreamProbeOutcome.Failed(StreamFailure.DEVICE_UNSUPPORTED)
+        } finally {
+            opened?.let(::release)
         }
+    }
 
-    /** False when playback and recordings already use every connection the provider reported. */
+    /** Leaves the address the player is on: stopping it would end the player's session too. */
+    private fun release(streamInfo: StreamInfo) {
+        if (playbackSessions.current.value?.url != streamInfo.url) source.release(streamInfo)
+    }
+
+    /**
+     * False when playback, split screen and recordings already use every connection the provider
+     * reported. A live preview does not stand in the way of a check the user asked for: it stops.
+     */
     private suspend fun hasFreeConnection(providerId: Long): Boolean {
         val limit = recordingManager.getProviderConnectionLimit(providerId) ?: return true
-        val playing = if (playbackSessions.current.value?.identity?.providerId == providerId) 1 else 0
-        return recordingManager.getActiveRecordingConnections(providerId).size + playing < limit
+        val used = recordingManager.getActiveRecordingConnections(providerId).size +
+            playbackSessions.playerConnections(providerId)
+        val previews = playbackSessions.previewConnections(providerId)
+        if (used - previews >= limit) return false
+        if (used >= limit) playbackSessions.yieldPreviews(providerId)
+        return true
     }
 
     /** The final result, or null when the channel needs another look. */

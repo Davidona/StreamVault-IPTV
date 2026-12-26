@@ -21,6 +21,14 @@ data class ScheduleRecordingCommand(
     val nowMs: Long = System.currentTimeMillis()
 )
 
+/**
+ * The start to ask for. A one-off recording of something already on starts now. A repeating one
+ * keeps its own start, because later runs are built from it; its first run is then already due
+ * and starts at once.
+ */
+fun recordingRequestStartMs(startMs: Long, nowMs: Long, recurrence: RecordingRecurrence): Long =
+    if (recurrence == RecordingRecurrence.NONE) maxOf(nowMs, startMs) else startMs
+
 class ScheduleRecording @Inject constructor(
     private val recordingManager: RecordingManager
 ) {
@@ -38,8 +46,7 @@ class ScheduleRecording @Inject constructor(
             return Result.error("Recording needs guide timing for the current live channel.")
         }
 
-        val scheduledStartMs = maxOf(command.nowMs, targetProgram.startTime)
-        if (scheduledStartMs >= targetProgram.endTime) {
+        if (maxOf(command.nowMs, targetProgram.startTime) >= targetProgram.endTime) {
             return Result.error("The selected program has already ended. Refresh the guide and try again.")
         }
 
@@ -49,7 +56,7 @@ class ScheduleRecording @Inject constructor(
                 channelId = channel.id,
                 channelName = channel.name,
                 streamUrl = command.streamUrl,
-                scheduledStartMs = scheduledStartMs,
+                scheduledStartMs = recordingRequestStartMs(targetProgram.startTime, command.nowMs, command.recurrence),
                 scheduledEndMs = targetProgram.endTime,
                 programTitle = targetProgram.title,
                 recurrence = command.recurrence

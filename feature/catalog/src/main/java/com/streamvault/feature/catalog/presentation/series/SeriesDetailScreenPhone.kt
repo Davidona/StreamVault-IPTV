@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,11 +66,14 @@ import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodSeriesVariant
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -107,6 +112,7 @@ internal fun SeriesDetailPhoneStatus(
     errorMessage: String,
     variants: List<VodSeriesVariant>,
     onSelectVariant: (Long) -> Unit,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     PhoneDetailMessage(
@@ -114,16 +120,24 @@ internal fun SeriesDetailPhoneStatus(
         backContentDescription = stringResource(R.string.series_detail_back),
         onBack = onBack,
         isError = !isLoading,
-        extra = if (!isLoading && variants.size > 1) {
-            {
-                SeriesVersionSelector(
-                    variants = variants,
-                    selectedVariantId = -1L,
-                    onSelectVariant = onSelectVariant,
-                )
-            }
-        } else {
+        extra = if (isLoading) {
             null
+        } else {
+            {
+                DetailActionButton(
+                    label = stringResource(R.string.catalog_retry),
+                    onClick = onRetry,
+                    primary = true,
+                    icon = null,
+                )
+                if (variants.size > 1) {
+                    SeriesVersionSelector(
+                        variants = variants,
+                        selectedVariantId = -1L,
+                        onSelectVariant = onSelectVariant,
+                    )
+                }
+            }
         },
     )
 }
@@ -136,6 +150,8 @@ internal fun SeriesDetailPhoneStatus(
 @Composable
 internal fun SeriesDetailPhone(
     series: Series,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     selectedSeason: Season?,
     resumeEpisode: Episode?,
     unwatchedEpisodeCount: Int,
@@ -149,7 +165,7 @@ internal fun SeriesDetailPhone(
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
     traktTmdbId: Long?,
-    traktLookupPending: Boolean,
+    @StringRes traktLookupMessage: Int,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -175,7 +191,7 @@ internal fun SeriesDetailPhone(
     val copyEpisodeUrl: (Episode) -> Unit = { episode ->
         scope.launch { copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode)) }
     }
-    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(series.youtubeTrailer) != null
     val playTrailer: () -> Unit = { openTrailer(context, series.youtubeTrailer) }
 
     // A provider without a TMDB id still gets Trakt actions once the show is matched on Trakt.
@@ -203,7 +219,7 @@ internal fun SeriesDetailPhone(
         .filter { !it.isNullOrBlank() }
         .joinToString("  ·  ")
     val unwatchedLabel = if (unwatchedEpisodeCount > 0) {
-        stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount)
+        pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount)
     } else {
         null
     }
@@ -215,7 +231,7 @@ internal fun SeriesDetailPhone(
     val downloadLabel = stringResource(R.string.download_button_label)
     val kindLabel = stringResource(R.string.nav_series)
     val traktReason = if (traktSeries == null && traktWatchlistConnected) {
-        stringResource(if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found)
+        stringResource(traktLookupMessage)
     } else {
         null
     }
@@ -278,6 +294,17 @@ internal fun SeriesDetailPhone(
                             edgeGutterEnd = LocalAppSpacing.current.screenGutter,
                         )
                     }
+                }
+            }
+            if (alsoOn.isNotEmpty()) {
+                item(key = "also-on") {
+                    DetailAlsoOnRow(
+                        copies = alsoOn,
+                        onOpenCopy = onOpenCopy,
+                        modifier = Modifier.phoneDetailGutter(),
+                        edgeGutterStart = LocalAppSpacing.current.screenGutter,
+                        edgeGutterEnd = LocalAppSpacing.current.screenGutter,
+                    )
                 }
             }
             item(key = "plot") { PhoneDetailPlot(text = plot, modifier = Modifier.phoneDetailGutter()) }

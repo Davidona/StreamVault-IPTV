@@ -24,6 +24,7 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.Icon
 import com.streamvault.core.ui.components.TvOutlinedTextField
 import com.streamvault.core.ui.components.dialogs.AppDialog
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
@@ -67,7 +68,8 @@ fun LiveChannelMoveDialog(
         onDismiss()
     }
     AppDialog(onDismissRequest = onDismiss) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             // The heading stays outside the scroller, so no non-focusable row sits above the first focusable one.
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = 460.dp)
                 .padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

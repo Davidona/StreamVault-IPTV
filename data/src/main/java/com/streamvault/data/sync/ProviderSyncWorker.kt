@@ -57,6 +57,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import com.streamvault.data.provider.syncStatusKeepingAccountState
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import java.util.concurrent.TimeUnit
@@ -94,15 +95,20 @@ internal suspend fun reconcileTargetedProviderStatus(
                     categoryDao,
                     syncMetadataRepository
                 )) {
+                val stored = providerDao.getById(provider.id) ?: provider
                 providerDao.updateStatusAndSyncTimeAndDeactivate(
                     provider.id,
-                    ProviderStatus.PARTIAL,
+                    syncStatusKeepingAccountState(stored.type, stored.status, ProviderStatus.PARTIAL),
                     currentTimeMillis
                 )
                 return
             }
             val currentProvider = providerDao.getById(provider.id) ?: provider
-            providerDao.updateStatusAndSyncTime(provider.id, finalStatus, currentTimeMillis)
+            providerDao.updateStatusAndSyncTime(
+                provider.id,
+                syncStatusKeepingAccountState(currentProvider.type, currentProvider.status, finalStatus),
+                currentTimeMillis
+            )
             // A periodic sync must never change the user's selected provider. The explicit
             // targeted-resume path may activate its provider, while all other successful syncs
             // retain the current persisted selection.
@@ -112,15 +118,18 @@ internal suspend fun reconcileTargetedProviderStatus(
         }
         is com.streamvault.domain.model.Result.Error -> {
             val currentProvider = providerDao.getById(provider.id) ?: provider
+            val failedStatus = syncStatusKeepingAccountState(
+                currentProvider.type, currentProvider.status, ProviderStatus.ERROR
+            )
             if (currentProvider.status != ProviderStatus.PARTIAL) {
                 if (hasCommittedCatalog(provider, channelDao, categoryDao, syncMetadataRepository, movieDao, seriesDao)) {
                     // The previously committed catalog is intact: a transient failure (DNS, 5xx)
                     // must not deselect the user's provider. Record the error status only.
-                    providerDao.updateStatus(provider.id, ProviderStatus.ERROR)
+                    providerDao.updateStatus(provider.id, failedStatus)
                 } else {
                     // Never had a usable catalog: nothing to fall back to, so keep it out of the
                     // selectable/active slot.
-                    providerDao.updateStatusAndDeactivate(provider.id, ProviderStatus.ERROR)
+                    providerDao.updateStatusAndDeactivate(provider.id, failedStatus)
                 }
             }
         }
@@ -483,6 +492,8 @@ class ProviderSyncWorker(
         // no-op rather than a retrying database error.
         val revision = entryPoint.providerConfigRevisionDao().get(providerId, revisionNumber)
         if (isObsoleteProviderConfigRevision(revision, entryPoint.providerDao().getById(providerId) != null)) {
+            // An earlier attempt may have left this recovery unfinished.
+            entryPoint.providerWorkflowRunner().closeObsoletePreparation(providerId)
             return ProviderWorkflowDisposition.SUCCEEDED
         }
         // A foreground edit (or another worker) is still syncing this revision. Taking it over
@@ -676,7 +687,11 @@ class ProviderSyncWorker(
                         entryPoint.databaseTransactionRunner().inTransaction {
                             entryPoint.providerWorkflowCommitFence().assertCanCommit(providerId)
                             entryPoint.providerDao().update(
-                                committedProvider.copy(status = ProviderStatus.PARTIAL)
+                                committedProvider.copy(
+                                    status = syncStatusKeepingAccountState(
+                                        committedProvider.type, committedProvider.status, ProviderStatus.PARTIAL
+                                    )
+                                )
                             )
                         }
                     }
@@ -888,6 +903,7 @@ class ProviderSyncWorker(
                     WorkRequest.MIN_BACKOFF_MILLIS,
                     TimeUnit.MILLISECONDS
                 )
+                .addTag(providerConfigRevisionWorkTag(providerId, revision))
                 .build()
 
             WorkManager.getInstance(context).enqueueUniqueWork(
@@ -896,6 +912,15 @@ class ProviderSyncWorker(
                 request
             )
         }
+
+        /** Removes only this revision's recovery; other work for the provider keeps running. */
+        fun cancelProviderConfigRevision(context: Context, providerId: Long, revision: Long) {
+            WorkManager.getInstance(context)
+                .cancelAllWorkByTag(providerConfigRevisionWorkTag(providerId, revision))
+        }
+
+        private fun providerConfigRevisionWorkTag(providerId: Long, revision: Long): String =
+            "provider-config-revision-$providerId-$revision"
     }
 
     private suspend fun reconcileTargetedProviderStatus(

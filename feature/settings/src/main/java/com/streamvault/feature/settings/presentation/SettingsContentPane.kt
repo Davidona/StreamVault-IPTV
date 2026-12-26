@@ -18,7 +18,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import androidx.compose.foundation.layout.Arrangement
@@ -222,15 +224,17 @@ public fun SettingsContentPane(
             }
         }
     }
+    val towardSidebar =
+        if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Right else FocusDirection.Left
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.TopStart) {
         key(category.legacyId, page) {
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
-                    // Left leaving the content goes to the selected sidebar item, not whichever item is level with the focus.
+                    // The arrow toward the sidebar (Left, or Right in right-to-left languages) goes to the selected sidebar item, not whichever item is level with the focus.
                     .then(
                         if (!compact && railFocusRequester != null) {
-                            Modifier.exitLeftTo(railFocusRequester, onContentFocusChanged)
+                            Modifier.exitTowardSidebar(railFocusRequester, towardSidebar, onContentFocusChanged)
                         } else Modifier
                     )
                     .then(
@@ -353,6 +357,7 @@ public fun SettingsContentPane(
                             playbackBufferModeLabel = screenLabels.playbackBufferModeLabel,
                             audioOutputPreferenceLabel = screenLabels.audioOutputPreferenceLabel,
                             castAudioConversionPreferenceLabel = screenLabels.castAudioConversionPreferenceLabel,
+                            castOpenBehaviorLabel = screenLabels.castOpenBehaviorLabel,
                             externalPlaybackModeLabel = screenLabels.externalPlaybackModeLabel,
                             surfaceModeLabel = screenLabels.surfaceModeLabel,
                             vodHttpProtocolLabel = screenLabels.vodHttpProtocolLabel,
@@ -382,6 +387,7 @@ public fun SettingsContentPane(
                             onShowPlaybackBufferModeDialogChange = { dialogState.showPlaybackBufferModeDialog = it },
                             onShowAudioOutputPreferenceDialogChange = { dialogState.showAudioOutputPreferenceDialog = it },
                             onShowCastAudioConversionDialogChange = { dialogState.showCastAudioConversionDialog = it },
+                            onShowCastOpenBehaviorDialogChange = { dialogState.showCastOpenBehaviorDialog = it },
                             onShowExternalPlaybackModeDialogChange = { dialogState.showExternalPlaybackModeDialog = it },
                             onShowSurfaceModeDialogChange = { dialogState.showSurfaceModeDialog = it },
                             onShowVodHttpProtocolDialogChange = { dialogState.showVodHttpProtocolDialog = it },
@@ -566,11 +572,15 @@ private val SettingsScrollPositionsSaver = listSaver<MutableMap<String, Settings
     },
 )
 
-/** Focus group whose Left exit goes to [target]; navigation inside the group is unchanged. */
+/** Focus group whose exit in the direction [towardSidebar] goes to [target]; navigation inside the group is unchanged. */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun Modifier.exitLeftTo(target: FocusRequester, onFocusChanged: (Boolean) -> Unit): Modifier = this
+private fun Modifier.exitTowardSidebar(
+    target: FocusRequester,
+    towardSidebar: FocusDirection,
+    onFocusChanged: (Boolean) -> Unit,
+): Modifier = this
     .focusProperties {
-        exit = { direction -> if (direction == FocusDirection.Left) target else FocusRequester.Default }
+        exit = { direction -> if (direction == towardSidebar) target else FocusRequester.Default }
     }
     .onFocusChanged { onFocusChanged(it.hasFocus) }
     .focusGroup()

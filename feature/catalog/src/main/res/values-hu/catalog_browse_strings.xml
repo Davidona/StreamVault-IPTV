@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Legutóbbi aktivitás</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d mentett elem</item>
-    <item quantity="other">%d mentett elem</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">A sorozat részleteinek betöltése sikertelen</string>

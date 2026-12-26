@@ -8,6 +8,7 @@ import com.streamvault.domain.trakt.TraktRatingIdentity
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.trakt.TraktRatingPage
 import com.streamvault.domain.trakt.TraktRatingWriteResult
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -31,7 +32,7 @@ class TraktAuthServiceTest {
     private inner class Api : TraktApi, TraktFavoritesApi, TraktRatingsApi {
         var devicePolls = 0
         var devicePending = true
-        var deviceFailure: TraktApiException? = null
+        var deviceFailure: Exception? = null
         override suspend fun deviceCode() = TraktDeviceCode("private-device-code", "USER1234", "https://trakt.tv/activate", 60, 5)
         override suspend fun deviceToken(code: String): TraktTokens {
             assertEquals("private-device-code", code)
@@ -44,6 +45,8 @@ class TraktAuthServiceTest {
         var refreshes = 0
         var refreshFailure: Exception? = null
         var unauthorized = false
+        var usernameFailure: Exception? = null
+        var onUsername: () -> Unit = {}
         val usedTokens = mutableListOf<String>()
         val favoriteWrites = mutableListOf<Triple<String, TraktFavoriteIdentity, Boolean>>()
         var favoriteFailure: Exception? = null
@@ -64,6 +67,8 @@ class TraktAuthServiceTest {
         }
         override suspend fun username(accessToken: String): String {
             usedTokens += accessToken
+            onUsername()
+            usernameFailure?.let { usernameFailure = null; throw it }
             if (unauthorized) throw TraktApiException(401)
             return "viewer"
         }
@@ -150,6 +155,23 @@ class TraktAuthServiceTest {
         assertNull(store.session.tokens)
     }
 
+    @Test fun `device polling carries on after a network or server error`() = runBlocking {
+        val store = Store(); val api = Api(); var clock = now
+        val service = TraktAuthService(config, store, api) { clock }
+        service.beginDeviceSignIn()
+        for (failure in listOf(java.io.IOException("offline"), TraktApiException(503))) {
+            clock += 5
+            api.deviceFailure = failure
+            assertFalse(service.pollDeviceSignIn())
+        }
+        assertTrue(service.state.value.connecting)
+        api.deviceFailure = null
+        api.devicePending = false
+        clock += 5
+        assertTrue(service.pollDeviceSignIn())
+        assertTrue(service.state.value.connected)
+    }
+
     @Test fun `expired device approval stops without polling`() = runBlocking {
         val store = Store(); val api = Api(); var clock = now
         val service = TraktAuthService(config, store, api) { clock }
@@ -191,6 +213,23 @@ class TraktAuthServiceTest {
 
         assertTrue(service.ratings(TraktRatingType.MOVIE, 1) is com.streamvault.domain.trakt.TraktRatingPageResult.Success)
         assertEquals(listOf(Triple("access", TraktRatingType.MOVIE, 1)), api.ratingReads)
+    }
+
+    @Test fun `a failed profile read is retried and a reload keeps the username`() = runBlocking {
+        val store = Store().apply { session = TraktStoredSession(tokens()) }
+        val api = Api().apply { usernameFailure = java.io.IOException("offline") }
+        val service = service(store, api)
+        service.load()
+        assertTrue(service.state.value.connected)
+        assertNull(service.state.value.username)
+
+        service.loadIfNeeded()
+        assertEquals("viewer", service.state.value.username)
+
+        val duringReload = mutableListOf<String?>()
+        api.onUsername = { duringReload += service.state.value.username }
+        service.load()
+        assertEquals(listOf<String?>("viewer"), duringReload)
     }
 
     @Test fun `PKCE matches RFC 7636 S256 example`() {
@@ -280,6 +319,8 @@ class TraktAuthServiceTest {
             java.io.IOException("network"),
             TraktApiException(500),
             TraktApiException(503),
+            TraktApiException(403),
+            TraktApiException(420),
         )
         for (failure in failures) {
             val store = Store(); val api = Api(); val service = service(store, api)

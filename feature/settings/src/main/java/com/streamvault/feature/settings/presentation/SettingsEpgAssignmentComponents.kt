@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -55,14 +53,14 @@ internal fun ProviderEpgAssignmentsCard(
             if (resolutionSummary != null) {
                 val matchedChannels = (resolutionSummary.totalChannels - resolutionSummary.unresolvedChannels).coerceAtLeast(0)
                 val summaryParts = buildList {
-                    add(stringResource(R.string.settings_epg_matches_summary, matchedChannels, resolutionSummary.totalChannels))
-                    if (resolutionSummary.exactIdMatches > 0) add(stringResource(R.string.settings_epg_matches_exact, resolutionSummary.exactIdMatches))
+                    add(pluralStringResource(R.plurals.settings_epg_matches_summary, resolutionSummary.totalChannels, matchedChannels, resolutionSummary.totalChannels))
+                    if (resolutionSummary.exactIdMatches > 0) add(pluralStringResource(R.plurals.settings_epg_matches_exact, resolutionSummary.exactIdMatches, resolutionSummary.exactIdMatches))
                     if (resolutionSummary.normalizedNameMatches > 0) add(stringResource(R.string.settings_epg_matches_name, resolutionSummary.normalizedNameMatches))
                     if (resolutionSummary.providerNativeMatches > 0) add(stringResource(R.string.settings_epg_matches_provider, resolutionSummary.providerNativeMatches))
-                    if (resolutionSummary.manualMatches > 0) add(stringResource(R.string.settings_epg_matches_manual, resolutionSummary.manualMatches))
+                    if (resolutionSummary.manualMatches > 0) add(pluralStringResource(R.plurals.settings_epg_matches_manual, resolutionSummary.manualMatches, resolutionSummary.manualMatches))
                     if (resolutionSummary.unresolvedChannels > 0) add(stringResource(R.string.settings_epg_matches_unresolved, resolutionSummary.unresolvedChannels))
-                    if (resolutionSummary.lowConfidenceChannels > 0) add(stringResource(R.string.settings_epg_matches_weak, resolutionSummary.lowConfidenceChannels))
-                    if (resolutionSummary.rematchCandidateChannels > 0) add(stringResource(R.string.settings_epg_matches_review, resolutionSummary.rematchCandidateChannels))
+                    if (resolutionSummary.lowConfidenceChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_weak, resolutionSummary.lowConfidenceChannels, resolutionSummary.lowConfidenceChannels))
+                    if (resolutionSummary.rematchCandidateChannels > 0) add(pluralStringResource(R.plurals.settings_epg_matches_review, resolutionSummary.rematchCandidateChannels, resolutionSummary.rematchCandidateChannels))
                 }
                 Text(
                     text = summaryParts.joinToString(" • "),
@@ -126,15 +124,16 @@ private fun ProviderEpgAssignmentRow(
     onMoveDown: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.settings_epg_assignment_priority, epgSourceDisplayName(assignment.epgSourceName, assignment.epgSourceOrigin), assignment.priority),
-            style = MaterialTheme.typography.bodySmall,
-            color = OnSurface,
-            modifier = Modifier.weight(1f)
-        )
-        val priorityActionShape = RoundedCornerShape(6.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    EpgSourceCardLayout(
+        info = {
+            Text(
+                stringResource(R.string.settings_epg_assignment_priority, epgSourceDisplayName(assignment.epgSourceName, assignment.epgSourceOrigin), assignment.priority),
+                style = MaterialTheme.typography.bodySmall,
+                color = OnSurface
+            )
+        },
+        actions = {
+            val priorityActionShape = RoundedCornerShape(6.dp)
             ProviderEpgAssignmentButton(
                 label = stringResource(R.string.settings_epg_move_up),
                 enabled = canMoveUp,
@@ -147,21 +146,20 @@ private fun ProviderEpgAssignmentRow(
                 shape = priorityActionShape,
                 onClick = onMoveDown
             )
+            TvClickableSurface(
+                onClick = onRemove,
+                shape = ClickableSurfaceDefaults.shape(priorityActionShape),
+                colors = ClickableSurfaceDefaults.colors(
+                    containerColor = ErrorColor.copy(alpha = 0.12f),
+                    focusedContainerColor = ErrorColor.copy(alpha = 0.25f)
+                ),
+                border = epgActionBorder(priorityActionShape),
+                scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+            ) {
+                Text(stringResource(R.string.settings_epg_remove_assignment), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = ErrorColor)
+            }
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        TvClickableSurface(
-            onClick = onRemove,
-            shape = ClickableSurfaceDefaults.shape(priorityActionShape),
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = ErrorColor.copy(alpha = 0.12f),
-                focusedContainerColor = ErrorColor.copy(alpha = 0.25f)
-            ),
-            border = epgActionBorder(priorityActionShape),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-        ) {
-            Text(stringResource(R.string.settings_epg_remove_assignment), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = ErrorColor)
-        }
-    }
+    )
 }
 
 @Composable

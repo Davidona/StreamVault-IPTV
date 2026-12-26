@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.streamvault.data.provider.StalkerClientOptions
 import com.streamvault.data.provider.TypedProviderClientFactory
+import com.streamvault.data.provider.toAccountRuntime
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.http.withRequestProfile
@@ -135,7 +136,7 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
         }
         return when (val result = authenticator.authenticate()) {
             is com.streamvault.domain.model.Result.Success -> {
-                backfillServerTimezone(snapshot, result.data.serverTimezone)
+                recordAccount(snapshot, result.data)
                 when (result.data.status) {
                 ProviderStatus.EXPIRED,
                 ProviderStatus.DISABLED -> ProviderAvailabilityStatus.AUTHENTICATION_REQUIRED
@@ -148,16 +149,19 @@ class ProviderAvailabilityRepositoryImpl @Inject constructor(
     }
 
     /**
-     * Providers added before the server timezone was stored only learn it on a later login. The
-     * availability check already logs in, so record a newly reported zone here; catch-up URLs use it.
+     * The availability check already logs in, so keep the stored account details current: a renewed
+     * expiry date, a new connection limit, or a server timezone that catch-up URLs need.
      */
-    private suspend fun backfillServerTimezone(
+    private suspend fun recordAccount(
         snapshot: com.streamvault.domain.model.ProviderSnapshot,
-        reported: String?
+        account: com.streamvault.domain.model.LegacyProvider
     ) {
-        if (reported.isNullOrBlank() || reported == snapshot.accountRuntime.serverTimezone) return
         try {
-            snapshots.updateServerTimezone(snapshot.provider.id, reported)
+            snapshots.recordAccountObservation(
+                snapshot.provider.id,
+                account.toAccountRuntime().copy(observedAt = System.currentTimeMillis()),
+                account.status
+            )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

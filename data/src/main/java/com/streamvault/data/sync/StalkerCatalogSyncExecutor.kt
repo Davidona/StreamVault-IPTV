@@ -47,12 +47,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicInteger
 import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 
 private const val STALKER_EXECUTOR_TAG = "StalkerCatalogSync"
 private const val STALKER_MAX_PARALLEL_CATEGORY_FETCHES = 2
@@ -61,6 +63,41 @@ private const val STALKER_BULK_LIVE_STALL_CHECK_INTERVAL_MILLIS = 1_000L
 private const val STALKER_BULK_LIVE_UNSUPPORTED_TTL_MILLIS = 6 * 60 * 60 * 1000L
 private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val FALLBACK_STAGE_BATCH_SIZE = 500
+
+/**
+ * A change of catalog layout stores the portal's categories under other types, and the locked
+ * rows of the old types are kept. Moves each of those locks to the category with the same name.
+ * A row with no namesake yet stays, so its lock is not lost. A series category the user unlocked
+ * while the films of the same name stayed locked is not locked again.
+ */
+internal suspend fun moveCategoryLocksToLayout(
+    categoryDao: CategoryDao,
+    movieDao: MovieDao,
+    seriesDao: SeriesDao,
+    providerId: Long,
+    layout: CatalogLayout,
+    unlockedSeriesCategoryIds: Set<Long> = emptySet()
+) {
+    val (oldTypes, newTypes) = when (layout) {
+        CatalogLayout.UNIFIED_VOD -> listOf(ContentType.MOVIE, ContentType.SERIES) to listOf(ContentType.VOD)
+        CatalogLayout.SPLIT -> listOf(ContentType.VOD) to listOf(ContentType.MOVIE, ContentType.SERIES)
+        else -> return
+    }
+    val locked = oldTypes.flatMap { categoryDao.getByProviderAndTypeSync(providerId, it.name) }
+        .filter { it.isUserProtected }
+    if (locked.isEmpty()) return
+    val targets = newTypes.flatMap { categoryDao.getByProviderAndTypeSync(providerId, it.name) }
+        .filterNot { it.type == ContentType.SERIES && it.categoryId in unlockedSeriesCategoryIds }
+    val moved = locked.filter { old ->
+        val namesakes = targets.filter { it.name.trim().equals(old.name.trim(), ignoreCase = true) }
+        namesakes.forEach { categoryDao.updateProtectionStatus(providerId, it.categoryId, it.type.name, true) }
+        namesakes.isNotEmpty()
+    }
+    if (moved.isEmpty()) return
+    categoryDao.deleteByIds(moved.map { it.id })
+    movieDao.protectItemsInProtectedCategories(providerId)
+    seriesDao.protectItemsInProtectedCategories(providerId)
+}
 
 /** Owns Stalker authentication, full catalog orchestration, and Live repair execution. */
 internal class StalkerCatalogSyncExecutor(
@@ -128,9 +165,9 @@ internal class StalkerCatalogSyncExecutor(
         if (catalogLayoutDetectionChanged) {
             suspend fun clearIncompatibleVodCatalog() {
                 if (catalogLayoutChanged) {
-                    categoryDao.deleteByProviderAndType(provider.id, ContentType.MOVIE.name)
-                    categoryDao.deleteByProviderAndType(provider.id, ContentType.SERIES.name)
-                    categoryDao.deleteByProviderAndType(provider.id, ContentType.VOD.name)
+                    categoryDao.deleteUnlockedByProviderAndType(provider.id, ContentType.MOVIE.name)
+                    categoryDao.deleteUnlockedByProviderAndType(provider.id, ContentType.SERIES.name)
+                    categoryDao.deleteUnlockedByProviderAndType(provider.id, ContentType.VOD.name)
                     movieCategoryHydrationDao.deleteByProvider(provider.id)
                     seriesCategoryHydrationDao.deleteByProvider(provider.id)
                     vodCategoryHydrationDao.deleteByProvider(provider.id)
@@ -158,7 +195,8 @@ internal class StalkerCatalogSyncExecutor(
             }
         }
         readinessTracker.authenticated(provider.id)
-        reconcileStoredCategoryTypes(provider.id, effectiveCatalogLayout)
+        // A changed layout is downloaded anew, so there is nothing to relabel.
+        if (!catalogLayoutChanged) reconcileStoredCategoryTypes(provider.id, effectiveCatalogLayout)
         // Sections the user switched off are skipped silently. The layout is the freshly
         // detected one, so a UNIFIED_VOD portal follows the unified (movies == VOD) rules.
         val policy = provider.contentPolicy().copy(catalogLayout = effectiveCatalogLayout)
@@ -227,7 +265,7 @@ internal class StalkerCatalogSyncExecutor(
             }
             emitCatalogProgress(provider.id, Section.VOD, categories.size, metadata.liveCount)
             val storedCategoryType = if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) ContentType.VOD else ContentType.MOVIE
-            syncCatalogStore.replaceCategories(
+            val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
                 providerId = provider.id,
                 type = storedCategoryType.name,
                 categories = categories.mapIndexed { index, category ->
@@ -248,12 +286,12 @@ internal class StalkerCatalogSyncExecutor(
             } else {
                 vodCategoryHydrationDao.deleteByProvider(provider.id)
             }
-            categoryDao.deleteByProviderAndType(
+            categoryDao.deleteUnlockedByProviderAndType(
                 provider.id,
                 if (storedCategoryType == ContentType.VOD) ContentType.MOVIE.name else ContentType.VOD.name
             )
-            movieCategoryCount = categories.size
-            sectionExecutor.queueIndexSection(provider.id, ContentType.MOVIE, categories.size, now)
+            movieCategoryCount = categoryCount
+            sectionExecutor.queueIndexSection(provider.id, ContentType.MOVIE, categoryCount, now)
             metadata = metadata.copy(
                 lastMovieSync = now,
                 lastMovieAttempt = now,
@@ -267,7 +305,7 @@ internal class StalkerCatalogSyncExecutor(
         }
 
         if (effectiveCatalogLayout == CatalogLayout.UNIFIED_VOD) {
-            categoryDao.deleteByProviderAndType(provider.id, ContentType.SERIES.name)
+            categoryDao.deleteUnlockedByProviderAndType(provider.id, ContentType.SERIES.name)
             seriesCategoryHydrationDao.deleteByProvider(provider.id)
         } else if (policy.seriesEnabled && (force || catalogLayoutChanged || ContentCachePolicy.shouldRefresh(metadata.lastSeriesSuccess, ContentCachePolicy.CATALOG_TTL_MILLIS, now))) {
             progress(provider.id, onProgress, syncMessage(SyncMessageCode.PROGRESS_PREPARING_SECTION, syncSection("Series")))
@@ -285,7 +323,7 @@ internal class StalkerCatalogSyncExecutor(
                 is Result.Loading -> throw IllegalStateException("Unexpected loading state")
             }
             emitCatalogProgress(provider.id, Section.SERIES, categories.size, metadata.liveCount)
-            syncCatalogStore.replaceCategories(
+            val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
                 providerId = provider.id,
                 type = ContentType.SERIES.name,
                 categories = categories.mapIndexed { index, category ->
@@ -301,8 +339,8 @@ internal class StalkerCatalogSyncExecutor(
                 }
             )
             catalogActivated = true
-            seriesCategoryCount = categories.size
-            sectionExecutor.queueIndexSection(provider.id, ContentType.SERIES, categories.size, now)
+            seriesCategoryCount = categoryCount
+            sectionExecutor.queueIndexSection(provider.id, ContentType.SERIES, categoryCount, now)
             metadata = metadata.copy(
                 lastSeriesSync = now,
                 seriesCount = seriesDao.getCount(provider.id).first()
@@ -310,6 +348,12 @@ internal class StalkerCatalogSyncExecutor(
             syncMetadataRepository.updateMetadata(metadata)
             queuedSeriesIndex = true
         }
+
+        // Nullable on purpose: mocked preferences in unit tests return null for this call.
+        val unlockedSeries: Flow<Set<Long>>? = preferencesRepository.getUnlockedSeriesCategoryIds(provider.id)
+        moveCategoryLocksToLayout(
+            categoryDao, movieDao, seriesDao, provider.id, effectiveCatalogLayout, unlockedSeries?.first().orEmpty()
+        )
 
         if (liveCount == 0 && movieCategoryCount == 0 && seriesCategoryCount == 0) {
             val diagnostic = warnings.firstOrNull { it.contains("no accessible catalog data", ignoreCase = true) }
@@ -358,7 +402,7 @@ internal class StalkerCatalogSyncExecutor(
         }
         readinessTracker.ready(provider.id, warnings.size)
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = activatedLiveMutations,
             continuationWork = continuationWork,
@@ -388,7 +432,8 @@ internal class StalkerCatalogSyncExecutor(
         val expected = categoryDao.getByProviderAndTypeSync(providerId, expectedType)
         if (expected.isNotEmpty()) return
         val legacy = categoryDao.getByProviderAndTypeSync(providerId, legacyType)
-        if (legacy.isEmpty()) return
+        // Locked rows alone are locks kept from the other layout, see moveCategoryLocksToLayout.
+        if (legacy.all { it.isUserProtected }) return
         val relabeled = categoryDao.retargetType(providerId, legacyType, expectedType)
         Log.i(
             STALKER_EXECUTOR_TAG,
@@ -431,7 +476,7 @@ internal class StalkerCatalogSyncExecutor(
         emitCatalogProgress(provider.id, Section.LIVE, null, liveCatalogResult.acceptedCount)
         warnings += liveCatalogResult.warnings
         return SyncOutcome(
-            partial = warnings.isNotEmpty(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
             warnings = warnings.distinct(),
             stagedMutations = liveCatalogResult.acceptedCount,
             activation = if (liveCatalogResult.catalogApplied) {
@@ -724,6 +769,7 @@ internal class StalkerCatalogSyncExecutor(
                     else -> "CAPABILITY_PROBE"
                 }
             )
+            var bulkRowsReceived = 0
             val streamResult = if (shouldTryBulk) {
                 var attemptNumber = 0
                 stalkerRequestCoordinator.execute(
@@ -744,6 +790,7 @@ internal class StalkerCatalogSyncExecutor(
                                 stagedSessionId = null
                                 acceptedCount = 0
                                 bulkRowsWithResolvedCategories = 0
+                                bulkRowsReceived = 0
                                 batch.clear()
                                 seenStreamIds.clear()
                                 fallbackCollector = FallbackCategoryCollector(provider.id, ContentType.LIVE)
@@ -762,6 +809,7 @@ internal class StalkerCatalogSyncExecutor(
                             onReadProgress = markBulkProgress,
                             onLocalWork = localWork
                         ) { channel ->
+                            bulkRowsReceived++
                             if (channel.categoryId != null && channel.categoryId in hiddenLiveCategoryIds && channel.categoryId !in requiredHiddenLiveCategoryIds) return@streamLiveStreams
                             if (channel.categoryId != null) bulkRowsWithResolvedCategories++
                             if (maxChannels == null || acceptedCount + batch.size < maxChannels) batch += channel
@@ -777,14 +825,20 @@ internal class StalkerCatalogSyncExecutor(
                 stalkerRequestCoordinator.recordFailure(provider.id, streamResult.exception)
             }
             awaitCategoryContext()
+            // Some portals answer get_all_channels with an empty list although their categories
+            // hold channels, so an empty answer is checked category by category.
+            var bulkReturnedNothing = false
             when (streamResult) {
                 is Result.Success -> {
                     flushBatch()
-                    if (maxChannels == null) api.recordBulkLiveCapability(true, acceptedCount == 0 || bulkRowsWithResolvedCategories > 0)
-                    return@coroutineScope finalizeStagedImport(
-                        completeCategoryIds = if (maxChannels != null) emptySet() else null,
-                        coverageComplete = maxChannels == null
-                    )
+                    bulkReturnedNothing = bulkRowsReceived == 0 && !preferredCategories.isNullOrEmpty()
+                    if (!bulkReturnedNothing) {
+                        if (maxChannels == null) api.recordBulkLiveCapability(true, acceptedCount == 0 || bulkRowsWithResolvedCategories > 0)
+                        return@coroutineScope finalizeStagedImport(
+                            completeCategoryIds = if (maxChannels != null) emptySet() else null,
+                            coverageComplete = maxChannels == null
+                        )
+                    }
                 }
                 is Result.Error -> {
                     if (isDefinitiveBulkLiveFailure(streamResult.exception)) api.recordBulkLiveCapability(false)
@@ -839,8 +893,11 @@ internal class StalkerCatalogSyncExecutor(
             fallbackResult.fallbackCategories.forEach { category ->
                 fallbackCollector.record(category.categoryId, category.name, category.isAdult)
             }
+            // Nothing from either route is not proof that the channels are gone: an empty scope
+            // here keeps the last verified catalog instead of pruning every category.
+            val nothingAnywhere = bulkReturnedNothing && acceptedCount == 0
             return@coroutineScope finalizeStagedImport(
-                completeCategoryIds = fallbackResult.completeCategoryIds,
+                completeCategoryIds = if (nothingAnywhere) emptySet() else fallbackResult.completeCategoryIds,
                 truncatedCategoryIds = fallbackResult.truncatedCategoryIds,
                 pruneCategories = categoriesErrorMessage == null,
                 coverageComplete = fallbackResult.coverageComplete,
@@ -864,8 +921,8 @@ internal class StalkerCatalogSyncExecutor(
         sessionId: Long,
         hiddenLiveCategoryIds: Set<Long>
     ) {
-        val hiddenChannels = channelDao.getByProviderSync(providerId)
-            .filter { it.categoryId != null && it.categoryId in hiddenLiveCategoryIds }
+        val hiddenChannels = hiddenLiveCategoryIds.chunked(900)
+            .flatMap { channelDao.getByCategoryIdsSync(providerId, it) }
         if (hiddenChannels.isNotEmpty()) syncCatalogStore.stageChannelBatch(providerId, sessionId, hiddenChannels)
     }
 

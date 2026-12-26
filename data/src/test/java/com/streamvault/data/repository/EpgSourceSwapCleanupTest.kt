@@ -9,6 +9,7 @@ import com.streamvault.data.local.RoomDatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.EpgChannelEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
+import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.EpgSourceEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
@@ -23,6 +24,9 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import java.io.ByteArrayInputStream
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -39,6 +43,12 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.SQLiteMode
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import com.streamvault.data.epg.storedPin
+import com.streamvault.data.epg.withDormantPin
+import com.streamvault.data.local.entity.ChannelEpgMappingEntity
+import com.streamvault.domain.model.EpgSourceType
 
 /** Real-database coverage of the chunked external-guide swap and the orphan/staging cleanup (DB-07, DB-09). */
 @RunWith(RobolectricTestRunner::class)
@@ -71,7 +81,8 @@ class EpgSourceSwapCleanupTest {
             okHttpClient = okHttpClient,
             resolutionEngine = mock<EpgResolutionEngine>(),
             preferencesRepository = preferences,
-            transactionRunner = RoomDatabaseTransactionRunner(db)
+            transactionRunner = RoomDatabaseTransactionRunner(db),
+            channelDao = db.channelDao()
         )
     }
 
@@ -115,10 +126,26 @@ class EpgSourceSwapCleanupTest {
 
         assertThat(result is Result.Success).isTrue()
         val channels = db.epgChannelDao().getBySource(id).map { it.xmltvChannelId }
-        // Everything staged is published, and the channels the cut-off feed never reached survive.
+        // Everything staged is published, and programmes the cut-off feed did not cover survive.
         assertThat(channels).containsAtLeastElementsIn((0 until 150).map { "old$it" } + (0 until 20).map { "new$it" })
-        assertThat(db.epgProgrammeDao().countBySource(id)).isEqualTo(170)
+        assertThat(db.epgProgrammeDao().countBySource(id)).isEqualTo(220)
         assertThat(db.epgProgrammeDao().countBySource(-id)).isEqualTo(0)
+    }
+
+    @Test
+    fun `truncated feed replaces only the time range it covers`() = runTest {
+        val source = insertSource(url = "content://epg/half.xml")
+        val id = source.id
+        seedGuide(id, listOf("a"), startTime = 5_500L, title = "OVERLAPPED")
+        db.epgProgrammeDao().insertAll(
+            listOf(EpgProgrammeEntity(epgSourceId = id, xmltvChannelId = "a", startTime = 8_000L, endTime = 9_000L, title = "LATER"))
+        )
+        stubFeed(source.url, listOf("a"), rootClosed = false)
+
+        repository.refreshSource(id)
+
+        val titles = db.epgProgrammeDao().getForChannel(id, "a", 0, Long.MAX_VALUE).map { it.title }
+        assertThat(titles).containsExactly("NEW", "LATER").inOrder()
     }
 
     @Test
@@ -135,6 +162,69 @@ class EpgSourceSwapCleanupTest {
         assertThat(db.epgProgrammeDao().countBySource(-source.id)).isEqualTo(0)
         assertThat(db.epgChannelDao().getBySource(source.id)).isEmpty()
         assertThat(db.epgChannelDao().getBySource(-source.id)).isEmpty()
+    }
+
+    @Test
+    fun `deleteSource drops the pins of that source and keeps the automatic match beside one`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val source = insertSource(url = "https://example.com/pinned.xml")
+        val pin = ChannelEpgMappingEntity(
+            providerChannelId = 1,
+            providerId = 1,
+            sourceType = EpgSourceType.EXTERNAL.name,
+            epgSourceId = source.id,
+            xmltvChannelId = "a",
+            isManualOverride = true
+        )
+        val automatic = pin.copy(providerChannelId = 2, epgSourceId = source.id + 1, isManualOverride = false)
+        db.channelEpgMappingDao().upsert(pin)
+        db.channelEpgMappingDao().upsert(automatic.withDormantPin(pin))
+        db.channelEpgMappingDao().deleteAutomaticByProvider(1)
+
+        repository.deleteSource(source.id)
+
+        val rows = db.channelEpgMappingDao().getForProvider(1)
+        assertThat(rows.map { it.providerChannelId }).containsExactly(2L)
+        assertThat(rows.single().storedPin()).isNull()
+    }
+
+    @Test
+    fun `picking a guide channel with nothing stored fetches its programmes despite the rate limit`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val source = insertSource(url = "content://epg/pick.xml")
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 1, epgSourceId = source.id))
+        db.epgSourceDao().updateRefreshSuccess(source.id, System.currentTimeMillis())
+        db.epgChannelDao().insertAll(listOf(EpgChannelEntity(epgSourceId = source.id, xmltvChannelId = "a", displayName = "a")))
+        stubFeed(source.url, listOf("a"))
+        val job = Job()
+        repository.pinFetchScope = CoroutineScope(job)
+        val told = async(UnconfinedTestDispatcher(testScheduler)) { repository.observePinnedProgrammeFetches().first() }
+
+        repository.applyManualOverride(1, channelId = 7, epgSourceId = source.id, xmltvChannelId = "a")
+        job.children.forEach { it.join() }
+
+        assertThat(db.epgProgrammeDao().countBySource(source.id)).isEqualTo(1)
+        told.await()
+    }
+
+    @Test
+    fun `a provider assigned to a cut-down source is not held back by the rate limit`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "A", type = ProviderType.M3U))
+        db.providerDao().insert(ProviderEntity(id = 2, name = "B", type = ProviderType.M3U))
+        db.channelDao().insert(ChannelEntity(name = "a", streamId = 1, providerId = 1, epgChannelId = "a"))
+        db.channelDao().insert(ChannelEntity(name = "b", streamId = 2, providerId = 2, epgChannelId = "b"))
+        val source = insertSource(url = "content://epg/cut.xml")
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 1, epgSourceId = source.id))
+        repository.importUnwantedBudget = 0
+        stubFeed(source.url, listOf("a", "b"))
+        repository.refreshSource(source.id)
+        assertThat(db.epgProgrammeDao().getChannelIdsForSource(source.id)).containsExactly("a")
+
+        db.providerEpgSourceDao().insert(ProviderEpgSourceEntity(providerId = 2, epgSourceId = source.id))
+        stubFeed(source.url, listOf("a", "b"))
+        repository.refreshSource(source.id)
+
+        assertThat(db.epgProgrammeDao().getChannelIdsForSource(source.id)).containsExactly("a", "b")
     }
 
     @Test
@@ -161,6 +251,31 @@ class EpgSourceSwapCleanupTest {
         assertThat(db.epgProgrammeDao().countBySource(-userSource.id)).isEqualTo(0)
         assertThat(db.epgProgrammeDao().countBySource(assigned.id)).isEqualTo(2)
         assertThat(db.epgProgrammeDao().countBySource(userSource.id)).isEqualTo(2)
+    }
+
+    @Test
+    fun `cleanup keeps an unassigned playlist source a hand-picked match points at`() = runTest {
+        db.providerDao().insert(ProviderEntity(id = 1, name = "P", type = ProviderType.M3U))
+        val picked = insertSource("http://picked/epg.xml", EpgSourceOrigin.PLAYLIST, createdAt = 1L)
+        val setAside = insertSource("http://set-aside/epg.xml", EpgSourceOrigin.PLAYLIST, createdAt = 1L)
+        val first = db.channelDao().insert(ChannelEntity(name = "One", streamId = 1, providerId = 1))
+        val second = db.channelDao().insert(ChannelEntity(name = "Two", streamId = 2, providerId = 1))
+        db.channelEpgMappingDao().insertAll(
+            listOf(
+                ChannelEpgMappingEntity(
+                    providerChannelId = first, providerId = 1, sourceType = "EXTERNAL",
+                    epgSourceId = picked.id, xmltvChannelId = "c1", isManualOverride = true
+                ),
+                ChannelEpgMappingEntity(
+                    providerChannelId = second, providerId = 1, sourceType = "NONE",
+                    source = "pin:${setAside.id}:c1"
+                )
+            )
+        )
+
+        repository.cleanupOrphanedSources()
+
+        assertThat(db.epgSourceDao().getAllIdsIncludingStaging()).containsExactly(picked.id, setAside.id)
     }
 
     @Test
@@ -203,9 +318,10 @@ class EpgSourceSwapCleanupTest {
             doAnswer { invocation ->
                 val onChannel = invocation.getArgument<suspend (XmltvChannel) -> Unit>(2)
                 val onProgramme = invocation.getArgument<suspend (XmltvProgramme) -> Unit>(3)
+                val keep = invocation.getArgument<((String) -> Boolean)?>(5)
                 runBlocking {
                     channelIds.forEach { onChannel(XmltvChannel(id = it, displayName = it)) }
-                    channelIds.forEach {
+                    channelIds.filter { keep?.invoke(it) != false }.forEach {
                         onProgramme(XmltvProgramme(channelId = it, title = "NEW", startTime = 5_000L, endTime = 6_000L))
                     }
                 }

@@ -1,0 +1,65 @@
+name: Shrunk APK Smoke
+
+# Starts the APK that is about to be published: the same artifact the publish job downloads.
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        required: true
+        type: string
+      apk-file:
+        description: File name of the APK inside the artifact
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apk-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: dist
+
+      - name: Enable and verify KVM acceleration
+        run: |
+          if ! test -e /dev/kvm; then
+            echo '::error::This runner does not expose /dev/kvm; the Android emulator cannot run reliably.'
+            exit 1
+          fi
+          sudo chmod 0666 /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+
+      # The published APK has ARM libraries only. The API 30 Google APIs x86_64 image translates them,
+      # so the file itself can be tested without building an x86_64 variant.
+      - name: Install and start the APK
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APK_PATH: dist/${{ inputs.apk-file }}
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: tv_1080p
+          emulator-boot-timeout: 900
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          script: sh tools/smoke-apk.sh emulator-5554 "$APK_PATH"
+
+      - name: Upload smoke diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-smoke-diagnostics
+          path: build/apk-smoke/
+          if-no-files-found: warn
+          retention-days: 14

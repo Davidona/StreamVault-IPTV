@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ internal fun EnhancedMultiViewControlHud(
     firstControlFocusRequester: FocusRequester,
     onShowReplacementPicker: () -> Unit,
     onRemoveFocusedSlot: () -> Unit,
+    onRetryFocusedSlot: () -> Unit,
     onClearPinnedAudio: () -> Unit,
     onPinAudioToFocusedSlot: () -> Unit,
     onLoadPreset: (Int) -> Unit,
@@ -74,8 +76,9 @@ internal fun EnhancedMultiViewControlHud(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = stringResource(
-                    R.string.multiview_policy_summary,
+                text = pluralStringResource(
+                    R.plurals.multiview_policy_summary,
+                    uiState.telemetry.activeSlotLimit,
                     stringResource(uiState.performancePolicy.tier.labelRes()),
                     uiState.telemetry.activeSlotLimit
                 ),
@@ -138,6 +141,17 @@ internal fun EnhancedMultiViewControlHud(
                 primary = true
             ) {
                 Text(stringResource(R.string.multiview_replace_slot))
+            }
+            if (focused?.hasError == true) {
+                SplitControlButton(
+                    onClick = {
+                        // This button leaves with the error, so hand the remote's focus on first.
+                        firstControlFocusRequester.requestFocus()
+                        onRetryFocusedSlot()
+                    }
+                ) {
+                    Text(stringResource(R.string.player_retry))
+                }
             }
             SplitControlButton(
                 onClick = onRemoveFocusedSlot,

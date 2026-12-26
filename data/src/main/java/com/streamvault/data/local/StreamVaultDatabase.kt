@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.net.URI
 import java.security.MessageDigest
 
-internal const val STREAM_VAULT_DATABASE_VERSION = 106
+internal const val STREAM_VAULT_DATABASE_VERSION = 108
 
 @Database(
     entities = [
@@ -108,6 +108,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun tmdbIdentityDao(): TmdbIdentityDao
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun searchDao(): SearchDao
+    abstract fun guideSearchDao(): GuideSearchDao
     abstract fun syncMetadataDao(): SyncMetadataDao
     abstract fun movieCategoryHydrationDao(): MovieCategoryHydrationDao
     abstract fun seriesCategoryHydrationDao(): SeriesCategoryHydrationDao

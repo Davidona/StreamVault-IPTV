@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -68,6 +68,8 @@ fun LiveGuideGrid(
     loadedChannelCount: Int = channels.size,
     isLoadingMoreChannels: Boolean = false,
     focusReady: Boolean = true,
+    /** False under touch: the grid only scrolls to the initial channel, nothing is focused. */
+    takesInitialFocus: Boolean = true,
     onChannelClick: (Channel) -> Unit,
     onChannelLongClick: ((Channel, Program?) -> Unit)? = null,
     onProgramClick: (Channel, Program) -> Unit,
@@ -129,8 +131,10 @@ fun LiveGuideGrid(
             // Short viewport: the -2 lead-in left the target row uncomposed, so bring it in directly.
             verticalListState.scrollToItem(initialFocusIndex)
         }
-        delay(140)
-        initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        if (takesInitialFocus) {
+            delay(140)
+            initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        }
         initialFocusApplied = true
     }
 
@@ -188,7 +192,7 @@ fun LiveGuideGrid(
                             if (hasMoreChannels && !isLoadingMoreChannels) onRequestMoreChannels()
                         }
                     }
-                    val programs = channel.guideLookupKey()?.let { lookupKey ->
+                    val programs = channel.guideRowKey()?.let { lookupKey ->
                         programsByChannel[lookupKey].orEmpty()
                     }.orEmpty()
                     val isFirstRow = index == 0

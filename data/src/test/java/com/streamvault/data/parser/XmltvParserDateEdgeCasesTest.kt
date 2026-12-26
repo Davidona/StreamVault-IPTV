@@ -37,7 +37,7 @@ class XmltvParserDateEdgeCasesTest {
     @Test
     fun `out of range time fields drop the programme`() {
         listOf(
-            "20240101240000 +0000",
+            "20240101240100 +0000",
             "20240101126000 +0000",
             "20240101120060 +0000",
             "20240100120000 +0000",
@@ -52,6 +52,12 @@ class XmltvParserDateEdgeCasesTest {
     fun `last second of the day and midnight are valid`() {
         assertThat(starts("20240101235959 +0000")).containsExactly(epoch("2024-01-01T23:59:59Z"))
         assertThat(starts("20240101000000 +0000")).containsExactly(epoch("2024-01-01T00:00:00Z"))
+    }
+
+    @Test
+    fun `hour 24 is the midnight that ends the day`() {
+        assertThat(starts("20240101240000 +0000")).containsExactly(epoch("2024-01-02T00:00:00Z"))
+        assertThat(starts("202412312400 +0000")).containsExactly(epoch("2025-01-01T00:00:00Z"))
     }
 
     @Test

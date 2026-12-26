@@ -223,14 +223,14 @@ internal class OddsPapiProvider(
     override suspend fun liveScores(
         request: ProviderScoreRequest,
     ): SportsProviderResult<ProviderBatch<ProviderScore>> {
-        if (request.eventIds.size > MAX_SCORE_FIXTURES || request.eventIds.any { !it.matches(FIXTURE_ID) }) {
-            return if (request.eventIds.size > MAX_SCORE_FIXTURES) responseTooLarge() else invalidConfiguration()
-        }
+        // The caller lists the most important games first; the rest of a long list is left out.
+        val ids = request.eventIds.take(MAX_SCORE_FIXTURES)
+        if (ids.any { !it.matches(FIXTURE_ID) }) return invalidConfiguration()
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val fingerprint = fingerprint(credentials.secret)
         val output = mutableListOf<ProviderScore>()
         var rejected = 0
-        for (id in request.eventIds.sorted()) {
+        for (id in ids.sorted()) {
             when (val fixture = fixtureById(id, credentials, fingerprint)) {
                 is SportsProviderResult.Failure -> return fixture
                 is SportsProviderResult.Success -> when (val scores = scores(id, credentials, fingerprint)) {
@@ -248,14 +248,14 @@ internal class OddsPapiProvider(
     override suspend fun gameStatuses(
         request: ProviderScoreRequest,
     ): SportsProviderResult<ProviderBatch<ProviderEventStatus>> {
-        if (request.eventIds.size > MAX_SCORE_FIXTURES || request.eventIds.any { !it.matches(FIXTURE_ID) }) {
-            return if (request.eventIds.size > MAX_SCORE_FIXTURES) responseTooLarge() else invalidConfiguration()
-        }
+        // The caller lists the most important games first; the rest of a long list is left out.
+        val ids = request.eventIds.take(MAX_SCORE_FIXTURES)
+        if (ids.any { !it.matches(FIXTURE_ID) }) return invalidConfiguration()
         val credentials = storedCredentials() ?: return invalidConfiguration()
         val fingerprint = fingerprint(credentials.secret)
         val output = mutableListOf<ProviderEventStatus>()
         var rejected = 0
-        for (id in request.eventIds.sorted()) {
+        for (id in ids.sorted()) {
             when (val fixture = fixtureById(id, credentials, fingerprint)) {
                 is SportsProviderResult.Failure -> return fixture
                 is SportsProviderResult.Success -> {

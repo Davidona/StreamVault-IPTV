@@ -15,8 +15,10 @@ class PlayerDownloadPlaybackGate @Inject constructor(
 ) {
     private var holding = false
 
-    fun onPlayerState(isPlaying: Boolean, state: PlaybackState) {
-        val next = playbackHoldsDownloads(isPlaying = isPlaying, state = state, currentlyHolding = holding)
+    /** [isLocalFile]: a file on the device uses no provider connection, so it holds nothing. */
+    fun onPlayerState(isPlaying: Boolean, state: PlaybackState, isLocalFile: Boolean = false) {
+        val next = !isLocalFile &&
+            playbackHoldsDownloads(isPlaying = isPlaying, state = state, currentlyHolding = holding)
         if (next == holding) return
         holding = next
         if (next) downloadManager.onPlaybackStarted() else downloadManager.onPlaybackStopped()

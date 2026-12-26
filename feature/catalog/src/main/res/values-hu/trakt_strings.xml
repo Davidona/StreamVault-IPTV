@@ -18,7 +18,10 @@
     <string name="trakt_custom_lists_failed">Nem sikerült betölteni vagy frissíteni ezt a Trakt listát. Próbáld újra.</string>
     <string name="trakt_custom_lists_incognito">A Trakt listák nem érhetők el, ha az inkognitó mód be van kapcsolva.</string>
     <string name="trakt_custom_lists_too_large">Ez a lista túl nagy ahhoz, hogy teljesen betöltse a StreamVault-ban.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d tételek</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d elem</item>
+        <item quantity="other">%1$s · %2$d elem</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">A %1$s szerepel ebben a listában.</string>
     <string name="trakt_custom_list_does_not_contain_item">A %1$s nem szerepel ebben a listában.</string>
     <string name="trakt_custom_list_add_item">Hozzáadás a listához</string>
@@ -32,8 +35,8 @@
     <string name="trakt_custom_lists_back">Vissza a listákhoz</string>
     <string name="trakt_custom_lists_choose_item">Válassza ki, mit szeretne hozzáadni vagy eltávolítani</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Sorozat</string>
-    <string name="trakt_custom_lists_seasons_count">Évszakok (%1$d)</string>
+    <string name="trakt_custom_lists_series">Sorozatok</string>
+    <string name="trakt_custom_lists_seasons_count">Évadok (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Epizódok (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Cím módosítása</string>
 </resources>

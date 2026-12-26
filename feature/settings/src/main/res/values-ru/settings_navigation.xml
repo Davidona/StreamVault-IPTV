@@ -12,7 +12,7 @@
     <string name="settings_privacy_description">Контролируйте историю просмотров и доступ к контенту.</string>
     <string name="settings_recording_description">Управление записями, хранилищем и настройками записи по умолчанию.</string>
     <string name="settings_backup_description">Сохраните копию своей настройки и восстановите ее на всех устройствах.</string>
-    <string name="settings_guide_description">Управляйте информацией о программе и направляйте источники.</string>
+    <string name="settings_guide_description">Управление информацией о передачах и источниками телепрограммы.</string>
     <string name="settings_about_description">Обновления приложений, диагностика и информация о проекте.</string>
     <string name="settings_page_providers_description">Добавляйте, редактируйте, синхронизируйте и систематизируйте источники контента.</string>
     <string name="settings_page_source_compatibility">Совместимость источников</string>
@@ -22,7 +22,7 @@
     <string name="settings_page_audio">Аудио</string>
     <string name="settings_page_audio_description">Предпочитаемый язык, вывод звука и синхронизация губ.</string>
     <string name="settings_page_subtitles">Субтитры и перевод</string>
-    <string name="settings_page_subtitles_description">Размер текста, цвета, фон и живой перевод.</string>
+    <string name="settings_page_subtitles_description">Размер текста, цвета, фон и перевод в реальном времени.</string>
     <string name="settings_page_network">Качество и сеть</string>
     <string name="settings_page_network_description">Качество соединения, буферизация и тест скорости интернета.</string>
     <string name="settings_page_controls">Управление игроком</string>
@@ -31,13 +31,13 @@
     <string name="settings_page_timers_description">Таймеры сна, тайм-аут простоя и поддержание бодрствования экрана.</string>
     <string name="settings_page_compatibility">Расширенная совместимость</string>
     <string name="settings_page_compatibility_description">Параметры декодера и дисплея для устранения неполадок воспроизведения.</string>
-    <string name="settings_page_live_layout">Список каналов и руководство</string>
-    <string name="settings_page_live_layout_description">Макет списка, видимые категории и представление руководства по умолчанию.</string>
+    <string name="settings_page_live_layout">Список каналов и телепрограмма</string>
+    <string name="settings_page_live_layout_description">Макет списка, видимые категории и вид телепрограммы по умолчанию.</string>
     <string name="settings_page_live_channels">Организация канала</string>
     <string name="settings_page_live_channels_description">Нумерация, группировка, предпочтительные варианты и порядок сортировки.</string>
     <string name="settings_page_live_filters">Быстрые фильтры</string>
     <string name="settings_page_live_filters_description">Выберите, какие ярлыки будут отображаться над вашими каналами.</string>
-    <string name="settings_page_timeshift">Живое воспроизведение и сдвиг времени</string>
+    <string name="settings_page_timeshift">Прямой эфир и таймшифт</string>
     <string name="settings_page_timeshift_description">Приостанавливайте прямую трансляцию, выбирайте формат трансляции и управляйте переключением каналов.</string>
     <string name="settings_page_clock">Часы</string>
     <string name="settings_page_clock_description">Покажите часы во время просмотра и выберите их положение и стиль.</string>

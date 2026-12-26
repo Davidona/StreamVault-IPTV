@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">プラグイン</string>
   <string name="extensions_tab_stremio_addons">Stremioアドオン</string>
   <string name="stremio_add">Stremioアドオンを追加</string>
-  <string name="stremio_installed_count">Stremioアドオン · %1$d個インストール済み</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremioアドオン · %1$d個インストール済み</item>
+  </plurals>
     <string name="stremio_item_find_streams">再生ソースを検索</string>
     <string name="pin_dialog_title">PIN を入力</string>
     <string name="pin_dialog_cancel">キャンセル</string>
@@ -25,6 +27,7 @@
     <string name="stremio_item_download">ダウンロード</string>
     <string name="stremio_item_download_unavailable">ダウンロードできません</string>
     <string name="stremio_download_queued">ダウンロードに追加しました。</string>
+    <string name="stremio_download_already_listed">これはすでにダウンロードに入っています。</string>
     <string name="stremio_download_failed">このダウンロードを追加できませんでした。</string>
     <string name="stremio_title">Stremioアドオン</string>
     <string name="stremio_install_title">Stremioアドオンを追加</string>
@@ -78,9 +81,12 @@
     <string name="stremio_item_no_episode_ids">メタデータが正確なビデオIDを提供するまで、エピソードのストリームは利用できません。</string>
     <string name="stremio_item_streams_for">%1$s のストリーム</string>
     <string name="stremio_item_season_number">シーズン %1$d</string>
+    <string name="stremio_item_season_other">その他</string>
     <string name="stremio_item_change_episode">エピソードを変更</string>
     <string name="stremio_item_sources_loading">再生ソースを確認しています…</string>
-    <string name="stremio_item_sources_remaining">再生ソースを確認中 · 残り%1$dプロバイダー</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">再生ソースを確認中 · 残り%1$dプロバイダー</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">この項目IDのストリームに対応する有効なアドオンがありません。</string>
     <string name="stremio_item_no_streams">ストリームが見つかりませんでした。</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +97,6 @@
     <string name="stremio_stream_kind_external">外部リンク</string>
     <string name="stremio_stream_kind_unknown">不明</string>
     <string name="stremio_item_episode_id_fallback">エピソード %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">未対応の「%1$s」フィルターが必要です。</string>
     <string name="stremio_catalog_type_unsupported">%1$sカタログはまだ対応していません。</string>
     <string name="stremio_catalog_repeated_page">アドオンが同じページを繰り返したため、読み込みを停止しました。</string>
     <string name="stremio_catalog_page_limit">カタログのページ上限に達しました。</string>
@@ -162,4 +167,5 @@
     <string name="stremio_parental_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
     <string name="stremio_more_actions">その他の操作</string>
     <string name="stremio_open_link">ブラウザで開く</string>
+    <string name="stremio_sync_addons_failed">同期しましたが、アカウントの次のアドオンを追加できませんでした: %1$s</string>
 </resources>

@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Letzte Aktivität</string>
 
   <!-- Anzahlen unter den Kacheln und in gespeicherten Bereichen -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d gespeichertes Element</item>
-    <item quantity="other">%d gespeicherte Elemente</item>
-  </plurals>
 
   <!-- Meldungen zu Filmen, Serien und Gruppenverwaltung -->
   <string name="series_detail_error_load_failed">Seriendetails konnten nicht geladen werden</string>

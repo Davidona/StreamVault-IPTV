@@ -19,12 +19,6 @@
   <string name="library_chip_sort_recent_activity">Последняя активность</string>
 
   <!-- Счётчики под плитками и в сохранённых разделах -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d сохранённый элемент</item>
-    <item quantity="few">%d сохранённых элемента</item>
-    <item quantity="many">%d сохранённых элементов</item>
-    <item quantity="other">%d сохранённого элемента</item>
-  </plurals>
 
   <!-- Сообщения о фильмах, сериалах и управлении группами -->
   <string name="series_detail_error_load_failed">Не удалось загрузить сведения о сериале</string>

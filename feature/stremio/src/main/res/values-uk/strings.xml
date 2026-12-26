@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">Плагіни</string>
   <string name="extensions_tab_stremio_addons">Доповнення Stremio</string>
   <string name="stremio_add">Додати доповнення Stremio</string>
-  <string name="stremio_installed_count">Доповнення Stremio · встановлено: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="few">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="many">Доповнення Stremio · встановлено: %1$d</item>
+      <item quantity="other">Доповнення Stremio · встановлено: %1$d</item>
+  </plurals>
     <string name="stremio_item_find_streams">Знайти джерела відтворення</string>
     <string name="pin_dialog_title">Введіть PIN</string>
     <string name="pin_dialog_cancel">Скасувати</string>
@@ -25,6 +30,7 @@
     <string name="stremio_item_download">Завантажити</string>
     <string name="stremio_item_download_unavailable">Завантаження недоступне</string>
     <string name="stremio_download_queued">Додано до завантажень.</string>
+    <string name="stremio_download_already_listed">Це вже є у ваших завантаженнях.</string>
     <string name="stremio_download_failed">Не вдалося додати це завантаження.</string>
 
     <string name="stremio_title">Доповнення Stremio</string>
@@ -79,9 +85,15 @@
     <string name="stremio_item_no_episode_ids">Джерела епізодів недоступні, доки метадані не нададуть точний ідентифікатор відео.</string>
     <string name="stremio_item_streams_for">Джерела для %1$s</string>
     <string name="stremio_item_season_number">Сезон %1$d</string>
+    <string name="stremio_item_season_other">Інше</string>
     <string name="stremio_item_change_episode">Змінити епізод</string>
     <string name="stremio_item_sources_loading">Перевірка джерел…</string>
-    <string name="stremio_item_sources_remaining">Перевірка джерел · залишилося провайдерів: %1$d</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="few">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="many">Перевірка джерел · залишилося провайдерів: %1$d</item>
+        <item quantity="other">Перевірка джерел · залишилося провайдерів: %1$d</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Жодне увімкнене доповнення не підтримує джерела для цього ідентифікатора елемента.</string>
     <string name="stremio_item_no_streams">Джерел не знайдено.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -92,7 +104,6 @@
     <string name="stremio_stream_kind_external">Зовнішнє посилання</string>
     <string name="stremio_stream_kind_unknown">Невідомо</string>
     <string name="stremio_item_episode_id_fallback">Епізод %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Потрібен непідтримуваний фільтр «%1$s».</string>
     <string name="stremio_catalog_type_unsupported">Каталоги %1$s поки що не підтримуються.</string>
     <string name="stremio_catalog_repeated_page">Доповнення повторило сторінку; завантаження зупинено.</string>
     <string name="stremio_catalog_page_limit">Досягнуто ліміту сторінок каталогу.</string>
@@ -163,4 +174,5 @@
     <string name="stremio_parental_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
     <string name="stremio_more_actions">Інші дії</string>
     <string name="stremio_open_link">Відкрити в браузері</string>
+    <string name="stremio_sync_addons_failed">Синхронізовано, але ці додатки з облікового запису не вдалося додати: %1$s</string>
 </resources>

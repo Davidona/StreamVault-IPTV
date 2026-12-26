@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -307,10 +308,7 @@ public fun LazyListScope.settingsDriveBackupSection(
                         } else {
                             stringResource(
                                 R.string.settings_drive_progress_last_sync,
-                                java.text.DateFormat.getDateTimeInstance(
-                                    java.text.DateFormat.SHORT,
-                                    java.text.DateFormat.SHORT
-                                ).format(java.util.Date(lastMs))
+                                currentFullDateTimeFormat().format(java.util.Date(lastMs))
                             )
                         }
                     }
@@ -343,11 +341,9 @@ public fun LazyListScope.settingsDriveBackupSection(
 
 @androidx.compose.runtime.Composable
 public fun formatSnapshotDetails(snapshot: com.streamvault.domain.manager.DriveBackupSnapshot): String {
+    val dateTimeFormat = currentFullDateTimeFormat()
     val date = snapshot.modifiedAtMs?.let {
-        java.text.DateFormat.getDateTimeInstance(
-            java.text.DateFormat.SHORT,
-            java.text.DateFormat.SHORT,
-        ).format(java.util.Date(it))
+        dateTimeFormat.format(java.util.Date(it))
     } ?: stringResource(R.string.settings_drive_unknown_backup_date)
     val size = if (snapshot.sizeBytes > 0L) {
         "${snapshot.sizeBytes / 1024L} KB"
@@ -412,10 +408,7 @@ private fun formatLastSync(pushMs: Long?, pullMs: Long?): String {
     if (pushMs == null && pullMs == null) {
         return stringResource(R.string.settings_drive_never_synced)
     }
-    val df = java.text.DateFormat.getDateTimeInstance(
-        java.text.DateFormat.SHORT,
-        java.text.DateFormat.SHORT
-    )
+    val df = currentFullDateTimeFormat()
     val parts = mutableListOf<String>()
     pushMs?.let { parts += stringResource(R.string.settings_drive_last_push, df.format(java.util.Date(it))) }
     pullMs?.let { parts += stringResource(R.string.settings_drive_last_pull, df.format(java.util.Date(it))) }
@@ -530,7 +523,11 @@ public fun LazyListScope.settingsAboutSection(
             )
             SettingsRow(
                 label = stringResource(R.string.settings_update_last_checked),
-                value = formatUpdateCheckTimeLabel(uiState.appUpdate.lastCheckedAt, context)
+                value = formatUpdateCheckTimeLabel(
+                    uiState.appUpdate.lastCheckedAt,
+                    context,
+                    currentFullDateTimeFormat()
+                )
             )
             ClickableSettingsRow(
                 label = stringResource(R.string.settings_update_check_now),

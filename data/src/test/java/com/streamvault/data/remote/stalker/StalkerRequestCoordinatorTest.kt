@@ -50,6 +50,37 @@ class StalkerRequestCoordinatorTest {
     }
 
     @Test
+    fun aQueuedSharedRequestMovesUpToItsMostUrgentCaller() = runTest {
+        val coordinator = StalkerRequestCoordinator(null, false) { testScheduler.currentTime }
+        val order = mutableListOf<String>()
+        val releaseHolders = CompletableDeferred<Unit>()
+        val releaseQueued = CompletableDeferred<Unit>()
+        fun request(name: String, priority: StalkerRequestPriority, gate: CompletableDeferred<Unit>) = async {
+            coordinator.execute(92L, priority, StalkerRequestDescriptor("MOVIE", "PAGE", categoryKey = name)) {
+                order += name
+                gate.await()
+            }
+        }
+        val holders = listOf("a", "b").map { request(it, StalkerRequestPriority.OPEN_CATEGORY, releaseHolders) }
+        runCurrent()
+        val guide = request("guide", StalkerRequestPriority.EPG, releaseQueued)
+        val shared = request("shared", StalkerRequestPriority.BACKGROUND_INDEX, releaseQueued)
+        runCurrent()
+        val opened = request("shared", StalkerRequestPriority.OPEN_CATEGORY, releaseQueued)
+        runCurrent()
+
+        releaseHolders.complete(Unit)
+        testScheduler.advanceTimeBy(1_000L)
+        runCurrent()
+
+        assertThat(order).containsExactly("a", "b", "shared", "guide").inOrder()
+        releaseQueued.complete(Unit)
+        advanceUntilIdle()
+        (holders + guide + shared + opened).awaitAll()
+        assertThat(coordinator.snapshot(92L).active).isEqualTo(0)
+    }
+
+    @Test
     fun playbackPacingYieldsTheOnlyMetadataSlotAndCancellationCleansBothAdmissions() = runTest {
         val coordinator = StalkerRequestCoordinator(null, true) { testScheduler.currentTime }
         coordinator.recordFailure(79L, java.net.SocketTimeoutException())
@@ -339,6 +370,63 @@ class StalkerRequestCoordinatorTest {
         advanceUntilIdle()
         assertThat(first.await()).isEqualTo("done")
         assertThat(second.await()).isEqualTo("done")
+    }
+
+    @Test
+    fun aWaiterTakesOverWhenTheCallerRunningTheSharedRequestIsCancelled() = runTest {
+        val coordinator = StalkerRequestCoordinator()
+        val descriptor = StalkerRequestDescriptor("MOVIE", "CATEGORY", categoryKey = "7")
+        val release = CompletableDeferred<Unit>()
+        val runs = AtomicInteger()
+        fun load() = async {
+            coordinator.execute(92L, StalkerRequestPriority.OPEN_CATEGORY, descriptor) {
+                runs.incrementAndGet()
+                release.await()
+                "items"
+            }
+        }
+        val preview = load()
+        runCurrent()
+        val open = load()
+        val other = load()
+        runCurrent()
+
+        preview.cancel()
+        runCurrent()
+        release.complete(Unit)
+
+        assertThat(open.await()).isEqualTo("items")
+        assertThat(other.await()).isEqualTo("items")
+        assertThat(preview.isCancelled).isTrue()
+        assertThat(runs.get()).isEqualTo(2)
+    }
+
+    @Test
+    fun cancellationWithoutTakeoverDoesNotRunTheSharedRequestAgain() = runTest {
+        val coordinator = StalkerRequestCoordinator()
+        val descriptor = StalkerRequestDescriptor("MOVIE", "CATEGORY", categoryKey = "8")
+        val release = CompletableDeferred<Unit>()
+        val runs = AtomicInteger()
+        fun load() = async {
+            coordinator.execute(93L, StalkerRequestPriority.OPEN_CATEGORY, descriptor) {
+                runs.incrementAndGet()
+                release.await()
+                "items"
+            }
+        }
+        val owner = load()
+        runCurrent()
+        val waiter = load()
+        runCurrent()
+
+        waiter.cancel()
+        runCurrent()
+        assertThat(waiter.isCancelled).isTrue()
+        owner.cancel()
+        advanceUntilIdle()
+
+        assertThat(runs.get()).isEqualTo(1)
+        assertThat(coordinator.snapshot(93L).active).isEqualTo(0)
     }
 
     @Test

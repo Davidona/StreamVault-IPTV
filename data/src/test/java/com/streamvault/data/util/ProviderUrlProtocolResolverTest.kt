@@ -35,9 +35,46 @@ class ProviderUrlProtocolResolverTest {
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(299)).isTrue()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(301)).isTrue()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(302)).isTrue()
-        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(401)).isFalse()
+        assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(400)).isFalse()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(404)).isFalse()
         assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(500)).isFalse()
+    }
+
+    @Test
+    fun `httpsProbeAccepts counts a server that refuses the probe itself`() {
+        listOf(401, 403, 405, 429).forEach {
+            assertThat(ProviderUrlProtocolResolver.httpsProbeAccepts(it)).isTrue()
+        }
+    }
+
+    @Test
+    fun `preferring http stays on http when it answers`() {
+        val probed = mutableListOf<String>()
+
+        val result = ProviderUrlProtocolResolver.choosePreferringHttp("http://panel.example") {
+            probed += it
+            ProviderUrlProtocolResolver.ProbeReply(404)
+        }
+
+        assertThat(result).isEqualTo("http://panel.example")
+        assertThat(probed).containsExactly("http://panel.example")
+    }
+
+    @Test
+    fun `preferring http takes https when http cannot connect or meets a TLS port`() {
+        listOf(null, ProviderUrlProtocolResolver.ProbeReply(400)).forEach { plain ->
+            val result = ProviderUrlProtocolResolver.choosePreferringHttp("http://panel.example:8443/c") {
+                if (it.startsWith("https://")) ProviderUrlProtocolResolver.ProbeReply(405) else plain
+            }
+
+            assertThat(result).isEqualTo("https://panel.example:8443/c")
+        }
+    }
+
+    @Test
+    fun `preferring http keeps http when neither scheme answers`() {
+        assertThat(ProviderUrlProtocolResolver.choosePreferringHttp("http://panel.example") { null })
+            .isEqualTo("http://panel.example")
     }
 
     @Test

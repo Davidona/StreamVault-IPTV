@@ -17,6 +17,17 @@ interface LiveChannelOrderRepository {
     suspend fun migrateMemberIdentity(oldIdentity: String, newIdentity: String) = Unit
     /** Carry the orders of combined "provider › category" lists over to a renamed provider. Idempotent. */
     suspend fun migrateCombinedProviderName(oldName: String, newName: String) = Unit
+    /**
+     * Gives same-named combined categories their own orders. [memberKeysByName] maps each name key to the
+     * member keys of the categories that carry the name now. When several do, each one without an order of
+     * its own starts with a copy of the order saved under the name. When one is left, its own order goes
+     * back under the name. Idempotent.
+     */
+    suspend fun settleCategoryScopes(sourceKey: String, memberKeysByName: Map<String, Collection<String>>) = Unit
+    /** Removes every order of a deleted combined source. */
+    suspend fun removeSource(sourceKey: String) = Unit
+    /** Removes a deleted provider's orders, and those of its categories in combined sources. */
+    suspend fun removeProvider(providerIdentity: String) = Unit
     fun observe(scope: LiveChannelOrderScope): Flow<LiveChannelOrder>
     /** Distinguishes an absent legacy scope from an explicit Use default override. */
     suspend fun hasSavedOrder(scope: LiveChannelOrderScope): Boolean = false

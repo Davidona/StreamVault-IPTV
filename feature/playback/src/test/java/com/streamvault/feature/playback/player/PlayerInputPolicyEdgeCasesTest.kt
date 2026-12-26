@@ -118,18 +118,18 @@ class PlayerInputPolicyEdgeCasesTest {
     }
 
     @Test
-    fun `media stop and back both leave through the back path`() {
-        assertThat(action(state(), PlayerInputKey.MediaStop)).isEqualTo(PlayerInputAction.DelegateBack)
-        assertThat(action(state(), PlayerInputKey.Back)).isEqualTo(PlayerInputAction.DelegateBack)
+    fun `the back key is left to the back handler and media stop ends playback`() {
+        assertThat(action(state(), PlayerInputKey.Back)).isEqualTo(PlayerInputAction.Pass)
+        assertThat(action(state(), PlayerInputKey.MediaStop)).isEqualTo(PlayerInputAction.StopPlayback)
         assertThat(action(state(contentType = "MOVIE"), PlayerInputKey.MediaStop))
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.StopPlayback)
     }
 
     @Test
-    fun `next episode countdown consumes vertical and skip keys and only back cancels it`() {
+    fun `next episode countdown consumes vertical and skip keys and leaves back alone`() {
         val countdown = state(contentType = "SERIES_EPISODE", nextEpisodeCountdownVisible = true)
 
-        assertThat(action(countdown, PlayerInputKey.Back)).isEqualTo(PlayerInputAction.CancelAutoPlay)
+        assertThat(action(countdown, PlayerInputKey.Back)).isEqualTo(PlayerInputAction.Pass)
         assertThat(action(countdown, PlayerInputKey.MediaNext)).isEqualTo(PlayerInputAction.Consume)
         assertThat(action(countdown, PlayerInputKey.DpadUp)).isEqualTo(PlayerInputAction.Consume)
     }
@@ -161,11 +161,10 @@ class PlayerInputPolicyEdgeCasesTest {
     }
 
     @Test
-    fun `an open track selection closes on back and consumes media keys`() {
+    fun `an open track selection leaves back alone and consumes media keys`() {
         val modal = state(showTrackSelection = true)
 
-        assertThat(action(modal, PlayerInputKey.Back))
-            .isEqualTo(PlayerInputAction.CloseStopIdleTimersAndTrackSelection)
+        assertThat(action(modal, PlayerInputKey.Back)).isEqualTo(PlayerInputAction.Pass)
         assertThat(action(modal, PlayerInputKey.MediaPlayPause)).isEqualTo(PlayerInputAction.Consume)
         assertThat(action(modal, PlayerInputKey.DpadDown)).isEqualTo(PlayerInputAction.Pass)
     }

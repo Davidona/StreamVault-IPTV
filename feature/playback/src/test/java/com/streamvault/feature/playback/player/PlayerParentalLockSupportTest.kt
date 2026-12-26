@@ -1,16 +1,46 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.ParentalControlSessionState
+import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.player.PlaybackState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PlayerParentalLockSupportTest {
     private val news = Category(id = 1L, name = "News")
     private val adult = Category(id = 2L, name = "Adults", isAdult = true)
     private val protectedSports = Category(id = 3L, name = "Sports", isUserProtected = true)
     private val categories = listOf(news, adult, protectedSports)
+
+    @Test
+    fun `a relock drops the player's unlocks so the next channel asks again`() = runTest {
+        val store: ParentalControlSessionStore = mock()
+        whenever(store.readSessionState()).thenReturn(ParentalControlSessionState())
+        val parental = ParentalControlManager(store)
+        val channelIds = mutableSetOf(10L)
+        val categoryIds = mutableSetOf(adult.id)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            dropUnlocksOnRelock(parental.clearGeneration, channelIds, categoryIds)
+        }
+        assertThat(channelIds).containsExactly(10L)
+
+        parental.clearUnlockedCategories()
+
+        assertThat(channelIds).isEmpty()
+        assertThat(categoryIds).isEmpty()
+        val channel = Channel(id = 10L, name = "Late night", categoryId = adult.id)
+        assertThat(isLocked(channel)).isTrue()
+    }
 
     @Test
     fun `channel in a protected category is locked at levels 1 and 2 only`() {

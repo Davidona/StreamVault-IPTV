@@ -75,7 +75,7 @@ internal class M3uCatalogSyncExecutor(
             movieCount = if (movies) stats.movieCount else metadata.movieCount
         ))
         val warnings = stats.warnings.toMutableList()
-        if (provider.epgUrl.isBlank()) assignPlaylistEpgSources(provider, stats, warnings)
+        assignPlaylistEpgSources(provider, stats, warnings)
         return SyncOutcome(partial = warnings.any { !SyncMessages.isNotice(it) }, warnings = warnings.distinct(),
             activation = SyncActivation.ACTIVATED_CATALOG)
     }
@@ -110,9 +110,7 @@ internal class M3uCatalogSyncExecutor(
             }
             stagedMutations = stats.liveCount + stats.movieCount
             warnings += stats.warnings
-            if (provider.epgUrl.isBlank()) {
-                assignPlaylistEpgSources(provider, stats, warnings)
-            }
+            assignPlaylistEpgSources(provider, stats, warnings)
             metadata = metadata.copy(
                 lastLiveSync = now,
                 lastLiveSuccess = now,
@@ -195,9 +193,11 @@ internal class M3uCatalogSyncExecutor(
         val metadata = (syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id))
             .copy(lastLiveSync = now, lastLiveSuccess = now, liveCount = stats.liveCount)
         syncMetadataRepository.updateMetadata(metadata)
+        val warnings = stats.warnings.toMutableList()
+        assignPlaylistEpgSources(provider, stats, warnings)
         return SyncOutcome(
-            partial = stats.warnings.any { !SyncMessages.isNotice(it) },
-            warnings = stats.warnings.distinct(),
+            partial = warnings.any { !SyncMessages.isNotice(it) },
+            warnings = warnings.distinct(),
             stagedMutations = stats.liveCount,
             activation = SyncActivation.ACTIVATED_CATALOG
         )
@@ -246,6 +246,9 @@ internal class M3uCatalogSyncExecutor(
         stats: M3uImportStats,
         warnings: MutableList<String>
     ) {
+        // With an entered EPG URL the header guides already assigned stay as a fallback (see
+        // EpgResolutionEngine); removing them would also lose hand-picked matches and channels.
+        if (provider.epgUrl.isNotBlank()) return
         val existingSourcesByUrl = epgSourceRepository.getAllSources().first().associateBy { it.url }
         val currentAssignments = epgSourceRepository.getAssignmentsForProvider(provider.id).first()
         val assignedSourceIds = currentAssignments.mapTo(mutableSetOf()) { it.epgSourceId }

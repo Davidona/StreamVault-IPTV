@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">แสดงคำบรรยายช้าลง %1$d ms</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">รีเซ็ตการหน่วง</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">โหลด %1$s แล้ว เครื่องเล่นกำลังโหลดคำบรรยาย</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">เลือกไฟล์คำบรรยาย .srt ที่ถูกต้อง</string>
+    <string name="player_subtitle_unsupported_format">เลือกไฟล์คำบรรยาย: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">ไฟล์คำบรรยายต้องมีขนาดไม่เกิน 20 MB</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">ไม่สามารถโหลดไฟล์คำบรรยายนี้ได้</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">ค้นหาคำบรรยาย</string>
@@ -26,18 +26,17 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">กำลังโหลดภาษา…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">ภาษา: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">เปลี่ยนภาษา</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">ไม่สามารถโหลดรายการภาษาได้</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">ดาวน์โหลด %1$s ครั้ง</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">ฉบับเผยแพร่ทั่วไป</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">กำลังดาวน์โหลดคำบรรยาย…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">เพิ่ม %1$s แล้ว เครื่องเล่นกำลังโหลดคำบรรยาย</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">ปิด</string>
     <plurals name="settings_timer_minutes">
             <item quantity="other">%1$d นาที</item>
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">การแคสต์ถูกตัดการเชื่อมต่อแล้ว</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">เล่นย้อนหลังได้ (%1$d วัน)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">เล่นย้อนหลังได้ (%1$d วัน)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">เล่นย้อนหลังได้</string>
     <string name="epg_no_info">ไม่มีข้อมูล EPG</string>
     <string name="epg_now_playing">กำลังเล่น</string>
@@ -51,37 +50,22 @@
     <string name="nav_live_tv">ทีวีสด</string>
     <string name="notification_permission_recording_alert_required">เปิดการแจ้งเตือนสำหรับ StreamVault เพื่อรับการแจ้งเตือนเมื่อการบันทึกล้มเหลว</string>
     <string name="notification_permission_reminder_required">เปิดการแจ้งเตือนสำหรับ StreamVault เพื่อรับการแจ้งเตือนรายการที่ตั้งไว้</string>
-    <string name="player_action_cast">แคสต์</string>
-    <string name="player_action_diagnostics">การวินิจฉัย</string>
-    <string name="player_action_format">รูปแบบ</string>
-    <string name="player_action_group">กลุ่ม</string>
     <string name="player_action_guide">ผังรายการ</string>
     <string name="player_action_add_to_playlist">เพิ่มลงในเพลย์ลิสต์</string>
-    <string name="player_action_mute">ปิดเสียง</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">การเล่น</string>
-    <string name="player_action_quality">คุณภาพ</string>
-    <string name="player_action_split">แยก</string>
-    <string name="player_action_variants">รูปแบบอื่น</string>
-    <string name="player_action_view">มุมมอง</string>
     <string name="player_archive">ย้อนหลัง</string>
     <string name="player_aspect_ratio_label">อัตราส่วน %1$s</string>
     <string name="player_audio">เสียง</string>
     <string name="player_chapters">บท</string>
-    <string name="player_chapter_count">%1$d บท</string>
     <string name="player_chapter_label">บท %1$d</string>
     <string name="player_chapter_selected">บท %1$d เลือกอยู่</string>
     <string name="player_chapter_title">บท %1$d · %2$s</string>
-    <string name="player_close_chapters">ปิดบท</string>
     <string name="player_previous_chapter">บทก่อนหน้า</string>
     <string name="player_next_chapter">บทถัดไป</string>
     <string name="player_rewind_10_seconds">ย้อนกลับ 10 วินาที</string>
     <string name="player_forward_10_seconds">ไปข้างหน้า 10 วินาที</string>
     <string name="player_vod_timeline">ไทม์ไลน์ VOD</string>
-    <string name="player_close_controls">ปิดตัวควบคุม</string>
     <string name="player_back_to_menu">กลับไปที่เมนู</string>
     <string name="player_playback_settings">การตั้งค่าการเล่น</string>
-    <string name="player_close_playback_settings">ปิดการตั้งค่าการเล่น</string>
     <string name="player_vod_controls">ตัวควบคุมการเล่น VOD</string>
     <string name="player_aspect_ratio">อัตราส่วนภาพ</string>
     <string name="player_auto_play_cancel">ยกเลิก</string>
@@ -106,7 +90,6 @@
     <string name="player_cast">แคสต์</string>
     <string name="player_catchup_badge">ย้อนหลัง</string>
     <string name="player_catchup_options">ย้อนหลัง</string>
-    <string name="player_channel_list_hint">เลือกช่องเพื่อเปิดทันที ปุ่มย้อนกลับจะปิดรายการ</string>
     <string name="player_channel_list_title">ช่อง (%1$d)</string>
     <string name="player_channel_not_found">ไม่พบช่อง</string>
     <string name="player_channel_selected">ตอนนี้</string>
@@ -154,7 +137,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">โหมดตัวถอดรหัสวิดีโอ</string>
     <string name="player_diagnostics_video_stalls">การหยุดชะงักของวิดีโอ</string>
     <string name="player_epg_overlay_hint">เรียกดูรายละเอียดผังรายการได้ที่นี่ เลือกปุ่มย้อนหลังเพื่อเปิดประวัติคลังย้อนหลัง</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">ตอน</string>
     <string name="player_previous_episode">ตอนก่อนหน้า</string>
     <string name="player_next_episode">ตอนถัดไป</string>
@@ -174,21 +156,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">ช่องล่าสุด</string>
     <string name="player_no_last_channel">ยังไม่มีช่องก่อนหน้า</string>
-    <string name="player_last_group_hint">กลับไปยังกลุ่มช่องสดล่าสุดที่คุณกำลังเรียกดู</string>
     <string name="player_last_group_label">ล่าสุด: %1$s</string>
     <string name="player_live_buffer_depth">บัฟเฟอร์ %1$s</string>
-    <string name="player_live_buffer_end">ตำแหน่งสด</string>
-    <string name="player_live_buffer_start">จุดเริ่มบัฟเฟอร์</string>
-    <string name="player_live_channel">ช่อง %1$d</string>
     <string name="player_live_dvr_controls">เครื่องเล่น</string>
-    <string name="player_live_now">กำลังเล่น</string>
     <string name="player_live_offset">ช้ากว่าสด %1$s</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">DVR ในเครื่อง</string>
-    <string name="player_live_scrubber_cd">ไทม์ไลน์ย้อนหลังสด ใช้ปุ่มซ้ายและขวาเพื่อเลื่อนตำแหน่ง</string>
     <string name="player_live_timeshift_buffering">การย้อนหลังสดในเครื่องยังคงบัฟเฟอร์อยู่</string>
     <string name="player_minutes_remaining">เหลือ %1$d นาที</string>
-    <string name="player_more_controls">ตัวควบคุมเพิ่มเติม</string>
     <string name="player_multiview_short">มุมมองหลายจอ</string>
     <string name="player_mute">ปิดเสียง</string>
     <string name="player_more">เพิ่มเติม</string>
@@ -201,7 +176,6 @@
     <string name="player_picture_in_picture">ภาพในภาพ</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">เล่น</string>
-    <string name="player_playback_label">การเล่น</string>
     <string name="player_playback_speed_title">ความเร็วการเล่น</string>
     <string name="player_playback_speed_value">ความเร็ว %1$s</string>
     <string name="player_quality_short">คุณภาพ</string>
@@ -247,18 +221,17 @@
     <string name="player_timer_warning_idle">อนุญาตสแตนด์บายใน %1$s</string>
     <string name="player_timer_warning_stop">การเล่นจะหยุดใน %1$s</string>
     <string name="player_track_audio">เลือกแทร็กเสียง</string>
+    <string name="player_sound_fallback_try">ไม่มีเสียง? ลองวิธีอื่น (%1$s)</string>
+    <string name="player_sound_fallback_undo">กลับไปใช้เสียงปกติ (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">การแปลแบบเรียลไทม์</string>
     <string name="player_track_off">ปิด</string>
     <string name="player_track_subs">เลือกคำบรรยาย</string>
     <string name="player_try_alternate_stream">ลองเส้นทางอื่น</string>
     <string name="player_type_channel_number">พิมพ์หมายเลขช่อง</string>
-    <string name="player_type_movie">ภาพยนตร์</string>
-    <string name="player_type_series">ซีรีส์</string>
     <string name="player_unmute">เปิดเสียง</string>
     <string name="player_up_next">ถัดไป</string>
     <string name="player_variants_short">รูปแบบอื่น</string>
     <string name="player_video_quality">คุณภาพวิดีโอ</string>
-    <string name="series_seasons">ซีซัน</string>
     <string name="settings_recording_status_recording">กำลังบันทึก</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -281,6 +254,7 @@
     <string name="player_diagnostics_quality_height_summary">ความละเอียด: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">บิตเรต: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
+    <string name="player_recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="player_schedule_by_time">ตั้งเวลาตามเวลา</string>
     <string name="player_schedule_by_time_title">ตั้งเวลาบันทึก</string>
     <string name="player_schedule_by_time_start">เริ่ม</string>
@@ -374,12 +348,6 @@
     <string name="player_subtitle_source_stream">สตรีม</string>
     <string name="player_live_translation_unavailable">ไม่สามารถใช้การแปลแบบเรียลไทม์: %1$s</string>
     <string name="player_live_translation_service_error">ข้อผิดพลาดของบริการ</string>
-    <string name="player_seasons_count">ซีซัน: %1$d</string>
-    <string name="player_episodes_count">ตอน: %1$d</string>
-    <string name="player_now_on_episode">ตอนนี้: %1$s</string>
-    <string name="player_season_picker_hint">เลือกซีซัน แล้วเลื่อนไปทางขวาเพื่อดูตอน</string>
-    <string name="player_season_episodes_ready">ตอนที่พร้อมเล่น: %1$d</string>
-    <string name="player_episode_number">ตอนที่ %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">พร้อมใช้งาน</string>
     <string name="player_diagnostics_ffmpeg_available_version">พร้อมใช้งาน (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">ไม่พร้อมใช้งาน</string>
@@ -390,12 +358,16 @@
     <string name="player_diagnostics_seconds_value">%1$s วิ</string>
     <string name="player_diag_archive_xtream">รองรับการย้อนดู Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">รองรับที่เก็บถาวรของพอร์ทัล (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d วัน</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d วัน</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">ไม่ทราบช่วงเวลา</string>
     <string name="player_diag_archive_m3u">พบเทมเพลตการย้อนดู M3U (พยายามอย่างเต็มที่)</string>
     <string name="player_diag_archive_incomplete">ผู้ให้บริการระบุว่ามีการย้อนดู แต่ข้อมูลเมตาของการเล่นซ้ำไม่ครบถ้วน</string>
     <string name="player_diag_archive_none">ไม่ได้ระบุว่ารองรับที่เก็บถาวร</string>
-    <string name="player_diag_hint_errors">ช่องนี้ล้มเหลว %1$d ครั้งในช่วงที่ผ่านมา</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">ช่องนี้ล้มเหลว %1$d ครั้งในช่วงที่ผ่านมา</item>
+    </plurals>
     <string name="player_diag_hint_alternates">เส้นทางสตรีมสำรองที่ใช้ได้: %1$d</string>
     <string name="player_diag_hint_replay_metadata">การเล่นซ้ำอาจล้มเหลว เพราะผู้ให้บริการไม่ได้ให้ข้อมูลเมตาของที่เก็บถาวรเพียงพอ</string>
     <string name="player_diag_hint_window_unknown">ไม่ทราบความลึกของช่วงเวลาการเล่นซ้ำ รายการที่ผู้ให้บริการระบุไว้เชื่อถือได้มากกว่าประวัติทั่วไป</string>
@@ -405,7 +377,7 @@
     <string name="player_season_label">ซีซัน %1$d</string>
     <string name="player_episode_label">ตอนที่ %1$d</string>
     <string name="player_vod_ends_at">จบเวลา %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">ตั้งเวลา %1$s แล้ว แต่ Android อาจเริ่มช้าไปสองสามนาที อนุญาตการปลุกและการช่วยเตือนเพื่อให้ตรงเวลา</string>
+    <string name="player_recording_scheduled_inexact_notice">ตั้งเวลา %1$s แล้ว แต่จะเริ่มก็ต่อเมื่อเปิดแอปอยู่ในเวลานั้น อนุญาตการปลุกและการช่วยเตือนเพื่อเปลี่ยนเรื่องนี้</string>
     <string name="player_allow_exact_alarms_action">อนุญาตเวลาที่แน่นอน</string>
     <string name="player_single_stream_invalid_headers">ส่วนหัวคำขอของสตรีมนี้ไม่ถูกต้อง</string>
     <string name="player_quality_value_height">%1$d p</string>

@@ -13,6 +13,10 @@ package com.streamvault.domain.model
  * [drmScheme] and [drmLicense] are optional DRM (see [StreamDrm] for the license forms). They are
  * stored as `#KODIPROP:inputstream.adaptive.license_type` / `license_key` lines, which the M3U
  * importer also reads.
+ *
+ * [identityName] is the name the stream was first saved under, or blank when that is still [name].
+ * It stays in the `tvg-name` attribute, which is part of the channel's identity, so a rename keeps
+ * the same channel.
  */
 data class ManagedPlaylistEntry(
     val name: String,
@@ -21,7 +25,8 @@ data class ManagedPlaylistEntry(
     val referer: String = "",
     val headers: Map<String, String> = emptyMap(),
     val drmScheme: DrmScheme? = null,
-    val drmLicense: String = ""
+    val drmLicense: String = "",
+    val identityName: String = ""
 ) {
     /** Never prints header values or the license: they can hold cookies and keys. */
     override fun toString(): String =
@@ -88,9 +93,12 @@ object ManagedPlaylists {
         return host.isNotBlank()
     }
 
-    /** A header value that can be stored and sent: no line breaks or other control characters. */
+    /**
+     * A header value that can be stored and sent: at most [MAX_HEADER_VALUE_LENGTH] characters and
+     * no line breaks or other control characters.
+     */
     fun isValidHeaderValue(value: String): Boolean =
-        value.none { it == '\n' || it == '\r' || (it.code < 0x20 && it != '\t') }
+        value.length <= MAX_HEADER_VALUE_LENGTH && value.none { it == '\n' || it == '\r' || (it.code < 0x20 && it != '\t') }
 
     /**
      * A request header name that can be stored and sent: an HTTP token, and not one the player
@@ -130,6 +138,8 @@ object ManagedPlaylists {
         headers.entries.joinToString("&") { (name, value) -> "$name=$value" }
 
     const val MAX_HEADERS = 30
+    /** Also the limit of the playlist importer and the player. */
+    const val MAX_HEADER_VALUE_LENGTH = 8_192
     private val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}")
     private val FORBIDDEN_HEADERS = setOf(
         "connection", "content-length", "host", "keep-alive", "proxy-authenticate",

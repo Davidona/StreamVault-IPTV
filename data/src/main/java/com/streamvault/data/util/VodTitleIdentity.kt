@@ -4,19 +4,17 @@ import android.util.Log
 import com.streamvault.domain.model.VodDuplicateConfidence
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantMetadata
+import com.streamvault.domain.util.vodCountryCodes
+import com.streamvault.domain.util.vodLanguageCodes
+import com.streamvault.domain.util.vodProviderTagNames
+import com.streamvault.domain.util.vodProviderTags
+import com.streamvault.domain.util.withoutFirstProviderPrefix
 import java.text.Normalizer
 import java.util.Locale
 
-private val providerPrefix = Regex("""^([A-Z0-9+-]{1,18})(?:\s+-\s+|\s*[|:]\s*)""")
-private val providerTags = setOf(
-    "4K", "8K", "UHD", "FHD", "HD", "SD", "NF", "AMZN", "APTV", "DSNP", "HBO",
-    "MAX", "TOP", "DO", "SUB", "SUBS", "DUB", "DUBBED", "MULTI", "CAM", "TS", "SCR"
-)
 private val lowQualityTags = setOf("CAM", "TS", "SCR")
 private val sourceTags = setOf("NF", "AMZN", "APTV", "DSNP", "HBO", "MAX", "TOP", "DO")
 private val subtitleTags = setOf("SUB", "SUBS")
-private val languages = Locale.getISOLanguages().mapTo(mutableSetOf()) { it.uppercase(Locale.ROOT) }
-private val countries = Locale.getISOCountries().toSet() + "UK"
 private val countrySuffix = Regex("""\s*\(([A-Z]{2})\)\s*$""")
 private val titleYearSuffix = Regex("""\s*\(((?:19|20)\d{2})\)\s*$""")
 private val releaseYear = Regex("""^((?:19|20)\d{2})(?:$|-\d{2}-\d{2}(?:$|[ T]))""")
@@ -26,20 +24,13 @@ private val titleSeparators = Regex("""[^\p{L}\p{N}\p{M}]+""")
 private val titleLetterOrNumber = Regex("""[\p{L}\p{N}]""")
 internal const val MAX_VOD_GROUP_MEMBERS = 12
 
-internal fun vodProviderTags(name: String): List<String> {
-    val prefix = providerPrefix.find(name.trimStart()) ?: return emptyList()
-    val tags = prefix.groupValues[1].split('-', '+')
-    return tags.takeIf { it.all { tag -> tag in providerTags || tag in languages } }.orEmpty()
-}
-
 private fun removeVodCountrySuffix(value: String): String {
     val suffix = countrySuffix.find(value) ?: return value
-    return if (suffix.groupValues[1] in countries) value.substring(0, suffix.range.first) else value
+    return if (suffix.groupValues[1] in vodCountryCodes) value.substring(0, suffix.range.first) else value
 }
 
 internal fun normalizeVodTitle(value: String, qualityTokens: Regex): String {
-    val trimmed = value.trim()
-    val title = if (vodProviderTags(trimmed).isEmpty()) trimmed else providerPrefix.replaceFirst(trimmed, "")
+    val title = withoutFirstProviderPrefix(value.trim())
     val withoutMetadata = removeVodCountrySuffix(qualityTokens.replace(title, " "))
     val withoutYear = titleYearSuffix.replace(withoutMetadata, "")
     val folded = if (withoutYear.all { it.code < 128 }) {
@@ -180,7 +171,7 @@ internal fun vodVariantMetadata(name: String, categoryName: String?): VodVariant
 }
 
 private fun isVodLanguageTag(tag: String): Boolean =
-    tag in languages && tag !in providerTags
+    tag in vodLanguageCodes && tag !in vodProviderTagNames
 
 /**
  * Orders versions best first: clean copies before CAM, TS and SCR, then the viewer's audio language,

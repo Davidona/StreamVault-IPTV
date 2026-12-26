@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="SuspiciousIndentation"
+        message="Suspicious indentation: This is conditionally executed; expected it to be indented"
+        errorLine1="    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/stremio/presentation/StremioCatalogBrowseContent.kt"
+            line="241"
+            column="5"/>
+        <location
+            file="src/main/java/com/streamvault/feature/stremio/presentation/StremioCatalogBrowseContent.kt"
+            line="212"
+            column="5"
+            message="Previous statement here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="Suspicious indentation: This is conditionally executed; expected it to be indented"
+        errorLine1="    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/stremio/presentation/StremioGuideContent.kt"
+            line="54"
+            column="5"/>
+        <location
+            file="src/main/java/com/streamvault/feature/stremio/presentation/StremioGuideContent.kt"
+            line="43"
+            column="5"
+            message="Previous statement here"/>
+    </issue>
+
+</issues>

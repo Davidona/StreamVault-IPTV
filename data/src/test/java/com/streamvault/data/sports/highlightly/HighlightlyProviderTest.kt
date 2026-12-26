@@ -163,6 +163,15 @@ class HighlightlyProviderTest {
     }
 
     @Test
+    fun `a baseball table opened in May asks for this year`() = runTest {
+        val baseball = provider(config("baseball:MLB"), Instant.parse("2027-05-10T10:00:00Z")) as StandingsProvider
+
+        baseball.standings(ProviderStandingsRequest("baseball:MLB", null))
+
+        assertThat(paths.single()).contains("year=2027")
+    }
+
+    @Test
     fun `team and league metadata use namespaced IDs and omit visual assets`() = runTest {
         val provider = provider(config("football:39"))
         val team = (provider as TeamMetadataProvider).teamMetadata(ProviderTeamMetadataRequest("football:10"))
@@ -181,6 +190,45 @@ class HighlightlyProviderTest {
         assertThat(metadata.country).isEqualTo("England")
         assertThat(metadata.season).isEqualTo("2026")
         assertThat(paths).containsAtLeast("${server.url("/football/teams/10")}", "${server.url("/football/leagues/39")}")
+    }
+
+    @Test
+    fun `a date with more games than the page limit keeps the games already read`() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val offset = requireNotNull(request.requestUrl?.queryParameter("offset")).toInt()
+                return matches(total = 301, offset = offset, id = offset + 1, state = "Not started")
+            }
+        }
+
+        val result = (provider(config("football:39")) as EventProvider).events(
+            ProviderEventRequest(
+                from = Instant.parse("2026-10-17T00:00:00Z"),
+                until = Instant.parse("2026-10-18T00:00:00Z"),
+            ),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.map(ProviderEvent::providerEventId))
+            .containsExactly("football:1", "football:101", "football:201")
+        assertThat(server.requestCount).isEqualTo(3)
+    }
+
+    @Test
+    fun `an abandoned game is cancelled rather than finished`() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                matches(total = 1, offset = 0, id = 1, state = "Abandoned")
+        }
+
+        val result = (provider(config("football:39")) as EventProvider).events(
+            ProviderEventRequest(
+                from = Instant.parse("2026-10-17T00:00:00Z"),
+                until = Instant.parse("2026-10-18T00:00:00Z"),
+            ),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.single().status?.state)
+            .isEqualTo(ProviderGameState.CANCELLED)
     }
 
     @Test
@@ -243,6 +291,14 @@ class HighlightlyProviderTest {
         }
     }
 
+    private fun matches(total: Int, offset: Int, id: Int, state: String): MockResponse = MockResponse()
+        .setHeader("Content-Type", "application/json")
+        .setBody(
+            """{"data":[{"id":$id,"date":"2026-10-17T16:30:00Z","homeTeam":{"id":1,"name":"Home"},""" +
+                """"awayTeam":{"id":2,"name":"Away"},"state":{"description":"$state"}}],""" +
+                """"pagination":{"totalCount":$total,"offset":$offset,"limit":100}}""",
+        )
+
     private fun fixture(name: String): MockResponse = MockResponse()
         .setHeader("Content-Type", "application/json")
         .setBody(requireNotNull(javaClass.classLoader?.getResource("sports/providers/$name")).readText())
@@ -254,7 +310,7 @@ class HighlightlyProviderTest {
         quotaTracker = quotaTracker,
     )
 
-    private fun provider(config: SportsProviderConfig): SportsProvider = HighlightlyProvider(
+    private fun provider(config: SportsProviderConfig, at: Instant = now): SportsProvider = HighlightlyProvider(
         config = config,
         descriptor = factory(config).descriptor,
         store = FakeStore(config, credentials()),
@@ -263,7 +319,7 @@ class HighlightlyProviderTest {
         quotaTracker = quotaTracker,
         endpointBaseUrl = server.url("/").toString().trimEnd('/'),
         allowInsecureHttp = true,
-        clock = Clock.fixed(now, ZoneOffset.UTC),
+        clock = Clock.fixed(at, ZoneOffset.UTC),
     )
 
     private fun config(vararg scopes: String) = SportsProviderConfig(

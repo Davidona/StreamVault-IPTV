@@ -20,4 +20,10 @@ class PlayerWebhookSupportTest {
             assertNull(webhookImdbId(it))
         }
     }
+
+    @Test
+    fun `a stream that ended early is reported as failed, not completed`() {
+        assertEquals(PlaybackEventPhase.FAILED, webhookPlaybackPhase(PlaybackState.ENDED, false, cutShort = true))
+        assertEquals(PlaybackEventPhase.PLAYING, webhookPlaybackPhase(PlaybackState.READY, true, cutShort = true))
+    }
 }

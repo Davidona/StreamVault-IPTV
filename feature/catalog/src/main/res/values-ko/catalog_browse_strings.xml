@@ -19,9 +19,6 @@
   <string name="library_chip_sort_recent_activity">최근 활동</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="other">저장된 항목 %d개</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">시리즈 상세 정보를 불러오지 못했습니다</string>

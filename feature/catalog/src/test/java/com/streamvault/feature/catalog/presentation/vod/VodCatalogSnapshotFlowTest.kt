@@ -67,4 +67,24 @@ class VodCatalogSnapshotFlowTest {
         assertThat(countSubscriptions).isEqualTo(1)
         job.cancel()
     }
+
+    @Test
+    fun `browse all count leaves out hidden categories and follows changes`() = runTest {
+        val hidden = MutableStateFlow(setOf(5L, 99L))
+        val seen = mutableListOf<Int>()
+        val snapshots = flowOf(7L).toVodCountsSnapshots(
+            categories = { flowOf(listOf(category)) },
+            categoryCounts = { flowOf(mapOf(5L to 4, 6L to 6)) },
+            libraryCount = { flowOf(10) },
+            hiddenCategoryIds = { hidden },
+            throttleMs = 300L
+        )
+        val job = launch { snapshots.collect { seen += it.libraryCount } }
+        runCurrent()
+        hidden.value = emptySet()
+        advanceTimeBy(301)
+        runCurrent()
+        assertThat(seen).containsExactly(6, 10).inOrder()
+        job.cancel()
+    }
 }

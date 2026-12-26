@@ -28,20 +28,17 @@
     <string name="multiview_replace_title">Reemplazar ranura enfocada</string>
     <string name="multiview_replace_empty">Utilice primero los canales favoritos o recientes de Live TV para que las opciones de reemplazo aparezcan aquí.</string>
     <string name="multiview_slot_label">Ranura %1$d</string>
-    <string name="multiview_policy_summary">%1$s nivel • %2$d ranura(s) activa(s)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Nivel %1$s • %2$d ranura activa</item>
+        <item quantity="many">Nivel %1$s • %2$d ranuras activas</item>
+        <item quantity="other">Nivel %1$s • %2$d ranuras activas</item>
+    </plurals>
     <string name="multiview_policy_auto">Automático</string>
     <string name="multiview_policy_conservative">conservador</string>
     <string name="multiview_policy_balanced">equilibrado</string>
     <string name="multiview_policy_maximum">Máximo</string>
     <string name="multiview_policy_blocked">Ranura de espera</string>
     <string name="multiview_telemetry_snapshot">%1$d activo • %2$d en espera • %3$d almacenamiento en búfer • %4$d errores</string>
-    <string name="multiview_telemetry_detail">%1$d caída total • +%2$d reciente • carga %3$d • %4$s térmica</string>
-    <string name="multiview_thermal_unknown">Desconocido</string>
-    <string name="multiview_thermal_normal">normales</string>
-    <string name="multiview_thermal_light">Luz</string>
-    <string name="multiview_thermal_moderate">moderado</string>
-    <string name="multiview_thermal_severe">severo</string>
-    <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">La memoria está muy cargada. Las ranuras extra permanecen en espera hasta que la reproducción se estabilice.</string>
     <string name="multiview_controls_title">Controles de pantalla dividida</string>
     <string name="multiview_standby_active">Modo en espera activo</string>
@@ -54,10 +51,15 @@
     <string name="multiview_no_channels">No se encontraron canales</string>
     <string name="multiview_replace_back">Atrás</string>
     <string name="multiview_held_provider_limit">En espera por el límite de conexiones del proveedor (máx. de transmisiones: %1$d).</string>
+    <string name="multiview_held_recording">En espera: una grabación está usando una conexión del proveedor (máx. de transmisiones: %1$d).</string>
     <string name="multiview_held_device_policy">En espera por la política «%1$s» de este nivel de dispositivo.</string>
     <string name="multiview_throttled_thermal">La carga térmica obligó a la pantalla dividida a dejar los espacios adicionales en espera.</string>
     <string name="multiview_throttled_load">La carga sostenida obligó a la pantalla dividida a reducir los decodificadores activos en este dispositivo.</string>
-    <string name="multiview_reco_thermal">El dispositivo sufre carga térmica. Mantén la pantalla dividida en modo «%1$s» y limita la reproducción activa a %2$d espacios.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">El dispositivo sufre carga térmica. Mantén la pantalla dividida en modo «%1$s» y limita la reproducción activa a %2$d espacio.</item>
+        <item quantity="many">El dispositivo sufre carga térmica. Mantén la pantalla dividida en modo «%1$s» y limita la reproducción activa a %2$d espacios.</item>
+        <item quantity="other">El dispositivo sufre carga térmica. Mantén la pantalla dividida en modo «%1$s» y limita la reproducción activa a %2$d espacios.</item>
+    </plurals>
     <string name="multiview_reco_load">La carga de decodificación sostenida es alta. Los espacios en espera protegen de los tirones a los dispositivos Android TV más modestos.</string>
     <string name="multiview_reco_stabilizing">La reproducción se está estabilizando. La pantalla dividida recuperará más espacios activos cuando se calmen los fotogramas perdidos y el búfer.</string>
     <string name="multiview_reco_healthy">La telemetría en tiempo de ejecución es correcta. Este dispositivo soporta la carga actual de la pantalla dividida.</string>

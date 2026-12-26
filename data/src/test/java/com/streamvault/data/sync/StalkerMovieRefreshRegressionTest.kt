@@ -30,7 +30,7 @@ class StalkerMovieRefreshRegressionTest {
         val executor = StalkerCatalogSectionExecutor(
             movieCategoryHydrationDao = hydrationDao,
             seriesCategoryHydrationDao = mock(),
-            syncCatalogStore = mock(),
+            syncCatalogStore = mock { onBlocking { replaceCategoriesUnlessEmptyReply(any(), any(), any()) } doReturn 1 },
             movieDao = movieDao,
             seriesDao = mock(),
             syncMetadataRepository = metadata,

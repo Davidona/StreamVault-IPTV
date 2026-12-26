@@ -32,12 +32,23 @@ enum class RecordingFailureCategory {
 object RecordingFailureReasonCodes {
     const val LIVE_CAPTURE_OUTPUT_TOO_SLOW = "streamvault:live_capture_output_too_slow"
 
+    /** The file reached the drive's size limit; the run keeps what was recorded. */
+    const val FILE_SIZE_LIMIT = "streamvault:file_size_limit"
+
+    /** The stream sends its sound apart from the picture, which a recording cannot join. */
+    const val SEPARATE_AUDIO = "streamvault:separate_audio"
+
     /**
      * English diagnostic persisted when Android's dataSync time allowance (6 h per 24 h on
      * Android 15+) stopped a recording. The run keeps its recorded part; UIs localize this value.
      */
     const val FOREGROUND_SERVICE_TIME_LIMIT =
         "Recording stopped because Android exhausted the foreground-service time allowance."
+
+    /** English diagnostics, localized by UIs like the one above. */
+    const val INTERRUPTED =
+        "Recording was interrupted after the app process stopped. Only the part before the interruption was saved."
+    const val STOPPED_BEFORE_DATA = "Recording was stopped before any data arrived."
 }
 
 enum class RecordingRecurrence {

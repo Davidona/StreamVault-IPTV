@@ -1,6 +1,5 @@
 package com.streamvault.player.timeshift
 
-import java.io.IOException
 import java.net.URI
 import java.util.Locale
 import org.xmlpull.v1.XmlPullParser
@@ -198,7 +197,7 @@ internal fun parseDashTimeshiftManifest(
     if (periods.isEmpty() && periodSets.isNotEmpty()) periods += periodSets.toList()
 
     val sets = periods.lastOrNull { period -> period.any { it.kind == DashKind.VIDEO && it.representations.isNotEmpty() } }
-        ?: throw IOException("No video representations found in MPD.")
+        ?: throw TimeshiftUnsupportedFormatException("No video representations found in MPD.")
     val videoSet = sets.first { it.kind == DashKind.VIDEO && it.representations.isNotEmpty() }
     val audioSet = sets.filter { it.kind == DashKind.AUDIO && it.representations.isNotEmpty() }
         .let { audioSets -> audioSets.firstOrNull { it.isMainRole } ?: audioSets.firstOrNull() }

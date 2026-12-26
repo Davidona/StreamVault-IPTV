@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
@@ -58,7 +59,6 @@ import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
-import org.mockito.kotlin.isNull
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -173,6 +173,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgHttpClientBuilder.build()).thenReturn(okHttpClient)
         runBlocking {
             whenever(epgProgrammeDao.getChannelIdsForSource(any())).thenReturn(emptyList())
+            whenever(epgProgrammeDao.hasProgrammesEndingAfter(any(), any())).thenReturn(false)
             whenever(epgChannelDao.getChannelIdsForSource(any())).thenReturn(emptyList())
             whenever(epgProgrammeDao.deleteBySourceChunk(any(), any())).thenReturn(0)
             whenever(epgChannelDao.deleteBySourceChunk(any(), any())).thenReturn(0)
@@ -242,10 +243,12 @@ class EpgSourceRepositoryImplTest {
     fun `deleteSource_waitsForInFlightRefreshLock`() = runTest {
         val release = kotlinx.coroutines.CompletableDeferred<Unit>()
         whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(emptyList())
-        whenever(epgSourceDao.getById(10L)).doSuspendableAnswer { release.await(); null }
+        val refreshing = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(epgSourceDao.getById(10L)).doSuspendableAnswer { refreshing.complete(Unit); release.await(); null }
 
         val refresh = launch { repository.refreshSource(10L) }
-        runCurrent()
+        // The refresh runs on an IO thread; wait until it is inside the lock.
+        refreshing.await()
         val delete = launch { repository.deleteSource(10L) }
         runCurrent()
 
@@ -325,7 +328,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgSourceDao.getAllSync()).thenReturn(
             listOf(EpgSourceEntity(id = 10L, name = "Primary", url = "https://example.com/epg.xml"))
         )
-        whenever(epgChannelDao.searchBySource(10L, "%bbc%", 150)).thenReturn(
+        whenever(epgChannelDao.searchBySource(10L, caseInsensitiveContainsGlob("bbc"), 150)).thenReturn(
             listOf(
                 EpgChannelEntity(id = 1L, epgSourceId = 10L, xmltvChannelId = "bbc.one", displayName = "BBC One")
             )
@@ -335,6 +338,30 @@ class EpgSourceRepositoryImplTest {
 
         assertThat(result.map { it.displayName }).containsExactly("BBC One")
         assertThat(result.single().epgSourceName).isEqualTo("Primary")
+    }
+
+    @Test
+    fun `getOverrideCandidates_sharesTheLimitBetweenSources`() = runTest {
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(7L)).thenReturn(
+            listOf(10L, 11L).map { ProviderEpgSourceEntity(id = it, providerId = 7L, epgSourceId = it, priority = 0) }
+        )
+        whenever(epgSourceDao.getAllSync()).thenReturn(
+            listOf(
+                EpgSourceEntity(id = 10L, name = "A", url = "https://example.com/a.xml"),
+                EpgSourceEntity(id = 11L, name = "B", url = "https://example.com/b.xml")
+            )
+        )
+        listOf(10L, 11L).forEach { sourceId ->
+            whenever(epgChannelDao.searchBySource(sourceId, "*", 4)).thenReturn(
+                (1L..4L).map {
+                    EpgChannelEntity(id = sourceId * 10 + it, epgSourceId = sourceId, xmltvChannelId = "$sourceId.$it", displayName = "Sport $it")
+                }
+            )
+        }
+
+        val result = repository.getOverrideCandidates(providerId = 7L, query = "", limit = 4)
+
+        assertThat(result.map { it.xmltvChannelId }).containsExactly("10.1", "10.2", "11.1", "11.2").inOrder()
     }
 
     @Test
@@ -728,36 +755,6 @@ class EpgSourceRepositoryImplTest {
     }
 
     @Test
-    fun `refreshSource requires offsets when source has no timezone override`() = runTest {
-        val source = EpgSourceEntity(
-            id = 10L,
-            name = "Primary",
-            url = "https://example.com/epg.xml"
-        )
-        val request = Request.Builder().url(source.url).build()
-        val response = Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .body("<tv></tv>".toResponseBody())
-            .build()
-        val call: Call = mock()
-
-        whenever(epgSourceDao.getById(10L)).thenReturn(source)
-        whenever(okHttpClient.newCall(any())).thenReturn(call)
-        enqueueResponse(call, response)
-        whenever(xmltvParser.maybeDecompressXmltv(eq(source.url), any())).thenAnswer { it.arguments[1] }
-        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L, 8L))
-        stubParserEmitsOneProgramme()
-
-        val result = repository.refreshSource(10L)
-
-        assertThat(result is Result.Success).isTrue()
-        verify(xmltvParser).parseStreamingWithChannels(any(), isNull(), any(), any(), any(), anyOrNull())
-    }
-
-    @Test
     fun `timezone policy validation accepts only valid explicit IANA zones`() {
         val valid = validateXmltvTimezonePolicy(
             XmltvTimezonePolicy.EXPLICIT_ZONE,
@@ -827,6 +824,81 @@ class EpgSourceRepositoryImplTest {
         verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())
         verify(epgSourceDao).updateRefreshError(eq(10L), eq(EpgSourceRepositoryImpl.EMPTY_SOURCE_ERROR), any())
         verify(resolutionEngine, never()).resolveForProvider(any(), any())
+    }
+
+    @Test
+    fun `refreshSource keeps existing guide and validators when feed only covers the past`() = runTest {
+        val source = EpgSourceEntity(
+            id = 10L,
+            name = "Primary",
+            url = "https://example.com/epg.xml",
+            etag = "etag-old",
+            lastModifiedHeader = "Mon, 01 Jan 2024 00:00:00 GMT"
+        )
+        val response = Response.Builder()
+            .request(Request.Builder().url(source.url).build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .header("ETag", "etag-empty")
+            .header("Last-Modified", "Tue, 02 Jan 2024 00:00:00 GMT")
+            .body("""<tv><programme channel="a" start="20200101100000 +0000" stop="20200101110000 +0000"><title>Old</title></programme></tv>""".toResponseBody("application/xml".toMediaType()))
+            .build()
+        val call: Call = mock()
+        val repositoryWithRealParser = EpgSourceRepositoryImpl(
+            context = context,
+            epgSourceDao = epgSourceDao,
+            providerEpgSourceDao = providerEpgSourceDao,
+            channelEpgMappingDao = channelEpgMappingDao,
+            epgChannelDao = epgChannelDao,
+            epgProgrammeDao = epgProgrammeDao,
+            xmltvParser = XmltvParser(),
+            okHttpClient = okHttpClient,
+            resolutionEngine = resolutionEngine,
+            preferencesRepository = preferencesRepository,
+            transactionRunner = transactionRunner
+        )
+
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(epgProgrammeDao.hasProgrammesEndingAfter(eq(10L), any())).thenReturn(true)
+        whenever(okHttpClient.newCall(any())).thenReturn(call)
+        enqueueResponse(call, response)
+        whenever(providerEpgSourceDao.getProviderIdsForSourceSync(10L)).thenReturn(listOf(7L))
+
+        val result = repositoryWithRealParser.refreshSource(10L)
+
+        assertThat(result is Result.Error).isTrue()
+        verify(epgProgrammeDao, never()).deleteBySource(10L)
+        verify(epgChannelDao, never()).deleteBySource(10L)
+        verify(epgProgrammeDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgChannelDao, never()).moveChannelsToSource(any(), any(), any())
+        verify(epgProgrammeDao, times(2)).deleteBySource(-10L)
+        verify(epgSourceDao, never()).updateRefreshSuccess(any(), any())
+        verify(epgSourceDao, never()).updateConditionalHeaders(any(), anyOrNull(), anyOrNull())
+        verify(epgSourceDao).updateRefreshError(eq(10L), eq(EpgSourceRepositoryImpl.PAST_SOURCE_ERROR), any())
+        verify(resolutionEngine, never()).resolveForProvider(any(), any())
+    }
+
+    @Test
+    fun `refreshSource reads times without an offset as UTC when no timezone was chosen`() = runTest {
+        val source = EpgSourceEntity(id = 10L, name = "Primary", url = "https://example.com/epg.xml")
+        val response = Response.Builder()
+            .request(Request.Builder().url(source.url).build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(200)
+            .message("OK")
+            .body("<tv/>".toResponseBody("application/xml".toMediaType()))
+            .build()
+        val call: Call = mock()
+        whenever(epgSourceDao.getById(10L)).thenReturn(source)
+        whenever(okHttpClient.newCall(any())).thenReturn(call)
+        enqueueResponse(call, response)
+        whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { it.arguments[1] }
+        stubParserEmitsOneProgramme()
+
+        repository.refreshSource(10L)
+
+        verify(xmltvParser).parseStreamingWithChannels(any(), eq("UTC"), any(), any(), any(), anyOrNull())
     }
 
     private suspend fun stubParserEmitsOneProgramme() {

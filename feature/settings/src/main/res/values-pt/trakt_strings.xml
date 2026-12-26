@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Categorias de descoberta Trakt</string>
-    <string name="settings_trakt_discovery_description">Escolha quais categorias de Tendências e Populares aparecem em Filmes e Séries.</string>
-    <string name="settings_trakt_discovery_trending_movies">Filmes populares em Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Filmes populares em Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Série de tendências em Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Séries populares em Trakt</string>
+    <string name="settings_trakt_discovery_title">Categorias de descoberta do Trakt</string>
+    <string name="settings_trakt_discovery_description">Escolha quais categorias de tendências e populares aparecem em Filmes e Séries.</string>
+    <string name="settings_trakt_discovery_trending_movies">Filmes em alta no Trakt</string>
+    <string name="settings_trakt_discovery_popular_movies">Filmes populares no Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Séries em alta no Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Séries populares no Trakt</string>
     <string name="settings_trakt_discovery_visible">Visível</string>
-    <string name="settings_trakt_discovery_hidden">Oculto</string>
+    <string name="settings_trakt_discovery_hidden">Oculta</string>
     <string name="trakt_sync_now">Sincronizar agora</string>
     <string name="trakt_sync_description">Sincronize seus filmes e episódios assistidos com Trakt. O progresso local mais recente e a conclusão manual são preservados.</string>
-    <string name="trakt_sync_complete">%1$d importado · %2$d carregado · %3$d inalterado · %4$d incomparável · %5$d ignorado</string>
+    <string name="trakt_sync_complete">Importados %1$d · Enviados %2$d · Sem alterações %3$d · Não encontrados na sua biblioteca %4$d · Ignorados %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episódios vistos que serão marcados ao abrir a série: %1$d</string>
+    <string name="trakt_sync_not_sent">Vistos aqui, mas não encontrados no Trakt: %1$d</string>
     <string name="trakt_sync_failed">A sincronização não pôde ser concluída. O histórico Trakt é verificado antes de outro upload.</string>
     <string name="trakt_sync_limit">Seu histórico excede o limite desta sincronização. Nenhum item foi importado.</string>
     <string name="trakt_sync_incognito">Desative o modo de navegação anônima para sincronizar o histórico de exibição.</string>
     <string name="trakt_sync_more_uploads">Pode haver mais história local para carregar. Selecione Sincronizar agora novamente para continuar.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Conecte sua conta Trakt e sincronize o histórico assistido.</string>
-    <string name="trakt_connect">Conecte Trakt</string>
     <string name="trakt_disconnect">Desconectar</string>
     <string name="trakt_connected">Conectado</string>
     <string name="trakt_disconnected">Desconectado</string>
@@ -57,11 +58,16 @@
     <string name="trakt_custom_lists_private_note">Novas listas são privadas em Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Atualize para carregar suas listas.</string>
     <string name="trakt_custom_lists_no_items">Esta lista não contém itens de filmes, programas, temporadas ou episódios compatíveis.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · Itens %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d item · %3$s</item>
+        <item quantity="many">%1$s · %2$d itens · %3$s</item>
+        <item quantity="other">%1$s · %2$d itens · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Carregando informações da lista…</string>
     <string name="trakt_custom_lists_empty">Você ainda não tem listas personalizadas. Crie um acima.</string>
     <string name="trakt_custom_lists_connect_first">Conecte Trakt em Configurações para usar suas listas.</string>
     <string name="trakt_custom_lists_failed">Não foi possível carregar ou atualizar esta lista Trakt. Tente novamente.</string>
+    <string name="trakt_limit_reached">A sua conta Trakt atingiu o limite. Remova algo no Trakt ou atualize a conta.</string>
     <string name="trakt_custom_lists_incognito">As listas Trakt ficam indisponíveis enquanto o modo de navegação anônima está ativado.</string>
     <string name="trakt_custom_lists_too_large">Esta lista é muito grande para ser carregada completamente em StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Remover</string>

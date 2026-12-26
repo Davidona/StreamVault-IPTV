@@ -18,6 +18,7 @@ import com.streamvault.data.local.entity.M3uCategoryClassificationRuleEntity
 import com.streamvault.data.local.entity.M3uClassificationOverrideEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.SeriesEntity
+import com.streamvault.data.manager.M3uEpisodeMetadataStore
 import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
@@ -43,7 +44,8 @@ class M3uClassificationRepositoryImpl @Inject constructor(
     private val playbackHistoryDao: PlaybackHistoryDao,
     private val categoryDao: CategoryDao,
     private val classificationDao: M3uClassificationDao,
-    private val transactionRunner: DatabaseTransactionRunner
+    private val transactionRunner: DatabaseTransactionRunner,
+    private val episodeMetadata: M3uEpisodeMetadataStore
 ) : M3uClassificationRepository {
 
     override suspend fun getCategoryItems(
@@ -258,6 +260,8 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             categoryId = liveDestination.id,
             categoryName = liveDestination.name,
             streamUrl = movie.streamUrl,
+            // Its playlist position is unknown until the next refresh: last, as a new row was before.
+            sortOrder = Int.MAX_VALUE,
             providerId = providerId,
             isAdult = movie.isAdult,
             playbackMetadataJson = movie.playbackMetadataJson
@@ -289,8 +293,11 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             categoryId = liveDestination.id,
             categoryName = liveDestination.name,
             streamUrl = episode.streamUrl,
+            // Its playlist position is unknown until the next refresh: last, as a new row was before.
+            sortOrder = Int.MAX_VALUE,
             providerId = providerId,
-            isAdult = episode.isAdult
+            isAdult = episode.isAdult,
+            playbackMetadataJson = episodeMetadata.get(providerId, episode.episodeId)
         )
         val newChannelId = channelDao.insert(channel)
         migrateHistory(
@@ -371,6 +378,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
             localSeriesId,
             channel.streamId
         ) ?: episodeDao.getByProviderAndEpisodeId(channel.providerId, channel.streamId)
+        episodeMetadata.put(channel.providerId, channel.streamId, channel.playbackMetadataJson)
         return episodeDao.insert(
             EpisodeEntity(
                 id = existing?.id ?: 0L,

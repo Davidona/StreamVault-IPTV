@@ -42,6 +42,36 @@ class TimeshiftSnapshotEndTest {
     }
 
     @Test
+    fun `a little new media returns to live instead of one short snapshot after another`() {
+        val paused = snapshot(durationMs = 60_000L, capturedEndMs = 60_000L)
+
+        assertThat(resolveTimeshiftSnapshotEnd(paused, capturedTotalMs = 70_000L))
+            .isEqualTo(TimeshiftSnapshotEndAction.ReturnToLive)
+    }
+
+    @Test
+    fun `fast forward past the end lands that far into the newer media`() {
+        val action = resolveTimeshiftSnapshotEnd(
+            snapshot(durationMs = 60_000L, capturedEndMs = 60_000L),
+            capturedTotalMs = 660_000L,
+            overshootMs = 20_000L
+        )
+
+        assertThat(action).isEqualTo(TimeshiftSnapshotEndAction.ContinueInFreshSnapshot(80_000L))
+    }
+
+    @Test
+    fun `fast forward past everything captured returns to live`() {
+        val action = resolveTimeshiftSnapshotEnd(
+            snapshot(durationMs = 60_000L, capturedEndMs = 60_000L),
+            capturedTotalMs = 70_000L,
+            overshootMs = 20_000L
+        )
+
+        assertThat(action).isEqualTo(TimeshiftSnapshotEndAction.ReturnToLive)
+    }
+
+    @Test
     fun `position mapping clamps to the snapshot bounds`() {
         val fresh = snapshot(durationMs = 60_000L, capturedEndMs = 90_000L)
 

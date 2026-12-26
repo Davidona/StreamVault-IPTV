@@ -1,5 +1,16 @@
 package com.streamvault.player.castbridge
 
+import com.streamvault.player.playback.MediaMemoryBudget
+
+/**
+ * VOD: whether production must restart to make [index], which the store does not hold. Production
+ * only moves forwards from [producingIndex], so an earlier segment (never made, or evicted) will not
+ * come by itself; one up to [waitAhead] further on will. Retries and neighbours of the segment a
+ * restart began at are at or after [producingIndex], so they wait instead of restarting again.
+ */
+internal fun needsVodProductionRestart(index: Int, producingIndex: Int, waitAhead: Int): Boolean =
+    index < producingIndex || index > producingIndex + waitAhead
+
 /**
  * Holds the bridge's init and media segments for the receiver. The pipeline writes on the
  * playback thread; the LAN server reads on its own threads, waiting briefly for a segment that is
@@ -11,15 +22,16 @@ internal class CastBridgeSegmentStore(
 ) {
     sealed interface Mode {
         data class Live(
-            val windowSegments: Int = 8,
-            val maxBytes: Long = 48L * 1024 * 1024,
+            // Long enough to pause on the TV for a while; [maxBytes] shortens it for heavy streams.
+            val windowSegments: Int = 90,
+            val maxBytes: Long = MediaMemoryBudget.castBridgeBytes(Runtime.getRuntime().maxMemory()),
             val waitMs: Long = 6_000L
         ) : Mode
 
         data class Vod(
             val totalDurationUs: Long,
             val segmentDurationUs: Long = 6_000_000L,
-            val maxBytes: Long = 96L * 1024 * 1024,
+            val maxBytes: Long = MediaMemoryBudget.castBridgeBytes(Runtime.getRuntime().maxMemory()),
             val waitMs: Long = 12_000L
         ) : Mode
     }
@@ -49,6 +61,14 @@ internal class CastBridgeSegmentStore(
     /** VOD: called (on a server thread) for each segment request, before waiting for it. */
     @Volatile
     var onVodSegmentRequested: ((Int) -> Unit)? = null
+
+    /** VOD: the segment being made now: the one after the last stored since the last (re)start. */
+    @Volatile
+    var vodProducingIndex: Int = 0
+        private set
+
+    /** VOD: production (re)starts at segment [index]. */
+    fun startVodProductionAt(index: Int) = synchronized(lock) { vodProducingIndex = index }
 
     val liveSegmentCount: Int get() = synchronized(lock) { live.size }
 
@@ -82,6 +102,7 @@ internal class CastBridgeSegmentStore(
     fun putVodSegment(index: Int, bytes: ByteArray) = synchronized(lock) {
         val vodMode = mode as? Mode.Vod ?: error("not a VOD store")
         vod[index] = bytes
+        vodProducingIndex = index + 1
         evictVod(vodMode, keepIndex = index)
         lock.notifyAll()
     }

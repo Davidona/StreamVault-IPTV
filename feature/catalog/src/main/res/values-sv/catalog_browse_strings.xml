@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Senaste aktivitet</string>
 
   <!-- Antal under startrutorna och i sparade avsnitt -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d sparat objekt</item>
-    <item quantity="other">%d sparade objekt</item>
-  </plurals>
 
   <!-- Meddelanden om filmer, serier och grupphantering -->
   <string name="series_detail_error_load_failed">Det gick inte att läsa in serieinformation</string>

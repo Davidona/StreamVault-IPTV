@@ -52,6 +52,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -349,7 +350,7 @@ fun AddonsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        stringResource(R.string.stremio_installed_count, state.addons.size),
+                                        pluralStringResource(R.plurals.stremio_installed_count, state.addons.size, state.addons.size),
                                         modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                                         color = AppColors.TextSecondary
                                     )

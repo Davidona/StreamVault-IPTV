@@ -92,8 +92,8 @@ class CatalogSyncDaoSeriesStageTest {
                     sessionId = 11L,
                     providerId = 1L,
                     seriesId = 256103980L,
-                    providerSeriesId = "55000:55000",
-                    providerSeriesKey = "55000:55000",
+                    providerSeriesId = "256103980",
+                    providerSeriesKey = "256103980",
                     name = "Composite Series",
                     syncFingerprint = "new-fingerprint"
                 )
@@ -104,7 +104,7 @@ class CatalogSyncDaoSeriesStageTest {
 
         val updated = seriesDao.getBySeriesId(1L, 256103980L)
 
-        assertThat(updated?.providerSeriesId).isEqualTo("55000:55000")
+        assertThat(updated?.providerSeriesId).isEqualTo("256103980")
         assertThat(updated?.syncFingerprint).isEqualTo("new-fingerprint")
     }
 

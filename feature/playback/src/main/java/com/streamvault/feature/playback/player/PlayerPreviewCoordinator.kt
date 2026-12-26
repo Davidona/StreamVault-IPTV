@@ -4,6 +4,7 @@ import android.os.Build
 import com.streamvault.feature.playback.preview.LivePreviewHandoffManager
 import com.streamvault.feature.playback.preview.PreviewHandoffSource
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -83,6 +84,8 @@ class PlayerPreviewCoordinator @Inject constructor(
             channelId = channelId,
             providerId = providerId.takeIf { it > 0L }
         ) ?: return false
+        // The preview no longer stops this stream, so the player releases it, adopted or not.
+        preparationCoordinator.adoptStream(session.streamInfo)
 
         if (shouldBypassForFireTvLiveHls(session.streamInfo)) {
             logInfo("Skipping preview handoff for Fire TV live HLS; fullscreen will prepare a fresh session.")
@@ -94,7 +97,9 @@ class PlayerPreviewCoordinator @Inject constructor(
 
         val adoptedEngine = session.engine
         // Read before any engine switch: a cancellation here must not leave a half-adopted engine behind.
+        val externalMode: ExternalPlaybackMode
         val mediaSessionEnabled = try {
+            externalMode = preferencesCoordinator.playerExternalPlaybackMode.first()
             preferencesCoordinator.playerMediaSessionEnabled.first()
         } catch (e: CancellationException) {
             clear(adoptedEngine)
@@ -107,10 +112,22 @@ class PlayerPreviewCoordinator @Inject constructor(
             adoptedHandoffSource = null
             return false
         }
+        // Another app is to play this: free the preview's connection and let the normal preparation
+        // resolve the channel and hand it over (or ask which app).
+        if (externalMode.defersPlaybackToExternalPlayer() &&
+            isExternalPlayerLaunchableUrl(session.streamInfo.url)
+        ) {
+            adoptedEngine.release()
+            adoptedHandoffSource = null
+            return false
+        }
         return runCatching {
             adoptedEngine.clearRenderBinding()
             engineCoordinator.mainEngine.setMediaSessionEnabled(false)
             engineCoordinator.switchTo(adoptedEngine)
+            // The preview's connection is now the player's: counted once, and recordings can share it.
+            adoptedEngine.setConnectionYield(null)
+            adoptedEngine.setForegroundPlayback(true)
             adoptedEngine.setAudioFocusBypassed(false)
             adoptedEngine.setMediaSessionEnabled(mediaSessionEnabled)
             adoptedEngine.setResolutionConstrainedForMultiView(false)

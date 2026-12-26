@@ -39,10 +39,16 @@ internal fun selectFeatured(
         }
         return null
     }
-    val unwatched = candidates.filter { item -> history.none { matches(item, it) } }
+    // Looked up in a set: comparing every title with every history row takes seconds.
+    val watched = history.mapTo(HashSet()) { it.providerId to (it.seriesId ?: it.contentId) }
+    val watchedRaw = history.mapTo(HashSet()) { it.providerId to it.contentId }
+    fun isWatched(item: FeaturedCandidate) = item.providerId to item.id in watched ||
+        item.movie?.variants?.any { item.providerId to it.rawMovieId in watchedRaw } == true ||
+        item.series?.variants?.any { item.providerId to it.rawSeriesId in watched } == true
+    val unwatched = candidates.filterNot(::isWatched)
     fun genres(item: FeaturedCandidate) = item.genre.orEmpty().lowercase(Locale.ROOT)
         .split(',', '/', '|').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    val seeds = candidates.filter { it.tmdbId in watchlist || history.any { row -> matches(it, row) } }
+    val seeds = candidates.filter { it.tmdbId in watchlist || isWatched(it) }
     val affinity = seeds.flatMap { genres(it) }.groupingBy { it }.eachCount()
     val selected = when (mode) {
         VodFeaturedMode.LATEST_RELEASE -> candidates.filter { releaseTimestamp(it.releaseDate) != Long.MIN_VALUE }

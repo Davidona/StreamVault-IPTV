@@ -4,11 +4,13 @@ import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.RoomDatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
 import kotlinx.coroutines.flow.first
@@ -82,6 +84,78 @@ class SyncCatalogStoreUserContentBindingTest {
         assertThat(db.playbackHistoryDao().getAllSync().single().contentId).isEqualTo(readded.id)
         assertThat(readded.watchProgress).isEqualTo(777L)
     }
+
+    @Test
+    fun `a title that moves into a locked category is locked by the next sync`() = runBlocking<Unit> {
+        val categories = listOf(
+            category(1, ContentType.LIVE), category(2, ContentType.LIVE),
+            category(1, ContentType.MOVIE), category(2, ContentType.MOVIE),
+            category(1, ContentType.SERIES), category(2, ContentType.SERIES)
+        )
+        suspend fun sync(categoryId: Long, batched: Boolean) {
+            val target = applyStore(batched)
+            target.replaceLiveCatalog(
+                PROVIDER, categories.filter { it.type == ContentType.LIVE },
+                listOf(channel(101).copy(categoryId = categoryId))
+            )
+            target.replaceMovieCatalog(
+                PROVIDER, categories.filter { it.type == ContentType.MOVIE },
+                sequenceOf(movie(500).copy(categoryId = categoryId))
+            )
+            target.replaceSeriesCatalog(
+                PROVIDER, categories.filter { it.type == ContentType.SERIES },
+                sequenceOf(SeriesEntity(name = "Show", seriesId = 900, categoryId = categoryId, providerId = PROVIDER))
+            )
+        }
+
+        listOf(false, true).forEach { batched ->
+            db.channelDao().clearItemProtectionByProvider(PROVIDER)
+            db.movieDao().clearItemProtectionByProvider(PROVIDER)
+            db.seriesDao().clearItemProtectionByProvider(PROVIDER)
+            sync(categoryId = 1, batched = batched)
+            listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES).forEach { type ->
+                db.categoryDao().updateProtectionStatus(PROVIDER, 2, type.name, true)
+            }
+
+            sync(categoryId = 2, batched = batched)
+
+            assertThat(db.channelDao().getByProviderSync(PROVIDER).single().isUserProtected).isTrue()
+            assertThat(db.movieDao().getByProviderSync(PROVIDER).single().isUserProtected).isTrue()
+            assertThat(db.seriesDao().getByProviderSync(PROVIDER).single().isUserProtected).isTrue()
+        }
+    }
+
+    @Test
+    fun `a shorter category list keeps the locked categories and drops the others`() = runBlocking<Unit> {
+        val all = listOf(1L, 2L, 3L).map { category(it, ContentType.MOVIE) }
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all)
+        db.categoryDao().updateProtectionStatus(PROVIDER, 2, ContentType.MOVIE.name, true)
+
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all.take(1))
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all)
+
+        val stored = db.categoryDao().getByProviderAndTypeSync(PROVIDER, ContentType.MOVIE.name)
+        assertThat(stored.filter { it.isUserProtected }.map { it.categoryId }).containsExactly(2L)
+
+        store.replaceCategories(PROVIDER, ContentType.MOVIE.name, all.take(1))
+
+        assertThat(
+            db.categoryDao().getByProviderAndTypeSync(PROVIDER, ContentType.MOVIE.name).map { it.categoryId }
+        ).containsExactly(1L, 2L)
+    }
+
+    private fun applyStore(batched: Boolean) = SyncCatalogStore(
+        db.channelDao(), db.movieDao(), db.seriesDao(), db.categoryDao(),
+        db.catalogSyncDao(), db.tmdbIdentityDao(), RoomDatabaseTransactionRunner(db),
+        batchedApply = batched
+    )
+
+    private fun category(categoryId: Long, type: ContentType) = CategoryEntity(
+        categoryId = categoryId,
+        name = "Category $categoryId",
+        type = type,
+        providerId = PROVIDER
+    )
 
     private suspend fun channelId(streamId: Long): Long =
         db.channelDao().getByProviderSync(PROVIDER).single { it.streamId == streamId }.id

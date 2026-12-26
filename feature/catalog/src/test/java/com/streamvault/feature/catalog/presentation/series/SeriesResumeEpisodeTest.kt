@@ -84,4 +84,19 @@ class SeriesResumeEpisodeTest {
         val e2 = episode(2)
         assertThat(findResumeEpisode(series(e1, e2))?.id).isEqualTo(e2.id)
     }
+
+    @Test
+    fun laterFinishedEpisode_winsOverAnOlderHalfWatchedOne() {
+        val e1 = episode(1, progress = 600_000L, watchedAt = 10L, durationSeconds = 3000)
+        val e2 = episode(2, progress = 2_900_000L, watchedAt = 20L, durationSeconds = 3000)
+        val e3 = episode(3)
+        assertThat(findResumeEpisode(series(e1, e2, e3))?.id).isEqualTo(e3.id)
+    }
+
+    @Test
+    fun halfWatchedEpisodeWatchedLast_isResumed() {
+        val e1 = episode(1, progress = 600_000L, watchedAt = 30L, durationSeconds = 3000)
+        val e2 = episode(2, progress = 2_900_000L, watchedAt = 20L, durationSeconds = 3000)
+        assertThat(findResumeEpisode(series(e1, e2))?.id).isEqualTo(e1.id)
+    }
 }

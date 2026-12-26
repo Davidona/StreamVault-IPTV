@@ -270,6 +270,30 @@ class JellyfinProviderTest {
         assertThat(parseJellyfinDateMillisOrNull("")).isNull()
     }
 
+    @Test
+    fun `quick connect keeps polling through a short network drop`() = runTest {
+        var polls = 0
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            val body = when (request.url.encodedPath) {
+                "/QuickConnect/Initiate" -> """{"Secret":"s","Code":"123456"}"""
+                "/QuickConnect/Connect" -> {
+                    if (++polls == 2) throw IOException("Wi-Fi dropped")
+                    """{"Authenticated":${polls > 2}}"""
+                }
+                else -> """{"AccessToken":"token","User":{"Id":"u1","Name":"alice"}}"""
+            }
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body(body.toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        val provider = JellyfinProvider(client, Gson(), JellyfinInstallIdProvider { "test-install" })
+
+        val result = provider.authenticateQuickConnect("https://demo.example")
+
+        assertThat((result as Result.Success).data.accessToken).isEqualTo("token")
+        assertThat(polls).isEqualTo(3)
+    }
+
     private fun account() = Provider(
         name = "Jellyfin",
         type = ProviderType.JELLYFIN,

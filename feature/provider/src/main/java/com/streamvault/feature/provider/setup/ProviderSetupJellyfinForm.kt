@@ -40,8 +40,7 @@ internal fun JellyfinProviderForm(
     password: String,
     onPasswordChange: (String) -> Unit,
     quickConnectCode: String,
-    onQuickConnectRequest: () -> Unit,
-    isEditing: Boolean
+    onQuickConnectRequest: () -> Unit
 ) {
     // Phone only: keyboards that match the field (Next between fields, Done on the last), and autofill kinds.
     val isPhoneLayout = currentAppLayout().isPhone
@@ -94,14 +93,12 @@ internal fun JellyfinProviderForm(
         // Quick Connect button + QR code display. Full width: Compose's Down search weighs the distance between
         // centers, so a narrow left-aligned button lost to the full-width field below it and D-pad skipped it.
         // Secondary style (the default) keeps "Playlist hinzufuegen" the only filled-brand action (rule 12).
-        if (!isEditing) {
-            // Secondary: the single primary CTA on this form is the submit button.
-            TvSecondaryButton(
-                onClick = onQuickConnectRequest,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.setup_jellyfin_quick_connect))
-            }
+        // Also shown when editing: an account that signed in this way has no password to type again.
+        TvSecondaryButton(
+            onClick = onQuickConnectRequest,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.setup_jellyfin_quick_connect))
         }
 
         // QR code and code text (shown after quick connect is initiated)

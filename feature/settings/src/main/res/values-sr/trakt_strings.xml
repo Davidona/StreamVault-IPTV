@@ -2,24 +2,25 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Филмови на вашој Trakt листи за гледање</string>
     <string name="dashboard_trakt_watchlist_series">ТВ емисије на вашој Trakt листи за гледање</string>
-    <string name="settings_trakt_discovery_title">Trakt категорије откривања</string>
-    <string name="settings_trakt_discovery_description">Одаберите које се категорије у тренду и популарне појављују у филмовима и серијама.</string>
-    <string name="settings_trakt_discovery_trending_movies">Филмови у тренду на Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Популарни филмови на Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Серија у тренду на Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Популарне серије на Trakt</string>
+    <string name="settings_trakt_discovery_title">Trakt категорије за откривање</string>
+    <string name="settings_trakt_discovery_description">Изаберите које ће се категорије „У тренду“ и „Популарно“ приказивати у Филмовима и Серијама.</string>
+    <string name="settings_trakt_discovery_trending_movies">Филмови у тренду на Trakt-у</string>
+    <string name="settings_trakt_discovery_popular_movies">Популарни филмови на Trakt-у</string>
+    <string name="settings_trakt_discovery_trending_series">Серије у тренду на Trakt-у</string>
+    <string name="settings_trakt_discovery_popular_series">Популарне серије на Trakt-у</string>
     <string name="settings_trakt_discovery_visible">Видљиво</string>
-    <string name="settings_trakt_discovery_hidden">Хидден</string>
+    <string name="settings_trakt_discovery_hidden">Скривено</string>
     <string name="trakt_sync_now">Синц Нов</string>
     <string name="trakt_sync_description">Синхронизујте своје гледане филмове и епизоде ​​са Trakt. Сачувани су новији локални напредак и ручно довршавање.</string>
-    <string name="trakt_sync_complete">Импортед %1$d · Уплоадед %2$d · Унцхангед %3$d · Унматцхед %4$d · Скиппед %5$d</string>
+    <string name="trakt_sync_complete">Увезено %1$d · Отпремљено %2$d · Непромењено %3$d · Није пронађено у вашој библиотеци %4$d · Прескочено %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Одгледане епизоде које се означавају када отворите њихову серију: %1$d</string>
+    <string name="trakt_sync_not_sent">Одгледано овде, али није пронађено на Trakt-у: %1$d</string>
     <string name="trakt_sync_failed">Синхронизација није могла да се заврши. Trakt историја се проверава пре другог отпремања.</string>
     <string name="trakt_sync_limit">Ваша историја премашује ограничење ове синхронизације. Ниједан артикл није увезен.</string>
     <string name="trakt_sync_incognito">Искључите режим без архивирања да бисте синхронизовали историју гледања.</string>
     <string name="trakt_sync_more_uploads">Можда има још локалне историје за отпремање. Поново изаберите Синхронизуј сада да бисте наставили.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Повежите свој Trakt налог и синхронизујте историју гледања.</string>
-    <string name="trakt_connect">Цоннецт Trakt</string>
     <string name="trakt_disconnect">Прекини везу</string>
     <string name="trakt_connected">Повезано</string>
     <string name="trakt_disconnected">Дисцоннецтед</string>
@@ -59,11 +60,16 @@
     <string name="trakt_custom_lists_private_note">Нове листе су приватне на Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Освежите да бисте учитали своје листе.</string>
     <string name="trakt_custom_lists_no_items">Ова листа нема подржане ставке за филм, емисију, сезону или епизоду.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d артикли · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d ставка · %3$s</item>
+        <item quantity="few">%1$s · %2$d ставке · %3$s</item>
+        <item quantity="other">%1$s · %2$d ставки · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Учитавање информација о листи…</string>
     <string name="trakt_custom_lists_empty">Још увек немате прилагођене листе. Направите један изнад.</string>
     <string name="trakt_custom_lists_connect_first">Повежите Trakt у подешавањима да бисте користили своје листе.</string>
     <string name="trakt_custom_lists_failed">Није могуће учитати или ажурирати ову Trakt листу. Покушајте поново.</string>
+    <string name="trakt_limit_reached">Ваш Trakt налог је достигао ограничење. Уклоните нешто на Trakt-у или надоградите налог.</string>
     <string name="trakt_custom_lists_incognito">Trakt листе су недоступне док је режим без архивирања укључен.</string>
     <string name="trakt_custom_lists_too_large">Ова листа је превелика да би се у потпуности учитала у StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Уклони</string>
@@ -74,7 +80,8 @@
     <string name="trakt_custom_lists_move_down">Помери доле</string>
     <string name="trakt_custom_list_items_truncated">Приказује првих 200 ставки.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">Увезена локална ставка %1$d.</item>
-        <item quantity="other">Увезени локални артикли %1$d.</item>
+        <item quantity="one">Увезена %1$d локална ставка.</item>
+        <item quantity="few">Увезене %1$d локалне ставке.</item>
+        <item quantity="other">Увезено %1$d локалних ставки.</item>
     </plurals>
 </resources>

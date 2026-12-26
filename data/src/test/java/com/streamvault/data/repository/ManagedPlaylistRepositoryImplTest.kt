@@ -8,6 +8,7 @@ import com.streamvault.domain.model.ManagedPlaylist
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
+import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ProviderRepository
@@ -96,6 +97,25 @@ class ManagedPlaylistRepositoryImplTest {
     }
 
     @Test
+    fun `createPlaylist removes the saved provider when its first sync fails`() = runTest {
+        setupResult = { request ->
+            val configured = request as ProviderSetupRequest.Configured
+            val url = (configured.configuration as M3uConfig).playlistUrl
+            val provider = managedProvider(id = 7L, name = configured.name, url = url)
+            Result.Error("sync failed", ProviderSavedWithSyncErrorException(provider, "sync failed"))
+        }
+        org.mockito.kotlin.whenever(providerRepository.deleteProvider(eq(7L), anyOrNull())).thenReturn(
+            Result.Success(com.streamvault.domain.repository.ProviderDeleteOutcome(7L, 0, false))
+        )
+
+        val result = repository.createPlaylist("Mine", entry("https://a.example/live.m3u8"))
+
+        assertThat(issueOf(result)).isEqualTo(ManagedPlaylistIssue.STORAGE_FAILED)
+        verify(providerRepository).deleteProvider(eq(7L), anyOrNull())
+        assertThat(directory.listFiles().orEmpty().toList()).isEmpty()
+    }
+
+    @Test
     fun `createPlaylist rejects a blank name and invalid urls before writing anything`() = runTest {
         assertThat(issueOf(repository.createPlaylist(" ", entry("https://a.example/x"))))
             .isEqualTo(ManagedPlaylistIssue.INVALID_INPUT)
@@ -173,6 +193,21 @@ class ManagedPlaylistRepositoryImplTest {
         ).inOrder()
         assertThat(entries[1].name).isEqualTo("First")
         assertThat(entries[1].referer).isEqualTo("https://r/")
+    }
+
+    @Test
+    fun `renaming an entry keeps the first name as its identity`() = runTest {
+        val id = created("https://a.example/one.m3u8")
+
+        repository.updateEntry(id, 0, entry("https://a.example/one.m3u8", name = "First"))
+        repository.updateEntry(id, 0, entry("https://a.example/one.m3u8", name = "Second"))
+
+        val renamed = repository.getEntries(id).getOrNull()!!.single()
+        assertThat(renamed.name).isEqualTo("Second")
+        assertThat(renamed.identityName).isEqualTo("a.example")
+
+        repository.updateEntry(id, 0, entry("https://a.example/other.m3u8", name = "Second"))
+        assertThat(repository.getEntries(id).getOrNull()!!.single().identityName).isEmpty()
     }
 
     @Test

@@ -24,9 +24,6 @@ internal class SyncStatusPublicationCoordinator(
     private val syncStateTracker: SyncStateTracker = SyncStateTracker(),
     private val transactionRunner: DatabaseTransactionRunner? = null
 ) {
-    val syncState: StateFlow<SyncState>
-        get() = syncStateTracker.aggregateState
-
     val syncStatesByProvider: StateFlow<Map<Long, SyncState>>
         get() = syncStateTracker.statesByProvider
 

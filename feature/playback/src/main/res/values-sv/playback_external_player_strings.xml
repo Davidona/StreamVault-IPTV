@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Ingen extern spelare hittades. Spelar upp i den inbyggda spelaren.</string>
     <string name="player_external_player_failed_internal">Den externa spelaren kunde inte öppnas. Spelar upp i den inbyggda spelaren.</string>
+    <string name="player_external_player_drm_internal">Den här skyddade strömmen kan bara spelas upp i appen.</string>
+    <string name="player_external_player_connection_internal">Den här strömmen behöver appens egna anslutningsinställningar och kan därför bara spelas upp i appen.</string>
     <string name="player_external_player_not_found">Ingen extern spelare hittades.</string>
     <string name="player_external_player_failed">Den externa spelaren kunde inte öppnas.</string>
 </resources>

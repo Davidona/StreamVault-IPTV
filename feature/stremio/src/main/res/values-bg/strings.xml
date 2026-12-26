@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Приставки</string>
   <string name="extensions_tab_stremio_addons">Добавки за Stremio</string>
   <string name="stremio_add">Добавяне на добавка за Stremio</string>
-  <string name="stremio_installed_count">Добавки за Stremio · %1$d инсталирани</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Добавки за Stremio · %1$d инсталирана</item>
+      <item quantity="other">Добавки за Stremio · %1$d инсталирани</item>
+  </plurals>
     <string name="stremio_item_find_streams">Намери източници</string>
     <string name="pin_dialog_title">Въведете PIN</string>
     <string name="pin_dialog_cancel">Отказ</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Изтегляне</string>
     <string name="stremio_item_download_unavailable">Изтеглянето не е налично</string>
     <string name="stremio_download_queued">Добавено е към изтеглянията.</string>
+    <string name="stremio_download_already_listed">Това вече е в изтеглянията ви.</string>
     <string name="stremio_download_failed">Изтеглянето не можа да бъде добавено.</string>
     <string name="stremio_title">Добавки, съвместими със стремио</string>
     <string name="stremio_install_title">Добавяне на добавка, съвместима със стремио</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Потоците от епизоди са недостъпни, докато метаданните не предоставят точен идентификационен номер на видеоклипа.</string>
     <string name="stremio_item_streams_for">Потоци за %1$s</string>
     <string name="stremio_item_season_number">Сезон %1$d</string>
+    <string name="stremio_item_season_other">Други</string>
     <string name="stremio_item_change_episode">Промяна на епизода</string>
     <string name="stremio_item_sources_loading">Проверка на източниците...</string>
-    <string name="stremio_item_sources_remaining">Проверка на източниците · остават %1$d доставчици</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Проверка на източниците · остава %1$d доставчик</item>
+        <item quantity="other">Проверка на източниците · остават %1$d доставчици</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Няма активирана добавка, която да поддържа потоци за този идентификационен номер на артикул.</string>
     <string name="stremio_item_no_streams">Не са намерени потоци.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Външна връзка</string>
     <string name="stremio_stream_kind_unknown">Неизвестно</string>
     <string name="stremio_item_episode_id_fallback">Епизод %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Изисква неподдържан „%1$s“ филтър.</string>
     <string name="stremio_catalog_type_unsupported">%1$s каталози все още не се поддържат.</string>
     <string name="stremio_catalog_repeated_page">Добавката повтори страница; зареждането спря.</string>
     <string name="stremio_catalog_page_limit">Достигнат е лимитът на страницата на каталога.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
     <string name="stremio_more_actions">Още действия</string>
     <string name="stremio_open_link">Отваряне в браузър</string>
+    <string name="stremio_sync_addons_failed">Синхронизирано, но тези добавки от профила ви не можаха да бъдат добавени: %1$s</string>
 </resources>

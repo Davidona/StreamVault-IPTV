@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">모두 표시</string>
     <string name="live_quick_filter_hidden_categories">숨긴 카테고리 (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">숨긴 채널 (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">제공업체가 충분한 재생 메타데이터 없이 다시보기를 제공한다고 표시하여 다시보기가 실패할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U 다시보기는 최선의 노력으로 제공되며 재생목록의 다시보기 템플릿에 따라 달라집니다.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">포털 아카이브 메타데이터가 있습니다. 선택한 구간에 대한 아카이브 링크를 요청하여 재생합니다.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream 다시보기 메타데이터가 있습니다. 채널 스트림 ID와 선택한 아카이브 구간을 사용하여 재생합니다.</string>
     <string name="home_error_load_failed">채널을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
     <string name="settings_live_tv_quick_filter_blank">저장하기 전에 필터를 입력하세요.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s은(는) 이미 저장되어 있습니다.</string>
@@ -38,12 +34,14 @@
     <string name="home_group_name_duplicate">그룹 \'%1$s\'이(가) 이미 있습니다</string>
     <string name="home_group_requires_provider_scope">그룹을 만들려면 단일 공급자 소스를 선택하세요</string>
     <string name="home_group_created">그룹 \'%1$s\'이(가) 생성됨</string>
+    <string name="home_group_create_failed">%1$s 그룹을 만들 수 없습니다. 다시 시도하세요.</string>
     <string name="home_group_renamed">그룹 이름을 %1$s(으)로 변경함</string>
+    <string name="home_group_rename_failed">%1$s 그룹의 이름을 바꿀 수 없습니다. 다시 시도하세요.</string>
     <string name="home_group_deleted">그룹 \'%1$s\'이(가) 삭제됨</string>
+    <string name="home_group_delete_failed">%1$s 그룹을 삭제할 수 없습니다. 다시 시도하세요.</string>
     <string name="category_pinned">%1$s 고정됨.</string>
     <string name="category_unpinned">%1$s 고정 해제됨.</string>
     <string name="action_cancel">취소</string>
-    <string name="action_move">이동</string>
     <string name="action_save">저장</string>
     <string name="action_split">분할</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -54,6 +52,7 @@
     <string name="live_preview_open_hint">확인을 다시 누르면 이 채널을 엽니다</string>
     <string name="live_preview_placeholder_subtitle">Pro 모드에서는 첫 클릭으로 스트림을 미리 보고, 두 번째 클릭으로 전체 재생을 엽니다.</string>
     <string name="live_preview_placeholder_title">미리볼 채널을 선택하세요</string>
+    <string name="live_preview_recording_uses_connection">녹화가 연결 한도를 사용 중입니다</string>
     <string name="live_preview_title">채널 미리보기</string>
     <string name="time_range_format">%1$s ~ %2$s</string>
     <string name="add_group_cancel">취소</string>
@@ -109,9 +108,7 @@
     <string name="home_quick_filters_all">전체</string>
     <string name="home_quick_filters_button">빠른 필터</string>
     <string name="home_quick_filters_empty">저장된 빠른 필터가 아직 없습니다. 카테고리 검색을 바로 쓰려면 하나 추가하세요.</string>
-    <string name="home_quick_filters_hide">숨기기</string>
     <string name="home_quick_filters_manual_search">수동 검색: %1$s</string>
-    <string name="home_quick_filters_show">표시</string>
     <string name="home_quick_filters_showing_all">모든 카테고리 표시 중</string>
     <string name="home_quick_filters_title">빠른 필터</string>
     <string name="home_recent_channels_hint">라이브 채널을 몇 개 시청하면 여기에 최근 목록이 만들어집니다</string>
@@ -121,16 +118,12 @@
     <string name="label_no_schedule">편성 정보 없음</string>
     <string name="label_reordering">%1$s 재정렬 중</string>
     <string name="label_selected">선택됨</string>
-    <string name="live_channel_results">화면에 %1$d개 채널</string>
+    <string name="live_channel_results">화면의 채널: %1$d</string>
     <string name="live_reorder_subtitle">방향키로 선택한 채널을 이동합니다. 완료되면 순서를 저장하세요.</string>
     <string name="live_shell_last_group">마지막 그룹</string>
     <string name="live_source_unavailable_short">사용 불가</string>
     <string name="nav_live_tv">라이브 TV</string>
     <string name="playlist_no_provider">제공자 없음</string>
-    <string name="epg_archive_provider_hint">이 제공업체는 이 채널의 다시보기를 지원하지만, 현재 가이드 창에서는 이 프로그램이 아카이브 가능으로 표시되지 않았습니다.</string>
-    <string name="epg_archive_ready_hint">이 프로그램은 아카이브 또는 다시보기 재생이 가능해야 합니다.</string>
-    <string name="epg_archive_stale_hint">가이드 데이터가 오래된 것 같아, 가이드가 새로고침될 때까지 다시보기 가능 여부가 불완전할 수 있습니다.</string>
-    <string name="epg_archive_unavailable_hint">이 채널은 아카이브 재생을 사용할 수 없습니다.</string>
     <string name="epg_clear_search">검색 지우기</string>
     <string name="epg_clear_search_close">지우기 및 닫기</string>
     <string name="epg_day_selector_label">날짜별 보기</string>
@@ -157,7 +150,6 @@
     <string name="epg_filter_label">가이드 필터</string>
     <string name="epg_filter_short">카테고리</string>
     <string name="epg_hero_no_program_description">이 항목의 프로그램 정보가 제한적입니다.</string>
-    <string name="epg_hero_no_schedule_hint">이 채널에는 현재 범위의 가이드 항목이 없습니다.</string>
     <string name="epg_jump_back">-3시간</string>
     <string name="epg_jump_back_half_hour">-30분</string>
     <string name="epg_jump_forward">+3시간</string>
@@ -193,6 +185,7 @@
     <string name="epg_override_manage">EPG 매칭 조정</string>
     <string name="epg_override_no_candidates">할당된 외부 EPG 채널이 없습니다. 새로고침하거나 설정에서 소스를 지정하세요.</string>
     <string name="epg_override_no_search_results">이 검색어와 일치하는 할당된 XMLTV 채널이 없습니다.</string>
+    <string name="epg_override_more_results">일치 항목의 일부만 표시됩니다. 더 입력해 검색 범위를 좁히세요.</string>
     <string name="epg_override_search_placeholder">할당된 XMLTV 채널 검색...</string>
     <string name="epg_override_selected_badge">현재</string>
     <string name="epg_override_title">EPG 매칭</string>
@@ -204,15 +197,8 @@
     <string name="epg_program_reminder_cancel">알림 취소</string>
     <string name="epg_program_reminder_loading">알림 업데이트 중...</string>
     <string name="epg_program_reminder_set">알림 설정</string>
-    <string name="epg_program_replay_partial">제공업체 다시보기만 가능</string>
-    <string name="epg_program_replay_ready">아카이브 가능</string>
-    <string name="epg_program_status_title">다시보기 상태</string>
     <string name="epg_program_unknown_value">알 수 없음</string>
-    <string name="epg_provider_troubleshooting_no_archive">이 채널은 제공업체에서 아카이브 가능으로 표시되지 않았습니다.</string>
-    <string name="epg_provider_troubleshooting_ready">다시보기 메타데이터는 있지만, 제공업체가 이 특정 프로그램 구간을 거부할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_stale">가이드 최신도가 낮아, 가이드가 새로고침될 때까지 다시보기 매핑이 불완전할 수 있습니다.</string>
-    <string name="epg_provider_troubleshooting_title">제공업체 문제 해결</string>
-    <string name="epg_recording_conflict_body">"%1$s"이(가) %2$s과(와) 충돌합니다. 충돌하는 녹화를 교체하시겠습니까?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\"이(가) %2$s과(와) 충돌합니다. 충돌하는 녹화를 교체하시겠습니까?</string>
     <string name="epg_recording_conflict_cancel">취소</string>
     <string name="epg_recording_conflict_replace">교체</string>
     <string name="epg_recording_conflict_title">녹화 충돌</string>
@@ -221,7 +207,6 @@
     <string name="epg_retry_hint">다시 시도하거나 다른 카테고리로 전환하세요.</string>
     <string name="epg_schedule_daily_recording">매일 녹화</string>
     <string name="epg_schedule_recording">녹화</string>
-    <string name="epg_schedule_summary_short">가이드 있음 %1$d/%2$d</string>
     <string name="epg_schedule_weekly_recording">매주 녹화</string>
     <string name="epg_scheduled_only_hint">예약만 끄거나 다른 카테고리로 전환하세요.</string>
     <string name="epg_search_apply">찾다</string>
@@ -229,7 +214,6 @@
     <string name="epg_search_label">프로그램 검색</string>
     <string name="epg_search_placeholder">현재 가이드 범위에서 제목 검색...</string>
     <string name="epg_show_app_navigation">앱 탐색 표시</string>
-    <string name="epg_stale_short">가이드가 오래됐을 수 있음</string>
     <string name="epg_stale_warning">이 선택 항목의 가이드 데이터가 불완전하거나 오래된 것 같습니다.</string>
     <string name="epg_time_controls">가이드 범위</string>
     <string name="epg_title">TV 가이드</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">스포츠</string>
     <string name="live_sports_on_now">지금 방송 중</string>
     <string name="live_sports_live_badge">생방송</string>
+    <string name="live_sports_status_unconfirmed">시작됨, 미확인</string>
+    <string name="live_sports_status_suspended">중단</string>
+    <string name="live_sports_status_delayed">지연</string>
+    <string name="live_sports_status_postponed">연기</string>
+    <string name="live_sports_status_cancelled">취소</string>
+    <string name="live_sports_status_finished">종료</string>
     <string name="live_sports_empty_title">이 편성표에 스포츠 경기가 없습니다</string>
     <string name="live_sports_empty_message">이 보기와 일치하는 스포츠 경기가 여기에 표시됩니다.</string>
     <string name="live_sports_loading">스포츠 경기를 찾는 중…</string>
     <string name="live_sports_error">스포츠를 불러오지 못했습니다.</string>
+    <string name="live_sports_provider_key_error">스포츠 제공업체에서 로그인을 거부했습니다. 설정에서 API 키를 확인하세요.</string>
+    <string name="live_sports_provider_limit_reached">스포츠 제공업체의 요청 한도에 도달했습니다. 당분간 점수가 표시되지 않을 수 있습니다.</string>
+    <string name="live_sports_provider_unreachable">스포츠 제공업체에 연결할 수 없습니다. 점수가 표시되지 않을 수 있습니다.</string>
     <string name="live_sports_retry">다시 시도</string>
     <string name="live_sports_play_channel_content_description">%1$s에서 시청</string>
     <string name="live_sports_upcoming">예정</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">스누커</string>
     <string name="live_sports_darts">다트</string>
     <string name="live_sports_cycling">사이클</string>
-    <string name="epg_recording_scheduled_notice">ë…¹í™” ì˜ˆì•½ë¨: %1$s</string>     <string name="epg_recording_failed_notice">ë…¹í™”ë¥¼ ì˜ˆì•½í•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤</string>
+    <string name="epg_recording_scheduled_notice">녹화 예약됨: %1$s</string>     <string name="epg_recording_failed_notice">녹화를 예약할 수 없습니다</string>
     <string name="live_order_saved">채널 순서를 저장했습니다</string>
     <string name="live_order_save_failed">채널 순서를 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="live_order_conflict">다른 곳에서 순서가 변경되었습니다. 취소한 후 다시 열어 새로고침하세요.</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">개인 카테고리</string>
     <string name="live_category_order_pinned">고정된 카테고리</string>
     <string name="live_category_order_other">제공업체 카테고리</string>
-    <string name="live_category_order_saved">카테고리 순서를 저장했습니다</string>
     <string name="live_category_order_save_failed">카테고리 순서를 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="live_category_order_favorites">즐겨찾기</string>
     <string name="live_category_order_recent">최근</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">저장된 수동 순서를 제공업체 순서로 바꾸시겠습니까?</string>
     <string name="live_order_jump_to_position">이 위치로 이동</string>
     <string name="home_recent_ordering_hint">채널은 마지막으로 시청한 시간 순으로 정렬되며, 가장 최근 채널이 먼저 표시됩니다. 채널을 시청하면 목록 맨 위로 이동합니다.</string>
-    <string name="live_channel_count">채널 %1$d개</string>
     <string name="live_parental_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
     <string name="live_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
-    <string name="epg_updated_just_now">방금 업데이트됨</string>
-    <string name="epg_updated_minutes_ago">%1$d분 전</string>
     <string name="epg_source_combined_m3u">통합 소스</string>
     <string name="epg_source_m3u_playlist">M3U 재생목록</string>
     <string name="live_source_playlist">재생목록</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">%1$s 알림을 전달하지 못했습니다: %2$s</string>
     <string name="epg_reminder_reason_default">알림이 수락되지 않았습니다.</string>
     <string name="home_msg_added_to_group">%1$s을(를) %2$s에 추가했습니다</string>
+    <string name="home_msg_group_add_failed">%1$s 항목을 %2$s 그룹에 추가할 수 없습니다</string>
     <string name="home_msg_removed_from_group">%2$s에서 %1$s을(를) 제거했습니다</string>
     <string name="home_msg_moved_to_movies">‘%1$s’을(를) 영화로 이동했습니다</string>
     <string name="home_msg_moved_to_series">‘%1$s’을(를) 시리즈로 이동했습니다</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">‘%1$s’ 잠금을 해제했습니다</string>
     <string name="home_msg_lock_failed">카테고리 잠금을 업데이트하지 못했습니다</string>
     <string name="home_msg_category_hidden">‘%1$s’ 카테고리를 숨겼습니다</string>
-    <string name="home_reorder_hint_dragging">위/아래로 이동합니다.\n확인을 눌러 놓습니다.</string>
-    <string name="home_reorder_hint_idle">확인을 눌러 채널을 잡습니다.</string>
     <string name="category_row_see_all">모두 보기</string>
     <string name="badge_recording">녹화</string>
     <string name="badge_scheduled">예약됨</string>
-    <string name="category_rename_title">카테고리 이름 바꾸기</string>
-    <string name="category_name_hint">카테고리 이름</string>
-    <string name="category_delete_title">카테고리 삭제</string>
-    <string name="category_delete_message">이 작업은 되돌릴 수 없습니다.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -444,4 +428,11 @@
     <string name="live_order_editor_hint_phone">행을 탭한 다음 화살표로 이동하세요. 완료되면 순서를 저장하세요.</string>
     <string name="live_source_single_stream">단일 스트림</string>
     <string name="live_source_no_content_yet">이 공급자에는 아직 콘텐츠가 없습니다. 동기화는 백그라운드에서 계속됩니다.</string>
+    <string name="epg_load_more">더 보기</string>
+    <string name="epg_reminder_reason_notifications_off">프로그램 알림에 대한 알림이 꺼져 있습니다.</string>
+    <string name="epg_reminder_reason_category_off">‘프로그램 알림’ 알림 카테고리가 꺼져 있습니다.</string>
+    <string name="epg_reminder_set_failed">알림을 설정할 수 없습니다.</string>
+    <string name="epg_reminder_remove_failed">알림을 삭제할 수 없습니다.</string>
+    <string name="epg_reminder_program_started">이 프로그램은 이미 시작되었습니다.</string>
+    <string name="favorite_add_failed">즐겨찾기에 추가하지 못했습니다. 다시 시도하세요.</string>
 </resources>

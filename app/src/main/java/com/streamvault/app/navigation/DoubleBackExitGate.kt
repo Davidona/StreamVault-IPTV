@@ -39,7 +39,8 @@ private val EXIT_PROMPT_ROUTES = setOf(
     AppRoutePatterns.EPG,
     AppRoutePatterns.SEARCH,
     AppRoutePatterns.SETTINGS,
-    AppRoutePatterns.PLUGINS
+    AppRoutePatterns.PLUGINS,
+    AppRoutePatterns.ADDONS
 )
 
 /**

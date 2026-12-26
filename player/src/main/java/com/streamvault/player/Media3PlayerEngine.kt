@@ -50,6 +50,7 @@ import com.streamvault.domain.model.PlaybackCompatibilityKey
 import com.streamvault.domain.model.PlaybackCompatibilityRecord
 import com.streamvault.domain.model.PlayerSurfaceMode
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackSession
 import com.streamvault.domain.util.LivePlaybackSessionRegistry
@@ -72,8 +73,11 @@ import com.streamvault.player.playback.AUDIO_SINK_PROGRESS_CHECK_MS
 import com.streamvault.player.playback.AudioVideoOffsetAudioSink
 import com.streamvault.player.playback.audioSinkPlaybackHealthy
 import com.streamvault.player.playback.audioVideoSyncSinkNeedsRebuild
+import com.streamvault.player.playback.HlsSniffMemory
+import com.streamvault.player.playback.FormatLimitedRenderer
 import com.streamvault.player.playback.LiveAudioTapAudioSink
 import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
+import com.streamvault.player.playback.stereoDownmixProcessor
 import com.streamvault.player.playback.createLivePlaybackSpeedControl
 import com.streamvault.player.playback.PlaybackCodecSelector
 import com.streamvault.player.playback.PlaybackExtensionRendererMode
@@ -117,9 +121,11 @@ import com.streamvault.player.playback.RETRY_STABILITY_WINDOW_MS
 import com.streamvault.player.playback.runGuardedTickLoop
 import com.streamvault.player.playback.resolveRetryAttemptAfterStablePlayback
 import com.streamvault.player.playback.isScheduledAppSourceRetryCurrent
+import com.streamvault.player.playback.requestFreshStreamLink
 import com.streamvault.player.playback.resolveNextAppSourceRetryAttempt
 import com.streamvault.player.playback.preservesPositionOnReprepare
 import com.streamvault.player.playback.resolveRetrySeekPositionMs
+import com.streamvault.player.playback.resolveSettingChangeSeekPositionMs
 import com.streamvault.player.playback.resolveScheduledRetrySeekPositionMs
 import com.streamvault.player.playback.StreamTypeResolver
 import com.streamvault.player.playback.VideoStallDetector
@@ -133,6 +139,7 @@ import com.streamvault.player.playback.AutomaticRecoveryAction
 import com.streamvault.player.playback.buildDecoderReuseWorkaroundEvaluation
 import com.streamvault.player.playback.buildPlaybackRendererPlan
 import com.streamvault.player.playback.buildPlaybackRendererFactorySettings
+import com.streamvault.player.playback.passthroughNeedsPlatformAudioRenderer
 import com.streamvault.player.playback.shouldAttemptAutomaticRecovery
 import com.streamvault.player.playback.hasEffectivePlaybackStarted
 import com.streamvault.player.playback.shouldArmPlaybackStartedRecovery
@@ -147,6 +154,7 @@ import com.streamvault.player.stats.PlayerStatsCollector
 import com.streamvault.player.stats.PlayerTransferByteCounter
 import com.streamvault.player.timeshift.DefaultLiveTimeshiftManager
 import com.streamvault.player.timeshift.LiveTimeshiftBackend
+import com.streamvault.player.timeshift.LiveTimeshiftManager
 import com.streamvault.player.timeshift.LiveTimeshiftSnapshot
 import com.streamvault.player.timeshift.LiveTimeshiftState
 import com.streamvault.player.timeshift.LiveTimeshiftStatus
@@ -190,8 +198,9 @@ class Media3PlayerEngine @Inject constructor(
     private val playbackSupportSnapshotStore: PlaybackSupportSnapshotStore,
     private val livePlaybackByteTap: LivePlaybackByteTap,
     /**
-     * Only the foreground (main) engine passes one: preview and multiview engines never register,
-     * so a recording can only share the stream the user is actually watching.
+     * Where this engine's live connection is counted. Preview and multiview engines also set
+     * [isSidePlayer]: they only count, so a recording shares the stream the user is actually
+     * watching.
      */
     private val livePlaybackSessionRegistry: LivePlaybackSessionRegistry? = null
 ) : PlayerEngine {
@@ -238,6 +247,21 @@ class Media3PlayerEngine @Inject constructor(
     )
 
     var constrainResolutionForMultiView: Boolean = false
+    /** True for a preview or split-screen tile; see [setForegroundPlayback]. */
+    var isSidePlayer: Boolean = false
+    @Volatile private var connectionYield: (() -> Unit)? = null
+    /** The player's playWhenReady, readable from any thread; see [LivePlaybackSessionRegistry.isPaused]. */
+    @Volatile private var playRequested = true
+
+    override fun setForegroundPlayback(foreground: Boolean) {
+        if (isDisposed || isSidePlayer != foreground) return
+        isSidePlayer = !foreground
+        lastStreamInfo?.let { publishLivePlaybackSession(it, alreadyOpen = true) }
+    }
+
+    override fun setConnectionYield(onYield: (() -> Unit)?) {
+        connectionYield = onYield
+    }
     var bypassAudioFocus: Boolean = false
         set(value) {
             field = value
@@ -295,6 +319,10 @@ class Media3PlayerEngine @Inject constructor(
     private var audioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO
     /** The preference baked into the current player's renderers and audio sink. */
     private var playerAudioOutputPreference: AudioOutputPreference? = null
+    private var forceStereoAudio = false
+    /** Force stereo and the app-decoded formats the current player's renderers were built with. */
+    private var playerForceStereoAudio = false
+    private var playerAppDecodedFormats: Set<AppDecodedAudioFormat> = emptySet()
     private var playerAudioVideoSyncSink: Boolean? = null
     /** Media3 reads the back buffer once, when the player is built. */
     private var playerBackBufferMs: Int? = null
@@ -319,7 +347,12 @@ class Media3PlayerEngine @Inject constructor(
     @Volatile
     private var liveAudioTap: LiveAudioTap? = null
     private var lastStreamInfo: StreamInfo? = null
-    private var activeExternalSubtitle: ActiveExternalSubtitle? = null
+    @Volatile private var activeExternalSubtitle: ActiveExternalSubtitle? = null
+
+    /** The added subtitle already reported as unreadable, so a re-prepare does not repeat it. */
+    @Volatile private var reportedSubtitleFailure: android.net.Uri? = null
+    private val _externalSubtitleFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val externalSubtitleFailures: Flow<Unit> = _externalSubtitleFailures.asSharedFlow()
     private var lastMediaId: String? = null
     private var currentResolvedStreamType: ResolvedStreamType = ResolvedStreamType.UNKNOWN
     private var currentTimeoutProfile: PlayerTimeoutProfile = PlayerTimeoutProfile.VOD
@@ -331,8 +364,8 @@ class Media3PlayerEngine @Inject constructor(
     private val qualityConnectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     private var qualityNetworkCallbackRegistered = false
     private var lastQualityConnectionType: PlaybackConnectionType? = null
-    /** Media id already re-prepared as HLS after its source was unrecognized as a progressive file. */
-    private var hlsFormatRetryMediaId: String? = null
+    /** Which extensionless sources turned out to be HLS. */
+    private val hlsSniffMemory = HlsSniffMemory()
     private val qualityNetworkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             // Capabilities follow immediately; until then do not serve a stale value.
@@ -364,6 +397,9 @@ class Media3PlayerEngine @Inject constructor(
     private var retryStabilityGeneration = -1L
     /** The re-prepare a scheduled whole-source retry will run; kept so pause() can defer it to play(). */
     private var pendingSourceRetryAction: (() -> Unit)? = null
+    private var streamLinkRefresher: (suspend (StreamInfo) -> StreamInfo?)? = null
+    /** Compatibility id of a link fetched for a retry, to the media id it keeps. */
+    private var refreshedLinkMediaId: Pair<String, String>? = null
     /** A whole-source retry cancelled by pause(); play() runs it so an IDLE player can restart. */
     private var deferredSourceRetryAction: (() -> Unit)? = null
     private var retryGeneration = 0L
@@ -427,7 +463,15 @@ class Media3PlayerEngine @Inject constructor(
     override val renderSurfaceType: StateFlow<PlayerRenderSurfaceType> = _renderSurfaceType.asStateFlow()
     private var lastPlaybackSupportSnapshotAtMs = 0L
 
-    private val liveTimeshiftManager = DefaultLiveTimeshiftManager(context, okHttpClient, livePlaybackByteTap)
+    private val liveTimeshiftManager: LiveTimeshiftManager = DefaultLiveTimeshiftManager(
+        context,
+        okHttpClient,
+        livePlaybackByteTap,
+        isChannelRecording = { livePlaybackSessionRegistry?.isRecording(it) == true },
+        liveSessions = livePlaybackSessionRegistry,
+        isPlayerPlaying = { _isPlaying.value },
+        monotonicClockMs = { SystemClock.elapsedRealtime() }
+    )
     private val timeshiftCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var timeshiftCleanupJob: Job? = null
     private val _timeshiftState = MutableStateFlow(LiveTimeshiftState())
@@ -443,7 +487,7 @@ class Media3PlayerEngine @Inject constructor(
     private val viewBinder = PlayerViewBinder(subtitleStyleController)
     override fun setDisplayFrameRate(frameRate: Float?) = viewBinder.setDisplayFrameRate(frameRate)
     private val trackController = PlayerTrackController(context)
-    private val ffmpegExtensionSupport = FfmpegExtensionSupport()
+    internal var ffmpegExtensionSupport = FfmpegExtensionSupport()
     private var ffmpegAvailability = ffmpegExtensionSupport.availability()
     override val availableAudioTracks: StateFlow<List<PlayerTrack>> = trackController.availableAudioTracks
     override val availableSubtitleTracks: StateFlow<List<PlayerTrack>> = trackController.availableSubtitleTracks
@@ -512,14 +556,14 @@ class Media3PlayerEngine @Inject constructor(
     )
 
     private fun learnedHeavyLiveFor(streamInfo: StreamInfo): Boolean {
-        val id = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val id = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
         return if (id == sessionHeavyPinId) sessionHeavyPin else liveHeavyChannelStore.isHeavy(id)
     }
 
     /** Learns, per channel, whether live HLS is heavy (UHD / high bitrate). 1 s tick, main thread. */
     private fun learnLiveHeavyChannel(stats: PlayerStats) {
         val streamInfo = lastStreamInfo ?: return
-        val mediaId = lastMediaId ?: return
+        val mediaId = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
         if (currentResolvedStreamType != ResolvedStreamType.HLS || !isCurrentStreamLive() ||
             _playbackState.value != PlaybackState.READY || !_isPlaying.value ||
             constrainResolutionForMultiView || isPlayingTimeshiftSnapshot ||
@@ -667,7 +711,7 @@ class Media3PlayerEngine @Inject constructor(
             )) {
                 StartupRefreshGate.Action.READY -> {
                     Log.i(TAG, "live-ts-end transfers-drained refresh=1")
-                    lastStreamInfo?.let { prepareInternal(it, true, null, true) }
+                    reprepareAfterDrain()
                 }
                 StartupRefreshGate.Action.GIVE_UP -> {
                     Log.w(TAG, "live-ts-end refresh-abandoned reason=transfers-not-drained")
@@ -689,7 +733,7 @@ class Media3PlayerEngine @Inject constructor(
             )
             if (gateAction == StartupRefreshGate.Action.READY) {
                 Log.i(TAG, "startup-watchdog transfers-drained")
-                lastStreamInfo?.let { prepareInternal(it, true, null, true) }
+                reprepareAfterDrain()
             } else if (gateAction == StartupRefreshGate.Action.GIVE_UP) {
                 handleStartupWatchdog(LiveStartupWatchdog.Action.GIVE_UP)
             }
@@ -839,7 +883,17 @@ class Media3PlayerEngine @Inject constructor(
         vodTrackPreferencesConfiguredForNextPrepare = false
         // An explicit prepare replaces any timeshift snapshot; never let a stale snapshot switch win.
         clearTimeshiftSnapshotPlayback()
-        prepareInternal(streamInfo = streamInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = true)
+        refreshedLinkMediaId = null
+        val streamType = hlsSniffMemory.beginSession(
+            mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo),
+            declaredStreamType = streamInfo.streamType
+        )
+        prepareInternal(
+            streamInfo = streamInfo.copy(streamType = streamType),
+            preserveRetryState = false,
+            seekPositionMs = null,
+            autoPlay = true
+        )
     }
 
     private fun withSubtitleOffset(
@@ -849,6 +903,15 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     override fun renewStreamUrl(streamInfo: StreamInfo) {
+        // A renewed URL of a source sniffed as HLS is still HLS.
+        renewStreamUrlAs(
+            streamInfo.copy(
+                streamType = hlsSniffMemory.renewedStreamType(lastStreamInfo?.streamType, streamInfo.streamType)
+            )
+        )
+    }
+
+    private fun renewStreamUrlAs(streamInfo: StreamInfo) {
         if (ensureNotDisposed("renewStreamUrl")) return
         val player = exoPlayer ?: return
         retryJob?.cancel()
@@ -864,11 +927,7 @@ class Media3PlayerEngine @Inject constructor(
         )
 
         lastStreamInfo = streamInfo
-        if (activeLiveTimeshiftStreamInfo != null && !isPlayingTimeshiftSnapshot) {
-            // Keep "go live" and the MPEG-TS byte-tap capture on the renewed live URL.
-            activeLiveTimeshiftStreamInfo = streamInfo
-            liveTimeshiftManager.updatePlaybackSource(streamInfo)
-        }
+        followLiveTimeshiftSource(streamInfo)
         lastMediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
         currentResolvedStreamType = playbackPlan.resolvedStreamType
         currentTimeoutProfile = playbackPlan.timeoutProfile
@@ -915,6 +974,20 @@ class Media3PlayerEngine @Inject constructor(
             "renew-url resolvedStreamType=$currentResolvedStreamType target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}"
         )
     }
+
+    /** Keeps "go live" and the MPEG-TS byte-tap capture on the new live URL. */
+    private fun followLiveTimeshiftSource(streamInfo: StreamInfo) {
+        if (activeLiveTimeshiftStreamInfo == null || isPlayingTimeshiftSnapshot) return
+        activeLiveTimeshiftStreamInfo = streamInfo
+        liveTimeshiftManager.updatePlaybackSource(streamInfo)
+    }
+
+    override fun setStreamLinkRefresher(refresher: (suspend (StreamInfo) -> StreamInfo?)?) {
+        streamLinkRefresher = refresher
+    }
+
+    override val isResumePendingAfterFocusLoss: StateFlow<Boolean>
+        get() = audioFocusController.resumePendingOnGain
 
     /**
      * Focus loss or denial leaves playback paused; remember whether playback was wanted so a later
@@ -994,6 +1067,9 @@ class Media3PlayerEngine @Inject constructor(
         liveStartupWatchdog.pauseClock()
         startupRefreshGate.pauseClock()
         liveMpegTsEndRecovery.pauseClock()
+        // A provider may drop the connection a paused player does not read, or give it to a recording.
+        // So an end after this pause is a new incident. Only the viewer's pause comes here, no recovery.
+        liveMpegTsEndRecovery.rearm()
         if (retryJob?.isActive == true && pendingSourceRetryAction != null) {
             // Do not restart in the background; play() runs this retry instead.
             deferredSourceRetryAction = pendingSourceRetryAction
@@ -1059,7 +1135,11 @@ class Media3PlayerEngine @Inject constructor(
             exoPlayer?.let { player ->
                 val duration = player.duration
                 if (duration != C.TIME_UNSET && player.currentPosition + ms >= duration) {
-                    seekToLiveEdge()
+                    // Media captured after this snapshot was cut continues in a fresh one.
+                    continueAfterTimeshiftSnapshotEnded(
+                        overshootMs = player.currentPosition + ms - duration,
+                        autoPlay = player.playWhenReady
+                    )
                     return
                 }
                 val newPosition = if (duration != C.TIME_UNSET) {
@@ -1100,7 +1180,7 @@ class Media3PlayerEngine @Inject constructor(
         requestedVideoDecoderMode = videoMode
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1116,7 +1196,7 @@ class Media3PlayerEngine @Inject constructor(
             ) != mediaSourceFactory.liveTargetOffsetMsFor(streamInfo, currentResolvedStreamType, mode)
             // Preserving the old live position would override the new target in Media3's
             // speed controller. Rejoin its default position when the user changes that target.
-            val position = exoPlayer?.currentPosition.takeUnless { targetChanged }
+            val position = positionToKeepOnSettingChange().takeUnless { targetChanged }
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1129,7 +1209,7 @@ class Media3PlayerEngine @Inject constructor(
         updateRenderSurfaceForMode()
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1139,7 +1219,7 @@ class Media3PlayerEngine @Inject constructor(
         requestedVodHttpProtocolMode = mode
         lastStreamInfo?.let { streamInfo ->
             val wasPlaying = exoPlayer?.playWhenReady == true
-            val position = exoPlayer?.currentPosition
+            val position = positionToKeepOnSettingChange()
             prepareInternal(streamInfo, preserveRetryState = false, seekPositionMs = position, autoPlay = wasPlaying)
         }
     }
@@ -1198,7 +1278,7 @@ class Media3PlayerEngine @Inject constructor(
         val streamInfo = lastStreamInfo ?: return
         val player = exoPlayer ?: return
         val wasPlaying = player.playWhenReady
-        val position = player.currentPosition.takeIf { it > 0L }
+        val position = positionToKeepOnSettingChange()
         prepareInternal(streamInfo, preserveRetryState = true, seekPositionMs = position, autoPlay = wasPlaying)
     }
 
@@ -1226,12 +1306,37 @@ class Media3PlayerEngine @Inject constructor(
     override fun setAudioOutputPreference(preference: AudioOutputPreference) {
         if (audioOutputPreference == preference) return
         audioOutputPreference = preference
+        reprepareForAudioChange()
+    }
+
+    override fun setForceStereoAudio(enabled: Boolean) {
+        if (forceStereoAudio == enabled) return
+        forceStereoAudio = enabled
+        reprepareForAudioChange()
+    }
+
+    override fun soundFallback(mimeType: String?): SoundFallback? {
+        val format = AppDecodedAudioFormat.forMimeType(mimeType) ?: return null
+        if (forceStereoAudio || !ffmpegExtensionSupport.supportsFormat(mimeType)) return null
+        return SoundFallback(format, isSaved = format in audioCompatibilityMemoryStore.appDecodedFormats())
+    }
+
+    override fun setSoundFallback(format: AppDecodedAudioFormat, enabled: Boolean) {
+        audioCompatibilityMemoryStore.setAppDecodedFormat(format, enabled)
+        val player = exoPlayer ?: return
+        // The restart must not pick another track than the one the user is trying to hear.
+        trackController.availableAudioTracks.value.firstOrNull { it.isSelected }
+            ?.let { trackController.selectAudioTrack(player, it.id) }
+        reprepareForAudioChange()
+    }
+
+    private fun reprepareForAudioChange() {
         val streamInfo = lastStreamInfo ?: return
         val player = exoPlayer ?: return
         prepareInternal(
             streamInfo = streamInfo,
             preserveRetryState = true,
-            seekPositionMs = player.currentPosition.takeIf { it > 0L },
+            seekPositionMs = positionToKeepOnSettingChange(),
             autoPlay = player.playWhenReady
         )
     }
@@ -1299,8 +1404,20 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     @MainThread
-    override fun seekToLiveEdge() {
-        val liveInfo = activeLiveTimeshiftStreamInfo ?: return
+    override fun seekToLiveEdge() = returnToLive(autoPlay = true)
+
+    @MainThread
+    private fun returnToLive(autoPlay: Boolean) {
+        var liveInfo = activeLiveTimeshiftStreamInfo ?: return
+        // A channel recovered by a retry as HLS would fail as a plain stream again, with no retry left.
+        val knownType = hlsSniffMemory.knownStreamType(
+            mediaSourceFactory.compatibilityMediaIdFor(liveInfo),
+            liveInfo.streamType
+        )
+        if (knownType != liveInfo.streamType) {
+            liveInfo = liveInfo.copy(streamType = knownType)
+            activeLiveTimeshiftStreamInfo = liveInfo
+        }
         val wasSnapshot = isPlayingTimeshiftSnapshot
         val leftSnapshot = activeTimeshiftSnapshot
         clearTimeshiftSnapshotPlayback()
@@ -1308,7 +1425,7 @@ class Media3PlayerEngine @Inject constructor(
             exoPlayer?.stop()
             exoPlayer?.clearMediaItems()
         }
-        prepareInternal(liveInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = true)
+        prepareInternal(liveInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = autoPlay)
         syncTimeshiftState()
         if (wasSnapshot) {
             scope.launch {
@@ -1349,15 +1466,16 @@ class Media3PlayerEngine @Inject constructor(
      * hand playback back to the live source instead of stopping.
      */
     @MainThread
-    private fun continueAfterTimeshiftSnapshotEnded() {
-        when (val action = resolveTimeshiftSnapshotEnd(activeTimeshiftSnapshot, liveTimeshiftManager.capturedTotalMs())) {
+    private fun continueAfterTimeshiftSnapshotEnded(overshootMs: Long = 0L, autoPlay: Boolean = true) {
+        val capturedTotalMs = liveTimeshiftManager.capturedTotalMs()
+        when (val action = resolveTimeshiftSnapshotEnd(activeTimeshiftSnapshot, capturedTotalMs, overshootMs)) {
             is TimeshiftSnapshotEndAction.ContinueInFreshSnapshot -> {
                 // Only the latest continuation may switch (ENDED plus a play press must not double-prepare).
                 timeshiftTransitionGeneration++
                 _playbackState.value = PlaybackState.BUFFERING
                 switchToTimeshiftSnapshot(
                     positionMs = null,
-                    autoPlay = true,
+                    autoPlay = autoPlay,
                     positionForSnapshot = { snapshot -> snapshot.snapshotPositionFor(action.capturedPositionMs) },
                     onSnapshotUnavailable = { seekToLiveEdge() }
                 )
@@ -1557,6 +1675,7 @@ class Media3PlayerEngine @Inject constructor(
             return
         }
         activeExternalSubtitle = externalSubtitle
+        reportedSubtitleFailure = null
 
         player.trackSelectionParameters = player.trackSelectionParameters.withExternalSubtitleEnabled()
         trackController.requestExternalSubtitleAutoSelect(resolvedSubtitleSource)
@@ -1600,9 +1719,17 @@ class Media3PlayerEngine @Inject constructor(
         )
         val subtitleMediaSource = buildExternalSubtitleMediaSource(
             dataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(context),
-            configuration = subtitleConfiguration
+            configuration = subtitleConfiguration,
+            onUnusable = { reportExternalSubtitleFailure(subtitle.uri) }
         )
         return androidx.media3.exoplayer.source.MergingMediaSource(mainMediaSource, subtitleMediaSource)
+    }
+
+    /** Called on the loading thread. A load cancelled by leaving the subtitle is not a failure. */
+    private fun reportExternalSubtitleFailure(uri: android.net.Uri) {
+        if (activeExternalSubtitle?.uri != uri || reportedSubtitleFailure == uri) return
+        reportedSubtitleFailure = uri
+        _externalSubtitleFailures.tryEmit(Unit)
     }
 
     override fun toggleMute() {
@@ -1712,16 +1839,28 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     /**
-     * Publishes the foreground live request (exact url/headers/transport and stream kind) so a recording
+     * Counts this engine's live connection. For the foreground engine it also
+     * publishes the live request (exact url/headers/transport and stream kind) so a recording
      * of the same channel reads the player's bytes instead of opening another provider connection, and
      * so a recording that already has its own connection to this channel hands it over before we open ours.
      * Called before the media source is built. Non-live playback clears it.
      */
-    private fun publishLivePlaybackSession(streamInfo: StreamInfo) {
+    private fun publishLivePlaybackSession(streamInfo: StreamInfo, alreadyOpen: Boolean = false) {
         val registry = livePlaybackSessionRegistry ?: return
         val identity = streamInfo.livePlaybackIdentity
         if (identity == null || streamInfo.playbackContentKind != PlaybackContentKind.LIVE) {
             registry.clear(this)
+            return
+        }
+        if (isSidePlayer) {
+            registry.holdSide(
+                owner = this,
+                identity = identity,
+                isOpen = {
+                    _playbackState.value != PlaybackState.ERROR && _playbackState.value != PlaybackState.ENDED
+                },
+                onYield = { connectionYield }
+            )
             return
         }
         registry.register(
@@ -1741,7 +1880,9 @@ class Media3PlayerEngine @Inject constructor(
                     else -> LivePlaybackStreamKind.OTHER
                 },
                 expirationTime = streamInfo.expirationTime
-            )
+            ),
+            alreadyOpen = alreadyOpen,
+            isPaused = { !playRequested }
         )
     }
 
@@ -1769,6 +1910,7 @@ class Media3PlayerEngine @Inject constructor(
         preloadWindowManager = null
         lastStreamInfo = null
         lastMediaId = null
+        refreshedLinkMediaId = null
         currentRetryPolicy = null
         currentRetryContext = null
         currentBufferIsLive = null
@@ -1849,12 +1991,14 @@ class Media3PlayerEngine @Inject constructor(
         retryGeneration++
         pendingRetrySeekPositionOverrideMs = null
         lastStreamInfo = streamInfo
-        val mediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val linkMediaId = mediaSourceFactory.compatibilityMediaIdFor(streamInfo)
+        val mediaId = refreshedLinkMediaId?.takeIf { it.first == linkMediaId }?.second ?: linkMediaId
         val mediaChanged = lastMediaId != mediaId
         if (mediaChanged || !preserveRetryState) {
             // A fresh session re-reads the remembered state; retries of the same media keep it.
-            sessionHeavyPinId = mediaId
-            sessionHeavyPin = liveHeavyChannelStore.isHeavy(mediaId)
+            val memoryId = mediaSourceFactory.learnedMemoryIdFor(streamInfo)
+            sessionHeavyPinId = memoryId
+            sessionHeavyPin = liveHeavyChannelStore.isHeavy(memoryId)
             heavyLearnPlaybackSeconds = 0L
             heavyLearnMarkedThisSession = false
             heavyLearnClearedThisSession = false
@@ -1905,12 +2049,19 @@ class Media3PlayerEngine @Inject constructor(
         prepareStartMs = SystemClock.elapsedRealtime()
         audioCodecUnsupportedReported = false
         videoUnplayableReported = false
-        pendingLearnedAudioFallback = null
+        // The FFmpeg fallback re-prepares this same media and is only remembered once it then plays.
+        if (pendingLearnedAudioFallback?.mediaId != mediaId) pendingLearnedAudioFallback = null
         lastSupportErrorMessage = null
         _error.tryEmit(null)
         _mediaTitle.value = null
         _chapters.value = emptyList()
         trackController.resetSelections(preserveVideoSelection = preserveRetryState && !mediaChanged)
+        trackController.onMediaPrepared(
+            mediaId = mediaId,
+            sameContent = preserveRetryState ||
+                streamInfo.playbackContentKind == PlaybackContentKind.TIMESHIFT_LOCAL ||
+                streamInfo === activeLiveTimeshiftStreamInfo
+        )
         statsCollector.reset()
         bufferingTracker.reset(recovering = preserveRetryState && !mediaChanged)
         videoStallDetector.reset()
@@ -1944,7 +2095,10 @@ class Media3PlayerEngine @Inject constructor(
             clearDecoderRecoveryOverrides()
         }
         val learnedAudioCompatibility = if (requestedAudioDecoderMode == DecoderMode.AUTO && compatibilityMemoryEnabled) {
-            audioCompatibilityMemoryStore.lookup(mediaId, currentResolvedStreamType.name)
+            audioCompatibilityMemoryStore.lookup(
+                mediaSourceFactory.learnedMemoryIdFor(streamInfo),
+                currentResolvedStreamType.name
+            )
         } else {
             null
         }
@@ -1994,6 +2148,9 @@ class Media3PlayerEngine @Inject constructor(
             requestedVideoDecoderMode == DecoderMode.COMPATIBILITY ||
             // Passthrough mode is fixed in the renderers factory and audio sink at player creation.
             (exoPlayer != null && playerAudioOutputPreference != audioOutputPreference) ||
+            // So are Force stereo and the extra renderer for app-decoded formats.
+            (exoPlayer != null && playerForceStereoAudio != forceStereoAudio) ||
+            (exoPlayer != null && playerAppDecodedFormats != audioCompatibilityMemoryStore.appDecodedFormats()) ||
             // The A/V offset sink is only installed by the renderers factory at player creation.
             (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value)) ||
             // The back buffer is read once at player creation; labels can share a policy with a different value.
@@ -2078,6 +2235,7 @@ class Media3PlayerEngine @Inject constructor(
                 true
             }
             player.playWhenReady = autoPlay && focusGranted
+            playRequested = player.playWhenReady
             if (autoPlay && !focusGranted) {
                 notifyAudioFocusDenied()
             }
@@ -2354,7 +2512,10 @@ class Media3PlayerEngine @Inject constructor(
         val rendererFactorySettings = buildPlaybackRendererFactorySettings(rendererPlan).let { settings ->
             // The FFmpeg renderer decodes to PCM and would drop the Atmos layer, so passthrough needs the
             // platform renderer (which owns the passthrough path) to be tried first.
-            if (audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH) {
+            if (!forceStereoAudio && passthroughNeedsPlatformAudioRenderer(
+                    audioOutputPreference, requestedAudioDecoderMode, activeAudioDecoderMode
+                )
+            ) {
                 settings.copy(
                     audioExtensionRendererMode = PlaybackExtensionRendererMode.PLATFORM_FIRST.toMedia3RendererMode()
                 )
@@ -2362,8 +2523,12 @@ class Media3PlayerEngine @Inject constructor(
                 settings
             }
         }
-        val disablePassthrough = audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
+        val forceStereo = forceStereoAudio
+        val disablePassthrough = forceStereo || audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
+        val appDecodedFormats = audioCompatibilityMemoryStore.appDecodedFormats()
         playerAudioOutputPreference = audioOutputPreference
+        playerForceStereoAudio = forceStereo
+        playerAppDecodedFormats = appDecodedFormats
         playerAudioVideoSyncSink = rendererPlan.useAudioVideoSyncSink
         audioVideoSyncSinkActive = false
         val audioCodecSelector = if (rendererPlan.useAudioManagedCodecSelector) {
@@ -2394,6 +2559,23 @@ class Media3PlayerEngine @Inject constructor(
             emulatorWorkaroundEligible = compatibilityProfile.shouldDisableDecoderReuseWorkaround()
         )
 
+        fun withSinkWrappers(audioSink: AudioSink): AudioSink {
+            val syncAwareSink = if (rendererPlan.useAudioVideoSyncSink) {
+                audioVideoSyncSinkActive = true
+                AudioVideoOffsetAudioSink(
+                    delegate = audioSink,
+                    offsetUsProvider = { audioVideoOffsetUs.get() }
+                )
+            } else {
+                audioVideoSyncSinkActive = false
+                audioSink
+            }
+            return LiveAudioTapAudioSink(
+                delegate = syncAwareSink,
+                tapProvider = { liveAudioTap }
+            )
+        }
+
         val factory = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(
                 context: Context,
@@ -2407,26 +2589,14 @@ class Media3PlayerEngine @Inject constructor(
                         )
                         .setEnableFloatOutput(enableFloatOutput)
                         .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
+                        .apply { if (forceStereo) setAudioProcessors(arrayOf(stereoDownmixProcessor())) }
                         .build()
                 } else {
                     requireNotNull(
                         super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
                     ) { "DefaultRenderersFactory did not provide an AudioSink." }
                 }
-                val syncAwareSink = if (rendererPlan.useAudioVideoSyncSink) {
-                    audioVideoSyncSinkActive = true
-                    AudioVideoOffsetAudioSink(
-                        delegate = audioSink,
-                        offsetUsProvider = { audioVideoOffsetUs.get() }
-                    )
-                } else {
-                    audioVideoSyncSinkActive = false
-                    audioSink
-                }
-                return LiveAudioTapAudioSink(
-                    delegate = syncAwareSink,
-                    tapProvider = { liveAudioTap }
-                )
+                return withSinkWrappers(audioSink)
             }
 
             override fun buildAudioRenderers(
@@ -2439,6 +2609,18 @@ class Media3PlayerEngine @Inject constructor(
                 eventListener: AudioRendererEventListener,
                 out: ArrayList<Renderer>
             ) {
+                // First among the audio renderers, so track selection prefers it for the formats it takes.
+                if (appDecodedFormats.isNotEmpty()) {
+                    val stereoSink = DefaultAudioSink.Builder(context)
+                        .setAudioProcessors(arrayOf(stereoDownmixProcessor()))
+                        .build()
+                    ffmpegExtensionSupport
+                        .createAudioRenderer(eventHandler, eventListener, withSinkWrappers(stereoSink))
+                        ?.let { renderer ->
+                            val mimeTypes = appDecodedFormats.flatMapTo(mutableSetOf()) { it.mimeTypes }
+                            out.add(FormatLimitedRenderer(renderer, mimeTypes))
+                        }
+                }
                 super.buildAudioRenderers(
                     context,
                     rendererFactorySettings.audioExtensionRendererMode,
@@ -2701,6 +2883,12 @@ class Media3PlayerEngine @Inject constructor(
                 else if ((startupRefreshGate.isPending || liveMpegTsEndRecovery.isPending) &&
                     state in setOf(Player.STATE_IDLE, Player.STATE_ENDED)) PlaybackState.BUFFERING
                 else if (liveMpegTsEndRecovery.abandoned && state == Player.STATE_IDLE) PlaybackState.ENDED
+                else if (isIdleAfterFatalError(
+                        playerState = state,
+                        engineState = _playbackState.value,
+                        playerHasError = exoPlayer?.playerError != null
+                    )
+                ) PlaybackState.ERROR
                 else when (state) {
                     Player.STATE_IDLE -> PlaybackState.IDLE
                     Player.STATE_BUFFERING -> PlaybackState.BUFFERING
@@ -2714,6 +2902,7 @@ class Media3PlayerEngine @Inject constructor(
                     // Do not reset the whole-source retry budget on READY alone: a stream that reaches READY
                     // and fails again within seconds (e.g. expiring token) must exhaust retries.
                     scheduleRetryAttemptStabilityReset()
+                    hlsSniffMemory.onReady(lastMediaId, lastStreamInfo?.streamType)
                     if (isPlayingTimeshiftSnapshot && pendingTimeshiftSeekToEnd) {
                         pendingTimeshiftSeekToEnd = false
                         playerOrNull()?.duration?.takeIf { it > 0L && it != C.TIME_UNSET }?.let { duration ->
@@ -2733,6 +2922,7 @@ class Media3PlayerEngine @Inject constructor(
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                playRequested = playWhenReady
                 if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
                     // ExoPlayer paused itself (headphones unplugged); mirror the engine's pause
                     // bookkeeping (retry deferral, focus release, quality-gate intent).
@@ -2812,7 +3002,8 @@ class Media3PlayerEngine @Inject constructor(
                     }
                     if (hasAudioGroups && trackController.availableAudioTracks.value.isEmpty()) {
                         val mimeTypes = audioMimeTypes(tracks)
-                        val audioSupport = analyzeTrackTypeSupport(tracks, C.TRACK_TYPE_AUDIO)
+                        val audioSupport =
+                            analyzeTrackTypeSupport(tracks, C.TRACK_TYPE_AUDIO, allowExceedsCapabilities = true)
                         if (audioSupport == TrackTypeSupport.UNPLAYABLE_DRM) {
                             // Encrypted audio without usable keys: a different decoder cannot help.
                             audioCodecUnsupportedReported = true
@@ -2930,11 +3121,14 @@ class Media3PlayerEngine @Inject constructor(
             val snapshot = liveTimeshiftManager.createSnapshot()
             // A zap, stop, explicit prepare, or "go live" happened while the snapshot was cut.
             if (generation != timeshiftTransitionGeneration || activeLiveTimeshiftStreamInfo !== liveInfo) return@launch
-            if (snapshot == null) {
+            // A buffer released for memory meanwhile took the snapshot's files with it.
+            val released = liveTimeshiftManager.state.value.bufferReleased
+            if (snapshot == null || released) {
                 if (onSnapshotUnavailable != null) {
                     onSnapshotUnavailable()
                 } else {
-                    syncTimeshiftState(messageOverride = context.getLocalizedPlayerString(R.string.player_timeshift_still_buffering))
+                    val stillBuffering = context.getLocalizedPlayerString(R.string.player_timeshift_still_buffering)
+                    syncTimeshiftState(messageOverride = stillBuffering.takeUnless { released })
                 }
                 return@launch
             }
@@ -2953,7 +3147,7 @@ class Media3PlayerEngine @Inject constructor(
                 playbackContentKind = PlaybackContentKind.TIMESHIFT_LOCAL
             )
             prepareInternal(snapshotInfo, preserveRetryState = false, seekPositionMs = null, autoPlay = autoPlay)
-            liveTimeshiftManager.releaseRetiredSnapshots()
+            liveTimeshiftManager.releaseRetiredSnapshots(snapshot)
             syncTimeshiftState()
         }
     }
@@ -2970,13 +3164,19 @@ class Media3PlayerEngine @Inject constructor(
             _timeshiftState.value = managerState
             return
         }
+        if (managerState.bufferReleased && isPlayingTimeshiftSnapshot) {
+            // The snapshot's files are gone. A paused or hidden player must not start playing.
+            returnToLive(autoPlay = exoPlayer?.playWhenReady == true)
+            return
+        }
         val player = exoPlayer
         val duration = player?.duration?.takeIf { it != C.TIME_UNSET } ?: managerState.liveEdgePositionMs
         val currentPosition = player?.currentPosition ?: duration
-        val offsetFromLive = when {
-            isPlayingTimeshiftSnapshot -> (managerState.liveEdgePositionMs - currentPosition).coerceAtLeast(0L)
-            else -> 0L
-        }
+        // Measured on the captured total: the window length stops growing once it is full, and the
+        // position belongs to the older snapshot.
+        val offsetFromLive = activeTimeshiftSnapshot?.takeIf { isPlayingTimeshiftSnapshot }?.let { snapshot ->
+            (liveTimeshiftManager.capturedTotalMs() - snapshot.capturedPositionOf(currentPosition)).coerceAtLeast(0L)
+        } ?: 0L
         val status = when {
             managerState.status == LiveTimeshiftStatus.FAILED -> LiveTimeshiftStatus.FAILED
             !managerState.supported -> LiveTimeshiftStatus.UNSUPPORTED
@@ -3034,7 +3234,7 @@ class Media3PlayerEngine @Inject constructor(
         pendingLearnedAudioFallback?.let { learned ->
             if (compatibilityMemoryEnabled && activeAudioDecoderMode == DecoderMode.SOFTWARE) {
                 audioCompatibilityMemoryStore.rememberSoftwareAudioFallback(
-                    mediaId = learned.mediaId,
+                    mediaId = lastStreamInfo?.let(mediaSourceFactory::learnedMemoryIdFor) ?: learned.mediaId,
                     streamType = learned.streamType,
                     audioMimeTypes = learned.audioMimeTypes,
                     detail = learned.detail
@@ -3243,6 +3443,7 @@ class Media3PlayerEngine @Inject constructor(
         com.streamvault.domain.sync.AutomaticSyncActivity.stopped(this)
         _isPlaying.value = false
         _playbackState.value = PlaybackState.ERROR
+        FailedPlaybackLinks.report(lastStreamInfo?.url)
         _error.tryEmit(PlayerError.SourceError(liveStartupTimeoutMessage(context)))
     }
 
@@ -3377,18 +3578,11 @@ class Media3PlayerEngine @Inject constructor(
             delayMs = VIDEO_STALL_STOP_REPREPARE_DELAY_MS
         )
         Log.w(TAG, "retry scope=source category=VIDEO_STALL attempt=$nextAttempt/1 delayMs=$VIDEO_STALL_STOP_REPREPARE_DELAY_MS")
-        val run: () -> Unit = {
-            prepareInternal(
-                streamInfo = streamInfo,
-                preserveRetryState = true,
-                seekPositionMs = null,
-                autoPlay = wasPlaying
-            )
-        }
-        pendingSourceRetryAction = run
-        retryJob = scope.launch {
-            delay(VIDEO_STALL_STOP_REPREPARE_DELAY_MS)
-            if (!isScheduledAppSourceRetryCurrent(
+        scheduleSourceRetry(
+            delayMs = VIDEO_STALL_STOP_REPREPARE_DELAY_MS,
+            streamInfo = streamInfo,
+            isStillCurrent = {
+                isScheduledAppSourceRetryCurrent(
                     scheduledGeneration = scheduledGeneration,
                     currentGeneration = retryGeneration,
                     scheduledMediaId = mediaId,
@@ -3396,11 +3590,67 @@ class Media3PlayerEngine @Inject constructor(
                     scheduledAttempt = nextAttempt,
                     currentAttempt = retryAttempt
                 )
-            ) return@launch
+            }
+        ) { source ->
+            prepareInternal(
+                streamInfo = source,
+                preserveRetryState = true,
+                seekPositionMs = null,
+                autoPlay = wasPlaying
+            )
+        }
+    }
+
+    /** The live connection ended or never started and is closed now: open it again. */
+    private fun reprepareAfterDrain() {
+        val streamInfo = lastStreamInfo ?: return
+        val mediaId = lastMediaId
+        val generation = retryGeneration
+        scheduleSourceRetry(
+            delayMs = 0L,
+            streamInfo = streamInfo,
+            isStillCurrent = { generation == retryGeneration && mediaId == lastMediaId }
+        ) { source -> prepareInternal(source, preserveRetryState = true, seekPositionMs = null, autoPlay = true) }
+    }
+
+    /**
+     * Runs [retry] after [delayMs] with a new link for [streamInfo] when the app has one, else with
+     * [streamInfo] itself. play() after a pause runs it at once through [pendingSourceRetryAction].
+     */
+    private fun scheduleSourceRetry(
+        delayMs: Long,
+        streamInfo: StreamInfo,
+        isStillCurrent: () -> Boolean,
+        retry: (StreamInfo) -> Unit
+    ) {
+        pendingSourceRetryAction = { scheduleSourceRetry(0L, streamInfo, isStillCurrent, retry) }
+        retryJob = scope.launch {
+            delay(delayMs)
+            if (!isStillCurrent()) return@launch
+            // A local rewind snapshot has no provider link.
+            val refresher = streamLinkRefresher?.takeUnless {
+                isPlayingTimeshiftSnapshot ||
+                    streamInfo.playbackContentKind == PlaybackContentKind.TIMESHIFT_LOCAL
+            }
+            val fresh = refresher?.let { requestFreshStreamLink(streamInfo, it) }
+            if (!isStillCurrent()) return@launch
             retryJob = null
             pendingSourceRetryAction = null
-            run()
+            retry(fresh?.let { adoptRefreshedLink(streamInfo, it) } ?: streamInfo)
         }
+    }
+
+    /** A new link is still the same media: retry counts and everything learned about it stay. */
+    private fun adoptRefreshedLink(failed: StreamInfo, fresh: StreamInfo): StreamInfo {
+        val source = fresh.copy(
+            title = failed.title,
+            playbackContentKind = failed.playbackContentKind,
+            livePlaybackIdentity = failed.livePlaybackIdentity,
+            streamType = hlsSniffMemory.renewedStreamType(failed.streamType, fresh.streamType)
+        )
+        lastMediaId?.let { refreshedLinkMediaId = mediaSourceFactory.compatibilityMediaIdFor(source) to it }
+        followLiveTimeshiftSource(source)
+        return source
     }
 
     private fun shouldIgnoreLiveHlsStartupStall(): Boolean {
@@ -3559,6 +3809,13 @@ class Media3PlayerEngine @Inject constructor(
         lastStreamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
     )
 
+    /** Position for the re-prepare after a setting change; null lets live rejoin its default position. */
+    private fun positionToKeepOnSettingChange(): Long? = resolveSettingChangeSeekPositionMs(
+        positionMs = exoPlayer?.currentPosition,
+        resolvedStreamType = currentResolvedStreamType,
+        playbackContentKind = lastStreamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN
+    )
+
     private fun isCurrentStreamLive(): Boolean = isLivePlayback(
         lastStreamInfo?.playbackContentKind ?: PlaybackContentKind.UNKNOWN,
         currentResolvedStreamType
@@ -3635,6 +3892,16 @@ class Media3PlayerEngine @Inject constructor(
                     detail = error.message
                 )
             ) return@post
+            val playingMimeType = trackController.availableAudioTracks.value.firstOrNull { it.isSelected }?.mimeType
+            // Not remembered for the channel: an unplugged HDMI cable also ends here.
+            if (source == "audio-sink-confirmed" && AppDecodedAudioFormat.forMimeType(playingMimeType) != null &&
+                tryFfmpegAudioFallback(
+                    trigger = "audio-renderer-$source",
+                    mimeTypes = listOfNotNull(playingMimeType),
+                    detail = error.message,
+                    remember = false
+                )
+            ) return@post
 
             val seekPosition = exoPlayer?.currentPosition?.takeIf {
                 currentStreamPreservesPositionOnReprepare() && it > 0L
@@ -3652,7 +3919,8 @@ class Media3PlayerEngine @Inject constructor(
     private fun tryFfmpegAudioFallback(
         trigger: String,
         mimeTypes: List<String>,
-        detail: String?
+        detail: String?,
+        remember: Boolean = true
     ): Boolean {
         val streamInfo = lastStreamInfo ?: return false
         val mediaId = lastMediaId ?: return false
@@ -3696,12 +3964,14 @@ class Media3PlayerEngine @Inject constructor(
         }
         audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
         compatibilityDecisionSource = "FFMPEG_RETRY:$trigger"
-        pendingLearnedAudioFallback = PendingLearnedAudioFallback(
-            mediaId = mediaId,
-            streamType = currentResolvedStreamType.name,
-            audioMimeTypes = supportedMimeTypes,
-            detail = detail
-        )
+        if (remember) {
+            pendingLearnedAudioFallback = PendingLearnedAudioFallback(
+                mediaId = mediaId,
+                streamType = currentResolvedStreamType.name,
+                audioMimeTypes = supportedMimeTypes,
+                detail = detail
+            )
+        }
         audioOutputPath = "FFMPEG_RETRY_PENDING"
 
         val wasPlaying = exoPlayer?.playWhenReady ?: true
@@ -3780,6 +4050,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     private fun resolveStartupAudioOutputPath(): String = when {
+        forceStereoAudio -> "PASSTHROUGH_DISABLED"
         audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH -> "PASSTHROUGH_PREFERRED"
         audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH -> "PASSTHROUGH_DISABLED"
         activeAudioDecoderMode == DecoderMode.SOFTWARE -> "SOFTWARE_PREFERRED"
@@ -3903,6 +4174,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     private fun handlePlaybackError(error: PlaybackException) {
+        FailedPlaybackLinks.report(lastStreamInfo?.url)
         retryJob?.cancel()
         retryJob = null
         clearSourceRetryActions()
@@ -3922,15 +4194,26 @@ class Media3PlayerEngine @Inject constructor(
             return
         }
 
+        if (hlsSniffMemory.forgetIfStale(mediaId, error, effectivePlaybackStarted)) {
+            Log.w(TAG, "remembered-hls source-not-hls target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}")
+            prepareInternal(
+                streamInfo.copy(streamType = com.streamvault.domain.model.StreamType.UNKNOWN),
+                preserveRetryState = true,
+                seekPositionMs = null,
+                autoPlay = exoPlayer?.playWhenReady ?: true
+            )
+            return
+        }
+
         if (shouldRetryUnrecognizedSourceAsHls(
                 error = error,
                 resolvedStreamType = currentResolvedStreamType,
                 declaredStreamType = streamInfo.streamType,
                 playbackStarted = effectivePlaybackStarted,
-                alreadyRetriedAsHls = hlsFormatRetryMediaId == mediaId
+                alreadyRetriedAsHls = hlsSniffMemory.hasRetried(mediaId)
             )
         ) {
-            hlsFormatRetryMediaId = mediaId
+            hlsSniffMemory.onRetriedAsHls(mediaId)
             Log.w(
                 TAG,
                 "source-unrecognized retry-as-hls resolvedStreamType=$currentResolvedStreamType " +
@@ -4027,7 +4310,7 @@ class Media3PlayerEngine @Inject constructor(
                     "errorCode=${error.errorCodeName} causeChain=${formatErrorCauseChain(error)} " +
                     "target=${PlaybackLogSanitizer.sanitizeUrl(streamInfo.url)}"
             )
-            val runSourceRetry: () -> Unit = {
+            val runSourceRetry: (StreamInfo) -> Unit = { source ->
                 val scheduledSeekPositionMs = resolveScheduledRetrySeekPositionMs(
                     category = category,
                     plannedPositionMs = retrySeekPositionMs,
@@ -4040,7 +4323,7 @@ class Media3PlayerEngine @Inject constructor(
                     exoPlayer?.seekToDefaultPosition()
                 }
                 prepareInternal(
-                    streamInfo,
+                    source,
                     preserveRetryState = category == PlaybackErrorCategory.LIVE_WINDOW ||
                         shouldPreservePlaybackStateForRetry(
                             category = category,
@@ -4051,10 +4334,11 @@ class Media3PlayerEngine @Inject constructor(
                     autoPlay = if (mediaRefusalRefresh) exoPlayer?.playWhenReady == true else true
                 )
             }
-            pendingSourceRetryAction = runSourceRetry
-            retryJob = scope.launch {
-                delay(delayMs)
-                if (!isScheduledAppSourceRetryCurrent(
+            scheduleSourceRetry(
+                delayMs = delayMs,
+                streamInfo = streamInfo,
+                isStillCurrent = {
+                    isScheduledAppSourceRetryCurrent(
                         scheduledGeneration = scheduledRetryGeneration,
                         currentGeneration = retryGeneration,
                         scheduledMediaId = mediaId,
@@ -4062,13 +4346,9 @@ class Media3PlayerEngine @Inject constructor(
                         scheduledAttempt = nextAttempt,
                         currentAttempt = retryAttempt
                     )
-                ) {
-                    return@launch
-                }
-                retryJob = null
-                pendingSourceRetryAction = null
-                runSourceRetry()
-            }
+                },
+                retry = runSourceRetry
+            )
             return
         }
 
@@ -4101,9 +4381,20 @@ class Media3PlayerEngine @Inject constructor(
 }
 
 /**
- * Whether play() must re-prepare because playback stopped on a fatal error. ExoPlayer reports
- * STATE_IDLE right after onPlayerError, which overwrites ERROR in the engine state, so the player's
- * retained error is the reliable signal; a pending source retry restarts playback by itself.
+ * ExoPlayer reports STATE_IDLE right after onPlayerError. That must not replace the ERROR the engine
+ * just published. While a retry is pending the engine state is not ERROR, and a new prepare() clears
+ * the player's error, so neither is held in ERROR.
+ */
+internal fun isIdleAfterFatalError(
+    playerState: Int,
+    engineState: PlaybackState,
+    playerHasError: Boolean
+): Boolean = playerState == Player.STATE_IDLE && engineState == PlaybackState.ERROR && playerHasError
+
+/**
+ * Whether play() must re-prepare because playback stopped on a fatal error. The player's retained
+ * error counts as well as the engine state, which a later transition may have replaced; a pending
+ * source retry restarts playback by itself.
  */
 internal fun shouldRestartAfterFatalError(
     playerHasError: Boolean,

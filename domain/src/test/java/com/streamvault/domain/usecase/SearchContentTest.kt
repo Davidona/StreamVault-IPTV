@@ -1,5 +1,6 @@
 package com.streamvault.domain.usecase
 
+import com.streamvault.domain.model.CatalogCompleteness
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.manager.ProviderSyncStateReader
 import com.streamvault.domain.model.Channel
@@ -80,6 +81,19 @@ class SearchContentTest {
         assertThat(result.channels).isEmpty()
         assertThat(result.movies).isEmpty()
         assertThat(result.series).isEmpty()
+    }
+
+    @Test
+    fun doesNotReportIndexingAfterASyncThatEndedWithWarnings() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
+            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Partial("Some entries were skipped"))
+        )
+
+        val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
+
+        assertThat(result.catalogCompleteness).isEqualTo(CatalogCompleteness.COMPLETE)
+        assertThat(result.isPartialResult).isFalse()
     }
 
     @Test
@@ -179,6 +193,43 @@ class SearchContentTest {
     }
 
     @Test
+    fun deliversPortalResultsThatArriveAfterTheLocalOnes() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(isAwaitingRemote = true))
+                    delay(100L)
+                    emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Portal Movie"))))
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "portal", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.first().isSearching).isTrue()
+        assertThat(emissions.last().movies.map { it.id }).containsExactly(2L)
+        assertThat(emissions.last().isSearching).isFalse()
+    }
+
+    @Test
+    fun passesOnLaterChangesToTheResults() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flowOf(
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1"))),
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1", isUserProtected = true)))
+                )
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.last().movies.single().isUserProtected).isTrue()
+    }
+
+    @Test
     fun reRunsSearchWhenBackgroundIndexingFinishes() = runTest {
         val indexing = MutableStateFlow(true)
         val repository = FakeSearchRepository(
@@ -239,7 +290,9 @@ private class FakeSearchRepository(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchRepositoryResult> {
         searchCalls++
         searchContentProvider?.let { provider -> return flowOf(provider(searchCalls)) }

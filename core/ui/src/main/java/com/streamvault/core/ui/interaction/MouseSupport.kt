@@ -26,15 +26,12 @@ import com.streamvault.core.ui.device.isTelevisionDevice
  * [focusRequester] moves focus to the item on a mouse press and is used on TV only: under
  * touch nothing takes focus. [interactionSource] should be the surface's own, so the surface
  * shows its pressed colours while a finger is down; it is not used on TV.
- * [claimTapsFromChildren] is for a shell around a child that swallows taps (a text field);
- * see [touchClickable]. It is not used on TV, where the pointer path always runs first.
  */
 fun Modifier.mouseClickable(
     enabled: Boolean = true,
     focusRequester: FocusRequester? = null,
     onLongClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
-    claimTapsFromChildren: Boolean = false,
     onClick: () -> Unit,
 ): Modifier = composed {
     val context = LocalContext.current
@@ -46,7 +43,6 @@ fun Modifier.mouseClickable(
             enabled = enabled,
             onLongClick = onLongClick,
             interactionSource = interactionSource,
-            claimTapsFromChildren = claimTapsFromChildren,
             onClick = onClick,
         )
     } else {

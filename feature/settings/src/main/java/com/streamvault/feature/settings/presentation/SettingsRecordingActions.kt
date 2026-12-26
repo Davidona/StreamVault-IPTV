@@ -3,6 +3,7 @@ package com.streamvault.feature.settings.presentation
 import android.content.Context
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.manager.RecordingManager
+import com.streamvault.domain.model.RecordingFileNotDeletedException
 import com.streamvault.domain.model.RecordingStorageConfig
 import com.streamvault.domain.model.RecordingSmbStorageConfig
 import com.streamvault.domain.model.RecordingReconciliationResult
@@ -73,13 +74,33 @@ internal class SettingsRecordingActions(
         scope.launch {
             val result = recordingManager.deleteRecording(recordingId)
             uiState.update {
-                it.copy(
-                    userMessage = if (result is Result.Error) {
-                        appContext.getString(R.string.settings_recording_delete_failed, result.message)
-                    } else {
-                        appContext.getString(R.string.settings_recording_deleted)
-                    }
-                )
+                if (result is Result.Error && result.exception is RecordingFileNotDeletedException) {
+                    // Asked in a dialog rather than reported: the drive may be gone for good.
+                    it.copy(unreachableRecordingId = recordingId)
+                } else {
+                    it.copy(
+                        userMessage = if (result is Result.Error) {
+                            appContext.getString(R.string.settings_recording_delete_failed, result.message)
+                        } else {
+                            appContext.getString(R.string.settings_recording_deleted)
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun unreachableRecordingAsked() {
+        uiState.update { it.copy(unreachableRecordingId = null) }
+    }
+
+    fun removeRecordingFromList(scope: CoroutineScope, recordingId: String) {
+        scope.launch {
+            val result = recordingManager.removeRecordingFromList(recordingId)
+            if (result is Result.Error) {
+                uiState.update {
+                    it.copy(userMessage = appContext.getString(R.string.settings_recording_delete_failed, result.message))
+                }
             }
         }
     }

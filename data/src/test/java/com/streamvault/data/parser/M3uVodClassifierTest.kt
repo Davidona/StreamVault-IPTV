@@ -197,6 +197,20 @@ class M3uVodClassifierTest {
     }
 
     @Test
+    fun `bare xtream live link stays live whatever its group or name say`() {
+        val accounts = M3uXtreamAccounts()
+        val channel = entry(url = "http://h.example.com:8080/u/p/123", group = "DE | KINO", name = "Sky Cinema")
+        accounts.observe(channel.url)
+
+        val result = classifier.classify(channel, xtreamAccounts = accounts)
+
+        assertThat(result.kind).isEqualTo(M3uMediaKind.LIVE)
+        assertThat(result.evidence).isEqualTo(M3uVodEvidence.XTREAM_LIVE_PATH)
+        val stranger = entry(url = "http://other.example.com/u/p/123", group = "DE | KINO")
+        assertThat(classifier.classify(stranger, xtreamAccounts = accounts).kind).isEqualTo(M3uMediaKind.VOD)
+    }
+
+    @Test
     fun `explicit override beats the xtream series rule`() {
         val result = classifier.classify(
             entry(url = "http://h.example.com/series/u/p/1.mkv"),

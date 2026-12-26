@@ -2,6 +2,7 @@ package com.streamvault.data.local.dao
 
 import androidx.room.Room
 import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.local.entity.SeriesEntity
@@ -69,6 +70,23 @@ class ContinueWatchingCandidatesDaoTest {
     }
 
     @Test
+    fun inProgressMoviesLeaveOutTitlesMarkedWatched() = runBlocking {
+        database.providerDao().insert(
+            ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")
+        )
+        database.movieDao().insertAll((1L..2L).map { Movie(id = it, providerId = 1L, name = "m$it").toEntity() })
+        val dao = database.playbackHistoryDao()
+        dao.insertOrUpdate(row(1, ContentType.MOVIE, at = 900, resume = 40_000, total = 100_000))
+        dao.insertOrUpdate(
+            row(2, ContentType.MOVIE, at = 800, resume = 40_000, total = 100_000)
+                .copy(watchedStatus = "COMPLETED_MANUAL")
+        )
+
+        assertEquals(listOf(1L), database.movieDao().getInProgressByProviderPage(1L, 10, 0).first().map { it.id })
+        assertEquals(1, database.movieDao().getInProgressCountByProvider(1L).first())
+    }
+
+    @Test
     fun finishedEpisodesStayCandidatesSoTheirSeriesCardCanFollowThem() = runBlocking {
         database.providerDao().insert(
             ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")
@@ -85,5 +103,32 @@ class ContinueWatchingCandidatesDaoTest {
         val candidates = dao.getContinueWatchingCandidates(setOf(1L), 100).first()
 
         assertEquals(listOf(6L, 3L), candidates.map { it.contentId })
+    }
+
+    @Test
+    fun seriesWatchStateFollowsItsEpisodesAndIgnoresMoviesWithTheSameId() = runBlocking {
+        database.providerDao().insert(
+            ProviderEntity(id = 1L, name = "p1", type = ProviderType.M3U, serverUrl = "https://example.org/1")
+        )
+        // 1: one of two episodes finished. 2: both finished. 3: one stopped half way. 4: no episodes.
+        database.seriesDao().insertAll((1L..4L).map { SeriesEntity(id = it, seriesId = it, name = "s$it", providerId = 1L) })
+        database.episodeDao().insertAll(
+            listOf(11L to 1L, 12L to 1L, 21L to 2L, 22L to 2L, 31L to 3L).map { (id, series) ->
+                EpisodeEntity(
+                    id = id, episodeId = id, title = "e$id", episodeNumber = (id % 10).toInt(), seasonNumber = 1,
+                    seriesId = series, providerId = 1L
+                )
+            }
+        )
+        val dao = database.playbackHistoryDao()
+        listOf(11L, 21L, 22L).forEach {
+            dao.insertOrUpdate(row(it, ContentType.SERIES_EPISODE, at = it, resume = 99_000, total = 100_000))
+        }
+        dao.insertOrUpdate(row(31, ContentType.SERIES_EPISODE, at = 31, resume = 40_000, total = 100_000))
+        dao.insertOrUpdate(row(4, ContentType.MOVIE, at = 40, resume = 40_000, total = 100_000))
+
+        val ids = listOf(1L, 2L, 3L, 4L)
+        assertEquals(listOf(3L), dao.getInProgressSeriesIds(ids))
+        assertEquals(listOf(2L), dao.getFullyWatchedSeriesIds(ids))
     }
 }

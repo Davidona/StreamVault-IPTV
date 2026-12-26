@@ -2,6 +2,7 @@ package com.streamvault.data.trakt
 
 import com.streamvault.data.local.dao.*
 import com.streamvault.data.mapper.toEntity
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.*
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.trakt.*
@@ -102,6 +103,74 @@ class TraktHistoryUploadSyncTest {
         verify(source).upload(eq("viewer"), events.capture())
         assertEquals(100, events.firstValue.size)
         assertEquals(TraktMediaIdentity.MovieId(1001), events.firstValue.first().media)
+    }
+
+    @Test fun titles_trakt_did_not_know_do_not_hold_back_the_others() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getTraktUnknownUploads("viewer"))
+            .thenReturn((1L..100L).map { TraktMediaIdentity.MovieId(1_000 + it).toString() }.toSet())
+        val rows = (1L..101L).map { id -> completedMovie(id, 1_000 + id, 1_700_000_000_000L + id) }
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(rows))
+        whenever(movies.getByIdsSync((1L..101L).toList())).thenReturn(rows.map { row ->
+            Movie(id = row.contentId, name = row.title, providerId = row.providerId,
+                tmdbId = 1_000 + row.contentId).toEntity()
+        })
+        whenever(source.upload(eq("viewer"), any())).thenReturn(TraktHistoryUploadResult.Success(100))
+
+        TraktHistorySyncService(account, source, movies, series, episodes, history, preferences).sync()
+
+        val events = argumentCaptor<List<TraktHistoryUpload>>()
+        verify(source).upload(eq("viewer"), events.capture())
+        assertEquals(TraktMediaIdentity.MovieId(1101), events.firstValue.first().media)
+    }
+
+    @Test fun completion_already_synced_and_then_deleted_on_trakt_is_not_uploaded_again() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.getTraktUploadMarkMs("viewer")).thenReturn(1_700_000_000_123L)
+        val synced = completedMovie(77, 603, 1_700_000_000_123L)
+        val newer = completedMovie(78, 604, 1_700_000_500_000L)
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(listOf(newer, synced)))
+        whenever(movies.getByIdsSync(listOf(78, 77))).thenReturn(listOf(
+            Movie(id = 77, name = "Movie 77", providerId = 5, tmdbId = 603).toEntity(),
+            Movie(id = 78, name = "Movie 78", providerId = 5, tmdbId = 604).toEntity()))
+        whenever(source.upload(eq("viewer"), any())).thenReturn(TraktHistoryUploadResult.Success(1))
+
+        TraktHistorySyncService(account, source, movies, series, episodes, history, preferences).sync()
+
+        verify(source).upload("viewer",
+            listOf(TraktHistoryUpload(TraktMediaIdentity.MovieId(604), 1_700_000_500_000L)))
+        verify(preferences).setTraktUploadMarkMs("viewer", 1_700_000_500_000L)
+    }
+
+    @Test fun completion_without_a_tmdb_number_is_uploaded_once_it_has_one() = runBlocking {
+        val preferences = mock<PreferencesRepository>()
+        var mark: Long? = null
+        var remembered = emptySet<String>()
+        whenever(preferences.getTraktUploadMarkMs("viewer")).thenAnswer { mark }
+        whenever(preferences.setTraktUploadMarkMs(eq("viewer"), any())).thenAnswer { mark = it.getArgument(1); Unit }
+        whenever(preferences.getTraktUnresolvedCompletions("viewer")).thenAnswer { remembered }
+        whenever(preferences.setTraktUnresolvedCompletions(eq("viewer"), any())).thenAnswer {
+            remembered = it.getArgument(1)
+            Unit
+        }
+        val early = completedMovie(77, 603, 1_700_000_000_000L)
+        val later = completedMovie(78, 604, 1_700_000_500_000L)
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(listOf(later, early)))
+        fun movie(id: Long, tmdbId: Long?) = Movie(id = id, name = "Movie $id", providerId = 5, tmdbId = tmdbId).toEntity()
+        whenever(movies.getByIdsSync(listOf(78, 77))).thenReturn(listOf(movie(77, null), movie(78, 604)))
+        whenever(source.upload(eq("viewer"), any())).thenReturn(TraktHistoryUploadResult.Success(1))
+        val service = TraktHistorySyncService(account, source, movies, series, episodes, history, preferences)
+
+        service.sync()
+        assertEquals(setOf("MOVIE:5:77"), remembered)
+        assertEquals(1_700_000_500_000L, mark)
+
+        whenever(movies.getByIdsSync(listOf(78, 77))).thenReturn(listOf(movie(77, 603), movie(78, 604)))
+        service.sync()
+
+        verify(source).upload("viewer",
+            listOf(TraktHistoryUpload(TraktMediaIdentity.MovieId(603), 1_700_000_000_000L)))
+        assertTrue(remembered.isEmpty())
     }
 
     @Test fun incognito_stops_before_remote_history_or_catalog_access() = runBlocking {

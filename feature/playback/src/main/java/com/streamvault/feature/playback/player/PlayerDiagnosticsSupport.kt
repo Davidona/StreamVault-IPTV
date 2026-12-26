@@ -13,7 +13,7 @@ internal fun updateChannelDiagnosticsState(
 ): PlayerDiagnosticsUiState {
     val archiveCapability = channel.archivePlaybackCapability()
     val windowLabel = archiveCapability.windowDays
-        ?.let { days -> context.getString(R.string.player_diag_archive_window_days, days) }
+        ?.let { days -> context.resources.getQuantityString(R.plurals.player_diag_archive_window_days, days, days) }
         ?: context.getString(R.string.player_diag_archive_window_unknown)
     val archiveLabel = when {
         archiveCapability.mechanism == ArchiveReplayMechanism.XTREAM_STREAM_ID ->
@@ -28,7 +28,7 @@ internal fun updateChannelDiagnosticsState(
     }
     val hints = buildList {
         if (channel.errorCount > 0) {
-            add(context.getString(R.string.player_diag_hint_errors, channel.errorCount))
+            add(context.resources.getQuantityString(R.plurals.player_diag_hint_errors, channel.errorCount, channel.errorCount))
         }
         if (channel.alternativeStreams.isNotEmpty()) {
             add(context.getString(R.string.player_diag_hint_alternates, channel.alternativeStreams.size))

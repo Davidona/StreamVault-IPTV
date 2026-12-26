@@ -9,6 +9,8 @@ import java.io.IOException
 enum class ProviderSetupDetail {
     /** The provider was saved, but its first sync failed. */
     INITIAL_SYNC_FAILED,
+    /** The M3U link is a stream (HLS manifest), not a channel list. */
+    M3U_LINK_IS_STREAM,
     STALKER_CREDENTIALS_REQUIRED,
     STALKER_MAC_PARTIAL,
     STALKER_STRICT_MAG,

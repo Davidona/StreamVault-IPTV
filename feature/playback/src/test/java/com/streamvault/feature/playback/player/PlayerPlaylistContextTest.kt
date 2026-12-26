@@ -44,6 +44,11 @@ class PlayerPlaylistContextTest {
         assertThat(shouldReloadPlayerPlaylist(group, group.copy(combinedSourceFilterProviderId = 2))).isTrue()
     }
 
+    @Test fun `same context loads again when its channels were never loaded`() {
+        assertThat(shouldReloadPlayerPlaylist(context(42), context(42), playlistLoaded = false)).isTrue()
+        assertThat(shouldReloadPlayerPlaylist(context(-1), context(-1), playlistLoaded = false)).isFalse()
+    }
+
     private fun context(id: Long, virtual: Boolean = false, provider: Long = 1) =
         PlayerPlaylistContext(id, provider, virtual, null, null)
 }

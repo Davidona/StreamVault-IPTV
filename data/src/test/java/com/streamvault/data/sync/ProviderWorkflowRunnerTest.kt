@@ -315,6 +315,48 @@ class ProviderWorkflowRunnerTest {
         }
     }
 
+    @Test
+    fun `a cancelled manual refresh blocks background work only while its lease is live`() = runTest {
+        insertProvider()
+        val entered = CompletableDeferred<Unit>()
+        val manual = launch {
+            runner.execute(
+                PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+                priority = 50
+            ) {
+                entered.complete(Unit)
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        entered.await()
+        manual.cancelAndJoin()
+
+        assertThat(runBackgroundGuide()).isEqualTo(ProviderWorkflowDisposition.BUSY)
+
+        val staleAt = System.currentTimeMillis() - ProviderWorkflowRunner.STALE_HEARTBEAT_MILLIS - 1_000L
+        database.openHelper.writableDatabase.execSQL(
+            "UPDATE provider_workflows SET heartbeat_at = $staleAt"
+        )
+        assertThat(runBackgroundGuide()).isEqualTo(ProviderWorkflowDisposition.SUCCEEDED)
+    }
+
+    @Test
+    fun `a manual refresh that failed with a network error does not block background work`() = runTest {
+        insertProvider()
+        runner.execute(
+            PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+            priority = 50
+        ) {
+            ProviderWorkflowOutcome.Failure("NETWORK", "offline", IOException("offline"))
+        }
+
+        assertThat(runBackgroundGuide()).isEqualTo(ProviderWorkflowDisposition.SUCCEEDED)
+    }
+
+    private suspend fun runBackgroundGuide() = runner.execute(
+        PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC
+    ) { ProviderWorkflowOutcome.Success() }
+
     private suspend fun insertProvider(providerId: Long = PROVIDER_ID) {
         database.providerDao().insert(
             ProviderEntity(

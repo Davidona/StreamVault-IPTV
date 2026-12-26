@@ -206,6 +206,15 @@ class TheSportsDbProviderTest {
     @Before fun start() { server = TheSportsDbTestServer() }
     @After fun stop() { server.close() }
 
+    @Test fun `soccer codes after extra time, penalties and interruptions are known`() {
+        listOf("AET", "PEN", "AWD", "WO").forEach {
+            assertThat(theSportsDbGameState(it)).isEqualTo(ProviderGameState.FINAL)
+        }
+        listOf("P", "INT").forEach { assertThat(theSportsDbGameState(it)).isEqualTo(ProviderGameState.LIVE) }
+        assertThat(theSportsDbGameState("PST")).isEqualTo(ProviderGameState.POSTPONED)
+        assertThat(theSportsDbGameState("ABD")).isEqualTo(ProviderGameState.CANCELLED)
+    }
+
     @Test fun `connection test uses authenticated V2 endpoint`() = runTest {
         val result = server.provider(EventScenario.VALID).testConnection(
             SportsProviderCredentials(EventProviderContract.SECRET_MARKER),

@@ -62,7 +62,7 @@ class CatalogDownloadBehaviorTest {
                     contentType = DownloadContentType.MOVIE,
                     contentId = movie.id,
                     contentName = movie.name,
-                    streamUrl = "https://example.test/movie.m3u8"
+                    streamUrl = "https://example.test/movie.mp4"
                 )
             )
         )
@@ -76,6 +76,42 @@ class CatalogDownloadBehaviorTest {
             assertThat(withTimeout(5_000L) { event.await() })
                 .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStarted))
             assertThat(starter.startedIds).containsExactly("download-42")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+        }
+    }
+
+    @Test
+    fun `a movie that is already downloaded is reported and not started again`() {
+        runBlocking {
+        val movie = movie()
+        val starter = RecordingDownloadStarter()
+        val downloadManager: DownloadManager = mock()
+        whenever(downloadManager.enqueueDownload(any())).thenReturn(
+            Result.success(
+                DownloadItem(
+                    id = "download-42",
+                    providerId = movie.providerId,
+                    contentType = DownloadContentType.MOVIE,
+                    contentId = movie.id,
+                    contentName = movie.name,
+                    streamUrl = "https://example.test/movie.mp4",
+                    status = com.streamvault.domain.model.DownloadStatus.COMPLETED,
+                    alreadyListed = true
+                )
+            )
+        )
+        val viewModel = createViewModel(movie, downloadManager, starter)
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.downloadMovie()
+
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadAlreadyListed))
+            assertThat(starter.startedIds).isEmpty()
         } finally {
             viewModel.viewModelScope.cancel()
         }
@@ -109,11 +145,36 @@ class CatalogDownloadBehaviorTest {
         }
     }
 
+    @Test
+    fun `movie that is only a stream is not queued`() {
+        runBlocking {
+        val starter = RecordingDownloadStarter()
+        val viewModel = createViewModel(
+            movie = movie(),
+            downloadManager = mock(),
+            starter = starter,
+            streamResult = Result.success(StreamInfo("https://example.test/movie.m3u8"))
+        )
+
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.downloadMovie()
+
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStreamOnly))
+            assertThat(starter.startedIds).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+        }
+    }
+
     private suspend fun createViewModel(
         movie: Movie,
         downloadManager: DownloadManager,
         starter: CatalogDownloadStarter,
-        streamResult: Result<StreamInfo> = Result.success(StreamInfo("https://example.test/movie.m3u8"))
+        streamResult: Result<StreamInfo> = Result.success(StreamInfo("https://example.test/movie.mp4"))
     ): MovieDetailViewModel {
         val provider = LegacyProvider(
             id = movie.providerId,
@@ -124,6 +185,7 @@ class CatalogDownloadBehaviorTest {
         val movieRepository: MovieRepository = mock()
         val providerRepository: ProviderRepository = mock()
         val playbackHistoryRepository: PlaybackHistoryRepository = mock()
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(flowOf(emptyList()))
         val externalRatingsRepository: ExternalRatingsRepository = mock()
         val favoriteRepository: FavoriteRepository = mock()
 
@@ -171,6 +233,7 @@ class CatalogDownloadBehaviorTest {
                 override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = emptyList<com.streamvault.domain.model.VodCopy>()
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
+            vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
         )
     }
 

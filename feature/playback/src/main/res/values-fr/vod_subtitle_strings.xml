@@ -1,14 +1,9 @@
 <resources>
-    <string name="vod_subtitle_sources">Sources</string>
-    <string name="vod_subtitle_settings">Paramètres</string>
     <string name="vod_subtitle_appearance">Apparence des sous-titres</string>
-    <string name="vod_subtitle_provider">Sous-titres du fournisseur</string>
-    <string name="vod_subtitle_provider_hint">Choisissez une piste de sous-titres de cette vidéo</string>
     <string name="vod_subtitle_online">OpenSubtitles</string>
     <string name="vod_subtitle_online_hint">Rechercher des sous-titres en ligne</string>
     <string name="vod_subtitle_online_unavailable">La recherche en ligne n’est pas disponible pour cette vidéo</string>
     <string name="vod_subtitle_device_hint">Choisissez un fichier SRT</string>
-    <string name="vod_subtitle_back">Retour aux sources</string>
     <string name="vod_tracks_empty">Aucune piste disponible dans cette vidéo</string>
     <string name="vod_subtitle_preview">Ceci est un sous-titre.</string>
     <string name="vod_subtitle_font_size">Taille de police</string>

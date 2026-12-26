@@ -3,6 +3,7 @@ package com.streamvault.data.sync
 import com.streamvault.data.remote.xtream.XtreamAuthenticationException
 import com.streamvault.data.remote.xtream.XtreamNetworkException
 import com.streamvault.data.remote.xtream.XtreamRequestException
+import com.streamvault.data.remote.xtream.XtreamRetryLaterException
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
@@ -10,6 +11,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+
+/** Longest server-requested pause a request sits out; a longer one fails at once. */
+internal const val XTREAM_MAX_REQUEST_WAIT_MS = 5 * 60_000L
+
+/** Longest pause a server can impose, however long its Retry-After says. */
+internal const val XTREAM_MAX_SERVER_PAUSE_MS = 60 * 60_000L
 
 internal class XtreamAdaptiveSyncPolicy(
     private val deadlines: XtreamRetryDeadlines? = null,
@@ -75,10 +82,34 @@ internal class XtreamAdaptiveSyncPolicy(
         while (true) {
             val health = providerHealth[providerId]
             val waitMs = maxOf(health?.backoffUntilMs ?: 0L, health?.retryAfterUntilMs ?: 0L,
-                deadlines?.deadline(providerId) ?: 0L) - nowMillis()
+                savedDeadline(providerId)) - nowMillis()
             if (waitMs <= 0L) return
+            if (waitMs > XTREAM_MAX_REQUEST_WAIT_MS) throw XtreamRetryLaterException(waitMs)
             delay(waitMs)
         }
+    }
+
+    /** The saved deadline, shortened first when an earlier version stored one too far ahead. */
+    private fun savedDeadline(providerId: Long): Long {
+        val store = deadlines ?: return 0L
+        val saved = store.deadline(providerId)
+        val latest = nowMillis() + XTREAM_MAX_SERVER_PAUSE_MS
+        if (saved <= latest) return saved
+        store.clear(providerId)
+        store.extend(providerId, latest)
+        return latest
+    }
+
+    /** True while a pause the server asked for has not passed yet. */
+    fun isPausedByServer(providerId: Long): Boolean =
+        maxOf(providerHealth[providerId]?.retryAfterUntilMs ?: 0L, savedDeadline(providerId)) > nowMillis()
+
+    /** The user asked for this sync: try now, whatever pause the server asked for earlier. */
+    fun allowRequestsNow(providerId: Long) {
+        providerHealth.computeIfPresent(providerId) { _, state ->
+            state.copy(backoffUntilMs = 0L, retryAfterUntilMs = 0L)
+        }
+        deadlines?.clear(providerId)
     }
 
     fun timeoutFor(providerId: Long, stage: Stage): Long? = stage.timeoutMs
@@ -143,7 +174,7 @@ internal class XtreamAdaptiveSyncPolicy(
     fun recordFailure(providerId: Long, error: Throwable) {
         val now = nowMillis()
         val retryAfter = (error as? XtreamNetworkException)?.retryAfterMs?.takeIf { it > 0L }
-        if (retryAfter != null) deadlines?.extend(providerId, now + retryAfter.coerceAtMost(Long.MAX_VALUE - now))
+        if (retryAfter != null) deadlines?.extend(providerId, now + retryAfter.coerceAtMost(XTREAM_MAX_SERVER_PAUSE_MS))
         providerHealth.compute(providerId) { _, current ->
             val state = current ?: ProviderHealth()
             val signal = classify(error)
@@ -170,7 +201,7 @@ internal class XtreamAdaptiveSyncPolicy(
             }
             val now = nowMillis()
             val retryAfterMs = (error as? XtreamNetworkException)?.retryAfterMs ?: 0L
-            val retryAfterUntil = now + retryAfterMs.coerceIn(0L, Long.MAX_VALUE - now)
+            val retryAfterUntil = now + retryAfterMs.coerceIn(0L, XTREAM_MAX_SERVER_PAUSE_MS)
             state.copy(
                 stressLevel = finalStress,
                 backoffUntilMs = maxOf(state.backoffUntilMs, now + backoffMs),

@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt oppdagelseskategorier</string>
-    <string name="settings_trakt_discovery_description">Velg hvilke populære og populære kategorier som skal vises i filmer og serier.</string>
-    <string name="settings_trakt_discovery_trending_movies">Populære filmer på Trakt</string>
+    <string name="settings_trakt_discovery_title">Oppdagelseskategorier fra Trakt</string>
+    <string name="settings_trakt_discovery_description">Velg hvilke kategorier med trender og populære titler som skal vises i Filmer og Serier.</string>
+    <string name="settings_trakt_discovery_trending_movies">Filmer som trender på Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Populære filmer på Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trendende serier på Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Serier som trender på Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Populære serier på Trakt</string>
     <string name="settings_trakt_discovery_visible">Synlig</string>
     <string name="settings_trakt_discovery_hidden">Skjult</string>
     <string name="trakt_sync_now">Synkroniser nå</string>
     <string name="trakt_sync_description">Synkroniser filmene og episodene du har sett med Trakt. Nyere lokal fremdrift og manuell fullføring er bevart.</string>
-    <string name="trakt_sync_complete">Importert %1$d · Lastet opp %2$d · Uendret %3$d · Umatchet %4$d · Hoppet over %5$d</string>
+    <string name="trakt_sync_complete">Importert %1$d · Lastet opp %2$d · Uendret %3$d · Ikke funnet i biblioteket ditt %4$d · Hoppet over %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Sette episoder som merkes når du åpner serien deres: %1$d</string>
+    <string name="trakt_sync_not_sent">Sett her, men ikke funnet på Trakt: %1$d</string>
     <string name="trakt_sync_failed">Synkronisering kunne ikke fullføres. Trakt-historikken sjekkes før ny opplasting.</string>
     <string name="trakt_sync_limit">Loggen din overskrider grensen for denne synkroniseringen. Ingen varer ble importert.</string>
     <string name="trakt_sync_incognito">Slå av inkognitomodus for å synkronisere seerloggen.</string>
     <string name="trakt_sync_more_uploads">Det kan være mer lokal historie å laste opp. Velg Synkroniser nå igjen for å fortsette.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Koble til Trakt-kontoen din og synkroniser visningsloggen.</string>
-    <string name="trakt_connect">Koble til Trakt</string>
     <string name="trakt_disconnect">Koble fra</string>
     <string name="trakt_connected">Tilkoblet</string>
     <string name="trakt_disconnected">Frakoblet</string>
@@ -57,17 +58,21 @@
     <string name="trakt_custom_lists_private_note">Nye lister er private på Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Oppdater for å laste inn listene dine.</string>
     <string name="trakt_custom_lists_no_items">Denne listen har ingen støttede film-, serie-, sesong- eller episodeelementer.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d elementer · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d element · %3$s</item>
+        <item quantity="other">%1$s · %2$d elementer · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Laster listeinformasjon...</string>
     <string name="trakt_custom_lists_empty">Du har ingen egendefinerte lister ennå. Lag en ovenfor.</string>
     <string name="trakt_custom_lists_connect_first">Koble til Trakt i Innstillinger for å bruke listene dine.</string>
     <string name="trakt_custom_lists_failed">Kunne ikke laste eller oppdatere denne Trakt-listen. Prøv igjen.</string>
+    <string name="trakt_limit_reached">Trakt-kontoen din har nådd grensen. Fjern noe på Trakt, eller oppgrader kontoen.</string>
     <string name="trakt_custom_lists_incognito">Trakt-lister er utilgjengelige mens inkognitomodus er på.</string>
     <string name="trakt_custom_lists_too_large">Denne listen er for stor til å lastes helt inn i StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Fjern</string>
     <string name="trakt_custom_lists_delete">Slett</string>
     <string name="trakt_custom_lists_delete_title">Vil du slette denne Trakt-listen?</string>
-    <string name="trakt_custom_lists_delete_message">"%1$s" og alle elementene vil bli slettet fra Trakt-kontoen din.</string>
+    <string name="trakt_custom_lists_delete_message">\"%1$s\" og alle elementene vil bli slettet fra Trakt-kontoen din.</string>
     <string name="trakt_custom_lists_move_up">Flytt opp</string>
     <string name="trakt_custom_lists_move_down">Flytt ned</string>
     <string name="trakt_custom_list_items_truncated">Viser de første 200 elementene.</string>

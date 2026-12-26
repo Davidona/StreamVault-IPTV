@@ -3,15 +3,13 @@ package com.streamvault.feature.live.home
 import androidx.tv.material3.MaterialTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
@@ -98,15 +96,10 @@ private fun CategoryOrderEditorBody(
         } else if (state.drafts.values.any { it.hasChanges }) showDiscard = true else onDismiss()
     } }
     AppDialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false,
-        dismissOnBackPress = false, dismissOnClickOutside = false)) {
+        dismissOnClickOutside = false)) {
         Surface(modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.92f), shape = BrowseShapes.Panel,
             colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
-            Column(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-                if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                    if (event.type == KeyEventType.KeyUp) dismiss()
-                    true
-                } else false
-            }.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Column(Modifier.fillMaxSize().padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 OrderEditorHeader(title = title, enabled = !state.saving,
                     saveEnabled = !state.loading && state.drafts.isNotEmpty(), onCancel = dismiss,
                     onSave = { viewModel.save() })
@@ -155,7 +148,7 @@ private fun CategoryOrderEditorBody(
                 LiveChannelListHost(channels = rows, hasMoreChannels = false, isReorderMode = true,
                     draggingChannel = dragging, focusedChannelId = dragging?.id, channelFocusRequesters = requesters,
                     contentPaddingBottom = spacing.sm, channelListSpacing = spacing.xs,
-                    onDraggingChannelChange = { dragging = it }, onExitReorderMode = dismiss,
+                    onDraggingChannelChange = { dragging = it },
                     onMoveChannelUp = { item -> viewModel.move(section, item.id, rows.indexOfFirst { it.id == item.id }) },
                     onMoveChannelDown = { item -> viewModel.move(section, item.id, rows.indexOfFirst { it.id == item.id } + 2) },
                     onCancelMove = viewModel::cancelMove, jumpRequest = jumpRequest, onVisibleChannelWindowChanged = { _, _ -> }, onLoadMore = {},
@@ -181,7 +174,8 @@ private fun CategoryOrderEditorBody(
         }
     }
     if (showProviderReset && !state.saving) AppDialog(onDismissRequest = { showProviderReset = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
             Column(Modifier.widthIn(max = 520.dp).padding(spacing.lg), verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                 Text(stringResource(R.string.live_order_reset_manual_prompt),
                     style = androidx.tv.material3.MaterialTheme.typography.bodyLarge, color = AppColors.TextPrimary)

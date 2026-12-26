@@ -75,6 +75,14 @@ class CombinedVodGroupIndex @Inject constructor(
         }
     }
 
+    /** Row ids grouped with [contentId] in "All", itself included; empty when it is in no stored group. */
+    internal suspend fun groupContentIds(
+        profileId: Long,
+        type: ContentType,
+        contentId: Long,
+        includeLikely: Boolean
+    ): List<Long> = dao.getGroupContentIds(profileId, type.name, contentId, includeLikely)
+
     /** The page, or null when no groups have been built yet (a build is then started). */
     internal suspend fun page(type: ContentType, request: CombinedGroupPageRequest): VodGroupPage? {
         if (type != ContentType.MOVIE && type != ContentType.SERIES) return null
@@ -180,13 +188,13 @@ class CombinedVodGroupIndex @Inject constructor(
             if (type == ContentType.MOVIE) {
                 anchors = dao.getMovieGroupPage(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getMovieGroupMembers(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, anchors)
-                total = dao.countMovieGroups(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely)
+                    else dao.getMovieGroupMembers(profileId, providerIds, hideProtected, hidden, includeLikely, anchors)
+                total = dao.countMovieGroups(profileId, providerIds, hideProtected, hidden, includeLikely)
             } else {
                 anchors = dao.getSeriesGroupPage(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, limit, offset)
                 members = if (anchors.isEmpty()) emptyList()
-                    else dao.getSeriesGroupMembers(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely, anchors)
-                total = dao.countSeriesGroups(profileId, providerIds, hideProtected, sortBy, hidden, includeLikely)
+                    else dao.getSeriesGroupMembers(profileId, providerIds, hideProtected, hidden, includeLikely, anchors)
+                total = dao.countSeriesGroups(profileId, providerIds, hideProtected, hidden, includeLikely)
             }
         }
         if (dao.getState(request.profileId, type.name)?.builtAt != builtAt) return null

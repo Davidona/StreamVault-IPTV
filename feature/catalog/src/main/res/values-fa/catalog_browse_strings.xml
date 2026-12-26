@@ -16,10 +16,6 @@
   <string name="library_chip_sort_rating">امتیاز</string>
   <string name="library_chip_sort_recent_activity">فعالیت اخیر</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d مورد ذخیره‌شده</item>
-    <item quantity="other">%d مورد ذخیره‌شده</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">بارگذاری جزئیات سریال ناموفق بود</string>
 

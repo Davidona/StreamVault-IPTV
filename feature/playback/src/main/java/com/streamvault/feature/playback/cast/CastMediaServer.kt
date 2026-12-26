@@ -33,14 +33,18 @@ import kotlinx.coroutines.launch
  */
 @Singleton
 class CastMediaServer internal constructor(
+    /** Monotonic, and stands still while the phone is in deep sleep, when nothing could be served. */
+    private val clockMs: () -> Long = { System.nanoTime() / 1_000_000L },
     private val addressProvider: () -> String?
 ) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this({ LanAddressResolver.resolve(context) })
+    constructor(@ApplicationContext context: Context) :
+        this(addressProvider = { LanAddressResolver.resolve(context) })
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val documents = ConcurrentHashMap<String, ByteArray>()
     private val bridges = ConcurrentHashMap<String, CastBridgeSession>()
+    private val lastBridgeRequests = ConcurrentHashMap<CastBridgeSession, Long>()
     private val slots = Semaphore(MAX_CONCURRENT_CLIENTS)
     private val random = SecureRandom()
     private var socket: ServerSocket? = null
@@ -95,13 +99,24 @@ class CastMediaServer internal constructor(
     @Synchronized
     fun unpublishBridge(session: CastBridgeSession) {
         bridges.entries.removeAll { it.value === session }
+        lastBridgeRequests.remove(session)
         stopIfIdle()
+    }
+
+    /** When the receiver last asked for a file of [session], on [clockMs]; null before its first request. */
+    fun lastBridgeRequestMs(session: CastBridgeSession): Long? = lastBridgeRequests[session]
+
+    /** False once the phone no longer has the address in [url], so the receiver cannot reach it. */
+    fun isCurrentAddress(url: String): Boolean {
+        val address = addressProvider()?.takeIf { it.isNotBlank() } ?: return false
+        return url.startsWith("http://${hostForUrl(address)}:")
     }
 
     @Synchronized
     fun stop() {
         documents.clear()
         bridges.clear()
+        lastBridgeRequests.clear()
         closeSocket()
     }
 
@@ -198,6 +213,7 @@ class CastMediaServer internal constructor(
             val name = rest.substringAfter('/', missingDelimiterValue = "")
             if (name.isEmpty() || '/' in name) return CastMediaResponse(404)
             val session = bridges[token] ?: return CastMediaResponse(404)
+            lastBridgeRequests[session] = clockMs()
             val resource = session.read(name) ?: return CastMediaResponse(404)
             return CastMediaResponse(200, resource.contentType, resource.body, includeBody)
         }

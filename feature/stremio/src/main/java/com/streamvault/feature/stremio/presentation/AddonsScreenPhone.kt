@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -130,7 +131,7 @@ internal fun AddonsPhoneBody(
                         verticalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
                         Text(
-                            stringResource(R.string.stremio_installed_count, state.addons.size),
+                            pluralStringResource(R.plurals.stremio_installed_count, state.addons.size, state.addons.size),
                             modifier = Modifier.align(Alignment.CenterVertically),
                             style = MaterialTheme.typography.titleSmall,
                             color = BrowseColors.TextSecondary,

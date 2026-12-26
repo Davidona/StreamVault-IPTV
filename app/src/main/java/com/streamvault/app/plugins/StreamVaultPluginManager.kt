@@ -1,5 +1,7 @@
 package com.streamvault.app.plugins
 
+import androidx.annotation.StringRes
+import android.util.Log
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -15,9 +17,12 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.R
+import com.streamvault.torrent.TorrentHold
 import com.streamvault.torrent.TorrentPlaybackService
+import com.streamvault.domain.manager.TorrentStorageFullException
 import com.streamvault.feature.playback.api.CastMediaRequest
 import com.streamvault.app.tvinput.TvInputChannelSyncManager
 import com.streamvault.data.local.dao.PluginProviderOwnershipDao
@@ -95,9 +100,10 @@ class StreamVaultPluginManager @Inject constructor(
     private val json: Json
 ) : ProviderSourceRegistry {
     private val playbackCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val preparedPlaybackOwners = ConcurrentHashMap<String, InstalledStreamVaultPlugin>()
+    private val playbackSessions = PluginPlaybackSessions(playbackCleanupScope, ::sendStopPlayback)
     private val preparedTorrentOutputs = ConcurrentHashMap.newKeySet<String>()
     private val prefs = context.getSharedPreferences("streamvault_plugins", Context.MODE_PRIVATE)
+    private val manifestStore = PluginManifestStore(prefs, json)
     private val discoveryLock = Any()
     private val pluginMutationMutex = Mutex()
     private val _discoveryStates =
@@ -190,13 +196,13 @@ class StreamVaultPluginManager @Inject constructor(
                                 _discoveryStates.update {
                                     it + (key to PluginDiscoveryStatus(
                                         PluginDiscoveryState.ERROR,
-                                        error?.message.orEmpty()
+                                        context.getString(R.string.plugin_error_operation_failed)
                                     ))
                                 }
                             }
                             metadataOnlyPlugin(
                                 resolveInfo,
-                                error?.message.orEmpty().ifBlank { context.getString(R.string.plugin_error_operation_failed) },
+                                failureText(error?.javaClass?.simpleName, R.string.plugin_error_operation_failed),
                                 PluginDiscoveryState.ERROR
                             )
                         }
@@ -229,17 +235,18 @@ class StreamVaultPluginManager @Inject constructor(
     }
 
     /**
-     * Removes only providers whose Android service component is no longer installed.
+     * Removes only providers whose plugin app is uninstalled.
      *
-     * Manifest retrieval is intentionally absent from this decision: an unresponsive service,
-     * malformed update, or manifest-ID rename is not proof that its provider is orphaned.
+     * Manifest retrieval and the service query are intentionally absent from this decision: an
+     * unresponsive or disabled app, a malformed update, or a renamed service or manifest ID is not
+     * proof that the user wants the provider and its favorites and history deleted.
      */
     suspend fun reconcilePluginProviders() = withContext(Dispatchers.IO) {
         pluginMutationMutex.withLock {
             val installedComponents = queryPluginServices().mapNotNull { resolveInfo ->
                 componentOf(resolveInfo)
             }.toSet()
-            orphanedPluginOwnerships(pluginProviderOwnershipDao.getAll(), installedComponents)
+            orphanedPluginOwnerships(pluginProviderOwnershipDao.getAll(), ::isPackageInstalled)
                 .forEach { ownership ->
                     if (removeOwnedProvider(ownership) == null) {
                         clearPendingMutation(
@@ -257,8 +264,22 @@ class StreamVaultPluginManager @Inject constructor(
             // closes process-death windows between remote enable/disable, provider import, and
             // ownership persistence. An enabled source with missing ownership is also repaired.
             discoverPlugins().forEach { plugin ->
-                val pending = pendingMutation(plugin.owner)
-                val desiredEnabled = pending ?: isEnabled(plugin)
+                var pending = pendingMutation(plugin.owner)
+                var desiredEnabled = pending ?: isEnabled(plugin)
+                // The user deleted the plugin's provider: turn the plugin off, do not import again.
+                if (desiredEnabled &&
+                    plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U) &&
+                    isPluginProviderRemovedByUser(
+                        pending = pending,
+                        wasImported = prefs.getBoolean(importedKey(plugin.owner), false),
+                        hasOwnership = hasAnyOwnership(plugin)
+                    )
+                ) {
+                    prefs.edit { putBoolean(enabledKey(plugin.owner), false) }
+                    if (!recordPendingMutation(plugin.owner, false)) return@forEach
+                    pending = false
+                    desiredEnabled = false
+                }
                 if (pending != null) {
                     val response = runPluginCatching {
                         sendEnabledCommand(plugin, desiredEnabled)
@@ -299,10 +320,12 @@ class StreamVaultPluginManager @Inject constructor(
         if (!recordPendingMutation(plugin.owner, enabled)) {
             return@mutation PluginActionResult(false, context.getString(R.string.plugin_error_operation_failed))
         }
+        // Turning a plugin on asks for its provider again, also after the user deleted it.
+        if (enabled) prefs.edit { remove(importedKey(plugin.owner)) }
         val response = runPluginCatching {
             sendEnabledCommand(plugin, enabled)
         }.getOrElse { error ->
-            return@mutation PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
+            return@mutation PluginActionResult(false, failureText(error.javaClass.simpleName, R.string.plugin_error_operation_failed))
         }
 
         if (!response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, true)) {
@@ -379,7 +402,7 @@ class StreamVaultPluginManager @Inject constructor(
             context.startActivity(intent)
             PluginActionResult(true, context.getString(R.string.plugin_opening_format, plugin.displayName))
         }.getOrElse { error ->
-            PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_open_settings))
+            PluginActionResult(false, failureText(error.javaClass.simpleName, R.string.plugin_error_open_settings))
         }
     }
 
@@ -397,7 +420,7 @@ class StreamVaultPluginManager @Inject constructor(
                     timeoutMillis = 10_000L
                 )
             }.getOrElse { error ->
-                return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
+                return@withContext Result.error(failureText(error.javaClass.simpleName, R.string.plugin_error_config_unavailable))
             }
             if (!schemaResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
                 return@withContext Result.error(
@@ -411,7 +434,7 @@ class StreamVaultPluginManager @Inject constructor(
                 .orEmpty()
             val schema = runCatching { json.decodeFromString<PluginConfigurationSchema>(schemaJson) }
                 .getOrElse { error ->
-                    return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
+                    return@withContext Result.error(failureText(error.javaClass.simpleName, R.string.plugin_error_config_unavailable))
                 }
             if (schema.sections.isEmpty() && schema.actions.isEmpty()) {
                 return@withContext Result.error(context.getString(R.string.plugin_error_config_unavailable))
@@ -431,7 +454,7 @@ class StreamVaultPluginManager @Inject constructor(
                     timeoutMillis = 10_000L
                 )
             }.getOrElse { error ->
-                return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
+                return@withContext Result.error(failureText(error.javaClass.simpleName, R.string.plugin_error_config_unavailable))
             }
             if (!valuesResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
                 return@withContext Result.error(
@@ -448,7 +471,7 @@ class StreamVaultPluginManager @Inject constructor(
             } else {
                 runCatching { json.decodeFromString<JsonObject>(valuesJson) }
                     .getOrElse { error ->
-                        return@withContext Result.error(error.message ?: context.getString(R.string.plugin_error_config_unavailable))
+                        return@withContext Result.error(failureText(error.javaClass.simpleName, R.string.plugin_error_config_unavailable))
                     }
             }
             Result.success(values)
@@ -469,7 +492,7 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 60_000L
             )
         }.getOrElse { error ->
-            return@withContext PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
+            return@withContext PluginActionResult(false, failureText(error.javaClass.simpleName, R.string.plugin_error_operation_failed))
         }
         response.toPluginActionResult(context.getString(R.string.plugin_success), context.getString(R.string.plugin_error_operation_failed))
     }
@@ -489,7 +512,7 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 120_000L
             )
         }.getOrElse { error ->
-            return@withContext PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_operation_failed))
+            return@withContext PluginActionResult(false, failureText(error.javaClass.simpleName, R.string.plugin_error_operation_failed))
         }
         response.toPluginActionResult(context.getString(R.string.plugin_success), context.getString(R.string.plugin_error_operation_failed))
     }
@@ -497,17 +520,49 @@ class StreamVaultPluginManager @Inject constructor(
     suspend fun preparePlaybackUrl(url: String): Result<Unit> =
         preparePlaybackStreamInfo(StreamInfo(url = url)).map { Unit }
 
-    suspend fun preparePlaybackStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> = withContext(Dispatchers.IO) {
+    /** For previews and detail screens, which never release what they prepare. */
+    suspend fun preparePlaybackStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
+        preparePlayback(streamInfo, TorrentHold.NONE)
+
+    /** For the player: what this returns stays alive until [stopPreparedPlayback] releases it. */
+    suspend fun preparePlayerStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
+        releasingIfCancelled({ TorrentPlaybackService.stopPlayback(it) }) { onTorrentHeld ->
+            preparePlayback(streamInfo, TorrentHold.PLAYER, onTorrentHeld)
+        }
+
+    private suspend fun preparePlayback(
+        streamInfo: StreamInfo,
+        torrentHold: TorrentHold,
+        onTorrentHeld: (String) -> Unit = {}
+    ): Result<StreamInfo> =
+        playbackSessions.prepare({ (it as? Result.Success)?.data?.url }) { pluginRequests ->
+            prepareStream(streamInfo, torrentHold, onTorrentHeld, pluginRequests)
+        }
+
+    private suspend fun prepareStream(
+        streamInfo: StreamInfo,
+        torrentHold: TorrentHold,
+        onTorrentHeld: (String) -> Unit,
+        pluginRequests: PluginPlaybackSessions.Requests
+    ): Result<StreamInfo> = withContext(Dispatchers.IO) {
         val url = streamInfo.url
         if (url.isBlank()) return@withContext Result.success(streamInfo)
         val isMagnet = isMagnetPlaybackUrl(url)
         if (isMagnet) {
             return@withContext runCatching {
-                val prepared = TorrentPlaybackService.prepare(context, url)
+                val prepared = TorrentPlaybackService.prepare(context, url, torrentHold)
                 check(isSafeTorrentPlaybackOutputUrl(prepared.outputUrl)) {
                     "Built-in torrent engine returned an invalid local playback URL"
                 }
+                try {
+                    // Fail here, with a clear reason, rather than after the player started reading.
+                    TorrentPlaybackService.awaitPlayable(prepared.outputUrl)
+                } catch (error: Throwable) {
+                    TorrentPlaybackService.stopPlayback(prepared.outputUrl)
+                    throw error
+                }
                 preparedTorrentOutputs += prepared.outputUrl
+                onTorrentHeld(prepared.outputUrl)
                 val extension = File(prepared.displayName).extension
                     .takeIf(String::isNotBlank)
                     ?.lowercase()
@@ -531,66 +586,88 @@ class StreamVaultPluginManager @Inject constructor(
                 onSuccess = Result.Companion::success,
                 onFailure = { error ->
                     if (error is CancellationException) throw error
-                    Result.error(context.getString(R.string.torrent_playback_start_failed))
+                    Result.error(
+                        (error as? TorrentStorageFullException)?.message
+                            ?: context.getString(R.string.torrent_playback_start_failed)
+                    )
                 }
             )
         }
-        val prepared = withPluginPlaybackDeadline(PLAYBACK_TOTAL_TIMEOUT_MILLIS) {
-            val plugins = playbackCandidates(
-                discoverPlugins(), url, StreamVaultPluginContract.CAPABILITY_PLAYBACK_PREPARE
-            )
-            coroutineScope {
-                val requests = plugins.associateWith { plugin -> async {
-                    runPluginCallOrNull {
+        val answer = askPlaybackPlugins(
+            totalTimeoutMillis = PLAYBACK_PREPARE_TOTAL_TIMEOUT_MILLIS,
+            findPlugins = {
+                playbackCandidates(discoverPlugins(), url, StreamVaultPluginContract.CAPABILITY_PLAYBACK_PREPARE)
+            },
+            // One at a time: a plugin that is asked may open a session, and only the one whose
+            // answer is used is ever told to stop it.
+            handles = { it.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) },
+            ask = { plugin ->
+                try {
+                    pluginRequests.ask(plugin, { answered: Bundle -> openedOutputUrl(url, answered) }) {
                         messengerClient.send(
                             packageName = plugin.packageName,
                             serviceClassName = plugin.serviceClassName,
                             what = StreamVaultPluginContract.MSG_PREPARE_PLAYBACK,
                             data = Bundle().apply { putString(StreamVaultPluginContract.KEY_INPUT_URL, url) },
-                            timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
+                            timeoutMillis = PLAYBACK_PREPARE_TIMEOUT_MILLIS
                         )
                     }
-                } }
-                for (plugin in plugins) {
-                    val response = requests.getValue(plugin).await() ?: continue
-                    if (!response.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false)) continue
-                    requests.values.forEach { it.cancel() }
-                    return@coroutineScope if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
-                        val preparedInfo = applyPlaybackPreparationResponse(streamInfo, response)
-                        preparedPlaybackOwners[preparedInfo.url] = plugin
-                        Result.success(preparedInfo)
-                    } else {
-                        Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
-                            .ifBlank { "${plugin.displayName} could not prepare playback" })
-                    }
+                } catch (timeout: PluginTimeoutException) {
+                    throw timeout
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
                 }
-                Result.success(streamInfo)
+            }
+        )
+        when (answer) {
+            PlaybackAnswer.NotHandled -> Result.success(streamInfo)
+            is PlaybackAnswer.Unanswered ->
+                Result.error(context.getString(R.string.plugin_error_no_answer, answer.plugin.displayName))
+            is PlaybackAnswer.Handled -> {
+                val (plugin, response) = answer
+                if (response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
+                    Result.success(applyPlaybackPreparationResponse(streamInfo, response))
+                } else {
+                    Result.error(response.getString(StreamVaultPluginContract.KEY_MESSAGE).orEmpty()
+                        .ifBlank { "${plugin.displayName} could not prepare playback" })
+                }
             }
         }
-        prepared ?: Result.success(streamInfo)
+    }
+
+    /**
+     * For previews, which hold no torrent: ends only the plugin session behind [streamInfo].
+     */
+    fun stopPreviewPlayback(streamInfo: StreamInfo) {
+        if (streamInfo.url !in preparedTorrentOutputs) stopPreparedPlayback(streamInfo)
     }
 
     /** Stops a plugin session previously associated with the prepared output URL. */
     fun stopPreparedPlayback(streamInfo: StreamInfo) {
         val outputUrl = streamInfo.url
-        if (preparedTorrentOutputs.remove(outputUrl)) {
+        // Kept in the set: the engine counts the holds, and the same file can be held more than once.
+        if (outputUrl in preparedTorrentOutputs) {
             TorrentPlaybackService.stopPlayback(outputUrl)
             return
         }
-        val plugin = preparedPlaybackOwners.remove(outputUrl) ?: return
-        playbackCleanupScope.launch {
-            runPluginCatching {
-                withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
-                    messengerClient.send(
-                        packageName = plugin.packageName,
-                        serviceClassName = plugin.serviceClassName,
-                        what = StreamVaultPluginContract.MSG_STOP_PLAYBACK,
-                        data = Bundle().apply {
-                            putString(StreamVaultPluginContract.KEY_OUTPUT_URL, outputUrl)
-                        },
-                        timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
-                    )
-                }
+        val plugin = playbackSessions.release(outputUrl) ?: return
+        playbackCleanupScope.launch { sendStopPlayback(plugin, outputUrl) }
+    }
+
+    private suspend fun sendStopPlayback(plugin: InstalledStreamVaultPlugin, outputUrl: String) {
+        runPluginCatching {
+            withPluginPlaybackDeadline(PLAYBACK_HANDLER_TIMEOUT_MILLIS) {
+                messengerClient.send(
+                    packageName = plugin.packageName,
+                    serviceClassName = plugin.serviceClassName,
+                    what = StreamVaultPluginContract.MSG_STOP_PLAYBACK,
+                    data = Bundle().apply {
+                        putString(StreamVaultPluginContract.KEY_OUTPUT_URL, outputUrl)
+                    },
+                    timeoutMillis = PLAYBACK_HANDLER_TIMEOUT_MILLIS
+                )
             }
         }
     }
@@ -630,6 +707,14 @@ class StreamVaultPluginManager @Inject constructor(
 
     suspend fun rewriteCastUrl(url: String): String? =
         rewriteCastUrl(CastMediaRequest(url = url, title = "StreamVault"))
+
+    /** The address of the session [response] opened, or null if it opened none. */
+    private fun openedOutputUrl(inputUrl: String, response: Bundle): String? {
+        if (!response.getBoolean(StreamVaultPluginContract.KEY_HANDLED, false) ||
+            !response.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)
+        ) return null
+        return response.getString(StreamVaultPluginContract.KEY_OUTPUT_URL).orEmpty().ifBlank { inputUrl }
+    }
 
     private fun applyPlaybackPreparationResponse(
         streamInfo: StreamInfo,
@@ -751,7 +836,7 @@ class StreamVaultPluginManager @Inject constructor(
                 timeoutMillis = 120_000L
             )
         }.getOrElse { error ->
-            return PluginActionResult(false, error.message ?: context.getString(R.string.plugin_error_provider_url))
+            return PluginActionResult(false, failureText(error.javaClass.simpleName, R.string.plugin_error_provider_url))
         }
         if (!providerResponse.getBoolean(StreamVaultPluginContract.KEY_SUCCESS, false)) {
             return PluginActionResult(
@@ -783,7 +868,7 @@ class StreamVaultPluginManager @Inject constructor(
                 lastSyncedAt = 0L
             )
             when (val updateResult = providerRepository.updateProvider(updatedProvider)) {
-                is Result.Error -> return PluginActionResult(false, updateResult.message)
+                is Result.Error -> return PluginActionResult(false, failureText("provider error", R.string.plugin_error_operation_failed))
                 Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> Unit
             }
@@ -793,7 +878,7 @@ class StreamVaultPluginManager @Inject constructor(
                 epgSyncModeOverride = ProviderEpgSyncMode.BACKGROUND,
                 onProgress = onProgress
             )) {
-                is Result.Error -> return PluginActionResult(false, refreshResult.message)
+                is Result.Error -> return PluginActionResult(false, failureText("provider error", R.string.plugin_error_operation_failed))
                 Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> Unit
             }
@@ -810,7 +895,7 @@ class StreamVaultPluginManager @Inject constructor(
                 ),
                 onProgress = { progress -> onProgress(progress.englishText) }
             )) {
-                is Result.Error -> return PluginActionResult(false, createResult.message)
+                is Result.Error -> return PluginActionResult(false, failureText("provider error", R.string.plugin_error_operation_failed))
                 Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
                 is Result.Success -> createResult.data
             }
@@ -824,6 +909,7 @@ class StreamVaultPluginManager @Inject constructor(
                 providerId = provider.id
             )
         )
+        prefs.edit { putBoolean(importedKey(plugin.owner), true) }
         providerRepository.setActiveProvider(provider.id)
         attachProviderToLiveSource(provider.id, activeSource)
         refreshTvInputCatalogInBackground()
@@ -866,8 +952,9 @@ class StreamVaultPluginManager @Inject constructor(
 
     /**
      * Resolves an exact owner first. A sole mapping for the same installed component is an
-     * unambiguous manifest-ID rename and is re-keyed atomically. Multiple legacy mappings are
-     * never guessed between.
+     * unambiguous manifest-ID rename, and a sole mapping of the same package and manifest ID
+     * whose service is gone is a renamed service; both are re-keyed atomically. Multiple legacy
+     * mappings are never guessed between.
      */
     private suspend fun trackedOwnership(
         plugin: InstalledStreamVaultPlugin
@@ -882,9 +969,25 @@ class StreamVaultPluginManager @Inject constructor(
             owner.packageName,
             owner.serviceClassName
         )
-        val ownership = selectPluginOwnership(owner, componentOwnerships) ?: return null
-        return pluginProviderOwnershipDao.rekeyManifestId(ownership, owner.manifestId)
+        selectPluginOwnership(owner, componentOwnerships)?.let {
+            return pluginProviderOwnershipDao.rekeyManifestId(it, owner.manifestId)
+        }
+        val renamed = renamedServiceOwnershipFor(owner) ?: return null
+        return pluginProviderOwnershipDao.rekeyServiceClassName(renamed, owner.serviceClassName)
     }
+
+    private suspend fun renamedServiceOwnershipFor(owner: StreamVaultPluginOwner): PluginProviderOwnershipEntity? =
+        selectRenamedServiceOwnership(
+            owner,
+            pluginProviderOwnershipDao.getAll(),
+            queryPluginServices().mapNotNull(::componentOf).toSet()
+        )
+
+    private suspend fun hasAnyOwnership(plugin: InstalledStreamVaultPlugin): Boolean =
+        pluginProviderOwnershipDao.getByComponent(
+            plugin.owner.packageName,
+            plugin.owner.serviceClassName
+        ).isNotEmpty() || renamedServiceOwnershipFor(plugin.owner) != null
 
     private fun refreshTvInputCatalogInBackground() {
         pluginWorkCoordinator.replaceCatalogRefresh(tvInputChannelSyncManager::refreshTvInputCatalog)
@@ -929,7 +1032,10 @@ class StreamVaultPluginManager @Inject constructor(
                 )
             }
         }
+        val component = StreamVaultPluginComponent(packageName, serviceName)
         val manifest = manifestResult.await()
+            ?.also { manifestStore.save(component, it) }
+            ?: manifestStore.load(component)
             ?: metadataManifest
             ?: StreamVaultPluginManifest(
                 id = packageName,
@@ -962,7 +1068,8 @@ class StreamVaultPluginManager @Inject constructor(
         val packageName = serviceInfo.packageName ?: return null
         val serviceName = serviceInfo.name ?: return null
         val appLabel = serviceInfo.loadLabel(context.packageManager)?.toString().orEmpty()
-        val manifest = readManifestFromMetadata(serviceInfo.metaData)
+        val manifest = manifestStore.load(StreamVaultPluginComponent(packageName, serviceName))
+            ?: readManifestFromMetadata(serviceInfo.metaData)
             ?: StreamVaultPluginManifest(
                 id = packageName,
                 name = appLabel.ifBlank { packageName },
@@ -1036,6 +1143,17 @@ class StreamVaultPluginManager @Inject constructor(
         throw cancelled
     } catch (_: Exception) {
         // Unknown: be conservative and let reconciliation decide.
+        true
+    }
+
+    /** Disabled apps count as installed. Anything but a definite "not found" keeps the user's data. */
+    private fun isPackageInstalled(packageName: String): Boolean = try {
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageInfo(packageName, 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    } catch (_: Exception) {
         true
     }
 
@@ -1161,6 +1279,12 @@ class StreamVaultPluginManager @Inject constructor(
         null
     }
 
+    /** A translated message for the screen; [cause] (never an address) goes to the log. */
+    private fun failureText(cause: String?, @StringRes message: Int): String {
+        Log.w("StreamVaultPlugins", "Plugin operation failed: $cause")
+        return context.getString(message)
+    }
+
     private suspend inline fun <T> runPluginCatching(
         block: suspend () -> T
     ): kotlin.Result<T> = try {
@@ -1173,7 +1297,7 @@ class StreamVaultPluginManager @Inject constructor(
 
     private suspend fun removeOwnedProvider(ownership: PluginProviderOwnershipEntity): PluginActionResult? {
         when (val result = providerRepository.deleteProvider(ownership.providerId)) {
-            is Result.Error -> return PluginActionResult(false, result.message)
+            is Result.Error -> return PluginActionResult(false, failureText("provider error", R.string.plugin_error_operation_failed))
             Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
             is Result.Success -> Unit
         }
@@ -1207,6 +1331,9 @@ class StreamVaultPluginManager @Inject constructor(
 
     private fun enabledKey(owner: StreamVaultPluginOwner): String =
         "enabled.${owner.packageName}.${owner.serviceClassName}.${owner.manifestId}"
+
+    private fun importedKey(owner: StreamVaultPluginOwner): String =
+        "imported.${owner.packageName}.${owner.serviceClassName}.${owner.manifestId}"
 
     private fun pendingMutationKey(owner: StreamVaultPluginOwner): String =
         "pending.${owner.packageName}|${owner.serviceClassName}|${owner.manifestId}"
@@ -1254,6 +1381,9 @@ class StreamVaultPluginManager @Inject constructor(
         const val DISCOVERY_PLUGIN_TIMEOUT_MILLIS = 2_500L
         const val PLAYBACK_HANDLER_TIMEOUT_MILLIS = 5_000L
         const val PLAYBACK_TOTAL_TIMEOUT_MILLIS = 5_000L
+        // Preparing can mean starting an engine or finding peers, so it gets longer than the rest.
+        const val PLAYBACK_PREPARE_TIMEOUT_MILLIS = 15_000L
+        const val PLAYBACK_PREPARE_TOTAL_TIMEOUT_MILLIS = 20_000L
         const val PENDING_MUTATION_PREFIX = "pending."
     }
 }
@@ -1287,10 +1417,34 @@ private fun String.isSafeHttpHeaderName(): Boolean =
 
 internal fun orphanedPluginOwnerships(
     ownerships: List<PluginProviderOwnershipEntity>,
-    installedComponents: Set<StreamVaultPluginComponent>
-): List<PluginProviderOwnershipEntity> = ownerships.filter { ownership ->
-    StreamVaultPluginComponent(ownership.packageName, ownership.serviceClassName) !in installedComponents
+    isPackageInstalled: (String) -> Boolean
+): List<PluginProviderOwnershipEntity> = ownerships.filterNot { ownership ->
+    isPackageInstalled(ownership.packageName)
 }
+
+/**
+ * Whether an enabled plugin's provider is gone because the user deleted it. A missing provider is
+ * only imported again while turning the plugin on is unfinished: a pending mutation that never got
+ * as far as importing.
+ */
+internal fun isPluginProviderRemovedByUser(
+    pending: Boolean?,
+    wasImported: Boolean,
+    hasOwnership: Boolean
+): Boolean = !hasOwnership && (pending == null || wasImported)
+
+/** The provider of [owner]'s plugin from before an update renamed its service. */
+internal fun selectRenamedServiceOwnership(
+    owner: StreamVaultPluginOwner,
+    ownerships: List<PluginProviderOwnershipEntity>,
+    installedServices: Set<StreamVaultPluginComponent>
+): PluginProviderOwnershipEntity? = ownerships
+    .filter { ownership ->
+        ownership.packageName == owner.packageName &&
+            ownership.manifestId == owner.manifestId &&
+            StreamVaultPluginComponent(ownership.packageName, ownership.serviceClassName) !in installedServices
+    }
+    .singleOrNull()
 
 internal fun selectPluginOwnership(
     owner: StreamVaultPluginOwner,

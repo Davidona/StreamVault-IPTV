@@ -24,7 +24,8 @@ object SubtitleWebVttConverter {
     /** Returns WebVTT text, or null when the file has no text cues or its format is unknown. */
     @OptIn(UnstableApi::class)
     fun toWebVtt(data: ByteArray, mimeType: String?, fileName: String?): String? {
-        val sampleMimeType = subtitleSampleMimeType(mimeType, fileName) ?: return null
+        // As on the phone: an add-on's address often says nothing about the format.
+        val sampleMimeType = sniffSubtitleMimeType(data) ?: subtitleSampleMimeType(mimeType, fileName) ?: return null
         val format = Format.Builder().setSampleMimeType(sampleMimeType).build()
         val factory = DefaultSubtitleParserFactory()
         if (!factory.supportsFormat(format)) return null

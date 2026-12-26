@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Прикажи преводи %1$d ms подоцна</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Ресетирај доцнење</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s е вчитан. Плеерот го вчитува преводот.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Изберете валидна .srt датотека со превод.</string>
+    <string name="player_subtitle_unsupported_format">Изберете датотека со преводи: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Датотеките со преводи мора да бидат 20 MB или помали.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Не можеше да се вчита оваа датотека со превод.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Најди преводи</string>
@@ -26,19 +26,19 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Се вчитуваат јазиците…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Јазик: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Промени јазик</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Не можеше да се вчита списокот со јазици.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s преземања</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Општо издание</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Се презема преводот…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s е додаден. Плеерот го вчитува преводот.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Затвори</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d минута</item>
             <item quantity="other">%1$d минути</item>
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Сесијата за Cast е прекината.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Достапен Catch-up (%1$d дена)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Достапен Catch-up (%1$d ден)</item>
+        <item quantity="other">Достапен Catch-up (%1$d дена)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Достапен Catch-up</string>
     <string name="epg_no_info">Нема EPG информации</string>
     <string name="epg_now_playing">Сега се репродуцира</string>
@@ -52,37 +52,22 @@
     <string name="nav_live_tv">ТВ во живо</string>
     <string name="notification_permission_recording_alert_required">Овозможете известувања за StreamVault за да добивате предупредувања за неуспешно снимање.</string>
     <string name="notification_permission_reminder_required">Овозможете известувања за StreamVault за да добивате потсетници за програми.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Дијагностика</string>
-    <string name="player_action_format">Формат</string>
-    <string name="player_action_group">Група</string>
     <string name="player_action_guide">Водич</string>
     <string name="player_action_add_to_playlist">Додај во плејлиста</string>
-    <string name="player_action_mute">Исклучи звук</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Репродукција</string>
-    <string name="player_action_quality">Квалитет</string>
-    <string name="player_action_split">Подели</string>
-    <string name="player_action_variants">Варијанти</string>
-    <string name="player_action_view">Приказ</string>
     <string name="player_archive">Архива</string>
     <string name="player_aspect_ratio_label">Сооднос %1$s</string>
     <string name="player_audio">Звук</string>
     <string name="player_chapters">Поглавја</string>
-    <string name="player_chapter_count">%1$d поглавја</string>
     <string name="player_chapter_label">Поглавје %1$d</string>
     <string name="player_chapter_selected">Поглавје %1$d, избрано</string>
     <string name="player_chapter_title">Поглавје %1$d · %2$s</string>
-    <string name="player_close_chapters">Затвори поглавја</string>
     <string name="player_previous_chapter">Претходно поглавје</string>
     <string name="player_next_chapter">Следно поглавје</string>
     <string name="player_rewind_10_seconds">Назад 10 сек</string>
     <string name="player_forward_10_seconds">Напред 10 сек</string>
     <string name="player_vod_timeline">VOD временска линија</string>
-    <string name="player_close_controls">Затвори контроли</string>
     <string name="player_back_to_menu">Назад кон менито</string>
     <string name="player_playback_settings">Поставки за репродукција</string>
-    <string name="player_close_playback_settings">Затвори поставки за репродукција</string>
     <string name="player_vod_controls">Контроли за VOD репродукција</string>
     <string name="player_aspect_ratio">Сооднос на страни</string>
     <string name="player_auto_play_cancel">Откажи</string>
@@ -104,10 +89,9 @@
     <string name="player_browse_guide_catchup">Прегледај водич</string>
     <string name="player_buffering">Се вчитува...</string>
     <string name="player_cancel_scheduled_recording">Откажи закажано</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Емитувај</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Изберете канал за моментално префрлање. Назад ја затвора листата.</string>
     <string name="player_channel_list_title">Канали (%1$d)</string>
     <string name="player_channel_not_found">Каналот не е најден</string>
     <string name="player_channel_selected">Сега</string>
@@ -155,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Режим на видео декодер</string>
     <string name="player_diagnostics_video_stalls">Застанувања на видеото</string>
     <string name="player_epg_overlay_hint">Прегледајте ги деталите од водичот овде. Изберете го Catch-up за да ја отворите историјата на архивата.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Епизоди</string>
     <string name="player_previous_episode">Претходна епизода</string>
     <string name="player_next_episode">Следна епизода</string>
@@ -175,21 +158,14 @@
     <string name="player_jump_to_live_short">ВО ЖИВО</string>
     <string name="player_last_channel_action">Последен канал</string>
     <string name="player_no_last_channel">Сè уште нема претходен канал</string>
-    <string name="player_last_group_hint">Вратете се на последната група во живо што ја разгледувавте.</string>
     <string name="player_last_group_label">Последно: %1$s</string>
     <string name="player_live_buffer_depth">Бафер %1$s</string>
-    <string name="player_live_buffer_end">Крај на живото</string>
-    <string name="player_live_buffer_start">Почеток на баферот</string>
-    <string name="player_live_channel">Канал %1$d</string>
     <string name="player_live_dvr_controls">Плеер</string>
-    <string name="player_live_now">Сега се репродуцира</string>
     <string name="player_live_offset">%1$s зад живото</string>
     <string name="player_live_ready">ВО ЖИВО</string>
     <string name="player_live_rewind_badge">ЛОКАЛЕН DVR</string>
-    <string name="player_live_scrubber_cd">Временска линија за враќање во живо. Користете лево и десно за премотување.</string>
     <string name="player_live_timeshift_buffering">Локалното враќање во живо сè уште се вчитува.</string>
     <string name="player_minutes_remaining">Преостануваат %1$d мин</string>
-    <string name="player_more_controls">Повеќе контроли</string>
     <string name="player_multiview_short">Мултиприказ</string>
     <string name="player_mute">Исклучи звук</string>
     <string name="player_more">Повеќе</string>
@@ -202,7 +178,6 @@
     <string name="player_picture_in_picture">Слика во слика</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Пушти</string>
-    <string name="player_playback_label">Репродукција</string>
     <string name="player_playback_speed_title">Брзина на репродукција</string>
     <string name="player_playback_speed_value">Брзина %1$s</string>
     <string name="player_quality_short">Квалитет</string>
@@ -235,7 +210,7 @@
     <string name="player_skip_outro">Прескокни аутро</string>
     <string name="player_selected">Избрано</string>
     <string name="player_stats">Статистика</string>
-    <string name="player_stop_casting">Прекини Cast</string>
+    <string name="player_stop_casting">Запри го емитувањето</string>
     <string name="player_stop_playback_after">Запри репродукција по</string>
     <string name="player_stop_recording">Запри снимање</string>
     <string name="player_stop_timer_status">Запирање за %1$s</string>
@@ -248,18 +223,17 @@
     <string name="player_timer_warning_idle">Стендбај дозволен за %1$s</string>
     <string name="player_timer_warning_stop">Репродукцијата запира за %1$s</string>
     <string name="player_track_audio">Изберете аудио патека</string>
+    <string name="player_sound_fallback_try">Нема звук? Пробајте на друг начин (%1$s)</string>
+    <string name="player_sound_fallback_undo">Назад на нормален звук (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Превод во реално време</string>
     <string name="player_track_off">Исклучено</string>
     <string name="player_track_subs">Изберете преводи</string>
     <string name="player_try_alternate_stream">Пробај друга патека</string>
     <string name="player_type_channel_number">Внесете број на канал</string>
-    <string name="player_type_movie">Филм</string>
-    <string name="player_type_series">Серија</string>
     <string name="player_unmute">Вклучи звук</string>
     <string name="player_up_next">Следува</string>
     <string name="player_variants_short">Варијанти</string>
     <string name="player_video_quality">Квалитет на видео</string>
-    <string name="series_seasons">Сезони</string>
     <string name="settings_recording_status_recording">Снимање</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -282,6 +256,7 @@
     <string name="player_diagnostics_quality_height_summary">Резолуција: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Бит-стапка: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Локацијата за снимање не можеше да ја следи репродукцијата во живо.</string>
+    <string name="player_recording_failure_separate_audio">Овој канал го испраќа звукот одделно од сликата, па не може да се сними.</string>
     <string name="player_schedule_by_time">Закажи по време</string>
     <string name="player_schedule_by_time_title">Закажи снимање</string>
     <string name="player_schedule_by_time_start">Почеток</string>
@@ -375,12 +350,6 @@
     <string name="player_subtitle_source_stream">Пренос</string>
     <string name="player_live_translation_unavailable">Преводот во живо не е достапен: %1$s</string>
     <string name="player_live_translation_service_error">грешка на услугата</string>
-    <string name="player_seasons_count">Сезони: %1$d</string>
-    <string name="player_episodes_count">Епизоди: %1$d</string>
-    <string name="player_now_on_episode">Сега: %1$s</string>
-    <string name="player_season_picker_hint">Изберете сезона, па одете надесно за епизодите.</string>
-    <string name="player_season_episodes_ready">Епизоди подготвени за репродукција: %1$d</string>
-    <string name="player_episode_number">Епизода %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Достапно</string>
     <string name="player_diagnostics_ffmpeg_available_version">Достапно (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Недостапно</string>
@@ -391,12 +360,18 @@
     <string name="player_diagnostics_seconds_value">%1$s с</string>
     <string name="player_diag_archive_xtream">Поддржано е закаснето гледање преку Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Поддржана е архива на порталот (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ден(а)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ден</item>
+        <item quantity="other">%1$d дена</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">прозорецот е непознат</string>
     <string name="player_diag_archive_m3u">Постои шаблон за закаснето гледање M3U (најдобар обид)</string>
     <string name="player_diag_archive_incomplete">Операторот објавува закаснето гледање, но метаподатоците за повторување се нецелосни.</string>
     <string name="player_diag_archive_none">Не е објавена поддршка за архива</string>
-    <string name="player_diag_hint_errors">Овој канал неодамна откажал %1$d пат(и).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Овој канал неодамна откажал %1$d пат.</item>
+        <item quantity="other">Овој канал неодамна откажал %1$d пати.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Достапни алтернативни патеки за пренос: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Повторувањето може да не успее бидејќи операторот не дал доволно метаподатоци од архивата.</string>
     <string name="player_diag_hint_window_unknown">Длабочината на прозорецот за повторување е непозната; програмите означени од операторот се посигурни од произволна историја.</string>
@@ -406,7 +381,7 @@
     <string name="player_season_label">Сезона %1$d</string>
     <string name="player_episode_label">Епизода %1$d</string>
     <string name="player_vod_ends_at">Завршува во %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s е закажан, но Android може да го започне со задоцнување од неколку минути. Дозволете аларми и потсетници за точно време.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s е закажан, но ќе започне само ако апликацијата е отворена во тој момент. За да го промените ова, дозволете аларми и потсетници.</string>
     <string name="player_allow_exact_alarms_action">Дозволи точно време</string>
     <string name="player_single_stream_invalid_headers">Заглавијата на барањето за овој стрим се невалидни.</string>
     <string name="player_quality_value_height">%1$d p</string>

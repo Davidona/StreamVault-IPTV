@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Sincronizando dados...</string>
     <string name="settings_providers">Provedores</string>
     <string name="settings_playback">Reprodução</string>
-    <string name="settings_browsing">Navegação</string>
     <string name="settings_privacy">Privacidade</string>
     <string name="settings_recording_title">Gravação</string>
     <string name="settings_backup_restore">Backup e restauração</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Categoria padrão do guia</string>
     <string name="settings_hide_decorative_live_rows">Ocultar linhas decorativas do provedor</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Oculta cabeçalhos não reproduzíveis como `#### GENERAL HD/4K ####` das listas e contagens da TV ao vivo.</string>
+    <string name="settings_stream_check_colors">Colorir os resultados da verificação de canais</string>
+    <string name="settings_stream_check_colors_subtitle">Depois de “Verificar canais”, os valores bons ficam verdes e os fracos, âmbar. Quando desativado, só as barras pequenas mostram se são bons.</string>
     <string name="settings_live_tv_quick_filters">Filtros rápidos de TV ao vivo</string>
     <string name="settings_remote_shortcuts_subtitle">Funciona em controles remotos que enviam os códigos de tecla de cor vermelha, verde, amarela e azul do Android.</string>
     <string name="settings_remote_shortcuts_title">Botões coloridos do controle remoto</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Exibe canais assistidos recentemente na navegação de TV ao vivo e na tela inicial.</string>
     <string name="settings_time_format">Formato de hora</string>
     <string name="settings_top_navigation">Navegação superior</string>
-    <string name="settings_vod_complete_on_open">Carregar toda a categoria de VOD ao abrir</string>
-    <string name="settings_vod_complete_on_open_off">Mostra a primeira página do Stalker imediatamente e carrega mais conforme necessário.</string>
-    <string name="settings_vod_complete_on_open_on">Busca todas as páginas do Stalker antes de concluir o carregamento inicial.</string>
     <string name="settings_vod_infinite_scroll">Rolagem infinita</string>
     <string name="settings_vod_infinite_scroll_off">Exibe um botão Carregar mais para buscar o próximo lote de linhas de categoria.</string>
     <string name="settings_vod_infinite_scroll_on">Carrega automaticamente mais linhas de categoria ao rolar próximo ao fim.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Saída de áudio</string>
+    <string name="settings_force_stereo">Forçar estéreo</string>
+    <string name="settings_force_stereo_subtitle">Reproduzir todo o som em estéreo, sem passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync padrão</string>
     <string name="settings_audio_video_sync_default_subtitle">Valores positivos atrasam o áudio em relação ao vídeo.</string>
     <string name="settings_default_idle_standby_timer">Temporizador de standby ocioso padrão</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Mudança</string>
     <string name="settings_parental_pin">PIN parental</string>
     <string name="settings_change_pin">Alterar PIN</string>
+    <string name="settings_remove_pin">Remover PIN</string>
+    <string name="settings_remove_pin_title">Introduza o PIN para desativar o controlo parental</string>
+    <string name="settings_msg_pin_removed">PIN removido. O controlo parental está desativado.</string>
     <string name="settings_set_pin">Definir PIN</string>
     <string name="settings_live_tv_channel_mode">Modo de canal de TV ao vivo</string>
     <string name="settings_live_tv_channel_mode_subtitle">Escolha como o navegador de TV ao vivo deve apresentar os canais e se deve pré-visualizar antes da reprodução.</string>
@@ -405,9 +408,17 @@
     <string name="settings_backup_section_multiview">Predefinições de tela dividida</string>
     <string name="settings_backup_section_recordings">Programações de gravação</string>
     <string name="settings_backup_section_stremio_addons">Complementos do Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflitos</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflito</item>
+        <item quantity="many">%1$d conflitos</item>
+        <item quantity="other">%1$d conflitos</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Sem conflitos</string>
-    <string name="settings_backup_item_count">%1$d itens</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="many">%1$d itens</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Controles de Categoria</string>
     <string name="settings_provider_category_controls_subtitle">Bloqueie, desbloqueie, oculte e restaure categorias da playlist atual em um só lugar.</string>
     <string name="settings_provider_category_controls_search">Pesquisar categorias...</string>
@@ -418,7 +429,7 @@
     <string name="nav_live_tv">TV ao vivo</string>
     <string name="nav_movies">Filmes</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Série</string>
+    <string name="nav_series">Séries</string>
     <string name="settings_category_mode_protection">Bloquear / Desbloquear</string>
     <string name="settings_category_mode_visibility">Ocultar / Mostrar</string>
     <string name="settings_category_protection_summary_title">As alterações de bloqueio são revisadas antes de entrarem em vigor</string>
@@ -428,16 +439,19 @@
     <string name="settings_category_protection_save_idle">Salvar bloqueios</string>
     <string name="settings_category_protection_reset">Redefinir</string>
     <string name="settings_category_visibility_summary_title">As alterações de visibilidade são aplicadas imediatamente</string>
-    <string name="settings_category_visibility_summary_body">%1$d categorias estão ocultas atualmente para esta playlist. Ocultar e restaurar não requer PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d categoria está oculta atualmente para esta playlist. Ocultar e restaurar não requer PIN.</item>
+        <item quantity="many">%1$d categorias estão ocultas atualmente para esta playlist. Ocultar e restaurar não requer PIN.</item>
+        <item quantity="other">%1$d categorias estão ocultas atualmente para esta playlist. Ocultar e restaurar não requer PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Bloqueado</string>
     <string name="settings_category_status_unlocked">Desbloqueado</string>
     <string name="settings_category_status_auto_locked">Bloqueado automaticamente</string>
-    <string name="settings_category_status_hidden">Oculto</string>
     <string name="settings_unhide_category">Mostrar</string>
+    <string name="settings_category_hidden_in">Oculta em %1$s</string>
     <string name="settings_hide_category">Ocultar</string>
     <string name="settings_hide_all_categories">Ocultar tudo</string>
     <string name="settings_unhide_all_categories">Mostrar tudo</string>
-    <string name="parental_group_auto_protected">Categoria adulta (protegida automaticamente)</string>
     <string name="parental_group_back">Voltar</string>
     <string name="settings_category_controls_empty">Nenhuma categoria corresponde a esta pesquisa.</string>
     <string name="settings_update_auto_check">Verificar atualizações automaticamente</string>
@@ -470,9 +484,9 @@
     <string name="settings_update_current_message">Você já tem a versão mais recente do StreamVault.</string>
     <string name="settings_sync_option_sync_now">Sincronizar agora</string>
     <string name="settings_sync_option_rebuild_index">Reconstruir índice</string>
-    <string name="settings_sync_option_tv">Sincronizar TV</string>
+    <string name="settings_sync_option_tv">TV ao vivo</string>
     <string name="settings_sync_option_movies">Sincronizar filmes</string>
-    <string name="settings_sync_option_series">Sincronizar séries</string>
+    <string name="settings_sync_option_series">Séries</string>
     <string name="settings_sync_option_epg">Sincronizar EPG</string>
     <string name="settings_capability_xtream_with_epg">Fonte Xtream com suporte ao guia XMLTV e fallback do guia sob demanda. O catch-up está disponível quando o provedor expõe streams de replay.</string>
     <string name="settings_capability_xtream_without_epg">Fonte Xtream com fallback do guia sob demanda. O catch-up depende do suporte de replay do provedor.</string>
@@ -530,12 +544,6 @@
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Configurações</string>
-    <string name="settings_overview_title">Centro de Controle</string>
-    <string name="settings_overview_subtitle">Revise rapidamente a configuração do seu provedor, proteção e reprodução.</string>
-    <string name="settings_overview_provider_label">Provedor</string>
-    <string name="settings_overview_count_label">Fontes</string>
-    <string name="settings_overview_protection_label">Proteção</string>
-    <string name="settings_overview_language_label">Idioma</string>
     <string name="settings_top_navigation_dialog_title">Personalizar navegação superior</string>
     <string name="settings_top_navigation_dialog_subtitle">Escolha quais abas aparecem e organize-as na ordem que quiser. Configurações permanece sempre disponível.</string>
     <string name="settings_top_navigation_landing_note">Apenas abas visíveis podem ser usadas como tela inicial de abertura.</string>
@@ -548,7 +556,7 @@
     <string name="settings_provider_diagnostics_title">Diagnóstico do provedor</string>
     <string name="settings_diagnostic_live">Ao vivo</string>
     <string name="settings_diagnostic_movies">Filmes</string>
-    <string name="settings_diagnostic_series">Série</string>
+    <string name="settings_diagnostic_series">Séries</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexando</string>
     <string name="settings_diagnostic_status">Status da última sincronização: %1$s</string>
@@ -570,14 +578,18 @@
     <string name="settings_no_providers_subtitle">Adicione um provedor para desbloquear a reprodução, orientar dados e o resto da experiência de TV.</string>
     <string name="settings_recording_storage_title">Armazenamento de gravação</string>
     <string name="settings_recording_storage_unknown">Armazenamento indisponível</string>
-    <string name="settings_recording_storage_ready">Armazenamento pronto para gravação local ao vivo</string>
+    <string name="settings_recording_storage_ready">Armazenamento pronto para gravação</string>
     <string name="settings_recording_storage_unavailable">O armazenamento não é gravável para gravação</string>
     <string name="settings_recording_active_label">Ativo</string>
     <string name="settings_recording_scheduled_label">Agendado</string>
     <string name="settings_recording_space_label">Espaço Livre</string>
     <string name="settings_recording_pattern_title">Padrão do nome do arquivo</string>
     <string name="settings_recording_retention_title">Política de retenção</string>
-    <string name="settings_recording_retention_days">%1$d dias</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Manter até excluir</string>
     <string name="settings_recording_concurrency_title">Máximo de gravações simultâneas</string>
     <string name="settings_recording_padding_before">Iniciar antes</string>
@@ -613,7 +625,6 @@
     <string name="settings_recording_output_label">Saída</string>
     <string name="settings_recording_failure_label">Falha</string>
     <string name="settings_recording_retry_count_label">Tentativas</string>
-    <string name="settings_recording_item_count">%1$d itens</string>
     <string name="settings_recording_empty_title">Nenhuma gravação ativa</string>
     <string name="settings_recording_empty_subtitle">Inicie uma gravação manual a partir da reprodução ao vivo ou agende uma no player.</string>
     <string name="settings_recording_pattern_hint">Use tokens como ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +640,6 @@
     <string name="settings_backup_usb_subtitle">Salve um backup na unidade USB conectada.</string>
     <string name="settings_restore_usb_data">Importar do USB</string>
     <string name="settings_restore_usb_subtitle">Restaure um backup da unidade USB conectada.</string>
-    <string name="settings_drive_section_title">Backup no Google Drive</string>
-    <string name="settings_drive_section_subtitle">Envie e baixe sua configuração do StreamVault para uma pasta privada do Drive.</string>
     <string name="settings_drive_signin">Entrar no Google Drive</string>
     <string name="settings_drive_signin_description">Conecte uma conta do Google para ativar o backup na nuvem.</string>
     <string name="settings_drive_push">Enviar para o Drive</string>
@@ -693,7 +702,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nenhum seletor de pasta está disponível neste dispositivo.</string>
     <string name="settings_backup_folder_read_failed">Não foi possível ler essa pasta.</string>
     <string name="settings_backup_no_files_in_folder">Nenhum arquivo de backup (.json) encontrado nessa pasta.</string>
-    <string name="settings_backup_no_local_files">Nenhum backup local do StreamVault encontrado. Exporte um primeiro ou abra um arquivo de backup com o StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nenhum backup encontrado aqui. Backups salvos antes de uma reinstalação podem não aparecer. Procure o arquivo, restaure do Google Drive ou abra o arquivo de backup com o StreamVault em um gerenciador de arquivos.</string>
+    <string name="settings_backup_browse">Procurar arquivos</string>
     <string name="settings_backup_no_managed_files">Nenhum backup local criado pelo StreamVault foi encontrado.</string>
     <string name="settings_backup_picker_free_failed">Não foi possível salvar o backup sem um seletor de arquivos.</string>
     <string name="settings_backup_picker_free_saved">Backup salvo localmente. Em TVs compatíveis, ele fica em Downloads/StreamVault; abra-o com um gerenciador de arquivos.</string>
@@ -707,7 +717,6 @@
     <string name="settings_drive_choose_backup_title">Escolher um backup do Drive</string>
     <string name="settings_drive_manage_subtitle">Exclua apenas os snapshots que você não precisa mais.</string>
     <string name="settings_drive_manage_title">Backups salvos do Drive</string>
-    <string name="settings_providers_subtitle">Troque, sincronize, edite e solucione problemas de suas fontes de IPTV.</string>
     <string name="settings_title">Configurações</string>
     <string name="settings_vod_type_badge_icons">Usar ícones para emblemas de tipo de VOD</string>
     <string name="settings_vod_type_badge_icons_off">Mostrar emblemas de texto FILME e SÉRIE em cartões de VOD mistos.</string>
@@ -767,6 +776,7 @@
     <string name="settings_sync_no_result">Nenhum resultado de sincronização recebido.</string>
     <string name="settings_sync_provider_missing">O provedor não está mais disponível.</string>
     <string name="settings_sync_incomplete">A atualização está incompleta; o conteúdo em cache foi preservado.</string>
+    <string name="settings_sync_server_retry_later">O servidor pediu à aplicação que aguarde antes de carregar mais. Minutos restantes: %1$s.</string>
     <string name="settings_sync_failed">Falha na sincronização: %1$s</string>
     <string name="settings_sync_stop_refresh">Parar atualização</string>
     <string name="settings_sync_background_note">Parar esta atualização deixa o trabalho de biblioteca e guia já na fila em execução.</string>
@@ -801,9 +811,17 @@
     <string name="settings_opensubtitles_sign_out">Sair</string>
     <string name="settings_opensubtitles_sign_out_title">Sair do OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">As credenciais salvas do OpenSubtitles serão removidas deste dispositivo.</string>
-    <string name="settings_opensubtitles_remaining">%1$d downloads restantes hoje</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download restante hoje</item>
+        <item quantity="many">%1$d downloads restantes hoje</item>
+        <item quantity="other">%1$d downloads restantes hoje</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 download restante hoje</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads por dia</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download por dia</item>
+        <item quantity="many">%1$d downloads por dia</item>
+        <item quantity="other">%1$d downloads por dia</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">A cota diária é gerenciada pelo OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Saindo…</string>
     <string name="settings_auto_sync_title">Sincronização automática</string>
@@ -854,7 +872,6 @@
     <string name="settings_auto_sync_last_epg">Última atualização bem-sucedida do guia</string>
     <string name="settings_auto_sync_next_due">Próxima atualização prevista (aproximada)</string>
     <string name="settings_auto_sync_overdue">Vencida; será executada quando as condições permitirem</string>
-    <string name="settings_auto_sync_last_check">Última verificação automática</string>
     <string name="settings_auto_sync_save_failed">Não foi possível salvar as configurações de sincronização automática. Tente novamente.</string>
     <string name="settings_auto_sync_configure">Configurar sincronização automática</string>
     <string name="settings_auto_sync_frequency_heading">Frequência de atualização</string>
@@ -886,6 +903,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Taxa de bits máxima do vídeo por Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Taxa de bits máxima do vídeo por Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">O destino da gravação não conseguiu acompanhar a reprodução ao vivo.</string>
+    <string name="settings_recording_failure_file_size_limit">O ficheiro atingiu o tamanho máximo que esta unidade permite (4 GB em FAT32). A parte gravada até agora foi mantida. Utilize uma unidade exFAT para gravações mais longas.</string>
+    <string name="settings_recording_failure_separate_audio">Este canal envia o som separado da imagem, por isso não pode ser gravado.</string>
     <string name="settings_hide_stremio_addons">Ocultar complementos do Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Oculta a navegação, a instalação e o histórico dos complementos. Os complementos instalados são mantidos.</string>
     <string name="settings_theme_forest">Floresta</string>
@@ -933,7 +952,11 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plano: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Solicitações restantes: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Solicitações restantes: %1$d</item>
+        <item quantity="many">Solicitações restantes: %1$d</item>
+        <item quantity="other">Solicitações restantes: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Chave de API premium</string>
     <string name="settings_sports_provider_secret">Chave de API, token ou senha</string>
     <string name="settings_sports_provider_keep_credentials">Deixe em branco para manter as credenciais salvas.</string>
@@ -1017,7 +1040,11 @@
     <string name="webhook_realtime">Tempo real (expiração de 30 segundos)</string>
     <string name="webhook_history">Histórico (janela de nova tentativa de 24 horas)</string>
     <string name="webhook_interval">Intervalo de progresso</string>
-    <string name="webhook_seconds">%1$d segundos</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
     <string name="webhook_threshold">Limite de posição monitorada</string>
     <string name="webhook_movies">Filmes</string>
     <string name="webhook_episodes">Episódios</string>
@@ -1060,6 +1087,13 @@
     <string name="settings_confirm_new_pin">Confirmar novo PIN</string>
     <string name="settings_pin_mismatch">Os PINs não coincidem. Digite o novo PIN novamente.</string>
     <string name="settings_pin_forgot_hint">Esqueceu o PIN? Limpar os dados do app StreamVault nas configurações do Android o redefine, mas também remove seus provedores e configurações.</string>
+    <string name="settings_recovery_code">Código de recuperação</string>
+    <string name="settings_recovery_code_explanation">É a única forma de voltar a entrar se você esquecer o PIN. Anote e mantenha longe das crianças. Os códigos anteriores não funcionam mais.</string>
+    <string name="settings_recovery_code_saved">Já guardei</string>
+    <string name="settings_recovery_code_enter">Digite o código de recuperação</string>
+    <string name="settings_recovery_code_wrong">Código de recuperação incorreto</string>
+    <string name="settings_forgot_pin">Esqueceu o PIN?</string>
+    <string name="settings_recovery_code_missing">Nenhum código de recuperação foi criado para este PIN, então ele só pode ser removido limpando os dados do app StreamVault nas configurações do Android. Isso também remove seus provedores e configurações.</string>
     <string name="settings_msg_activate_provider_not_found">Não foi possível ativar o fornecedor: fornecedor não encontrado</string>
     <string name="settings_msg_activate_provider_failed">Não foi possível ativar o fornecedor: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Não foi possível ativar a origem combinada: perfil não encontrado</string>
@@ -1178,7 +1212,10 @@
     <string name="settings_speedtest_http_error">O servidor respondeu com HTTP %1$d</string>
     <string name="settings_speedtest_no_data">O servidor de teste não devolveu dados</string>
     <string name="settings_msg_xtream_text_decoding_changed">A descodificação de texto do Xtream foi alterada. Atualize cada fornecedor Xtream uma vez para reimportar os títulos.</string>
+    <string name="settings_msg_adult_detection_changed">A deteção de conteúdo para adultos mudou. Atualize cada fornecedor Xtream uma vez para voltar a importar os títulos.</string>
     <string name="settings_recording_failure_time_limit">Interrompida antes do previsto pelo limite diário do Android de 6 horas para gravação em segundo plano.</string>
+    <string name="settings_recording_failure_interrupted">A gravação foi interrompida. Só a parte anterior à interrupção foi guardada.</string>
+    <string name="settings_recording_failure_stopped_before_data">Interrompida antes de ser recebido qualquer dado.</string>
     <string name="settings_category_lock_unsaved_title">Guardar as alterações aos bloqueios de categorias?</string>
     <string name="settings_category_lock_unsaved_body">Alterou bloqueios de categorias, mas ainda não os guardou.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Continuar a editar</string>
@@ -1186,10 +1223,26 @@
     <string name="settings_pause_downloads_during_playback">Pausar downloads durante a reprodução</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Os downloads em andamento são pausados enquanto um vídeo é reproduzido e retomados quando você sai do player.</string>
     <string name="settings_epg_playlist_source_name">Guia da lista %1$d</string>
-    <string name="settings_msg_delete_removing_guide">A remover %1$d entradas do guia...</string>
-    <string name="settings_msg_delete_removing_channels">A remover %1$d canais...</string>
-    <string name="settings_msg_delete_removing_movies">A remover %1$d filmes...</string>
-    <string name="settings_msg_delete_removing_series">A remover %1$d séries...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">A remover %1$d entrada do guia...</item>
+        <item quantity="many">A remover %1$d entradas do guia...</item>
+        <item quantity="other">A remover %1$d entradas do guia...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">A remover %1$d canal...</item>
+        <item quantity="many">A remover %1$d canais...</item>
+        <item quantity="other">A remover %1$d canais...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">A remover %1$d filme...</item>
+        <item quantity="many">A remover %1$d filmes...</item>
+        <item quantity="other">A remover %1$d filmes...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">A remover %1$d série...</item>
+        <item quantity="many">A remover %1$d séries...</item>
+        <item quantity="other">A remover %1$d séries...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">A remover o registo do provedor...</string>
     <string name="settings_msg_delete_library_removed">Biblioteca do provedor removida.</string>
     <string name="settings_msg_delete_finalizing">A concluir a limpeza do provedor...</string>
@@ -1248,6 +1301,11 @@
     <string name="settings_cast_audio_conversion_convert">Converter áudio não suportado</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Manter áudio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Desativada</string>
+    <string name="settings_cast_open_behavior">Ao transmitir, abrir novos títulos</string>
+    <string name="settings_cast_open_behavior_description">Usado quando a TV já está reproduzindo algo que você transmitiu.</string>
+    <string name="settings_cast_open_behavior_ask">Perguntar sempre</string>
+    <string name="settings_cast_open_behavior_tv">Na TV</string>
+    <string name="settings_cast_open_behavior_phone">Neste telefone</string>
     <string name="settings_cast_audio_conversion_description">Ao transmitir, o telemóvel converte o áudio que a TV não consegue reproduzir (como MP2, DTS ou Dolby) para que seja reproduzido com som. Consome mais bateria. Escolha Manter áudio Dolby se a sua TV enviar Dolby para uma soundbar ou um recetor AV.</string>
     <string name="settings_quality_saved_limits_title">Limites de qualidade salvos</string>
     <string name="settings_quality_saved_limits_none">Nenhum</string>
@@ -1256,4 +1314,26 @@
     <string name="settings_quality_saved_limit_provider">Provedor inteiro</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (todas as versões)</string>
     <string name="settings_quality_saved_limit_unknown">O item não está mais na lista</string>
+    <string name="settings_live_timeshift_dash_note">Nos canais DASH, o retrocesso em direto transfere a emissão uma segunda vez. Gasta dados adicionais e mais uma ligação ao fornecedor.</string>
+    <string name="settings_pin_not_set">Nenhum PIN de controle dos pais foi definido. Crie um em Configurações &gt; Privacidade para abrir o conteúdo protegido.</string>
+    <string name="settings_guide_error_epg_url_invalid">O URL do guia não foi aceite: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">A importação do guia não devolveu programas; o guia de TV ao vivo pode precisar da alternativa do fornecedor.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Falha na sincronização do guia (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Nenhum ID de canal do guia corresponde aos seus canais. Programas ignorados: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Falha na sincronização do guia.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">O URL XMLTV do portal é inválido; a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">A importação XMLTV do portal não devolveu programas; a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Falha na sincronização XMLTV do portal (%1$s); a utilizar o guia do portal.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">A sincronização do guia do portal foi ignorada porque não havia IDs de canal de guia válidos disponíveis.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">O limite de pedidos do portal foi atingido; os restantes pedidos de guia foram cancelados.</string>
+    <string name="settings_guide_error_stalker_guide_zero">A importação do guia do portal não devolveu programas.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Guia do portal importado com lacunas. Programas importados: %1$s. Canais com falha: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">A alternativa do guia do portal ficou limitada a %1$d canal nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+    <item quantity="many">A alternativa do guia do portal ficou limitada a %1$d de canais nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+    <item quantity="other">A alternativa do guia do portal ficou limitada a %1$d canais nesta execução; as próximas execuções em segundo plano percorrem os canais restantes à vez.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">A importação do guia do portal parecia incompleta. Programas: %1$s. Canais: %2$s. Os dados de guia existentes foram mantidos para o restante.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Falha ao atualizar a fonte de guia externa.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Falha ao fazer a correspondência dos dados de guia externos.</string>
 </resources>

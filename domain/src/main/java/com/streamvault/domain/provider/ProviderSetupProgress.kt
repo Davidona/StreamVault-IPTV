@@ -1,5 +1,7 @@
 package com.streamvault.domain.provider
 
+import com.streamvault.domain.sync.SyncMessages
+
 /** Setup phases owned by the provider repository. The UI maps each step to a localized string. */
 enum class ProviderSetupStep {
     AUTHENTICATING,
@@ -28,15 +30,15 @@ sealed interface ProviderSetupProgress {
     data class Step(val step: ProviderSetupStep, val argument: String? = null) : ProviderSetupProgress
 
     /**
-     * Text produced by the catalog sync pipeline, which has not been converted to typed codes yet.
-     * Shown as-is.
+     * A line from the catalog sync pipeline, usually an encoded [SyncMessages] message that the UI
+     * localizes. Text without a code is shown as-is.
      */
     data class Sync(val message: String) : ProviderSetupProgress
 
     /** English diagnostic rendering for callers that have no localized resources (plugins, logs). */
     val englishText: String
         get() = when (this) {
-            is Sync -> message
+            is Sync -> SyncMessages.english(message)
             is Step -> when (step) {
                 ProviderSetupStep.AUTHENTICATING -> "Authenticating..."
                 ProviderSetupStep.PROFILE_ACCEPTED -> "Profile accepted"

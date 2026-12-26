@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -102,6 +103,7 @@ fun AddToGroupDialog(
                     modifier = width.padding(12.dp)
                         .border(1.dp, AppColors.Outline, menuShape)
                         .onPreviewKeyEvent(blockOpenGesture)
+                        .dialogPanel()
                 ) {
                     Column(
                         Modifier.background(

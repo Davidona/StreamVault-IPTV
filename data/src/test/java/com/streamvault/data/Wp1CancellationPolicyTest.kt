@@ -20,8 +20,11 @@ class Wp1CancellationPolicyTest {
         ).map { root.resolve("data/src/main/java/com/streamvault/data/sync/$it") }
         workers.forEach { file ->
             val source = file.readText()
+            val rethrow = source.indexOf("catch (cancelled: kotlinx.coroutines.CancellationException)")
+            // A missing catch is -1, which would pass the order check below.
+            assertWithMessage("${file.name} must catch cancellation").that(rethrow).isAtLeast(0)
             assertWithMessage("${file.name} must rethrow cancellation before broad worker catches")
-                .that(source.indexOf("catch (cancelled: kotlinx.coroutines.CancellationException)"))
+                .that(rethrow)
                 .isLessThan(source.indexOf("catch (e: Exception)").takeIf { it >= 0 }
                     ?: source.indexOf("catch (error: Exception)"))
         }

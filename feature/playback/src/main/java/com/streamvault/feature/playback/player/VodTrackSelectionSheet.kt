@@ -39,6 +39,7 @@ import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SoundFallback
 import com.streamvault.player.SUBTITLE_OFFSET_STEP_MS
 import com.streamvault.player.TrackType
 import com.streamvault.player.SubtitleTrackSource
@@ -63,6 +64,10 @@ internal fun VodTrackSelectionSheet(
     onSetOpacity: (Int) -> Unit,
     onSelectStremioSubtitle: (StremioPlayerSubtitleOption) -> Unit = {},
     onRetryStremioSubtitles: () -> Unit = {},
+    /** False for a replay: subtitle sites have movies and episodes, not broadcasts. */
+    showOnlineSearch: Boolean = true,
+    soundFallback: SoundFallback? = null,
+    onToggleSoundFallback: (SoundFallback) -> Unit = {},
 ) {
     if (trackType == TrackType.TEXT) {
         VodSubtitlePanel(
@@ -82,9 +87,16 @@ internal fun VodTrackSelectionSheet(
             onSetOpacity = onSetOpacity,
             onSelectStremioSubtitle = onSelectStremioSubtitle,
             onRetryStremioSubtitles = onRetryStremioSubtitles,
+            showOnlineSearch = showOnlineSearch,
         )
     } else {
-        VodAudioPanel(tracks = tracks, onDismiss = onDismiss, onSelectTrack = onSelectTrack)
+        VodAudioPanel(
+            tracks = tracks,
+            onDismiss = onDismiss,
+            onSelectTrack = onSelectTrack,
+            soundFallback = soundFallback,
+            onToggleSoundFallback = onToggleSoundFallback,
+        )
     }
 }
 
@@ -93,6 +105,8 @@ private fun VodAudioPanel(
     tracks: List<PlayerTrack>,
     onDismiss: () -> Unit,
     onSelectTrack: (String?) -> Unit,
+    soundFallback: SoundFallback?,
+    onToggleSoundFallback: (SoundFallback) -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
@@ -124,9 +138,20 @@ private fun VodAudioPanel(
                     onSelectTrack(track.id); onDismiss()
                 }
             }
+            if (soundFallback != null) item {
+                VodPanelRow(soundFallbackLabel(soundFallback), icon = Icons.Default.VolumeOff) {
+                    onDismiss(); onToggleSoundFallback(soundFallback)
+                }
+            }
         }
     }
 }
+
+@Composable
+internal fun soundFallbackLabel(fallback: SoundFallback): String = stringResource(
+    if (fallback.isSaved) R.string.player_sound_fallback_undo else R.string.player_sound_fallback_try,
+    fallback.format.displayName,
+)
 
 /**
  * Subtitle frame: one main page (tracks, add-on subtitles, search, device file) and an in-frame appearance page.
@@ -151,11 +176,14 @@ private fun VodSubtitlePanel(
     onSetOpacity: (Int) -> Unit,
     onSelectStremioSubtitle: (StremioPlayerSubtitleOption) -> Unit,
     onRetryStremioSubtitles: () -> Unit,
+    showOnlineSearch: Boolean,
 ) {
     var appearance by remember { mutableStateOf(false) }
     // After the appearance page closes, focus goes back to the row that opened it instead of the selected track.
     var cameFromAppearance by remember { mutableStateOf(false) }
-    val rows = remember(tracks, stremioSubtitlePicker) { buildVodSubtitleRows(tracks, stremioSubtitlePicker) }
+    val rows = remember(tracks, stremioSubtitlePicker, showOnlineSearch) {
+        buildVodSubtitleRows(tracks, stremioSubtitlePicker, showOnlineSearch)
+    }
     val pageFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val startKey = startSideKey()

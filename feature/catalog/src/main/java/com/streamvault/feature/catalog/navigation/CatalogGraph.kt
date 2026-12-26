@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationOptions
+import com.streamvault.core.ui.platform.oneTimeArgument
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
@@ -93,6 +94,7 @@ fun NavGraphBuilder.registerCatalogGraph(
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Movies) },
             onContinueWatchingOpenDetails = { history -> openHistoryDetails(actions, history, AppDestination.Movies) },
             scaffold = scaffold,
+            onAddProvider = { actions.navigate(AppDestination.ProviderSetup()) },
         )
     }
 
@@ -108,6 +110,7 @@ fun NavGraphBuilder.registerCatalogGraph(
             },
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Series) },
             scaffold = scaffold,
+            onAddProvider = { actions.navigate(AppDestination.ProviderSetup()) },
         )
     }
 
@@ -128,7 +131,7 @@ fun NavGraphBuilder.registerCatalogGraph(
     ) { backStackEntry ->
         val query = backStackEntry.arguments?.getString("query").orEmpty()
         SearchScreen(
-            initialQuery = query,
+            initialQuery = backStackEntry.savedStateHandle.oneTimeArgument(query.ifBlank { null }).orEmpty(),
             onChannelClick = { channel ->
                 onPlayChannel(
                     channel,
@@ -139,6 +142,16 @@ fun NavGraphBuilder.registerCatalogGraph(
                         combinedProfileId = null,
                         returnDestination = AppDestination.Search(query),
                     )
+                )
+            },
+            onOpenGuide = { channel, program ->
+                actions.navigate(
+                    AppDestination.Guide(
+                        categoryId = channel.categoryId,
+                        anchorTimeMs = program.startTime,
+                        channelId = channel.id,
+                    ),
+                    NavigationOptions(launchSingleTop = true)
                 )
             },
             onMovieClick = { movie -> onOpenMovieDetail(movie, AppDestination.Search(query)) },

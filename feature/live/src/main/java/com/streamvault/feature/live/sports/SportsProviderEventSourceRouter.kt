@@ -6,6 +6,7 @@ import com.streamvault.domain.sports.provider.ProviderEventRequest
 import com.streamvault.domain.sports.provider.SportsCapability
 import com.streamvault.domain.sports.provider.SportsEventSourceMode
 import com.streamvault.domain.sports.provider.SportsEventSourcePreference
+import com.streamvault.domain.sports.provider.SportsProviderError
 import com.streamvault.domain.sports.provider.SportsProviderConfig
 import com.streamvault.domain.sports.provider.SportsProviderRegistry
 import com.streamvault.domain.sports.provider.SportsProviderResult
@@ -26,6 +27,8 @@ internal data class LoadedSportsProviderEvents(
     val instanceId: String? = null,
     val typeId: String? = null,
     val events: List<ProviderEvent> = emptyList(),
+    /** Why a provider did not deliver, for the notice in the hub. */
+    val failure: SportsProviderError? = null,
 )
 
 /** Applies event capability and account selection, then falls through failed providers safely. */
@@ -112,6 +115,7 @@ internal class SportsProviderEventSourceRouter @Inject constructor(
         from: Instant,
         until: Instant,
     ): LoadedSportsProviderEvents {
+        var failure: SportsProviderError? = null
         for (config in providers) {
             val provider = try {
                 registry.create(config) as? EventProvider
@@ -125,6 +129,7 @@ internal class SportsProviderEventSourceRouter @Inject constructor(
                 ?.map { it }
                 ?: listOf(null)
             var succeeded = false
+            var leagueFailure: SportsProviderError? = null
             val events = mutableListOf<ProviderEvent>()
             val completed = withTimeoutOrNull(20_000L) {
                 for (leagueId in leagueIds) {
@@ -133,6 +138,7 @@ internal class SportsProviderEventSourceRouter @Inject constructor(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
+                        leagueFailure = SportsProviderError.NETWORK
                         continue
                     }
                     when (result) {
@@ -140,23 +146,28 @@ internal class SportsProviderEventSourceRouter @Inject constructor(
                             succeeded = true
                             events += result.value.items
                         }
-                        is SportsProviderResult.Failure -> SportsDiagnostics.providerFailure(
-                            "events", result.category, result.httpStatus,
-                        )
+                        is SportsProviderResult.Failure -> {
+                            leagueFailure = result.category
+                            SportsDiagnostics.providerFailure("events", result.category, result.httpStatus)
+                        }
                     }
                 }
             }
-            if (completed == null) SportsDiagnostics.providerFailure(
-                "events-timeout", com.streamvault.domain.sports.provider.SportsProviderError.NETWORK,
-            )
+            if (completed == null) {
+                leagueFailure = SportsProviderError.NETWORK
+                SportsDiagnostics.providerFailure("events-timeout", SportsProviderError.NETWORK)
+            }
+            failure = leagueFailure ?: failure
             if (succeeded) {
                 return LoadedSportsProviderEvents(
                     instanceId = config.instanceId,
                     typeId = config.typeId,
                     events = events.distinctBy(ProviderEvent::providerEventId),
+                    // An account passed over does not matter; a league this one could not serve does.
+                    failure = leagueFailure,
                 )
             }
         }
-        return LoadedSportsProviderEvents()
+        return LoadedSportsProviderEvents(failure = failure)
     }
 }

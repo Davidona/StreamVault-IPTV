@@ -58,6 +58,7 @@ class EpgRepositoryEdgeCasesTest {
             whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+            whenever(programDao.hasProgramsEndingAfter(any(), any())).thenReturn(false)
         }
         whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { it.getArgument(1) }
         runBlocking {
@@ -173,13 +174,14 @@ class EpgRepositoryEdgeCasesTest {
     // ── catalog filter ─────────────────────────────────────────────
 
     @Test
-    fun `a guide with no programme for any carried channel is empty and keeps the live guide`() = runTest {
+    fun `a guide with no programme for any carried channel reports the skipped count and keeps the live guide`() = runTest {
         catalog(ChannelGuideSyncEntity(name = "BBC One", streamId = 0L, epgChannelId = "bbc1.uk"))
         emitting("foreign.one", "foreign.two")
 
         val result = repository().refreshEpg(7L, "https://example.com/epg.xml")
 
-        assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.EMPTY_GUIDE_MESSAGE)
+        val failure = (result as com.streamvault.domain.model.Result.Error).exception as EpgNoMatchingIdsException
+        assertThat(failure.skippedProgrammes).isEqualTo(2)
         assertThat(inserted).isEmpty()
         verify(programDao, never()).deleteForChannels(eq(7L), any())
         verify(programDao, never()).moveChannelsToProvider(any(), any(), any())

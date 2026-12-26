@@ -22,6 +22,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** The plugin did not connect or answer within the time given. */
+class PluginTimeoutException : IllegalStateException("Plugin request timed out")
+
 @Singleton
 class PluginMessengerClient @Inject constructor(
     @ApplicationContext private val context: Context
@@ -90,7 +93,7 @@ class PluginMessengerClient @Inject constructor(
             }
 
             val service = withTimeoutOrNull(timeoutMillis) { serviceDeferred.await() }
-                ?: throw IllegalStateException("Plugin request timed out")
+                ?: throw PluginTimeoutException()
             val request = Message.obtain(null, what).apply {
                 replyTo = replyMessenger
                 this.data = Bundle(data).apply {
@@ -104,7 +107,7 @@ class PluginMessengerClient @Inject constructor(
                 throw IllegalStateException("Plugin service did not accept the request", error)
             }
             return withTimeoutOrNull(timeoutMillis) { responseDeferred.await() }
-                ?: throw IllegalStateException("Plugin request timed out")
+                ?: throw PluginTimeoutException()
         } finally {
             if (bindAttempted) {
                 // bindService documents that unbindService must be called even when it returns

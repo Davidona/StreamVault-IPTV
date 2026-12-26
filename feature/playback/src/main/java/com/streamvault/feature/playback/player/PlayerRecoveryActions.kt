@@ -46,12 +46,7 @@ internal suspend fun PlayerViewModel.tryRefreshXtreamPlaybackAfterAuthError(
     if (!isAuthExpiryPlaybackError(error.message)) return false
     if (!isXtreamPlaybackSession()) return false
 
-    val refreshedStreamInfo = resolvePlaybackStreamInfo(
-        logicalUrl = currentStreamUrl,
-        internalContentId = currentContentId,
-        providerId = currentProviderId,
-        contentType = currentContentType
-    ) ?: return false
+    val refreshedStreamInfo = resolveCurrentItemStreamInfo(currentStreamUrl) ?: return false
 
     if (!isActivePlaybackSession(requestVersion, playbackUrl)) return false
 

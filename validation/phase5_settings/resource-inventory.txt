@@ -619,9 +619,6 @@ R.string.settings_update_view_release
 R.string.settings_updates_subtitle
 R.string.settings_updates_title
 R.string.settings_video_decoder_mode
-R.string.settings_vod_complete_on_open
-R.string.settings_vod_complete_on_open_off
-R.string.settings_vod_complete_on_open_on
 R.string.settings_vod_duplicate_handling_grouped
 R.string.settings_vod_duplicate_handling_grouped_desc
 R.string.settings_vod_duplicate_handling_mode

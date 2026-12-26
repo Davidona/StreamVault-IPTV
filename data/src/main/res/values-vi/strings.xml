@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Không thể khôi phục một số cài đặt thứ tự truyền hình trực tiếp.</string>
+    <string name="opensubtitles_download_quota_used">Bạn đã dùng hết hạn mức tải xuống OpenSubtitles của hôm nay.</string>
     <string name="recording_failure_channel_name">Bản ghi thất bại</string>
     <string name="recording_failure_channel_description">Cảnh báo khi bản ghi đã lên lịch thất bại</string>
     <string name="recording_failure_title">Ghi thất bại: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Không đủ dung lượng trống hoặc không thể ghi vào vị trí lưu bản ghi.</string>
     <string name="recording_failure_access">Nhà cung cấp từ chối truy cập luồng hoặc liên kết luồng đã hết hạn.</string>
     <string name="recording_failure_unsupported">Luồng này được bảo vệ hoặc có định dạng không thể ghi.</string>
+    <string name="recording_failure_separate_audio">Kênh này truyền âm thanh tách riêng khỏi hình ảnh nên không thể ghi lại.</string>
     <string name="recording_failure_conflict">Một bản ghi khác trùng thời gian với bản ghi này.</string>
     <string name="recording_failure_provider_limit">Đã đạt giới hạn kết nối của nhà cung cấp.</string>
+    <string name="recording_error_setup">Không thể thiết lập bản ghi.</string>
+    <string name="recording_error_smb_connect">Không kết nối được thư mục SMB. Hãy kiểm tra địa chỉ, tên người dùng và mật khẩu.</string>
+    <string name="recording_error_not_found">Bản ghi này không còn nữa.</string>
+    <string name="recording_error_alarm">Android không thể đặt báo thức cho bản ghi này.</string>
+    <string name="recording_error_program_ended">Chương trình này đã kết thúc. Hãy làm mới lịch phát sóng rồi thử lại.</string>
+    <string name="recording_reason_skipped_by_user">Bạn đã bỏ qua bản ghi này.</string>
+    <string name="recording_reason_replaced">Đã được thay bằng %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Đã bỏ qua vì bạn chọn tiếp tục xem kênh khác.</string>
+    <string name="recording_reason_window_ended">Giờ đã lên lịch đã trôi qua.</string>
+    <string name="recording_reason_resumed">Bản ghi bị gián đoạn và được tiếp tục ở phần mới.</string>
+    <string name="recording_reason_interrupted">Bản ghi bị gián đoạn. Chỉ phần trước khi gián đoạn được lưu.</string>
+    <string name="recording_reason_stopped_before_data">Đã dừng trước khi nhận được dữ liệu nào.</string>
     <string name="recording_failure_unknown">Bản ghi đã dừng do lỗi không mong muốn.</string>
     <string name="recording_failure_background_start">Android đã chặn bản ghi này bắt đầu ở chế độ nền. Hãy cho phép báo thức chính xác cho StreamVault trong cài đặt hệ thống.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Bản ghi đã dừng sớm: %1$s</string>
     <string name="recording_time_limit_body_kept">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền. Phần đã ghi đến nay vẫn được giữ lại.</string>
     <string name="recording_time_limit_body_empty">Đã đạt giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền trước khi ghi được bất cứ thứ gì.</string>
+    <string name="recording_file_size_limit_body">Tệp đã đạt kích thước tối đa mà ổ đĩa này cho phép (4 GB trên FAT32). Phần đã ghi được giữ lại. Hãy dùng ổ exFAT để ghi lâu hơn.</string>
     <string name="sync_notification_channel_name">Đồng bộ nền</string>
     <string name="sync_notification_catalog_title">Đang cập nhật kênh và danh sách phát</string>
     <string name="sync_notification_guide_title">Đang cập nhật hướng dẫn TV</string>
+    <string name="recording_error_wifi_only">“Chỉ ghi trên Wi-Fi” đang bật và thiết bị này không dùng Wi-Fi.</string>
 </resources>

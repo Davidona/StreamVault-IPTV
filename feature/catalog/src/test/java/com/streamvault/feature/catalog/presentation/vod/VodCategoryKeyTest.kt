@@ -2,6 +2,7 @@ package com.streamvault.feature.catalog.presentation.vod
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.Movie
@@ -112,6 +113,34 @@ class VodCategoryKeyTest {
         assertThat(snapshot.categoryCounts[VodCategoryKey.provider(87L)]).isEqualTo(2)
         assertThat(snapshot.grouped.getValue(VodBrowseDefaults.UNCATEGORIZED_CATEGORY).map(Movie::id))
             .containsExactly(9L)
+    }
+
+    @Test
+    fun searchCatalog_combinedSourceKeepsEachProvidersCategoryWithTheSameId() {
+        val first = Category(id = CombinedVodScope.categoryId(1L, 5L), name = "Action", type = ContentType.MOVIE)
+        val second = Category(id = CombinedVodScope.categoryId(2L, 5L), name = "Kids", type = ContentType.MOVIE)
+
+        val snapshot = buildVodSearchCatalog(
+            items = listOf(
+                Movie(id = 2L, name = "Up", providerId = 2L, categoryId = 5L),
+                Movie(id = 1L, name = "Heat", providerId = 1L, categoryId = 5L)
+            ),
+            allFavorites = emptyList(),
+            customCategories = emptyList(),
+            providerCategories = listOf(first, second),
+            hiddenProviderCategoryIds = emptySet(),
+            itemIds = { listOf(it.id) },
+            itemCategoryId = Movie::categoryId,
+            itemProviderId = Movie::providerId,
+            itemCategoryName = Movie::categoryName,
+            copyWithFavorite = { movie, isFavorite -> movie.copy(isFavorite = isFavorite) }
+        )
+
+        assertThat(snapshot.categoryKeys)
+            .containsExactly(VodCategoryKey.provider(first.id), VodCategoryKey.provider(second.id))
+            .inOrder()
+        assertThat(snapshot.grouped.getValue(VodCategoryKey.provider(first.id)).map(Movie::id)).containsExactly(1L)
+        assertThat(snapshot.grouped.getValue(VodCategoryKey.provider(second.id)).map(Movie::id)).containsExactly(2L)
     }
 
     @Test

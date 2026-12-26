@@ -25,7 +25,14 @@ class PlayerAudioFocusController(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var audioFocusRequest: Any? = null
     private var hasAudioFocus = false
-    private var shouldResumeOnAudioFocusGain = false
+    private val _resumePendingOnGain = MutableStateFlow(false)
+    /** True while a transient focus loss holds playback that will resume by itself. */
+    val resumePendingOnGain: StateFlow<Boolean> = _resumePendingOnGain.asStateFlow()
+    private var shouldResumeOnAudioFocusGain: Boolean
+        get() = _resumePendingOnGain.value
+        set(value) {
+            _resumePendingOnGain.value = value
+        }
     /** A play request was refused focus; unmuting retries it. A user pause clears it. */
     private var playbackBlockedByFocusDenial = false
     private var isDucked = false

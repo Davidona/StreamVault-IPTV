@@ -32,4 +32,13 @@ class DashboardFavoriteChannelsFilterTest {
         assertThat(result).hasSize(12)
         assertThat(result.map { it.id }).containsExactlyElementsIn((200L..211L).toList()).inOrder()
     }
+
+    @Test
+    fun `a favourite is recognised by the whole list, not only by the twelve on the shelf`() {
+        val channel = Channel(id = 15L, name = "Fifteenth", providerId = 7L)
+        val keys = (1L..20L).mapTo(HashSet()) { 7L to it }
+
+        assertThat(favoriteRowIds(channel, keys)).containsExactly(15L)
+        assertThat(favoriteRowIds(channel.copy(providerId = 8L), keys)).isEmpty()
+    }
 }

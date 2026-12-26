@@ -2,7 +2,6 @@
 
 package com.streamvault.feature.playback.player.phone
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -116,7 +115,6 @@ internal fun BoxScope.PlayerPhoneLiveSideSheets(
         exit = exit,
         modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(sheetWidth),
     ) {
-        BackHandler(onBack = viewModel::closeOverlays)
         BrowseVisualStyle {
             if (categoriesNow) {
                 PhoneSheetFrame(viewModel) {
@@ -164,7 +162,6 @@ internal fun BoxScope.PlayerPhoneLiveSideSheets(
         exit = exit,
         modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(sheetWidth),
     ) {
-        BackHandler(onBack = viewModel::closeOverlays)
         BrowseVisualStyle {
             PhoneSheetFrame(viewModel) {
                 PhoneSheetHeader(

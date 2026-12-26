@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Префрли се на %1$s и снимај</string>
     <string name="player_conn_cancel">Откажи</string>
+    <string name="player_cast_open_title">Каде да се пушти ова?</string>
+    <string name="player_cast_open_body_named">%1$s веќе пушта нешто друго.</string>
+    <string name="player_cast_open_body">Телевизорот веќе пушта нешто друго.</string>
+    <string name="player_cast_open_settings_hint">Ова може да го промените во Поставки.</string>
+    <string name="player_cast_open_tv">Пушти на телевизорот</string>
+    <string name="player_cast_open_phone">Пушти на овој телефон</string>
     <string name="player_conn_sched_title">Започнува снимањето на %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Вашата сметка дозволува %1$d врска, а вие гледате %2$s. Префрлете се на %3$s за да се снима или продолжете да гледате и прескокнете го ова снимање.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Ротирај го екранот</string>
     <string name="player_phone_fullscreen">Цел екран</string>
     <string name="player_phone_channels">Канали</string>
+    <string name="player_live_translation_passthrough">Аудио passthrough е вклучен. Изберете „Оневозможи passthrough“ во Поставки > Репродукција.</string>
+    <string name="player_recording_wifi_only">Вклучено е „Снимај само на Wi-Fi“, а овој уред не е на Wi-Fi.</string>
 </resources>

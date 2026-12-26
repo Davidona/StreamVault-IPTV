@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -117,9 +118,9 @@ internal fun StremioItemDetailPhone(
     var externalFailed by remember { mutableStateOf(false) }
     var linkFailed by remember { mutableStateOf(false) }
     var selectedSeason by rememberSaveable(state.preview.id) { mutableStateOf<Int?>(null) }
-    val seasons = state.videos.mapNotNull { it.season }.distinct().sorted()
+    val seasons = stremioSeasonGroups(state.videos)
     LaunchedEffect(seasons) {
-        if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
+        if (selectedSeason !in seasons) selectedSeason = defaultStremioSeason(seasons)
     }
     val isMovieFlow = state.preview.type == StremioMediaType.TV || state.metadata?.isLive == true || state.videos.isEmpty()
     val showEpisodeList = state.requestedVideoId == null ||
@@ -127,7 +128,8 @@ internal fun StremioItemDetailPhone(
     val episodeSelected = !isMovieFlow && !state.metadataLoading && state.videos.isNotEmpty() && !showEpisodeList
     // Back from a chosen episode returns to the episode list, as the Change episode button does.
     BackHandler(enabled = episodeSelected) {
-        selectedSeason = state.selectedVideo?.season ?: selectedSeason
+        selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+            ?.takeIf { it in seasons } ?: selectedSeason
         onClearSelectedEpisode()
     }
 
@@ -423,7 +425,7 @@ internal fun StremioItemDetailPhone(
                             ) {
                                 items(seasons, key = { "season:$it" }) { season ->
                                     StremioPhoneChip(
-                                        label = stringResource(R.string.stremio_item_season_number, season),
+                                        label = stremioSeasonLabel(season),
                                         selected = season == selectedSeason,
                                         onClick = { selectedSeason = season },
                                     )
@@ -433,7 +435,7 @@ internal fun StremioItemDetailPhone(
                     }
                     items(
                         state.videos.filter {
-                            state.preview.type != StremioMediaType.SERIES || selectedSeason == null || it.season == selectedSeason
+                            state.preview.type != StremioMediaType.SERIES || it.isInSeasonGroup(selectedSeason)
                         },
                         key = { "episode:${it.id}" }
                     ) { video ->
@@ -512,7 +514,8 @@ internal fun StremioItemDetailPhone(
                                 else R.string.stremio_item_videos
                             ),
                             onClick = {
-                                selectedSeason = state.selectedVideo?.season ?: selectedSeason
+                                selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+                                    ?.takeIf { it in seasons } ?: selectedSeason
                                 onClearSelectedEpisode()
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -533,8 +536,11 @@ internal fun StremioItemDetailPhone(
                 item(key = "download-message") {
                     StremioPhoneMessage(
                         message = stringResource(
-                            if (message == StremioDownloadMessage.QUEUED) R.string.stremio_download_queued
-                            else R.string.stremio_download_failed
+                            when (message) {
+                                StremioDownloadMessage.QUEUED -> R.string.stremio_download_queued
+                                StremioDownloadMessage.ALREADY_LISTED -> R.string.stremio_download_already_listed
+                                StremioDownloadMessage.FAILED -> R.string.stremio_download_failed
+                            }
                         ),
                         error = message == StremioDownloadMessage.FAILED,
                     )
@@ -553,7 +559,7 @@ internal fun StremioItemDetailPhone(
                 val remaining = (state.streamCandidateCount - settledProviders).coerceAtLeast(0)
                 item(key = "streams-progress") {
                     StremioPhoneMessage(
-                        if (remaining > 0) stringResource(R.string.stremio_item_sources_remaining, remaining)
+                        if (remaining > 0) pluralStringResource(R.plurals.stremio_item_sources_remaining, remaining, remaining)
                         else stringResource(R.string.stremio_item_sources_loading)
                     )
                 }
@@ -607,13 +613,23 @@ internal fun StremioItemDetailPhone(
                             )
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                            val streamText = stremioStreamText(stream, kindLabel)
                             Text(
-                                stream.title ?: stream.name ?: stream.description ?: kindLabel,
+                                streamText.title,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = BrowseColors.TextPrimary,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            streamText.details?.let { details ->
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = BrowseColors.TextSecondary,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically,

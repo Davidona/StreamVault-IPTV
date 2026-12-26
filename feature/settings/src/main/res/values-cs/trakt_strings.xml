@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt kategorie objevů</string>
-    <string name="settings_trakt_discovery_description">Vyberte, které kategorie Trendy a Populární se zobrazí ve Filmech a Seriálech.</string>
-    <string name="settings_trakt_discovery_trending_movies">Populární filmy na Trakt</string>
+    <string name="settings_trakt_discovery_title">Kategorie z Trakt pro objevování</string>
+    <string name="settings_trakt_discovery_description">Vyberte, které kategorie trendů a oblíbených titulů se zobrazí ve Filmech a Seriálech.</string>
+    <string name="settings_trakt_discovery_trending_movies">Trendy filmy na Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Oblíbené filmy na Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trendy série na Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Populární seriál na Trakt</string>
-    <string name="settings_trakt_discovery_visible">Viditelné</string>
-    <string name="settings_trakt_discovery_hidden">Skryté</string>
+    <string name="settings_trakt_discovery_trending_series">Trendy seriály na Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Oblíbené seriály na Trakt</string>
+    <string name="settings_trakt_discovery_visible">Zobrazeno</string>
+    <string name="settings_trakt_discovery_hidden">Skryto</string>
     <string name="trakt_sync_now">Synchronizovat nyní</string>
     <string name="trakt_sync_description">Synchronizujte své sledované filmy a epizody s Trakt. Novější místní postup a ruční dokončování jsou zachovány.</string>
-    <string name="trakt_sync_complete">Importováno %1$d · Nahráno %2$d · Nezměněno %3$d · Nepřiřazeno %4$d · Vynecháno %5$d</string>
+    <string name="trakt_sync_complete">Importováno %1$d · Nahráno %2$d · Beze změny %3$d · Nenalezeno ve vaší knihovně %4$d · Přeskočeno %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Zhlédnuté epizody, které se označí po otevření jejich seriálu: %1$d</string>
+    <string name="trakt_sync_not_sent">Zhlédnuto zde, ale nenalezeno na Trakt: %1$d</string>
     <string name="trakt_sync_failed">Synchronizaci nelze dokončit. Historie Trakt je zkontrolována před dalším nahráním.</string>
     <string name="trakt_sync_limit">Vaše historie překračuje limit této synchronizace. Nebyly importovány žádné položky.</string>
     <string name="trakt_sync_incognito">Chcete-li synchronizovat historii sledování, vypněte anonymní režim.</string>
     <string name="trakt_sync_more_uploads">Může být k nahrání více místní historie. Chcete-li pokračovat, znovu vyberte možnost Synchronizovat.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Připojte svůj účet Trakt a synchronizujte historii sledování.</string>
-    <string name="trakt_connect">Připojte Trakt</string>
     <string name="trakt_disconnect">Odpojit</string>
     <string name="trakt_connected">Připojeno</string>
     <string name="trakt_disconnected">Odpojeno</string>
@@ -57,22 +58,30 @@
     <string name="trakt_custom_lists_private_note">Nové seznamy jsou soukromé na Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Obnovením načtete své seznamy.</string>
     <string name="trakt_custom_lists_no_items">Tento seznam neobsahuje žádné podporované položky filmů, pořadů, sezón ani epizod.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d položky · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d položka · %3$s</item>
+        <item quantity="few">%1$s · %2$d položky · %3$s</item>
+        <item quantity="many">%1$s · %2$d položek · %3$s</item>
+        <item quantity="other">%1$s · %2$d položek · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Načítání informací o seznamu…</string>
     <string name="trakt_custom_lists_empty">Zatím nemáte žádné vlastní seznamy. Vytvořte jeden výše.</string>
     <string name="trakt_custom_lists_connect_first">Chcete-li používat seznamy, připojte Trakt v Nastavení.</string>
     <string name="trakt_custom_lists_failed">Tento seznam Trakt nelze načíst nebo aktualizovat. Zkuste to znovu.</string>
+    <string name="trakt_limit_reached">Váš účet Trakt dosáhl limitu. Odeberte něco na Traktu nebo si účet rozšiřte.</string>
     <string name="trakt_custom_lists_incognito">Seznamy Trakt nejsou k dispozici, když je zapnutý anonymní režim.</string>
     <string name="trakt_custom_lists_too_large">Tento seznam je příliš velký na to, aby se mohl celý načíst do StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Odebrat</string>
     <string name="trakt_custom_lists_delete">Smazat</string>
     <string name="trakt_custom_lists_delete_title">Smazat tento seznam Trakt?</string>
     <string name="trakt_custom_lists_delete_message">„%1$s“ a všechny jeho položky budou odstraněny z vašeho účtu Trakt.</string>
-    <string name="trakt_custom_lists_move_up">Přejít nahoru</string>
+    <string name="trakt_custom_lists_move_up">Posunout nahoru</string>
     <string name="trakt_custom_lists_move_down">Posunout dolů</string>
     <string name="trakt_custom_list_items_truncated">Zobrazuje se prvních 200 položek.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">Dovezena místní položka %1$d.</item>
-        <item quantity="other">%1$d místní položky importovány.</item>
+        <item quantity="one">Importována %1$d místní položka.</item>
+        <item quantity="few">Importovány %1$d místní položky.</item>
+        <item quantity="many">Importováno %1$d místních položek.</item>
+        <item quantity="other">Importováno %1$d místních položek.</item>
     </plurals>
 </resources>

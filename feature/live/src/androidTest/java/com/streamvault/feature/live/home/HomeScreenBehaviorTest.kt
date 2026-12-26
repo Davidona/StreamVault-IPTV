@@ -218,7 +218,6 @@ class HomeScreenBehaviorTest {
                     contentPaddingBottom = 8.dp,
                     channelListSpacing = 4.dp,
                     onDraggingChannelChange = {},
-                    onExitReorderMode = {},
                     onMoveChannelUp = {},
                     onMoveChannelDown = {},
                     onVisibleChannelWindowChanged = { ids, _ -> visibleWindows += ids },

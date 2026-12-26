@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">添加提供商</string>
     <string name="setup_edit_provider">编辑提供商</string>
-    <string name="setup_update_desc">更新您的 IPTV 提供商详情</string>
-    <string name="setup_add_desc">添加您的 IPTV 提供商</string>
-    <string name="setup_shell_eyebrow">提供商入驻</string>
     <string name="setup_shell_subtitle">Xtream、Stalker、M3U 或 Jellyfin。之后可在设置中编辑或替换。</string>
     <string name="setup_form_subtitle">选择来源，输入详细信息，然后继续。之后可在设置中管理。</string>
     <string name="setup_source_type_label">来源类型</string>
-    <string name="setup_info_xtream_title">有凭据时使用 Xtream</string>
     <string name="setup_info_xtream_body">适合有服务器、用户名和密码时使用。</string>
-    <string name="setup_info_m3u_title">URL 或文件播放列表请使用 M3U</string>
     <string name="setup_info_m3u_body">使用播放列表链接或导入本地文件。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U 播放列表</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">文件</string>
-    <string name="setup_choose_file">选择 M3U 文件</string>
     <string name="setup_file_replace_hint">按下可替换文件</string>
     <string name="setup_file_select_title">选择 M3U 文件</string>
     <string name="setup_file_browse_hint">浏览本地存储或 USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">存储空间已满。请释放空间后再试。</string>
     <string name="setup_validating">正在验证...</string>
     <string name="setup_add">添加播放列表</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">选择备份文件，或从文件管理器用 StreamVault 打开备份。</string>
     <string name="setup_discard_draft_body">此提供商设置未完成。返回并放弃当前草稿？</string>
     <string name="setup_discard_draft_cancel">继续编辑</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">导入备份</string>
     <string name="setup_info_stalker_body">门户 URL 加上提供商批准的 MAC 地址。</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">从 Drive 导入</string>
+    <string name="settings_drive_signin">登录 Google Drive</string>
+    <string name="settings_drive_pull">从 Drive 恢复</string>
+    <string name="setup_backup_none_found">此处未找到备份。重新安装前保存的备份可能不会列出。请浏览查找文件、从 Google 云端硬盘恢复，或在文件管理器中用 StreamVault 打开备份文件。</string>
+    <string name="setup_backup_browse">浏览文件</string>
     <string name="setup_phone_pairing_title">从手机添加</string>
     <string name="setup_phone_pairing_body">扫描二维码，并在同一 Wi-Fi 上的手机中输入提供商凭据。</string>
     <string name="setup_phone_pairing_start">显示二维码</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">名称</string>
     <string name="setup_phone_pairing_security_warning">安全提示：配对会通过本地网络以未加密的方式发送登录凭据。请仅使用可信的私人 Wi-Fi 网络。</string>
     <string name="setup_phone_pairing_error_help">无法完成配对。请检查服务提供商信息并重试。如果二维码会话已过期，请在电视上重新开始。</string>
+    <string name="setup_phone_pairing_no_network">未连接到本地网络。请连接 Wi-Fi 或以太网后重试。</string>
+    <string name="setup_phone_pairing_expired">二维码已过期。请在电视上显示新的二维码。</string>
+    <string name="setup_phone_pairing_time_left">剩余时间：%1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC 地址</string>
     <string name="setup_phone_pairing_continue_on_tv">请在电视上继续，以检查并完成此步骤。</string>
     <string name="setup_phone_pairing_stalker_certificate_error">无法安全地检查证书。请在电视上检查此连接。</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">无法验证直播电视</string>
     <string name="stalker_verification_inconclusive_body">提供商已接受你的登录，但直播电视检查未完成。你可以在验证待处理时保存；在同步确认直播电视可以播放之前，它会保持停用状态。</string>
     <string name="stalker_transport_go_back">返回</string>
-    <string name="stalker_transport_connect_anyway">仍然连接</string>
     <string name="stalker_save_without_verification">未经验证保存</string>
 
     <string name="setup_stalker_catalog_title">电影和剧集目录</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">登录成功，但加载频道列表时初始同步失败</string>
     <string name="setup_error_login_sync_jellyfin">登录成功，但加载 Jellyfin 媒体库时初始同步失败</string>
     <string name="setup_error_playlist_sync_content">播放列表已保存，但加载内容时初始同步失败</string>
+    <string name="setup_error_m3u_link_is_stream">此链接是单个视频流，而不是播放列表。请改用“单个流”添加。</string>
     <string name="setup_error_tls_untrusted">安全连接失败 - 此设备不信任服务器的 TLS 证书</string>
     <string name="setup_error_login_failed">登录失败 - 请检查您的凭据和服务器 URL</string>
     <string name="setup_error_server_busy">服务器暂时繁忙 - 请稍后再试同步</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN 错误</string>
     <string name="setup_import_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
     <string name="setup_input_server_url_required">请输入服务器 URL</string>
+    <string name="setup_input_account_expired">此账户已过期。请向提供商续订后重试。</string>
+    <string name="setup_input_account_disabled">您的提供商已停用或封禁此账户。请联系提供商。</string>
     <string name="setup_input_portal_url_required">请输入门户 URL</string>
     <string name="setup_input_url_whitespace">URL 不能包含空格或换行符。</string>
     <string name="setup_input_url_scheme_http">URL 必须使用 HTTP 或 HTTPS。</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL 必须包含有效的 MAC 地址。</string>
     <string name="setup_input_username_required">请输入用户名</string>
     <string name="setup_input_password_required">请输入密码</string>
+    <string name="setup_input_jellyfin_password_again">服务器或用户名已更改。请重新输入密码。</string>
     <string name="setup_input_password_too_long">密码过长</string>
     <string name="setup_input_password_control">密码不能包含控制字符。</string>
     <string name="setup_input_mac_required">请输入 MAC 地址</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">此门户需要授权的 Ministra API-v3 流程。API-v3 激活与经典 MAG 分开，需要提供商颁发的 OAuth 或许可证配置。</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s 为实验性功能，没有经过验证的硬件 ID 算法。请输入捕获的序列号和设备身份字段，或使用“自动”。</string>
     <string name="setup_error_generic">添加此提供商时出错。请检查详细信息后重试。</string>
+    <string name="setup_error_server_refused">服务器拒绝了请求（HTTP %1$d）。请检查地址和您的账号。</string>
+    <string name="setup_error_edit_refresh_failed">更改已保存，但刷新失败，因此可能尚未生效：%1$s</string>
     <string name="setup_progress_authenticating">正在验证身份...</string>
     <string name="setup_progress_profile_accepted">配置文件已接受</string>
     <string name="setup_progress_profile_accepted_checking">配置文件已接受；正在检查目录</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">正在准备%1$s...</string>
     <string name="setup_sync_loading_live_channels">正在加载直播频道...</string>
     <string name="setup_sync_loading_live_channels_count">正在加载直播频道... 已导入 %1$s 个</string>
+    <string name="setup_sync_loading_live_tv">正在加载直播电视频道...</string>
+    <string name="setup_sync_loading_live_tv_count">正在加载直播电视频道...\n已处理频道：%1$s</string>
+    <string name="setup_sync_saving_live_tv">正在保存直播电视频道...</string>
+    <string name="setup_sync_live_tv_ready">直播电视已就绪。</string>
     <string name="setup_sync_bulk_live_slow">批量直播请求较慢；改为加载分类...</string>
     <string name="setup_sync_restoring_backup">正在恢复备份选项...</string>
     <string name="setup_sync_marking_index_stale">正在将现有索引行标记为过期...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">正在准备重建索引...</string>
     <string name="setup_sync_loading_category">正在加载%1$s...</string>
     <string name="setup_sync_indexing_section">正在为%1$s建立索引...</string>
+    <string name="setup_sync_indexing_section_category">正在为%1$s建立索引: %2$s</string>
     <string name="setup_backup_section_providers">提供商</string>
     <string name="setup_backup_section_combined_m3u">组合源</string>
     <string name="setup_backup_section_epg_sources">EPG 来源</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">隐藏高级选项</string>
     <string name="single_stream_user_agent_label">User-Agent（可选）</string>
     <string name="single_stream_referer_label">Referer（可选）</string>
-    <string name="single_stream_header_error">请从此值中删除换行符和控制字符。</string>
+    <string name="single_stream_header_error">请从此值中删除换行符和控制字符。长度最多为 8192 个字符。</string>
     <string name="single_stream_cookie_label">Cookie（可选）</string>
     <string name="single_stream_origin_label">Origin（可选）</string>
     <string name="single_stream_other_headers_label">其他请求头（可选）</string>

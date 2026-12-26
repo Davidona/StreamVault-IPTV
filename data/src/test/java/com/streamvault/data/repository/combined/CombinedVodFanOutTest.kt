@@ -13,6 +13,7 @@ import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PagedResult
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -55,7 +56,7 @@ class CombinedVodFanOutTest {
         providers = { flowOf(providers) },
         fields = VodItemFields(
             id = Movie::id, name = Movie::name, rating = Movie::rating, freshness = Movie::addedAt,
-            releaseScore = Movie::addedAt, lastWatchedAt = Movie::lastWatchedAt, categoryId = Movie::categoryId,
+            releaseOrder = releaseOrder(Movie::releaseDate, Movie::year, Movie::addedAt), lastWatchedAt = Movie::lastWatchedAt, categoryId = Movie::categoryId,
         ),
     )
     private val categories: (Long) -> Flow<List<Category>> = { flowOf(categoriesByProvider[it].orEmpty()) }
@@ -118,6 +119,28 @@ class CombinedVodFanOutTest {
         assertThat(fresh.items.map { it.addedAt }).containsExactly(50L, 40L, 30L, 10L).inOrder()
         // The disabled member is never read.
         assertThat(browsed.map { it.providerId }.toSet()).containsExactly(1L, 2L)
+    }
+
+    @Test
+    fun browsingAllByRecentActivity_usesTheSuppliedWatchTimes() = runTest {
+        val watched = mapOf(101L to 20L, 202L to 10L)
+        val page = fanOut.browse(
+            LibraryBrowseQuery(providerId = scope, sortBy = LibrarySortBy.WATCH_COUNT, limit = 3),
+            categories, browse, lastWatchedAt = { watched[it.id] ?: 0L }
+        )
+
+        assertThat(page.items.map { it.name }).containsExactly("Zebra", "Banana", "Apple").inOrder()
+    }
+
+    @Test
+    fun browsingAll_tellsEachMemberWhichOfItsCategoriesAreHiddenInTheSource() = runTest {
+        fanOut.browse(
+            LibraryBrowseQuery(providerId = scope, sortBy = LibrarySortBy.TITLE),
+            categories, browse, hiddenCombinedIds = setOf(CombinedVodScope.categoryId(2, 11))
+        )
+
+        assertThat(browsed.associate { it.providerId to it.excludedCategoryIds })
+            .containsExactly(1L, emptySet<Long>(), 2L, setOf(11L))
     }
 
     @Test

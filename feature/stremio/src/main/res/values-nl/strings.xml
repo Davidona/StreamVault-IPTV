@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Stremio-catalogi ontdekken</string>
     <string name="stremio_browse_hint">Films, series en live-tv uit je add-ons</string>
     <string name="stremio_media_movies">Films</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Series</string>
     <string name="stremio_media_tv">Live-tv</string>
     <string name="stremio_continue_watching">Ga door met kijken</string>
     <string name="stremio_cancel">Annuleer</string>
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Stremio-add-ons</string>
   <string name="stremio_add">Stremio-add-on toevoegen</string>
-  <string name="stremio_installed_count">Stremio-add-ons · %1$d geïnstalleerd</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-add-ons · %1$d geïnstalleerd</item>
+      <item quantity="other">Stremio-add-ons · %1$d geïnstalleerd</item>
+  </plurals>
     <string name="stremio_item_find_streams">Afspeelbronnen zoeken</string>
     <string name="pin_dialog_title">Voer pincode in</string>
     <string name="pin_dialog_cancel">Annuleer</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Downloaden</string>
     <string name="stremio_item_download_unavailable">Download niet beschikbaar</string>
     <string name="stremio_download_queued">Toegevoegd aan downloads.</string>
+    <string name="stremio_download_already_listed">Dit staat al in je downloads.</string>
     <string name="stremio_download_failed">Deze download kon niet worden toegevoegd.</string>
     <string name="stremio_title">Stremio-add-ons</string>
     <string name="stremio_install_title">Stremio-add-on toevoegen</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Afleveringsstreams zijn niet beschikbaar totdat metadata een exacte video-ID levert.</string>
     <string name="stremio_item_streams_for">Streams voor %1$s</string>
     <string name="stremio_item_season_number">Seizoen %1$d</string>
+    <string name="stremio_item_season_other">Overig</string>
     <string name="stremio_item_change_episode">Aflevering wijzigen</string>
     <string name="stremio_item_sources_loading">Bronnen controleren…</string>
-    <string name="stremio_item_sources_remaining">Bronnen controleren · nog %1$d aanbieders te gaan</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Bronnen controleren · nog %1$d aanbieder te gaan</item>
+        <item quantity="other">Bronnen controleren · nog %1$d aanbieders te gaan</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Geen ingeschakelde add-on ondersteunt streams voor deze item-ID.</string>
     <string name="stremio_item_no_streams">Geen streams gevonden.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Externe link</string>
     <string name="stremio_stream_kind_unknown">Onbekend</string>
     <string name="stremio_item_episode_id_fallback">Aflevering %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Vereist een niet-ondersteund “%1$s”-filter.</string>
     <string name="stremio_catalog_type_unsupported">%1$s-catalogi worden nog niet ondersteund.</string>
     <string name="stremio_catalog_repeated_page">De add-on herhaalde een pagina; laden is gestopt.</string>
     <string name="stremio_catalog_page_limit">Limiet voor cataloguspagina\'s bereikt.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
     <string name="stremio_more_actions">Meer acties</string>
     <string name="stremio_open_link">Openen in browser</string>
+    <string name="stremio_sync_addons_failed">Gesynchroniseerd, maar deze add-ons uit je account konden niet worden toegevoegd: %1$s</string>
 </resources>

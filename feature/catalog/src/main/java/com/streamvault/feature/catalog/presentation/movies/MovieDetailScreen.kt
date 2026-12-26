@@ -58,6 +58,7 @@ import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
@@ -94,9 +95,11 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.feature.catalog.presentation.vod.rememberVodPinGate
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodMovieVariant
@@ -120,6 +123,11 @@ fun MovieDetailScreen(
     val movie = uiState.movie
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
+    val runWithPin = rememberVodPinGate(
+        incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
 
     LaunchedEffect(viewModel, context, platformHost) {
         viewModel.uiEvents.collect { event ->
@@ -134,12 +142,17 @@ fun MovieDetailScreen(
         }
     }
 
+    // The repository's own message is not translated, so it only decides which text is shown.
+    val loadErrorMessage = stringResource(
+        uiState.errorResId
+            ?: if (uiState.error != null) R.string.movie_detail_load_failed else R.string.movie_not_found
+    )
+
     if (currentAppLayout().isPhone && (uiState.isLoading || movie == null)) {
         MovieDetailPhoneStatus(
             isLoading = uiState.isLoading,
-            errorMessage = uiState.error
-                ?: uiState.errorResId?.let { stringResource(it) }
-                ?: stringResource(R.string.movie_not_found),
+            errorMessage = loadErrorMessage,
+            onRetry = viewModel::retry,
             onBack = onBack
         )
         return
@@ -158,19 +171,7 @@ fun MovieDetailScreen(
         }
 
         movie == null -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(AppColors.Canvas),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = uiState.error
-                        ?: uiState.errorResId?.let { stringResource(it) }
-                        ?: stringResource(R.string.movie_not_found),
-                    color = AppColors.Live
-                )
-            }
+            DetailLoadError(message = loadErrorMessage, onRetry = viewModel::retry, onBack = onBack)
         }
 
         else -> {
@@ -203,11 +204,17 @@ fun MovieDetailScreen(
                 onDownload = viewModel::downloadMovie,
                 onCast = viewModel::castMovie,
                 onToggleFavorite = viewModel::toggleFavorite,
-                onSelectVariant = viewModel::selectMovieVariant,
-                onRelatedClick = onOpenRelatedMovie,
+                onSelectVariant = { id ->
+                    runWithPin({ viewModel.versionRequiresPin(id) }) { viewModel.selectMovieVariant(id) }
+                },
+                onRelatedClick = { related ->
+                    runWithPin({ viewModel.requiresPin(related) }) { onOpenRelatedMovie(related) }
+                },
                 // A copy opens like any other movie: its detail page resolves the provider from the row id.
                 onOpenCopy = { copy ->
-                    onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                    runWithPin({ viewModel.requiresPin(copy) }) {
+                        onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                    }
                 },
                 onBack = onBack,
                 viewModel = viewModel
@@ -266,6 +273,8 @@ private fun MovieDetailContent(
             externalRatings = externalRatings,
             isLoadingExternalRatings = isLoadingExternalRatings,
             relatedContent = relatedContent,
+            alsoOn = alsoOn,
+            onOpenCopy = onOpenCopy,
             traktWatchlistConnected = traktWatchlistConnected,
             traktWatchlistLoaded = traktWatchlistLoaded,
             traktWatchlisted = traktWatchlisted,
@@ -586,7 +595,7 @@ private fun MovieDetailHeroText(
     edgeGutterStart: Dp = 0.dp,
     edgeGutterEnd: Dp = 0.dp
 ) {
-    val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(movie.youtubeTrailer) != null
     val castAvailable = LocalCastAvailable.current
     Column(
         modifier = modifier,

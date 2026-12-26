@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Nebyl nalezen žádný externí přehrávač. Přehrávání ve vestavěném přehrávači.</string>
     <string name="player_external_player_failed_internal">Externí přehrávač se nepodařilo otevřít. Přehrávání ve vestavěném přehrávači.</string>
+    <string name="player_external_player_drm_internal">Tento chráněný stream lze přehrát pouze v aplikaci.</string>
+    <string name="player_external_player_connection_internal">Tento stream potřebuje nastavení připojení aplikace, takže ho lze přehrát jen v ní.</string>
     <string name="player_external_player_not_found">Nebyl nalezen žádný externí přehrávač.</string>
     <string name="player_external_player_failed">Externí přehrávač se nepodařilo otevřít.</string>
 </resources>

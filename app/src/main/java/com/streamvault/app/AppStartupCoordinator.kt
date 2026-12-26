@@ -68,7 +68,8 @@ internal class AppStartupCoordinator internal constructor(
         providerRepository: Provider<ProviderRepository>,
         watchNextManager: Provider<WatchNextManager>,
         launcherRecommendationsManager: Provider<LauncherRecommendationsManager>,
-        tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>
+        tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>,
+        tvSurfaceRefreshObserver: Provider<com.streamvault.app.tv.TvSurfaceRefreshObserver>
     ) : this(
         processTasks = listOf(
             providerTask("work-registration", startupWorkRegistry) { it.register() },
@@ -83,6 +84,9 @@ internal class AppStartupCoordinator internal constructor(
             },
             providerTask("reminder-restoration", programReminderManager) {
                 it.restoreScheduledReminders()
+            },
+            providerTask("interrupted-index-job-requeue", providerSyncLifecycle) {
+                it.requeueInterruptedIndexJobs()
             },
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
@@ -102,7 +106,8 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("tv-input-catalog-refresh", tvInputChannelSyncManager) {
                 it.refreshTvInputCatalog()
                 it.startObservingVisibilityChanges()
-            }
+            },
+            providerTask("tv-surface-observer", tvSurfaceRefreshObserver) { it.start() }
         ),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         traceSection = ::runWithAndroidTrace,

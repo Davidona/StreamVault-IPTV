@@ -2,20 +2,39 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.FavoriteDao
+import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.local.entity.FavoriteEntity
+import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodVariantPreferenceMode
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.VodCatalogItem
+import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.SearchRepositoryResult
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.repository.VodRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -26,11 +45,17 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SearchRepositoryImplTest {
     private val searchDao: SearchDao = mock()
     private val channelRepository: ChannelRepository = mock()
     private val movieRepository: MovieRepository = mock()
     private val seriesRepository: SeriesRepository = mock()
+    private val providerDao: ProviderDao = mock()
+    private val vodRepository: VodRepository = mock()
+    private val favoriteDao: FavoriteDao = mock {
+        on { getGlobalByType(any(), any()) } doReturn(flowOf(emptyList()))
+    }
 
     private val preferences: PreferencesRepository = mock {
         on { vodDuplicateHandlingMode } doReturn(flowOf(VodDuplicateHandlingMode.SHOW_ALL))
@@ -40,6 +65,8 @@ class SearchRepositoryImplTest {
         on { preferredAudioLanguage } doReturn(flowOf(null))
         on { parentalControlLevel } doReturn(flowOf(0))
         on { getHiddenCategoryIds(any(), any()) } doReturn(flowOf(emptySet()))
+        on { getHiddenChannelIds(any()) } doReturn(flowOf(emptySet()))
+        on { vodPortalSearch } doReturn(flowOf(true))
     }
 
     private val repository = SearchRepositoryImpl(
@@ -47,12 +74,32 @@ class SearchRepositoryImplTest {
         channelRepository = channelRepository,
         movieRepository = movieRepository,
         seriesRepository = seriesRepository,
-        providerDao = mock(),
+        providerDao = providerDao,
         stalkerIndexJobDao = mock(),
         providerSnapshotDao = mock(),
-        vodRepository = mock(),
-        preferencesRepository = preferences
+        vodRepository = vodRepository,
+        preferencesRepository = preferences,
+        favoriteDao = favoriteDao
     )
+
+    @Test
+    fun `a name FTS cannot express is matched as written`() = runTest {
+        whenever(searchDao.searchNameSubstring(eq(PROVIDER_ID), eq("C+"), eq("C+%"), eq("%C+%"), eq(LIMIT), eq(0), eq(0)))
+            .thenReturn(flowOf(listOf(hit(contentType = "LIVE", contentId = 7L, title = "C+ Action", matchRank = 1))))
+        whenever(channelRepository.getChannelsByIds(listOf(7L)))
+            .thenReturn(flowOf(listOf(Channel(id = 7L, name = "C+ Action"))))
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "C+",
+            includeLive = true,
+            includeMovies = false,
+            includeSeries = false,
+            maxResultsPerSection = LIMIT
+        ).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(7L)
+    }
 
     @Test
     fun `empty unified FTS result falls back to the bounded section searches`() = runTest {
@@ -162,7 +209,7 @@ class SearchRepositoryImplTest {
         assertThat(result.channels).isEmpty()
         assertThat(result.movies.map { it.id }).containsExactly(10L, 20L).inOrder()
         assertThat(result.series).isEmpty()
-        verify(channelRepository, never()).getChannelsByIds(any())
+        verify(channelRepository, never()).getChannelsByIds(any(), any())
         verify(seriesRepository, never()).getSeriesByIds(any())
     }
 
@@ -215,6 +262,154 @@ class SearchRepositoryImplTest {
         assertThat(result.movies.first().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
         assertThat(result.movies.last().id).isEqualTo(4L)
     }
+
+    @Test
+    fun `a category hidden by the combined source is left out before the section limit`() = runTest {
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), any(), any())).thenReturn(flowOf(listOf(
+            hit("MOVIE", 1L, "Grandin 1", 0).copy(categoryId = 50L),
+            hit("MOVIE", 2L, "Grandin 2", 1).copy(categoryId = 60L)
+        )))
+        whenever(movieRepository.getMoviesByIds(listOf(2L))).thenReturn(
+            flowOf(listOf(Movie(id = 2L, name = "Grandin 2", categoryId = 60L, providerId = PROVIDER_ID)))
+        )
+
+        val result = repository.searchContent(
+            providerId = PROVIDER_ID,
+            query = "grandin",
+            includeLive = false,
+            includeMovies = true,
+            includeSeries = false,
+            maxResultsPerSection = 1,
+            hiddenCombinedMovieCategoryIds = setOf(CombinedVodScope.categoryId(PROVIDER_ID, 50L))
+        ).first()
+
+        assertThat(result.movies.map { it.id }).containsExactly(2L)
+    }
+
+    @Test
+    fun `stalker portal results follow the local ones and are read back from the database`() = runTest {
+        val stalker: ProviderEntity = mock { on { type } doReturn(ProviderType.STALKER_PORTAL) }
+        whenever(providerDao.getById(PROVIDER_ID)).thenReturn(stalker)
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "grandin")).thenReturn(flowOf(emptyList()))
+        whenever(vodRepository.searchVod(PROVIDER_ID, "grandin", 1)).thenReturn(
+            Result.success(
+                VodSearchResult(
+                    items = listOf(VodCatalogItem.MovieItem(Movie(id = 5L, name = "Temple Grandin"))),
+                    totalCount = 1,
+                    page = 1,
+                    pageSize = 14,
+                    hasMore = false
+                )
+            )
+        )
+        whenever(movieRepository.getMoviesByIds(listOf(5L)))
+            .thenReturn(flowOf(listOf(Movie(id = 5L, name = "Temple Grandin", isUserProtected = true))))
+
+        val results = repository.searchContent(PROVIDER_ID, "grandin", false, true, false, LIMIT).toList()
+
+        assertThat(results.last().isAwaitingRemote).isFalse()
+        assertThat(results.last().movies.map { it.id }).containsExactly(5L)
+        assertThat(results.last().movies.single().isUserProtected).isTrue()
+    }
+
+    @Test
+    fun `the portal is not asked when portal search is turned off`() = runTest {
+        val stalker: ProviderEntity = mock { on { type } doReturn(ProviderType.STALKER_PORTAL) }
+        whenever(providerDao.getById(PROVIDER_ID)).thenReturn(stalker)
+        whenever(preferences.vodPortalSearch).thenReturn(flowOf(false))
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "grandin")).thenReturn(flowOf(emptyList()))
+
+        repository.searchContent(PROVIDER_ID, "grandin", false, true, false, LIMIT).toList()
+
+        verify(vodRepository, never()).searchVod(any(), any(), any())
+    }
+
+    @Test
+    fun `hidden channels and categories do not use up the section limit`() = runTest {
+        whenever(preferences.getHiddenCategoryIds(PROVIDER_ID, ContentType.LIVE)).thenReturn(flowOf(setOf(8L)))
+        whenever(searchDao.searchLive(eq(PROVIDER_ID), any(), any(), any(), eq(5_000), any()))
+            .thenReturn(
+                flowOf(
+                    (1L..130L).map { hit("LIVE", it, "News $it", 0).copy(categoryId = 8L) } +
+                        hit("LIVE", 500L, "World News", 2).copy(categoryId = 9L)
+                )
+            )
+        whenever(channelRepository.getChannelsByIds(listOf(500L)))
+            .thenReturn(flowOf(listOf(Channel(id = 500L, name = "World News", categoryId = 9L))))
+
+        val result = repository.searchContent(PROVIDER_ID, "news", true, false, false, LIMIT).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(500L)
+    }
+
+    @Test
+    fun `indexed search results are marked as favorites`() = runTest {
+        val favorite: FavoriteEntity = mock { on { contentId } doReturn(10L) }
+        whenever(favoriteDao.getGlobalByType(PROVIDER_ID, "MOVIE")).thenReturn(flowOf(listOf(favorite)))
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit("MOVIE", 10L, "Star A", 0), hit("MOVIE", 20L, "Star B", 0))))
+        whenever(movieRepository.getMoviesByIds(listOf(10L, 20L)))
+            .thenReturn(flowOf(listOf(Movie(id = 10L, name = "Star A"), Movie(id = 20L, name = "Star B"))))
+
+        val result = repository.searchContent(PROVIDER_ID, "star", false, true, false, LIMIT).first()
+
+        assertThat(result.movies.map { it.isFavorite }).containsExactly(true, false).inOrder()
+    }
+
+    @Test
+    fun `shown results follow lock and favorite changes but keep the same items`() = runTest {
+        val hits = MutableStateFlow(listOf(hit("MOVIE", 10L, "Star A", 0)))
+        val movies = MutableStateFlow(listOf(Movie(id = 10L, name = "Star A")))
+        val favorites = MutableStateFlow(emptyList<FavoriteEntity>())
+        whenever(favoriteDao.getGlobalByType(PROVIDER_ID, "MOVIE")).thenReturn(favorites)
+        whenever(searchDao.searchMovies(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any())).thenReturn(hits)
+        whenever(movieRepository.getMoviesByIds(listOf(10L))).thenReturn(movies)
+        var latest = SearchRepositoryResult()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.searchContent(PROVIDER_ID, "star", false, true, false, LIMIT).collect { latest = it }
+        }
+        advanceUntilIdle()
+
+        hits.value = emptyList()
+        movies.value = listOf(Movie(id = 10L, name = "Star A", isUserProtected = true))
+        val favorite: FavoriteEntity = mock { on { contentId } doReturn(10L) }
+        favorites.value = listOf(favorite)
+        advanceUntilIdle()
+
+        assertThat(latest.movies.map { it.id }).containsExactly(10L)
+        assertThat(latest.movies.single().isUserProtected).isTrue()
+        assertThat(latest.movies.single().isFavorite).isTrue()
+        collector.cancel()
+    }
+
+    @Test
+    fun `a grouped channel found by a variant that is not selected is kept`() = runTest {
+        val grouped = Channel(
+            id = 1L,
+            name = "Sports 1",
+            variants = listOf(variant(1L, "Sports 1 HD"), variant(2L, "Sports 1 4K"))
+        )
+        whenever(searchDao.searchLive(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), any()))
+            .thenReturn(flowOf(listOf(hit("LIVE", 2L, "Sports 1 4K", 0))))
+        whenever(channelRepository.getChannelsByIds(listOf(2L))).thenReturn(flowOf(listOf(grouped)))
+
+        val result = repository.searchContent(PROVIDER_ID, "sports 1 4k", true, false, false, LIMIT).first()
+
+        assertThat(result.channels.map { it.id }).containsExactly(1L)
+    }
+
+    private fun variant(id: Long, name: String) = LiveChannelVariant(
+        rawChannelId = id,
+        logicalGroupId = "sports-1",
+        providerId = PROVIDER_ID,
+        originalName = name,
+        canonicalName = "Sports 1",
+        streamUrl = "http://test/$id"
+    )
 
     private fun hit(
         contentType: String,

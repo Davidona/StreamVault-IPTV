@@ -17,6 +17,7 @@ import com.streamvault.core.navigation.ExternalItemType
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.entity.ProgramReminderEntity
+import com.streamvault.domain.model.ProgramReminderFailureReasonCodes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -143,9 +144,9 @@ class ProgramReminderNotifier @Inject constructor(
     companion object {
         internal const val CHANNEL_ID = "program-reminders"
         internal const val NOTIFICATIONS_DISABLED_REASON =
-            "Notifications are disabled for program reminders."
+            ProgramReminderFailureReasonCodes.NOTIFICATIONS_DISABLED
         internal const val CHANNEL_DISABLED_REASON =
-            "The Program reminders notification channel is disabled."
+            ProgramReminderFailureReasonCodes.CHANNEL_DISABLED
     }
 }
 

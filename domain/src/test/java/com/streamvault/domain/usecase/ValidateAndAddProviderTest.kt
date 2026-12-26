@@ -293,6 +293,36 @@ class ValidateAndAddProviderTest {
     }
 
     @Test
+    fun saved_with_warning_carries_the_reason_the_sync_failed() = runTest {
+        val cause = IllegalStateException("Playlist is empty")
+        val repository = FakeProviderRepository().apply {
+            xtreamResult = Result.error(
+                "initial sync failed",
+                ProviderSavedWithSyncErrorException(
+                    provider = provider(id = 7L, name = "Premium", type = ProviderType.XTREAM_CODES),
+                    message = "initial sync failed",
+                    cause = cause
+                )
+            )
+        }
+        val useCase = ValidateAndAddProvider(
+            providerSetupInputValidator = FakeProviderSetupInputValidator(),
+            providerRepository = repository
+        )
+
+        val result = useCase.loginXtream(
+            XtreamProviderSetupCommand(
+                serverUrl = "https://example.com",
+                username = "alice",
+                password = "secret",
+                name = "Premium"
+            )
+        )
+
+        assertThat((result as ValidateAndAddProviderResult.SavedWithWarning).syncFailure).isSameInstanceAs(cause)
+    }
+
+    @Test
     fun maps_saved_provider_sync_failure_to_saved_with_warning() = runTest {
         val repository = FakeProviderRepository().apply {
             xtreamResult = Result.error(
@@ -387,8 +417,7 @@ class ValidateAndAddProviderTest {
             M3uProviderSetupCommand(
                 url = "http://extapk2302.shop:8080/get.php?username=Hakan1605&password=wg9daUwzfV&type=m3u_plus&output=ts",
                 name = "Imported Playlist",
-                epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
-                existingProviderId = 19L
+                epgSyncMode = ProviderEpgSyncMode.BACKGROUND
             )
         )
 
@@ -404,7 +433,7 @@ class ValidateAndAddProviderTest {
                 httpHeaders = "Referer: https://example.com",
                 epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
                 xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
-                id = 19L
+                id = null
             )
         )
         assertThat(repository.lastXtreamConfig?.preferredLiveStreamFormat)
@@ -521,6 +550,20 @@ class ValidateAndAddProviderTest {
         assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
         assertThat(repository.lastXtreamConfig?.disabledContentSections)
             .containsExactly(ProviderContentSection.LIVE, ProviderContentSection.SERIES)
+    }
+
+    @Test
+    fun editing_a_playlist_keeps_an_xtream_style_link_as_a_playlist() = runTest {
+        val repository = FakeProviderRepository()
+        val link = "http://h.example:8080/get.php?username=u&password=p&type=m3u_plus"
+
+        val result = useCaseFor(repository, link).addM3u(
+            M3uProviderSetupCommand(url = link, name = "Imported", existingProviderId = 19L)
+        )
+
+        assertThat(result).isInstanceOf(ValidateAndAddProviderResult.Success::class.java)
+        assertThat(repository.lastXtreamConfig).isNull()
+        assertThat(repository.lastConfig).isInstanceOf(M3uConfig::class.java)
     }
 
     @Test
@@ -1011,8 +1054,7 @@ private class FakeProviderSetupInputValidator(
         serverUrl: String,
         username: String,
         password: String,
-        name: String,
-        allowBlankPassword: Boolean
+        name: String
     ): Result<ValidatedJellyfinProviderInput> = jellyfinResult
 
     override fun validateJellyfinQuickConnect(

@@ -14,6 +14,7 @@
     <string name="trakt_watchlist_add">Shto në listën e vëzhgimit Trakt</string>
     <string name="trakt_watchlist_connect">Lidhni Trakt në Cilësimet</string>
     <string name="trakt_watchlist_failed">Lista e vëzhgimit të Trakt nuk mund të përditësohej. Provo sërish.</string>
+    <string name="trakt_limit_reached">Llogaria juaj në Trakt ka arritur kufirin. Hiqni diçka në Trakt ose përmirësoni llogarinë.</string>
     <string name="trakt_favorite_sync_failed">StreamVault e ruajti ndryshimin, por nuk mundi të përditësonte të preferuarat e Trakt. Provo sërish.</string>
     <string name="trakt_watchlist_load">Ngarko listën vëzhguese të Trakt</string>
     <string name="trakt_watchlist_remove">Hiq nga lista vëzhguese Trakt</string>
@@ -21,12 +22,15 @@
     <string name="trakt_custom_lists_title">Listat tuaja Trakt</string>
     <string name="trakt_custom_lists_for_item">Menaxho %1$s në një listë</string>
     <string name="trakt_custom_lists_loading">Po ngarkohet informacioni i listës…</string>
-    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te "Cilësimet" për të përdorur listat tuaja.</string>
+    <string name="trakt_custom_lists_connect_first">Lidhni Trakt te \"Cilësimet\" për të përdorur listat tuaja.</string>
     <string name="trakt_custom_lists_empty">Nuk keni ende ndonjë listë të personalizuar Trakt.</string>
     <string name="trakt_custom_lists_failed">Kjo listë Trakt nuk mund të ngarkohej ose përditësohej. Provo sërish.</string>
     <string name="trakt_custom_lists_incognito">Listat Trakt nuk ofrohen ndërsa modaliteti i fshehtë është aktiv.</string>
     <string name="trakt_custom_lists_too_large">Kjo listë është shumë e madhe për t\'u ngarkuar plotësisht në StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d artikuj</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d element</item>
+        <item quantity="other">%1$s · %2$d elemente</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s është në këtë listë.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s nuk është në këtë listë.</string>
     <string name="trakt_custom_list_add_item">Shto në listë</string>

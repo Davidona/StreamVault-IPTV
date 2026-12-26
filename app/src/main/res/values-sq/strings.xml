@@ -7,146 +7,51 @@
     <string name="nav_live_tv">Live TV</string>
     <string name="nav_movies">Filmat</string>
     <string name="nav_series">Serialet</string>
-    <string name="nav_epg">Guida</string>
+    <string name="nav_epg">Udhëzuesi</string>
     <string name="nav_settings">Cilësimet</string>
 
 
-    <string name="welcome_enter_app">Hyr në aplikacion</string>
-    <string name="welcome_manage_providers">Menaxho ofruesit</string>
-    <string name="welcome_version">v1.0.3</string>
-    <string name="welcome_feature_live">Shfletim i shpejtë i kanaleve live me fokus te telekomanda</string>
-    <string name="welcome_feature_library">Biblioteka të mëdha filmash dhe serialesh pa rrëmujë</string>
-    <string name="welcome_feature_player">Shtresa të unifikuara të luajtësit, qasje në guidë dhe përmbajtje e ruajtur</string>
-    <string name="welcome_manage_hint">Ndërro ofruesit, rifresko metadatat ose shto një burim të ri.</string>
 
 
-    <string name="home_recent_channels">Të fundit</string>
-    <string name="home_last_channel">Kanali i fundit</string>
-    <string name="home_last_channel_label">I fundit: %1$s</string>
-    <string name="home_last_group_label">I fundit: %1$s</string>
     <string name="home_loading">Po ngarkohet…</string>
     <string name="home_locked_short">KYÇUR</string>
-    <string name="live_shell_subtitle">Skano shpejt kategoritë live, mbaj navigimin të parashikueshëm dhe shfaq në ekran vetëm të dhënat e programit që kanë rëndësi.</string>
-    <string name="live_shell_context">%1$d kategori • %2$d kanale</string>
-    <string name="live_shell_provider">Ofruesi</string>
-    <string name="live_shell_split">Multiview</string>
-    <string name="live_manage_groups">Menaxho vendet e Multiview</string>
-    <string name="live_reorder_title">Po rirenditet %1$s</string>
-    <string name="live_empty_hint_favorites">Shto kanale te të preferuarat ose në një grup të ruajtur për të mbushur këtë rresht.</string>
-    <string name="live_empty_hint_recent">Nis riprodhimin e disa kanaleve dhe ato do të shfaqen këtu.</string>
-    <string name="home_saved_subtitle">Të preferuarat dhe grupet live të personalizuara</string>
-    <string name="home_saved_empty_hint">Shto një kanal te të preferuarat ose në një grup live të personalizuar për ta fiksuar këtu.</string>
-
-
-    <string name="dashboard_customize_home">Personalizo kryefaqen</string>
-    <string name="dashboard_customize_home_subtitle">Zgjidh cilat rafte shfaqen këtu, shto rreshta të rinj dhe rirendit ata në çdo moment.</string>
-    <string name="dashboard_customize_home_action">Personalizo</string>
 
 
 
-    <string name="m3u_classification_saved">Klasifikimi M3U u ruajt</string>
 
-    <string name="add_group_reorder_title">Rirendit</string>
-    <string name="add_group_move_up">Lëviz lart</string>
-    <string name="add_group_move_down">Lëviz poshtë</string>
+
+
 
     <!-- M4 hide individual channels -->
 
     <string name="card_live_badge">LIVE</string>
-    <string name="card_locked">I kyçur</string>
 
 
-    <string name="live_source_label">BURIMI</string>
-    <string name="live_source_filter_label">Filtri i listës së luajtjes</string>
-    <string name="live_source_filter_all">Të gjitha burimet</string>
-    <string name="live_source_empty_short">Bosh</string>
 
 
-    <string name="movies_shell_subtitle">Rafte të përzgjedhura, grupe të ruajtura dhe shfletim i bibliotekës së plotë pa u larguar nga konteksti aktual i ofruesit.</string>
-    <string name="movies_all_categories">Të gjitha kategoritë</string>
-    <string name="movies_search_launch_title">Kërko në bibliotekën e filmave</string>
-    <string name="movies_search_launch_subtitle">Hyr në pamjen e dedikuar të kërkimit pa humbur gjendjen aktuale të shfletimit.</string>
     <string name="movies_group_created">U krijua grupi %1$s</string>
-    <string name="movies_group_renamed">Grupi u riemërtua në %1$s</string>
-    <string name="movies_group_deleted">U fshi grupi %1$s</string>
     <string name="movies_group_name_invalid">Fut një emër grupi</string>
     <string name="movies_group_name_reserved">Të preferuarat është i rezervuar</string>
     <string name="movies_group_name_duplicate">Ekziston tashmë një grup filmash me këtë emër</string>
-    <string name="movies_saved_empty_hint">Shto një film te të preferuarat ose në një grup të personalizuar për ta shfaqur këtu.</string>
-    <string name="movies_filter_subtitle">Përsos kategorinë e zgjedhur të filmave pa rindërtuar të gjithë bibliotekën.</string>
-    <string name="movies_reorder_title">Po rirenditet %1$s</string>
 
 
-    <string name="series_shell_subtitle">Rafte editoriale, grupe të ruajtura dhe shfletim i serialeve me faqe, i përshtatur për biblioteka të mëdha ofruesish.</string>
-    <string name="series_all_categories">Të gjitha kategoritë</string>
-    <string name="series_search_launch_title">Kërko në bibliotekën e serialeve</string>
-    <string name="series_search_launch_subtitle">Hap pamjen e kërkimit me komanda për të gjetur më shpejt titujt, episodet ose grupet e ruajtura.</string>
     <string name="series_group_created">U krijua grupi %1$s</string>
-    <string name="series_group_renamed">Grupi u riemërtua në %1$s</string>
-    <string name="series_group_deleted">U fshi grupi %1$s</string>
     <string name="series_group_name_invalid">Fut një emër grupi</string>
     <string name="series_group_name_reserved">Të preferuarat është i rezervuar</string>
     <string name="series_group_name_duplicate">Ekziston tashmë një grup serialesh me këtë emër</string>
-    <string name="series_saved_empty_hint">Shto një serial te të preferuarat ose në një grup të personalizuar për ta shfaqur këtu.</string>
-    <string name="series_filter_subtitle">Kalo midis serialeve të ruajtura, në vazhdim, të përditësuara dhe shumë të vlerësuara.</string>
-    <string name="series_reorder_title">Po rirenditet %1$s</string>
-
-    <string name="library_saved_title">Të ruajtura</string>
-    <string name="library_saved_subtitle">Të preferuarat dhe grupet e personalizuara</string>
-    <string name="library_lens_title">Lentja e bibliotekës</string>
-    <string name="library_filter_results">Po shfaqen %1$d nga %2$d elemente</string>
-    <string name="library_loaded_results">U ngarkuan %1$d nga %2$d elemente</string>
-    <string name="library_sort_library">Rendi i bibliotekës</string>
-    <string name="library_sort_az">A-Z</string>
-    <string name="library_sort_release">Më të rejat</string>
-    <string name="library_sort_updated">Përditësuar së fundmi</string>
-    <string name="library_sort_rating">Vlerësimi</string>
 
 
-    <string name="settings_parental_subtitle">Mbro përmbajtjen për të rritur ose të ndjeshme me kontrolle miqësore për TV.</string>
-    <string name="settings_parental_groups_title">Grupet e mbrojtura</string>
-    <string name="settings_parental_groups_hint">Kyç ose zhblloko kategoritë për ofruesin aktiv.</string>
-    <string name="settings_parental_groups_action">Menaxho</string>
-    <string name="settings_categories_title">Preferencat e kategorive</string>
-    <string name="settings_categories_subtitle">Fshih kategoritë e ofruesit dhe mbaj renditjen e tyre pikërisht siç e dëshiron.</string>
-    <string name="settings_category_sorting_title">Renditja e kategorive</string>
-    <string name="settings_category_sorting_subtitle">Rendit kategoritë për listën aktive të luajtjes. Kyçja dhe fshehja ndodhen tani te Kontrollet e kategorive.</string>
-    <string name="settings_hidden_categories_title">Kategoritë e fshehura</string>
-    <string name="settings_hidden_categories_subtitle">Rikthe çdo kategori ofruesi që fshehe më parë nga pamjet e shfletimit.</string>
-    <string name="settings_hidden_categories_none">Asnjë e fshehur</string>
-    <string name="settings_hidden_categories_count">%1$d të fshehura</string>
-    <string name="settings_hidden_categories_empty">Nuk ka kategori të fshehura për momentin.</string>
-    <string name="settings_playback_subtitle">Rregullo sjelljen e dekoduesit dhe të buferit për riprodhim më të qetë.</string>
-    <string name="settings_live_timeshift_backend_value">Automatike</string>
-    <string name="vod_classic_categories_title">Kategoritë</string>
-    <string name="settings_decoder_mode">Modaliteti i dekoduesit</string>
-    <string name="settings_select_decoder_mode">Zgjidh modalitetin e dekoduesit</string>
-    <string name="settings_buffer_duration">Kohëzgjatja e buferit</string>
-    <string name="settings_buffer_5s">5 sekonda</string>
-    <string name="settings_about_subtitle">Detajet e versionit, ndërtimit dhe mbështetjes për këtë instalim.</string>
-    <string name="settings_syncing">Po sinkronizohen të dhënat, ju lutem pritni…</string>
+
     <string name="settings_cancel">Anulo</string>
-    <string name="settings_sync_option_all">Sinkronizo të gjitha</string>
-    <string name="settings_sync_option_fast">Sinkronizim i shpejtë</string>
-    <string name="settings_pc_btn">Kontrolli prindëror</string>
-    <string name="settings_language">Gjuha</string>
-    <string name="settings_language_subtitle">Zgjidh gjuhën e aplikacionit pa u larguar nga ndërfaqja e TV-së.</string>
 
     <string name="settings_backup_share_failed">Asnjë aplikacion nuk mund të pranonte skedarin e kopjes rezervë.</string>
     <string name="settings_crash_report_share_failed">Asnjë aplikacion nuk mund të pranonte raportin e dështimit.</string>
     <string name="settings_crash_report_missing">Nuk ka raport dështimi të disponueshëm.</string>
-    <string name="settings_catalog_count_pending">Në pritje</string>
-    <string name="settings_diagnostic_never">Kurrë</string>
-    <string name="settings_diagnostic_items">%1$d elemente</string>
-    <string name="settings_recording_subtitle">Menaxho punët lokale të DVR-së live, hapësirën e ruajtjes dhe regjistrimet e planifikuara.</string>
-    <string name="settings_recording_pattern_summary">%1$s</string>
 
 
     <string name="saved_preset_watch_next">Shiko më pas</string>
     <string name="tv_channel_continue_watching_title">Vazhdo shikimin</string>
     <string name="tv_channel_continue_watching_description">Vazhdo titujt që nise së fundmi</string>
-    <string name="tv_channel_top_movies_title">Filmat kryesorë</string>
-    <string name="tv_channel_top_movies_description">Zgjedhje popullore nga %1$s</string>
     <string name="tv_channel_recommended_movies_title">Filma të rekomanduar</string>
     <string name="tv_channel_recommended_movies_description">Përshtatur nga zgjedhjet e tua të fundit në %1$s</string>
     <string name="tv_channel_fresh_series_title">Seriale të reja</string>
@@ -154,73 +59,22 @@
 
 
     <string name="search_title">Kërko</string>
-    <string name="parental_group_shell_subtitle">Shqyrto grupet e mbrojtura live, filmash dhe serialesh pa u larguar nga cilësimet premium.</string>
-    <string name="search_command_title">Kërkim me komanda</string>
     <string name="search_hint">Kërko…</string>
-    <string name="search_actions_title">%1$s</string>
-    <string name="search_actions_pin_subtitle">Fut PIN-in prindëror për të konfirmuar</string>
     <string name="a11y_locked">I kyçur</string>
     <string name="a11y_favorite">I preferuar</string>
     <string name="a11y_catch_up_available">Shikim me vonesë i disponueshëm</string>
-    <string name="a11y_now_playing">Tani po luhet %1$s</string>
+    <string name="a11y_now_playing">Po shfaqet tani: %1$s</string>
     <string name="a11y_channel_with_number">Kanali %1$d, %2$s</string>
 
 
 
 
-    <string name="player_no_external_player">Nuk ka luajtës të jashtëm të instaluar</string>
-    <string name="player_unsafe_stream_url">Ky transmetim nuk mund të hapet në një luajtës të jashtëm</string>
-    <string name="player_external_launch_failed">Luajtësi i jashtëm nuk nisi</string>
-    <string name="player_next">TJETRI</string>
-    <string name="player_recording_started">Regjistrimi nisi për %1$s.</string>
-    <string name="player_recording_stopped">Regjistrimi u ndal.</string>
-    <string name="player_recording_scheduled">Regjistrimi u planifikua për %1$s.</string>
-    <string name="player_recording_missing_context">Regjistrimi kërkon një kontekst të vlefshëm kanali live.</string>
-    <string name="player_categories_label">Kategoritë</string>
-    <string name="player_full_epg">EPG e plotë</string>
-    <string name="player_action_controls">Kontrollet</string>
-    <string name="player_action_restart_short">Rinis</string>
-    <string name="player_action_recent_short">Të fundit</string>
-    <string name="player_diagnostics_decoder">Dekoduesi</string>
-    <string name="player_diagnostics_policy_guard">Mbrojtja e politikës</string>
-    <string name="player_diagnostics_policy_profile">Profili i politikës</string>
-    <string name="player_diagnostics_policy_buffer">Profili i buferit</string>
-    <string name="player_diagnostics_policy_render_path">Rruga e renderimit</string>
-    <string name="player_diagnostics_policy_known_bad">Politika e rasteve problematike</string>
-    <string name="player_diagnostics_policy_recovery">Rikuperim automatik</string>
-    <string name="player_diagnostics_policy_last_action">Veprimi i fundit i politikës</string>
-    <string name="epg_search_short">Kërkimi i programeve</string>
-    <string name="epg_show_options">Shfaq opsionet e guidës</string>
-    <string name="epg_hide_options">Fshih opsionet e guidës</string>
-    <string name="epg_showing_channels">Po shfaqen %1$d nga %2$d kanale</string>
-    <string name="epg_schedule_summary">Të dhëna guide të disponueshme për %1$d nga %2$d kanale</string>
-    <string name="epg_window_label">%1$s - %2$s</string>
-    <string name="epg_timeline_label">Vija kohore</string>
-    <string name="epg_timeline_range_label">Dritarja %1$s</string>
-    <string name="epg_updated_now">U përditësua tani</string>
-    <string name="epg_updated_minutes_ago">U përditësua %1$d min më parë</string>
-    <string name="epg_minutes_remaining">%1$d min të mbetura</string>
-    <string name="epg_program_channel_label">Kanali</string>
-    <string name="epg_program_provider_label">Ofruesi</string>
-    <string name="epg_program_provider_type_label">Burimi</string>
-    <string name="epg_program_language_label">Gjuha</string>
-    <string name="epg_program_replay_label">Riprodhimi</string>
-    <string name="epg_program_progress_label">Përparimi</string>
-    <string name="epg_program_replay_unavailable">I padisponueshëm</string>
-    <string name="epg_program_progress_value">%1$d%% e plotë • %2$s</string>
-    <string name="epg_provider_troubleshooting_missing_template">Riprodhimi mund të dështojë sepse ofruesi ekspozoi mbështetjen e shikimit me vonesë pa një shabllon të përdorshëm riprodhimi.</string>
-    <string name="epg_provider_troubleshooting_missing_stream_id">Riprodhimi mund të dështojë sepse ofruesi nuk ekspozoi një identifikues transmetimi riprodhimi.</string>
-
-
-    <string name="parental_group_title">Grupet e mbrojtura</string>
-    <string name="parental_group_search">Kërko kategori…</string>
-    <string name="player_live_timeshift_ready">Zhvendosja kohore gati.</string>
-    <string name="player_live_timeshift_failed">Kthimi prapa live lokal nuk disponohet për këtë transmetim.</string>
 
 
 
 
-    <string name="settings_privacy_subtitle">Menaxho historikun e shikimit dhe modalitetin e fshehtë.</string>
+
+
 
 
     <string name="action_done">Gati</string>
@@ -229,16 +83,12 @@
     <string name="action_space">Hapësirë</string>
 
 
-    <string name="label_provider">OFRUESI</string>
     <string name="label_no_schedule">Nuk ka informacion programi</string>
-    <string name="label_slots_count">%1$d/4 vende</string>
-    <string name="label_rating">★ %1$s/10</string>
     <string name="label_episode">E%1$d</string>
     <string name="label_episode_full">Episodi %1$d</string>
     <string name="badge_saved">RUAJTUR</string>
     <string name="badge_catch_up">ME VONESË</string>
     <string name="badge_moving">NË LËVIZJE</string>
-    <string name="badge_fav">FAV</string>
 
 
 
@@ -248,7 +98,6 @@
 
 
 
-    <string name="split_count_format">%1$s %2$d/4</string>
     <string name="tv_input_setup_scanning_title">Po skanohen kanalet e StreamVault</string>
     <string name="tv_input_setup_success_title">Live TV është gati</string>
     <string name="tv_input_setup_no_provider_title">Nuk ka ofrues IPTV të konfiguruar</string>
@@ -266,7 +115,6 @@
     <string name="tv_input_setup_success_hint">Android TV Live TV tani mund të hapë kanalet e tua të StreamVault.</string>
 
     <!-- M2: Google Drive backup sync -->
-    <string name="settings_drive_cancel_backup_choice_subtitle">Kthehu te veprimet e kopjes rezervë në Drive.</string>
 
     <!-- Download feature -->
     <string name="download_failed">Shkarkimi dështoi: %1$s</string>
@@ -275,15 +123,13 @@
     <string name="download_notification_channel">Shkarkimet</string>
     <string name="download_notification_channel_description">Shfaq përparimin dhe përfundimin e shkarkimeve</string>
     <string name="download_in_progress">Po shkarkohet %s</string>
-    <string name="download_progress">%1$s / %2$s</string>
     <string name="nav_downloads">Shkarkimet</string>
-    <string name="downloads_empty">Nuk ka shkarkime ende</string>
-    <string name="downloads_delete_confirm">Të fshihet ky shkarkim?</string>
-    <string name="download_play_local">Luaj</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Riprodhimi i torrentit nuk mund të nisej. Provo sërish.</string>
     <string name="torrent_cache_capacity_reached">Luajtja e torrentit arriti kufirin e hapësirës së përkohshme. Pastro memorien ose liro hapësirë dhe provo përsëri.</string>
+    <string name="torrent_file_too_large">Ky skedar nuk hyn në hapësirën e lirë. Kërkon %1$s, por mund të përdoren vetëm %2$s. Lironi hapësirë ose zgjidhni një burim më të vogël.</string>
     <string name="torrent_storage_check_failed">Nuk mund të kontrollohej hapësira e disponueshme. Luajtja e torrentit nuk mund të vazhdojë në mënyrë të sigurt.</string>
+    <string name="torrent_resolving_metadata">Po merren të dhënat e torrentit…</string>
     <string name="nav_extensions">Zgjerimet</string>
     <string name="nav_sports">Sport</string>
     <string name="stremio_new_episode_channel">Njoftime për episode të reja</string>
@@ -293,6 +139,8 @@
     <string name="download_service_preparing">Po përgatitet shërbimi i shkarkimit</string>
     <string name="download_service_starting">Po niset shërbimi i shkarkimit</string>
     <string name="download_failed_generic">Shkarkimi dështoi</string>
+    <string name="download_failure_not_video">serveri dërgoi një faqe gabimi ose një përgjigje bosh në vend të videos</string>
+    <string name="download_failure_stream_only">Kjo video ofrohet vetëm si transmetim (HLS ose DASH), prandaj nuk mund të shkarkohet</string>
     <string name="download_notification_progress_total">Po shkarkohet: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Po shkarkohet: u shkruan %1$s</string>
     <string name="download_notification_in_progress_named">Shkarkimi është në vazhdim: %1$s</string>
@@ -303,6 +151,10 @@
     <string name="db_startup_failed_message">Baza lokale e të dhënave nuk u përditësua dot. Të dhënat tuaja nuk u fshinë.</string>
     <string name="db_startup_retry">Provo përsëri</string>
     <string name="db_startup_share_report">Ndaj raportin</string>
+    <string name="db_damaged_title">Skedari i të dhënave ishte i dëmtuar</string>
+    <string name="db_damaged_message">StreamVault nuk mundi t\'i lexojë të dhënat dhe u nis bosh. Për të rikthyer listat, të preferuarat dhe historikun, importoni një kopje rezervë.</string>
+    <string name="settings_reset_title">Cilësimet tuaja u rivendosën</string>
+    <string name="settings_reset_message">StreamVault nuk mundi ta lexonte skedarin e cilësimeve, prandaj cilësimet, përfshirë kontrollin prindëror, u kthyen në ato të parazgjedhura. Për t\'i rikthyer, importoni një kopje rezervë.</string>
     <string name="tv_input_setup_synced_format">Kanalet tuaja u sinkronizuan. Android TV Live TV do të përdorë %1$s.</string>
     <string name="tv_input_service_label">Kanalet live të StreamVault</string>
     <string name="update_error_download_unavailable">Shkarkimi i përditësimit nuk është i disponueshëm për këtë version.</string>
@@ -321,6 +173,7 @@
     <string name="update_check_failed">Kontrolli i përditësimeve dështoi.</string>
     <string name="plugin_discovery_timeout">Zbulimi i shtesës skadoi</string>
     <string name="plugin_error_operation_failed">Veprimi i shtesës dështoi.</string>
+    <string name="plugin_error_no_answer">%1$s nuk u përgjigj me kohë. Provoni përsëri.</string>
     <string name="plugin_activated">Shtesa u aktivizua</string>
     <string name="plugin_deactivated">Shtesa u çaktivizua</string>
     <string name="plugin_error_apk_unavailable">APK-ja e shtesës nuk u mor dot.</string>
@@ -351,4 +204,5 @@
     <string name="background_playback_channel_name">Luajtja në sfond</string>
     <string name="background_playback_notification_text">Po luhet në sfond</string>
     <string name="background_playback_notification_stop">Ndalo</string>
+    <string name="external_file_unsupported">StreamVault nuk mund ta hapë këtë skedar. Ai hap lista luajtjeje dhe kopje rezervë të StreamVault.</string>
 </resources>

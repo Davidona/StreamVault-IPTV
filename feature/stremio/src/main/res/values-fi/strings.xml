@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Selaa Stremio-luetteloita</string>
     <string name="stremio_browse_hint">Elokuvat, sarjat ja suora TV lisäosistasi</string>
     <string name="stremio_media_movies">Elokuvat</string>
-    <string name="stremio_media_series">sarja</string>
+    <string name="stremio_media_series">Sarjat</string>
     <string name="stremio_media_tv">Suora TV</string>
     <string name="stremio_continue_watching">Jatka katselua</string>
     <string name="stremio_cancel">Peruuta</string>
   <string name="extensions_tab_plugins">Liitännäiset</string>
   <string name="extensions_tab_stremio_addons">Stremio-lisäosat</string>
   <string name="stremio_add">Lisää Stremio-lisäosa</string>
-  <string name="stremio_installed_count">Stremio-lisäosat · %1$d asennettu</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-lisäosat · %1$d asennettu</item>
+      <item quantity="other">Stremio-lisäosat · %1$d asennettua</item>
+  </plurals>
     <string name="stremio_item_find_streams">Etsi toistolähteitä</string>
     <string name="pin_dialog_title">Anna PIN-koodi</string>
     <string name="pin_dialog_cancel">Peruuta</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Lataa</string>
     <string name="stremio_item_download_unavailable">Lataus ei ole käytettävissä</string>
     <string name="stremio_download_queued">Lisätty latauksiin.</string>
+    <string name="stremio_download_already_listed">Tämä on jo latauksissasi.</string>
     <string name="stremio_download_failed">Latauksen lisääminen epäonnistui.</string>
     <string name="stremio_title">Stremio-lisäosat</string>
     <string name="stremio_install_title">Lisää Stremio-lisäosa</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Jaksokohtaiset toistolähteet eivät ole käytettävissä, ennen kuin metatiedot tarjoavat tarkan videotunnisteen.</string>
     <string name="stremio_item_streams_for">Kohteen %1$s toistolähteet</string>
     <string name="stremio_item_season_number">Kausi %1$d</string>
+    <string name="stremio_item_season_other">Muut</string>
     <string name="stremio_item_change_episode">Vaihda jakso</string>
     <string name="stremio_item_sources_loading">Tarkistetaan lähteitä…</string>
-    <string name="stremio_item_sources_remaining">Tarkistetaan lähteitä · %1$d palveluntarjoajaa jäljellä</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Tarkistetaan lähteitä · %1$d palveluntarjoaja jäljellä</item>
+        <item quantity="other">Tarkistetaan lähteitä · %1$d palveluntarjoajaa jäljellä</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Mikään käytössä oleva lisäosa ei tue toistolähteitä tälle kohdetunnisteelle.</string>
     <string name="stremio_item_no_streams">Toistolähteitä ei löytynyt.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Ulkoinen linkki</string>
     <string name="stremio_stream_kind_unknown">Tuntematon</string>
     <string name="stremio_item_episode_id_fallback">Jakso %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Vaatii tukemattoman ”%1$s”-suodattimen.</string>
     <string name="stremio_catalog_type_unsupported">%1$s-luetteloita ei tueta vielä.</string>
     <string name="stremio_catalog_repeated_page">Lisäosa toisti sivun; lataus pysäytettiin.</string>
     <string name="stremio_catalog_page_limit">Luettelon sivuraja saavutettu.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
     <string name="stremio_more_actions">Lisää toimintoja</string>
     <string name="stremio_open_link">Avaa selaimessa</string>
+    <string name="stremio_sync_addons_failed">Synkronoitu, mutta näitä tilisi lisäosia ei voitu lisätä: %1$s</string>
 </resources>

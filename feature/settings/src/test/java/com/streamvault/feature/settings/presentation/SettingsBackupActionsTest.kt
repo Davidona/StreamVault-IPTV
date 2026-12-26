@@ -403,4 +403,13 @@ class SettingsBackupActionsTest {
         assertThat(pinGatedActions(pinnedState()).importRequiresPin()).isTrue()
         assertThat(pinGatedActions(pinnedState(BackupImportPlan(importPreferences = false))).importRequiresPin()).isFalse()
     }
+
+    @Test
+    fun importRequiresPin_whenReplacingTheSavedLibraryCouldRemoveLocks() {
+        val plan = BackupImportPlan(
+            importPreferences = false,
+            conflictStrategy = com.streamvault.domain.manager.BackupConflictStrategy.REPLACE_EXISTING
+        )
+        assertThat(pinGatedActions(pinnedState(plan)).importRequiresPin()).isTrue()
+    }
 }

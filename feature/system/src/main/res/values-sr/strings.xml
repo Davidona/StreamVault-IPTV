@@ -8,7 +8,11 @@
   <string name="sync_section_live">Уживо</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Серије</string>
-  <string name="sync_items_indexed_format">%1$d ставки припремљено</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d ставка припремљена</item>
+      <item quantity="few">%1$d ставке припремљене</item>
+      <item quantity="other">%1$d ставки припремљено</item>
+  </plurals>
   <string name="welcome_tagline">Премијум IPTV за дневну собу</string>
   <string name="welcome_subtitle">Завалите се и уживајте у каналима уживо, гледању уназад, филмовима и серијама уз изворно Android TV искуство.</string>
   <string name="settings_cancel">Откажи</string>
@@ -23,6 +27,17 @@
   <string name="downloads_status_pending">На чекању</string>
   <string name="downloads_status_paused">Паузирано</string>
   <string name="downloads_status_cancelled">Отказано</string>
+  <string name="downloads_reason_storage_full">Нема довољно простора за складиштење</string>
+  <string name="downloads_reason_storage">Датотеку није могуће уписати</string>
+  <string name="downloads_reason_access_refused">Сервер је одбио приступ</string>
+  <string name="downloads_reason_not_found">Датотека није пронађена на серверу</string>
+  <string name="downloads_reason_server">Сервер је вратио грешку</string>
+  <string name="downloads_reason_network">Проблем са мрежном везом</string>
+  <string name="downloads_reason_not_video">Сервер није послао видео</string>
+  <string name="downloads_reason_stream_only">Овај наслов може само да се стримује</string>
+  <string name="downloads_reason_drm">Овај видео је заштићен DRM-ом, па не може да се преузме</string>
+  <string name="downloads_reason_waiting_playback">Чека се заустављање репродукције</string>
+  <string name="downloads_reason_interrupted">Преузимање је прекинуто</string>
   <string name="downloads_item_title">Преузимање без наслова</string>
   <string name="downloads_delete_confirm_title">Избриши преузимање</string>
   <string name="downloads_delete_confirm_msg">Избрисати %1$s из преузимања?</string>
@@ -38,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Stremio додаци</string>
   <string name="plugins_add">Додај прикључак</string>
   <string name="plugins_refresh">Провери инсталиране прикључке</string>
-  <string name="plugins_installed_count">Прикључци · %1$d инсталирано</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Прикључци · %1$d инсталиран</item>
+      <item quantity="few">Прикључци · %1$d инсталирана</item>
+      <item quantity="other">Прикључци · %1$d инсталираних</item>
+  </plurals>
   <string name="plugins_configure">Подеси</string>
     <string name="torrent_cache_title">Привремени кеш за торенте</string>
     <string name="torrent_cache_description">Привремени подаци за стримовање торената са ограничењем од 8 GB. Сачувана преузимања су одвојена.</string>
@@ -49,13 +68,16 @@
     <string name="torrent_cache_clear_failed">Привремени кеш није могуће обрисати.</string>
     <string name="torrent_cache_cleared">Привремени кеш је обрисан.</string>
     <string name="extensions_title">Проширења</string>
-    <string name="plugins_section_description">Додајте функције у StreamVault уз пратеће Android апликације.</string>
     <string name="plugins_install_url">Инсталирај прикључак са URL-а</string>
     <string name="plugins_install_file">Инсталирај прикључак из APK датотеке</string>
     <string name="plugins_install_hint">Користите APK датотеку или директну везу за преузимање APK-а. За URL-ове манифеста Stremio додатака користите картицу Stremio додаци.</string>
     <string name="plugins_empty_title">Нема инсталираних прикључака</string>
     <string name="plugins_empty_description">Инсталирајте компатибилну пратећу апликацију за StreamVault или поново проверите прикључак који сте инсталирали ван StreamVault-а.</string>
-    <string name="plugins_provider_sources_count">Доступно %1$d извора провајдера</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Доступан %1$d извор провајдера</item>
+        <item quantity="few">Доступна %1$d извора провајдера</item>
+        <item quantity="other">Доступно %1$d извора провајдера</item>
+    </plurals>
     <string name="plugins_details">Детаљи</string>
     <string name="plugins_hide_details">Сакриј детаље</string>
     <string name="plugins_back_to_plugins">Назад на прикључке</string>
@@ -77,11 +99,25 @@
     <string name="plugins_installer_opened">Инсталер додатка је отворен</string>
     <string name="plugins_activating">Активирање: %1$s...</string>
     <string name="plugins_deactivating">Деактивирање: %1$s...</string>
+    <string name="plugins_deactivate_title">Деактивирати %1$s?</string>
+    <string name="plugins_deactivate_message">Ово уклања добављача којег је додао овај додатак, заједно са омиљеним ставкама и историјом гледања.</string>
+    <string name="plugins_deactivate_confirm">Деактивирај</string>
     <string name="plugins_review_settings">Прегледајте истакнута подешавања додатка</string>
     <string name="plugins_operation_running">Операција додатка још траје</string>
+    <string name="plugins_load_failed">Није могуће проверити инсталиране додатке. Покушајте поново.</string>
     <string name="downloads_section_movies">Филмови</string>
     <string name="downloads_section_other_episodes">Остале епизоде</string>
-  <string name="welcome_phone_title">Premium IPTV, gde god da ste</string>
-  <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog provajdera. Dodajte provajdera da biste počeli.</string>
+  <string name="welcome_phone_title">Премијум IPTV, где год да сте</string>
+  <string name="welcome_phone_subtitle">Гледајте канале уживо, филмове и серије од свог провајдера. Додајте провајдера да бисте почели.</string>
   <string name="welcome_loading_subtitle_slow">Ваша библиотека се освежава. Отвориће се чим буде спремна.</string>
+    <string name="downloads_file_missing">Датотека недостаје</string>
+    <string name="downloads_delete_file_unreachable">Уклоњено са листе. Датотеци није било могуће приступити, па је можда још на диску.</string>
+    <string name="downloads_free_space">Слободно: %1$s</string>
+    <string name="plugins_field_required">Поље %1$s је обавезно</string>
+    <string name="plugins_field_out_of_range">Дозвољени опсег: %1$s</string>
+    <string name="downloads_pin_title">Унесите PIN</string>
+    <string name="downloads_pin_cancel">Откажи</string>
+    <string name="downloads_pin_incorrect">Погрешан PIN</string>
+    <string name="downloads_pin_not_set">Родитељски PIN није подешен. Направите га у Подешавања &gt; Приватност да бисте отворили заштићени садржај.</string>
+    <string name="downloads_pin_locked_out">Превише нетачних PIN кодова. Покушајте поново за %1$d мин.</string>
 </resources>

@@ -82,4 +82,19 @@ class PlayerTimeoutProfileTest {
             )
         ).isEqualTo(PlayerTimeoutProfile.LIVE)
     }
+
+    @Test
+    fun `only the local torrent address waits long enough for torrent data`() {
+        fun profile(url: String) = PlayerTimeoutProfile.resolve(
+            streamInfo = StreamInfo(url = url),
+            resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+            preload = false
+        )
+
+        assertThat(profile("http://127.0.0.1:40123/stream/0123456789abcdef0123456789abcdef"))
+            .isEqualTo(PlayerTimeoutProfile.LOCAL_TORRENT)
+        assertThat(profile("http://127.0.0.1:40123/movie.mp4")).isEqualTo(PlayerTimeoutProfile.PROGRESSIVE)
+        assertThat(profile("http://example.com:40123/stream/0123456789abcdef0123456789abcdef"))
+            .isEqualTo(PlayerTimeoutProfile.PROGRESSIVE)
+    }
 }

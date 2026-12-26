@@ -691,7 +691,7 @@ private fun <T : Any> VodPhoneShelves(
         add(
             PhoneChipSpec(
                 "browse_all", labels.browseAll, actions.onSelectFullLibraryBrowse,
-                detail = stringResource(R.string.library_full_browse_subtitle, state.libraryCount),
+                detail = pluralStringResource(R.plurals.library_full_browse_subtitle, state.libraryCount, state.libraryCount),
             ),
         )
         add(PhoneChipSpec("categories", labels.categories, onOpenCategorySheet, detail = groupsDetail))
@@ -1317,7 +1317,7 @@ private fun <T : Any> VodPhoneGridPane(
                 modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )
             Text(
-                text = stringResource(R.string.vod_classic_results_count, shownCount),
+                text = pluralStringResource(R.plurals.vod_chip_items_count, shownCount, shownCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = BrowseColors.TextSecondary,
                 maxLines = 1,

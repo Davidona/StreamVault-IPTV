@@ -426,4 +426,19 @@ class ArchivePlaybackTest {
         assertThat(xtreamChannel(catchUpDays = 14).isArchivePlayable(program, now)).isTrue()
         assertThat(xtreamChannel(catchUpDays = 0).isArchivePlayable(program, now)).isFalse()
     }
+
+    @Test
+    fun `an Xtream or Stalker channel offers catch-up only when the provider says so`() {
+        listOf("xtream://1/live/5", "stalker://1/live/5").forEach { url ->
+            val channel = Channel(id = 5L, name = "News", providerId = 1L, streamId = 5L, streamUrl = url)
+
+            assertThat(channel.archivePlaybackCapability().offersCatchUp).isFalse()
+            assertThat(channel.copy(catchUpSupported = true).archivePlaybackCapability().offersCatchUp).isTrue()
+        }
+        val templated = Channel(
+            id = 6L, name = "M3U", providerId = 1L, streamUrl = "http://example.test/live.m3u8",
+            catchUpSource = "http://example.test/archive?start={utc}"
+        )
+        assertThat(templated.archivePlaybackCapability().offersCatchUp).isTrue()
+    }
 }

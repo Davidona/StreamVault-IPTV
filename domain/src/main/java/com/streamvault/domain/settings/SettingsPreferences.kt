@@ -5,6 +5,7 @@ import com.streamvault.domain.model.AppTextSize
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -94,8 +95,11 @@ interface SettingsPreferences {
     val playerVodHttpProtocolMode: Flow<VodHttpProtocolMode>
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
+    val playerForceStereoAudio: Flow<Boolean>
 
     val castAudioConversionPreference: Flow<CastAudioConversionPreference>
+
+    val castOpenBehavior: Flow<CastOpenBehavior>
 
     val playerCompatibilityMemoryEnabled: Flow<Boolean>
 
@@ -193,6 +197,9 @@ interface SettingsPreferences {
     val parentalControlLevel: Flow<Int>
 
     val hasParentalPin: Flow<Boolean>
+    /** Recordings and downloads that stay locked after their provider, and so their catalog item, is gone. */
+    val protectedRecordingIds: Flow<Set<String>>
+    val protectedDownloadIds: Flow<Set<String>>
 
     suspend fun setLastActiveProviderId(id: Long)
 
@@ -338,8 +345,11 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+    suspend fun setPlayerForceStereoAudio(enabled: Boolean)
 
     suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
+
+    suspend fun setCastOpenBehavior(behavior: CastOpenBehavior)
 
     suspend fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean)
 
@@ -423,7 +433,29 @@ interface SettingsPreferences {
         estimated: Boolean
     )
 
+    /** Also ends the recovery code of the previous PIN; see [createParentalRecoveryCode]. */
     suspend fun setParentalPin(pin: String)
+
+    /** True when the stored PIN has a recovery code. */
+    val hasParentalRecoveryCode: Flow<Boolean>
+
+    /**
+     * Replaces the recovery code and returns the new one (ASCII digits), which is not stored and cannot be read
+     * again. Null without a PIN. The caller must have verified the PIN, or just set it.
+     */
+    suspend fun createParentalRecoveryCode(): String?
+
+    /**
+     * Checks a recovery code without using it up. Spaces and dashes are ignored. Wrong codes count towards the same
+     * lockout as wrong PINs; nothing counts while no code is stored.
+     */
+    suspend fun verifyParentalRecoveryCode(code: String): Boolean
+
+    /** Sets [newPin] if [code] is right and returns the recovery code that replaces it; null otherwise. */
+    suspend fun resetParentalPin(code: String, newPin: String): String?
+
+    /** Removes the PIN and turns parental control off. The caller must verify the current PIN first. */
+    suspend fun removeParentalPin()
 
     /** Returns false when no PIN is stored; such calls never count toward the lockout. */
     suspend fun verifyParentalPin(pin: String): Boolean
@@ -506,6 +538,11 @@ interface SettingsPreferences {
 
     suspend fun setHideDecorativeLiveRows(hide: Boolean)
 
+    /** Whether "Check channels" results use green and amber, or only the normal text color. */
+    val streamCheckColors: Flow<Boolean>
+
+    suspend fun setStreamCheckColors(enabled: Boolean)
+
     val liveChannelNumberingMode: Flow<ChannelNumberingMode>
 
     suspend fun setLiveChannelNumberingMode(mode: ChannelNumberingMode)
@@ -568,9 +605,7 @@ interface SettingsPreferences {
 
     suspend fun setShowTraktPopularSeries(enabled: Boolean)
 
-    val vodCategoryLoadMode: Flow<com.streamvault.domain.model.VodCategoryLoadMode>
 
-    suspend fun setVodCategoryLoadMode(mode: com.streamvault.domain.model.VodCategoryLoadMode)
 
     val guideDefaultCategoryId: Flow<Long?>
 
@@ -639,6 +674,9 @@ interface SettingsPreferences {
     suspend fun setMultiViewRespectProviderConnectionLimit(enabled: Boolean)
 
     suspend fun clearAllRecentData()
+
+    /** When the watch history was last cleared, or null when it never was. */
+    suspend fun getHistoryClearedAtMs(): Long? = null
 }
 
 /** The limit saved for [scope], else the one at [fallback]: a limit saved earlier for all versions of a channel. */

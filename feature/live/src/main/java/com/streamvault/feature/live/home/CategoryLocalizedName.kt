@@ -32,3 +32,7 @@ fun categoryMatchesSearch(query: String, storedName: String, displayName: String
     query.isEmpty() ||
         storedName.contains(query, ignoreCase = true) ||
         displayName.contains(query, ignoreCase = true)
+
+/** [categoryMatchesSearch] against the name the category is shown with. */
+fun Category.matchesSearch(query: String, resources: Resources): Boolean =
+    categoryMatchesSearch(query, name, localizedName(resources))

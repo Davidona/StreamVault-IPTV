@@ -12,6 +12,7 @@ import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.ChannelBrowseEntity
+import com.streamvault.data.local.entity.ChannelPickerRow
 import com.streamvault.data.local.entity.LiveCategoryCount
 import com.streamvault.data.mapper.toDomain
 import com.streamvault.data.preferences.PreferencesRepository
@@ -20,8 +21,11 @@ import com.streamvault.data.remote.stalker.StalkerLogoUrlResolver
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.data.util.rankSearchResults
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.data.util.toSqlPrefixLikePattern
+import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ChannelQualityOption
@@ -40,6 +44,7 @@ import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.repository.ChannelPage
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.util.ChannelNormalizer
 import com.streamvault.domain.util.SearchTextNormalizer
@@ -48,6 +53,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -75,9 +81,13 @@ class ChannelRepositoryImpl @Inject constructor(
         const val TAG = "ChannelRepository"
         const val CATEGORY_FLOW_BUILD_TRACE = "StreamVault.CategoryFlow.Build"
         const val GLOBAL_SEARCH_LIMIT = 500
+        const val FILTERED_SEARCH_LIMIT = 5_000
         const val CATEGORY_SEARCH_LIMIT = 300
         const val MIN_SEARCH_QUERY_LENGTH = 2
         const val SEARCH_FALLBACK_PAGE_SIZE = 512
+        const val ADJACENT_PAGE_SIZE = 64
+        // Past this many rows without a channel to play, waiting for the whole list is as fast.
+        const val ADJACENT_SCAN_LIMIT = 2_000
     }
 
     private data class ChannelPresentationSettings(
@@ -90,11 +100,134 @@ class ChannelRepositoryImpl @Inject constructor(
         val catchUpFallbackAvailable: Boolean
     )
 
-    private val channelNumberComparator = compareBy<Channel>(
-        { it.number <= 0 },
-        { it.number.takeIf { number -> number > 0 } ?: Int.MAX_VALUE },
-        { it.name.lowercase() }
+    private data class ChannelPageInputs(
+        val entities: List<ChannelBrowseEntity>,
+        val level: Int,
+        val unlockedCats: Set<Long>,
+        val settings: ChannelPresentationSettings,
+        val hiddenIds: Set<Long>,
+        val hideDecorativeRows: Boolean
     )
+
+    private data class RequestedChannelInputs(
+        val requested: List<ChannelBrowseEntity>,
+        val pool: List<ChannelBrowseEntity>,
+        val level: Int,
+        val settings: ChannelPresentationSettings,
+        val hideDecorativeRows: Boolean
+    )
+
+    /** Everything a built row depends on, apart from its database rows. */
+    private data class RowInputs(
+        val groupingMode: LiveChannelGroupingMode,
+        val labelMode: GroupedChannelLabelMode,
+        val preferenceMode: LiveVariantPreferenceMode,
+        val catchUpFallbackAvailable: Boolean,
+        val preferredVariantId: Long?,
+        val observedQualities: List<LiveChannelObservedQuality?>,
+        val stalkerPortalUrl: String?
+    )
+
+    private class BuiltRow(val entities: List<ChannelBrowseEntity>, val inputs: RowInputs, val channel: Channel)
+
+    /**
+     * Keeps the rows of the previous page build that did not change. A larger page reads all its rows
+     * again, so nothing is doubled or skipped when the table changed, but only builds the new ones.
+     */
+    private class RowReuse(private val previous: Map<String, BuiltRow>) {
+        val rows = HashMap<String, BuiltRow>()
+
+        fun channel(
+            key: String,
+            entities: List<ChannelBrowseEntity>,
+            settings: ChannelPresentationSettings,
+            stalkerPortalUrl: String?,
+            build: () -> Channel
+        ): Channel {
+            val first = entities.first()
+            val inputs = RowInputs(
+                groupingMode = settings.groupingMode,
+                labelMode = settings.labelMode,
+                preferenceMode = settings.preferenceMode,
+                catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
+                preferredVariantId = settings.preferredVariants["${first.providerId}|${first.logicalGroupId.trim()}"],
+                observedQualities = entities.map { settings.observedQualities[it.id] },
+                stalkerPortalUrl = stalkerPortalUrl
+            )
+            val row = previous[key]?.takeIf { it.inputs == inputs && it.entities == entities }
+                ?: BuiltRow(entities, inputs, build())
+            rows[key] = row
+            return row.channel
+        }
+    }
+
+    /** Rows of the last paged list. Only one, so it never holds more than the list on screen. */
+    @Volatile
+    private var lastPageRows: Map<String, BuiltRow> = emptyMap()
+
+    /**
+     * True when the two settings differ in observed stream quality at most, and in no way that
+     * would change the list built from [entities]. The player saves an observation for every
+     * stream it starts, so rebuilding a large list for each one competes with playback.
+     */
+    private fun onlyIrrelevantObservationsDiffer(
+        old: ChannelPresentationSettings,
+        new: ChannelPresentationSettings,
+        entities: List<ChannelBrowseEntity>
+    ): Boolean {
+        // Identical observations mean something else emitted; leave that to rebuild as before.
+        if (old.observedQualities == new.observedQualities) return false
+        if (new.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) return true
+        val observed = old.observedQualities.keys + new.observedQualities.keys
+        val groupOfObserved = entities.filter { it.id in observed }.associate { it.id to channelGroupKey(it) }
+        val groupSizes = HashMap<String, Int>()
+        val observedGroups = groupOfObserved.values.toHashSet()
+        entities.forEach { entity ->
+            val key = channelGroupKey(entity)
+            if (key in observedGroups) groupSizes[key] = (groupSizes[key] ?: 0) + 1
+        }
+        val competing = groupOfObserved.filterValues { (groupSizes[it] ?: 0) > 1 }.keys
+        return relevantObservations(old.observedQualities, groupOfObserved, competing, new.preferenceMode) ==
+            relevantObservations(new.observedQualities, groupOfObserved, competing, new.preferenceMode)
+    }
+
+    /**
+     * The parts of [observations] a grouped list depends on: the height of any listed stream, and
+     * for streams [competing] with another variant everything [variantScore] and its tie-breaks read.
+     */
+    private fun relevantObservations(
+        observations: Map<Long, LiveChannelObservedQuality>,
+        groupOfObserved: Map<Long, String>,
+        competing: Set<Long>,
+        preferenceMode: LiveVariantPreferenceMode
+    ): Map<Long, LiveChannelObservedQuality> {
+        // Outside stability mode the time only breaks ties, so only the order within a group counts.
+        val timeRanks: Map<String, List<Long>> = competing
+            .groupBy({ groupOfObserved.getValue(it) }, { observations[it]?.lastSuccessfulAt ?: 0L })
+            .mapValues { (_, times) -> times.filter { it > 0L }.distinct().sorted() }
+        return groupOfObserved.keys.associateWith { id ->
+            val quality = observations[id] ?: LiveChannelObservedQuality()
+            if (id !in competing) {
+                LiveChannelObservedQuality(lastObservedHeight = quality.lastObservedHeight)
+            } else {
+                LiveChannelObservedQuality(
+                    lastObservedHeight = quality.lastObservedHeight,
+                    lastObservedBitrate = if (preferenceMode == LiveVariantPreferenceMode.OBSERVED_ONLY) {
+                        quality.lastObservedBitrate / 250_000
+                    } else {
+                        0
+                    },
+                    lastObservedFrameRate = quality.lastObservedFrameRate.toInt().toFloat(),
+                    successCount = quality.successCount,
+                    lastSuccessfulAt = if (preferenceMode == LiveVariantPreferenceMode.STABILITY_FIRST) {
+                        quality.lastSuccessfulAt
+                    } else {
+                        timeRanks.getValue(groupOfObserved.getValue(id)).indexOf(quality.lastSuccessfulAt) + 1L
+                    }
+                )
+            }
+        }
+    }
 
     override fun getChannels(providerId: Long): Flow<List<Channel>> =
         observeChannels(channelDao.getByProvider(providerId), providerId)
@@ -112,7 +245,7 @@ class ChannelRepositoryImpl @Inject constructor(
         observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
 
     override fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<ChannelPage> =
-        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId, categoryId)
+        observeChannelPage(channelFlowPage(providerId, categoryId, limit), providerId, categoryId, paged = true)
 
     override fun searchChannelsByCategoryPaged(
         providerId: Long,
@@ -122,16 +255,21 @@ class ChannelRepositoryImpl @Inject constructor(
     ): Flow<ChannelPage> = observeChannelPage(
         searchChannelEntities(providerId, categoryId, query, limit),
         providerId,
-        categoryId
+        categoryId,
+        paged = true
     )
 
+    // Every list keeps the order of its query (number, playlist position, id), so the player steps
+    // through channels as the Live list shows them.
     override fun getChannelsByNumber(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlow(providerId, categoryId), providerId, categoryId)
-            .map(::sortChannelsByNumber)
 
     override fun getChannelsWithoutErrors(providerId: Long, categoryId: Long): Flow<List<Channel>> =
         observeChannels(channelFlowWithoutErrors(providerId, categoryId), providerId, categoryId)
-            .map(::sortChannelsByNumber)
+
+    override fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long): Flow<List<Channel>> =
+        observeChannelPage(channelFlow(providerId, categoryId), providerId, categoryId, preferHealthy = true)
+            .map { it.channels }
 
     override fun getChannelsWithoutErrorsPage(
         providerId: Long,
@@ -139,7 +277,6 @@ class ChannelRepositoryImpl @Inject constructor(
         limit: Int
     ): Flow<List<Channel>> =
         observeChannels(channelFlowWithoutErrorsPage(providerId, categoryId, limit), providerId, categoryId)
-            .map(::sortChannelsByNumber)
 
     override suspend fun getChannelsByCategoryPageOffset(
         providerId: Long,
@@ -191,6 +328,222 @@ class ChannelRepositoryImpl @Inject constructor(
             stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
         )
         ChannelPage(applyNumbering(presented, settings.numberingMode, offset), rawRowCount = entities.size)
+    }
+
+    override suspend fun getChannelPickerEntries(
+        providerId: Long,
+        categoryId: Long
+    ): List<ChannelPickerEntry> = withContext(Dispatchers.Default) {
+        val rows = if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
+            channelDao.getPickerRows(providerId)
+        } else {
+            channelDao.getPickerRowsByCategory(providerId, categoryId)
+        }
+        val settings = currentPresentationSettings()
+        val level = preferencesRepository.parentalControlLevel.first()
+        val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
+        val hiddenIds = preferencesRepository.getHiddenChannelIds(providerId).first()
+        val hideDecorativeRows = preferencesRepository.hideDecorativeLiveRows.first()
+        buildPickerEntries(
+            rows.map { it.toBrowseEntity() }, level, unlockedCats, settings, hiddenIds, hideDecorativeRows,
+            isBrowsedCategoryUnlocked(categoryId, unlockedCats)
+        )
+    }
+
+    override fun observeChannelPickerEntries(providerId: Long): Flow<List<ChannelPickerEntry>> =
+        observePageInputs(
+            channelDao.observePickerRows(providerId).map { rows -> rows.map { it.toBrowseEntity() } },
+            providerId
+        ).map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
+            buildPickerEntries(entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows)
+        }.flowOn(Dispatchers.Default)
+
+    private fun buildPickerEntries(
+        entities: List<ChannelBrowseEntity>,
+        level: Int,
+        unlockedCats: Set<Long>,
+        settings: ChannelPresentationSettings,
+        hiddenIds: Set<Long>,
+        hideDecorativeRows: Boolean,
+        categoryUnlocked: Boolean = false
+    ): List<ChannelPickerEntry> {
+        val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
+            .filterNot { it.id in hiddenIds }
+        val groups: Collection<List<ChannelBrowseEntity>> =
+            if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
+                visible.map(::listOf)
+            } else {
+                visible.groupByTo(linkedMapOf(), ::channelGroupKey).values
+            }
+        return groups.mapIndexed { index, group ->
+            var shown = group.first()
+            val name: String
+            val canonicalName: String
+            // Only a real group needs the variants scored, to know which one stands for it.
+            if (settings.groupingMode != LiveChannelGroupingMode.RAW_VARIANTS && group.size > 1) {
+                val channel = buildGroupedChannels(group, settings, { null }).single()
+                shown = group.first { it.id == channel.id }
+                name = channel.name
+                canonicalName = channel.canonicalName
+            } else {
+                val classified = ChannelNormalizer.classify(shown.name, shown.providerId).canonicalName
+                if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
+                    name = shown.name
+                    canonicalName = classified
+                } else {
+                    canonicalName = classified.ifBlank { shown.name }
+                    name = if (settings.labelMode == GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL) {
+                        shown.name
+                    } else {
+                        canonicalName
+                    }
+                }
+            }
+            val unlocked = categoryUnlocked || (shown.categoryId != null && shown.categoryId in unlockedCats)
+            ChannelPickerEntry(
+                id = shown.id,
+                name = name,
+                providerId = shown.providerId,
+                categoryId = shown.categoryId,
+                isAdult = shown.isAdult && !unlocked,
+                isUserProtected = shown.isUserProtected && !unlocked,
+                number = if (settings.numberingMode == ChannelNumberingMode.GROUP) index + 1 else shown.number,
+                variantIds = group.map { it.id },
+                variantNames = group.map { it.name },
+                canonicalName = canonicalName,
+                groupTitle = shown.groupTitle,
+                streamUrl = shown.streamUrl,
+                epgChannelId = shown.epgChannelId,
+                streamId = shown.streamId
+            )
+        }
+    }
+
+    override suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel? =
+        getPickedChannels(listOf(entry))[entry.id]
+
+    override suspend fun getPickedChannels(entries: List<ChannelPickerEntry>): Map<Long, Channel> =
+        withContext(Dispatchers.Default) {
+            if (entries.isEmpty()) return@withContext emptyMap()
+            val settings = currentPresentationSettings()
+            val built = HashMap<Long, Channel>()
+            entries.groupBy { it.providerId }.forEach { (providerId, picked) ->
+                // SQLite on Android 7-10 caps bound variables at 999.
+                val entities = picked.flatMap { it.variantIds }.chunked(500)
+                    .flatMap { ids -> channelDao.getBrowseByIds(providerId, ids) }
+                    .sortedWith(compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id }))
+                val portalUrl = withContext(Dispatchers.IO) { stalkerPortalRoot(providerId) }
+                val byRawId = buildRawVariantLookup(
+                    buildPresentedChannels(entities, settings, emptySet(), stalkerPortalUrlForProvider = { portalUrl })
+                )
+                picked.forEach { entry ->
+                    byRawId[entry.id]?.let { channel ->
+                        // Lock flags and number as listed: a category unlock may be gone by now.
+                        built.put(
+                            entry.id,
+                            channel.copy(
+                                isAdult = entry.isAdult,
+                                isUserProtected = entry.isUserProtected,
+                                number = entry.number,
+                                numberVisible = settings.numberingMode != ChannelNumberingMode.HIDDEN
+                            )
+                        )
+                    }
+                }
+            }
+            built
+        }
+
+    private fun ChannelPickerRow.toBrowseEntity() = ChannelBrowseEntity(
+        id = id,
+        name = name,
+        streamUrl = streamUrl,
+        categoryId = categoryId,
+        number = number,
+        sortOrder = sortOrder,
+        providerId = providerId,
+        isAdult = isAdult,
+        isUserProtected = isUserProtected,
+        logicalGroupId = logicalGroupId,
+        errorCount = errorCount,
+        groupTitle = groupTitle,
+        epgChannelId = epgChannelId,
+        streamId = streamId
+    )
+
+    override suspend fun getAdjacentChannel(
+        providerId: Long,
+        channelId: Long,
+        direction: Int,
+        skip: (Channel) -> Boolean
+    ): Channel? = withContext(Dispatchers.Default) {
+        val settings = currentPresentationSettings()
+        val level = preferencesRepository.parentalControlLevel.first()
+        val unlockedCats = parentalControlManager.unlockedCategoriesForProvider(providerId).first()
+        val hiddenIds = preferencesRepository.getHiddenChannelIds(providerId).first()
+        val hideDecorativeRows = preferencesRepository.hideDecorativeLiveRows.first()
+        val portalUrl = withContext(Dispatchers.IO) { stalkerPortalRoot(providerId) }
+        val listOrder = compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id })
+
+        fun visible(rows: List<ChannelBrowseEntity>) =
+            applyVisibilityFilter(rows, level, unlockedCats, hideDecorativeRows).filterNot { it.id in hiddenIds }
+
+        // The rows of the list entry [row] belongs to; the entry stands where the first of them is.
+        suspend fun entryRows(row: ChannelBrowseEntity): List<ChannelBrowseEntity> =
+            if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS || row.logicalGroupId.isBlank()) {
+                listOf(row)
+            } else {
+                visible(channelDao.getByLogicalGroupId(providerId, row.logicalGroupId)).sortedWith(listOrder)
+            }
+
+        fun present(rows: List<ChannelBrowseEntity>): Channel = applyNumbering(
+            buildPresentedChannels(rows, settings, unlockedCats, stalkerPortalUrlForProvider = { portalUrl }),
+            settings.numberingMode
+        ).single().let { channel ->
+            if (settings.numberingMode == ChannelNumberingMode.GROUP) channel.copy(number = 0) else channel
+        }
+
+        val from = channelDao.getBrowseById(channelId)
+            ?.takeIf { it.providerId == providerId && visible(listOf(it)).isNotEmpty() }
+            ?: return@withContext null
+        val fromRows = entryRows(from)
+        // A variant that does not stand for its group is not found by the list either.
+        if (fromRows.isEmpty() || present(fromRows).id != channelId) return@withContext null
+
+        val head = fromRows.first()
+        var cursor = head
+        var wrapped = false
+        var scanned = 0
+        while (scanned < ADJACENT_SCAN_LIMIT) {
+            val rows = if (direction > 0) {
+                channelDao.getByProviderBrowseAfter(
+                    providerId, cursor.number, cursor.sortOrder, cursor.id, ADJACENT_PAGE_SIZE
+                )
+            } else {
+                channelDao.getByProviderBrowseBefore(
+                    providerId, cursor.number, cursor.sortOrder, cursor.id, ADJACENT_PAGE_SIZE
+                )
+            }
+            if (rows.isEmpty()) {
+                if (wrapped) break
+                wrapped = true
+                val edge = if (direction > 0) Int.MIN_VALUE else Int.MAX_VALUE
+                val edgeId = if (direction > 0) Long.MIN_VALUE else Long.MAX_VALUE
+                cursor = head.copy(number = edge, sortOrder = edge, id = edgeId)
+                continue
+            }
+            for (row in visible(rows)) {
+                val members = entryRows(row)
+                if (members.firstOrNull()?.id != row.id) continue
+                // Back where it started: there is no other channel to step to.
+                if (row.id == head.id) return@withContext present(fromRows)
+                val channel = present(members)
+                if (!skip(channel)) return@withContext channel
+            }
+            scanned += rows.size
+            cursor = rows.last()
+        }
+        null
     }
 
     override fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>> =
@@ -246,7 +599,16 @@ class ChannelRepositoryImpl @Inject constructor(
 
     override fun searchChannels(providerId: Long, query: String): Flow<List<Channel>> {
         val favoritesFlow = favoriteDao.getGlobalByType(providerId, ContentType.LIVE.name)
-        return searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, GLOBAL_SEARCH_LIMIT)
+        return flow {
+            // Hidden and protected channels are dropped after the query, so read further when there are any.
+            val nothingHidden = preferencesRepository.getHiddenChannelIds(providerId).first().isEmpty() &&
+                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).first().isEmpty() &&
+                AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                    preferencesRepository.parentalControlLevel.first()
+                )
+            val limit = if (nothingHidden) GLOBAL_SEARCH_LIMIT else FILTERED_SEARCH_LIMIT
+            emitAll(searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit))
+        }
             .let { flow -> observeChannels(flow, providerId) }
             .map { channels ->
                 channels.rankSearchResults(query) { channel ->
@@ -296,6 +658,9 @@ class ChannelRepositoryImpl @Inject constructor(
         ).firstOrNull()
     }
 
+    override suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo =
+        streamInfo.withM3uReplayMetadata(channelDao.getById(channelId)?.playbackMetadataJson)
+
     override suspend fun getStreamInfo(channel: Channel, preferStableUrl: Boolean): Result<StreamInfo> = try {
         val persistedChannel = channelDao.getById(channel.selectedVariantId)
             ?: channelDao.getById(channel.id)
@@ -334,7 +699,7 @@ class ChannelRepositoryImpl @Inject constructor(
     override suspend fun refreshChannels(providerId: Long): Result<Unit> =
         Result.success(Unit)
 
-    override fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>> {
+    override fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean): Flow<List<Channel>> {
         if (ids.isEmpty()) return flowOf(emptyList())
         // SQLite on Android 7-10 caps bound variables at 999; chunk the IN (...) queries.
         return observeInChunks(ids.distinct()) { chunk -> channelDao.getByIds(chunk) }.flatMapLatest { requestedEntities ->
@@ -349,13 +714,27 @@ class ChannelRepositoryImpl @Inject constructor(
             } else {
                 observeInChunks(logicalGroupIds) { chunk -> channelDao.getByLogicalGroupIds(chunk) }
             }
+            val hiddenIdsFlow: Flow<Set<Long>> = if (includeHidden) {
+                flowOf(emptySet<Long>())
+            } else {
+                val providerIds = requestedEntities.map(ChannelBrowseEntity::providerId).distinct()
+                combine(providerIds.map(preferencesRepository::getHiddenChannelIds)) { sets ->
+                    sets.flatMapTo(mutableSetOf<Long>()) { it }
+                }
+            }
             combine(
-                flowOf(requestedEntities),
-                entityPoolFlow,
+                combine(flowOf(requestedEntities), entityPoolFlow, hiddenIdsFlow) { requested, pool, hiddenIds ->
+                    requested.filterNot { it.id in hiddenIds } to pool.filterNot { it.id in hiddenIds }
+                },
                 preferencesRepository.parentalControlLevel,
                 currentPresentationSettingsFlow(),
                 preferencesRepository.hideDecorativeLiveRows
-            ) { requested, entityPool, level, settings, hideDecorativeRows ->
+            ) { (requested, entityPool), level, settings, hideDecorativeRows ->
+                RequestedChannelInputs(requested, entityPool, level, settings, hideDecorativeRows)
+            }.distinctUntilChanged { old, new ->
+                old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&
+                    onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.pool)
+            }.map { (requested, entityPool, level, settings, hideDecorativeRows) ->
                 val filteredRequested = applyVisibilityFilter(requested, level, emptySet(), hideDecorativeRows)
                 val filteredPool = applyVisibilityFilter(entityPool, level, emptySet(), hideDecorativeRows)
                 val stalkerPortalUrls = (requested + filteredPool)
@@ -403,8 +782,40 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun observeChannelPage(
         source: Flow<List<ChannelBrowseEntity>>,
         providerId: Long,
-        browsedCategoryId: Long? = null
-    ): Flow<ChannelPage> = combine(
+        browsedCategoryId: Long? = null,
+        preferHealthy: Boolean = false,
+        paged: Boolean = false
+    ): Flow<ChannelPage> = observePageInputs(source, providerId)
+        .map { (entities, level, unlockedCats, settings, hiddenIds, hideDecorativeRows) ->
+            val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
+            val visible = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
+                .filterNot { it.id in hiddenIds }
+            // Failing channels drop out before variants are grouped, as in the *WithoutErrors queries.
+            val healthy = if (preferHealthy) visible.filter { it.errorCount == 0 } else emptyList()
+            val reuse = if (paged) RowReuse(lastPageRows) else null
+            val channels = applyNumbering(
+                buildPresentedChannels(
+                    healthy.ifEmpty { visible },
+                    settings,
+                    unlockedCats,
+                    categoryUnlocked = categoryUnlocked,
+                    stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) },
+                    reuse = reuse
+                ),
+                settings.numberingMode
+            )
+            if (reuse != null) lastPageRows = reuse.rows
+            ChannelPage(
+                channels = channels,
+                rawRowCount = entities.size
+            )
+        }.flowOn(Dispatchers.Default)
+
+    /** The rows of [source] with every preference a list built from them depends on. */
+    private fun observePageInputs(
+        source: Flow<List<ChannelBrowseEntity>>,
+        providerId: Long
+    ): Flow<ChannelPageInputs> = combine(
         combine(
             source,
             preferencesRepository.parentalControlLevel,
@@ -417,28 +828,18 @@ class ChannelRepositoryImpl @Inject constructor(
         preferencesRepository.hideDecorativeLiveRows
     ) { values, hideDecorativeRows ->
         @Suppress("UNCHECKED_CAST")
-        val entities = values[0] as List<ChannelBrowseEntity>
-        val level = values[1] as Int
-        val unlockedCats = values[2] as Set<Long>
-        val settings = values[3] as ChannelPresentationSettings
-        val hiddenIds = values[4] as Set<Long>
-        val categoryUnlocked = isBrowsedCategoryUnlocked(browsedCategoryId, unlockedCats)
-        val filtered = applyVisibilityFilter(entities, level, unlockedCats, hideDecorativeRows, categoryUnlocked)
-            .filterNot { it.id in hiddenIds }
-        ChannelPage(
-            channels = applyNumbering(
-                buildPresentedChannels(
-                    filtered,
-                    settings,
-                    unlockedCats,
-                    categoryUnlocked = categoryUnlocked,
-                    stalkerPortalUrlForProvider = { stalkerPortalRoot(providerId) }
-                ),
-                settings.numberingMode
-            ),
-            rawRowCount = entities.size
+        ChannelPageInputs(
+            entities = values[0] as List<ChannelBrowseEntity>,
+            level = values[1] as Int,
+            unlockedCats = values[2] as Set<Long>,
+            settings = values[3] as ChannelPresentationSettings,
+            hiddenIds = values[4] as Set<Long>,
+            hideDecorativeRows = hideDecorativeRows
         )
-    }.flowOn(Dispatchers.Default)
+    }.distinctUntilChanged { old, new ->
+        old == new.copy(settings = new.settings.copy(observedQualities = old.settings.observedQualities)) &&
+            onlyIrrelevantObservationsDiffer(old.settings, new.settings, new.entities)
+    }
 
     private fun decorativeAwareCategoryCountFlow(providerId: Long): Flow<List<LiveCategoryCount>> =
         combine(
@@ -493,22 +894,32 @@ class ChannelRepositoryImpl @Inject constructor(
         query: String,
         limit: Int
     ): Flow<List<ChannelBrowseEntity>> =
-        query.trim().takeIf { it.length >= MIN_SEARCH_QUERY_LENGTH || it.containsCjk() }?.toFtsPrefixQuery().let { ftsQuery ->
-            if (ftsQuery.isNullOrBlank()) {
-                flowOf(emptyList())
-            } else if (categoryId == ChannelRepository.ALL_CHANNELS_ID) {
-                safeSearchFlow(
-                    source = channelDao.search(providerId, ftsQuery, limit),
-                    fallback = { fallbackChannelSearch(providerId, categoryId, query.trim(), limit) },
-                    rawQuery = query.trim()
-                )
-            } else {
-                safeSearchFlow(
-                    source = channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit),
-                    fallback = { fallbackChannelSearch(providerId, categoryId, query.trim(), limit) },
-                    rawQuery = query.trim()
-                )
+        query.trim().let { rawQuery ->
+            if (rawQuery.length < MIN_SEARCH_QUERY_LENGTH && !rawQuery.containsCjk()) {
+                return@let flowOf(emptyList())
             }
+            // "C+" or "E!" leave one letter for FTS; those are matched as written instead.
+            val ftsQuery = rawQuery.toFtsPrefixQuery()
+            val source = when {
+                ftsQuery == null -> {
+                    val prefixLike = rawQuery.toSqlPrefixLikePattern()
+                    channelDao.searchByName(
+                        providerId = providerId,
+                        categoryId = categoryId.takeIf { it != ChannelRepository.ALL_CHANNELS_ID },
+                        rawQuery = rawQuery,
+                        prefixLike = prefixLike,
+                        containsLike = "%$prefixLike",
+                        limit = limit
+                    )
+                }
+                categoryId == ChannelRepository.ALL_CHANNELS_ID -> channelDao.search(providerId, ftsQuery, limit)
+                else -> channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit)
+            }
+            safeSearchFlow(
+                source = source,
+                fallback = { fallbackChannelSearch(providerId, categoryId, rawQuery, limit) },
+                rawQuery = rawQuery
+            )
         }
 
     private fun buildChannelsForRequestedIds(
@@ -552,7 +963,8 @@ class ChannelRepositoryImpl @Inject constructor(
         settings: ChannelPresentationSettings,
         unlockedCats: Set<Long>,
         stalkerPortalUrlForProvider: (Long) -> String?,
-        categoryUnlocked: Boolean = false
+        categoryUnlocked: Boolean = false,
+        reuse: RowReuse? = null
     ): List<Channel> {
         // Resolve once per provider for this presentation pass, including absent portal configs.
         // The callback may query Room, so invoking it for every channel is very expensive.
@@ -561,14 +973,18 @@ class ChannelRepositoryImpl @Inject constructor(
         val portalRootForProvider: (Long) -> String? = { portalRoots[it] }
         val base = if (settings.groupingMode == LiveChannelGroupingMode.RAW_VARIANTS) {
             entities.map { entity ->
-                entity.toPresentedRawChannel(
-                    settings.observedQualities[entity.id],
-                    portalRootForProvider(entity.providerId),
-                    settings.catchUpFallbackAvailable
-                )
+                val portalRoot = portalRootForProvider(entity.providerId)
+                val build = {
+                    entity.toPresentedRawChannel(
+                        settings.observedQualities[entity.id],
+                        portalRoot,
+                        settings.catchUpFallbackAvailable
+                    )
+                }
+                reuse?.channel(entity.id.toString(), listOf(entity), settings, portalRoot, build) ?: build()
             }
         } else {
-            buildGroupedChannels(entities, settings, portalRootForProvider)
+            buildGroupedChannels(entities, settings, portalRootForProvider, reuse)
         }
         return base.map { channel ->
             if (categoryUnlocked || (channel.categoryId != null && unlockedCats.contains(channel.categoryId))) {
@@ -582,78 +998,91 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun buildGroupedChannels(
         entities: List<ChannelBrowseEntity>,
         settings: ChannelPresentationSettings,
-        stalkerPortalUrlForProvider: (Long) -> String?
+        stalkerPortalUrlForProvider: (Long) -> String?,
+        reuse: RowReuse? = null
     ): List<Channel> {
         val grouped = linkedMapOf<String, MutableList<ChannelBrowseEntity>>()
         entities.forEach { entity ->
             val key = channelGroupKey(entity)
             grouped.getOrPut(key) { mutableListOf() }.add(entity)
         }
-        return grouped.values.map { groupEntities ->
-            val variants = groupEntities.map { entity ->
-                entity.toVariant(settings.observedQualities[entity.id])
-            }
-            val canonicalName = variants.firstNotNullOfOrNull { variant ->
-                variant.canonicalName.takeIf(String::isNotBlank)
-            } ?: groupEntities.first().name
-            val selectedVariant = resolveSelectedVariant(
-                providerId = groupEntities.first().providerId,
-                logicalGroupId = groupEntities.first().logicalGroupId,
-                variants = variants,
-                preferenceMode = settings.preferenceMode,
-                preferredVariants = settings.preferredVariants
-            )
-            val representative = groupEntities.first { it.id == selectedVariant.rawChannelId }
-            val orderedVariants = variants
-                .sortedWith(compareByDescending<LiveChannelVariant> {
-                    variantScore(it, settings.preferenceMode)
-                }.thenBy { it.errorCount }.thenBy { it.originalName.length })
-                .let { sorted ->
-                    listOf(selectedVariant) + sorted.filterNot { it.rawChannelId == selectedVariant.rawChannelId }
-                }
-            val displayName = when (settings.labelMode) {
-                GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL -> selectedVariant.originalName
-                GroupedChannelLabelMode.CANONICAL,
-                GroupedChannelLabelMode.HYBRID -> canonicalName
-            }
-            val qualityOptions = orderedVariants.mapNotNull(::variantQualityOption)
-                .distinctBy { option -> option.url ?: "${option.height}:${option.label}" }
-            val alternativeStreams = orderedVariants
-                .map(LiveChannelVariant::streamUrl)
-                .filter { it.isNotBlank() && it != selectedVariant.streamUrl }
-                .distinct()
-
-            Channel(
-                id = selectedVariant.rawChannelId,
-                name = displayName,
-                canonicalName = canonicalName,
-                logoUrl = representative.resolveLogoUrl(stalkerPortalUrlForProvider(representative.providerId)),
-                groupTitle = representative.groupTitle,
-                categoryId = representative.categoryId,
-                categoryName = representative.categoryName,
-                streamUrl = selectedVariant.streamUrl,
-                epgChannelId = selectedVariant.epgChannelId,
-                number = representative.number,
-                isFavorite = false,
-                catchUpSupported = selectedVariant.catchUpSupported,
-                catchUpDays = selectedVariant.catchUpDays,
-                catchUpSource = selectedVariant.catchUpSource,
-                catchUpType = selectedVariant.catchUpType,
-                catchUpCorrectionSeconds = selectedVariant.catchUpCorrectionSeconds,
-                epgShiftMinutes = selectedVariant.epgShiftMinutes,
-                catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
-                providerId = representative.providerId,
-                isAdult = representative.isAdult,
-                isUserProtected = representative.isUserProtected,
-                logicalGroupId = representative.logicalGroupId,
-                selectedVariantId = selectedVariant.rawChannelId,
-                errorCount = selectedVariant.errorCount,
-                qualityOptions = qualityOptions,
-                alternativeStreams = alternativeStreams,
-                variants = orderedVariants,
-                streamId = selectedVariant.streamId
-            )
+        return grouped.map { (key, groupEntities) ->
+            val portalRoot = stalkerPortalUrlForProvider(groupEntities.first().providerId)
+            val build = { buildGroupedChannel(groupEntities, settings, portalRoot) }
+            reuse?.channel(key, groupEntities, settings, portalRoot, build) ?: build()
         }
+    }
+
+    private fun buildGroupedChannel(
+        groupEntities: List<ChannelBrowseEntity>,
+        settings: ChannelPresentationSettings,
+        stalkerPortalUrl: String?
+    ): Channel {
+        val variants = groupEntities.map { entity ->
+            entity.toVariant(settings.observedQualities[entity.id])
+        }
+        val canonicalName = variants.firstNotNullOfOrNull { variant ->
+            variant.canonicalName.takeIf(String::isNotBlank)
+        } ?: groupEntities.first().name
+        val selectedVariant = resolveSelectedVariant(
+            providerId = groupEntities.first().providerId,
+            logicalGroupId = groupEntities.first().logicalGroupId,
+            variants = variants,
+            preferenceMode = settings.preferenceMode,
+            preferredVariants = settings.preferredVariants
+        )
+        val representative = groupEntities.first { it.id == selectedVariant.rawChannelId }
+        val orderedVariants = variants
+            .sortedWith(compareByDescending<LiveChannelVariant> {
+                variantScore(it, settings.preferenceMode)
+            }.thenBy { it.errorCount }.thenBy { it.originalName.length })
+            .let { sorted ->
+                listOf(selectedVariant) + sorted.filterNot { it.rawChannelId == selectedVariant.rawChannelId }
+            }
+        val displayName = when (settings.labelMode) {
+            GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL -> selectedVariant.originalName
+            GroupedChannelLabelMode.CANONICAL,
+            GroupedChannelLabelMode.HYBRID -> canonicalName
+        }
+        val qualityOptions = orderedVariants.mapNotNull(::variantQualityOption)
+            .distinctBy { option -> option.url ?: "${option.height}:${option.label}" }
+        val alternativeStreams = orderedVariants
+            .map(LiveChannelVariant::streamUrl)
+            .filter { it.isNotBlank() && it != selectedVariant.streamUrl }
+            .distinct()
+
+        return Channel(
+            id = selectedVariant.rawChannelId,
+            name = displayName,
+            canonicalName = canonicalName,
+            logoUrl = representative.resolveLogoUrl(stalkerPortalUrl),
+            groupTitle = representative.groupTitle,
+            categoryId = representative.categoryId,
+            categoryName = representative.categoryName,
+            streamUrl = selectedVariant.streamUrl,
+            epgChannelId = selectedVariant.epgChannelId,
+            number = representative.number,
+            // The group sits where the playlist first lists it, whichever variant is selected.
+            sortOrder = groupEntities.minOf { it.sortOrder },
+            isFavorite = false,
+            catchUpSupported = selectedVariant.catchUpSupported,
+            catchUpDays = selectedVariant.catchUpDays,
+            catchUpSource = selectedVariant.catchUpSource,
+            catchUpType = selectedVariant.catchUpType,
+            catchUpCorrectionSeconds = selectedVariant.catchUpCorrectionSeconds,
+            epgShiftMinutes = selectedVariant.epgShiftMinutes,
+            catchUpFallbackAvailable = settings.catchUpFallbackAvailable,
+            providerId = representative.providerId,
+            isAdult = representative.isAdult,
+            isUserProtected = representative.isUserProtected,
+            logicalGroupId = representative.logicalGroupId,
+            selectedVariantId = selectedVariant.rawChannelId,
+            errorCount = selectedVariant.errorCount,
+            qualityOptions = qualityOptions,
+            alternativeStreams = alternativeStreams,
+            variants = orderedVariants,
+            streamId = selectedVariant.streamId
+        )
     }
 
     private fun resolveSelectedVariant(
@@ -822,9 +1251,6 @@ class ChannelRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun sortChannelsByNumber(channels: List<Channel>): List<Channel> =
-        channels.sortedWith(channelNumberComparator)
-
     private fun applyNumbering(
         channels: List<Channel>,
         numberingMode: ChannelNumberingMode,
@@ -970,6 +1396,7 @@ class ChannelRepositoryImpl @Inject constructor(
             streamUrl = streamUrl,
             epgChannelId = epgChannelId,
             number = number,
+            sortOrder = sortOrder,
             isFavorite = false,
             catchUpSupported = catchUpSupported,
             catchUpDays = catchUpDays,
@@ -993,7 +1420,10 @@ class ChannelRepositoryImpl @Inject constructor(
 
     private fun ChannelBrowseEntity.resolveLogoUrl(stalkerPortalUrl: String?): String? {
         val supplierLogo = logoUrl?.takeIf { it.isNotBlank() }
-        val epgLogo = epgIconUrl?.takeIf { it.isNotBlank() }
+        // The icon comes from an added guide source, so a setting that ignores those hides it too.
+        val usesAddedGuide = guideSourcePolicy == GuideSourcePolicy.AUTO ||
+            guideSourcePolicy == GuideSourcePolicy.EXTERNAL_ONLY
+        val epgLogo = epgIconUrl?.takeIf { usesAddedGuide && it.isNotBlank() }
         val selected = when (channelLogoSourcePolicy) {
             ChannelLogoSourcePolicy.SUPPLIER_PREFERRED -> supplierLogo ?: epgLogo
             ChannelLogoSourcePolicy.EPG_PREFERRED -> epgLogo ?: supplierLogo

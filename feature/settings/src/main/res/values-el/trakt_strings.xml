@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt κατηγορίες ανακάλυψης</string>
-    <string name="settings_trakt_discovery_description">Επιλέξτε ποιες Τάσεις και Δημοφιλείς κατηγορίες θα εμφανίζονται στις Ταινίες και τις σειρές.</string>
-    <string name="settings_trakt_discovery_trending_movies">Τάσεις ταινίες στο Trakt</string>
+    <string name="settings_trakt_discovery_title">Κατηγορίες ανακάλυψης του Trakt</string>
+    <string name="settings_trakt_discovery_description">Επιλέξτε ποιες κατηγορίες τάσεων και δημοφιλών θα εμφανίζονται στις Ταινίες και τις Σειρές.</string>
+    <string name="settings_trakt_discovery_trending_movies">Ταινίες σε τάση στο Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Δημοφιλείς ταινίες στο Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Τάσεις σειρές στο Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Σειρές σε τάση στο Trakt</string>
     <string name="settings_trakt_discovery_popular_series">Δημοφιλείς σειρές στο Trakt</string>
-    <string name="settings_trakt_discovery_visible">Ορατό</string>
-    <string name="settings_trakt_discovery_hidden">Κρυφό</string>
+    <string name="settings_trakt_discovery_visible">Ορατή</string>
+    <string name="settings_trakt_discovery_hidden">Κρυφή</string>
     <string name="trakt_sync_now">Συγχρονισμός τώρα</string>
     <string name="trakt_sync_description">Συγχρονίστε τις ταινίες και τα επεισόδια που παρακολουθήσατε με το Trakt. Η νεότερη τοπική πρόοδος και η μη αυτόματη συμπλήρωση διατηρούνται.</string>
-    <string name="trakt_sync_complete">Εισαγωγή %1$d · Μεταφορτώθηκε %2$d · Αμετάβλητο %3$d · Αταίριαστο %4$d · Παράλειψη %5$d</string>
+    <string name="trakt_sync_complete">Εισήχθησαν %1$d · Μεταφορτώθηκαν %2$d · Αμετάβλητα %3$d · Δεν βρέθηκαν στη βιβλιοθήκη σας %4$d · Παραλείφθηκαν %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Επεισόδια που έχετε δει και θα σημειωθούν όταν ανοίξετε τη σειρά τους: %1$d</string>
+    <string name="trakt_sync_not_sent">Προβλήθηκαν εδώ αλλά δεν βρέθηκαν στο Trakt: %1$d</string>
     <string name="trakt_sync_failed">Ο συγχρονισμός δεν μπόρεσε να ολοκληρωθεί. Το ιστορικό Trakt ελέγχεται πριν από άλλη μεταφόρτωση.</string>
     <string name="trakt_sync_limit">Το ιστορικό σας υπερβαίνει το όριο αυτού του συγχρονισμού. Δεν έγινε εισαγωγή στοιχείων.</string>
     <string name="trakt_sync_incognito">Απενεργοποιήστε την κατάσταση ανώνυμης περιήγησης για συγχρονισμό του ιστορικού παρακολούθησης.</string>
     <string name="trakt_sync_more_uploads">Μπορεί να υπάρχει περισσότερο τοπικό ιστορικό για μεταφόρτωση. Επιλέξτε Συγχρονισμός τώρα ξανά για να συνεχίσετε.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Συνδέστε τον λογαριασμό σας Trakt και συγχρονίστε το ιστορικό παρακολούθησης.</string>
-    <string name="trakt_connect">Σύνδεση Trakt</string>
     <string name="trakt_disconnect">Αποσύνδεση</string>
     <string name="trakt_connected">Συνδεδεμένος</string>
     <string name="trakt_disconnected">Αποσυνδέθηκε</string>
@@ -57,17 +58,21 @@
     <string name="trakt_custom_lists_private_note">Οι νέες λίστες είναι ιδιωτικές στο Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Κάντε ανανέωση για να φορτώσετε τις λίστες σας.</string>
     <string name="trakt_custom_lists_no_items">Αυτή η λίστα δεν έχει υποστηριζόμενα στοιχεία ταινίας, εκπομπής, σεζόν ή επεισοδίου.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d αντικείμενα · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d αντικείμενο · %3$s</item>
+        <item quantity="other">%1$s · %2$d αντικείμενα · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Φόρτωση πληροφοριών λίστας…</string>
     <string name="trakt_custom_lists_empty">Δεν έχετε ακόμα προσαρμοσμένες λίστες. Δημιουργήστε ένα παραπάνω.</string>
     <string name="trakt_custom_lists_connect_first">Συνδέστε το Trakt στις Ρυθμίσεις για να χρησιμοποιήσετε τις λίστες σας.</string>
     <string name="trakt_custom_lists_failed">Δεν ήταν δυνατή η φόρτωση ή η ενημέρωση αυτής της λίστας Trakt. Προσπαθήστε ξανά.</string>
+    <string name="trakt_limit_reached">Ο λογαριασμός σας στο Trakt έφτασε το όριό του. Αφαιρέστε κάτι στο Trakt ή αναβαθμίστε τον λογαριασμό.</string>
     <string name="trakt_custom_lists_incognito">Οι λίστες Trakt δεν είναι διαθέσιμες όταν είναι ενεργοποιημένη η κατάσταση ανώνυμης περιήγησης.</string>
     <string name="trakt_custom_lists_too_large">Αυτή η λίστα είναι πολύ μεγάλη για να φορτωθεί πλήρως στο StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Αφαίρεση</string>
     <string name="trakt_custom_lists_delete">Διαγραφή</string>
     <string name="trakt_custom_lists_delete_title">Διαγραφή αυτής της λίστας Trakt;</string>
-    <string name="trakt_custom_lists_delete_message">Το "%1$s" και όλα τα στοιχεία του θα διαγραφούν από τον λογαριασμό σας Trakt.</string>
+    <string name="trakt_custom_lists_delete_message">Το \"%1$s\" και όλα τα στοιχεία του θα διαγραφούν από τον λογαριασμό σας Trakt.</string>
     <string name="trakt_custom_lists_move_up">Μετακίνηση προς τα πάνω</string>
     <string name="trakt_custom_lists_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="trakt_custom_list_items_truncated">Εμφάνιση των πρώτων 200 στοιχείων.</string>

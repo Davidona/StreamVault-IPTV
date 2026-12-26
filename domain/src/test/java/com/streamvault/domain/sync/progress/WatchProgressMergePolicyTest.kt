@@ -28,6 +28,32 @@ class WatchProgressMergePolicyTest {
         assertThat(WatchProgressMergePolicy.correctedRemoteTime(12_000, fileWrittenAtMs = 11_000, uploadedAtMs = 1_000)).isEqualTo(1_000)
     }
 
+    private val hours3 = 3L * 60 * 60 * 1000
+
+    @Test
+    fun `a device three hours behind keeps its own newer progress`() {
+        val trueNow = 100_000_000L
+        val localNow = trueNow - hours3
+        val offset = WatchProgressMergePolicy.clockOffsetMs(trueNow, localNow, previousMs = 0)
+        // Watched here ten minutes ago; the phone's older viewing was an hour ago.
+        val local = history(lastWatchedAt = localNow - 600_000, resumePositionMs = 30_000)
+        val remote = history(
+            lastWatchedAt = WatchProgressMergePolicy.toLocalTime(trueNow - 3_600_000, offset),
+            resumePositionMs = 10_000,
+        )
+
+        assertThat(WatchProgressMergePolicy.merge(local, remote, localNow)).isNull()
+        assertThat(WatchProgressMergePolicy.toSharedTime(local.lastWatchedAt, offset, localNow)).isEqualTo(trueNow - 600_000)
+    }
+
+    @Test
+    fun `a small clock difference is ignored and a time from the future is not moved forward`() {
+        assertThat(WatchProgressMergePolicy.clockOffsetMs(1_000_000, 970_000, previousMs = 0)).isEqualTo(0)
+        assertThat(WatchProgressMergePolicy.clockOffsetMs(hours3 + 30_000, 0, previousMs = hours3)).isEqualTo(hours3)
+        assertThat(WatchProgressMergePolicy.clockOffsetMs(0, hours3, previousMs = 0)).isEqualTo(-hours3)
+        assertThat(WatchProgressMergePolicy.toSharedTime(2_000, offsetMs = hours3, localNowMs = 1_000)).isEqualTo(2_000)
+    }
+
     private val now = 10_000_000L
 
     private fun history(

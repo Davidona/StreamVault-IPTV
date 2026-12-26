@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">플러그인</string>
   <string name="extensions_tab_stremio_addons">Stremio 애드온</string>
   <string name="stremio_add">Stremio 애드온 추가</string>
-  <string name="stremio_installed_count">Stremio 애드온 · %1$d개 설치됨</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremio 애드온 · %1$d개 설치됨</item>
+  </plurals>
     <string name="stremio_item_find_streams">재생 소스 찾기</string>
     <string name="pin_dialog_title">PIN 입력</string>
     <string name="pin_dialog_cancel">취소</string>
@@ -25,6 +27,7 @@
     <string name="stremio_item_download">다운로드</string>
     <string name="stremio_item_download_unavailable">다운로드할 수 없음</string>
     <string name="stremio_download_queued">다운로드에 추가했습니다.</string>
+    <string name="stremio_download_already_listed">이미 다운로드 목록에 있습니다.</string>
     <string name="stremio_download_failed">이 다운로드를 추가하지 못했습니다.</string>
     <string name="stremio_title">Stremio 애드온</string>
     <string name="stremio_install_title">Stremio 애드온 추가</string>
@@ -78,9 +81,12 @@
     <string name="stremio_item_no_episode_ids">메타데이터가 정확한 비디오 ID를 제공할 때까지 에피소드 스트림을 사용할 수 없습니다.</string>
     <string name="stremio_item_streams_for">%1$s의 스트림</string>
     <string name="stremio_item_season_number">시즌 %1$d</string>
+    <string name="stremio_item_season_other">기타</string>
     <string name="stremio_item_change_episode">에피소드 변경</string>
     <string name="stremio_item_sources_loading">소스 확인 중…</string>
-    <string name="stremio_item_sources_remaining">소스 확인 중 · %1$d개 제공자 남음</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">소스 확인 중 · %1$d개 제공자 남음</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">이 항목 ID의 스트림을 지원하는 활성화된 애드온이 없습니다.</string>
     <string name="stremio_item_no_streams">스트림을 찾을 수 없습니다.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +97,6 @@
     <string name="stremio_stream_kind_external">외부 링크</string>
     <string name="stremio_stream_kind_unknown">알 수 없음</string>
     <string name="stremio_item_episode_id_fallback">에피소드 %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">지원되지 않는 “%1$s” 필터가 필요합니다.</string>
     <string name="stremio_catalog_type_unsupported">%1$s 카탈로그는 아직 지원되지 않습니다.</string>
     <string name="stremio_catalog_repeated_page">애드온이 페이지를 반복해서 불러오기를 중지했습니다.</string>
     <string name="stremio_catalog_page_limit">카탈로그 페이지 한도에 도달했습니다.</string>
@@ -162,4 +167,5 @@
     <string name="stremio_parental_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="stremio_more_actions">더보기</string>
     <string name="stremio_open_link">브라우저에서 열기</string>
+    <string name="stremio_sync_addons_failed">동기화했지만 계정의 다음 애드온을 추가하지 못했습니다: %1$s</string>
 </resources>

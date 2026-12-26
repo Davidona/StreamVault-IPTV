@@ -4,7 +4,9 @@
             <item quantity="other">%1$d 分钟</item>
         </plurals>
     <string name="channel_number_name_format">%1$d。 %2$s</string>
-    <string name="epg_catchup_available">可回看（%1$d 天）</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">可回看（%1$d 天）</item>
+    </plurals>
     <string name="epg_no_info">无 EPG 信息</string>
     <string name="epg_now_playing">正在播放</string>
     <string name="epg_title">电视节目指南</string>
@@ -17,19 +19,8 @@
     <string name="nav_live_tv">直播电视</string>
     <string name="notification_permission_recording_alert_required">为 StreamVault 启用通知以接收录制失败提醒。</string>
     <string name="notification_permission_reminder_required">为 StreamVault 启用通知以接收节目提醒。</string>
-    <string name="player_action_cast">投屏</string>
-    <string name="player_action_diagnostics">诊断</string>
-    <string name="player_action_format">格式</string>
-    <string name="player_action_group">集团</string>
     <string name="player_action_guide">节目指南</string>
     <string name="player_action_add_to_playlist">添加到播放列表</string>
-    <string name="player_action_mute">静音</string>
-    <string name="player_action_pip">画中画</string>
-    <string name="player_action_playback">播放</string>
-    <string name="player_action_quality">画质</string>
-    <string name="player_action_split">分屏</string>
-    <string name="player_action_variants">变体</string>
-    <string name="player_action_view">查看</string>
     <string name="player_archive">存档</string>
     <string name="player_aspect_ratio_label">比例 %1$s</string>
     <string name="player_audio">音频</string>
@@ -55,7 +46,6 @@
     <string name="player_cast">投屏</string>
     <string name="player_catchup_badge">回看</string>
     <string name="player_catchup_options">追播</string>
-    <string name="player_channel_list_hint">选择频道即可立即播放。按返回键关闭列表。</string>
     <string name="player_channel_list_title">频道 (%1$d)</string>
     <string name="player_channel_not_found">未找到频道</string>
     <string name="player_channel_selected">当前</string>
@@ -98,7 +88,6 @@
     <string name="player_diagnostics_video_codec">视频编解码器</string>
     <string name="player_diagnostics_video_stalls">视频卡顿</string>
     <string name="player_epg_overlay_hint">在此浏览节目详情。选择回看按钮打开归档历史。</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">剧集</string>
     <string name="player_previous_episode">上一集</string>
     <string name="player_next_episode">下一集</string>
@@ -118,21 +107,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一个频道</string>
     <string name="player_no_last_channel">还没有上一个频道</string>
-    <string name="player_last_group_hint">返回你上次浏览的直播分组。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">缓冲 %1$s</string>
-    <string name="player_live_buffer_end">直播末端</string>
-    <string name="player_live_buffer_start">缓冲起点</string>
-    <string name="player_live_channel">频道 %1$d</string>
     <string name="player_live_dvr_controls">播放器</string>
-    <string name="player_live_now">正在播放</string>
     <string name="player_live_offset">落后直播 %1$s</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">直播回退时间轴。使用左右键进行定位。</string>
     <string name="player_live_timeshift_buffering">本地直播回退仍在缓冲中。</string>
     <string name="player_minutes_remaining">剩余 %1$d 分钟</string>
-    <string name="player_more_controls">更多控制</string>
     <string name="player_multiview_short">多视图</string>
     <string name="player_mute">静音</string>
     <string name="player_more">更多</string>
@@ -145,7 +127,6 @@
     <string name="player_picture_in_picture">画中画</string>
     <string name="player_pip_short">画中画</string>
     <string name="player_play">播放</string>
-    <string name="player_playback_label">播放</string>
     <string name="player_playback_speed_title">播放速度</string>
     <string name="player_playback_speed_value">速度 %1$s</string>
     <string name="player_quality_short">画质</string>
@@ -183,17 +164,16 @@
     <string name="player_timer_warning_idle">%1$s 后允许待机</string>
     <string name="player_timer_warning_stop">播放将在 %1$s 后停止</string>
     <string name="player_track_audio">选择音轨</string>
+    <string name="player_sound_fallback_try">没有声音？换一种方式试试（%1$s）</string>
+    <string name="player_sound_fallback_undo">恢复正常声音（%1$s）</string>
     <string name="player_track_off">关闭</string>
     <string name="player_track_subs">选择字幕</string>
     <string name="player_try_alternate_stream">尝试其他路径</string>
     <string name="player_type_channel_number">输入频道号</string>
-    <string name="player_type_movie">电影</string>
-    <string name="player_type_series">剧集</string>
     <string name="player_unmute">取消静音</string>
     <string name="player_up_next">即将播放</string>
     <string name="player_variants_short">变体</string>
     <string name="player_video_quality">视频画质</string>
-    <string name="series_seasons">季</string>
     <string name="settings_recording_status_recording">录制中</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">在线搜索字幕</string>
@@ -206,7 +186,7 @@
     <string name="player_subtitle_delay_later">字幕延后 %1$d ms 显示</string>
     <string name="player_subtitle_delay_reset">重置延迟</string>
     <string name="player_subtitle_loaded">已加载 %1$s。播放器正在加载字幕。</string>
-    <string name="player_subtitle_invalid_file">请选择有效的 .srt 字幕文件。</string>
+    <string name="player_subtitle_unsupported_format">请选择字幕文件：.srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large">字幕文件必须为 20 MB 或更小。</string>
     <string name="player_subtitle_load_failed">无法加载此字幕文件。</string>
     <string name="player_subtitle_search_title">查找字幕</string>
@@ -223,29 +203,22 @@
     <string name="player_subtitle_search_loading_languages">正在加载语言…</string>
     <string name="player_subtitle_search_back_to_languages">语言：%1$s</string>
     <string name="player_subtitle_search_change_language">更改语言</string>
-    <string name="player_subtitle_search_languages_unavailable">无法加载语言列表。</string>
     <string name="player_subtitle_search_download_count">%1$s 次下载</string>
     <string name="player_subtitle_search_release_unknown">通用发布</string>
-    <string name="player_subtitle_search_downloading">正在下载字幕…</string>
     <string name="player_subtitle_search_applied">已添加 %1$s。播放器正在加载字幕。</string>
-    <string name="player_subtitle_search_close">关闭</string>
     <string name="cast_disconnected">Cast 会话已断开。</string>
     <string name="epg_catchup_available_unknown">可回看</string>
     <string name="player_chapters">章节</string>
-    <string name="player_chapter_count">%1$d 个章节</string>
     <string name="player_chapter_label">第 %1$d 章</string>
     <string name="player_chapter_selected">第 %1$d 章，已选中</string>
     <string name="player_chapter_title">第 %1$d 章 · %2$s</string>
-    <string name="player_close_chapters">关闭章节</string>
     <string name="player_previous_chapter">上一章</string>
     <string name="player_next_chapter">下一章</string>
     <string name="player_rewind_10_seconds">快退 10 秒</string>
     <string name="player_forward_10_seconds">快进 10 秒</string>
     <string name="player_vod_timeline">VOD 时间轴</string>
-    <string name="player_close_controls">关闭控制</string>
     <string name="player_back_to_menu">返回菜单</string>
     <string name="player_playback_settings">播放设置</string>
-    <string name="player_close_playback_settings">关闭播放设置</string>
     <string name="player_vod_controls">VOD 播放控制</string>
     <string name="player_aspect_ratio">画面比例</string>
     <string name="player_close_playback_title">关闭播放？</string>
@@ -282,8 +255,8 @@
     <string name="player_diagnostics_quality_height_summary">分辨率：%1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">码率：%1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">录制目标无法跟上直播播放。</string>
+    <string name="player_recording_failure_separate_audio">此频道的声音与画面分开传输，因此无法录制。</string>
 
-<string name="player_trakt_connect_required">在设置中连接 Trakt</string>
 <string name="player_trakt_not_supported">Trakt 仅追踪电影和剧集。</string>
 <string name="player_trakt_no_match">Trakt 中没有与此标题完全匹配的条目。</string>
 <string name="player_trakt_starting">正在启动 Trakt 追踪…</string>
@@ -292,7 +265,7 @@
 <string name="player_trakt_failed">Trakt 追踪失败</string>
 <string name="player_trakt_sent">已发送到 Trakt</string>
     <string name="player_trakt_badge">TRAKT</string>
-    <string name="player_schedule_by_time">æŒ‰æ—¶é—´é¢„çº¦</string>     <string name="player_schedule_by_time_title">é¢„çº¦å½•åˆ¶</string>     <string name="player_schedule_by_time_start">å¼€å§‹</string>     <string name="player_schedule_by_time_duration">æ—¶é•¿</string>     <string name="player_schedule_by_time_repeat">é‡å¤</string>     <string name="player_schedule_by_time_once">ä¸€æ¬¡</string>     <string name="player_schedule_by_time_daily">æ¯å¤©</string>     <string name="player_schedule_by_time_weekly">æ¯å‘¨</string>     <string name="player_schedule_by_time_confirm">é¢„çº¦</string>     <string name="player_schedule_by_time_cancel">å–æ¶ˆ</string>     <string name="player_schedule_by_time_duration_hm">%1$d å°æ—¶ %2$d åˆ†é’Ÿ</string>     <string name="player_schedule_by_time_duration_h">%1$d å°æ—¶</string>     <string name="player_schedule_by_time_duration_m">%1$d åˆ†é’Ÿ</string>     <string name="player_recording_needs_live_channel">å½•åˆ¶éœ€è¦ç›´æ’­é¢‘é“ã€‚</string>     <string name="player_recording_started_notice">å·²å¼€å§‹ä¸º %1$s å½•åˆ¶ã€‚</string>     <string name="player_recording_scheduled_notice">å·²é¢„çº¦ %1$sã€‚</string>     <string name="player_recording_scheduled_daily_notice">å·²æ¯å¤©é¢„çº¦ %1$sã€‚</string>     <string name="player_recording_scheduled_weekly_notice">å·²æ¯å‘¨é¢„çº¦ %1$sã€‚</string>     <string name="player_recording_failed_notice">æ— æ³•é¢„çº¦å½•åˆ¶ã€‚</string>     <string name="player_recording_stopped_notice">å½•åˆ¶å·²åœæ­¢ã€‚</string>
+    <string name="player_schedule_by_time">按时间预约</string>     <string name="player_schedule_by_time_title">预约录制</string>     <string name="player_schedule_by_time_start">开始</string>     <string name="player_schedule_by_time_duration">时长</string>     <string name="player_schedule_by_time_repeat">重复</string>     <string name="player_schedule_by_time_once">一次</string>     <string name="player_schedule_by_time_daily">每天</string>     <string name="player_schedule_by_time_weekly">每周</string>     <string name="player_schedule_by_time_confirm">预约</string>     <string name="player_schedule_by_time_cancel">取消</string>     <string name="player_schedule_by_time_duration_hm">%1$d 小时 %2$d 分钟</string>     <string name="player_schedule_by_time_duration_h">%1$d 小时</string>     <string name="player_schedule_by_time_duration_m">%1$d 分钟</string>     <string name="player_recording_needs_live_channel">录制需要直播频道。</string>     <string name="player_recording_started_notice">已开始为 %1$s 录制。</string>     <string name="player_recording_scheduled_notice">已预约 %1$s。</string>     <string name="player_recording_scheduled_daily_notice">已每天预约 %1$s。</string>     <string name="player_recording_scheduled_weekly_notice">已每周预约 %1$s。</string>     <string name="player_recording_failed_notice">无法预约录制。</string>     <string name="player_recording_stopped_notice">录制已停止。</string>
     <string name="player_track_no_audio_tracks">无音轨</string>
     <string name="player_stremio_subtitles_heading">Stremio 字幕</string>
     <string name="player_stremio_subtitles_loading">正在加载插件字幕…</string>
@@ -366,12 +339,6 @@
     <string name="player_subtitle_source_stream">直播流</string>
     <string name="player_live_translation_unavailable">实时翻译不可用：%1$s</string>
     <string name="player_live_translation_service_error">服务错误</string>
-    <string name="player_seasons_count">季数：%1$d</string>
-    <string name="player_episodes_count">集数：%1$d</string>
-    <string name="player_now_on_episode">当前：%1$s</string>
-    <string name="player_season_picker_hint">先选择季，再向右移动查看剧集。</string>
-    <string name="player_season_episodes_ready">可播放的集数：%1$d</string>
-    <string name="player_episode_number">第 %1$d 集</string>
     <string name="player_diagnostics_ffmpeg_available">可用</string>
     <string name="player_diagnostics_ffmpeg_available_version">可用（%1$s）</string>
     <string name="player_diagnostics_ffmpeg_unavailable">不可用</string>
@@ -382,12 +349,16 @@
     <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支持 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支持门户存档（%1$s）</string>
-    <string name="player_diag_archive_window_days">%1$d 天</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">时间范围未知</string>
     <string name="player_diag_archive_m3u">存在 M3U 回看模板（尽力而为）</string>
     <string name="player_diag_archive_incomplete">提供商声明支持回看，但回放元数据不完整。</string>
     <string name="player_diag_archive_none">未声明支持存档</string>
-    <string name="player_diag_hint_errors">此频道最近失败了 %1$d 次。</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">此频道最近失败了 %1$d 次。</item>
+    </plurals>
     <string name="player_diag_hint_alternates">可用的备用直播流路径：%1$d。</string>
     <string name="player_diag_hint_replay_metadata">回放可能失败，因为此提供商未提供足够的存档元数据。</string>
     <string name="player_diag_hint_window_unknown">回放时间范围深度未知；提供商标记的节目比任意历史记录更可靠。</string>
@@ -397,7 +368,7 @@
     <string name="player_season_label">第 %1$d 季</string>
     <string name="player_episode_label">第 %1$d 集</string>
     <string name="player_vod_ends_at">结束于 %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">已预约 %1$s，但 Android 可能会延迟几分钟启动。请允许闹钟和提醒，以便准时开始。</string>
+    <string name="player_recording_scheduled_inexact_notice">已预约 %1$s，但只有当应用在预定时间处于打开状态时才会开始录制。若要更改，请允许闹钟和提醒。</string>
     <string name="player_allow_exact_alarms_action">允许精确定时</string>
     <string name="player_single_stream_invalid_headers">此流的请求标头无效。</string>
     <string name="player_quality_value_height">%1$d p</string>

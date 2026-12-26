@@ -27,7 +27,7 @@
     <string name="settings_database_health">डेटाबेस स्वास्थ्य</string>
     <string name="settings_database_last_maintenance">अंतिम रखरखाव: %1$s</string>
     <string name="settings_database_maintenance_unknown">उपलब्ध नहीं</string>
-    <string name="settings_database_pruned_summary">हटाए गए %1$d आंतरिक प्रोग्राम, %2$d बाहरी प्रोग्राम, %3$d अनाथ एपिसोड और %4$d पुराने पसंदीदा।</string>
+    <string name="settings_database_pruned_summary">सफ़ाई में हटाए गए — आंतरिक प्रोग्राम: %1$d, बाहरी प्रोग्राम: %2$d, अनाथ एपिसोड: %3$d, पुराने पसंदीदा: %4$d।</string>
     <string name="settings_database_size_summary">मुख्य DB %1$s • WAL %2$s • पुनःप्राप्ति योग्य %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">चलाया गया</string>
     <string name="settings_database_vacuum_skipped">आवश्यक नहीं या छोड़ा गया</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">रीसेट</string>
     <string name="settings_epg_move_up">ऊपर ले जाएँ</string>
     <string name="settings_epg_move_down">नीचे ले जाएँ</string>
-    <string name="settings_epg_timezone_hint">IANA टाइमज़ोन, UTC, या XMLTV ऑफ़सेट उपयोग करने के लिए खाली छोड़ें</string>
     <string name="settings_epg_source_name_hint">स्रोत का नाम</string>
     <string name="settings_epg_source_url_hint">XMLTV URL या स्थानीय फ़ाइल</string>
-    <string name="settings_epg_source_timezone_hint">बिना ऑफ़सेट वाली तिथियों के लिए टाइमज़ोन; खाली छोड़ने पर XMLTV ऑफ़सेट उपयोग होंगे</string>
-    <string name="settings_epg_timezone_xmltv">टाइमज़ोन: XMLTV ऑफ़सेट आवश्यक</string>
     <string name="settings_epg_timezone_value">टाइमज़ोन: %1$s</string>
     <string name="settings_epg_timezone_saving">सहेजा जा रहा है…</string>
     <string name="settings_epg_timezone_save">टाइमज़ोन सहेजें</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">स्रोत जोड़ें</string>
     <string name="settings_epg_local_source">स्थानीय: %1$s</string>
     <string name="settings_epg_local_file">स्थानीय फ़ाइल</string>
-    <string name="settings_epg_matches_summary">%1$d/%2$d चैनल मैच हुए</string>
-    <string name="settings_epg_matches_exact">%1$d सटीक</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d चैनल का मिलान हुआ</item>
+        <item quantity="other">%1$d/%2$d चैनलों का मिलान हुआ</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d सटीक मिलान</item>
+        <item quantity="other">%1$d सटीक मिलान</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d नाम से</string>
     <string name="settings_epg_matches_provider">%1$d प्रोवाइडर से</string>
-    <string name="settings_epg_matches_manual">%1$d मैनुअल</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d मैनुअल मिलान</item>
+        <item quantity="other">%1$d मैनुअल मिलान</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d बिना EPG</string>
-    <string name="settings_epg_matches_weak">%1$d कमज़ोर मैच</string>
-    <string name="settings_epg_matches_review">%1$d समीक्षा आवश्यक</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d कमज़ोर मिलान</item>
+        <item quantity="other">%1$d कमज़ोर मिलान</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d समीक्षा आवश्यक</item>
+        <item quantity="other">%1$d समीक्षा आवश्यक</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">कोई EPG स्रोत असाइन नहीं</string>
     <string name="settings_epg_assignment_priority">%1$s · प्राथमिकता %2$d</string>
     <string name="settings_epg_remove_assignment">हटाएँ</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">जोड़ें</string>
     <string name="settings_combined_section_title">संयुक्त स्रोत</string>
     <string name="settings_combined_section_description">कई प्रोवाइडर को एक स्रोत के रूप में देखें।</string>
-    <string name="settings_combined_none">अभी कोई संयुक्त स्रोत नहीं है।</string>
     <string name="settings_combined_playlist_fallback">प्रोवाइडर %1$d</string>
     <string name="settings_combined_options">विकल्प</string>
     <string name="settings_combined_options_title">%1$s के विकल्प</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">सीरीज़ शामिल करें</string>
     <string name="settings_combined_include_series_on">सीरीज़ अनुभाग इस स्रोत के सभी प्रोवाइडर की सीरीज़ दिखाता है।</string>
     <string name="settings_combined_include_series_off">सीरीज़ अनुभाग केवल पहले प्रोवाइडर की सीरीज़ दिखाता है।</string>
-    <string name="settings_recording_items_count">%2$d में से %1$d रिकॉर्डिंग</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%2$d में से %1$d रिकॉर्डिंग</item>
+        <item quantity="other">%2$d में से %1$d रिकॉर्डिंग</item>
+    </plurals>
     <string name="settings_recording_filter_all">सभी</string>
     <string name="settings_recording_search_hint">रिकॉर्डिंग खोजें</string>
     <string name="settings_recording_play">चलाएँ</string>
     <string name="settings_provider_delete_title">प्रोवाइडर हटाएँ</string>
-    <string name="settings_provider_delete_description">“%1$s” को हटाएँ? इससे इसके चैनल, प्रोग्राम और सिंक डेटा स्थायी रूप से हट जाएँगे।</string>
+    <string name="settings_provider_delete_description">“%1$s” को हटाएँ? इससे इसके चैनल, प्रोग्राम और सिंक डेटा स्थायी रूप से हट जाएँगे। पूरी हो चुकी रिकॉर्डिंग रखी जाती हैं; शेड्यूल की गई रिकॉर्डिंग हटा दी जाती हैं।</string>
     <string name="settings_restore_job_status">रीस्टोर %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d लागू, %3$d प्रतीक्षारत, %4$d विफल</string>
     <string name="settings_restore_retry">फिर से प्रयास करें</string>

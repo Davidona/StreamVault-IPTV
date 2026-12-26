@@ -2,6 +2,7 @@ package com.streamvault.domain.sync.progress
 
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
+import kotlin.math.abs
 
 /**
  * How progress from another device is merged into this device's history. Pure, so every rule is unit-tested.
@@ -71,6 +72,28 @@ object WatchProgressMergePolicy {
         val ahead = (fileWrittenAtMs - uploadedAtMs).coerceAtLeast(0L)
         return (timeMs - ahead).coerceAtMost(uploadedAtMs)
     }
+
+    /** A clock this close to Google's counts as right, so network delay never shifts any time. */
+    const val CLOCK_TOLERANCE_MS: Long = 120_000L
+
+    /**
+     * How far Google's clock is ahead of this device's (negative when this device runs ahead), measured from
+     * the upload time Drive gave a file that was just written. Keeps [previousMs] unless it really changed.
+     */
+    fun clockOffsetMs(uploadedAtMs: Long, localNowMs: Long, previousMs: Long): Long {
+        val measured = (uploadedAtMs - localNowMs).takeIf { abs(it) > CLOCK_TOLERANCE_MS } ?: 0L
+        return if (abs(measured - previousMs) > CLOCK_TOLERANCE_MS) measured else previousMs
+    }
+
+    /**
+     * A time of this device's history as it is written to the shared file. A time still in the future of a
+     * slow clock was not stamped by that clock (it came from another device), so it is not moved.
+     */
+    fun toSharedTime(localMs: Long, offsetMs: Long, localNowMs: Long): Long =
+        if (offsetMs > 0 && localMs > localNowMs) localMs else (localMs + offsetMs).coerceAtLeast(0L)
+
+    /** A time from a shared file as this device's clock would have stamped it. */
+    fun toLocalTime(sharedMs: Long, offsetMs: Long): Long = (sharedMs - offsetMs).coerceAtLeast(0L)
 
     private fun isActiveHere(local: PlaybackHistory, nowMs: Long): Boolean =
         nowMs - local.lastWatchedAt in 0 until ACTIVE_PLAYBACK_WINDOW_MS

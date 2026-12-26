@@ -6,6 +6,34 @@ import org.junit.Test
 class PlayerInputPolicyTest {
 
     @Test
+    fun `a tap opens the live overlay and the next tap closes it`() {
+        assertThat(tap()).isEqualTo(PlayerTapAction.OPEN_CHANNEL_INFO)
+        assertThat(tap(channelInfoOnTop = true, anyOverlayVisible = true))
+            .isEqualTo(PlayerTapAction.CLOSE_CHANNEL_INFO)
+    }
+
+    @Test
+    fun `a tap under another overlay does nothing`() {
+        assertThat(tap(anyOverlayVisible = true)).isEqualTo(PlayerTapAction.NONE)
+        assertThat(tap(isLiveTv = false, anyOverlayVisible = true, showControls = true))
+            .isEqualTo(PlayerTapAction.NONE)
+    }
+
+    @Test
+    fun `a tap toggles the controls of videos and replays`() {
+        assertThat(tap(isLiveTv = false)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+        assertThat(tap(isLiveTv = false, showControls = true)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+        assertThat(tap(showControls = true)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+    }
+
+    private fun tap(
+        isLiveTv: Boolean = true,
+        channelInfoOnTop: Boolean = false,
+        anyOverlayVisible: Boolean = false,
+        showControls: Boolean = false
+    ) = playerTapAction(isLiveTv, channelInfoOnTop, anyOverlayVisible, showControls)
+
+    @Test
     fun `preview zaps live channels and reports channel info interaction`() {
         val decision = playerPreviewInputDecision(
             state = liveState(showChannelInfoOverlay = true),
@@ -103,21 +131,21 @@ class PlayerInputPolicyTest {
     }
 
     @Test
-    fun `audio video offset Back dismisses preview and directional keys pass through`() {
+    fun `audio video offset leaves Back and directional keys alone`() {
         val state = liveState(showAudioVideoOffsetDialog = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DismissAudioVideoOffset)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadRight).action)
             .isEqualTo(PlayerInputAction.Pass)
     }
 
     @Test
-    fun `subtitle offset Back dismisses the dialog and directional keys pass through`() {
+    fun `subtitle offset leaves Back and directional keys alone`() {
         val state = liveState(showSubtitleOffsetDialog = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DismissSubtitleOffset)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadRight).action)
             .isEqualTo(PlayerInputAction.Pass)
     }
@@ -127,7 +155,7 @@ class PlayerInputPolicyTest {
         val state = liveState(showSpeedSelection = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.CloseSpeedSelection)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.Info).action)
             .isEqualTo(PlayerInputAction.Consume)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadCenter).action)
@@ -271,14 +299,36 @@ class PlayerInputPolicyTest {
             .isEqualTo(PlayerInputAction.OpenEpg)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Info).action)
             .isEqualTo(PlayerInputAction.OpenChannelInfo)
-        assertThat(playerInputDecision(liveState(), PlayerInputKey.Menu).action)
-            .isEqualTo(PlayerInputAction.ToggleControls)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaPrevious).action)
             .isEqualTo(PlayerInputAction.ZapToLastChannel)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Mute(isRepeat = false)).action)
             .isEqualTo(PlayerInputAction.ToggleMute)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.Mute(isRepeat = true)).action)
             .isEqualTo(PlayerInputAction.Consume)
+    }
+
+    @Test
+    fun `menu opens and closes the live overlay instead of a second set of controls`() {
+        val open = liveState().copy(showChannelInfoOverlay = true)
+
+        assertThat(playerInputDecision(liveState(), PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.OpenChannelInfo)
+        assertThat(playerInputDecision(open, PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfo)
+        assertThat(playerInputDecision(open.copy(channelInfoSubPanelOpen = true), PlayerInputKey.Menu).action)
+            .isEqualTo(PlayerInputAction.CloseChannelInfoPanel)
+    }
+
+    @Test
+    fun `menu keeps toggling the controls for a replay, a movie and the phone layouts`() {
+        listOf(
+            liveState().copy(isCatchUpPlayback = true),
+            liveState(contentType = "MOVIE"),
+            liveState().copy(phoneControls = true)
+        ).forEach { state ->
+            assertThat(playerInputDecision(state, PlayerInputKey.Menu).action)
+                .isEqualTo(PlayerInputAction.ToggleControls)
+        }
     }
 
     @Test
@@ -292,7 +342,7 @@ class PlayerInputPolicyTest {
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaRewind).action)
             .isEqualTo(PlayerInputAction.SeekBackward)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaStop).action)
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.StopPlayback)
         assertThat(playerInputDecision(liveState(), PlayerInputKey.MediaNext).action)
             .isEqualTo(PlayerInputAction.PlayNext)
         assertThat(playerInputDecision(liveState(contentType = "SERIES_EPISODE"), PlayerInputKey.MediaNext).action)
@@ -300,11 +350,31 @@ class PlayerInputPolicyTest {
     }
 
     @Test
-    fun `close playback confirmation cancels on back and consumes other keys`() {
+    fun `media stop ends playback whatever is open`() {
+        val open = listOf(
+            liveState(showControls = true),
+            liveState(showClosePlaybackConfirmation = true),
+            liveState().copy(showChannelListOverlay = true),
+            liveState().copy(showEpgOverlay = true),
+            liveState().copy(showTrackSelection = true),
+            liveState().copy(showConnectionPrompt = true),
+            liveState(contentType = "SERIES_EPISODE").copy(nextEpisodeCountdownVisible = true),
+        )
+
+        open.forEach { state ->
+            assertThat(playerPreviewInputDecision(state, PlayerInputKey.MediaStop).action)
+                .isEqualTo(PlayerInputAction.Pass)
+            assertThat(playerInputDecision(state, PlayerInputKey.MediaStop).action)
+                .isEqualTo(PlayerInputAction.StopPlayback)
+        }
+    }
+
+    @Test
+    fun `close playback confirmation leaves back alone and consumes other keys`() {
         val state = liveState(showClosePlaybackConfirmation = true)
 
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.CancelClosePlayback)
+            .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.DpadCenter).action)
             .isEqualTo(PlayerInputAction.Pass)
         assertThat(playerInputDecision(state, PlayerInputKey.Info).action)
@@ -343,7 +413,7 @@ class PlayerInputPolicyTest {
             assertThat(playerInputDecision(state, key).action).isEqualTo(PlayerInputAction.Pass)
         }
         assertThat(playerInputDecision(state, PlayerInputKey.Back).action)
-            .isEqualTo(PlayerInputAction.DelegateBack)
+            .isEqualTo(PlayerInputAction.Pass)
     }
 
     @Test

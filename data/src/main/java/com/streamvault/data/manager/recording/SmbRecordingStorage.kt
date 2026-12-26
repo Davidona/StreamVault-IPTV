@@ -17,6 +17,7 @@ import jcifs.config.PropertyConfiguration
 import jcifs.smb.NtlmPasswordAuthenticator
 import jcifs.smb.SmbFile
 import jcifs.smb.SmbFileOutputStream
+import jcifs.smb.SmbRandomAccessFile
 import org.json.JSONObject
 
 class SmbRecordingCredentials internal constructor(
@@ -129,6 +130,32 @@ internal object SmbRecordingStorage {
                 override fun close() {
                     try {
                         super.close()
+                    } finally {
+                        runCatching { context.close() }
+                    }
+                }
+            }
+        } catch (error: Throwable) {
+            runCatching { context.close() }
+            throw error
+        }
+    }
+
+    fun openRandomAccess(url: String, credentials: SmbRecordingCredentials): RecordingRandomAccess {
+        val context = newContext(credentials)
+        try {
+            val file = SmbRandomAccessFile(SmbFile(url, context), "r")
+            return object : RecordingRandomAccess {
+                override fun length(): Long = file.length()
+
+                override fun seek(position: Long) = file.seek(position)
+
+                override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+                    file.read(buffer, offset, length)
+
+                override fun close() {
+                    try {
+                        file.close()
                     } finally {
                         runCatching { context.close() }
                     }

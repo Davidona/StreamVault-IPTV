@@ -28,20 +28,15 @@
     <string name="multiview_replace_title">Thay thế ô đang được chọn</string>
     <string name="multiview_replace_empty">Hãy dùng mục yêu thích Live TV hoặc các kênh gần đây trước để các lựa chọn thay thế xuất hiện ở đây.</string>
     <string name="multiview_slot_label">Khe %1$d</string>
-    <string name="multiview_policy_summary">Gói %1$s • %2$d ô đang hoạt động</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">Gói %1$s • %2$d ô đang hoạt động</item>
+    </plurals>
     <string name="multiview_policy_auto">Tự động</string>
     <string name="multiview_policy_conservative">Tiết kiệm</string>
     <string name="multiview_policy_balanced">Cân bằng</string>
     <string name="multiview_policy_maximum">Tối đa</string>
     <string name="multiview_policy_blocked">Ô chờ</string>
     <string name="multiview_telemetry_snapshot">%1$d đang hoạt động • %2$d chờ • %3$d đang đệm • %4$d lỗi</string>
-    <string name="multiview_telemetry_detail">%1$d tổng số bị rớt • +%2$d gần đây • tải %3$d • nhiệt %4$s</string>
-    <string name="multiview_thermal_unknown">Không rõ</string>
-    <string name="multiview_thermal_normal">Bình thường</string>
-    <string name="multiview_thermal_light">Nhẹ</string>
-    <string name="multiview_thermal_moderate">Trung bình</string>
-    <string name="multiview_thermal_severe">Nặng</string>
-    <string name="multiview_thermal_critical">Nguy cấp</string>
     <string name="multiview_low_memory_warning">Áp lực bộ nhớ đang cao. Các ô bổ sung sẽ ở trạng thái chờ cho đến khi phát lại ổn định.</string>
     <string name="multiview_controls_title">Điều khiển chia đôi màn hình</string>
     <string name="multiview_standby_active">Đang ở chế độ chờ</string>
@@ -54,10 +49,13 @@
     <string name="multiview_no_channels">Không tìm thấy kênh</string>
     <string name="multiview_replace_back">Quay lại</string>
     <string name="multiview_held_provider_limit">Bị giữ lại do giới hạn kết nối của nhà cung cấp (số luồng tối đa: %1$d).</string>
+    <string name="multiview_held_recording">Bị giữ lại: một bản ghi đang dùng một kết nối của nhà cung cấp (số luồng tối đa: %1$d).</string>
     <string name="multiview_held_device_policy">Bị giữ lại do chính sách “%1$s” cho hạng thiết bị này.</string>
     <string name="multiview_throttled_thermal">Áp lực nhiệt buộc chế độ chia đôi màn hình giữ các ô bổ sung ở chế độ chờ.</string>
     <string name="multiview_throttled_load">Tải kéo dài buộc chế độ chia đôi màn hình giảm số bộ giải mã đang hoạt động trên thiết bị này.</string>
-    <string name="multiview_reco_thermal">Thiết bị đang chịu áp lực nhiệt. Hãy giữ chế độ chia đôi màn hình ở chế độ “%1$s” và giới hạn phát đang hoạt động ở %2$d ô.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">Thiết bị đang chịu áp lực nhiệt. Hãy giữ chế độ chia đôi màn hình ở chế độ “%1$s” và giới hạn phát đang hoạt động ở %2$d ô.</item>
+    </plurals>
     <string name="multiview_reco_load">Tải giải mã kéo dài ở mức cao. Các ô ở chế độ chờ sẽ bảo vệ thiết bị Android TV cấu hình thấp khỏi giật lag.</string>
     <string name="multiview_reco_stabilizing">Quá trình phát đang ổn định. Chế độ chia đôi màn hình sẽ khôi phục thêm các ô đang hoạt động khi tình trạng rớt khung hình và đệm giảm bớt.</string>
     <string name="multiview_reco_healthy">Số liệu vận hành ổn định. Thiết bị này đáp ứng được tải hiện tại của chế độ chia đôi màn hình.</string>

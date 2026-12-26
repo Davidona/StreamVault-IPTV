@@ -150,6 +150,15 @@ class ProviderWorkflowIntegrationTest {
             priority = 100,
             force = true
         )
+        checkNotNull(
+            db.providerWorkflowDao().claim(
+                config,
+                token = "config",
+                now = 100L,
+                leaseDurationMs = 10_000L,
+                staleHeartbeatBefore = 0L
+            )
+        )
 
         val manual = db.providerWorkflowDao().request(
             providerId = PROVIDER_ID,

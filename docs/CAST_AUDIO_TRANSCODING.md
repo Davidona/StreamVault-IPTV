@@ -48,7 +48,8 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
    `MediaCodecAudioRenderer`) with a custom **`AacEncodingAudioSink`** instead of the
    `AudioTrack` sink. It is modelled on the existing `LiveAudioTapAudioSink`. It takes 16-bit PCM,
    downmixes to stereo with Media3's `ChannelMixingAudioProcessor`, and encodes AAC-LC
-   48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). The sink
+   48 kHz / 192 kb/s with `MediaCodec` (`c2.android.aac.encoder` exists on every device). Input at
+   88.2 to 192 kHz is first brought down to 44.1 or 48 kHz by a whole factor. The sink
    reports its position from the PCM it consumed, so it acts as the player clock.
 4. **Muxer.** *As built:* Media3 `FragmentedMp4Muxer` (new dependency
    `androidx.media3:media3-muxer:1.11.0`, same version as the rest of Media3) writes only the init
@@ -58,7 +59,7 @@ provider ──HTTP──▶ phone: headless ExoPlayer (app's data-source stack)
    segmenter cut, which VOD needs for its fixed grid. Media3 gives only presentation times, so
    `VideoDtsAssigner` derives decode times from a reorder buffer of 8 samples.
 5. **Segment store and playlist.** Segments live in RAM.
-   - Live: a sliding window of 8 segments, capped at 48 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
+   - Live: a sliding window of up to 90 segments (about 3 minutes), capped at 96 MB, with `#EXT-X-MEDIA-SEQUENCE`. A source
      restart (retry, provider reconnect) adds `#EXT-X-DISCONTINUITY` and a new init segment.
    - VOD: see [VOD](#vod).
 
@@ -94,13 +95,33 @@ Gradle boundary that bans `androidx.media3` in `:feature:playback` holds.
    `http://<lan-ip>:<port>/<token>/live.m3u8` with `application/x-mpegURL`, `HlsSegmentFormat.FMP4`
    and `HlsVideoSegmentFormat.FMP4`.
 4. The output has a single audio track (the converted one), so the receiver-side audio language
-   switch does nothing. Changing the audio track on the phone while casting restarts the bridge.
+   switch does nothing. The track is chosen on the phone, in the player's audio menu, see
+   [Changing the audio track](#changing-the-audio-track).
 5. When the Cast session ends, the bridge, server and service stop, and the phone resumes local
    playback as it does today.
 
 The "Casting" notice becomes "Casting with converted audio". If the bridge fails (no LAN address,
 encoder error, source not reachable), the app falls back to today's direct cast plus the
 existing warning.
+
+### Changing the audio track
+
+- The bridge lists the audio tracks it can decode once it has opened the stream
+  (`CastBridgeSession.audioTracks`), with the converted one marked. Until then the list the phone's
+  player had before it was stopped stands in. `CastManager.audioTracks` publishes it, and the player
+  of the cast shows it in its usual audio menu. Tracks of one language are told apart by codec and
+  channels, or a number.
+- A choice names the track (container id, language, label, codec, channels), not only its language.
+  `CastBridgeTrackSelector` selects it before any audio is converted; if the reopened stream has no
+  such track, the language decides.
+- Choosing restarts the bridge as a new load: a VOD from the receiver's position, live from the
+  live edge. The old conversion ends before the new one opens the provider. A later choice replaces
+  a restart that is still running and keeps its start position.
+- A restart that fails is handled like a failed first conversion: direct cast with the notice, or
+  "load failed" and playback on the phone when the receiver cannot fetch the stream.
+- For movies and episodes the choice is saved like a track choice on the phone. For live it lasts
+  for the cast session.
+- A direct (not converted) cast has no such list, and its audio menu is unchanged.
 
 ## Scope
 
@@ -184,7 +205,7 @@ late, so the bridge's first connect uses the existing live retry policy (backoff
 failing at once. Provider credentials in the URL also no longer leave the phone.
 
 **Latency and memory.** Live delay grows by about 3 segments (6–10 s), plus about 5 s at startup.
-RAM is capped at 48 MB of segments.
+RAM is capped at 96 MB of segments.
 
 ## Feasibility: Media3 Transformer vs a custom pipeline
 

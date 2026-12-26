@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Přidejte poskytovatele</string>
     <string name="setup_edit_provider">Upravit poskytovatele</string>
-    <string name="setup_update_desc">Aktualizujte podrobnosti svého poskytovatele IPTV</string>
-    <string name="setup_add_desc">Přidejte svého poskytovatele IPTV</string>
-    <string name="setup_shell_eyebrow">Registrace poskytovatele</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U nebo Jellyfin. Upravte později v Nastavení.</string>
     <string name="setup_form_subtitle">Vyberte zdroj, zadejte údaje a pokračujte. Později to můžete spravovat v Nastavení.</string>
     <string name="setup_source_type_label">Typ zdroje</string>
-    <string name="setup_info_xtream_title">Použijte Xtream, když máte přihlašovací údaje</string>
     <string name="setup_info_xtream_body">Nejlepší pro server, uživatele a heslo.</string>
-    <string name="setup_info_m3u_title">Použijte M3U pro playlisty z URL nebo souboru</string>
     <string name="setup_info_m3u_body">Použijte odkaz na playlist nebo importujte místní soubor.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Seznam skladeb M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Soubor</string>
-    <string name="setup_choose_file">Vyberte Soubor M3U</string>
     <string name="setup_file_replace_hint">Stisknutím nahradíte soubor</string>
     <string name="setup_file_select_title">Vyberte Soubor M3U</string>
     <string name="setup_file_browse_hint">Procházet místní úložiště nebo USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Úložiště je plné. Uvolněte místo a zkuste import znovu.</string>
     <string name="setup_validating">Ověřování...</string>
     <string name="setup_add">Přidat seznam skladeb</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Vyberte záložní soubor nebo otevřete zálohu pomocí StreamVault ze správce souborů.</string>
     <string name="setup_discard_draft_body">Nastavení tohoto poskytovatele není dokončeno. Vrátit se zpět a ztratit aktuální koncept?</string>
     <string name="setup_discard_draft_cancel">Pokračovat v úpravách</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Importovat zálohu</string>
     <string name="setup_info_stalker_body">URL portálu a adresa MAC schválená poskytovatelem.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Importovat z Disku</string>
+    <string name="settings_drive_signin">Přihlásit se k Disku Google</string>
+    <string name="settings_drive_pull">Obnovit z Disku</string>
+    <string name="setup_backup_none_found">Nebyly nalezeny žádné zálohy. Zálohy uložené před přeinstalací se nemusí zobrazit. Vyhledejte soubor, obnovte z Disku Google nebo otevřete soubor zálohy ve StreamVault ze správce souborů.</string>
+    <string name="setup_backup_browse">Procházet soubory</string>
     <string name="setup_phone_pairing_title">Přidat z telefonu</string>
     <string name="setup_phone_pairing_body">Naskenujte QR kód a zadejte přihlašovací údaje poskytovatele z telefonu ve stejné síti Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Zobrazit QR kód</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Název</string>
     <string name="setup_phone_pairing_security_warning">Zabezpečení: Při párování se přihlašovací údaje odesílají přes místní síť bez šifrování. Používejte pouze důvěryhodnou soukromou Wi-Fi síť.</string>
     <string name="setup_phone_pairing_error_help">Párování se nepodařilo dokončit. Zkontrolujte údaje poskytovatele a zkuste to znovu. Pokud platnost QR relace vypršela, spusťte na televizoru novou.</string>
+    <string name="setup_phone_pairing_no_network">Není k dispozici připojení k místní síti. Připojte se přes Wi-Fi nebo Ethernet a zkuste to znovu.</string>
+    <string name="setup_phone_pairing_expired">Platnost QR kódu vypršela. Zobrazte na televizoru nový.</string>
+    <string name="setup_phone_pairing_time_left">Zbývající čas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
     <string name="setup_phone_pairing_continue_on_tv">Pokračujte na televizoru a zkontrolujte a dokončete tento krok.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikát nebylo možné bezpečně zkontrolovat. Toto připojení zkontrolujte na televizoru.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Živé vysílání se nepodařilo ověřit</string>
     <string name="stalker_verification_inconclusive_body">Poskytovatel přijal vaše přihlášení, ale kontrola živého vysílání nebyla dokončena. Můžete zdroj uložit s čekajícím ověřením; zůstane neaktivní, dokud synchronizace nepotvrdí, že lze živé vysílání přehrát.</string>
     <string name="stalker_transport_go_back">Zpět</string>
-    <string name="stalker_transport_connect_anyway">Přesto se připojit</string>
     <string name="stalker_save_without_verification">Uložit bez ověření</string>
 
     <string name="setup_stalker_catalog_title">Katalog filmů a seriálů</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Přihlášení proběhlo, ale úvodní synchronizace selhala při načítání seznamu kanálů</string>
     <string name="setup_error_login_sync_jellyfin">Přihlášení proběhlo, ale úvodní synchronizace selhala při načítání knihovny Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Playlist byl uložen, ale úvodní synchronizace selhala při načítání obsahu</string>
+    <string name="setup_error_m3u_link_is_stream">Tento odkaz je jeden videostream, ne playlist. Přidejte ho přes „Jednotlivý stream“.</string>
     <string name="setup_error_tls_untrusted">Zabezpečené připojení selhalo - certifikát TLS serveru není na tomto zařízení důvěryhodný</string>
     <string name="setup_error_login_failed">Přihlášení selhalo - zkontrolujte své přihlašovací údaje a adresu URL serveru</string>
     <string name="setup_error_server_busy">Server je dočasně vytížený - zkuste synchronizaci za chvíli zopakovat</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Nesprávný PIN</string>
     <string name="setup_import_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
     <string name="setup_input_server_url_required">Zadejte adresu URL serveru</string>
+    <string name="setup_input_account_expired">Platnost tohoto účtu vypršela. Obnovte jej u poskytovatele a zkuste to znovu.</string>
+    <string name="setup_input_account_disabled">Váš poskytovatel tento účet deaktivoval nebo zablokoval. Obraťte se na něj.</string>
     <string name="setup_input_portal_url_required">Zadejte adresu URL portálu</string>
     <string name="setup_input_url_whitespace">Adresy URL nesmí obsahovat mezery ani zalomení řádků.</string>
     <string name="setup_input_url_scheme_http">Adresa URL musí používat HTTP nebo HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Adresa URL Stalker musí obsahovat platnou adresu MAC.</string>
     <string name="setup_input_username_required">Zadejte uživatelské jméno</string>
     <string name="setup_input_password_required">Zadejte heslo</string>
+    <string name="setup_input_jellyfin_password_again">Server nebo uživatelské jméno se změnily. Zadejte heslo znovu.</string>
     <string name="setup_input_password_too_long">Heslo je příliš dlouhé</string>
     <string name="setup_input_password_control">Heslo nesmí obsahovat řídicí znaky.</string>
     <string name="setup_input_mac_required">Zadejte adresu MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Tento portál vyžaduje licencovaný postup Ministra API-v3. Aktivace API-v3 je oddělená od klasického MAG a vyžaduje konfiguraci OAuth nebo licence vydanou poskytovatelem.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s je experimentální a nemá ověřený algoritmus ID hardwaru. Zadejte zachycené pole sériového čísla a identity zařízení, nebo použijte Automaticky.</string>
     <string name="setup_error_generic">Při přidávání tohoto poskytovatele se něco pokazilo. Zkontrolujte údaje a zkuste to znovu.</string>
+    <string name="setup_error_server_refused">Server požadavek odmítl (HTTP %1$d). Zkontrolujte adresu a svůj účet.</string>
+    <string name="setup_error_edit_refresh_failed">Změny byly uloženy, ale aktualizace selhala, takže se zatím nemusí používat: %1$s</string>
     <string name="setup_progress_authenticating">Ověřování...</string>
     <string name="setup_progress_profile_accepted">Profil přijat</string>
     <string name="setup_progress_profile_accepted_checking">Profil přijat; kontroluje se katalog</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Příprava: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Načítání živých kanálů...</string>
     <string name="setup_sync_loading_live_channels_count">Načítání živých kanálů... importováno: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Načítání kanálů živé TV...</string>
+    <string name="setup_sync_loading_live_tv_count">Načítání kanálů živé TV...\nZpracované kanály: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Ukládání kanálů živé TV...</string>
+    <string name="setup_sync_live_tv_ready">Živá TV je připravena.</string>
     <string name="setup_sync_bulk_live_slow">Hromadný požadavek na živé kanály je pomalý; místo toho se načítají kategorie...</string>
     <string name="setup_sync_restoring_backup">Obnovování voleb ze zálohy...</string>
     <string name="setup_sync_marking_index_stale">Označování stávajících řádků indexu jako zastaralých...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Příprava přebudování indexu...</string>
     <string name="setup_sync_loading_category">Načítání: %1$s...</string>
     <string name="setup_sync_indexing_section">Indexování: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexování: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Poskytovatelé</string>
     <string name="setup_backup_section_combined_m3u">Kombinované zdroje</string>
     <string name="setup_backup_section_epg_sources">Zdroje EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Skrýt pokročilé možnosti</string>
     <string name="single_stream_user_agent_label">User-Agent (volitelné)</string>
     <string name="single_stream_referer_label">Referer (volitelné)</string>
-    <string name="single_stream_header_error">Odstraňte z této hodnoty konce řádků a řídicí znaky.</string>
+    <string name="single_stream_header_error">Odstraňte z této hodnoty konce řádků a řídicí znaky. Může mít nejvýše 8192 znaků.</string>
     <string name="single_stream_cookie_label">Cookie (volitelné)</string>
     <string name="single_stream_origin_label">Origin (volitelné)</string>
     <string name="single_stream_other_headers_label">Další hlavičky (volitelné)</string>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,6 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.sync.*
 import com.streamvault.feature.settings.R
-import java.text.DateFormat
 import java.util.Date
 
 @Composable
@@ -140,10 +140,10 @@ internal fun AutomaticSyncSettingsCard(
                     ),
                 )
 
+                val dateTimeFormat = currentFullDateTimeFormat()
                 val timestamp: (Long?) -> String = { value ->
                     if (value == null || value <= 0L) "" else {
-                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                            .format(Date(value))
+                        dateTimeFormat.format(Date(value))
                     }
                 }
                 ClickableSettingsRow(

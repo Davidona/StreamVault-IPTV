@@ -6,6 +6,16 @@ import org.junit.Test
 class StreamEntryUrlPolicyTest {
 
     @Test
+    fun `playlist manifests are told apart from video files`() {
+        listOf("http://h/movie/1.m3u8", "http://h/a.MPD?token=1.mp4", "http://h/list.m3u|User-Agent=x").forEach {
+            assertThat(StreamEntryUrlPolicy.isPlaylistManifestUrl(it)).isTrue()
+        }
+        listOf("http://h/movie/1.mp4", "http://h/play?file=a.m3u8", "http://h.m3u8/movie", "http://h/movie/1").forEach {
+            assertThat(StreamEntryUrlPolicy.isPlaylistManifestUrl(it)).isFalse()
+        }
+    }
+
+    @Test
     fun `valid urls are returned unchanged`() {
         listOf(
             "https://example.com/live/stream.m3u8?token=a%20b&x=1#frag",

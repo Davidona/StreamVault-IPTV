@@ -353,6 +353,11 @@ internal fun SportsHubPhoneContent(
                 }
             }
         }
+        state.providerIssue?.takeUnless { state.isLoading }?.let { issue ->
+            item(key = "sports-provider-issue") {
+                PhoneStatusText(stringResource(sportsProviderIssueMessage(issue)))
+            }
+        }
         when {
             state.isLoading -> item(key = "sports-loading") { PhoneSportsLoadingState() }
             state.hasError -> item(key = "sports-error") { PhoneSportsErrorState(onRetry) }
@@ -371,7 +376,7 @@ internal fun SportsHubPhoneContent(
                     it.third.none { event -> event.leagueInfo != null || event.league != null }
                 }.thenByDescending { it.third.size })
                 val leadEvents = leagueGroups.first().third
-                val featured = leadEvents.firstOrNull { it.competitors.size == 2 } ?: leadEvents.first()
+                val featured = sportsFeaturedEvent(leadEvents)
                 item(key = "sports-featured") {
                     PhoneFeaturedEvent(
                         event = featured,
@@ -754,13 +759,7 @@ private fun PhoneEventEyebrow(event: SportsEvent, isLive: Boolean) {
     val spacing = LocalAppSpacing.current
     val leagueLabel = event.localizedLeagueName(sportsLeagueLabels())
         ?: event.categoryLabel ?: stringResource(R.string.nav_sports)
-    val liveDetail = event.provenance.status?.value?.let { status ->
-        listOfNotNull(status.period, status.clock, status.detail)
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .distinct()
-            .joinToString(" · ")
-    }.orEmpty()
+    val liveDetail = event.provenance.status?.value?.let { sportsStatusText(it) }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -3,6 +3,7 @@ package com.streamvault.data.sync
 import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.XtreamIndexJobEntity
 import com.streamvault.data.remote.xtream.XtreamProvider
+import com.streamvault.data.remote.xtream.XtreamRetryLaterException
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.Movie
@@ -21,6 +22,9 @@ import com.streamvault.domain.sync.SyncMessageCode
 internal interface XtreamIncrementalIndexOperations {
     suspend fun beginSnapshot(providerId: Long, contentType: ContentType)
     suspend fun finishSnapshot(providerId: Long, contentType: ContentType)
+    suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType)
+    suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int
+    suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType)
 
     fun monotonicTimeMillis(): Long = System.nanoTime() / 1_000_000L
 
@@ -66,6 +70,7 @@ internal interface XtreamIncrementalIndexOperations {
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Movie>) -> Unit
     ): Result<Int>
 
@@ -73,6 +78,7 @@ internal interface XtreamIncrementalIndexOperations {
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Series>) -> Unit
     ): Result<Int>
 
@@ -96,6 +102,9 @@ internal interface XtreamIncrementalIndexOperations {
 
     fun log(message: String)
 }
+
+/** Some categories could not be indexed; the rest of the section was. */
+internal class XtreamIndexPartialException(message: String, cause: Throwable?) : java.io.IOException(message, cause)
 
 internal class XtreamIncrementalIndexExecutor(
     private val operations: XtreamIncrementalIndexOperations
@@ -126,7 +135,16 @@ internal class XtreamIncrementalIndexExecutor(
         val initialJob = operations.getJob(provider.id, contentType)
         val priorityCategoryId = initialJob?.priorityCategoryId
         val indexedCategories = operations.getCategories(provider.id, contentType)
-        val resumeJob = initialJob?.takeIf { it.state in setOf("QUEUED", "RUNNING", "PARTIAL", "FAILED_RETRYABLE") }
+        // Earlier versions left a finished sweep with a few unreadable rows PARTIAL: no category
+        // left to fetch and none failed, so it never ran again. Such a job starts over.
+        val stuckOnSkippedRows = initialJob != null &&
+            initialJob.state == "PARTIAL" &&
+            initialJob.failedCategories == 0 &&
+            initialJob.skippedMalformedRows > 0 &&
+            initialJob.nextCategoryIndex >= initialJob.totalCategories
+        val resumeJob = initialJob?.takeIf {
+            !stuckOnSkippedRows && it.state in setOf("QUEUED", "RUNNING", "PARTIAL", "FAILED_RETRYABLE")
+        }
         val categoryLimit = maxCategories?.coerceAtLeast(1) ?: Int.MAX_VALUE
         val restartIncompleteFailedSweep = resumeJob?.let { job ->
             job.state == "PARTIAL" &&
@@ -273,7 +291,11 @@ internal class XtreamIncrementalIndexExecutor(
                 operations.progress(
                     provider.id,
                     onProgress,
-                    "Indexing ${sectionLabel(contentType)}: ${category.name}"
+                    syncMessage(
+                        SyncMessageCode.PROGRESS_INDEXING_CATEGORY,
+                        syncSection(sectionLabel(contentType)),
+                        category.name
+                    )
                 )
                 val outcome = when (contentType) {
                     ContentType.MOVIE -> operations.fetchMovieCategory(provider, api, category)
@@ -336,6 +358,9 @@ internal class XtreamIncrementalIndexExecutor(
                         }
                     }
                     is CategoryFetchOutcome.Failure -> {
+                        // The server asked for a pause: no request was sent, so this says nothing
+                        // about the category. Stop and resume from the same cursor later.
+                        if (categoryOutcome.error is XtreamRetryLaterException) throw categoryOutcome.error
                         if (XtreamIndexRecoveryPolicy.failureState(categoryOutcome.error) == "FAILED_PERMANENT") {
                             throw categoryOutcome.error
                         }
@@ -399,10 +424,25 @@ internal class XtreamIncrementalIndexExecutor(
             val finalState = when {
                 failedCategories > 0 || skippedCategories > 0 -> "PARTIAL"
                 hasMoreCategories -> "QUEUED"
-                skippedMalformedRows > 0 -> "PARTIAL"
                 else -> "SUCCESS"
             }
-            if (finalState == "SUCCESS") operations.finishSnapshot(provider.id, contentType)
+            var publishedRows = indexedRows
+            if (finalState == "SUCCESS") {
+                if (indexedRows == 0 &&
+                    (skippedMalformedRows > 0 || operations.countStoredItems(provider.id, contentType) > 0)
+                ) {
+                    keepStoredCatalog(provider.id, contentType, indexedCategories.size, now)
+                    return
+                }
+                if (skippedMalformedRows > 0) {
+                    // A skipped row may be a stored title, so nothing is pruned in this run.
+                    publishedRows = keptCount(provider.id, contentType, indexedRows, skippedMalformedRows)
+                } else {
+                    // Items without a listed category are never returned category by category.
+                    operations.keepUnlistedItems(provider.id, contentType)
+                    operations.finishSnapshot(provider.id, contentType)
+                }
+            }
             val priorityWasNotPresent = priorityCategoryId != null &&
                 indexedCategories.none { it.categoryId == priorityCategoryId }
             upsertJob(
@@ -421,7 +461,7 @@ internal class XtreamIncrementalIndexExecutor(
                 lastSuccessAt = finishedAt.takeIf { finalState == "SUCCESS" },
                 lastError = lastError?.let(operations::sanitize)
             )
-            operations.updateSummaryMetadata(provider.id, contentType, indexedRows, finalState, finishedAt)
+            operations.updateSummaryMetadata(provider.id, contentType, publishedRows, finalState, finishedAt)
             if (hasMoreCategories && failedCategories == 0) {
                 operations.scheduleIndex(provider.id, contentType)
             }
@@ -430,12 +470,14 @@ internal class XtreamIncrementalIndexExecutor(
             if (failedCategories > 0 || (skippedCategories > 0 && !hasMoreCategories)) {
                 // Keep the durable cursor at the failed category and let the owning
                 // worker apply its retry backoff instead of reporting success.
-                throw java.io.IOException(
+                throw XtreamIndexPartialException(
                     "${sectionLabel(contentType)} indexing completed partially.",
                     lastError
                 )
             }
         } finally {
+            // Also repairs titles that earlier versions stored unlocked in a locked category.
+            operations.protectLockedCategoryItems(provider.id, contentType)
             if (contentType == ContentType.MOVIE && restoreMovieWatchProgressPending) {
                 operations.restoreMovieWatchProgress(provider.id)
             }
@@ -473,11 +515,12 @@ internal class XtreamIncrementalIndexExecutor(
 
         var indexedRows = 0
         var restoreMovieWatchProgressPending = false
+        var skippedRows = 0
         val categoryNamesById = categories.associate { it.categoryId to it.name }
         val adultCategoryIds = categories.filter { it.isAdult }.mapTo(mutableSetOf()) { it.categoryId }
         try {
             val streamResult = when (contentType) {
-                ContentType.MOVIE -> operations.streamMovies(provider, api, adultCategoryIds) { batch ->
+                ContentType.MOVIE -> operations.streamMovies(provider, api, adultCategoryIds, { skippedRows = it }) { batch ->
                     val namedBatch = batch.withMovieCategoryNames(categoryNamesById)
                     val accepted = operations.upsertMovieSummaryBatch(provider.id, namedBatch, System.currentTimeMillis())
                     indexedRows += accepted
@@ -495,7 +538,7 @@ internal class XtreamIncrementalIndexExecutor(
                         lastError = null
                     )
                 }
-                ContentType.SERIES -> operations.streamSeries(provider, api, adultCategoryIds) { batch ->
+                ContentType.SERIES -> operations.streamSeries(provider, api, adultCategoryIds, { skippedRows = it }) { batch ->
                     val namedBatch = batch.withSeriesCategoryNames(categoryNamesById)
                     val accepted = operations.upsertSeriesSummaryBatch(provider.id, namedBatch, System.currentTimeMillis())
                     indexedRows += accepted
@@ -519,7 +562,17 @@ internal class XtreamIncrementalIndexExecutor(
                 is Result.Success -> {
                     val finishedAt = System.currentTimeMillis()
                     val acceptedCount = indexedRows.coerceAtLeast(streamResult.data)
-                    operations.finishSnapshot(provider.id, contentType)
+                    if (acceptedCount == 0 && operations.countStoredItems(provider.id, contentType) > 0) {
+                        keepStoredCatalog(provider.id, contentType, totalCategories, now)
+                        return Result.success(0)
+                    }
+                    // A skipped row may be a stored title, so nothing is pruned in this run.
+                    val publishedCount = if (skippedRows > 0) {
+                        keptCount(provider.id, contentType, acceptedCount, skippedRows)
+                    } else {
+                        operations.finishSnapshot(provider.id, contentType)
+                        acceptedCount
+                    }
                     upsertJob(
                         providerId = provider.id,
                         section = contentType.name,
@@ -530,13 +583,13 @@ internal class XtreamIncrementalIndexExecutor(
                         nextCategoryIndex = totalCategories,
                         failedCategories = 0,
                         indexedRows = acceptedCount,
-                        skippedMalformedRows = 0,
+                        skippedMalformedRows = skippedRows,
                         clearPriority = true,
                         lastAttemptAt = now,
                         lastSuccessAt = finishedAt,
                         lastError = null
                     )
-                    operations.updateSummaryMetadata(provider.id, contentType, acceptedCount, "SUCCESS", finishedAt)
+                    operations.updateSummaryMetadata(provider.id, contentType, publishedCount, "SUCCESS", finishedAt)
                     Result.success(acceptedCount)
                 }
                 is Result.Error -> streamResult
@@ -547,6 +600,50 @@ internal class XtreamIncrementalIndexExecutor(
                 operations.restoreMovieWatchProgress(provider.id)
             }
         }
+    }
+
+    /** Item count of a run that kept unseen rows because some rows could not be read. */
+    private suspend fun keptCount(
+        providerId: Long,
+        contentType: ContentType,
+        indexedRows: Int,
+        skippedRows: Int
+    ): Int {
+        operations.log(
+            "Provider $providerId sent $skippedRows unreadable ${contentType.name} items; not removing any stored item"
+        )
+        return indexedRows.coerceAtLeast(operations.countStoredItems(providerId, contentType))
+    }
+
+    /**
+     * Panels in maintenance or overloaded answer with an empty list, so an empty catalog never
+     * replaces a stored one (Live TV does the same). PARTIAL keeps the section from counting as
+     * fresh, and the reset cursor makes the next run ask for the full list again.
+     */
+    private suspend fun keepStoredCatalog(
+        providerId: Long,
+        contentType: ContentType,
+        totalCategories: Int,
+        startedAt: Long
+    ) {
+        val keptAt = System.currentTimeMillis()
+        operations.log("Provider $providerId returned no ${contentType.name} items; keeping the stored ones")
+        upsertJob(
+            providerId = providerId,
+            section = contentType.name,
+            state = "PARTIAL",
+            now = keptAt,
+            totalCategories = totalCategories,
+            completedCategories = 0,
+            nextCategoryIndex = 0,
+            failedCategories = 0,
+            indexedRows = 0,
+            skippedMalformedRows = 0,
+            clearPriority = true,
+            lastAttemptAt = startedAt,
+            lastError = "Provider returned an empty catalog; the stored library was kept."
+        )
+        operations.updateSummaryMetadata(providerId, contentType, 0, "PARTIAL", keptAt)
     }
 
     private fun shouldAttemptFullStream(

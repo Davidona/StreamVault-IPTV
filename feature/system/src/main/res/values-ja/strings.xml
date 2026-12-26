@@ -6,7 +6,9 @@
   <string name="sync_section_live">ライブ</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">シリーズ</string>
-  <string name="sync_items_indexed_format">%1$d 件を準備しました</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d 件を準備しました</item>
+  </plurals>
   <string name="welcome_tagline">リビング向けのプレミアムIPTV</string>
   <string name="welcome_subtitle">ライブチャンネル、見逃し視聴、映画、シリーズを、Android TVの純正体験でゆったり楽しめます。</string>
   <string name="settings_cancel">キャンセル</string>
@@ -23,6 +25,17 @@
   <string name="downloads_status_pending">保留中</string>
   <string name="downloads_status_paused">一時停止</string>
   <string name="downloads_status_cancelled">キャンセル済み</string>
+  <string name="downloads_reason_storage_full">ストレージの空き容量が足りません</string>
+  <string name="downloads_reason_storage">ファイルを書き込めませんでした</string>
+  <string name="downloads_reason_access_refused">サーバーがアクセスを拒否しました</string>
+  <string name="downloads_reason_not_found">サーバーにファイルがありません</string>
+  <string name="downloads_reason_server">サーバーがエラーを返しました</string>
+  <string name="downloads_reason_network">ネットワーク接続に問題があります</string>
+  <string name="downloads_reason_not_video">サーバーから動画が送られませんでした</string>
+  <string name="downloads_reason_stream_only">この作品はストリーミング専用です</string>
+  <string name="downloads_reason_drm">この動画はDRMで保護されているため、ダウンロードできません</string>
+  <string name="downloads_reason_waiting_playback">再生の停止を待っています</string>
+  <string name="downloads_reason_interrupted">ダウンロードが中断されました</string>
   <string name="downloads_item_title">無題のダウンロード</string>
   <string name="downloads_delete_confirm_title">ダウンロードを削除</string>
   <string name="downloads_delete_confirm_msg">%1$s をダウンロードから削除しますか？</string>
@@ -38,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremioアドオン</string>
   <string name="plugins_add">プラグインを追加</string>
   <string name="plugins_refresh">インストール済みプラグインを確認</string>
-  <string name="plugins_installed_count">プラグイン · %1$d個インストール済み</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">プラグイン · %1$d個インストール済み</item>
+  </plurals>
   <string name="plugins_configure">設定</string>
     <string name="torrent_cache_title">トレント一時キャッシュ</string>
     <string name="torrent_cache_description">トレント再生用の一時データ（上限8 GB）です。保存済みのダウンロードとは別です。</string>
@@ -49,13 +64,14 @@
     <string name="torrent_cache_clear_failed">一時キャッシュを消去できませんでした。</string>
     <string name="torrent_cache_cleared">一時キャッシュを消去しました。</string>
     <string name="extensions_title">拡張機能</string>
-    <string name="plugins_section_description">AndroidコンパニオンアプリでStreamVaultに機能を追加できます。</string>
     <string name="plugins_install_url">URLからプラグインをインストール</string>
     <string name="plugins_install_file">プラグインAPKをインストール</string>
     <string name="plugins_install_hint">APKファイルまたは直接のAPKダウンロードリンクを使用してください。StremioアドオンのマニフェストURLには、Stremioアドオンタブを使用してください。</string>
     <string name="plugins_empty_title">プラグインがインストールされていません</string>
     <string name="plugins_empty_description">対応するStreamVaultコンパニオンアプリをインストールするか、StreamVault外でインストールしたプラグインを再確認してください。</string>
-    <string name="plugins_provider_sources_count">%1$d個のプロバイダーソースが利用可能</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">%1$d個のプロバイダーソースが利用可能</item>
+    </plurals>
     <string name="plugins_details">詳細</string>
     <string name="plugins_hide_details">詳細を非表示</string>
     <string name="plugins_back_to_plugins">プラグインに戻る</string>
@@ -77,11 +93,25 @@
     <string name="plugins_installer_opened">プラグインのインストーラーを開きました</string>
     <string name="plugins_activating">%1$sを有効にしています...</string>
     <string name="plugins_deactivating">%1$sを無効にしています...</string>
+    <string name="plugins_deactivate_title">%1$sを無効にしますか？</string>
+    <string name="plugins_deactivate_message">このプラグインが追加したプロバイダーは、お気に入りと視聴履歴を含めて削除されます。</string>
+    <string name="plugins_deactivate_confirm">無効にする</string>
     <string name="plugins_review_settings">強調表示されたプラグイン設定を確認してください</string>
     <string name="plugins_operation_running">プラグインの操作はまだ実行中です</string>
+    <string name="plugins_load_failed">インストール済みのプラグインを確認できませんでした。もう一度お試しください。</string>
     <string name="downloads_section_movies">映画</string>
     <string name="downloads_section_other_episodes">その他のエピソード</string>
   <string name="welcome_phone_title">どこでも楽しめるプレミアムIPTV</string>
   <string name="welcome_phone_subtitle">ご利用のプロバイダーのライブチャンネル、映画、シリーズを視聴できます。まずプロバイダーを追加してください。</string>
   <string name="welcome_loading_subtitle_slow">ライブラリを更新中です。準備ができ次第、開きます。</string>
+    <string name="downloads_file_missing">ファイルがありません</string>
+    <string name="downloads_delete_file_unreachable">リストから削除しました。ファイルにアクセスできなかったため、ドライブに残っている可能性があります。</string>
+    <string name="downloads_free_space">空き: %1$s</string>
+    <string name="plugins_field_required">%1$s は必須です</string>
+    <string name="plugins_field_out_of_range">指定できる範囲: %1$s</string>
+    <string name="downloads_pin_title">PIN を入力</string>
+    <string name="downloads_pin_cancel">キャンセル</string>
+    <string name="downloads_pin_incorrect">PINが違います</string>
+    <string name="downloads_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
+    <string name="downloads_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
 </resources>

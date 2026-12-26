@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Anbieter hinzufügen</string>
     <string name="setup_edit_provider">Anbieter bearbeiten</string>
-    <string name="setup_update_desc">Aktualisieren Sie die Angaben Ihres IPTV-Anbieters</string>
-    <string name="setup_add_desc">Füge deinen IPTV-Anbieter hinzu</string>
-    <string name="setup_shell_eyebrow">Anbieter-Onboarding</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U oder Jellyfin. Später in den Einstellungen ändern.</string>
     <string name="setup_form_subtitle">Wähle eine Quelle, gib die Details ein und fahre fort. Du kannst sie später in den Einstellungen verwalten.</string>
     <string name="setup_source_type_label">Quelltyp</string>
-    <string name="setup_info_xtream_title">Xtream verwenden, wenn Zugangsdaten vorhanden sind</string>
     <string name="setup_info_xtream_body">Ideal für Server, Benutzer und Passwort.</string>
-    <string name="setup_info_m3u_title">M3U für URL- oder dateibasierte Playlists verwenden</string>
     <string name="setup_info_m3u_body">Verwenden Sie einen Playlist-Link oder importieren Sie eine lokale Datei.</string>
     <string name="setup_xtream">Xtream-Codes</string>
     <string name="setup_m3u">M3U-Playlist</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Datei</string>
-    <string name="setup_choose_file">Wählen Sie M3U-Datei</string>
     <string name="setup_file_replace_hint">Drücken, um Datei zu ersetzen</string>
     <string name="setup_file_select_title">Wählen Sie M3U-Datei</string>
     <string name="setup_file_browse_hint">Durchsuchen Sie den lokalen Speicher oder USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Der Speicher ist voll. Geben Sie Speicherplatz frei und versuchen Sie es erneut.</string>
     <string name="setup_validating">Validierung...</string>
     <string name="setup_add">Playlist hinzufügen</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Backup-Datei auswählen oder ein Backup mit StreamVault aus einem Dateimanager öffnen.</string>
     <string name="setup_discard_draft_body">Diese Anbietereinrichtung ist unvollständig. Zurückgehen und den aktuellen Entwurf verwerfen?</string>
     <string name="setup_discard_draft_cancel">Weiter bearbeiten</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Backup importieren</string>
     <string name="setup_info_stalker_body">Portal-URL und eine vom Anbieter genehmigte MAC-Adresse.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Aus Drive importieren</string>
+    <string name="settings_drive_signin">Bei Google Drive anmelden</string>
+    <string name="settings_drive_pull">Von Drive wiederherstellen</string>
+    <string name="setup_backup_none_found">Hier wurden keine Sicherungen gefunden. Vor einer Neuinstallation gespeicherte Sicherungen werden eventuell nicht angezeigt. Suche die Datei, stelle sie aus Google Drive wieder her oder öffne die Sicherungsdatei über einen Dateimanager mit StreamVault.</string>
+    <string name="setup_backup_browse">Dateien durchsuchen</string>
     <string name="setup_phone_pairing_title">Vom Telefon hinzufügen</string>
     <string name="setup_phone_pairing_body">Scanne einen QR-Code und gib die Anbieter-Zugangsdaten von einem Telefon im selben WLAN ein.</string>
     <string name="setup_phone_pairing_start">QR-Code anzeigen</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Name</string>
     <string name="setup_phone_pairing_security_warning">Sicherheit: Bei der Kopplung werden Zugangsdaten unverschlüsselt über dein lokales Netzwerk gesendet. Verwende nur ein vertrauenswürdiges privates WLAN.</string>
     <string name="setup_phone_pairing_error_help">Die Kopplung konnte nicht abgeschlossen werden. Prüfe die Anbieterdaten und versuche es erneut. Wenn die QR-Sitzung abgelaufen ist, starte am Fernseher eine neue.</string>
+    <string name="setup_phone_pairing_no_network">Keine Verbindung zum lokalen Netzwerk. Verbinde dich per WLAN oder Ethernet und versuche es erneut.</string>
+    <string name="setup_phone_pairing_expired">Der QR-Code ist abgelaufen. Zeige auf dem Fernseher einen neuen an.</string>
+    <string name="setup_phone_pairing_time_left">Verbleibende Zeit: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-Adresse</string>
     <string name="setup_phone_pairing_continue_on_tv">Fahre auf dem Fernseher fort, um diesen Schritt zu prüfen und abzuschließen.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Das Zertifikat konnte nicht sicher geprüft werden. Überprüfe diese Verbindung auf dem Fernseher.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Live-TV konnte nicht überprüft werden</string>
     <string name="stalker_verification_inconclusive_body">Der Anbieter hat deine Anmeldung akzeptiert, aber die Prüfung von Live-TV wurde nicht abgeschlossen. Du kannst den Anbieter mit ausstehender Prüfung speichern; er bleibt inaktiv, bis eine Synchronisierung bestätigt, dass Live-TV wiedergegeben werden kann.</string>
     <string name="stalker_transport_go_back">Zurück</string>
-    <string name="stalker_transport_connect_anyway">Trotzdem verbinden</string>
     <string name="stalker_save_without_verification">Ohne Überprüfung speichern</string>
 
     <string name="setup_stalker_catalog_title">Film- und Serienkatalog</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Anmeldung erfolgreich, aber die erste Synchronisierung ist beim Laden der Senderliste fehlgeschlagen</string>
     <string name="setup_error_login_sync_jellyfin">Anmeldung erfolgreich, aber die erste Synchronisierung ist beim Laden der Jellyfin-Bibliothek fehlgeschlagen</string>
     <string name="setup_error_playlist_sync_content">Playlist gespeichert, aber die erste Synchronisierung ist beim Laden der Inhalte fehlgeschlagen</string>
+    <string name="setup_error_m3u_link_is_stream">Dieser Link ist ein einzelner Videostream, keine Playlist. Fügen Sie ihn stattdessen über „Einzelner Stream“ hinzu.</string>
     <string name="setup_error_tls_untrusted">Sichere Verbindung fehlgeschlagen - dem TLS-Zertifikat des Servers wird auf diesem Gerät nicht vertraut</string>
     <string name="setup_error_login_failed">Anmeldung fehlgeschlagen - bitte Zugangsdaten und Server-URL prüfen</string>
     <string name="setup_error_server_busy">Der Server ist vorübergehend ausgelastet - versuche es in einem Moment erneut</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Falsche PIN</string>
     <string name="setup_import_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
     <string name="setup_input_server_url_required">Bitte Server-URL eingeben</string>
+    <string name="setup_input_account_expired">Dieses Konto ist abgelaufen. Verlängere es bei deinem Anbieter und versuche es erneut.</string>
+    <string name="setup_input_account_disabled">Dein Anbieter hat dieses Konto deaktiviert oder gesperrt. Wende dich an deinen Anbieter.</string>
     <string name="setup_input_portal_url_required">Bitte Portal-URL eingeben</string>
     <string name="setup_input_url_whitespace">URLs dürfen keine Leerzeichen oder Zeilenumbrüche enthalten.</string>
     <string name="setup_input_url_scheme_http">Die URL muss HTTP oder HTTPS verwenden.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Die Stalker-URL muss eine gültige MAC-Adresse enthalten.</string>
     <string name="setup_input_username_required">Bitte Benutzernamen eingeben</string>
     <string name="setup_input_password_required">Bitte Passwort eingeben</string>
+    <string name="setup_input_jellyfin_password_again">Server oder Benutzername wurde geändert. Gib das Passwort erneut ein.</string>
     <string name="setup_input_password_too_long">Das Passwort ist zu lang</string>
     <string name="setup_input_password_control">Das Passwort darf keine Steuerzeichen enthalten.</string>
     <string name="setup_input_mac_required">Bitte MAC-Adresse eingeben</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Dieses Portal erfordert den lizenzierten Ministra-API-v3-Ablauf. Die API-v3-Aktivierung ist von klassischem MAG getrennt und benötigt vom Provider ausgegebene OAuth- oder Lizenzkonfiguration.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s ist experimentell und hat keinen verifizierten Hardware-ID-Algorithmus. Geben Sie erfasste Seriennummer und Geräteidentitätsfelder ein oder verwenden Sie Automatisch.</string>
     <string name="setup_error_generic">Beim Hinzufügen dieses Providers ist ein Fehler aufgetreten. Prüfen Sie die Angaben und versuchen Sie es erneut.</string>
+    <string name="setup_error_server_refused">Der Server hat die Anfrage abgelehnt (HTTP %1$d). Prüfe die Adresse und dein Konto.</string>
+    <string name="setup_error_edit_refresh_failed">Deine Änderungen wurden gespeichert, aber die Aktualisierung ist fehlgeschlagen. Sie werden daher eventuell noch nicht verwendet: %1$s</string>
     <string name="setup_progress_authenticating">Authentifizierung...</string>
     <string name="setup_progress_profile_accepted">Profil akzeptiert</string>
     <string name="setup_progress_profile_accepted_checking">Profil akzeptiert; Katalog wird geprüft</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">%1$s wird vorbereitet...</string>
     <string name="setup_sync_loading_live_channels">Live-Kanäle werden geladen...</string>
     <string name="setup_sync_loading_live_channels_count">Live-Kanäle werden geladen... %1$s importiert</string>
+    <string name="setup_sync_loading_live_tv">Live-TV-Sender werden geladen...</string>
+    <string name="setup_sync_loading_live_tv_count">Live-TV-Sender werden geladen...\nVerarbeitete Sender: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Live-TV-Sender werden gespeichert...</string>
+    <string name="setup_sync_live_tv_ready">Live-TV ist bereit.</string>
     <string name="setup_sync_bulk_live_slow">Die Massenabfrage für Live-Kanäle ist langsam; stattdessen werden Kategorien geladen...</string>
     <string name="setup_sync_restoring_backup">Backup-Auswahl wird wiederhergestellt...</string>
     <string name="setup_sync_marking_index_stale">Vorhandene Indexzeilen werden als veraltet markiert...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Neuaufbau des Index wird vorbereitet...</string>
     <string name="setup_sync_loading_category">%1$s wird geladen...</string>
     <string name="setup_sync_indexing_section">%1$s wird indiziert...</string>
+    <string name="setup_sync_indexing_section_category">%1$s wird indiziert: %2$s</string>
     <string name="setup_backup_section_providers">Anbieter</string>
     <string name="setup_backup_section_combined_m3u">Kombinierte Quellen</string>
     <string name="setup_backup_section_epg_sources">EPG-Quellen</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Erweiterte Optionen ausblenden</string>
     <string name="single_stream_user_agent_label">User-Agent (optional)</string>
     <string name="single_stream_referer_label">Referer (optional)</string>
-    <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert.</string>
+    <string name="single_stream_header_error">Entferne Zeilenumbrüche und Steuerzeichen aus diesem Wert. Er darf höchstens 8192 Zeichen lang sein.</string>
     <string name="single_stream_cookie_label">Cookie (optional)</string>
     <string name="single_stream_origin_label">Origin (optional)</string>
     <string name="single_stream_other_headers_label">Weitere Header (optional)</string>

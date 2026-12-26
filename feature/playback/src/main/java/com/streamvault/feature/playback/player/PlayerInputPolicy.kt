@@ -71,7 +71,9 @@ internal data class PlayerInputState(
      * treats it as a clear screen; [showChannelInfoOverlay] then still reports it as visible.
      */
     val channelInfoPassive: Boolean = false,
-    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT
+    val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
+    /** A phone layout: live TV has touch controls there instead of the channel info overlay. */
+    val phoneControls: Boolean = false
 ) {
     /** The Live TV arrows resolved to physical keys for the current layout direction. */
     val liveKeyMap: LiveKeyMap get() = resolveLiveKeyMap(liveRemoteLayout, isRtl)
@@ -93,12 +95,6 @@ internal sealed interface PlayerInputAction {
     data object Consume : PlayerInputAction
     data object PlayNext : PlayerInputAction
     data object PlayPrevious : PlayerInputAction
-    data object CancelAutoPlay : PlayerInputAction
-    data object DismissAudioVideoOffset : PlayerInputAction
-    data object DismissSubtitleOffset : PlayerInputAction
-    data object CloseSpeedSelection : PlayerInputAction
-    data object CloseVariantSelection : PlayerInputAction
-    data object CloseStopIdleTimersAndTrackSelection : PlayerInputAction
     data object CommitNumericChannelInput : PlayerInputAction
     data object OpenChannelInfo : PlayerInputAction
     data object CloseChannelInfoPanel : PlayerInputAction
@@ -121,8 +117,8 @@ internal sealed interface PlayerInputAction {
     data object OpenSubtitleTracks : PlayerInputAction
     data object ShowEpisodePicker : PlayerInputAction
     data class InputNumericDigit(val digit: Int) : PlayerInputAction
-    data object DelegateBack : PlayerInputAction
-    data object CancelClosePlayback : PlayerInputAction
+    /** The Stop key: ends playback, whatever is open over the video. */
+    data object StopPlayback : PlayerInputAction
 }
 
 internal data class PlayerInputDecision(
@@ -199,11 +195,16 @@ private fun inputDecision(
     state: PlayerInputState,
     key: PlayerInputKey
 ): PlayerInputDecision {
+    // Before the countdown and the dialogs: Stop never only closes what is on top.
+    if (key == PlayerInputKey.MediaStop) return PlayerInputDecision(PlayerInputAction.StopPlayback)
+    // Back belongs to the screen's BackHandler (see playerBackAction). Android 16 sends both the key and the Back
+    // callback for one press, so answering the key too would go two steps back.
+    if (key == PlayerInputKey.Back) return PlayerInputDecision(PlayerInputAction.Pass)
+
     if (state.nextEpisodeCountdownVisible) {
-        // Play Now / Cancel own Left, Right and OK; transport keys stay usable (the screen cancels the countdown
-        // when the key pauses playback or seeks backward); everything else must not reach the player behind.
+        // Play Now / Cancel own Left, Right and OK; transport keys stay usable (pausing holds the countdown and
+        // seeking backward cancels it); everything else must not reach the player behind.
         return when (key) {
-            PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.CancelAutoPlay)
             PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
             PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
             PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
@@ -218,21 +219,18 @@ private fun inputDecision(
         }
     }
 
-    when {
-        state.showConnectionPrompt ->
-            return modalInputDecision(PlayerInputAction.DelegateBack, key)
-        state.showClosePlaybackConfirmation ->
-            return modalInputDecision(PlayerInputAction.CancelClosePlayback, key)
-        state.showAudioVideoOffsetDialog ->
-            return modalInputDecision(PlayerInputAction.DismissAudioVideoOffset, key)
-        state.showSubtitleOffsetDialog ->
-            return modalInputDecision(PlayerInputAction.DismissSubtitleOffset, key)
-        state.showSpeedSelection ->
-            return modalInputDecision(PlayerInputAction.CloseSpeedSelection, key)
-        state.showVariantSelection ->
-            return modalInputDecision(PlayerInputAction.CloseVariantSelection, key)
-        state.showTrackSelection || state.showStopPlaybackTimerDialog || state.showIdleStandbyTimerDialog ->
-            return modalInputDecision(PlayerInputAction.CloseStopIdleTimersAndTrackSelection, key)
+    if (
+        state.showConnectionPrompt ||
+        state.showClosePlaybackConfirmation ||
+        state.showAudioVideoOffsetDialog ||
+        state.showSubtitleOffsetDialog ||
+        state.showSpeedSelection ||
+        state.showVariantSelection ||
+        state.showTrackSelection ||
+        state.showStopPlaybackTimerDialog ||
+        state.showIdleStandbyTimerDialog
+    ) {
+        return modalInputDecision(key)
     }
 
     // The error panel's buttons own D-pad navigation; seeking or toggling the controls here
@@ -275,7 +273,6 @@ private fun inputDecision(
         PlayerInputKey.DpadRight -> directionalInputDecision(state, LiveArrow.RIGHT)
         PlayerInputKey.DpadUp -> verticalInputDecision(state, LiveArrow.UP)
         PlayerInputKey.DpadDown -> verticalInputDecision(state, LiveArrow.DOWN)
-        PlayerInputKey.Back -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         PlayerInputKey.MediaPlayPause -> PlayerInputDecision(PlayerInputAction.TogglePlayback)
         PlayerInputKey.MediaPlay -> PlayerInputDecision(PlayerInputAction.Play)
         PlayerInputKey.MediaPause -> PlayerInputDecision(PlayerInputAction.Pause)
@@ -289,8 +286,6 @@ private fun inputDecision(
             state.contentType == "LIVE" -> PlayerInputDecision(PlayerInputAction.Pass)
             else -> PlayerInputDecision(PlayerInputAction.PlayNextEpisode)
         }
-        // STOP leaves playback through the same path as Back (including the close confirmation).
-        PlayerInputKey.MediaStop -> PlayerInputDecision(PlayerInputAction.DelegateBack)
         is PlayerInputKey.Mute -> PlayerInputDecision(
             if (key.isRepeat) PlayerInputAction.Consume else PlayerInputAction.ToggleMute
         )
@@ -311,23 +306,19 @@ private fun inputDecision(
             PlayerInputDecision(PlayerInputAction.Pass)
         }
         PlayerInputKey.Info -> PlayerInputDecision(
-            action = if (state.contentType == "LIVE") {
-                when {
-                    state.showChannelInfoOverlay && state.channelInfoSubPanelOpen ->
-                        PlayerInputAction.CloseChannelInfoPanel
-                    state.showChannelInfoOverlay -> PlayerInputAction.CloseChannelInfo
-                    else -> PlayerInputAction.OpenChannelInfo
-                }
-            } else {
-                PlayerInputAction.ToggleControls
-            },
+            action = if (state.contentType == "LIVE") toggleChannelInfoAction(state) else PlayerInputAction.ToggleControls,
             notifyLiveOverlayInteraction = state.showChannelListOverlay ||
                 state.showEpgOverlay ||
                 state.showChannelInfoOverlay ||
                 state.showDiagnostics
         )
         PlayerInputKey.Menu -> PlayerInputDecision(
-            action = PlayerInputAction.ToggleControls,
+            // Live TV has one overlay: Menu opens the same one as OK and Info. A replay has the video controls.
+            action = if (state.contentType == "LIVE" && !state.isCatchUpPlayback && !state.phoneControls) {
+                toggleChannelInfoAction(state)
+            } else {
+                PlayerInputAction.ToggleControls
+            },
             notifyLiveOverlayInteraction = state.showChannelListOverlay ||
                 state.showEpgOverlay ||
                 state.showChannelInfoOverlay ||
@@ -339,15 +330,34 @@ private fun inputDecision(
             PlayerInputDecision(PlayerInputAction.Pass)
         }
         PlayerInputKey.NumpadEnter,
+        PlayerInputKey.MediaStop,
+        PlayerInputKey.Back,
         PlayerInputKey.Other -> PlayerInputDecision(PlayerInputAction.Pass)
     }
 }
 
-private fun modalInputDecision(
-    backAction: PlayerInputAction,
-    key: PlayerInputKey
-): PlayerInputDecision = when {
-    key == PlayerInputKey.Back -> PlayerInputDecision(backAction)
+internal enum class PlayerTapAction { CLOSE_CHANNEL_INFO, OPEN_CHANNEL_INFO, TOGGLE_CONTROLS, NONE }
+
+/** What a tap on the picture does outside the phone layouts. A tap that opened something also closes it. */
+internal fun playerTapAction(
+    isLiveTv: Boolean,
+    channelInfoOnTop: Boolean,
+    anyOverlayVisible: Boolean,
+    showControls: Boolean
+): PlayerTapAction = when {
+    channelInfoOnTop -> PlayerTapAction.CLOSE_CHANNEL_INFO
+    anyOverlayVisible -> PlayerTapAction.NONE
+    isLiveTv && !showControls -> PlayerTapAction.OPEN_CHANNEL_INFO
+    else -> PlayerTapAction.TOGGLE_CONTROLS
+}
+
+private fun toggleChannelInfoAction(state: PlayerInputState): PlayerInputAction = when {
+    state.showChannelInfoOverlay && state.channelInfoSubPanelOpen -> PlayerInputAction.CloseChannelInfoPanel
+    state.showChannelInfoOverlay -> PlayerInputAction.CloseChannelInfo
+    else -> PlayerInputAction.OpenChannelInfo
+}
+
+private fun modalInputDecision(key: PlayerInputKey): PlayerInputDecision = when {
     key.isDialogNavigationKey() -> PlayerInputDecision(PlayerInputAction.Pass)
     else -> PlayerInputDecision(PlayerInputAction.Consume)
 }

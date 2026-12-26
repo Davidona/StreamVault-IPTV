@@ -1,6 +1,7 @@
 package com.streamvault.player.timeshift
 
 import android.content.Context
+import android.os.SystemClock
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.PlaybackContentKind
@@ -39,7 +40,14 @@ class SharedHlsTimeshiftCaptureTest {
     private val server = MockWebServer()
     private val requests = CopyOnWriteArrayList<String>()
     private val tap = LivePlaybackByteTap()
-    private val manager = DefaultLiveTimeshiftManager(context, OkHttpClient(), tap)
+    @Volatile private var recording = false
+    private val manager = DefaultLiveTimeshiftManager(
+        context,
+        OkHttpClient(),
+        tap,
+        isChannelRecording = { recording },
+        monotonicClockMs = { SystemClock.elapsedRealtime() }
+    )
     private val identity = LivePlaybackIdentity(providerId = 1L, channelId = 2L)
 
     @Before
@@ -72,9 +80,14 @@ class SharedHlsTimeshiftCaptureTest {
         get() = livePlaybackRequestFingerprint(masterUrl, effectivePlaybackRequestProperties(emptyMap(), null))
 
     /** What the player's data source does for each completed HLS load. */
-    private fun playerLoads(path: String, body: ByteArray, isPlaylist: Boolean) {
+    private fun playerLoads(
+        path: String,
+        body: ByteArray,
+        isPlaylist: Boolean,
+        sourceFingerprint: String = fingerprint
+    ) {
         val resource = url(path)
-        tap.beginHlsResource(identity, fingerprint, resource, resource, isPlaylist).apply {
+        tap.beginHlsResource(identity, sourceFingerprint, resource, resource, isPlaylist).apply {
             publish(body, 0, body.size)
             complete()
         }
@@ -139,6 +152,80 @@ class SharedHlsTimeshiftCaptureTest {
     }
 
     @Test
+    fun `capture follows the new variant urls of a reloaded master playlist`() = runBlocking {
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            StreamInfo(
+                url = masterUrl,
+                streamType = StreamType.HLS,
+                playbackContentKind = PlaybackContentKind.LIVE,
+                livePlaybackIdentity = identity
+            ),
+            channelKey = "shared-hls-new-master",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        var sequence = 300L
+        suspend fun playUntilCaptured(variant: String, capturedMs: Long) = withTimeout(20_000L) {
+            while (manager.capturedTotalMs() < capturedMs) {
+                playerLoads("/$variant.m3u8", variantPlaylist(sequence - 3, variant).toByteArray(), isPlaylist = true)
+                playerLoads("/$variant-$sequence.ts", segment(sequence), isPlaylist = false)
+                sequence++
+                delay(300L)
+            }
+        }
+        playUntilCaptured("lo", 2_000L)
+
+        // "Go live": the player loads the master again, and it now names a new variant URL.
+        playerLoads(
+            "/master.m3u8",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000\nlo-token2.m3u8\n".toByteArray(),
+            isPlaylist = true
+        )
+        playUntilCaptured("lo-token2", manager.capturedTotalMs() + 6_000L)
+
+        assertThat(requests).isEmpty()
+    }
+
+    @Test
+    fun `capture moves to the stream entry of a renewed address`() = runBlocking {
+        fun source(address: String) = StreamInfo(
+            url = address,
+            streamType = StreamType.HLS,
+            playbackContentKind = PlaybackContentKind.LIVE,
+            livePlaybackIdentity = identity
+        )
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            source(masterUrl),
+            channelKey = "shared-hls-renewed",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        var sequence = 400L
+        suspend fun playUntilCaptured(variant: String, capturedMs: Long, entry: String) = withTimeout(20_000L) {
+            while (manager.capturedTotalMs() < capturedMs) {
+                playerLoads("/$variant.m3u8", variantPlaylist(sequence - 3, variant).toByteArray(), true, entry)
+                playerLoads("/$variant-$sequence.ts", segment(sequence), false, entry)
+                sequence++
+                delay(300L)
+            }
+        }
+        playUntilCaptured("lo", 2_000L, fingerprint)
+
+        val renewed = url("/master.m3u8?token=2")
+        val renewedEntry = livePlaybackRequestFingerprint(renewed, effectivePlaybackRequestProperties(emptyMap(), null))
+        manager.updatePlaybackSource(source(renewed))
+        playerLoads(
+            "/master.m3u8?token=2",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000\nlo-token2.m3u8\n".toByteArray(),
+            true,
+            renewedEntry
+        )
+        playUntilCaptured("lo-token2", manager.capturedTotalMs() + 6_000L, renewedEntry)
+
+        assertThat(requests).isEmpty()
+    }
+
+    @Test
     fun `provider is polled only while the player shows a snapshot`() = runBlocking {
         playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
         manager.startSession(
@@ -173,5 +260,35 @@ class SharedHlsTimeshiftCaptureTest {
         val countAfterReturn = requests.size
         delay(2_000L)
         assertThat(requests.size).isEqualTo(countAfterReturn)
+    }
+
+    @Test
+    fun `provider is not polled while the channel is being recorded`() = runBlocking {
+        playerLoads("/master.m3u8", masterPlaylist().toByteArray(), isPlaylist = true)
+        manager.startSession(
+            StreamInfo(
+                url = masterUrl,
+                streamType = StreamType.HLS,
+                playbackContentKind = PlaybackContentKind.LIVE,
+                livePlaybackIdentity = identity
+            ),
+            channelKey = "shared-hls-recording",
+            config = TimeshiftConfig(enabled = true, depthMinutes = 15)
+        )
+        withTimeout(20_000L) {
+            var sequence = 200L
+            while (manager.capturedTotalMs() < 2_000L) {
+                playerLoads("/hi.m3u8", variantPlaylist(sequence - 3, "hi").toByteArray(), isPlaylist = true)
+                playerLoads("/hi-$sequence.ts", segment(sequence), isPlaylist = false)
+                sequence++
+                delay(300L)
+            }
+        }
+
+        recording = true
+        manager.setPlayerReadingLive(false)
+        delay(2_000L)
+
+        assertThat(requests).isEmpty()
     }
 }

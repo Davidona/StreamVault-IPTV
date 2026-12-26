@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Noen innstillinger for rekkefølgen på direktesendt TV kunne ikke gjenopprettes.</string>
+    <string name="opensubtitles_download_quota_used">Du har brukt opp dagens nedlastingskvote hos OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Mislykkede opptak</string>
     <string name="recording_failure_channel_description">Varsler når et planlagt opptak mislykkes</string>
     <string name="recording_failure_title">Opptaket mislyktes: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Det var ikke nok ledig lagringsplass, eller det kunne ikke skrives til opptaksstedet.</string>
     <string name="recording_failure_access">Leverandøren nektet tilgang til strømmen, eller strømlenken har utløpt.</string>
     <string name="recording_failure_unsupported">Denne strømmen er beskyttet eller har et format som ikke kan tas opp.</string>
+    <string name="recording_failure_separate_audio">Denne kanalen sender lyden atskilt fra bildet, så den kan ikke tas opp.</string>
     <string name="recording_failure_conflict">Et annet opptak overlapper med dette.</string>
     <string name="recording_failure_provider_limit">Leverandørens tilkoblingsgrense er nådd.</string>
+    <string name="recording_error_setup">Opptaket kunne ikke settes opp.</string>
+    <string name="recording_error_smb_connect">Kunne ikke koble til SMB-mappen. Sjekk adresse, brukernavn og passord.</string>
+    <string name="recording_error_not_found">Dette opptaket finnes ikke lenger.</string>
+    <string name="recording_error_alarm">Android kunne ikke stille alarmen for dette opptaket.</string>
+    <string name="recording_error_program_ended">Dette programmet er allerede slutt. Oppdater programoversikten og prøv igjen.</string>
+    <string name="recording_reason_skipped_by_user">Du hoppet over dette opptaket.</string>
+    <string name="recording_reason_replaced">Erstattet av %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Hoppet over fordi du valgte å fortsette å se en annen kanal.</string>
+    <string name="recording_reason_window_ended">Det planlagte tidspunktet var allerede passert.</string>
+    <string name="recording_reason_resumed">Opptaket ble avbrutt og fortsetter i en ny del.</string>
+    <string name="recording_reason_interrupted">Opptaket ble avbrutt. Bare delen før avbruddet ble lagret.</string>
+    <string name="recording_reason_stopped_before_data">Stoppet før noe ble mottatt.</string>
     <string name="recording_failure_unknown">Opptaket stoppet på grunn av en uventet feil.</string>
     <string name="recording_failure_background_start">Android hindret at denne opptaket startet i bakgrunnen. Tillat nøyaktige alarmer for StreamVault i systeminnstillingene.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Opptaket stoppet for tidlig: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd. Delen som er tatt opp så langt, er beholdt.</string>
     <string name="recording_time_limit_body_empty">Androids daglige grense på 6 timer for opptak i bakgrunnen ble nådd før noe ble tatt opp.</string>
+    <string name="recording_file_size_limit_body">Filen nådde den største størrelsen denne stasjonen tillater (4 GB på FAT32). Delen som er tatt opp så langt, er beholdt. Bruk en exFAT-stasjon til lengre opptak.</string>
     <string name="sync_notification_channel_name">Synkronisering i bakgrunnen</string>
     <string name="sync_notification_catalog_title">Oppdaterer kanaler og spillelister</string>
     <string name="sync_notification_guide_title">Oppdaterer TV-guiden</string>
+    <string name="recording_error_wifi_only">«Ta opp kun på Wi-Fi» er slått på, og denne enheten er ikke på Wi-Fi.</string>
 </resources>

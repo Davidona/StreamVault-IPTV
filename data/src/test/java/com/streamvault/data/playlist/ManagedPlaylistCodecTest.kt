@@ -2,10 +2,12 @@ package com.streamvault.data.playlist
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.parser.M3uParser
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
+import com.streamvault.domain.model.ManagedPlaylists
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -46,6 +48,35 @@ class ManagedPlaylistCodecTest {
         assertThat(sport?.userAgent).isEqualTo("Mozilla/5.0 (Linux)")
         assertThat(sport?.referer).isEqualTo("https://sport.example/")
         assertThat(result.entries[0].playbackMetadata?.userAgent).isNull()
+    }
+
+    @Test
+    fun `a long cookie that can be saved is still sent with the imported channel`() {
+        val cookie = "c=" + "x".repeat(5_000)
+        val clean = ManagedPlaylistCodec.sanitize(
+            ManagedPlaylistEntry(name = "a", url = "https://h.example/x", headers = mapOf("Cookie" to cookie))
+        )
+
+        val parsed = M3uParser().parse(ManagedPlaylistCodec.encode(listOf(clean)).byteInputStream())
+
+        val metadata = parsed.entries.single().playbackMetadata!!
+        assertThat((metadata.commonHeaders + metadata.streamHeaders)["Cookie"]).isEqualTo(cookie)
+        assertThat(ManagedPlaylists.isValidHeaderValue("x".repeat(8_193))).isFalse()
+    }
+
+    @Test
+    fun `a renamed entry keeps its channel identity`() {
+        val before = ManagedPlaylistEntry(name = "News", url = "https://n.example/live.m3u8")
+        val renamed = before.copy(name = "World News", identityName = "News")
+
+        val encoded = ManagedPlaylistCodec.encode(listOf(renamed))
+        val parsedBefore = M3uParser().parse(ManagedPlaylistCodec.encode(listOf(before)).byteInputStream())
+        val parsedAfter = M3uParser().parse(encoded.byteInputStream())
+
+        assertThat(parsedAfter.entries.single().name).isEqualTo("World News")
+        assertThat(M3uSourceIdentity.stableLongId(1L, parsedAfter.entries.single()))
+            .isEqualTo(M3uSourceIdentity.stableLongId(1L, parsedBefore.entries.single()))
+        assertThat(ManagedPlaylistCodec.parse(encoded)).containsExactly(renamed)
     }
 
     @Test

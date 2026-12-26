@@ -72,7 +72,9 @@ data class CatchUpRequest(
     val sourceCatchUpTemplate: String? = null,
     val sourceCatchUpType: String? = null,
     val catchUpCorrectionSeconds: Int = 0,
-    val fallbackCatchUpTemplate: String = DEFAULT_M3U_CATCH_UP_QUERY_FORMAT
+    val fallbackCatchUpTemplate: String = DEFAULT_M3U_CATCH_UP_QUERY_FORMAT,
+    /** [start] as the provider's own guide lists it, when a guide time shift moved it. */
+    val portalGuideStart: Long? = null
 )
 
 const val DEFAULT_M3U_CATCH_UP_QUERY_FORMAT = "?utc={utc}&lutc={lutc}"

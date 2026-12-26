@@ -2,6 +2,7 @@ package com.streamvault.data.local
 
 import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ChannelEpgMappingEntity
 import com.streamvault.data.local.entity.EpgProgrammeEntity
@@ -68,7 +69,7 @@ class ExternalGuideProgrammeSearchTest {
 
     @Test
     fun `finds external programmes by title or description through the channel mapping`() = runTest {
-        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, "%news%", WINDOW_START, WINDOW_END, 50)
+        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, caseInsensitiveContainsGlob("news"), WINDOW_START, WINDOW_END, 50)
 
         assertThat(rows.map { it.providerChannelId to it.programme.title }).containsExactly(
             mappedChannel to "Evening News",
@@ -78,7 +79,7 @@ class ExternalGuideProgrammeSearchTest {
 
     @Test
     fun `excludes programmes outside the window, other providers and unmapped channels`() = runTest {
-        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, "%news%", WINDOW_START, WINDOW_END, 50)
+        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, caseInsensitiveContainsGlob("news"), WINDOW_START, WINDOW_END, 50)
 
         assertThat(rows.map { it.programme.title }).containsNoneOf("Old News", "News Nobody Maps")
         assertThat(rows.map { it.providerChannelId }).doesNotContain(unmappedChannel)
@@ -87,15 +88,39 @@ class ExternalGuideProgrammeSearchTest {
     @Test
     fun `channel scoped search only returns the given channels`() = runTest {
         val rows = database.epgProgrammeDao().searchMappedProgrammesForChannels(
-            PROVIDER, listOf(mappedChannel), "%news%", WINDOW_START, WINDOW_END, 50
+            PROVIDER, listOf(mappedChannel), caseInsensitiveContainsGlob("news"), WINDOW_START, WINDOW_END, 50
         )
 
         assertThat(rows.map { it.programme.title }).containsExactly("Evening News")
     }
 
     @Test
+    fun `accents do not matter in either direction`() = runTest {
+        listOf("cafe" to "Caf\u00e9 society", "CAF\u00c9" to "cafe society", "\u0435\u043b\u043a\u0430" to "\u0401\u043b\u043a\u0430")
+            .forEach { (typed, stored) ->
+                val matched = database.query("SELECT ? GLOB ?", arrayOf<Any>(stored, caseInsensitiveContainsGlob(typed)))
+                    .use { it.moveToFirst(); it.getInt(0) }
+                assertThat(matched).isEqualTo(1)
+            }
+    }
+
+    @Test
+    fun `letter case does not matter in any script`() = runTest {
+        val rows = database.epgProgrammeDao().searchMappedProgrammes(
+            PROVIDER, caseInsensitiveContainsGlob("EVENING"), WINDOW_START, WINDOW_END, 50
+        )
+
+        assertThat(rows.map { it.programme.title }).containsExactly("Evening News")
+        listOf("\u043d\u043e\u0432\u043e\u0441\u0442\u0438" to "\u041d\u043e\u0432\u043e\u0441\u0442\u0438", "\u00e9t\u00e9" to "\u00c9T\u00c9").forEach { (typed, stored) ->
+            val matched = database.query("SELECT ? GLOB ?", arrayOf<Any>(stored, caseInsensitiveContainsGlob(typed)))
+                .use { it.moveToFirst(); it.getInt(0) }
+            assertThat(matched).isEqualTo(1)
+        }
+    }
+
+    @Test
     fun `like wildcards in the query are matched literally`() = runTest {
-        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, "%100\\%%", WINDOW_START, WINDOW_END, 50)
+        val rows = database.epgProgrammeDao().searchMappedProgrammes(PROVIDER, caseInsensitiveContainsGlob("100%"), WINDOW_START, WINDOW_END, 50)
 
         assertThat(rows.map { it.programme.title }).containsExactly("Late 100% Report")
     }

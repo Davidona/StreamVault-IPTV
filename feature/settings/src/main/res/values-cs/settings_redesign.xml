@@ -29,7 +29,7 @@
     <string name="settings_database_health">Stav databáze</string>
     <string name="settings_database_last_maintenance">Poslední údržba: %1$s</string>
     <string name="settings_database_maintenance_unknown">Není k dispozici</string>
-    <string name="settings_database_pruned_summary">Oříznuté interní programy %1$d, externí programy %2$d, osiřelé epizody %3$d a zastaralé oblíbené %4$d.</string>
+    <string name="settings_database_pruned_summary">Vyčištěno — interní pořady: %1$d, externí pořady: %2$d, osiřelé epizody: %3$d, zastaralé oblíbené: %4$d.</string>
     <string name="settings_database_size_summary">Hlavní DB %1$s • WAL %2$s • Refundovatelný %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Běžel</string>
     <string name="settings_database_vacuum_skipped">Není potřeba ani přeskočena</string>
@@ -67,13 +67,10 @@
     <string name="settings_epg_logo_supplier_only">Pouze loga poskytovatelů</string>
     <string name="settings_epg_logo_epg_only">Pouze loga průvodce</string>
     <string name="settings_epg_reset_shift">Resetovat</string>
-    <string name="settings_epg_move_up">Posuňte se nahoru</string>
-    <string name="settings_epg_move_down">Posuňte se dolů</string>
-    <string name="settings_epg_timezone_hint">Časové pásmo IANA, UTC nebo prázdné, chcete-li použít posuny XMLTV</string>
+    <string name="settings_epg_move_up">Posunout nahoru</string>
+    <string name="settings_epg_move_down">Posunout dolů</string>
     <string name="settings_epg_source_name_hint">Název zdroje</string>
     <string name="settings_epg_source_url_hint">XMLTV URL nebo místní soubor</string>
-    <string name="settings_epg_source_timezone_hint">Časové pásmo pro data bez posunů; blank používá kompenzace XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Časové pásmo: Vyžaduje se posun XMLTV</string>
     <string name="settings_epg_timezone_value">Časové pásmo: %1$s</string>
     <string name="settings_epg_timezone_saving">Ukládání…</string>
     <string name="settings_epg_timezone_save">Uložit časové pásmo</string>
@@ -88,14 +85,39 @@
     <string name="settings_epg_add_source_action">Přidat zdroj</string>
     <string name="settings_epg_local_source">Místní: %1$s</string>
     <string name="settings_epg_local_file">Místní soubor</string>
-    <string name="settings_epg_matches_summary">Odpovídající kanály %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">%1$d přesné</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Spárováno %1$d/%2$d kanálu</item>
+        <item quantity="few">Spárováno %1$d/%2$d kanálů</item>
+        <item quantity="many">Spárováno %1$d/%2$d kanálů</item>
+        <item quantity="other">Spárováno %1$d/%2$d kanálů</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d přesná shoda</item>
+        <item quantity="few">%1$d přesné shody</item>
+        <item quantity="many">%1$d přesných shod</item>
+        <item quantity="other">%1$d přesných shod</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d podle jména</string>
     <string name="settings_epg_matches_provider">%1$d od poskytovatele</string>
-    <string name="settings_epg_matches_manual">Návod %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ruční přiřazení</item>
+        <item quantity="few">%1$d ruční přiřazení</item>
+        <item quantity="many">%1$d ručních přiřazení</item>
+        <item quantity="other">%1$d ručních přiřazení</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d bez EPG</string>
-    <string name="settings_epg_matches_weak">%1$d slabé zápasy</string>
-    <string name="settings_epg_matches_review">%1$d vyžaduje kontrolu</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d slabá shoda</item>
+        <item quantity="few">%1$d slabé shody</item>
+        <item quantity="many">%1$d slabých shod</item>
+        <item quantity="other">%1$d slabých shod</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d vyžaduje kontrolu</item>
+        <item quantity="few">%1$d vyžadují kontrolu</item>
+        <item quantity="many">%1$d vyžaduje kontrolu</item>
+        <item quantity="other">%1$d vyžaduje kontrolu</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nejsou přiřazeny žádné zdroje EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorita %2$d</string>
     <string name="settings_epg_remove_assignment">Odebrat</string>
@@ -111,8 +133,8 @@
     <string name="settings_combined_delete">Smazat</string>
     <string name="settings_combined_empty">Tento kombinovaný zdroj nemá žádné poskytovatele. Před použitím přidejte alespoň jednoho poskytovatele.</string>
     <string name="settings_combined_all_disabled">Všichni poskytovatelé v tomto kombinovaném zdroji jsou zakázáni. Chcete-li jej používat v živém televizním vysílání, povolte alespoň jednoho.</string>
-    <string name="settings_combined_move_up">Posuňte se nahoru</string>
-    <string name="settings_combined_move_down">Posuňte se dolů</string>
+    <string name="settings_combined_move_up">Posunout nahoru</string>
+    <string name="settings_combined_move_down">Posunout dolů</string>
     <string name="settings_combined_remove">Odebrat</string>
     <string name="settings_combined_rename_title">Přejmenujte kombinovaný zdroj</string>
     <string name="settings_combined_rename_description">Aktualizujte název zobrazený v Live TV a nastavení poskytovatele.</string>
@@ -127,7 +149,6 @@
     <string name="settings_combined_add">Přidat</string>
     <string name="settings_combined_section_title">Kombinované zdroje</string>
     <string name="settings_combined_section_description">Sledujte několik poskytovatelů jako jeden zdroj.</string>
-    <string name="settings_combined_none">Zatím žádné kombinované zdroje.</string>
     <string name="settings_combined_playlist_fallback">Poskytovatel %1$d</string>
     <string name="settings_combined_options">Možnosti</string>
     <string name="settings_combined_options_title">Možnosti pro %1$s</string>
@@ -141,12 +162,17 @@
     <string name="settings_combined_include_series_title">Zahrnout seriály</string>
     <string name="settings_combined_include_series_on">Seriály zobrazují seriály všech poskytovatelů v tomto zdroji.</string>
     <string name="settings_combined_include_series_off">Seriály zobrazují pouze seriály prvního poskytovatele.</string>
-    <string name="settings_recording_items_count">%1$d nahrávek %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d z %2$d nahrávky</item>
+        <item quantity="few">%1$d z %2$d nahrávek</item>
+        <item quantity="many">%1$d z %2$d nahrávek</item>
+        <item quantity="other">%1$d z %2$d nahrávek</item>
+    </plurals>
     <string name="settings_recording_filter_all">všechny</string>
     <string name="settings_recording_search_hint">Hledat nahrávky</string>
-    <string name="settings_recording_play">hrát</string>
+    <string name="settings_recording_play">Přehrát</string>
     <string name="settings_provider_delete_title">Smazat poskytovatele</string>
-    <string name="settings_provider_delete_description">Smazat %1$s? Tím se trvale odstraní její kanály, programy a synchronizovaná data.</string>
+    <string name="settings_provider_delete_description">Smazat %1$s? Tím se trvale odstraní její kanály, programy a synchronizovaná data. Dokončené nahrávky zůstanou zachovány, naplánované se odstraní.</string>
     <string name="settings_restore_job_status">Obnovit %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d použito, %3$d čeká, %4$d se nezdařilo</string>
     <string name="settings_restore_retry">Zkuste to znovu</string>

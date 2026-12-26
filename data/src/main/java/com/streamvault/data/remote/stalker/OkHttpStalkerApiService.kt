@@ -26,6 +26,7 @@ import com.streamvault.domain.model.StalkerTransportGrant
 import com.streamvault.domain.model.DiscoveryBudget
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.data.util.runSuspendCatching
+import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -281,7 +282,20 @@ class OkHttpStalkerApiService @Inject constructor(
                             lastError = preferredAuthenticationFailure(lastError, error)
                             continue
                         }
-                        authPayload.ensureNoPortalError()
+                        authPayload.ensureNoPortalError(action = "do_auth")
+                        // The portal checked this login and said no. Trying other recipes or
+                        // endpoints would only send the same wrong password again.
+                        if (authPayload.scalarBoolean() == false) {
+                            StalkerTelemetry.authenticationAttempt(
+                                profile.providerId,
+                                recipe.compatibilityProfileId,
+                                endpointFamily,
+                                "CREDENTIALS",
+                                "REJECTED"
+                            )
+                            val rejected = StalkerApiError.WrongCredentials()
+                            return Result.error(rejected.message.orEmpty(), rejected)
+                        }
                         evidence += "do_auth"
                     }
 
@@ -329,6 +343,15 @@ class OkHttpStalkerApiService @Inject constructor(
                             "PROFILE",
                             authenticationFailureOutcome(error)
                         )
+                        // Ministra answers a MAC-only profile request with status 2 when the box
+                        // has to log in first. With a login typed in AUTO mode, go on to do_auth.
+                        if (error is StalkerApiError.DeviceNotRegistered &&
+                            !effectiveAuthMode.requiresCredentials() &&
+                            authModes.any { it.requiresCredentials() }
+                        ) {
+                            attempts.clear()
+                            continue
+                        }
                         if (error.isTerminalStalkerDiscoveryFailure()) return Result.error(error.message.orEmpty(), error)
                         lastError = preferredAuthenticationFailure(lastError, error)
                         // The portal wants the full MAG identity: retry this same attempt once
@@ -1337,6 +1360,99 @@ class OkHttpStalkerApiService @Inject constructor(
         "period" to periodHours.coerceAtLeast(1).toString()
     )
 
+    override suspend fun createArchiveLink(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): Result<String> = runApiCall("Failed to resolve archive link", maxAttempts = 1) {
+        val programmeId = findArchiveProgrammeId(session, profile, channelId, startSeconds)
+            ?: throw StalkerApiError.ContentUnavailable(portalReason = "no_archive_programme")
+        val payload = try {
+            requestJson(
+                url = createLinkLoadUrl(session),
+                profile = profile,
+                referer = session.portalReferer,
+                token = session.token,
+                query = mapOf(
+                    "type" to "tv_archive",
+                    "action" to "create_link",
+                    "JsHttpRequest" to "1-xml",
+                    "cmd" to "auto /media/$programmeId.mpg",
+                    "series" to "",
+                    "forced_storage" to "",
+                    "disable_ad" to "0",
+                    "download" to "0"
+                )
+            )
+        } catch (direct: DirectCreateLinkResponse) {
+            return@runApiCall direct.playbackUrl
+        }
+        val command = payload.findString("cmd").orEmpty()
+        val playbackUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(
+            command.substringAfter(' ', missingDelimiterValue = command).trim()
+        )
+        val host = runCatching { URI(playbackUrl).host }.getOrNull()?.lowercase(Locale.ROOT)
+        if (!StreamEntryUrlPolicy.isAllowed(playbackUrl) || host in setOf("localhost", "127.0.0.1")) {
+            throw StalkerApiError.Malformed("Portal returned no usable archive link.")
+        }
+        playbackUrl
+    }
+
+    /**
+     * The guide stored by the app has no portal programme ids, so the channel's archive list for
+     * that day (in the portal's time zone) is read and matched by start time.
+     */
+    private suspend fun findArchiveProgrammeId(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): String? {
+        val zoneId = profile.timezone.toPortalZoneId()
+        // Usually one day; two when the programme starts right around midnight.
+        val dates = listOf(-ARCHIVE_START_TOLERANCE_SECONDS, ARCHIVE_START_TOLERANCE_SECONDS)
+            .map { offset -> Instant.ofEpochSecond(startSeconds + offset).atZone(zoneId).toLocalDate() }
+            .distinct()
+        var best: Pair<Long, String>? = null
+        for (date in dates) {
+            for (page in 1..ARCHIVE_GUIDE_MAX_PAGES) {
+                val payload = requestJson(
+                    url = session.loadUrl,
+                    profile = profile,
+                    referer = session.portalReferer,
+                    token = session.token,
+                    query = mapOf(
+                        "type" to "epg",
+                        "action" to "get_simple_data_table",
+                        "JsHttpRequest" to "1-xml",
+                        "ch_id" to channelId,
+                        "date" to date.toString(),
+                        "p" to page.toString()
+                    )
+                )
+                val programmes = payload.toProgramRecords(channelId, profile.timezone)
+                programmes.forEach { programme ->
+                    val distance = kotlin.math.abs(programme.startTimeMillis / 1_000L - startSeconds)
+                    if (distance <= ARCHIVE_START_TOLERANCE_SECONDS &&
+                        programme.id.isNotEmpty() && programme.id.all(Char::isDigit) &&
+                        distance < (best?.first ?: Long.MAX_VALUE)
+                    ) {
+                        best = distance to programme.id
+                    }
+                }
+                val totalItems = payload.findString("total_items")?.toIntOrNull()
+                val pageSize = payload.findString("max_page_items")?.toIntOrNull()
+                val pastTarget = programmes.any {
+                    it.startTimeMillis / 1_000L > startSeconds + ARCHIVE_START_TOLERANCE_SECONDS
+                }
+                val lastPage = totalItems != null && pageSize != null && page * pageSize >= totalItems
+                if (programmes.isEmpty() || pastTarget || lastPage) break
+            }
+        }
+        return best?.second
+    }
+
     override suspend fun createLink(
         session: StalkerSession,
         profile: StalkerDeviceProfile,
@@ -1854,7 +1970,7 @@ class OkHttpStalkerApiService @Inject constructor(
                 throw StalkerApiError.EmptyBody("Portal returned an empty response${actionSuffix(action)}.")
             }
             val parsed = parsePortalJson(raw, action)
-            parsed.ensureNoPortalError()
+            parsed.ensureNoPortalError(action)
             recordResolvedLoadUrl(request, response, profile)
             captureResponseCookies(response, profile)
             StalkerTelemetry.httpResponse(
@@ -1878,12 +1994,16 @@ class OkHttpStalkerApiService @Inject constructor(
     ): JsonElement {
         val charset = runCatching { java.nio.charset.Charset.forName(charsetName) }
             .getOrDefault(Charsets.UTF_8)
-        val reader = JsonReader(InputStreamReader(stream, charset)).apply { isLenient = true }
+        // Keeps the start of the body readable after the JSON reader has buffered past it.
+        val body = BufferedInputStream(stream).apply { mark(CREATE_LINK_REREAD_LIMIT_BYTES) }
+        val reader = JsonReader(InputStreamReader(body, charset)).apply { isLenient = true }
         try {
             if (reader.peek() == JsonToken.END_DOCUMENT) {
                 throw StalkerApiError.EmptyBody("Portal returned an empty response${actionSuffix(action)}.")
             }
             if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+                // Ministra answers a dead token with plain text such as "Authorization failed.".
+                plainTextAuthorizationError(body, charset)?.let { throw it }
                 throw StalkerApiError.Malformed(
                     "Portal returned an unreadable playback response${actionSuffix(action)}."
                 )
@@ -1918,6 +2038,23 @@ class OkHttpStalkerApiService @Inject constructor(
                 "Portal returned an unreadable playback response${actionSuffix(action)}."
             )
         }
+    }
+
+    private fun plainTextAuthorizationError(
+        body: BufferedInputStream,
+        charset: java.nio.charset.Charset
+    ): StalkerApiError.Authorization? {
+        body.reset()
+        val prefix = ByteArray(PLAIN_TEXT_ERROR_SNIFF_BYTES)
+        var length = 0
+        while (length < prefix.size) {
+            val read = body.read(prefix, length, prefix.size - length)
+            if (read < 0) break
+            length += read
+        }
+        val text = String(prefix, 0, length, charset).trim().trim('"')
+        // An HTML page comes from a proxy or firewall, not from the portal's login layer.
+        return if (looksLikeHtml(text)) null else authorizationMessage(text)
     }
 
     /**
@@ -2345,7 +2482,15 @@ class OkHttpStalkerApiService @Inject constructor(
             )
     }
 
-    private fun JsonElement.ensureNoPortalError() {
+    /** The `js` value when it is a plain yes or no, as `do_auth` answers. */
+    private fun JsonElement.scalarBoolean(): Boolean? =
+        (rootObjectOrNull()?.get("js") as? JsonPrimitive)
+            ?.contentOrNull
+            ?.trim()
+            ?.lowercase(Locale.ROOT)
+            ?.toBooleanStrictOrNull()
+
+    private fun JsonElement.ensureNoPortalError(action: String? = null) {
         if (findBoolean("not_valid_token") == true) {
             throw invalidTokenError()
         }
@@ -2354,8 +2499,11 @@ class OkHttpStalkerApiService @Inject constructor(
         // payload instead of the usual `{ "js": { "error": ... } }` envelope.
         // Treat that scalar as a portal outcome so create_link cannot degrade
         // `nothing_to_play` into the misleading "no playable URL" error.
+        // `do_auth` is the exception: there `true` is the success answer, not an error text.
+        val isLoginAnswer = action.equals("do_auth", ignoreCase = true) && scalarBoolean() != null
         rootObjectOrNull()
             ?.get("js")
+            ?.takeUnless { isLoginAnswer }
             ?.let { it as? JsonPrimitive }
             ?.contentOrNull
             ?.let { portalError(it)?.let { error -> throw error } }
@@ -2538,6 +2686,7 @@ class OkHttpStalkerApiService @Inject constructor(
         }
         val categories = categoriesPayload.toCategoryRecords()
         if (categories.isEmpty()) {
+            videoClubEvidence(session, profile)?.let { return it }
             throw IOException("Portal accepted the profile but returned no live channel categories.")
         }
 
@@ -2585,6 +2734,10 @@ class OkHttpStalkerApiService @Inject constructor(
             if (channels.isNotEmpty()) break
         }
         if (channels.isEmpty()) {
+            // Only a portal that really answers with nothing, not one whose pages failed.
+            if (lastPageFailure == null) {
+                videoClubEvidence(session, profile)?.let { return it }
+            }
             throw IOException(
                 "Portal accepted the profile but returned no live channels in the validation pages.",
                 lastPageFailure
@@ -2628,6 +2781,36 @@ class OkHttpStalkerApiService @Inject constructor(
             "catalog:itv:page_valid",
             playbackEvidence
         )
+    }
+
+    /** A portal without live TV is still usable when its video club has films or series. */
+    private suspend fun videoClubEvidence(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile
+    ): List<String>? = listOf("vod", "series")
+        .firstOrNull { hasCategories(session, profile, it) }
+        ?.let { listOf("catalog:$it:categories_valid") }
+
+    private suspend fun hasCategories(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        type: String
+    ): Boolean {
+        val categories = runSuspendCatching {
+            requestJson(
+                url = session.loadUrl,
+                profile = profile,
+                referer = session.portalReferer,
+                token = session.token,
+                query = mapOf(
+                    "type" to type,
+                    "action" to "get_categories",
+                    "JsHttpRequest" to "1-xml"
+                )
+            ).toCategoryRecords()
+        }.getOrNullPreservingCancellation().orEmpty()
+        // "*" is the portal's "All" entry, which is there even without a single title.
+        return categories.any { it.id != "*" }
     }
 
     private fun throwCatalogValidationFailure(cause: Throwable): Nothing {
@@ -3500,7 +3683,8 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalTimeshift = findBoolean("allow_local_timeshift") == true || findString("allow_local_timeshift") == "1",
             allowLocalPvr = findBoolean("allow_local_pvr") == true || findString("allow_local_pvr") == "1",
             allowRemotePvr = findBoolean("allow_remote_pvr") == true || findString("allow_remote_pvr") == "1",
-            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1"
+            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1" ||
+                findBoolean("enable_tv_archive") == true || findString("enable_tv_archive") == "1"
         )
         val alternateCommands = extractAlternateCommands()
         val descriptor = buildStalkerPlaybackDescriptor(
@@ -3535,6 +3719,7 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalPvr = capabilities.allowLocalPvr,
             allowRemotePvr = capabilities.allowRemotePvr,
             archiveAvailable = capabilities.archiveAvailable,
+            archiveDurationHours = findString("tv_archive_duration")?.toIntOrNull(),
             plot = findString("description") ?: findString("plot"),
             cast = findString("censored")?.takeIf { false } ?: findString("actors"),
             director = findString("director"),
@@ -3592,7 +3777,8 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalTimeshift = findBoolean("allow_local_timeshift") == true || findString("allow_local_timeshift") == "1",
             allowLocalPvr = findBoolean("allow_local_pvr") == true || findString("allow_local_pvr") == "1",
             allowRemotePvr = findBoolean("allow_remote_pvr") == true || findString("allow_remote_pvr") == "1",
-            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1"
+            archiveAvailable = findBoolean("archive") == true || findString("archive") == "1" ||
+                findBoolean("enable_tv_archive") == true || findString("enable_tv_archive") == "1"
         )
         val descriptor = buildStalkerPlaybackDescriptor(
             primaryCmd = findString("cmd"),
@@ -3626,6 +3812,7 @@ class OkHttpStalkerApiService @Inject constructor(
             allowLocalPvr = capabilities.allowLocalPvr,
             allowRemotePvr = capabilities.allowRemotePvr,
             archiveAvailable = capabilities.archiveAvailable,
+            archiveDurationHours = findString("tv_archive_duration")?.toIntOrNull(),
             plot = findString("description") ?: findString("plot"),
             cast = findString("actors"),
             director = findString("director"),
@@ -4453,6 +4640,10 @@ class OkHttpStalkerApiService @Inject constructor(
         private const val MAX_OPERATION_ATTEMPTS = 3
         private const val MAX_RETRY_DELAY_MILLIS = 30_000L
         private const val HTML_ERROR_SNIFF_BYTES = 2_048L
+        private const val PLAIN_TEXT_ERROR_SNIFF_BYTES = 512
+        private const val ARCHIVE_START_TOLERANCE_SECONDS = 5 * 60L
+        private const val ARCHIVE_GUIDE_MAX_PAGES = 10
+        private const val CREATE_LINK_REREAD_LIMIT_BYTES = 64 * 1024
         private const val CREATE_LINK_SNIFF_BYTES = 1_024L
         private const val PORTAL_BASE_HINT_TIMEOUT_MILLIS = 8_000L
         private const val SESSION_SCOPE_IDLE_MILLIS = 30 * 60_000L

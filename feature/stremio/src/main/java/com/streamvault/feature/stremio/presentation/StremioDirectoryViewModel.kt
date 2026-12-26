@@ -29,20 +29,11 @@ class StremioDirectoryViewModel @Inject constructor(
     val state = mutableState.asStateFlow()
     private var request: Job? = null
     private var generation = 0L
+    private val defaultUrl = "https://v3-cinemeta.strem.io/manifest.json"
+    private val bootstrap = MutableStateFlow<com.streamvault.domain.model.Result<StremioManifest>?>(null)
+    private var bootstrapRequest: Job? = null
     init {
-        val defaultUrl = "https://v3-cinemeta.strem.io/manifest.json"
-        val bootstrap = MutableStateFlow<com.streamvault.domain.model.Result<StremioManifest>?>(null)
-        viewModelScope.launch {
-            // The preference loads asynchronously; wait for access to become allowed instead of
-            // deciding once from the not-yet-loaded (null) state.
-            contentAccess.state.first { it.canAccessContent }
-            bootstrap.value = try {
-                withTimeout(8_000) { repository.inspectAddon(defaultUrl) }
-            } catch (_: TimeoutCancellationException) {
-                com.streamvault.domain.model.Result.error("Addon request failed")
-            } catch (cancel: CancellationException) { throw cancel
-            } catch (_: Exception) { com.streamvault.domain.model.Result.error("Addon request failed") }
-        }
+        loadDefaultDirectory()
         viewModelScope.launch {
             combine(
                 repository.observeAddons(),
@@ -86,6 +77,30 @@ class StremioDirectoryViewModel @Inject constructor(
         if (state.value.sources.none { it.key == key }) return
         mutableState.update { it.copy(selectedKey = key) }
         load()
+    }
+    /** Retries what failed: the selected directory, or the built-in add-on that lists the directories. */
+    fun retry() {
+        if (state.value.sources.any { it.key == state.value.selectedKey }) {
+            load()
+        } else {
+            mutableState.update { it.copy(loading = true, failed = false) }
+            loadDefaultDirectory()
+        }
+    }
+    private fun loadDefaultDirectory() {
+        bootstrapRequest?.cancel()
+        bootstrap.value = null
+        bootstrapRequest = viewModelScope.launch {
+            // The preference loads asynchronously; wait for access to become allowed instead of
+            // deciding once from the not-yet-loaded (null) state.
+            contentAccess.state.first { it.canAccessContent }
+            bootstrap.value = try {
+                withTimeout(8_000) { repository.inspectAddon(defaultUrl) }
+            } catch (_: TimeoutCancellationException) {
+                com.streamvault.domain.model.Result.error("Addon request failed")
+            } catch (cancel: CancellationException) { throw cancel
+            } catch (_: Exception) { com.streamvault.domain.model.Result.error("Addon request failed") }
+        }
     }
     fun load() {
         request?.cancel()

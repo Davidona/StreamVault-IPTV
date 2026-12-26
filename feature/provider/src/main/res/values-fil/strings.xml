@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Magdagdag ng provider</string>
     <string name="setup_edit_provider">I-edit ang Provider</string>
-    <string name="setup_update_desc">I-update ang detalye ng IPTV provider mo</string>
-    <string name="setup_add_desc">Idagdag ang IPTV provider mo</string>
-    <string name="setup_shell_eyebrow">Pagsisimula sa Provider</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U o Jellyfin. I-edit sa Mga Setting mamaya.</string>
     <string name="setup_form_subtitle">Pumili ng source, ilagay ang mga detalye, at magpatuloy. Maaari mo itong pamahalaan mamaya sa Settings.</string>
     <string name="setup_source_type_label">Uri ng Source</string>
-    <string name="setup_info_xtream_title">Gamitin ang Xtream kapag may credentials</string>
     <string name="setup_info_xtream_body">Pinakamainam sa server, user, at password.</string>
     <string name="setup_info_stalker_body">Portal URL at MAC address na aprubado ng provider.</string>
-    <string name="setup_info_m3u_title">Gamitin ang M3U para sa URL o file-based na playlist</string>
     <string name="setup_info_m3u_body">Gumamit ng playlist link o mag-import ng lokal na file.</string>
     <string name="setup_import_backup">Mag-import ng Backup</string>
-    <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U Playlist</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">File</string>
-    <string name="setup_choose_file">Pumili ng M3U File</string>
     <string name="setup_file_replace_hint">Pindutin para palitan ang file</string>
     <string name="setup_file_select_title">Piliin ang M3U File</string>
     <string name="setup_file_browse_hint">Mag-browse sa local storage o USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">Username</string>
     <string name="setup_password">Password</string>
     <string name="setup_name">Pangalan</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">Mag-import mula sa Drive</string>
+    <string name="settings_drive_signin">Mag-sign in sa Google Drive</string>
+    <string name="settings_drive_pull">I-restore mula sa Drive</string>
+    <string name="setup_backup_none_found">Walang nakitang backup dito. Maaaring hindi nakalista ang mga backup na na-save bago ang muling pag-install. I-browse ang file, i-restore mula sa Google Drive, o buksan ang backup file gamit ang StreamVault mula sa file manager.</string>
+    <string name="setup_backup_browse">I-browse ang mga file</string>
     <string name="stalker_transport_invalid_tls_title">Hindi ma-verify ang security certificate ng provider na ito</string>
     <string name="stalker_transport_invalid_tls_body">Maaaring naka-encrypt pa rin ang koneksyon sa %1$s, pero hindi makumpirma ng app na talagang pag-aari ito ng provider na ito. Maaaring mabasa ng ibang tao sa network ang iyong login o mga detalye ng stream.</string>
     <string name="stalker_transport_http_title">Gumagamit ang provider na ito ng hindi naka-encrypt na koneksyon</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">Gustong gumamit ng ibang address ng provider na ito</string>
     <string name="stalker_transport_origin_changed_body">Ni-redirect ng provider ang koneksyon sa %1$s. Magpatuloy lang kung kilala mo ang address na ito.</string>
     <string name="stalker_transport_go_back">Bumalik</string>
-    <string name="stalker_transport_connect_anyway">Kumonekta pa rin</string>
     <string name="stalker_verification_inconclusive_title">Hindi na-verify ang Live TV</string>
     <string name="stalker_verification_inconclusive_body">Tinanggap ng provider ang login mo, pero hindi natapos ang pagsusuri sa Live TV. Maaari mo itong i-save habang nakabinbin ang pag-verify; mananatili itong hindi aktibo hanggang makumpirma ng pag-sync na napapatugtog ang Live TV.</string>
     <string name="stalker_save_without_verification">I-save nang walang pag-verify</string>
     <string name="setup_phone_pairing_security_warning">Seguridad: Ipinapadala ng pagpapares ang mga kredensyal nang walang encryption sa lokal mong network. Gumamit lamang ng pribado at pinagkakatiwalaang Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Hindi nakumpleto ang pagpapares. Suriin ang mga detalye ng provider at subukan muli. Kung nag-expire ang QR session, magsimula ng bago sa TV.</string>
+    <string name="setup_phone_pairing_no_network">Walang koneksyon sa lokal na network. Kumonekta sa Wi-Fi o Ethernet at subukan ulit.</string>
+    <string name="setup_phone_pairing_expired">Nag-expire na ang QR code. Magpakita ng bago sa TV.</string>
+    <string name="setup_phone_pairing_time_left">Natitirang oras: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Address ng MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Magpatuloy sa TV para suriin at kumpletuhin ang hakbang na ito.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Hindi ligtas na nasuri ang certificate. Suriin ang koneksyong ito sa TV.</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Matagumpay ang pag-login, ngunit nabigo ang unang pag-sync habang nilo-load ang listahan ng channel</string>
     <string name="setup_error_login_sync_jellyfin">Matagumpay ang pag-login, ngunit nabigo ang unang pag-sync habang nilo-load ang Jellyfin library</string>
     <string name="setup_error_playlist_sync_content">Na-save ang playlist, ngunit nabigo ang unang pag-sync habang nilo-load ang nilalaman</string>
+    <string name="setup_error_m3u_link_is_stream">Iisang video stream ang link na ito, hindi playlist. Idagdag ito gamit ang \"Iisang stream\".</string>
     <string name="setup_error_tls_untrusted">Nabigo ang secure na koneksyon - hindi pinagkakatiwalaan sa device na ito ang TLS certificate ng server</string>
     <string name="setup_error_login_failed">Nabigo ang pag-login - pakisuri ang iyong mga kredensyal at ang URL ng server</string>
     <string name="setup_error_server_busy">Pansamantalang abala ang server - subukang mag-sync muli pagkalipas ng ilang sandali</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Maling PIN</string>
     <string name="setup_import_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
     <string name="setup_input_server_url_required">Ilagay ang URL ng server</string>
+    <string name="setup_input_account_expired">Nag-expire na ang account na ito. I-renew ito sa iyong provider, pagkatapos subukang muli.</string>
+    <string name="setup_input_account_disabled">Na-disable o na-ban ng iyong provider ang account na ito. Makipag-ugnayan sa provider.</string>
     <string name="setup_input_portal_url_required">Ilagay ang URL ng portal</string>
     <string name="setup_input_url_whitespace">Hindi maaaring maglaman ng espasyo o line break ang mga URL.</string>
     <string name="setup_input_url_scheme_http">Dapat gumamit ng HTTP o HTTPS ang URL.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Dapat may wastong MAC address ang Stalker URL.</string>
     <string name="setup_input_username_required">Ilagay ang username</string>
     <string name="setup_input_password_required">Ilagay ang password</string>
+    <string name="setup_input_jellyfin_password_again">Nagbago ang server o user name. Ilagay muli ang password.</string>
     <string name="setup_input_password_too_long">Masyadong mahaba ang password</string>
     <string name="setup_input_password_control">Hindi maaaring maglaman ng mga control character ang password.</string>
     <string name="setup_input_mac_required">Ilagay ang MAC address</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Kailangan ng portal na ito ang lisensyadong Ministra API-v3 flow. Hiwalay ang API-v3 activation sa klasikong MAG at nangangailangan ng OAuth o license configuration na ibinigay ng provider.</string>
     <string name="setup_input_stalker_profile_needs_identity">Eksperimental ang %1$s at walang na-verify na hardware ID algorithm. Ilagay ang nakuhang serial at device identity field, o gamitin ang Awtomatiko.</string>
     <string name="setup_error_generic">May nagkamali habang idinadagdag ang provider na ito. Suriin ang mga detalye at subukang muli.</string>
+    <string name="setup_error_server_refused">Tinanggihan ng server ang kahilingan (HTTP %1$d). Suriin ang address at ang iyong account.</string>
+    <string name="setup_error_edit_refresh_failed">Na-save ang mga pagbabago mo, pero nabigo ang pag-refresh, kaya maaaring hindi pa ginagamit ang mga ito: %1$s</string>
     <string name="setup_progress_authenticating">Nag-a-authenticate...</string>
     <string name="setup_progress_profile_accepted">Tinanggap ang profile</string>
     <string name="setup_progress_profile_accepted_checking">Tinanggap ang profile; sinusuri ang catalog</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Inihahanda ang %1$s...</string>
     <string name="setup_sync_loading_live_channels">Nilo-load ang mga live na channel...</string>
     <string name="setup_sync_loading_live_channels_count">Nilo-load ang mga live na channel... %1$s ang na-import</string>
+    <string name="setup_sync_loading_live_tv">Nilo-load ang mga channel ng Live TV...</string>
+    <string name="setup_sync_loading_live_tv_count">Nilo-load ang mga channel ng Live TV...\nMga naprosesong channel: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Sine-save ang mga channel ng Live TV...</string>
+    <string name="setup_sync_live_tv_ready">Handa na ang Live TV.</string>
     <string name="setup_sync_bulk_live_slow">Mabagal ang bulk na live request; mga kategorya na lang ang ilo-load...</string>
     <string name="setup_sync_restoring_backup">Ibinabalik ang mga pinili sa backup...</string>
     <string name="setup_sync_marking_index_stale">Minamarkahang luma na ang mga umiiral na row ng index...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Inihahanda ang muling pagbuo ng index...</string>
     <string name="setup_sync_loading_category">Nilo-load ang %1$s...</string>
     <string name="setup_sync_indexing_section">Ini-index ang %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Ini-index ang %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Mga provider</string>
     <string name="setup_backup_section_combined_m3u">Mga combined source</string>
     <string name="setup_backup_section_epg_sources">Mga source ng EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Itago ang mga advanced na opsyon</string>
     <string name="single_stream_user_agent_label">User-Agent (opsyonal)</string>
     <string name="single_stream_referer_label">Referer (opsyonal)</string>
-    <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito.</string>
+    <string name="single_stream_header_error">Alisin ang mga line break at control character sa value na ito. Hanggang 8192 character lang ang haba nito.</string>
     <string name="single_stream_cookie_label">Cookie (opsyonal)</string>
     <string name="single_stream_origin_label">Origin (opsyonal)</string>
     <string name="single_stream_other_headers_label">Iba pang header (opsyonal)</string>

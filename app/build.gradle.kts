@@ -88,8 +88,8 @@ android {
         applicationId = "com.streamvault.app"
         minSdk = 25
         targetSdk = 36
-        versionCode = 32
-        versionName = "1.3.0"
+        versionCode = 33
+        versionName = "1.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))
         buildConfigField("String", "TRAKT_REDIRECT_URI", buildStringLiteral(traktRedirectUri))
@@ -103,6 +103,7 @@ android {
         buildConfigField("String", "OPENSUBTITLES_API_KEY", buildStringLiteral(opensubtitlesApiKey.orEmpty()))
         buildConfigField("String", "APP_UPDATE_CHANNEL", "\"stable\"")
         buildConfigField("long", "BUILD_TIMESTAMP_UTC", "0L")
+        buildConfigField("String", "BETA_SEQUENCE", "\"\"")
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             providers.gradleProperty("compatAbi").orNull
@@ -154,10 +155,21 @@ android {
             versionNameSuffix = "-beta"
             buildConfigField("String", "APP_UPDATE_CHANNEL", "\"beta\"")
             buildConfigField("long", "BUILD_TIMESTAMP_UTC", "${System.currentTimeMillis()}L")
+            // The same sequence as in the release tag, set by beta.yml. Empty for local builds.
+            buildConfigField(
+                "String",
+                "BETA_SEQUENCE",
+                buildStringLiteral(providers.environmentVariable("STREAMVAULT_BETA_SEQUENCE").orNull.orEmpty())
+            )
             isDebuggable = false
-            // Keep beta close to release behavior but faster for CI/test distribution.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Shrunk exactly like release, so a missing keep rule shows up in beta first. Stated here
+            // rather than inherited: initWith runs before the release block below configures it.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -588,7 +600,7 @@ dependencies {
     androidTestImplementation(libs.datastore.preferences)
 }
 
-private class ReleaseR8DexOutputSpec(
+private class R8DexOutputSpec(
     private val dexOutputDirectory: String,
     private val requireDexOutput: Boolean,
 ) : org.gradle.api.specs.Spec<org.gradle.api.Task>, Serializable {
@@ -598,21 +610,23 @@ private class ReleaseR8DexOutputSpec(
         }
 }
 
-val releaseDexOutputDirectory =
-    layout.buildDirectory.dir("intermediates/dex/release/minifyReleaseWithR8").get().asFile.absolutePath
+val r8DexOutputDirectories = listOf("release", "beta").associate { variant ->
+    val taskName = "minify${variant.replaceFirstChar(Char::uppercase)}WithR8"
+    taskName to layout.buildDirectory.dir("intermediates/dex/$variant/$taskName").get().asFile.absolutePath
+}
 tasks.configureEach {
     if (name == "hiltJavaCompileDebugUnitTest") {
         enabled = false
     }
 
-    if (name == "minifyReleaseWithR8") {
+    r8DexOutputDirectories[name]?.let { dexOutputDirectory ->
         // L8 consumes this directory. A cached/previously-created empty directory can make Gradle
         // mark R8 up to date even though it produced no DEX files, causing L8 to fail with
         // "No source specified".
         outputs.cacheIf(
-            "Release R8 DEX output must be generated locally",
-            ReleaseR8DexOutputSpec(releaseDexOutputDirectory, requireDexOutput = false),
+            "R8 DEX output must be generated locally",
+            R8DexOutputSpec(dexOutputDirectory, requireDexOutput = false),
         )
-        outputs.upToDateWhen(ReleaseR8DexOutputSpec(releaseDexOutputDirectory, requireDexOutput = true))
+        outputs.upToDateWhen(R8DexOutputSpec(dexOutputDirectory, requireDexOutput = true))
     }
 }

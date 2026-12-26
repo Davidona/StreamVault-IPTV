@@ -16,25 +16,43 @@ sealed interface TraktHistoryResult {
 }
 interface TraktHistorySource {
     suspend fun history(page: Int = 1): TraktHistoryResult
+    /** The plays of one show, newest first. */
+    suspend fun showHistory(showTmdbId: Long, page: Int = 1): TraktHistoryResult = TraktHistoryResult.Disconnected
     suspend fun upload(accountUsername: String,
         events: List<TraktHistoryUpload>): TraktHistoryUploadResult = TraktHistoryUploadResult.Failed
 }
 
 enum class TraktSyncFailure { DISCONNECTED, ACCOUNT_CHANGED, READ_FAILED, READ_LIMIT, IMPORT_FAILED, UPLOAD_FAILED, INCOGNITO }
 sealed interface TraktHistorySyncResult {
-    data class Success(val imported: Int, val unchanged: Int, val unmatched: Int, val skipped: Int,
-        val uploaded: Int = 0, val moreUploads: Boolean = false) : TraktHistorySyncResult
+    /**
+     * [notInLibrary] are titles on Trakt that no provider here has under the same number.
+     * [awaitingEpisodes] are episodes of shows it does have, whose episode list is not loaded yet;
+     * [TraktHistorySync.importShow] marks them when the show is opened. [notSent] are titles finished
+     * here that could not be told to Trakt because one of the two does not know the other's number.
+     */
+    data class Success(val imported: Int, val unchanged: Int, val notInLibrary: Int, val skipped: Int,
+        val uploaded: Int = 0, val moreUploads: Boolean = false,
+        val awaitingEpisodes: Int = 0, val notSent: Int = 0) : TraktHistorySyncResult
     data class Failure(val reason: TraktSyncFailure, val imported: Int = 0, val uploaded: Int = 0) : TraktHistorySyncResult
 }
 interface TraktHistorySync {
     suspend fun sync(): TraktHistorySyncResult
+
+    /**
+     * Marks what Trakt has as watched in the loaded episodes of [seriesIds], which are all the show
+     * [showTmdbId]. True when Trakt has plays of any of them, so their history is worth reading again.
+     * Does nothing while history sync is off or Trakt is not connected; a failure is not reported.
+     */
+    suspend fun importShow(seriesIds: List<Long>, showTmdbId: Long): Boolean = false
 }
 
 data class TraktHistoryUpload(val media: TraktMediaIdentity, val watchedAtMs: Long) {
     init { require(watchedAtMs > 0) }
 }
 sealed interface TraktHistoryUploadResult {
-    data class Success(val uploaded: Int, val unmatched: Int = 0) : TraktHistoryUploadResult
+    /** [unknown] are the titles of the upload that Trakt does not know. */
+    data class Success(val uploaded: Int, val unmatched: Int = 0,
+        val unknown: Set<TraktMediaIdentity> = emptySet()) : TraktHistoryUploadResult
     data object Disconnected : TraktHistoryUploadResult
     data object Failed : TraktHistoryUploadResult
 }
@@ -108,7 +126,7 @@ object TraktHistoryMergePolicy {
                 local.seasonNumber == identity.season && local.episodeNumber == identity.number
         }
         if (!correctKind || match?.media != identity || local.watchedStatus == PlaybackWatchedStatus.COMPLETED_MANUAL ||
-            local.lastWatchedAt > match.watchedAtMs) return null
+            local.lastWatchedAt > match.watchedAtMs || isOwnEarlyStop(local, match.watchedAtMs)) return null
         val candidate = local.copy(
             // Existing catalog projections use playback position to display completion.
             resumePositionMs = maxOf(local.resumePositionMs, local.totalDurationMs),
@@ -118,4 +136,16 @@ object TraktHistoryMergePolicy {
         )
         return candidate.takeIf { it != local }
     }
+
+    /**
+     * Trakt counts a scrobble STOP at 80 % as watched, the app only at 95 %. A play Trakt recorded shortly after
+     * this device saved such a position is that STOP, so the local resume point must stay.
+     */
+    private fun isOwnEarlyStop(local: PlaybackHistory, watchedAtMs: Long): Boolean =
+        local.watchedStatus == PlaybackWatchedStatus.IN_PROGRESS && local.totalDurationMs > 0 &&
+            local.resumePositionMs >= local.totalDurationMs * TRAKT_WATCHED_FRACTION &&
+            watchedAtMs - local.lastWatchedAt <= OWN_STOP_WINDOW_MS
+
+    private const val TRAKT_WATCHED_FRACTION = 0.8
+    private const val OWN_STOP_WINDOW_MS = 12L * 60L * 60_000L
 }

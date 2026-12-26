@@ -116,7 +116,7 @@ internal fun channelInfoMoreItems(inputs: ChannelInfoActionInputs): List<Channel
     add(ChannelInfoMoreItem.STATS)
 }
 
-internal enum class TvTrackSheetRowKind { OFF, TRACK, LIVE_TRANSLATION, DIVIDER, SUBTITLE_DELAY, LOAD_FROM_DEVICE, DELAY_EARLIER, DELAY_LATER, DELAY_RESET, EMPTY }
+internal enum class TvTrackSheetRowKind { OFF, TRACK, LIVE_TRANSLATION, DIVIDER, SUBTITLE_DELAY, LOAD_FROM_DEVICE, DELAY_EARLIER, DELAY_LATER, DELAY_RESET, EMPTY, SOUND_FALLBACK }
 
 /** One row of the subtitles or audio side sheet. [key] is stable across track refreshes so focus survives them. */
 internal data class TvTrackSheetRow(
@@ -145,13 +145,14 @@ internal fun tvSubtitleDelayRows(offsetMs: Int): List<TvTrackSheetRow> = listOf(
 
 /**
  * Rows for the live TV subtitles or audio side sheet, in the order the former dialog listed them.
- * Only [ChannelInfoPanel.SUBTITLES] gets the Off row and the subtitle actions; audio is the track list alone.
+ * Only [ChannelInfoPanel.SUBTITLES] gets the Off row and the subtitle actions; audio has the track list and, when there is one, the "No sound?" row.
  */
 internal fun tvTrackSheetRows(
     panel: ChannelInfoPanel,
     tracks: List<PlayerTrack>,
     liveTranslationAvailable: Boolean,
-    liveTranslationActive: Boolean
+    liveTranslationActive: Boolean,
+    offersSoundFallback: Boolean = false
 ): List<TvTrackSheetRow> = buildList {
     val isSubtitles = panel == ChannelInfoPanel.SUBTITLES
     if (isSubtitles) {
@@ -176,6 +177,10 @@ internal fun tvTrackSheetRows(
                 isSelected = track.isSelected && !(isSubtitles && liveTranslationActive)
             )
         )
+    }
+    if (!isSubtitles && offersSoundFallback) {
+        add(TvTrackSheetRow(key = "divider", kind = TvTrackSheetRowKind.DIVIDER))
+        add(TvTrackSheetRow(key = "soundFallback", kind = TvTrackSheetRowKind.SOUND_FALLBACK))
     }
     if (isSubtitles) {
         if (liveTranslationAvailable) {

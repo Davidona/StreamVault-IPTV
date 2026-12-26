@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Se sincronizează datele...</string>
     <string name="settings_providers">Furnizorii</string>
     <string name="settings_playback">Redare</string>
-    <string name="settings_browsing">Navigare</string>
     <string name="settings_privacy">Confidențialitate</string>
     <string name="settings_recording_title">Înregistrare</string>
     <string name="settings_backup_restore">Backup și restaurare</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Afișează o numărătoare inversă de 10 secunde și trece automat la episodul următor când unul se termină.</string>
     <string name="settings_default_playback_speed">Viteza de redare implicită</string>
     <string name="settings_ethernet_quality_cap">Preferință de calitate Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Reîncercare rapidă la erori temporare</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Când redarea în direct eșuează, reîncearcă la fiecare 500 ms în loc de pauze tot mai lungi.</string>
     <string name="settings_ffmpeg_compatibility_clear">Ștergeți datele de compatibilitate învățate</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetați</string>
     <string name="settings_ffmpeg_compatibility_memory">Rețineți corecțiile de compatibilitate</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Categorie implicită ghid</string>
     <string name="settings_hide_decorative_live_rows">Ascundeți rândurile decorative ale furnizorului</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Ascundeți anteturile de secțiune ne-redabile precum `#### GENERAL HD/4K ####` din listele și numărătorile TV în direct.</string>
+    <string name="settings_stream_check_colors">Colorează rezultatele verificării canalelor</string>
+    <string name="settings_stream_check_colors_subtitle">După „Verifică canalele”, valorile bune sunt verzi, iar cele slabe portocalii. Când este dezactivat, doar barele mici arată cât de bune sunt.</string>
     <string name="settings_live_tv_quick_filters">Filtre rapide TV live</string>
     <string name="settings_remote_shortcuts_subtitle">Funcționează pe telecomenzile care trimit codurile de taste colorate roșu, verde, galben și albastru Android.</string>
     <string name="settings_remote_shortcuts_title">Butoane colorate pe telecomandă</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Afișează canalele vizionate recent în navigarea Live TV și pe ecranul principal.</string>
     <string name="settings_time_format">Format Oră</string>
     <string name="settings_top_navigation">Navigarea de sus</string>
-    <string name="settings_vod_complete_on_open">Încărcați întreaga categorie VOD la deschidere</string>
-    <string name="settings_vod_complete_on_open_off">Afișați imediat prima pagină Stalker, apoi încărcați mai mult la nevoie.</string>
-    <string name="settings_vod_complete_on_open_on">Preluați fiecare pagină Stalker înainte de a finaliza încărcarea inițială.</string>
     <string name="settings_vod_infinite_scroll">Scroll infinit</string>
     <string name="settings_vod_infinite_scroll_off">Afișează butonul Încarcă mai mult pentru a prelua următorul lot de categorii.</string>
     <string name="settings_vod_infinite_scroll_on">Încarcă automat mai multe rânduri de categorii la apropierea de sfârșit.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ieșire audio</string>
+    <string name="settings_force_stereo">Forțează stereo</string>
+    <string name="settings_force_stereo_subtitle">Redă tot sunetul în stereo, fără passthrough.</string>
     <string name="settings_audio_video_sync_default">Sincronizare A/V implicită</string>
     <string name="settings_audio_video_sync_default_subtitle">Valorile pozitive întârzie sunetul față de imagine.</string>
     <string name="settings_default_idle_standby_timer">Timer standby inactivitate implicit</string>
@@ -376,6 +376,9 @@
     <string name="settings_change">Schimbare</string>
     <string name="settings_parental_pin">PIN parental</string>
     <string name="settings_change_pin">Schimbați codul PIN</string>
+    <string name="settings_remove_pin">Elimină PIN-ul</string>
+    <string name="settings_remove_pin_title">Introdu PIN-ul pentru a dezactiva controlul parental</string>
+    <string name="settings_msg_pin_removed">PIN eliminat. Controlul parental este dezactivat.</string>
     <string name="settings_set_pin">Setați codul PIN</string>
     <string name="settings_live_tv_channel_mode">Mod canal TV în direct</string>
     <string name="settings_live_tv_channel_mode_subtitle">Alegeți modul în care browserul Live TV ar trebui să prezinte canalele și dacă ar trebui să previzualizeze înainte de redare.</string>
@@ -410,9 +413,17 @@
     <string name="settings_backup_section_multiview">Presetări pentru ecran împărțit</string>
     <string name="settings_backup_section_recordings">Programe de înregistrare</string>
     <string name="settings_backup_section_stremio_addons">Suplimente Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflicte</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="few">%1$d conflicte</item>
+        <item quantity="other">%1$d de conflicte</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Fără conflicte</string>
-    <string name="settings_backup_item_count">%1$d articole</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="few">%1$d elemente</item>
+        <item quantity="other">%1$d de elemente</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Controale categorii</string>
     <string name="settings_provider_category_controls_subtitle">Blochează, deblochează, ascunde și restaurează categoriile pentru playlistul curent dintr-un singur loc.</string>
     <string name="settings_provider_category_controls_search">Caută categorii...</string>
@@ -423,7 +434,7 @@
     <string name="nav_live_tv">TV în direct</string>
     <string name="nav_movies">Filme</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Seria</string>
+    <string name="nav_series">Seriale</string>
     <string name="settings_category_mode_protection">Blochează / Deblochează</string>
     <string name="settings_category_mode_visibility">Ascunde / Afișează</string>
     <string name="settings_category_protection_summary_title">Modificările de blocare sunt revizuite înainte de aplicare</string>
@@ -433,16 +444,19 @@
     <string name="settings_category_protection_save_idle">Salvează blocările</string>
     <string name="settings_category_protection_reset">Resetează</string>
     <string name="settings_category_visibility_summary_title">Modificările de vizibilitate se aplică imediat</string>
-    <string name="settings_category_visibility_summary_body">%1$d categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d categorie este ascunsă acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+        <item quantity="few">%1$d categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+        <item quantity="other">%1$d de categorii sunt ascunse acum pentru această listă de redare. Ascunderea și restaurarea nu necesită PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Blocat</string>
     <string name="settings_category_status_unlocked">Deblocat</string>
     <string name="settings_category_status_auto_locked">Blocat automat</string>
-    <string name="settings_category_status_hidden">Ascuns</string>
     <string name="settings_unhide_category">Afișează</string>
+    <string name="settings_category_hidden_in">Ascunsă în %1$s</string>
     <string name="settings_hide_category">Ascunde</string>
     <string name="settings_hide_all_categories">Ascunde tot</string>
     <string name="settings_unhide_all_categories">Afișează tot</string>
-    <string name="parental_group_auto_protected">Categoria adulți (protejat automat)</string>
     <string name="parental_group_back">Înapoi</string>
     <string name="settings_category_controls_empty">Nicio categorie nu corespunde acestei căutări.</string>
     <string name="settings_update_auto_check">Verifică automat actualizările</string>
@@ -475,9 +489,9 @@
     <string name="settings_update_current_message">Ai deja cea mai recentă versiune StreamVault.</string>
     <string name="settings_sync_option_sync_now">Sincronizează Acum</string>
     <string name="settings_sync_option_rebuild_index">Reconstruiește Index</string>
-    <string name="settings_sync_option_tv">Sincronizați televizorul</string>
+    <string name="settings_sync_option_tv">TV în direct</string>
     <string name="settings_sync_option_movies">Sincronizare filme</string>
-    <string name="settings_sync_option_series">Seria de sincronizare</string>
+    <string name="settings_sync_option_series">Seriale</string>
     <string name="settings_sync_option_epg">Sincronizare EPG</string>
     <string name="settings_capability_xtream_with_epg">Sursă Xtream cu suport pentru ghidul XMLTV și ghid de rezervă la cerere. Catch-up este disponibil atunci când furnizorul expune fluxurile de reluare.</string>
     <string name="settings_capability_xtream_without_epg">Sursă Xtream cu ghid de rezervă la cerere. Catch-up depinde de asistența pentru reluare a furnizorului.</string>
@@ -535,12 +549,6 @@
     <string name="nav_downloads">Descărcări</string>
     <string name="nav_plugins">Module</string>
     <string name="nav_settings">Setări</string>
-    <string name="settings_overview_title">Centru de control</string>
-    <string name="settings_overview_subtitle">Examinați-vă furnizorul, protecția și configurația de redare dintr-o privire.</string>
-    <string name="settings_overview_provider_label">Furnizor</string>
-    <string name="settings_overview_count_label">Surse</string>
-    <string name="settings_overview_protection_label">Protecție</string>
-    <string name="settings_overview_language_label">Limba</string>
     <string name="settings_top_navigation_dialog_title">Personalizați navigarea de sus</string>
     <string name="settings_top_navigation_dialog_subtitle">Alegeți ce file apar și aranjați-le în ordinea dorită. Setările rămân mereu disponibile.</string>
     <string name="settings_top_navigation_landing_note">Doar filele vizibile pot fi folosite ca ecran de pornire.</string>
@@ -553,7 +561,7 @@
     <string name="settings_provider_diagnostics_title">Diagnosticarea furnizorului</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filme</string>
-    <string name="settings_diagnostic_series">Seria</string>
+    <string name="settings_diagnostic_series">Seriale</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Se indexează</string>
     <string name="settings_diagnostic_status">Ultima stare de sincronizare: %1$s</string>
@@ -572,7 +580,7 @@
     <string name="settings_add_provider">Adăugați furnizorul</string>
     <string name="settings_single_stream">Flux unic</string>
     <string name="settings_provider_selector_hint">Selectați un furnizor pentru a-i vedea detaliile. Aceasta nu comută la el.</string>
-    <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele de ghidare și restul experienței TV.</string>
+    <string name="settings_no_providers_subtitle">Adăugați un furnizor pentru a debloca redarea, datele ghidului TV și restul experienței TV.</string>
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d furnizor salvat</item>
         <item quantity="few">%d furnizori salvați</item>
@@ -580,14 +588,18 @@
     </plurals>
     <string name="settings_recording_storage_title">Stocare de înregistrare</string>
     <string name="settings_recording_storage_unknown">Stocare indisponibilă</string>
-    <string name="settings_recording_storage_ready">Stocare gata pentru înregistrarea live locală</string>
+    <string name="settings_recording_storage_ready">Stocare pregătită pentru înregistrare</string>
     <string name="settings_recording_storage_unavailable">Stocarea nu poate fi scrisă pentru înregistrare</string>
     <string name="settings_recording_active_label">Activ</string>
     <string name="settings_recording_scheduled_label">Programat</string>
     <string name="settings_recording_space_label">Spațiu liber</string>
     <string name="settings_recording_pattern_title">Model nume fișier</string>
     <string name="settings_recording_retention_title">Politica de păstrare</string>
-    <string name="settings_recording_retention_days">%1$d zile</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d zi</item>
+        <item quantity="few">%1$d zile</item>
+        <item quantity="other">%1$d de zile</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Păstrează până la ștergere</string>
     <string name="settings_recording_concurrency_title">Număr maxim de înregistrări simultane</string>
     <string name="settings_recording_padding_before">Începe Devreme</string>
@@ -623,7 +635,6 @@
     <string name="settings_recording_output_label">Ieșire</string>
     <string name="settings_recording_failure_label">Eșec</string>
     <string name="settings_recording_retry_count_label">Reîncercări</string>
-    <string name="settings_recording_item_count">%1$d elemente</string>
     <string name="settings_recording_empty_title">Nu există înregistrări active</string>
     <string name="settings_recording_empty_subtitle">Pornește o înregistrare manuală din redarea live sau programează una din player.</string>
     <string name="settings_recording_pattern_hint">Folosește tokenuri precum ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -639,8 +650,6 @@
     <string name="settings_backup_usb_subtitle">Salvați un backup pe unitatea USB conectată.</string>
     <string name="settings_restore_usb_data">Importați de pe USB</string>
     <string name="settings_restore_usb_subtitle">Restaurați un backup de pe unitatea USB conectată.</string>
-    <string name="settings_drive_section_title">Backup Google Drive</string>
-    <string name="settings_drive_section_subtitle">Trimiteți și aduceți configurația StreamVault într-un folder privat din Drive.</string>
     <string name="settings_drive_signin">Conectați-vă la Google Drive</string>
     <string name="settings_drive_signin_description">Conectați un cont Google pentru a activa backupul în cloud.</string>
     <string name="settings_drive_push">Trimiteți în Drive</string>
@@ -703,7 +712,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nu există niciun selector de foldere disponibil pe acest dispozitiv.</string>
     <string name="settings_backup_folder_read_failed">Nu s-a putut citi acel folder.</string>
     <string name="settings_backup_no_files_in_folder">Nu s-au găsit fișiere de backup (.json) în acel folder.</string>
-    <string name="settings_backup_no_local_files">Nu s-au găsit backupuri StreamVault locale. Exportați unul mai întâi sau deschideți un fișier de backup cu StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
+    <string name="settings_backup_browse">Răsfoiți fișierele</string>
     <string name="settings_backup_no_managed_files">Nu s-au găsit backupuri locale create de StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Nu s-a putut salva backupul fără un selector de fișiere.</string>
     <string name="settings_backup_picker_free_saved">Backup salvat local. Pe televizoarele acceptate se află în Downloads/StreamVault; deschideți-l cu un manager de fișiere.</string>
@@ -717,7 +727,6 @@
     <string name="settings_drive_choose_backup_title">Alegeți un backup din Drive</string>
     <string name="settings_drive_manage_subtitle">Ștergeți doar instantaneele de care nu mai aveți nevoie.</string>
     <string name="settings_drive_manage_title">Backupuri salvate în Drive</string>
-    <string name="settings_providers_subtitle">Comutați, sincronizați, editați și depanați-vă sursele IPTV.</string>
     <string name="settings_title">Setări</string>
     <string name="settings_auto_sync_title">Sincronizare automată</string>
     <string name="settings_auto_sync_provider_title">Programul furnizorului selectat</string>
@@ -767,7 +776,6 @@
     <string name="settings_auto_sync_last_epg">Ultima reîmprospătare reușită a ghidului</string>
     <string name="settings_auto_sync_next_due">Următoarea reîmprospătare programată (aproximativ)</string>
     <string name="settings_auto_sync_overdue">Scadentă acum; va rula când condițiile permit</string>
-    <string name="settings_auto_sync_last_check">Ultima verificare automată</string>
     <string name="settings_auto_sync_save_failed">Setările de sincronizare automată nu au putut fi salvate. Încercați din nou.</string>
     <string name="settings_auto_sync_configure">Configurați sincronizarea automată</string>
     <string name="settings_auto_sync_frequency_heading">Frecvența de reîmprospătare</string>
@@ -846,9 +854,17 @@
     <string name="settings_opensubtitles_sign_out">Deconectați-vă</string>
     <string name="settings_opensubtitles_sign_out_title">Vă deconectați de la OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Datele de autentificare OpenSubtitles salvate vor fi eliminate de pe acest dispozitiv.</string>
-    <string name="settings_opensubtitles_remaining">Au rămas %1$d descărcări astăzi</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">A rămas %1$d descărcare astăzi</item>
+        <item quantity="few">Au rămas %1$d descărcări astăzi</item>
+        <item quantity="other">Au rămas %1$d de descărcări astăzi</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">A rămas 1 descărcare astăzi</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d descărcări pe zi</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d descărcare pe zi</item>
+        <item quantity="few">%1$d descărcări pe zi</item>
+        <item quantity="other">%1$d de descărcări pe zi</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Limita zilnică este gestionată de OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Se deconectează…</string>
     <string name="settings_recording_smb_title">Folder SMB pentru înregistrări</string>
@@ -873,6 +889,7 @@
     <string name="settings_sync_no_result">Nu s-a primit niciun rezultat de sincronizare.</string>
     <string name="settings_sync_provider_missing">Furnizorul nu mai este disponibil.</string>
     <string name="settings_sync_incomplete">Reîmprospătarea este incompletă; conținutul din cache a fost păstrat.</string>
+    <string name="settings_sync_server_retry_later">Serverul a cerut aplicației să aștepte înainte de a încărca mai mult. Minute rămase: %1$s.</string>
     <string name="settings_sync_failed">Sincronizare eșuată: %1$s</string>
     <string name="settings_sync_stop_refresh">Opriți reîmprospătarea</string>
     <string name="settings_sync_background_note">Oprirea acestei reîmprospătări lasă în execuție lucrările de bibliotecă și ghid deja puse în coadă.</string>
@@ -893,6 +910,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Rată maximă de biți video prin Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Rată maximă de biți video prin Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Destinația înregistrării nu a putut ține pasul cu redarea în direct.</string>
+    <string name="settings_recording_failure_file_size_limit">Fișierul a atins dimensiunea maximă permisă de această unitate (4 GB pe FAT32). Partea înregistrată până acum a fost păstrată. Folosiți o unitate exFAT pentru înregistrări mai lungi.</string>
+    <string name="settings_recording_failure_separate_audio">Acest canal trimite sunetul separat de imagine, așa că nu poate fi înregistrat.</string>
     <string name="settings_hide_stremio_addons">Ascundeți extensiile Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ascundeți navigarea, instalarea și istoricul extensiilor. Extensiile instalate sunt păstrate.</string>
     <string name="settings_theme_forest">Pădure</string>
@@ -940,7 +959,11 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Nivelul planului: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Solicitări rămase: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Solicitări rămase: %1$d</item>
+        <item quantity="few">Solicitări rămase: %1$d</item>
+        <item quantity="other">Solicitări rămase: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Cheie API premium</string>
     <string name="settings_sports_provider_secret">Cheie API, token sau parolă</string>
     <string name="settings_sports_provider_keep_credentials">Lasă necompletat pentru a păstra datele de autentificare salvate.</string>
@@ -1024,7 +1047,11 @@
     <string name="webhook_realtime">Timp real (expirare de 30 de secunde)</string>
     <string name="webhook_history">Istoric (fereastră de reîncercare de 24 de ore)</string>
     <string name="webhook_interval">Interval de progres</string>
-    <string name="webhook_seconds">%1$d secunde</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d secundă</item>
+        <item quantity="few">%1$d secunde</item>
+        <item quantity="other">%1$d de secunde</item>
+    </plurals>
     <string name="webhook_threshold">Pragul de poziție urmărită</string>
     <string name="webhook_movies">Filme</string>
     <string name="webhook_episodes">Episoade</string>
@@ -1067,6 +1094,13 @@
     <string name="settings_confirm_new_pin">Confirmă noul PIN</string>
     <string name="settings_pin_mismatch">Codurile PIN nu se potrivesc. Introdu din nou noul PIN.</string>
     <string name="settings_pin_forgot_hint">Ai uitat codul PIN? Ștergerea datelor aplicației StreamVault din setările Android îl resetează, dar elimină și furnizorii și setările tale.</string>
+    <string name="settings_recovery_code">Cod de recuperare</string>
+    <string name="settings_recovery_code_explanation">Este singura cale de a reveni dacă uiți codul PIN. Notează-l și ține-l departe de copii. Codurile mai vechi nu mai funcționează.</string>
+    <string name="settings_recovery_code_saved">L-am salvat</string>
+    <string name="settings_recovery_code_enter">Introdu codul de recuperare</string>
+    <string name="settings_recovery_code_wrong">Cod de recuperare incorect</string>
+    <string name="settings_forgot_pin">Ai uitat codul PIN?</string>
+    <string name="settings_recovery_code_missing">Pentru acest PIN nu a fost creat un cod de recuperare, așa că poate fi eliminat doar ștergând datele aplicației StreamVault din setările Android. Astfel se elimină și furnizorii și setările tale.</string>
     <string name="settings_msg_activate_provider_not_found">Furnizorul nu a putut fi activat: furnizorul nu a fost găsit</string>
     <string name="settings_msg_activate_provider_failed">Furnizorul nu a putut fi activat: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Sursa combinată nu a putut fi activată: profilul nu a fost găsit</string>
@@ -1185,7 +1219,10 @@
     <string name="settings_speedtest_http_error">Serverul a răspuns cu HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Serverul de testare nu a returnat date</string>
     <string name="settings_msg_xtream_text_decoding_changed">Decodarea textului Xtream s-a schimbat. Reîmprospătați fiecare furnizor Xtream o dată pentru a reimporta titlurile.</string>
+    <string name="settings_msg_adult_detection_changed">Detectarea conținutului pentru adulți s-a schimbat. Reîmprospătați o dată fiecare furnizor Xtream pentru a importa din nou titlurile.</string>
     <string name="settings_recording_failure_time_limit">Oprită prematur de limita zilnică Android de 6 ore pentru înregistrarea în fundal.</string>
+    <string name="settings_recording_failure_interrupted">Înregistrarea a fost întreruptă. S-a salvat doar partea de dinaintea întreruperii.</string>
+    <string name="settings_recording_failure_stopped_before_data">Oprită înainte de a se primi ceva.</string>
     <string name="settings_category_lock_unsaved_title">Salvați modificările blocărilor de categorii?</string>
     <string name="settings_category_lock_unsaved_body">Ați modificat blocările categoriilor, dar nu le-ați salvat încă.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Continuați editarea</string>
@@ -1193,10 +1230,26 @@
     <string name="settings_pause_downloads_during_playback">Întrerupe descărcările în timpul redării</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Descărcările în curs sunt întrerupte cât timp rulează un videoclip și se reiau când părăsiți playerul.</string>
     <string name="settings_epg_playlist_source_name">Ghid din listă %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Se elimină %1$d intrări de ghid...</string>
-    <string name="settings_msg_delete_removing_channels">Se elimină %1$d canale...</string>
-    <string name="settings_msg_delete_removing_movies">Se elimină %1$d filme...</string>
-    <string name="settings_msg_delete_removing_series">Se elimină %1$d seriale...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Se elimină %1$d intrare din ghid...</item>
+        <item quantity="few">Se elimină %1$d intrări din ghid...</item>
+        <item quantity="other">Se elimină %1$d de intrări din ghid...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Se elimină %1$d canal...</item>
+        <item quantity="few">Se elimină %1$d canale...</item>
+        <item quantity="other">Se elimină %1$d de canale...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Se elimină %1$d film...</item>
+        <item quantity="few">Se elimină %1$d filme...</item>
+        <item quantity="other">Se elimină %1$d de filme...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Se elimină %1$d serial...</item>
+        <item quantity="few">Se elimină %1$d seriale...</item>
+        <item quantity="other">Se elimină %1$d de seriale...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Se elimină înregistrarea furnizorului...</string>
     <string name="settings_msg_delete_library_removed">Biblioteca furnizorului a fost eliminată.</string>
     <string name="settings_msg_delete_finalizing">Se finalizează curățarea furnizorului...</string>
@@ -1255,6 +1308,11 @@
     <string name="settings_cast_audio_conversion_convert">Convertește audio neacceptat</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Păstrează audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Dezactivat</string>
+    <string name="settings_cast_open_behavior">La proiectare, deschide titlurile noi</string>
+    <string name="settings_cast_open_behavior_description">Se aplică atunci când televizorul redă deja ceva proiectat de tine.</string>
+    <string name="settings_cast_open_behavior_ask">Întreabă de fiecare dată</string>
+    <string name="settings_cast_open_behavior_tv">Pe televizor</string>
+    <string name="settings_cast_open_behavior_phone">Pe acest telefon</string>
     <string name="settings_cast_audio_conversion_description">La transmitere, telefonul convertește sunetul pe care televizorul nu îl poate reda (cum ar fi MP2, DTS sau Dolby), astfel încât să fie redat cu sunet. Consumă mai multă baterie. Alege Păstrează audio Dolby dacă televizorul trimite Dolby către o soundbar sau un receiver AV.</string>
     <string name="settings_quality_saved_limits_title">Limite de calitate salvate</string>
     <string name="settings_quality_saved_limits_none">Niciuna</string>
@@ -1263,4 +1321,26 @@
     <string name="settings_quality_saved_limit_provider">Întregul furnizor</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (toate versiunile)</string>
     <string name="settings_quality_saved_limit_unknown">Elementul nu mai este în listă</string>
+    <string name="settings_live_timeshift_dash_note">Pe canalele DASH, derularea în direct descarcă fluxul a doua oară. Folosește date în plus și încă o conexiune la furnizor.</string>
+    <string name="settings_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL-ul ghidului nu a fost acceptat: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Importul ghidului nu a returnat nicio emisiune; ghidul TV în direct ar putea necesita soluția alternativă a furnizorului.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sincronizarea ghidului (XMLTV) a eșuat: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Niciun ID de canal din ghid nu corespunde canalelor tale. Emisiuni omise: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sincronizarea ghidului a eșuat.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL-ul XMLTV al portalului este nevalid; se folosește ghidul portalului.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Importul XMLTV al portalului nu a returnat nicio emisiune; se folosește ghidul portalului.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Sincronizarea XMLTV a portalului a eșuat (%1$s); se folosește ghidul portalului.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Sincronizarea ghidului portalului a fost omisă deoarece nu erau disponibile ID-uri valide de canale pentru ghid.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Limita de cereri a portalului a fost atinsă; cererile rămase pentru ghid au fost anulate.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Importul ghidului portalului nu a returnat nicio emisiune.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Ghidul portalului a fost importat cu lipsuri. Emisiuni importate: %1$s. Canale eșuate: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Soluția alternativă pentru ghidul portalului a fost limitată la %1$d canal în această rulare; rulările ulterioare în fundal parcurg pe rând canalele rămase.</item>
+    <item quantity="few">Soluția alternativă pentru ghidul portalului a fost limitată la %1$d canale în această rulare; rulările ulterioare în fundal parcurg pe rând canalele rămase.</item>
+    <item quantity="other">Soluția alternativă pentru ghidul portalului a fost limitată la %1$d de canale în această rulare; rulările ulterioare în fundal parcurg pe rând canalele rămase.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Importul ghidului portalului a părut incomplet. Emisiuni: %1$s. Canale: %2$s. Datele existente ale ghidului au fost păstrate pentru restul.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Reîmprospătarea sursei externe de ghid a eșuat.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Potrivirea datelor externe ale ghidului a eșuat.</string>
 </resources>

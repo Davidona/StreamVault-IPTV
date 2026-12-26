@@ -31,7 +31,7 @@ class OrderingReviewProbeTest {
             Favorite(id = it, providerId = 7, contentId = it, contentType = ContentType.LIVE, position = it.toInt())
         }))
         // getChannelsByIds applies parental-level-3 visibility and excludes protected row 3.
-        whenever(channels.getChannelsByIds(listOf(1L, 2L, 3L))).thenReturn(flowOf((1L..2L).map { Channel(id = it, providerId = 7, streamId = it, name = "Channel $it") }))
+        whenever(channels.getChannelsByIds(listOf(1L, 2L, 3L), includeHidden = true)).thenReturn(flowOf((1L..2L).map { Channel(id = it, providerId = 7, streamId = it, name = "Channel $it") }))
         whenever(orders.hasSavedOrder(any())).thenReturn(true)
         whenever(orders.observe(any())).thenReturn(flowOf(LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("stream:3", "stream:1", "stream:2"), revision = 1)))
         whenever(orders.save(any(), any(), any())).thenAnswer { LiveChannelOrderSaveResult.Saved(it.getArgument(2)) }
@@ -51,7 +51,7 @@ class OrderingReviewProbeTest {
             Favorite(id = 1, providerId = 7, contentId = 1, contentType = ContentType.LIVE, position = 0),
             Favorite(id = 2, providerId = 7, contentId = 2, contentType = ContentType.LIVE, position = 1)
         )))
-        whenever(channels.getChannelsByIds(listOf(1L, 2L))).thenReturn(flowOf(rows))
+        whenever(channels.getChannelsByIds(listOf(1L, 2L), includeHidden = true)).thenReturn(flowOf(rows))
         whenever(orders.observe(any())).thenReturn(flowOf(LiveChannelOrder()))
         whenever(orders.hasSavedOrder(any())).thenReturn(false)
         whenever(orders.initializeIfAbsent(any(), any())).thenAnswer { it.getArgument<LiveChannelOrder>(1) }

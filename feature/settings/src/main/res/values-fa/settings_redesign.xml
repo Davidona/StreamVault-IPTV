@@ -27,7 +27,7 @@
     <string name="settings_database_health">سلامت پایگاه داده</string>
     <string name="settings_database_last_maintenance">آخرین نگهداری: %1$s</string>
     <string name="settings_database_maintenance_unknown">در دسترس نیست</string>
-    <string name="settings_database_pruned_summary">حذف شد: %1$d برنامه داخلی، %2$d برنامه خارجی، %3$d قسمت یتیم و %4$d موردعلاقه قدیمی.</string>
+    <string name="settings_database_pruned_summary">پاک‌سازی انجام شد — برنامه‌های داخلی: %1$d، برنامه‌های خارجی: %2$d، قسمت‌های یتیم: %3$d، موردعلاقه‌های قدیمی: %4$d.</string>
     <string name="settings_database_size_summary">پایگاه‌داده اصلی %1$s • WAL %2$s • قابل بازیافت %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">اجرا شد</string>
     <string name="settings_database_vacuum_skipped">لازم نبود یا رد شد</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">بازنشانی</string>
     <string name="settings_epg_move_up">انتقال به بالا</string>
     <string name="settings_epg_move_down">انتقال به پایین</string>
-    <string name="settings_epg_timezone_hint">منطقه زمانی IANA، UTC یا خالی برای استفاده از آفست‌های XMLTV</string>
     <string name="settings_epg_source_name_hint">نام منبع</string>
     <string name="settings_epg_source_url_hint">URL XMLTV یا فایل محلی</string>
-    <string name="settings_epg_source_timezone_hint">منطقه زمانی برای تاریخ‌های بدون آفست؛ خالی یعنی استفاده از آفست‌های XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">منطقه زمانی: آفست XMLTV لازم است</string>
     <string name="settings_epg_timezone_value">منطقه زمانی: %1$s</string>
     <string name="settings_epg_timezone_saving">در حال ذخیره…</string>
     <string name="settings_epg_timezone_save">ذخیره منطقه زمانی</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">افزودن منبع</string>
     <string name="settings_epg_local_source">محلی: %1$s</string>
     <string name="settings_epg_local_file">فایل محلی</string>
-    <string name="settings_epg_matches_summary">%1$d از %2$d کانال مطابقت یافت</string>
-    <string name="settings_epg_matches_exact">%1$d دقیق</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d از %2$d کانال مطابقت یافت</item>
+        <item quantity="other">%1$d از %2$d کانال مطابقت یافت</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d تطبیق دقیق</item>
+        <item quantity="other">%1$d تطبیق دقیق</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d بر اساس نام</string>
     <string name="settings_epg_matches_provider">%1$d از ارائه‌دهنده</string>
-    <string name="settings_epg_matches_manual">%1$d دستی</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d تطبیق دستی</item>
+        <item quantity="other">%1$d تطبیق دستی</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
-    <string name="settings_epg_matches_weak">%1$d تطبیق ضعیف</string>
-    <string name="settings_epg_matches_review">%1$d نیازمند بررسی</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d تطبیق ضعیف</item>
+        <item quantity="other">%1$d تطبیق ضعیف</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d نیازمند بررسی</item>
+        <item quantity="other">%1$d نیازمند بررسی</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">هیچ منبع EPG اختصاص داده نشده است</string>
     <string name="settings_epg_assignment_priority">%1$s · اولویت %2$d</string>
     <string name="settings_epg_remove_assignment">حذف</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">افزودن</string>
     <string name="settings_combined_section_title">منابع ترکیبی</string>
     <string name="settings_combined_section_description">چند ارائه‌دهنده را به‌صورت یک منبع تماشا کنید.</string>
-    <string name="settings_combined_none">هنوز منبع ترکیبی وجود ندارد.</string>
     <string name="settings_combined_playlist_fallback">ارائه‌دهنده %1$d</string>
     <string name="settings_combined_options">گزینه‌ها</string>
     <string name="settings_combined_options_title">گزینه‌های %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">شامل کردن سریال‌ها</string>
     <string name="settings_combined_include_series_on">بخش سریال‌ها، سریال‌های همه ارائه‌دهندگان این منبع را نشان می‌دهد.</string>
     <string name="settings_combined_include_series_off">بخش سریال‌ها فقط سریال‌های ارائه‌دهنده اول را نشان می‌دهد.</string>
-    <string name="settings_recording_items_count">%1$d از %2$d ضبط</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d از %2$d ضبط</item>
+        <item quantity="other">%1$d از %2$d ضبط</item>
+    </plurals>
     <string name="settings_recording_filter_all">همه</string>
     <string name="settings_recording_search_hint">جستجوی ضبط‌ها</string>
     <string name="settings_recording_play">پخش</string>
     <string name="settings_provider_delete_title">حذف ارائه‌دهنده</string>
-    <string name="settings_provider_delete_description">«%1$s» حذف شود؟ این کار کانال‌ها، برنامه‌ها و داده‌های همگام‌سازی آن را برای همیشه حذف می‌کند.</string>
+    <string name="settings_provider_delete_description">«%1$s» حذف شود؟ این کار کانال‌ها، برنامه‌ها و داده‌های همگام‌سازی آن را برای همیشه حذف می‌کند. ضبط‌های تمام‌شده نگه داشته می‌شوند و ضبط‌های زمان‌بندی‌شده حذف می‌شوند.</string>
     <string name="settings_restore_job_status">بازیابی %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d اعمال‌شده، %3$d در انتظار، %4$d ناموفق</string>
     <string name="settings_restore_retry">تلاش مجدد</string>

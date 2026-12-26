@@ -19,6 +19,9 @@ class SportsMetadataRegistryTest {
             "Barcelona" to listOf("FC Barcelona", "Barcelona", "Barça"),
             "Bayern Munich" to listOf("Bayern München", "Bayern Munich"),
             "Borussia Dortmund" to listOf("Borussia Dortmund", "BVB"),
+            "Bournemouth" to listOf("AFC Bournemouth", "Bournemouth"),
+            "Inter Milan" to listOf("FC Internazionale Milano", "Inter Milan"),
+            "Wolverhampton Wanderers" to listOf("Wolves", "Wolverhampton Wanderers FC"),
         )
 
         aliases.forEach { (canonical, names) ->

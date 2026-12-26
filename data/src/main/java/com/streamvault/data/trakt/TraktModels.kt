@@ -82,6 +82,9 @@ interface TraktPlaybackApi {
 
 interface TraktHistoryApi {
     suspend fun history(accessToken: String, page: Int): com.streamvault.domain.trakt.TraktHistoryPage
+    /** The plays of one show; an empty page when Trakt does not know it. */
+    suspend fun showHistory(accessToken: String, showTmdbId: Long, page: Int): com.streamvault.domain.trakt.TraktHistoryPage =
+        com.streamvault.domain.trakt.TraktHistoryPage(emptyList(), page, hasMore = false)
     suspend fun upload(accessToken: String,
         events: List<com.streamvault.domain.trakt.TraktHistoryUpload>): com.streamvault.domain.trakt.TraktHistoryUploadResult
 }

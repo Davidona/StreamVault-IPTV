@@ -4,7 +4,6 @@ import com.streamvault.feature.settings.R
 import com.streamvault.feature.settings.api.SettingsUpdateActionState
 import com.streamvault.feature.settings.api.SettingsUpdateDownloadStatus
 import com.streamvault.feature.settings.presentation.latestActionState
-import java.text.DateFormat
 
 public fun formatLatestReleaseLabel(update: AppUpdateUiModel, context: android.content.Context): String {
     val versionName = update.latestVersionName ?: return context.getString(R.string.settings_update_not_checked)
@@ -28,11 +27,15 @@ public fun formatUpdateStatusLabel(update: AppUpdateUiModel, context: android.co
     }
 }
 
-public fun formatUpdateCheckTimeLabel(timestamp: Long?, context: android.content.Context): String {
+public fun formatUpdateCheckTimeLabel(
+    timestamp: Long?,
+    context: android.content.Context,
+    dateTimeFormat: java.text.DateFormat
+): String {
     if (timestamp == null || timestamp <= 0L) {
         return context.getString(R.string.settings_update_not_checked)
     }
-    return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(java.util.Date(timestamp))
+    return dateTimeFormat.format(java.util.Date(timestamp))
 }
 
 public fun shouldShowUpdateDownloadAction(update: AppUpdateUiModel): Boolean {

@@ -8,7 +8,10 @@
   <string name="sync_section_live">На живо</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Сериали</string>
-  <string name="sync_items_indexed_format">%1$d подготвени елемента</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d подготвен елемент</item>
+      <item quantity="other">%1$d подготвени елемента</item>
+  </plurals>
   <string name="welcome_tagline">Премиум IPTV за всекидневната</string>
   <string name="welcome_subtitle">Отпуснете се с канали на живо, отложено гледане, филми и сериали с първокласно изживяване за Android TV.</string>
   <string name="settings_cancel">Отказ</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Изчаква</string>
   <string name="downloads_status_paused">Пауза</string>
   <string name="downloads_status_cancelled">Отменено</string>
+  <string name="downloads_reason_storage_full">Няма достатъчно място</string>
+  <string name="downloads_reason_storage">Файлът не можа да бъде записан</string>
+  <string name="downloads_reason_access_refused">Сървърът отказа достъп</string>
+  <string name="downloads_reason_not_found">Файлът не е намерен на сървъра</string>
+  <string name="downloads_reason_server">Сървърът върна грешка</string>
+  <string name="downloads_reason_network">Проблем с мрежовата връзка</string>
+  <string name="downloads_reason_not_video">Сървърът не изпрати видео</string>
+  <string name="downloads_reason_stream_only">Това заглавие може само да се гледа онлайн</string>
+  <string name="downloads_reason_drm">Това видео е защитено с DRM и не може да бъде изтеглено</string>
+  <string name="downloads_reason_waiting_playback">Изчаква спиране на възпроизвеждането</string>
+  <string name="downloads_reason_interrupted">Изтеглянето беше прекъснато</string>
   <string name="downloads_item_title">Изтегляне без заглавие</string>
   <string name="downloads_delete_confirm_title">Изтриване на изтегляне</string>
   <string name="downloads_delete_confirm_msg">Да се изтрие ли %1$s от изтеглянията?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Добавки за Stremio</string>
   <string name="plugins_add">Добавяне на приставка</string>
   <string name="plugins_refresh">Проверка на инсталираните приставки</string>
-  <string name="plugins_installed_count">Приставки · %1$d инсталирани</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Приставки · %1$d инсталирана</item>
+      <item quantity="other">Приставки · %1$d инсталирани</item>
+  </plurals>
   <string name="plugins_configure">Настройки</string>
     <string name="torrent_cache_title">Временен торент кеш</string>
     <string name="torrent_cache_description">Временни данни за поточно възпроизвеждане с лимит от 8 GB. Запазените изтегляния са отделни.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Временният кеш не можа да бъде изчистен.</string>
     <string name="torrent_cache_cleared">Временният кеш е изчистен.</string>
     <string name="extensions_title">Разширения</string>
-    <string name="plugins_section_description">Добавяйте функции към StreamVault с придружаващи Android приложения.</string>
     <string name="plugins_install_url">Инсталиране на приставка от URL адрес</string>
     <string name="plugins_install_file">Инсталиране на приставка APK</string>
     <string name="plugins_install_hint">Използвайте APK файл или директен URL адрес за изтегляне на APK. За URL адреси на манифести на съвместими със Stremio добавки използвайте раздела „Добавки за Stremio“.</string>
     <string name="plugins_empty_title">Няма инсталирани приставки</string>
     <string name="plugins_empty_description">Инсталирайте съвместимо придружаващо приложение за StreamVault или проверете отново за приставка, инсталирана извън StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d налични източника от доставчика</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d наличен източник от доставчика</item>
+        <item quantity="other">%1$d налични източника от доставчика</item>
+    </plurals>
     <string name="plugins_details">Подробности</string>
     <string name="plugins_hide_details">Скриване на подробностите</string>
     <string name="plugins_back_to_plugins">Назад към приставките</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Инсталаторът на добавката е отворен</string>
     <string name="plugins_activating">Активиране на %1$s...</string>
     <string name="plugins_deactivating">Деактивиране на %1$s...</string>
+    <string name="plugins_deactivate_title">Да се деактивира ли %1$s?</string>
+    <string name="plugins_deactivate_message">Това премахва доставчика, добавен от тази приставка, заедно с любимите и историята на гледане.</string>
+    <string name="plugins_deactivate_confirm">Деактивиране</string>
     <string name="plugins_review_settings">Прегледайте маркираните настройки на добавката</string>
     <string name="plugins_operation_running">Операцията с добавката още се изпълнява</string>
+    <string name="plugins_load_failed">Инсталираните приставки не можаха да бъдат проверени. Опитайте отново.</string>
     <string name="downloads_section_movies">Филми</string>
     <string name="downloads_section_other_episodes">Други епизоди</string>
   <string name="welcome_phone_title">Премиум IPTV, където и да сте</string>
   <string name="welcome_phone_subtitle">Гледайте телевизия на живо, филми и сериали от вашия доставчик. Добавете доставчик, за да започнете.</string>
   <string name="welcome_loading_subtitle_slow">Вашата библиотека се обновява. Ще се отвори веднага щом е готова.</string>
+    <string name="downloads_file_missing">Файлът липсва</string>
+    <string name="downloads_delete_file_unreachable">Премахнато от списъка. Файлът не беше достъпен, затова може още да е на устройството за съхранение.</string>
+    <string name="downloads_free_space">Свободни: %1$s</string>
+    <string name="plugins_field_required">Полето „%1$s“ е задължително</string>
+    <string name="plugins_field_out_of_range">Допустим диапазон: %1$s</string>
+    <string name="downloads_pin_title">Въведете PIN</string>
+    <string name="downloads_pin_cancel">Отказ</string>
+    <string name="downloads_pin_incorrect">Неправилен PIN</string>
+    <string name="downloads_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
+    <string name="downloads_pin_locked_out">Твърде много грешни ПИН кодове. Опитайте отново след %1$d мин.</string>
 </resources>

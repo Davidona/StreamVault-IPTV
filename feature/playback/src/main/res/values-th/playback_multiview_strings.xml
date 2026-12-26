@@ -28,20 +28,15 @@
     <string name="multiview_replace_title">แทนที่สล็อตที่โฟกัส</string>
     <string name="multiview_replace_empty">ใช้ช่องโปรดของทีวีสดหรือช่องล่าสุดก่อน ตัวเลือกการแทนที่จึงจะปรากฏที่นี่</string>
     <string name="multiview_slot_label">สล็อต %1$d</string>
-    <string name="multiview_policy_summary">ระดับ %1$s • ใช้งาน %2$d สล็อต</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">ระดับ %1$s • ใช้งาน %2$d สล็อต</item>
+    </plurals>
     <string name="multiview_policy_auto">อัตโนมัติ</string>
     <string name="multiview_policy_conservative">ประหยัด</string>
     <string name="multiview_policy_balanced">สมดุล</string>
     <string name="multiview_policy_maximum">สูงสุด</string>
     <string name="multiview_policy_blocked">สล็อตสแตนด์บาย</string>
     <string name="multiview_telemetry_snapshot">ใช้งาน %1$d • สแตนด์บาย %2$d • กำลังบัฟเฟอร์ %3$d • ข้อผิดพลาด %4$d</string>
-    <string name="multiview_telemetry_detail">หลุดรวม %1$d • ล่าสุด +%2$d • โหลด %3$d • ความร้อน %4$s</string>
-    <string name="multiview_thermal_unknown">ไม่ทราบ</string>
-    <string name="multiview_thermal_normal">ปกติ</string>
-    <string name="multiview_thermal_light">เบา</string>
-    <string name="multiview_thermal_moderate">ปานกลาง</string>
-    <string name="multiview_thermal_severe">รุนแรง</string>
-    <string name="multiview_thermal_critical">วิกฤต</string>
     <string name="multiview_low_memory_warning">ความจำตึงตัวสูง สล็อตเพิ่มเติมจะอยู่ในสแตนด์บายจนกว่าการเล่นจะเสถียร</string>
     <string name="multiview_controls_title">ตัวควบคุมหน้าจอแยก</string>
     <string name="multiview_standby_active">โหมดสแตนด์บายทำงานอยู่</string>
@@ -54,10 +49,13 @@
     <string name="multiview_no_channels">ไม่พบช่อง</string>
     <string name="multiview_replace_back">ย้อนกลับ</string>
     <string name="multiview_held_provider_limit">ถูกระงับเนื่องจากขีดจำกัดการเชื่อมต่อของผู้ให้บริการ (สตรีมสูงสุด: %1$d)</string>
+    <string name="multiview_held_recording">ถูกระงับเนื่องจากมีการบันทึกใช้การเชื่อมต่อของผู้ให้บริการอยู่ (สตรีมสูงสุด: %1$d)</string>
     <string name="multiview_held_device_policy">ถูกระงับโดยนโยบาย “%1$s” สำหรับระดับอุปกรณ์นี้</string>
     <string name="multiview_throttled_thermal">ความร้อนสูงทำให้หน้าจอแยกต้องพักช่องเพิ่มเติมไว้ในโหมดสแตนด์บาย</string>
     <string name="multiview_throttled_load">โหลดที่สูงต่อเนื่องทำให้หน้าจอแยกต้องลดจำนวนตัวถอดรหัสที่ทำงานบนอุปกรณ์นี้</string>
-    <string name="multiview_reco_thermal">อุปกรณ์มีความร้อนสูง ให้คงหน้าจอแยกไว้ในโหมด “%1$s” และจำกัดการเล่นที่ทำงานอยู่ไว้ที่ %2$d ช่อง</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">อุปกรณ์มีความร้อนสูง ให้คงหน้าจอแยกไว้ในโหมด “%1$s” และจำกัดการเล่นที่ทำงานอยู่ไว้ที่ %2$d ช่อง</item>
+    </plurals>
     <string name="multiview_reco_load">โหลดการถอดรหัสต่อเนื่องสูง ช่องที่อยู่ในโหมดสแตนด์บายจะช่วยป้องกันอุปกรณ์ Android TV ระดับล่างจากอาการกระตุก</string>
     <string name="multiview_reco_stabilizing">การเล่นเริ่มเสถียร หน้าจอแยกจะคืนช่องที่ทำงานอยู่เพิ่มเมื่อเฟรมที่หลุดและการบัฟเฟอร์ลดลง</string>
     <string name="multiview_reco_healthy">ข้อมูลการทำงานปกติดี อุปกรณ์นี้รองรับโหลดของหน้าจอแยกในปัจจุบันได้</string>

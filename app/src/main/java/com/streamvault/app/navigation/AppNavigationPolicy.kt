@@ -21,24 +21,29 @@ internal fun resolveCatalogDestination(
 }
 
 /**
- * Tabs the active provider's content switches leave empty (Xtream and Stalker only). Live TV, Sports and the
- * Guide stay while a combined M3U profile is the Live TV source, since that source is not the active provider.
+ * Tabs the content switches leave empty (Xtream and Stalker only). Live TV, Sports and the Guide follow the
+ * active provider, and stay while a combined M3U profile is the Live TV source. Movies and Series follow the
+ * providers their screens browse, [movieSources] and [seriesSources]: the members of a combined source, else
+ * the active provider.
  */
 internal fun hiddenTopLevelDestinations(
     policy: ProviderContentPolicy?,
-    combinedLiveSource: Boolean
-): Set<AppTopLevelDestination> {
-    if (policy == null || !policy.sectionsSwitchable) return emptySet()
-    return buildSet {
-        if (!combinedLiveSource && !policy.liveEnabled) {
+    combinedLiveSource: Boolean,
+    movieSources: List<ProviderContentPolicy> = listOfNotNull(policy),
+    seriesSources: List<ProviderContentPolicy> = listOfNotNull(policy)
+): Set<AppTopLevelDestination> = buildSet {
+    if (!combinedLiveSource && policy != null && policy.sectionsSwitchable) {
+        if (!policy.liveEnabled) {
             add(AppTopLevelDestination.LIVE_TV)
             add(AppTopLevelDestination.SPORTS)
         }
-        if (!combinedLiveSource && !policy.guideEnabled) add(AppTopLevelDestination.GUIDE)
-        if (!policy.moviesEnabled) add(AppTopLevelDestination.MOVIES)
-        // For a unified catalogue this follows the one VOD switch, so the VOD tab goes only when both are hidden.
-        if (!policy.isEnabled(ProviderContentSection.SERIES)) add(AppTopLevelDestination.SERIES)
+        if (!policy.guideEnabled) add(AppTopLevelDestination.GUIDE)
     }
+    fun isOffEverywhere(sources: List<ProviderContentPolicy>, section: ProviderContentSection) =
+        sources.isNotEmpty() && sources.all { it.sectionsSwitchable && !it.isEnabled(section) }
+    if (isOffEverywhere(movieSources, ProviderContentSection.MOVIES)) add(AppTopLevelDestination.MOVIES)
+    // For a unified catalogue this follows the one VOD switch, so the VOD tab goes only when both are hidden.
+    if (isOffEverywhere(seriesSources, ProviderContentSection.SERIES)) add(AppTopLevelDestination.SERIES)
 }
 
 /** True when this screen belongs to a tab in [hidden]; the app then returns to Home. */

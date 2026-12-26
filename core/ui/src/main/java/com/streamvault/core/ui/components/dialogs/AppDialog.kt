@@ -141,6 +141,12 @@ internal class DialogFooterState {
     }
 }
 
+/**
+ * Keeps taps on the empty parts of a dialog's panel from reaching the scrim behind it, which would close the dialog.
+ * Put it on every panel drawn in an [AppDialog] that a tap outside can dismiss.
+ */
+fun Modifier.dialogPanel(): Modifier = pointerInput(Unit) { detectTapGestures {} }
+
 private val LocalDialogFooter = compositionLocalOf<DialogFooterState?> { null }
 
 /**

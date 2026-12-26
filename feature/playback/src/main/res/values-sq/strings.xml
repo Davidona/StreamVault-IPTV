@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Kalo te %1$s dhe regjistro</string>
     <string name="player_conn_cancel">Anulo</string>
+    <string name="player_cast_open_title">Ku të luhet?</string>
+    <string name="player_cast_open_body_named">%1$s po luan tashmë diçka tjetër.</string>
+    <string name="player_cast_open_body">Televizori po luan tashmë diçka tjetër.</string>
+    <string name="player_cast_open_settings_hint">Mund ta ndryshoni këtë te Cilësimet.</string>
+    <string name="player_cast_open_tv">Luaje në televizor</string>
+    <string name="player_cast_open_phone">Luaje në këtë telefon</string>
     <string name="player_conn_sched_title">Regjistrimi i %1$s po fillon</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Llogaria juaj lejon %1$d lidhje dhe po shihni %2$s. Kaloni te %3$s për ta regjistruar, ose vazhdoni të shihni dhe kapërceni këtë regjistrim.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Rrotullo ekranin</string>
     <string name="player_phone_fullscreen">Ekran i plotë</string>
     <string name="player_phone_channels">Kanalet</string>
+    <string name="player_live_translation_passthrough">Passthrough i audios është aktiv. Zgjidhni “Çaktivizo passthrough” te Cilësimet > Riprodhimi.</string>
+    <string name="player_recording_wifi_only">“Regjistro vetëm në Wi-Fi” është aktiv dhe kjo pajisje nuk është në Wi-Fi.</string>
 </resources>

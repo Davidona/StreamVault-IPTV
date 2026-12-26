@@ -24,6 +24,12 @@
     </plurals>
     <string name="player_conn_record_switch">بدّل إلى %1$s وسجّل</string>
     <string name="player_conn_cancel">إلغاء</string>
+    <string name="player_cast_open_title">أين تريد تشغيل هذا؟</string>
+    <string name="player_cast_open_body_named">%1$s يعرض بالفعل محتوى آخر.</string>
+    <string name="player_cast_open_body">التلفزيون يعرض بالفعل محتوى آخر.</string>
+    <string name="player_cast_open_settings_hint">يمكنك تغيير هذا في الإعدادات.</string>
+    <string name="player_cast_open_tv">تشغيل على التلفزيون</string>
+    <string name="player_cast_open_phone">تشغيل على هذا الهاتف</string>
     <string name="player_conn_sched_title">بدأ تسجيل %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="zero">يسمح حسابك بـ %1$d اتصال وأنت تشاهد %2$s. انتقل إلى %3$s لتسجيلها، أو تابع المشاهدة وتخطَّ هذا التسجيل.</item>
@@ -51,4 +57,6 @@
     <string name="player_phone_rotate">تدوير الشاشة</string>
     <string name="player_phone_fullscreen">ملء الشاشة</string>
     <string name="player_phone_channels">القنوات</string>
+    <string name="player_live_translation_passthrough">تمرير الصوت المباشر مفعّل. اختر «تعطيل التمرير المباشر» في الإعدادات > التشغيل.</string>
+    <string name="player_recording_wifi_only">خيار «التسجيل على Wi-Fi فقط» مفعّل وهذا الجهاز غير متصل بشبكة Wi-Fi.</string>
 </resources>

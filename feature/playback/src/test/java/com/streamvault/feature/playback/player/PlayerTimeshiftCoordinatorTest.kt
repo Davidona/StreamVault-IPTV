@@ -5,6 +5,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.timeshift.LiveTimeshiftState
+import com.streamvault.player.timeshift.LiveTimeshiftStatus
 import com.streamvault.player.timeshift.TimeshiftConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
@@ -15,6 +16,21 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
 class PlayerTimeshiftCoordinatorTest {
+
+    @Test
+    fun `losing the buffer is reported only when the player was behind live`() {
+        fun state(status: LiveTimeshiftStatus, released: Boolean = false) =
+            LiveTimeshiftState(status = status, bufferReleased = released)
+        val lost = state(LiveTimeshiftStatus.FAILED, released = true)
+
+        assertThat(isRewindLostBehindLive(state(LiveTimeshiftStatus.PAUSED_BEHIND_LIVE), lost)).isTrue()
+        assertThat(isRewindLostBehindLive(state(LiveTimeshiftStatus.LIVE), lost)).isFalse()
+        // Told once.
+        assertThat(isRewindLostBehindLive(lost, lost)).isFalse()
+        assertThat(
+            isRewindLostBehindLive(state(LiveTimeshiftStatus.PAUSED_BEHIND_LIVE), state(LiveTimeshiftStatus.LIVE))
+        ).isFalse()
+    }
 
     @Test
     fun `live stream starts rewind with resolved channel key`() {
@@ -115,6 +131,29 @@ class PlayerTimeshiftCoordinatorTest {
             TimeshiftConfig(enabled = true)
         )
         verify(mainEngine, never()).startLiveTimeshift(
+            org.mockito.kotlin.any(),
+            org.mockito.kotlin.any(),
+            org.mockito.kotlin.any()
+        )
+    }
+
+    @Test
+    fun `rewind does not start before a stream is ready`() {
+        val engine = engine()
+        val coordinator = PlayerTimeshiftCoordinator(PlayerEngineCoordinator(engine))
+
+        coordinator.startOrStop(
+            request = disabledLiveRequest().copy(
+                enabled = true,
+                config = TimeshiftConfig(enabled = true),
+                streamInfoOverride = null,
+                currentStreamUrl = "https://provider.example/live.ts"
+            ),
+            onUnavailable = {},
+            onPreparing = {}
+        )
+
+        verify(engine, never()).startLiveTimeshift(
             org.mockito.kotlin.any(),
             org.mockito.kotlin.any(),
             org.mockito.kotlin.any()

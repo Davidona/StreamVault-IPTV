@@ -99,7 +99,6 @@ import com.streamvault.player.PlayerRenderSurfaceType
 import com.streamvault.player.PlayerSurfaceResizeMode
 import kotlinx.coroutines.launch
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
 
 @Composable
@@ -189,24 +188,12 @@ fun MultiViewScreen(
             .focusRequester(firstSlotFocusRequester)
             .onKeyEvent { event ->
                 if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onKeyEvent false
+                // Back is left to the BackHandlers above: Android 16 sends the key as well as the Back callback.
                 when (event.nativeKeyEvent.keyCode) {
                     KeyEvent.KEYCODE_MENU,
                     KeyEvent.KEYCODE_INFO -> {
                         showControls = !showControls
                         true
-                    }
-                    KeyEvent.KEYCODE_BACK -> {
-                        when {
-                            showReplacementPicker -> {
-                                showReplacementPicker = false
-                                true
-                            }
-                            showControls -> {
-                                showControls = false
-                                true
-                            }
-                            else -> false
-                        }
                     }
                     else -> false
                 }
@@ -225,6 +212,8 @@ fun MultiViewScreen(
                 onUpdateSearch = viewModel::updatePickerSearch,
                 onVerifyPin = viewModel::verifyPin,
                 onUnlockCategory = viewModel::unlockPickerCategory,
+                isChannelLocked = viewModel::isPickerChannelLocked,
+                onUnlockChannel = viewModel::unlockPickerChannel,
                 onReplace = { channel ->
                     viewModel.replaceFocusedSlot(channel)
                     showReplacementPicker = false
@@ -297,6 +286,7 @@ fun MultiViewScreen(
                             showReplacementPicker = true
                         },
                         onRemoveFocusedSlot = viewModel::removeFocusedSlot,
+                        onRetryFocusedSlot = viewModel::retryFocusedSlot,
                         onClearPinnedAudio = viewModel::clearPinnedAudio,
                         onPinAudioToFocusedSlot = viewModel::pinAudioToFocusedSlot,
                         onLoadPreset = viewModel::loadPreset,
@@ -685,112 +675,6 @@ private fun PlayerCell(
 }
 
 @Composable
-private fun MultiViewControlHud(
-    focused: MultiViewSlot?,
-    uiState: MultiViewUiState,
-    firstControlFocusRequester: FocusRequester,
-    onShowReplacementPicker: () -> Unit,
-    onRemoveFocusedSlot: () -> Unit,
-    onClearPinnedAudio: () -> Unit,
-    onPinAudioToFocusedSlot: () -> Unit,
-    onLoadPreset: (Int) -> Unit,
-    onSavePreset: (Int) -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
-            .background(Color.Black.copy(alpha = 0.58f), BrowseShapes.Panel)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), BrowseShapes.Panel)
-            .padding(horizontal = 18.dp, vertical = 14.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(
-                    R.string.multiview_policy_summary,
-                    stringResource(uiState.performancePolicy.tier.labelRes()),
-                    uiState.performancePolicy.maxActiveSlots
-                ),
-                color = Color.White.copy(alpha = 0.86f),
-                style = MaterialTheme.typography.labelMedium
-            )
-            Text(text = "•", color = Color.White.copy(alpha = 0.42f))
-            Text(
-                text = stringResource(
-                    R.string.multiview_telemetry_snapshot,
-                    uiState.telemetry.activeSlots,
-                    uiState.telemetry.standbySlots,
-                    uiState.telemetry.bufferingSlots,
-                    uiState.telemetry.errorSlots
-                ),
-                color = Color.White.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        if (focused != null && focused.title.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.multiview_focused_prefix, focused.title),
-                color = Primary,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvButton(
-                onClick = onShowReplacementPicker,
-                enabled = uiState.replacementCandidates.isNotEmpty(),
-                modifier = Modifier.focusRequester(firstControlFocusRequester)
-            ) {
-                Text(stringResource(R.string.multiview_replace_slot))
-            }
-            TvButton(
-                onClick = onRemoveFocusedSlot,
-                enabled = focused != null && !focused.isEmpty
-            ) {
-                Text(stringResource(R.string.multiview_remove_slot))
-            }
-            if (uiState.pinnedAudioSlotIndex == uiState.focusedSlotIndex) {
-                TvButton(onClick = onClearPinnedAudio) {
-                    Text(stringResource(R.string.multiview_audio_follow_focus))
-                }
-            } else {
-                TvButton(
-                    onClick = onPinAudioToFocusedSlot,
-                    enabled = focused != null && !focused.isEmpty
-                ) {
-                    Text(stringResource(R.string.multiview_pin_audio))
-                }
-            }
-        }
-
-        if (uiState.presets.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                uiState.presets.forEach { preset ->
-                    val presetLabel = stringResource(R.string.multiview_preset_label, preset.index + 1)
-                    TvButton(onClick = { onLoadPreset(preset.index) }) {
-                        Text(
-                            text = if (preset.isPopulated) {
-                                stringResource(R.string.multiview_preset_label_count, preset.index + 1, preset.channelCount)
-                            } else {
-                                presetLabel
-                            }
-                        )
-                    }
-                    TvButton(onClick = { onSavePreset(preset.index) }) {
-                        Text(text = stringResource(R.string.multiview_preset_save, preset.index + 1))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun ReplaceSlotDialog(
     pickerState: MultiViewPickerState,
     parentalControlLevel: Int,
@@ -800,7 +684,9 @@ internal fun ReplaceSlotDialog(
     onUpdateSearch: (String) -> Unit,
     onVerifyPin: suspend (String) -> MultiViewPinResult,
     onUnlockCategory: (Long) -> Unit,
-    onReplace: (com.streamvault.domain.model.Channel) -> Unit
+    isChannelLocked: (com.streamvault.domain.repository.ChannelPickerEntry) -> Boolean,
+    onUnlockChannel: (com.streamvault.domain.repository.ChannelPickerEntry) -> Unit,
+    onReplace: (com.streamvault.domain.repository.ChannelPickerEntry) -> Unit
 ) {
     var catSearch by remember { mutableStateOf("") }
     val selectedCategory = pickerState.selectedCategory
@@ -819,6 +705,7 @@ internal fun ReplaceSlotDialog(
     var showPinDialog by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
     var pendingLockedCategory by remember { mutableStateOf<com.streamvault.domain.model.Category?>(null) }
+    var pendingLockedChannel by remember { mutableStateOf<com.streamvault.domain.repository.ChannelPickerEntry?>(null) }
 
     fun isCategoryLocked(cat: com.streamvault.domain.model.Category): Boolean =
         parentalControlLevel in 1..2 && (cat.isAdult || cat.isUserProtected)
@@ -941,7 +828,15 @@ internal fun ReplaceSlotDialog(
                             items(filtered, key = { it.id }) { channel ->
                                 PremiumDialogActionButton(
                                     label = channel.name,
-                                    onClick = { onReplace(channel) }
+                                    onClick = {
+                                        if (isChannelLocked(channel)) {
+                                            pendingLockedChannel = channel
+                                            pinError = null
+                                            showPinDialog = true
+                                        } else {
+                                            onReplace(channel)
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -971,6 +866,7 @@ internal fun ReplaceSlotDialog(
                 showPinDialog = false
                 pinError = null
                 pendingLockedCategory = null
+                pendingLockedChannel = null
             },
             onPinEntered = { pin ->
                 scope.launch {
@@ -983,6 +879,14 @@ internal fun ReplaceSlotDialog(
                                 pinError = null
                                 pendingLockedCategory = null
                                 onSelectCategory(cat)
+                            }
+                            val lockedChannel = pendingLockedChannel
+                            if (lockedChannel != null) {
+                                onUnlockChannel(lockedChannel)
+                                showPinDialog = false
+                                pinError = null
+                                pendingLockedChannel = null
+                                onReplace(lockedChannel)
                             }
                         }
                         MultiViewPinResult.NotSet -> pinError = pinNotSetMessage

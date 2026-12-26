@@ -14,6 +14,12 @@
     </plurals>
     <string name="player_conn_record_switch">Chuyển sang %1$s và ghi</string>
     <string name="player_conn_cancel">Hủy</string>
+    <string name="player_cast_open_title">Bạn muốn phát ở đâu?</string>
+    <string name="player_cast_open_body_named">%1$s đang phát nội dung khác.</string>
+    <string name="player_cast_open_body">TV đang phát nội dung khác.</string>
+    <string name="player_cast_open_settings_hint">Bạn có thể thay đổi trong phần Cài đặt.</string>
+    <string name="player_cast_open_tv">Phát trên TV</string>
+    <string name="player_cast_open_phone">Phát trên điện thoại này</string>
     <string name="player_conn_sched_title">Sắp bắt đầu ghi %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="other">Tài khoản của bạn cho phép %1$d kết nối và bạn đang xem %2$s. Hãy chuyển sang %3$s để ghi, hoặc tiếp tục xem và bỏ qua bản ghi này.</item>
@@ -36,4 +42,6 @@
     <string name="player_phone_rotate">Xoay màn hình</string>
     <string name="player_phone_fullscreen">Toàn màn hình</string>
     <string name="player_phone_channels">Kênh</string>
+    <string name="player_live_translation_passthrough">Truyền thẳng âm thanh đang bật. Chọn “Tắt passthrough” trong Cài đặt > Phát lại.</string>
+    <string name="player_recording_wifi_only">“Chỉ ghi trên Wi-Fi” đang bật và thiết bị này không dùng Wi-Fi.</string>
 </resources>

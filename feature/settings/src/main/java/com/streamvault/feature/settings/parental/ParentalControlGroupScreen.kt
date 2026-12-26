@@ -1,6 +1,7 @@
 package com.streamvault.feature.settings.parental
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.feature.settings.presentation.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -125,6 +126,9 @@ fun ParentalControlGroupScreen(
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
     // First entry of a new PIN, held in memory only until a second entry confirms it.
     var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
+    val recovery: ParentalPinRecoveryViewModel = hiltViewModel()
+    val recoveryStep by recovery.step.collectAsStateWithLifecycle()
+    val hasRecoveryCode by recovery.hasRecoveryCode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val filteredCategories = uiState.categories.filter { item ->
         item.category.type == selectedType &&
@@ -153,8 +157,10 @@ fun ParentalControlGroupScreen(
         onBack = viewModel::requestExit
     )
 
-    LaunchedEffect(exitRequested) {
-        if (exitRequested) {
+    // "Save and leave" must not take the new recovery code off the screen before it was read.
+    val recoveryOpen = recoveryStep != ParentalPinRecoveryStep.Hidden
+    LaunchedEffect(exitRequested, recoveryOpen) {
+        if (exitRequested && !recoveryOpen) {
             viewModel.onExitHandled()
             onBack()
         }
@@ -388,7 +394,7 @@ fun ParentalControlGroupScreen(
                                 }
                                 is NewPinEntryStep.Confirmed -> {
                                     newPinAwaitingConfirmation = null
-                                    viewModel.setParentalPin(step.pin)
+                                    recovery.savePinAndShowCode { viewModel.setParentalPin(step.pin) }
                                     viewModel.saveProtectionChanges()
                                     showPinDialog = false
                                     pinAction = null
@@ -403,7 +409,9 @@ fun ParentalControlGroupScreen(
                                 pinAction = null
                                 pinError = null
                             } else {
-                                pinError = parentalPinRejectedMessage(context, viewModel.pinLockoutRemainingMs())
+                                pinError = parentalPinRejectedMessage(
+                                    context, viewModel.pinLockoutRemainingMs(), hasRecoveryCode
+                                )
                             }
                         }
                         null -> Unit
@@ -419,9 +427,24 @@ fun ParentalControlGroupScreen(
             } else {
                 stringResource(R.string.settings_enter_pin)
             },
-            error = pinError
+            error = pinError,
+            secondaryLabel = if (pinAction == CategoryPinAction.VERIFY_EXISTING) {
+                stringResource(R.string.settings_forgot_pin)
+            } else {
+                null
+            },
+            onSecondaryAction = {
+                // The pending lock changes stay on screen, to be saved with the new PIN.
+                viewModel.cancelSaveAndExit()
+                showPinDialog = false
+                pinAction = null
+                pinError = null
+                recovery.forgotPin()
+            }
         )
     }
+
+    ParentalPinRecoveryDialogs(recovery)
 
     if (showUnsavedChangesPrompt) {
         UnsavedCategoryLockChangesDialog(
@@ -606,7 +629,7 @@ private fun VisibilitySummaryCard(
 ) {
     CategorySummaryPanel(
         title = stringResource(R.string.settings_category_visibility_summary_title),
-        body = stringResource(R.string.settings_category_visibility_summary_body, hiddenCount),
+        body = pluralStringResource(R.plurals.settings_category_visibility_summary_body, hiddenCount, hiddenCount),
         actions = {
             SettingsActionButton(label = stringResource(R.string.settings_hide_all_categories),
                 enabled = visibleCount > 0, emphasized = true, onClick = onHideAll)
@@ -788,6 +811,15 @@ private fun CategoryVisibilityCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (item.hiddenInSources.isNotEmpty()) {
+                    Text(
+                        text = hiddenInSourcesLabel(item),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.primaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Text(
@@ -803,6 +835,10 @@ private fun CategoryVisibilityCard(
         }
     }
 }
+
+@Composable
+internal fun hiddenInSourcesLabel(item: CategoryControlItem): String =
+    stringResource(R.string.settings_category_hidden_in, item.hiddenInSources.joinToString { it.name })
 
 @Composable
 internal fun EmptyCategoryMessage() {

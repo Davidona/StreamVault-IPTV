@@ -72,7 +72,7 @@ internal class StalkerCatalogSectionExecutor(
             categories.size,
             movieDao.getCount(provider.id).first()
         )
-        syncCatalogStore.replaceCategories(
+        val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
             providerId = provider.id,
             type = categoryType.name,
             categories = categories.map { category ->
@@ -95,7 +95,7 @@ internal class StalkerCatalogSectionExecutor(
             return SyncOutcome(activation = SyncActivation.ACTIVATED_CATALOG)
         }
         if (unified) invalidateUnifiedVod(provider.id)
-        queueIndexSection(provider.id, ContentType.MOVIE, categories.size, now)
+        queueIndexSection(provider.id, ContentType.MOVIE, categoryCount, now)
         val metadata = (syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id))
             .copy(
                 lastMovieAttempt = now,
@@ -136,7 +136,7 @@ internal class StalkerCatalogSectionExecutor(
             categories.size,
             seriesDao.getCount(provider.id).first()
         )
-        syncCatalogStore.replaceCategories(
+        val categoryCount = syncCatalogStore.replaceCategoriesUnlessEmptyReply(
             providerId = provider.id,
             type = ContentType.SERIES.name,
             categories = categories.map { category ->
@@ -157,7 +157,7 @@ internal class StalkerCatalogSectionExecutor(
             syncMetadataRepository.updateMetadata(current.copy(lastSeriesSync = now, lastSeriesSuccess = now))
             return SyncOutcome(activation = SyncActivation.ACTIVATED_CATALOG)
         }
-        queueIndexSection(provider.id, ContentType.SERIES, categories.size, now)
+        queueIndexSection(provider.id, ContentType.SERIES, categoryCount, now)
         val metadata = (syncMetadataRepository.getMetadata(provider.id) ?: SyncMetadata(provider.id))
             .copy(
                 seriesCount = seriesDao.getCount(provider.id).first()

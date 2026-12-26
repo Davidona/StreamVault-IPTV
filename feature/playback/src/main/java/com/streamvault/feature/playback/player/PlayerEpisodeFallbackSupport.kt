@@ -41,7 +41,7 @@ internal fun PlayerViewModel.retryPhysicalEpisode() {
             }
             if (!current()) return@launch
             playerEngine.seekTo(position)
-            playerEngine.play()
+            playIfForeground()
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -155,7 +155,7 @@ internal suspend fun PlayerViewModel.tryFallbackToAvcEpisodeVariant(
         override suspend fun prepare(info: StreamInfo, token: EpisodeSourceToken) = preparePlayer(
             info.copy(title = currentTitle), requestVersion, preserveVodTrackPreferences = true,
             episodeToken = token, requiredSourceType = ResolvedStreamType.PROGRESSIVE, requireAutoVideoSelection = true)
-        override fun seekAndPlay(positionMs: Long) { playerEngine.seekTo(positionMs); playerEngine.play() }
+        override fun seekAndPlay(positionMs: Long) { playerEngine.seekTo(positionMs); playIfForeground() }
         override fun failure(message: String) {
             setLastFailureReason(message)
             showPlayerNotice(message, PlayerRecoveryType.SOURCE, buildRecoveryActions(PlayerRecoveryType.SOURCE))

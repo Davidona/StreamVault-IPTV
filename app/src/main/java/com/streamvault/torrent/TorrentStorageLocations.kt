@@ -8,9 +8,22 @@ internal data class TorrentStorageLocation(
     val directory: File
 )
 
+/** Torrent data may use all free space on its volume except a reserve. */
 internal object TorrentCachePolicy {
-    const val MAX_CACHE_BYTES = 8L * 1024L * 1024L * 1024L
     const val MIN_FREE_STORAGE_BYTES = 512L * 1024L * 1024L
+    private const val RESUME_HEADROOM_BYTES = 128L * 1024L * 1024L
+
+    /** Data already on the device ([newBytes] of zero) always fits. */
+    fun fits(newBytes: Long, availableBytes: Long): Boolean =
+        newBytes <= 0L || availableBytes - newBytes >= MIN_FREE_STORAGE_BYTES
+
+    /** Free space that new torrent data may still take. */
+    fun usableBytes(availableBytes: Long): Long =
+        (availableBytes - MIN_FREE_STORAGE_BYTES).coerceAtLeast(0L)
+
+    /** Resuming needs some headroom, so downloading does not flap around the reserve. */
+    fun shouldPauseDownloading(availableBytes: Long, paused: Boolean): Boolean =
+        availableBytes < MIN_FREE_STORAGE_BYTES + if (paused) RESUME_HEADROOM_BYTES else 0L
 }
 
 internal object TorrentStorageLocations {
@@ -41,20 +54,21 @@ internal object TorrentStorageLocations {
         return File(location.directory, "torrent-cache").canonicalFile
     }
 
-    fun cleanupOrphanedSessionDirectories(root: File): Boolean = withCacheLock {
-        removeSessionDirectories(root)
+    /** Removes the data of torrents that have no session; [liveNames] are left alone. */
+    fun cleanupOrphanedSessionDirectories(root: File, liveNames: Set<String> = emptySet()): Boolean = withCacheLock {
+        removeSessionDirectories(root, liveNames)
     }
 
     fun clearSessionDirectories(root: File): Boolean = withCacheLock {
         removeSessionDirectories(root)
     }
 
-    private fun removeSessionDirectories(root: File): Boolean {
+    private fun removeSessionDirectories(root: File, keep: Set<String> = emptySet()): Boolean {
         if (!root.exists() && !root.mkdirs()) return false
         val entries = root.listFiles() ?: return false
         var success = true
         entries
-            .filter { it.isDirectory && TORRENT_DIRECTORY_NAME.matches(it.name) }
+            .filter { it.isDirectory && TORRENT_DIRECTORY_NAME.matches(it.name) && it.name !in keep }
             .forEach { directory ->
                 if (!directory.deleteRecursively()) success = false
             }

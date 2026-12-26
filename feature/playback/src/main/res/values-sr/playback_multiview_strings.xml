@@ -28,20 +28,17 @@
     <string name="multiview_replace_title">Замени слот у фокусу</string>
     <string name="multiview_replace_empty">Прво користите омиљене или недавне канале ТВ уживо да би се овде појавиле опције за замену.</string>
     <string name="multiview_slot_label">Слот %1$d</string>
-    <string name="multiview_policy_summary">Ниво: %1$s • %2$d активних слотова</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Ниво: %1$s • %2$d активан слот</item>
+        <item quantity="few">Ниво: %1$s • %2$d активна слота</item>
+        <item quantity="other">Ниво: %1$s • %2$d активних слотова</item>
+    </plurals>
     <string name="multiview_policy_auto">Аутоматски</string>
     <string name="multiview_policy_conservative">Конзервативно</string>
     <string name="multiview_policy_balanced">Уравнотежено</string>
     <string name="multiview_policy_maximum">Максимално</string>
     <string name="multiview_policy_blocked">Слот у приправности</string>
     <string name="multiview_telemetry_snapshot">%1$d активних • %2$d у приправности • %3$d баферује • %4$d грешака</string>
-    <string name="multiview_telemetry_detail">%1$d укупно одбачених • +%2$d недавних • оптерећење %3$d • термички статус %4$s</string>
-    <string name="multiview_thermal_unknown">Непознато</string>
-    <string name="multiview_thermal_normal">Нормално</string>
-    <string name="multiview_thermal_light">Благо</string>
-    <string name="multiview_thermal_moderate">Умерено</string>
-    <string name="multiview_thermal_severe">Озбиљно</string>
-    <string name="multiview_thermal_critical">Критично</string>
     <string name="multiview_low_memory_warning">Притисак на меморију је висок. Додатни слотови остају у приправности док се репродукција не стабилизује.</string>
     <string name="multiview_controls_title">Контроле подељеног екрана</string>
     <string name="multiview_standby_active">Режим приправности је активан</string>
@@ -54,10 +51,15 @@
     <string name="multiview_no_channels">Нису пронађени канали</string>
     <string name="multiview_replace_back">Назад</string>
     <string name="multiview_held_provider_limit">Задржано због ограничења веза провајдера (макс. стримова: %1$d).</string>
+    <string name="multiview_held_recording">Задржано: снимање користи једну везу провајдера (макс. стримова: %1$d).</string>
     <string name="multiview_held_device_policy">Задржано због политике „%1$s” за овај ниво уређаја.</string>
     <string name="multiview_throttled_thermal">Због термичког оптерећења подељени екран држи додатна места у приправности.</string>
     <string name="multiview_throttled_load">Дуготрајно оптерећење је натерало подељени екран да смањи број активних декодера на овом уређају.</string>
-    <string name="multiview_reco_thermal">Уређај је под термичким оптерећењем. Задржите подељени екран у режиму „%1$s” и ограничите активну репродукцију на %2$d места.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Уређај је под термичким оптерећењем. Задржите подељени екран у режиму „%1$s” и ограничите активну репродукцију на %2$d место.</item>
+        <item quantity="few">Уређај је под термичким оптерећењем. Задржите подељени екран у режиму „%1$s” и ограничите активну репродукцију на %2$d места.</item>
+        <item quantity="other">Уређај је под термичким оптерећењем. Задржите подељени екран у режиму „%1$s” и ограничите активну репродукцију на %2$d места.</item>
+    </plurals>
     <string name="multiview_reco_load">Дуготрајно оптерећење декодирања је високо. Места у приправности штите слабије Android TV уређаје од секања.</string>
     <string name="multiview_reco_stabilizing">Репродукција се стабилизује. Подељени екран ће вратити више активних места када се смире испуштени оквири и баферовање.</string>
     <string name="multiview_reco_healthy">Телеметрија је у реду. Овај уређај може да прати тренутно оптерећење подељеног екрана.</string>

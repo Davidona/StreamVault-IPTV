@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Stremio-katalógusok böngészése</string>
     <string name="stremio_browse_hint">Filmek, sorozatok és élő TV a kiegészítőidből</string>
     <string name="stremio_media_movies">Filmek</string>
-    <string name="stremio_media_series">sorozat</string>
+    <string name="stremio_media_series">Sorozatok</string>
     <string name="stremio_media_tv">Élő TV</string>
     <string name="stremio_continue_watching">Folytassa a nézést</string>
     <string name="stremio_cancel">Mégse</string>
   <string name="extensions_tab_plugins">Bővítmények</string>
   <string name="extensions_tab_stremio_addons">Stremio-kiegészítők</string>
   <string name="stremio_add">Stremio-kiegészítő hozzáadása</string>
-  <string name="stremio_installed_count">Stremio-kiegészítők · %1$d telepítve</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-kiegészítők · %1$d telepítve</item>
+      <item quantity="other">Stremio-kiegészítők · %1$d telepítve</item>
+  </plurals>
     <string name="stremio_item_find_streams">Lejátszási források keresése</string>
     <string name="pin_dialog_title">PIN megadása</string>
     <string name="pin_dialog_cancel">Mégse</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Letöltés</string>
     <string name="stremio_item_download_unavailable">A letöltés nem érhető el</string>
     <string name="stremio_download_queued">Hozzáadva a letöltésekhez.</string>
+    <string name="stremio_download_already_listed">Ez már szerepel a letöltések között.</string>
     <string name="stremio_download_failed">Nem sikerült hozzáadni ezt a letöltést.</string>
     <string name="stremio_title">Stremio-kiegészítők</string>
     <string name="stremio_install_title">Stremio-kiegészítő hozzáadása</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Az epizódstreamek addig nem érhetők el, amíg a metaadatok nem biztosítanak pontos videóazonosítót.</string>
     <string name="stremio_item_streams_for">Streamek ehhez: %1$s</string>
     <string name="stremio_item_season_number">%1$d. évad</string>
+    <string name="stremio_item_season_other">Egyéb</string>
     <string name="stremio_item_change_episode">Epizód módosítása</string>
     <string name="stremio_item_sources_loading">Források ellenőrzése…</string>
-    <string name="stremio_item_sources_remaining">Források ellenőrzése · %1$d szolgáltató van hátra</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Források ellenőrzése · %1$d szolgáltató van hátra</item>
+        <item quantity="other">Források ellenőrzése · %1$d szolgáltató van hátra</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Egyetlen engedélyezett kiegészítő sem támogat streameket ehhez az elemazonosítóhoz.</string>
     <string name="stremio_item_no_streams">Nem található stream.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Külső hivatkozás</string>
     <string name="stremio_stream_kind_unknown">Ismeretlen</string>
     <string name="stremio_item_episode_id_fallback">%1$s. epizód</string>
-    <string name="stremio_catalog_filter_unsupported">Nem támogatott „%1$s” szűrőt igényel.</string>
     <string name="stremio_catalog_type_unsupported">A(z) %1$s katalógusok még nem támogatottak.</string>
     <string name="stremio_catalog_repeated_page">A kiegészítő megismételte az egyik oldalt; a betöltés leállt.</string>
     <string name="stremio_catalog_page_limit">Elérte a katalógusoldalak korlátját.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
     <string name="stremio_more_actions">További műveletek</string>
     <string name="stremio_open_link">Megnyitás böngészőben</string>
+    <string name="stremio_sync_addons_failed">A szinkronizálás kész, de a fiók következő bővítményeit nem sikerült hozzáadni: %1$s</string>
 </resources>

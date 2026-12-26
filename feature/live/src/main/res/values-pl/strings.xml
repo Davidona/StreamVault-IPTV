@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Pokaż wszystkie</string>
     <string name="live_quick_filter_hidden_categories">Ukryte kategorie (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Ukryte kanały (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Odtwarzanie może się nie udać, ponieważ dostawca oferuje catch-up bez wystarczających metadanych odtwarzania.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Odtwarzanie M3U działa w miarę możliwości i zależy od szablonu catch-up playlisty.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metadane archiwum portalu są dostępne; odtwarzanie zażąda linku do archiwum dla wybranego okna.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metadane odtwarzania Xtream są dostępne; odtwarzanie użyje identyfikatora strumienia kanału i wybranego okna archiwum.</string>
     <string name="home_error_load_failed">Nie udało się wczytać kanałów. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="settings_live_tv_quick_filter_blank">Wpisz filtr przed zapisaniem.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s jest już zapisany.</string>
@@ -38,12 +34,14 @@
     <string name="home_group_name_duplicate">Grupa „%1$s” już istnieje</string>
     <string name="home_group_requires_provider_scope">Wybierz jedno źródło dostawcy, aby tworzyć grupy</string>
     <string name="home_group_created">Utworzono grupę „%1$s”</string>
+    <string name="home_group_create_failed">Nie udało się utworzyć grupy %1$s. Spróbuj ponownie.</string>
     <string name="home_group_renamed">Zmieniono nazwę grupy na %1$s</string>
+    <string name="home_group_rename_failed">Nie udało się zmienić nazwy grupy %1$s. Spróbuj ponownie.</string>
     <string name="home_group_deleted">Usunięto grupę „%1$s”</string>
+    <string name="home_group_delete_failed">Nie udało się usunąć grupy %1$s. Spróbuj ponownie.</string>
     <string name="category_pinned">Przypięto %1$s.</string>
     <string name="category_unpinned">Odepnieto %1$s.</string>
     <string name="action_cancel">Anuluj</string>
-    <string name="action_move">RUSZ SIĘ</string>
     <string name="action_save">Zapisz</string>
     <string name="action_split">PODZIEL</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -54,6 +52,7 @@
     <string name="live_preview_open_hint">Naciśnij ponownie OK, aby otworzyć ten kanał</string>
     <string name="live_preview_placeholder_subtitle">W trybie Pro pierwsze kliknięcie wyświetla podgląd strumienia, a drugie kliknięcie otwiera pełne odtwarzanie.</string>
     <string name="live_preview_placeholder_title">Wybierz kanał do podglądu</string>
+    <string name="live_preview_recording_uses_connection">Nagrywanie zajmuje Twój limit połączeń</string>
     <string name="live_preview_title">Podgląd kanału</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Anuluj</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">Wszystkie</string>
     <string name="home_quick_filters_button">Szybkie filtry</string>
     <string name="home_quick_filters_empty">Brak zapisanych szybkich filtrów. Dodaj jeden, aby mieć wyszukiwanie kategorii pod ręką.</string>
-    <string name="home_quick_filters_hide">Ukryj</string>
     <string name="home_quick_filters_manual_search">Wyszukiwanie ręczne: %1$s</string>
-    <string name="home_quick_filters_show">Pokaż</string>
     <string name="home_quick_filters_showing_all">Wyświetlanie wszystkich kategorii</string>
     <string name="home_quick_filters_title">Szybkie filtry</string>
     <string name="home_recent_channels_hint">Oglądaj kilka kanałów na żywo, aby utworzyć tutaj listę ostatnio oglądanych</string>
@@ -120,16 +117,12 @@
     <string name="label_no_schedule">Brak informacji o harmonogramie</string>
     <string name="label_reordering">Zmiana kolejności %1$s</string>
     <string name="label_selected">Wybrane</string>
-    <string name="live_channel_results">%1$d kanałów w widoku</string>
+    <string name="live_channel_results">Kanały w widoku: %1$d</string>
     <string name="live_reorder_subtitle">Przyciski D-pad przesuwają wybrany kanał. Zapisz kolejność, gdy skończysz.</string>
     <string name="live_shell_last_group">Ostatnia grupa</string>
     <string name="live_source_unavailable_short">Niedostępne</string>
     <string name="nav_live_tv">Telewizja na żywo</string>
     <string name="playlist_no_provider">Brak dostawcy</string>
-    <string name="epg_archive_provider_hint">Ten dostawca obsługuje catch-up dla tego kanału, ale ten program nie jest oznaczony jako gotowy do archiwum w bieżącym oknie przewodnika.</string>
-    <string name="epg_archive_ready_hint">Dla tego programu powinno być dostępne odtwarzanie archiwalne lub nadrabiające.</string>
-    <string name="epg_archive_stale_hint">Dane programu wyglądają na nieaktualne, więc dostępność odtwarzania może być niepełna do czasu odświeżenia przewodnika.</string>
-    <string name="epg_archive_unavailable_hint">Odtwarzanie archiwalne nie jest dostępne dla tego kanału.</string>
     <string name="epg_clear_search">Wyczyść wyszukiwanie</string>
     <string name="epg_clear_search_close">Wyczyść i zamknij</string>
     <string name="epg_day_selector_label">Przeglądaj według dnia</string>
@@ -156,7 +149,6 @@
     <string name="epg_filter_label">Filtr przewodnika</string>
     <string name="epg_filter_short">Kategorie</string>
     <string name="epg_hero_no_program_description">Szczegóły programu są ograniczone dla tej pozycji.</string>
-    <string name="epg_hero_no_schedule_hint">Ten kanał nie ma wpisów w przewodniku w bieżącym zakresie.</string>
     <string name="epg_jump_back">-3 godz.</string>
     <string name="epg_jump_back_half_hour">-30 min</string>
     <string name="epg_jump_forward">+3 godz.</string>
@@ -192,6 +184,7 @@
     <string name="epg_override_manage">Dostosuj dopasowanie EPG</string>
     <string name="epg_override_no_candidates">Brak dostępnych przypisanych zewnętrznych kanałów EPG. Odśwież lub przypisz źródło w Ustawieniach.</string>
     <string name="epg_override_no_search_results">Brak przypisanych kanałów XMLTV pasujących do tego wyszukiwania.</string>
+    <string name="epg_override_more_results">Wyświetlane są tylko niektóre wyniki. Wpisz więcej, aby zawęzić wyszukiwanie.</string>
     <string name="epg_override_search_placeholder">Szukaj przypisanych kanałów XMLTV...</string>
     <string name="epg_override_selected_badge">Aktualne</string>
     <string name="epg_override_title">Dopasowanie EPG</string>
@@ -203,15 +196,8 @@
     <string name="epg_program_reminder_cancel">Anuluj przypomnienie</string>
     <string name="epg_program_reminder_loading">Aktualizowanie przypomnienia…</string>
     <string name="epg_program_reminder_set">Przypomnij mi</string>
-    <string name="epg_program_replay_partial">Tylko kontakt z dostawcą</string>
-    <string name="epg_program_replay_ready">Gotowe do archiwizacji</string>
-    <string name="epg_program_status_title">Status odtwarzania</string>
     <string name="epg_program_unknown_value">Nieznany</string>
-    <string name="epg_provider_troubleshooting_no_archive">Ten kanał nie jest oznaczony przez dostawcę jako gotowy do archiwizacji.</string>
-    <string name="epg_provider_troubleshooting_ready">Metadane odtwarzania są dostępne, ale dostawca może nadal odrzucić to konkretne okno programu.</string>
-    <string name="epg_provider_troubleshooting_stale">Świeżość przewodnika jest niska, więc mapowanie odtwarzania może być nadal niepełne do czasu odświeżenia przewodnika.</string>
-    <string name="epg_provider_troubleshooting_title">Rozwiązywanie problemów z dostawcą</string>
-    <string name="epg_recording_conflict_body">"%1$s" koliduje z: %2$s. Zastąpić kolidujące nagrania?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" koliduje z: %2$s. Zastąpić kolidujące nagrania?</string>
     <string name="epg_recording_conflict_cancel">Anuluj</string>
     <string name="epg_recording_conflict_replace">Zastąp</string>
     <string name="epg_recording_conflict_title">Konflikt nagrywania</string>
@@ -220,7 +206,6 @@
     <string name="epg_retry_hint">Spróbuj ponownie lub przełącz na inną kategorię.</string>
     <string name="epg_schedule_daily_recording">Nagrywaj codziennie</string>
     <string name="epg_schedule_recording">Nagraj</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d z programem</string>
     <string name="epg_schedule_weekly_recording">Nagrywaj co tydzień</string>
     <string name="epg_scheduled_only_hint">Wyłącz opcję Tylko zaplanowane lub przejdź do innej kategorii.</string>
     <string name="epg_search_apply">Szukaj</string>
@@ -228,7 +213,6 @@
     <string name="epg_search_label">Wyszukiwanie programu</string>
     <string name="epg_search_placeholder">Szukaj tytułów w bieżącym oknie przewodnika...</string>
     <string name="epg_show_app_navigation">Pokaż nawigację aplikacji</string>
-    <string name="epg_stale_short">Dane programu mogą być nieaktualne</string>
     <string name="epg_stale_warning">Dane przewodnika w przypadku tego wyboru wyglądają na niekompletne lub nieaktualne.</string>
     <string name="epg_time_controls">Okno przewodnika</string>
     <string name="epg_title">Przewodnik telewizyjny</string>
@@ -236,7 +220,7 @@
     <string name="epg_view_scheduled_only_hint">Ukryj kanały bez danych przewodnika</string>
     <string name="epg_view_scheduled_only_off">Wszystkie załadowane kanały</string>
     <string name="epg_view_scheduled_only_on">Tylko zaplanowane</string>
-    <string name="epg_watch_archive">Zagraj w Nadrabianie zaległości</string>
+    <string name="epg_watch_archive">Odtwórz Catch-up</string>
     <string name="epg_archive_rejected">Odtwarzanie archiwalne tego programu nie jest już dostępne.</string>
     <string name="epg_watch_live">Oglądaj na żywo</string>
     <string name="guide_shell_subtitle">Filtry przewodnika, gęstość programu i szczegóły programu w jednym widoku zoptymalizowanym pod pilota.</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Teraz</string>
     <string name="live_sports_live_badge">NA ŻYWO</string>
+    <string name="live_sports_status_unconfirmed">Rozpoczęty, niepotwierdzony</string>
+    <string name="live_sports_status_suspended">Przerwany</string>
+    <string name="live_sports_status_delayed">Opóźniony</string>
+    <string name="live_sports_status_postponed">Przełożony</string>
+    <string name="live_sports_status_cancelled">Odwołany</string>
+    <string name="live_sports_status_finished">Zakończony</string>
     <string name="live_sports_empty_title">Brak wydarzeń sportowych w tym przewodniku</string>
     <string name="live_sports_empty_message">W tym miejscu pojawią się wydarzenia sportowe pasujące do tego widoku.</string>
     <string name="live_sports_loading">Wyszukiwanie wydarzeń sportowych…</string>
     <string name="live_sports_error">Nie udało się wczytać sportu.</string>
+    <string name="live_sports_provider_key_error">Dostawca danych sportowych odrzucił logowanie. Sprawdź klucz API w ustawieniach.</string>
+    <string name="live_sports_provider_limit_reached">Osiągnięto limit zapytań u dostawcy danych sportowych. Wyników może na razie brakować.</string>
+    <string name="live_sports_provider_unreachable">Nie można połączyć się z dostawcą danych sportowych. Wyników może brakować.</string>
     <string name="live_sports_retry">Spróbuj ponownie</string>
     <string name="live_sports_play_channel_content_description">Oglądaj w %1$s</string>
     <string name="live_sports_upcoming">Nadchodzące</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Kolarstwo</string>
-    <string name="epg_recording_scheduled_notice">Zaplanowano nagrywanie: %1$s</string>     <string name="epg_recording_failed_notice">Nie udaÅ‚o siÄ™ zaplanowaÄ‡ nagrywania</string>
+    <string name="epg_recording_scheduled_notice">Zaplanowano nagrywanie: %1$s</string>     <string name="epg_recording_failed_notice">Nie udało się zaplanować nagrywania</string>
     <string name="live_order_saved">Zapisano kolejność kanałów</string>
     <string name="live_order_save_failed">Nie udało się zapisać kolejności kanałów. Spróbuj ponownie.</string>
     <string name="live_order_conflict">Kolejność zmieniono w innym miejscu. Anuluj i otwórz ponownie, aby odświeżyć.</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">Kategorie osobiste</string>
     <string name="live_category_order_pinned">Przypięte kategorie</string>
     <string name="live_category_order_other">Kategorie dostawcy</string>
-    <string name="live_category_order_saved">Zapisano kolejność kategorii</string>
     <string name="live_category_order_save_failed">Nie udało się zapisać kolejności kategorii. Spróbuj ponownie.</string>
     <string name="live_category_order_favorites">Ulubione</string>
     <string name="live_category_order_recent">Ostatnie</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">Zastąpić zapisaną ręczną kolejność kolejnością dostawcy?</string>
     <string name="live_order_jump_to_position">Przejdź do tej pozycji</string>
     <string name="home_recent_ordering_hint">Kanały są uporządkowane według ostatniego oglądania, od najnowszego. Obejrzenie kanału przenosi go na początek listy.</string>
-    <string name="live_channel_count">Liczba kanałów: %1$d</string>
     <string name="live_parental_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
     <string name="live_parental_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
-    <string name="epg_updated_just_now">Zaktualizowano przed chwilą</string>
-    <string name="epg_updated_minutes_ago">%1$d min temu</string>
     <string name="epg_source_combined_m3u">Połączone źródło</string>
     <string name="epg_source_m3u_playlist">Playlista M3U</string>
     <string name="live_source_playlist">Playlista</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">Przypomnienie o %1$s nie zostało dostarczone: %2$s</string>
     <string name="epg_reminder_reason_default">Powiadomienie nie zostało zaakceptowane.</string>
     <string name="home_msg_added_to_group">Dodano %1$s do %2$s</string>
+    <string name="home_msg_group_add_failed">Nie udało się dodać %1$s do grupy %2$s</string>
     <string name="home_msg_removed_from_group">Usunięto %1$s z %2$s</string>
     <string name="home_msg_moved_to_movies">Przeniesiono „%1$s” do Filmów</string>
     <string name="home_msg_moved_to_series">Przeniesiono „%1$s” do Seriali</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">Odblokowano „%1$s”</string>
     <string name="home_msg_lock_failed">Nie udało się zaktualizować blokady kategorii</string>
     <string name="home_msg_category_hidden">Ukryto kategorię „%1$s”</string>
-    <string name="home_reorder_hint_dragging">GÓRA/DÓŁ, aby przenieść.\nOK, aby upuścić.</string>
-    <string name="home_reorder_hint_idle">OK, aby chwycić kanał.</string>
     <string name="category_row_see_all">Zobacz wszystko</string>
     <string name="badge_recording">Nagrywanie</string>
     <string name="badge_scheduled">Zaplanowano</string>
-    <string name="category_rename_title">Zmień nazwę kategorii</string>
-    <string name="category_name_hint">Nazwa kategorii</string>
-    <string name="category_delete_title">Usuń kategorię</string>
-    <string name="category_delete_message">Tej czynności nie można cofnąć.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -448,4 +432,11 @@
     <string name="live_order_editor_hint_phone">Dotknij wiersza, a następnie przesuń go strzałkami. Zapisz kolejność, gdy skończysz.</string>
     <string name="live_source_single_stream">Pojedynczy strumień</string>
     <string name="live_source_no_content_yet">Ten dostawca nie ma jeszcze treści. Synchronizacja trwa w tle.</string>
+    <string name="epg_load_more">Wczytaj więcej</string>
+    <string name="epg_reminder_reason_notifications_off">Powiadomienia o przypomnieniach o programach są wyłączone.</string>
+    <string name="epg_reminder_reason_category_off">Kategoria powiadomień „Przypomnienia o programach” jest wyłączona.</string>
+    <string name="epg_reminder_set_failed">Nie udało się ustawić przypomnienia.</string>
+    <string name="epg_reminder_remove_failed">Nie udało się usunąć przypomnienia.</string>
+    <string name="epg_reminder_program_started">Ten program już się rozpoczął.</string>
+    <string name="favorite_add_failed">Nie udało się dodać do ulubionych. Spróbuj ponownie.</string>
 </resources>

@@ -376,21 +376,27 @@ internal class VodCategoryHydrationCoordinator(
                         val existingSeriesHydration = seriesCategoryHydrationDao.get(providerId, seriesCategoryId)
                         transactionRunner.inTransaction {
                             movieDao.upsertCategoryPage(providerId, movies)
+                            var seriesCategoryLocked = false
                             if (incomingSeries.isNotEmpty()) {
-                                categoryDao.insertAll(
-                                    listOf(
-                                        CategoryEntity(
-                                            providerId = providerId,
-                                            categoryId = seriesCategoryId,
-                                            name = movieCategory.name,
-                                            parentId = movieCategory.parentId,
-                                            type = ContentType.SERIES,
-                                            providerOrder = movieCategory.providerOrder,
-                                            isAdult = movieCategory.isAdult,
-                                            isUserProtected = movieCategory.isUserProtected
-                                        )
+                                val row = keepingUserCategoryState(
+                                    existing = categoryDao.getByProviderTypeAndCategoryId(
+                                        providerId = providerId,
+                                        type = ContentType.SERIES.name,
+                                        categoryId = seriesCategoryId
+                                    ),
+                                    derived = CategoryEntity(
+                                        providerId = providerId,
+                                        categoryId = seriesCategoryId,
+                                        name = movieCategory.name,
+                                        parentId = movieCategory.parentId,
+                                        type = ContentType.SERIES,
+                                        providerOrder = movieCategory.providerOrder,
+                                        isAdult = movieCategory.isAdult,
+                                        isUserProtected = movieCategory.isUserProtected
                                     )
                                 )
+                                seriesCategoryLocked = row.isUserProtected
+                                categoryDao.insertAll(listOf(row))
                             }
                             // Check inside the same transaction as the write so a concurrent
                             // native-Series refresh can never be replaced by derived VOD data.
@@ -399,7 +405,7 @@ internal class VodCategoryHydrationCoordinator(
                             }.associateBy { it.seriesId }
                             val derivedSeries = incomingSeries.filter { incoming ->
                                 existingSeries[incoming.seriesId]?.catalogOrigin != SeriesCatalogOrigin.NATIVE
-                            }
+                            }.map { if (seriesCategoryLocked) it.copy(isUserProtected = true) else it }
                             seriesDao.upsertCategoryPage(providerId, derivedSeries)
                             movieCount = movieDao.getCountByCategory(providerId, movieCategoryId).first()
                             val seriesCount = seriesDao.getCountByCategory(providerId, seriesCategoryId).first()
@@ -519,3 +525,18 @@ private fun hasRepeatedPageFingerprint(
     if (currentFingerprint == null) return false
     return previousFingerprint == currentFingerprint || !seenFingerprints.add(currentFingerprint)
 }
+
+/**
+ * A category row derived from VOD is written with REPLACE, so it has to carry over what the existing
+ * row holds for the user: its lock and its place in the list.
+ */
+internal fun keepingUserCategoryState(existing: CategoryEntity?, derived: CategoryEntity): CategoryEntity =
+    if (existing == null) {
+        derived
+    } else {
+        derived.copy(
+            id = existing.id,
+            providerOrder = existing.providerOrder,
+            isUserProtected = existing.isUserProtected || derived.isUserProtected
+        )
+    }

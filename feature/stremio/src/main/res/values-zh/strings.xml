@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">插件</string>
   <string name="extensions_tab_stremio_addons">Stremio 扩展</string>
   <string name="stremio_add">添加 Stremio 扩展</string>
-  <string name="stremio_installed_count">Stremio 扩展 · 已安装 %1$d 个</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremio 扩展 · 已安装 %1$d 个</item>
+  </plurals>
     <string name="stremio_item_find_streams">查找播放源</string>
     <string name="pin_dialog_title">输入 PIN</string>
     <string name="pin_dialog_cancel">取消</string>
@@ -25,6 +27,7 @@
     <string name="stremio_item_download">下载</string>
     <string name="stremio_item_download_unavailable">无法下载</string>
     <string name="stremio_download_queued">已添加到下载列表。</string>
+    <string name="stremio_download_already_listed">此内容已在下载列表中。</string>
     <string name="stremio_download_failed">无法添加此下载。</string>
     <string name="stremio_title">Stremio 扩展</string>
     <string name="stremio_install_title">添加 Stremio 扩展</string>
@@ -78,9 +81,12 @@
     <string name="stremio_item_no_episode_ids">在元数据提供确切的视频 ID 之前，无法使用剧集播放源。</string>
     <string name="stremio_item_streams_for">%1$s 的播放源</string>
     <string name="stremio_item_season_number">第 %1$d 季</string>
+    <string name="stremio_item_season_other">其他</string>
     <string name="stremio_item_change_episode">更改剧集</string>
     <string name="stremio_item_sources_loading">正在检查播放源…</string>
-    <string name="stremio_item_sources_remaining">正在检查播放源 · 剩余 %1$d 个提供商</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">正在检查播放源 · 剩余 %1$d 个提供商</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">没有已启用的扩展支持此项目 ID 的播放源。</string>
     <string name="stremio_item_no_streams">找不到任何播放源。</string>
     <string name="stremio_item_stream_failed">%1$s：%2$s</string>
@@ -91,7 +97,6 @@
     <string name="stremio_stream_kind_external">外部链接</string>
     <string name="stremio_stream_kind_unknown">未知</string>
     <string name="stremio_item_episode_id_fallback">第 %1$s 集</string>
-    <string name="stremio_catalog_filter_unsupported">需要不受支持的“%1$s”筛选条件。</string>
     <string name="stremio_catalog_type_unsupported">暂不支持 %1$s 目录。</string>
     <string name="stremio_catalog_repeated_page">该扩展重复返回同一页；已停止加载。</string>
     <string name="stremio_catalog_page_limit">已达到目录页数上限。</string>
@@ -162,4 +167,5 @@
     <string name="stremio_parental_pin_locked_out">PIN 错误次数过多。请在 %1$d 分钟后重试。</string>
     <string name="stremio_more_actions">更多操作</string>
     <string name="stremio_open_link">在浏览器中打开</string>
+    <string name="stremio_sync_addons_failed">已同步，但无法添加账户中的以下插件：%1$s</string>
 </resources>

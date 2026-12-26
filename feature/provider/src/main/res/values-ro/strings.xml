@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Adăugați un furnizor</string>
     <string name="setup_edit_provider">Editați furnizorul</string>
-    <string name="setup_update_desc">Actualizați detaliile furnizorului dvs. IPTV</string>
-    <string name="setup_add_desc">Adăugați furnizorul dvs. IPTV</string>
-    <string name="setup_shell_eyebrow">Integrarea furnizorului</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U sau Jellyfin. Îl poți edita mai târziu în Setări.</string>
     <string name="setup_form_subtitle">Alegeți o sursă, introduceți detaliile și continuați. Le puteți gestiona mai târziu din Setări.</string>
     <string name="setup_source_type_label">Tip sursă</string>
-    <string name="setup_info_xtream_title">Utilizați Xtream atunci când acreditările sunt disponibile</string>
     <string name="setup_info_xtream_body">Ideal pentru server, utilizator și parolă.</string>
-    <string name="setup_info_m3u_title">Folosiți M3U pentru liste de redare bazate pe URL sau fișiere</string>
     <string name="setup_info_m3u_body">Utilizați un link pentru lista de redare sau importați un fișier local.</string>
     <string name="setup_xtream">Codurile Xtream</string>
     <string name="setup_m3u">Lista de redare M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fișier</string>
-    <string name="setup_choose_file">Alegeți fișierul M3U</string>
     <string name="setup_file_replace_hint">Apăsați pentru a înlocui fișierul</string>
     <string name="setup_file_select_title">Selectați fișierul M3U</string>
     <string name="setup_file_browse_hint">Răsfoiți stocarea locală sau USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Spațiul de stocare este plin. Eliberați spațiu și încercați din nou să importați.</string>
     <string name="setup_validating">Se validează...</string>
     <string name="setup_add">Adăugați o listă de redare</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Alege un fișier backup sau deschide un backup cu StreamVault dintr-un manager de fișiere.</string>
     <string name="setup_discard_draft_body">Configurarea furnizorului este incompletă. Înapoi și pierzi draft-ul curent?</string>
     <string name="setup_discard_draft_cancel">Continuă editarea</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Importă Backup</string>
     <string name="setup_info_stalker_body">URL portal plus adresă MAC aprobată de furnizor.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Importați din Drive</string>
+    <string name="settings_drive_signin">Conectați-vă la Google Drive</string>
+    <string name="settings_drive_pull">Restaurați din Drive</string>
+    <string name="setup_backup_none_found">Nu s-au găsit copii de rezervă aici. Copiile salvate înainte de reinstalare pot să nu apară. Căutați fișierul, restaurați din Google Drive sau deschideți fișierul cu StreamVault dintr-un manager de fișiere.</string>
+    <string name="setup_backup_browse">Răsfoiți fișierele</string>
     <string name="setup_phone_pairing_title">Adăugați de pe telefon</string>
     <string name="setup_phone_pairing_body">Scanați un cod QR și introduceți datele de autentificare ale furnizorului de pe un telefon aflat pe aceeași rețea Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Afișați codul QR</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Nume</string>
     <string name="setup_phone_pairing_security_warning">Securitate: Asocierea trimite datele de conectare necriptate prin rețeaua locală. Folosiți numai o rețea Wi-Fi privată și de încredere.</string>
     <string name="setup_phone_pairing_error_help">Asocierea nu a putut fi finalizată. Verificați datele furnizorului și încercați din nou. Dacă sesiunea QR a expirat, porniți una nouă pe televizor.</string>
+    <string name="setup_phone_pairing_no_network">Nu există conexiune la rețeaua locală. Conectați-vă prin Wi-Fi sau Ethernet și încercați din nou.</string>
+    <string name="setup_phone_pairing_expired">Codul QR a expirat. Afișați unul nou pe televizor.</string>
+    <string name="setup_phone_pairing_time_left">Timp rămas: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adresă MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continuă pe televizor pentru a verifica și a finaliza acest pas.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certificatul nu a putut fi verificat în siguranță. Verifică această conexiune pe televizor.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Televiziunea în direct nu a putut fi verificată</string>
     <string name="stalker_verification_inconclusive_body">Furnizorul a acceptat autentificarea, dar verificarea televiziunii în direct nu s-a încheiat. O poți salva cu verificarea în așteptare; va rămâne inactivă până când o sincronizare confirmă că televiziunea în direct poate fi redată.</string>
     <string name="stalker_transport_go_back">Înapoi</string>
-    <string name="stalker_transport_connect_anyway">Conectează oricum</string>
     <string name="stalker_save_without_verification">Salvează fără verificare</string>
 
     <string name="setup_stalker_catalog_title">Catalog de filme și seriale</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Autentificarea a reușit, dar sincronizarea inițială a eșuat la încărcarea listei de canale</string>
     <string name="setup_error_login_sync_jellyfin">Autentificarea a reușit, dar sincronizarea inițială a eșuat la încărcarea bibliotecii Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Lista de redare a fost salvată, dar sincronizarea inițială a eșuat la încărcarea conținutului</string>
+    <string name="setup_error_m3u_link_is_stream">Acest link este un singur flux video, nu o listă de redare. Adăugați-l cu „Flux unic”.</string>
     <string name="setup_error_tls_untrusted">Conexiunea securizată a eșuat - certificatul TLS al serverului nu este de încredere pe acest dispozitiv</string>
     <string name="setup_error_login_failed">Autentificarea a eșuat - verificați datele de autentificare și adresa URL a serverului</string>
     <string name="setup_error_server_busy">Serverul este ocupat temporar - încercați din nou sincronizarea peste puțin timp</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN incorect</string>
     <string name="setup_import_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
     <string name="setup_input_server_url_required">Introduceți URL-ul serverului</string>
+    <string name="setup_input_account_expired">Acest cont a expirat. Reînnoiți-l la furnizor, apoi încercați din nou.</string>
+    <string name="setup_input_account_disabled">Furnizorul dvs. a dezactivat sau a blocat acest cont. Contactați furnizorul.</string>
     <string name="setup_input_portal_url_required">Introduceți URL-ul portalului</string>
     <string name="setup_input_url_whitespace">URL-urile nu pot conține spații sau întreruperi de rând.</string>
     <string name="setup_input_url_scheme_http">URL-ul trebuie să folosească HTTP sau HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL-ul Stalker trebuie să includă o adresă MAC validă.</string>
     <string name="setup_input_username_required">Introduceți numele de utilizator</string>
     <string name="setup_input_password_required">Introduceți parola</string>
+    <string name="setup_input_jellyfin_password_again">Serverul sau numele de utilizator s-a schimbat. Introduceți din nou parola.</string>
     <string name="setup_input_password_too_long">Parola este prea lungă</string>
     <string name="setup_input_password_control">Parola nu poate conține caractere de control.</string>
     <string name="setup_input_mac_required">Introduceți adresa MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Acest portal necesită fluxul licențiat Ministra API-v3. Activarea API-v3 este separată de MAG clasic și necesită configurare OAuth sau de licență emisă de furnizor.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s este experimental și nu are un algoritm verificat pentru ID-ul hardware. Introduceți câmpurile capturate pentru numărul de serie și identitatea dispozitivului sau folosiți Automat.</string>
     <string name="setup_error_generic">A apărut o problemă la adăugarea acestui furnizor. Verificați detaliile și încercați din nou.</string>
+    <string name="setup_error_server_refused">Serverul a refuzat solicitarea (HTTP %1$d). Verificați adresa și contul.</string>
+    <string name="setup_error_edit_refresh_failed">Modificările au fost salvate, dar actualizarea a eșuat, deci este posibil să nu fie încă folosite: %1$s</string>
     <string name="setup_progress_authenticating">Se autentifică...</string>
     <string name="setup_progress_profile_accepted">Profil acceptat</string>
     <string name="setup_progress_profile_accepted_checking">Profil acceptat; se verifică catalogul</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Se pregătește %1$s...</string>
     <string name="setup_sync_loading_live_channels">Se încarcă canalele în direct...</string>
     <string name="setup_sync_loading_live_channels_count">Se încarcă canalele în direct... %1$s importate</string>
+    <string name="setup_sync_loading_live_tv">Se încarcă posturile TV în direct...</string>
+    <string name="setup_sync_loading_live_tv_count">Se încarcă posturile TV în direct...\nPosturi procesate: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Se salvează posturile TV în direct...</string>
+    <string name="setup_sync_live_tv_ready">TV în direct este gata.</string>
     <string name="setup_sync_bulk_live_slow">Solicitarea în bloc pentru canalele în direct este lentă; se încarcă categoriile în schimb...</string>
     <string name="setup_sync_restoring_backup">Se restaurează opțiunile din copia de rezervă...</string>
     <string name="setup_sync_marking_index_stale">Se marchează rândurile de index existente ca învechite...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Se pregătește reconstruirea indexului...</string>
     <string name="setup_sync_loading_category">Se încarcă %1$s...</string>
     <string name="setup_sync_indexing_section">Se indexează %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Se indexează %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Furnizori</string>
     <string name="setup_backup_section_combined_m3u">Surse combinate</string>
     <string name="setup_backup_section_epg_sources">Surse EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Ascunde opțiunile avansate</string>
     <string name="single_stream_user_agent_label">User-Agent (opțional)</string>
     <string name="single_stream_referer_label">Referer (opțional)</string>
-    <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare.</string>
+    <string name="single_stream_header_error">Elimină sfârșiturile de linie și caracterele de control din această valoare. Poate avea cel mult 8192 de caractere.</string>
     <string name="single_stream_cookie_label">Cookie (opțional)</string>
     <string name="single_stream_origin_label">Origin (opțional)</string>
     <string name="single_stream_other_headers_label">Alte antete (opțional)</string>

@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Shtojcat</string>
   <string name="extensions_tab_stremio_addons">Shtesa Stremio</string>
   <string name="stremio_add">Shto shtesë Stremio</string>
-  <string name="stremio_installed_count">Shtesa Stremio · %1$d të instaluara</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Shtesa Stremio · %1$d e instaluar</item>
+      <item quantity="other">Shtesa Stremio · %1$d të instaluara</item>
+  </plurals>
     <string name="stremio_item_find_streams">Gjej burime riprodhimi</string>
     <string name="pin_dialog_title">Vendos PIN</string>
     <string name="pin_dialog_cancel">Anulo</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Shkarko</string>
     <string name="stremio_item_download_unavailable">Shkarkimi nuk është i disponueshëm</string>
     <string name="stremio_download_queued">U shtua te shkarkimet.</string>
+    <string name="stremio_download_already_listed">Kjo është tashmë te shkarkimet tuaja.</string>
     <string name="stremio_download_failed">Ky shkarkim nuk mund të shtohej.</string>
     <string name="stremio_title">Shtesa Stremio</string>
     <string name="stremio_install_title">Shto shtesë Stremio</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Transmetimet e episodeve nuk disponohen derisa metadatat të ofrojnë një ID të saktë videoje.</string>
     <string name="stremio_item_streams_for">Transmetime për %1$s</string>
     <string name="stremio_item_season_number">Sezoni %1$d</string>
+    <string name="stremio_item_season_other">Të tjera</string>
     <string name="stremio_item_change_episode">Ndrysho episodin</string>
     <string name="stremio_item_sources_loading">Po kontrollohen burimet…</string>
-    <string name="stremio_item_sources_remaining">Po kontrollohen burimet · %1$d ofrues të mbetur</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Po kontrollohen burimet · %1$d ofrues i mbetur</item>
+        <item quantity="other">Po kontrollohen burimet · %1$d ofrues të mbetur</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Asnjë shtesë e aktivizuar nuk mbështet transmetime për këtë ID elementi.</string>
     <string name="stremio_item_no_streams">Nuk u gjet asnjë transmetim.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Lidhje e jashtme</string>
     <string name="stremio_stream_kind_unknown">I panjohur</string>
     <string name="stremio_item_episode_id_fallback">Episodi %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Kërkon një filtër “%1$s” të pambështetur.</string>
     <string name="stremio_catalog_type_unsupported">Katalogët %1$s nuk mbështeten ende.</string>
     <string name="stremio_catalog_repeated_page">Shtesa përsëriti një faqe; ngarkimi u ndal.</string>
     <string name="stremio_catalog_page_limit">U arrit kufiri i faqeve të katalogut.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
     <string name="stremio_more_actions">Më shumë veprime</string>
     <string name="stremio_open_link">Hap në shfletues</string>
+    <string name="stremio_sync_addons_failed">U sinkronizua, por këto shtesa nga llogaria juaj nuk mund të shtoheshin: %1$s</string>
 </resources>

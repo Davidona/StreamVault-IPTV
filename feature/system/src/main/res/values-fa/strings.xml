@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="extensions_title">افزونه‌ها</string>
-    <string name="plugins_section_description">با برنامه‌های همراه اندرویدی به StreamVault قابلیت اضافه کنید.</string>
     <string name="plugins_install_url">نصب افزونه از نشانی وب</string>
     <string name="plugins_install_file">نصب فایل APK افزونه</string>
     <string name="plugins_install_hint">از یک فایل APK یا پیوند مستقیم دانلود APK استفاده کنید. برای نشانی‌های مانیفست افزونهٔ سازگار با Stremio، از زبانه افزونه‌های Stremio استفاده کنید.</string>
     <string name="plugins_empty_title">هیچ افزونه‌ای نصب نشده است</string>
     <string name="plugins_empty_description">یک برنامه همراه سازگار با StreamVault نصب کنید، یا برای افزونه‌ای که بیرون از StreamVault نصب کرده‌اید دوباره بررسی کنید.</string>
-    <string name="plugins_provider_sources_count">%1$d منبع ارائه‌دهنده در دسترس</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d منبع ارائه‌دهنده در دسترس</item>
+        <item quantity="other">%1$d منبع ارائه‌دهنده در دسترس</item>
+    </plurals>
     <string name="plugins_details">جزئیات</string>
     <string name="plugins_hide_details">پنهان کردن جزئیات</string>
     <string name="plugins_back_to_plugins">بازگشت به افزونه‌ها</string>
@@ -21,7 +23,10 @@
   <string name="sync_section_live">زنده</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">سریال‌ها</string>
-  <string name="sync_items_indexed_format">%1$d مورد آماده شد</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d مورد آماده شد</item>
+      <item quantity="other">%1$d مورد آماده شد</item>
+  </plurals>
   <string name="welcome_tagline">IPTV ویژه برای اتاق نشیمن</string>
   <string name="welcome_subtitle">با یک تجربه بومی Android TV به کانال‌های زنده، تماشای تأخیری، فیلم‌ها و سریال‌ها تکیه دهید.</string>
   <string name="settings_cancel">لغو</string>
@@ -36,6 +41,17 @@
   <string name="downloads_status_pending">در انتظار</string>
   <string name="downloads_status_paused">متوقف‌شده</string>
   <string name="downloads_status_cancelled">لغو‌شده</string>
+  <string name="downloads_reason_storage_full">فضای ذخیره‌سازی کافی نیست</string>
+  <string name="downloads_reason_storage">نوشتن فایل ممکن نشد</string>
+  <string name="downloads_reason_access_refused">سرور دسترسی را رد کرد</string>
+  <string name="downloads_reason_not_found">فایل در سرور پیدا نشد</string>
+  <string name="downloads_reason_server">سرور خطا برگرداند</string>
+  <string name="downloads_reason_network">مشکل در اتصال شبکه</string>
+  <string name="downloads_reason_not_video">سرور ویدیویی نفرستاد</string>
+  <string name="downloads_reason_stream_only">این عنوان فقط قابل پخش آنلاین است</string>
+  <string name="downloads_reason_drm">این ویدیو با DRM محافظت شده است و نمی‌توان آن را بارگیری کرد</string>
+  <string name="downloads_reason_waiting_playback">در انتظار توقف پخش</string>
+  <string name="downloads_reason_interrupted">دانلود قطع شد</string>
   <string name="downloads_item_title">دانلود بدون عنوان</string>
   <string name="downloads_delete_confirm_title">حذف دانلود</string>
   <string name="downloads_delete_confirm_msg">%1$s از دانلودها حذف شود؟</string>
@@ -51,7 +67,10 @@
   <string name="extensions_tab_stremio_addons">افزونه‌های Stremio</string>
   <string name="plugins_add">افزودن افزونه</string>
   <string name="plugins_refresh">بررسی افزونه‌های نصب‌شده</string>
-  <string name="plugins_installed_count">افزونه‌ها · %1$d نصب‌شده</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">افزونه‌ها · %1$d نصب‌شده</item>
+      <item quantity="other">افزونه‌ها · %1$d نصب‌شده</item>
+  </plurals>
   <string name="plugins_configure">پیکربندی</string>
     <string name="torrent_cache_title">حافظه موقت تورنت</string>
     <string name="torrent_cache_description">داده موقت برای پخش تورنت با محدودیت ۸ گیگابایت. دانلودهای ذخیره‌شده جدا هستند.</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">نصب‌کننده افزونه باز شد</string>
     <string name="plugins_activating">در حال فعال‌سازی %1$s...</string>
     <string name="plugins_deactivating">در حال غیرفعال‌سازی %1$s...</string>
+    <string name="plugins_deactivate_title">%1$s غیرفعال شود؟</string>
+    <string name="plugins_deactivate_message">با این کار ارائه‌دهنده‌ای که این افزونه اضافه کرده است همراه با موارد دلخواه و سابقه تماشا حذف می‌شود.</string>
+    <string name="plugins_deactivate_confirm">غیرفعال کردن</string>
     <string name="plugins_review_settings">تنظیمات برجسته‌شده افزونه را بررسی کنید</string>
     <string name="plugins_operation_running">عملیات افزونه هنوز در حال اجراست</string>
+    <string name="plugins_load_failed">بررسی افزونه‌های نصب‌شده ممکن نبود. دوباره تلاش کنید.</string>
     <string name="downloads_section_movies">فیلم‌ها</string>
     <string name="downloads_section_other_episodes">قسمت‌های دیگر</string>
     <string name="welcome_phone_title">IPTV ویژه، هر جا که باشید</string>
     <string name="welcome_phone_subtitle">کانال‌های زنده، فیلم‌ها و سریال‌ها را از ارائه‌دهنده خودتان تماشا کنید. برای شروع یک ارائه‌دهنده اضافه کنید.</string>
     <string name="welcome_loading_subtitle_slow">کتابخانه شما در حال به‌روزرسانی است. به‌محض آماده شدن باز می‌شود.</string>
+    <string name="downloads_file_missing">فایل موجود نیست</string>
+    <string name="downloads_delete_file_unreachable">از فهرست حذف شد. دسترسی به فایل ممکن نبود، بنابراین شاید هنوز روی حافظه باشد.</string>
+    <string name="downloads_free_space">فضای خالی: %1$s</string>
+    <string name="plugins_field_required">%1$s الزامی است</string>
+    <string name="plugins_field_out_of_range">بازه مجاز: %1$s</string>
+    <string name="downloads_pin_title">ورود PIN</string>
+    <string name="downloads_pin_cancel">انصراف</string>
+    <string name="downloads_pin_incorrect">PIN نادرست</string>
+    <string name="downloads_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
+    <string name="downloads_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
 </resources>

@@ -25,7 +25,12 @@ data class Category(
      */
     val displayName: String? = null,
     /** Provider or providers ("A + B" when merged) a category comes from, shown under its name in a combined source. */
-    val providerLabel: String? = null
+    val providerLabel: String? = null,
+    /**
+     * Key of this category's own channel order and sort mode, when a combined source lists another
+     * category with the same [name]. Null means the order is keyed on the name.
+     */
+    val orderKey: String? = null
 ) {
     /** Count to use when summing categories into a total of distinct channels. */
     val countForTotals: Int get() = primaryCount ?: count

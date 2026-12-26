@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Sommige instellingen voor de volgorde van live-tv konden niet worden hersteld.</string>
+    <string name="opensubtitles_download_quota_used">Je downloadtegoed bij OpenSubtitles voor vandaag is op.</string>
     <string name="recording_failure_channel_name">Mislukte opnamen</string>
     <string name="recording_failure_channel_description">Meldingen wanneer een geplande opname mislukt</string>
     <string name="recording_failure_title">Opname mislukt: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Er was onvoldoende vrije opslagruimte of er kon niet naar de opnamelocatie worden geschreven.</string>
     <string name="recording_failure_access">De aanbieder weigerde toegang tot de stream of de streamlink is verlopen.</string>
     <string name="recording_failure_unsupported">Deze stream is beveiligd of heeft een indeling die niet kan worden opgenomen.</string>
+    <string name="recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
     <string name="recording_failure_conflict">Een andere opname overlapt met deze.</string>
     <string name="recording_failure_provider_limit">De verbindingslimiet van de aanbieder is bereikt.</string>
+    <string name="recording_error_setup">De opname kon niet worden ingesteld.</string>
+    <string name="recording_error_smb_connect">Kan geen verbinding maken met de SMB-map. Controleer adres, gebruikersnaam en wachtwoord.</string>
+    <string name="recording_error_not_found">Deze opname bestaat niet meer.</string>
+    <string name="recording_error_alarm">Android kon het alarm voor deze opname niet instellen.</string>
+    <string name="recording_error_program_ended">Dit programma is al afgelopen. Vernieuw de gids en probeer het opnieuw.</string>
+    <string name="recording_reason_skipped_by_user">Je hebt deze opname overgeslagen.</string>
+    <string name="recording_reason_replaced">Vervangen door %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Overgeslagen omdat je naar een andere zender wilde blijven kijken.</string>
+    <string name="recording_reason_window_ended">Het geplande tijdstip was al voorbij.</string>
+    <string name="recording_reason_resumed">De opname is onderbroken en gaat verder in een nieuw deel.</string>
+    <string name="recording_reason_interrupted">De opname is onderbroken. Alleen het deel vóór de onderbreking is opgeslagen.</string>
+    <string name="recording_reason_stopped_before_data">Gestopt voordat er iets was ontvangen.</string>
     <string name="recording_failure_unknown">De opname is gestopt door een onverwachte fout.</string>
     <string name="recording_failure_background_start">Android heeft het starten van deze opname op de achtergrond geblokkeerd. Sta nauwkeurige alarmen toe voor StreamVault in de systeeminstellingen.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Opname vroegtijdig gestopt: %1$s</string>
     <string name="recording_time_limit_body_kept">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond is bereikt. Het tot nu toe opgenomen deel is bewaard.</string>
     <string name="recording_time_limit_body_empty">De dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond werd bereikt voordat er iets was opgenomen.</string>
+    <string name="recording_file_size_limit_body">Het bestand heeft de maximale grootte bereikt die deze schijf toestaat (4 GB op FAT32). Het tot nu toe opgenomen deel is bewaard. Gebruik een exFAT-schijf voor langere opnamen.</string>
     <string name="sync_notification_channel_name">Synchronisatie op de achtergrond</string>
     <string name="sync_notification_catalog_title">Zenders en afspeellijsten worden bijgewerkt</string>
     <string name="sync_notification_guide_title">Tv-gids wordt bijgewerkt</string>
+    <string name="recording_error_wifi_only">‘Alleen opnemen via Wi-Fi’ staat aan en dit apparaat is niet met wifi verbonden.</string>
 </resources>

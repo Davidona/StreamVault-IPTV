@@ -1,17 +1,26 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
+import com.streamvault.domain.model.SeriesWatchState
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchQueryRules
+import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
+import com.streamvault.feature.catalog.presentation.vod.firstVisibleByIds
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
+import com.streamvault.feature.catalog.presentation.vod.VodLibrarySync
+import com.streamvault.feature.catalog.presentation.vod.VodLibrarySyncMonitor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.policy.applyProviderCategoryDisplayPreferences
 import com.streamvault.domain.model.VodViewMode
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterBy
 import com.streamvault.domain.model.LibraryFilterType
@@ -29,9 +38,6 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.M3uClassificationRepository
 import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktAccount
 import com.streamvault.domain.trakt.TraktAccountState
@@ -53,9 +59,12 @@ import com.streamvault.domain.usecase.MarkAsWatched
 import com.streamvault.domain.usecase.RemoveContinueWatchingItem
 import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.feature.catalog.presentation.vod.createVodGroup
+import com.streamvault.feature.catalog.presentation.vod.foreignVodGroupIds
 import com.streamvault.feature.catalog.presentation.vod.incrementVodSelectedCategoryLoadLimit
 import com.streamvault.feature.catalog.presentation.vod.buildVodPreviewCatalog
 import com.streamvault.feature.catalog.presentation.vod.buildVodSearchCatalog
+import com.streamvault.feature.catalog.presentation.vod.isInHiddenCategory
+import com.streamvault.feature.catalog.presentation.vod.observeHiddenVodCategoryIds
 import com.streamvault.feature.catalog.presentation.vod.loadVodReorderItems
 import com.streamvault.feature.catalog.presentation.vod.markVodFavorites
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
@@ -114,6 +123,7 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import com.streamvault.feature.catalog.presentation.vod.VodCountsSnapshot
 import com.streamvault.feature.catalog.presentation.vod.toVodCountsSnapshots
+import com.streamvault.feature.catalog.presentation.vod.pushTraktFavorite
 
 enum class SeriesLibraryLens {
     FAVORITES,
@@ -137,12 +147,14 @@ class SeriesViewModel @Inject constructor(
     private val getCustomCategories: GetCustomCategories,
     private val observeVodSectionSource: ObserveVodSectionSource,
     private val parentalControlManager: ParentalControlManager,
+    private val vodParentalAccess: VodParentalAccess,
     private val m3uClassificationRepository: M3uClassificationRepository,
     private val traktFavorites: TraktFavorites,
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
     private val traktCustomLists: TraktCustomLists,
     private val traktDiscovery: TraktDiscovery,
+    private val librarySyncMonitor: VodLibrarySyncMonitor,
 ) : ViewModel() {
     private companion object {
         const val MIN_SEARCH_QUERY_LENGTH = 2
@@ -172,10 +184,16 @@ class SeriesViewModel @Inject constructor(
     @Volatile private var currentSection: VodSectionSource? = null
     private val sectionSource = observeVodSectionSource(ContentType.SERIES)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
-    private val sectionProvider = sectionSource
-        .onEach { section -> currentSection = section }
-        .map { section -> section?.scopeProvider() }
+    // Category names are resolved strings, so the language counts as a change too.
+    private val sectionProvider = combine(
+        sectionSource.onEach { section -> currentSection = section },
+        AppliedAppLocale.languageTag
+    ) { section, language ->
+        // A combined source keeps its scope when a member is added or removed, so compare the members too.
+        Triple(section?.scopeProvider(), section?.memberProviderIds, language)
+    }
         .distinctUntilChanged()
+        .map { (provider, _, _) -> provider }
 
     /** Provider names for tiles, only when this section spans more than one provider. */
     val providerLabels: StateFlow<Map<Long, String>> = sectionSource
@@ -211,12 +229,16 @@ class SeriesViewModel @Inject constructor(
 
     private val catalogSnapshots = sectionProvider
         .filterNotNull()
-        .map { it.id }
+        .map { it.id to membersOf(it.id) }
         .distinctUntilChanged()
+        .map { (id, _) -> id }
         .toVodCountsSnapshots(
             categories = { id -> seriesRepository.getCategories(id) },
             categoryCounts = { id -> seriesRepository.getCategoryItemCounts(id) },
-            libraryCount = { id -> seriesRepository.getLibraryCount(id) }
+            libraryCount = { id -> seriesRepository.getLibraryCount(id) },
+            hiddenCategoryIds = { id ->
+                preferencesRepository.observeHiddenVodCategoryIds(id, membersOf(id), ContentType.SERIES)
+            }
         )
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -224,6 +246,9 @@ class SeriesViewModel @Inject constructor(
     private val _selectedLibraryFilterType = MutableStateFlow(LibraryFilterType.ALL)
     private val _selectedLibrarySortBy = MutableStateFlow(LibrarySortBy.LIBRARY)
     private val _previewBatchSize = MutableStateFlow(INITIAL_PREVIEW_BATCH_SIZE)
+    /** The category grid is read once per request; a new number makes it read again. */
+    private val gridRevision = MutableStateFlow(0)
+    private val retryRequest = MutableStateFlow(0)
     private val latestCatalogCounts = MutableStateFlow(SeriesCatalogCounts())
     private var activeProviderId: Long? = null
     private var remotePageRequestInFlight = false
@@ -245,7 +270,7 @@ class SeriesViewModel @Inject constructor(
         featuredObserver?.cancel()
         featuredObserver = viewModelScope.launch {
             com.streamvault.feature.catalog.presentation.vod.observeVodFeatured(
-                series = true, preferences = preferencesRepository, providers = providerRepository,
+                series = true, preferences = preferencesRepository, sources = sectionSource,
                 movies = null, shows = seriesRepository, playback = playbackHistoryRepository, watchlist = traktWatchlist, account = traktAccount,
             ).collectLatest { featured -> _uiState.update { it.copy(featured = featured) } }
         }
@@ -253,6 +278,13 @@ class SeriesViewModel @Inject constructor(
 
     init {
         observeFeaturedCard()
+
+        viewModelScope.launch {
+            sectionProvider
+                .filterNotNull()
+                .flatMapLatest { provider -> librarySyncMonitor.observe(membersOf(provider.id)) }
+                .collect { sync -> _uiState.update { it.copy(librarySync = sync) } }
+        }
 
         viewModelScope.launch {
             providerRepository.getProviders().collectLatest { providers ->
@@ -393,6 +425,8 @@ class SeriesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            // A failed load ends the collection; Retry starts it again.
+            while (true) {
             try {
             sectionProvider
                 .filterNotNull()
@@ -402,7 +436,7 @@ class SeriesViewModel @Inject constructor(
                         favoritesOf(provider.id),
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.SERIES),
                         preferencesRepository.getPinnedCategoryIds(provider.id, ContentType.SERIES)
                     ) { values ->
@@ -569,7 +603,11 @@ class SeriesViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                val failedRequest = retryRequest.value
                 _uiState.update { it.copy(isLoading = false, errorMessage = appContext.getString(R.string.vod_error_load_series)) }
+                retryRequest.first { it != failedRequest }
+                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            }
             }
         }
 
@@ -616,7 +654,7 @@ class SeriesViewModel @Inject constructor(
                         customCategoriesOf(provider.id),
                         catalogSnapshots.filter { it.providerId == provider.id },
                         recentlyWatchedOf(provider.id, limit = 100),
-                        preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
+                        preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES),
                         preferencesRepository.getCategorySortMode(provider.id, ContentType.SERIES)
                     ) { values ->
                         val allFavorites = values[0] as List<com.streamvault.domain.model.Favorite>
@@ -627,9 +665,7 @@ class SeriesViewModel @Inject constructor(
                         val hiddenCategoryIds = values[4] as Set<Long>
                         val sortMode = values[5] as CategorySortMode
                         SeriesCategorySelectionDependencies(
-                            providerCategoryCounts = if (provider.type == ProviderType.STALKER_PORTAL) {
-                                catalogSnapshot.categoryCounts
-                            } else emptyMap(),
+                            providerCategoryCounts = catalogSnapshot.categoryCounts,
                             allFavorites = allFavorites,
                             customCategories = customCategories,
                             providerCategories = applyProviderCategoryDisplayPreferences(
@@ -651,6 +687,8 @@ class SeriesViewModel @Inject constructor(
                         dependencies.copy(traktDiscoveryState = discoveryState)
                     }.combine(traktCustomLists.state) { dependencies, listsState ->
                         dependencies.copy(traktListsState = listsState)
+                    }.combine(gridRevision) { dependencies, revision ->
+                        dependencies.copy(gridRevision = revision)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -670,12 +708,13 @@ class SeriesViewModel @Inject constructor(
                     ) { dependencies, selection ->
                         SelectedSeriesCategoryRequest(
                             providerId = provider.id,
+                            gridRevision = dependencies.gridRevision,
                             selectedCategory = selection.selectedCategory,
-                            selectedProviderCategoryItemCount = if (provider.type == ProviderType.STALKER_PORTAL) {
+                            // Reload when titles arrive or leave: fetched pages, a sync, "Move back to Live".
+                            selectedProviderCategoryItemCount =
                                 dependencies.providerCategories.firstOrNull { it.id == selection.selectedCategory?.providerCategoryId }?.id
                                     ?.let { dependencies.providerCategoryCounts[it] ?: dependencies.providerCategoryCounts.values.sum() }
-                                    ?: dependencies.providerCategoryCounts.values.sum()
-                            } else 0,
+                                    ?: dependencies.providerCategoryCounts.values.sum(),
                             loadLimit = selection.loadLimit,
                             query = selection.query,
                             filterType = selection.filterType,
@@ -728,10 +767,13 @@ class SeriesViewModel @Inject constructor(
                 .filterNotNull()
                 .collectLatest { provider ->
                     launch {
-                        continueWatchingOf(
-                            providerId = provider.id,
-                            limit = 20,
-                            scope = ContinueWatchingScope.SERIES
+                        vodParentalAccess.filterContinueWatching(
+                            continueWatchingOf(
+                                providerId = provider.id,
+                                limit = 20,
+                                scope = ContinueWatchingScope.SERIES
+                            ),
+                            scopeId = provider.id
                         )
                             .collect { result ->
                                 _uiState.update {
@@ -751,7 +793,7 @@ class SeriesViewModel @Inject constructor(
             sectionProvider
                 .filterNotNull()
                 .flatMapLatest { provider ->
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES)
+                    preferencesRepository.observeHiddenVodCategoryIds(provider.id, membersOf(provider.id), ContentType.SERIES)
                         .flatMapLatest { hiddenCategoryIds ->
                             combine(
                                 favoritesOf(provider.id),
@@ -772,7 +814,8 @@ class SeriesViewModel @Inject constructor(
                                     allFavorites = allFavorites,
                                     history = history,
                                     topRated = topRated,
-                                    fresh = fresh
+                                    fresh = fresh,
+                                    hiddenCategoryIds = hiddenCategoryIds
                                 )
                             }
                         }
@@ -788,7 +831,6 @@ class SeriesViewModel @Inject constructor(
                         .filter { it.groupId == null }
                         .sortedBy { it.position }
                         .map { it.contentId }
-                        .take(VodBrowseDefaults.PREVIEW_ROW_LIMIT)
                         .toList()
                     val continueIds = dependencies.history
                         .asSequence()
@@ -798,19 +840,20 @@ class SeriesViewModel @Inject constructor(
                         .sortedByDescending { it.lastWatchedAt }
                         .distinctBy { it.seriesId ?: it.contentId }
                         .map { it.seriesId ?: it.contentId }
-                        .take(VodBrowseDefaults.PREVIEW_ROW_LIMIT)
                         .toList()
 
-                    val favoritePreview = if (favoriteIds.isEmpty()) {
-                        emptyList()
-                    } else {
-                        seriesRepository.getSeriesByIds(favoriteIds).first().orderByIds(favoriteIds)
-                    }.markSeriesFavorites(globalFavoriteIds)
-                    val continuePreview = if (continueIds.isEmpty()) {
-                        emptyList()
-                    } else {
-                        seriesRepository.getSeriesByIds(continueIds).first().orderByIds(continueIds)
-                    }.markSeriesFavorites(globalFavoriteIds)
+                    val favoritePreview = firstVisibleByIds(
+                        ids = favoriteIds,
+                        limit = VodBrowseDefaults.PREVIEW_ROW_LIMIT,
+                        idOf = Series::id,
+                        visible = { !isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                    ) { seriesRepository.getSeriesByIds(it).first() }.markSeriesFavorites(globalFavoriteIds)
+                    val continuePreview = firstVisibleByIds(
+                        ids = continueIds,
+                        limit = VodBrowseDefaults.PREVIEW_ROW_LIMIT,
+                        idOf = Series::id,
+                        visible = { !isInHiddenCategory(it.providerId, it.categoryId, dependencies.hiddenCategoryIds) }
+                    ) { seriesRepository.getSeriesByIds(it).first() }.markSeriesFavorites(globalFavoriteIds)
 
                     _uiState.update {
                         it.copy(
@@ -871,7 +914,8 @@ class SeriesViewModel @Inject constructor(
         activeProviderId?.let { providerId ->
             parentalControlManager.retainUnlockedCategory(
                 providerId = providerId,
-                categoryId = resolveProviderCategoryId(categoryKey)
+                // Unlocks are stored as absolute ids; Stalker and combined ids are negative.
+                categoryId = resolveProviderCategoryId(categoryKey)?.let { kotlin.math.abs(it) }
             )
         }
         selectVodCategory(
@@ -991,6 +1035,18 @@ class SeriesViewModel @Inject constructor(
         selectCategory(VodBrowseDefaults.FULL_LIBRARY_CATEGORY)
     }
 
+    private var libraryRefreshJob: Job? = null
+
+    fun refreshLibrary() {
+        val members = activeProviderId?.let(::membersOf) ?: return
+        if (libraryRefreshJob?.isActive == true) return
+        libraryRefreshJob = viewModelScope.launch { librarySyncMonitor.refresh(members) }
+    }
+
+    fun retry() {
+        retryRequest.update { it + 1 }
+    }
+
     fun loadMoreSelectedCategory() {
         val needsRemotePage = _uiState.value.selectedCategoryLoadedCount >=
             _uiState.value.selectedCategoryTotalCount
@@ -1038,8 +1094,22 @@ class SeriesViewModel @Inject constructor(
         }
     }
 
+    private var openedTitle = false
+
+    /** The screen is left for a title's page or the player, and Back returns to the same place. */
+    fun onTitleOpened() {
+        openedTitle = true
+    }
+
     fun resetPreviewRowsForScreenEntry() {
         if (_uiState.value.featured?.mode == com.streamvault.domain.model.VodFeaturedMode.RANDOM) observeFeaturedCard()
+        // What was watched or changed while away must show in the open category.
+        gridRevision.update { it + 1 }
+        // Coming back keeps the shelves as far as they were scrolled.
+        if (openedTitle) {
+            openedTitle = false
+            return
+        }
         _previewBatchSize.value = INITIAL_PREVIEW_BATCH_SIZE
         _uiState.update { state ->
             if (state.selectedCategory != null || state.searchQuery.isNotBlank()) {
@@ -1115,6 +1185,8 @@ class SeriesViewModel @Inject constructor(
         }
     }
 
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
+
     suspend fun verifyPin(pin: String): Boolean {
         return preferencesRepository.verifyParentalPin(pin)
     }
@@ -1147,11 +1219,18 @@ class SeriesViewModel @Inject constructor(
             val isFavorite = rawSeriesIds.any { rawSeriesId ->
                 favoriteRepository.isFavorite(series.providerId, rawSeriesId, ContentType.SERIES)
             }
+            val foreignGroupIds = foreignVodGroupIds(
+                memberIds = activeProviderId?.let(::membersOf).orEmpty(),
+                titleProviderId = series.providerId,
+                contentType = ContentType.SERIES,
+                favoriteRepository = favoriteRepository
+            )
             _uiState.update {
                 it.copy(
                     showDialog = true,
                     selectedSeriesForDialog = series.copy(isFavorite = isFavorite),
-                    dialogGroupMemberships = memberships
+                    dialogGroupMemberships = memberships,
+                    dialogForeignGroupIds = foreignGroupIds
                 )
             }
         }
@@ -1178,7 +1257,11 @@ class SeriesViewModel @Inject constructor(
 
     fun addFavorite(series: Series) {
         viewModelScope.launch {
-            setVodFavorite(series.providerId, series.selectedRawSeriesId(), ContentType.SERIES, true, favoriteRepository)
+            val added = setVodFavorite(series.providerId, series.selectedRawSeriesId(), ContentType.SERIES, true, favoriteRepository)
+            if (added is Result.Error) {
+                _uiState.update { it.copy(userMessage = appContext.getString(R.string.favorite_add_failed)) }
+                return@launch
+            }
             _uiState.update { it.copy(selectedSeriesForDialog = series.copy(isFavorite = true)) }
             syncTraktFavorite(series.tmdbId, true)
         }
@@ -1195,21 +1278,16 @@ class SeriesViewModel @Inject constructor(
     }
 
     private suspend fun syncTraktFavorite(tmdbId: Long?, favorited: Boolean) {
-        val id = tmdbId?.takeIf { it > 0L } ?: return
-        when (val result = traktFavorites.setFavorited(TraktFavoriteIdentity(TraktFavoriteType.SHOW, id), favorited)) {
-            TraktFavoriteActionResult.Success -> Unit
-            is TraktFavoriteActionResult.Failure -> if (result.reason != TraktFavoriteFailure.DISCONNECTED &&
-                result.reason != TraktFavoriteFailure.INCOGNITO) {
-                _uiState.update {
-                    it.copy(userMessage = appContext.getString(R.string.trakt_favorite_sync_failed))
-                }
+        if (!pushTraktFavorite(traktFavorites, TraktFavoriteType.SHOW, tmdbId, favorited)) {
+            _uiState.update {
+                it.copy(userMessage = appContext.getString(R.string.trakt_favorite_sync_failed))
             }
         }
     }
 
     fun addToGroup(series: Series, group: Category) {
         viewModelScope.launch {
-            val memberships = updateVodGroupMembership(
+            val result = updateVodGroupMembership(
                 providerId = series.providerId,
                 itemId = series.selectedRawSeriesId(),
                 groupId = group.id,
@@ -1217,7 +1295,13 @@ class SeriesViewModel @Inject constructor(
                 shouldBeMember = true,
                 favoriteRepository = favoriteRepository
             )
-            _uiState.update { it.copy(dialogGroupMemberships = memberships) }
+            _uiState.update {
+                if (result is Result.Success) {
+                    it.copy(dialogGroupMemberships = result.data)
+                } else {
+                    it.copy(userMessage = appContext.getString(R.string.vod_msg_group_add_failed, series.name, group.name))
+                }
+            }
         }
     }
 
@@ -1251,34 +1335,40 @@ class SeriesViewModel @Inject constructor(
 
         viewModelScope.launch {
             val providerId = activeProviderId ?: return@launch
-            when (val result = createVodGroup(membersOf(providerId).first(), normalizedName, ContentType.SERIES, favoriteRepository)) {
+            val selectedSeries = _uiState.value.selectedSeriesForDialog
+            // A group only takes titles of its own provider.
+            val groupProviderId = selectedSeries?.providerId ?: membersOf(providerId).first()
+            when (val result = createVodGroup(groupProviderId, normalizedName, ContentType.SERIES, favoriteRepository)) {
                 is Result.Success -> {
-                    val selectedSeries = _uiState.value.selectedSeriesForDialog
-                    val memberships = if (selectedSeries != null) {
+                    val added = selectedSeries?.let {
                         updateVodGroupMembership(
-                            providerId = selectedSeries.providerId,
-                            itemId = selectedSeries.selectedRawSeriesId(),
+                            providerId = it.providerId,
+                            itemId = it.selectedRawSeriesId(),
                             groupId = result.data.id,
                             contentType = ContentType.SERIES,
                             shouldBeMember = true,
                             favoriteRepository = favoriteRepository
                         )
-                    } else {
-                        _uiState.value.dialogGroupMemberships
                     }
                     _uiState.update {
                         it.copy(
-                            dialogGroupMemberships = memberships,
-                            userMessage = if (selectedSeries != null) {
-                                appContext.getString(R.string.vod_msg_group_created_added, normalizedName, selectedSeries.name)
-                            } else {
-                                appContext.getString(R.string.vod_msg_group_created, normalizedName)
+                            dialogGroupMemberships = (added as? Result.Success)?.data ?: it.dialogGroupMemberships,
+                            userMessage = when {
+                                selectedSeries == null ->
+                                    appContext.getString(R.string.vod_msg_group_created, normalizedName)
+                                added is Result.Error ->
+                                    appContext.getString(R.string.vod_msg_group_add_failed, selectedSeries.name, normalizedName)
+                                else -> appContext.getString(
+                                    R.string.vod_msg_group_created_added, normalizedName, selectedSeries.name
+                                )
                             }
                         )
                     }
                 }
                 is Result.Error -> {
-                    _uiState.update { it.copy(userMessage = result.message) }
+                    _uiState.update {
+                        it.copy(userMessage = appContext.getString(R.string.vod_msg_group_create_failed, normalizedName))
+                    }
                 }
                 Result.Loading -> Unit
             }
@@ -1310,7 +1400,7 @@ class SeriesViewModel @Inject constructor(
     private fun resolveProviderCategoryId(categoryKey: VodCategoryKey?): Long? {
         val categoryId = categoryKey?.providerCategoryId ?: return null
         return _uiState.value.providerCategories
-            .firstOrNull { it.id == categoryId && !it.isVirtual && it.id > 0L }
+            .firstOrNull { it.id == categoryId && !it.isVirtual }
             ?.id
     }
 
@@ -1388,7 +1478,13 @@ class SeriesViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            favoriteRepository.renameGroup(-category.id, normalizedName)
+            if (favoriteRepository.renameGroup(-category.id, normalizedName) is Result.Error) {
+                // The dialog stays open with the name, ready to try again.
+                _uiState.update {
+                    it.copy(renameGroupError = appContext.getString(R.string.vod_msg_group_rename_failed, category.name))
+                }
+                return@launch
+            }
             _uiState.update {
                 it.copy(
                     showRenameGroupDialog = false,
@@ -1418,12 +1514,17 @@ class SeriesViewModel @Inject constructor(
     fun confirmDeleteGroup() {
         val category = _uiState.value.groupToDelete ?: return
         viewModelScope.launch {
-            favoriteRepository.deleteGroup(-category.id)
+            val result = favoriteRepository.deleteGroup(-category.id)
+            val message = if (result is Result.Error) {
+                R.string.favorites_msg_group_delete_failed
+            } else {
+                R.string.vod_msg_group_deleted
+            }
             _uiState.update {
                 it.copy(
                     showDeleteGroupDialog = false,
                     groupToDelete = null,
-                    userMessage = appContext.getString(R.string.vod_msg_group_deleted, category.name)
+                    userMessage = appContext.getString(message, category.name)
                 )
             }
         }
@@ -1511,7 +1612,7 @@ class SeriesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 saveVodReorder(
-                    providerId = activeProviderId?.let { membersOf(it).first() } ?: return@launch,
+                    providerIds = activeProviderId?.let(::membersOf) ?: return@launch,
                     category = category,
                     currentItems = currentList,
                     contentType = ContentType.SERIES,
@@ -1527,11 +1628,18 @@ class SeriesViewModel @Inject constructor(
 
     private suspend fun loadReorderSeries(category: Category): List<Series> {
         return loadVodReorderItems(
-            providerId = activeProviderId?.let { membersOf(it).first() } ?: return emptyList(),
+            providerIds = activeProviderId?.let(::membersOf) ?: return emptyList(),
             category = category,
             contentType = ContentType.SERIES,
             favoriteRepository = favoriteRepository,
-            loadByIds = { ids -> seriesRepository.getSeriesByIds(ids).first() },
+            loadByIds = { ids ->
+                // As in the Favorites row, titles of hidden categories stay out.
+                val scopeId = activeProviderId ?: return@loadVodReorderItems emptyList()
+                val hidden = preferencesRepository
+                    .observeHiddenVodCategoryIds(scopeId, membersOf(scopeId), ContentType.SERIES).first()
+                seriesRepository.getSeriesByIds(ids).first()
+                    .filterNot { isInHiddenCategory(it.providerId, it.categoryId, hidden) }
+            },
             itemId = Series::id
         )
     }
@@ -1551,6 +1659,7 @@ class SeriesViewModel @Inject constructor(
             providerPreviews = providerPreviews,
             itemIds = { series -> series.rawSeriesIdsForActions() },
             itemCategoryId = Series::categoryId,
+            itemProviderId = Series::providerId,
             copyWithFavorite = { series, isFavorite -> series.copy(isFavorite = isFavorite) }
         )
         return SeriesCatalogSnapshot(
@@ -1580,6 +1689,7 @@ class SeriesViewModel @Inject constructor(
             hiddenProviderCategoryIds = hiddenCategoryIds,
             itemIds = { series -> series.rawSeriesIdsForActions() },
             itemCategoryId = Series::categoryId,
+            itemProviderId = Series::providerId,
             itemCategoryName = Series::categoryName,
             copyWithFavorite = { series, isFavorite -> series.copy(isFavorite = isFavorite) }
         )
@@ -1635,7 +1745,7 @@ class SeriesViewModel @Inject constructor(
                         .map { it.tmdbId }
                         .toList()
                     val catalogItems = seriesRepository.getSeriesByTmdbIds(request.providerId, watchlistTmdbIds)
-                        .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+                        .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
                     val watchlistSeries = orderedWatchlistItems(
                         watchlistItems = watchlist.items,
                         type = TraktWatchlistType.SHOW,
@@ -1664,7 +1774,7 @@ class SeriesViewModel @Inject constructor(
                     idOf = Series::id,
                 )
                 val filteredCatalogItems = discoveryItems
-                    .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+                    .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
                 val filteredItems = applyLocalBrowseToSeries(
                     filteredCatalogItems,
                     request.history,
@@ -1688,7 +1798,7 @@ class SeriesViewModel @Inject constructor(
                     )
                     .first()
                 Triple(
-                    result.items.filterNot { item -> item.categoryId in request.hiddenCategoryIds },
+                    result.items.filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) },
                     result.totalCount,
                     result.hasMoreRemote
                 )
@@ -1709,7 +1819,7 @@ class SeriesViewModel @Inject constructor(
                     emptyList()
                 } else {
                     seriesRepository.getSeriesByIds(fetchIds).first()
-                        .filterNot { item -> item.categoryId in request.hiddenCategoryIds }
+                        .filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) }
                         .orderByIds(fetchIds)
                 }
                 val filteredItems = applyLocalBrowseToSeries(
@@ -1746,7 +1856,7 @@ class SeriesViewModel @Inject constructor(
                         emptyList()
                     } else {
                         seriesRepository.getSeriesByIds(fetchIds).first()
-                            .filterNot { item -> item.categoryId in request.hiddenCategoryIds }
+                            .filterNot { item -> isInHiddenCategory(item.providerId, item.categoryId, request.hiddenCategoryIds) }
                             .orderByIds(fetchIds)
                     }
                     val filteredItems = applyLocalBrowseToSeries(
@@ -1816,7 +1926,7 @@ class SeriesViewModel @Inject constructor(
         val tmdbIds = traktListTmdbIds(lists.itemsByList[listId].orEmpty(), TraktListMedia.SERIES)
         if (tmdbIds.isEmpty()) return Triple(emptyList(), 0, false)
         val catalogItems = seriesRepository.getSeriesByTmdbIds(request.providerId, tmdbIds)
-            .filterNot { series -> series.categoryId in request.hiddenCategoryIds }
+            .filterNot { series -> isInHiddenCategory(series.providerId, series.categoryId, request.hiddenCategoryIds) }
         val listSeries = orderedDiscoveryItems(
             tmdbIds = tmdbIds,
             catalogItems = catalogItems,
@@ -1842,8 +1952,12 @@ class SeriesViewModel @Inject constructor(
             return appContext.getString(R.string.vod_group_name_reserved)
         }
 
-        val duplicate = _uiState.value.categories.any { category ->
-            category.id != currentGroupId && category.name.equals(name, ignoreCase = true)
+        val state = _uiState.value
+        // Another provider's group of the same name cannot take the title in the dialog, so it does not block one.
+        val foreignGroupIds = state.dialogForeignGroupIds.takeIf { state.selectedSeriesForDialog != null }.orEmpty()
+        val duplicate = state.categories.any { category ->
+            category.id != currentGroupId && category.id !in foreignGroupIds &&
+                category.name.equals(name, ignoreCase = true)
         }
         return if (duplicate) appContext.getString(R.string.vod_group_series_exists) else null
     }
@@ -1862,22 +1976,22 @@ class SeriesViewModel @Inject constructor(
     private fun Series.rawSeriesIdsForActions(): List<Long> =
         variants.map { it.rawSeriesId }.ifEmpty { listOf(selectedRawSeriesId()) }
 
-    private fun applyLocalBrowseToSeries(
+    private suspend fun applyLocalBrowseToSeries(
         items: List<Series>,
         history: List<PlaybackHistory>,
         filterType: LibraryFilterType,
         sortBy: LibrarySortBy,
         query: String
     ): List<Series> {
-        val historyKeys = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val completedSeriesIds = history
-            .filter { ph ->
-                ph.contentType == ContentType.SERIES_EPISODE &&
-                    ph.totalDurationMs > 0 &&
-                    ph.resumePositionMs >= (ph.totalDurationMs * 0.95f).toLong()
-            }
-            .mapNotNullTo(mutableSetOf()) { it.seriesId }
+        // The same rules as the database filters. Asked only when needed, in grouped queries.
+        val watchState = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
+            playbackHistoryRepository.getSeriesWatchState(items.flatMap { it.rawSeriesIdsForActions() })
+        } else {
+            SeriesWatchState()
+        }
+        // Movie ids are a separate set of numbers and must not count here.
         val lastWatchedAtById = history
+            .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
             .groupBy { it.seriesId ?: it.contentId }
             .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
         val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
@@ -1893,15 +2007,19 @@ class SeriesViewModel @Inject constructor(
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter { it.isFavorite }
-            LibraryFilterType.IN_PROGRESS -> searched.filter { it.id in historyKeys }
-            LibraryFilterType.UNWATCHED -> searched.filter { it.id !in completedSeriesIds }
+            LibraryFilterType.IN_PROGRESS -> searched.filter { series ->
+                series.rawSeriesIdsForActions().any { it in watchState.inProgressIds }
+            }
+            LibraryFilterType.UNWATCHED -> searched.filter { series ->
+                series.rawSeriesIdsForActions().any { it !in watchState.fullyWatchedIds }
+            }
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { seriesUpdatedScore(it) > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }
         return when (sortBy) {
             LibrarySortBy.LIBRARY -> filtered
             LibrarySortBy.TITLE -> filtered.sortedByVodTitle { it.name }
-            LibrarySortBy.RELEASE -> filtered.sortedByDescending(::seriesReleaseScore)
+            LibrarySortBy.RELEASE -> filtered.sortedWith(releaseOrder(Series::releaseDate, { null }, Series::lastModified))
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(::seriesUpdatedScore)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
@@ -1911,13 +2029,6 @@ class SeriesViewModel @Inject constructor(
             )
         }
     }
-
-    private fun seriesReleaseScore(series: Series): Long =
-        series.releaseDate
-            ?.filter { it.isDigit() }
-            ?.take(8)
-            ?.toLongOrNull()
-            ?: seriesUpdatedScore(series)
 
     private fun seriesUpdatedScore(series: Series): Long =
         series.lastModified.takeIf { it > 0L } ?: 0L
@@ -1972,10 +2083,12 @@ private data class SeriesLibraryLensDependencies(
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val history: List<PlaybackHistory>,
     val topRated: List<Series>,
-    val fresh: List<Series>
+    val fresh: List<Series>,
+    val hiddenCategoryIds: Set<Long>
 )
 
 private data class SeriesCategorySelectionDependencies(
+    val gridRevision: Int = 0,
     val allFavorites: List<com.streamvault.domain.model.Favorite>,
     val history: List<PlaybackHistory>,
     val customCategories: List<Category>,
@@ -1990,6 +2103,7 @@ private data class SeriesCategorySelectionDependencies(
 
 private data class SelectedSeriesCategoryRequest(
     val providerId: Long,
+    val gridRevision: Int,
     val selectedCategory: VodCategoryKey?,
     val selectedProviderCategoryItemCount: Int,
     val loadLimit: Int,
@@ -2075,6 +2189,8 @@ data class SeriesUiState(
     val providerCategories: List<Category> = emptyList(),
     val pinnedCategoryIds: Set<Long> = emptySet(),
     val dialogGroupMemberships: List<Long> = emptyList(),
+    /** Groups of other providers than the dialog title's; they are not offered. */
+    val dialogForeignGroupIds: Set<Long> = emptySet(),
     val userMessage: String? = null,
     val selectedCategoryForOptions: Category? = null,
     val showRenameGroupDialog: Boolean = false,
@@ -2085,7 +2201,8 @@ data class SeriesUiState(
     val isReorderMode: Boolean = false,
     val reorderCategory: Category? = null,
     val filteredSeries: List<Series> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val librarySync: VodLibrarySync = VodLibrarySync.NEEDS_REFRESH
 ) {
     /** Name shown for [key]; null for reserved keys, which the UI localizes. */
     fun categoryLabel(key: VodCategoryKey): String? =

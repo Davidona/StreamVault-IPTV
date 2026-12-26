@@ -1,5 +1,6 @@
 package com.streamvault.feature.system.presentation.plugins
 
+import android.util.Log
 import com.streamvault.domain.util.runSuspendCatching
 import android.content.Context
 import android.net.Uri
@@ -7,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.system.R
 import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
+import com.streamvault.feature.system.api.PluginActionResult
 import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
 import com.streamvault.feature.system.api.PluginConfigurationSchema
@@ -80,6 +82,10 @@ class PluginsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, syncProgress = null) }
             val result = runSuspendCatching { pluginManagement.discoverPlugins() }
             val sources = runSuspendCatching { pluginManagement.providerSources() }
+            val failure = result.exceptionOrNull() ?: sources.exceptionOrNull()
+            failure?.let { error ->
+                runCatching { Log.w("PluginsViewModel", "Plugin check failed: ${error.javaClass.simpleName}") }
+            }
             _uiState.update { state ->
                 state.copy(
                     plugins = result.getOrDefault(emptyList()),
@@ -93,8 +99,7 @@ class PluginsViewModel @Inject constructor(
                     },
                     // Keep the message from the action that triggered this refresh (e.g. an install
                     // error); a successful refresh must not wipe it.
-                    userMessage = result.exceptionOrNull()?.message
-                        ?: sources.exceptionOrNull()?.message
+                    userMessage = failure?.let { appContext.getString(R.string.plugins_load_failed) }
                         ?: state.userMessage
                 )
             }
@@ -224,36 +229,49 @@ class PluginsViewModel @Inject constructor(
 
     fun savePluginConfiguration() {
         val configuration = _uiState.value.configuration ?: return
-        val validationErrors = configuration.schema.validate(configuration.draftValues)
-        if (validationErrors.isNotEmpty()) {
-            _uiState.update {
-                it.copy(
-                    configuration = configuration.copy(validationErrors = validationErrors),
-                    userMessage = appContext.getString(R.string.plugins_review_settings)
-                )
-            }
-            return
-        }
+        if (!checkDraft(configuration)) return
 
         viewModelScope.launch {
-            _uiState.updateConfiguration { it.copy(isSaving = true, validationErrors = emptyMap()) }
-            val valuesJson = configuration.schema.toValuesJson(configuration.draftValues).toString()
-            val result = pluginManagement.savePluginConfiguration(configuration.plugin, valuesJson)
-            val refreshedValues = if (result.success) {
-                pluginManagement.loadPluginConfigurationValues(configuration.plugin).getOrNull()
-            } else {
-                null
-            }
-            _uiState.updateConfiguration { current ->
-                val values = refreshedValues ?: current.values
-                current.copy(
-                    values = values,
-                    draftValues = if (refreshedValues != null) current.schema.toDraftValues(values) else current.draftValues,
-                    isSaving = false
-                )
-            }
+            val result = saveDraft(configuration)
             _uiState.update { it.copy(userMessage = result.message) }
         }
+    }
+
+    /** False, with the fields marked, when the draft cannot be saved. */
+    private fun checkDraft(configuration: ActivePluginConfiguration): Boolean {
+        val validationErrors = configuration.schema.validate(
+            configuration.draftValues,
+            requiredMessage = { label -> appContext.getString(R.string.plugins_field_required, label) },
+            rangeMessage = { range -> appContext.getString(R.string.plugins_field_out_of_range, range) }
+        )
+        if (validationErrors.isEmpty()) return true
+        _uiState.update {
+            it.copy(
+                configuration = configuration.copy(validationErrors = validationErrors),
+                userMessage = appContext.getString(R.string.plugins_review_settings)
+            )
+        }
+        return false
+    }
+
+    private suspend fun saveDraft(configuration: ActivePluginConfiguration): PluginActionResult {
+        _uiState.updateConfiguration { it.copy(isSaving = true, validationErrors = emptyMap()) }
+        val valuesJson = configuration.schema.toValuesJson(configuration.draftValues).toString()
+        val result = pluginManagement.savePluginConfiguration(configuration.plugin, valuesJson)
+        val refreshedValues = if (result.success) {
+            pluginManagement.loadPluginConfigurationValues(configuration.plugin).getOrNull()
+        } else {
+            null
+        }
+        _uiState.updateConfiguration { current ->
+            val values = refreshedValues ?: current.values
+            current.copy(
+                values = values,
+                draftValues = if (refreshedValues != null) current.schema.toDraftValues(values) else current.draftValues,
+                isSaving = false
+            )
+        }
+        return result
     }
 
     fun refreshPluginConfiguration() {
@@ -284,19 +302,31 @@ class PluginsViewModel @Inject constructor(
 
     fun runConfigurationAction(action: PluginConfigurationAction) {
         val configuration = _uiState.value.configuration ?: return
+        val saveFirst = configuration.isDirty
+        if (saveFirst && !checkDraft(configuration)) return
         viewModelScope.launch {
             _uiState.updateConfiguration { it.copy(runningActionId = action.id) }
+            // The plugin runs the action with its saved values, so what was typed is saved first.
+            if (saveFirst) {
+                val saved = saveDraft(configuration)
+                if (!saved.success) {
+                    _uiState.updateConfiguration { it.copy(runningActionId = null) }
+                    _uiState.update { it.copy(userMessage = saved.message) }
+                    return@launch
+                }
+            }
             val result = pluginManagement.runPluginConfigurationAction(configuration.plugin, action.id)
             if (result.success && action.refreshAfterRun) {
                 pluginManagement.loadPluginConfiguration(configuration.plugin).getOrNull()?.let { snapshot ->
-                    _uiState.update {
-                        it.copy(
-                            configuration = ActivePluginConfiguration(
-                                plugin = snapshot.plugin,
-                                schema = snapshot.schema,
-                                values = snapshot.values,
-                                draftValues = snapshot.schema.toDraftValues(snapshot.values)
-                            )
+                    _uiState.updateConfiguration { current ->
+                        // Keep what was typed while the action ran.
+                        val stored = current.schema.toDraftValues(current.values)
+                        val typed = current.draftValues.filter { (key, value) -> stored[key] != value }
+                        ActivePluginConfiguration(
+                            plugin = snapshot.plugin,
+                            schema = snapshot.schema,
+                            values = snapshot.values,
+                            draftValues = snapshot.schema.toDraftValues(snapshot.values) + typed
                         )
                     }
                 }
@@ -334,15 +364,39 @@ private fun PluginConfigurationSchema.toDraftValues(values: JsonObject): Map<Str
         field.key to (values[field.key] ?: field.defaultValue).toUiString()
     }
 
-private fun PluginConfigurationSchema.validate(draftValues: Map<String, String>): Map<String, String> =
+private fun PluginConfigurationSchema.validate(
+    draftValues: Map<String, String>,
+    requiredMessage: (label: String) -> String,
+    rangeMessage: (range: String) -> String
+): Map<String, String> =
     fields()
-        .filter { field ->
-            field.required &&
-                !field.readOnly &&
-                field.type != PluginConfigurationField.TYPE_INFO &&
-                draftValues[field.key].orEmpty().isBlank()
+        .filter { !it.readOnly && it.type != PluginConfigurationField.TYPE_INFO }
+        .mapNotNull { field ->
+            val value = draftValues[field.key].orEmpty()
+            when {
+                value.isBlank() -> if (field.required) field.key to requiredMessage(field.label) else null
+                field.isOutOfRange(value) -> field.key to rangeMessage(field.rangeText())
+                else -> null
+            }
         }
-        .associate { it.key to "${it.label} is required" }
+        .toMap()
+
+private fun PluginConfigurationField.isOutOfRange(value: String): Boolean {
+    if (type != PluginConfigurationField.TYPE_NUMBER || (min == null && max == null)) return false
+    val number = value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: return true
+    return (min != null && number < min) || (max != null && number > max)
+}
+
+/** The bounds in digits and signs only, kept left to right inside right-to-left text. */
+private fun PluginConfigurationField.rangeText(): String {
+    fun Double.text(): String = java.math.BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
+    val bounds = when {
+        min == null -> "\u2264 ${max?.text()}"
+        max == null -> "\u2265 ${min.text()}"
+        else -> "${min.text()} \u2013 ${max.text()}"
+    }
+    return "\u2066$bounds\u2069"
+}
 
 private fun PluginConfigurationSchema.toValuesJson(draftValues: Map<String, String>): JsonObject =
     buildJsonObject {

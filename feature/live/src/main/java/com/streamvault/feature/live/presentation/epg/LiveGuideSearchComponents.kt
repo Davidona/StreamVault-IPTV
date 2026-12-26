@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.BrowseShapes
@@ -188,6 +190,7 @@ fun LiveGuideSearchField(
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keyboardController = LocalSoftwareKeyboardController.current
     val view = LocalView.current
     val context = LocalContext.current
@@ -335,7 +338,7 @@ fun LiveGuideSearchField(
                             if (!isTelevisionDevice || !acceptsInput) {
                                 return@onPreviewKeyEvent false
                             }
-                            handleTvSearchKey(event, textFieldValue, { textFieldValue = it },
+                            handleTvSearchKey(event, textFieldValue, isRtl, { textFieldValue = it },
                                 focusManager::moveFocus) {
                                 acceptsInput = false
                                 keyboardController?.hide()
