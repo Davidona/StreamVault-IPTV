@@ -130,6 +130,12 @@ interface PlayerEngine {
     fun setAudioVideoOffsetMs(offsetMs: Int)
     fun setSubtitleOffsetMs(offsetMs: Int)
     fun setAudioOutputPreference(preference: AudioOutputPreference)
+    /** Every sound plays as stereo: no passthrough, and more channels are mixed down. */
+    fun setForceStereoAudio(enabled: Boolean)
+    /** What the audio menu can offer when a track of [mimeType] plays silently, or null for nothing. */
+    fun soundFallback(mimeType: String?): SoundFallback?
+    /** Saves or removes the choice on this device and restarts the current item where it was. */
+    fun setSoundFallback(format: AppDecodedAudioFormat, enabled: Boolean)
     fun setCompatibilityMemoryEnabled(enabled: Boolean)
     fun clearLearnedPlaybackCompatibility()
     fun startLiveTimeshift(streamInfo: StreamInfo, channelKey: String, config: TimeshiftConfig)

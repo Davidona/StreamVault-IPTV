@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ieșire audio</string>
+    <string name="settings_force_stereo">Forțează stereo</string>
+    <string name="settings_force_stereo_subtitle">Redă tot sunetul în stereo, fără passthrough.</string>
     <string name="settings_audio_video_sync_default">Sincronizare A/V implicită</string>
     <string name="settings_audio_video_sync_default_subtitle">Valorile pozitive întârzie sunetul față de imagine.</string>
     <string name="settings_default_idle_standby_timer">Timer standby inactivitate implicit</string>

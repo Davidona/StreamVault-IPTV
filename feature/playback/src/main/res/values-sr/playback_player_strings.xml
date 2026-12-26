@@ -225,6 +225,8 @@
     <string name="player_timer_warning_idle">Приправност дозвољена за %1$s</string>
     <string name="player_timer_warning_stop">Репродукција се зауставља за %1$s</string>
     <string name="player_track_audio">Изабери аудио запис</string>
+    <string name="player_sound_fallback_try">Нема звука? Пробајте на други начин (%1$s)</string>
+    <string name="player_sound_fallback_undo">Назад на нормалан звук (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Превод у реалном времену</string>
     <string name="player_track_off">Искључено</string>
     <string name="player_track_subs">Изабери титлове</string>

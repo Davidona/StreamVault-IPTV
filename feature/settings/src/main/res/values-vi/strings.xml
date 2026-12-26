@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Đầu ra âm thanh</string>
+    <string name="settings_force_stereo">Buộc âm thanh nổi</string>
+    <string name="settings_force_stereo_subtitle">Phát mọi âm thanh ở dạng nổi, tắt truyền thẳng.</string>
     <string name="settings_audio_video_sync_default">Mặc Định Đồng Bộ A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Giá trị dương làm trễ âm thanh so với hình ảnh.</string>
     <string name="settings_default_idle_standby_timer">Hẹn giờ chờ mặc định</string>

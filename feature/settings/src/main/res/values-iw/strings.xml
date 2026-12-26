@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">פלט אודיו</string>
+    <string name="settings_force_stereo">אילוץ סטריאו</string>
+    <string name="settings_force_stereo_subtitle">השמעת כל הקול בסטריאו, ללא העברה ישירה.</string>
     <string name="settings_audio_video_sync_default">ברירת מחדל של A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">ערכים חיוביים מעכבים אודיו ביחס לווידאו.</string>
     <string name="settings_default_idle_standby_timer">טיימר המתנה בחוסר פעילות ברירת מחדל</string>

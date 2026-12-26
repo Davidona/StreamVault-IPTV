@@ -496,6 +496,7 @@ class MultiViewViewModel @Inject constructor(
                 localEngine.setResolutionConstrainedForMultiView(true)
                 localEngine.setAudioFocusBypassed(true)
                 localEngine.setMediaSessionEnabled(false)
+                localEngine.setForceStereoAudio(preferencesRepository.playerForceStereoAudio.first())
                 if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
                     return@launch
                 }

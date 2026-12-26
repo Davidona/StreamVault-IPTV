@@ -133,6 +133,18 @@ class BackupCombinedSettingsRestoreTest {
         Unit
     }
 
+    @Test
+    fun `force stereo comes back`() = runBlocking {
+        preferences.setPlayerForceStereoAudio(true)
+        export()
+        preferences.setPlayerForceStereoAudio(false)
+
+        import(BackupConflictStrategy.REPLACE_EXISTING)
+
+        assertThat(preferences.playerForceStereoAudio.first()).isTrue()
+        Unit
+    }
+
     private suspend fun export() {
         assertThat(manager.exportConfig(output.toURI().toString())).isInstanceOf(Result.Success::class.java)
     }

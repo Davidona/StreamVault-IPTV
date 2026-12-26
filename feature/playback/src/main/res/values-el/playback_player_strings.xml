@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Αναμονή επιτρέπεται σε %1$s</string>
     <string name="player_timer_warning_stop">Η αναπαραγωγή σταματά σε %1$s</string>
     <string name="player_track_audio">Επιλογή ηχητικού κομματιού</string>
+    <string name="player_sound_fallback_try">Χωρίς ήχο; Δοκιμάστε άλλον τρόπο (%1$s)</string>
+    <string name="player_sound_fallback_undo">Επιστροφή στον κανονικό ήχο (%1$s)</string>
     <string name="player_track_off">Απενεργοποιημένο</string>
     <string name="player_track_subs">Επιλογή υποτίτλων</string>
     <string name="player_try_alternate_stream">Δοκιμάστε άλλη διαδρομή</string>

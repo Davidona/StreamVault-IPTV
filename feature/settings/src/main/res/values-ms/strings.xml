@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Output Audio</string>
+    <string name="settings_force_stereo">Paksa stereo</string>
+    <string name="settings_force_stereo_subtitle">Mainkan semua bunyi dalam stereo, tanpa passthrough.</string>
     <string name="settings_audio_video_sync_default">Lalai Segerak A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Nilai positif melambatkan audio berbanding video.</string>
     <string name="settings_default_idle_standby_timer">Pemasa sedia menunggu melahu lalai</string>

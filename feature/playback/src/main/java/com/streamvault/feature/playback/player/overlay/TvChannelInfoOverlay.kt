@@ -136,6 +136,8 @@ import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.PlayerTimeshiftUiState
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SoundFallback
+import com.streamvault.feature.playback.player.soundFallbackLabel
 import com.streamvault.player.SUBTITLE_OFFSET_STEP_MS
 import java.util.Date
 import java.util.Locale
@@ -221,7 +223,9 @@ data class TvTrackSheetInputs(
     val onSelectLiveTranslation: () -> Unit = {},
     val onAdjustSubtitleOffset: (Int) -> Unit = {},
     val onResetSubtitleOffset: () -> Unit = {},
-    val onLoadLocalSubtitle: () -> Unit = {}
+    val onLoadLocalSubtitle: () -> Unit = {},
+    val soundFallback: SoundFallback? = null,
+    val onToggleSoundFallback: (SoundFallback) -> Unit = {}
 )
 
 /**
@@ -1868,11 +1872,17 @@ private fun rememberTvTrackRows(
     onFocusedKey: (String) -> Unit
 ): TvSheetRows {
     val tracks = if (panel == ChannelInfoPanel.AUDIO) inputs.audioTracks else inputs.subtitleTracks
-    val rows = remember(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive, inputs.subtitleOffsetMs) {
+    val rows = remember(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive, inputs.subtitleOffsetMs, inputs.soundFallback) {
         if (panel == ChannelInfoPanel.SUBTITLE_DELAY) {
             tvSubtitleDelayRows(inputs.subtitleOffsetMs)
         } else {
-            tvTrackSheetRows(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive)
+            tvTrackSheetRows(
+                panel = panel,
+                tracks = tracks,
+                liveTranslationAvailable = inputs.liveTranslationAvailable,
+                liveTranslationActive = inputs.liveTranslationActive,
+                offersSoundFallback = inputs.soundFallback != null
+            )
         }
     }
     return TvSheetRows(
@@ -1886,6 +1896,7 @@ private fun rememberTvTrackRows(
                 TvTrackRow(
                     row = row,
                     subtitleOffsetMs = inputs.subtitleOffsetMs,
+                    soundFallback = inputs.soundFallback,
                     onInteraction = onInteraction,
                     onFocused = { onFocusedKey(row.key) },
                     onClick = onClick@{
@@ -1917,6 +1928,7 @@ private fun runTrackRowAction(row: TvTrackSheetRow, panel: ChannelInfoPanel, inp
         }
         TvTrackSheetRowKind.LIVE_TRANSLATION -> inputs.onSelectLiveTranslation()
         TvTrackSheetRowKind.LOAD_FROM_DEVICE -> inputs.onLoadLocalSubtitle()
+        TvTrackSheetRowKind.SOUND_FALLBACK -> inputs.soundFallback?.let(inputs.onToggleSoundFallback)
         // Handled by the caller: dividers do nothing and the delay rows and entry keep the sheet open.
         TvTrackSheetRowKind.DIVIDER,
         TvTrackSheetRowKind.SUBTITLE_DELAY,
@@ -1931,6 +1943,7 @@ private fun runTrackRowAction(row: TvTrackSheetRow, panel: ChannelInfoPanel, inp
 private fun TvTrackRow(
     row: TvTrackSheetRow,
     subtitleOffsetMs: Int,
+    soundFallback: SoundFallback?,
     onInteraction: () -> Unit,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -1949,6 +1962,7 @@ private fun TvTrackRow(
             stringResource(R.string.player_subtitle_delay_later, SUBTITLE_OFFSET_STEP_MS)
         TvTrackSheetRowKind.DELAY_RESET -> stringResource(R.string.player_subtitle_delay_reset)
         TvTrackSheetRowKind.EMPTY -> stringResource(R.string.player_track_no_audio_tracks)
+        TvTrackSheetRowKind.SOUND_FALLBACK -> soundFallback?.let { soundFallbackLabel(it) } ?: return
     }
     val selectionState = when (row.kind) {
         TvTrackSheetRowKind.OFF,
@@ -1966,6 +1980,8 @@ private fun TvTrackRow(
         // Stays focusable when unavailable, like the DVR tray: focus must not fall through to a channel change.
         enabled = row.isEnabled,
         toggleState = selectionState,
+        // The format name ends the label, so it must not be cut off.
+        labelMaxLines = if (row.kind == TvTrackSheetRowKind.SOUND_FALLBACK) 2 else 1,
         modifier = if (row.isEnabled) modifier else modifier.alpha(0.38f)
     )
 }
@@ -2052,7 +2068,8 @@ private fun TvSheetRow(
     value: String? = null,
     showCheck: Boolean = false,
     enabled: Boolean = true,
-    toggleState: ToggleableState? = null
+    toggleState: ToggleableState? = null,
+    labelMaxLines: Int = 1
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val focusedSecondary = AppColors.SurfaceAccent
@@ -2075,7 +2092,7 @@ private fun TvSheetRow(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(if (labelMaxLines > 1) 56.dp else 40.dp)
                 .semantics { toggleState?.let { toggleableState = it } }
                 .onFocusChanged {
                     isFocused = it.isFocused
@@ -2103,7 +2120,7 @@ private fun TvSheetRow(
                 text = label,
                 style = labelStyle,
                 color = ColorProducer { contentColor() },
-                maxLines = 1,
+                maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )

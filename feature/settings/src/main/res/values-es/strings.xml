@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Salida de audio</string>
+    <string name="settings_force_stereo">Forzar estéreo</string>
+    <string name="settings_force_stereo_subtitle">Reproduce todo el sonido en estéreo, sin passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync predeterminado</string>
     <string name="settings_audio_video_sync_default_subtitle">Los valores positivos retrasan el audio respecto al video.</string>
     <string name="settings_default_idle_standby_timer">Temporizador de espera inactivo predeterminado</string>

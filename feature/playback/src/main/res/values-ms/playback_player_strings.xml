@@ -221,6 +221,8 @@
     <string name="player_timer_warning_idle">Sedia tunggu dibenarkan dalam %1$s</string>
     <string name="player_timer_warning_stop">Main balik berhenti dalam %1$s</string>
     <string name="player_track_audio">Pilih Trek Audio</string>
+    <string name="player_sound_fallback_try">Tiada bunyi? Cuba cara lain (%1$s)</string>
+    <string name="player_sound_fallback_undo">Kembali kepada bunyi biasa (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Terjemahan masa nyata</string>
     <string name="player_track_off">Mati</string>
     <string name="player_track_subs">Pilih Sari Kata</string>

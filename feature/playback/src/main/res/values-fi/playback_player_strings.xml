@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Valmiustila sallittu %1$s kuluttua</string>
     <string name="player_timer_warning_stop">Toisto pysähtyy %1$s kuluttua</string>
     <string name="player_track_audio">Valitse Ääniraita</string>
+    <string name="player_sound_fallback_try">Ei ääntä? Kokeile toista tapaa (%1$s)</string>
+    <string name="player_sound_fallback_undo">Takaisin normaaliin ääneen (%1$s)</string>
     <string name="player_track_off">Pois päältä</string>
     <string name="player_track_subs">Valitse Tekstitykset</string>
     <string name="player_try_alternate_stream">Vaihtoehtoinen stream</string>

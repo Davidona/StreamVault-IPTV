@@ -64,6 +64,7 @@ fun observeSettingsPreferenceSnapshot(
             playerVideoDecoderMode = DecoderMode.AUTO,
             playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
             playerAudioOutputPreference = AudioOutputPreference.AUTO,
+            playerForceStereoAudio = false,
             castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
             castOpenBehavior = CastOpenBehavior.ASK,
             playerCompatibilityMemoryEnabled = true,
@@ -178,6 +179,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerPlaybackBufferMode = bufferMode)
     }.combine(preferencesRepository.playerAudioOutputPreference) { snapshot, audioOutputPreference ->
         snapshot.copy(playerAudioOutputPreference = audioOutputPreference)
+    }.combine(preferencesRepository.playerForceStereoAudio) { snapshot, enabled ->
+        snapshot.copy(playerForceStereoAudio = enabled)
     }.combine(preferencesRepository.castAudioConversionPreference) { snapshot, castAudioConversionPreference ->
         snapshot.copy(castAudioConversionPreference = castAudioConversionPreference)
     }.combine(preferencesRepository.castOpenBehavior) { snapshot, castOpenBehavior ->

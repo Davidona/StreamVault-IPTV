@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">آمادهبهکار مجاز در %1$s</string>
     <string name="player_timer_warning_stop">پخش در %1$s متوقف میشود</string>
     <string name="player_track_audio">انتخاب مسیر صدا</string>
+    <string name="player_sound_fallback_try">صدا ندارید؟ راه دیگری را امتحان کنید (%1$s)</string>
+    <string name="player_sound_fallback_undo">بازگشت به صدای عادی (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">ترجمه همزمان</string>
     <string name="player_track_off">خاموش</string>
     <string name="player_track_subs">انتخاب زیرنویس</string>

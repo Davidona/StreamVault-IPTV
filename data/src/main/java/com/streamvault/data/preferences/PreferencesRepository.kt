@@ -583,6 +583,7 @@ class PreferencesRepository @Inject constructor(
         val CAST_AUDIO_CONVERSION_PREFERENCE = stringPreferencesKey("cast_audio_conversion_preference")
         val CAST_OPEN_BEHAVIOR = stringPreferencesKey("cast_open_behavior")
         val PLAYER_COMPATIBILITY_MEMORY_ENABLED = booleanPreferencesKey("player_compatibility_memory_enabled")
+        val PLAYER_FORCE_STEREO_AUDIO = booleanPreferencesKey("player_force_stereo_audio")
         val PLAYER_SURFACE_MODE = stringPreferencesKey("player_surface_mode")
         val PLAYER_PLAYBACK_SPEED = stringPreferencesKey("player_playback_speed")
         val PLAYER_EXTERNAL_PLAYBACK_MODE = stringPreferencesKey("player_external_playback_mode")
@@ -907,6 +908,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR]
             ?.let { saved -> CastOpenBehavior.entries.firstOrNull { it.name == saved } }
             ?: CastOpenBehavior.ASK
+    }.distinctUntilChanged()
+
+    override val playerForceStereoAudio: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PLAYER_FORCE_STEREO_AUDIO] ?: false
     }.distinctUntilChanged()
 
     override val playerCompatibilityMemoryEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1807,6 +1812,12 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setCastOpenBehavior(behavior: CastOpenBehavior) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR] = behavior.name
+        }
+    }
+
+    override suspend fun setPlayerForceStereoAudio(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_FORCE_STEREO_AUDIO] = enabled
         }
     }
 

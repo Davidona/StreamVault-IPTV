@@ -294,6 +294,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                         viewModel.selectSubtitleTrack(trackId)
                     },
                     onSelectAudio = viewModel::selectAudioTrack,
+                    soundFallback = viewModel.soundFallback(availableAudioTracks),
+                    onToggleSoundFallback = viewModel::toggleSoundFallback,
                     onSelectLiveTranslation = {
                         viewModel.selectSubtitleTrack(null)
                         viewModel.activateLiveTranslation()

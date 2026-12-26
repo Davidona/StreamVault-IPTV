@@ -1,7 +1,11 @@
 package com.streamvault.player.playback
 
+import android.os.Handler
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.audio.AudioRendererEventListener
+import androidx.media3.exoplayer.audio.AudioSink
 import com.streamvault.domain.model.DecoderMode
 
 internal data class FfmpegExtensionAvailability(
@@ -30,8 +34,17 @@ internal fun shouldAttemptFfmpegAudioFallback(request: FfmpegAudioFallbackReques
 
 @UnstableApi
 internal class FfmpegExtensionSupport(
-    private val reflectiveLibrary: ReflectiveFfmpegLibrary = ReflectiveFfmpegLibrary()
+    private val reflectiveLibrary: ReflectiveFfmpegLibrary = ReflectiveFfmpegLibrary(),
+    private val audioRendererFactory: (Handler, AudioRendererEventListener, AudioSink) -> Renderer? =
+        ::createReflectiveFfmpegAudioRenderer
 ) {
+    /** The bundled FFmpeg audio renderer on [audioSink], or null when it is not packaged. */
+    fun createAudioRenderer(
+        eventHandler: Handler,
+        eventListener: AudioRendererEventListener,
+        audioSink: AudioSink
+    ): Renderer? = audioRendererFactory(eventHandler, eventListener, audioSink)
+
     fun availability(): FfmpegExtensionAvailability = reflectiveLibrary.availability()
 
     fun supportsFormat(mimeType: String?): Boolean = reflectiveLibrary.supportsFormat(mimeType)
@@ -43,6 +56,17 @@ internal class FfmpegExtensionSupport(
             .distinct()
             .filter(::supportsFormat)
 }
+
+@UnstableApi
+private fun createReflectiveFfmpegAudioRenderer(
+    eventHandler: Handler,
+    eventListener: AudioRendererEventListener,
+    audioSink: AudioSink
+): Renderer? = runCatching {
+    Class.forName("androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer")
+        .getConstructor(Handler::class.java, AudioRendererEventListener::class.java, AudioSink::class.java)
+        .newInstance(eventHandler, eventListener, audioSink) as Renderer
+}.getOrNull()
 
 @UnstableApi
 internal class ReflectiveFfmpegLibrary(

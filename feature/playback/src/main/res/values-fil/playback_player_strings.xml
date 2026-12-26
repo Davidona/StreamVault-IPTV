@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">Pinapayagan ang standby sa %1$s</string>
     <string name="player_timer_warning_stop">Hihinto ang playback sa %1$s</string>
     <string name="player_track_audio">Pumili ng Audio Track</string>
+    <string name="player_sound_fallback_try">Walang tunog? Subukan ang ibang paraan (%1$s)</string>
+    <string name="player_sound_fallback_undo">Bumalik sa normal na tunog (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Real-time na pagsasalin</string>
     <string name="player_track_off">Naka-off</string>
     <string name="player_track_subs">Pumili ng Subtitle</string>

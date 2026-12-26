@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">ऑडियो आउटपुट</string>
+    <string name="settings_force_stereo">स्टीरियो लागू करें</string>
+    <string name="settings_force_stereo_subtitle">सारी आवाज़ स्टीरियो में चलाएँ, पासथ्रू बंद रहेगा।</string>
     <string name="settings_audio_video_sync_default">A/V सिंक डिफ़ॉल्ट</string>
     <string name="settings_audio_video_sync_default_subtitle">धनात्मक मान वीडियो की तुलना में ऑडियो में देरी करते हैं।</string>
     <string name="settings_default_idle_standby_timer">डिफ़ॉल्ट आइडल स्टैंडबाय टाइमर</string>

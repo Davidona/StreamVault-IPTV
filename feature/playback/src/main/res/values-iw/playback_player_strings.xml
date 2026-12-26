@@ -169,6 +169,8 @@
     <string name="player_timer_warning_idle">מצב המתנה מותר בעוד %1$s</string>
     <string name="player_timer_warning_stop">הניגון יעצור בעוד %1$s</string>
     <string name="player_track_audio">בחר רצועת אודיו</string>
+    <string name="player_sound_fallback_try">אין קול? נסו דרך אחרת (%1$s)</string>
+    <string name="player_sound_fallback_undo">חזרה לקול הרגיל (%1$s)</string>
     <string name="player_track_off">כבוי</string>
     <string name="player_track_subs">בחר כתוביות</string>
     <string name="player_try_alternate_stream">נסה נתיב אחר</string>

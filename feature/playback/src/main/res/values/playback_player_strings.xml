@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">Standby allowed in %1$s</string>
     <string name="player_timer_warning_stop">Playback stops in %1$s</string>
     <string name="player_track_audio">Select Audio Track</string>
+    <string name="player_sound_fallback_try">No sound? Try another way (%1$s)</string>
+    <string name="player_sound_fallback_undo">Back to normal sound (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Real-time translation</string>
     <string name="player_track_off">Off</string>
     <string name="player_track_subs">Select Subtitles</string>

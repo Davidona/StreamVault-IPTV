@@ -166,6 +166,8 @@
     <string name="player_timer_warning_idle">Veille autorisée dans %1$s</string>
     <string name="player_timer_warning_stop">La lecture s’arrête dans %1$s</string>
     <string name="player_track_audio">Sélectionnez la piste audio</string>
+    <string name="player_sound_fallback_try">Pas de son ? Essayer autrement (%1$s)</string>
+    <string name="player_sound_fallback_undo">Revenir au son normal (%1$s)</string>
     <string name="player_track_off">Désactivé</string>
     <string name="player_track_subs">Sélectionnez les sous-titres</string>
     <string name="player_try_alternate_stream">Flux alternatif</string>

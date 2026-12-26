@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">Gatishmëria lejohet pas %1$s</string>
     <string name="player_timer_warning_stop">Luajtja ndalon pas %1$s</string>
     <string name="player_track_audio">Zgjidh pisten audio</string>
+    <string name="player_sound_fallback_try">Pa zë? Provoni një mënyrë tjetër (%1$s)</string>
+    <string name="player_sound_fallback_undo">Kthehu te zëri normal (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Përkthim në kohë reale</string>
     <string name="player_track_off">Fikur</string>
     <string name="player_track_subs">Zgjidh titrat</string>

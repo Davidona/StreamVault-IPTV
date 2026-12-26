@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Аудіовихід</string>
+    <string name="settings_force_stereo">Примусове стерео</string>
+    <string name="settings_force_stereo_subtitle">Увесь звук відтворюється в стерео, без прямої передачі.</string>
     <string name="settings_audio_video_sync_default">A/V Sync за замовчуванням</string>
     <string name="settings_audio_video_sync_default_subtitle">Додатні значення затримують аудіо відносно відео.</string>
     <string name="settings_default_idle_standby_timer">Таймер очікування простою</string>

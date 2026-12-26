@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">%1$s içinde uyku moduna geçilecek</string>
     <string name="player_timer_warning_stop">Oynatma %1$s içinde duracak</string>
     <string name="player_track_audio">Ses Parçasını Seçin</string>
+    <string name="player_sound_fallback_try">Ses yok mu? Başka bir yol dene (%1$s)</string>
+    <string name="player_sound_fallback_undo">Normal sese dön (%1$s)</string>
     <string name="player_track_live_translation">Gerçek zamanlı çeviri</string>
     <string name="player_track_off">Kapalı</string>
     <string name="player_track_subs">Altyazıları Seçin</string>

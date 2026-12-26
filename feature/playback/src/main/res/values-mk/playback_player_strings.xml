@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">Стендбај дозволен за %1$s</string>
     <string name="player_timer_warning_stop">Репродукцијата запира за %1$s</string>
     <string name="player_track_audio">Изберете аудио патека</string>
+    <string name="player_sound_fallback_try">Нема звук? Пробајте на друг начин (%1$s)</string>
+    <string name="player_sound_fallback_undo">Назад на нормален звук (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Превод во реално време</string>
     <string name="player_track_off">Исклучено</string>
     <string name="player_track_subs">Изберете преводи</string>

@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Standby tilladt om %1$s</string>
     <string name="player_timer_warning_stop">Afspilning stopper om %1$s</string>
     <string name="player_track_audio">Vælg lydspor</string>
+    <string name="player_sound_fallback_try">Ingen lyd? Prøv en anden måde (%1$s)</string>
+    <string name="player_sound_fallback_undo">Tilbage til normal lyd (%1$s)</string>
     <string name="player_track_off">Fra</string>
     <string name="player_track_subs">Vælg undertekster</string>
     <string name="player_try_alternate_stream">Alternativ stream</string>

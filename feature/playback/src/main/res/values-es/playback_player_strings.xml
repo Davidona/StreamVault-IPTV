@@ -166,6 +166,8 @@
     <string name="player_timer_warning_idle">Modo espera en %1$s</string>
     <string name="player_timer_warning_stop">La reproducción se detiene en %1$s</string>
     <string name="player_track_audio">Seleccionar pista de audio</string>
+    <string name="player_sound_fallback_try">¿No hay sonido? Probar otra forma (%1$s)</string>
+    <string name="player_sound_fallback_undo">Volver al sonido normal (%1$s)</string>
     <string name="player_track_off">Apagado</string>
     <string name="player_track_subs">Seleccionar subtítulos</string>
     <string name="player_try_alternate_stream">Probar otra ruta</string>

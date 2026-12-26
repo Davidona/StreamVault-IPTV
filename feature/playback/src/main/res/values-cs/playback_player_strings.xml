@@ -169,6 +169,8 @@
     <string name="player_timer_warning_idle">Pohotovostní režim povolen za %1$s</string>
     <string name="player_timer_warning_stop">Přehrávání se zastaví za %1$s</string>
     <string name="player_track_audio">Vyberte Zvukovou stopu</string>
+    <string name="player_sound_fallback_try">Žádný zvuk? Zkuste jiný způsob (%1$s)</string>
+    <string name="player_sound_fallback_undo">Zpět k normálnímu zvuku (%1$s)</string>
     <string name="player_track_off">Vypnuto</string>
     <string name="player_track_subs">Vybrat titulky</string>
     <string name="player_try_alternate_stream">Alternativní stream</string>

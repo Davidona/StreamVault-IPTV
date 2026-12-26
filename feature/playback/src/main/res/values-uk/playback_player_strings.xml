@@ -169,6 +169,8 @@
     <string name="player_timer_warning_idle">Режим очікування через %1$s</string>
     <string name="player_timer_warning_stop">Відтворення зупиниться через %1$s</string>
     <string name="player_track_audio">Вибрати аудіодоріжку</string>
+    <string name="player_sound_fallback_try">Немає звуку? Спробувати інакше (%1$s)</string>
+    <string name="player_sound_fallback_undo">Повернути звичайний звук (%1$s)</string>
     <string name="player_track_off">Вимкнено</string>
     <string name="player_track_subs">Вибрати субтитри</string>
     <string name="player_try_alternate_stream">Спробуйте інший шлях</string>

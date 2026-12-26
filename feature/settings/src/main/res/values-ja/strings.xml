@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">オーディオ出力</string>
+    <string name="settings_force_stereo">ステレオを強制</string>
+    <string name="settings_force_stereo_subtitle">すべての音声をステレオで再生し、パススルーを無効にします。</string>
     <string name="settings_audio_video_sync_default">A/V 同期デフォルト</string>
     <string name="settings_audio_video_sync_default_subtitle">正の値は映像に対して音声を遅延させます。</string>
     <string name="settings_default_idle_standby_timer">デフォルトのアイドルスタンバイタイマー</string>

@@ -89,6 +89,7 @@ class SettingsPreferenceSnapshotMapperTest {
         playerVideoDecoderMode = DecoderMode.AUTO,
         playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
         playerAudioOutputPreference = AudioOutputPreference.AUTO,
+        playerForceStereoAudio = false,
         castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
         castOpenBehavior = CastOpenBehavior.ON_TV,
         playerCompatibilityMemoryEnabled = true,

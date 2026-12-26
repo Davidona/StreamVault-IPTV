@@ -173,6 +173,8 @@
     <string name="player_timer_warning_idle">الاستعداد مسموح بعد %1$s</string>
     <string name="player_timer_warning_stop">سيتوقف التشغيل بعد %1$s</string>
     <string name="player_track_audio">اختر مسار الصوت</string>
+    <string name="player_sound_fallback_try">لا يوجد صوت؟ جرّب طريقة أخرى (%1$s)</string>
+    <string name="player_sound_fallback_undo">العودة إلى الصوت العادي (%1$s)</string>
     <string name="player_track_off">إيقاف</string>
     <string name="player_track_subs">اختر الترجمة</string>
     <string name="player_try_alternate_stream">جرّب مسارًا آخر</string>

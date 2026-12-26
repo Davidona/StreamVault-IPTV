@@ -95,6 +95,7 @@ interface SettingsPreferences {
     val playerVodHttpProtocolMode: Flow<VodHttpProtocolMode>
 
     val playerAudioOutputPreference: Flow<AudioOutputPreference>
+    val playerForceStereoAudio: Flow<Boolean>
 
     val castAudioConversionPreference: Flow<CastAudioConversionPreference>
 
@@ -344,6 +345,7 @@ interface SettingsPreferences {
     suspend fun setPlayerPlaybackBufferMode(mode: PlaybackBufferMode)
 
     suspend fun setPlayerAudioOutputPreference(preference: AudioOutputPreference)
+    suspend fun setPlayerForceStereoAudio(enabled: Boolean)
 
     suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference)
 

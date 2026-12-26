@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audioausgabe</string>
+    <string name="settings_force_stereo">Stereo erzwingen</string>
+    <string name="settings_force_stereo_subtitle">Allen Ton in Stereo wiedergeben, ohne Passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync Standard</string>
     <string name="settings_audio_video_sync_default_subtitle">Positive Werte verzögern den Ton gegenüber dem Bild.</string>
     <string name="settings_default_idle_standby_timer">Standard-Ruhezustand-Timer</string>

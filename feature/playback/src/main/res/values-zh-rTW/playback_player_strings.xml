@@ -221,6 +221,8 @@
     <string name="player_timer_warning_idle">%1$s 後允許待機</string>
     <string name="player_timer_warning_stop">播放將在 %1$s 後停止</string>
     <string name="player_track_audio">選擇音軌</string>
+    <string name="player_sound_fallback_try">沒有聲音？換個方式試試（%1$s）</string>
+    <string name="player_sound_fallback_undo">恢復正常聲音（%1$s）</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">即時翻譯</string>
     <string name="player_track_off">關閉</string>
     <string name="player_track_subs">選擇字幕</string>

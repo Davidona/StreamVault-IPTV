@@ -109,6 +109,7 @@ data class SettingsUiState(
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerPlaybackBufferMode: PlaybackBufferMode = PlaybackBufferMode.AUTO,
     val playerAudioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO,
+    val playerForceStereoAudio: Boolean = false,
     val castAudioConversionPreference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
     val castOpenBehavior: CastOpenBehavior = CastOpenBehavior.ASK,
     val playerCompatibilityMemoryEnabled: Boolean = true,

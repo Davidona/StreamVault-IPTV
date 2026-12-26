@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Dalja audio</string>
+    <string name="settings_force_stereo">Detyro stereo</string>
+    <string name="settings_force_stereo_subtitle">Luaj të gjithë zërin në stereo, pa passthrough.</string>
     <string name="settings_audio_video_sync_default">Parazgjedhja e sinkronizimit A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Vlerat pozitive vonojnë audion në raport me videon.</string>
     <string name="settings_default_idle_standby_timer">Kohëmatësi i parazgjedhur i gatishmërisë</string>

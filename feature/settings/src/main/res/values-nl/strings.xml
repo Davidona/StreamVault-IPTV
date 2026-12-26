@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio-uitvoer</string>
+    <string name="settings_force_stereo">Stereo forceren</string>
+    <string name="settings_force_stereo_subtitle">Speel al het geluid in stereo af, zonder passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync-standaard</string>
     <string name="settings_audio_video_sync_default_subtitle">Positieve waarden vertragen audio ten opzichte van video.</string>
     <string name="settings_default_idle_standby_timer">Standaard inactieve standbytimer</string>

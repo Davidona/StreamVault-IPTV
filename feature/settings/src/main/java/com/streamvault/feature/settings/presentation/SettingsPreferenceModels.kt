@@ -71,6 +71,7 @@ data class SettingsPreferenceSnapshot(
     val playerVideoDecoderMode: DecoderMode,
     val playerPlaybackBufferMode: PlaybackBufferMode,
     val playerAudioOutputPreference: AudioOutputPreference,
+    val playerForceStereoAudio: Boolean,
     val castAudioConversionPreference: CastAudioConversionPreference,
     val castOpenBehavior: CastOpenBehavior,
     val playerCompatibilityMemoryEnabled: Boolean,

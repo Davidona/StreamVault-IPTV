@@ -6,6 +6,8 @@ All notable product changes are recorded in this document.
 
 ### Added
 
+- Some TVs and soundbars accept Dolby or surround sound and then play nothing. The player's audio menu now has "No sound?" for those formats: the app decodes that format itself, in stereo, restarts where you were and remembers it on this device. The same row brings back normal sound, and clearing the learned compatibility data in Settings does too. Thanks to @Utaku08 for reporting the problem and for the original approach.
+- Settings > Playback > Audio > "Force stereo" plays all sound in stereo, with passthrough off.
 - A forgotten parental PIN can be reset with a recovery code. Setting or changing the PIN shows a 12-digit code once; write it down, and choose "Forgot PIN?" where the PIN is asked for in Settings. If you already have a PIN, get a code with Settings > Privacy > Recovery code. It works offline, needs no account, and is not included in backups.
 - Casting: opening another film, episode or channel while the TV plays something you cast now asks where it should go, on TV or on this phone. "Play on this phone" leaves the TV playing, and both keep their own place. Opening what is already on the TV shows its controls instead. Settings > Playback > Audio > "When casting, open new titles" can answer for you every time.
 - Search can look in the TV guide too. Turn on "Include TV guide" on the Search screen, on TV and phone, and search for a team, a show or a film: Live TV results then list the channels that have it on now, with the programme, under "On now", and the channels with a matching name under "Channels". Switch from "On now" to "Next 24 h" under the toggle to add a "Later" group, soonest first, with the day and time; opening one of those shows the programme in the TV guide, where you can set a reminder or record it. When nothing that matches is on now, a button looks in the next 24 hours. Words can be in any order and accents do not matter. The guide is off by default, and both choices are remembered and included in backups.
@@ -13,6 +15,9 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
+- When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.
+- Turning on audio/video sync no longer breaks the sound.
 - Trakt: opening a series now marks the episodes Trakt has as watched. Before, a sync could only mark episodes of series you had opened earlier, so a new install showed almost no marks. This also works for series your provider does not identify, when the exact title and year match one show (#417).
 - Trakt: series with a language or quality tag in their name, such as "EN - Breaking Bad" or "Breaking Bad 4K", are now found on Trakt (#417).
 - Trakt: the sync result now says what the numbers mean: titles not found in your library, episodes that are marked when you open their series, and titles watched here that Trakt does not know. A series page now says when Trakt could not be reached, instead of that the show is unknown (#417).

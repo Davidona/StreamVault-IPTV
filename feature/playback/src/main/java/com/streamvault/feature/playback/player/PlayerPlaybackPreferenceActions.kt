@@ -23,6 +23,8 @@ import com.streamvault.player.SUBTITLE_OFFSET_MIN_MS
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerError
 import com.streamvault.player.PlayerTrack
+import com.streamvault.feature.playback.cast.CastConnectionState
+import com.streamvault.player.SoundFallback
 import com.streamvault.player.castbridge.CastBridgeAudioTrack
 import com.streamvault.player.SubtitleTrackSource
 import java.util.Locale
@@ -48,6 +50,18 @@ fun PlayerViewModel.selectAudioTrack(trackId: String) {
             )
         )
     }
+}
+
+/** The "No sound?" choice for the selected one of [tracks]; none while the sound plays on a cast device. */
+internal fun PlayerViewModel.soundFallback(tracks: List<PlayerTrack>): SoundFallback? =
+    if (castControlsState.value == CastConnectionState.CONNECTED) {
+        null
+    } else {
+        playerEngine.soundFallback(tracks.firstOrNull { it.isSelected }?.mimeType)
+    }
+
+internal fun PlayerViewModel.toggleSoundFallback(fallback: SoundFallback) {
+    playerEngine.setSoundFallback(fallback.format, enabled = !fallback.isSaved)
 }
 
 /** Restarts the conversion with [trackId] and remembers it as a choice on the phone is remembered. */

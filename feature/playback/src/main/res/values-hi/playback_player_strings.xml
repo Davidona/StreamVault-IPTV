@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">%1$s में स्टैंडबाय की अनुमति</string>
     <string name="player_timer_warning_stop">%1$s में प्लेबैक बंद हो जाएगा</string>
     <string name="player_track_audio">ऑडियो ट्रैक चुनें</string>
+    <string name="player_sound_fallback_try">आवाज़ नहीं आ रही? दूसरा तरीका आज़माएँ (%1$s)</string>
+    <string name="player_sound_fallback_undo">सामान्य आवाज़ पर लौटें (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">रीयल-टाइम अनुवाद</string>
     <string name="player_track_off">बंद</string>
     <string name="player_track_subs">सबटाइटल चुनें</string>

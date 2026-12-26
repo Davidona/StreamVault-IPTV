@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">เอาต์พุตเสียง</string>
+    <string name="settings_force_stereo">บังคับสเตอริโอ</string>
+    <string name="settings_force_stereo_subtitle">เล่นเสียงทั้งหมดเป็นสเตอริโอ โดยปิดการส่งผ่านเสียง</string>
     <string name="settings_audio_video_sync_default">ค่าเริ่มต้นการซิงค์เสียง/ภาพ</string>
     <string name="settings_audio_video_sync_default_subtitle">ค่าบวกจะหน่วงเสียงให้ช้ากว่าภาพ</string>
     <string name="settings_default_idle_standby_timer">ตัวจับเวลาสแตนด์บายเมื่อไม่ใช้งานเริ่มต้น</string>

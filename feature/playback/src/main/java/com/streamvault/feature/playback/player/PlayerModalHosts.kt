@@ -119,6 +119,7 @@ internal fun PlayerControlsModalHost(
         val stremioSubtitlePicker by viewModel.stremioSubtitlePickerState.collectAsStateWithLifecycle()
         val subtitleOffsetMs by viewModel.subtitleOffsetMs.collectAsStateWithLifecycle()
         val isCatchUpPlayback by viewModel.isCatchUpPlayback.collectAsStateWithLifecycle()
+        val soundFallback = viewModel.soundFallback(availableAudioTracks)
         // A replay uses the panels of the video overlay it shares. Live translation is only offered by the dialog.
         val replayPanel = isCatchUpPlayback && LocalPlayerPhoneState.current == null &&
             !(showTrackSelection == TrackType.TEXT && liveTranslationAvailable)
@@ -150,6 +151,8 @@ internal fun PlayerControlsModalHost(
                 onSelectStremioSubtitle = viewModel::selectStremioSubtitle,
                 onRetryStremioSubtitles = viewModel::retryStremioAddonSubtitles,
                 showOnlineSearch = !isCatchUpPlayback,
+                soundFallback = soundFallback,
+                onToggleSoundFallback = viewModel::toggleSoundFallback,
             )
         } else {
             PlayerTrackSelectionDialog(
@@ -203,6 +206,8 @@ internal fun PlayerControlsModalHost(
                     onDismissModal()
                     onPickLocalSubtitle()
                 },
+                soundFallback = soundFallback,
+                onToggleSoundFallback = viewModel::toggleSoundFallback,
             )
         }
     }

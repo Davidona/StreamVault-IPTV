@@ -37,6 +37,7 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal fun parentalPinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
     internal val playerAudioDecoderMode get() = preferencesRepository.playerAudioDecoderMode
     internal val playerAudioOutputPreference get() = preferencesRepository.playerAudioOutputPreference
+    internal val playerForceStereoAudio get() = preferencesRepository.playerForceStereoAudio
     internal val castAudioConversionPreference get() = preferencesRepository.castAudioConversionPreference
     internal val castOpenBehavior get() = preferencesRepository.castOpenBehavior
     internal val playerAudioVideoOffsetMs get() = preferencesRepository.playerAudioVideoOffsetMs
