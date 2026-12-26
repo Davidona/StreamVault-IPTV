@@ -12,10 +12,16 @@ import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.repository.SearchRepositoryResult
 import com.streamvault.domain.repository.SeriesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -215,6 +221,80 @@ class SearchRepositoryImplTest {
         assertThat(result.movies.first().variants.map { it.rawMovieId }).containsExactly(1L, 2L, 3L)
         assertThat(result.movies.last().id).isEqualTo(4L)
     }
+
+    @Test
+    fun `arabic exact matches arrive before the variant scan and stay on top`() = runTest {
+        val scanDone = CompletableDeferred<Unit>()
+        stubArabicSearch(hits = listOf(hit(contentType = "MOVIE", contentId = 1L, title = "احمد", matchRank = 0)))
+        whenever(movieRepository.getMoviesByIds(listOf(1L))).thenReturn(flowOf(listOf(Movie(id = 1L, name = "احمد"))))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "احمد")).thenReturn(
+            flow {
+                scanDone.await()
+                emit(listOf(Movie(id = 2L, name = "أحمد"), Movie(id = 1L, name = "احمد")))
+            }
+        )
+
+        val results = mutableListOf<SearchRepositoryResult>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { searchArabic().toList(results) }
+
+        assertThat(results.single().movies.map { it.id }).containsExactly(1L)
+        assertThat(results.single().isPending).isTrue()
+
+        scanDone.complete(Unit)
+
+        assertThat(results.last().movies.map { it.id }).containsExactly(1L, 2L).inOrder()
+    }
+
+    @Test
+    fun `arabic search with no match says so only after the scan`() = runTest {
+        stubArabicSearch(hits = emptyList())
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "احمد")).thenReturn(flowOf(emptyList()))
+
+        val results = searchArabic().take(2).toList()
+
+        assertThat(results.map { it.isPending }).containsExactly(true, false).inOrder()
+        assertThat(results.last().mayGrow).isFalse()
+    }
+
+    @Test
+    fun `arabic matches the parental filter removes do not leave the search pending`() = runTest {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+        stubArabicSearch(hits = listOf(hit(contentType = "MOVIE", contentId = 1L, title = "احمد", matchRank = 0)))
+        val adult = Movie(id = 1L, name = "احمد", isAdult = true)
+        whenever(movieRepository.getMoviesByIds(listOf(1L))).thenReturn(flowOf(listOf(adult)))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "احمد")).thenReturn(flowOf(listOf(adult)))
+
+        val last = searchArabic().take(2).toList().last()
+
+        assertThat(last.movies).isEmpty()
+        assertThat(last.isPending).isFalse()
+    }
+
+    @Test
+    fun `arabic search falls back to the scan when the index fails`() = runTest {
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any()))
+            .thenReturn(flow { throw SQLiteException("fts unavailable") })
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "احمد")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "احمد")).thenReturn(flowOf(emptyList()))
+        whenever(movieRepository.searchMovies(PROVIDER_ID, "احمد")).thenReturn(flowOf(listOf(Movie(id = 2L, name = "أحمد"))))
+
+        assertThat(searchArabic().take(2).toList().last().movies.map { it.id }).containsExactly(2L)
+    }
+
+    private fun stubArabicSearch(hits: List<SearchHitEntity>) {
+        whenever(searchDao.searchAll(eq(PROVIDER_ID), any(), any(), any(), eq(LIMIT), eq(LIMIT), any())).thenReturn(flowOf(hits))
+        whenever(channelRepository.searchChannels(PROVIDER_ID, "احمد")).thenReturn(flowOf(emptyList()))
+        whenever(seriesRepository.searchSeries(PROVIDER_ID, "احمد")).thenReturn(flowOf(emptyList()))
+    }
+
+    private fun searchArabic() = repository.searchContent(
+        providerId = PROVIDER_ID,
+        query = "احمد",
+        includeLive = true,
+        includeMovies = true,
+        includeSeries = true,
+        maxResultsPerSection = LIMIT
+    )
 
     private fun hit(
         contentType: String,

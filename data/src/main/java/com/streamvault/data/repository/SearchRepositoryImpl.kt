@@ -129,140 +129,116 @@ class SearchRepositoryImpl @Inject constructor(
     ): Flow<SearchRepositoryResult> {
         val startedAtNanos = System.nanoTime()
         val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
-        // Arabic/Greek/Cyrillic spelling variants (أحمد/احمد, ς/σ, ё/е) are not unified by the FTS tokenizer.
-        // An empty hit list sends the query to the section searches, which compare SearchTextNormalizer-folded text.
-        val hitsFlow = if (normalizedQuery.requiresNormalizedSearch()) {
-            flowOf(emptyList())
-        } else {
-            searchHits(
-                providerId = providerId,
-                ftsQuery = ftsQuery,
-                rawQuery = normalizedQuery,
-                prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
-                includeLive = includeLive,
-                includeMovies = includeMovies,
-                includeSeries = includeSeries,
-                maxResultsPerSection = maxResultsPerSection,
-                vodCandidateLimit = vodCandidateLimit
-            )
-        }
-        val localResults = hitsFlow
-            .map { hits: List<SearchHitEntity> ->
-                logFtsLookup(
+        val hitsFlow = searchHits(
+            providerId = providerId,
+            ftsQuery = ftsQuery,
+            rawQuery = normalizedQuery,
+            prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
+            includeLive = includeLive,
+            includeMovies = includeMovies,
+            includeSeries = includeSeries,
+            maxResultsPerSection = maxResultsPerSection,
+            vodCandidateLimit = vodCandidateLimit
+        )
+        val catalogResults = if (normalizedQuery.requiresNormalizedSearch()) {
+            exactThenVariantResults(
+                hitsFlow, providerId, normalizedQuery, includeLive, includeMovies, includeSeries, vodCandidateLimit
+            ).onEach { result ->
+                logSearchResult(
+                    source = "exact-then-variants",
                     providerId = providerId,
                     queryLength = normalizedQuery.length,
                     scopeLabel = scopeLabel,
                     startedAtNanos = startedAtNanos,
-                    hits = hits
+                    result = result
                 )
-                SearchLookupState.FtsResult(hits) as SearchLookupState
             }
-            .catch { error ->
-                if (error is SQLiteException) {
-                    Log.w(
-                        TAG,
-                        "Unified FTS search failed; using section search. " +
-                            "provider=$providerId scope=$scopeLabel queryLength=${normalizedQuery.length}",
-                        error
-                    )
-                    logFallback(
+        } else {
+            hitsFlow
+                .map { hits: List<SearchHitEntity> ->
+                    logFtsLookup(
                         providerId = providerId,
                         queryLength = normalizedQuery.length,
                         scopeLabel = scopeLabel,
-                        startedAtNanos = startedAtNanos
+                        startedAtNanos = startedAtNanos,
+                        hits = hits
                     )
-                    emit(SearchLookupState.FtsUnavailable)
-                } else {
-                    throw error
+                    SearchLookupState.FtsResult(hits) as SearchLookupState
                 }
-            }
-            .flatMapLatest { lookupState ->
-                when (lookupState) {
-                    SearchLookupState.FtsUnavailable -> legacySearchContent(
-                        providerId = providerId,
-                        query = normalizedQuery,
-                        includeLive = includeLive,
-                        includeMovies = includeMovies,
-                        includeSeries = includeSeries,
-                        maxResultsPerSection = vodCandidateLimit
-                    ).onEach { result ->
-                        logSearchResult(
-                            source = "legacy-fallback",
+                .catch { error ->
+                    if (error is SQLiteException) {
+                        Log.w(
+                            TAG,
+                            "Unified FTS search failed; using section search. " +
+                                "provider=$providerId scope=$scopeLabel queryLength=${normalizedQuery.length}",
+                            error
+                        )
+                        logFallback(
                             providerId = providerId,
                             queryLength = normalizedQuery.length,
                             scopeLabel = scopeLabel,
-                            startedAtNanos = startedAtNanos,
-                            result = result
+                            startedAtNanos = startedAtNanos
                         )
+                        emit(SearchLookupState.FtsUnavailable)
+                    } else {
+                        throw error
                     }
-                    is SearchLookupState.FtsResult -> {
-                        val hits = lookupState.hits
-                        val saturated = if (hits.isEmpty()) emptySet() else saturatedSections(
-                            ftsQuery, includeLive, includeMovies, includeSeries
-                        )
-                        if (saturated.isNotEmpty()) {
-                            // The short-query FTS cap kept the lowest docids of every provider, so a saturated
-                            // section may have lost this provider's matches: search just those sections the
-                            // provider-filtered way and hydrate the rest from the unified hits.
-                            val liveSaturated = LIVE_TYPE in saturated
-                            val movieSaturated = MOVIE_TYPE in saturated
-                            val seriesSaturated = SERIES_TYPE in saturated
-                            combine(
-                                hydrateHits(
-                                    hits,
-                                    includeLive && !liveSaturated,
-                                    includeMovies && !movieSaturated,
-                                    includeSeries && !seriesSaturated
-                                ),
-                                legacySearchContent(
-                                    providerId = providerId,
-                                    query = normalizedQuery,
-                                    includeLive = includeLive && liveSaturated,
-                                    includeMovies = includeMovies && movieSaturated,
-                                    includeSeries = includeSeries && seriesSaturated,
-                                    maxResultsPerSection = vodCandidateLimit
-                                )
-                            ) { fromHits, fromSections ->
-                                SearchRepositoryResult(
-                                    channels = if (liveSaturated) fromSections.channels else fromHits.channels,
-                                    movies = if (movieSaturated) fromSections.movies else fromHits.movies,
-                                    series = if (seriesSaturated) fromSections.series else fromHits.series
-                                )
-                            }.onEach { result ->
-                                logSearchResult(
-                                    source = "unified-fts-capped-section-fallback",
-                                    providerId = providerId,
-                                    queryLength = normalizedQuery.length,
-                                    scopeLabel = scopeLabel,
-                                    startedAtNanos = startedAtNanos,
-                                    result = result
-                                )
-                            }
-                        } else if (hits.isEmpty()) {
-                            // FTS found nothing (e.g. a CJK substring that is not a token prefix): reuse the
-                            // section searches, whose channel path runs the bounded normalized keyset scan.
-                            legacySearchContent(
+                }
+                .flatMapLatest { lookupState ->
+                    when (lookupState) {
+                        SearchLookupState.FtsUnavailable -> legacySearchContent(
+                            providerId = providerId,
+                            query = normalizedQuery,
+                            includeLive = includeLive,
+                            includeMovies = includeMovies,
+                            includeSeries = includeSeries,
+                            maxResultsPerSection = vodCandidateLimit
+                        ).onEach { result ->
+                            logSearchResult(
+                                source = "legacy-fallback",
                                 providerId = providerId,
-                                query = normalizedQuery,
-                                includeLive = includeLive,
-                                includeMovies = includeMovies,
-                                includeSeries = includeSeries,
-                                maxResultsPerSection = vodCandidateLimit
-                            ).onEach { result ->
-                                logSearchResult(
-                                    source = "unified-fts-empty-fallback",
-                                    providerId = providerId,
-                                    queryLength = normalizedQuery.length,
-                                    scopeLabel = scopeLabel,
-                                    startedAtNanos = startedAtNanos,
-                                    result = result
-                                )
-                            }
-                        } else {
-                            hydrateHits(hits, includeLive, includeMovies, includeSeries)
-                                .onEach { result ->
+                                queryLength = normalizedQuery.length,
+                                scopeLabel = scopeLabel,
+                                startedAtNanos = startedAtNanos,
+                                result = result
+                            )
+                        }
+                        is SearchLookupState.FtsResult -> {
+                            val hits = lookupState.hits
+                            val saturated = if (hits.isEmpty()) emptySet() else saturatedSections(
+                                ftsQuery, includeLive, includeMovies, includeSeries
+                            )
+                            if (saturated.isNotEmpty()) {
+                                // The short-query FTS cap kept the lowest docids of every provider, so a saturated
+                                // section may have lost this provider's matches: search just those sections the
+                                // provider-filtered way and hydrate the rest from the unified hits.
+                                val liveSaturated = LIVE_TYPE in saturated
+                                val movieSaturated = MOVIE_TYPE in saturated
+                                val seriesSaturated = SERIES_TYPE in saturated
+                                combine(
+                                    hydrateHits(
+                                        hits,
+                                        includeLive && !liveSaturated,
+                                        includeMovies && !movieSaturated,
+                                        includeSeries && !seriesSaturated
+                                    ),
+                                    legacySearchContent(
+                                        providerId = providerId,
+                                        query = normalizedQuery,
+                                        includeLive = includeLive && liveSaturated,
+                                        includeMovies = includeMovies && movieSaturated,
+                                        includeSeries = includeSeries && seriesSaturated,
+                                        maxResultsPerSection = vodCandidateLimit
+                                    )
+                                ) { fromHits, fromSections ->
+                                    SearchRepositoryResult(
+                                        channels = if (liveSaturated) fromSections.channels else fromHits.channels,
+                                        movies = if (movieSaturated) fromSections.movies else fromHits.movies,
+                                        series = if (seriesSaturated) fromSections.series else fromHits.series
+                                    )
+                                }.onEach { result ->
                                     logSearchResult(
-                                        source = "unified-fts",
+                                        source = "unified-fts-capped-section-fallback",
                                         providerId = providerId,
                                         queryLength = normalizedQuery.length,
                                         scopeLabel = scopeLabel,
@@ -270,10 +246,44 @@ class SearchRepositoryImpl @Inject constructor(
                                         result = result
                                     )
                                 }
+                            } else if (hits.isEmpty()) {
+                                // FTS found nothing (e.g. a CJK substring that is not a token prefix): reuse the
+                                // section searches, whose channel path runs the bounded normalized keyset scan.
+                                legacySearchContent(
+                                    providerId = providerId,
+                                    query = normalizedQuery,
+                                    includeLive = includeLive,
+                                    includeMovies = includeMovies,
+                                    includeSeries = includeSeries,
+                                    maxResultsPerSection = vodCandidateLimit
+                                ).onEach { result ->
+                                    logSearchResult(
+                                        source = "unified-fts-empty-fallback",
+                                        providerId = providerId,
+                                        queryLength = normalizedQuery.length,
+                                        scopeLabel = scopeLabel,
+                                        startedAtNanos = startedAtNanos,
+                                        result = result
+                                    )
+                                }
+                            } else {
+                                hydrateHits(hits, includeLive, includeMovies, includeSeries)
+                                    .onEach { result ->
+                                        logSearchResult(
+                                            source = "unified-fts",
+                                            providerId = providerId,
+                                            queryLength = normalizedQuery.length,
+                                            scopeLabel = scopeLabel,
+                                            startedAtNanos = startedAtNanos,
+                                            result = result
+                                        )
+                                    }
+                            }
                         }
                     }
                 }
-            }
+        }
+        val localResults = catalogResults
             .map { result ->
                 result.copy(
                     catalogCompleteness = catalogCompleteness(
@@ -311,6 +321,43 @@ class SearchRepositoryImpl @Inject constructor(
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
             )
         }
+    }
+
+    /**
+     * The index only matches the stored spelling in Arabic, Greek, Cyrillic and Hebrew, and unifying the
+     * variants (أحمد/احمد, ς/σ, ё/е) needs a slow scan. The exact matches are therefore returned at once, and
+     * the scan's extra matches follow below them, so the list grows without reordering what is on screen.
+     */
+    private fun exactThenVariantResults(
+        hitsFlow: Flow<List<SearchHitEntity>>,
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        maxResultsPerSection: Int
+    ): Flow<SearchRepositoryResult> = flow {
+        val hits = try {
+            hitsFlow.first()
+        } catch (error: SQLiteException) {
+            Log.w(TAG, "Unified FTS search failed; using section search. provider=$providerId queryLength=${query.length}", error)
+            emptyList()
+        }
+        val exact = hydrateHits(hits, includeLive, includeMovies, includeSeries).first()
+        emit(exact.copy(isPending = true, mayGrow = true))
+        emitAll(
+            legacySearchContent(providerId, query, includeLive, includeMovies, includeSeries, maxResultsPerSection)
+                .map { variants ->
+                    val merged = SearchRepositoryResult(
+                        channels = (exact.channels + variants.channels).distinctBy(Channel::id),
+                        movies = (exact.movies + variants.movies).distinctBy(Movie::id),
+                        series = (exact.series + variants.series).distinctBy(Series::id)
+                    )
+                    // A section with exact matches reports those before its scan ends, so only an empty
+                    // result proves that every scan is done.
+                    merged.copy(mayGrow = merged.channels.isNotEmpty() || merged.movies.isNotEmpty() || merged.series.isNotEmpty())
+                }
+        )
     }
 
     private suspend fun catalogCompleteness(

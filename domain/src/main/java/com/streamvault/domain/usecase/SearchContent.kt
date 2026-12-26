@@ -19,11 +19,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
 enum class SearchContentScope {
@@ -39,7 +39,9 @@ data class SearchContentResult(
     val series: List<Series> = emptyList(),
     val isPartialResult: Boolean = false,
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
-    val searchFailed: Boolean = false
+    val searchFailed: Boolean = false,
+    /** The search is still running, so an empty result does not mean "nothing found" yet. */
+    val isPending: Boolean = false
 )
 
 class SearchContent @Inject constructor(
@@ -103,6 +105,7 @@ class SearchContent @Inject constructor(
                 movies = result.movies,
                 series = result.series,
                 searchFailed = searchDegraded,
+                isPending = outcome.pending || result.isPending,
                 isPartialResult = searchDegraded || outcome.pending || indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {
@@ -113,6 +116,9 @@ class SearchContent @Inject constructor(
             )
         }
     }
+
+    private fun SearchRepositoryResult.isEmpty(): Boolean =
+        channels.isEmpty() && movies.isEmpty() && series.isEmpty()
 
     /** One character is a whole word in ideographic, kana and Hangul scripts; elsewhere it is too broad. */
     private fun minimumQueryLength(query: String): Int =
@@ -141,16 +147,21 @@ class SearchContent @Inject constructor(
                 logger.warning("Search is slow for provider $providerId; still waiting for query '$query'")
                 send(SearchOutcome(pending = true))
             }
-            val result = searchRepository.searchContent(
+            searchRepository.searchContent(
                 providerId = providerId,
                 query = query,
                 includeLive = scope == SearchContentScope.ALL || scope == SearchContentScope.LIVE,
                 includeMovies = scope == SearchContentScope.ALL || scope == SearchContentScope.MOVIES,
                 includeSeries = scope == SearchContentScope.ALL || scope == SearchContentScope.SERIES,
                 maxResultsPerSection = maxResultsPerSection
-            ).first()
-            pendingNotice.cancel()
-            send(SearchOutcome(result = result))
+            ).transformWhile { result ->
+                emit(result)
+                result.mayGrow
+            }.collect { result ->
+                // Something to show already beats the "still searching" notice.
+                if (!result.isPending || !result.isEmpty()) pendingNotice.cancel()
+                send(SearchOutcome(result = result))
+            }
         }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) throw error

@@ -341,7 +341,8 @@ class SearchViewModel @Inject constructor(
                     channels = merged.channels,
                     movies = merged.movies,
                     series = merged.series,
-                    isLoading = false,
+                    // Nothing yet from a search that is still running is not "no results".
+                    isLoading = merged.isPending && merged.isEmpty,
                     hasSearched = true,
                     hasSearchError = merged.searchFailed,
                     catalogCompleteness = merged.catalogCompleteness,
@@ -417,7 +418,8 @@ class SearchViewModel @Inject constructor(
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
                 searchFailed = results.searchFailed,
-                catalogCompleteness = results.catalogCompleteness
+                catalogCompleteness = results.catalogCompleteness,
+                isPending = results.isPending
             )
         }.combine(categoryNames) { outcome, names ->
             outcome.copy(
@@ -685,7 +687,8 @@ private data class ProviderSearchOutcome(
     val series: List<Series>,
     val programs: Map<String, Program>,
     val searchFailed: Boolean,
-    val catalogCompleteness: CatalogCompleteness
+    val catalogCompleteness: CatalogCompleteness,
+    val isPending: Boolean
 )
 
 private data class MergedSearchResults(
@@ -693,8 +696,11 @@ private data class MergedSearchResults(
     val movies: List<Movie>,
     val series: List<Series>,
     val searchFailed: Boolean,
-    val catalogCompleteness: CatalogCompleteness
-)
+    val catalogCompleteness: CatalogCompleteness,
+    val isPending: Boolean
+) {
+    val isEmpty: Boolean get() = channels.isEmpty() && movies.isEmpty() && series.isEmpty()
+}
 
 /**
  * Live comes from every enabled member of the active combined source; Movies and Series only when the profile
@@ -763,7 +769,8 @@ private fun mergeSearchOutcomes(
         series = interleaveByRank(plan.seriesProviderIds.map { byProvider[it]?.series.orEmpty() }, limit),
         searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
         // The least complete catalog decides what the notice says.
-        catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE
+        catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE,
+        isPending = outcomes.any { it.isPending }
     )
 }
 

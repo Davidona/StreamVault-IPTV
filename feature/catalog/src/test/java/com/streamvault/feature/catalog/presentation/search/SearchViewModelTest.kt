@@ -360,6 +360,57 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `ui state reports loading instead of no results until a pending search ends`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(
+                Provider(
+                    id = 5L,
+                    name = "Provider",
+                    type = ProviderType.M3U,
+                    serverUrl = "http://test"
+                )
+            )
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flow {
+                emit(SearchContentResult(isPending = true))
+                delay(1_000)
+                emit(SearchContentResult())
+            }
+        )
+
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository,
+            combinedM3uRepository,
+            streamChecker
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("احمد")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        assertThat(viewModel.uiState.value.hasSearched).isTrue()
+
+        testScheduler.advanceTimeBy(1_000)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.isEmpty).isTrue()
+        collectorJob.cancel()
+    }
+
+    @Test
     fun `search results flow through the shared search use case`() = runTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(

@@ -10,7 +10,11 @@ data class SearchRepositoryResult(
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
-    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE
+    val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
+    /** Early result of a search that is still running: empty does not mean "nothing found". */
+    val isPending: Boolean = false,
+    /** A later emission may add matches, so collectors keep listening. Can stay true on the last result. */
+    val mayGrow: Boolean = false
 )
 
 interface SearchRepository {

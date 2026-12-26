@@ -166,6 +166,65 @@ class SearchContentTest {
     }
 
     @Test
+    fun growingResultsAreAllDeliveredAndPendingUntilTheLastOne() = runTest {
+        val exact = Movie(id = 1L, name = "احمد")
+        val variant = Movie(id = 2L, name = "أحمد")
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(movies = listOf(exact), isPending = true, mayGrow = true))
+                    delay(6_000L)
+                    emit(SearchRepositoryResult(movies = listOf(exact, variant)))
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "احمد").toList()
+
+        // The slow notice must not blank the exact match while the scan runs.
+        assertThat(emissions.map { it.movies.size }).containsExactly(1, 2).inOrder()
+        assertThat(emissions.map { it.isPending }).containsExactly(true, false).inOrder()
+    }
+
+    @Test
+    fun slowSearchWithoutAnyResultIsPending() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    delay(3_000L)
+                    emit(SearchRepositoryResult())
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "movie").toList()
+
+        assertThat(emissions.map { it.isPending }).containsExactly(true, false).inOrder()
+    }
+
+    @Test
+    fun emptyResultStaysPendingUntilTheSearchEnds() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(isPending = true, mayGrow = true))
+                    delay(6_000L)
+                    emit(SearchRepositoryResult())
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "زززز").toList()
+
+        assertThat(emissions.dropLast(1).all { it.isPending }).isTrue()
+        assertThat(emissions.last().isPending).isFalse()
+        assertThat(emissions.last().searchFailed).isFalse()
+    }
+
+    @Test
     fun singleIdeographicCharacterQueryIsSearched() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "猫"))),
