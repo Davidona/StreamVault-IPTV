@@ -933,6 +933,14 @@ fun PlayerScreen(
     // The phone controls let touches on their empty areas through to the gesture layer, so the auto-hide countdown
     // is restarted here, on the parent of both.
     val phoneState = LocalPlayerPhoneState.current
+    val tapAction = playerTapAction(
+        isLiveTv = contentType == "LIVE" && !isCatchUpPlayback,
+        channelInfoOnTop = channelInfoOverlayVisible && channelInfoActive && !phonePlayerLayout &&
+            !modalState.hasVisibleModal && !showClosePlaybackConfirmation &&
+            connectionPrompt == null && castOpenPrompt == null,
+        anyOverlayVisible = anyOverlayVisible,
+        showControls = showControls
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -955,15 +963,15 @@ fun PlayerScreen(
                 canFocus = !anyOverlayVisible && !showControls
             }
             .focusable()
-            .pointerInput(contentType, anyOverlayVisible, showControls) {
+            .pointerInput(tapAction) {
                 detectTapGestures {
                     viewModel.notifyUserActivity()
-                    when {
-                        anyOverlayVisible -> return@detectTapGestures
-                        showControls -> viewModel.toggleControls()
-                        contentType == "LIVE" && !isCatchUpPlayback ->
+                    when (tapAction) {
+                        PlayerTapAction.CLOSE_CHANNEL_INFO -> viewModel.closeChannelInfoOverlay()
+                        PlayerTapAction.OPEN_CHANNEL_INFO ->
                             viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
-                        else -> viewModel.toggleControls()
+                        PlayerTapAction.TOGGLE_CONTROLS -> viewModel.toggleControls()
+                        PlayerTapAction.NONE -> Unit
                     }
                 }
             }

@@ -6,6 +6,34 @@ import org.junit.Test
 class PlayerInputPolicyTest {
 
     @Test
+    fun `a tap opens the live overlay and the next tap closes it`() {
+        assertThat(tap()).isEqualTo(PlayerTapAction.OPEN_CHANNEL_INFO)
+        assertThat(tap(channelInfoOnTop = true, anyOverlayVisible = true))
+            .isEqualTo(PlayerTapAction.CLOSE_CHANNEL_INFO)
+    }
+
+    @Test
+    fun `a tap under another overlay does nothing`() {
+        assertThat(tap(anyOverlayVisible = true)).isEqualTo(PlayerTapAction.NONE)
+        assertThat(tap(isLiveTv = false, anyOverlayVisible = true, showControls = true))
+            .isEqualTo(PlayerTapAction.NONE)
+    }
+
+    @Test
+    fun `a tap toggles the controls of videos and replays`() {
+        assertThat(tap(isLiveTv = false)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+        assertThat(tap(isLiveTv = false, showControls = true)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+        assertThat(tap(showControls = true)).isEqualTo(PlayerTapAction.TOGGLE_CONTROLS)
+    }
+
+    private fun tap(
+        isLiveTv: Boolean = true,
+        channelInfoOnTop: Boolean = false,
+        anyOverlayVisible: Boolean = false,
+        showControls: Boolean = false
+    ) = playerTapAction(isLiveTv, channelInfoOnTop, anyOverlayVisible, showControls)
+
+    @Test
     fun `preview zaps live channels and reports channel info interaction`() {
         val decision = playerPreviewInputDecision(
             state = liveState(showChannelInfoOverlay = true),

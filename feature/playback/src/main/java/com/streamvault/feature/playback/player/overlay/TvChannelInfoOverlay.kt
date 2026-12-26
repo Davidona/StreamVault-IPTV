@@ -339,6 +339,8 @@ internal fun TvChannelInfoOverlay(
         label = "bottomPanelAlpha"
     )
 
+    val overlayInteracted by rememberUpdatedState(callbacks.onOverlayInteracted)
+
     Box(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -375,6 +377,8 @@ internal fun TvChannelInfoOverlay(
                 .then(if (sheetOpen) Modifier.clearAndSetSemantics { } else Modifier)
                 .padding(start = SafeHorizontal, end = SafeHorizontal, bottom = SafeVertical)
                 .background(PanelColor, PanelShape)
+                // A tap beside the buttons must not reach the player, where a tap closes the overlay.
+                .pointerInput(Unit) { detectTapGestures { overlayInteracted() } }
                 .padding(horizontal = PanelPaddingHorizontal, vertical = PanelPaddingVertical),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {

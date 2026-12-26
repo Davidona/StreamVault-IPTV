@@ -336,6 +336,21 @@ private fun inputDecision(
     }
 }
 
+internal enum class PlayerTapAction { CLOSE_CHANNEL_INFO, OPEN_CHANNEL_INFO, TOGGLE_CONTROLS, NONE }
+
+/** What a tap on the picture does outside the phone layouts. A tap that opened something also closes it. */
+internal fun playerTapAction(
+    isLiveTv: Boolean,
+    channelInfoOnTop: Boolean,
+    anyOverlayVisible: Boolean,
+    showControls: Boolean
+): PlayerTapAction = when {
+    channelInfoOnTop -> PlayerTapAction.CLOSE_CHANNEL_INFO
+    anyOverlayVisible -> PlayerTapAction.NONE
+    isLiveTv && !showControls -> PlayerTapAction.OPEN_CHANNEL_INFO
+    else -> PlayerTapAction.TOGGLE_CONTROLS
+}
+
 private fun toggleChannelInfoAction(state: PlayerInputState): PlayerInputAction = when {
     state.showChannelInfoOverlay && state.channelInfoSubPanelOpen -> PlayerInputAction.CloseChannelInfoPanel
     state.showChannelInfoOverlay -> PlayerInputAction.CloseChannelInfo
