@@ -13,6 +13,7 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- The live TV overlay no longer cuts off the time left near the end of a programme.
 - On tablets held sideways, tapping the picture again now closes the live TV overlay.
 - On Android 16, one press of Back in the player, in split screen or in a guide source field in Settings no longer goes back two steps.
 - Catch-up on TV and on tablets held sideways now has the same controls as movies, with Restart and the programme archive, instead of an older panel.

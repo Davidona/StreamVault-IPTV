@@ -557,6 +557,9 @@ private fun rememberTickingNowMs(): Long {
 // enough that 13-14 sp secondary text keeps about 8.6:1 contrast even over a white frame.
 private val PanelShape = RoundedCornerShape(16.dp)
 private val PanelPaddingHorizontal = 16.dp
+
+/** Below this the next programme would show little more than its label, so it is left out. */
+private val MinNextProgramWidth = 90.dp
 private val PanelPaddingVertical = 12.dp
 private val PanelColor: Color @Composable get() = AppColors.Canvas.copy(alpha = 0.90f)
 
@@ -1516,27 +1519,34 @@ private fun TvLiveProgress(
                 )
             },
             liveTag = liveTag,
-            endText = {
+            remainingText = {
                 val remainingMinutes = ((end - nowMs) / 60_000L).toInt().coerceAtLeast(0)
-                val remaining = stringResource(R.string.player_minutes_remaining, remainingMinutes)
-                val nextLabel = stringResource(R.string.player_next_label)
                 Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = AppColors.TextSecondary)) { append(remaining) }
-                        if (nextProgram != null) {
+                    text = stringResource(R.string.player_minutes_remaining, remainingMinutes),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    color = AppColors.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            nextText = {
+                if (nextProgram != null) {
+                    val nextLabel = stringResource(R.string.player_next_label)
+                    Text(
+                        text = buildAnnotatedString {
                             append(CHANNEL_LINE_SEPARATOR)
                             withStyle(SpanStyle(color = AppColors.BrandStrong, fontWeight = FontWeight.SemiBold)) {
                                 append(nextLabel)
                             }
                             append(" ")
                             append(nextProgram.title)
-                        }
-                    },
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                    color = AppColors.TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                        },
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                        color = AppColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         )
     }
@@ -1581,22 +1591,25 @@ private fun TvProgressBar(edgeFraction: Float, playheadFraction: Float, showLive
     )
 }
 
-/** Time range at the start, LIVE tag under the playhead (clamped), remaining/next text at the end. */
+/**
+ * Time range at the start, LIVE tag under the playhead, remaining time and next programme at the end.
+ * The tag stops where the remaining time needs the room. The next programme gets what is left, or is left out.
+ */
 @Composable
 private fun TvProgressMetaRow(
     playheadFraction: Float,
     startText: @Composable () -> Unit,
     liveTag: @Composable () -> Unit,
-    endText: @Composable () -> Unit
+    remainingText: @Composable () -> Unit,
+    nextText: @Composable () -> Unit
 ) {
     Layout(
-        contents = listOf(startText, liveTag, endText),
+        contents = listOf(startText, liveTag, remainingText, nextText),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 22.dp)
-    ) { (startMeasurables, tagMeasurables, endMeasurables), constraints ->
+    ) { (startMeasurables, tagMeasurables, remainingMeasurables, nextMeasurables), constraints ->
         val gap = 14.dp.roundToPx()
-        val minEndWidth = 110.dp.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val startPlaceable = startMeasurables.first().measure(loose)
         val tagPlaceable = tagMeasurables.first().measure(loose)
@@ -1606,15 +1619,21 @@ private fun TvProgressMetaRow(
             startTextWidth = startPlaceable.width,
             playheadFraction = playheadFraction,
             gap = gap,
-            minEndWidth = minEndWidth
+            minEndWidth = remainingMeasurables.first().maxIntrinsicWidth(constraints.maxHeight)
         )
         val endMaxWidth = (constraints.maxWidth - tagX - tagPlaceable.width - gap).coerceAtLeast(0)
-        val endPlaceable = endMeasurables.first().measure(loose.copy(maxWidth = endMaxWidth))
-        val height = maxOf(startPlaceable.height, tagPlaceable.height, endPlaceable.height, constraints.minHeight)
+        val remainingPlaceable = remainingMeasurables.first().measure(loose.copy(maxWidth = endMaxWidth))
+        val nextMaxWidth = endMaxWidth - remainingPlaceable.width
+        val nextPlaceable = nextMeasurables.firstOrNull()
+            ?.takeIf { nextMaxWidth >= MinNextProgramWidth.roundToPx() }
+            ?.measure(loose.copy(maxWidth = nextMaxWidth))
+        val endX = constraints.maxWidth - remainingPlaceable.width - (nextPlaceable?.width ?: 0)
+        val height = maxOf(startPlaceable.height, tagPlaceable.height, remainingPlaceable.height, constraints.minHeight)
         layout(constraints.maxWidth, height) {
             startPlaceable.placeRelative(0, (height - startPlaceable.height) / 2)
             tagPlaceable.placeRelative(tagX, (height - tagPlaceable.height) / 2)
-            endPlaceable.placeRelative(constraints.maxWidth - endPlaceable.width, (height - endPlaceable.height) / 2)
+            remainingPlaceable.placeRelative(endX, (height - remainingPlaceable.height) / 2)
+            nextPlaceable?.placeRelative(endX + remainingPlaceable.width, (height - nextPlaceable.height) / 2)
         }
     }
 }
