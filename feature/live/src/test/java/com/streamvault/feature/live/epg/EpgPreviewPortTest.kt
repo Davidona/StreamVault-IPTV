@@ -104,6 +104,7 @@ class EpgPreviewPortTest {
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(flowOf(PlaybackBufferMode.AUTO))
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(flowOf(PlayerSurfaceMode.AUTO))
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
         whenever(handoffPort.reverseHandoffOrigin).thenReturn(flowOf(null))
         whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
@@ -135,6 +136,7 @@ class EpgPreviewPortTest {
 
         verify(playerEngine).setPlaybackQualityPreferences(any())
         verify(playerEngine).setScopedPlaybackQualityPreferences(null, null, null)
+        verify(playerEngine).setForceStereoAudio(true)
         verify(playerEngine).prepare(streamInfo)
         verify(playerEngine).play()
         verify(handoffPort).registerPreviewSession(

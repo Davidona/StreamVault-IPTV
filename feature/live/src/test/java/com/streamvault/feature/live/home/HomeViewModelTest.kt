@@ -317,6 +317,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
@@ -360,6 +361,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
@@ -425,6 +427,7 @@ class HomeViewModelTest {
         viewModel.previewChannel(channel)
         advanceUntilIdle()
 
+        verify(playerEngine).setForceStereoAudio(true)
         verify(livePreviewHandoffManager).registerPreviewSession(
             eq(channel),
             eq(streamInfo),
@@ -686,6 +689,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
