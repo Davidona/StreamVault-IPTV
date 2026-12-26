@@ -24,6 +24,7 @@ import androidx.media3.exoplayer.trackselection.TrackSelector
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.AudioOutputPreference
+import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackCompatibilityKey
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -33,12 +34,15 @@ import com.streamvault.player.playback.FfmpegExtensionSupport
 import com.streamvault.player.playback.FormatLimitedRenderer
 import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
 import com.streamvault.player.playback.ReflectiveFfmpegLibrary
+import com.streamvault.player.tracks.PlayerTrackController
+import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class Media3PlayerEngineNoSoundTest {
@@ -180,6 +184,29 @@ class Media3PlayerEngineNoSoundTest {
         assertThat(engine.soundFallback(MimeTypes.AUDIO_AC3)).isNull()
     }
 
+    @Test
+    fun `a confirmed sink error on a surround track falls back to ffmpeg without remembering it`() {
+        prepare("surround", autoPlay = true)
+        selectAudioTrack(MimeTypes.AUDIO_E_AC3)
+
+        confirmedSinkError()
+
+        assertThat(field<DecoderMode>("activeAudioDecoderMode")).isEqualTo(DecoderMode.SOFTWARE)
+        assertThat(field<Any?>("pendingLearnedAudioFallback")).isNull()
+    }
+
+    @Test
+    fun `a confirmed sink error on another track only rebuilds the player`() {
+        prepare("stereo", autoPlay = true)
+        selectAudioTrack(MimeTypes.AUDIO_AAC)
+        val player = exo()
+
+        confirmedSinkError()
+
+        assertThat(exo()).isNotSameInstanceAs(player)
+        assertThat(field<DecoderMode>("activeAudioDecoderMode")).isEqualTo(DecoderMode.HARDWARE)
+    }
+
     private fun renderers(): List<Renderer> {
         val method = Media3PlayerEngine::class.java.getDeclaredMethod("buildRenderersFactory")
         method.isAccessible = true
@@ -236,6 +263,22 @@ class Media3PlayerEngineNoSoundTest {
         ).apply { isAccessible = true }
         val stream = StreamInfo(url = "https://provider.test/$name.mp4", streamType = StreamType.PROGRESSIVE)
         method.invoke(engine, stream, false, null, autoPlay)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun selectAudioTrack(mimeType: String) {
+        val controller = field<PlayerTrackController>("trackController")
+        (read(controller, "_availableAudioTracks") as MutableStateFlow<List<PlayerTrack>>).value = listOf(
+            PlayerTrack("audio", "Audio", null, TrackType.AUDIO, isSelected = true, mimeType = mimeType)
+        )
+    }
+
+    private fun confirmedSinkError() {
+        val method = Media3PlayerEngine::class.java.getDeclaredMethod(
+            "handleAudioRendererIssue", Exception::class.java, String::class.java
+        ).apply { isAccessible = true }
+        method.invoke(engine, IllegalStateException("write failed"), "audio-sink-confirmed")
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private class AnyAudioRenderer : BaseRenderer(C.TRACK_TYPE_AUDIO) {

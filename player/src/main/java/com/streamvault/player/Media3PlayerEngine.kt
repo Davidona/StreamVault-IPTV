@@ -3892,6 +3892,16 @@ class Media3PlayerEngine @Inject constructor(
                     detail = error.message
                 )
             ) return@post
+            val playingMimeType = trackController.availableAudioTracks.value.firstOrNull { it.isSelected }?.mimeType
+            // Not remembered for the channel: an unplugged HDMI cable also ends here.
+            if (source == "audio-sink-confirmed" && AppDecodedAudioFormat.forMimeType(playingMimeType) != null &&
+                tryFfmpegAudioFallback(
+                    trigger = "audio-renderer-$source",
+                    mimeTypes = listOfNotNull(playingMimeType),
+                    detail = error.message,
+                    remember = false
+                )
+            ) return@post
 
             val seekPosition = exoPlayer?.currentPosition?.takeIf {
                 currentStreamPreservesPositionOnReprepare() && it > 0L
@@ -3909,7 +3919,8 @@ class Media3PlayerEngine @Inject constructor(
     private fun tryFfmpegAudioFallback(
         trigger: String,
         mimeTypes: List<String>,
-        detail: String?
+        detail: String?,
+        remember: Boolean = true
     ): Boolean {
         val streamInfo = lastStreamInfo ?: return false
         val mediaId = lastMediaId ?: return false
@@ -3953,12 +3964,14 @@ class Media3PlayerEngine @Inject constructor(
         }
         audioDecoderPreferencePolicy.onDecoderInitFailure(requestedAudioDecoderMode, mediaId)
         compatibilityDecisionSource = "FFMPEG_RETRY:$trigger"
-        pendingLearnedAudioFallback = PendingLearnedAudioFallback(
-            mediaId = mediaId,
-            streamType = currentResolvedStreamType.name,
-            audioMimeTypes = supportedMimeTypes,
-            detail = detail
-        )
+        if (remember) {
+            pendingLearnedAudioFallback = PendingLearnedAudioFallback(
+                mediaId = mediaId,
+                streamType = currentResolvedStreamType.name,
+                audioMimeTypes = supportedMimeTypes,
+                detail = detail
+            )
+        }
         audioOutputPath = "FFMPEG_RETRY_PENDING"
 
         val wasPlaying = exoPlayer?.playWhenReady ?: true
