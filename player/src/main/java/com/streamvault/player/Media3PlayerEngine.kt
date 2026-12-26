@@ -1060,6 +1060,9 @@ class Media3PlayerEngine @Inject constructor(
         liveStartupWatchdog.pauseClock()
         startupRefreshGate.pauseClock()
         liveMpegTsEndRecovery.pauseClock()
+        // A provider may drop the connection a paused player does not read, or give it to a recording.
+        // So an end after this pause is a new incident. Only the viewer's pause comes here, no recovery.
+        liveMpegTsEndRecovery.rearm()
         if (retryJob?.isActive == true && pendingSourceRetryAction != null) {
             // Do not restart in the background; play() runs this retry instead.
             deferredSourceRetryAction = pendingSourceRetryAction
