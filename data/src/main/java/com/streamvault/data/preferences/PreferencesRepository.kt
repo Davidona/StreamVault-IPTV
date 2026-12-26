@@ -912,7 +912,7 @@ class PreferencesRepository @Inject constructor(
 
     override val playerForceStereoAudio: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.PLAYER_FORCE_STEREO_AUDIO] ?: false
-    }
+    }.distinctUntilChanged()
 
     override val playerCompatibilityMemoryEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.PLAYER_COMPATIBILITY_MEMORY_ENABLED] ?: true
