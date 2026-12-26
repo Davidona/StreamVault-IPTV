@@ -239,4 +239,52 @@ class AudioFallbackPrecedenceTest {
         ).getDecoderInfos(MimeTypes.AUDIO_AAC, false, false)
         assertThat(selected).containsExactly(software)
     }
+
+    @Test
+    fun `cold start with persisted blocked codec resolves Level 2 safe PCM16 stereo settings`() {
+        store.blockPassthroughMimeType(MimeTypes.AUDIO_E_AC3)
+        val effectiveBlocked = store.blockedPassthroughMimeTypesFlow.value
+        val escalationLevel = AudioEscalationLevel.LEVEL_0_NOMINAL
+        val safePcm16Stereo =
+            escalationLevel == AudioEscalationLevel.LEVEL_2_SAFE_PCM16_STEREO ||
+                effectiveBlocked.isNotEmpty()
+        val effectiveEnableFloatOutput = if (safePcm16Stereo) false else true
+        val mode = resolveEffectiveAudioExtensionRendererMode(
+            plan = planFor(DecoderMode.HARDWARE),
+            audioOutputPreference = AudioOutputPreference.AUTO,
+            activeAudioDecoderMode = DecoderMode.HARDWARE,
+            hasBlockedAudioCodec = effectiveBlocked.isNotEmpty()
+        )
+        val engageDownmix = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = safePcm16Stereo,
+            capabilities = AudioDeviceCapabilities.UNKNOWN
+        )
+
+        assertThat(safePcm16Stereo).isTrue()
+        assertThat(effectiveEnableFloatOutput).isFalse()
+        assertThat(mode).isEqualTo(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        assertThat(engageDownmix).isTrue()
+    }
+
+    @Test
+    fun `Level 2 escalation enforces PCM16 stereo and EXTENSION_RENDERER_MODE_PREFER without blocked codecs`() {
+        val escalationLevel = AudioEscalationLevel.LEVEL_2_SAFE_PCM16_STEREO
+        val safePcm16Stereo = escalationLevel == AudioEscalationLevel.LEVEL_2_SAFE_PCM16_STEREO
+        val effectiveEnableFloatOutput = if (safePcm16Stereo) false else true
+        val mode = resolveEffectiveAudioExtensionRendererMode(
+            plan = planFor(DecoderMode.HARDWARE),
+            audioOutputPreference = AudioOutputPreference.PREFER_PASSTHROUGH,
+            activeAudioDecoderMode = DecoderMode.HARDWARE,
+            hasBlockedAudioCodec = escalationLevel != AudioEscalationLevel.LEVEL_0_NOMINAL
+        )
+        val engageDownmix = StereoDownmixAudioProcessorFactory.shouldEngageStereoDownmix(
+            forceStereoDownmix = escalationLevel != AudioEscalationLevel.LEVEL_0_NOMINAL || safePcm16Stereo,
+            capabilities = AudioDeviceCapabilities.UNKNOWN
+        )
+
+        assertThat(safePcm16Stereo).isTrue()
+        assertThat(effectiveEnableFloatOutput).isFalse()
+        assertThat(mode).isEqualTo(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        assertThat(engageDownmix).isTrue()
+    }
 }

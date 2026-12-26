@@ -28,11 +28,12 @@ data class AudioDeviceCapabilities(
     val maxPcmChannelCount: Int,
     val platformDecodedMimeTypes: Set<String>,
     val ffmpegDecodedMimeTypes: Set<String>,
-    val requiresStereoDownmix: Boolean
+    val requiresStereoDownmix: Boolean,
+    val rawMaxPcmChannelCount: Int = maxPcmChannelCount
 ) {
     companion object {
         val UNKNOWN = AudioDeviceCapabilities(
-            AudioRouteKind.UNKNOWN, emptySet(), emptySet(), 2, emptySet(), emptySet(), false
+            AudioRouteKind.UNKNOWN, emptySet(), emptySet(), 2, emptySet(), emptySet(), false, 2
         )
     }
 }
@@ -99,18 +100,19 @@ internal fun resolveAudioDeviceCapabilities(
 ): AudioDeviceCapabilities {
     val normalizedEncodings = passthroughEncodings.filter { encodingToMimeType(it) != null }.toSet()
     val passthroughMimes = normalizedEncodings.mapNotNull(::encodingToMimeType).toSet()
-    val normalizedMaxPcm = maxPcmChannelCount.coerceAtLeast(2)
-    val requiresStereoDownmix =
-        (routeKind == AudioRouteKind.HDMI_ARC || routeKind == AudioRouteKind.SPDIF) &&
-            normalizedMaxPcm <= 2
+    val rawNormalized = maxPcmChannelCount.coerceAtLeast(2)
+    val isArcOrSpdif = routeKind == AudioRouteKind.HDMI_ARC || routeKind == AudioRouteKind.SPDIF
+    // Physical ARC and S/PDIF carry at most 2ch LPCM regardless of lying TV HAL claims.
+    val effectiveMaxPcm = if (isArcOrSpdif) rawNormalized.coerceAtMost(2) else rawNormalized
     return AudioDeviceCapabilities(
         routeKind = routeKind,
         passthroughEncodings = normalizedEncodings,
         passthroughMimeTypes = passthroughMimes,
-        maxPcmChannelCount = normalizedMaxPcm,
+        maxPcmChannelCount = effectiveMaxPcm,
         platformDecodedMimeTypes = platformDecodedMimeTypes.map { it.lowercase(Locale.ROOT) }.toSet(),
         ffmpegDecodedMimeTypes = ffmpegDecodedMimeTypes.map { it.lowercase(Locale.ROOT) }.toSet(),
-        requiresStereoDownmix = requiresStereoDownmix
+        requiresStereoDownmix = isArcOrSpdif,
+        rawMaxPcmChannelCount = rawNormalized
     )
 }
 

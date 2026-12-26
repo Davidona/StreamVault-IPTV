@@ -112,6 +112,36 @@ class AudioDeviceCapabilityProberTest {
     }
 
     @Test
+    fun `HDMI ARC reporting raw 7_1 PCM caps maxPcmChannelCount to 2 and forces stereo downmix`() {
+        val capabilities = resolveAudioDeviceCapabilities(
+            routeKind = AudioRouteKind.HDMI_ARC,
+            passthroughEncodings = setOf(C.ENCODING_AC3, C.ENCODING_E_AC3),
+            maxPcmChannelCount = 8,
+            platformDecodedMimeTypes = setOf(MimeTypes.AUDIO_E_AC3),
+            ffmpegDecodedMimeTypes = setOf(MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3)
+        )
+
+        assertThat(capabilities.rawMaxPcmChannelCount).isEqualTo(8)
+        assertThat(capabilities.maxPcmChannelCount).isEqualTo(2)
+        assertThat(capabilities.requiresStereoDownmix).isTrue()
+    }
+
+    @Test
+    fun `SPDIF reporting raw 5_1 PCM caps maxPcmChannelCount to 2 and forces stereo downmix`() {
+        val capabilities = resolveAudioDeviceCapabilities(
+            routeKind = AudioRouteKind.SPDIF,
+            passthroughEncodings = setOf(C.ENCODING_AC3, C.ENCODING_DTS),
+            maxPcmChannelCount = 6,
+            platformDecodedMimeTypes = emptySet(),
+            ffmpegDecodedMimeTypes = setOf(MimeTypes.AUDIO_AC3)
+        )
+
+        assertThat(capabilities.rawMaxPcmChannelCount).isEqualTo(6)
+        assertThat(capabilities.maxPcmChannelCount).isEqualTo(2)
+        assertThat(capabilities.requiresStereoDownmix).isTrue()
+    }
+
+    @Test
     fun `HDMI eARC with 8ch PCM does not require stereo downmix`() {
         val capabilities = resolveAudioDeviceCapabilities(
             routeKind = AudioRouteKind.HDMI_EARC,
@@ -122,6 +152,7 @@ class AudioDeviceCapabilityProberTest {
         )
 
         assertThat(capabilities.requiresStereoDownmix).isFalse()
+        assertThat(capabilities.rawMaxPcmChannelCount).isEqualTo(8)
         assertThat(capabilities.maxPcmChannelCount).isEqualTo(8)
         assertThat(capabilities.passthroughEncodings)
             .containsExactly(C.ENCODING_E_AC3_JOC, C.ENCODING_DOLBY_TRUEHD)
