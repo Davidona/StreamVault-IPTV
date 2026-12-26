@@ -37,7 +37,7 @@
     <string name="settings_vod_view_mode_modern">مدرن</string>
     <string name="settings_vod_view_mode_modern_desc">مرور قفسه‌ای با ردیف‌های ویژه و پیش‌نمایش دسته‌ها.</string>
     <string name="settings_vod_view_mode_classic">کلاسیک</string>
-    <string name="settings_vod_view_mode_classic_desc">فهرست دسته‌ها در سمت چپ با شبکه پوسترهای روی‌هم در سمت راست.</string>
+    <string name="settings_vod_view_mode_classic_desc">فهرست دسته‌ها در سمت راست با شبکه پوسترهای روی‌هم در سمت چپ.</string>
     <string name="settings_vod_type_badge_icons">استفاده از نماد برای نشان‌های نوع VOD</string>
     <string name="settings_vod_type_badge_icons_off">نمایش نشان‌های متنی MOVIE و SERIES روی کارت‌های VOD ترکیبی.</string>
     <string name="settings_vod_type_badge_icons_on">نمایش نماد فیلم و تلویزیون روی کارت‌های VOD ترکیبی.</string>

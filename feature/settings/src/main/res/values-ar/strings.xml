@@ -37,7 +37,7 @@
     <string name="settings_vod_view_mode_modern">عصري</string>
     <string name="settings_vod_view_mode_modern_desc">تصفح قائم على الرفوف مع صفوف مميزة ومعاينات للفئات.</string>
     <string name="settings_vod_view_mode_classic">كلاسيكي</string>
-    <string name="settings_vod_view_mode_classic_desc">قائمة الفئات على اليسار مع شبكة ملصقات متراصة على اليمين.</string>
+    <string name="settings_vod_view_mode_classic_desc">قائمة الفئات على اليمين مع شبكة ملصقات متراصة على اليسار.</string>
     <string name="settings_live_channel_numbering_mode">ترقيم قنوات البث المباشر</string>
     <string name="settings_live_channel_numbering_mode_subtitle">اختر ما إذا كانت القنوات المباشرة تستخدم ترتيبها في المجموعة الحالية أو تحتفظ بالأرقام الأصلية من المزوّد.</string>
     <string name="settings_live_channel_numbering_group">حسب المجموعة</string>

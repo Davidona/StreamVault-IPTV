@@ -294,12 +294,6 @@ public fun LazyListScope.settingsPlaybackSection(
         var showLiveClockFontDialog by rememberSaveable { mutableStateOf(false) }
 
         if (showLiveClockPositionDialog) {
-            val positionLabels = mapOf(
-                LiveClockPosition.TOP_START to stringResource(R.string.settings_live_clock_position_top_left),
-                LiveClockPosition.TOP_END to stringResource(R.string.settings_live_clock_position_top_right),
-                LiveClockPosition.BOTTOM_START to stringResource(R.string.settings_live_clock_position_bottom_left),
-                LiveClockPosition.BOTTOM_END to stringResource(R.string.settings_live_clock_position_bottom_right)
-            )
             PremiumSelectionDialog(
                 title = stringResource(R.string.settings_select_live_clock_position),
                 onDismiss = { showLiveClockPositionDialog = false }
@@ -307,7 +301,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 LiveClockPosition.entries.forEachIndexed { index, position ->
                     LevelOption(
                         level = index,
-                        text = positionLabels.getValue(position),
+                        text = clockPositionLabel(position),
                         currentLevel = if (uiState.playerLiveClockPosition == position) index else -1,
                         onSelect = {
                             viewModel.setPlayerLiveClockPosition(position)
@@ -411,12 +405,7 @@ public fun LazyListScope.settingsPlaybackSection(
                 if (uiState.anyPlayerClockEnabled) {
                     ClickableSettingsRow(
                         label = stringResource(R.string.settings_live_clock_position),
-                        value = when (uiState.playerLiveClockPosition) {
-                            LiveClockPosition.TOP_START -> stringResource(R.string.settings_live_clock_position_top_left)
-                            LiveClockPosition.TOP_END -> stringResource(R.string.settings_live_clock_position_top_right)
-                            LiveClockPosition.BOTTOM_START -> stringResource(R.string.settings_live_clock_position_bottom_left)
-                            LiveClockPosition.BOTTOM_END -> stringResource(R.string.settings_live_clock_position_bottom_right)
-                        },
+                        value = clockPositionLabel(uiState.playerLiveClockPosition),
                         onClick = { showLiveClockPositionDialog = true }
                     ,
                         modifier = if (targetItemId == "live.clock_position") targetFocusModifier else Modifier,)

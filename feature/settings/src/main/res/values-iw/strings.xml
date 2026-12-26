@@ -37,7 +37,7 @@
     <string name="settings_vod_view_mode_modern">מודרני</string>
     <string name="settings_vod_view_mode_modern_desc">גלישה מבוססת מדפים עם שורות מומלצות ותצוגות מקדימות של קטגוריות.</string>
     <string name="settings_vod_view_mode_classic">קלאסי</string>
-    <string name="settings_vod_view_mode_classic_desc">רשימת קטגוריות משמאל וגריד פוסטרים מוערם מימין.</string>
+    <string name="settings_vod_view_mode_classic_desc">רשימת קטגוריות מימין וגריד פוסטרים מוערם משמאל.</string>
     <string name="settings_live_channel_numbering_mode">מספור ערוצי Live TV</string>
     <string name="settings_live_channel_numbering_mode_subtitle">בחר אם ערוצי השידור החי ישתמשו במיקומם בקבוצה הנוכחית או ישמרו על המספרים המקוריים מהספק.</string>
     <string name="settings_live_channel_numbering_group">לפי קבוצה</string>

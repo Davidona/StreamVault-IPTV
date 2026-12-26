@@ -18,6 +18,7 @@ All notable product changes are recorded in this document.
 - Trakt: the sync result now says what the numbers mean: titles not found in your library, episodes that are marked when you open their series, and titles watched here that Trakt does not know. A series page now says when Trakt could not be reached, instead of that the show is unknown (#417).
 - Grouped channels from an M3U playlist: switching to another version or stream format now plays it with its own referrer, user agent, other request headers and DRM settings, also when the player switches by itself.
 - M3U playlists: a referrer, user agent or other request header with a character that HTTP does not allow, such as a curly quote or an accented letter, no longer stops the channel from playing. Only that header is left out.
+- In Arabic, Hebrew and Persian, Settings now names the corner the clock is really shown in, and describes the Classic movie layout with the right sides.
 - In Arabic, Hebrew and Persian, the left and right keys in Live TV's category list now go the way the screen shows: Left to the channels, Right to the search.
 - The live TV overlay no longer cuts off the time left near the end of a programme.
 - On tablets held sideways, tapping the picture again now closes the live TV overlay.
