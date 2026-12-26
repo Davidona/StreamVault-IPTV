@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.home
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.secondarySurfaceColors
@@ -57,6 +59,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.interaction.HorizontalKeySide
+import com.streamvault.core.ui.interaction.horizontalKeySide
 import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.components.LiveFocusedMarqueeText
 import com.streamvault.player.ui.PlayerRenderView
@@ -337,6 +341,7 @@ fun CategoryItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val spacing = LocalAppSpacing.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     TvClickableSurface(
         onClick = onClick,
@@ -353,10 +358,11 @@ fun CategoryItem(
             }
             .onPreviewKeyEvent { event ->
                 if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                    when (event.nativeKeyEvent.keyCode) {
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> onJumpToSearch()
-                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> onJumpToContent()
-                        else -> false
+                    // The channels are on the end side of this list, which is the left in right-to-left languages.
+                    when (horizontalKeySide(event.nativeKeyEvent.keyCode, isRtl)) {
+                        HorizontalKeySide.START -> onJumpToSearch()
+                        HorizontalKeySide.END -> onJumpToContent()
+                        null -> false
                     }
                 } else false
             },

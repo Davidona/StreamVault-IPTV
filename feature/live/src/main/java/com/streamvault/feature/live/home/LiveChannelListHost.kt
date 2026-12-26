@@ -15,10 +15,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
+import com.streamvault.core.ui.interaction.HorizontalKeySide
+import com.streamvault.core.ui.interaction.horizontalKeySide
 import com.streamvault.domain.model.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -112,20 +116,21 @@ fun LiveChannelListHost(
         onDispose { onVisibleChannelWindowChanged(emptyList(), null) }
     }
 
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     FocusSafeLazyColumn(
         state = channelListState,
         modifier = modifier
             .fillMaxSize()
             .onPreviewKeyEvent { event ->
                 if (!isReorderMode || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (event.nativeKeyEvent.keyCode) {
-                    android.view.KeyEvent.KEYCODE_DPAD_LEFT,
-                    android.view.KeyEvent.KEYCODE_DPAD_UP -> {
+                val keyCode = event.nativeKeyEvent.keyCode
+                val side = horizontalKeySide(keyCode, isRtl)
+                when {
+                    keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP || side == HorizontalKeySide.START -> {
                         draggingChannel?.let(onMoveChannelUp)
                         draggingChannel != null
                     }
-                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
-                    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN || side == HorizontalKeySide.END -> {
                         draggingChannel?.let(onMoveChannelDown)
                         draggingChannel != null
                     }
