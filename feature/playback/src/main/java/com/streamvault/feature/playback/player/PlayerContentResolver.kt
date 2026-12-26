@@ -145,14 +145,22 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
         when (contentType) {
             ContentType.LIVE -> {
                 channelRepository.getChannel(internalContentId)?.let { channel ->
-                    fallbackStreamId = channel.streamId.takeIf { it > 0L }
-                        ?: channel.epgChannelId?.toLongOrNull()
-                    if (shouldUseStoredLiveStreamInfo(logicalUrl, channel.streamUrl)) {
-                        channelRepository.getStreamInfo(channel).getOrNull()?.let { resolved ->
+                    val version = selectLiveVersionToPlay(channel, internalContentId, logicalUrl)
+                    val streamIdSource = version ?: channel.withSelectedVariant(internalContentId) ?: channel
+                    fallbackStreamId = streamIdSource.streamId.takeIf { it > 0L }
+                        ?: streamIdSource.epgChannelId?.toLongOrNull()
+                    if (version != null) {
+                        channelRepository.getStreamInfo(version).getOrNull()?.let { resolved ->
                             return PlayerPlaybackStreamResolution(
                                 streamInfo = resolved.copy(
                                     title = resolved.title ?: currentTitle,
-                                    playbackContentKind = PlaybackContentKind.LIVE
+                                    playbackContentKind = PlaybackContentKind.LIVE,
+                                    // A format switch plays another version's link as the open channel.
+                                    livePlaybackIdentity = livePlaybackIdentityOrNull(
+                                        providerId,
+                                        internalContentId,
+                                        contentType
+                                    )
                                 )
                             )
                         }

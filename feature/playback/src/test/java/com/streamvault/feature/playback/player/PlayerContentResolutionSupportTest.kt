@@ -1,8 +1,11 @@
 package com.streamvault.feature.playback.player
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
+import com.streamvault.domain.model.LiveChannelVariant
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Season
@@ -18,6 +21,7 @@ import com.streamvault.domain.repository.SeriesRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verifyNoInteractions
@@ -495,7 +499,122 @@ class PlayerContentResolutionSupportTest {
         assertThat(result.resolutionFailureMessage).isEqualTo("stalker unavailable")
     }
 
+    @Test
+    fun `switching to another version plays it with its own headers`() = runBlocking<Unit> {
+        // The group still has FHD as its preferred version while HD is being opened.
+        val result = resolveGroupedLive(contentId = HD_ID, logicalUrl = HD_URL)
+
+        assertThat(result.streamInfo?.url).isEqualTo(HD_URL)
+        assertThat(result.streamInfo?.headers).containsExactly("Referer", "https://hd.example/")
+        assertThat(result.streamInfo?.livePlaybackIdentity).isEqualTo(LivePlaybackIdentity(1L, HD_ID))
+    }
+
+    @Test
+    fun `the preferred version keeps its own headers`() = runBlocking<Unit> {
+        val result = resolveGroupedLive(contentId = FHD_ID, logicalUrl = FHD_URL)
+
+        assertThat(result.streamInfo?.url).isEqualTo(FHD_URL)
+        assertThat(result.streamInfo?.headers).containsExactly("Referer", "https://fhd.example/")
+    }
+
+    @Test
+    fun `opening a grouped channel without a link plays the preferred version`() = runBlocking<Unit> {
+        val result = resolveGroupedLive(contentId = HD_ID, logicalUrl = "")
+
+        assertThat(result.streamInfo?.url).isEqualTo(FHD_URL)
+    }
+
+    @Test
+    fun `a format switch uses the headers of the version that has the link`() = runBlocking<Unit> {
+        // The open channel stays FHD; only the link belongs to HD.
+        val result = resolveGroupedLive(contentId = FHD_ID, logicalUrl = HD_URL)
+
+        assertThat(result.streamInfo?.url).isEqualTo(HD_URL)
+        assertThat(result.streamInfo?.headers).containsExactly("Referer", "https://hd.example/")
+        assertThat(result.streamInfo?.livePlaybackIdentity).isEqualTo(LivePlaybackIdentity(1L, FHD_ID))
+    }
+
+    @Test
+    fun `versions sharing a link each keep their own headers`() = runBlocking<Unit> {
+        val result = resolveGroupedLive(contentId = HD_ID, logicalUrl = FHD_URL, hdUrl = FHD_URL)
+
+        assertThat(result.streamInfo?.headers).containsExactly("Referer", "https://hd.example/")
+    }
+
+    @Test
+    fun `a link no version has still goes to the provider resolver`() = runBlocking<Unit> {
+        val fallbackUrl = "https://example.test/hd.ts"
+        val result = resolveGroupedLive(contentId = HD_ID, logicalUrl = fallbackUrl)
+
+        assertThat(result.streamInfo?.url).isEqualTo(fallbackUrl)
+        assertThat(result.streamInfo?.headers).isEmpty()
+    }
+
+    /** A channel with an FHD (preferred) and an HD version; the repository gives each its own Referer. */
+    private suspend fun resolveGroupedLive(
+        contentId: Long,
+        logicalUrl: String,
+        hdUrl: String = HD_URL
+    ): PlayerPlaybackStreamResolution {
+        fun version(id: Long, name: String, url: String) = LiveChannelVariant(
+            rawChannelId = id,
+            logicalGroupId = "news",
+            providerId = 1L,
+            originalName = name,
+            canonicalName = "News",
+            streamUrl = url,
+            streamId = id
+        )
+        val grouped = Channel(
+            id = FHD_ID,
+            name = "News",
+            providerId = 1L,
+            streamUrl = FHD_URL,
+            logicalGroupId = "news",
+            streamId = FHD_ID,
+            variants = listOf(version(FHD_ID, "News FHD", FHD_URL), version(HD_ID, "News HD", hdUrl))
+        )
+        val channelRepository: ChannelRepository = mock()
+        whenever(channelRepository.getChannel(any())).thenReturn(grouped)
+        whenever(channelRepository.getStreamInfo(any(), any())).thenAnswer { call ->
+            val channel = call.getArgument<Channel>(0)
+            val referer = if (channel.selectedVariantId == HD_ID) "https://hd.example/" else "https://fhd.example/"
+            Result.success(
+                StreamInfo(
+                    url = channel.streamUrl,
+                    headers = mapOf("Referer" to referer),
+                    livePlaybackIdentity = LivePlaybackIdentity(channel.providerId, channel.id)
+                )
+            )
+        }
+        // Like the real one: it knows the provider, not the channel's playlist headers.
+        val resolver: PlayerPlaybackResolver = mock()
+        whenever(resolver.resolveAndCommitMetadata(any(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull(), any()))
+            .thenAnswer { call -> Result.success(ResolvedPlayback(url = call.getArgument(0))) }
+
+        return resolvePlayerPlaybackStreamInfo(
+            logicalUrl = logicalUrl,
+            internalContentId = contentId,
+            providerId = 1L,
+            contentType = ContentType.LIVE,
+            currentTitle = "News",
+            currentSeries = null,
+            currentEpisode = null,
+            channelRepository = channelRepository,
+            movieRepository = mock<MovieRepository>(),
+            seriesRepository = mock<SeriesRepository>(),
+            playerPlaybackResolver = resolver,
+            unsupportedPlaybackPathMessage = { "unsupported" },
+            unexpectedResolutionFailureMessage = { "unexpected" }
+        )
+    }
+
     private companion object {
+        const val FHD_ID = 11L
+        const val HD_ID = 12L
+        const val FHD_URL = "https://example.test/fhd.m3u8"
+        const val HD_URL = "https://example.test/hd.m3u8"
+
         fun series(episode: Episode) = Series(
             id = 30L,
             name = "Series",
