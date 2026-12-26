@@ -14,6 +14,7 @@ All notable product changes are recorded in this document.
 ### Fixed
 
 - Grouped channels from an M3U playlist: switching to another version or stream format now plays it with its own referrer, user agent, other request headers and DRM settings, also when the player switches by itself.
+- M3U playlists: a referrer, user agent or other request header with a character that HTTP does not allow, such as a curly quote or an accented letter, no longer stops the channel from playing. Only that header is left out.
 - The live TV overlay no longer cuts off the time left near the end of a programme.
 - On tablets held sideways, tapping the picture again now closes the live TV overlay.
 - On Android 16, one press of Back in the player, in split screen or in a guide source field in Settings no longer goes back two steps.
