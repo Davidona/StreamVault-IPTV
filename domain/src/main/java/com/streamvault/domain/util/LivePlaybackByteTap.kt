@@ -7,20 +7,25 @@ import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.Channel
 
-private data class LivePlaybackSubscriber(
-    val id: Long,
-    val channel: Channel<ByteArray>,
+private class LivePlaybackSubscriber(
     var bytesToPacketBoundary: Int
-)
+) {
+    /** Unlimited in pieces, because a player reads in small ones; [waitingBytes] limits the memory. */
+    val channel = Channel<ByteArray>(Channel.UNLIMITED)
+    val waitingBytes = AtomicLong()
+}
 
 private data class CachedHlsResource(
     val id: Long,
     val url: String,
     val aliases: Set<HlsResourceKey>,
+    /** The addresses the player asked for this playlist, the first one first. Empty for other resources. */
+    val requestChain: List<String>,
     val bytes: ByteArray,
     val updatedAtMs: Long,
     val isPlaylist: Boolean,
@@ -167,6 +172,9 @@ class LivePlaybackByteTap @Inject constructor() {
         fun resource(url: String, rangeStart: Long = 0L, rangeLength: Long = -1L): HlsResource?
         fun newestResource(urls: Collection<String>): HlsResource?
         fun recordingResource(url: String, rangeStart: Long = 0L, rangeLength: Long = -1L): HlsResource?
+
+        /** True while the player is receiving this resource: it is not readable yet, but it is coming. */
+        fun isLoading(url: String, rangeStart: Long = 0L, rangeLength: Long = -1L): Boolean
         fun consume(resource: HlsResource)
         fun isPlaybackActive(): Boolean
         fun throwIfFailed()
@@ -207,6 +215,21 @@ class LivePlaybackByteTap @Inject constructor() {
             activeSources[SourceKey(identity, requestFingerprint)]
         } ?: return null
         return session.attach()
+    }
+
+    /** True while a player publishes the data of this request, so [attach] or [attachHls] would work. */
+    fun isPublishing(
+        identity: LivePlaybackIdentity,
+        requestFingerprint: String,
+        kind: LivePlaybackStreamKind
+    ): Boolean {
+        val key = SourceKey(identity, requestFingerprint)
+        return when (kind) {
+            LivePlaybackStreamKind.MPEG_TS -> synchronized(activeSources) { key in activeSources }
+            LivePlaybackStreamKind.HLS ->
+                synchronized(activeHlsSources) { activeHlsSources[key] }?.isFresh(elapsedRealtimeMs()) == true
+            LivePlaybackStreamKind.OTHER -> false
+        }
     }
 
     /**
@@ -294,11 +317,11 @@ class LivePlaybackByteTap @Inject constructor() {
         fun attach(): Capture? {
             if (closed) return null
             val id = nextSubscriberId++
-            val channel = Channel<ByteArray>(capacity = MAX_BUFFERED_CHUNKS)
             val offsetWithinPacket = (totalBytesPublished % MPEG_TS_PACKET_SIZE.toLong()).toInt()
             val bytesToBoundary = if (offsetWithinPacket == 0) 0 else MPEG_TS_PACKET_SIZE - offsetWithinPacket
-            subscribers[id] = LivePlaybackSubscriber(id, channel, bytesToBoundary)
-            return CaptureImpl(id, channel)
+            val subscriber = LivePlaybackSubscriber(bytesToBoundary)
+            subscribers[id] = subscriber
+            return CaptureImpl(id, subscriber)
         }
 
         @Synchronized
@@ -319,9 +342,11 @@ class LivePlaybackByteTap @Inject constructor() {
                 if (skip == payload.size) continue
 
                 val deliver = if (skip == 0) payload else payload.copyOfRange(skip, payload.size)
-                if (subscriber.channel.trySend(deliver).isFailure) {
+                if (subscriber.waitingBytes.addAndGet(deliver.size.toLong()) > MAX_WAITING_BYTES) {
                     subscriber.channel.close(LivePlaybackCaptureBackpressureException())
                     iterator.remove()
+                } else {
+                    subscriber.channel.trySend(deliver)
                 }
             }
         }
@@ -339,18 +364,18 @@ class LivePlaybackByteTap @Inject constructor() {
 
         private inner class CaptureImpl(
             private val id: Long,
-            private val channel: Channel<ByteArray>
+            private val subscriber: LivePlaybackSubscriber
         ) : Capture {
             override suspend fun readChunk(): ByteArray? {
-                val result = channel.receiveCatching()
+                val result = subscriber.channel.receiveCatching()
                 result.exceptionOrNull()?.let { throw it }
-                return result.getOrNull()
+                return result.getOrNull()?.also { subscriber.waitingBytes.addAndGet(-it.size.toLong()) }
             }
 
             override fun close() {
                 synchronized(this@SourceSession) {
                     subscribers.remove(id)
-                    channel.cancel()
+                    subscriber.channel.cancel()
                 }
             }
         }
@@ -365,6 +390,7 @@ class LivePlaybackByteTap @Inject constructor() {
         private var playlistBytes = 0
         private var payloadBytes = 0
         private val captures = LinkedHashSet<HlsCaptureImpl>()
+        private val loading = HashSet<HlsResourcePublisher>()
         private var lastActivityAtMs = elapsedRealtimeMs()
         private var failure: LivePlaybackCaptureBackpressureException? = null
 
@@ -390,6 +416,14 @@ class LivePlaybackByteTap @Inject constructor() {
         ): HlsPublisher {
             lastActivityAtMs = elapsedRealtimeMs()
             return HlsResourcePublisher(requestedUrl, resolvedUrl, isPlaylist, rangeStart, rangeLength)
+                .also { loading.add(it) }
+        }
+
+        @Synchronized
+        fun isLoading(url: String, rangeStart: Long, rangeLength: Long): Boolean {
+            val key = HlsResourceKey(url, rangeStart, rangeLength)
+            val nowMs = elapsedRealtimeMs()
+            return loading.any { it.isReceiving(key, nowMs) }
         }
 
         @Synchronized
@@ -517,10 +551,13 @@ class LivePlaybackByteTap @Inject constructor() {
         ) {
             lastActivityAtMs = elapsedRealtimeMs()
             if (bytes.isEmpty()) return
-            val aliases = setOf(
-                HlsResourceKey(requestedUrl, rangeStart, rangeLength),
-                HlsResourceKey(resolvedUrl, rangeStart, rangeLength)
-            )
+            val requestChain = if (isPlaylist) {
+                playlistRequestChain(HlsResourceKey(requestedUrl, rangeStart, rangeLength))
+            } else {
+                emptyList()
+            }
+            val aliases = (requestChain + requestedUrl + resolvedUrl)
+                .mapTo(LinkedHashSet()) { HlsResourceKey(it, rangeStart, rangeLength) }
             aliases.mapNotNull(resourcesByUrl::get).distinct().forEach { existing ->
                 if (existing.isPlaylist || !isRequiredByCapture(existing)) removeResource(existing)
             }
@@ -561,6 +598,7 @@ class LivePlaybackByteTap @Inject constructor() {
                 id = resourceId,
                 url = resolvedUrl,
                 aliases = aliases,
+                requestChain = requestChain,
                 bytes = bytes,
                 updatedAtMs = elapsedRealtimeMs(),
                 isPlaylist = isPlaylist,
@@ -572,6 +610,22 @@ class LivePlaybackByteTap @Inject constructor() {
             aliases.forEach { resourcesByUrl[it] = entry }
             if (isPlaylist) playlistBytes += bytes.size else payloadBytes += bytes.size
             if (isPlaylist) pruneIdleObsoleteResources()
+        }
+
+        /**
+         * The addresses that led to the playlist requested at [requested]. Media3 refreshes a playlist
+         * without variants at the address it was redirected to and never asks for the first one again,
+         * but the first one is all a recording knows. So a refreshed playlist stays readable under it.
+         */
+        private fun playlistRequestChain(requested: HlsResourceKey): List<String> {
+            val previous = resourcesByUrl[requested]?.requestChain.orEmpty()
+            // Asking for an earlier address again starts over from there, so reconnects add nothing.
+            val chain = previous.takeWhile { it != requested.url } + requested.url
+            return if (chain.size <= MAX_HLS_PLAYLIST_REQUEST_CHAIN) {
+                chain
+            } else {
+                chain.take(1) + chain.takeLast(MAX_HLS_PLAYLIST_REQUEST_CHAIN - 1)
+            }
         }
 
         private fun CachedHlsResource.toPublicResource() =
@@ -607,6 +661,12 @@ class LivePlaybackByteTap @Inject constructor() {
             private val output = HlsResponseBuffer()
             private var completed = false
             private var oversized = false
+            private var lastBytesAtMs = elapsedRealtimeMs()
+
+            fun isReceiving(key: HlsResourceKey, nowMs: Long): Boolean =
+                key.rangeStart == rangeStart && key.rangeLength == rangeLength &&
+                    (key.url == requestedUrl || key.url == resolvedUrl) &&
+                    nowMs - lastBytesAtMs <= HLS_LOADING_SILENCE_MS
 
             override fun publish(buffer: ByteArray, offset: Int, length: Int) {
                 if (completed || length <= 0) return
@@ -614,6 +674,7 @@ class LivePlaybackByteTap @Inject constructor() {
                 synchronized(this@HlsSourceSession) {
                     if (completed || oversized) return
                     lastActivityAtMs = elapsedRealtimeMs()
+                    lastBytesAtMs = lastActivityAtMs
                     if (length > MAX_HLS_RESOURCE_BYTES - output.size) {
                         oversized = true
                         output.clear()
@@ -627,6 +688,7 @@ class LivePlaybackByteTap @Inject constructor() {
                 synchronized(this@HlsSourceSession) {
                     if (completed) return
                     completed = true
+                    loading.remove(this)
                     if (oversized) {
                         if (captures.isNotEmpty()) failure = LivePlaybackCaptureBackpressureException()
                     } else {
@@ -644,6 +706,7 @@ class LivePlaybackByteTap @Inject constructor() {
                 synchronized(this@HlsSourceSession) {
                     if (completed) return
                     completed = true
+                    loading.remove(this)
                     output.clear()
                 }
                 scheduleHlsCleanup(this@HlsSourceSession)
@@ -665,6 +728,9 @@ class LivePlaybackByteTap @Inject constructor() {
 
             override fun recordingResource(url: String, rangeStart: Long, rangeLength: Long): HlsResource? =
                 sessionRecordingResource(url, rangeStart, rangeLength)
+
+            override fun isLoading(url: String, rangeStart: Long, rangeLength: Long): Boolean =
+                !closed && sessionIsLoading(url, rangeStart, rangeLength)
 
             override fun consume(resource: HlsResource) {
                 if (!closed) sessionConsume(resource.resourceId)
@@ -693,6 +759,8 @@ class LivePlaybackByteTap @Inject constructor() {
                 if (closed) null else this@HlsSourceSession.newestResource(urls)
             private fun sessionRecordingResource(url: String, rangeStart: Long, rangeLength: Long) =
                 if (closed) null else this@HlsSourceSession.recordingResource(url, rangeStart, rangeLength, this)
+            private fun sessionIsLoading(url: String, rangeStart: Long, rangeLength: Long) =
+                this@HlsSourceSession.isLoading(url, rangeStart, rangeLength)
             private fun sessionConsume(resourceId: Long) =
                 this@HlsSourceSession.consume(resourceId, this)
             private fun sessionIsPlaybackActive() = this@HlsSourceSession.isPlaybackActive()
@@ -701,11 +769,14 @@ class LivePlaybackByteTap @Inject constructor() {
     }
 
     private companion object {
-        const val MAX_BUFFERED_CHUNKS = 64
+        /** The player catches up in one burst after a pause or a slow moment: ten seconds at 12 Mbit/s. */
+        const val MAX_WAITING_BYTES = 16L * 1024 * 1024
         const val MPEG_TS_PACKET_SIZE = 188
         const val HLS_SESSION_IDLE_TTL_MS = 30_000L
+        const val HLS_LOADING_SILENCE_MS = 10_000L
         const val MAX_HLS_RESOURCE_BYTES = 32 * 1024 * 1024
         const val MAX_HLS_PLAYLIST_BYTES = 2 * 1024 * 1024
+        const val MAX_HLS_PLAYLIST_REQUEST_CHAIN = 8
         const val MAX_HLS_PAYLOAD_BYTES = 32 * 1024 * 1024
     }
 }

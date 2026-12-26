@@ -86,6 +86,24 @@ class LivePlaybackSessionRegistryTest {
     }
 
     @Test
+    fun pausedOnlyCountsForTheChannelThePlayerHasOpen() {
+        val registry = LivePlaybackSessionRegistry()
+        val player = Any()
+        var paused = false
+        registry.register(player, session(x), isPaused = { paused })
+        assertThat(registry.isPaused(x)).isFalse()
+
+        paused = true
+        assertThat(registry.isPaused(x)).isTrue()
+        assertThat(registry.isPaused(y)).isFalse()
+
+        registry.clear(player)
+        assertThat(registry.isPaused(x)).isFalse()
+        registry.register(Any(), session(x))
+        assertThat(registry.isPaused(x)).isFalse()
+    }
+
+    @Test
     fun registerPublishesAndClearRemovesForTheOwner() {
         val registry = LivePlaybackSessionRegistry()
         val owner = Any()

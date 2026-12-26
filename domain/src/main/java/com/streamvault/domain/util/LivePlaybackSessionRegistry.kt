@@ -75,6 +75,7 @@ class LivePlaybackSessionRegistry @Inject constructor() {
     private val lock = Any()
     private val sideConnections = LinkedHashMap<Any, SideEntry>()
     private var owner: Any? = null
+    private var pausedCheck: () -> Boolean = { false }
     private var nextEntryId = 1L
     private val directConnections = LinkedHashMap<Long, DirectEntry>()
     private val state = MutableStateFlow<LivePlaybackSession?>(null)
@@ -84,6 +85,15 @@ class LivePlaybackSessionRegistry @Inject constructor() {
 
     fun currentFor(identity: LivePlaybackIdentity): LivePlaybackSession? =
         state.value?.takeIf { it.identity == identity }
+
+    /**
+     * True while the foreground player has [identity] open but is paused. Once its buffer is full it
+     * reads nothing more, so a recording that reads along gets nothing either.
+     */
+    fun isPaused(identity: LivePlaybackIdentity): Boolean {
+        val check = synchronized(lock) { pausedCheck.takeIf { state.value?.identity == identity } }
+        return check?.invoke() == true
+    }
 
     /** True while a recording of [identity] is running, on its own connection or on the player's bytes. */
     fun isRecording(identity: LivePlaybackIdentity): Boolean =
@@ -96,12 +106,19 @@ class LivePlaybackSessionRegistry @Inject constructor() {
      *
      * @param alreadyOpen the player has its connection already, so a recording keeps its own: moving
      * it over in the middle of the stream could only cost it data
+     * @param isPaused whether the player is paused now; called from any thread, see [isPaused]
      */
-    fun register(owner: Any, session: LivePlaybackSession, alreadyOpen: Boolean = false) {
+    fun register(
+        owner: Any,
+        session: LivePlaybackSession,
+        alreadyOpen: Boolean = false,
+        isPaused: () -> Boolean = { false }
+    ) {
         val toRelease = synchronized(lock) {
             // A side player that becomes the foreground one stays one connection, never none.
             sideConnections.remove(owner)
             this.owner = owner
+            pausedCheck = isPaused
             state.value = session
             if (alreadyOpen) {
                 emptyList()
@@ -120,6 +137,7 @@ class LivePlaybackSessionRegistry @Inject constructor() {
         synchronized(lock) {
             if (state.value != null && this.owner !== owner) return
             this.owner = owner
+            pausedCheck = { false }
             state.value = session
         }
     }

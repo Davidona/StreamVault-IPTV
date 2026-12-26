@@ -128,6 +128,7 @@ internal fun inferFailureCategory(error: Throwable?, fallback: RecordingFailureC
     if (error is UnsupportedRecordingException) return error.category
     if (error is LivePlaybackCaptureBackpressureException) return RecordingFailureCategory.STORAGE
     if (error != null && isFileSizeLimitFailure(error)) return RecordingFailureCategory.STORAGE
+    if (error is RecordingStalledException) return RecordingFailureCategory.NETWORK
     val rootCause = error?.cause ?: error
     when (rootCause) {
         is java.net.SocketTimeoutException,

@@ -247,6 +247,8 @@ class Media3PlayerEngine @Inject constructor(
     /** True for a preview or split-screen tile; see [setForegroundPlayback]. */
     var isSidePlayer: Boolean = false
     @Volatile private var connectionYield: (() -> Unit)? = null
+    /** The player's playWhenReady, readable from any thread; see [LivePlaybackSessionRegistry.isPaused]. */
+    @Volatile private var playRequested = true
 
     override fun setForegroundPlayback(foreground: Boolean) {
         if (isDisposed || isSidePlayer != foreground) return
@@ -1844,7 +1846,8 @@ class Media3PlayerEngine @Inject constructor(
                 },
                 expirationTime = streamInfo.expirationTime
             ),
-            alreadyOpen = alreadyOpen
+            alreadyOpen = alreadyOpen,
+            isPaused = { !playRequested }
         )
     }
 
@@ -2194,6 +2197,7 @@ class Media3PlayerEngine @Inject constructor(
                 true
             }
             player.playWhenReady = autoPlay && focusGranted
+            playRequested = player.playWhenReady
             if (autoPlay && !focusGranted) {
                 notifyAudioFocusDenied()
             }
@@ -2856,6 +2860,7 @@ class Media3PlayerEngine @Inject constructor(
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                playRequested = playWhenReady
                 if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
                     // ExoPlayer paused itself (headphones unplugged); mirror the engine's pause
                     // bookkeeping (retry deferral, focus release, quality-gate intent).
