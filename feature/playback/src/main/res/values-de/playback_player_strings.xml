@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Standby erlaubt in %1$s</string>
     <string name="player_timer_warning_stop">Wiedergabe stoppt in %1$s</string>
     <string name="player_track_audio">Wählen Sie Audiospur</string>
+    <string name="player_sound_fallback_try">Kein Ton? Anderen Weg probieren (%1$s)</string>
+    <string name="player_sound_fallback_undo">Zurück zum normalen Ton (%1$s)</string>
     <string name="player_track_off">Aus</string>
     <string name="player_track_subs">Wählen Sie Untertitel</string>
     <string name="player_try_alternate_stream">Alternativer Stream</string>

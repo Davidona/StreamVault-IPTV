@@ -164,6 +164,8 @@
     <string name="player_timer_warning_idle">Chờ được phép sau %1$s</string>
     <string name="player_timer_warning_stop">Phát dừng sau %1$s</string>
     <string name="player_track_audio">Chọn âm thanh</string>
+    <string name="player_sound_fallback_try">Không có tiếng? Thử cách khác (%1$s)</string>
+    <string name="player_sound_fallback_undo">Trở lại âm thanh bình thường (%1$s)</string>
     <string name="player_track_off">Tắt</string>
     <string name="player_track_subs">Chọn phụ đề</string>
     <string name="player_try_alternate_stream">Thử đường dẫn khác</string>

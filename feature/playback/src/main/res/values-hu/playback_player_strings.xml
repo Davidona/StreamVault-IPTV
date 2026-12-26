@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Készenlét engedélyezve %1$s múlva</string>
     <string name="player_timer_warning_stop">Lejátszás leáll %1$s múlva</string>
     <string name="player_track_audio">Válassza az Audio Track lehetőséget</string>
+    <string name="player_sound_fallback_try">Nincs hang? Próbálja másképp (%1$s)</string>
+    <string name="player_sound_fallback_undo">Vissza a normál hanghoz (%1$s)</string>
     <string name="player_track_off">Ki</string>
     <string name="player_track_subs">Válassza a Feliratok lehetőséget</string>
     <string name="player_try_alternate_stream">Alternatív adatfolyam</string>

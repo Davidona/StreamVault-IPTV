@@ -221,6 +221,8 @@
     <string name="player_timer_warning_idle">อนุญาตสแตนด์บายใน %1$s</string>
     <string name="player_timer_warning_stop">การเล่นจะหยุดใน %1$s</string>
     <string name="player_track_audio">เลือกแทร็กเสียง</string>
+    <string name="player_sound_fallback_try">ไม่มีเสียง? ลองวิธีอื่น (%1$s)</string>
+    <string name="player_sound_fallback_undo">กลับไปใช้เสียงปกติ (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">การแปลแบบเรียลไทม์</string>
     <string name="player_track_off">ปิด</string>
     <string name="player_track_subs">เลือกคำบรรยาย</string>

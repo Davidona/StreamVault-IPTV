@@ -98,6 +98,8 @@ import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.player.PlayerError
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SoundFallback
+import com.streamvault.feature.playback.player.soundFallbackLabel
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.TrackType
 import com.streamvault.feature.playback.player.StremioPlayerSubtitleOption
@@ -333,6 +335,8 @@ fun PlayerTrackSelectionDialog(
     onLoadLocalSubtitle: () -> Unit = {},
     qualityLimitItems: List<PlayerQualityLimitItem> = emptyList(),
     onQualityLimitAction: (PlayerQualityLimitAction) -> Unit = {},
+    soundFallback: SoundFallback? = null,
+    onToggleSoundFallback: (SoundFallback) -> Unit = {},
 ) {
     if (trackType == null) return
 
@@ -474,6 +478,19 @@ fun PlayerTrackSelectionDialog(
                                     Modifier.focusRequester(activeItemFocusRequester)
                                 } else {
                                     Modifier
+                                }
+                            )
+                        }
+                    }
+
+                    if (trackType == TrackType.AUDIO && soundFallback != null) {
+                        item {
+                            TrackSelectionItem(
+                                name = soundFallbackLabel(soundFallback),
+                                isSelected = false,
+                                onClick = {
+                                    onDismiss()
+                                    onToggleSoundFallback(soundFallback)
                                 }
                             )
                         }

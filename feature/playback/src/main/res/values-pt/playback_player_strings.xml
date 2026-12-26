@@ -166,6 +166,8 @@
     <string name="player_timer_warning_idle">Standby permitido em %1$s</string>
     <string name="player_timer_warning_stop">Reprodução para em %1$s</string>
     <string name="player_track_audio">Selecione faixa de áudio</string>
+    <string name="player_sound_fallback_try">Sem som? Tentar de outra forma (%1$s)</string>
+    <string name="player_sound_fallback_undo">Voltar ao som normal (%1$s)</string>
     <string name="player_track_off">Desligado</string>
     <string name="player_track_subs">Selecione legendas</string>
     <string name="player_try_alternate_stream">Fluxo alternativo</string>

@@ -74,8 +74,10 @@ import com.streamvault.player.playback.AudioVideoOffsetAudioSink
 import com.streamvault.player.playback.audioSinkPlaybackHealthy
 import com.streamvault.player.playback.audioVideoSyncSinkNeedsRebuild
 import com.streamvault.player.playback.HlsSniffMemory
+import com.streamvault.player.playback.FormatLimitedRenderer
 import com.streamvault.player.playback.LiveAudioTapAudioSink
 import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
+import com.streamvault.player.playback.stereoDownmixProcessor
 import com.streamvault.player.playback.createLivePlaybackSpeedControl
 import com.streamvault.player.playback.PlaybackCodecSelector
 import com.streamvault.player.playback.PlaybackExtensionRendererMode
@@ -317,6 +319,8 @@ class Media3PlayerEngine @Inject constructor(
     private var audioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO
     /** The preference baked into the current player's renderers and audio sink. */
     private var playerAudioOutputPreference: AudioOutputPreference? = null
+    /** The app-decoded formats the current player's renderers were built with. */
+    private var playerAppDecodedFormats: Set<AppDecodedAudioFormat> = emptySet()
     private var playerAudioVideoSyncSink: Boolean? = null
     /** Media3 reads the back buffer once, when the player is built. */
     private var playerBackBufferMs: Int? = null
@@ -481,7 +485,7 @@ class Media3PlayerEngine @Inject constructor(
     private val viewBinder = PlayerViewBinder(subtitleStyleController)
     override fun setDisplayFrameRate(frameRate: Float?) = viewBinder.setDisplayFrameRate(frameRate)
     private val trackController = PlayerTrackController(context)
-    private val ffmpegExtensionSupport = FfmpegExtensionSupport()
+    internal var ffmpegExtensionSupport = FfmpegExtensionSupport()
     private var ffmpegAvailability = ffmpegExtensionSupport.availability()
     override val availableAudioTracks: StateFlow<List<PlayerTrack>> = trackController.availableAudioTracks
     override val availableSubtitleTracks: StateFlow<List<PlayerTrack>> = trackController.availableSubtitleTracks
@@ -1300,6 +1304,25 @@ class Media3PlayerEngine @Inject constructor(
     override fun setAudioOutputPreference(preference: AudioOutputPreference) {
         if (audioOutputPreference == preference) return
         audioOutputPreference = preference
+        reprepareForAudioChange()
+    }
+
+    override fun soundFallback(mimeType: String?): SoundFallback? {
+        val format = AppDecodedAudioFormat.forMimeType(mimeType) ?: return null
+        if (!ffmpegExtensionSupport.supportsFormat(mimeType)) return null
+        return SoundFallback(format, isSaved = format in audioCompatibilityMemoryStore.appDecodedFormats())
+    }
+
+    override fun setSoundFallback(format: AppDecodedAudioFormat, enabled: Boolean) {
+        audioCompatibilityMemoryStore.setAppDecodedFormat(format, enabled)
+        val player = exoPlayer ?: return
+        // The restart must not pick another track than the one the user is trying to hear.
+        trackController.availableAudioTracks.value.firstOrNull { it.isSelected }
+            ?.let { trackController.selectAudioTrack(player, it.id) }
+        reprepareForAudioChange()
+    }
+
+    private fun reprepareForAudioChange() {
         val streamInfo = lastStreamInfo ?: return
         val player = exoPlayer ?: return
         prepareInternal(
@@ -2117,6 +2140,8 @@ class Media3PlayerEngine @Inject constructor(
             requestedVideoDecoderMode == DecoderMode.COMPATIBILITY ||
             // Passthrough mode is fixed in the renderers factory and audio sink at player creation.
             (exoPlayer != null && playerAudioOutputPreference != audioOutputPreference) ||
+            // So is the extra renderer for app-decoded formats.
+            (exoPlayer != null && playerAppDecodedFormats != audioCompatibilityMemoryStore.appDecodedFormats()) ||
             // The A/V offset sink is only installed by the renderers factory at player creation.
             (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value)) ||
             // The back buffer is read once at player creation; labels can share a policy with a different value.
@@ -2490,7 +2515,9 @@ class Media3PlayerEngine @Inject constructor(
             }
         }
         val disablePassthrough = audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
+        val appDecodedFormats = audioCompatibilityMemoryStore.appDecodedFormats()
         playerAudioOutputPreference = audioOutputPreference
+        playerAppDecodedFormats = appDecodedFormats
         playerAudioVideoSyncSink = rendererPlan.useAudioVideoSyncSink
         audioVideoSyncSinkActive = false
         val audioCodecSelector = if (rendererPlan.useAudioManagedCodecSelector) {
@@ -2521,6 +2548,23 @@ class Media3PlayerEngine @Inject constructor(
             emulatorWorkaroundEligible = compatibilityProfile.shouldDisableDecoderReuseWorkaround()
         )
 
+        fun withSinkWrappers(audioSink: AudioSink): AudioSink {
+            val syncAwareSink = if (rendererPlan.useAudioVideoSyncSink) {
+                audioVideoSyncSinkActive = true
+                AudioVideoOffsetAudioSink(
+                    delegate = audioSink,
+                    offsetUsProvider = { audioVideoOffsetUs.get() }
+                )
+            } else {
+                audioVideoSyncSinkActive = false
+                audioSink
+            }
+            return LiveAudioTapAudioSink(
+                delegate = syncAwareSink,
+                tapProvider = { liveAudioTap }
+            )
+        }
+
         val factory = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(
                 context: Context,
@@ -2540,20 +2584,7 @@ class Media3PlayerEngine @Inject constructor(
                         super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams)
                     ) { "DefaultRenderersFactory did not provide an AudioSink." }
                 }
-                val syncAwareSink = if (rendererPlan.useAudioVideoSyncSink) {
-                    audioVideoSyncSinkActive = true
-                    AudioVideoOffsetAudioSink(
-                        delegate = audioSink,
-                        offsetUsProvider = { audioVideoOffsetUs.get() }
-                    )
-                } else {
-                    audioVideoSyncSinkActive = false
-                    audioSink
-                }
-                return LiveAudioTapAudioSink(
-                    delegate = syncAwareSink,
-                    tapProvider = { liveAudioTap }
-                )
+                return withSinkWrappers(audioSink)
             }
 
             override fun buildAudioRenderers(
@@ -2566,6 +2597,18 @@ class Media3PlayerEngine @Inject constructor(
                 eventListener: AudioRendererEventListener,
                 out: ArrayList<Renderer>
             ) {
+                // First among the audio renderers, so track selection prefers it for the formats it takes.
+                if (appDecodedFormats.isNotEmpty()) {
+                    val stereoSink = DefaultAudioSink.Builder(context)
+                        .setAudioProcessors(arrayOf(stereoDownmixProcessor()))
+                        .build()
+                    ffmpegExtensionSupport
+                        .createAudioRenderer(eventHandler, eventListener, withSinkWrappers(stereoSink))
+                        ?.let { renderer ->
+                            val mimeTypes = appDecodedFormats.flatMapTo(mutableSetOf()) { it.mimeTypes }
+                            out.add(FormatLimitedRenderer(renderer, mimeTypes))
+                        }
+                }
                 super.buildAudioRenderers(
                     context,
                     rendererFactorySettings.audioExtensionRendererMode,

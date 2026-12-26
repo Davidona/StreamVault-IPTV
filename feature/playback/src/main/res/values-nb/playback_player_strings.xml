@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Ventemodus tillatt om %1$s</string>
     <string name="player_timer_warning_stop">Avspilling stopper om %1$s</string>
     <string name="player_track_audio">Velg Lydspor</string>
+    <string name="player_sound_fallback_try">Ingen lyd? Prøv en annen måte (%1$s)</string>
+    <string name="player_sound_fallback_undo">Tilbake til normal lyd (%1$s)</string>
     <string name="player_track_off">Av</string>
     <string name="player_track_subs">Velg Undertekster</string>
     <string name="player_try_alternate_stream">Prøv en annen sti</string>

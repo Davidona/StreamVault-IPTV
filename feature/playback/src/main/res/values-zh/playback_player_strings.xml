@@ -164,6 +164,8 @@
     <string name="player_timer_warning_idle">%1$s 后允许待机</string>
     <string name="player_timer_warning_stop">播放将在 %1$s 后停止</string>
     <string name="player_track_audio">选择音轨</string>
+    <string name="player_sound_fallback_try">没有声音？换一种方式试试（%1$s）</string>
+    <string name="player_sound_fallback_undo">恢复正常声音（%1$s）</string>
     <string name="player_track_off">关闭</string>
     <string name="player_track_subs">选择字幕</string>
     <string name="player_try_alternate_stream">尝试其他路径</string>

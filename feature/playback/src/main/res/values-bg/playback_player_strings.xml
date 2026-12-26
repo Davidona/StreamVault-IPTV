@@ -223,6 +223,8 @@
     <string name="player_timer_warning_idle">Готовност след %1$s</string>
     <string name="player_timer_warning_stop">Възпроизвеждането спира след %1$s</string>
     <string name="player_track_audio">Избор на аудио пътека</string>
+    <string name="player_sound_fallback_try">Няма звук? Опитайте по друг начин (%1$s)</string>
+    <string name="player_sound_fallback_undo">Обратно към нормалния звук (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Превод в реално време</string>
     <string name="player_track_off">Изкл.</string>
     <string name="player_track_subs">Избор на субтитри</string>

@@ -164,6 +164,8 @@
     <string name="player_timer_warning_idle">%1$s 후 대기 허용</string>
     <string name="player_timer_warning_stop">%1$s 후 재생 정지</string>
     <string name="player_track_audio">오디오 트랙 선택</string>
+    <string name="player_sound_fallback_try">소리가 안 나나요? 다른 방법 시도 (%1$s)</string>
+    <string name="player_sound_fallback_undo">기본 소리로 돌아가기 (%1$s)</string>
     <string name="player_track_off">끔</string>
     <string name="player_track_subs">자막 선택</string>
     <string name="player_try_alternate_stream">다른 경로 시도</string>

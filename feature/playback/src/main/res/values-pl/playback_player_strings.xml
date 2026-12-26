@@ -160,6 +160,8 @@
     <string name="player_timer_warning_idle">Tryb gotowości dozwolony za %1$s</string>
     <string name="player_timer_warning_stop">Odtwarzanie zatrzyma się za %1$s</string>
     <string name="player_track_audio">Wybierz ścieżkę audio</string>
+    <string name="player_sound_fallback_try">Brak dźwięku? Spróbuj inaczej (%1$s)</string>
+    <string name="player_sound_fallback_undo">Wróć do zwykłego dźwięku (%1$s)</string>
     <string name="player_track_off">Wyłączone</string>
     <string name="player_track_subs">Wybierz Napisy</string>
     <string name="player_try_alternate_stream">Alternatywny strumień</string>

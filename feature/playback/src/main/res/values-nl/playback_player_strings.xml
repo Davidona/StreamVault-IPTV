@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Standby toegestaan over %1$s</string>
     <string name="player_timer_warning_stop">Afspelen stopt over %1$s</string>
     <string name="player_track_audio">Selecteer Audiotrack</string>
+    <string name="player_sound_fallback_try">Geen geluid? Probeer een andere manier (%1$s)</string>
+    <string name="player_sound_fallback_undo">Terug naar normaal geluid (%1$s)</string>
     <string name="player_track_off">Uit</string>
     <string name="player_track_subs">Selecteer Ondertitels</string>
     <string name="player_try_alternate_stream">Alternatieve stroom</string>

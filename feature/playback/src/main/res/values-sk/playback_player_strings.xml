@@ -227,6 +227,8 @@
     <string name="player_timer_warning_idle">Pohotovostný režim povolený o %1$s</string>
     <string name="player_timer_warning_stop">Prehrávanie sa zastaví o %1$s</string>
     <string name="player_track_audio">Vyberte zvukovú stopu</string>
+    <string name="player_sound_fallback_try">Žiadny zvuk? Skúste iný spôsob (%1$s)</string>
+    <string name="player_sound_fallback_undo">Späť na normálny zvuk (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Preklad v reálnom čase</string>
     <string name="player_track_off">Vypnuté</string>
     <string name="player_track_subs">Vyberte titulky</string>

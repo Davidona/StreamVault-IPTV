@@ -165,6 +165,8 @@
     <string name="player_timer_warning_idle">Standby tillåts om %1$s</string>
     <string name="player_timer_warning_stop">Uppspelning stoppas om %1$s</string>
     <string name="player_track_audio">Välj Ljudspår</string>
+    <string name="player_sound_fallback_try">Inget ljud? Prova ett annat sätt (%1$s)</string>
+    <string name="player_sound_fallback_undo">Tillbaka till normalt ljud (%1$s)</string>
     <string name="player_track_off">Av</string>
     <string name="player_track_subs">Välj Undertexter</string>
     <string name="player_try_alternate_stream">Prova en annan väg</string>

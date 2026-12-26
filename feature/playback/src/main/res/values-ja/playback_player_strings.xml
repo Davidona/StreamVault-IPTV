@@ -164,6 +164,8 @@
     <string name="player_timer_warning_idle">%1$s でスタンバイが許可されます</string>
     <string name="player_timer_warning_stop">%1$s で再生が停止します</string>
     <string name="player_track_audio">音声トラックを選択</string>
+    <string name="player_sound_fallback_try">音が出ない場合は別の方法を試す（%1$s）</string>
+    <string name="player_sound_fallback_undo">通常の音声に戻す（%1$s）</string>
     <string name="player_track_off">オフ</string>
     <string name="player_track_subs">字幕を選択</string>
     <string name="player_try_alternate_stream">別の経路を試す</string>

@@ -167,6 +167,8 @@
     <string name="player_timer_warning_idle">Standby permis în %1$s</string>
     <string name="player_timer_warning_stop">Redarea se oprește în %1$s</string>
     <string name="player_track_audio">Selectați piesă audio</string>
+    <string name="player_sound_fallback_try">Fără sunet? Încercați altfel (%1$s)</string>
+    <string name="player_sound_fallback_undo">Înapoi la sunetul normal (%1$s)</string>
     <string name="player_track_off">Oprit</string>
     <string name="player_track_subs">Selectați Subtitrări</string>
     <string name="player_try_alternate_stream">Flux alternativ</string>

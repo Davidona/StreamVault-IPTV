@@ -164,6 +164,8 @@
     <string name="player_timer_warning_idle">Siaga diizinkan dalam %1$s</string>
     <string name="player_timer_warning_stop">Pemutaran berhenti dalam %1$s</string>
     <string name="player_track_audio">Pilih Trek Audio</string>
+    <string name="player_sound_fallback_try">Tidak ada suara? Coba cara lain (%1$s)</string>
+    <string name="player_sound_fallback_undo">Kembali ke suara normal (%1$s)</string>
     <string name="player_track_off">Mati</string>
     <string name="player_track_subs">Pilih Subtitle</string>
     <string name="player_try_alternate_stream">Aliran Alternatif</string>
