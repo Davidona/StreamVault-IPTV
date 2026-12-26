@@ -556,4 +556,12 @@
   <string name="cast_audio_conversion_failed">Casting to the connected device, but your phone could not convert the audio. The TV may play it without sound.</string>
   <string name="cast_audio_conversion_stopped">Your phone stopped converting the audio for the TV. Cast again to restore the sound.</string>
     <string name="favorite_add_failed">Could not add to favorites. Try again.</string>
+    <string name="watched_status">Watched</string>
+    <string name="watched_mark">Mark as watched</string>
+    <string name="watched_unmark">Mark as unwatched</string>
+    <string name="watched_mark_season">Mark season watched</string>
+    <string name="watched_unmark_season">Mark season unwatched</string>
+    <string name="watched_mark_up_to_here">Mark this and earlier as watched</string>
+    <string name="watched_unmark_season_message">This clears the watched marks and resume positions of all episodes in this season.</string>
+    <string name="watched_change_failed">Couldn\'t change the watched state. Try again.</string>
 </resources>

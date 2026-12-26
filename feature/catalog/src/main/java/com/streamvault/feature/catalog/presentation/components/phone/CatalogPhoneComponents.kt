@@ -73,6 +73,9 @@ internal object CatalogPhoneMetrics {
     /** Channel logo tile in a shelf. */
     val ChannelTileSize: Dp @Composable get() = if (isRoomyPhoneLayout()) 96.dp else 72.dp
 
+    /** Top of a poster's "more" button: below the star and the watched tick the card draws in that corner. */
+    val PosterMenuTopOffset: Dp = 24.dp
+
     /** Narrowest poster a grid may show; the columns share whatever width is left over. */
     val PosterGridMinCell: Dp @Composable get() = if (isRoomyPhoneLayout()) 132.dp else PhonePosterGridMinCellCompact
 

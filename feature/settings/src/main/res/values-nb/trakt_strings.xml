@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Om: %1$s</string>
     <string name="trakt_scrobbling_setting">Spor avspillingsaktivitet med Trakt</string>
     <string name="trakt_history_sync_setting">Historie import og opplasting</string>
+    <string name="trakt_remove_unmarked_setting">Slett avspillinger på Trakt når noe merkes som ikke sett</string>
     <string name="trakt_setting_enabled">Aktivert</string>
     <string name="trakt_setting_disabled">Deaktivert</string>
     <string name="trakt_import_favorites">Importer Trakt favoritter til denne leverandøren</string>

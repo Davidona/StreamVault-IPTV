@@ -49,8 +49,9 @@ class PlayerHistoryCoordinator @Inject constructor(
     internal suspend fun recordPlayback(history: PlaybackHistory): Result<Unit> =
         repository.recordPlayback(history)
 
+    /** For a title that was played to its end. */
     internal suspend fun markAsWatched(history: PlaybackHistory): Result<Unit> =
-        markAsWatched.invoke(history)
+        markAsWatched.invoke(history, playedToEnd = true)
 
     internal suspend fun updateResumePosition(history: PlaybackHistory): Result<Unit> =
         repository.updateResumePosition(history)

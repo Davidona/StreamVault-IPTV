@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Μετάδοση στη συνδεδεμένη συσκευή, αλλά το τηλέφωνό σας δεν μπόρεσε να μετατρέψει τον ήχο. Η τηλεόραση μπορεί να το αναπαράγει χωρίς ήχο.</string>
   <string name="cast_audio_conversion_stopped">Το τηλέφωνό σας σταμάτησε να μετατρέπει τον ήχο για την τηλεόραση. Ξεκινήστε ξανά τη μετάδοση για να επαναφέρετε τον ήχο.</string>
     <string name="favorite_add_failed">Δεν ήταν δυνατή η προσθήκη στα αγαπημένα. Δοκιμάστε ξανά.</string>
+    <string name="watched_status">Προβλήθηκε</string>
+    <string name="watched_mark">Σήμανση ως προβληθέν</string>
+    <string name="watched_unmark">Σήμανση ως μη προβληθέν</string>
+    <string name="watched_mark_season">Σήμανση σεζόν ως προβληθείσας</string>
+    <string name="watched_unmark_season">Σήμανση σεζόν ως μη προβληθείσας</string>
+    <string name="watched_mark_up_to_here">Σήμανση αυτού και των προηγούμενων ως προβληθέντων</string>
+    <string name="watched_unmark_season_message">Θα διαγραφούν οι σημάνσεις προβολής και οι θέσεις συνέχισης όλων των επεισοδίων αυτής της σεζόν.</string>
+    <string name="watched_change_failed">Δεν ήταν δυνατή η αλλαγή της κατάστασης προβολής. Δοκιμάστε ξανά.</string>
 </resources>

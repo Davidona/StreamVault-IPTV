@@ -525,4 +525,12 @@
   <string name="cast_audio_conversion_failed">Se proiectează pe dispozitivul conectat, dar telefonul nu a putut converti sunetul. Televizorul poate reda fără sunet.</string>
   <string name="cast_audio_conversion_stopped">Telefonul a oprit conversia sunetului pentru televizor. Proiectați din nou pentru a restabili sunetul.</string>
     <string name="favorite_add_failed">Nu s-a putut adăuga la favorite. Încercați din nou.</string>
+    <string name="watched_status">Vizionat</string>
+    <string name="watched_mark">Marchează ca vizionat</string>
+    <string name="watched_unmark">Marchează ca nevizionat</string>
+    <string name="watched_mark_season">Marchează sezonul ca vizionat</string>
+    <string name="watched_unmark_season">Marchează sezonul ca nevizionat</string>
+    <string name="watched_mark_up_to_here">Marchează acesta și cele anterioare ca vizionate</string>
+    <string name="watched_unmark_season_message">Se vor șterge marcajele de vizionare și pozițiile de reluare pentru toate episoadele acestui sezon.</string>
+    <string name="watched_change_failed">Starea de vizionare nu a putut fi schimbată. Încearcă din nou.</string>
 </resources>

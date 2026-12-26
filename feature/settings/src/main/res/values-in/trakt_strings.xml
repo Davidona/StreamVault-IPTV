@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Tentang: %1$s</string>
     <string name="trakt_scrobbling_setting">Lacak aktivitas pemutaran dengan Trakt</string>
     <string name="trakt_history_sync_setting">Impor dan unggah riwayat</string>
+    <string name="trakt_remove_unmarked_setting">Hapus riwayat putar di Trakt saat ditandai belum ditonton</string>
     <string name="trakt_setting_enabled">Diaktifkan</string>
     <string name="trakt_setting_disabled">Dengan disabilitas</string>
     <string name="trakt_import_favorites">Impor favorit Trakt ke penyedia ini</string>

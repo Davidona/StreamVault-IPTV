@@ -4761,8 +4761,35 @@ interface PlaybackHistoryDao {
     )
     suspend fun getFullyWatchedSeriesIds(seriesIds: List<Long>): List<Long>
 
-    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND series_id = :seriesId AND content_type = 'SERIES_EPISODE' ORDER BY last_watched_at DESC, content_id DESC LIMIT 1")
-    suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistoryEntity?
+    @Query(
+        """
+        SELECT content_id FROM playback_history
+        WHERE content_type = 'MOVIE'
+          AND (watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+            OR (total_duration_ms > 0 AND resume_position_ms >= CAST(total_duration_ms * 0.95 AS INTEGER)))
+        """
+    )
+    fun observeWatchedMovieIds(): Flow<List<Long>>
+
+    /** Every series by the rule of [getFullyWatchedSeriesIds]. Only series with history are counted. */
+    @Query(
+        """
+        SELECT e.series_id FROM episodes e
+        WHERE e.series_id IN (
+            SELECT started.series_id FROM playback_history played
+            JOIN episodes started ON started.id = played.content_id AND started.provider_id = played.provider_id
+            WHERE played.content_type = 'SERIES_EPISODE'
+        )
+        GROUP BY e.series_id
+        HAVING COUNT(*) = SUM(CASE WHEN EXISTS (
+            SELECT 1 FROM playback_history h
+            WHERE h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+              AND (h.watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+                OR (h.total_duration_ms > 0 AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER)))
+        ) THEN 1 ELSE 0 END)
+        """
+    )
+    fun observeFullyWatchedSeriesIds(): Flow<List<Long>>
 
     // The recent lists (Continue Watching, recent history) hide orphans: rows whose catalog item
     // is gone stay stored for the binder's grace period but cannot be opened. An episode stays
@@ -4802,6 +4829,15 @@ interface PlaybackHistoryDao {
             "ORDER BY last_watched_at DESC, id DESC LIMIT :limit"
     )
     suspend fun getSyncable(limit: Int): List<PlaybackHistoryEntity>
+
+    /** As [getSyncable], for titles stopped part way only. */
+    @Query(
+        "SELECT * FROM playback_history WHERE content_type IN ('MOVIE', 'SERIES_EPISODE') " +
+            "AND remote_content_id IS NOT NULL AND remote_content_id != '' " +
+            "AND watched_status = 'IN_PROGRESS' AND resume_position_ms > 0 " +
+            "ORDER BY last_watched_at DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getSyncableUnfinished(limit: Int): List<PlaybackHistoryEntity>
 
     @Query("SELECT * FROM playback_history WHERE content_id = :contentId AND content_type = :contentType AND provider_id = :providerId")
     suspend fun get(contentId: Long, contentType: String, providerId: Long): PlaybackHistoryEntity?

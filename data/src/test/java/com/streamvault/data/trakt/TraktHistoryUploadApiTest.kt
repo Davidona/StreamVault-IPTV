@@ -52,6 +52,18 @@ class TraktHistoryUploadApiTest {
         }
     }
 
+    @Test fun plays_are_deleted_by_their_history_ids() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"deleted":{"movies":1,"episodes":1}}"""))
+            api(server).removePlays("access-token", listOf(11L, 3_373_536_619L))
+            val request = server.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/sync/history/remove", request.path)
+            assertEquals("Bearer access-token", request.getHeader("Authorization"))
+            assertEquals("""{"ids":[11,3373536619]}""", request.body.readUtf8())
+        }
+    }
+
     @Test fun unresolved_episode_is_counted_without_posting_history() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("[]"))

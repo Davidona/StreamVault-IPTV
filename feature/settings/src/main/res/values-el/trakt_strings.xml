@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Σχετικά με: %1$s</string>
     <string name="trakt_scrobbling_setting">Παρακολουθήστε τη δραστηριότητα αναπαραγωγής με το Trakt</string>
     <string name="trakt_history_sync_setting">Εισαγωγή και μεταφόρτωση ιστορικού</string>
+    <string name="trakt_remove_unmarked_setting">Διαγραφή προβολών από το Trakt κατά τη σήμανση ως μη προβληθέν</string>
     <string name="trakt_setting_enabled">Ενεργοποιημένο</string>
     <string name="trakt_setting_disabled">ΑμεΑ</string>
     <string name="trakt_import_favorites">Εισαγάγετε τα αγαπημένα του Trakt σε αυτόν τον πάροχο</string>

@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">Nagka-cast sa nakakonektang device, pero hindi nakonvert ng phone mo ang audio. Maaaring walang tunog sa TV.</string>
   <string name="cast_audio_conversion_stopped">Huminto ang phone mo sa pag-convert ng audio para sa TV. Mag-cast ulit para maibalik ang tunog.</string>
     <string name="favorite_add_failed">Hindi naidagdag sa mga paborito. Subukan ulit.</string>
+    <string name="watched_status">Napanood</string>
+    <string name="watched_mark">Markahan bilang napanood</string>
+    <string name="watched_unmark">Markahan bilang hindi napanood</string>
+    <string name="watched_mark_season">Markahang napanood ang season</string>
+    <string name="watched_unmark_season">Markahang hindi napanood ang season</string>
+    <string name="watched_mark_up_to_here">Markahan ito at ang mga nauna bilang napanood na</string>
+    <string name="watched_unmark_season_message">Buburahin nito ang mga marka ng napanood at mga posisyon ng pagpapatuloy ng lahat ng episode sa season na ito.</string>
+    <string name="watched_change_failed">Hindi mabago ang katayuan ng panonood. Subukan muli.</string>
 </resources>

@@ -503,4 +503,12 @@
   <string name="cast_audio_conversion_failed">Đang truyền tới thiết bị đã kết nối, nhưng điện thoại của bạn không chuyển đổi được âm thanh. TV có thể phát mà không có tiếng.</string>
   <string name="cast_audio_conversion_stopped">Điện thoại của bạn đã dừng chuyển đổi âm thanh cho TV. Hãy truyền lại để khôi phục âm thanh.</string>
     <string name="favorite_add_failed">Không thể thêm vào mục yêu thích. Hãy thử lại.</string>
+    <string name="watched_status">Đã xem</string>
+    <string name="watched_mark">Đánh dấu đã xem</string>
+    <string name="watched_unmark">Đánh dấu chưa xem</string>
+    <string name="watched_mark_season">Đánh dấu mùa đã xem</string>
+    <string name="watched_unmark_season">Đánh dấu mùa chưa xem</string>
+    <string name="watched_mark_up_to_here">Đánh dấu tập này và các tập trước là đã xem</string>
+    <string name="watched_unmark_season_message">Thao tác này xóa dấu đã xem và vị trí xem tiếp của mọi tập trong mùa này.</string>
+    <string name="watched_change_failed">Không thể thay đổi trạng thái đã xem. Hãy thử lại.</string>
 </resources>

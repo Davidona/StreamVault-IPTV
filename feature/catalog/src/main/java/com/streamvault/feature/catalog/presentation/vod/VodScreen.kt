@@ -231,8 +231,12 @@ fun VodScreen(
             }
         }
         actionDialog?.let { dialog ->
+            val watchedTitles = com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles.current
+            val movie = (dialog.item as? VodCatalogItem.MovieItem)?.movie
             com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
                 contentTitle = dialog.item.title,
+                isWatched = movie != null && movie in watchedTitles.titles,
+                onToggleWatched = movie?.let { target -> watchedTitles.onToggleMovie?.let { toggle -> { toggle(target) } } },
                 groups = dialog.groups,
                 isFavorite = dialog.isFavorite,
                 memberOfGroups = dialog.memberOfGroups,

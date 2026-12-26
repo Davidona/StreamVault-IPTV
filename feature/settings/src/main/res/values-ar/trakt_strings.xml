@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">حول: %1$s</string>
     <string name="trakt_scrobbling_setting">تتبع نشاط التشغيل مع Trakt</string>
     <string name="trakt_history_sync_setting">استيراد وتحميل التاريخ</string>
+    <string name="trakt_remove_unmarked_setting">حذف سجلات المشاهدة من Trakt عند التحديد كغير مُشاهَد</string>
     <string name="trakt_setting_enabled">ممكّن</string>
     <string name="trakt_setting_disabled">معطل</string>
     <string name="trakt_import_favorites">قم باستيراد مفضلات Trakt إلى هذا المزود</string>

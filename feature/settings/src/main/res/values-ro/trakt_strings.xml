@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Despre: %1$s</string>
     <string name="trakt_scrobbling_setting">Urmăriți activitatea de redare cu Trakt</string>
     <string name="trakt_history_sync_setting">Import și încărcare istoric</string>
+    <string name="trakt_remove_unmarked_setting">Șterge vizionările de pe Trakt la marcarea ca nevizionat</string>
     <string name="trakt_setting_enabled">Activat</string>
     <string name="trakt_setting_disabled">Dezactivat</string>
     <string name="trakt_import_favorites">Importați Trakt favoritele către acest furnizor</string>

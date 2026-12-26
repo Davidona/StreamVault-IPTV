@@ -513,4 +513,12 @@
   <string name="cast_audio_conversion_failed">Приказивање на повезаном уређају, али телефон није могао да конвертује звук. Телевизор ће га можда пуштати без звука.</string>
   <string name="cast_audio_conversion_stopped">Телефон је престао да конвертује звук за телевизор. Поново покрените приказивање да бисте вратили звук.</string>
     <string name="favorite_add_failed">Додавање у омиљене није успело. Покушајте поново.</string>
+    <string name="watched_status">Гледано</string>
+    <string name="watched_mark">Означи као гледано</string>
+    <string name="watched_unmark">Означи као негледано</string>
+    <string name="watched_mark_season">Означи сезону као гледану</string>
+    <string name="watched_unmark_season">Означи сезону као негледану</string>
+    <string name="watched_mark_up_to_here">Означи ову и раније епизоде као гледане</string>
+    <string name="watched_unmark_season_message">Ово брише ознаке гледања и места наставка за све епизоде ове сезоне.</string>
+    <string name="watched_change_failed">Стање гледања није промењено. Покушајте поново.</string>
 </resources>

@@ -412,7 +412,7 @@ private val EpisodeActionGap = 8.dp
 
 /**
  * One episode in the series detail row: art with an episode badge, title, duration and an icon row (copy link and cast when wired,
- * then download).
+ * then the watched toggle and download). A watched episode carries a tick on its art.
  * The icon is a sibling of the card surface, not a child, so Down and Up move between two real focus targets
  * (the icon is always composed: adding a control on focus change costs main-thread time on the TV).
  */
@@ -426,18 +426,22 @@ fun EpisodeCard(
     hasVersionRowBelow: Boolean = false,
     onCopyUrl: (() -> Unit)? = null,
     onCast: (() -> Unit)? = null,
-    isCasting: Boolean = false
+    isCasting: Boolean = false,
+    isWatched: Boolean = false,
+    onToggleWatched: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     val cardFocus = remember { FocusRequester() }
     val downloadFocus = remember { FocusRequester() }
-    val hasExtraActions = onCopyUrl != null || onCast != null
+    val hasExtraActions = onCopyUrl != null || onCast != null || onToggleWatched != null
     val durationMs = episode.durationSeconds.toLong() * 1000L
-    val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
+    val showProgress = !isWatched && episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
     val displayUrl = episode.coverUrl.takeIf { !it.isNullOrBlank() } ?: fallbackImageUrl
     Box(modifier = modifier.width(EpisodeCardWidth)) {
         TvClickableSurface(
             onClick = onClick,
+            onLongClick = onLongClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(cardFocus)
@@ -489,6 +493,12 @@ fun EpisodeCard(
                             .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(6.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
+                    if (isWatched) {
+                        WatchedTick(
+                            contentDescription = stringResource(R.string.watched_status),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                        )
+                    }
                     if (showProgress) {
                         LinearProgressIndicator(
                             progress = { (episode.watchProgress.toFloat() / durationMs).coerceIn(0f, 1f) },
@@ -559,6 +569,16 @@ fun EpisodeCard(
                     onClick = onCast,
                     cardFocus = cardFocus,
                     enabled = !isCasting
+                )
+            }
+            if (onToggleWatched != null) {
+                val action = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark)
+                EpisodeActionIconButton(
+                    icon = watchedActionIcon(isWatched),
+                    contentDescription = "$episodeName. $action",
+                    onClick = onToggleWatched,
+                    cardFocus = cardFocus,
+                    hasVersionRowBelow = hasVersionRowBelow
                 )
             }
             EpisodeActionIconButton(

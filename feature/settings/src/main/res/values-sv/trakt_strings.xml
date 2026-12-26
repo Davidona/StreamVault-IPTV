@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Om: %1$s</string>
     <string name="trakt_scrobbling_setting">Spåra uppspelningsaktivitet med Trakt</string>
     <string name="trakt_history_sync_setting">Historik import och uppladdning</string>
+    <string name="trakt_remove_unmarked_setting">Ta bort uppspelningar på Trakt när något markeras som osett</string>
     <string name="trakt_setting_enabled">Aktiverad</string>
     <string name="trakt_setting_disabled">Inaktiverad</string>
     <string name="trakt_import_favorites">Importera Trakt favoriter till denna leverantör</string>

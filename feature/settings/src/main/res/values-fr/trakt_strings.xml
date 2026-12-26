@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">À propos : %1$s</string>
     <string name="trakt_scrobbling_setting">Suivez l\'activité de lecture avec Trakt</string>
     <string name="trakt_history_sync_setting">Importation et téléchargement de l\'historique</string>
+    <string name="trakt_remove_unmarked_setting">Supprimer les lectures sur Trakt en marquant comme non vu</string>
     <string name="trakt_setting_enabled">Activé</string>
     <string name="trakt_setting_disabled">Désactivé</string>
     <string name="trakt_import_favorites">Importer les favoris du Trakt vers ce fournisseur</string>

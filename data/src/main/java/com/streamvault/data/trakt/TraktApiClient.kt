@@ -477,6 +477,10 @@ class TraktApiClient(
         return TraktHistoryUploadResult.Success(accepted, unmatched + rejected, unknown)
     }
 
+    override suspend fun removePlays(accessToken: String, historyIds: List<Long>) {
+        if (historyIds.isNotEmpty()) request("sync/history/remove", accessToken, mapOf("ids" to historyIds))
+    }
+
     private suspend fun resolveEpisodeTraktId(accessToken: String, identity: TraktMediaIdentity.EpisodeId): Long? {
         synchronized(episodeIds) { episodeIds[identity] }?.let { return it }
         if (synchronized(unknownEpisodes) { unknownEpisodes[identity] } != null) return null

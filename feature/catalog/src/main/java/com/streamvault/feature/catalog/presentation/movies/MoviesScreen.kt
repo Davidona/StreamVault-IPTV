@@ -3,6 +3,7 @@
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
+import com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
@@ -446,8 +447,11 @@ private fun MoviesScreenBody(
 
     if (uiState.showDialog && uiState.selectedMovieForDialog != null) {
         val movie = uiState.selectedMovieForDialog!!
+        val watchedTitles = LocalWatchedTitles.current
         com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
             contentTitle = movie.name,
+            isWatched = movie in watchedTitles.titles,
+            onToggleWatched = watchedTitles.onToggleMovie?.let { toggle -> { toggle(movie) } },
             groups = uiState.categories.filter {
                 it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID && it.id !in uiState.dialogForeignGroupIds
             },

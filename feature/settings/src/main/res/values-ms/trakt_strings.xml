@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">Mengenai: %1$s</string>
     <string name="trakt_scrobbling_setting">Jejaki aktiviti main balik dengan Trakt</string>
     <string name="trakt_history_sync_setting">Import dan muat naik sejarah</string>
+    <string name="trakt_remove_unmarked_setting">Padam rekod tontonan di Trakt apabila ditandakan belum ditonton</string>
     <string name="trakt_setting_enabled">Didayakan</string>
     <string name="trakt_setting_disabled">Dilumpuhkan</string>
     <string name="trakt_import_favorites">Import Trakt kegemaran kepada pembekal ini</string>

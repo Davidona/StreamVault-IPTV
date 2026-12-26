@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">Пренесување на поврзаниот уред, но телефонот не можеше да го конвертира звукот. Телевизорот можеби ќе го пушти без звук.</string>
   <string name="cast_audio_conversion_stopped">Телефонот престана да го конвертира звукот за телевизорот. Пренесете повторно за да се врати звукот.</string>
     <string name="favorite_add_failed">Не можеше да се додаде во омилени. Обидете се повторно.</string>
+    <string name="watched_status">Гледано</string>
+    <string name="watched_mark">Означи како гледано</string>
+    <string name="watched_unmark">Означи како негледано</string>
+    <string name="watched_mark_season">Означи сезона како гледана</string>
+    <string name="watched_unmark_season">Означи сезона како негледана</string>
+    <string name="watched_mark_up_to_here">Означи ја оваа и претходните како гледани</string>
+    <string name="watched_unmark_season_message">Ова ги брише ознаките за гледање и позициите за продолжување на сите епизоди од сезонава.</string>
+    <string name="watched_change_failed">Состојбата на гледање не можеше да се промени. Обидете се повторно.</string>
 </resources>

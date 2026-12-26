@@ -87,6 +87,7 @@ interface TraktHistoryApi {
         com.streamvault.domain.trakt.TraktHistoryPage(emptyList(), page, hasMore = false)
     suspend fun upload(accessToken: String,
         events: List<com.streamvault.domain.trakt.TraktHistoryUpload>): com.streamvault.domain.trakt.TraktHistoryUploadResult
+    suspend fun removePlays(accessToken: String, historyIds: List<Long>): Unit = error("Not supported")
 }
 
 interface TraktWatchlistApi {

@@ -503,4 +503,12 @@
   <string name="cast_audio_conversion_failed">연결된 기기로 전송하는 중이지만 휴대전화에서 오디오를 변환하지 못했습니다. TV에서 소리가 나지 않을 수 있습니다.</string>
   <string name="cast_audio_conversion_stopped">휴대전화에서 TV용 오디오 변환을 중지했습니다. 소리를 복원하려면 다시 전송하세요.</string>
     <string name="favorite_add_failed">즐겨찾기에 추가하지 못했습니다. 다시 시도하세요.</string>
+    <string name="watched_status">시청함</string>
+    <string name="watched_mark">시청함으로 표시</string>
+    <string name="watched_unmark">시청하지 않음으로 표시</string>
+    <string name="watched_mark_season">시즌을 시청함으로 표시</string>
+    <string name="watched_unmark_season">시즌을 시청하지 않음으로 표시</string>
+    <string name="watched_mark_up_to_here">이 회차와 이전 회차를 시청함으로 표시</string>
+    <string name="watched_unmark_season_message">이 시즌에 속한 모든 회차의 시청 표시와 이어보기 위치가 지워집니다.</string>
+    <string name="watched_change_failed">시청 상태를 변경할 수 없습니다. 다시 시도하세요.</string>
 </resources>

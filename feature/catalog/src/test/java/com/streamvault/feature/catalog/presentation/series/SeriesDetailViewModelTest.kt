@@ -7,6 +7,7 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -32,10 +33,13 @@ import com.streamvault.feature.catalog.api.CatalogCastPort
 import com.streamvault.feature.catalog.api.CatalogCastRequest
 import com.streamvault.feature.catalog.api.CatalogCastStartResult
 import com.streamvault.feature.catalog.api.CatalogDownloadStarter
+import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
+import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.CatalogMainDispatcherRule
 import com.streamvault.feature.catalog.presentation.NoopTraktFavorites
 import com.streamvault.feature.catalog.presentation.NoopTraktRatings
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -162,6 +166,74 @@ class SeriesDetailViewModelTest {
         } finally {
             viewModel.viewModelScope.cancel()
         }
+    }
+
+    @Test
+    fun `marking a season ticks it, moves play on and keeps the season on screen`() = runBlocking {
+        val viewModel = createViewModel(
+            series = twoSeasonSeries(), lookup = RecordingLookup(result = null), watchlist = FakeWatchlist(connected = false)
+        )
+        try {
+            val season = withTimeout(5_000L) { viewModel.uiState.first { it.series != null } }.series!!.seasons[0]
+            viewModel.setEpisodesWatched(season.episodes, watched = true)
+            val marked = withTimeout(5_000L) { viewModel.uiState.first { it.watchedEpisodeIds == setOf(1L, 2L) } }
+            assertThat(marked.resumeEpisode?.id).isEqualTo(3L)
+            assertThat(marked.selectedSeason?.seasonNumber).isEqualTo(1)
+
+            viewModel.setEpisodesWatched(season.episodes, watched = false)
+            val cleared = withTimeout(5_000L) { viewModel.uiState.first { it.watchedEpisodeIds.isEmpty() } }
+            assertThat(cleared.resumeEpisode?.id).isEqualTo(1L)
+            assertThat(cleared.selectedSeason?.seasonNumber).isEqualTo(1)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a long season is ticked whole although the page follows only the newest rows`() = runBlocking {
+        val episodes = (1..150).map { Episode(id = it.toLong(), title = "", episodeNumber = it, seasonNumber = 1) }
+        val viewModel = createViewModel(
+            series = series().copy(seasons = listOf(Season(seasonNumber = 1, episodes = episodes))),
+            lookup = RecordingLookup(result = null), watchlist = FakeWatchlist(connected = false)
+        )
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.series != null } }
+            viewModel.setEpisodesWatched(episodes, watched = true)
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.watchedEpisodeIds.size == 150 } }
+            assertThat(state.resumeEpisode).isNull()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a failed mark changes nothing and says so`() = runBlocking {
+        val viewModel = createViewModel(
+            series = twoSeasonSeries(), lookup = RecordingLookup(result = null),
+            watchlist = FakeWatchlist(connected = false), failMarks = true
+        )
+        try {
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.series != null } }
+            val event = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
+            viewModel.setEpisodesWatched(state.series!!.seasons[0].episodes, watched = true)
+            assertThat(withTimeout(5_000L) { event.await() })
+                .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.WatchedChangeFailed))
+            assertThat(viewModel.uiState.value.watchedEpisodeIds).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `earlier episodes leave out specials and later ones`() {
+        fun season(number: Int) = Season(
+            seasonNumber = number,
+            episodes = (1..3).map { Episode(id = number * 10L + it, title = "", episodeNumber = it, seasonNumber = number) }
+        )
+        val show = series().copy(seasons = listOf(season(0), season(1), season(2)))
+        assertThat(episodesUpTo(show, show.seasons[2].episodes[1]).map { it.id })
+            .containsExactly(11L, 12L, 13L, 21L, 22L).inOrder()
+        assertThat(episodesUpTo(show, show.seasons[0].episodes[1])).isEmpty()
     }
 
     @Test
@@ -362,6 +434,7 @@ class SeriesDetailViewModelTest {
         historySync: com.streamvault.domain.trakt.TraktHistorySync =
             com.streamvault.feature.catalog.presentation.NoopTraktHistorySync(),
         seriesHistory: List<PlaybackHistory> = emptyList(),
+        failMarks: Boolean = false,
     ): SeriesDetailViewModel {
         val provider = provider()
         val seriesRepository: SeriesRepository = mock()
@@ -376,8 +449,24 @@ class SeriesDetailViewModelTest {
         whenever(favoriteRepository.isFavorite(any(), any(), any())).thenReturn(false)
         whenever(playbackHistoryRepository.getUnwatchedCount(any(), any())).thenReturn(flowOf(0))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(history)
-        whenever(playbackHistoryRepository.getEpisodeHistoryForSeries(any(), any())).thenReturn(seriesHistory)
+        val rows = seriesHistory.associateBy { it.contentId }.toMutableMap()
+        whenever(playbackHistoryRepository.getEpisodeHistoryForSeries(any(), any())).thenAnswer { rows.values.toList() }
+        whenever(playbackHistoryRepository.setWatched(any(), any())).thenAnswer { call ->
+            if (failMarks) return@thenAnswer Result.error("disk full")
+            call.getArgument<List<PlaybackHistory>>(0).forEach {
+                if (call.getArgument(1)) {
+                    rows[it.contentId] = it.copy(watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL, lastWatchedAt = 9_000L)
+                } else {
+                    rows.remove(it.contentId)
+                }
+            }
+            // The page follows the newest rows only.
+            history.value = rows.values.sortedByDescending { it.lastWatchedAt }.take(2)
+            Result.success(Unit)
+        }
         whenever(externalRatingsRepository.getRatings(any())).thenReturn(Result.success(ExternalRatings.unavailable()))
+        val preferencesRepository = mock<PreferencesRepository>()
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
         return SeriesDetailViewModel(
             appContext = mock(),
             savedStateHandle = SavedStateHandle(mapOf("seriesId" to series.id)),
@@ -386,7 +475,7 @@ class SeriesDetailViewModelTest {
             playbackHistoryRepository = playbackHistoryRepository,
             externalRatingsRepository = externalRatingsRepository,
             favoriteRepository = favoriteRepository,
-            preferencesRepository = mock<PreferencesRepository>(),
+            preferencesRepository = preferencesRepository,
             streamPreparer = object : CatalogStreamPreparer {
                 override suspend fun prepare(streamInfo: StreamInfo): Result<StreamInfo> = Result.success(streamInfo)
             },
@@ -410,6 +499,7 @@ class SeriesDetailViewModelTest {
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
             vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(playbackHistoryRepository)
         )
     }
 }

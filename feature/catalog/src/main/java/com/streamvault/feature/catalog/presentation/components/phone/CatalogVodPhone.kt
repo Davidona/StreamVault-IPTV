@@ -142,8 +142,6 @@ private val RowIconSize = 24.dp
 private val OverflowDotSize = 28.dp
 private val OverflowIconSize = 18.dp
 
-/** Below the favourite star that `MovieCard` and `SeriesCard` draw in their top-end corner. */
-private val CardOverflowTopOffset = 24.dp
 private val ContinueOverflowInset = 4.dp
 private val PinIconSize = 18.dp
 private val ReorderThumbWidth = 40.dp
@@ -1176,7 +1174,7 @@ private fun <T : Any> VodPhoneCard(
             PhoneOverflowButton(
                 onClick = onLongClick,
                 contentDescription = stringResource(R.string.vod_phone_item_menu, kind.itemName(item)),
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = CardOverflowTopOffset),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = CatalogPhoneMetrics.PosterMenuTopOffset),
             )
         }
     }

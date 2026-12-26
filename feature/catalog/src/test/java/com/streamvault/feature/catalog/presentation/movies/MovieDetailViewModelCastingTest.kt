@@ -58,7 +58,6 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
-import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 class MovieDetailViewModelCastingTest {
@@ -377,7 +376,9 @@ class MovieDetailViewModelCastingTest {
             assertThat(withTimeout(5_000L) { event.await() })
                 .isEqualTo(CatalogUiEvent.ShowMessage(CatalogMessage.MovieVariantLoadFailed))
             assertThat(viewModel.uiState.value.movie?.id).isEqualTo(movie.id)
-            verifyNoInteractions(preferences)
+            assertThat(org.mockito.kotlin.mockingDetails(preferences).invocations.map { it.method.name }.distinct())
+                .containsExactly("isIncognitoMode")
+            Unit
         } finally {
             viewModel.viewModelScope.cancel()
         }
@@ -400,6 +401,32 @@ class MovieDetailViewModelCastingTest {
         label = "$id",
     )
 
+    @Test
+    fun `marking a half watched movie takes Resume away and unmarking starts it over`() = runBlocking {
+        val repository: PlaybackHistoryRepository = mock()
+        val movie = movie().copy(durationSeconds = 6_000)
+        val viewModel = createViewModel(movie = movie, playbackHistoryRepository = repository)
+        var row: com.streamvault.domain.model.PlaybackHistory? = null
+        whenever(repository.getPlaybackHistory(any(), any(), any(), anyOrNull(), anyOrNull(), anyOrNull())).thenAnswer { row }
+        whenever(repository.setWatched(any(), any())).thenAnswer { call ->
+            row = call.getArgument<List<com.streamvault.domain.model.PlaybackHistory>>(0).first()
+                .copy(watchedStatus = com.streamvault.domain.model.PlaybackWatchedStatus.COMPLETED_MANUAL)
+                .takeIf { call.getArgument(1) }
+            Result.success(Unit)
+        }
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.movie != null } }
+            viewModel.toggleWatched()
+            val marked = withTimeout(5_000L) { viewModel.uiState.first { it.isWatched } }
+            assertThat(marked.hasResume).isFalse()
+            viewModel.toggleWatched()
+            val unmarked = withTimeout(5_000L) { viewModel.uiState.first { !it.isWatched } }
+            assertThat(unmarked.hasResume).isFalse()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
     private suspend fun createViewModel(
         movie: Movie = movie(),
         streamInfo: StreamInfo = StreamInfo(url = "https://example.test/movie.m3u8"),
@@ -411,6 +438,7 @@ class MovieDetailViewModelCastingTest {
         favoriteRepository: FavoriteRepository = mock(),
         preferencesRepository: PreferencesRepository = mock(),
         failingVariantId: Long? = null,
+        playbackHistoryRepository: PlaybackHistoryRepository = mock(),
     ): MovieDetailViewModel {
         val provider = Provider(
             id = movie.providerId,
@@ -420,7 +448,6 @@ class MovieDetailViewModelCastingTest {
         )
         val movieRepository: MovieRepository = mock()
         val providerRepository: ProviderRepository = mock()
-        val playbackHistoryRepository: PlaybackHistoryRepository = mock()
         val externalRatingsRepository: ExternalRatingsRepository = mock()
 
         whenever(movieRepository.getMovie(movie.id)).thenReturn(movie)
@@ -454,6 +481,7 @@ class MovieDetailViewModelCastingTest {
         whenever(externalRatingsRepository.getRatings(any()))
             .thenReturn(Result.success(ExternalRatings.unavailable()))
 
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(kotlinx.coroutines.flow.flowOf(false))
         return MovieDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf("movieId" to movie.id)),
             movieRepository = movieRepository,
@@ -479,6 +507,7 @@ class MovieDetailViewModelCastingTest {
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
             vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(playbackHistoryRepository)
         )
     }
 

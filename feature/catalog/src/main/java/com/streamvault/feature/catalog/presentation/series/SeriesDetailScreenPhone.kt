@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
@@ -72,7 +73,9 @@ import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
+import com.streamvault.feature.catalog.presentation.components.WatchedTick
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
@@ -173,6 +176,8 @@ internal fun SeriesDetailPhone(
     onSeasonSelected: (Season) -> Unit,
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -237,6 +242,7 @@ internal fun SeriesDetailPhone(
     }
     val episodesTitle = stringResource(R.string.series_episodes)
     val emptyEpisodes = stringResource(R.string.series_episodes_empty)
+    val seasonWatchedAction = rememberSeasonWatchedAction(selectedSeason, watchedEpisodeIds, onSetWatched)
 
     PhoneDetailLayout(
         backdropUrl = series.backdropUrl,
@@ -265,6 +271,17 @@ internal fun SeriesDetailPhone(
                     onClick = onToggleFavorite,
                     icon = if (series.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 )
+            }
+            seasonWatchedAction?.let { action ->
+                item(key = "action-season-watched") {
+                    DetailActionButton(
+                        label = stringResource(
+                            if (action.isWatched) R.string.watched_unmark_season else R.string.watched_mark_season
+                        ),
+                        onClick = action.onClick,
+                        icon = watchedActionIcon(action.isWatched),
+                    )
+                }
             }
             seriesPhoneTraktActions(
                 series = series,
@@ -344,6 +361,7 @@ internal fun SeriesDetailPhone(
                 onSelectEpisodeVersion = onSelectEpisodeVersion,
                 onEpisodeClick = onEpisodeClick,
                 onEpisodeMore = { sheetEpisode = it },
+                watchedEpisodeIds = watchedEpisodeIds,
             )
         },
     )
@@ -376,7 +394,18 @@ internal fun SeriesDetailPhone(
     }
 
     sheetEpisode?.let { episode ->
+        val isWatched = episode.id in watchedEpisodeIds
+        val watchedEntries = onSetWatched?.let { episodeWatchedEntries(series, episode, watchedEpisodeIds, it) }.orEmpty()
         val actions = buildList {
+            watchedEntries.forEachIndexed { index, entry ->
+                add(
+                    AppSheetAction(
+                        label = entry.label,
+                        icon = if (index == 0) watchedActionIcon(isWatched) else Icons.Filled.DoneAll,
+                        onClick = entry.onClick,
+                    )
+                )
+            }
             add(
                 AppSheetAction(
                     label = downloadLabel,
@@ -495,6 +524,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
     onSelectEpisodeVersion: (Episode) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onEpisodeMore: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
 ) {
     val hasEpisodes = series.seasons.any { season -> season.episodes.isNotEmpty() }
     if (series.seasons.isNotEmpty()) {
@@ -531,6 +561,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
                     PhoneEpisodeRow(
                         episode = episode,
                         fallbackImageUrl = fallbackCover,
+                        isWatched = episode.id in watchedEpisodeIds,
                         onClick = { onEpisodeClick(episode) },
                         onMore = { onEpisodeMore(episode) },
                     )
@@ -566,6 +597,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
 private fun PhoneEpisodeRow(
     episode: Episode,
     fallbackImageUrl: String?,
+    isWatched: Boolean,
     onClick: () -> Unit,
     onMore: () -> Unit,
 ) {
@@ -573,7 +605,7 @@ private fun PhoneEpisodeRow(
     val roomy = isRoomyPhoneLayout()
     val name = episodeDisplayName(episode.title, episode.episodeNumber)
     val durationMs = episode.durationSeconds.toLong() * 1000L
-    val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
+    val showProgress = !isWatched && episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
     val imageUrl = episode.coverUrl.takeIf { !it.isNullOrBlank() } ?: fallbackImageUrl
     val numberAndDuration = listOf(
@@ -618,6 +650,12 @@ private fun PhoneEpisodeRow(
                             contentDescription = null,
                             modifier = Modifier.matchParentSize(),
                             contentScale = ContentScale.Crop,
+                        )
+                    }
+                    if (isWatched) {
+                        WatchedTick(
+                            contentDescription = stringResource(R.string.watched_status),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(spacing.xxs),
                         )
                     }
                     if (showProgress) {

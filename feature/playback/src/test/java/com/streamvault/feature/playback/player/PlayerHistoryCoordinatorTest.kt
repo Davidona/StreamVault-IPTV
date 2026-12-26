@@ -33,7 +33,8 @@ class PlayerHistoryCoordinatorTest {
             totalDurationMs = 100_000L
         )
         val expected = Result.success(Unit)
-        whenever(repository.markAsWatched(history)).thenReturn(expected)
+        val played = history.copy(watchedStatus = com.streamvault.domain.model.PlaybackWatchedStatus.COMPLETED_AUTO)
+        whenever(repository.markAsWatched(played)).thenReturn(expected)
         val coordinator = PlayerHistoryCoordinator(
             repository = repository,
             stremioRepository = mock<StremioPlaybackHistoryRepository>(),
@@ -45,7 +46,7 @@ class PlayerHistoryCoordinatorTest {
         val result = coordinator.markAsWatched(history)
 
         assertThat(result).isEqualTo(expected)
-        verify(repository).markAsWatched(eq(history))
+        verify(repository).markAsWatched(eq(played))
     }
 
     @Test

@@ -558,4 +558,12 @@
   <string name="cast_audio_conversion_failed">جارٍ الإرسال إلى الجهاز المتصل، لكن هاتفك لم يتمكن من تحويل الصوت. قد يعمل التلفزيون دون صوت.</string>
   <string name="cast_audio_conversion_stopped">أوقف هاتفك تحويل الصوت للتلفزيون. أعد الإرسال لاستعادة الصوت.</string>
     <string name="favorite_add_failed">تعذّرت الإضافة إلى المفضلة. حاول مرة أخرى.</string>
+    <string name="watched_status">تمت مشاهدته</string>
+    <string name="watched_mark">تحديد كمُشاهَد</string>
+    <string name="watched_unmark">تحديد كغير مُشاهَد</string>
+    <string name="watched_mark_season">تحديد الموسم كمشاهد</string>
+    <string name="watched_unmark_season">تحديد الموسم كغير مشاهد</string>
+    <string name="watched_mark_up_to_here">تحديد هذه الحلقة وما قبلها كمُشاهَدة</string>
+    <string name="watched_unmark_season_message">سيؤدي هذا إلى مسح علامات المشاهدة ومواضع الاستئناف لجميع حلقات هذا الموسم.</string>
+    <string name="watched_change_failed">تعذّر تغيير حالة المشاهدة. حاول مرة أخرى.</string>
 </resources>

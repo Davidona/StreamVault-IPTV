@@ -536,4 +536,12 @@
   <string name="cast_audio_conversion_failed">Odesílání do připojeného zařízení, ale telefon zvuk nedokázal převést. Televize může hrát bez zvuku.</string>
   <string name="cast_audio_conversion_stopped">Telefon přestal převádět zvuk pro televizi. Zvuk obnovíte novým odesláním.</string>
     <string name="favorite_add_failed">Nepodařilo se přidat do oblíbených. Zkuste to znovu.</string>
+    <string name="watched_status">Zhlédnuté</string>
+    <string name="watched_mark">Označit jako zhlédnuté</string>
+    <string name="watched_unmark">Označit jako nezhlédnuté</string>
+    <string name="watched_mark_season">Označit řadu jako zhlédnutou</string>
+    <string name="watched_unmark_season">Označit řadu jako nezhlédnutou</string>
+    <string name="watched_mark_up_to_here">Označit tuto a předchozí jako zhlédnuté</string>
+    <string name="watched_unmark_season_message">Tím se u všech epizod této řady smažou značky zhlédnutí i pozice pro pokračování.</string>
+    <string name="watched_change_failed">Stav zhlédnutí se nepodařilo změnit. Zkuste to znovu.</string>
 </resources>

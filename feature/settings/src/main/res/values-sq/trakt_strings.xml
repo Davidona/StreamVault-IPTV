@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">Rreth: %1$s</string>
     <string name="trakt_scrobbling_setting">Gjurmo aktivitetin e riprodhimit me Trakt</string>
     <string name="trakt_history_sync_setting">Importimi dhe ngarkimi i historisë</string>
+    <string name="trakt_remove_unmarked_setting">Fshi shikimet në Trakt kur shënohet si i paparë</string>
     <string name="trakt_setting_enabled">Aktivizuar</string>
     <string name="trakt_setting_disabled">me aftësi të kufizuara</string>
     <string name="trakt_import_favorites">Importoni të preferuarat e Trakt te ky ofrues</string>

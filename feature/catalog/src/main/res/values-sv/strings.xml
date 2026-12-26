@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Castar till den anslutna enheten, men telefonen kunde inte konvertera ljudet. Tv:n kan spela upp utan ljud.</string>
   <string name="cast_audio_conversion_stopped">Telefonen slutade konvertera ljudet för tv:n. Casta igen för att få tillbaka ljudet.</string>
     <string name="favorite_add_failed">Det gick inte att lägga till i favoriter. Försök igen.</string>
+    <string name="watched_status">Sett</string>
+    <string name="watched_mark">Markera som sedd</string>
+    <string name="watched_unmark">Markera som osedd</string>
+    <string name="watched_mark_season">Markera säsong som sedd</string>
+    <string name="watched_unmark_season">Markera säsong som inte sedd</string>
+    <string name="watched_mark_up_to_here">Markera detta och tidigare som sedda</string>
+    <string name="watched_unmark_season_message">Detta tar bort sedd-markeringar och återupptagningspositioner för alla avsnitt i säsongen.</string>
+    <string name="watched_change_failed">Det gick inte att ändra visningsstatusen. Försök igen.</string>
 </resources>

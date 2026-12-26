@@ -503,4 +503,12 @@
   <string name="cast_audio_conversion_failed">接続中のデバイスにキャストしていますが、スマートフォンで音声を変換できませんでした。テレビで音声が出ない場合があります。</string>
   <string name="cast_audio_conversion_stopped">テレビ用の音声変換をスマートフォンが停止しました。音声を戻すには、もう一度キャストしてください。</string>
     <string name="favorite_add_failed">お気に入りに追加できませんでした。もう一度お試しください。</string>
+    <string name="watched_status">視聴済み</string>
+    <string name="watched_mark">視聴済みにする</string>
+    <string name="watched_unmark">未視聴にする</string>
+    <string name="watched_mark_season">シーズンを視聴済みにする</string>
+    <string name="watched_unmark_season">シーズンを未視聴にする</string>
+    <string name="watched_mark_up_to_here">これ以前のエピソードをすべて視聴済みにする</string>
+    <string name="watched_unmark_season_message">このシーズンの全エピソードの視聴済みマークと再開位置が消去されます。</string>
+    <string name="watched_change_failed">視聴状態を変更できませんでした。もう一度お試しください。</string>
 </resources>

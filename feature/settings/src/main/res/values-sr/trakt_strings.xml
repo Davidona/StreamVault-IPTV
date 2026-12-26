@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">О: %1$s</string>
     <string name="trakt_scrobbling_setting">Пратите активност репродукције помоћу Trakt</string>
     <string name="trakt_history_sync_setting">Увоз и отпремање историје</string>
+    <string name="trakt_remove_unmarked_setting">Избриши гледања на Trakt-у при означавању као негледано</string>
     <string name="trakt_setting_enabled">Омогућено</string>
     <string name="trakt_setting_disabled">Дисаблед</string>
     <string name="trakt_import_favorites">Увези Trakt фаворите овом провајдеру</string>

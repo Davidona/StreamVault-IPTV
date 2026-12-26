@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Névjegy: %1$s</string>
     <string name="trakt_scrobbling_setting">A lejátszási tevékenység nyomon követése a Trakt</string>
     <string name="trakt_history_sync_setting">Előzmények importálása és feltöltése</string>
+    <string name="trakt_remove_unmarked_setting">Megtekintések törlése a Trakton nem megnézettként jelöléskor</string>
     <string name="trakt_setting_enabled">Engedélyezve</string>
     <string name="trakt_setting_disabled">Letiltva</string>
     <string name="trakt_import_favorites">Trakt kedvencek importálása ehhez a szolgáltatóhoz</string>

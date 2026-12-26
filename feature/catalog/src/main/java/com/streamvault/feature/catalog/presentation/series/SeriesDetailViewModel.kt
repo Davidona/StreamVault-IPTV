@@ -52,6 +52,8 @@ import com.streamvault.domain.trakt.TraktWatchlistActionResult
 import com.streamvault.domain.trakt.TraktWatchlistFailure
 import com.streamvault.domain.trakt.TraktWatchlistIdentity
 import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.usecase.SetWatchedState
+import com.streamvault.domain.usecase.isMarkedByHand
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.feature.catalog.R
@@ -75,6 +77,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,6 +85,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -110,6 +114,7 @@ class SeriesDetailViewModel @Inject constructor(
     private val traktHistorySync: TraktHistorySync,
     private val vodCopyRepository: VodCopyRepository,
     private val vodParentalAccess: VodParentalAccess,
+    private val setWatchedState: SetWatchedState,
 ) : ViewModel() {
 
     private val seriesId: Long = checkNotNull(
@@ -126,6 +131,10 @@ class SeriesDetailViewModel @Inject constructor(
     val uiEvents: SharedFlow<CatalogUiEvent> = _uiEvents.asSharedFlow()
     val castEvents: SharedFlow<CatalogUiEvent> = uiEvents
 
+    /** Incognito saves nothing, so the page then offers no marking. */
+    val isIncognito: StateFlow<Boolean> = preferencesRepository.isIncognitoMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
     /** Title this page sent to the receiver; null once another screen's cast replaced it. */
     private var pageCastTitle: String? = null
@@ -136,6 +145,7 @@ class SeriesDetailViewModel @Inject constructor(
     private var traktHistoryJob: Job? = null
     /** The viewer chose the season on screen, so marks arriving from Trakt must not move it. */
     private var seasonPicked = false
+    private var watchedJob: Job? = null
     private var unwatchedCountJob: Job? = null
     private var episodeHistory: Map<Long, PlaybackHistory> = emptyMap()
     private var activeProviderId: Long? = null
@@ -416,6 +426,7 @@ class SeriesDetailViewModel @Inject constructor(
                             series = series.copy(isFavorite = isFavoriteDeferred.await()),
                             selectedSeason = defaultSeason(series.seasons, selectedSeasonNumber, resumeEpisode),
                             resumeEpisode = resumeEpisode,
+                            watchedEpisodeIds = watchedEpisodeIds(series, episodeHistory),
                             error = null,
                             detailsUnavailable = false
                         )
@@ -501,7 +512,7 @@ class SeriesDetailViewModel @Inject constructor(
             alternates.forEach { detailsByVersion[it.id] = it }
             val combined = groupSeriesEpisodes(currentSeries, alternates)
             // The count covers every version, so a watched episode needs its history however old it is.
-            refreshGroupedEpisodeHistory(
+            refreshEpisodeHistory(
                 episodes = combined.series.seasons.flatMap { it.episodes } + combined.versions.values.flatten(),
                 providerId = combined.series.providerId,
                 seriesId = combined.series.id
@@ -519,6 +530,7 @@ class SeriesDetailViewModel @Inject constructor(
                     ),
                     resumeEpisode = resume,
                     episodeVersions = combined.versions,
+                    watchedEpisodeIds = watchedEpisodeIds(combined.series, episodeHistory, combined.versions),
                     unwatchedEpisodeCount = countUnwatched(combined.series, episodeHistory, combined.versions)
                 )
             }
@@ -557,7 +569,8 @@ class SeriesDetailViewModel @Inject constructor(
                     }
                     historyRows.putAll(rows)
                     previous = rows
-                    applyEpisodeHistory()
+                    // Marking episodes changes what comes next, but must not turn the page to another season.
+                    applyEpisodeHistory(keepSeason = watchedJob?.isActive == true)
                 }
         }
     }
@@ -593,10 +606,49 @@ class SeriesDetailViewModel @Inject constructor(
                 ),
                 resumeEpisode = resume,
                 episodeVersions = versions,
+                watchedEpisodeIds = watchedEpisodeIds(updated, history, versions),
                 unwatchedEpisodeCount =
                     if (countsGroupedEpisodes) countUnwatched(updated, history, versions) else it.unwatchedEpisodeCount
             )
         }
+    }
+
+    /** Marks [episodes] by hand. One watched version makes an episode watched, so unwatched covers all versions. */
+    fun setEpisodesWatched(episodes: List<Episode>, watched: Boolean) {
+        val state = _uiState.value
+        val series = state.series?.takeUnless { state.isLoading } ?: return
+        if (watchedJob?.isActive == true) return
+        val targets = if (watched) {
+            episodes.filterNot { it.id in state.watchedEpisodeIds }
+        } else {
+            episodes.flatMap { episode -> episode.versionsIn(state.episodeVersions) }.distinctBy { it.id }
+        }
+        if (targets.isEmpty()) return
+        seasonPicked = true
+        watchedJob = viewModelScope.launch {
+            val result = if (watched) {
+                setWatchedState.markEpisodesWatched(series, targets)
+            } else {
+                setWatchedState.markEpisodesUnwatched(series, targets)
+            }
+            if (result is Result.Error) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.WatchedChangeFailed))
+                return@launch
+            }
+            rereadEpisodeHistory(series.id)
+        }
+    }
+
+    /** The page only follows the most recent rows, and a season can be longer than that. */
+    private suspend fun rereadEpisodeHistory(shownSeriesId: Long) {
+        fun shown() = _uiState.value.takeIf { it.series?.id == shownSeriesId }
+        val before = shown() ?: return
+        val series = before.series ?: return
+        val episodes = series.seasons.flatMap { it.episodes } + before.episodeVersions.values.flatten()
+        val rows = readEpisodeHistory(episodes, series.providerId, series.id) ?: return
+        if (shown() == null) return
+        episodes.forEach { historyRows[it.id] = rows[it.id] }
+        applyEpisodeHistory(keepSeason = true)
     }
 
     fun selectEpisodeVersion(episode: Episode) {
@@ -614,6 +666,7 @@ class SeriesDetailViewModel @Inject constructor(
                 series = updated,
                 selectedSeason = seasons.firstOrNull { it.seasonNumber == state.selectedSeason?.seasonNumber },
                 resumeEpisode = findResumeEpisode(updated),
+                watchedEpisodeIds = watchedEpisodeIds(updated, episodeHistory, state.episodeVersions),
                 unwatchedEpisodeCount = countUnwatched(updated, episodeHistory, state.episodeVersions)
             )
         }
@@ -959,10 +1012,17 @@ class SeriesDetailViewModel @Inject constructor(
 
     private fun findResumeEpisode(series: Series): Episode? = findResumeEpisode(series, episodeHistory)
 
-    /** The history of every version's episodes, read at once: a long grouped series has thousands. */
-    private suspend fun refreshGroupedEpisodeHistory(episodes: List<Episode>, providerId: Long, seriesId: Long) {
+    /** The history of all [episodes], read at once: a long grouped series has thousands. */
+    private suspend fun refreshEpisodeHistory(episodes: List<Episode>, providerId: Long, seriesId: Long) {
+        // Without an answer the page falls back to provider metadata.
+        episodeHistory = readEpisodeHistory(episodes, providerId, seriesId).orEmpty()
+    }
+
+    private suspend fun readEpisodeHistory(
+        episodes: List<Episode>, providerId: Long, seriesId: Long
+    ): Map<Long, PlaybackHistory>? {
         fun Episode.ownSeriesId(): Long = this.seriesId.takeIf { it > 0L } ?: seriesId
-        episodeHistory = try {
+        return try {
             val rows = playbackHistoryRepository.getEpisodeHistoryForSeries(
                 providerId = providerId,
                 seriesIds = episodes.map { it.ownSeriesId() }.distinct()
@@ -979,39 +1039,11 @@ class SeriesDetailViewModel @Inject constructor(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            // Fall back to provider metadata.
-            emptyMap()
+            null
         }
-    }
-
-    /** Loads playback history for the most recently watched episodes so completion uses history, not provider metadata. */
-    private suspend fun refreshEpisodeHistory(episodes: List<Episode>, providerId: Long, seriesId: Long) {
-        val recent = episodes
-            .filter { it.lastWatchedAt > 0L || it.watchProgress > 0L }
-            .sortedByDescending { it.lastWatchedAt }
-            .take(RESUME_HISTORY_LOOKUP_LIMIT)
-        val loaded = mutableMapOf<Long, PlaybackHistory>()
-        for (ep in recent) {
-            try {
-                playbackHistoryRepository.getPlaybackHistory(
-                    contentId = ep.id,
-                    contentType = ContentType.SERIES_EPISODE,
-                    providerId = providerId,
-                    seriesId = ep.seriesId.takeIf { it > 0L } ?: seriesId,
-                    seasonNumber = ep.seasonNumber,
-                    episodeNumber = ep.episodeNumber
-                )?.let { loaded[ep.id] = it }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                // Fall back to provider metadata for this episode.
-            }
-        }
-        episodeHistory = loaded
     }
 }
 
-private const val RESUME_HISTORY_LOOKUP_LIMIT = 8
 // As long as a series gets on its own: a long show on a slow panel is a large reply.
 private const val VERSION_DETAILS_TIMEOUT_MILLIS = 30_000L
 private const val HISTORY_WINDOW = 100
@@ -1055,16 +1087,36 @@ internal fun countUnwatched(
     series: Series,
     history: Map<Long, PlaybackHistory>,
     versions: Map<EpisodeSlot, List<Episode>> = emptyMap()
-): Int =
-    series.seasons.sumOf { season ->
-        season.episodes.count { shown ->
-            (shown.slot()?.let { versions[it] }.orEmpty() + shown).none { isEpisodeComplete(it, history[it.id]) }
-        }
-    }
+): Int = series.seasons.sumOf { it.episodes.size } -
+    series.seasons.sumOf { season -> season.episodes.count { it.isWatchedInAnyVersion(history, versions) } }
+
+/** Ids of the shown episodes that carry the watched mark, by the same rule as [countUnwatched]. */
+internal fun watchedEpisodeIds(
+    series: Series,
+    history: Map<Long, PlaybackHistory>,
+    versions: Map<EpisodeSlot, List<Episode>> = emptyMap()
+): Set<Long> = series.seasons.flatMap { it.episodes }
+    .filter { it.isWatchedInAnyVersion(history, versions) }
+    .mapTo(HashSet()) { it.id }
+
+private fun Episode.versionsIn(versions: Map<EpisodeSlot, List<Episode>>): List<Episode> =
+    slot()?.let { versions[it] }.orEmpty() + this
+
+private fun Episode.isWatchedInAnyVersion(
+    history: Map<Long, PlaybackHistory>, versions: Map<EpisodeSlot, List<Episode>>
+): Boolean = versionsIn(versions).any { isEpisodeComplete(it, history[it.id]) }
+
+/** [episode] and all before it, for "mark this and earlier". Specials have no place in that order. */
+internal fun episodesUpTo(series: Series, episode: Episode): List<Episode> = series.seasons
+    .filter { it.seasonNumber in 1..episode.seasonNumber }
+    .flatMap { it.episodes }
+    .filter { it.seasonNumber < episode.seasonNumber || it.episodeNumber <= episode.episodeNumber }
 
 /**
- * The episode the series page offers, by the same rule as Continue Watching: the one watched last decides.
- * Unfinished, it is resumed; finished, the one after it follows, and an older half-watched one stays behind.
+ * The episode the series page offers, by the same rule as Continue Watching (see decidingSeriesRow): the one played
+ * last decides. Unfinished, it is resumed; finished, the one after it follows, and an older half-watched one stays
+ * behind. Episodes marked by hand were not played: they decide only when nothing else does, or when they are newer
+ * and further on than an unfinished one, and they are skipped when looking for the next episode.
  */
 internal fun findResumeEpisode(series: Series, history: Map<Long, PlaybackHistory> = emptyMap()): Episode? {
     // Regular seasons come before Season 0 (Specials) so an unwatched series
@@ -1074,11 +1126,22 @@ internal fun findResumeEpisode(series: Series, history: Map<Long, PlaybackHistor
         .flatMap { season -> season.episodes.sortedBy { it.episodeNumber } }
     fun lastWatched(ep: Episode) = maxOf(ep.lastWatchedAt, history[ep.id]?.lastWatchedAt ?: 0L)
     fun started(ep: Episode) = lastWatched(ep) > 0L || ep.watchProgress > 0L || history[ep.id] != null
+    fun markedByHand(ep: Episode) = history[ep.id]?.isMarkedByHand() == true
     // Reversed, so that of episodes marked at the same moment the furthest one counts.
-    val latest = ordered.asReversed().filter(::started).maxByOrNull(::lastWatched)
-    if (latest != null) {
-        if (!isEpisodeComplete(latest, history[latest.id])) return latest
-        ordered.getOrNull(ordered.indexOf(latest) + 1)?.let { return it }
+    val newestFirst = ordered.withIndex().reversed().filter { started(it.value) }
+        .sortedByDescending { lastWatched(it.value) }
+    val played = newestFirst.firstOrNull { !markedByHand(it.value) }
+    val deciding = when {
+        played == null -> newestFirst.firstOrNull()
+        isEpisodeComplete(played.value, history[played.value.id]) -> played
+        else -> newestFirst.firstOrNull {
+            markedByHand(it.value) && it.index > played.index && lastWatched(it.value) > lastWatched(played.value) &&
+                (it.value.seasonNumber <= 0) == (played.value.seasonNumber <= 0)
+        } ?: played
+    }
+    if (deciding != null) {
+        if (!isEpisodeComplete(deciding.value, history[deciding.value.id])) return deciding.value
+        ordered.drop(deciding.index + 1).firstOrNull { !markedByHand(it) }?.let { return it }
     }
     // Nothing watched yet, or the last episode is finished: the first one never started.
     return ordered.firstOrNull { ep -> !started(ep) }
@@ -1117,6 +1180,7 @@ data class SeriesDetailUiState(
     val series: Series? = null,
     val selectedSeason: Season? = null,
     val resumeEpisode: Episode? = null,
+    val watchedEpisodeIds: Set<Long> = emptySet(),
     val unwatchedEpisodeCount: Int = 0,
     val error: String? = null,
     @StringRes val errorResId: Int? = null,

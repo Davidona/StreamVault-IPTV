@@ -120,6 +120,7 @@ fun MovieDetailScreen(
     viewModel: MovieDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val movie = uiState.movie
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
@@ -204,6 +205,8 @@ fun MovieDetailScreen(
                 onDownload = viewModel::downloadMovie,
                 onCast = viewModel::castMovie,
                 onToggleFavorite = viewModel::toggleFavorite,
+                isWatched = uiState.isWatched,
+                onToggleWatched = (viewModel::toggleWatched).takeUnless { isIncognito },
                 onSelectVariant = { id ->
                     runWithPin({ viewModel.versionRequiresPin(id) }) { viewModel.selectMovieVariant(id) }
                 },
@@ -258,6 +261,8 @@ private fun MovieDetailContent(
     onDownload: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
     onOpenCopy: (VodCopy) -> Unit,
@@ -288,6 +293,8 @@ private fun MovieDetailContent(
             onDownload = onDownload,
             onCast = onCast,
             onToggleFavorite = onToggleFavorite,
+            isWatched = isWatched,
+            onToggleWatched = onToggleWatched,
             onSelectVariant = onSelectVariant,
             onRelatedClick = onRelatedClick,
             onBack = onBack
@@ -392,6 +399,8 @@ private fun MovieDetailContent(
                                     onDownload = onDownload,
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
+                                    isWatched = isWatched,
+                                    onToggleWatched = onToggleWatched,
                                     onSelectVariant = onSelectVariant,
                                     alsoOn = alsoOn,
                                     onOpenCopy = onOpenCopy,
@@ -422,6 +431,8 @@ private fun MovieDetailContent(
                                     onDownload = onDownload,
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
+                                    isWatched = isWatched,
+                                    onToggleWatched = onToggleWatched,
                                     onSelectVariant = onSelectVariant,
                                     alsoOn = alsoOn,
                                     onOpenCopy = onOpenCopy,
@@ -586,6 +597,8 @@ private fun MovieDetailHeroText(
     onDownload: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onSelectVariant: (Long) -> Unit,
     alsoOn: List<VodCopy>,
     onOpenCopy: (VodCopy) -> Unit,
@@ -613,6 +626,9 @@ private fun MovieDetailHeroText(
             }
             movie.year?.takeIf { it.isNotBlank() }?.let {
                 StatusPill(label = it, containerColor = AppColors.SurfaceEmphasis)
+            }
+            if (isWatched) {
+                StatusPill(label = stringResource(R.string.watched_status), containerColor = AppColors.SurfaceEmphasis)
             }
         }
 
@@ -681,6 +697,14 @@ private fun MovieDetailHeroText(
                 item { DetailActionButton(stringResource(R.string.movie_detail_trailer), onPlayTrailer) }
             }
             item { DetailFavoriteButton(isFavorite = movie.isFavorite, onToggle = onToggleFavorite) }
+            if (onToggleWatched != null) {
+                item {
+                    DetailActionButton(
+                        label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                        onClick = onToggleWatched
+                    )
+                }
+            }
         }
 
         Text(

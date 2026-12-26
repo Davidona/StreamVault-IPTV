@@ -277,8 +277,19 @@ class TraktAuthService(
         }
     }
 
-    override suspend fun upload(accountUsername: String,
-        events: List<TraktHistoryUpload>): TraktHistoryUploadResult = withContext(Dispatchers.IO) {
+    override suspend fun upload(accountUsername: String, events: List<TraktHistoryUpload>): TraktHistoryUploadResult =
+        writeHistory(accountUsername) { token -> upload(token, events) }
+
+    override suspend fun removePlays(accountUsername: String, historyIds: List<Long>): Boolean =
+        writeHistory(accountUsername) { token ->
+            removePlays(token, historyIds)
+            TraktHistoryUploadResult.Success(uploaded = 0)
+        } is TraktHistoryUploadResult.Success
+
+    private suspend fun writeHistory(
+        accountUsername: String,
+        write: suspend TraktHistoryApi.(accessToken: String) -> TraktHistoryUploadResult,
+    ): TraktHistoryUploadResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             try {
                 val accountState = mutableState.value
@@ -293,11 +304,11 @@ class TraktAuthService(
                     refreshed = true
                 }
                 try {
-                    historyApi.upload(tokens.accessToken, events)
+                    historyApi.write(tokens.accessToken)
                 } catch (failure: TraktApiException) {
                     if (failure.status != 401 || refreshed) throw failure
                     tokens = refresh(tokens)
-                    historyApi.upload(tokens.accessToken, events)
+                    historyApi.write(tokens.accessToken)
                 }
             } catch (failure: Exception) {
                 if (failure is CancellationException) throw failure

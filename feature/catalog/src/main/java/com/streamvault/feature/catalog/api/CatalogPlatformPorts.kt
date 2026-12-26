@@ -59,6 +59,7 @@ enum class CatalogMessage {
     TraktRatingFailed,
     SeriesVariantLoadFailed,
     MovieVariantLoadFailed,
+    WatchedChangeFailed,
 }
 
 sealed interface CatalogCastStartResult {

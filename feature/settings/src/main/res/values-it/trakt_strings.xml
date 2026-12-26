@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">A proposito di: %1$s</string>
     <string name="trakt_scrobbling_setting">Tieni traccia dell\'attività di riproduzione con Trakt</string>
     <string name="trakt_history_sync_setting">Importazione e caricamento della cronologia</string>
+    <string name="trakt_remove_unmarked_setting">Elimina le visioni su Trakt quando segni come non visto</string>
     <string name="trakt_setting_enabled">Abilitato</string>
     <string name="trakt_setting_disabled">Disabilitato</string>
     <string name="trakt_import_favorites">Importa i preferiti Trakt in questo provider</string>

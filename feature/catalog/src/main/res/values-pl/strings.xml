@@ -536,4 +536,12 @@
   <string name="cast_audio_conversion_failed">Przesyłanie na podłączone urządzenie, ale telefon nie mógł skonwertować dźwięku. Telewizor może odtwarzać bez dźwięku.</string>
   <string name="cast_audio_conversion_stopped">Telefon przestał konwertować dźwięk dla telewizora. Prześlij ponownie, aby przywrócić dźwięk.</string>
     <string name="favorite_add_failed">Nie udało się dodać do ulubionych. Spróbuj ponownie.</string>
+    <string name="watched_status">Obejrzane</string>
+    <string name="watched_mark">Oznacz jako obejrzane</string>
+    <string name="watched_unmark">Oznacz jako nieobejrzane</string>
+    <string name="watched_mark_season">Oznacz sezon jako obejrzany</string>
+    <string name="watched_unmark_season">Oznacz sezon jako nieobejrzany</string>
+    <string name="watched_mark_up_to_here">Oznacz ten i wcześniejsze jako obejrzane</string>
+    <string name="watched_unmark_season_message">Spowoduje to usunięcie oznaczeń obejrzenia i pozycji wznowienia wszystkich odcinków tego sezonu.</string>
+    <string name="watched_change_failed">Nie udało się zmienić stanu obejrzenia. Spróbuj ponownie.</string>
 </resources>

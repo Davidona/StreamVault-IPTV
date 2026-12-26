@@ -950,6 +950,7 @@
     <string name="trakt_profile_about">About: %1$s</string>
     <string name="trakt_scrobbling_setting">Track playback activity with Trakt</string>
     <string name="trakt_history_sync_setting">History import and upload</string>
+    <string name="trakt_remove_unmarked_setting">Delete plays on Trakt when marked as unwatched</string>
     <string name="trakt_setting_enabled">Enabled</string>
     <string name="trakt_setting_disabled">Disabled</string>
     <string name="trakt_import_favorites">Import Trakt favorites to this provider</string>

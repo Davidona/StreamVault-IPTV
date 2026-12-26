@@ -536,6 +536,8 @@ class PreferencesRepository @Inject constructor(
         val SHOW_TRAKT_POPULAR_SERIES = booleanPreferencesKey("show_trakt_popular_series")
         val TRAKT_SCROBBLING_ENABLED = booleanPreferencesKey("trakt_scrobbling_enabled")
         val TRAKT_HISTORY_SYNC_ENABLED = booleanPreferencesKey("trakt_history_sync_enabled")
+        val TRAKT_REMOVE_UNMARKED_ENABLED = booleanPreferencesKey("trakt_remove_unmarked_enabled")
+        val LAST_TRAKT_ACCOUNT = stringPreferencesKey("last_trakt_account")
         val HISTORY_CLEARED_AT = longPreferencesKey("history_cleared_at")
         val WATCH_PROGRESS_SYNC_ENABLED = booleanPreferencesKey("watch_progress_sync_enabled")
         val WATCH_PROGRESS_SYNC_LAST_AT = longPreferencesKey("watch_progress_sync_last_at")
@@ -3044,6 +3046,36 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setHistorySyncEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.TRAKT_HISTORY_SYNC_ENABLED] = enabled
+        }
+    }
+
+    override val removeUnmarkedEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.TRAKT_REMOVE_UNMARKED_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    override suspend fun setRemoveUnmarkedEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.TRAKT_REMOVE_UNMARKED_ENABLED] = enabled
+        }
+    }
+
+    /** Name of the account that synced last, for when Trakt cannot be asked who is signed in. */
+    suspend fun getLastTraktAccount(): String? = context.dataStore.data.first()[PreferencesKeys.LAST_TRAKT_ACCOUNT]
+
+    suspend fun setLastTraktAccount(account: String) {
+        if (getLastTraktAccount() != account) {
+            context.dataStore.edit { it[PreferencesKeys.LAST_TRAKT_ACCOUNT] = account }
+        }
+    }
+
+    /** Titles unmarked by hand whose plays [account] still has on Trakt, as TraktPendingUnmark writes them. */
+    suspend fun getTraktPendingUnmarks(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_pending_unmarks_$account")]
+
+    suspend fun updateTraktPendingUnmarks(account: String, add: Set<String>, remove: Set<String>) {
+        context.dataStore.edit {
+            val key = stringSetPreferencesKey("trakt_pending_unmarks_$account")
+            it[key] = it[key].orEmpty() - remove + add
         }
     }
 

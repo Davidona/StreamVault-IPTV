@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">Po transmetohet në pajisjen e lidhur, por telefoni yt nuk e konvertoi dot zërin. Televizori mund ta luajë pa zë.</string>
   <string name="cast_audio_conversion_stopped">Telefoni yt e ndali konvertimin e zërit për televizorin. Transmetoje sërish për ta rikthyer zërin.</string>
     <string name="favorite_add_failed">Nuk mund të shtohej te të preferuarat. Provo përsëri.</string>
+    <string name="watched_status">Shikuar</string>
+    <string name="watched_mark">Shëno si të parë</string>
+    <string name="watched_unmark">Shëno si të paparë</string>
+    <string name="watched_mark_season">Shëno sezonin si të shikuar</string>
+    <string name="watched_unmark_season">Shëno sezonin si të pashikuar</string>
+    <string name="watched_mark_up_to_here">Shëno këtë dhe të mëparshmet si të para</string>
+    <string name="watched_unmark_season_message">Kjo fshin shenjat e shikimit dhe pikat e vazhdimit të të gjitha episodeve të këtij sezoni.</string>
+    <string name="watched_change_failed">Gjendja e shikimit nuk u ndryshua. Provo përsëri.</string>
 </resources>

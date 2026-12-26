@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Casting auf das verbundene Gerät, aber dein Smartphone konnte den Ton nicht umwandeln. Der Fernseher spielt es möglicherweise ohne Ton ab.</string>
   <string name="cast_audio_conversion_stopped">Dein Smartphone hat die Tonumwandlung für den Fernseher beendet. Starte das Casting erneut, um den Ton wiederherzustellen.</string>
     <string name="favorite_add_failed">Konnte nicht zu den Favoriten hinzugefügt werden. Versuche es noch einmal.</string>
+    <string name="watched_status">Angesehen</string>
+    <string name="watched_mark">Als gesehen markieren</string>
+    <string name="watched_unmark">Als ungesehen markieren</string>
+    <string name="watched_mark_season">Staffel als angesehen markieren</string>
+    <string name="watched_unmark_season">Staffel als nicht angesehen markieren</string>
+    <string name="watched_mark_up_to_here">Diese und frühere als gesehen markieren</string>
+    <string name="watched_unmark_season_message">Dadurch werden die Gesehen-Markierungen und Fortsetzungspositionen aller Folgen dieser Staffel gelöscht.</string>
+    <string name="watched_change_failed">Der Gesehen-Status konnte nicht geändert werden. Versuche es erneut.</string>
 </resources>
