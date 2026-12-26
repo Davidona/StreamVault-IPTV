@@ -253,6 +253,17 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Sortie audio</string>
+    <string name="settings_audio_stereo_downmix">Forcer le mixage stéréo PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Réduit le PCM multicanal en stéréo 2.0 pour les haut-parleurs TV, HDMI ARC ou optique S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Capacités audio de l’appareil</string>
+    <string name="settings_audio_capabilities_summary">Sortie : %1$s · PCM max : %2$s\nPassthrough : %3$s\nSecours FFmpeg : %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Haut-parleurs TV</string>
+    <string name="settings_audio_route_unknown">Inconnue</string>
+    <string name="settings_audio_codecs_none">Aucun</string>
+    <string name="settings_audio_blocked_passthrough">Réinitialiser les codecs passthrough bloqués</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Bloqués : %1$s. Sélectionner pour réautoriser le passthrough.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Codecs passthrough bloqués réinitialisés.</string>
     <string name="settings_audio_video_sync_default">Valeur par défaut A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Les valeurs positives retardent l’audio par rapport à la vidéo.</string>
     <string name="settings_default_idle_standby_timer">Minuterie de veille par défaut</string>

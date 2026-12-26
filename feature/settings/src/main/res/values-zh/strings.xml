@@ -1256,4 +1256,15 @@
     <string name="settings_quality_saved_limit_provider">整个提供商</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
     <string name="settings_quality_saved_limit_unknown">该项目已不在列表中</string>
+    <string name="settings_audio_stereo_downmix">强制立体声 PCM 下混 (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">将多声道 PCM 下混为 2.0 立体声，适用于电视扬声器、HDMI ARC 或光纤 S/PDIF。</string>
+    <string name="settings_audio_device_capabilities">设备音频能力</string>
+    <string name="settings_audio_capabilities_summary">输出：%1$s · 最大 PCM：%2$s\n直通：%3$s\nFFmpeg 回退：%4$s</string>
+    <string name="settings_audio_route_bluetooth">蓝牙</string>
+    <string name="settings_audio_route_speakers">电视扬声器</string>
+    <string name="settings_audio_route_unknown">未知</string>
+    <string name="settings_audio_codecs_none">无</string>
+    <string name="settings_audio_blocked_passthrough">重置已阻止的直通编解码器</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">已阻止：%1$s。选择以重新允许直通。</string>
+    <string name="settings_audio_blocked_passthrough_cleared">已清除阻止的直通编解码器。</string>
 </resources>

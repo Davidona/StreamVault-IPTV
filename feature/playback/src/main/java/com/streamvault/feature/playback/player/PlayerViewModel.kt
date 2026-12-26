@@ -1132,6 +1132,13 @@ class PlayerViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
+            playerPreferencesCoordinator.playerAudioStereoDownmixEnabled
+                .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
+                .collect { (engine, enabled) ->
+                    engine.setForceStereoDownmix(enabled)
+                }
+        }
+        viewModelScope.launch {
             playerPreferencesCoordinator.playerCompatibilityMemoryEnabled
                 .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
                 .collect { (engine, enabled) ->
@@ -1311,6 +1318,25 @@ class PlayerViewModel @Inject constructor(
         activeEngineState(com.streamvault.player.PlayerStats()) { it.playerStats }
     val availableAudioTracks: StateFlow<List<com.streamvault.player.PlayerTrack>> by lazy(LazyThreadSafetyMode.NONE) {
         activeEngineState(emptyList()) { it.availableAudioTracks }
+    }
+    val blockedPassthroughMimeTypes: StateFlow<Set<String>> by lazy(LazyThreadSafetyMode.NONE) {
+        activeEngineState(emptySet()) { it.blockedPassthroughMimeTypes }
+    }
+    val audioOutputPreference: StateFlow<com.streamvault.domain.model.AudioOutputPreference> by lazy(LazyThreadSafetyMode.NONE) {
+        playerPreferencesCoordinator.playerAudioOutputPreference
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                com.streamvault.domain.model.AudioOutputPreference.AUTO
+            )
+    }
+
+    fun forceSoftwareAudioForCodec(mimeType: String) {
+        playerEngine.blockPassthroughCodec(mimeType)
+    }
+
+    fun resetPassthroughForCodec(mimeType: String) {
+        playerEngine.unblockPassthroughCodec(mimeType)
     }
     val availableSubtitleTracks: StateFlow<List<com.streamvault.player.PlayerTrack>> by lazy(LazyThreadSafetyMode.NONE) {
         activeEngineState(emptyList()) { it.availableSubtitleTracks }

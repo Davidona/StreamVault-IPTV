@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Hele udbyderen</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Elementet findes ikke længere på listen</string>
+    <string name="settings_audio_stereo_downmix">Tving stereo PCM-downmix (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Nedmikser flerkanals PCM til 2.0 stereo til TV-højttalere, HDMI ARC eller optisk S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Enhedens lydegenskaber</string>
+    <string name="settings_audio_capabilities_summary">Udgang: %1$s · Maks. PCM: %2$s\nPassthrough: %3$s\nFFmpeg-reserve: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV-højttalere</string>
+    <string name="settings_audio_route_unknown">Ukendt</string>
+    <string name="settings_audio_codecs_none">Ingen</string>
+    <string name="settings_audio_blocked_passthrough">Nulstil blokerede passthrough-codecs</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blokerede: %1$s. Vælg for at tillade passthrough igen.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blokerede passthrough-codecs ryddet.</string>
 </resources>

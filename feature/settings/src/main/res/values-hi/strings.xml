@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">पूरा प्रदाता</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (सभी वर्शन)</string>
     <string name="settings_quality_saved_limit_unknown">आइटम अब सूची में नहीं है</string>
+    <string name="settings_audio_stereo_downmix">स्टीरियो PCM डाउनमिक्स लागू करें (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">टीवी स्पीकर, HDMI ARC या ऑप्टिकल S/PDIF के लिए मल्टीचैनल PCM को 2.0 स्टीरियो में डाउनमिक्स करें।</string>
+    <string name="settings_audio_device_capabilities">डिवाइस ऑडियो क्षमताएँ</string>
+    <string name="settings_audio_capabilities_summary">आउटपुट: %1$s · अधिकतम PCM: %2$s\nपासथ्रू: %3$s\nFFmpeg फॉलबैक: %4$s</string>
+    <string name="settings_audio_route_bluetooth">ब्लूटूथ</string>
+    <string name="settings_audio_route_speakers">टीवी स्पीकर</string>
+    <string name="settings_audio_route_unknown">अज्ञात</string>
+    <string name="settings_audio_codecs_none">कोई नहीं</string>
+    <string name="settings_audio_blocked_passthrough">ब्लॉक किए गए पासथ्रू कोडेक रीसेट करें</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">ब्लॉक किए गए: %1$s. पासथ्रू की फिर से अनुमति देने के लिए चुनें।</string>
+    <string name="settings_audio_blocked_passthrough_cleared">ब्लॉक किए गए पासथ्रू कोडेक साफ़ हो गए।</string>
 </resources>

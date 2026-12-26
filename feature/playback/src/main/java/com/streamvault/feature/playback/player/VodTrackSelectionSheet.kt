@@ -44,6 +44,54 @@ import com.streamvault.player.TrackType
 import com.streamvault.player.SubtitleTrackSource
 import kotlin.math.roundToInt
 
+data class AudioPassthroughEscapeHatch(
+    val mimeType: String,
+    val codecLabel: String,
+    val isBlocked: Boolean,
+)
+
+private val PASSTHROUGH_ELIGIBLE_AUDIO_MIMES: Set<String> = setOf(
+    "audio/ac3",
+    "audio/eac3",
+    "audio/eac3-joc",
+    "audio/vnd.dts",
+    "audio/vnd.dts.hd",
+    "audio/vnd.dts.hd;profile=lbr",
+    "audio/vnd.dts.uhd;profile=p2",
+    "audio/vnd.dts.uhd;profile=p1",
+    "audio/vnd.dts.x",
+    "audio/true-hd",
+    "audio/mpeg-l2",
+)
+
+internal fun isPassthroughEligibleAudioMime(mimeType: String?): Boolean {
+    val normalized = mimeType?.trim()?.lowercase(java.util.Locale.ROOT) ?: return false
+    return normalized in PASSTHROUGH_ELIGIBLE_AUDIO_MIMES
+}
+
+internal fun resolveAudioPassthroughEscapeHatch(
+    tracks: List<PlayerTrack>,
+    blockedPassthroughMimeTypes: Set<String>,
+    audioOutputPreference: com.streamvault.domain.model.AudioOutputPreference,
+    isCastConnected: Boolean = false,
+): AudioPassthroughEscapeHatch? {
+    if (isCastConnected || audioOutputPreference == com.streamvault.domain.model.AudioOutputPreference.DISABLE_PASSTHROUGH) {
+        return null
+    }
+    val activeTrack = tracks.firstOrNull { it.isSelected } ?: return null
+    val normalizedMime = activeTrack.mimeType?.trim()?.lowercase(java.util.Locale.ROOT) ?: return null
+    if (!isPassthroughEligibleAudioMime(normalizedMime)) return null
+    val isBlocked = com.streamvault.player.playback.isPassthroughMimeTypeBlocked(
+        normalizedMime,
+        blockedPassthroughMimeTypes,
+    )
+    return AudioPassthroughEscapeHatch(
+        mimeType = normalizedMime,
+        codecLabel = com.streamvault.player.playback.formatAudioCodecDisplayName(normalizedMime),
+        isBlocked = isBlocked,
+    )
+}
+
 @Composable
 internal fun VodTrackSelectionSheet(
     trackType: TrackType,
@@ -53,6 +101,9 @@ internal fun VodTrackSelectionSheet(
     backgroundColor: Int,
     onlineAvailable: Boolean,
     stremioSubtitlePicker: StremioSubtitlePickerState = StremioSubtitlePickerState(),
+    audioEscapeHatch: AudioPassthroughEscapeHatch? = null,
+    onForceSoftwareAudioForCodec: (String) -> Unit = {},
+    onResetPassthroughForCodec: (String) -> Unit = {},
     onDismiss: () -> Unit,
     onSelectTrack: (String?) -> Unit,
     onSearchOnline: () -> Unit,
@@ -84,13 +135,23 @@ internal fun VodTrackSelectionSheet(
             onRetryStremioSubtitles = onRetryStremioSubtitles,
         )
     } else {
-        VodAudioPanel(tracks = tracks, onDismiss = onDismiss, onSelectTrack = onSelectTrack)
+        VodAudioPanel(
+            tracks = tracks,
+            audioEscapeHatch = audioEscapeHatch,
+            onForceSoftwareAudioForCodec = onForceSoftwareAudioForCodec,
+            onResetPassthroughForCodec = onResetPassthroughForCodec,
+            onDismiss = onDismiss,
+            onSelectTrack = onSelectTrack,
+        )
     }
 }
 
 @Composable
 private fun VodAudioPanel(
     tracks: List<PlayerTrack>,
+    audioEscapeHatch: AudioPassthroughEscapeHatch? = null,
+    onForceSoftwareAudioForCodec: (String) -> Unit = {},
+    onResetPassthroughForCodec: (String) -> Unit = {},
     onDismiss: () -> Unit,
     onSelectTrack: (String?) -> Unit,
 ) {
@@ -107,7 +168,7 @@ private fun VodAudioPanel(
             withFrameNanos { }
             // A lazy item that is not composed cannot take focus, so bring the target into the window first.
             listState.scrollToItem(tracks.indexOf(focusedTrack).coerceAtLeast(0))
-            if (tracks.isNotEmpty()) firstFocus.requestFocusSafely("VodTrackSelectionSheet", "Audio selected track")
+            if (tracks.isNotEmpty() || audioEscapeHatch != null) firstFocus.requestFocusSafely("VodTrackSelectionSheet", "Audio selected track")
         }
         FocusSafeLazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
@@ -122,6 +183,28 @@ private fun VodAudioPanel(
                 VodPanelRow(track.name, selected = track.isSelected, icon = Icons.Default.Audiotrack,
                     modifier = if (track == focusedTrack) Modifier.focusRequester(firstFocus) else Modifier) {
                     onSelectTrack(track.id); onDismiss()
+                }
+            }
+            if (audioEscapeHatch != null) {
+                item(key = "audio-passthrough-escape-hatch") {
+                    val label = if (audioEscapeHatch.isBlocked) {
+                        stringResource(R.string.player_audio_reset_passthrough_codec, audioEscapeHatch.codecLabel)
+                    } else {
+                        stringResource(R.string.player_audio_force_ffmpeg_pcm_codec, audioEscapeHatch.codecLabel)
+                    }
+                    VodPanelRow(
+                        title = label,
+                        selected = false,
+                        icon = if (audioEscapeHatch.isBlocked) Icons.Default.Restore else Icons.Default.Build,
+                        modifier = if (tracks.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier,
+                    ) {
+                        if (audioEscapeHatch.isBlocked) {
+                            onResetPassthroughForCodec(audioEscapeHatch.mimeType)
+                        } else {
+                            onForceSoftwareAudioForCodec(audioEscapeHatch.mimeType)
+                        }
+                        onDismiss()
+                    }
                 }
             }
         }

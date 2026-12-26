@@ -1272,4 +1272,15 @@
     <string name="settings_quality_saved_limit_provider">المزوّد بالكامل</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (كل النسخ)</string>
     <string name="settings_quality_saved_limit_unknown">العنصر لم يعد في القائمة</string>
+    <string name="settings_audio_stereo_downmix">فرض مزج الصوت الاستريو PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">يمزج صوت PCM متعدد القنوات إلى استريو 2.0 لمكبرات صوت التلفاز أو HDMI ARC أو S/PDIF البصري.</string>
+    <string name="settings_audio_device_capabilities">قدرات الصوت في الجهاز</string>
+    <string name="settings_audio_capabilities_summary">المخرج: %1$s · أقصى PCM: %2$s\nالتمرير المباشر: %3$s\nبديل FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">بلوتوث</string>
+    <string name="settings_audio_route_speakers">مكبرات صوت التلفاز</string>
+    <string name="settings_audio_route_unknown">غير معروف</string>
+    <string name="settings_audio_codecs_none">لا شيء</string>
+    <string name="settings_audio_blocked_passthrough">إعادة تعيين برامج التمرير المحظورة</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">المحظورة: %1$s. حدد للسماح بالتمرير المباشر مجددًا.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">تم مسح برامج التمرير المباشر المحظورة.</string>
 </resources>

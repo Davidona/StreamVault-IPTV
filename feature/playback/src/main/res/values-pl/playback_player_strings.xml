@@ -425,4 +425,6 @@
     <string name="player_quality_no_limit_channel">Brak limitu dla tego kanału</string>
     <string name="player_quality_no_limit_title">Brak limitu dla tego tytułu</string>
     <string name="player_quality_no_limit_value">bez limitu</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Brak dźwięku? Wymuś FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Zresetuj passthrough (%1$s)</string>
 </resources>

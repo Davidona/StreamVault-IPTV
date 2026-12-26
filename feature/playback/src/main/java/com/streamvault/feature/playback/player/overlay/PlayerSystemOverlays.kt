@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.streamvault.feature.playback.player.text
 import com.streamvault.feature.playback.player.PlayerQualityVersion
 import com.streamvault.feature.playback.player.PlayerQualityLimitItem
+import com.streamvault.feature.playback.player.AudioPassthroughEscapeHatch
 import com.streamvault.feature.playback.player.PlayerQualityLimitAction
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
@@ -332,6 +333,9 @@ fun PlayerTrackSelectionDialog(
     onLoadLocalSubtitle: () -> Unit = {},
     qualityLimitItems: List<PlayerQualityLimitItem> = emptyList(),
     onQualityLimitAction: (PlayerQualityLimitAction) -> Unit = {},
+    audioEscapeHatch: AudioPassthroughEscapeHatch? = null,
+    onForceSoftwareAudioForCodec: (String) -> Unit = {},
+    onResetPassthroughForCodec: (String) -> Unit = {},
 ) {
     if (trackType == null) return
 
@@ -472,6 +476,28 @@ fun PlayerTrackSelectionDialog(
                                     Modifier.focusRequester(activeItemFocusRequester)
                                 } else {
                                     Modifier
+                                }
+                            )
+                        }
+                    }
+
+                    if (trackType == TrackType.AUDIO && audioEscapeHatch != null) {
+                        item(key = "audio-passthrough-escape-hatch") {
+                            val label = if (audioEscapeHatch.isBlocked) {
+                                stringResource(R.string.player_audio_reset_passthrough_codec, audioEscapeHatch.codecLabel)
+                            } else {
+                                stringResource(R.string.player_audio_force_ffmpeg_pcm_codec, audioEscapeHatch.codecLabel)
+                            }
+                            TrackSelectionItem(
+                                name = label,
+                                isSelected = false,
+                                onClick = {
+                                    if (audioEscapeHatch.isBlocked) {
+                                        onResetPassthroughForCodec(audioEscapeHatch.mimeType)
+                                    } else {
+                                        onForceSoftwareAudioForCodec(audioEscapeHatch.mimeType)
+                                    }
+                                    onDismiss()
                                 }
                             )
                         }

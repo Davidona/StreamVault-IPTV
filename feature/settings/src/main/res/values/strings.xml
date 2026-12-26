@@ -301,6 +301,17 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio Output</string>
+    <string name="settings_audio_stereo_downmix">Force Stereo PCM Downmix (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Downmix multichannel PCM to 2.0 stereo for TV speakers, HDMI ARC, or optical S/PDIF links.</string>
+    <string name="settings_audio_device_capabilities">Device Audio Capabilities</string>
+    <string name="settings_audio_capabilities_summary">Output: %1$s · Max PCM: %2$s\nPassthrough: %3$s\nFFmpeg fallback: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV Speakers</string>
+    <string name="settings_audio_route_unknown">Unknown</string>
+    <string name="settings_audio_codecs_none">None</string>
+    <string name="settings_audio_blocked_passthrough">Reset blocked passthrough codecs</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blocked: %1$s. Select to allow passthrough again.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blocked passthrough codecs cleared.</string>
     <string name="settings_audio_video_sync_default">A/V Sync Default</string>
     <string name="settings_audio_video_sync_default_subtitle">Positive values delay audio relative to video.</string>
     <string name="settings_default_idle_standby_timer">Default idle standby timer</string>

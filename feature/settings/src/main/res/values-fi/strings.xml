@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Koko palveluntarjoaja</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (kaikki versiot)</string>
     <string name="settings_quality_saved_limit_unknown">Kohde ei ole enää listalla</string>
+    <string name="settings_audio_stereo_downmix">Pakota stereo PCM -alasmiksaus (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Alasmiksaa monikanavaisen PCM-äänen 2.0-stereoksi TV-kaiuttimille, HDMI ARC:lle tai optiselle S/PDIF-liitännälle.</string>
+    <string name="settings_audio_device_capabilities">Laitteen ääniominaisuudet</string>
+    <string name="settings_audio_capabilities_summary">Lähtö: %1$s · Maks. PCM: %2$s\nLäpivienti: %3$s\nFFmpeg-varatila: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV:n kaiuttimet</string>
+    <string name="settings_audio_route_unknown">Tuntematon</string>
+    <string name="settings_audio_codecs_none">Ei mitään</string>
+    <string name="settings_audio_blocked_passthrough">Nollaa estetyt läpivientikoodekit</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Estetyt: %1$s. Valitse salliaksesi läpiviennin uudelleen.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Estetyt läpivientikoodekit tyhjennetty.</string>
 </resources>

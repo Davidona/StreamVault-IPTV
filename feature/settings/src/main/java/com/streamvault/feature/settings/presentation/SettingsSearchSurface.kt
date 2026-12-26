@@ -250,6 +250,8 @@ private fun resolvedSettingsCatalog(
         setting("playback.av_offset", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_video_sync_default, "audio offset", "lip sync"),
         setting("playback.audio_decoder", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_decoder_mode, "decoder"),
         setting("playback.audio_output", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_output_mode, "passthrough"),
+        setting("playback.audio_stereo_downmix", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_stereo_downmix, "stereo", "downmix", "2.0", "pcm", "arc", "spdif"),
+        setting("playback.audio_capabilities", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_device_capabilities, "hdmi", "earc", "arc", "passthrough", "ffmpeg", "codecs"),
         setting("playback.cast_audio_conversion", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_audio_conversion, "cast", "chromecast", "dolby", "mp2", "dts"),
         setting("playback.audio_language", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_preferred_audio_language, "language"),
         setting("playback.live_translation", SettingsCategory.PLAYBACK, SettingsPage.SUBTITLES, R.string.settings_live_translation_enabled, "translate subtitles"),

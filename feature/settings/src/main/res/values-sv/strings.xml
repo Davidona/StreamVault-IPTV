@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Hela leverantören</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alla versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Objektet finns inte kvar i listan</string>
+    <string name="settings_audio_stereo_downmix">Tvinga stereo PCM-nedmixning (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Mixar flerkanalig PCM till 2.0 stereo för TV-högtalare, HDMI ARC eller optisk S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Enhetens ljudfunktioner</string>
+    <string name="settings_audio_capabilities_summary">Utgång: %1$s · Max PCM: %2$s\nPassthrough: %3$s\nFFmpeg-reserv: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV-högtalare</string>
+    <string name="settings_audio_route_unknown">Okänd</string>
+    <string name="settings_audio_codecs_none">Inga</string>
+    <string name="settings_audio_blocked_passthrough">Återställ blockerade passthrough-kodekar</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Blockerade: %1$s. Välj för att tillåta passthrough igen.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Blockerade passthrough-kodekar rensade.</string>
 </resources>

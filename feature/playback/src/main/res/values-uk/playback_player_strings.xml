@@ -444,4 +444,6 @@
     <string name="player_quality_no_limit_channel">Без обмежень для цього каналу</string>
     <string name="player_quality_no_limit_title">Без обмежень для цього фільму чи серіалу</string>
     <string name="player_quality_no_limit_value">без обмежень</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Немає звуку? Примусово FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Скинути прямий вивід (%1$s)</string>
 </resources>

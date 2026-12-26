@@ -36,6 +36,16 @@ class PlayerAudioFocusController(
     private val _isMuted = MutableStateFlow(false)
     val isMuted: StateFlow<Boolean> = _isMuted.asStateFlow()
 
+    val hasFocus: Boolean
+        get() = hasAudioFocus
+
+    val effectiveVolume: Float
+        get() = when {
+            _isMuted.value -> 0f
+            isDucked -> (currentVolume * 0.2f).coerceAtLeast(0.05f)
+            else -> currentVolume
+        }
+
     // Volatile for visibility: set from the engine constructor (Main) and read by
     // audioFocusChangeListener (also delivered on Main). @Volatile is defensive; the
     // current call-site guarantees Main-thread-only access via Hilt constructor sequencing.
@@ -176,6 +186,21 @@ class PlayerAudioFocusController(
 
     fun toggleMute() {
         setMuted(!_isMuted.value)
+    }
+
+    /** Abandons any stale cached focus grant and re-requests cleanly from AudioManager. */
+    fun forceReacquireAudioFocus(osContentType: Int = currentOsContentType): Boolean {
+        if (bypassAudioFocus) {
+            isDucked = false
+            dispatchVolume()
+            return true
+        }
+        abandonAudioFocusRequestObject()
+        audioFocusRequest = null
+        hasAudioFocus = false
+        isDucked = false
+        currentOsContentType = osContentType
+        return requestAudioFocusIfNeeded(osContentType)
     }
 
     fun reapplyVolume() {

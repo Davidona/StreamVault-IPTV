@@ -444,4 +444,6 @@
     <string name="player_quality_no_limit_channel">Без ограничений для этого канала</string>
     <string name="player_quality_no_limit_title">Без ограничений для этого фильма или сериала</string>
     <string name="player_quality_no_limit_value">без ограничений</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Нет звука? Принудить FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Сбросить сквозной вывод (%1$s)</string>
 </resources>

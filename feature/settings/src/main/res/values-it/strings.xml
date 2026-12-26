@@ -1256,4 +1256,15 @@
     <string name="settings_quality_saved_limit_provider">Intero provider</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (tutte le versioni)</string>
     <string name="settings_quality_saved_limit_unknown">Elemento non più presente nell\'elenco</string>
+    <string name="settings_audio_stereo_downmix">Forza downmix stereo PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Riduce PCM multicanale a stereo 2.0 per altoparlanti TV, HDMI ARC o S/PDIF ottico.</string>
+    <string name="settings_audio_device_capabilities">Capacità audio dispositivo</string>
+    <string name="settings_audio_capabilities_summary">Uscita: %1$s · PCM max: %2$s\nPassthrough: %3$s\nFallback FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Altoparlanti TV</string>
+    <string name="settings_audio_route_unknown">Sconosciuta</string>
+    <string name="settings_audio_codecs_none">Nessuno</string>
+    <string name="settings_audio_blocked_passthrough">Reimposta codec passthrough bloccati</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Bloccati: %1$s. Seleziona per consentire di nuovo il passthrough.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Codec passthrough bloccati reimpostati.</string>
 </resources>

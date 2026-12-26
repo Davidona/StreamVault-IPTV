@@ -248,6 +248,8 @@
     <string name="player_timer_warning_idle">Standby allowed in %1$s</string>
     <string name="player_timer_warning_stop">Playback stops in %1$s</string>
     <string name="player_track_audio">Select Audio Track</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">No sound? Force FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Reset passthrough (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Real-time translation</string>
     <string name="player_track_off">Off</string>
     <string name="player_track_subs">Select Subtitles</string>

@@ -432,4 +432,6 @@
     <string name="player_quality_no_limit_channel">इस चैनल के लिए कोई सीमा नहीं</string>
     <string name="player_quality_no_limit_title">इस शीर्षक के लिए कोई सीमा नहीं</string>
     <string name="player_quality_no_limit_value">कोई सीमा नहीं</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">आवाज़ नहीं आ रही? FFmpeg PCM लागू करें (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">पासथ्रू रीसेट करें (%1$s)</string>
 </resources>

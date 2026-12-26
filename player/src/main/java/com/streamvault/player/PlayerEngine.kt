@@ -19,6 +19,7 @@ import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.VideoQualityIssue
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
+import com.streamvault.player.playback.AudioDeviceCapabilities
 import com.streamvault.player.playback.PlaybackErrorCategory
 import com.streamvault.player.playback.PlayerErrorClassifier
 import java.net.ConnectException
@@ -42,6 +43,8 @@ data class PlaybackQualityNotice(
 )
 
 private val emptyPlaybackQualityNotice = MutableStateFlow<PlaybackQualityNotice?>(null)
+private val emptyAudioDeviceCapabilities = MutableStateFlow(AudioDeviceCapabilities.UNKNOWN)
+private val emptyBlockedPassthroughMimeTypes = MutableStateFlow<Set<String>>(emptySet())
 
 const val AUDIO_VIDEO_OFFSET_MIN_MS = -2_000
 const val AUDIO_VIDEO_OFFSET_MAX_MS = 2_000
@@ -85,6 +88,10 @@ interface PlayerEngine {
     val availableVideoTracks: StateFlow<List<PlayerTrack>>
     val playbackQualityNotice: StateFlow<PlaybackQualityNotice?>
         get() = emptyPlaybackQualityNotice.asStateFlow()
+    val audioDeviceCapabilities: StateFlow<AudioDeviceCapabilities>
+        get() = emptyAudioDeviceCapabilities.asStateFlow()
+    val blockedPassthroughMimeTypes: StateFlow<Set<String>>
+        get() = emptyBlockedPassthroughMimeTypes.asStateFlow()
     val playbackSpeed: StateFlow<Float>
     val audioVideoOffsetMs: StateFlow<Int>
     val audioVideoSyncEnabled: StateFlow<Boolean>
@@ -122,6 +129,10 @@ interface PlayerEngine {
     fun setAudioVideoOffsetMs(offsetMs: Int)
     fun setSubtitleOffsetMs(offsetMs: Int)
     fun setAudioOutputPreference(preference: AudioOutputPreference)
+    fun setForceStereoDownmix(enabled: Boolean) {}
+    fun blockPassthroughCodec(mimeType: String) {}
+    fun unblockPassthroughCodec(mimeType: String) {}
+    fun clearBlockedPassthroughCodecs() {}
     fun setCompatibilityMemoryEnabled(enabled: Boolean)
     fun clearLearnedPlaybackCompatibility()
     fun startLiveTimeshift(streamInfo: StreamInfo, channelKey: String, config: TimeshiftConfig)

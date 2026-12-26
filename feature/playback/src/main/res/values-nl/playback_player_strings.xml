@@ -423,4 +423,6 @@
     <string name="player_quality_no_limit_channel">Geen limiet voor deze zender</string>
     <string name="player_quality_no_limit_title">Geen limiet voor deze titel</string>
     <string name="player_quality_no_limit_value">geen limiet</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Geen geluid? Forceer FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Passthrough resetten (%1$s)</string>
 </resources>

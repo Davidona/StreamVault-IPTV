@@ -423,4 +423,6 @@
     <string name="player_quality_no_limit_channel">Nessun limite per questo canale</string>
     <string name="player_quality_no_limit_title">Nessun limite per questo titolo</string>
     <string name="player_quality_no_limit_value">nessun limite</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Nessun audio? Forza FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Reimposta passthrough (%1$s)</string>
 </resources>

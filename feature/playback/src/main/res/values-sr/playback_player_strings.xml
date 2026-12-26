@@ -433,4 +433,6 @@
     <string name="player_quality_no_limit_channel">Без ограничења за овај канал</string>
     <string name="player_quality_no_limit_title">Без ограничења за овај наслов</string>
     <string name="player_quality_no_limit_value">без ограничења</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Нема звука? Принуди FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Ресетуј директан пролаз (%1$s)</string>
 </resources>

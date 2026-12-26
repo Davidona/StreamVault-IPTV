@@ -424,4 +424,6 @@
     <string name="player_quality_no_limit_channel">Fără limită pentru acest canal</string>
     <string name="player_quality_no_limit_title">Fără limită pentru acest titlu</string>
     <string name="player_quality_no_limit_value">fără limită</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Fără sunet? Forțează FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Resetează passthrough (%1$s)</string>
 </resources>

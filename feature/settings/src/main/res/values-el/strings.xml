@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
+    <string name="settings_audio_stereo_downmix">Επιβολή μίξης στερεοφωνικού PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Μειώνει το πολυκαναλικό PCM σε στερεοφωνικό 2.0 για ηχεία TV, HDMI ARC ή οπτικό S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Δυνατότητες ήχου συσκευής</string>
+    <string name="settings_audio_capabilities_summary">Έξοδος: %1$s · Μέγ. PCM: %2$s\nΆμεση διέλευση: %3$s\nΕναλλακτικό FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Μπλουτούθ</string>
+    <string name="settings_audio_route_speakers">Ηχεία τηλεόρασης</string>
+    <string name="settings_audio_route_unknown">Άγνωστη</string>
+    <string name="settings_audio_codecs_none">Κανένα</string>
+    <string name="settings_audio_blocked_passthrough">Επαναφορά αποκλεισμένων κωδικοποιητών</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Αποκλεισμένοι: %1$s. Επιλέξτε για να επιτρέψετε ξανά την άμεση διέλευση.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Οι αποκλεισμένοι κωδικοποιητές διαγράφηκαν.</string>
 </resources>

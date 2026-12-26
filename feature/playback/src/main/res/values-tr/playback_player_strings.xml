@@ -434,4 +434,6 @@
     <string name="player_quality_no_limit_channel">Bu kanal için sınır yok</string>
     <string name="player_quality_no_limit_title">Bu başlık için sınır yok</string>
     <string name="player_quality_no_limit_value">sınır yok</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Ses yok mu? FFmpeg PCM zorla (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Passthrough sıfırla (%1$s)</string>
 </resources>

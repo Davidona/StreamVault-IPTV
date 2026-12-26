@@ -412,4 +412,6 @@
     <string name="player_quality_no_limit_channel">此頻道不限</string>
     <string name="player_quality_no_limit_title">此影片不限</string>
     <string name="player_quality_no_limit_value">不限</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">沒有聲音？強制 FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">重設直通 (%1$s)</string>
 </resources>

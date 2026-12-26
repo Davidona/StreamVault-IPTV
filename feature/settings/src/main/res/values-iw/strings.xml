@@ -1263,4 +1263,15 @@
     <string name="settings_quality_saved_limit_provider">הספק כולו</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (כל הגרסאות)</string>
     <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
+    <string name="settings_audio_stereo_downmix">כפיית ערבול סטריאו PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">ממיר PCM רב-ערוצי לסטריאו 2.0 עבור רמקולי טלוויזיה, HDMI ARC או S/PDIF אופטי.</string>
+    <string name="settings_audio_device_capabilities">יכולות שמע של המכשיר</string>
+    <string name="settings_audio_capabilities_summary">פלט: %1$s · PCM מרבי: %2$s\nהעברה ישירה: %3$s\nגיבוי FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">בלוטות’</string>
+    <string name="settings_audio_route_speakers">רמקולי טלוויזיה</string>
+    <string name="settings_audio_route_unknown">לא ידוע</string>
+    <string name="settings_audio_codecs_none">ללא</string>
+    <string name="settings_audio_blocked_passthrough">איפוס קודקים חסומים להעברה ישירה</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">חסומים: %1$s. בחר כדי לאפשר שוב העברה ישירה.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">הקודקים החסומים להעברה ישירה נוקו.</string>
 </resources>

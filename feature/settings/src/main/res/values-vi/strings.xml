@@ -1257,4 +1257,15 @@
     <string name="settings_quality_saved_limit_provider">Toàn bộ nhà cung cấp</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (mọi phiên bản)</string>
     <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
+    <string name="settings_audio_stereo_downmix">Bắt buộc trộn xuống stereo PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Trộn PCM đa kênh xuống stereo 2.0 cho loa TV, HDMI ARC hoặc S/PDIF quang học.</string>
+    <string name="settings_audio_device_capabilities">Khả năng âm thanh thiết bị</string>
+    <string name="settings_audio_capabilities_summary">Đầu ra: %1$s · PCM tối đa: %2$s\nPassthrough: %3$s\nDự phòng FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Loa TV</string>
+    <string name="settings_audio_route_unknown">Không rõ</string>
+    <string name="settings_audio_codecs_none">Không có</string>
+    <string name="settings_audio_blocked_passthrough">Đặt lại codec passthrough bị chặn</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Bị chặn: %1$s. Chọn để cho phép passthrough lại.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Đã xóa codec passthrough bị chặn.</string>
 </resources>

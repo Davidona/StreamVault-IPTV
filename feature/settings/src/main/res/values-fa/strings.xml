@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">کل ارائه‌دهنده</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (همه نسخه‌ها)</string>
     <string name="settings_quality_saved_limit_unknown">مورد دیگر در فهرست نیست</string>
+    <string name="settings_audio_stereo_downmix">اجبار ترکیب استریو PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">صدای چندکاناله PCM را برای بلندگوهای تلویزیون، HDMI ARC یا S/PDIF نوری به استریو 2.0 تبدیل می‌کند.</string>
+    <string name="settings_audio_device_capabilities">قابلیت‌های صوتی دستگاه</string>
+    <string name="settings_audio_capabilities_summary">خروجی: %1$s · حداکثر PCM: %2$s\nعبور مستقیم: %3$s\nپشتیبان FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">بلوتوث</string>
+    <string name="settings_audio_route_speakers">بلندگوهای تلویزیون</string>
+    <string name="settings_audio_route_unknown">نامشخص</string>
+    <string name="settings_audio_codecs_none">هیچ‌کدام</string>
+    <string name="settings_audio_blocked_passthrough">بازنشانی کدک‌های مسدودشده عبور مستقیم</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">مسدودشده: %1$s. برای اجازه دوباره به عبور مستقیم انتخاب کنید.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">کدک‌های مسدودشده عبور مستقیم پاک شدند.</string>
 </resources>

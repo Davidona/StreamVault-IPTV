@@ -1255,4 +1255,15 @@
     <string name="settings_quality_saved_limit_provider">ผู้ให้บริการทั้งหมด</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (ทุกเวอร์ชัน)</string>
     <string name="settings_quality_saved_limit_unknown">รายการนี้ไม่อยู่ในรายการแล้ว</string>
+    <string name="settings_audio_stereo_downmix">บังคับดาวน์มิกซ์สเตอริโอ PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">ดาวน์มิกซ์ PCM หลายช่องสัญญาณเป็นสเตอริโอ 2.0 สำหรับลำโพงทีวี, HDMI ARC หรือ S/PDIF แบบออปติคัล</string>
+    <string name="settings_audio_device_capabilities">ความสามารถด้านเสียงของอุปกรณ์</string>
+    <string name="settings_audio_capabilities_summary">เอาต์พุต: %1$s · PCM สูงสุด: %2$s\nส่งผ่านโดยตรง: %3$s\nFFmpeg สำรอง: %4$s</string>
+    <string name="settings_audio_route_bluetooth">บลูทูธ</string>
+    <string name="settings_audio_route_speakers">ลำโพงทีวี</string>
+    <string name="settings_audio_route_unknown">ไม่ทราบ</string>
+    <string name="settings_audio_codecs_none">ไม่มี</string>
+    <string name="settings_audio_blocked_passthrough">รีเซ็ตตัวแปลงสัญญาณที่ถูกบล็อก</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">ถูกบล็อก: %1$s เลือกเพื่ออนุญาตการส่งผ่านโดยตรงอีกครั้ง</string>
+    <string name="settings_audio_blocked_passthrough_cleared">ล้างตัวแปลงสัญญาณส่งผ่านที่ถูกบล็อกแล้ว</string>
 </resources>

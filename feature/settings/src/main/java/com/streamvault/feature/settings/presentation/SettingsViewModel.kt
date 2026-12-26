@@ -98,6 +98,7 @@ import com.streamvault.domain.usecase.SyncProvider
 import com.streamvault.domain.usecase.SyncProviderCommand
 import com.streamvault.domain.usecase.SyncProviderResult
 import com.streamvault.player.AudioCompatibilityMemoryStore
+import com.streamvault.player.playback.AudioDeviceCapabilityProber
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -148,6 +149,7 @@ class SettingsViewModel @Inject constructor(
 
     fun stopEpgPhoneAdd() = phoneAddSession.stop(com.streamvault.domain.phone.PhoneAddKind.EPG)
     private val appContext = application
+    private val audioDeviceCapabilityProber = AudioDeviceCapabilityProber(appContext)
     private val exportBackup = ExportBackup(backupManager)
     private val importBackup = ImportBackup(backupManager)
 
@@ -247,6 +249,22 @@ class SettingsViewModel @Inject constructor(
 
     init {
         refreshCrashReport()
+        audioDeviceCapabilityProber.start()
+        viewModelScope.launch {
+            audioDeviceCapabilityProber.capabilities.collect { capabilities ->
+                _uiState.update { it.copy(audioDeviceCapabilities = capabilities) }
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.playerAudioStereoDownmixEnabled.collect { enabled ->
+                _uiState.update { it.copy(playerAudioStereoDownmixEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            audioCompatibilityMemoryStore.blockedPassthroughMimeTypesFlow.collect { blocked ->
+                _uiState.update { it.copy(blockedPassthroughMimeTypes = blocked) }
+            }
+        }
         viewModelScope.launch {
             openSubtitlesAccountManager.account.collect { account ->
                 _uiState.update { it.copy(openSubtitlesAccount = account) }
@@ -1203,6 +1221,26 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPlayerAudioStereoDownmixEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerAudioStereoDownmixEnabled(enabled)
+        }
+    }
+
+    fun refreshAudioDeviceCapabilities() {
+        audioDeviceCapabilityProber.refresh(notifyOnChange = false)
+    }
+
+    fun clearBlockedPassthroughCodecs() {
+        audioCompatibilityMemoryStore.clearBlockedPassthroughMimeTypes()
+        _uiState.update {
+            it.copy(
+                blockedPassthroughMimeTypes = emptySet(),
+                userMessage = appContext.getString(R.string.settings_audio_blocked_passthrough_cleared)
+            )
+        }
+    }
+
     fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
         viewModelScope.launch {
             preferencesRepository.setCastAudioConversionPreference(preference)
@@ -1218,7 +1256,10 @@ class SettingsViewModel @Inject constructor(
     fun clearLearnedPlaybackCompatibility() {
         audioCompatibilityMemoryStore.clear()
         _uiState.update {
-            it.copy(userMessage = appContext.getString(R.string.settings_ffmpeg_compatibility_cleared))
+            it.copy(
+                blockedPassthroughMimeTypes = emptySet(),
+                userMessage = appContext.getString(R.string.settings_ffmpeg_compatibility_cleared)
+            )
         }
     }
 
@@ -1901,6 +1942,11 @@ class SettingsViewModel @Inject constructor(
 
     fun moveEpgSourceAssignmentDown(providerId: Long, epgSourceId: Long) {
         epgActions.moveEpgSourceAssignmentDown(viewModelScope, providerId, epgSourceId)
+    }
+
+    override fun onCleared() {
+        audioDeviceCapabilityProber.stop()
+        super.onCleared()
     }
 
 }

@@ -1258,4 +1258,15 @@
     <string name="settings_quality_saved_limit_provider">I gjithë ofruesi</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (të gjitha versionet)</string>
     <string name="settings_quality_saved_limit_unknown">Elementi nuk është më në listë</string>
+    <string name="settings_audio_stereo_downmix">Detyro përzierjen stereo PCM (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Përzien PCM shumakanalësh në stereo 2.0 për altoparlantët e TV, HDMI ARC ose S/PDIF optik.</string>
+    <string name="settings_audio_device_capabilities">Aftësitë audio të pajisjes</string>
+    <string name="settings_audio_capabilities_summary">Dalja: %1$s · PCM maks: %2$s\nPassthrough: %3$s\nRezervë FFmpeg: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">Altoparlantët e TV</string>
+    <string name="settings_audio_route_unknown">E panjohur</string>
+    <string name="settings_audio_codecs_none">Asnjë</string>
+    <string name="settings_audio_blocked_passthrough">Rivendos kodekët passthrough të bllokuar</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Të bllokuar: %1$s. Zgjidhni për të lejuar sërish passthrough.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Kodekët passthrough të bllokuar u pastruan.</string>
 </resources>

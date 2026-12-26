@@ -352,6 +352,7 @@ class PlayerTrackController(
                             ?: SubtitleTrackSource.PROVIDER,
                         videoHeight = format.height.takeIf { isVideo && it > 0 },
                         videoBitrateBps = format.bitrate.takeIf { isVideo && it > 0 }?.toLong(),
+                        mimeType = format.sampleMimeType,
                     )
                     if (isText && isSidecarSubtitleFormatId(format.id)) sidecarSubtitleTrackIds += id
                     when {

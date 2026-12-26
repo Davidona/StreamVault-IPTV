@@ -415,4 +415,6 @@
     <string name="player_quality_no_limit_channel">Bez limitu pre tento kanál</string>
     <string name="player_quality_no_limit_title">Bez limitu pre tento titul</string>
     <string name="player_quality_no_limit_value">bez limitu</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Bez zvuku? Vynútiť FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Resetovať passthrough (%1$s)</string>
 </resources>

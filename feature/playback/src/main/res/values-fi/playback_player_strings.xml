@@ -423,4 +423,6 @@
     <string name="player_quality_no_limit_channel">Tällä kanavalla ei ole rajaa</string>
     <string name="player_quality_no_limit_title">Tällä nimikkeellä ei ole rajaa</string>
     <string name="player_quality_no_limit_value">ei rajaa</string>
+    <string name="player_audio_force_ffmpeg_pcm_codec">Ei ääntä? Pakota FFmpeg PCM (%1$s)</string>
+    <string name="player_audio_reset_passthrough_codec">Nollaa läpivienti (%1$s)</string>
 </resources>

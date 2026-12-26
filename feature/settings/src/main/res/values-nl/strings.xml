@@ -1260,4 +1260,15 @@
     <string name="settings_quality_saved_limit_provider">Hele aanbieder</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versies)</string>
     <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
+    <string name="settings_audio_stereo_downmix">Stereo PCM-downmix forceren (2.0)</string>
+    <string name="settings_audio_stereo_downmix_subtitle">Mixt meerkanaals PCM terug naar 2.0 stereo voor TV-luidsprekers, HDMI ARC of optische S/PDIF.</string>
+    <string name="settings_audio_device_capabilities">Audiomogelijkheden van apparaat</string>
+    <string name="settings_audio_capabilities_summary">Uitvoer: %1$s · Max. PCM: %2$s\nPassthrough: %3$s\nFFmpeg-reserve: %4$s</string>
+    <string name="settings_audio_route_bluetooth">Bluetooth</string>
+    <string name="settings_audio_route_speakers">TV-luidsprekers</string>
+    <string name="settings_audio_route_unknown">Onbekend</string>
+    <string name="settings_audio_codecs_none">Geen</string>
+    <string name="settings_audio_blocked_passthrough">Geblokkeerde passthrough-codecs resetten</string>
+    <string name="settings_audio_blocked_passthrough_subtitle">Geblokkeerd: %1$s. Selecteer om passthrough weer toe te staan.</string>
+    <string name="settings_audio_blocked_passthrough_cleared">Geblokkeerde passthrough-codecs gewist.</string>
 </resources>

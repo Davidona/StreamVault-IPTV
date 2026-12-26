@@ -9,6 +9,7 @@ data class PlayerTrack(
     val subtitleSource: SubtitleTrackSource = SubtitleTrackSource.PROVIDER,
     val videoHeight: Int? = null,
     val videoBitrateBps: Long? = null,
+    val mimeType: String? = null,
 )
 
 enum class SubtitleTrackSource { PROVIDER, ONLINE, DEVICE, STREMIO }
