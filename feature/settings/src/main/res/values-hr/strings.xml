@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio izlaz</string>
+    <string name="settings_force_stereo">Prisilni stereo</string>
+    <string name="settings_force_stereo_subtitle">Sav zvuk reproducira se u stereu, bez passthrougha.</string>
     <string name="settings_audio_video_sync_default">Zadana A/V sinkronizacija</string>
     <string name="settings_audio_video_sync_default_subtitle">Pozitivne vrijednosti odgađaju zvuk u odnosu na sliku.</string>
     <string name="settings_default_idle_standby_timer">Zadani tajmer mirovanja</string>

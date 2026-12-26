@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">خرج الصوت</string>
+    <string name="settings_force_stereo">فرض ستيريو</string>
+    <string name="settings_force_stereo_subtitle">تشغيل كل الأصوات بصيغة ستيريو مع إيقاف التمرير المباشر.</string>
     <string name="settings_audio_video_sync_default">الإعداد الافتراضي لمزامنة A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">القيم الموجبة تؤخر الصوت نسبةً إلى الفيديو.</string>
     <string name="settings_default_idle_standby_timer">مؤقت الاستعداد الافتراضي عند الخمول</string>

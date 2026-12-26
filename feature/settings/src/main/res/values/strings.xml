@@ -299,6 +299,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio Output</string>
+    <string name="settings_force_stereo">Force stereo</string>
+    <string name="settings_force_stereo_subtitle">Play all sound in stereo, with passthrough off.</string>
     <string name="settings_audio_video_sync_default">A/V Sync Default</string>
     <string name="settings_audio_video_sync_default_subtitle">Positive values delay audio relative to video.</string>
     <string name="settings_default_idle_standby_timer">Default idle standby timer</string>

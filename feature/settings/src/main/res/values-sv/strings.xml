@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ljudutgång</string>
+    <string name="settings_force_stereo">Tvinga stereo</string>
+    <string name="settings_force_stereo_subtitle">Spela upp allt ljud i stereo, utan passthrough.</string>
     <string name="settings_audio_video_sync_default">Standard för A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Positiva värden fördröjer ljudet relativt videon.</string>
     <string name="settings_default_idle_standby_timer">Standard vilotimer</string>

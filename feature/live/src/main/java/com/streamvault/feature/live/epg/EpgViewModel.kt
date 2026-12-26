@@ -594,6 +594,7 @@ class EpgViewModel @Inject constructor(
                         videoMode = preferencesRepository.playerVideoDecoderMode.first()
                     )
                     engine.setSurfaceMode(preferencesRepository.playerSurfaceMode.first())
+                    engine.setForceStereoAudio(preferencesRepository.playerForceStereoAudio.first())
                     engine.applyLivePlaybackQualityLimits(preferencesRepository, channel)
                     engine.setPlaybackBufferMode(preferencesRepository.playerPlaybackBufferMode.first())
                     // A recording may have started meanwhile.

@@ -319,7 +319,9 @@ class Media3PlayerEngine @Inject constructor(
     private var audioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO
     /** The preference baked into the current player's renderers and audio sink. */
     private var playerAudioOutputPreference: AudioOutputPreference? = null
-    /** The app-decoded formats the current player's renderers were built with. */
+    private var forceStereoAudio = false
+    /** Force stereo and the app-decoded formats the current player's renderers were built with. */
+    private var playerForceStereoAudio = false
     private var playerAppDecodedFormats: Set<AppDecodedAudioFormat> = emptySet()
     private var playerAudioVideoSyncSink: Boolean? = null
     /** Media3 reads the back buffer once, when the player is built. */
@@ -1307,9 +1309,15 @@ class Media3PlayerEngine @Inject constructor(
         reprepareForAudioChange()
     }
 
+    override fun setForceStereoAudio(enabled: Boolean) {
+        if (forceStereoAudio == enabled) return
+        forceStereoAudio = enabled
+        reprepareForAudioChange()
+    }
+
     override fun soundFallback(mimeType: String?): SoundFallback? {
         val format = AppDecodedAudioFormat.forMimeType(mimeType) ?: return null
-        if (!ffmpegExtensionSupport.supportsFormat(mimeType)) return null
+        if (forceStereoAudio || !ffmpegExtensionSupport.supportsFormat(mimeType)) return null
         return SoundFallback(format, isSaved = format in audioCompatibilityMemoryStore.appDecodedFormats())
     }
 
@@ -2140,7 +2148,8 @@ class Media3PlayerEngine @Inject constructor(
             requestedVideoDecoderMode == DecoderMode.COMPATIBILITY ||
             // Passthrough mode is fixed in the renderers factory and audio sink at player creation.
             (exoPlayer != null && playerAudioOutputPreference != audioOutputPreference) ||
-            // So is the extra renderer for app-decoded formats.
+            // So are Force stereo and the extra renderer for app-decoded formats.
+            (exoPlayer != null && playerForceStereoAudio != forceStereoAudio) ||
             (exoPlayer != null && playerAppDecodedFormats != audioCompatibilityMemoryStore.appDecodedFormats()) ||
             // The A/V offset sink is only installed by the renderers factory at player creation.
             (exoPlayer != null && audioVideoSyncSinkNeedsRebuild(playerAudioVideoSyncSink, _audioVideoSyncEnabled.value)) ||
@@ -2503,7 +2512,7 @@ class Media3PlayerEngine @Inject constructor(
         val rendererFactorySettings = buildPlaybackRendererFactorySettings(rendererPlan).let { settings ->
             // The FFmpeg renderer decodes to PCM and would drop the Atmos layer, so passthrough needs the
             // platform renderer (which owns the passthrough path) to be tried first.
-            if (passthroughNeedsPlatformAudioRenderer(
+            if (!forceStereoAudio && passthroughNeedsPlatformAudioRenderer(
                     audioOutputPreference, requestedAudioDecoderMode, activeAudioDecoderMode
                 )
             ) {
@@ -2514,9 +2523,11 @@ class Media3PlayerEngine @Inject constructor(
                 settings
             }
         }
-        val disablePassthrough = audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
+        val forceStereo = forceStereoAudio
+        val disablePassthrough = forceStereo || audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH
         val appDecodedFormats = audioCompatibilityMemoryStore.appDecodedFormats()
         playerAudioOutputPreference = audioOutputPreference
+        playerForceStereoAudio = forceStereo
         playerAppDecodedFormats = appDecodedFormats
         playerAudioVideoSyncSink = rendererPlan.useAudioVideoSyncSink
         audioVideoSyncSinkActive = false
@@ -2578,6 +2589,7 @@ class Media3PlayerEngine @Inject constructor(
                         )
                         .setEnableFloatOutput(enableFloatOutput)
                         .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams)
+                        .apply { if (forceStereo) setAudioProcessors(arrayOf(stereoDownmixProcessor())) }
                         .build()
                 } else {
                     requireNotNull(
@@ -4025,6 +4037,7 @@ class Media3PlayerEngine @Inject constructor(
     }
 
     private fun resolveStartupAudioOutputPath(): String = when {
+        forceStereoAudio -> "PASSTHROUGH_DISABLED"
         audioOutputPreference == AudioOutputPreference.PREFER_PASSTHROUGH -> "PASSTHROUGH_PREFERRED"
         audioOutputPreference == AudioOutputPreference.DISABLE_PASSTHROUGH -> "PASSTHROUGH_DISABLED"
         activeAudioDecoderMode == DecoderMode.SOFTWARE -> "SOFTWARE_PREFERRED"

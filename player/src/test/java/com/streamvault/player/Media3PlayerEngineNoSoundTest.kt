@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.TrackSelector
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.PlaybackCompatibilityKey
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
@@ -30,6 +31,7 @@ import com.streamvault.domain.repository.PlaybackCompatibilityRepository
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.player.playback.FfmpegExtensionSupport
 import com.streamvault.player.playback.FormatLimitedRenderer
+import com.streamvault.player.playback.PcmOnlyAudioOutputProvider
 import com.streamvault.player.playback.ReflectiveFfmpegLibrary
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -108,12 +110,26 @@ class Media3PlayerEngineNoSoundTest {
     }
 
     @Test
-    fun `only the extra renderer mixes down`() {
+    fun `the extra renderer and force stereo mix down in their own sinks`() {
         store.setAppDecodedFormat(AppDecodedAudioFormat.DOLBY_DIGITAL, true)
         val normal = renderers()
 
         assertThat(mixesToStereo(extraSinks.last())).isTrue()
         assertThat(mixesToStereo(platformSink(normal))).isFalse()
+    }
+
+    @Test
+    fun `force stereo mixes down and blocks passthrough even when passthrough is preferred`() {
+        engine.setAudioOutputPreference(AudioOutputPreference.PREFER_PASSTHROUGH)
+        engine.setForceStereoAudio(true)
+        val forced = platformSink(renderers())
+        engine.setForceStereoAudio(false)
+        val normal = platformSink(renderers())
+
+        assertThat(mixesToStereo(forced)).isTrue()
+        assertThat(outputProvider(forced)).isInstanceOf(PcmOnlyAudioOutputProvider::class.java)
+        assertThat(mixesToStereo(normal)).isFalse()
+        assertThat(outputProvider(normal)).isNotInstanceOf(PcmOnlyAudioOutputProvider::class.java)
     }
 
     @Test
@@ -127,6 +143,10 @@ class Media3PlayerEngineNoSoundTest {
 
         engine.setSoundFallback(AppDecodedAudioFormat.DOLBY_DIGITAL_PLUS, false)
         assertThat(exo()).isNotSameInstanceAs(player)
+        val normal = exo()
+
+        engine.setForceStereoAudio(true)
+        assertThat(exo()).isNotSameInstanceAs(normal)
     }
 
     @Test
@@ -145,7 +165,7 @@ class Media3PlayerEngineNoSoundTest {
     }
 
     @Test
-    fun `nothing is offered for other formats, or without ffmpeg support`() {
+    fun `nothing is offered for other formats, without ffmpeg support, or with force stereo`() {
         assertThat(engine.soundFallback(MimeTypes.AUDIO_AAC)).isNull()
         assertThat(engine.soundFallback(null)).isNull()
         for (mimeType in listOf(
@@ -155,6 +175,9 @@ class Media3PlayerEngineNoSoundTest {
         }
         // FakeFfmpegLibrary has no decoder for DTS Express.
         assertThat(engine.soundFallback(MimeTypes.AUDIO_DTS_EXPRESS)).isNull()
+
+        engine.setForceStereoAudio(true)
+        assertThat(engine.soundFallback(MimeTypes.AUDIO_AC3)).isNull()
     }
 
     private fun renderers(): List<Renderer> {
@@ -183,6 +206,8 @@ class Media3PlayerEngineNoSoundTest {
         val chain = read(defaultSink(sink), "audioProcessorChain") as androidx.media3.common.audio.AudioProcessorChain
         return chain.audioProcessors.any { it is androidx.media3.common.audio.ChannelMixingAudioProcessor }
     }
+
+    private fun outputProvider(sink: AudioSink): Any = read(defaultSink(sink), "audioOutputProvider")!!
 
     private fun read(target: Any, name: String): Any? {
         var type: Class<*>? = target.javaClass

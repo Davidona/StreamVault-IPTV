@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Hangkimenet</string>
+    <string name="settings_force_stereo">Sztereó kényszerítése</string>
+    <string name="settings_force_stereo_subtitle">Minden hang sztereóban szól, átengedés nélkül.</string>
     <string name="settings_audio_video_sync_default">A/V szinkron alapértelmezett</string>
     <string name="settings_audio_video_sync_default_subtitle">A pozitív értékek késleltetik a hangot a képhez képest.</string>
     <string name="settings_default_idle_standby_timer">Alapértelmezett tétlen készenléti időzítő</string>

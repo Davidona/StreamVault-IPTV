@@ -251,6 +251,7 @@ private fun resolvedSettingsCatalog(
         setting("playback.av_offset", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_video_sync_default, "audio offset", "lip sync"),
         setting("playback.audio_decoder", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_decoder_mode, "decoder"),
         setting("playback.audio_output", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_output_mode, "passthrough"),
+        setting("playback.force_stereo", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_force_stereo, "surround", "downmix", "no sound"),
         setting("playback.cast_audio_conversion", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_audio_conversion, "cast", "chromecast", "dolby", "mp2", "dts"),
         setting("playback.cast_open_behavior", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_open_behavior, "cast", "chromecast", "tv"),
         setting("playback.audio_language", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_preferred_audio_language, "language"),

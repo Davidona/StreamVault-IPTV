@@ -356,6 +356,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
+            put("playerForceStereoAudio", preferencesRepository.playerForceStereoAudio.first().toString())
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
             put("castOpenBehavior", preferencesRepository.castOpenBehavior.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
@@ -4775,6 +4776,7 @@ class BackupManagerImpl @Inject constructor(
             put("playerVideoDecoderMode", preferencesRepository.playerVideoDecoderMode.first().name)
             put("playerPlaybackBufferMode", preferencesRepository.playerPlaybackBufferMode.first().name)
             put("playerAudioOutputPreference", preferencesRepository.playerAudioOutputPreference.first().name)
+            put("playerForceStereoAudio", preferencesRepository.playerForceStereoAudio.first().toString())
             put("castAudioConversionPreference", preferencesRepository.castAudioConversionPreference.first().name)
             put("castOpenBehavior", preferencesRepository.castOpenBehavior.first().name)
             put("playerCompatibilityMemoryEnabled", preferencesRepository.playerCompatibilityMemoryEnabled.first().toString())
@@ -6233,6 +6235,8 @@ class BackupManagerImpl @Inject constructor(
                 preferencesRepository.setCastOpenBehavior(behavior)
             }
         }
+        prefs["playerForceStereoAudio"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setPlayerForceStereoAudio(it) }
         prefs["playerCompatibilityMemoryEnabled"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setPlayerCompatibilityMemoryEnabled(it) }
         prefs["playerSurfaceMode"]?.takeIf { it.isNotBlank() }?.let { savedMode ->

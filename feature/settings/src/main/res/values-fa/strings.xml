@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">خروجی صدا</string>
+    <string name="settings_force_stereo">اجبار به استریو</string>
+    <string name="settings_force_stereo_subtitle">همه صداها استریو پخش می‌شوند و عبور مستقیم خاموش می‌شود.</string>
     <string name="settings_audio_video_sync_default">پیش‌فرض همگام‌سازی صدا و تصویر</string>
     <string name="settings_audio_video_sync_default_subtitle">مقادیر مثبت صدا را نسبت به تصویر به تأخیر می‌اندازند.</string>
     <string name="settings_default_idle_standby_timer">تایمر پیش‌فرض آماده‌به‌کار بیکاری</string>

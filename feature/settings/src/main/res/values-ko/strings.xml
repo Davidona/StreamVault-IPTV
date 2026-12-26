@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">오디오 출력</string>
+    <string name="settings_force_stereo">스테레오 강제</string>
+    <string name="settings_force_stereo_subtitle">패스스루를 끄고 모든 소리를 스테레오로 재생합니다.</string>
     <string name="settings_audio_video_sync_default">A/V 동기화 기본값</string>
     <string name="settings_audio_video_sync_default_subtitle">양수 값은 영상에 비해 오디오를 지연시킵니다.</string>
     <string name="settings_default_idle_standby_timer">기본 유휴 대기 타이머</string>

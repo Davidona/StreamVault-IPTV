@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio Output</string>
+    <string name="settings_force_stereo">Ipilit ang stereo</string>
+    <string name="settings_force_stereo_subtitle">I-play ang lahat ng tunog sa stereo, nang walang passthrough.</string>
     <string name="settings_audio_video_sync_default">Default ng A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Ang mga positibong halaga ay nagpapadelay sa audio kumpara sa video.</string>
     <string name="settings_default_idle_standby_timer">Default na idle standby timer</string>

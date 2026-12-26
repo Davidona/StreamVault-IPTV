@@ -827,6 +827,13 @@ public fun LazyListScope.settingsPlaybackSection(
                     onClick = { onShowAudioOutputPreferenceDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "playback.audio_output") targetFocusModifier else Modifier,)
+                SwitchSettingsRow(
+                    label = stringResource(R.string.settings_force_stereo),
+                    value = stringResource(R.string.settings_force_stereo_subtitle),
+                    checked = uiState.playerForceStereoAudio,
+                    onCheckedChange = viewModel::setPlayerForceStereoAudio,
+                    modifier = if (targetItemId == "playback.force_stereo") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_cast_audio_conversion),
                     value = castAudioConversionPreferenceLabel,

@@ -251,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ses Çıkışı</string>
+    <string name="settings_force_stereo">Stereoyu zorla</string>
+    <string name="settings_force_stereo_subtitle">Tüm sesi stereo çal, doğrudan aktarım kapalı.</string>
     <string name="settings_audio_video_sync_default">A/V Senkronizasyon Varsayılanı</string>
     <string name="settings_audio_video_sync_default_subtitle">Pozitif değerler sesi videoya göre geciktirir.</string>
     <string name="settings_default_idle_standby_timer">Varsayılan boşta bekleme zamanlayıcısı</string>

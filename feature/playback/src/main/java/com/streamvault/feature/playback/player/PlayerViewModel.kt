@@ -1247,6 +1247,13 @@ class PlayerViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
+            playerPreferencesCoordinator.playerForceStereoAudio
+                .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
+                .collect { (engine, enabled) ->
+                    engine.setForceStereoAudio(enabled)
+                }
+        }
+        viewModelScope.launch {
             playerPreferencesCoordinator.playerCompatibilityMemoryEnabled
                 .combine(activePlayerEngineFlow) { enabled, engine -> engine to enabled }
                 .collect { (engine, enabled) ->

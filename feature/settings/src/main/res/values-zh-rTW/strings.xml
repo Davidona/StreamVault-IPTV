@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">音訊輸出</string>
+    <string name="settings_force_stereo">強制立體聲</string>
+    <string name="settings_force_stereo_subtitle">所有聲音以立體聲播放，並關閉直通。</string>
     <string name="settings_audio_video_sync_default">A/V 同步預設值</string>
     <string name="settings_audio_video_sync_default_subtitle">正值會讓音訊相對於視訊延遲。</string>
     <string name="settings_default_idle_standby_timer">預設閒置待機計時器</string>

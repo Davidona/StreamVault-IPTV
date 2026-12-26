@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">音频输出</string>
+    <string name="settings_force_stereo">强制立体声</string>
+    <string name="settings_force_stereo_subtitle">所有声音以立体声播放，并关闭直通。</string>
     <string name="settings_audio_video_sync_default">A/V 同步默认值</string>
     <string name="settings_audio_video_sync_default_subtitle">正值表示音频相对于视频的延迟。</string>
     <string name="settings_default_idle_standby_timer">默认空闲待机计时器</string>

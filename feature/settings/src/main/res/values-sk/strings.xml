@@ -278,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Zvukový výstup</string>
+    <string name="settings_force_stereo">Vynútiť stereo</string>
+    <string name="settings_force_stereo_subtitle">Všetok zvuk sa prehráva v stereu, bez passthrough.</string>
     <string name="settings_audio_video_sync_default">Predvolená synchronizácia A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Kladné hodnoty oneskorujú zvuk oproti obrazu.</string>
     <string name="settings_default_idle_standby_timer">Predvolený časovač pohotovostného režimu pri nečinnosti</string>

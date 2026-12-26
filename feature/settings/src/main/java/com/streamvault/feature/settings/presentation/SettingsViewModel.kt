@@ -1196,6 +1196,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setPlayerForceStereoAudio(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerForceStereoAudio(enabled)
+        }
+    }
+
     fun setPlayerCompatibilityMemoryEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPlayerCompatibilityMemoryEnabled(enabled)
