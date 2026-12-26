@@ -14,6 +14,8 @@ import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlock
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvMaterialButton
+import com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.components.DetailCloseButton
 
 import androidx.compose.foundation.layout.FlowRow
@@ -1381,8 +1383,11 @@ fun SearchScreen(
         // The item's own provider: in a combined source the result can belong to any member.
         val actionsProviderId = actionsChannel?.providerId ?: actionsMovie?.providerId ?: actionsSeries?.providerId ?: 0L
         val actionsItemId = actionsChannel?.id ?: actionsMovie?.id ?: actionsSeries?.id ?: 0L
+        val watchedTitles = LocalWatchedTitles.current
         SearchItemActionsDialog(
             title = actionsTitle,
+            isWatched = actionsMovie?.let { it in watchedTitles.titles } == true,
+            onToggleWatched = actionsMovie?.let { movie -> watchedTitles.onToggleMovie?.let { toggle -> { toggle(movie) } } },
             isFavorite = actionsIsFavorite,
             isProtected = actionsIsProtected,
             hasCategoryId = actionsCategoryId != null,
@@ -2632,6 +2637,8 @@ private fun SearchItemActionsDialog(
     isFavorite: Boolean,
     isProtected: Boolean,
     hasCategoryId: Boolean,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onHide: (() -> Unit)?,
@@ -2642,6 +2649,8 @@ private fun SearchItemActionsDialog(
             title = title,
             isFavorite = isFavorite,
             isProtected = isProtected,
+            isWatched = isWatched,
+            onToggleWatched = onToggleWatched,
             onDismiss = onDismiss,
             onToggleFavorite = onToggleFavorite,
             onHide = onHide,
@@ -2707,6 +2716,14 @@ private fun SearchItemActionsDialog(
                         focusRequester = firstFocusRequester,
                         onClick = { if (canInteract) onToggleFavorite() }
                     )
+
+                    if (onToggleWatched != null) {
+                        SearchActionButton(
+                            icon = watchedActionIcon(isWatched),
+                            label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                            onClick = { if (canInteract) onToggleWatched() }
+                        )
+                    }
 
                     // ג”€ג”€ Hide category ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€
                     if (onHide != null) {

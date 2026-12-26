@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Over: %1$s</string>
     <string name="trakt_scrobbling_setting">Volg de afspeelactiviteit met Trakt</string>
     <string name="trakt_history_sync_setting">Geschiedenis importeren en uploaden</string>
+    <string name="trakt_remove_unmarked_setting">Weergaven op Trakt verwijderen bij markeren als niet bekeken</string>
     <string name="trakt_setting_enabled">Ingeschakeld</string>
     <string name="trakt_setting_disabled">Uitgeschakeld</string>
     <string name="trakt_import_favorites">Importeer Trakt-favorieten naar deze aanbieder</string>

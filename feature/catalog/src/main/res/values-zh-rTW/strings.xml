@@ -488,4 +488,12 @@
   <string name="cast_audio_conversion_failed">正在投放到已連線的裝置，但手機無法轉換音訊。電視可能沒有聲音。</string>
   <string name="cast_audio_conversion_stopped">手機已停止為電視轉換音訊。請重新投放以恢復聲音。</string>
     <string name="favorite_add_failed">無法加入收藏。請再試一次。</string>
+    <string name="watched_status">已觀看</string>
+    <string name="watched_mark">標記為已觀看</string>
+    <string name="watched_unmark">標記為未觀看</string>
+    <string name="watched_mark_season">將本季標記為已觀看</string>
+    <string name="watched_unmark_season">將本季標記為未觀看</string>
+    <string name="watched_mark_up_to_here">將本集及先前集數標記為已觀看</string>
+    <string name="watched_unmark_season_message">這會清除本季所有集數的已觀看標記和續播位置。</string>
+    <string name="watched_change_failed">無法變更觀看狀態，請再試一次。</string>
 </resources>

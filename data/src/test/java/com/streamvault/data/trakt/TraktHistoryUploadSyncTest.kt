@@ -173,6 +173,62 @@ class TraktHistoryUploadSyncTest {
         assertTrue(remembered.isEmpty())
     }
 
+    private fun remotePlays(vararg plays: TraktHistoryEntry) = runBlocking {
+        whenever(source.history(1)).thenReturn(TraktHistoryResult.Success(TraktHistoryPage(plays.toList(), 1, false)))
+        whenever(movies.getByTmdbIdsSync(any())).thenReturn(emptyList())
+        whenever(series.getByTmdbIdsSync(any())).thenReturn(emptyList())
+    }
+
+    private fun unmarkPreferences(noted: Set<String>, enabled: Boolean = true) = mock<PreferencesRepository>().also {
+        runBlocking { whenever(it.getTraktPendingUnmarks("viewer")).thenReturn(noted) }
+        whenever(it.removeUnmarkedEnabled).thenReturn(flowOf(enabled))
+    }
+
+    private fun service(preferences: PreferencesRepository) =
+        TraktHistorySyncService(account, source, movies, series, episodes, history, preferences)
+
+    @Test fun unmarked_titles_lose_their_older_plays_only() = runBlocking {
+        val at = System.currentTimeMillis() - 60_000
+        val movie = TraktMediaIdentity.MovieId(603)
+        val episode = TraktMediaIdentity.EpisodeId(1396, 2, 3)
+        remotePlays(TraktHistoryEntry(1, movie, at - 9_000), TraktHistoryEntry(2, movie, at + 9_000),
+            TraktHistoryEntry(3, episode, at - 5_000), TraktHistoryEntry(4, TraktMediaIdentity.MovieId(604), at - 5_000))
+        val noted = setOf(TraktPendingUnmark(movie, at).encode(), TraktPendingUnmark(episode, at).encode())
+        val preferences = unmarkPreferences(noted)
+        whenever(source.removePlays(any(), any())).thenReturn(true)
+
+        assertTrue(service(preferences).sync() is TraktHistorySyncResult.Success)
+
+        verify(source).removePlays("viewer", listOf(1L, 3L))
+        verify(preferences).setLastTraktAccount("viewer")
+        verify(preferences).updateTraktPendingUnmarks("viewer", emptySet(), noted)
+    }
+
+    @Test fun plays_trakt_did_not_delete_stay_noted_and_do_not_stop_the_sync() = runBlocking {
+        val at = System.currentTimeMillis()
+        val movie = TraktMediaIdentity.MovieId(603)
+        remotePlays(TraktHistoryEntry(1, movie, at - 9_000))
+        val preferences = unmarkPreferences(setOf(TraktPendingUnmark(movie, at).encode()))
+        whenever(source.removePlays(any(), any())).thenReturn(false)
+
+        assertTrue(service(preferences).sync() is TraktHistorySyncResult.Success)
+
+        verify(preferences, never()).updateTraktPendingUnmarks(any(), any(), any())
+    }
+
+    @Test fun nothing_is_deleted_on_trakt_once_the_setting_is_off() = runBlocking {
+        val at = System.currentTimeMillis()
+        val movie = TraktMediaIdentity.MovieId(603)
+        remotePlays(TraktHistoryEntry(1, movie, at - 9_000))
+        val noted = setOf(TraktPendingUnmark(movie, at).encode())
+        val preferences = unmarkPreferences(noted, enabled = false)
+
+        service(preferences).sync()
+
+        verify(source, never()).removePlays(any(), any())
+        verify(preferences).updateTraktPendingUnmarks("viewer", emptySet(), noted)
+    }
+
     @Test fun incognito_stops_before_remote_history_or_catalog_access() = runBlocking {
         whenever(history.isIncognitoModeEnabled()).thenReturn(true)
 

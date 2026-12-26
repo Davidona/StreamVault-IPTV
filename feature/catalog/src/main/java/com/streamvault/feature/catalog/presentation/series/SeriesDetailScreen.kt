@@ -93,6 +93,9 @@ import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
+import com.streamvault.feature.catalog.presentation.components.SeasonUnwatchedDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.ActionMenuDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.ActionMenuEntry
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -140,6 +143,7 @@ fun SeriesDetailScreen(
     viewModel: SeriesDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val series = uiState.series
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
@@ -247,6 +251,8 @@ fun SeriesDetailScreen(
         onSeasonSelected = viewModel::selectSeason,
         episodeVersions = uiState.episodeVersions,
         onSelectEpisodeVersion = viewModel::selectEpisodeVersion,
+        watchedEpisodeIds = uiState.watchedEpisodeIds,
+        onSetWatched = (viewModel::setEpisodesWatched).takeUnless { isIncognito },
         onEpisodeClick = { episode ->
             runWithPin({ viewModel.episodeRequiresPin(episode) }) {
                 onEpisodeClick(episode, series.sourceFor(episode))
@@ -317,6 +323,8 @@ private fun SeriesDetailContent(
     onSeasonSelected: (Season) -> Unit,
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -351,6 +359,8 @@ private fun SeriesDetailContent(
             onSeasonSelected = onSeasonSelected,
             episodeVersions = episodeVersions,
             onSelectEpisodeVersion = onSelectEpisodeVersion,
+            watchedEpisodeIds = watchedEpisodeIds,
+            onSetWatched = onSetWatched,
             onEpisodeClick = onEpisodeClick,
             onResumeClick = onResumeClick,
             onCopyEpisodeUrl = onCopyEpisodeUrl,
@@ -369,6 +379,7 @@ private fun SeriesDetailContent(
             copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode))
         }
     }
+    val seasonWatchedAction = rememberSeasonWatchedAction(selectedSeason, watchedEpisodeIds, onSetWatched)
     // Rule 17: initial focus goes to Play/Resume, or to the first control (My list) when there is nothing to play.
     // Picking another version swaps the series id; keying on the version group keeps focus on the chip.
     val initialFocusModifier = Modifier.initialFocusTarget(
@@ -611,6 +622,7 @@ private fun SeriesDetailContent(
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
                                         onToggleFavorite = onToggleFavorite,
+                                        seasonWatchedAction = seasonWatchedAction,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
                                         modifier = actionsExitRoute,
@@ -707,6 +719,7 @@ private fun SeriesDetailContent(
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
                                         onToggleFavorite = onToggleFavorite,
+                                        seasonWatchedAction = seasonWatchedAction,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
                                         modifier = actionsExitRoute,
@@ -745,6 +758,8 @@ private fun SeriesDetailContent(
                     isCasting = isCasting,
                     episodeVersions = episodeVersions,
                     onSelectEpisodeVersion = onSelectEpisodeVersion,
+                    watchedEpisodeIds = watchedEpisodeIds,
+                    onSetWatched = onSetWatched,
                     edgeGutter = screenGutter,
                     selectedChipFocus = selectedChipFocus,
                     seasonChipsState = seasonChipsState
@@ -768,6 +783,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     isCasting: Boolean = false,
     episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     onSelectEpisodeVersion: (Episode) -> Unit = {},
+    watchedEpisodeIds: Set<Long> = emptySet(),
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)? = null,
     edgeGutter: Dp = 0.dp,
     selectedChipFocus: FocusRequester = FocusRequester(),
     seasonChipsState: LazyListState
@@ -815,6 +832,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             onCastEpisode = onCastEpisode,
                             isCasting = isCasting,
                             onSelectEpisodeVersion = onSelectEpisodeVersion,
+                            watchedEpisodeIds = watchedEpisodeIds,
+                            onSetWatched = onSetWatched,
                             edgeGutter = edgeGutter
                         )
                     }
@@ -846,8 +865,11 @@ private fun SeasonEpisodeRow(
     onCastEpisode: ((Episode) -> Unit)?,
     isCasting: Boolean,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     edgeGutter: Dp
 ) {
+    var menuEpisode by remember { mutableStateOf<Episode?>(null) }
     val fallbackCover = series.backdropUrl ?: series.posterUrl
     val castEpisode = onCastEpisode.takeIf { LocalCastAvailable.current }
     FocusSafeLazyRow(
@@ -874,8 +896,12 @@ private fun SeasonEpisodeRow(
                 verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
             ) {
                 val versions = episode.slot()?.let(episodeVersions::get)
+                val isWatched = episode.id in watchedEpisodeIds
                 EpisodeCard(
                     episode = episode,
+                    isWatched = isWatched,
+                    onToggleWatched = onSetWatched?.let { set -> { set(listOf(episode), !isWatched) } },
+                    onLongClick = onSetWatched?.let { { menuEpisode = episode } },
                     fallbackImageUrl = fallbackCover,
                     hasVersionRowBelow = versions != null,
                     onClick = { onEpisodeClick(episode) },
@@ -894,6 +920,62 @@ private fun SeasonEpisodeRow(
                 }
             }
         }
+    }
+    val episode = menuEpisode
+    if (episode != null && onSetWatched != null) {
+        ActionMenuDialog(
+            title = episodeDisplayName(episode.title, episode.episodeNumber),
+            entries = episodeWatchedEntries(series, episode, watchedEpisodeIds, onSetWatched),
+            onDismissRequest = { menuEpisode = null }
+        )
+    }
+}
+
+/** The watched actions of one episode: the television menu and the phone sheet show the same ones. */
+@Composable
+internal fun episodeWatchedEntries(
+    series: Series,
+    episode: Episode,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: (List<Episode>, Boolean) -> Unit
+): List<ActionMenuEntry> {
+    val isWatched = episode.id in watchedEpisodeIds
+    val toggleLabel = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark)
+    val upToHereLabel = stringResource(R.string.watched_mark_up_to_here)
+    return buildList {
+        add(ActionMenuEntry(toggleLabel) { onSetWatched(listOf(episode), !isWatched) })
+        val upToHere = episodesUpTo(series, episode)
+        // Not when it would do nothing, or only what the first entry does.
+        if (upToHere.any { it.id != episode.id && it.id !in watchedEpisodeIds }) {
+            add(ActionMenuEntry(upToHereLabel) { onSetWatched(upToHere, true) })
+        }
+    }
+}
+
+/** What the season button does: mark the season, or ask before unmarking a season that is watched already. */
+internal class SeasonWatchedAction(val isWatched: Boolean, val onClick: () -> Unit)
+
+@Composable
+internal fun rememberSeasonWatchedAction(
+    season: Season?,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?
+): SeasonWatchedAction? {
+    var confirming by remember(season?.seasonNumber) { mutableStateOf(false) }
+    if (season == null || season.episodes.isEmpty() || onSetWatched == null) return null
+    if (confirming) {
+        SeasonUnwatchedDialog(
+            seasonName = seasonDisplayName(season.name, season.seasonNumber),
+            onDismiss = { confirming = false },
+            onConfirm = {
+                confirming = false
+                onSetWatched(season.episodes, false)
+            }
+        )
+    }
+    val isWatched = season.episodes.all { it.id in watchedEpisodeIds }
+    return SeasonWatchedAction(isWatched) {
+        if (isWatched) confirming = true else onSetWatched(season.episodes, true)
     }
 }
 
@@ -1033,6 +1115,7 @@ private fun SeriesDetailActions(
     onCopyUrl: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    seasonWatchedAction: SeasonWatchedAction?,
     traktActions: LazyListScope.() -> Unit,
     modifier: Modifier = Modifier,
     initialFocusModifier: Modifier = Modifier,
@@ -1049,8 +1132,9 @@ private fun SeriesDetailActions(
         edgeGutterStart = edgeGutterStart,
         edgeGutterEnd = edgeGutterEnd
     ) {
+        // Keyed: marking the last episode takes the first buttons away, and focus must stay on the button pressed.
         if (resumeEpisode != null) {
-            item {
+            item(key = "play") {
                 DetailActionButton(
                     label = if (resumeEpisode.watchProgress > 5000L) {
                         stringResource(
@@ -1071,9 +1155,9 @@ private fun SeriesDetailActions(
                     primary = true
                 )
             }
-            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+            item(key = "copy") { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
             if (castAvailable) {
-                item {
+                item(key = "cast") {
                     DetailActionButton(
                         stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
                         onCast, enabled = !isCasting
@@ -1082,16 +1166,26 @@ private fun SeriesDetailActions(
             }
         }
         if (hasTrailer) {
-            item {
+            item(key = "trailer") {
                 DetailActionButton(stringResource(R.string.movie_detail_trailer), { openTrailer(context, series.youtubeTrailer) })
             }
         }
-        item {
+        item(key = "favorite") {
             DetailFavoriteButton(
                 isFavorite = series.isFavorite,
                 onToggle = onToggleFavorite,
                 modifier = if (resumeEpisode == null) initialFocusModifier else Modifier
             )
+        }
+        seasonWatchedAction?.let { action ->
+            item(key = "season-watched") {
+                DetailActionButton(
+                    label = stringResource(
+                        if (action.isWatched) R.string.watched_unmark_season else R.string.watched_mark_season
+                    ),
+                    onClick = action.onClick
+                )
+            }
         }
         traktActions()
     }

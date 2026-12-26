@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">เกี่ยวกับ: %1$s</string>
     <string name="trakt_scrobbling_setting">ติดตามกิจกรรมการเล่นด้วย Trakt</string>
     <string name="trakt_history_sync_setting">นำเข้าประวัติและอัปโหลด</string>
+    <string name="trakt_remove_unmarked_setting">ลบประวัติการดูบน Trakt เมื่อทำเครื่องหมายว่ายังไม่ได้ดู</string>
     <string name="trakt_setting_enabled">เปิดใช้งาน</string>
     <string name="trakt_setting_disabled">ปิดการใช้งาน</string>
     <string name="trakt_import_favorites">นำเข้ารายการโปรด Trakt ไปยังผู้ให้บริการรายนี้</string>

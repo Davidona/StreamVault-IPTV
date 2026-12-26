@@ -343,6 +343,7 @@ class BackupManagerImpl @Inject constructor(
             put("showTraktPopularSeries", preferencesRepository.showTraktPopularSeries.first().toString())
             put("traktScrobblingEnabled", preferencesRepository.scrobblingEnabled.first().toString())
             put("traktHistorySyncEnabled", preferencesRepository.historySyncEnabled.first().toString())
+            put("traktRemoveUnmarkedEnabled", preferencesRepository.removeUnmarkedEnabled.first().toString())
             put("vodDuplicateHandlingMode", preferencesRepository.vodDuplicateHandlingMode.first().storageValue)
             put("vodVariantPreferenceMode", preferencesRepository.vodVariantPreferenceMode.first().storageValue)
             put("playerMediaSessionEnabled", preferencesRepository.playerMediaSessionEnabled.first().toString())
@@ -4763,6 +4764,7 @@ class BackupManagerImpl @Inject constructor(
             put("showTraktPopularSeries", preferencesRepository.showTraktPopularSeries.first().toString())
             put("traktScrobblingEnabled", preferencesRepository.scrobblingEnabled.first().toString())
             put("traktHistorySyncEnabled", preferencesRepository.historySyncEnabled.first().toString())
+            put("traktRemoveUnmarkedEnabled", preferencesRepository.removeUnmarkedEnabled.first().toString())
             put("vodDuplicateHandlingMode", preferencesRepository.vodDuplicateHandlingMode.first().storageValue)
             put("vodVariantPreferenceMode", preferencesRepository.vodVariantPreferenceMode.first().storageValue)
             put("playerMediaSessionEnabled", preferencesRepository.playerMediaSessionEnabled.first().toString())
@@ -6155,6 +6157,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setScrobblingEnabled(it) }
         prefs["traktHistorySyncEnabled"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setHistorySyncEnabled(it) }
+        prefs["traktRemoveUnmarkedEnabled"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setRemoveUnmarkedEnabled(it) }
         prefs["vodDuplicateHandlingMode"]?.let { savedMode ->
             preferencesRepository.setVodDuplicateHandlingMode(
                 com.streamvault.domain.model.VodDuplicateHandlingMode.fromStorage(savedMode)

@@ -47,7 +47,7 @@ class SettingsRouteGraphBehaviorTest {
     @Test
     fun settingsRoute_decodesEncodedBackupUriThroughFeatureGraph() {
         lateinit var navController: TestNavHostController
-        var receivedBackupUri: String? = null
+        val receivedBackupUris = mutableListOf<String?>()
         val backupUri = "content://backups/fixture backup.json?slot=1"
 
         composeRule.setContent {
@@ -59,7 +59,7 @@ class SettingsRouteGraphBehaviorTest {
                     platformHost = EmptySettingsPlatformHost,
                     navigationDestinations = emptyList(),
                     settingsContent = { uri, _, _, _, _, _ ->
-                        receivedBackupUri = uri
+                        receivedBackupUris += uri
                         androidx.tv.material3.Text("Settings route")
                     },
                     parentalControlContent = { _, _ -> androidx.tv.material3.Text("Parental route") }
@@ -72,10 +72,11 @@ class SettingsRouteGraphBehaviorTest {
             }
         }
 
-        composeRule.waitUntil(3_000) { receivedBackupUri == backupUri }
+        composeRule.waitUntil(3_000) { backupUri in receivedBackupUris && receivedBackupUris.last() == null }
         composeRule.onNodeWithText("Settings route").assertIsDisplayed()
         composeRule.runOnIdle {
-            assertThat(receivedBackupUri).isEqualTo(backupUri)
+            // Then taken back, so a return to the screen does not open the same backup again.
+            assertThat(receivedBackupUris.filterNotNull().distinct()).containsExactly(backupUri)
         }
     }
 

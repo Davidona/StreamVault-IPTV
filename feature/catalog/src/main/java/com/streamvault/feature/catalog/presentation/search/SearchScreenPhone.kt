@@ -105,6 +105,7 @@ import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.feature.catalog.presentation.components.cardProgram
@@ -983,7 +984,10 @@ private fun PhonePosterCell(
         card()
         TvClickableSurface(
             onClick = onActions,
-            modifier = Modifier.align(Alignment.TopEnd).size(SearchTouchTarget),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = CatalogPhoneMetrics.PosterMenuTopOffset)
+                .size(SearchTouchTarget),
             shape = ClickableSurfaceDefaults.shape(CircleShape),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             colors = ClickableSurfaceDefaults.colors(
@@ -1262,11 +1266,20 @@ internal fun SearchItemActionsSheetPhone(
     onHide: (() -> Unit)?,
     onToggleLock: (() -> Unit)?,
     isProtected: Boolean,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
 ) {
+    val watchedAction = onToggleWatched?.let {
+        AppSheetAction(
+            label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+            icon = watchedActionIcon(isWatched),
+            onClick = it,
+        )
+    }
     AppActionSheet(
         title = title,
         onDismissRequest = onDismiss,
-        actions = listOf(
+        actions = listOfNotNull(
             AppSheetAction(
                 label = if (isFavorite) {
                     stringResource(R.string.search_actions_remove_favorite)
@@ -1276,6 +1289,7 @@ internal fun SearchItemActionsSheetPhone(
                 icon = Icons.Default.Star,
                 onClick = onToggleFavorite,
             ),
+            watchedAction,
             AppSheetAction(
                 label = if (onHide != null) {
                     stringResource(R.string.search_actions_hide_category)

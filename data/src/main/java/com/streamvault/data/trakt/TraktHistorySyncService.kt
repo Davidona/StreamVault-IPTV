@@ -77,6 +77,8 @@ class TraktHistorySyncService @Inject constructor(
                     }
                 }
                 if (!sameAccount()) return@withLock TraktHistorySyncResult.Failure(TraktSyncFailure.ACCOUNT_CHANGED)
+                preferences?.setLastTraktAccount(owner)
+                removeUnmarkedPlays(owner, entries)
                 val index = TraktHistoryIndex(entries)
                 val identities = entries.mapTo(linkedSetOf()) { it.media }
                 val movieIds = identities.filterIsInstance<TraktMediaIdentity.MovieId>().map { it.tmdbId }
@@ -270,6 +272,37 @@ class TraktHistorySyncService @Inject constructor(
         }
     }
 
+    /**
+     * Deletes the plays of titles unmarked by hand, up to the time they were unmarked, on Trakt and in [entries].
+     * What Trakt does not accept stays noted for the next sync and never stops this one.
+     */
+    private suspend fun removeUnmarkedPlays(owner: String, entries: MutableList<TraktHistoryEntry>) {
+        val noted = preferences?.getTraktPendingUnmarks(owner).orEmpty()
+        if (preferences == null || noted.isEmpty()) return
+        if (!preferences.removeUnmarkedEnabled.first()) {
+            preferences.updateTraktPendingUnmarks(owner, add = emptySet(), remove = noted)
+            return
+        }
+        val oldest = System.currentTimeMillis() - MAX_UNMARK_AGE_MS
+        val unmarks = noted.associateWith(TraktPendingUnmark::decode)
+        val unmarkedAt = unmarks.values.filterNotNull().filter { it.unmarkedAtMs >= oldest }
+            .associate { it.media to it.unmarkedAtMs }
+        // An ID that names two titles says nothing certain about either.
+        val certain = entries.groupBy { it.historyId }.filterValues { plays -> plays.distinctBy { it.media }.size == 1 }
+        val ids = certain.filterValues { plays ->
+            plays.all { it.watchedAtMs <= (unmarkedAt[it.media] ?: -1L) }
+        }.keys
+        val deleted = mutableSetOf<Long>()
+        for (batch in ids.chunked(MAX_REMOVALS_PER_REQUEST)) {
+            if (history.isIncognitoModeEnabled() || !source.removePlays(owner, batch)) break
+            deleted += batch
+        }
+        val waiting = entries.filter { it.historyId in ids && it.historyId !in deleted }.mapTo(mutableSetOf()) { it.media }
+        entries.removeAll { it.historyId in deleted }
+        val done = unmarks.filterValues { it == null || it.unmarkedAtMs < oldest || it.media !in waiting }.keys
+        if (done.isNotEmpty()) preferences.updateTraktPendingUnmarks(owner, add = emptySet(), remove = done)
+    }
+
     override suspend fun importShow(seriesIds: List<Long>, showTmdbId: Long): Boolean = withContext(Dispatchers.IO) {
         if (showTmdbId <= 0 || seriesIds.isEmpty()) return@withContext false
         try {
@@ -379,6 +412,8 @@ class TraktHistorySyncService @Inject constructor(
         const val MAX_REMOTE_HISTORY_PAGES = 1_001
         const val LOCAL_HISTORY_PAGE_SIZE = 5_000
         const val MAX_UPLOADS_PER_SYNC = 100
+        const val MAX_REMOVALS_PER_REQUEST = 100
+        const val MAX_UNMARK_AGE_MS = 30L * 24L * 60L * 60_000L
         const val MAX_REMEMBERED_UNKNOWN = 2_000
         const val MAX_REMEMBERED_UNRESOLVED = 500
     }

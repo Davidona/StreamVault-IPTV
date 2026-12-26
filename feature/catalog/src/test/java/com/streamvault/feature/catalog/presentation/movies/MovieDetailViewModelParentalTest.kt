@@ -92,6 +92,7 @@ class MovieDetailViewModelParentalTest {
         whenever(castPort.playbackEvents).thenReturn(MutableSharedFlow())
         whenever(copies.otherMovieCopies(any())).thenReturn(emptyList())
         whenever(favorites.isFavorite(any(), any(), any())).thenReturn(false)
+        whenever(preferences.isIncognitoMode).thenReturn(flowOf(false))
         return MovieDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf("movieId" to shown.id)),
             movieRepository = movieRepository,
@@ -110,7 +111,8 @@ class MovieDetailViewModelParentalTest {
             vodCopyRepository = copies,
             vodParentalAccess = VodParentalAccess(
                 preferences, categoryRepository, parentalControlManager, movieRepository, mock()
-            )
+            ),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(history)
         ).also { viewModels += it }
     }
 

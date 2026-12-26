@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.vod
 
 import com.streamvault.domain.model.*
+import com.streamvault.domain.usecase.decidingSeriesRow
 import java.time.LocalDate
 import java.util.Locale
 
@@ -28,7 +29,10 @@ internal fun selectFeatured(
         (item.id == (row.seriesId ?: row.contentId) ||
             item.movie?.variants?.any { it.rawMovieId == row.contentId } == true ||
             item.series?.variants?.any { it.rawSeriesId == (row.seriesId ?: row.contentId) } == true)
-    val orderedHistory = history.sortedByDescending { it.lastWatchedAt }
+    val decidingHistory = if (mode != VodFeaturedMode.UP_NEXT) history else history
+        .groupBy { Triple(it.providerId, it.seriesId ?: it.contentId, it.seriesId != null) }
+        .mapNotNull { (_, rows) -> rows.decidingSeriesRow() }
+    val orderedHistory = decidingHistory.sortedByDescending { it.lastWatchedAt }
     if (mode == VodFeaturedMode.CONTINUE_WATCHING || mode == VodFeaturedMode.UP_NEXT) {
         for (row in orderedHistory) {
             if (mode == VodFeaturedMode.CONTINUE_WATCHING &&

@@ -510,4 +510,12 @@
   <string name="cast_audio_conversion_failed">Prijenos na povezani uređaj, ali telefon nije uspio pretvoriti zvuk. Televizor ga možda reproducira bez zvuka.</string>
   <string name="cast_audio_conversion_stopped">Telefon je prestao pretvarati zvuk za televizor. Ponovno pokrenite prijenos da biste vratili zvuk.</string>
     <string name="favorite_add_failed">Dodavanje u favorite nije uspjelo. Pokušajte ponovno.</string>
+    <string name="watched_status">Gledano</string>
+    <string name="watched_mark">Označi kao pogledano</string>
+    <string name="watched_unmark">Označi kao nepogledano</string>
+    <string name="watched_mark_season">Označi sezonu kao gledanu</string>
+    <string name="watched_unmark_season">Označi sezonu kao negledanu</string>
+    <string name="watched_mark_up_to_here">Označi ovu i ranije epizode kao pogledane</string>
+    <string name="watched_unmark_season_message">Time se brišu oznake gledanja i mjesta nastavka za sve epizode ove sezone.</string>
+    <string name="watched_change_failed">Stanje gledanja nije promijenjeno. Pokušajte ponovno.</string>
 </resources>

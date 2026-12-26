@@ -211,6 +211,8 @@ class CatalogDownloadBehaviorTest {
         whenever(externalRatingsRepository.getRatings(any()))
             .thenReturn(Result.success(ExternalRatings.unavailable()))
 
+        val preferencesRepository = mock<PreferencesRepository>()
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(kotlinx.coroutines.flow.flowOf(false))
         return MovieDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf("movieId" to movie.id)),
             movieRepository = movieRepository,
@@ -218,7 +220,7 @@ class CatalogDownloadBehaviorTest {
             playbackHistoryRepository = playbackHistoryRepository,
             externalRatingsRepository = externalRatingsRepository,
             favoriteRepository = favoriteRepository,
-            preferencesRepository = mock<PreferencesRepository>(),
+            preferencesRepository = preferencesRepository,
             streamPreparer = object : CatalogStreamPreparer {
                 override suspend fun prepare(streamInfo: StreamInfo): Result<StreamInfo> =
                     Result.success(streamInfo)
@@ -234,6 +236,7 @@ class CatalogDownloadBehaviorTest {
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
             vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(playbackHistoryRepository)
         )
     }
 

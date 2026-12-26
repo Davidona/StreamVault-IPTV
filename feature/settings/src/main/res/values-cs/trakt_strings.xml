@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">O: %1$s</string>
     <string name="trakt_scrobbling_setting">Sledujte aktivitu přehrávání pomocí Trakt</string>
     <string name="trakt_history_sync_setting">Import a upload historie</string>
+    <string name="trakt_remove_unmarked_setting">Při označení jako nezhlédnuté smazat přehrání na Traktu</string>
     <string name="trakt_setting_enabled">Povoleno</string>
     <string name="trakt_setting_disabled">Zakázáno</string>
     <string name="trakt_import_favorites">Importovat oblíbené položky Trakt k tomuto poskytovateli</string>

@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Про: %1$s</string>
     <string name="trakt_scrobbling_setting">Відстежуйте активність відтворення за допомогою Trakt</string>
     <string name="trakt_history_sync_setting">Імпорт і завантаження історії</string>
+    <string name="trakt_remove_unmarked_setting">Видаляти перегляди на Trakt, коли позначено як непереглянуте</string>
     <string name="trakt_setting_enabled">Увімкнено</string>
     <string name="trakt_setting_disabled">Вимкнено</string>
     <string name="trakt_import_favorites">Імпортуйте вибране Trakt до цього постачальника</string>

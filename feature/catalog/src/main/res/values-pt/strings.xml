@@ -525,4 +525,12 @@
   <string name="cast_audio_conversion_failed">Transmitindo para o dispositivo conectado, mas seu smartphone não conseguiu converter o áudio. A TV pode reproduzir sem som.</string>
   <string name="cast_audio_conversion_stopped">Seu smartphone parou de converter o áudio para a TV. Transmita novamente para restaurar o som.</string>
     <string name="favorite_add_failed">Não foi possível adicionar aos favoritos. Tente novamente.</string>
+    <string name="watched_status">Visto</string>
+    <string name="watched_mark">Marcar como assistido</string>
+    <string name="watched_unmark">Marcar como não assistido</string>
+    <string name="watched_mark_season">Marcar temporada como vista</string>
+    <string name="watched_unmark_season">Marcar temporada como não vista</string>
+    <string name="watched_mark_up_to_here">Marcar este e os anteriores como assistidos</string>
+    <string name="watched_unmark_season_message">Isto apaga as marcas de visto e as posições de retoma de todos os episódios desta temporada.</string>
+    <string name="watched_change_failed">Não foi possível alterar o estado de visualização. Tente novamente.</string>
 </resources>

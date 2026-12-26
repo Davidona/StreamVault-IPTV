@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">در حال ارسال به دستگاه متصل، اما گوشی شما نتوانست صدا را تبدیل کند. ممکن است تلویزیون آن را بدون صدا پخش کند.</string>
   <string name="cast_audio_conversion_stopped">گوشی شما تبدیل صدا برای تلویزیون را متوقف کرد. برای بازگرداندن صدا دوباره ارسال کنید.</string>
     <string name="favorite_add_failed">افزودن به علاقه‌مندی‌ها ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="watched_status">تماشا شده</string>
+    <string name="watched_mark">علامت‌گذاری به‌عنوان دیده‌شده</string>
+    <string name="watched_unmark">علامت‌گذاری به‌عنوان دیده‌نشده</string>
+    <string name="watched_mark_season">علامت‌گذاری فصل به‌عنوان تماشا شده</string>
+    <string name="watched_unmark_season">علامت‌گذاری فصل به‌عنوان تماشا نشده</string>
+    <string name="watched_mark_up_to_here">علامت‌گذاری این قسمت و قسمت‌های قبلی به‌عنوان دیده‌شده</string>
+    <string name="watched_unmark_season_message">با این کار، نشان‌های دیده‌شده و محل ادامهٔ پخش همهٔ قسمت‌های این فصل پاک می‌شود.</string>
+    <string name="watched_change_failed">وضعیت تماشا تغییر نکرد. دوباره امتحان کنید.</string>
 </resources>

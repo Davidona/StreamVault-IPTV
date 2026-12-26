@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">關於：%1$s</string>
     <string name="trakt_scrobbling_setting">使用 Trakt 追蹤播放活動</string>
     <string name="trakt_history_sync_setting">歷史記錄導入和上傳</string>
+    <string name="trakt_remove_unmarked_setting">標記為未觀看時刪除 Trakt 上的觀看記錄</string>
     <string name="trakt_setting_enabled">啟用</string>
     <string name="trakt_setting_disabled">殘障人士</string>
     <string name="trakt_import_favorites">將 Trakt 收藏夾匯入此提供者</string>

@@ -525,4 +525,12 @@
   <string name="cast_audio_conversion_failed">Diffusion vers l’appareil connecté, mais votre téléphone n’a pas pu convertir le son. Le téléviseur risque de le lire sans son.</string>
   <string name="cast_audio_conversion_stopped">Votre téléphone a arrêté de convertir le son pour le téléviseur. Relancez la diffusion pour retrouver le son.</string>
     <string name="favorite_add_failed">Impossible d\'ajouter aux favoris. Réessayez.</string>
+    <string name="watched_status">Vu</string>
+    <string name="watched_mark">Marquer comme vu</string>
+    <string name="watched_unmark">Marquer comme non vu</string>
+    <string name="watched_mark_season">Marquer la saison comme vue</string>
+    <string name="watched_unmark_season">Marquer la saison comme non vue</string>
+    <string name="watched_mark_up_to_here">Marquer cet épisode et les précédents comme vus</string>
+    <string name="watched_unmark_season_message">Cela efface les marques « vu » et les positions de reprise de tous les épisodes de cette saison.</string>
+    <string name="watched_change_failed">Impossible de modifier l\'état de visionnage. Réessayez.</string>
 </resources>

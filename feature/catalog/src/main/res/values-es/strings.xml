@@ -525,4 +525,12 @@
   <string name="cast_audio_conversion_failed">Transmitiendo al dispositivo conectado, pero tu teléfono no pudo convertir el audio. Puede que la TV lo reproduzca sin sonido.</string>
   <string name="cast_audio_conversion_stopped">Tu teléfono dejó de convertir el audio para la TV. Vuelve a transmitir para recuperar el sonido.</string>
     <string name="favorite_add_failed">No se pudo añadir a favoritos. Inténtalo de nuevo.</string>
+    <string name="watched_status">Visto</string>
+    <string name="watched_mark">Marcar como visto</string>
+    <string name="watched_unmark">Marcar como no visto</string>
+    <string name="watched_mark_season">Marcar temporada como vista</string>
+    <string name="watched_unmark_season">Marcar temporada como no vista</string>
+    <string name="watched_mark_up_to_here">Marcar este y los anteriores como vistos</string>
+    <string name="watched_unmark_season_message">Se borrarán las marcas de visto y los puntos de reanudación de todos los episodios de esta temporada.</string>
+    <string name="watched_change_failed">No se pudo cambiar el estado de visto. Inténtalo de nuevo.</string>
 </resources>

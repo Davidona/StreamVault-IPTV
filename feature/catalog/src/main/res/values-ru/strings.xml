@@ -536,4 +536,12 @@
   <string name="cast_audio_conversion_failed">Трансляция на подключённое устройство, но телефону не удалось преобразовать звук. Телевизор может воспроизводить без звука.</string>
   <string name="cast_audio_conversion_stopped">Телефон перестал преобразовывать звук для телевизора. Запустите трансляцию снова, чтобы вернуть звук.</string>
     <string name="favorite_add_failed">Не удалось добавить в избранное. Повторите попытку.</string>
+    <string name="watched_status">Просмотрено</string>
+    <string name="watched_mark">Отметить как просмотренное</string>
+    <string name="watched_unmark">Отметить как непросмотренное</string>
+    <string name="watched_mark_season">Отметить сезон просмотренным</string>
+    <string name="watched_unmark_season">Отметить сезон непросмотренным</string>
+    <string name="watched_mark_up_to_here">Отметить эту и предыдущие как просмотренные</string>
+    <string name="watched_unmark_season_message">Отметки о просмотре и позиции продолжения всех серий этого сезона будут удалены.</string>
+    <string name="watched_change_failed">Не удалось изменить статус просмотра. Повторите попытку.</string>
 </resources>

@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">소개: %1$s</string>
     <string name="trakt_scrobbling_setting">Trakt로 재생 활동 추적</string>
     <string name="trakt_history_sync_setting">기록 가져오기 및 업로드</string>
+    <string name="trakt_remove_unmarked_setting">시청 안 함으로 표시하면 Trakt의 시청 기록 삭제</string>
     <string name="trakt_setting_enabled">활성화됨</string>
     <string name="trakt_setting_disabled">장애인</string>
     <string name="trakt_import_favorites">Trakt 즐겨찾기를 이 제공업체로 가져오기</string>

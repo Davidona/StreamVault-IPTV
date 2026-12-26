@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Átküldés a csatlakoztatott eszközre, de a telefon nem tudta átalakítani a hangot. Előfordulhat, hogy a tévé hang nélkül játssza le.</string>
   <string name="cast_audio_conversion_stopped">A telefon leállította a hang átalakítását a tévé számára. A hang visszaállításához küldje át újra.</string>
     <string name="favorite_add_failed">Nem sikerült hozzáadni a kedvencekhez. Próbáld újra.</string>
+    <string name="watched_status">Megtekintett</string>
+    <string name="watched_mark">Megjelölés megnézettként</string>
+    <string name="watched_unmark">Megjelölés nem megnézettként</string>
+    <string name="watched_mark_season">Évad megjelölése megtekintettként</string>
+    <string name="watched_unmark_season">Évad megjelölése nem megtekintettként</string>
+    <string name="watched_mark_up_to_here">Ennek és a korábbiaknak a megjelölése megnézettként</string>
+    <string name="watched_unmark_season_message">Ez törli az évad összes epizódjának megnézett jelölését és folytatási pozícióját.</string>
+    <string name="watched_change_failed">Nem sikerült módosítani a megtekintési állapotot. Próbáld újra.</string>
 </resources>

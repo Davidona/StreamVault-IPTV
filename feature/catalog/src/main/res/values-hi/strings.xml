@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">कनेक्ट किए गए डिवाइस पर कास्ट हो रहा है, लेकिन आपका फ़ोन ऑडियो नहीं बदल सका। टीवी पर आवाज़ नहीं आ सकती।</string>
   <string name="cast_audio_conversion_stopped">आपके फ़ोन ने टीवी के लिए ऑडियो बदलना बंद कर दिया। आवाज़ वापस पाने के लिए फिर से कास्ट करें।</string>
     <string name="favorite_add_failed">पसंदीदा में नहीं जोड़ा जा सका। फिर से कोशिश करें।</string>
+    <string name="watched_status">देखा गया</string>
+    <string name="watched_mark">देखा हुआ चिह्नित करें</string>
+    <string name="watched_unmark">नहीं देखा हुआ चिह्नित करें</string>
+    <string name="watched_mark_season">सीज़न को देखा गया चिह्नित करें</string>
+    <string name="watched_unmark_season">सीज़न को नहीं देखा गया चिह्नित करें</string>
+    <string name="watched_mark_up_to_here">इसे और पिछले एपिसोड को देखा हुआ चिह्नित करें</string>
+    <string name="watched_unmark_season_message">इससे इस सीज़न के सभी एपिसोड के देखे जाने के निशान और फिर से शुरू करने की जगहें हट जाएँगी।</string>
+    <string name="watched_change_failed">देखे जाने की स्थिति बदली नहीं जा सकी। फिर से कोशिश करें।</string>
 </resources>

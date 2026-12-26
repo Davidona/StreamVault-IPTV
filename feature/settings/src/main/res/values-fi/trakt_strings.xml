@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Tietoja: %1$s</string>
     <string name="trakt_scrobbling_setting">Seuraa toistotoimintaa Trakt</string>
     <string name="trakt_history_sync_setting">Katseluhistorian tuonti ja lähetys</string>
+    <string name="trakt_remove_unmarked_setting">Poista katselut Traktista, kun merkitään katsomattomaksi</string>
     <string name="trakt_setting_enabled">Käytössä</string>
     <string name="trakt_setting_disabled">Ei käytössä</string>
     <string name="trakt_import_favorites">Tuo Trakt suosikit tälle palveluntarjoajalle</string>

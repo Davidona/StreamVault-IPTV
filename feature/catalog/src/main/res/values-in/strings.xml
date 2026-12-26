@@ -503,4 +503,12 @@
   <string name="cast_audio_conversion_failed">Mentransmisikan ke perangkat yang terhubung, tetapi ponsel Anda tidak dapat mengonversi audio. TV mungkin memutarnya tanpa suara.</string>
   <string name="cast_audio_conversion_stopped">Ponsel Anda berhenti mengonversi audio untuk TV. Transmisikan lagi untuk memulihkan suara.</string>
     <string name="favorite_add_failed">Tidak dapat menambahkan ke favorit. Coba lagi.</string>
+    <string name="watched_status">Sudah ditonton</string>
+    <string name="watched_mark">Tandai sudah ditonton</string>
+    <string name="watched_unmark">Tandai belum ditonton</string>
+    <string name="watched_mark_season">Tandai musim sudah ditonton</string>
+    <string name="watched_unmark_season">Tandai musim belum ditonton</string>
+    <string name="watched_mark_up_to_here">Tandai ini dan sebelumnya sudah ditonton</string>
+    <string name="watched_unmark_season_message">Tindakan ini menghapus tanda sudah ditonton dan posisi lanjutan semua episode di musim ini.</string>
+    <string name="watched_change_failed">Status tontonan tidak dapat diubah. Coba lagi.</string>
 </resources>

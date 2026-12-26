@@ -31,7 +31,9 @@ class PlaybackHistoryRepositoryImplTest {
         whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
         val persisted = movieHistory().copy(contentType = ContentType.SERIES_EPISODE, seriesId = 20,
             lastWatchedAt = 1_000)
-        whenever(historyDao.getLatestEpisodeHistoryForSeries(5, 20)).thenReturn(persisted.toEntity())
+        whenever(historyDao.getEpisodeHistoryForSeriesIds(5, listOf(20))).thenReturn(listOf(persisted.toEntity()))
+        whenever(historyDao.getEpisodeHistoryForSeriesIds(6, listOf(20))).thenReturn(emptyList())
+        whenever(historyDao.getEpisodeHistoryForSeriesIds(5, listOf(21))).thenReturn(emptyList())
         val repository = repository()
         assertThat(repository.getLatestEpisodeHistoryForSeries(5, 20)?.contentId).isEqualTo(10)
         val pending = persisted.copy(contentId = 11, lastWatchedAt = 2_000, resumePositionMs = 6_000)

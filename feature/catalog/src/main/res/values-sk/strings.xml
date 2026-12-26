@@ -521,4 +521,12 @@
   <string name="cast_audio_conversion_failed">Prenos do pripojeného zariadenia, ale telefón nedokázal zvuk previesť. Televízor môže prehrávať bez zvuku.</string>
   <string name="cast_audio_conversion_stopped">Telefón prestal prevádzať zvuk pre televízor. Zvuk obnovíte opätovným prenosom.</string>
     <string name="favorite_add_failed">Nepodarilo sa pridať do obľúbených. Skúste to znova.</string>
+    <string name="watched_status">Pozreté</string>
+    <string name="watched_mark">Označiť ako pozreté</string>
+    <string name="watched_unmark">Označiť ako nepozreté</string>
+    <string name="watched_mark_season">Označiť sériu ako pozretú</string>
+    <string name="watched_unmark_season">Označiť sériu ako nepozretú</string>
+    <string name="watched_mark_up_to_here">Označiť túto a predchádzajúce ako pozreté</string>
+    <string name="watched_unmark_season_message">Vymažú sa značky pozretia a pozície pokračovania všetkých epizód tejto série.</string>
+    <string name="watched_change_failed">Stav pozretia sa nepodarilo zmeniť. Skúste to znova.</string>
 </resources>

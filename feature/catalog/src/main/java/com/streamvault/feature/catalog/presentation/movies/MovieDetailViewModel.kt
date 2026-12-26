@@ -41,6 +41,7 @@ import com.streamvault.domain.trakt.TraktWatchlistActionResult
 import com.streamvault.domain.trakt.TraktWatchlistFailure
 import com.streamvault.domain.trakt.TraktWatchlistIdentity
 import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.usecase.SetWatchedState
 import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.feature.catalog.R
@@ -59,12 +60,14 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -86,6 +89,7 @@ class MovieDetailViewModel @Inject constructor(
     private val traktRatings: TraktRatings,
     private val vodCopyRepository: VodCopyRepository,
     private val vodParentalAccess: VodParentalAccess,
+    private val setWatchedState: SetWatchedState,
 ) : ViewModel() {
 
     private val movieId: Long = checkNotNull(
@@ -102,11 +106,16 @@ class MovieDetailViewModel @Inject constructor(
     val uiEvents: SharedFlow<CatalogUiEvent> = _uiEvents.asSharedFlow()
     val castEvents: SharedFlow<CatalogUiEvent> = uiEvents
 
+    /** Incognito saves nothing, so the page then offers no marking. */
+    val isIncognito: StateFlow<Boolean> = preferencesRepository.isIncognitoMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
     /** Title this page sent to the receiver; null once another screen's cast replaced it. */
     private var pageCastTitle: String? = null
     private var alsoOnJob: kotlinx.coroutines.Job? = null
     private var historyJob: kotlinx.coroutines.Job? = null
+    private var watchedJob: kotlinx.coroutines.Job? = null
 
     init {
         observeCastPlaybackEvents()
@@ -533,7 +542,8 @@ class MovieDetailViewModel @Inject constructor(
                 movie = movie.copy(isFavorite = isFavorite),
                 error = null,
                 hasResume = resumePositionMs > 0L,
-                resumePositionMs = resumePositionMs
+                resumePositionMs = resumePositionMs,
+                isWatched = isMovieWatched(movie, playbackHistory)
             )
         }
         observePlaybackHistory(providerId, movie.id)
@@ -574,7 +584,38 @@ class MovieDetailViewModel @Inject constructor(
                 lastWatchedAt = history?.lastWatchedAt ?: 0L
             )
             val resumePositionMs = movieResumePositionMs(updated, history, fallbackProgressMs = 0L)
-            state.copy(movie = updated, hasResume = resumePositionMs > 0L, resumePositionMs = resumePositionMs)
+            state.copy(
+                movie = updated,
+                hasResume = resumePositionMs > 0L,
+                resumePositionMs = resumePositionMs,
+                isWatched = isMovieWatched(updated, history)
+            )
+        }
+    }
+
+    fun toggleWatched() {
+        val state = _uiState.value
+        val movie = state.movie ?: return
+        if (watchedJob?.isActive == true) return
+        watchedJob = viewModelScope.launch {
+            val result = if (state.isWatched) {
+                setWatchedState.markMovieUnwatched(movie, movie.versionIds())
+            } else {
+                setWatchedState.markMovieWatched(movie)
+            }
+            if (result is Result.Error) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.WatchedChangeFailed))
+                return@launch
+            }
+            // The page only follows the most recent rows; an old one can be gone without a sign.
+            val history = try {
+                playbackHistoryRepository.getPlaybackHistory(movie.id, ContentType.MOVIE, movie.providerId)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return@launch
+            }
+            applyPlaybackHistory(movie.id, history)
         }
     }
 
@@ -599,6 +640,10 @@ private const val HISTORY_WINDOW = 100
 /** The row on screen and every other version grouped with it. */
 private fun Movie.versionIds(): List<Long> = (listOf(id) + variants.map { it.rawMovieId }).distinct()
 
+/** History decides; without a row, the position stored with the movie does. */
+internal fun isMovieWatched(movie: Movie, history: PlaybackHistory?): Boolean =
+    history?.isPlaybackFinished() ?: isPlaybackComplete(movie.watchProgress, movie.durationSeconds * 1000L)
+
 /** Where Resume starts, or 0 when there is nothing to resume (barely started or finished). */
 internal fun movieResumePositionMs(movie: Movie, history: PlaybackHistory?, fallbackProgressMs: Long): Long {
     val positionMs = history?.resumePositionMs ?: fallbackProgressMs
@@ -616,6 +661,7 @@ data class MovieDetailUiState(
     @StringRes val errorResId: Int? = null,
     val hasResume: Boolean = false,
     val resumePositionMs: Long = 0L,
+    val isWatched: Boolean = false,
     val isCasting: Boolean = false,
     val isLoadingExternalRatings: Boolean = false,
     val externalRatings: ExternalRatings = ExternalRatings.unavailable(),

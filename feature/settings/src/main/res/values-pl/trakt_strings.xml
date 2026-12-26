@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Informacje o: %1$s</string>
     <string name="trakt_scrobbling_setting">Śledź aktywność odtwarzania za pomocą Trakt</string>
     <string name="trakt_history_sync_setting">Import i przesyłanie historii</string>
+    <string name="trakt_remove_unmarked_setting">Usuwaj odtworzenia w Trakt po oznaczeniu jako nieobejrzane</string>
     <string name="trakt_setting_enabled">Włączono</string>
     <string name="trakt_setting_disabled">Niepełnosprawni</string>
     <string name="trakt_import_favorites">Importuj ulubione Trakt do tego dostawcy</string>

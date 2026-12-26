@@ -42,6 +42,19 @@ object TraktModule {
     fun history(account: TraktAccount): TraktHistorySource = account as TraktHistorySource
 
     @Provides @Singleton
+    fun handMarks(
+        @ApplicationContext context: Context,
+        account: TraktAccount,
+        preferences: com.streamvault.data.preferences.PreferencesRepository,
+        movies: com.streamvault.data.local.dao.MovieDao,
+        series: com.streamvault.data.local.dao.SeriesDao,
+        episodes: com.streamvault.data.local.dao.EpisodeDao,
+    ): com.streamvault.domain.trakt.HandMarkListener = com.streamvault.data.trakt.TraktHandMarks(
+        account, preferences, movies, series, episodes,
+        syncSoon = { com.streamvault.app.trakt.TraktHistoryAutoSyncWorker.enqueueAfterMark(context) },
+    )
+
+    @Provides @Singleton
     fun watchlist(service: com.streamvault.data.trakt.TraktWatchlistService): TraktWatchlist = service
 
     @Provides @Singleton

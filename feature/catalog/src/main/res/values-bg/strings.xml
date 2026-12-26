@@ -499,4 +499,12 @@
   <string name="cast_audio_conversion_failed">Предаване към свързаното устройство, но телефонът не успя да преобразува звука. Телевизорът може да го пусне без звук.</string>
   <string name="cast_audio_conversion_stopped">Телефонът спря да преобразува звука за телевизора. Започнете предаването отново, за да върнете звука.</string>
     <string name="favorite_add_failed">Неуспешно добавяне към любимите. Опитайте отново.</string>
+    <string name="watched_status">Гледано</string>
+    <string name="watched_mark">Отбелязване като гледано</string>
+    <string name="watched_unmark">Отбелязване като негледано</string>
+    <string name="watched_mark_season">Отбележи сезона като гледан</string>
+    <string name="watched_unmark_season">Отбележи сезона като негледан</string>
+    <string name="watched_mark_up_to_here">Отбелязване на този и предишните като гледани</string>
+    <string name="watched_unmark_season_message">Това изчиства отметките за гледане и позициите за продължаване на всички епизоди в този сезон.</string>
+    <string name="watched_change_failed">Състоянието на гледане не можа да се промени. Опитайте отново.</string>
 </resources>

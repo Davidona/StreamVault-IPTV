@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">Tungkol sa: %1$s</string>
     <string name="trakt_scrobbling_setting">Subaybayan ang aktibidad ng pag-playback gamit ang Trakt</string>
     <string name="trakt_history_sync_setting">Pag-import at pag-upload ng kasaysayan</string>
+    <string name="trakt_remove_unmarked_setting">Burahin ang mga pag-play sa Trakt kapag minarkahang hindi pa napanood</string>
     <string name="trakt_setting_enabled">Pinagana</string>
     <string name="trakt_setting_disabled">Naka-disable</string>
     <string name="trakt_import_favorites">Mag-import ng mga paborito ng Trakt sa provider na ito</string>

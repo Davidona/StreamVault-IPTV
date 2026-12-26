@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Caster til den tilkoblede enheten, men telefonen kunne ikke konvertere lyden. TV-en spiller det kanskje uten lyd.</string>
   <string name="cast_audio_conversion_stopped">Telefonen sluttet å konvertere lyden til TV-en. Cast på nytt for å få lyden tilbake.</string>
     <string name="favorite_add_failed">Kunne ikke legge til i favoritter. Prøv igjen.</string>
+    <string name="watched_status">Sett</string>
+    <string name="watched_mark">Merk som sett</string>
+    <string name="watched_unmark">Merk som ikke sett</string>
+    <string name="watched_mark_season">Marker sesong som sett</string>
+    <string name="watched_unmark_season">Marker sesong som ikke sett</string>
+    <string name="watched_mark_up_to_here">Merk denne og tidligere som sett</string>
+    <string name="watched_unmark_season_message">Dette fjerner sett-merker og gjenopptakelsesposisjoner for alle episoder i sesongen.</string>
+    <string name="watched_change_failed">Kunne ikke endre sett-statusen. Prøv igjen.</string>
 </resources>

@@ -399,6 +399,33 @@ private fun BoxScope.VodTypeBadge(
     }
 }
 
+/** Watched tick beside the favourite star: below the star phones put the card's "more" button. */
+@Composable
+private fun BoxScope.PosterCornerBadges(isFavorite: Boolean, isWatched: Boolean) {
+    if (!isFavorite && !isWatched) return
+    Row(
+        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        // The card's description says it.
+        if (isWatched) WatchedTick(contentDescription = null)
+        if (isFavorite) {
+            Box(
+                modifier = Modifier
+                    .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
+                    .padding(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = null,
+                    tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
+                    modifier = Modifier.size(12.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun MovieCard(
     movie: Movie,
@@ -415,6 +442,7 @@ fun MovieCard(
     height: Dp = 204.dp
 ) {
     val movieProvider = LocalVodProviderLabels.current[movie.providerId]
+    val isWatched = !isLocked && movie in LocalWatchedTitles.current.titles
     val movieDescription = buildString {
         append(movie.name)
         movieProvider?.let {
@@ -428,6 +456,10 @@ fun MovieCard(
         if (movie.isFavorite && !isLocked) {
             append(". ")
             append(stringResource(R.string.a11y_favorite))
+        }
+        if (isWatched) {
+            append(". ")
+            append(stringResource(R.string.watched_status))
         }
     }
     FocusableCard(
@@ -500,22 +532,7 @@ fun MovieCard(
                 }
             }
 
-            if (movie.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
+            PosterCornerBadges(isFavorite = movie.isFavorite, isWatched = isWatched)
         }
     }
 }
@@ -537,6 +554,7 @@ fun SeriesCard(
     height: Dp = 204.dp
 ) {
     val seriesProvider = LocalVodProviderLabels.current[series.providerId]
+    val isWatched = !isLocked && series in LocalWatchedTitles.current.titles
     val seriesDescription = buildString {
         append(series.name)
         seriesProvider?.let {
@@ -553,6 +571,10 @@ fun SeriesCard(
         if (series.isFavorite && !isLocked) {
             append(". ")
             append(stringResource(R.string.a11y_favorite))
+        }
+        if (isWatched) {
+            append(". ")
+            append(stringResource(R.string.watched_status))
         }
     }
     FocusableCard(
@@ -625,22 +647,7 @@ fun SeriesCard(
                 }
             }
 
-            if (series.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
+            PosterCornerBadges(isFavorite = series.isFavorite, isWatched = isWatched)
         }
     }
 }

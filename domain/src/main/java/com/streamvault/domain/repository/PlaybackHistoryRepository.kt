@@ -4,8 +4,10 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.SeriesWatchState
+import com.streamvault.domain.model.WatchedTitles
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 interface PlaybackHistoryRepository {
@@ -36,10 +38,12 @@ interface PlaybackHistoryRepository {
         getRecentlyWatchedByProviders(providerIds, limit).map { rows ->
             rows.filter { it.contentType != ContentType.LIVE }
         }
+    /** What posters tick. Emits only when a title gains or loses its watched state. */
+    fun observeWatchedTitles(): Flow<WatchedTitles> = flowOf(WatchedTitles())
     fun getUnwatchedCount(providerId: Long, seriesId: Long): Flow<Int>
     /** For lists filtered in memory; [seriesIds] may come from several providers. */
     suspend fun getSeriesWatchState(seriesIds: List<Long>): SeriesWatchState = SeriesWatchState()
-    /** Exact provider/series match, including progress waiting to be flushed. */
+    /** The episode that decides what the series offers, see decidingSeriesRow. Includes progress not flushed yet. */
     suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? = null
     /** All episode history of these series, plus the provider's episode rows that name no series. */
     suspend fun getEpisodeHistoryForSeries(providerId: Long, seriesIds: List<Long>): List<PlaybackHistory> = emptyList()
@@ -52,7 +56,15 @@ interface PlaybackHistoryRepository {
         episodeNumber: Int? = null
     ): PlaybackHistory?
 
+    /** Saved as played to the end when [history] says COMPLETED_AUTO, otherwise as marked by hand. */
     suspend fun markAsWatched(history: PlaybackHistory): Result<Unit>
+
+    /**
+     * Marks every title of [items] by hand, all or none, with one time for all. Watched leaves titles that are
+     * finished already as they are. Unwatched deletes the rows and records the removals.
+     */
+    suspend fun setWatched(items: List<PlaybackHistory>, watched: Boolean): Result<Unit> =
+        Result.error("Marking titles is unavailable")
     suspend fun importTraktHistory(history: PlaybackHistory,
         identity: com.streamvault.domain.trakt.TraktMediaIdentity,
         match: com.streamvault.domain.trakt.TraktHistoryMatch): Result<Boolean> =
@@ -71,7 +83,11 @@ interface PlaybackHistoryRepository {
      */
     val syncableHistoryChanges: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
 
-    /** Newest-first movie and episode rows that have a provider id, including progress waiting to be flushed. */
+    /**
+     * Newest-first movie and episode rows that have a provider id, including progress waiting to be flushed. When
+     * there are more than [limit], part of the places is kept for unfinished titles: marking a long show as watched
+     * must not push the resume positions out.
+     */
     suspend fun getSyncableHistory(limit: Int): List<PlaybackHistory> = emptyList()
 
     /** Removals recorded at or after [sinceMs], newest first. */

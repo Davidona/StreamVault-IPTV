@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">אודות: %1$s</string>
     <string name="trakt_scrobbling_setting">עקוב אחר פעילות השמעה באמצעות Trakt</string>
     <string name="trakt_history_sync_setting">ייבוא ​​והעלאת היסטוריה</string>
+    <string name="trakt_remove_unmarked_setting">מחיקת הצפיות ב-Trakt בעת סימון כלא נצפה</string>
     <string name="trakt_setting_enabled">מופעל</string>
     <string name="trakt_setting_disabled">מושבת</string>
     <string name="trakt_import_favorites">יבוא Trakt מועדפים לספק זה</string>

@@ -34,6 +34,7 @@
     <string name="trakt_profile_about">درباره: %1$s</string>
     <string name="trakt_scrobbling_setting">پیگیری فعالیت پخش با Trakt</string>
     <string name="trakt_history_sync_setting">وارد کردن و آپلود تاریخچه</string>
+    <string name="trakt_remove_unmarked_setting">حذف سوابق پخش از Trakt هنگام علامت‌گذاری به‌عنوان دیده‌نشده</string>
     <string name="trakt_setting_enabled">فعال</string>
     <string name="trakt_setting_disabled">غیر فعال</string>
     <string name="trakt_import_favorites">موارد دلخواه Trakt را به این ارائه دهنده وارد کنید</string>

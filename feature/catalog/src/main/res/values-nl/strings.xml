@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Casten naar het verbonden apparaat, maar je telefoon kon het geluid niet omzetten. De tv speelt het mogelijk zonder geluid af.</string>
   <string name="cast_audio_conversion_stopped">Je telefoon is gestopt met het omzetten van het geluid voor de tv. Cast opnieuw om het geluid te herstellen.</string>
     <string name="favorite_add_failed">Toevoegen aan favorieten is niet gelukt. Probeer het opnieuw.</string>
+    <string name="watched_status">Bekeken</string>
+    <string name="watched_mark">Markeren als bekeken</string>
+    <string name="watched_unmark">Markeren als niet bekeken</string>
+    <string name="watched_mark_season">Seizoen als bekeken markeren</string>
+    <string name="watched_unmark_season">Seizoen als niet bekeken markeren</string>
+    <string name="watched_mark_up_to_here">Deze en eerdere als bekeken markeren</string>
+    <string name="watched_unmark_season_message">Hiermee wis je de bekeken-markeringen en hervatposities van alle afleveringen in dit seizoen.</string>
+    <string name="watched_change_failed">De kijkstatus kon niet worden gewijzigd. Probeer het opnieuw.</string>
 </resources>

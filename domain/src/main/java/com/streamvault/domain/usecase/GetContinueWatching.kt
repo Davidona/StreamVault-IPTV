@@ -102,7 +102,7 @@ class GetContinueWatching @Inject constructor(
             .coerceIn(MIN_CANDIDATE_WINDOW.toLong(), MAX_CANDIDATE_WINDOW.toLong()).toInt()
 
     /**
-     * Rows arrive newest first. A series is represented by its most recently watched episode, picked
+     * Rows arrive newest first. A series is represented by one episode, see [decidingSeriesRow], picked
      * before finished rows are dropped: when that episode is finished the series leaves the shelf
      * instead of falling back to an older episode left unfinished (#411).
      */
@@ -112,7 +112,9 @@ class GetContinueWatching @Inject constructor(
         requireResumePosition: Boolean
     ): List<PlaybackHistory> = asSequence()
         .filter { entry -> scope.matches(entry.contentType) }
-        .distinctBy(::continueWatchingKey)
+        .groupBy(::continueWatchingKey).values.asSequence()
+        .mapNotNull { rows -> rows.decidingSeriesRow() }
+        .sortedByDescending { entry -> entry.lastWatchedAt }
         .filterNot { entry -> entry.isPlaybackFinished() }
         .filter { entry -> !requireResumePosition || entry.isResumeEligible() }
         .take(limit)

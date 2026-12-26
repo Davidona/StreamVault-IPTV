@@ -47,6 +47,7 @@ import com.streamvault.feature.catalog.presentation.components.phone.PhoneDetail
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneDetailPlot
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneShelf
 import com.streamvault.feature.catalog.presentation.components.phone.phoneDetailGutter
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.time.formatPositionMs
 import kotlinx.coroutines.launch
 
@@ -107,6 +108,8 @@ internal fun MovieDetailPhone(
     onDownload: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
     onBack: () -> Unit,
@@ -139,6 +142,7 @@ internal fun MovieDetailPhone(
     val copyLabel = stringResource(R.string.stream_url_copy)
     val castLabel = stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label)
     val kindLabel = stringResource(R.string.nav_movies)
+    val watchedLabel = if (isWatched) stringResource(R.string.watched_status) else null
     val relatedTitle = stringResource(R.string.movie_detail_related)
     val facts = listOfNotNull(
         movie.director?.takeIf { it.isNotBlank() }?.let { PhoneDetailFact(stringResource(R.string.movie_detail_director), it) },
@@ -159,7 +163,7 @@ internal fun MovieDetailPhone(
         posterUrl = movie.posterUrl ?: movie.backdropUrl,
         title = movie.name,
         metadata = metadata,
-        badges = { PhoneDetailBadges(kindLabel = kindLabel, rating = movie.rating) },
+        badges = { PhoneDetailBadges(kindLabel = kindLabel, rating = movie.rating, trailingLabel = watchedLabel) },
         primaryAction = { PhoneDetailPlayButton(label = playLabel, onClick = onPlay) },
         secondaryActions = {
             if (hasTrailer) {
@@ -173,6 +177,15 @@ internal fun MovieDetailPhone(
                     onClick = onToggleFavorite,
                     icon = if (movie.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 )
+            }
+            if (onToggleWatched != null) {
+                item(key = "action-watched") {
+                    DetailActionButton(
+                        label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                        onClick = onToggleWatched,
+                        icon = watchedActionIcon(isWatched),
+                    )
+                }
             }
             item(key = "action-download") {
                 DetailActionButton(

@@ -491,4 +491,12 @@
   <string name="cast_audio_conversion_failed">Menghantar ke peranti yang disambungkan, tetapi telefon anda tidak dapat menukar audio. TV mungkin memainkannya tanpa bunyi.</string>
   <string name="cast_audio_conversion_stopped">Telefon anda berhenti menukar audio untuk TV. Hantar sekali lagi untuk memulihkan bunyi.</string>
     <string name="favorite_add_failed">Tidak dapat menambahkan pada kegemaran. Cuba lagi.</string>
+    <string name="watched_status">Sudah ditonton</string>
+    <string name="watched_mark">Tandakan sebagai ditonton</string>
+    <string name="watched_unmark">Tandakan sebagai belum ditonton</string>
+    <string name="watched_mark_season">Tandakan musim sudah ditonton</string>
+    <string name="watched_unmark_season">Tandakan musim belum ditonton</string>
+    <string name="watched_mark_up_to_here">Tandakan ini dan sebelumnya sebagai ditonton</string>
+    <string name="watched_unmark_season_message">Tindakan ini memadamkan tanda ditonton dan kedudukan sambung semula semua episod dalam musim ini.</string>
+    <string name="watched_change_failed">Status tontonan tidak dapat diubah. Cuba lagi.</string>
 </resources>

@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">概要: %1$s</string>
     <string name="trakt_scrobbling_setting">Trakt で再生アクティビティを追跡</string>
     <string name="trakt_history_sync_setting">履歴のインポートとアップロード</string>
+    <string name="trakt_remove_unmarked_setting">未視聴にしたときにTraktの視聴記録を削除</string>
     <string name="trakt_setting_enabled">有効</string>
     <string name="trakt_setting_disabled">無効</string>
     <string name="trakt_import_favorites">Trakt のお気に入りをこのプロバイダーにインポートします</string>

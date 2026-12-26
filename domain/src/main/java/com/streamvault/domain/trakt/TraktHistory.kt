@@ -20,6 +20,8 @@ interface TraktHistorySource {
     suspend fun showHistory(showTmdbId: Long, page: Int = 1): TraktHistoryResult = TraktHistoryResult.Disconnected
     suspend fun upload(accountUsername: String,
         events: List<TraktHistoryUpload>): TraktHistoryUploadResult = TraktHistoryUploadResult.Failed
+    /** Deletes single plays by their history IDs. False when Trakt did not accept it. */
+    suspend fun removePlays(accountUsername: String, historyIds: List<Long>): Boolean = false
 }
 
 enum class TraktSyncFailure { DISCONNECTED, ACCOUNT_CHANGED, READ_FAILED, READ_LIMIT, IMPORT_FAILED, UPLOAD_FAILED, INCOGNITO }

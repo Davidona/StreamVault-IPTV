@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">Giới thiệu: %1$s</string>
     <string name="trakt_scrobbling_setting">Theo dõi hoạt động phát lại với Trakt</string>
     <string name="trakt_history_sync_setting">Nhập và tải lên lịch sử</string>
+    <string name="trakt_remove_unmarked_setting">Xóa lượt xem trên Trakt khi đánh dấu chưa xem</string>
     <string name="trakt_setting_enabled">Đã bật</string>
     <string name="trakt_setting_disabled">Đã tắt</string>
     <string name="trakt_import_favorites">Nhập các mục yêu thích Trakt vào nhà cung cấp này</string>

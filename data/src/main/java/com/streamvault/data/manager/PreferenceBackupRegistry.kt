@@ -27,7 +27,7 @@ internal object PreferenceBackupRegistry {
         "vod_view_mode", "vod_type_badge_as_icon", "vod_infinite_scroll", "vod_portal_search",
         "movie_featured_mode", "series_featured_mode",
         "show_trakt_trending_movies", "show_trakt_popular_movies", "show_trakt_trending_series",
-        "show_trakt_popular_series", "trakt_scrobbling_enabled", "trakt_history_sync_enabled",
+        "show_trakt_popular_series", "trakt_scrobbling_enabled", "trakt_history_sync_enabled", "trakt_remove_unmarked_enabled",
         "vod_duplicate_handling_mode",
         "vod_variant_preference_mode", "vod_variant_selections", "guide_density", "guide_channel_mode",
         "guide_default_category_id", "guide_favorites_only", "guide_anchor_time",
@@ -77,7 +77,7 @@ internal object PreferenceBackupRegistry {
         "parental_v2_migrated", "parental_pin", "live_variant_observations", "vod_variant_observations",
         "player_decoder_mode", "player_movie_http_protocol_mode", "last_speed_test_megabits",
         "last_speed_test_timestamp", "last_speed_test_transport", "last_speed_test_recommended_height",
-        "last_speed_test_estimated", "recent_search_queries", "xtream_text_import_generation",
+        "last_speed_test_estimated", "last_trakt_account", "recent_search_queries", "xtream_text_import_generation",
         "last_app_update_check_timestamp", "last_app_update_attempt_timestamp",
         "last_app_update_failure_timestamp", "last_app_update_outcome", "app_update_download_id",
         "app_update_download_version_name", "app_update_downloaded_version_name",
@@ -100,7 +100,8 @@ internal object PreferenceBackupRegistry {
         "xtream_text_import_applied_generation_", "last_live_category_id_",
         "last_split_catalog_type_", "aspect_ratio_", "guide_empty_keys_v1_", "automatic_sync_status_",
         "sports_event_channel_pick_", "catalog_sync_engine_", "catalog_sync_upgrade_started_",
-        "trakt_upload_mark_", "trakt_unknown_uploads_", "trakt_unresolved_", "unlocked_series_categories_"
+        "trakt_upload_mark_", "trakt_unknown_uploads_", "trakt_unresolved_", "trakt_pending_unmarks_",
+        "unlocked_series_categories_"
     )
 
     private val providerKeys = setOf(
@@ -134,7 +135,7 @@ internal object PreferenceBackupRegistry {
         "liveVariantPreferenceMode", "vodViewMode", "vodTypeBadgeAsIcon", "vodInfiniteScroll", "vodPortalSearch",
         "movieFeaturedMode", "seriesFeaturedMode",
         "showTraktTrendingMovies", "showTraktPopularMovies", "showTraktTrendingSeries", "showTraktPopularSeries",
-        "traktScrobblingEnabled", "traktHistorySyncEnabled",
+        "traktScrobblingEnabled", "traktHistorySyncEnabled", "traktRemoveUnmarkedEnabled",
         "vodDuplicateHandlingMode", "vodVariantPreferenceMode", "playerMediaSessionEnabled", "playerBackButtonVisibility",
         "playerConfirmClosePlayback", "showCloseButton", "searchIncludeGuide", "searchGuideUpcoming",
         "playerFastRetryOnTransientFailures", "playerAudioDecoderMode", "playerVideoDecoderMode",

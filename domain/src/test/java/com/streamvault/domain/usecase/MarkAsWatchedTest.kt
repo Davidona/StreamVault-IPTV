@@ -3,6 +3,7 @@ package com.streamvault.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -29,6 +30,17 @@ class MarkAsWatchedTest {
         useCase(history(resumePositionMs = 40_000L, totalDurationMs = 100_000L))
 
         assertThat(repository.lastMarkedHistory?.resumePositionMs).isEqualTo(40_000L)
+    }
+
+    @Test
+    fun only_a_title_played_to_its_end_is_saved_as_played() = runTest {
+        val repository = FakePlaybackHistoryRepository()
+        val useCase = MarkAsWatched(repository)
+
+        useCase(history(resumePositionMs = 40_000L, totalDurationMs = 100_000L), playedToEnd = true)
+        assertThat(repository.lastMarkedHistory?.watchedStatus).isEqualTo(PlaybackWatchedStatus.COMPLETED_AUTO)
+        useCase(history(resumePositionMs = 40_000L, totalDurationMs = 100_000L))
+        assertThat(repository.lastMarkedHistory?.watchedStatus).isEqualTo(PlaybackWatchedStatus.COMPLETED_MANUAL)
     }
 
     private fun history(

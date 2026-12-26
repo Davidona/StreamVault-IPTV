@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Lähetetään yhdistettyyn laitteeseen, mutta puhelin ei pystynyt muuntamaan ääntä. Televisio voi toistaa sen ilman ääntä.</string>
   <string name="cast_audio_conversion_stopped">Puhelin lopetti äänen muuntamisen televisiolle. Palauta ääni lähettämällä uudelleen.</string>
     <string name="favorite_add_failed">Suosikkeihin lisääminen epäonnistui. Yritä uudelleen.</string>
+    <string name="watched_status">Katsottu</string>
+    <string name="watched_mark">Merkitse katsotuksi</string>
+    <string name="watched_unmark">Merkitse katsomattomaksi</string>
+    <string name="watched_mark_season">Merkitse kausi katsotuksi</string>
+    <string name="watched_unmark_season">Merkitse kausi katsomattomaksi</string>
+    <string name="watched_mark_up_to_here">Merkitse tämä ja aiemmat katsotuiksi</string>
+    <string name="watched_unmark_season_message">Tämä poistaa kauden kaikkien jaksojen katsottu-merkinnät ja jatkamiskohdat.</string>
+    <string name="watched_change_failed">Katselutilaa ei voitu muuttaa. Yritä uudelleen.</string>
 </resources>

@@ -514,4 +514,12 @@
   <string name="cast_audio_conversion_failed">Bağlı cihaza yayınlanıyor ancak telefonunuz sesi dönüştüremedi. TV sesi olmadan oynatabilir.</string>
   <string name="cast_audio_conversion_stopped">Telefonunuz TV için ses dönüştürmeyi durdurdu. Sesi geri getirmek için tekrar yayınlayın.</string>
     <string name="favorite_add_failed">Favorilere eklenemedi. Tekrar deneyin.</string>
+    <string name="watched_status">İzlendi</string>
+    <string name="watched_mark">İzlendi olarak işaretle</string>
+    <string name="watched_unmark">İzlenmedi olarak işaretle</string>
+    <string name="watched_mark_season">Sezonu izlendi olarak işaretle</string>
+    <string name="watched_unmark_season">Sezonu izlenmedi olarak işaretle</string>
+    <string name="watched_mark_up_to_here">Bunu ve öncekileri izlendi olarak işaretle</string>
+    <string name="watched_unmark_season_message">Bu işlem, bu sezondaki tüm bölümlerin izlendi işaretlerini ve devam etme konumlarını siler.</string>
+    <string name="watched_change_failed">İzlenme durumu değiştirilemedi. Tekrar deneyin.</string>
 </resources>

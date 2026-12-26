@@ -92,6 +92,7 @@ class SeriesDetailViewModelParentalTest {
         whenever(categoryRepository.getCategories(2L)).thenReturn(
             flowOf(listOf(Category(id = 8L, name = "Locked", type = ContentType.SERIES, isUserProtected = true)))
         )
+        whenever(preferences.isIncognitoMode).thenReturn(flowOf(false))
         return SeriesDetailViewModel(
             appContext = mock(),
             savedStateHandle = SavedStateHandle(mapOf("seriesId" to (shown?.id ?: 10L))),
@@ -113,7 +114,8 @@ class SeriesDetailViewModelParentalTest {
             vodCopyRepository = copies,
             vodParentalAccess = VodParentalAccess(
                 preferences, categoryRepository, parentalControlManager, mock(), seriesRepository
-            )
+            ),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(history)
         ).also { viewModels += it }
     }
 

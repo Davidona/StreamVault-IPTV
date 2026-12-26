@@ -32,6 +32,7 @@
     <string name="trakt_profile_about">关于：%1$s</string>
     <string name="trakt_scrobbling_setting">使用 Trakt 跟踪播放活动</string>
     <string name="trakt_history_sync_setting">历史导入和上传</string>
+    <string name="trakt_remove_unmarked_setting">标记为未观看时删除 Trakt 上的观看记录</string>
     <string name="trakt_setting_enabled">已启用</string>
     <string name="trakt_setting_disabled">已禁用</string>
     <string name="trakt_import_favorites">将 Trakt 收藏夹导入此提供商</string>

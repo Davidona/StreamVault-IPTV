@@ -498,6 +498,7 @@ class SeriesDetailViewModelCastingTest {
         whenever(externalRatingsRepository.getRatings(any()))
             .thenReturn(Result.success(ExternalRatings.unavailable()))
 
+        whenever(preferencesRepository.isIncognitoMode).thenReturn(flowOf(false))
         return SeriesDetailViewModel(
             appContext = mock(),
             savedStateHandle = SavedStateHandle(mapOf("seriesId" to series.id)),
@@ -529,6 +530,7 @@ class SeriesDetailViewModelCastingTest {
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()
             },
             vodParentalAccess = com.streamvault.feature.catalog.presentation.vod.VodParentalAccess(mock(), mock(), mock(), mock(), mock()),
+            setWatchedState = com.streamvault.domain.usecase.SetWatchedState(playbackHistoryRepository)
         )
     }
 
