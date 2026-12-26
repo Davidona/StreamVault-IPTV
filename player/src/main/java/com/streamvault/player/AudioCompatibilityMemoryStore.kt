@@ -3,6 +3,7 @@ package com.streamvault.player
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -77,9 +78,7 @@ class AudioCompatibilityMemoryStore @Inject constructor(
 
     fun setAppDecodedFormat(format: AppDecodedAudioFormat, enabled: Boolean) {
         val formats = if (enabled) appDecodedFormats() + format else appDecodedFormats() - format
-        preferences.edit()
-            .putStringSet(APP_DECODED_FORMATS_KEY, formats.mapTo(mutableSetOf()) { it.name })
-            .apply()
+        preferences.edit { putStringSet(APP_DECODED_FORMATS_KEY, formats.mapTo(mutableSetOf()) { it.name }) }
     }
 
     fun clear() {
