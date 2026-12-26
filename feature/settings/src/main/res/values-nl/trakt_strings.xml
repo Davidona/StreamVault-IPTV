@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Verborgen</string>
     <string name="trakt_sync_now">Synchroniseer nu</string>
     <string name="trakt_sync_description">Synchroniseer uw bekeken films en afleveringen met Trakt. Nieuwere lokale voortgang en handmatige voltooiing blijven behouden.</string>
-    <string name="trakt_sync_complete">Geïmporteerde %1$d · Geüpload %2$d · Ongewijzigd %3$d · Ongeëvenaarde %4$d · %5$d overgeslagen</string>
+    <string name="trakt_sync_complete">Geïmporteerd %1$d · Geüpload %2$d · Ongewijzigd %3$d · Niet gevonden in je bibliotheek %4$d · Overgeslagen %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Bekeken afleveringen die worden gemarkeerd als je hun serie opent: %1$d</string>
+    <string name="trakt_sync_not_sent">Hier bekeken maar niet gevonden op Trakt: %1$d</string>
     <string name="trakt_sync_failed">Synchronisatie kon niet worden voltooid. De geschiedenis van Trakt wordt gecontroleerd voordat er opnieuw wordt geüpload.</string>
     <string name="trakt_sync_limit">Uw geschiedenis overschrijdt de limiet van deze synchronisatie. Er zijn geen artikelen geïmporteerd.</string>
     <string name="trakt_sync_incognito">Schakel de incognitomodus uit om de kijkgeschiedenis te synchroniseren.</string>

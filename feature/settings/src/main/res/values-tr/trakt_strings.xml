@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Gizli</string>
     <string name="trakt_sync_now">Şimdi Eşitle</string>
     <string name="trakt_sync_description">İzlediğiniz filmleri ve bölümleri Trakt ile senkronize edin. Daha yeni yerel ilerleme ve manuel tamamlama korunur.</string>
-    <string name="trakt_sync_complete">İçe aktarılmış %1$d · Yüklendi %2$d · Değişmedi %3$d · Eşleşmedi %4$d · Atlandı %5$d</string>
+    <string name="trakt_sync_complete">İçe aktarılan %1$d · Yüklenen %2$d · Değişmeyen %3$d · Kitaplığınızda bulunamayan %4$d · Atlanan %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Dizisini açtığınızda işaretlenecek izlenmiş bölümler: %1$d</string>
+    <string name="trakt_sync_not_sent">Burada izlendi ancak Trakt\'ta bulunamadı: %1$d</string>
     <string name="trakt_sync_failed">Senkronizasyon tamamlanamadı. Başka bir yüklemeden önce Trakt geçmişi kontrol edilir.</string>
     <string name="trakt_sync_limit">Geçmişiniz bu senkronizasyon sınırını aşıyor. Hiçbir öğe içe aktarılmadı.</string>
     <string name="trakt_sync_incognito">İzleme geçmişini senkronize etmek için Gizli modu kapatın.</string>

@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Piilotettu</string>
     <string name="trakt_sync_now">Synkronoi nyt</string>
     <string name="trakt_sync_description">Synkronoi katsomasi elokuvat ja jaksot Trakt:n kanssa. Uudempi paikallinen edistyminen ja manuaalinen viimeistely säilyvät.</string>
-    <string name="trakt_sync_complete">Tuotu %1$d · Ladattu %2$d · Ei muutoksia %3$d · Verraton %4$d · Ohitettu %5$d</string>
+    <string name="trakt_sync_complete">Tuotu %1$d · Lähetetty %2$d · Ennallaan %3$d · Ei löytynyt kirjastostasi %4$d · Ohitettu %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Katsotut jaksot, jotka merkitään, kun avaat niiden sarjan: %1$d</string>
+    <string name="trakt_sync_not_sent">Katsottu täällä, mutta ei löytynyt Traktista: %1$d</string>
     <string name="trakt_sync_failed">Synkronointia ei voitu suorittaa loppuun. Trakt-historia tarkistetaan ennen uutta latausta.</string>
     <string name="trakt_sync_limit">Historiasi ylittää tämän synkronoinnin rajan. Tuotteita ei tuotu.</string>
     <string name="trakt_sync_incognito">Poista incognito-tila käytöstä synkronoidaksesi katseluhistorian.</string>

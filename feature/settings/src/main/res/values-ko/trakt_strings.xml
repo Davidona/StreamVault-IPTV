@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">숨김</string>
     <string name="trakt_sync_now">지금 동기화</string>
     <string name="trakt_sync_description">시청한 영화와 에피소드를 Trakt와 동기화하세요. 최신 로컬 진행 상황과 수동 완료가 유지됩니다.</string>
-    <string name="trakt_sync_complete">가져온 %1$d · 업로드된 %2$d · 변경되지 않은 %3$d · 비교할 수 없는 %4$d · 건너뛴 %5$d</string>
+    <string name="trakt_sync_complete">가져옴 %1$d · 업로드됨 %2$d · 변경 없음 %3$d · 라이브러리에 없음 %4$d · 건너뜀 %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">시리즈를 열면 시청함으로 표시되는 에피소드: %1$d</string>
+    <string name="trakt_sync_not_sent">여기서 시청했지만 Trakt에서 찾을 수 없음: %1$d</string>
     <string name="trakt_sync_failed">동기화를 완료할 수 없습니다. 다른 업로드 전에 Trakt 기록을 확인합니다.</string>
     <string name="trakt_sync_limit">기록이 이 동기화 한도를 초과합니다. 가져온 항목이 없습니다.</string>
     <string name="trakt_sync_incognito">시청 기록을 동기화하려면 시크릿 모드를 끄세요.</string>

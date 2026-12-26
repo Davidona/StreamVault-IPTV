@@ -109,6 +109,7 @@ class SeriesDetailViewModelParentalTest {
             traktFavorites = NoopTraktFavorites(),
             traktRatings = NoopTraktRatings(),
             traktShowLookup = mock(),
+            traktHistorySync = com.streamvault.feature.catalog.presentation.NoopTraktHistorySync(),
             vodCopyRepository = copies,
             vodParentalAccess = VodParentalAccess(
                 preferences, categoryRepository, parentalControlManager, mock(), seriesRepository

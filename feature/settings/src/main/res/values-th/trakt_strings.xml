@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">ซ่อนอยู่</string>
     <string name="trakt_sync_now">ซิงค์ทันที</string>
     <string name="trakt_sync_description">ซิงค์ภาพยนตร์และตอนที่คุณดูด้วย Trakt ความคืบหน้าในท้องถิ่นที่ใหม่กว่าและการเสร็จสิ้นด้วยตนเองจะยังคงอยู่</string>
-    <string name="trakt_sync_complete">นำเข้า %1$d · อัปโหลด %2$d แล้ว · ไม่เปลี่ยนแปลง %3$d · ไม่ตรงกัน %4$d · ข้าม %5$d</string>
+    <string name="trakt_sync_complete">นำเข้า %1$d · อัปโหลด %2$d · ไม่เปลี่ยนแปลง %3$d · ไม่พบในคลังของคุณ %4$d · ข้าม %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">ตอนที่ดูแล้วซึ่งจะถูกทำเครื่องหมายเมื่อคุณเปิดซีรีส์นั้น: %1$d</string>
+    <string name="trakt_sync_not_sent">ดูที่นี่แล้วแต่ไม่พบใน Trakt: %1$d</string>
     <string name="trakt_sync_failed">การซิงค์ไม่สามารถเสร็จสิ้นได้ ประวัติ Trakt จะถูกตรวจสอบก่อนที่จะอัปโหลดอีกครั้ง</string>
     <string name="trakt_sync_limit">ประวัติของคุณเกินขีดจำกัดของการซิงค์นี้ ไม่มีการนำเข้าสินค้า</string>
     <string name="trakt_sync_incognito">ปิดโหมดไม่ระบุตัวตนเพื่อซิงค์ประวัติการดู</string>

@@ -434,6 +434,7 @@
   <string name="vod_version_number">Верзија %1$d</string>
   <string name="trakt_show_matching">Тражење ове серије на Trakt-у…</string>
   <string name="trakt_show_not_found">Trakt радње нису доступне: серија није пронађена на Trakt-у.</string>
+  <string name="trakt_show_unreachable">Trakt радње нису доступне: повезивање са Trakt-ом није успело. Поново отворите ову серију да бисте покушали опет.</string>
   <string name="sync_msg_section_live">ТВ уживо</string>
   <string name="sync_msg_section_movies">Филмови</string>
   <string name="sync_msg_section_series">Серије</string>

@@ -457,6 +457,7 @@
   <string name="vod_version_number">גרסה %1$d</string>
   <string name="trakt_show_matching">מחפש את הסדרה ב-Trakt…</string>
   <string name="trakt_show_not_found">פעולות Trakt אינן זמינות: הסדרה לא נמצאה ב-Trakt.</string>
+  <string name="trakt_show_unreachable">פעולות Trakt אינן זמינות: לא ניתן להתחבר ל-Trakt. פתחו שוב את הסדרה כדי לנסות שוב.</string>
   <string name="sync_msg_section_live">שידור חי</string>
   <string name="sync_msg_section_movies">סרטים</string>
   <string name="sync_msg_section_series">סדרות</string>

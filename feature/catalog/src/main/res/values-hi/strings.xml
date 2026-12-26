@@ -426,6 +426,7 @@
   <string name="vod_version_number">संस्करण %1$d</string>
   <string name="trakt_show_matching">Trakt पर इस शो को खोजा जा रहा है…</string>
   <string name="trakt_show_not_found">Trakt क्रियाएँ उपलब्ध नहीं हैं: यह शो Trakt पर नहीं मिला।</string>
+  <string name="trakt_show_unreachable">Trakt कार्रवाइयाँ उपलब्ध नहीं हैं: Trakt से संपर्क नहीं हो सका। फिर कोशिश करने के लिए यह सीरीज़ दोबारा खोलें।</string>
   <string name="sync_msg_section_live">लाइव टीवी</string>
   <string name="sync_msg_section_movies">फ़िल्में</string>
   <string name="sync_msg_section_series">सीरीज़</string>

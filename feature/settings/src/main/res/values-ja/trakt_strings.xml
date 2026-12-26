@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">非表示</string>
     <string name="trakt_sync_now">今すぐ同期</string>
     <string name="trakt_sync_description">視聴した映画やエピソードを Trakt と同期します。新しいローカルの進行状況と手動による完了は保持されます。</string>
-    <string name="trakt_sync_complete">インポートされた %1$d · アップロードされた %2$d · 変更されていない %3$d · 一致しない %4$d · スキップされた %5$d</string>
+    <string name="trakt_sync_complete">インポート %1$d · アップロード %2$d · 変更なし %3$d · ライブラリに見つからない %4$d · スキップ %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">シリーズを開くと視聴済みになるエピソード: %1$d</string>
+    <string name="trakt_sync_not_sent">ここで視聴したが Trakt で見つからない: %1$d</string>
     <string name="trakt_sync_failed">同期を完了できませんでした。 Trakt 履歴は、別のアップロードの前にチェックされます。</string>
     <string name="trakt_sync_limit">履歴がこの同期の制限を超えています。アイテムはインポートされませんでした。</string>
     <string name="trakt_sync_incognito">視聴履歴を同期するには、シークレット モードをオフにしてください。</string>

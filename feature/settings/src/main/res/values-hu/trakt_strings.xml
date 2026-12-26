@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Rejtett</string>
     <string name="trakt_sync_now">Szinkronizálás most</string>
     <string name="trakt_sync_description">Szinkronizálja megtekintett filmjeit és epizódjait a Trakt segítségével. Az újabb helyi előrehaladás és a kézi befejezés megmarad.</string>
-    <string name="trakt_sync_complete">Importált %1$d · Feltöltve %2$d · Változatlan %3$d · Páratlan %4$d · Kihagyva %5$d</string>
+    <string name="trakt_sync_complete">Importálva %1$d · Feltöltve %2$d · Változatlan %3$d · Nem található a könyvtáradban %4$d · Kihagyva %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Megnézett epizódok, amelyek a sorozatuk megnyitásakor lesznek megjelölve: %1$d</string>
+    <string name="trakt_sync_not_sent">Itt megnézve, de a Trakton nem található: %1$d</string>
     <string name="trakt_sync_failed">A szinkronizálást nem sikerült befejezni. A Trakt előzményei ellenőrzésre kerülnek az újabb feltöltés előtt.</string>
     <string name="trakt_sync_limit">Az előzmények túllépik a szinkronizálási korlátot. Nem importált tétel.</string>
     <string name="trakt_sync_incognito">A megtekintési előzmények szinkronizálásához kapcsolja ki az inkognitómódot.</string>

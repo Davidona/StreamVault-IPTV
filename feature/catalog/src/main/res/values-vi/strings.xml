@@ -433,6 +433,7 @@
   <string name="vod_version_number">Phiên bản %1$d</string>
   <string name="trakt_show_matching">Đang tìm bộ phim này trên Trakt…</string>
   <string name="trakt_show_not_found">Không dùng được thao tác Trakt: không tìm thấy bộ phim này trên Trakt.</string>
+  <string name="trakt_show_unreachable">Không thể dùng các thao tác Trakt: không kết nối được với Trakt. Mở lại loạt phim này để thử lại.</string>
   <string name="sync_msg_section_live">TV trực tiếp</string>
   <string name="sync_msg_section_movies">Phim</string>
   <string name="sync_msg_section_series">Phim bộ</string>

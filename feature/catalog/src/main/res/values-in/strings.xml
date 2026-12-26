@@ -433,6 +433,7 @@
   <string name="vod_version_number">Versi %1$d</string>
   <string name="trakt_show_matching">Mencocokkan serial ini di Trakt…</string>
   <string name="trakt_show_not_found">Tindakan Trakt tidak tersedia: serial ini tidak ditemukan di Trakt.</string>
+  <string name="trakt_show_unreachable">Tindakan Trakt tidak tersedia: Trakt tidak dapat dijangkau. Buka lagi serial ini untuk mencoba lagi.</string>
   <string name="sync_msg_section_live">TV Langsung</string>
   <string name="sync_msg_section_movies">Film</string>
   <string name="sync_msg_section_series">Serial</string>

@@ -426,6 +426,7 @@
   <string name="vod_version_number">Верзија %1$d</string>
   <string name="trakt_show_matching">Се бара оваа серија на Trakt…</string>
   <string name="trakt_show_not_found">Дејствата на Trakt не се достапни: серијата не е пронајдена на Trakt.</string>
+  <string name="trakt_show_unreachable">Дејствата на Trakt не се достапни: не може да се поврзе со Trakt. Отворете ја серијата повторно за нов обид.</string>
   <string name="sync_msg_section_live">ТВ во живо</string>
   <string name="sync_msg_section_movies">Филмови</string>
   <string name="sync_msg_section_series">Серии</string>

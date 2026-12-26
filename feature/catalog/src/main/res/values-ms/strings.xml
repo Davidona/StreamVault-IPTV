@@ -421,6 +421,7 @@
   <string name="vod_version_number">Versi %1$d</string>
   <string name="trakt_show_matching">Memadankan siri ini di Trakt…</string>
   <string name="trakt_show_not_found">Tindakan Trakt tidak tersedia: siri ini tidak ditemui di Trakt.</string>
+  <string name="trakt_show_unreachable">Tindakan Trakt tidak tersedia: Trakt tidak dapat dihubungi. Buka siri ini semula untuk mencuba lagi.</string>
   <string name="sync_msg_section_live">TV Langsung</string>
   <string name="sync_msg_section_movies">Filem</string>
   <string name="sync_msg_section_series">Siri</string>

@@ -418,6 +418,7 @@
   <string name="vod_version_number">เวอร์ชัน %1$d</string>
   <string name="trakt_show_matching">กำลังค้นหาซีรีส์นี้ใน Trakt…</string>
   <string name="trakt_show_not_found">ใช้การดำเนินการของ Trakt ไม่ได้: ไม่พบซีรีส์นี้ใน Trakt</string>
+  <string name="trakt_show_unreachable">ใช้การดำเนินการของ Trakt ไม่ได้: ติดต่อ Trakt ไม่ได้ เปิดซีรีส์นี้อีกครั้งเพื่อลองใหม่</string>
   <string name="sync_msg_section_live">ทีวีสด</string>
   <string name="sync_msg_section_movies">ภาพยนตร์</string>
   <string name="sync_msg_section_series">ซีรีส์</string>

@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Приховано</string>
     <string name="trakt_sync_now">Синхронізувати зараз</string>
     <string name="trakt_sync_description">Синхронізуйте переглянуті фільми та серії з Trakt. Новіший локальний прогрес і ручне завершення збережено.</string>
-    <string name="trakt_sync_complete">Імпортовано %1$d · Завантажено %2$d · Без змін %3$d · Незрівнянне %4$d · Пропущено %5$d</string>
+    <string name="trakt_sync_complete">Імпортовано %1$d · Надіслано %2$d · Без змін %3$d · Не знайдено у вашій бібліотеці %4$d · Пропущено %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Переглянуті серії, які буде позначено після відкриття їхнього серіалу: %1$d</string>
+    <string name="trakt_sync_not_sent">Переглянуто тут, але не знайдено в Trakt: %1$d</string>
     <string name="trakt_sync_failed">Не вдалося завершити синхронізацію. Історія Trakt перевіряється перед наступним завантаженням.</string>
     <string name="trakt_sync_limit">Ваша історія перевищує цей ліміт синхронізації. Не було імпортовано жодного товару.</string>
     <string name="trakt_sync_incognito">Вимкніть режим анонімного перегляду, щоб синхронізувати історію переглядів.</string>

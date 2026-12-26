@@ -7,6 +7,7 @@ import com.google.gson.JsonObject
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.domain.trakt.TraktShowLookup
 import com.streamvault.domain.trakt.traktShowSearchTerm
+import com.streamvault.domain.util.withoutProviderTags
 import java.text.Normalizer
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,6 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Public Trakt search (client id only, no account token) used to recover a show's TMDb id from its
@@ -40,14 +40,9 @@ class TraktShowLookupClient(
         if (imdb == null && normalizedTitle.isEmpty()) return null
         val key = "${imdb.orEmpty()}|$normalizedTitle|${term.year ?: ""}"
         synchronized(cache) { if (cache.containsKey(key)) return cache[key] }
-        val resolved = try {
-            imdb?.let { byImdb(it) } ?: byTitle(term.title, normalizedTitle, term.year)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Transient failures are not cached so the next detail open can retry.
-            return null
-        }
+        // Failures propagate and are not cached, so the next detail open can retry.
+        val resolved = imdb?.let { byImdb(it) }
+            ?: sameShows(term.title, term.year).mapNotNull(::tmdbId).distinct().singleOrNull()
         synchronized(cache) { cache[key] = resolved }
         return resolved
     }
@@ -59,10 +54,8 @@ class TraktShowLookupClient(
         val key = "tracking|$normalizedTitle|$year"
         synchronized(cache) { if (cache.containsKey(key)) return cache[key] }
         // Failures propagate and are not cached.
-        val matches = get(titleSearchUrl(title, year)).mapNotNull(::show)
-            .filter { isSameShow(it, normalizedTitle, year) }
         // A second matching show counts even without a TMDb id: the title alone cannot tell them apart.
-        val resolved = matches.singleOrNull()?.let(::tmdbId)
+        val resolved = sameShows(title, year).singleOrNull()?.let(::tmdbId)
         synchronized(cache) { cache[key] = resolved }
         return resolved
     }
@@ -70,12 +63,20 @@ class TraktShowLookupClient(
     private suspend fun byImdb(imdb: String): Long? {
         val url = baseUrl.newBuilder().addPathSegment("search").addPathSegment("imdb")
             .addPathSegment(imdb).addQueryParameter("type", "show").build()
-        return singleTmdbId(get(url)) { true }
+        return get(url).mapNotNull(::show).mapNotNull(::tmdbId).distinct().singleOrNull()
     }
 
-    private suspend fun byTitle(title: String, normalizedTitle: String, year: Int?): Long? {
-        if (normalizedTitle.isEmpty()) return null
-        return singleTmdbId(get(titleSearchUrl(title, year))) { isSameShow(it, normalizedTitle, year) }
+    /** Every show with exactly this title: as the provider writes it or, only if there is none, without its tags. */
+    private suspend fun sameShows(title: String, year: Int?): List<JsonObject> {
+        val names = listOf(title, withoutProviderTags(title, dropCountry = year != null))
+            .distinctBy(::normalizeTitle)
+        for (name in names) {
+            val normalized = normalizeTitle(name)
+            if (normalized.isEmpty()) continue
+            val shows = get(titleSearchUrl(name, year)).mapNotNull(::show).filter { isSameShow(it, normalized, year) }
+            if (shows.isNotEmpty()) return shows
+        }
+        return emptyList()
     }
 
     private fun titleSearchUrl(title: String, year: Int?): HttpUrl =
@@ -89,9 +90,6 @@ class TraktShowLookupClient(
         return normalizeTitle(show["title"]?.takeUnless { it.isJsonNull }?.asString.orEmpty()) == normalizedTitle &&
             (year == null || showYear == year)
     }
-
-    private fun singleTmdbId(results: JsonArray, accept: (JsonObject) -> Boolean): Long? =
-        results.mapNotNull { element -> show(element)?.takeIf(accept)?.let(::tmdbId) }.distinct().singleOrNull()
 
     private fun show(element: JsonElement): JsonObject? {
         val result = element.takeIf { it.isJsonObject }?.asJsonObject ?: return null

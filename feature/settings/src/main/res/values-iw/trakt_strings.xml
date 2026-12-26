@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">מוסתרת</string>
     <string name="trakt_sync_now">סנכרן עכשיו</string>
     <string name="trakt_sync_description">סנכרן את הסרטים והפרקים שצפית עם Trakt. התקדמות מקומית חדשה יותר והשלמה ידנית נשמרת.</string>
-    <string name="trakt_sync_complete">מיובא %1$d · הועלה %2$d · ללא שינוי %3$d · ללא התאמה %4$d · דילג על %5$d</string>
+    <string name="trakt_sync_complete">יובאו %1$d · הועלו %2$d · ללא שינוי %3$d · לא נמצאו בספרייה שלך %4$d · דולגו %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">פרקים שנצפו ויסומנו כשתפתחו את הסדרה שלהם: %1$d</string>
+    <string name="trakt_sync_not_sent">נצפו כאן אך לא נמצאו ב-Trakt: %1$d</string>
     <string name="trakt_sync_failed">הסנכרון לא הצליח לסיים. היסטוריית Trakt נבדקת לפני העלאה נוספת.</string>
     <string name="trakt_sync_limit">ההיסטוריה שלך חורגת ממגבלת הסנכרון הזה. לא יובאו פריטים.</string>
     <string name="trakt_sync_incognito">כבה את מצב גלישה בסתר כדי לסנכרן את היסטוריית הצפייה.</string>

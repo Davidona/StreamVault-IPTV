@@ -449,6 +449,7 @@
   <string name="vod_version_number">Versione %1$d</string>
   <string name="trakt_show_matching">Ricerca di questa serie su Trakt…</string>
   <string name="trakt_show_not_found">Azioni Trakt non disponibili: questa serie non è stata trovata su Trakt.</string>
+  <string name="trakt_show_unreachable">Azioni Trakt non disponibili: impossibile raggiungere Trakt. Riapri questa serie per riprovare.</string>
   <string name="sync_msg_section_live">TV in diretta</string>
   <string name="sync_msg_section_movies">Film</string>
   <string name="sync_msg_section_series">Serie</string>

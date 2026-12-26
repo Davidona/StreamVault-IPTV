@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">Tersembunyi</string>
     <string name="trakt_sync_now">Segerakkan Sekarang</string>
     <string name="trakt_sync_description">Segerakkan filem dan episod yang anda tonton dengan Trakt. Kemajuan tempatan yang lebih baharu dan penyiapan manual dikekalkan.</string>
-    <string name="trakt_sync_complete">%1$d yang diimport · %2$d yang dimuat naik · %3$d tidak berubah · %4$d yang tiada tandingan · %5$d</string>
+    <string name="trakt_sync_complete">Diimport %1$d · Dimuat naik %2$d · Tidak berubah %3$d · Tidak ditemui dalam pustaka anda %4$d · Dilangkau %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episod ditonton yang akan ditanda apabila anda membuka sirinya: %1$d</string>
+    <string name="trakt_sync_not_sent">Ditonton di sini tetapi tidak ditemui di Trakt: %1$d</string>
     <string name="trakt_sync_failed">Penyegerakan tidak dapat diselesaikan. Sejarah Trakt disemak sebelum muat naik lain.</string>
     <string name="trakt_sync_limit">Sejarah anda melebihi had penyegerakan ini. Tiada item diimport.</string>
     <string name="trakt_sync_incognito">Matikan mod Inkognito untuk menyegerakkan sejarah tontonan.</string>

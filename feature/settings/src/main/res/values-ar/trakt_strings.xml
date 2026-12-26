@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">مخفية</string>
     <string name="trakt_sync_now">المزامنة الآن</string>
     <string name="trakt_sync_description">قم بمزامنة الأفلام والحلقات التي شاهدتها مع Trakt. يتم الحفاظ على التقدم المحلي الأحدث والإكمال اليدوي.</string>
-    <string name="trakt_sync_complete">%1$d مستورد · تم تحميل %2$d · %3$d بدون تغيير · %4$d لا مثيل له · تم تخطي %5$d</string>
+    <string name="trakt_sync_complete">تم استيراد %1$d · تم رفع %2$d · بدون تغيير %3$d · غير موجود في مكتبتك %4$d · تم تخطي %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">حلقات تمت مشاهدتها وستُعلَّم عند فتح مسلسلها: %1$d</string>
+    <string name="trakt_sync_not_sent">تمت مشاهدته هنا ولم يُعثر عليه في Trakt: %1$d</string>
     <string name="trakt_sync_failed">تعذر إنهاء المزامنة. يتم فحص سجل Trakt قبل التحميل مرة أخرى.</string>
     <string name="trakt_sync_limit">يتجاوز سجلك حد هذه المزامنة. لم يتم استيراد أي عناصر.</string>
     <string name="trakt_sync_incognito">قم بإيقاف تشغيل وضع التصفح المتخفي لمزامنة سجل المشاهدة.</string>

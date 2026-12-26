@@ -457,6 +457,7 @@
   <string name="vod_version_number">Версія %1$d</string>
   <string name="trakt_show_matching">Пошук цього серіалу в Trakt…</string>
   <string name="trakt_show_not_found">Дії Trakt недоступні: серіал не знайдено в Trakt.</string>
+  <string name="trakt_show_unreachable">Дії Trakt недоступні: не вдалося зв’язатися з Trakt. Відкрийте цей серіал ще раз, щоб повторити спробу.</string>
   <string name="sync_msg_section_live">Прямий ефір</string>
   <string name="sync_msg_section_movies">Фільми</string>
   <string name="sync_msg_section_series">Серіали</string>

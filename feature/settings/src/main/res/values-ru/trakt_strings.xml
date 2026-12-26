@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Скрыта</string>
     <string name="trakt_sync_now">Синхронизировать сейчас</string>
     <string name="trakt_sync_description">Синхронизируйте просмотренные фильмы и серии с Trakt. Новый локальный прогресс и ручное заполнение сохраняются.</string>
-    <string name="trakt_sync_complete">Импортированный %1$d · Загруженный %2$d · Без изменений %3$d · Несопоставленный %4$d · Пропущенный %5$d</string>
+    <string name="trakt_sync_complete">Импортировано %1$d · Отправлено %2$d · Без изменений %3$d · Не найдено в вашей библиотеке %4$d · Пропущено %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Просмотренные серии, которые будут отмечены при открытии их сериала: %1$d</string>
+    <string name="trakt_sync_not_sent">Просмотрено здесь, но не найдено в Trakt: %1$d</string>
     <string name="trakt_sync_failed">Синхронизацию не удалось завершить. История Trakt проверяется перед очередной загрузкой.</string>
     <string name="trakt_sync_limit">Ваша история превышает лимит этой синхронизации. Ни один товар не был импортирован.</string>
     <string name="trakt_sync_incognito">Выключите режим инкогнито, чтобы синхронизировать историю просмотров.</string>

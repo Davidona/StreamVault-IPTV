@@ -457,6 +457,7 @@
   <string name="vod_version_number">Verze %1$d</string>
   <string name="trakt_show_matching">Hledání tohoto seriálu na Trakt…</string>
   <string name="trakt_show_not_found">Akce Trakt nejsou dostupné: tento seriál se nepodařilo najít na Trakt.</string>
+  <string name="trakt_show_unreachable">Akce Trakt nejsou dostupné: k Trakt se nepodařilo připojit. Otevřete seriál znovu a zkuste to ještě jednou.</string>
   <string name="sync_msg_section_live">Živé vysílání</string>
   <string name="sync_msg_section_movies">Filmy</string>
   <string name="sync_msg_section_series">Seriály</string>

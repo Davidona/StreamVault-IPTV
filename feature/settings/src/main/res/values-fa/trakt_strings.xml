@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">پنهان</string>
     <string name="trakt_sync_now">اکنون همگام سازی کنید</string>
     <string name="trakt_sync_description">فیلم ها و قسمت های تماشا شده خود را با Trakt همگام کنید. پیشرفت محلی جدیدتر و تکمیل دستی حفظ شده است.</string>
-    <string name="trakt_sync_complete">%1$d وارداتی · %2$d آپلود شده · %3$d بدون تغییر · %4$d بی همتا · %5$d حذف شده</string>
+    <string name="trakt_sync_complete">واردشده %1$d · بارگذاری‌شده %2$d · بدون تغییر %3$d · در کتابخانهٔ شما پیدا نشد %4$d · ردشده %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">قسمت‌های دیده‌شده که با باز کردن سریالشان علامت می‌خورند: %1$d</string>
+    <string name="trakt_sync_not_sent">اینجا دیده شده ولی در Trakt پیدا نشد: %1$d</string>
     <string name="trakt_sync_failed">همگام سازی انجام نشد. سابقه Trakt قبل از بارگذاری دیگر بررسی می شود.</string>
     <string name="trakt_sync_limit">سابقه شما از این حد همگام سازی بیشتر است. هیچ کالایی وارد نشد</string>
     <string name="trakt_sync_incognito">برای همگام‌سازی سابقه تماشا، حالت ناشناس را خاموش کنید.</string>

@@ -327,11 +327,23 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
                     emphasized = true,
                 )
                 when (val result = syncResult) {
-                    is TraktHistorySyncResult.Success -> Text(
-                        stringResource(R.string.trakt_sync_complete, result.imported, result.uploaded, result.unchanged,
-                            result.unmatched, result.skipped),
-                        color = colors.secondaryText,
-                    )
+                    is TraktHistorySyncResult.Success -> Column(
+                        verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4)
+                    ) {
+                        Text(
+                            stringResource(R.string.trakt_sync_complete, result.imported, result.uploaded,
+                                result.unchanged, result.notInLibrary, result.skipped),
+                            color = colors.secondaryText,
+                        )
+                        if (result.awaitingEpisodes > 0) Text(
+                            stringResource(R.string.trakt_sync_awaiting_episodes, result.awaitingEpisodes),
+                            color = colors.secondaryText,
+                        )
+                        if (result.notSent > 0) Text(
+                            stringResource(R.string.trakt_sync_not_sent, result.notSent),
+                            color = colors.secondaryText,
+                        )
+                    }
                     is TraktHistorySyncResult.Failure -> Column(verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4)) {
                         Text(stringResource(when (result.reason) {
                             TraktSyncFailure.READ_LIMIT -> R.string.trakt_sync_limit

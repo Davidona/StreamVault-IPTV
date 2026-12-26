@@ -426,6 +426,7 @@
   <string name="vod_version_number">Versioni %1$d</string>
   <string name="trakt_show_matching">Po kërkohet ky serial në Trakt…</string>
   <string name="trakt_show_not_found">Veprimet e Trakt nuk janë të disponueshme: seriali nuk u gjet në Trakt.</string>
+  <string name="trakt_show_unreachable">Veprimet e Trakt nuk janë të disponueshme: Trakt nuk mund të arrihej. Hapeni përsëri këtë serial për të provuar sërish.</string>
   <string name="sync_msg_section_live">TV live</string>
   <string name="sync_msg_section_movies">Filma</string>
   <string name="sync_msg_section_series">Seriale</string>

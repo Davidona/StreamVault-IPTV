@@ -43,7 +43,9 @@ import com.streamvault.domain.trakt.TraktRatingIdentity
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.trakt.TraktRatings
 import com.streamvault.domain.trakt.TraktWatchlist
+import com.streamvault.domain.trakt.TraktHistorySync
 import com.streamvault.domain.trakt.TraktShowLookup
+import com.streamvault.domain.trakt.traktShowSearchTerm
 import com.streamvault.domain.trakt.TraktWatchlistState
 import com.streamvault.domain.trakt.TraktRatingsState
 import com.streamvault.domain.trakt.TraktWatchlistActionResult
@@ -105,6 +107,7 @@ class SeriesDetailViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
     private val traktShowLookup: TraktShowLookup,
+    private val traktHistorySync: TraktHistorySync,
     private val vodCopyRepository: VodCopyRepository,
     private val vodParentalAccess: VodParentalAccess,
 ) : ViewModel() {
@@ -130,6 +133,9 @@ class SeriesDetailViewModel @Inject constructor(
     private var providerDetailJob: Job? = null
     private var traktLookupJob: Job? = null
     private var traktLookupSeriesId: Long? = null
+    private var traktHistoryJob: Job? = null
+    /** The viewer chose the season on screen, so marks arriving from Trakt must not move it. */
+    private var seasonPicked = false
     private var unwatchedCountJob: Job? = null
     private var episodeHistory: Map<Long, PlaybackHistory> = emptyMap()
     private var activeProviderId: Long? = null
@@ -153,6 +159,7 @@ class SeriesDetailViewModel @Inject constructor(
                 alsoOnJob?.cancel()
                 unwatchedCountJob?.cancel()
                 traktLookupJob?.cancel()
+                traktHistoryJob?.cancel()
                 historyJob?.cancel()
                 traktLookupSeriesId = null
                 detailsByVersion.clear()
@@ -249,8 +256,9 @@ class SeriesDetailViewModel @Inject constructor(
         if (traktLookupSeriesId == series.id) return
         traktLookupSeriesId = series.id
         traktLookupJob?.cancel()
-        _uiState.update { it.copy(traktLookupPending = true, traktLookupFailed = false) }
+        _uiState.update { it.copy(traktLookupPending = true, traktLookupFailed = false, traktUnreachable = false) }
         traktLookupJob = viewModelScope.launch {
+            var unreachable = false
             val resolved = try {
                 traktShowLookup.findShowTmdbId(
                     imdbId = null, // Series rows carry no IMDb id; the lookup accepts one when they do.
@@ -260,8 +268,11 @@ class SeriesDetailViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                unreachable = true
                 null
             }
+            // Not an answer: the next load of this row may ask again.
+            if (unreachable && traktLookupSeriesId == series.id) traktLookupSeriesId = null
             _uiState.update { current ->
                 if (current.series?.id != series.id) {
                     // The user switched series versions while the lookup ran: drop the stale result, but
@@ -273,7 +284,8 @@ class SeriesDetailViewModel @Inject constructor(
                 }
                 else current.copy(
                     traktLookupPending = false,
-                    traktLookupFailed = resolved == null,
+                    traktLookupFailed = resolved == null && !unreachable,
+                    traktUnreachable = unreachable,
                     traktResolvedTmdbId = resolved,
                     traktResolvedSeriesId = resolved?.let { series.id },
                 )
@@ -283,7 +295,51 @@ class SeriesDetailViewModel @Inject constructor(
                 applyTraktRatingsState(traktRatings.state.value)
                 refreshTraktWatchlist()
                 refreshTraktRatings()
+                importTraktHistory()
             }
+        }
+    }
+
+    /**
+     * Marks the episodes Trakt has as watched. The full sync only sees series whose episodes are
+     * already stored, which usually means series that were opened before.
+     */
+    private fun importTraktHistory() {
+        if (effectiveTraktTmdbId(_uiState.value) == null) return
+        val series = _uiState.value.series ?: return
+        val previous = traktHistoryJob
+        traktHistoryJob = viewModelScope.launch {
+            previous?.join()
+            val tmdbId = series.tmdbId?.takeIf { it > 0L } ?: certainTraktShowId(series) ?: return@launch
+            val ids = series.versionIds()
+            if (!traktHistorySync.importShow(ids, tmdbId)) return@launch
+            // Older plays are not among the recent rows this page follows, so read the series' own.
+            val rows = try {
+                playbackHistoryRepository.getEpisodeHistoryForSeries(series.providerId, ids)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return@launch
+            }
+            if (_uiState.value.series?.id != series.id) return@launch
+            rows.filter { it.lastWatchedAt >= (historyRows[it.contentId]?.lastWatchedAt ?: 0L) }
+                .forEach { historyRows[it.contentId] = it }
+            applyEpisodeHistory(keepSeason = seasonPicked)
+        }
+    }
+
+    /** A title match good enough for tracking: the watchlist accepts less, but writes no history. */
+    private suspend fun certainTraktShowId(series: Series): Long? {
+        val term = traktShowSearchTerm(
+            series.name,
+            series.releaseDate?.trim()?.take(4)?.toIntOrNull()?.takeIf { it in 1900..2099 },
+        )
+        return try {
+            term.year?.let { traktShowLookup.findShowForTracking(term.title, it) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -339,6 +395,8 @@ class SeriesDetailViewModel @Inject constructor(
         requestedSeriesId: Long
     ): Result<Series> {
         groupedEpisodesJob?.cancel()
+        traktHistoryJob?.cancel()
+        seasonPicked = false
         _uiState.update { it.copy(isLoading = true, error = null, episodeVersions = emptyMap()) }
         return try {
             when (val result = seriesRepository.getSeriesDetails(providerId, requestedSeriesId, knownPresentationHint)) {
@@ -366,6 +424,7 @@ class SeriesDetailViewModel @Inject constructor(
                     refreshTraktRatings()
                     resolveTraktShowIdIfNeeded()
                     observeEpisodeHistory(providerId)
+                    importTraktHistory()
                     loadGroupedEpisodes(result.data)
                     loadAlsoOn(series)
                     result
@@ -464,6 +523,8 @@ class SeriesDetailViewModel @Inject constructor(
                 )
             }
             applyEpisodeHistory()
+            // The other versions have episodes now, too.
+            importTraktHistory()
         }
     }
 
@@ -502,7 +563,7 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     /** Updates the shown episodes in place, without reloading the page. */
-    private fun applyEpisodeHistory() {
+    private fun applyEpisodeHistory(keepSeason: Boolean = false) {
         val state = _uiState.value
         val series = state.series?.takeUnless { state.isLoading } ?: return
         fun Episode.current(): Episode = if (id !in historyRows) this else copy(
@@ -527,7 +588,8 @@ class SeriesDetailViewModel @Inject constructor(
             it.copy(
                 series = updated,
                 selectedSeason = seasonAfterHistoryChange(
-                    updated.seasons, it.selectedSeason?.seasonNumber, it.resumeEpisode, resume
+                    updated.seasons, it.selectedSeason?.seasonNumber,
+                    if (keepSeason) resume else it.resumeEpisode, resume
                 ),
                 resumeEpisode = resume,
                 episodeVersions = versions,
@@ -723,6 +785,7 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     fun selectSeason(season: Season) {
+        seasonPicked = true
         _uiState.update { it.copy(selectedSeason = season) }
     }
 
@@ -1075,6 +1138,8 @@ data class SeriesDetailUiState(
     val traktResolvedSeriesId: Long? = null,
     val traktLookupPending: Boolean = false,
     val traktLookupFailed: Boolean = false,
+    /** The lookup got no answer, which says nothing about the show. */
+    val traktUnreachable: Boolean = false,
 )
 
 private enum class CastPlaybackReportMode {

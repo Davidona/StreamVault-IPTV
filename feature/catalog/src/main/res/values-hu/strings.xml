@@ -441,6 +441,7 @@
   <string name="vod_version_number">%1$d. verzió</string>
   <string name="trakt_show_matching">A sorozat keresése a Trakton…</string>
   <string name="trakt_show_not_found">A Trakt-műveletek nem érhetők el: a sorozat nem található a Trakton.</string>
+  <string name="trakt_show_unreachable">A Trakt-műveletek nem érhetők el: a Trakt nem elérhető. Az újrapróbálkozáshoz nyisd meg újra a sorozatot.</string>
   <string name="sync_msg_section_live">Élő TV</string>
   <string name="sync_msg_section_movies">Filmek</string>
   <string name="sync_msg_section_series">Sorozatok</string>

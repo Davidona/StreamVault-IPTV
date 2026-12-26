@@ -426,6 +426,7 @@
   <string name="vod_version_number">نسخهٔ %1$d</string>
   <string name="trakt_show_matching">در حال یافتن این سریال در Trakt…</string>
   <string name="trakt_show_not_found">اقدام‌های Trakt در دسترس نیستند: این سریال در Trakt پیدا نشد.</string>
+  <string name="trakt_show_unreachable">اقدام‌های Trakt در دسترس نیستند: دسترسی به Trakt ممکن نشد. برای تلاش دوباره، این سریال را دوباره باز کنید.</string>
   <string name="sync_msg_section_live">تلویزیون زنده</string>
   <string name="sync_msg_section_movies">فیلم‌ها</string>
   <string name="sync_msg_section_series">سریال‌ها</string>

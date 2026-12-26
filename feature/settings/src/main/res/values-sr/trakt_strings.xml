@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">Скривено</string>
     <string name="trakt_sync_now">Синц Нов</string>
     <string name="trakt_sync_description">Синхронизујте своје гледане филмове и епизоде ​​са Trakt. Сачувани су новији локални напредак и ручно довршавање.</string>
-    <string name="trakt_sync_complete">Импортед %1$d · Уплоадед %2$d · Унцхангед %3$d · Унматцхед %4$d · Скиппед %5$d</string>
+    <string name="trakt_sync_complete">Увезено %1$d · Отпремљено %2$d · Непромењено %3$d · Није пронађено у вашој библиотеци %4$d · Прескочено %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Одгледане епизоде које се означавају када отворите њихову серију: %1$d</string>
+    <string name="trakt_sync_not_sent">Одгледано овде, али није пронађено на Trakt-у: %1$d</string>
     <string name="trakt_sync_failed">Синхронизација није могла да се заврши. Trakt историја се проверава пре другог отпремања.</string>
     <string name="trakt_sync_limit">Ваша историја премашује ограничење ове синхронизације. Ниједан артикл није увезен.</string>
     <string name="trakt_sync_incognito">Искључите режим без архивирања да бисте синхронизовали историју гледања.</string>

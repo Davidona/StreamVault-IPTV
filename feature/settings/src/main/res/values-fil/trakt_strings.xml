@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">Nakatago</string>
     <string name="trakt_sync_now">I-sync Ngayon</string>
     <string name="trakt_sync_description">I-sync ang iyong mga pinanood na pelikula at episode sa Trakt. Pinapanatili ang mas bagong lokal na pag-unlad at manu-manong pagkumpleto.</string>
-    <string name="trakt_sync_complete">Na-import na %1$d · Na-upload na %2$d · Hindi nabagong %3$d · Walang kaparis na %4$d · Nilaktawan ang %5$d</string>
+    <string name="trakt_sync_complete">Na-import %1$d · Na-upload %2$d · Walang nagbago %3$d · Hindi nahanap sa iyong library %4$d · Nilaktawan %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Mga napanood na episode na mamarkahan kapag binuksan mo ang serye nila: %1$d</string>
+    <string name="trakt_sync_not_sent">Napanood dito pero hindi nahanap sa Trakt: %1$d</string>
     <string name="trakt_sync_failed">Hindi matapos ang pag-sync. Ang kasaysayan ng Trakt ay sinusuri bago ang isa pang pag-upload.</string>
     <string name="trakt_sync_limit">Ang iyong kasaysayan ay lumampas sa limitasyon ng pag-sync na ito. Walang na-import na mga item.</string>
     <string name="trakt_sync_incognito">I-off ang Incognito mode para i-sync ang history ng panonood.</string>

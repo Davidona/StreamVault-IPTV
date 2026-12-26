@@ -457,6 +457,7 @@
   <string name="vod_version_number">Wersja %1$d</string>
   <string name="trakt_show_matching">Wyszukiwanie tego serialu w Trakt…</string>
   <string name="trakt_show_not_found">Akcje Trakt są niedostępne: nie znaleziono tego serialu w Trakt.</string>
+  <string name="trakt_show_unreachable">Działania Trakt są niedostępne: nie udało się połączyć z Trakt. Otwórz ten serial ponownie, aby spróbować jeszcze raz.</string>
   <string name="sync_msg_section_live">Telewizja na żywo</string>
   <string name="sync_msg_section_movies">Filmy</string>
   <string name="sync_msg_section_series">Seriale</string>

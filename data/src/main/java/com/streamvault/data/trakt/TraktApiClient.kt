@@ -72,10 +72,19 @@ class TraktApiClient(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TraktMediaIdentity.EpisodeId, Unit>?) = size > 512
     }
 
-    override suspend fun history(accessToken: String, page: Int): TraktHistoryPage {
+    override suspend fun history(accessToken: String, page: Int): TraktHistoryPage =
+        historyPage("sync/history", accessToken, page)
+
+    override suspend fun showHistory(accessToken: String, showTmdbId: Long, page: Int): TraktHistoryPage {
+        val showId = resolveShowTraktId(accessToken, showTmdbId)
+            ?: return TraktHistoryPage(emptyList(), page, hasMore = false)
+        return historyPage("sync/history/shows/$showId", accessToken, page)
+    }
+
+    private suspend fun historyPage(path: String, accessToken: String, page: Int): TraktHistoryPage {
         require(page in 1..10000)
         var pageCount: Int? = null
-        val response = request("sync/history?page=$page&limit=$TRAKT_HISTORY_PAGE_SIZE", accessToken,
+        val response = request("$path?page=$page&limit=$TRAKT_HISTORY_PAGE_SIZE", accessToken,
             observeHeaders = { pageCount = it["X-Pagination-Page-Count"]?.toIntOrNull()?.takeIf { count -> count >= 0 } })
         val rows = gson.fromJson(response, JsonArray::class.java)
         var skipped = 0

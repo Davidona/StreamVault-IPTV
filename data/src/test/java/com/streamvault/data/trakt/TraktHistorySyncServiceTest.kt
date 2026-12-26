@@ -131,4 +131,102 @@ class TraktHistorySyncServiceTest {
         verify(history).importTraktHistory(check { assertEquals(10L, it.contentId) }, eq(episodeIdentity), any())
         Unit
     }
+
+    private val seen = TraktMediaIdentity.EpisodeId(1396, 2, 3)
+    private fun show(id: Long = 42, tmdbId: Long? = 1396, provider: Long = 5) =
+        Series(id = id, name = "Show", tmdbId = tmdbId, providerId = provider).toEntity()
+    private fun episode(series: Long = 42, provider: Long = 5) = Episode(id = series * 10, title = "E", seasonNumber = 2,
+        episodeNumber = 3, seriesId = series, providerId = provider).toEntity()
+    private fun plays(vararg media: TraktMediaIdentity) = TraktHistoryResult.Success(TraktHistoryPage(
+        media.mapIndexed { index, it -> TraktHistoryEntry(index + 1L, it, 2000) }, 1, false))
+
+    @Test fun `sync tells unopened series apart from titles missing in the library`() = runBlocking {
+        whenever(source.history(1)).thenReturn(
+            plays(identity, seen, TraktMediaIdentity.EpisodeId(1396, 9, 9), TraktMediaIdentity.EpisodeId(7, 1, 1)))
+        whenever(movies.getByTmdbIdsSync(any())).thenReturn(emptyList())
+        whenever(series.getByTmdbIdsSync(any())).thenReturn(listOf(show()))
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(emptyList())
+        assertEquals(TraktHistorySyncResult.Success(0, 0, 2, 0, awaitingEpisodes = 2), service().sync())
+
+        // Once the episodes are loaded, one is marked and the one the provider lacks is really missing.
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(listOf(episode()))
+        whenever(history.importTraktHistory(any(), any(), any())).thenReturn(Result.success(true))
+        assertEquals(TraktHistorySyncResult.Success(1, 0, 3, 0), service().sync())
+    }
+
+    @Test fun `marks from a show matched by title are not reported as unsent`() = runBlocking {
+        fun row(id: Long, watchedAt: Long) = PlaybackHistory(contentId = id, contentType = ContentType.SERIES_EPISODE,
+            providerId = 5, title = "Show", streamUrl = "", lastWatchedAt = watchedAt, seriesId = 42, seasonNumber = 2,
+            episodeNumber = 3, watchedStatus = PlaybackWatchedStatus.COMPLETED_AUTO)
+        whenever(source.history(1)).thenReturn(plays(seen))
+        whenever(series.getByTmdbIdsSync(any())).thenReturn(emptyList())
+        whenever(series.getByIdsSync(listOf(42))).thenReturn(listOf(show(tmdbId = null)))
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(emptyList())
+        whenever(history.getRecentlyWatched(5001)).thenReturn(flowOf(listOf(row(420, 2000), row(421, 3000))))
+        assertEquals(TraktHistorySyncResult.Success(0, 0, 1, 0, notSent = 1), service().sync())
+    }
+
+    @Test fun `opening a show imports its plays and asks Trakt only once`() = runBlocking {
+        whenever(source.showHistory(1396, 1)).thenReturn(plays(seen, TraktMediaIdentity.EpisodeId(7, 2, 3), identity))
+        // The opened row has no number of its own: it was matched by its title.
+        whenever(series.getByIdsSync(listOf(42))).thenReturn(listOf(show(tmdbId = null)))
+        whenever(series.getByTmdbIdsSync(any())).thenReturn(emptyList())
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(listOf(episode()))
+        whenever(history.importTraktHistory(any(), any(), any())).thenReturn(Result.success(true))
+        val service = service()
+        assertTrue(service.importShow(listOf(42), 1396))
+        assertTrue(service.importShow(listOf(42), 1396))
+        verify(source, times(1)).showHistory(any(), any())
+        verify(history, times(2)).importTraktHistory(check { assertEquals(420L, it.contentId) }, eq(seen), any())
+        verify(source, never()).upload(any(), any())
+        Unit
+    }
+
+    @Test fun `opening a show does not bring back a copy removed at another provider`() = runBlocking {
+        whenever(source.showHistory(1396, 1)).thenReturn(plays(seen))
+        whenever(series.getByIdsSync(listOf(42))).thenReturn(listOf(show()))
+        whenever(series.getByTmdbIdsSync(listOf(1396))).thenReturn(listOf(show(), show(id = 43, provider = 6)))
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(listOf(episode()))
+        whenever(episodes.getEntitiesBySeriesSync(43)).thenReturn(listOf(episode(43, 6)))
+        whenever(history.wasRemovedFromHistorySince(any(), any())).thenAnswer {
+            Result.success((it.arguments[0] as PlaybackHistory).providerId == 6L)
+        }
+        assertTrue(service().importShow(listOf(42), 1396))
+        verify(history, never()).importTraktHistory(any(), any(), any())
+        Unit
+    }
+
+    @Test fun `opening a show with another number does not take its marks`() = runBlocking {
+        whenever(source.showHistory(1396, 1)).thenReturn(plays(seen))
+        whenever(series.getByIdsSync(listOf(42))).thenReturn(listOf(show(tmdbId = 555)))
+        whenever(series.getByTmdbIdsSync(any())).thenReturn(emptyList())
+        whenever(episodes.getEntitiesBySeriesSync(42)).thenReturn(listOf(episode()))
+        assertFalse(service().importShow(listOf(42), 1396))
+        verify(episodes).getEntitiesBySeriesSync(42)
+        verify(history, never()).importTraktHistory(any(), any(), any())
+        Unit
+    }
+
+    @Test fun `opening a show asks nothing when sync is off, incognito or signed out`() = runBlocking {
+        val preferences = mock<com.streamvault.data.preferences.PreferencesRepository>()
+        whenever(preferences.historySyncEnabled).thenReturn(flowOf(false))
+        assertFalse(TraktHistorySyncService(account, source, movies, series, episodes, history, preferences)
+            .importShow(listOf(42), 1396))
+        whenever(history.isIncognitoModeEnabled()).thenReturn(true)
+        assertFalse(service().importShow(listOf(42), 1396))
+        whenever(history.isIncognitoModeEnabled()).thenReturn(false)
+        state.value = TraktAccountState(configured = true)
+        assertFalse(service().importShow(listOf(42), 1396))
+        verify(source, never()).showHistory(any(), any())
+        Unit
+    }
+
+    @Test fun `a failed show read is asked again at the next opening`() = runBlocking {
+        whenever(source.showHistory(1396, 1)).thenReturn(TraktHistoryResult.Failure(TraktMessage.NETWORK_ERROR))
+        val service = service()
+        assertFalse(service.importShow(listOf(42), 1396))
+        assertFalse(service.importShow(listOf(42), 1396))
+        verify(source, times(2)).showHistory(1396, 1)
+        Unit
+    }
 }

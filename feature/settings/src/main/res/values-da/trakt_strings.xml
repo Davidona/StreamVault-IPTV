@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Skjult</string>
     <string name="trakt_sync_now">Synkroniser nu</string>
     <string name="trakt_sync_description">Synkroniser dine sete film og episoder med Trakt. Nyere lokale fremskridt og manuel færdiggørelse er bevaret.</string>
-    <string name="trakt_sync_complete">Importeret %1$d · Uploadet %2$d · Uændret %3$d · Umatchede %4$d · Sprang over %5$d</string>
+    <string name="trakt_sync_complete">Importeret %1$d · Uploadet %2$d · Uændret %3$d · Ikke fundet i dit bibliotek %4$d · Sprunget over %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Sete afsnit, der markeres, når du åbner deres serie: %1$d</string>
+    <string name="trakt_sync_not_sent">Set her, men ikke fundet på Trakt: %1$d</string>
     <string name="trakt_sync_failed">Synkronisering kunne ikke afsluttes. Trakt historie kontrolleres før en anden upload.</string>
     <string name="trakt_sync_limit">Din historik overskrider grænsen for denne synkronisering. Ingen varer blev importeret.</string>
     <string name="trakt_sync_incognito">Slå inkognitotilstand fra for at synkronisere afspilningshistorik.</string>

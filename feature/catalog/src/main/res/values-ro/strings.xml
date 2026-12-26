@@ -449,6 +449,7 @@
   <string name="vod_version_number">Versiunea %1$d</string>
   <string name="trakt_show_matching">Se caută acest serial pe Trakt…</string>
   <string name="trakt_show_not_found">Acțiunile Trakt nu sunt disponibile: serialul nu a fost găsit pe Trakt.</string>
+  <string name="trakt_show_unreachable">Acțiunile Trakt nu sunt disponibile: Trakt nu a putut fi contactat. Deschide din nou serialul pentru a reîncerca.</string>
   <string name="sync_msg_section_live">TV în direct</string>
   <string name="sync_msg_section_movies">Filme</string>
   <string name="sync_msg_section_series">Seriale</string>

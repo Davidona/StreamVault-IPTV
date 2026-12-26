@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.components.AppFilterChip
@@ -233,7 +234,11 @@ fun SeriesDetailScreen(
         traktUserRating = uiState.traktUserRating,
         traktRatingBusy = uiState.traktRatingBusy,
         traktTmdbId = uiState.traktResolvedTmdbId?.takeIf { uiState.traktResolvedSeriesId == series.id },
-        traktLookupPending = uiState.traktLookupPending,
+        traktLookupMessage = when {
+            uiState.traktLookupPending -> R.string.trakt_show_matching
+            uiState.traktUnreachable -> R.string.trakt_show_unreachable
+            else -> R.string.trakt_show_not_found
+        },
         // Not connected: the watchlist button reads "Connect Trakt in Settings" and opens Settings.
         onToggleTraktWatchlist = if (uiState.traktWatchlistConnected) viewModel::toggleTraktWatchlist else onOpenSettings,
         onRateOnTrakt = { ratingDialogOpen = true },
@@ -304,7 +309,7 @@ private fun SeriesDetailContent(
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
     traktTmdbId: Long?,
-    traktLookupPending: Boolean,
+    @StringRes traktLookupMessage: Int,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -338,7 +343,7 @@ private fun SeriesDetailContent(
             traktUserRating = traktUserRating,
             traktRatingBusy = traktRatingBusy,
             traktTmdbId = traktTmdbId,
-            traktLookupPending = traktLookupPending,
+            traktLookupMessage = traktLookupMessage,
             onToggleTraktWatchlist = onToggleTraktWatchlist,
             onRateOnTrakt = onRateOnTrakt,
             onToggleFavorite = onToggleFavorite,
@@ -718,9 +723,7 @@ private fun SeriesDetailContent(
                         // Opaque SurfaceElevated plate: the reason never sits on artwork, so TextSecondary
                         // is measured against a known surface (see SeriesDetailContrastTest).
                         Text(
-                            text = stringResource(
-                                if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found
-                            ),
+                            text = stringResource(traktLookupMessage),
                             modifier = Modifier
                                 .clip(BrowseShapes.Control)
                                 .background(AppColors.SurfaceElevated)

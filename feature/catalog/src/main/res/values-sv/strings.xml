@@ -441,6 +441,7 @@
   <string name="vod_version_number">Version %1$d</string>
   <string name="trakt_show_matching">Söker efter serien på Trakt…</string>
   <string name="trakt_show_not_found">Trakt-åtgärder är inte tillgängliga: serien hittades inte på Trakt.</string>
+  <string name="trakt_show_unreachable">Trakt-åtgärder är inte tillgängliga: det gick inte att nå Trakt. Öppna serien igen för att försöka på nytt.</string>
   <string name="sync_msg_section_live">Live-TV</string>
   <string name="sync_msg_section_movies">Filmer</string>
   <string name="sync_msg_section_series">Serier</string>

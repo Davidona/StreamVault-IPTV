@@ -433,6 +433,7 @@
   <string name="vod_version_number">버전 %1$d</string>
   <string name="trakt_show_matching">Trakt에서 이 시리즈를 찾는 중…</string>
   <string name="trakt_show_not_found">Trakt 작업을 사용할 수 없음: Trakt에서 이 시리즈를 찾지 못했습니다.</string>
+  <string name="trakt_show_unreachable">Trakt 작업을 사용할 수 없습니다. Trakt에 연결하지 못했습니다. 다시 시도하려면 이 시리즈를 다시 여세요.</string>
   <string name="sync_msg_section_live">실시간 TV</string>
   <string name="sync_msg_section_movies">영화</string>
   <string name="sync_msg_section_series">시리즈</string>

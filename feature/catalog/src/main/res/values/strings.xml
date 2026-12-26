@@ -483,6 +483,7 @@
   <string name="vod_version_number">Version %1$d</string>
   <string name="trakt_show_matching">Matching this show on Trakt…</string>
   <string name="trakt_show_not_found">Trakt actions are unavailable: this show could not be matched on Trakt.</string>
+  <string name="trakt_show_unreachable">Trakt actions are unavailable: Trakt could not be reached. Open this series again to retry.</string>
   <string name="sync_msg_section_live">Live TV</string>
   <string name="sync_msg_section_movies">Movies</string>
   <string name="sync_msg_section_series">Series</string>

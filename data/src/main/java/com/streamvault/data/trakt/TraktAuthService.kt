@@ -7,6 +7,7 @@ import com.streamvault.domain.trakt.TraktScrobbler
 import com.streamvault.domain.trakt.TraktScrobbleEvent
 import com.streamvault.domain.trakt.TraktScrobbleAction
 import com.streamvault.domain.trakt.TraktScrobbleOutcome
+import com.streamvault.domain.trakt.TraktHistoryPage
 import com.streamvault.domain.trakt.TraktHistorySource
 import com.streamvault.domain.trakt.TraktHistoryResult
 import com.streamvault.domain.trakt.TraktHistoryUpload
@@ -236,7 +237,15 @@ class TraktAuthService(
         mutex.withLock { updateProfile() }
     }
 
-    override suspend fun history(page: Int): TraktHistoryResult = withContext(Dispatchers.IO) {
+    override suspend fun history(page: Int): TraktHistoryResult = readHistory(page) { token -> history(token, page) }
+
+    override suspend fun showHistory(showTmdbId: Long, page: Int): TraktHistoryResult =
+        readHistory(page) { token -> showHistory(token, showTmdbId, page) }
+
+    private suspend fun readHistory(
+        page: Int,
+        read: suspend TraktHistoryApi.(accessToken: String) -> TraktHistoryPage,
+    ): TraktHistoryResult = withContext(Dispatchers.IO) {
         require(page in 1..10000)
         mutex.withLock {
             try {
@@ -249,11 +258,11 @@ class TraktAuthService(
                     refreshed = true
                 }
                 val result = try {
-                    historyApi.history(tokens.accessToken, page)
+                    historyApi.read(tokens.accessToken)
                 } catch (failure: TraktApiException) {
                     if (failure.status != 401 || refreshed) throw failure
                     tokens = refresh(tokens)
-                    historyApi.history(tokens.accessToken, page)
+                    historyApi.read(tokens.accessToken)
                 }
                 TraktHistoryResult.Success(result)
             } catch (failure: Exception) {

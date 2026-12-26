@@ -441,6 +441,7 @@
   <string name="vod_version_number">Versio %1$d</string>
   <string name="trakt_show_matching">Etsitään sarjaa Traktista…</string>
   <string name="trakt_show_not_found">Trakt-toiminnot eivät ole käytettävissä: sarjaa ei löytynyt Traktista.</string>
+  <string name="trakt_show_unreachable">Trakt-toiminnot eivät ole käytettävissä: Traktiin ei saatu yhteyttä. Yritä uudelleen avaamalla sarja uudestaan.</string>
   <string name="sync_msg_section_live">Suora TV</string>
   <string name="sync_msg_section_movies">Elokuvat</string>
   <string name="sync_msg_section_series">Sarjat</string>

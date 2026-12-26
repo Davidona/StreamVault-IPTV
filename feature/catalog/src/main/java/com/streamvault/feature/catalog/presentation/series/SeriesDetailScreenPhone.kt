@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,7 +165,7 @@ internal fun SeriesDetailPhone(
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
     traktTmdbId: Long?,
-    traktLookupPending: Boolean,
+    @StringRes traktLookupMessage: Int,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -230,7 +231,7 @@ internal fun SeriesDetailPhone(
     val downloadLabel = stringResource(R.string.download_button_label)
     val kindLabel = stringResource(R.string.nav_series)
     val traktReason = if (traktSeries == null && traktWatchlistConnected) {
-        stringResource(if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found)
+        stringResource(traktLookupMessage)
     } else {
         null
     }

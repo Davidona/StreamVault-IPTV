@@ -71,7 +71,40 @@ class TraktShowLookupClientTest {
         }
     }
 
-    @Test fun `ambiguous or failed lookups return null`() = runBlocking {
+    @Test fun `a title Trakt does not know is searched again without the provider's tags`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("[]"))
+            server.enqueue(MockResponse().setBody("""[
+                {"type":"show","show":{"title":"Breaking Bad","year":2008,"ids":{"tmdb":1396}}}
+            ]"""))
+            assertEquals(1396L, client(server).findShowForTracking("EN - Breaking Bad 4K", 2008))
+            assertEquals("/search/show?query=EN%20-%20Breaking%20Bad%204K&years=2008", server.takeRequest().path)
+            assertEquals("/search/show?query=Breaking%20Bad&years=2008", server.takeRequest().path)
+        }
+    }
+
+    @Test fun `a real title that looks tagged is found as it is`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""[
+                {"type":"show","show":{"title":"IT: Welcome to Derry","year":2025,"ids":{"tmdb":200875}}}
+            ]"""))
+            assertEquals(200875L, client(server).findShowTmdbId(null, "IT: Welcome to Derry", 2025))
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun `shows that share the title as written are not told apart by dropping tags`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""[
+                {"type":"show","show":{"title":"Show HD","year":2017,"ids":{"tmdb":1}}},
+                {"type":"show","show":{"title":"Show HD","year":2017,"ids":{"tmdb":2}}}
+            ]"""))
+            assertNull(client(server).findShowTmdbId(null, "Show HD", 2017))
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun `ambiguous lookups return null and failed ones throw`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("""[
                 {"type":"show","show":{"title":"Dark","year":2017,"ids":{"tmdb":70523}}},
@@ -80,7 +113,7 @@ class TraktShowLookupClientTest {
             server.enqueue(MockResponse().setResponseCode(500))
             val api = client(server)
             assertNull(api.findShowTmdbId(null, "Dark", 2017))
-            assertNull(api.findShowTmdbId(null, "Other", null))
+            assertTrue(runCatching { api.findShowTmdbId(null, "Other", null) }.isFailure)
         }
     }
 }

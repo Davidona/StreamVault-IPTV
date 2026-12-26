@@ -16,18 +16,34 @@ sealed interface TraktHistoryResult {
 }
 interface TraktHistorySource {
     suspend fun history(page: Int = 1): TraktHistoryResult
+    /** The plays of one show, newest first. */
+    suspend fun showHistory(showTmdbId: Long, page: Int = 1): TraktHistoryResult = TraktHistoryResult.Disconnected
     suspend fun upload(accountUsername: String,
         events: List<TraktHistoryUpload>): TraktHistoryUploadResult = TraktHistoryUploadResult.Failed
 }
 
 enum class TraktSyncFailure { DISCONNECTED, ACCOUNT_CHANGED, READ_FAILED, READ_LIMIT, IMPORT_FAILED, UPLOAD_FAILED, INCOGNITO }
 sealed interface TraktHistorySyncResult {
-    data class Success(val imported: Int, val unchanged: Int, val unmatched: Int, val skipped: Int,
-        val uploaded: Int = 0, val moreUploads: Boolean = false) : TraktHistorySyncResult
+    /**
+     * [notInLibrary] are titles on Trakt that no provider here has under the same number.
+     * [awaitingEpisodes] are episodes of shows it does have, whose episode list is not loaded yet;
+     * [TraktHistorySync.importShow] marks them when the show is opened. [notSent] are titles finished
+     * here that could not be told to Trakt because one of the two does not know the other's number.
+     */
+    data class Success(val imported: Int, val unchanged: Int, val notInLibrary: Int, val skipped: Int,
+        val uploaded: Int = 0, val moreUploads: Boolean = false,
+        val awaitingEpisodes: Int = 0, val notSent: Int = 0) : TraktHistorySyncResult
     data class Failure(val reason: TraktSyncFailure, val imported: Int = 0, val uploaded: Int = 0) : TraktHistorySyncResult
 }
 interface TraktHistorySync {
     suspend fun sync(): TraktHistorySyncResult
+
+    /**
+     * Marks what Trakt has as watched in the loaded episodes of [seriesIds], which are all the show
+     * [showTmdbId]. True when Trakt has plays of any of them, so their history is worth reading again.
+     * Does nothing while history sync is off or Trakt is not connected; a failure is not reported.
+     */
+    suspend fun importShow(seriesIds: List<Long>, showTmdbId: Long): Boolean = false
 }
 
 data class TraktHistoryUpload(val media: TraktMediaIdentity, val watchedAtMs: Long) {

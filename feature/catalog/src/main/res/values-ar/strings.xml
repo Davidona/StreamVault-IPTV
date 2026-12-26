@@ -473,6 +473,7 @@
   <string name="vod_version_number">النسخة %1$d</string>
   <string name="trakt_show_matching">جارٍ مطابقة هذا المسلسل على Trakt…</string>
   <string name="trakt_show_not_found">إجراءات Trakt غير متاحة: تعذرت مطابقة هذا المسلسل على Trakt.</string>
+  <string name="trakt_show_unreachable">إجراءات Trakt غير متاحة: تعذر الوصول إلى Trakt. افتح هذا المسلسل مرة أخرى لإعادة المحاولة.</string>
   <string name="sync_msg_section_live">البث المباشر</string>
   <string name="sync_msg_section_movies">الأفلام</string>
   <string name="sync_msg_section_series">المسلسلات</string>

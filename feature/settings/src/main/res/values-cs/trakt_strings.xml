@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Skryto</string>
     <string name="trakt_sync_now">Synchronizovat nyní</string>
     <string name="trakt_sync_description">Synchronizujte své sledované filmy a epizody s Trakt. Novější místní postup a ruční dokončování jsou zachovány.</string>
-    <string name="trakt_sync_complete">Importováno %1$d · Nahráno %2$d · Nezměněno %3$d · Nepřiřazeno %4$d · Vynecháno %5$d</string>
+    <string name="trakt_sync_complete">Importováno %1$d · Nahráno %2$d · Beze změny %3$d · Nenalezeno ve vaší knihovně %4$d · Přeskočeno %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Zhlédnuté epizody, které se označí po otevření jejich seriálu: %1$d</string>
+    <string name="trakt_sync_not_sent">Zhlédnuto zde, ale nenalezeno na Trakt: %1$d</string>
     <string name="trakt_sync_failed">Synchronizaci nelze dokončit. Historie Trakt je zkontrolována před dalším nahráním.</string>
     <string name="trakt_sync_limit">Vaše historie překračuje limit této synchronizace. Nebyly importovány žádné položky.</string>
     <string name="trakt_sync_incognito">Chcete-li synchronizovat historii sledování, vypněte anonymní režim.</string>

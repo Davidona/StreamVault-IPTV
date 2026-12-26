@@ -418,6 +418,7 @@
   <string name="vod_version_number">版本 %1$d</string>
   <string name="trakt_show_matching">正在 Trakt 上比對此影集…</string>
   <string name="trakt_show_not_found">Trakt 操作無法使用：在 Trakt 上找不到此影集。</string>
+  <string name="trakt_show_unreachable">Trakt 操作無法使用：無法連線到 Trakt。請重新開啟此影集以重試。</string>
   <string name="sync_msg_section_live">直播電視</string>
   <string name="sync_msg_section_movies">電影</string>
   <string name="sync_msg_section_series">影集</string>

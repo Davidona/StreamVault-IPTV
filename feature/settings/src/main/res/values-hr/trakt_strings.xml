@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">Skriveno</string>
     <string name="trakt_sync_now">Sinkroniziraj sada</string>
     <string name="trakt_sync_description">Sinkronizirajte svoje gledane filmove i epizode s Trakt. Noviji lokalni napredak i ručno dovršavanje su sačuvani.</string>
-    <string name="trakt_sync_complete">Uvezeno %1$d · Učitano %2$d · Nepromijenjeno %3$d · Neusporedivo %4$d · Preskočeno %5$d</string>
+    <string name="trakt_sync_complete">Uvezeno %1$d · Preneseno %2$d · Nepromijenjeno %3$d · Nije pronađeno u vašoj biblioteci %4$d · Preskočeno %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Pogledane epizode koje se označavaju kad otvorite njihovu seriju: %1$d</string>
+    <string name="trakt_sync_not_sent">Pogledano ovdje, ali nije pronađeno na Traktu: %1$d</string>
     <string name="trakt_sync_failed">Sinkronizacija nije mogla završiti. Trakt povijest se provjerava prije drugog učitavanja.</string>
     <string name="trakt_sync_limit">Vaša povijest premašuje ograničenje ove sinkronizacije. Nema uvezenih stavki.</string>
     <string name="trakt_sync_incognito">Isključite anonimni način rada za sinkronizaciju povijesti gledanja.</string>

@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Oculta</string>
     <string name="trakt_sync_now">Sincronizar agora</string>
     <string name="trakt_sync_description">Sincronize seus filmes e episódios assistidos com Trakt. O progresso local mais recente e a conclusão manual são preservados.</string>
-    <string name="trakt_sync_complete">%1$d importado · %2$d carregado · %3$d inalterado · %4$d incomparável · %5$d ignorado</string>
+    <string name="trakt_sync_complete">Importados %1$d · Enviados %2$d · Sem alterações %3$d · Não encontrados na sua biblioteca %4$d · Ignorados %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episódios vistos que serão marcados ao abrir a série: %1$d</string>
+    <string name="trakt_sync_not_sent">Vistos aqui, mas não encontrados no Trakt: %1$d</string>
     <string name="trakt_sync_failed">A sincronização não pôde ser concluída. O histórico Trakt é verificado antes de outro upload.</string>
     <string name="trakt_sync_limit">Seu histórico excede o limite desta sincronização. Nenhum item foi importado.</string>
     <string name="trakt_sync_incognito">Desative o modo de navegação anônima para sincronizar o histórico de exibição.</string>

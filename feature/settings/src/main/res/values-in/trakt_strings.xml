@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Tersembunyi</string>
     <string name="trakt_sync_now">Sinkronkan Sekarang</string>
     <string name="trakt_sync_description">Sinkronkan film dan episode yang Anda tonton dengan Trakt. Kemajuan lokal yang lebih baru dan penyelesaian manual dipertahankan.</string>
-    <string name="trakt_sync_complete">%1$d yang diimpor · %2$d yang diunggah · %3$d yang tidak diubah · %4$d yang tidak tertandingi · %5$d yang dilewati</string>
+    <string name="trakt_sync_complete">Diimpor %1$d · Diunggah %2$d · Tidak berubah %3$d · Tidak ditemukan di pustaka Anda %4$d · Dilewati %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episode yang sudah ditonton dan akan ditandai saat Anda membuka serialnya: %1$d</string>
+    <string name="trakt_sync_not_sent">Ditonton di sini tetapi tidak ditemukan di Trakt: %1$d</string>
     <string name="trakt_sync_failed">Sinkronisasi tidak dapat diselesaikan. Riwayat Trakt diperiksa sebelum pengunggahan lainnya.</string>
     <string name="trakt_sync_limit">Riwayat Anda melebihi batas sinkronisasi ini. Tidak ada barang yang diimpor.</string>
     <string name="trakt_sync_incognito">Nonaktifkan mode Penyamaran untuk menyinkronkan riwayat tontonan.</string>

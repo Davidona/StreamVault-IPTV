@@ -926,7 +926,9 @@
     <string name="settings_recording_failure_separate_audio">This channel sends its sound separately from the picture, so it cannot be recorded.</string>
     <string name="trakt_sync_now">Sync Now</string>
     <string name="trakt_sync_description">Sync your watched movies and episodes with Trakt. Newer local progress and manual completion are preserved.</string>
-    <string name="trakt_sync_complete">Imported %1$d · Uploaded %2$d · Unchanged %3$d · Unmatched %4$d · Skipped %5$d</string>
+    <string name="trakt_sync_complete">Imported %1$d · Uploaded %2$d · Unchanged %3$d · Not found in your library %4$d · Skipped %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Watched episodes that are marked when you open their series: %1$d</string>
+    <string name="trakt_sync_not_sent">Watched here but not found on Trakt: %1$d</string>
     <string name="trakt_sync_failed">Sync could not finish. Trakt history is checked before another upload.</string>
     <string name="trakt_sync_limit">Your history exceeds this sync’s limit. No items were imported.</string>
     <string name="trakt_sync_incognito">Turn off Incognito mode to sync watch history.</string>

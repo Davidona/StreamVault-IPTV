@@ -12,7 +12,9 @@
     <string name="settings_trakt_discovery_hidden">E fshehur</string>
     <string name="trakt_sync_now">Sinkronizoni tani</string>
     <string name="trakt_sync_description">Sinkronizoni filmat dhe episodet tuaja të shikuara me Trakt. Progresi më i ri lokal dhe kompletimi manual janë ruajtur.</string>
-    <string name="trakt_sync_complete">%1$d i importuar · %2$d i ngarkuar · %3$d i pandryshuar · %4$d i pashoq · %5$d i anashkaluar</string>
+    <string name="trakt_sync_complete">Importuar %1$d · Ngarkuar %2$d · Pa ndryshim %3$d · Nuk u gjet në bibliotekën tuaj %4$d · Anashkaluar %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episode të para që shënohen kur hapni serialin e tyre: %1$d</string>
+    <string name="trakt_sync_not_sent">Parë këtu, por nuk u gjet në Trakt: %1$d</string>
     <string name="trakt_sync_failed">Sinkronizimi nuk mund të përfundonte. Historia Trakt kontrollohet përpara një ngarkimi tjetër.</string>
     <string name="trakt_sync_limit">Historia juaj e kalon kufirin e këtij sinkronizimi. Nuk u importua asnjë artikull.</string>
     <string name="trakt_sync_incognito">Çaktivizo modalitetin \"i fshehtë\" për të sinkronizuar historikun e shikimeve.</string>

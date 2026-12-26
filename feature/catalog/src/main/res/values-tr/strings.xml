@@ -441,6 +441,7 @@
   <string name="vod_version_number">Sürüm %1$d</string>
   <string name="trakt_show_matching">Bu dizi Trakt\'ta aranıyor…</string>
   <string name="trakt_show_not_found">Trakt işlemleri kullanılamıyor: bu dizi Trakt\'ta bulunamadı.</string>
+  <string name="trakt_show_unreachable">Trakt işlemleri kullanılamıyor: Trakt\'a ulaşılamadı. Yeniden denemek için bu diziyi tekrar açın.</string>
   <string name="sync_msg_section_live">Canlı TV</string>
   <string name="sync_msg_section_movies">Filmler</string>
   <string name="sync_msg_section_series">Diziler</string>

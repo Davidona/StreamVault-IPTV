@@ -433,6 +433,7 @@
   <string name="vod_version_number">バージョン%1$d</string>
   <string name="trakt_show_matching">Trakt でこの番組を検索中…</string>
   <string name="trakt_show_not_found">Trakt の操作は利用できません: この番組が Trakt で見つかりませんでした。</string>
+  <string name="trakt_show_unreachable">Trakt の操作は利用できません: Trakt に接続できませんでした。もう一度試すには、このシリーズを開き直してください。</string>
   <string name="sync_msg_section_live">ライブTV</string>
   <string name="sync_msg_section_movies">映画</string>
   <string name="sync_msg_section_series">シリーズ</string>

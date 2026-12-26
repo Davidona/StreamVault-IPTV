@@ -441,6 +441,7 @@
   <string name="vod_version_number">Έκδοση %1$d</string>
   <string name="trakt_show_matching">Αναζήτηση αυτής της σειράς στο Trakt…</string>
   <string name="trakt_show_not_found">Οι ενέργειες Trakt δεν είναι διαθέσιμες: η σειρά δεν βρέθηκε στο Trakt.</string>
+  <string name="trakt_show_unreachable">Οι ενέργειες Trakt δεν είναι διαθέσιμες: δεν ήταν δυνατή η σύνδεση με το Trakt. Ανοίξτε ξανά τη σειρά για νέα προσπάθεια.</string>
   <string name="sync_msg_section_live">Ζωντανή τηλεόραση</string>
   <string name="sync_msg_section_movies">Ταινίες</string>
   <string name="sync_msg_section_series">Σειρές</string>

@@ -441,6 +441,7 @@
   <string name="vod_version_number">Versie %1$d</string>
   <string name="trakt_show_matching">Deze serie zoeken op Trakt…</string>
   <string name="trakt_show_not_found">Trakt-acties zijn niet beschikbaar: deze serie is niet gevonden op Trakt.</string>
+  <string name="trakt_show_unreachable">Trakt-acties zijn niet beschikbaar: Trakt is niet bereikbaar. Open deze serie opnieuw om het nog eens te proberen.</string>
   <string name="sync_msg_section_live">Live-tv</string>
   <string name="sync_msg_section_movies">Films</string>
   <string name="sync_msg_section_series">Series</string>

@@ -433,6 +433,7 @@
   <string name="vod_version_number">版本 %1$d</string>
   <string name="trakt_show_matching">正在 Trakt 上匹配此剧集…</string>
   <string name="trakt_show_not_found">Trakt 操作不可用：未能在 Trakt 上找到此剧集。</string>
+  <string name="trakt_show_unreachable">Trakt 操作不可用：无法连接到 Trakt。请重新打开此剧集以重试。</string>
   <string name="sync_msg_section_live">直播电视</string>
   <string name="sync_msg_section_movies">电影</string>
   <string name="sync_msg_section_series">剧集</string>

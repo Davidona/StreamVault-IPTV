@@ -98,6 +98,95 @@ class SeriesDetailViewModelTest {
     }
 
     @Test
+    fun `a lookup without an answer is not shown as an unknown show`() = runBlocking {
+        val lookup = object : TraktShowLookup {
+            override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? =
+                throw java.io.IOException("offline")
+            override suspend fun findShowForTracking(title: String, year: Int): Long? = error("not asked")
+        }
+        val viewModel = createViewModel(lookup = lookup, watchlist = FakeWatchlist(connected = true))
+        try {
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.traktUnreachable } }
+            assertThat(state.traktLookupFailed).isFalse()
+            assertThat(state.traktLookupPending).isFalse()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `opening a series marks the episodes Trakt has as watched`() = runBlocking {
+        val sync = FakeHistorySync()
+        // Older than the recent rows the page follows: only the series' own history has them.
+        val imported = listOf(
+            episodeHistory(id = 1L, episode = 1, positionMs = 1_000_000L, watchedAt = 10L),
+            episodeHistory(id = 2L, episode = 2, positionMs = 1_000_000L, watchedAt = 20L),
+        )
+        val viewModel = createViewModel(
+            series = twoSeasonSeries().copy(tmdbId = 1396L),
+            lookup = RecordingLookup(result = null),
+            watchlist = FakeWatchlist(connected = true),
+            historySync = sync,
+            seriesHistory = imported,
+        )
+        try {
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.resumeEpisode?.id == 3L } }
+            assertThat(state.series!!.seasons[0].episodes.map { it.watchProgress }).containsExactly(1_000_000L, 1_000_000L)
+            assertThat(state.selectedSeason?.seasonNumber).isEqualTo(2)
+            assertThat(sync.calls).containsExactly(listOf(30L) to 1396L)
+            Unit
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `marks from Trakt leave a season the viewer chose`() = runBlocking {
+        val sync = FakeHistorySync(gate = kotlinx.coroutines.CompletableDeferred())
+        val viewModel = createViewModel(
+            series = twoSeasonSeries().copy(tmdbId = 1396L),
+            lookup = RecordingLookup(result = null),
+            watchlist = FakeWatchlist(connected = true),
+            historySync = sync,
+            seriesHistory = listOf(
+                episodeHistory(id = 1L, episode = 1, positionMs = 1_000_000L, watchedAt = 10L),
+                episodeHistory(id = 2L, episode = 2, positionMs = 1_000_000L, watchedAt = 20L),
+            ),
+        )
+        try {
+            withTimeout(5_000L) { viewModel.uiState.first { it.series != null } }
+            viewModel.selectSeason(viewModel.uiState.value.series!!.seasons[0])
+            sync.gate!!.complete(Unit)
+            val state = withTimeout(5_000L) { viewModel.uiState.first { it.resumeEpisode?.id == 3L } }
+            assertThat(state.selectedSeason?.seasonNumber).isEqualTo(1)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a show found by title is imported only when title and year are certain`() = runBlocking {
+        val certain = FakeHistorySync()
+        val unsure = FakeHistorySync()
+        val dated = createViewModel(series = series(releaseDate = "2008-01-20"),
+            lookup = RecordingLookup(result = 1396L), watchlist = FakeWatchlist(connected = true), historySync = certain)
+        val undated = createViewModel(series = series(),
+            lookup = RecordingLookup(result = 1396L), watchlist = FakeWatchlist(connected = true), historySync = unsure)
+        try {
+            withTimeout(5_000L) {
+                dated.uiState.first { it.traktResolvedTmdbId != null }
+                undated.uiState.first { it.traktResolvedTmdbId != null }
+                while (certain.calls.isEmpty()) kotlinx.coroutines.delay(5)
+            }
+            assertThat(certain.calls).containsExactly(listOf(30L) to 1396L)
+            assertThat(unsure.calls).isEmpty()
+        } finally {
+            dated.viewModelScope.cancel()
+            undated.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun `existing tmdb id skips the lookup and a disconnected account never queries Trakt`() = runBlocking {
         val withId = RecordingLookup(result = 5L)
         val tagged = createViewModel(series = series().copy(tmdbId = 1396L), lookup = withId, watchlist = FakeWatchlist(connected = true))
@@ -219,6 +308,18 @@ class SeriesDetailViewModelTest {
         lastWatchedAt = watchedAt,
     )
 
+    private class FakeHistorySync(
+        val gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null,
+    ) : com.streamvault.domain.trakt.TraktHistorySync {
+        val calls = java.util.concurrent.CopyOnWriteArrayList<Pair<List<Long>, Long>>()
+        override suspend fun sync() = error("not used")
+        override suspend fun importShow(seriesIds: List<Long>, showTmdbId: Long): Boolean {
+            calls += seriesIds to showTmdbId
+            gate?.await()
+            return true
+        }
+    }
+
     private class RecordingLookup(private val result: Long?) : TraktShowLookup {
         val calls = mutableListOf<Triple<String?, String, Int?>>()
         override suspend fun findShowTmdbId(imdbId: String?, title: String, year: Int?): Long? {
@@ -258,6 +359,9 @@ class SeriesDetailViewModelTest {
         lookup: TraktShowLookup,
         watchlist: TraktWatchlist,
         providers: Flow<Provider?> = flowOf(provider()),
+        historySync: com.streamvault.domain.trakt.TraktHistorySync =
+            com.streamvault.feature.catalog.presentation.NoopTraktHistorySync(),
+        seriesHistory: List<PlaybackHistory> = emptyList(),
     ): SeriesDetailViewModel {
         val provider = provider()
         val seriesRepository: SeriesRepository = mock()
@@ -272,6 +376,7 @@ class SeriesDetailViewModelTest {
         whenever(favoriteRepository.isFavorite(any(), any(), any())).thenReturn(false)
         whenever(playbackHistoryRepository.getUnwatchedCount(any(), any())).thenReturn(flowOf(0))
         whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(history)
+        whenever(playbackHistoryRepository.getEpisodeHistoryForSeries(any(), any())).thenReturn(seriesHistory)
         whenever(externalRatingsRepository.getRatings(any())).thenReturn(Result.success(ExternalRatings.unavailable()))
         return SeriesDetailViewModel(
             appContext = mock(),
@@ -299,6 +404,7 @@ class SeriesDetailViewModelTest {
             traktFavorites = NoopTraktFavorites(),
             traktRatings = NoopTraktRatings(),
             traktShowLookup = lookup,
+            traktHistorySync = historySync,
             vodCopyRepository = object : com.streamvault.domain.repository.VodCopyRepository {
                 override suspend fun otherMovieCopies(movie: com.streamvault.domain.model.Movie) = emptyList<com.streamvault.domain.model.VodCopy>()
                 override suspend fun otherSeriesCopies(series: com.streamvault.domain.model.Series) = emptyList<com.streamvault.domain.model.VodCopy>()

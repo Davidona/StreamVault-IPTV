@@ -426,6 +426,7 @@
   <string name="vod_version_number">Bersyon %1$d</string>
   <string name="trakt_show_matching">Hinahanap ang seryeng ito sa Trakt…</string>
   <string name="trakt_show_not_found">Hindi available ang mga aksyon ng Trakt: hindi nahanap ang seryeng ito sa Trakt.</string>
+  <string name="trakt_show_unreachable">Hindi available ang mga aksyon ng Trakt: hindi maabot ang Trakt. Buksan muli ang seryeng ito para subukan ulit.</string>
   <string name="sync_msg_section_live">Live TV</string>
   <string name="sync_msg_section_movies">Mga Pelikula</string>
   <string name="sync_msg_section_series">Mga Serye</string>

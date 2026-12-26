@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">Đang ẩn</string>
     <string name="trakt_sync_now">Đồng bộ hóa ngay</string>
     <string name="trakt_sync_description">Đồng bộ hóa phim và tập đã xem của bạn với Trakt. Tiến trình địa phương mới hơn và hoàn thành thủ công được bảo tồn.</string>
-    <string name="trakt_sync_complete">%1$d đã nhập · Đã tải lên %2$d · %3$d không thay đổi · %4$d chưa khớp · Đã bỏ qua %5$d</string>
+    <string name="trakt_sync_complete">Đã nhập %1$d · Đã tải lên %2$d · Không thay đổi %3$d · Không tìm thấy trong thư viện của bạn %4$d · Đã bỏ qua %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Tập đã xem sẽ được đánh dấu khi bạn mở loạt phim của chúng: %1$d</string>
+    <string name="trakt_sync_not_sent">Đã xem ở đây nhưng không tìm thấy trên Trakt: %1$d</string>
     <string name="trakt_sync_failed">Đồng bộ hóa không thể hoàn tất. Lịch sử Trakt được kiểm tra trước khi tải lên lần khác.</string>
     <string name="trakt_sync_limit">Lịch sử của bạn vượt quá giới hạn đồng bộ hóa này. Không có mặt hàng nào được nhập khẩu.</string>
     <string name="trakt_sync_incognito">Tắt chế độ Ẩn danh để đồng bộ lịch sử xem.</string>

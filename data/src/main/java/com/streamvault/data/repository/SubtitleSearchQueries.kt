@@ -1,7 +1,7 @@
 package com.streamvault.data.repository
 
 import com.streamvault.data.remote.subtitle.OpenSubtitlesApi
-import com.streamvault.data.util.withoutProviderPrefix
+import com.streamvault.domain.util.withoutProviderPrefix
 import com.streamvault.domain.model.ContentType
 import java.util.Locale
 

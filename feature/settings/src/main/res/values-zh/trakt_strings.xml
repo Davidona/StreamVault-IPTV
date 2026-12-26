@@ -10,7 +10,9 @@
     <string name="settings_trakt_discovery_hidden">已隐藏</string>
     <string name="trakt_sync_now">立即同步</string>
     <string name="trakt_sync_description">使用 Trakt 同步您观看的电影和剧集。保留较新的本地进度和手动完成。</string>
-    <string name="trakt_sync_complete">已导入 %1$d · 已上传 %2$d · 未更改 %3$d · 未匹配 %4$d · 已跳过 %5$d</string>
+    <string name="trakt_sync_complete">已导入 %1$d · 已上传 %2$d · 未更改 %3$d · 媒体库中未找到 %4$d · 已跳过 %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">打开对应剧集后会标记为已看的集数：%1$d</string>
+    <string name="trakt_sync_not_sent">在此观看但在 Trakt 上未找到：%1$d</string>
     <string name="trakt_sync_failed">同步无法完成。在再次上传之前会检查 Trakt 历史记录。</string>
     <string name="trakt_sync_limit">您的历史记录超出了本次同步的限制。没有进口任何物品。</string>
     <string name="trakt_sync_incognito">关闭隐身模式以同步观看历史记录。</string>
