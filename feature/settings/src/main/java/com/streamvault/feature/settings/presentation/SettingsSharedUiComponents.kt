@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.streamvault.core.ui.interaction.textCursorStep
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -207,6 +210,7 @@ fun EpgSourceTextField(
     val containerFocusRequester = remember { FocusRequester() }
     val inputFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keyboardController = LocalSoftwareKeyboardController.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
@@ -366,19 +370,12 @@ fun EpgSourceTextField(
                             return@onPreviewKeyEvent false
                         }
                         val cursor = fieldValue.selection.end
-                        when (event.nativeKeyEvent.keyCode) {
-                            android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                                val nextCursor = (cursor - 1).coerceAtLeast(0)
-                                fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
-                                true
-                            }
-                            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                                val nextCursor = (cursor + 1).coerceAtMost(fieldValue.text.length)
-                                fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
-                                true
-                            }
-                            else -> false
-                        }
+                        val shownText = if (visualTransformation == VisualTransformation.None) fieldValue.text else ""
+                        val step = textCursorStep(event.nativeKeyEvent.keyCode, shownText, isRtl)
+                            ?: return@onPreviewKeyEvent false
+                        val nextCursor = (cursor + step).coerceIn(0, fieldValue.text.length)
+                        fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
+                        true
                     }
                     .onFocusChanged {
                         hasInputFocus = it.isFocused

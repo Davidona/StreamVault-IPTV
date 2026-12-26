@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.pow
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
@@ -104,6 +106,7 @@ fun SearchInput(
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keyboardController = LocalSoftwareKeyboardController.current
     val inputFocusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -281,7 +284,7 @@ fun SearchInput(
                             if (!isTelevisionDevice || !acceptsInput) {
                                 return@onPreviewKeyEvent false
                             }
-                            handleTvSearchKey(event, textFieldValue, { textFieldValue = it },
+                            handleTvSearchKey(event, textFieldValue, isRtl, { textFieldValue = it },
                                 focusManager::moveFocus) {
                                 pendingInputActivation = false
                                 acceptsInput = false

@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
@@ -26,6 +28,9 @@ import androidx.compose.ui.text.input.*
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.interaction.HorizontalKeySide
+import com.streamvault.core.ui.interaction.horizontalKeySide
+import com.streamvault.core.ui.interaction.textCursorStep
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
@@ -69,6 +74,7 @@ internal fun ProviderTextField(
     val visibilityToggleFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = hasContainerFocus || hasInputFocus
@@ -225,8 +231,8 @@ internal fun ProviderTextField(
                 .focusProperties {
                     canFocus = !isTelevisionDevice || acceptsInput
                     if (isTelevisionDevice && acceptsInput) {
-                        left = FocusRequester.Cancel
-                        right = if (isPassword) visibilityToggleFocusRequester else FocusRequester.Cancel
+                        start = FocusRequester.Cancel
+                        end = if (isPassword) visibilityToggleFocusRequester else FocusRequester.Cancel
                     }
                 }
                 .onPreviewKeyEvent { event ->
@@ -251,21 +257,20 @@ internal fun ProviderTextField(
                         // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
                         android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
                         android.view.KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                            val nextCursor = (cursor - 1).coerceAtLeast(0)
-                            fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
-                            true
-                        }
-                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            if (isPassword && cursor >= fieldValue.text.length) {
+                        else -> {
+                            val keyCode = event.nativeKeyEvent.keyCode
+                            val shownText = if (isPassword && !isPasswordVisible) "" else fieldValue.text
+                            val step = textCursorStep(keyCode, shownText, isRtl)
+                                ?: return@onPreviewKeyEvent false
+                            val nextCursor = cursor + step
+                            if (nextCursor in 0..fieldValue.text.length) {
+                                fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
+                            } else if (isPassword && horizontalKeySide(keyCode, isRtl) == HorizontalKeySide.END) {
+                                // The show-password button sits at the end side of the field.
                                 visibilityToggleFocusRequester.requestFocus()
-                                return@onPreviewKeyEvent true
                             }
-                            val nextCursor = (cursor + 1).coerceAtMost(fieldValue.text.length)
-                            fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
                             true
                         }
-                        else -> false
                     }
                 }
                 .onFocusEvent {
@@ -325,7 +330,7 @@ internal fun ProviderTextField(
                                 .focusRequester(visibilityToggleFocusRequester)
                                 .focusProperties {
                                     canFocus = !isTelevisionDevice || acceptsInput
-                                    left = inputFocusRequester
+                                    start = inputFocusRequester
                                 }
                                 .onFocusEvent {
                                     if (it.hasFocus) {

@@ -83,7 +83,7 @@ class SearchInputNavigationTest {
         var direction: FocusDirection? = null
         var exited = false
         fun key(code: Int, canMove: Boolean = true) = handleTvSearchKey(
-            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value,
+            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value, false,
             { value = it }, { direction = it; canMove }, { exited = true }
         )
         assertThat(key(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)).isTrue()
@@ -95,6 +95,23 @@ class SearchInputNavigationTest {
         key(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
         assertThat(exited).isTrue()
         value = value.copy(selection = TextRange(0, 2))
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(value.selection).isEqualTo(TextRange(0))
+    }
+
+    @Test fun arrowsFollowTheTextInRightToLeftLanguages() {
+        var value = TextFieldValue("خبر", selection = TextRange(2))
+        var direction: FocusDirection? = null
+        fun key(code: Int) = handleTvSearchKey(
+            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value, true,
+            { value = it }, { direction = it; true }, {}
+        )
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(value.selection).isEqualTo(TextRange(3))
+        assertThat(direction).isNull()
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(direction).isEqualTo(FocusDirection.Left)
+        value = TextFieldValue("news", selection = TextRange(1))
         key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
         assertThat(value.selection).isEqualTo(TextRange(0))
     }
