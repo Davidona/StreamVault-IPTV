@@ -17,6 +17,7 @@ All notable product changes are recorded in this document.
 
 - "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
 - When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.
+- Turning on audio/video sync no longer breaks the sound.
 - Trakt: opening a series now marks the episodes Trakt has as watched. Before, a sync could only mark episodes of series you had opened earlier, so a new install showed almost no marks. This also works for series your provider does not identify, when the exact title and year match one show (#417).
 - Trakt: series with a language or quality tag in their name, such as "EN - Breaking Bad" or "Breaking Bad 4K", are now found on Trakt (#417).
 - Trakt: the sync result now says what the numbers mean: titles not found in your library, episodes that are marked when you open their series, and titles watched here that Trakt does not know. A series page now says when Trakt could not be reached, instead of that the show is unknown (#417).
