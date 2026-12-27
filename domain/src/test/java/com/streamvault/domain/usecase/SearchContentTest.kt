@@ -197,7 +197,7 @@ class SearchContentTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(
                 searchContentFlow = flow {
-                    emit(SearchRepositoryResult(isAwaitingRemote = true))
+                    emit(SearchRepositoryResult(isSearching = true))
                     delay(100L)
                     emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Portal Movie"))))
                 }

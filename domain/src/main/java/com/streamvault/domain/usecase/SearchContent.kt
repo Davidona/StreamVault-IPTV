@@ -107,8 +107,8 @@ class SearchContent @Inject constructor(
                 movies = result.movies,
                 series = result.series,
                 searchFailed = searchDegraded,
-                isSearching = outcome.pending || result.isAwaitingRemote,
-                isPartialResult = searchDegraded || outcome.pending || result.isAwaitingRemote ||
+                isSearching = outcome.pending || result.isSearching,
+                isPartialResult = searchDegraded || outcome.pending || result.isSearching ||
                     indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {
