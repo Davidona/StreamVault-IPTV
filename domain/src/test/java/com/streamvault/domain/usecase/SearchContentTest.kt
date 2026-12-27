@@ -150,6 +150,29 @@ class SearchContentTest {
     }
 
     @Test
+    fun keepsResultsShownBeforeTheSearchFailed() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(channels = listOf(Channel(id = 1L, name = "News 1")), isSearching = true))
+                    throw IllegalStateException("variant scan failed")
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
+        )
+
+        val result = useCase(providerId = 99L, query = "star").toList().last()
+
+        assertThat(result.channels.map { it.id }).containsExactly(1L)
+        assertThat(result.searchFailed).isTrue()
+        assertThat(result.isPartialResult).isTrue()
+        assertThat(result.isSearching).isFalse()
+        // Nothing is wrong with the catalog, so the screen must not offer to index it.
+        assertThat(result.catalogCompleteness).isEqualTo(CatalogCompleteness.COMPLETE)
+    }
+
+    @Test
     fun rethrowsErrorsFromUpstream() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(

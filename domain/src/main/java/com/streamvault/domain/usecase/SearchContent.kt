@@ -117,7 +117,9 @@ class SearchContent @Inject constructor(
                     indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {
-                    searchDegraded || outcome.pending -> CatalogCompleteness.PARTIAL
+                    outcome.pending -> CatalogCompleteness.PARTIAL
+                    // A failed search says nothing about the catalog; see contentSearchFlow for one without results.
+                    searchDegraded -> result.catalogCompleteness
                     indexingActive || indexWorkActive -> CatalogCompleteness.INDEXING
                     else -> result.catalogCompleteness
                 }
@@ -146,8 +148,10 @@ class SearchContent @Inject constructor(
         maxResultsPerSection: Int,
         hiddenCombinedMovieCategoryIds: Set<Long>,
         hiddenCombinedSeriesCategoryIds: Set<Long>
-    ): Flow<SearchOutcome> =
-        channelFlow {
+    ): Flow<SearchOutcome> {
+        // What this search has shown so far, kept on screen when the rest of it fails.
+        var lastResult: SearchRepositoryResult? = null
+        return channelFlow {
             // A slow query is not a failed one: after the budget, show the partial/loading state and keep
             // waiting for the real result instead of reporting an empty failure.
             val pendingNotice = launch {
@@ -167,6 +171,7 @@ class SearchContent @Inject constructor(
                 hiddenCombinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
             ).collect { result ->
                 pendingNotice.cancel()
+                lastResult = result
                 send(SearchOutcome(result = result))
             }
             pendingNotice.cancel()
@@ -174,6 +179,9 @@ class SearchContent @Inject constructor(
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) throw error
                 logger.log(Level.WARNING, "Unified content search failed", error)
-                emit(SearchOutcome(failed = true))
+                val shown = lastResult?.copy(isSearching = false)
+                    ?: SearchRepositoryResult(catalogCompleteness = CatalogCompleteness.PARTIAL)
+                emit(SearchOutcome(result = shown, failed = true))
             }
+    }
 }

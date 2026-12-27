@@ -24,6 +24,7 @@ All notable product changes are recorded in this document.
 - The other search boxes now ignore spelling differences in the same way: the TV guide, categories, multi-view, Sports, recordings, parental control, Settings and the channel move dialog. Digits are found in Arabic and Latin form. Thanks to @DefiniteCoding (#427).
 - Long lists no longer make typing in these search boxes stutter, because the search runs in the background. Thanks to @DefiniteCoding (#427).
 - A single tab in Search no longer says "No matches", or shows a count of 0, while that tab is still being searched and other tabs already have results.
+- When part of a search fails, Search keeps the results it has already found instead of clearing them.
 - Phone search: the menu button on a poster no longer covers the favorite star.
 - "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
 - When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.
