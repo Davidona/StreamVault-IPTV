@@ -65,10 +65,11 @@ class FoldedSearchParityTest {
             if (folded) FoldedCatalogSearch(db.foldedSearchDao(), db.searchIndexFillDao()) else foldedSearchStillFilling()
         val parentalLevel = MutableStateFlow(0)
         var hiddenCategories = emptySet<Long>()
+        var hiddenChannels = emptySet<Long>()
         val preferences: PreferencesRepository = mock {
             on { parentalControlLevel } doReturn parentalLevel
             on { getHiddenCategoryIds(any(), any()) }.thenAnswer { flowOf(hiddenCategories) }
-            on { getHiddenChannelIds(any()) } doReturn flowOf(emptySet())
+            on { getHiddenChannelIds(any()) }.thenAnswer { flowOf(hiddenChannels) }
             on { vodDuplicateHandlingMode } doReturn flowOf(VodDuplicateHandlingMode.SHOW_ALL)
             on { vodVariantPreferenceMode } doReturn flowOf(VodVariantPreferenceMode.BALANCED)
             on { vodVariantSelections } doReturn flowOf(emptyMap())
@@ -210,6 +211,40 @@ class FoldedSearchParityTest {
             }
         }
     }
+
+    @Test
+    fun `a group match is shown when every channel name match is hidden`() = onBothIndexes {
+        for ((base, word) in listOf(0L to "Sports", 10L to "رياضة")) {
+            db.channelDao().insertAll(listOf(
+                channel(base + 1, word),
+                channel(base + 2, "One", group = word),
+                channel(base + 3, word, category = HIDDEN),
+                channel(base + 4, "Two", category = HIDDEN, group = word)
+            ))
+            hiddenChannels = setOf(base + 1)
+            hiddenCategories = setOf(HIDDEN)
+
+            assertWithMessage("$label $word category").that(channels.searchChannelsByCategory(P, VISIBLE, word).first().map(Channel::id))
+                .containsExactly(base + 2)
+            assertWithMessage("$label $word paged").that(channels.searchChannelsByCategoryPaged(P, VISIBLE, word, 60).first().channels.map(Channel::id))
+                .containsExactly(base + 2)
+            assertWithMessage("$label $word provider").that(channels.searchChannels(P, word).first().map(Channel::id))
+                .containsExactly(base + 2)
+        }
+    }
+
+    @Test
+    fun `every category is searched by its group name however many match`() = onBothIndexes {
+        db.channelDao().insertAll((1L..600L).map { channel(it, "One $it", category = 1000 + it, group = "Sports $it") })
+
+        val found = (1L..600L).filter { channels.searchChannelsByCategory(P, 1000 + it, "sports").first().map(Channel::id) == listOf(it) }
+
+        assertWithMessage(label).that(found).hasSize(600)
+    }
+
+    private fun channel(id: Long, name: String, category: Long = VISIBLE, group: String? = null) = ChannelEntity(
+        id = id, streamId = id, name = name, providerId = P, categoryId = category, groupTitle = group, logicalGroupId = "g$id"
+    )
 
     @Test
     fun `a genre match is shown when every title match is hidden`() = onBothIndexes {

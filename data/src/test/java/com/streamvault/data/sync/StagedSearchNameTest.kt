@@ -82,6 +82,40 @@ class StagedSearchNameTest {
         }
     }
 
+    @Test fun `a title renamed to one without letters is no longer found by the old name`() = runBlocking<Unit> {
+        // The upgrade leaves search_name empty in the rows that the background fill indexes.
+        for (indexedByFill in listOf(false, true)) {
+            val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
+                .allowMainThreadQueries().withSearchIndexTriggers().build()
+            try {
+                db.providerDao().insert(ProviderEntity(id = P, name = "P", type = ProviderType.XTREAM_CODES))
+                val store = SyncCatalogStore(
+                    db.channelDao(), db.movieDao(), db.seriesDao(), db.categoryDao(), db.catalogSyncDao(), db.tmdbIdentityDao(),
+                    RoomDatabaseTransactionRunner(db)
+                )
+                db.channelDao().insertAll(listOf(ChannelEntity(streamId = 5, name = "Before", providerId = P)))
+                db.movieDao().insertAll(listOf(MovieEntity(streamId = 5, name = "Before", providerId = P)))
+                db.seriesDao().insertAll(listOf(SeriesEntity(seriesId = 5, name = "Before", providerId = P)))
+                val sql = db.openHelper.writableDatabase
+                if (indexedByFill) for (table in TABLES) sql.execSQL("UPDATE $table SET search_name = ''")
+                val search = FoldedCatalogSearch(db.foldedSearchDao(), db.searchIndexFillDao())
+                suspend fun found() = listOf(
+                    search.channelIds(P, null, "before", 9), search.movieIds(P, null, "before", 9), search.seriesIds(P, null, "before", 9)
+                ).map { it.first().size }
+                assertWithMessage("fill=$indexedByFill before").that(found()).containsExactly(1, 1, 1)
+
+                stage(store, 5L..5L)
+                store.applyStagedLiveCatalog(P, S, null, null)
+                store.applyStagedMovieCatalog(P, S, null, null)
+                store.applyStagedSeriesCatalog(P, S, null, null)
+
+                assertWithMessage("fill=$indexedByFill renamed").that(found()).containsExactly(0, 0, 0)
+            } finally {
+                db.close()
+            }
+        }
+    }
+
     private suspend fun stage(store: SyncCatalogStore, ids: LongRange) {
         fun title(id: Long) = if (id == 5L) "\u064B" else "بالعنوان $id"
         store.stageChannelBatch(P, S, ids.map { ChannelEntity(streamId = it, name = title(it), providerId = P, categoryId = 1) })

@@ -85,6 +85,7 @@ interface FoldedSearchDao {
     // Text inside a word, which a token index cannot find, and genres and categories, which are not in the index.
     // Only used when the index has no match.
 
+    /** [groups] are whole group and category names, passed like the labels of [movieIdsLabelled]. */
     @Query(
         """
         SELECT c.id FROM channels c JOIN channels_search_fts ON channels_search_fts.rowid = c.id
@@ -92,11 +93,15 @@ interface FoldedSearchDao {
           AND (:categoryId IS NULL OR c.category_id = :categoryId OR EXISTS (
               SELECT 1 FROM channel_category_memberships membership
               WHERE membership.provider_id = :providerId AND membership.category_id = :categoryId AND membership.channel_id = c.id))
-          AND (instr(channels_search_fts.search_name, :folded) > 0 OR c.group_title IN (:groups) OR c.category_name IN (:groups))
+          AND (instr(channels_search_fts.search_name, :folded) > 0
+              OR c.group_title IN (SELECT label FROM (SELECT DISTINCT group_title AS label FROM channels WHERE provider_id = :providerId LIMIT -1)
+                  WHERE instr(:groups, char(31) || label || char(31)) > 0)
+              OR c.category_name IN (SELECT label FROM (SELECT DISTINCT category_name AS label FROM channels WHERE provider_id = :providerId LIMIT -1)
+                  WHERE instr(:groups, char(31) || label || char(31)) > 0))
         ORDER BY c.name, c.id LIMIT :limit
         """
     )
-    suspend fun channelIdsContaining(providerId: Long, categoryId: Long?, folded: String, groups: List<String>, limit: Int): List<Long>
+    suspend fun channelIdsContaining(providerId: Long, categoryId: Long?, folded: String, groups: String, limit: Int): List<Long>
 
     @Query("SELECT DISTINCT group_title, category_name FROM channels WHERE provider_id = :providerId")
     suspend fun channelGroupNames(providerId: Long): List<ChannelGroupNames>
@@ -173,13 +178,13 @@ interface FoldedSearchDao {
 
     // What decides whether a match may be shown, as search hits without a rank. Order is not kept.
 
-    @Query("SELECT 'LIVE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM channels WHERE id IN (:ids)")
+    @Query("SELECT 'LIVE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, logical_group_id FROM channels WHERE id IN (:ids)")
     suspend fun channelHits(ids: List<Long>): List<SearchHitEntity>
 
-    @Query("SELECT 'MOVIE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM movies WHERE id IN (:ids)")
+    @Query("SELECT 'MOVIE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, '' AS logical_group_id FROM movies WHERE id IN (:ids)")
     suspend fun movieHits(ids: List<Long>): List<SearchHitEntity>
 
-    @Query("SELECT 'SERIES' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM series WHERE id IN (:ids)")
+    @Query("SELECT 'SERIES' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, '' AS logical_group_id FROM series WHERE id IN (:ids)")
     suspend fun seriesHits(ids: List<Long>): List<SearchHitEntity>
 }
 

@@ -13,7 +13,9 @@ data class SearchHitEntity(
     @ColumnInfo(name = "match_rank") val matchRank: Int,
     @ColumnInfo(name = "category_id") val categoryId: Long? = null,
     @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
-    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false
+    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false,
+    /** Channels only: the hits that share it are variants of one channel. Empty when the channel has none. */
+    @ColumnInfo(name = "logical_group_id") val logicalGroupId: String = ""
 )
 
 @Dao
@@ -56,7 +58,7 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank,
                    c.category_id AS category_id, c.is_adult AS is_adult,
-                   c.is_user_protected AS is_user_protected
+                   c.is_user_protected AS is_user_protected, c.logical_group_id AS logical_group_id
             FROM channels c
             WHERE c.provider_id = :providerId AND c.name LIKE :containsLike ESCAPE '\'
             ORDER BY match_rank ASC, c.name ASC, c.id ASC
@@ -71,7 +73,7 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank,
                    m.category_id AS category_id, m.is_adult AS is_adult,
-                   m.is_user_protected AS is_user_protected
+                   m.is_user_protected AS is_user_protected, '' AS logical_group_id
             FROM movies m
             WHERE m.provider_id = :providerId AND m.name LIKE :containsLike ESCAPE '\'
             ORDER BY match_rank ASC, m.name ASC, m.id ASC
@@ -86,7 +88,7 @@ abstract class SearchDao {
                        ELSE 2
                    END AS match_rank,
                    s.category_id AS category_id, s.is_adult AS is_adult,
-                   s.is_user_protected AS is_user_protected
+                   s.is_user_protected AS is_user_protected, '' AS logical_group_id
             FROM series s
             WHERE s.provider_id = :providerId AND s.name LIKE :containsLike ESCAPE '\'
             ORDER BY match_rank ASC, s.name ASC, s.id ASC
@@ -119,7 +121,7 @@ abstract class SearchDao {
                    END AS match_rank,
                    c.category_id AS category_id,
                    c.is_adult AS is_adult,
-                   c.is_user_protected AS is_user_protected
+                   c.is_user_protected AS is_user_protected, c.logical_group_id AS logical_group_id
             FROM channels c
             WHERE c.provider_id = :providerId
               AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -139,7 +141,7 @@ abstract class SearchDao {
                    END AS match_rank,
                    m.category_id AS category_id,
                    m.is_adult AS is_adult,
-                   m.is_user_protected AS is_user_protected
+                   m.is_user_protected AS is_user_protected, '' AS logical_group_id
             FROM movies m
             WHERE m.provider_id = :providerId
               AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -159,7 +161,7 @@ abstract class SearchDao {
                    END AS match_rank,
                    s.category_id AS category_id,
                    s.is_adult AS is_adult,
-                   s.is_user_protected AS is_user_protected
+                   s.is_user_protected AS is_user_protected, '' AS logical_group_id
             FROM series s
             WHERE s.provider_id = :providerId
               AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -192,7 +194,7 @@ abstract class SearchDao {
                END AS match_rank,
                c.category_id AS category_id,
                c.is_adult AS is_adult,
-               c.is_user_protected AS is_user_protected
+               c.is_user_protected AS is_user_protected, c.logical_group_id AS logical_group_id
         FROM channels c
         WHERE c.provider_id = :providerId
           AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -222,7 +224,7 @@ abstract class SearchDao {
                END AS match_rank,
                m.category_id AS category_id,
                m.is_adult AS is_adult,
-               m.is_user_protected AS is_user_protected
+               m.is_user_protected AS is_user_protected, '' AS logical_group_id
         FROM movies m
         WHERE m.provider_id = :providerId
           AND m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)
@@ -252,7 +254,7 @@ abstract class SearchDao {
                END AS match_rank,
                s.category_id AS category_id,
                s.is_adult AS is_adult,
-               s.is_user_protected AS is_user_protected
+               s.is_user_protected AS is_user_protected, '' AS logical_group_id
         FROM series s
         WHERE s.provider_id = :providerId
           AND s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :ftsQuery LIMIT :ftsCandidateCap)

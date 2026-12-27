@@ -127,6 +127,13 @@ interface ChannelRepository {
      * for the screens that manage them (un-hiding, ordering).
      */
     fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean = false): Flow<List<Channel>>
+    /**
+     * Like [getChannelsByIds], but a channel is built only from its variants outside [hiddenCategoryIds] and, without
+     * [includeProtected], from those that are neither adult nor protected.
+     */
+    fun getVisibleChannelsByIds(
+        ids: List<Long>, hiddenCategoryIds: Set<Long>, includeProtected: Boolean
+    ): Flow<List<Channel>>
     suspend fun incrementChannelErrorCount(channelId: Long): Result<Unit>
     suspend fun resetChannelErrorCount(channelId: Long): Result<Unit>
 

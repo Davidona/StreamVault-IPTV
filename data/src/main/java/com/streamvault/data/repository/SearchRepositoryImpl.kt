@@ -22,6 +22,7 @@ import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.isHiddenInCombined
+import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.ProviderType
@@ -146,14 +147,14 @@ class SearchRepositoryImpl @Inject constructor(
             rawQuery = query,
             prefixLike = prefixLike,
             containsLike = "%$prefixLike",
-            liveLimit = limit(includeLive, maxResultsPerSection, hidden.hidesLive),
+            liveLimit = if (includeLive) hidden.liveReadLimit(maxResultsPerSection) else 0,
             movieLimit = limit(includeMovies, vodCandidateLimit, hidden.hidesVod),
             seriesLimit = limit(includeSeries, vodCandidateLimit, hidden.hidesVod)
         ).take(1).flatMapLatest { hits ->
-            val visible = hits.filterNot(hidden::hides)
-                .groupBy { it.contentType }
-                .flatMap { (type, rows) -> rows.take(if (type == LIVE_TYPE) maxResultsPerSection else vodCandidateLimit) }
-            hydrateHits(providerId, visible, includeLive, includeMovies, includeSeries)
+            hydrateHits(
+                providerId, hidden.shown(hits, maxResultsPerSection, vodCandidateLimit),
+                includeLive, includeMovies, includeSeries, hidden
+            )
         }.map { result ->
             result.copy(catalogCompleteness = catalogCompleteness(providerId, includeMovies, includeSeries))
         }
@@ -174,7 +175,7 @@ class SearchRepositoryImpl @Inject constructor(
         val startedAtNanos = System.nanoTime()
         val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
         // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
-        val liveHitLimit = if (hidden.hidesLive) maxOf(maxResultsPerSection, FILTERED_HIT_LIMIT) else maxResultsPerSection
+        val liveHitLimit = hidden.liveReadLimit(maxResultsPerSection)
         val vodHitLimit = if (hidden.hidesVod) maxOf(vodCandidateLimit, FILTERED_HIT_LIMIT) else vodCandidateLimit
         // Which rows match is read once, so the list does not change under the user. What each row says (lock,
         // favorite) is read from the database for as long as the results are shown.
@@ -191,9 +192,7 @@ class SearchRepositoryImpl @Inject constructor(
             cap = candidateCap
         ).take(1)
         fun List<SearchHitEntity>.visible(): List<SearchHitEntity> =
-            filterNot(hidden::hides)
-                .groupBy { it.contentType }
-                .flatMap { (type, rows) -> rows.take(if (type == LIVE_TYPE) maxResultsPerSection else vodCandidateLimit) }
+            hidden.shown(this, maxResultsPerSection, vodCandidateLimit)
         val hitsFlow = readHits(ftsQuery.ftsCandidateCap())
         val indexResults = hitsFlow
             .map { hits: List<SearchHitEntity> ->
@@ -253,7 +252,7 @@ class SearchRepositoryImpl @Inject constructor(
                         if (saturated.any(hidden::hidesSection)) {
                             // The capped candidates may all be hidden: read this provider's hits without the cap.
                             readHits(SearchDao.UNBOUNDED_FTS_CANDIDATES).flatMapLatest { all ->
-                                hydrateHits(providerId, all.visible(), includeLive, includeMovies, includeSeries)
+                                hydrateHits(providerId, all.visible(), includeLive, includeMovies, includeSeries, hidden)
                             }
                         } else if (saturated.isNotEmpty()) {
                             // The short-query FTS cap kept the lowest docids of every provider, so a saturated
@@ -268,7 +267,8 @@ class SearchRepositoryImpl @Inject constructor(
                                     hits.visible(),
                                     includeLive && !liveSaturated,
                                     includeMovies && !movieSaturated,
-                                    includeSeries && !seriesSaturated
+                                    includeSeries && !seriesSaturated,
+                                    hidden
                                 ),
                                 legacySearchContent(
                                     providerId = providerId,
@@ -317,7 +317,7 @@ class SearchRepositoryImpl @Inject constructor(
                                 )
                             }
                         } else {
-                            hydrateHits(providerId, hits.visible(), includeLive, includeMovies, includeSeries)
+                            hydrateHits(providerId, hits.visible(), includeLive, includeMovies, includeSeries, hidden)
                                 .onEach { result ->
                                     logSearchResult(
                                         source = "unified-fts",
@@ -413,7 +413,7 @@ class SearchRepositoryImpl @Inject constructor(
                     )
                         // Read the stored rows: they carry the locks that the portal's answer does not.
                         .flatMapLatest { portal ->
-                            hydrateIds(providerId, emptyList(), portal.movieIds, portal.seriesIds)
+                            hydrateIds(providerId, emptyList(), portal.movieIds, portal.seriesIds, hidden)
                                 .map { it.copy(isSearching = portal.pending) }
                         }
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
@@ -437,16 +437,21 @@ class SearchRepositoryImpl @Inject constructor(
         hidden: HiddenContent
     ): Flow<SearchRepositoryResult> = flow {
         // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
-        val liveRead = if (hidden.hidesLive) maxOf(liveLimit, FILTERED_HIT_LIMIT) else liveLimit
+        val liveRead = hidden.liveReadLimit(liveLimit)
         val vodRead = if (hidden.hidesVod) maxOf(vodLimit, FILTERED_HIT_LIMIT) else vodLimit
         suspend fun visible(type: ContentType, ids: List<Long>): List<Long> {
             if (ids.isEmpty() || !hidden.hidesSection(type.name)) return ids
             val shown = foldedSearch.hits(type, ids).filterNot(hidden::hides).mapTo(HashSet()) { it.contentId }
             return ids.filter(shown::contains)
         }
+        suspend fun visibleChannels(ids: List<Long>): List<Long> {
+            if (ids.isEmpty() || ids.size <= liveLimit && !hidden.hidesLive) return ids
+            val hits = foldedSearch.hits(ContentType.LIVE, ids).associateBy { it.contentId }
+            return hidden.shown(ids.mapNotNull(hits::get), liveLimit, vodLimit).map { it.contentId }
+        }
         val titles = FoundIds(
             channels = if (!includeLive) emptyList() else
-                visible(ContentType.LIVE, foldedSearch.channelIds(providerId, null, query, liveRead).first()).take(liveLimit),
+                visibleChannels(foldedSearch.channelIds(providerId, null, query, liveRead).first()),
             movies = if (!includeMovies) emptyList() else
                 visible(ContentType.MOVIE, foldedSearch.movieIds(providerId, null, query, vodRead).first()).take(vodLimit),
             series = if (!includeSeries) emptyList() else
@@ -467,7 +472,7 @@ class SearchRepositoryImpl @Inject constructor(
         emit(
             FoundIds(
                 channels = if (!channelFallback) titles.channels else
-                    visible(ContentType.LIVE, foldedSearch.channelIdsContaining(providerId, null, query, liveRead)).take(liveLimit),
+                    visibleChannels(foldedSearch.channelIdsContaining(providerId, null, query, liveRead)),
                 movies = if (!movieFallback) titles.movies else visible(
                     ContentType.MOVIE,
                     foldedSearch.movieFallbackIds(providerId, null, query, vodRead) {
@@ -483,7 +488,7 @@ class SearchRepositoryImpl @Inject constructor(
             ) to false
         )
     }.flatMapLatest { (found, isSearching) ->
-        hydrateIds(providerId, found.channels, found.movies, found.series).map { it.copy(isSearching = isSearching) }
+        hydrateIds(providerId, found.channels, found.movies, found.series, hidden).map { it.copy(isSearching = isSearching) }
     }
 
     /**
@@ -513,15 +518,17 @@ class SearchRepositoryImpl @Inject constructor(
             providerId, query, includeLive, includeMovies, includeSeries, maxResultsPerSection, hidden
         ).first()
         fun List<Long>.followedBy(more: List<Long>) = (this + more).distinct().take(maxResultsPerSection)
+        val exactChannels = exact.channels.toSet()
+        val moreChannels = variants.channels.filter { channel -> channel.allVariantRawIds().none(exactChannels::contains) }
         emit(
             FoundIds(
-                channels = exact.channels.followedBy(variants.channels.map(Channel::id)),
+                channels = exact.channels.followedBy(moreChannels.map(Channel::id)),
                 movies = exact.movies.followedBy(variants.movies.map(Movie::id)),
                 series = exact.series.followedBy(variants.series.map(Series::id))
             ) to false
         )
     }.flatMapLatest { (found, isSearching) ->
-        hydrateIds(providerId, found.channels, found.movies, found.series).map { it.copy(isSearching = isSearching) }
+        hydrateIds(providerId, found.channels, found.movies, found.series, hidden).map { it.copy(isSearching = isSearching) }
     }
 
     private suspend fun catalogCompleteness(
@@ -570,6 +577,8 @@ class SearchRepositoryImpl @Inject constructor(
             liveCategoryIds = hiddenCategories(includeLive, ContentType.LIVE),
             movieCategoryIds = hiddenCategories(includeMovies, ContentType.MOVIE),
             seriesCategoryIds = hiddenCategories(includeSeries, ContentType.SERIES),
+            groupsVariants = includeLive &&
+                preferencesRepository.liveChannelGroupingMode.first() == LiveChannelGroupingMode.GROUPED,
             providerId = providerId,
             combinedMovieCategoryIds = hiddenCombinedMovieCategoryIds,
             combinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
@@ -697,25 +706,27 @@ class SearchRepositoryImpl @Inject constructor(
         hits: List<SearchHitEntity>,
         includeLive: Boolean,
         includeMovies: Boolean,
-        includeSeries: Boolean
+        includeSeries: Boolean,
+        hidden: HiddenContent
     ): Flow<SearchRepositoryResult> {
         val channelIds = hits.orderedIds(LIVE_TYPE).takeIf { includeLive } ?: emptyList()
         val movieIds = hits.orderedIds(MOVIE_TYPE).takeIf { includeMovies } ?: emptyList()
         val seriesIds = hits.orderedIds(SERIES_TYPE).takeIf { includeSeries } ?: emptyList()
-        return hydrateIds(providerId, channelIds, movieIds, seriesIds)
+        return hydrateIds(providerId, channelIds, movieIds, seriesIds, hidden)
     }
 
     private fun hydrateIds(
         providerId: Long,
         channelIds: List<Long>,
         movieIds: List<Long>,
-        seriesIds: List<Long>
+        seriesIds: List<Long>,
+        hidden: HiddenContent
     ): Flow<SearchRepositoryResult> =
         combine(
             if (channelIds.isEmpty()) {
                 flowOf(emptyList())
             } else {
-                channelRepository.getChannelsByIds(channelIds)
+                visibleChannels(channelIds, hidden)
                     .combine(favoriteIds(providerId, ContentType.LIVE)) { channels, favorites ->
                         channels.map { channel ->
                             if (channel.allVariantRawIds().any(favorites::contains)) {
@@ -746,6 +757,14 @@ class SearchRepositoryImpl @Inject constructor(
                 movies = movies.reorderByIds(movieIds) { it.id },
                 series = series.reorderByIds(seriesIds) { it.id }
             )
+        }
+
+    /** A variant that did not match can stand for the channel, so the hidden ones are left out here as well. */
+    private fun visibleChannels(ids: List<Long>, hidden: HiddenContent): Flow<List<Channel>> =
+        if (hidden.liveCategoryIds.isEmpty() && hidden.showProtected) {
+            channelRepository.getChannelsByIds(ids)
+        } else {
+            channelRepository.getVisibleChannelsByIds(ids, hidden.liveCategoryIds, hidden.showProtected)
         }
 
     private fun favoriteIds(providerId: Long, type: ContentType): Flow<Set<Long>> =
@@ -876,19 +895,23 @@ class SearchRepositoryImpl @Inject constructor(
         const val SLOW_TOTAL_LOG_THRESHOLD_MS = 500L
         const val MAX_PORTAL_SEARCH_PAGES = 12
         const val FILTERED_HIT_LIMIT = 5_000
+
+        /** Quality and backup copies of one channel that a search reads for each row it can show. */
+        const val MAX_CHANNEL_VARIANTS = 12
         const val MIN_SUBSTRING_QUERY_LENGTH = 2
         const val PORTAL_SEARCH_PAGE_TIMEOUT_MS = 15_000L
     }
 
     private class FoundIds(val channels: List<Long>, val movies: List<Long>, val series: List<Long>)
 
-    /** What one provider's search must leave out. */
+    /** What one provider's search must leave out, and whether its channel hits are shown as one row per channel. */
     private class HiddenContent(
-        private val showProtected: Boolean,
+        val showProtected: Boolean,
         private val channelIds: Set<Long>,
-        private val liveCategoryIds: Set<Long>,
+        val liveCategoryIds: Set<Long>,
         private val movieCategoryIds: Set<Long>,
         private val seriesCategoryIds: Set<Long>,
+        private val groupsVariants: Boolean,
         private val providerId: Long,
         val combinedMovieCategoryIds: Set<Long>,
         val combinedSeriesCategoryIds: Set<Long>
@@ -898,6 +921,25 @@ class SearchRepositoryImpl @Inject constructor(
             combinedMovieCategoryIds.isNotEmpty() || combinedSeriesCategoryIds.isNotEmpty()
 
         fun hidesSection(contentType: String): Boolean = if (contentType == LIVE_TYPE) hidesLive else hidesVod
+
+        /** Variants of one channel take one place, and hidden rows none, so read further than [limit] for either. */
+        fun liveReadLimit(limit: Int): Int {
+            val candidates = if (groupsVariants) {
+                (limit.toLong() * MAX_CHANNEL_VARIANTS).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            } else {
+                limit
+            }
+            return if (hidesLive) maxOf(candidates, FILTERED_HIT_LIMIT) else candidates
+        }
+
+        /** The visible ones of [hits], limited per section, with one hit for all variants of a channel. */
+        fun shown(hits: List<SearchHitEntity>, liveLimit: Int, vodLimit: Int): List<SearchHitEntity> =
+            hits.filterNot(::hides).groupBy { it.contentType }.flatMap { (type, rows) ->
+                if (type == LIVE_TYPE) onePerChannel(rows).take(liveLimit) else rows.take(vodLimit)
+            }
+
+        private fun onePerChannel(hits: List<SearchHitEntity>): List<SearchHitEntity> =
+            if (groupsVariants) hits.distinctBy { it.logicalGroupId.ifBlank { it.contentId } } else hits
 
         fun hides(hit: SearchHitEntity): Boolean = when (hit.contentType) {
             LIVE_TYPE -> hit.contentId in channelIds ||
