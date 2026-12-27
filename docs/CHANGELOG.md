@@ -28,6 +28,7 @@ All notable product changes are recorded in this document.
 - On TV, Up and Down now leave a one-line text field while you type in it, so the buttons below it can be reached. Thanks to @DefiniteCoding (#428).
 - After a search started from outside the app, such as by voice, choosing Live TV or another tab now opens that tab instead of the search again. Thanks to @DefiniteCoding (#428).
 - Scrolling fast with the remote no longer makes the focus jump out of a list, to the top bar or to another column of a poster grid. The next press waits until the list has caught up. Thanks to @DefiniteCoding (#429).
+- On TV, Down from the last text field when you save a single stream now goes to Save while you type too, not to Back.
 - Phone search: the menu button on a poster no longer covers the favorite star.
 - "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
 - When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.
