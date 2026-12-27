@@ -1,8 +1,10 @@
 package com.streamvault.feature.live.epg
 
 import com.streamvault.core.ui.localization.AppliedAppLocale
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.feature.live.presentation.epg.liveGuideMetadataSearch
 import com.streamvault.feature.live.presentation.model.guideLookupKey
 import com.streamvault.feature.live.presentation.model.guideRowKey
 import androidx.lifecycle.SavedStateHandle
@@ -63,6 +65,7 @@ import com.streamvault.domain.usecase.recordingRequestStartMs
 import com.streamvault.data.manager.recording.recordingMessageText
 import com.streamvault.data.preferences.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -110,7 +113,6 @@ import com.streamvault.feature.live.presentation.epg.programReminderReasonRes
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryAccessible
 import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.resolveUnlockedCombinedCategoryIds
-import com.streamvault.feature.live.presentation.epg.matchesLiveGuideMetadataSearch
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideCategorySelection
 import com.streamvault.feature.live.presentation.epg.countMissingLiveGuideEntries
 import com.streamvault.feature.live.presentation.epg.countLiveGuideChannelsWithSchedule
@@ -381,6 +383,11 @@ class EpgViewModel @Inject constructor(
     private val selectedDensity = MutableStateFlow(GuideDensity.COMPACT)
     private val showFavoritesOnly = MutableStateFlow(false)
     private val programSearchQuery = MutableStateFlow("")
+    /** Dispatcher for searching the names of a long channel list off the main thread. */
+    internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    @Volatile
+    internal var guideMetadataSearch: SearchableList<Channel>? = null
+        private set
     private val startupCategoryId = MutableStateFlow<Long?>(null)
     // Navigation arguments win over restored preferences. restoreGuidePreferences() reads several
     // DataStore values and can finish after applyNavigationContext(), so it must not overwrite them.
@@ -2781,6 +2788,7 @@ class EpgViewModel @Inject constructor(
     ): GuideDisplaySnapshot {
         val normalizedQuery = searchQuery.trim()
         val (candidateChannels, candidateProgramsByChannel) = if (normalizedQuery.isBlank()) {
+            guideMetadataSearch = null
             baseSnapshot.visibleChannels to baseSnapshot.baseProgramsByChannel
         } else {
             buildSearchGuideSnapshot(baseSnapshot, normalizedQuery)
@@ -2828,9 +2836,12 @@ class EpgViewModel @Inject constructor(
         searchQuery: String
     ): Pair<List<Channel>, Map<String, List<Program>>> {
         val scopedChannels = loadGuideSearchScopeChannels(baseSnapshot)
-        val metadataMatchedLookupKeys = scopedChannels.filter { channel ->
-            channel.matchesGuideMetadataSearch(searchQuery)
-        }.mapNotNull(Channel::guideRowKey).toSet()
+        val metadataMatchedLookupKeys = withContext(computeDispatcher) {
+            // The scope is read again for every query; its folded names are kept while it stays the same.
+            val search = guideMetadataSearch?.takeIf { it.items == scopedChannels } ?: liveGuideMetadataSearch(scopedChannels)
+            guideMetadataSearch = search
+            search.filter(searchQuery).mapNotNull(Channel::guideRowKey).toSet()
+        }
 
         val isCombinedScope = baseSnapshot.providerId == 0L
         val providerScopes = searchProviderScopes(baseSnapshot, scopedChannels, isCombinedScope)
@@ -3025,10 +3036,6 @@ class EpgViewModel @Inject constructor(
         }.filter { channel ->
             channel.categoryId == null || channel.categoryId in accessibleCategoryIds
         }
-    }
-
-    private fun Channel.matchesGuideMetadataSearch(searchQuery: String): Boolean {
-        return matchesLiveGuideMetadataSearch(this, searchQuery)
     }
 
     private fun resolveGuideCategorySelection(

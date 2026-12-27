@@ -254,7 +254,7 @@ internal fun SportsHubPhoneContent(
     val localizedLeagueNames = sportsLeagueLabels()
     val fallbackLeague = stringResource(R.string.nav_sports)
     val allLeaguesLabel = stringResource(R.string.live_sports_filter_all_leagues)
-    val visibleEvents = state.events.filter { it.matchesDiscovery(state) }
+    val visibleEvents = remember(state) { visibleSportsEvents(state) }
     val availableLeagues = state.events.asSequence()
         .filter {
             it.matches(state.selectedSportFilter) && it.sport.discoveryKey !in state.excludedSports &&
@@ -1661,11 +1661,7 @@ private fun PhoneInclusionsSheet(
     onDismiss: () -> Unit,
 ) {
     var leagueQuery by remember { mutableStateOf("") }
-    val localizedLeagueNames = sportsLeagueLabels()
-    val leagues = (state.excludedLeagues.associateWith { it } + state.knownLeagues)
-        .mapValues { (id, name) -> localizedLeagueNames[id] ?: name }.entries
-        .filter { SportsTextNormalizer.normalize(it.value).contains(SportsTextNormalizer.normalize(leagueQuery)) }
-        .sortedBy { it.value }
+    val leagues = rememberInclusionLeagues(state, leagueQuery)
     PremiumDialog(
         title = stringResource(R.string.live_sports_inclusions),
         subtitle = stringResource(R.string.live_sports_inclusions_hint),

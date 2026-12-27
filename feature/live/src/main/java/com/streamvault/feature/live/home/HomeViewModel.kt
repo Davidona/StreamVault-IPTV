@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.drop
 import com.streamvault.core.ui.localization.AppliedAppLocale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.PreviewPlayerEngine
 import com.streamvault.feature.live.api.LiveMultiViewStatusPort
@@ -50,7 +51,7 @@ import com.streamvault.domain.model.ActiveLiveSourceOption
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.Channel
-import com.streamvault.domain.model.matchesNameSearch
+import com.streamvault.domain.model.searchNames
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CombinedCategory
 import com.streamvault.domain.model.CombinedM3uProfileMember
@@ -1015,25 +1016,25 @@ class HomeViewModel @Inject constructor(
                     channelOrdering.observeSettings(liveChannelOrderScope(provider, category), providerId)
                         .flatMapLatest { snapshot ->
                         if (snapshot.effectiveMode != LiveChannelOrderMode.PROVIDER) {
-                            // Sort once per (channels, snapshot); paging and typing reuse the result.
+                            // Sort and fold names once per (channels, snapshot); paging and typing reuse the result.
                             val sortedFlow = channelRepository.getChannelsByCategory(providerId, category.id)
-                                .map { channels -> channelSorter(snapshot, channels) }
+                                .map { channels -> SearchableList.ofNames(channelSorter(snapshot, channels), Channel::searchNames) }
                                 .flowOn(computeDispatcher)
                             combine(sortedFlow, queryFlow, _channelBrowseLimit, _channelSearchLimit) { sorted, query, browseLimit, searchLimit ->
                                 val trimmed = query.trim()
                                 when {
                                     trimmed.isBlank() -> LoadedChannelList(
-                                        channels = sorted.take(browseLimit),
-                                        hasMore = sorted.size > browseLimit,
+                                        channels = sorted.items.take(browseLimit),
+                                        hasMore = sorted.items.size > browseLimit,
                                         pageQuery = "",
                                         pageLimit = browseLimit
                                     )
                                     !SearchQueryRules.isSearchable(trimmed, MIN_CHANNEL_SEARCH_QUERY_LENGTH) -> LoadedChannelList(emptyList())
                                     else -> {
-                                        val matches = sorted.filter { it.matchesNameSearch(trimmed) }
+                                        val matches = sorted.filter(trimmed)
                                         LoadedChannelList(
                                             channels = matches.take(searchLimit),
-                                            numberingList = sorted,
+                                            numberingList = sorted.items,
                                             hasMore = matches.size > searchLimit,
                                             pageQuery = trimmed,
                                             pageLimit = searchLimit
@@ -1169,16 +1170,16 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun Flow<List<Channel>>.searchedByName(queryFlow: Flow<String>): Flow<LoadedChannelList> =
-        combine(this, queryFlow) { channels, query ->
+        combine(map { SearchableList.ofNames(it, Channel::searchNames) }, queryFlow) { channels, query ->
             val trimmedQuery = query.trim()
             if (trimmedQuery.isBlank()) {
-                LoadedChannelList(channels)
+                LoadedChannelList(channels.items)
             } else if (!SearchQueryRules.isSearchable(trimmedQuery, MIN_CHANNEL_SEARCH_QUERY_LENGTH)) {
                 LoadedChannelList(emptyList())
             } else {
                 LoadedChannelList(
-                    channels = channels.filter { it.matchesNameSearch(trimmedQuery) },
-                    numberingList = channels
+                    channels = channels.filter(trimmedQuery),
+                    numberingList = channels.items
                 )
             }
         }.flowOn(computeDispatcher)

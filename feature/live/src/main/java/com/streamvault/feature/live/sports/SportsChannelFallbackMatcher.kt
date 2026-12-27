@@ -3,6 +3,7 @@ package com.streamvault.feature.live.sports
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.sports.provider.ProviderBroadcaster
 import com.streamvault.domain.util.ChannelNormalizer
+import com.streamvault.domain.util.SearchIndexText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -37,6 +38,10 @@ internal enum class SportsChannelMatchReason {
     MANUAL_SEARCH,
 }
 
+/** Plain ASCII names keep their instance, so an index holds no second copy of them. */
+private fun foldSportsSearchText(normalized: String): String =
+    if (normalized.all { it.code < 0x80 }) normalized else SearchIndexText.fold(normalized)
+
 /** Normalized once for an effective playable-channel set and reused across events. */
 internal class SportsChannelIndex private constructor(
     val entries: List<SportsChannelIndexEntry>,
@@ -68,6 +73,23 @@ internal class SportsChannelIndex private constructor(
                 ?.lowercase(Locale.ROOT)?.let { it to index }
         }.groupBy({ it.first }, { it.second })
     }
+
+    /** Names and words as the manual search compares them. Automatic matching keeps the unfolded ones. */
+    private val searchNames: List<String> by lazy { normalizedNames.map(::foldSportsSearchText) }
+    private val foldedTokens: Map<Int, Set<String>> by lazy {
+        entries.indices.filter { searchNames[it] !== normalizedNames[it] }
+            .associateWith { SearchIndexText.tokens(SearchIndexText.indexKey(searchNames[it])).toSet() }
+    }
+    private val foldedTokenToIndices: Map<String, List<Int>> by lazy {
+        foldedTokens.entries.flatMap { (index, tokens) -> tokens.map { it to index } }.groupBy({ it.first }, { it.second })
+    }
+
+    fun searchName(index: Int): String = searchNames[index]
+
+    fun searchTokens(index: Int): Set<String> = foldedTokens[index] ?: tokensByIndex[index]
+
+    fun searchCandidateIndices(tokens: Set<String>): Set<Int> =
+        candidateIndices(tokens) + tokens.flatMap { foldedTokenToIndices[it].orEmpty() }
 
     fun candidateIndices(tokens: Set<String>): Set<Int> = buildSet {
         tokens.forEach { token -> addAll(tokenToIndices[token].orEmpty()) }
@@ -255,8 +277,8 @@ internal object SportsChannelFallbackMatcher {
         limit: Int = MAX_MANUAL_SEARCH_RESULTS,
     ): List<SportsChannelMatch> {
         if (limit <= 0 || index.entries.isEmpty()) return emptyList()
-        val normalizedQuery = SportsTextNormalizer.normalize(query)
-        val queryTokens = normalizedQuery.split(' ').filter(String::isNotBlank).toSet()
+        val normalizedQuery = foldSportsSearchText(SportsTextNormalizer.normalize(query))
+        val queryTokens = SearchIndexText.queryTokens(normalizedQuery).toSet()
         val hasQuery = queryTokens.isNotEmpty()
         val directKeys = event.broadcasts.mapTo(mutableSetOf()) { channelKey(it.channel) }
         val eventMatches = if (hasQuery) {
@@ -269,7 +291,7 @@ internal object SportsChannelFallbackMatcher {
                 limit = MAX_AUTOMATIC_EVENT_MATCHES,
             ).associateBy { match -> channelKey(match.entry.channel) }
         }
-        val indexedCandidates = if (hasQuery) index.candidateIndices(queryTokens) else emptySet()
+        val indexedCandidates = if (hasQuery) index.searchCandidateIndices(queryTokens) else emptySet()
         val candidateIndices: Iterable<Int> = when {
             !hasQuery -> index.entries.indices
             indexedCandidates.isEmpty() -> index.entries.indices
@@ -283,8 +305,8 @@ internal object SportsChannelFallbackMatcher {
             val eventMatch = eventMatches[key]
             val queryScore = if (hasQuery) {
                 manualQueryScore(
-                    normalizedName = index.normalizedName(candidateIndex),
-                    channelTokens = index.tokens(candidateIndex),
+                    normalizedName = index.searchName(candidateIndex),
+                    channelTokens = index.searchTokens(candidateIndex),
                     normalizedQuery = normalizedQuery,
                     queryTokens = queryTokens,
                 )

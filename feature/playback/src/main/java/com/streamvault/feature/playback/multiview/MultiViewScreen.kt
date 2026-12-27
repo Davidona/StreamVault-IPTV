@@ -1,6 +1,8 @@
 package com.streamvault.feature.playback.multiview
 
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.playback.ui.localizedName
 import com.streamvault.core.ui.layout.isPortraitLayout
 
@@ -776,11 +778,10 @@ internal fun ReplaceSlotDialog(
                     }
                 }
                 selectedCategory == null -> {
-                    val filtered = if (catSearch.isBlank()) pickerState.categories
-                        else pickerState.categories.filter {
-                            it.localizedName().contains(catSearch, ignoreCase = true) ||
-                                it.providerLabel?.contains(catSearch, ignoreCase = true) == true
-                        }
+                    val resources = context.resources
+                    val filtered = rememberSearchResults(pickerState.categories, catSearch, resources) { categories ->
+                        SearchableList(categories, { it.localizedName(resources) }, { it.providerLabel })::filter
+                    }
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),

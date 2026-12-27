@@ -11,6 +11,7 @@ import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.ActiveLiveSource
+import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedM3uProfileMember
@@ -674,7 +675,7 @@ class MultiViewViewModelTest {
         },
         downloadManager = downloadManager,
         recordingManager = recordingManager
-    )
+    ).also { it.computeDispatcher = dispatcher }
 
     private fun entry(channel: Channel) = ChannelPickerEntry(
         id = channel.id,
@@ -687,6 +688,51 @@ class MultiViewViewModelTest {
         variantIds = listOf(channel.id),
         variantNames = listOf(channel.name)
     )
+
+    @Test
+    fun pickerSearch_findsSpellingVariantsAndDropsResultsOfAnotherCategory() {
+        val arabic = listOf(channel(1).copy(name = "الأهلي TV"), channel(2).copy(name = "الزمالك"), channel(3).copy(name = "CNN HD"))
+        whenever(preferences.lastActiveProviderId).thenReturn(flowOf(1L))
+        whenever(favorites.getFavorites(1L, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+        whenever(history.getRecentlyWatchedLiveByProvider(1L, 12)).thenReturn(flowOf(emptyList()))
+        runBlocking { whenever(channels.getChannelPickerEntries(1L, 5L)).thenReturn(arabic.map(::entry)) }
+        runBlocking { whenever(channels.getChannelPickerEntries(1L, 6L)).thenReturn(listOf(entry(channel(9)))) }
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        viewModel.selectPickerCategory(Category(id = 5L, name = "Sports"))
+        dispatcher.scheduler.runCurrent()
+        fun found() = viewModel.uiState.value.pickerState.filteredChannels.map { it.id }
+
+        viewModel.updatePickerSearch("الاهلي")
+        assertThat(viewModel.uiState.value.pickerState.searchQuery).isEqualTo("الاهلي")
+        dispatcher.scheduler.runCurrent()
+        assertThat(found()).containsExactly(1L)
+
+        viewModel.updatePickerSearch("cnn")
+        dispatcher.scheduler.runCurrent()
+        assertThat(found()).containsExactly(3L)
+
+        viewModel.updatePickerSearch("الزمالك")
+        viewModel.selectPickerCategory(Category(id = 6L, name = "News"))
+        dispatcher.scheduler.runCurrent()
+        assertThat(found()).containsExactly(9L)
+
+        viewModel.updatePickerSearch("zzz")
+        dispatcher.scheduler.runCurrent()
+        assertThat(found()).isEmpty()
+        assertThat(viewModel.pickerSearch).isNotNull()
+
+        viewModel.updatePickerSearch("")
+        assertThat(found()).containsExactly(9L)
+        assertThat(viewModel.pickerSearch).isNull()
+
+        viewModel.updatePickerSearch("zzz")
+        viewModel.resetPicker()
+        dispatcher.scheduler.runCurrent()
+        assertThat(viewModel.pickerSearch).isNull()
+        assertThat(found()).isEmpty()
+        clear(viewModel)
+    }
 
     private fun channel(id: Long) = Channel(
         id = id,

@@ -2,7 +2,7 @@ package com.streamvault.data.repository
 
 import java.util.Locale
 import android.util.Log
-import com.streamvault.data.util.caseInsensitiveContainsGlob
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProgramDao
@@ -227,12 +227,13 @@ class EpgRepositoryImpl @Inject constructor(
     ): Flow<List<Program>> {
         val normalizedQuery = query.trim()
         if (normalizedQuery.length < 2) return flowOf(emptyList())
-        val pattern = caseInsensitiveContainsGlob(normalizedQuery)
+        val patterns = guideTextPatterns(normalizedQuery)
         return preferencesRepository.epgTimeShiftMinutes(providerId).flatMapLatest { minutes ->
             val offsetMs = minutes * 60_000L
             programDao.searchPrograms(
                 providerId = providerId,
-                queryPattern = pattern,
+                queryPattern = patterns.pattern,
+                foldedPattern = patterns.foldedPattern,
                 startTime = startTime - offsetMs,
                 endTime = endTime - offsetMs,
                 categoryId = categoryId,

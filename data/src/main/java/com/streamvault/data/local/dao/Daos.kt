@@ -4237,6 +4237,8 @@ interface ProgramDao {
           AND (
               programs.title GLOB :queryPattern
               OR programs.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (programs.title GLOB :foldedPattern OR programs.description GLOB :foldedPattern))
           )
           AND (
               :categoryId IS NULL
@@ -4262,6 +4264,7 @@ interface ProgramDao {
     fun searchPrograms(
         providerId: Long,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         categoryId: Long?,
@@ -5372,11 +5375,15 @@ interface EpgChannelDao {
         WHERE epg_source_id = :sourceId
           AND (xmltv_channel_id GLOB :pattern
                OR display_name GLOB :pattern
-               OR normalized_name GLOB :pattern)
+               OR normalized_name GLOB :pattern
+               OR (:foldedPattern IS NOT NULL
+                   AND (xmltv_channel_id GLOB :foldedPattern
+                        OR display_name GLOB :foldedPattern
+                        OR normalized_name GLOB :foldedPattern)))
         ORDER BY display_name ASC
         LIMIT :limit
     """)
-    suspend fun searchBySource(sourceId: Long, pattern: String, limit: Int): List<EpgChannelEntity>
+    suspend fun searchBySource(sourceId: Long, pattern: String, foldedPattern: String?, limit: Int): List<EpgChannelEntity>
 
     @Query("SELECT * FROM epg_channels WHERE epg_source_id = :sourceId AND xmltv_channel_id = :channelId LIMIT 1")
     suspend fun getBySourceAndChannelId(sourceId: Long, channelId: String): EpgChannelEntity?
@@ -5440,8 +5447,8 @@ interface EpgProgrammeDao {
     suspend fun getForChannels(sourceId: Long, channelIds: List<String>, startTime: Long, endTime: Long): List<EpgProgrammeEntity>
 
     /**
-     * External-guide programmes in the window whose title or description matches [queryPattern] (a GLOB
-     * pattern, see caseInsensitiveContainsGlob), for channels of [providerId] that are mapped to an external source.
+     * External-guide programmes in the window whose title or description matches [queryPattern] or
+     * [foldedPattern] (GLOB patterns, see guideTextPatterns), for channels of [providerId] that are mapped to an external source.
      * Each mapped channel is a range scan on the (source, channel, start) index.
      */
     @Query("""
@@ -5457,6 +5464,8 @@ interface EpgProgrammeDao {
           AND (
               epg_programmes.title GLOB :queryPattern
               OR epg_programmes.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (epg_programmes.title GLOB :foldedPattern OR epg_programmes.description GLOB :foldedPattern))
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
@@ -5464,6 +5473,7 @@ interface EpgProgrammeDao {
     suspend fun searchMappedProgrammes(
         providerId: Long,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         limit: Int
@@ -5484,6 +5494,8 @@ interface EpgProgrammeDao {
           AND (
               epg_programmes.title GLOB :queryPattern
               OR epg_programmes.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (epg_programmes.title GLOB :foldedPattern OR epg_programmes.description GLOB :foldedPattern))
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
@@ -5492,6 +5504,7 @@ interface EpgProgrammeDao {
         providerId: Long,
         channelIds: List<Long>,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         limit: Int

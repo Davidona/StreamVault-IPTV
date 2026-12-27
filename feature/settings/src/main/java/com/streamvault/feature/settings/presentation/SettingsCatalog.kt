@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.domain.util.SearchIndexText
+import com.streamvault.domain.util.SearchTextMatcher
 import java.text.Normalizer
 import java.util.Locale
 import com.streamvault.domain.model.RemoteColorButton
@@ -59,15 +61,17 @@ object SettingsCatalogSearch {
         val needle = query.normalized()
         val available = entries.filter { it.available }
         if (needle.isBlank()) return available
+        val matcher = SearchTextMatcher(needle)
+        val foldedNeedle = SearchIndexText.fold(needle).ifEmpty { needle }
 
         return available
-            .mapNotNull { entry ->
-                val label = entry.label.normalized()
-                val haystack = entry.searchableText().normalized()
-                if (needle !in haystack) null else entry to when {
-                    label == needle -> 0
-                    label.startsWith(needle) -> 1
-                    label.split(' ').any { it.startsWith(needle) } -> 2
+            .filter { matcher.matches(it.searchableText().normalized()) }
+            .map { entry ->
+                val label = SearchIndexText.fold(entry.label.normalized())
+                entry to when {
+                    label == foldedNeedle -> 0
+                    label.startsWith(foldedNeedle) -> 1
+                    label.split(' ').any { it.startsWith(foldedNeedle) } -> 2
                     else -> 3
                 }
             }

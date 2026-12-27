@@ -210,6 +210,24 @@ class CatalogVodHelpersTest {
         assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP, rtl = true))
             .isEqualTo(VodReorderMoveDirection.EARLIER)
     }
+
+    @Test
+    fun `in-memory library search finds spelling variants in the name, plot or genre`() {
+        val movies = listOf(
+            Movie(id = 1L, name = "أحمد حلمي"),
+            Movie(id = 2L, name = "Movie", plot = "قصة الأهلي"),
+            Movie(id = 3L, name = "Café", genre = "دراما ٢"),
+            Movie(id = 4L, name = "محمد"),
+        )
+        fun found(query: String) = movies.matchingLibrarySearch(query, Movie::name, Movie::plot, Movie::genre).map { it.id }
+
+        assertThat(found("احمد")).containsExactly(1L)
+        assertThat(found("اهلي")).containsExactly(2L)
+        assertThat(found("دراما 2")).containsExactly(3L)
+        assertThat(found("cafe")).containsExactly(3L)
+        assertThat(found(" ")).hasSize(4)
+        assertThat(found("\u0640")).isEmpty()
+    }
 }
 
 private fun Movie.letId(): List<Long> = listOf(id)

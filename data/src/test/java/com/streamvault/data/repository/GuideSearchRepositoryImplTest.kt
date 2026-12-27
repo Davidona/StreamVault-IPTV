@@ -212,6 +212,17 @@ class GuideSearchRepositoryImplTest {
     }
 
     @Test
+    fun `finds Arabic programmes by another spelling and without the article`() = runTest {
+        val cup = channel(1, epgId = "cup")
+        val league = channel(2, epgId = "league")
+        native("cup", "أهلي جدة ٢٠٢٤", -30, 60)
+        native("league", "الزمالك والأهلي", -30, 60)
+
+        assertThat(search("الاهلي").last().ids()).containsExactly(cup, league)
+        assertThat(search("الاهلي 2024").last().ids()).containsExactly(cup)
+    }
+
+    @Test
     fun `looks only at what is on now unless asked for later programmes`() = runTest {
         val live = channel(1, epgId = "sport")
         channel(2, epgId = "later")

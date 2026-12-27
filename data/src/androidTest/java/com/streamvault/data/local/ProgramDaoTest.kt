@@ -73,7 +73,7 @@ class ProgramDaoTest {
         programDao.insertAll(listOf(program))
 
         val byChannel = programDao.getForChannel(1L, "channel1", 0L, 3_000L).first().single()
-        val search = programDao.searchPrograms(1L, caseInsensitiveContainsGlob("Sports"), 0L, 3_000L, null, 10).first().single()
+        val search = programDao.searchPrograms(1L, caseInsensitiveContainsGlob("Sports"), null, 0L, 3_000L, null, 10).first().single()
         val nowPlaying = programDao.getNowPlaying(1L, "channel1", 1_500L).first()
 
         assertThat(byChannel.rating).isEqualTo("PG")

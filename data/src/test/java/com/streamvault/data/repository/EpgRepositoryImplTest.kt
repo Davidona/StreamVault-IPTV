@@ -14,6 +14,7 @@ import com.streamvault.data.parser.XmltvLimitExceeded
 import com.streamvault.data.parser.XmltvLimitKind
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.provider.ProviderCapabilityResolver
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Provider
 import com.streamvault.domain.model.ProviderSnapshot
@@ -92,7 +93,7 @@ class EpgRepositoryImplTest {
 
     @Test
     fun `searchPrograms ranks exact matches ahead of loose matches`() = runTest {
-        whenever(programDao.searchPrograms(any(), any(), any(), any(), anyOrNull(), any())).thenReturn(
+        whenever(programDao.searchPrograms(any(), any(), anyOrNull(), any(), any(), anyOrNull(), any())).thenReturn(
             flowOf(
                 listOf(
                     ProgramBrowseEntity(
@@ -128,6 +129,10 @@ class EpgRepositoryImplTest {
         val result = repository.searchPrograms(7L, "sports", 0L, 100L).first()
 
         assertThat(result.map { it.title }).containsExactly("Sports", "Late Sports Replay").inOrder()
+
+        repository.searchPrograms(7L, "مُحمد", 0L, 100L, limit = 5).first()
+        val patterns = guideTextPatterns("مُحمد")
+        verify(programDao).searchPrograms(7L, patterns.pattern, patterns.foldedPattern, 0L, 100L, null, 5)
     }
 
     @Test

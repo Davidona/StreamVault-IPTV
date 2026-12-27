@@ -152,11 +152,7 @@ internal fun SportsInclusionsDialog(
     onDismiss: () -> Unit,
 ) {
     var leagueQuery by remember { mutableStateOf("") }
-    val localizedLeagueNames = sportsLeagueLabels()
-    val leagues = (state.excludedLeagues.associateWith { it } + state.knownLeagues)
-        .mapValues { (id, name) -> localizedLeagueNames[id] ?: name }.entries
-        .filter { SportsTextNormalizer.normalize(it.value).contains(SportsTextNormalizer.normalize(leagueQuery)) }
-        .sortedBy { it.value }
+    val leagues = rememberInclusionLeagues(state, leagueQuery)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             modifier = Modifier.padding(24.dp).widthIn(max = 880.dp).fillMaxHeight(0.92f).dialogPanel(),

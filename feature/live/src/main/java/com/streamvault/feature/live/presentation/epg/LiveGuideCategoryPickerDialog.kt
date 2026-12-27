@@ -1,8 +1,10 @@
 package com.streamvault.feature.live.presentation.epg
 
 import androidx.compose.ui.platform.LocalContext
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.feature.live.home.categorySearch
 import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
@@ -55,7 +57,6 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.core.ui.layout.currentAppLayout
-import com.streamvault.feature.live.home.matchesSearch
 import com.streamvault.feature.live.presentation.epg.phone.LiveGuideCategoryPickerSheetPhone
 
 /** Up to this many categories fit without scrolling, so the panel wraps them. */
@@ -99,13 +100,8 @@ fun LiveGuideCategoryPickerDialog(
     val searchFocusRequester = remember { FocusRequester() }
     val firstCategoryFocusRequester = remember { FocusRequester() }
     val resources = LocalContext.current.resources
-    val filteredCategories = remember(categories, query, resources) {
-        val trimmed = query.trim()
-        val baseCategories = if (trimmed.isBlank()) {
-            categories
-        } else {
-            categories.filter { it.matchesSearch(trimmed, resources) }
-        }
+    val baseCategories = rememberSearchResults(categories, query.trim(), resources) { categorySearch(it, resources) }
+    val filteredCategories = remember(baseCategories, selectedCategoryId) {
         val selectedCategory = baseCategories.firstOrNull { it.id == selectedCategoryId }
         buildList {
             if (selectedCategory != null) add(selectedCategory)

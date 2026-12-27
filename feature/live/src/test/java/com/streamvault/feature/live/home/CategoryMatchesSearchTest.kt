@@ -51,4 +51,12 @@ class CategoryMatchesSearchTest {
     fun `does not match when neither name contains the query`() {
         assertThat(categoryMatchesSearch("news", "Sports HD", "Sports HD")).isFalse()
     }
+
+    @Test
+    fun `spelling variants match in either name`() {
+        assertThat(categoryMatchesSearch("المفضله", "Favorites", "المفضلة")).isTrue()
+        assertThat(categoryMatchesSearch("رياضه", "الرياضة", "Sports")).isTrue()
+        assertThat(categoryMatchesSearch("الزمالك", "الأهلي", "الأهلي")).isFalse()
+        assertThat(categoryMatchesSearch("\u0640", "الأهلي", "Sports")).isFalse()
+    }
 }

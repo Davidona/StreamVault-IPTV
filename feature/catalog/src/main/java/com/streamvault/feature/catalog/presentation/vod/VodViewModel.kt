@@ -25,7 +25,6 @@ import com.streamvault.domain.model.VodCategoryKind
 import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
 import com.streamvault.domain.usecase.isPlaybackFinished
-import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -912,7 +911,6 @@ class VodViewModel @Inject constructor(
         sortBy: LibrarySortBy,
         query: String
     ): List<VodCatalogItem> {
-        val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
         // Movies and series have separate ids, so history is kept apart by type.
         val (seriesHistory, movieHistory) = history
             .filter { it.contentType != ContentType.LIVE }
@@ -942,16 +940,12 @@ class VodViewModel @Inject constructor(
             is VodCatalogItem.MovieItem -> movieLastWatchedAt[item.movie.id]
             is VodCatalogItem.SeriesItem -> seriesLastWatchedAt[item.series.id]
         } ?: 0L
-        val searched = if (normalizedQuery.isBlank()) items else items.filter { item ->
-            when (item) {
-                is VodCatalogItem.MovieItem -> SearchTextNormalizer.normalize(item.movie.name).contains(normalizedQuery) ||
-                    item.movie.plot?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true ||
-                    item.movie.genre?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true
-                is VodCatalogItem.SeriesItem -> SearchTextNormalizer.normalize(item.series.name).contains(normalizedQuery) ||
-                    item.series.plot?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true ||
-                    item.series.genre?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true
-            }
-        }
+        val searched = items.matchingLibrarySearch(
+            query,
+            { if (it is VodCatalogItem.MovieItem) it.movie.name else (it as VodCatalogItem.SeriesItem).series.name },
+            { if (it is VodCatalogItem.MovieItem) it.movie.plot else (it as VodCatalogItem.SeriesItem).series.plot },
+            { if (it is VodCatalogItem.MovieItem) it.movie.genre else (it as VodCatalogItem.SeriesItem).series.genre }
+        )
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter(::isFavorite)

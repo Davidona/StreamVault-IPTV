@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.home
 
 import androidx.compose.ui.res.pluralStringResource
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 
@@ -610,10 +611,8 @@ fun LiveHomeScreen(
                 val channelFocusRequesters = remember { mutableMapOf<Long, FocusRequester>() }
                 val categoryListState = rememberLazyListState()
                 val resources = LocalContext.current.resources
-                val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
-                    uiState.categories.filter {
-                        it.matchesSearch(uiState.categorySearchQuery, resources)
-                    }
+                val visibleCategories = rememberSearchResults(uiState.categories, uiState.categorySearchQuery, resources) {
+                    categorySearch(it, resources)
                 }
                 // Favourites and Recent are rows of the list again, as before the pill row.
                 val listCategories = visibleCategories

@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
@@ -41,6 +42,7 @@ import com.streamvault.player.PlayerError
 import com.streamvault.player.audio.PlayerAudioFocusController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
@@ -52,10 +54,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class MultiViewViewModel @Inject constructor(
@@ -79,6 +83,10 @@ class MultiViewViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MultiViewUiState())
     val uiState: StateFlow<MultiViewUiState> = _uiState.asStateFlow()
     
+    /** Dispatcher for searching a long channel list off the main thread. */
+    internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    internal var pickerSearch: SearchableList<ChannelPickerEntry>? = null
+        private set
     private var borderHideJob: kotlinx.coroutines.Job? = null
     private var telemetryJob: kotlinx.coroutines.Job? = null
     private var pickerSearchJob: kotlinx.coroutines.Job? = null
@@ -902,6 +910,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun selectPickerCategory(category: Category) {
+        endPickerSearch()
         val providerId = currentProviderId ?: return
         parentalControlManager.retainUnlockedCategory(
             providerId = providerId,
@@ -929,30 +938,34 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun updatePickerSearch(query: String) {
+        val channels = _uiState.value.pickerState.channels
         pickerSearchJob?.cancel()
-        val state = _uiState.value.pickerState
-        val channels = state.channels
-        _uiState.value = _uiState.value.copy(
-            pickerState = state.copy(
-                searchQuery = query,
-                filteredChannels = if (query.isBlank()) channels else state.filteredChannels
-            )
-        )
-        if (query.isBlank()) return
-        // A big list takes long enough to filter that typing would stutter on the main thread.
+        updatePickerState { it.copy(searchQuery = query) }
+        if (query.isBlank()) {
+            endPickerSearch()
+            updatePickerState { it.copy(filteredChannels = channels) }
+            return
+        }
+        val search = pickerSearch?.takeIf { it.items === channels }
+            ?: SearchableList.ofNames(channels, ChannelPickerEntry::searchNames).also { pickerSearch = it }
         pickerSearchJob = viewModelScope.launch {
-            val filtered = withContext(Dispatchers.Default) {
-                channels.filter { it.matchesNameSearch(query) }
-            }
-            val current = _uiState.value.pickerState
-            // The picker may have moved to another category meanwhile.
-            if (current.searchQuery == query && current.channels === channels) {
-                _uiState.value = _uiState.value.copy(pickerState = current.copy(filteredChannels = filtered))
-            }
+            val found = withContext(computeDispatcher) { search.filter(query) }
+            // The picker may have moved to another category while the search ran.
+            updatePickerState { if (it.channels === channels) it.copy(filteredChannels = found) else it }
         }
     }
 
+    private fun updatePickerState(change: (MultiViewPickerState) -> MultiViewPickerState) {
+        _uiState.update { it.copy(pickerState = change(it.pickerState)) }
+    }
+
+    private fun endPickerSearch() {
+        pickerSearchJob?.cancel()
+        pickerSearch = null
+    }
+
     fun backToPickerCategories() {
+        endPickerSearch()
         currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(
             pickerState = _uiState.value.pickerState.copy(
@@ -965,6 +978,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun resetPicker() {
+        endPickerSearch()
         currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(pickerState = MultiViewPickerState())
     }

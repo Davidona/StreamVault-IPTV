@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -11,6 +12,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.rememberCoroutineScope
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.domain.util.SearchableList
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
@@ -86,7 +88,6 @@ import com.streamvault.core.ui.design.BrowseColors.TextPrimary as TextPrimary
 import com.streamvault.core.ui.design.BrowseColors.TextTertiary as OnSurfaceDim
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.components.SearchInput
-import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.feature.catalog.presentation.components.SelectionChip
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
@@ -363,13 +364,8 @@ fun VodCategoryPickerDialog(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
-    val filteredCategories = remember(categories, query) {
-        val normalized = query.trim()
-        if (normalized.isBlank()) categories
-        else {
-            val foldedQuery = SearchTextNormalizer.normalize(normalized)
-            categories.filter { SearchTextNormalizer.normalize(it.name).contains(foldedQuery) }
-        }
+    val filteredCategories = rememberSearchResults(categories, query.trim()) {
+        SearchableList(it, VodCategoryOption::name)::filter
     }
 
     PremiumDialog(

@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.util.caseInsensitiveContainsGlob
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
@@ -328,7 +329,7 @@ class EpgSourceRepositoryImplTest {
         whenever(epgSourceDao.getAllSync()).thenReturn(
             listOf(EpgSourceEntity(id = 10L, name = "Primary", url = "https://example.com/epg.xml"))
         )
-        whenever(epgChannelDao.searchBySource(10L, caseInsensitiveContainsGlob("bbc"), 150)).thenReturn(
+        whenever(epgChannelDao.searchBySource(10L, caseInsensitiveContainsGlob("bbc"), null, 150)).thenReturn(
             listOf(
                 EpgChannelEntity(id = 1L, epgSourceId = 10L, xmltvChannelId = "bbc.one", displayName = "BBC One")
             )
@@ -338,6 +339,20 @@ class EpgSourceRepositoryImplTest {
 
         assertThat(result.map { it.displayName }).containsExactly("BBC One")
         assertThat(result.single().epgSourceName).isEqualTo("Primary")
+    }
+
+    @Test
+    fun `getOverrideCandidates looks for the folded spelling too`() = runTest {
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(7L)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1L, providerId = 7L, epgSourceId = 10L, priority = 0))
+        )
+        whenever(epgSourceDao.getAllSync()).thenReturn(emptyList())
+        val patterns = guideTextPatterns("مُحمد")
+        whenever(epgChannelDao.searchBySource(10L, patterns.pattern, patterns.foldedPattern, 150)).thenReturn(
+            listOf(EpgChannelEntity(id = 1L, epgSourceId = 10L, xmltvChannelId = "m", displayName = "محمد"))
+        )
+
+        assertThat(repository.getOverrideCandidates(7L, "مُحمد").map { it.displayName }).containsExactly("محمد")
     }
 
     @Test
@@ -352,7 +367,7 @@ class EpgSourceRepositoryImplTest {
             )
         )
         listOf(10L, 11L).forEach { sourceId ->
-            whenever(epgChannelDao.searchBySource(sourceId, "*", 4)).thenReturn(
+            whenever(epgChannelDao.searchBySource(sourceId, "*", null, 4)).thenReturn(
                 (1L..4L).map {
                     EpgChannelEntity(id = sourceId * 10 + it, epgSourceId = sourceId, xmltvChannelId = "$sourceId.$it", displayName = "Sport $it")
                 }

@@ -988,6 +988,79 @@ class HomeViewModelTest {
         return channels.filter(isVisible)
     }
 
+    @Test fun `search of a sorted category finds spelling variants and leaves plain names as they were`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val category = Category(id = 12L, name = "Sports", count = 5)
+        val names = listOf("الأهلي TV", "أهلي سبورت", "الزمالك", "CNN HD", "CNN ٢")
+        val channels = names.mapIndexed { index, name ->
+            Channel(id = index + 1L, providerId = provider.id, streamId = index + 1L, name = name, number = index + 1)
+        }
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
+        whenever(preferencesRepository.defaultLiveChannelOrder)
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveChannelOrderMode.TITLE_ASC))
+        whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        suspend fun found(query: String): List<String> {
+            viewModel.updateChannelSearchQuery(query)
+            testDispatcher.scheduler.advanceUntilIdle()
+            return viewModel.uiState.value.filteredChannels.map { it.name }
+        }
+        assertThat(found("الاهلي")).containsExactly("الأهلي TV", "أهلي سبورت")
+        assertThat(found("cnn")).containsExactly("CNN HD", "CNN ٢")
+        assertThat(found("cnn 2")).containsExactly("CNN ٢")
+        assertThat(found("ـــ")).isEmpty()
+    }
+
+    @Test fun `favourites search finds spelling variants`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val channels = listOf("مدرسة", "الجزيرة").mapIndexed { index, name ->
+            Channel(id = index + 1L, providerId = provider.id, streamId = index + 1L, name = name)
+        }
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(
+            flowOf(channels.mapIndexed { index, it -> Favorite(providerId = provider.id, contentId = it.id, contentType = ContentType.LIVE, position = index) })
+        )
+        whenever(liveChannelOrderRepository.hasSavedOrder(any())).thenReturn(true)
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(channels))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.selectCategory(Category(id = VirtualCategoryIds.FAVORITES, name = "Favorites", isVirtual = true))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(2)
+
+        viewModel.updateChannelSearchQuery("مدرسه")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.name }).containsExactly("مدرسة")
+    }
+
+    @Test fun `a category filter in another spelling keeps the selected category's channels`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val category = Category(id = 12L, name = "قنوات الأهلي", count = 1)
+        val channels = listOf(Channel(id = 1L, providerId = provider.id, streamId = 1L, name = "One"))
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(12L), any())).thenReturn(flowOf(ChannelPage(channels, 1)))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.updateCategorySearchQuery("الاهلي")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+
+        viewModel.updateCategorySearchQuery("الزمالك")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEmpty()
+    }
+
     @Test fun `browse keeps paging when the repository filtered rows out of a full page`() = runTest {
         // Every 50th row is a decorative separator, so each full page shows fewer than 200 rows.
         val visible = prepareFilteredProviderPages(525) { it.id % 50L != 0L }

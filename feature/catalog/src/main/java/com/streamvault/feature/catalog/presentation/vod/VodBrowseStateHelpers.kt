@@ -3,6 +3,7 @@
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.domain.util.SearchTextMatcher
 import com.streamvault.feature.catalog.R
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.ProviderType
@@ -156,4 +157,11 @@ fun vodActiveFilterSortDetail(
     val sortLabel = sort.takeUnless { it == LibrarySortBy.LIBRARY }
         ?.let { label(it.labelRes(short = true)) }
     return listOfNotNull(filterLabel, sortLabel).joinToString(" \u00B7 ").ifEmpty { null }
+}
+
+/** The items of an in-memory category (favourites, custom groups, Trakt lists) whose [texts] contain the search. */
+internal fun <T> List<T>.matchingLibrarySearch(query: String, vararg texts: (T) -> String?): List<T> {
+    if (query.isBlank()) return this
+    val matcher = SearchTextMatcher(query.trim())
+    return filter { item -> texts.any { text -> matcher.matches(text(item)) } }
 }

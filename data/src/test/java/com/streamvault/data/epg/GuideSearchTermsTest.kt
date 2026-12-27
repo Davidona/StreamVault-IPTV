@@ -40,6 +40,24 @@ class GuideSearchTermsTest {
     }
 
     @Test
+    fun `finds Arabic words in every spelling, with or without the article and attached letters`() {
+        assertThat(match("الاهلي", "مباراة أهلي جدة")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("اهلي", "الأهلي ضد الزمالك")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("الزمالك الاهلي", "الأهلي والزمالك")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("كتاب", "کتاب")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("مباراه 2", "مباراة ٢")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("٢٤ ساعة", "24 ساعه")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("احمد", "محمد", description = "بطولة أحمد")).isEqualTo(GuideTextMatch.DETAILS)
+        assertThat(match("احمد", "محمد")).isNull()
+    }
+
+    @Test
+    fun `a joiner still ends a word`() {
+        assertThat(match("می\u200Cخواهم", "می\u200Cخواهم")).isEqualTo(GuideTextMatch.TITLE)
+        assertThat(match("خواهم", "می\u200Cخواهم")).isEqualTo(GuideTextMatch.TITLE)
+    }
+
+    @Test
     fun `finds text inside a run of a script written without spaces`() {
         assertThat(match("巨人", "プロ野球巨人対阪神")).isEqualTo(GuideTextMatch.TITLE)
     }
