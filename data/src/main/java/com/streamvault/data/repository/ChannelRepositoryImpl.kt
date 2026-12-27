@@ -611,8 +611,9 @@ class ChannelRepositoryImpl @Inject constructor(
             val limit = if (nothingHidden) GLOBAL_SEARCH_LIMIT else FILTERED_SEARCH_LIMIT
             // Before variants are grouped, so that a hidden one is never the one that stands for the channel.
             emitAll(
-                searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit)
-                    .map { rows -> rows.outsideCategories(hiddenCategoryIds, includeProtected) }
+                searchChannelEntities(
+                    providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit, hiddenCategoryIds, includeProtected
+                ).map { rows -> rows.outsideCategories(hiddenCategoryIds, includeProtected) }
             )
         }
             .let { flow -> observeChannels(flow, providerId) }
@@ -917,7 +918,9 @@ class ChannelRepositoryImpl @Inject constructor(
         providerId: Long,
         categoryId: Long,
         query: String,
-        limit: Int
+        limit: Int,
+        hiddenCategoryIds: Set<Long> = emptySet(),
+        includeProtected: Boolean = true
     ): Flow<List<ChannelBrowseEntity>> =
         query.trim().let { rawQuery ->
             if (rawQuery.length < MIN_SEARCH_QUERY_LENGTH && !rawQuery.containsCjk()) {
@@ -940,14 +943,17 @@ class ChannelRepositoryImpl @Inject constructor(
                 categoryId == ChannelRepository.ALL_CHANNELS_ID -> channelDao.search(providerId, ftsQuery, limit)
                 else -> channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit)
             }
-            safeSearchFlow(
-                providerId = providerId,
-                categoryId = categoryId,
-                limit = limit,
-                source = source,
-                fallback = { fallbackChannelSearch(providerId, categoryId, rawQuery, limit) },
-                rawQuery = rawQuery
-            )
+            searchVisibility(providerId, categoryId, hiddenCategoryIds, includeProtected).flatMapLatest { visibility ->
+                safeSearchFlow(
+                    providerId = providerId,
+                    categoryId = categoryId,
+                    limit = limit,
+                    source = source,
+                    fallback = { fallbackChannelSearch(providerId, categoryId, rawQuery, limit) },
+                    rawQuery = rawQuery,
+                    visibility = visibility
+                )
+            }
         }
 
     private fun buildChannelsForRequestedIds(
@@ -1324,25 +1330,61 @@ class ChannelRepositoryImpl @Inject constructor(
             channelDao.getByCategoryWithoutErrorsBrowsePage(providerId, categoryId, limit)
         }
 
+    /** What a search in one category may show. Rows it hides must not count as matches, or they stop the fallback. */
+    private data class SearchVisibility(
+        val hiddenIds: Set<Long>,
+        val level: Int,
+        val unlockedCategories: Set<Long>,
+        val hideDecorativeRows: Boolean,
+        val categoryUnlocked: Boolean,
+        val hiddenCategoryIds: Set<Long>,
+        val includeProtected: Boolean
+    )
+
+    private fun searchVisibility(
+        providerId: Long,
+        categoryId: Long,
+        hiddenCategoryIds: Set<Long>,
+        includeProtected: Boolean
+    ): Flow<SearchVisibility> = combine(
+        preferencesRepository.getHiddenChannelIds(providerId),
+        preferencesRepository.parentalControlLevel,
+        parentalControlManager.unlockedCategoriesForProvider(providerId),
+        preferencesRepository.hideDecorativeLiveRows
+    ) { hiddenIds, level, unlocked, hideDecorativeRows ->
+        SearchVisibility(
+            hiddenIds, level, unlocked, hideDecorativeRows,
+            isBrowsedCategoryUnlocked(categoryId, unlocked), hiddenCategoryIds, includeProtected
+        )
+    }.distinctUntilChanged()
+
+    private fun List<ChannelBrowseEntity>.visibleTo(visibility: SearchVisibility): List<ChannelBrowseEntity> =
+        applyVisibilityFilter(
+            this, visibility.level, visibility.unlockedCategories, visibility.hideDecorativeRows, visibility.categoryUnlocked
+        )
+            .filterNot { it.id in visibility.hiddenIds }
+            .outsideCategories(visibility.hiddenCategoryIds, visibility.includeProtected)
+
     private fun safeSearchFlow(
         providerId: Long,
         categoryId: Long,
         limit: Int,
         source: Flow<List<ChannelBrowseEntity>>,
         fallback: () -> Flow<List<ChannelBrowseEntity>>,
-        rawQuery: String
+        rawQuery: String,
+        visibility: SearchVisibility
     ): Flow<List<ChannelBrowseEntity>> {
         // Matched as written, from the channels themselves: no index can find "C+".
-        if (rawQuery.toFtsPrefixQuery() == null) return exactSpellingSearchFlow(source, fallback, rawQuery)
+        if (rawQuery.toFtsPrefixQuery() == null) return exactSpellingSearchFlow(source, fallback, rawQuery, visibility)
         val category = categoryId.takeIf { it != ChannelRepository.ALL_CHANNELS_ID }
         return foldedSearch.whenReady(
-            before = { exactSpellingSearchFlow(source, fallback, rawQuery) },
+            before = { exactSpellingSearchFlow(source, fallback, rawQuery, visibility) },
             after = {
+                suspend fun load(ids: List<Long>) =
+                    loadInOrder(ids, ChannelBrowseEntity::id) { channelDao.getBrowseByIds(providerId, it) }
                 foldedSearch.channelIds(providerId, category, rawQuery, limit).map { ids ->
-                    loadInOrder(
-                        ids.ifEmpty { foldedSearch.channelIdsContaining(providerId, category, rawQuery, limit) },
-                        ChannelBrowseEntity::id
-                    ) { channelDao.getBrowseByIds(providerId, it) }
+                    load(ids).takeIf { it.visibleTo(visibility).isNotEmpty() }
+                        ?: load(foldedSearch.channelIdsContaining(providerId, category, rawQuery, limit))
                 }
             }
         )
@@ -1351,7 +1393,8 @@ class ChannelRepositoryImpl @Inject constructor(
     private fun exactSpellingSearchFlow(
         source: Flow<List<ChannelBrowseEntity>>,
         fallback: () -> Flow<List<ChannelBrowseEntity>>,
-        rawQuery: String
+        rawQuery: String,
+        visibility: SearchVisibility
     ): Flow<List<ChannelBrowseEntity>> = flow {
         if (rawQuery.requiresNormalizedSearch()) {
             // FTS cannot unify Arabic/Greek/Cyrillic spelling variants: FTS is the first pass and the
@@ -1370,7 +1413,7 @@ class ChannelRepositoryImpl @Inject constructor(
         }
         try {
             source.collect { ftsRows ->
-                if (ftsRows.isEmpty()) {
+                if (ftsRows.visibleTo(visibility).isEmpty()) {
                     emitAll(fallback())
                 } else {
                     emit(ftsRows)
