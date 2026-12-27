@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -595,7 +596,8 @@ fun FocusSafeLazyRow(
                 .then(
                     if (fadeWidth > 0.dp) Modifier.fadeWhenMoreContent(state, edgeInset = FocusOverflowPadding, fadeWidth = fadeWidth)
                     else Modifier
-                ),
+                )
+                .holdFocusUntilScrolled(state, Orientation.Horizontal),
             state = state,
             contentPadding = PaddingValues(
                 start = startPadding,
@@ -663,7 +665,7 @@ fun FocusSafeLazyColumn(
                     fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt, fadeSideInset)
                     else -> Modifier.fadeWhenMoreContentVertically(state, fadeHeight)
                 }
-            ),
+            ).holdFocusUntilScrolled(state, Orientation.Vertical),
             state = state,
             contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding + edgeBleed),
             verticalArrangement = verticalArrangement,
@@ -696,7 +698,7 @@ fun FocusSafeLazyVerticalGrid(
             columns = columns,
             modifier = modifier.then(
                 if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
-            ),
+            ).holdFocusUntilScrolled(state),
             state = state,
             contentPadding = contentPadding,
             horizontalArrangement = horizontalArrangement,
