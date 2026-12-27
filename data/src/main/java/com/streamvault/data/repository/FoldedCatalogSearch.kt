@@ -3,7 +3,6 @@ package com.streamvault.data.repository
 import com.streamvault.data.local.dao.FoldedSearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
 import com.streamvault.data.local.dao.SearchIndexFillDao
-import com.streamvault.data.local.dao.VodLabelNames
 import com.streamvault.data.util.containsCjk
 import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.toFoldedFtsQuery
@@ -64,12 +63,8 @@ class FoldedCatalogSearch @Inject constructor(
     /** Channels with the text inside a word of the name, or in the group or category name. */
     suspend fun channelIdsContaining(providerId: Long, categoryId: Long?, query: String, limit: Int): List<Long> {
         val folded = SearchIndexText.fold(query).ifEmpty { return emptyList() }
-        val groups = dao.channelGroupNames(providerId)
-            .flatMap { listOfNotNull(it.groupTitle, it.categoryName) }
-            .distinct()
-            .filter { folded in SearchIndexText.fold(it) }
-            .take(MAX_GROUP_NAMES)
-        return dao.channelIdsContaining(providerId, categoryId, folded, groups, limit)
+        val groups = matchingLabels(dao.channelGroupNames(providerId).flatMap { listOf(it.groupTitle, it.categoryName) }, folded)
+        return dao.channelIdsContaining(providerId, categoryId, folded, groups.orEmpty(), limit)
     }
 
     /** One page of [movieIds], or of [movieFallbackIds] when no title matches at all. */
@@ -93,7 +88,7 @@ class FoldedCatalogSearch @Inject constructor(
             limit, offset, hasVisible,
             { size, from -> dao.movieIdsContaining(providerId, categoryId, folded, includeProtected, size, from) },
             { size, from ->
-                val labels = matchingLabels(dao.movieLabelNames(providerId), folded)
+                val labels = matchingLabels(dao.movieLabelNames(providerId).flatMap { listOf(it.genre, it.categoryName) }, folded)
                 if (labels == null) emptyList()
                 else dao.movieIdsLabelled(providerId, categoryId, labels, includeProtected, size, from)
             }
@@ -121,7 +116,7 @@ class FoldedCatalogSearch @Inject constructor(
             limit, offset, hasVisible,
             { size, from -> dao.seriesIdsContaining(providerId, categoryId, folded, includeProtected, size, from) },
             { size, from ->
-                val labels = matchingLabels(dao.seriesLabelNames(providerId), folded)
+                val labels = matchingLabels(dao.seriesLabelNames(providerId).flatMap { listOf(it.genre, it.categoryName) }, folded)
                 if (labels == null) emptyList()
                 else dao.seriesIdsLabelled(providerId, categoryId, labels, includeProtected, size, from)
             }
@@ -145,9 +140,9 @@ class FoldedCatalogSearch @Inject constructor(
     fun searchesBeyondTitleWords(query: String): Boolean =
         SearchIndexText.fold(query).isNotEmpty() && (query.containsCjk() || query.requiresNormalizedSearch())
 
-    /** The genre and category values that contain [folded], as one argument for the query. Null when none does. */
-    private fun matchingLabels(names: List<VodLabelNames>, folded: String): String? = names
-        .flatMap { listOfNotNull(it.genre, it.categoryName) }
+    /** The group, genre and category [names] that contain [folded], as one argument for the query. Null when none does. */
+    private fun matchingLabels(names: List<String?>, folded: String): String? = names
+        .filterNotNull()
         .distinct()
         .filter { folded in SearchIndexText.fold(it) }
         .takeIf { it.isNotEmpty() }
@@ -168,10 +163,7 @@ class FoldedCatalogSearch @Inject constructor(
     }
 
     private companion object {
-        /** Below SQLite's 999 bound arguments; the list is bound twice. */
-        const val MAX_GROUP_NAMES = 450
-
-        /** A control character that no genre or category name has; `char(31)` in the queries. */
+        /** A control character that no group, genre or category name has; `char(31)` in the queries. */
         const val LABEL_SEPARATOR = "\u001F"
     }
 }
