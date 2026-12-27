@@ -386,6 +386,8 @@ class SearchViewModel @Inject constructor(
                         plan.liveProviderIds.isNotEmpty() && !merged.guidePending && merged.onNowPrograms.isEmpty(),
                     // "No matches" would be premature while the guide is still being searched.
                     isLoading = merged.isEmpty && (merged.guidePending || merged.stillSearching),
+                    guidePending = merged.guidePending,
+                    stillSearching = merged.stillSearching,
                     hasSearched = true,
                     hasSearchError = merged.searchFailed,
                     catalogCompleteness = merged.catalogCompleteness,
@@ -541,6 +543,7 @@ class SearchViewModel @Inject constructor(
         // No counts before a search finishes: zeros would read as "nothing found".
         val counts = if (state.hasSearched && !state.isLoading && state.isQuerySearchable) {
             SearchResultSet(state.channels, state.movies, state.series).tabCounts(::refinementsFor)
+                .filterNot { (countedTab, count) -> count == 0 && state.isPending(countedTab) }
         } else {
             emptyMap()
         }
@@ -945,7 +948,13 @@ private fun <T> List<T>.spansProviders(providerId: (T) -> Long): Boolean =
 
 private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
     val scoped = SearchResultSet(channels, movies, series).scopedTo(tab)
-    return copy(channels = scoped.channels, movies = scoped.movies, series = scoped.series)
+    return copy(
+        channels = scoped.channels,
+        movies = scoped.movies,
+        series = scoped.series,
+        // Other tabs may have results already while this one is still being searched.
+        isLoading = isLoading || (scoped.total == 0 && isPending(tab))
+    )
 }
 
 private fun SearchUiState.withRefinements(refinements: SearchRefinements): SearchUiState {
@@ -985,6 +994,10 @@ data class SearchUiState(
     /** Nothing that matches is on now and only that was searched: offer to look at the next 24 hours. */
     val offersLaterProgrammes: Boolean = false,
     val isLoading: Boolean = false,
+    /** The guide has not answered yet; it can only add channels. */
+    val guidePending: Boolean = false,
+    /** More results of any kind may still arrive for this search. */
+    val stillSearching: Boolean = false,
     val hasSearched: Boolean = false,
     val hasSearchError: Boolean = false,
     val parentalControlLevel: Int = 0,
@@ -1002,7 +1015,7 @@ data class SearchUiState(
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
     // Result count before the user's filters. Above zero while isEmpty means the filters hid everything.
     val unfilteredTotal: Int = 0,
-    // Results each tab would list, by tab. Empty until a search has finished.
+    // Results each tab would list, by tab. Empty while nothing is found yet; a tab still being searched has no zero.
     val tabCounts: Map<SearchTab, Int> = emptyMap()
 ) {
     val channelGroups: List<SearchChannelGroup> by lazy(LazyThreadSafetyMode.NONE) { groupChannels() }
@@ -1011,6 +1024,10 @@ data class SearchUiState(
     val canSearchGuide: Boolean get() = hasActiveProvider && SearchTab.LIVE !in hiddenTabs
     // True even when the search also failed: partial results the filters hide still need an undo path.
     val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
+
+    /** Whether [tab] may still get results, so that finding none in it so far means nothing. */
+    fun isPending(tab: SearchTab): Boolean =
+        stillSearching || (guidePending && (tab == SearchTab.ALL || tab == SearchTab.LIVE))
 
     /** The provider name to show on a result, or null when its section has one provider or the name is unknown. */
     fun providerLabel(providerId: Long, sectionSpansProviders: Boolean): String? =

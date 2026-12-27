@@ -23,6 +23,7 @@ All notable product changes are recorded in this document.
 - Search on the Search screen and in Live TV, Movies and Series now finds every spelling of a word at once, with the best matches first, in Arabic, Hebrew, Greek and Cyrillic. In Arabic, a word is also found with or without "al-" and the letters written onto its front. After the update the app prepares this once in the background, pausing while something plays or a provider syncs; until then search works as before, and on TV Search, Movies and Series show how far it is. Thanks to @DefiniteCoding (#426).
 - The other search boxes now ignore spelling differences in the same way: the TV guide, categories, multi-view, Sports, recordings, parental control, Settings and the channel move dialog. Digits are found in Arabic and Latin form. Thanks to @DefiniteCoding (#427).
 - Long lists no longer make typing in these search boxes stutter, because the search runs in the background. Thanks to @DefiniteCoding (#427).
+- A single tab in Search no longer says "No matches", or shows a count of 0, while that tab is still being searched and other tabs already have results.
 - Phone search: the menu button on a poster no longer covers the favorite star.
 - "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
 - When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.

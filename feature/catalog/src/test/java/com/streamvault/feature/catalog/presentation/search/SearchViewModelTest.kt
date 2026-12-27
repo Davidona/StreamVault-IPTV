@@ -570,6 +570,78 @@ class SearchViewModelTest {
         collectorJob.cancel()
     }
 
+    @Test
+    fun `a tab without results loads until the search is complete`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val channels = listOf(Channel(id = 1L, name = "News", streamUrl = "u", providerId = 5L))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
+            flow {
+                emit(SearchContentResult(channels = channels, isSearching = true))
+                delay(1_000L)
+                emit(SearchContentResult(channels = channels))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        // No "Movies (0)" yet, but the channels found so far are counted.
+        assertThat(viewModel.uiState.value.tabCounts).containsExactly(SearchTab.ALL, 1, SearchTab.LIVE, 1)
+        viewModel.onTabSelected(SearchTab.LIVE)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.isEmpty).isTrue()
+        assertThat(viewModel.uiState.value.tabCounts[SearchTab.MOVIES]).isEqualTo(0)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a pending guide search keeps only the tabs with channels loading`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000L)
+                emit(GuideSearchResult(isComplete = true))
+            }
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(movies = listOf(Movie(id = 2L, name = "Movie")))))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.LIVE)
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        assertThat(viewModel.uiState.value.tabCounts)
+            .containsExactly(SearchTab.ALL, 1, SearchTab.MOVIES, 1, SearchTab.SERIES, 0)
+        viewModel.onTabSelected(SearchTab.SERIES)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+
+        viewModel.onTabSelected(SearchTab.LIVE)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        collectorJob.cancel()
+    }
+
     private fun newViewModel() = SearchViewModel(
         providerRepository,
         searchContent,
