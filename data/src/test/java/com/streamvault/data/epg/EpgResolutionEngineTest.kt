@@ -18,6 +18,7 @@ import com.streamvault.data.local.entity.EpgProgrammeSearchRow
 import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
@@ -29,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
@@ -573,7 +575,7 @@ class EpgResolutionEngineTest {
             id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "euro",
             startTime = 10 * hour, endTime = 11 * hour, title = "Match"
         )
-        whenever(epgProgrammeDao.searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any()))
+        whenever(epgProgrammeDao.searchMappedProgrammes(eq(PROVIDER_ID), any(), anyOrNull(), eq(10 * hour), eq(12 * hour), any()))
             .thenReturn(listOf(
                 EpgProgrammeSearchRow(providerChannelId = 1, programme = stored),
                 EpgProgrammeSearchRow(providerChannelId = 2, programme = stored)
@@ -584,7 +586,23 @@ class EpgResolutionEngineTest {
 
         assertThat(result.keys).containsExactly(2L)
         assertThat(result[2L]!!.single().startTime).isEqualTo(11 * hour)
-        verify(epgProgrammeDao).searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any())
+        verify(epgProgrammeDao).searchMappedProgrammes(eq(PROVIDER_ID), any(), anyOrNull(), eq(10 * hour), eq(12 * hour), any())
+    }
+
+    @Test
+    fun `searchResolvedProgrammes looks for the folded spelling too, in all channels and in some`() = runTest {
+        val patterns = guideTextPatterns("مُحمد")
+        whenever(epgProgrammeDao.searchMappedProgrammes(any(), any(), anyOrNull(), any(), any(), any())).thenReturn(emptyList())
+        whenever(epgProgrammeDao.searchMappedProgrammesForChannels(any(), any(), any(), anyOrNull(), any(), any(), any()))
+            .thenReturn(emptyList())
+
+        engine.searchResolvedProgrammes(PROVIDER_ID, " مُحمد ", 0L, 10L, null, 10)
+        engine.searchResolvedProgrammes(PROVIDER_ID, "مُحمد", 0L, 10L, listOf(1L), 10)
+
+        verify(epgProgrammeDao).searchMappedProgrammes(PROVIDER_ID, patterns.pattern, patterns.foldedPattern, 0L, 10L, 10)
+        verify(epgProgrammeDao).searchMappedProgrammesForChannels(
+            PROVIDER_ID, listOf(1L), patterns.pattern, patterns.foldedPattern, 0L, 10L, 10
+        )
     }
 
     @Test

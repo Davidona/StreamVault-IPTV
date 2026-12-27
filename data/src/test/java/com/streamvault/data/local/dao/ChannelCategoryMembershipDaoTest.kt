@@ -140,7 +140,7 @@ class ChannelCategoryMembershipDaoTest {
         val inCategoryB = db.programDao().getForCategory(P, B, 0, 1_000).first()
         assertThat(inCategoryB.map { it.title }).containsExactly("Match", "Local")
         assertThat(db.programDao().getForCategory(P, A, 0, 1_000).first().map { it.title }).containsExactly("Match")
-        val search = db.programDao().searchPrograms(P, caseInsensitiveContainsGlob("Match"), 0, 1_000, B, 10).first()
+        val search = db.programDao().searchPrograms(P, caseInsensitiveContainsGlob("Match"), null, 0, 1_000, B, 10).first()
         assertThat(search.map { it.title }).containsExactly("Match")
     }
 

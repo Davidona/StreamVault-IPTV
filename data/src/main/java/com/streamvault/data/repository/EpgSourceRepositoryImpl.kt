@@ -3,7 +3,8 @@ package com.streamvault.data.repository
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.streamvault.data.util.caseInsensitiveContainsGlob
+import com.streamvault.data.util.GuideTextPatterns
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.epg.EpgNameNormalizer
 import com.streamvault.data.epg.EpgResolutionEngine
 import com.streamvault.data.epg.GuideImportFilter
@@ -897,11 +898,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
         val trimmedQuery = query.trim()
 
         // Blank query fetches all (up to limit per source)
-        val pattern = if (trimmedQuery.isBlank()) "*" else caseInsensitiveContainsGlob(trimmedQuery)
+        val patterns = if (trimmedQuery.isBlank()) GuideTextPatterns("*", null) else guideTextPatterns(trimmedQuery)
 
         val candidatesBySource = assignments.map { assignment ->
             val sourceName = sourceNamesById[assignment.epgSourceId].orEmpty()
-            epgChannelDao.searchBySource(assignment.epgSourceId, pattern, limit)
+            epgChannelDao.searchBySource(assignment.epgSourceId, patterns.pattern, patterns.foldedPattern, limit)
                 .map { candidate ->
                     EpgOverrideCandidate(
                         epgSourceId = assignment.epgSourceId,

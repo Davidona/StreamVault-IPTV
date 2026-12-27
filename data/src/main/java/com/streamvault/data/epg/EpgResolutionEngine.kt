@@ -1,7 +1,7 @@
 package com.streamvault.data.epg
 
 import android.util.Log
-import com.streamvault.data.util.caseInsensitiveContainsGlob
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.dao.EpgChannelDao
@@ -593,7 +593,7 @@ class EpgResolutionEngine @Inject constructor(
         if (trimmed.length < 2 || limit <= 0) return@withContext emptyMap()
         val guideSourcePolicy = providerSnapshotDao.getConfig(providerId)?.guideSourcePolicy ?: GuideSourcePolicy.AUTO
         if (!allowsExternalMappings(guideSourcePolicy)) return@withContext emptyMap()
-        val pattern = caseInsensitiveContainsGlob(trimmed)
+        val patterns = guideTextPatterns(trimmed)
         // Channels with a per-channel guide offset see the shared XMLTV programmes at another time, so
         // the stored-time window is widened by the offsets and every row is re-checked after shifting.
         val shiftByChannel = channelDao.getNonZeroEpgShifts(providerId).orEmpty()
@@ -604,11 +604,11 @@ class EpgResolutionEngine @Inject constructor(
             .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val rows = when {
             channelIds == null ->
-                epgProgrammeDao.searchMappedProgrammes(providerId, pattern, queryStart, queryEnd, queryLimit)
+                epgProgrammeDao.searchMappedProgrammes(providerId, patterns.pattern, patterns.foldedPattern, queryStart, queryEnd, queryLimit)
             channelIds.isEmpty() -> emptyList()
             else -> channelIds.distinct().chunked(500).flatMap { chunk ->
                 epgProgrammeDao.searchMappedProgrammesForChannels(
-                    providerId, chunk, pattern, queryStart, queryEnd, queryLimit
+                    providerId, chunk, patterns.pattern, patterns.foldedPattern, queryStart, queryEnd, queryLimit
                 )
             }.sortedBy { it.programme.startTime }.take(queryLimit)
         }
