@@ -8,10 +8,12 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.ExternalRatingsLookup
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.MovieDetailPresentationHint
+import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.playback.isPlaybackComplete
@@ -22,6 +24,9 @@ import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.VodCopyRepository
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.trakt.TraktFavoriteActionResult
 import com.streamvault.domain.trakt.TraktFavoriteFailure
 import com.streamvault.domain.trakt.TraktFavoriteIdentity
@@ -36,6 +41,9 @@ import com.streamvault.domain.trakt.TraktWatchlistActionResult
 import com.streamvault.domain.trakt.TraktWatchlistFailure
 import com.streamvault.domain.trakt.TraktWatchlistIdentity
 import com.streamvault.domain.trakt.TraktWatchlistType
+import com.streamvault.domain.usecase.SetWatchedState
+import com.streamvault.domain.usecase.isPlaybackFinished
+import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogCastPlaybackEvent
 import com.streamvault.feature.catalog.api.CatalogCastPort
@@ -46,15 +54,20 @@ import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
+import com.streamvault.feature.catalog.presentation.vod.isAnyVodFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -75,6 +88,8 @@ class MovieDetailViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val traktRatings: TraktRatings,
     private val vodCopyRepository: VodCopyRepository,
+    private val vodParentalAccess: VodParentalAccess,
+    private val setWatchedState: SetWatchedState,
 ) : ViewModel() {
 
     private val movieId: Long = checkNotNull(
@@ -91,8 +106,16 @@ class MovieDetailViewModel @Inject constructor(
     val uiEvents: SharedFlow<CatalogUiEvent> = _uiEvents.asSharedFlow()
     val castEvents: SharedFlow<CatalogUiEvent> = uiEvents
 
+    /** Incognito saves nothing, so the page then offers no marking. */
+    val isIncognito: StateFlow<Boolean> = preferencesRepository.isIncognitoMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private var castPlaybackReportMode = CastPlaybackReportMode.NONE
+    /** Title this page sent to the receiver; null once another screen's cast replaced it. */
+    private var pageCastTitle: String? = null
     private var alsoOnJob: kotlinx.coroutines.Job? = null
+    private var historyJob: kotlinx.coroutines.Job? = null
+    private var watchedJob: kotlinx.coroutines.Job? = null
 
     init {
         observeCastPlaybackEvents()
@@ -153,7 +176,10 @@ class MovieDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val result = traktWatchlist.setWatchlisted(identity, !_uiState.value.traktWatchlisted)
             if (result is TraktWatchlistActionResult.Failure) {
-                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktWatchlistFailed))
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(
+                    if (result.reason == TraktWatchlistFailure.LIMIT_REACHED) CatalogMessage.TraktLimitReached
+                    else CatalogMessage.TraktWatchlistFailed,
+                ))
             }
         }
     }
@@ -161,7 +187,7 @@ class MovieDetailViewModel @Inject constructor(
     private fun loadMovieDetails() {
         viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isLoading = true, error = null, errorResId = null) }
 
                 // Derive the provider from the movie's own row so detail/history remain
                 // correct even when the globally active provider differs from the opened movie.
@@ -200,32 +226,62 @@ class MovieDetailViewModel @Inject constructor(
         }
     }
 
+    fun retry() {
+        if (_uiState.value.isLoading) return
+        loadMovieDetails()
+    }
+
     fun selectMovieVariant(rawMovieId: Long) {
         val currentMovie = _uiState.value.movie ?: return
         if (rawMovieId <= 0L || rawMovieId == currentMovie.id) return
         viewModelScope.launch {
-            currentMovie.logicalGroupId?.takeIf { it.isNotBlank() }?.let { logicalGroupId ->
-                preferencesRepository.setPreferredVodVariant(currentMovie.providerId, logicalGroupId, rawMovieId)
-            }
             when (val result = movieRepository.getMovieDetails(currentMovie.providerId, rawMovieId, knownPresentationHint)) {
                 is Result.Success -> {
+                    // Remembered only once it loads, so a broken version is not preselected next time.
+                    currentMovie.logicalGroupId?.takeIf { it.isNotBlank() }?.let { logicalGroupId ->
+                        preferencesRepository.setPreferredVodVariant(currentMovie.providerId, logicalGroupId, rawMovieId)
+                    }
                     applyLoadedMovie(currentMovie.providerId, result.data)
                     loadExternalRatings(result.data)
                 }
-                is Result.Error -> _uiState.update { it.copy(error = result.message) }
+                // The page stays on the current version, which has no place for an error text.
+                is Result.Error -> _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.MovieVariantLoadFailed))
                 Result.Loading -> Unit
             }
         }
     }
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    /** A copy from another provider has its own category and lock. */
+    suspend fun requiresPin(copy: VodCopy): Boolean = vodParentalAccess.requiresPinForMovie(copy.contentId)
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): ParentalPinRejection = parentalPinRejection(
+        hasParentalPin = preferencesRepository.hasParentalPin.first(),
+        lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+    )
+
+    /** Another version of the movie on screen can sit in another category. */
+    suspend fun versionRequiresPin(rawMovieId: Long): Boolean =
+        rawMovieId != _uiState.value.movie?.id && vodParentalAccess.requiresPinForMovie(rawMovieId)
 
     fun toggleFavorite() {
         val movie = _uiState.value.movie ?: return
         viewModelScope.launch {
             val newState = !movie.isFavorite
             if (newState) {
-                favoriteRepository.addFavorite(movie.providerId, movie.id, ContentType.MOVIE)
+                if (favoriteRepository.addFavorite(movie.providerId, movie.id, ContentType.MOVIE) is Result.Error) {
+                    _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.FavoriteAddFailed))
+                    return@launch
+                }
             } else {
-                favoriteRepository.removeFavorite(movie.providerId, movie.id, ContentType.MOVIE)
+                // The favorite may be on another version than the one shown.
+                movie.versionIds().forEach { id ->
+                    favoriteRepository.removeFavorite(movie.providerId, id, ContentType.MOVIE)
+                }
             }
             _uiState.update { it.copy(movie = movie.copy(isFavorite = newState)) }
             movie.tmdbId?.takeIf { it > 0L }?.let { tmdbId ->
@@ -285,6 +341,10 @@ class MovieDetailViewModel @Inject constructor(
             val resolvedUrl = resolveCopyStreamUrl()
             when (resolvedUrl) {
                 is Result.Success -> {
+                    if (StreamEntryUrlPolicy.isPlaylistManifestUrl(resolvedUrl.data)) {
+                        _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStreamOnly))
+                        return@launch
+                    }
                     val request = DownloadRequest(
                         providerId = movie.providerId,
                         contentType = DownloadContentType.MOVIE,
@@ -299,8 +359,16 @@ class MovieDetailViewModel @Inject constructor(
                     val result = downloadManager.enqueueDownload(request)
                     when (result) {
                         is Result.Success -> {
-                            downloadStarter.startDownload(result.data.id)
-                            _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadStarted))
+                            // A finished download needs no host; a waiting one may.
+                            if (result.data.status != DownloadStatus.COMPLETED) {
+                                downloadStarter.startDownload(result.data.id)
+                            }
+                            val message = if (result.data.alreadyListed) {
+                                CatalogMessage.DownloadAlreadyListed
+                            } else {
+                                CatalogMessage.DownloadStarted
+                            }
+                            _uiEvents.emit(CatalogUiEvent.ShowMessage(message))
                         }
                         is Result.Error ->
                             _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.DownloadFailed))
@@ -339,8 +407,18 @@ class MovieDetailViewModel @Inject constructor(
                     title = movie.name,
                     subtitle = movie.genre,
                     artworkUrl = movie.posterUrl ?: movie.backdropUrl,
-                    startPositionMs = state.resumePositionMs
+                    startPositionMs = state.resumePositionMs,
+                    progressItem = PlaybackHistory(
+                        contentId = movie.id,
+                        contentType = ContentType.MOVIE,
+                        providerId = movie.providerId,
+                        title = movie.name,
+                        posterUrl = movie.posterUrl,
+                        streamUrl = movie.streamUrl,
+                        totalDurationMs = movie.durationSeconds * 1_000L
+                    )
                 )
+                pageCastTitle = request.title
                 keepCastingPending = emitCastResult(castPort.startCasting(request))
             } finally {
                 if (!keepCastingPending) {
@@ -359,6 +437,22 @@ class MovieDetailViewModel @Inject constructor(
     }
 
     private suspend fun handleCastPlaybackEvent(event: CatalogCastPlaybackEvent) {
+        if (event is CatalogCastPlaybackEvent.Stopped) {
+            // Comes long after the load, so only the title tells whether it is about this page's cast.
+            if (event.title != null && event.title == pageCastTitle) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(event.message))
+            }
+            return
+        }
+        val eventTitle = (event as? CatalogCastPlaybackEvent.Finished)?.title
+        if (eventTitle != null && eventTitle != pageCastTitle) {
+            pageCastTitle = null
+            if (castPlaybackReportMode != CastPlaybackReportMode.NONE) {
+                castPlaybackReportMode = CastPlaybackReportMode.NONE
+                _uiState.update { it.copy(isCasting = false) }
+            }
+            return
+        }
         val reportMode = castPlaybackReportMode
         if (reportMode == CastPlaybackReportMode.NONE) return
         if (event is CatalogCastPlaybackEvent.RouteSelectionCancelled) {
@@ -366,8 +460,10 @@ class MovieDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isCasting = false) }
             return
         }
-        val isSuccess = event is CatalogCastPlaybackEvent.Finished && event.succeeded
-        if (isSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
+        // "Casting" was already shown; a success that says more, such as failed audio conversion, was not.
+        val isKnownSuccess = event is CatalogCastPlaybackEvent.Finished && event.succeeded &&
+            event.message == CatalogMessage.CastStarted
+        if (isKnownSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
             castPlaybackReportMode = CastPlaybackReportMode.NONE
             _uiState.update { it.copy(isCasting = false) }
             return
@@ -425,7 +521,9 @@ class MovieDetailViewModel @Inject constructor(
 
     private fun loadRelatedContent(providerId: Long) {
         viewModelScope.launch {
-            val related = movieRepository.getRelatedContent(providerId, movieId, limit = 10).first()
+            val related = vodParentalAccess.listable(
+                movieRepository.getRelatedContent(providerId, movieId, limit = 10).first()
+            )
             _uiState.update { it.copy(relatedContent = related) }
         }
     }
@@ -436,25 +534,89 @@ class MovieDetailViewModel @Inject constructor(
             contentType = ContentType.MOVIE,
             providerId = providerId
         )
-        val isFavorite = favoriteRepository.isFavorite(providerId, movie.id, ContentType.MOVIE)
-        val movieDurationMs = movie.durationSeconds.takeIf { it > 0 }?.times(1000L) ?: 0L
-        val resumePositionMs = playbackHistory?.resumePositionMs ?: movie.watchProgress
-        val hasResume = resumePositionMs > 5000L && !isPlaybackComplete(
-            progressMs = resumePositionMs,
-            totalDurationMs = playbackHistory?.totalDurationMs?.takeIf { it > 0L } ?: movieDurationMs
-        )
+        val isFavorite = isAnyVodFavorite(providerId, movie.versionIds(), ContentType.MOVIE, favoriteRepository)
+        val resumePositionMs = movieResumePositionMs(movie, playbackHistory, fallbackProgressMs = movie.watchProgress)
         _uiState.update {
             it.copy(
                 isLoading = false,
                 movie = movie.copy(isFavorite = isFavorite),
                 error = null,
-                hasResume = hasResume,
-                resumePositionMs = if (hasResume) resumePositionMs else 0L
+                hasResume = resumePositionMs > 0L,
+                resumePositionMs = resumePositionMs,
+                isWatched = isMovieWatched(movie, playbackHistory)
             )
         }
+        observePlaybackHistory(providerId, movie.id)
         refreshTraktWatchlist()
         refreshTraktRatings()
         loadAlsoOn(movie.copy(isFavorite = isFavorite))
+    }
+
+    /**
+     * Keeps Resume and the progress marks current: the page stays alive behind the player, and the
+     * player can write its last position after the page is already visible again.
+     */
+    private fun observePlaybackHistory(providerId: Long, contentId: Long) {
+        historyJob?.cancel()
+        historyJob = viewModelScope.launch {
+            var seen = false
+            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, HISTORY_WINDOW)
+                .map { rows -> rows.firstOrNull { it.contentType == ContentType.MOVIE && it.contentId == contentId } }
+                .distinctUntilChanged()
+                .collect { row ->
+                    // A row that disappears was removed, or only left the recent window: ask for this title.
+                    val history = row ?: if (seen) {
+                        playbackHistoryRepository.getPlaybackHistory(contentId, ContentType.MOVIE, providerId)
+                    } else {
+                        return@collect
+                    }
+                    seen = true
+                    applyPlaybackHistory(contentId, history)
+                }
+        }
+    }
+
+    private fun applyPlaybackHistory(contentId: Long, history: PlaybackHistory?) {
+        _uiState.update { state ->
+            val movie = state.movie?.takeIf { it.id == contentId } ?: return@update state
+            val updated = movie.copy(
+                watchProgress = history?.resumePositionMs ?: 0L,
+                lastWatchedAt = history?.lastWatchedAt ?: 0L
+            )
+            val resumePositionMs = movieResumePositionMs(updated, history, fallbackProgressMs = 0L)
+            state.copy(
+                movie = updated,
+                hasResume = resumePositionMs > 0L,
+                resumePositionMs = resumePositionMs,
+                isWatched = isMovieWatched(updated, history)
+            )
+        }
+    }
+
+    fun toggleWatched() {
+        val state = _uiState.value
+        val movie = state.movie ?: return
+        if (watchedJob?.isActive == true) return
+        watchedJob = viewModelScope.launch {
+            val result = if (state.isWatched) {
+                setWatchedState.markMovieUnwatched(movie, movie.versionIds())
+            } else {
+                setWatchedState.markMovieWatched(movie)
+            }
+            if (result is Result.Error) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.WatchedChangeFailed))
+                return@launch
+            }
+            // The page only follows the most recent rows; an old one can be gone without a sign.
+            val history = try {
+                playbackHistoryRepository.getPlaybackHistory(movie.id, ContentType.MOVIE, movie.providerId)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return@launch
+            }
+            applyPlaybackHistory(movie.id, history)
+        }
     }
 
     /** Other members of the active combined source that hold this title; empty when none or not combined. */
@@ -473,6 +635,25 @@ class MovieDetailViewModel @Inject constructor(
     }
 }
 
+private const val HISTORY_WINDOW = 100
+
+/** The row on screen and every other version grouped with it. */
+private fun Movie.versionIds(): List<Long> = (listOf(id) + variants.map { it.rawMovieId }).distinct()
+
+/** History decides; without a row, the position stored with the movie does. */
+internal fun isMovieWatched(movie: Movie, history: PlaybackHistory?): Boolean =
+    history?.isPlaybackFinished() ?: isPlaybackComplete(movie.watchProgress, movie.durationSeconds * 1000L)
+
+/** Where Resume starts, or 0 when there is nothing to resume (barely started or finished). */
+internal fun movieResumePositionMs(movie: Movie, history: PlaybackHistory?, fallbackProgressMs: Long): Long {
+    val positionMs = history?.resumePositionMs ?: fallbackProgressMs
+    val durationMs = history?.totalDurationMs?.takeIf { it > 0L }
+        ?: movie.durationSeconds.takeIf { it > 0 }?.times(1000L)
+        ?: 0L
+    if (history?.isPlaybackFinished() == true) return 0L
+    return positionMs.takeIf { it > 5000L && !isPlaybackComplete(progressMs = it, totalDurationMs = durationMs) } ?: 0L
+}
+
 data class MovieDetailUiState(
     val isLoading: Boolean = false,
     val movie: Movie? = null,
@@ -480,6 +661,7 @@ data class MovieDetailUiState(
     @StringRes val errorResId: Int? = null,
     val hasResume: Boolean = false,
     val resumePositionMs: Long = 0L,
+    val isWatched: Boolean = false,
     val isCasting: Boolean = false,
     val isLoadingExternalRatings: Boolean = false,
     val externalRatings: ExternalRatings = ExternalRatings.unavailable(),

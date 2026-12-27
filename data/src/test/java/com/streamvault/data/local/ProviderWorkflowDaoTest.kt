@@ -341,6 +341,7 @@ class ProviderWorkflowDaoTest {
             priority = 100,
             force = true
         )
+        checkNotNull(dao.claim(config, "config", 100L, 1_000L, staleHeartbeatBefore = 0L))
 
         val manual = dao.request(
             providerId = PROVIDER_ID,
@@ -362,6 +363,174 @@ class ProviderWorkflowDaoTest {
         assertThat(dao.getPhases(PROVIDER_ID, config.generation).map { it.phase })
             .containsExactly(ProviderWorkflowPhase.PREPARE)
     }
+
+    @Test
+    fun `retryable failure and deferral drop the priority so background work gets in`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val manual = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+            now = 100L, priority = 50
+        )
+        val failed = checkNotNull(dao.claim(manual, "manual", 101L, 1_000L, staleHeartbeatBefore = 0L))
+        dao.fail(failed, 102L, "IO", "offline", retryable = true)
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.priority).isEqualTo(0)
+
+        val deferred = checkNotNull(
+            dao.claim(
+                dao.request(
+                    PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+                    now = 103L, priority = 50
+                ),
+                "deferred", 103L, 1_000L, staleHeartbeatBefore = 0L
+            )
+        )
+        dao.defer(deferred, 104L)
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.priority).isEqualTo(0)
+
+        val background = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 105L
+        )
+        assertThat(dao.claim(background, "guide", 105L, 1_000L, staleHeartbeatBefore = 0L))
+            .isNotNull()
+    }
+
+    @Test
+    fun `priority raised by a rejected join is dropped when the running work finishes`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val guide = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 100L
+        )
+        val guideLease = checkNotNull(dao.claim(guide, "guide", 101L, 1_000L, staleHeartbeatBefore = 0L))
+        val manual = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+            now = 102L, priority = 50
+        )
+        assertThat(dao.claim(manual, "manual", 102L, 1_000L, staleHeartbeatBefore = 0L)).isNull()
+        dao.complete(guideLease, now = 103L)
+
+        val next = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 104L
+        )
+        assertThat(dao.claim(next, "next", 104L, 1_000L, staleHeartbeatBefore = 0L)).isNotNull()
+    }
+
+    @Test
+    fun `abandoned high priority refresh lets background work in once its lease is stale`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val manual = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+            now = 100L, priority = 50
+        )
+        checkNotNull(dao.claim(manual, "killed", 101L, 100L, staleHeartbeatBefore = 0L))
+
+        val early = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC,
+            now = 150L, staleHeartbeatBefore = 0L
+        )
+        assertThat(early.admitted).isFalse()
+
+        val late = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC,
+            now = 202L, staleHeartbeatBefore = 0L
+        )
+        assertThat(late.admitted).isTrue()
+        assertThat(dao.claim(late, "guide", 202L, 100L, staleHeartbeatBefore = 0L)).isNotNull()
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.priority).isEqualTo(0)
+    }
+
+    @Test
+    fun `workflow already stuck at a high priority without a lease recovers`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        // Rows like this were left behind by earlier versions.
+        dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.PREPARE, ProviderWorkflowReason.CONFIG_CHANGE,
+            now = 100L, priority = 100
+        )
+
+        val manual = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.PRIMARY_CATALOG, ProviderWorkflowReason.MANUAL,
+            now = 101L, supersede = true, priority = 50, force = true
+        )
+        assertThat(manual.admitted).isTrue()
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.priority).isEqualTo(50)
+
+        val guide = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 102L
+        )
+        assertThat(guide.admitted).isTrue()
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.priority).isEqualTo(0)
+    }
+
+    @Test
+    fun `edit recovery retry still runs after background work used the gap`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val first = requestRecovery(100L)
+        val firstLease = checkNotNull(dao.claim(first, "first", 101L, 1_000L, staleHeartbeatBefore = 0L))
+        dao.fail(firstLease, 102L, "CONFIG_REVISION_RETRY", "offline", retryable = true)
+
+        val guide = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 103L
+        )
+        val guideLease = checkNotNull(dao.claim(guide, "guide", 103L, 1_000L, staleHeartbeatBefore = 0L))
+
+        val retry = requestRecovery(104L)
+        assertThat(retry.generation).isEqualTo(first.generation + 1L)
+        assertThat(dao.claim(retry, "retry", 104L, 1_000L, staleHeartbeatBefore = 0L)).isNotNull()
+        assertThat(dao.complete(guideLease, now = 105L)).isFalse()
+    }
+
+    @Test
+    fun `obsolete edit recovery is closed unless it still holds a live lease`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val recovery = requestRecovery(100L)
+        val lease = checkNotNull(dao.claim(recovery, "recovery", 101L, 1_000L, staleHeartbeatBefore = 0L))
+
+        dao.closeObsoletePreparation(PROVIDER_ID, now = 102L, staleHeartbeatBefore = 0L)
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.state).isEqualTo(ProviderWorkflowState.RUNNING)
+
+        dao.fail(lease, 103L, "CONFIG_REVISION_RETRY", "offline", retryable = true)
+        dao.closeObsoletePreparation(PROVIDER_ID, now = 104L, staleHeartbeatBefore = 0L)
+
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.state).isEqualTo(ProviderWorkflowState.CANCELLED)
+        assertThat(dao.getPhases(PROVIDER_ID, recovery.generation).single().state)
+            .isEqualTo(ProviderWorkflowPhaseState.SUPERSEDED)
+    }
+
+    @Test
+    fun `closing an obsolete edit recovery keeps other pending work`() = runTest {
+        insertProvider()
+        val dao = database.providerWorkflowDao()
+        val recovery = requestRecovery(100L)
+        val lease = checkNotNull(dao.claim(recovery, "recovery", 101L, 1_000L, staleHeartbeatBefore = 0L))
+        dao.fail(lease, 102L, "CONFIG_REVISION_RETRY", "offline", retryable = true)
+        val guide = dao.request(
+            PROVIDER_ID, ProviderWorkflowPhase.EPG, ProviderWorkflowReason.PERIODIC, now = 103L
+        )
+
+        dao.closeObsoletePreparation(PROVIDER_ID, now = 104L, staleHeartbeatBefore = 0L)
+
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.state).isEqualTo(ProviderWorkflowState.PENDING)
+        val guideLease = checkNotNull(dao.claim(guide, "guide", 105L, 1_000L, staleHeartbeatBefore = 0L))
+        dao.complete(guideLease, now = 106L)
+        assertThat(dao.getWorkflow(PROVIDER_ID)!!.state).isEqualTo(ProviderWorkflowState.SUCCEEDED)
+    }
+
+    private suspend fun requestRecovery(now: Long): ProviderWorkflowTicket =
+        database.providerWorkflowDao().request(
+            providerId = PROVIDER_ID,
+            phase = ProviderWorkflowPhase.PREPARE,
+            reason = ProviderWorkflowReason.CONFIG_CHANGE,
+            now = now,
+            supersede = true,
+            priority = 100,
+            force = true
+        )
 
     private suspend fun insertProvider(providerId: Long = PROVIDER_ID) {
         database.providerDao().insert(

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Po sinkronizohen të dhënat...</string>
     <string name="settings_providers">Ofruesit</string>
     <string name="settings_playback">Riprodhimi</string>
-    <string name="settings_browsing">Shfletimi</string>
     <string name="settings_privacy">Privatësia</string>
     <string name="settings_recording_title">Regjistrimi</string>
     <string name="settings_backup_restore">Kopje rezervë &amp; rikthim</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Shfaq një numërim mbrapsht 10-sekondësh dhe kalo automatikisht në episodin tjetër kur mbaron njëri.</string>
     <string name="settings_default_playback_speed">Shpejtësia e parazgjedhur e riprodhimit</string>
     <string name="settings_ethernet_quality_cap">Preferenca e cilësisë për Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Riprovim i shpejtë për gabime të përkohshme</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Kur luajtja drejtpërdrejt dështon, provo sërish çdo 500 ms në vend të pritjeve gjithnjë më të gjata.</string>
     <string name="settings_ffmpeg_compatibility_clear">Pastro të dhënat e mësuara të përputhshmërisë</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Rivendos</string>
     <string name="settings_ffmpeg_compatibility_memory">Mba mend rregullimet e përputhshmërisë</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">Kategoria e parazgjedhur e guidës</string>
     <string name="settings_hide_decorative_live_rows">Fshih rreshtat dekorativë të ofruesit</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Fshih titujt e seksioneve që nuk luhen, si `#### GENERAL HD/4K ####`, nga listat dhe numërimet e Live TV.</string>
+    <string name="settings_stream_check_colors">Ngjyros rezultatet e kontrollit të kanaleve</string>
+    <string name="settings_stream_check_colors_subtitle">Pas “Kontrollo kanalet”, vlerat e mira janë të gjelbra dhe të dobëtat portokalli. Kur është çaktivizuar, vetëm shiritat e vegjël tregojnë sa të mira janë.</string>
     <string name="settings_live_tv_quick_filters">Filtrat e shpejtë të Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funksionon me telekomandat që dërgojnë kodet e tasteve me ngjyra të Android: të kuqe, të gjelbër, të verdhë dhe blu.</string>
     <string name="settings_remote_shortcuts_title">Tastet me ngjyra të telekomandës</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Shfaq kanalet e shikuara së fundmi në shfletimin e Live TV dhe në ekranin kryesor.</string>
     <string name="settings_time_format">Formati i orës</string>
     <string name="settings_top_navigation">Navigimi i sipërm</string>
-    <string name="settings_vod_complete_on_open">Ngarko gjithë kategorinë VOD në hapje</string>
-    <string name="settings_vod_complete_on_open_off">Shfaq faqen e parë të Stalker menjëherë, pastaj ngarko më shumë sipas nevojës.</string>
-    <string name="settings_vod_complete_on_open_on">Merr çdo faqe të Stalker përpara se të përfundojë ngarkimi fillestar.</string>
     <string name="settings_vod_infinite_scroll">Rrëshqitje e pafund</string>
     <string name="settings_vod_infinite_scroll_off">Shfaq një buton Ngarko më shumë për faqen tjetër.</string>
     <string name="settings_vod_infinite_scroll_on">Ngarko faqen tjetër ndërsa rrëshqet drejt fundit.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Dalja audio</string>
+    <string name="settings_force_stereo">Detyro stereo</string>
+    <string name="settings_force_stereo_subtitle">Luaj të gjithë zërin në stereo, pa passthrough.</string>
     <string name="settings_audio_video_sync_default">Parazgjedhja e sinkronizimit A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Vlerat pozitive vonojnë audion në raport me videon.</string>
     <string name="settings_default_idle_standby_timer">Kohëmatësi i parazgjedhur i gatishmërisë</string>
@@ -415,6 +415,9 @@
     <string name="settings_change">Ndrysho</string>
     <string name="settings_parental_pin">PIN prindëror</string>
     <string name="settings_change_pin">Ndrysho PIN-in</string>
+    <string name="settings_remove_pin">Hiq PIN-in</string>
+    <string name="settings_remove_pin_title">Fut PIN-in për të çaktivizuar kontrollin prindëror</string>
+    <string name="settings_msg_pin_removed">PIN-i u hoq. Kontrolli prindëror është joaktiv.</string>
     <string name="settings_set_pin">Cakto PIN</string>
     <string name="settings_live_tv_channel_mode">Mënyra e kanaleve të TV-së së drejtpërdrejtë</string>
     <string name="settings_live_tv_channel_mode_subtitle">Zgjidh si duhet t\'i paraqesë kanalet shfletuesi i TV-së së drejtpërdrejtë dhe nëse duhet të bëjë pamje paraprake përpara riprodhimit.</string>
@@ -452,9 +455,15 @@
     <string name="settings_backup_section_multiview">Paravendosjet e ekranit të ndarë</string>
     <string name="settings_backup_section_recordings">Programimet e regjistrimit</string>
     <string name="settings_backup_section_stremio_addons">Shtesa për Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d konflikte</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="other">%1$d konflikte</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Pa konflikte</string>
-    <string name="settings_backup_item_count">%1$d elemente</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="other">%1$d elemente</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kontrollet e kategorive</string>
     <string name="settings_provider_category_controls_subtitle">Kyç, shkyç, fshih dhe rikthe kategoritë e listës aktuale nga një vend i vetëm.</string>
     <string name="settings_provider_category_controls_search">Kërko kategoritë...</string>
@@ -475,16 +484,18 @@
     <string name="settings_category_protection_save_idle">Ruaj kyçjet</string>
     <string name="settings_category_protection_reset">Rivendos</string>
     <string name="settings_category_visibility_summary_title">Ndryshimet e dukshmërisë aplikohen menjëherë</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategori janë aktualisht të fshehura për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategori është aktualisht e fshehur për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</item>
+        <item quantity="other">%1$d kategori janë aktualisht të fshehura për këtë listë. Fshehja dhe rikthimi nuk kërkojnë PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Kyçur</string>
     <string name="settings_category_status_unlocked">Shkyçur</string>
     <string name="settings_category_status_auto_locked">Autokyçur</string>
-    <string name="settings_category_status_hidden">Fshehur</string>
     <string name="settings_unhide_category">Shfaq</string>
+    <string name="settings_category_hidden_in">E fshehur në %1$s</string>
     <string name="settings_hide_category">Fshih</string>
     <string name="settings_hide_all_categories">Fshih të gjitha</string>
     <string name="settings_unhide_all_categories">Shfaq të gjitha</string>
-    <string name="parental_group_auto_protected">Kategori për të rritur (e mbrojtur automatikisht)</string>
     <string name="parental_group_back">Kthehu</string>
     <string name="settings_category_controls_empty">Asnjë kategori nuk përputhet me këtë kërkim.</string>
     <string name="settings_update_auto_check">Kontrollo automatikisht për përditësime</string>
@@ -564,6 +575,7 @@
     <string name="settings_sync_no_result">Nuk u mor asnjë rezultat sinkronizimi.</string>
     <string name="settings_sync_provider_missing">Ofruesi nuk është më i disponueshëm.</string>
     <string name="settings_sync_incomplete">Rifreskimi është i paplotë; përmbajtja në cache u ruajt.</string>
+    <string name="settings_sync_server_retry_later">Serveri i kërkoi aplikacionit të presë para se të ngarkojë më shumë. Minuta të mbetura: %1$s.</string>
     <string name="settings_sync_failed">Sinkronizimi dështoi: %1$s</string>
     <string name="settings_sync_stop_refresh">Ndalo rifreskimin</string>
     <string name="settings_sync_background_note">Ndalesa e këtij rifreskimi lë të vazhdojë punën e bibliotekës dhe udhëzuesit tashmë në radhë.</string>
@@ -595,12 +607,6 @@
     <string name="nav_downloads">Shkarkimet</string>
     <string name="nav_plugins">Shtojcat</string>
     <string name="nav_settings">Cilësimet</string>
-    <string name="settings_overview_title">Qendra e kontrollit</string>
-    <string name="settings_overview_subtitle">Rishiko me një vështrim ofruesin, mbrojtjen dhe konfigurimin e riprodhimit.</string>
-    <string name="settings_overview_provider_label">Ofruesi</string>
-    <string name="settings_overview_count_label">Burimet</string>
-    <string name="settings_overview_protection_label">Mbrojtja</string>
-    <string name="settings_overview_language_label">Gjuha</string>
     <string name="settings_top_navigation_dialog_title">Personalizo navigimin e sipërm</string>
     <string name="settings_top_navigation_dialog_subtitle">Zgjidh cilat skeda shfaqen dhe rendit ato sipas dëshirës. Cilësimet mbeten gjithmonë të disponueshme.</string>
     <string name="settings_top_navigation_landing_note">Vetëm skedat e dukshme mund të përdoren si ekrani fillestar.</string>
@@ -662,7 +668,10 @@
     <string name="settings_recording_space_label">Hapësirë e lirë</string>
     <string name="settings_recording_pattern_title">Modeli i emrit të skedarit</string>
     <string name="settings_recording_retention_title">Politika e mbajtjes</string>
-    <string name="settings_recording_retention_days">%1$d ditë</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ditë</item>
+        <item quantity="other">%1$d ditë</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Mbaji derisa të fshihen</string>
     <string name="settings_recording_concurrency_title">Numri maksimal i regjistrimeve të njëkohshme</string>
     <string name="settings_recording_padding_before">Fillim më herët</string>
@@ -699,7 +708,6 @@
     <string name="settings_recording_output_label">Dalja</string>
     <string name="settings_recording_failure_label">Dështimi</string>
     <string name="settings_recording_retry_count_label">Riprova</string>
-    <string name="settings_recording_item_count">%1$d artikuj</string>
     <string name="settings_recording_empty_title">Nuk ka regjistrime aktive</string>
     <string name="settings_recording_empty_subtitle">Nis një regjistrim manual nga luajtja drejtpërdrejt ose planifiko një nga luajtësi.</string>
     <string name="settings_recording_pattern_hint">Përdor token si ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -716,8 +724,6 @@
     <string name="settings_backup_usb_subtitle">Ruaj një kopje rezervë në diskun USB të lidhur.</string>
     <string name="settings_restore_usb_data">Importo nga USB</string>
     <string name="settings_restore_usb_subtitle">Rikthe një kopje rezervë nga disku USB i lidhur.</string>
-    <string name="settings_drive_section_title">Kopje rezervë në Google Drive</string>
-    <string name="settings_drive_section_subtitle">Dërgo dhe merr konfigurimin e StreamVault në një dosje private të Drive.</string>
     <string name="settings_drive_signin">Hyr në Google Drive</string>
     <string name="settings_drive_signin_description">Lidh një llogari Google për të aktivizuar kopjen rezervë në cloud.</string>
     <string name="settings_drive_push">Dërgo në Drive</string>
@@ -780,7 +786,8 @@
     <string name="settings_backup_folder_picker_unavailable">Nuk ka zgjedhës dosjesh në këtë pajisje.</string>
     <string name="settings_backup_folder_read_failed">Ajo dosje nuk mund të lexohej.</string>
     <string name="settings_backup_no_files_in_folder">Nuk u gjetën skedarë kopjeje rezervë (.json) në atë dosje.</string>
-    <string name="settings_backup_no_local_files">Nuk u gjetën kopje rezervë lokale të StreamVault. Eksporto një më parë ose hap një skedar kopjeje me StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nuk u gjetën kopje rezervë këtu. Kopjet e ruajtura para riinstalimit mund të mos shfaqen. Kërkoni skedarin, riktheni nga Google Drive ose hapeni skedarin me StreamVault nga një menaxher skedarësh.</string>
+    <string name="settings_backup_browse">Shfleto skedarët</string>
     <string name="settings_backup_no_managed_files">Nuk u gjetën kopje rezervë lokale të krijuara nga StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Kopja rezervë nuk mund të ruhej pa një zgjedhës skedarësh.</string>
     <string name="settings_backup_picker_free_saved">Kopja rezervë u ruajt lokalisht. Në televizorët e mbështetur ndodhet në Downloads/StreamVault; hape me një menaxher skedarësh.</string>
@@ -794,7 +801,6 @@
     <string name="settings_drive_choose_backup_title">Zgjidh një kopje rezervë të Drive</string>
     <string name="settings_drive_manage_subtitle">Fshi vetëm pamjet që nuk të duhen më.</string>
     <string name="settings_drive_manage_title">Kopjet rezervë të ruajtura të Drive</string>
-    <string name="settings_providers_subtitle">Ndërro, sinkronizo, modifiko dhe zgjidh problemet e burimeve të tua IPTV.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Qasja anonime varet nga cilësimet e OpenSubtitles të këtij aplikacioni. Hyr opsionalisht për të përdorur kuotën e shkarkimit të llogarisë tënde.</string>
     <string name="settings_opensubtitles_connect">Lidh llogarinë (opsionale)</string>
@@ -808,9 +814,15 @@
     <string name="settings_opensubtitles_sign_out">Dil</string>
     <string name="settings_opensubtitles_sign_out_title">Të dalësh nga OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Kredencialet e ruajtura të OpenSubtitles do të hiqen nga kjo pajisje.</string>
-    <string name="settings_opensubtitles_remaining">%1$d shkarkime të mbetura sot</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d shkarkim i mbetur sot</item>
+        <item quantity="other">%1$d shkarkime të mbetura sot</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 shkarkim i mbetur sot</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d shkarkime në ditë</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d shkarkim në ditë</item>
+        <item quantity="other">%1$d shkarkime në ditë</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Kuota ditore menaxhohet nga OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Duke dalë…</string>
     <string name="settings_title">Cilësimet</string>
@@ -862,7 +874,6 @@
     <string name="settings_auto_sync_last_epg">Përditësimi i fundit i suksesshëm i guidës</string>
     <string name="settings_auto_sync_next_due">Përditësimi i radhës (i përafërt)</string>
     <string name="settings_auto_sync_overdue">Skadon tani; do të ekzekutohet kur kushtet të lejojnë</string>
-    <string name="settings_auto_sync_last_check">Kontrolli i fundit automatik</string>
     <string name="settings_auto_sync_save_failed">Cilësimet e sinkronizimit automatik nuk mund të ruheshin. Provo përsëri.</string>
     <string name="settings_auto_sync_configure">Konfiguro sinkronizimin automatik</string>
     <string name="settings_auto_sync_frequency_heading">Frekuenca e përditësimit</string>
@@ -890,6 +901,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Bitrati maksimal i videos përmes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Bitrati maksimal i videos përmes Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Vendndodhja e regjistrimit nuk arriti të përballojë riprodhimin drejtpërdrejt.</string>
+    <string name="settings_recording_failure_file_size_limit">Skedari arriti madhësinë më të madhe që lejon ky disk (4 GB në FAT32). Pjesa e regjistruar deri tani u ruajt. Përdorni një disk exFAT për regjistrime më të gjata.</string>
+    <string name="settings_recording_failure_separate_audio">Ky kanal e dërgon zërin veçmas nga pamja, prandaj nuk mund të regjistrohet.</string>
     <string name="settings_hide_stremio_addons">Fshih shtesat Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Fshih shfletimin, instalimin dhe historikun e shtesave. Shtesat e instaluara ruhen.</string>
     <string name="settings_theme_forest">Pyll</string>
@@ -935,7 +948,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plani: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Kërkesa të mbetura: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Kërkesa të mbetura: %1$d</item>
+        <item quantity="other">Kërkesa të mbetura: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Çelësi API premium</string>
     <string name="settings_sports_provider_secret">Çelës API, token ose fjalëkalim</string>
     <string name="settings_sports_provider_keep_credentials">Lëreni bosh për të ruajtur kredencialet e ruajtura.</string>
@@ -1019,7 +1035,10 @@
     <string name="webhook_realtime">Në kohë reale (skadimi 30 sekonda)</string>
     <string name="webhook_history">Historiku (dritar riprovimi 24-orësh)</string>
     <string name="webhook_interval">Intervali i progresit</string>
-    <string name="webhook_seconds">%1$d sekonda</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekondë</item>
+        <item quantity="other">%1$d sekonda</item>
+    </plurals>
     <string name="webhook_threshold">Pragu i pozicionit të shikuar</string>
     <string name="webhook_movies">Filmat</string>
     <string name="webhook_episodes">Episodet</string>
@@ -1033,7 +1052,7 @@
     <string name="webhook_preview">Shiko paraprakisht ngarkesën e shembullit</string>
     <string name="webhook_save">Ruaj destinacionin</string>
     <string name="webhook_cancel">Anulo</string>
-    <string name="webhook_back">Mbrapa</string>
+    <string name="webhook_back">Prapa</string>
     <string name="webhook_test">Dërgo ngjarje testuese</string>
     <string name="webhook_delete">Fshi destinacionin dhe ngjarjet në pritje</string>
     <string name="webhook_add">Shto destinacion</string>
@@ -1062,6 +1081,13 @@
     <string name="settings_confirm_new_pin">Konfirmo PIN-in e ri</string>
     <string name="settings_pin_mismatch">PIN-et nuk përputhen. Fut përsëri PIN-in e ri.</string>
     <string name="settings_pin_forgot_hint">E harrove PIN-in? Pastrimi i të dhënave të aplikacionit StreamVault te cilësimet e Android e rivendos, por heq edhe ofruesit dhe cilësimet e tua.</string>
+    <string name="settings_recovery_code">Kodi i rikuperimit</string>
+    <string name="settings_recovery_code_explanation">Kjo është mënyra e vetme për t\'u rikthyer nëse e harron PIN-in. Shënoje dhe mbaje larg fëmijëve. Kodet e vjetra nuk funksionojnë më.</string>
+    <string name="settings_recovery_code_saved">E kam ruajtur</string>
+    <string name="settings_recovery_code_enter">Fut kodin e rikuperimit</string>
+    <string name="settings_recovery_code_wrong">Kod rikuperimi i pasaktë</string>
+    <string name="settings_forgot_pin">E harrove PIN-in?</string>
+    <string name="settings_recovery_code_missing">Për këtë PIN nuk u krijua kod rikuperimi, prandaj mund të hiqet vetëm duke pastruar të dhënat e aplikacionit StreamVault te cilësimet e Android. Kjo heq edhe ofruesit dhe cilësimet e tua.</string>
     <string name="settings_msg_activate_provider_not_found">Ofruesi nuk u aktivizua: ofruesi nuk u gjet</string>
     <string name="settings_msg_activate_provider_failed">Ofruesi nuk u aktivizua: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Burimi i kombinuar nuk u aktivizua: profili nuk u gjet</string>
@@ -1180,7 +1206,10 @@
     <string name="settings_speedtest_http_error">Serveri u përgjigj me HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Serveri i testimit nuk ktheu të dhëna</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekodimi i tekstit të Xtream ka ndryshuar. Rifreskoni çdo ofrues Xtream një herë për të importuar sërish titujt.</string>
+    <string name="settings_msg_adult_detection_changed">Zbulimi i përmbajtjes për të rritur ka ndryshuar. Rifreskoni një herë çdo ofrues Xtream për të importuar sërish titujt.</string>
     <string name="settings_recording_failure_time_limit">U ndal para kohe nga kufiri ditor prej 6 orësh i Android për regjistrimin në sfond.</string>
+    <string name="settings_recording_failure_interrupted">Regjistrimi u ndërpre. U ruajt vetëm pjesa para ndërprerjes.</string>
+    <string name="settings_recording_failure_stopped_before_data">U ndal para se të merrej ndonjë e dhënë.</string>
     <string name="settings_category_lock_unsaved_title">Të ruhen ndryshimet e kyçjes së kategorive?</string>
     <string name="settings_category_lock_unsaved_body">Keni ndryshuar kyçjet e kategorive, por ende nuk i keni ruajtur.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Vazhdo redaktimin</string>
@@ -1188,10 +1217,22 @@
     <string name="settings_pause_downloads_during_playback">Ndalo përkohësisht shkarkimet gjatë luajtjes</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Shkarkimet në vazhdim ndalen përkohësisht ndërsa luhet një video dhe vazhdojnë kur del nga luajtësi.</string>
     <string name="settings_epg_playlist_source_name">Udhëzuesi i listës %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Duke hequr %1$d hyrje të udhëzuesit...</string>
-    <string name="settings_msg_delete_removing_channels">Duke hequr %1$d kanale...</string>
-    <string name="settings_msg_delete_removing_movies">Duke hequr %1$d filma...</string>
-    <string name="settings_msg_delete_removing_series">Duke hequr %1$d seriale...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Duke hequr %1$d hyrje të udhëzuesit...</item>
+        <item quantity="other">Duke hequr %1$d hyrje të udhëzuesit...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Duke hequr %1$d kanal...</item>
+        <item quantity="other">Duke hequr %1$d kanale...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Duke hequr %1$d film...</item>
+        <item quantity="other">Duke hequr %1$d filma...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Duke hequr %1$d serial...</item>
+        <item quantity="other">Duke hequr %1$d seriale...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Duke hequr regjistrimin e ofruesit...</string>
     <string name="settings_msg_delete_library_removed">Biblioteka e ofruesit u hoq.</string>
     <string name="settings_msg_delete_finalizing">Duke përfunduar pastrimin e ofruesit...</string>
@@ -1250,6 +1291,11 @@
     <string name="settings_cast_audio_conversion_convert">Konverto audion e pambështetur</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Ruaj audion Dolby</string>
     <string name="settings_cast_audio_conversion_off">Joaktiv</string>
+    <string name="settings_cast_open_behavior">Gjatë transmetimit, hap titujt e rinj</string>
+    <string name="settings_cast_open_behavior_description">Përdoret kur televizori po luan tashmë diçka që keni transmetuar.</string>
+    <string name="settings_cast_open_behavior_ask">Pyet çdo herë</string>
+    <string name="settings_cast_open_behavior_tv">Në televizor</string>
+    <string name="settings_cast_open_behavior_phone">Në këtë telefon</string>
     <string name="settings_cast_audio_conversion_description">Gjatë transmetimit, telefoni konverton audion që televizori nuk mund ta luajë (si MP2, DTS ose Dolby), që të luhet me zë. Përdor më shumë bateri. Zgjidh Ruaj audion Dolby nëse televizori yt e dërgon Dolby te një soundbar ose marrës AV.</string>
     <string name="settings_quality_saved_limits_title">Kufijtë e ruajtur të cilësisë</string>
     <string name="settings_quality_saved_limits_none">Asnjë</string>
@@ -1258,4 +1304,25 @@
     <string name="settings_quality_saved_limit_provider">I gjithë ofruesi</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (të gjitha versionet)</string>
     <string name="settings_quality_saved_limit_unknown">Elementi nuk është më në listë</string>
+    <string name="settings_live_timeshift_dash_note">Në kanalet DASH, kthimi mbrapa i drejtpërdrejtë e shkarkon transmetimin për herë të dytë. Përdor të dhëna shtesë dhe edhe një lidhje me ofruesin.</string>
+    <string name="settings_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL e guidës nuk u pranua: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Importimi i guidës nuk ktheu asnjë program; guida live mund të kërkojë rezervën e ofruesit.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sinkronizimi i guidës (XMLTV) dështoi: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Asnjë ID kanali e guidës nuk përputhet me kanalet tuaja. Programe të anashkaluara: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sinkronizimi i guidës dështoi.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV e portalit është e pavlefshme; po përdoret guida e portalit.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Importimi XMLTV i portalit nuk ktheu asnjë program; po përdoret guida e portalit.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Sinkronizimi XMLTV i portalit dështoi (%1$s); po përdoret guida e portalit.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Sinkronizimi i guidës së portalit u anashkalua sepse nuk ishin të disponueshme ID të vlefshme kanalesh të guidës.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">U arrit kufiri i kërkesave të portalit; kërkesat e mbetura të guidës u anuluan.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Importimi i guidës së portalit nuk ktheu asnjë program.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Guida e portalit u importua me boshllëqe. Programe të importuara: %1$s. Kanale që dështuan: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Rezerva e guidës së portalit u kufizua në %1$d kanal në këtë ekzekutim; ekzekutimet e mëvonshme në sfond i kalojnë kanalet e mbetura me radhë.</item>
+    <item quantity="other">Rezerva e guidës së portalit u kufizua në %1$d kanale në këtë ekzekutim; ekzekutimet e mëvonshme në sfond i kalojnë kanalet e mbetura me radhë.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Importimi i guidës së portalit duket i paplotë. Programe: %1$s. Kanale: %2$s. Të dhënat ekzistuese të guidës u ruajtën për pjesën tjetër.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Rifreskimi i burimit të jashtëm të guidës dështoi.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Përputhja e të dhënave të jashtme të guidës dështoi.</string>
 </resources>

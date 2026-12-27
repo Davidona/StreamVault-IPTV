@@ -3,6 +3,7 @@ package com.streamvault.feature.settings.presentation
 import android.content.Context
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.PlayerSurfaceMode
@@ -54,6 +55,15 @@ public fun formatAudioOutputPreferenceLabel(
     AudioOutputPreference.AUTO -> context.getString(R.string.settings_audio_output_auto)
     AudioOutputPreference.PREFER_PASSTHROUGH -> context.getString(R.string.settings_audio_output_prefer_passthrough)
     AudioOutputPreference.DISABLE_PASSTHROUGH -> context.getString(R.string.settings_audio_output_disable_passthrough)
+}
+
+public fun formatCastOpenBehaviorLabel(
+    behavior: CastOpenBehavior,
+    context: Context
+): String = when (behavior) {
+    CastOpenBehavior.ASK -> context.getString(R.string.settings_cast_open_behavior_ask)
+    CastOpenBehavior.ON_TV -> context.getString(R.string.settings_cast_open_behavior_tv)
+    CastOpenBehavior.ON_PHONE -> context.getString(R.string.settings_cast_open_behavior_phone)
 }
 
 public fun formatCastAudioConversionPreferenceLabel(

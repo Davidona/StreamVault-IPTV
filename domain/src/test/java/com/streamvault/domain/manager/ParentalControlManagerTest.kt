@@ -147,6 +147,19 @@ class ParentalControlManagerTest {
         assertThat(manager.unlockedCategoriesByProvider.value).isEmpty()
     }
 
+    @Test
+    fun `an unlocked channel stays unlocked while browsing and relocks with the app`() {
+        manager.unlockChannel(1L, 7L)
+        manager.retainUnlockedCategory(1L, null)
+
+        assertThat(manager.isChannelUnlocked(1L, 7L)).isTrue()
+        assertThat(manager.isChannelUnlocked(2L, 7L)).isFalse()
+
+        manager.clearUnlockedCategories()
+
+        assertThat(manager.isChannelUnlocked(1L, 7L)).isFalse()
+    }
+
     private class FakeParentalControlSessionStore : ParentalControlSessionStore {
         var state: ParentalControlSessionState = ParentalControlSessionState()
 

@@ -28,20 +28,17 @@
     <string name="multiview_replace_title">Substituir Slot Focado</string>
     <string name="multiview_replace_empty">Use primeiro os favoritos da TV ao vivo ou os canais recentes para que as opções de substituição apareçam aqui.</string>
     <string name="multiview_slot_label">Espaço %1$d</string>
-    <string name="multiview_policy_summary">%1$s nível • %2$d slots ativos</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Nível %1$s • %2$d slot ativo</item>
+        <item quantity="many">Nível %1$s • %2$d slots ativos</item>
+        <item quantity="other">Nível %1$s • %2$d slots ativos</item>
+    </plurals>
     <string name="multiview_policy_auto">Automático</string>
     <string name="multiview_policy_conservative">Conservador</string>
     <string name="multiview_policy_balanced">Equilibrado</string>
     <string name="multiview_policy_maximum">Máximo</string>
     <string name="multiview_policy_blocked">Slot de espera</string>
     <string name="multiview_telemetry_snapshot">%1$d ativo • %2$d em espera • %3$d buffer • %4$d erros</string>
-    <string name="multiview_telemetry_detail">%1$d caiu total • +%2$d recente • carga %3$d • %4$s térmica</string>
-    <string name="multiview_thermal_unknown">Desconhecido</string>
-    <string name="multiview_thermal_normal">Normais</string>
-    <string name="multiview_thermal_light">Luz</string>
-    <string name="multiview_thermal_moderate">Moderado</string>
-    <string name="multiview_thermal_severe">Grave</string>
-    <string name="multiview_thermal_critical">Crítico</string>
     <string name="multiview_low_memory_warning">A pressão de memória está alta. Os slots extras ficam em espera até a reprodução estabilizar.</string>
     <string name="multiview_controls_title">Controlos de ecrã dividido</string>
     <string name="multiview_standby_active">Modo de espera ativo</string>
@@ -54,10 +51,15 @@
     <string name="multiview_no_channels">Nenhum canal encontrado</string>
     <string name="multiview_replace_back">Voltar</string>
     <string name="multiview_held_provider_limit">Retido pelo limite de ligações do fornecedor (máx. de transmissões: %1$d).</string>
+    <string name="multiview_held_recording">Retido: uma gravação está a usar uma ligação do fornecedor (máx. de transmissões: %1$d).</string>
     <string name="multiview_held_device_policy">Retido pela política «%1$s» deste nível de dispositivo.</string>
     <string name="multiview_throttled_thermal">A carga térmica obrigou o ecrã dividido a manter os espaços adicionais em espera.</string>
     <string name="multiview_throttled_load">A carga contínua obrigou o ecrã dividido a reduzir os descodificadores ativos neste dispositivo.</string>
-    <string name="multiview_reco_thermal">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaço.</item>
+        <item quantity="many">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</item>
+        <item quantity="other">O dispositivo está sob carga térmica. Mantenha o ecrã dividido no modo «%1$s» e limite a reprodução ativa a %2$d espaços.</item>
+    </plurals>
     <string name="multiview_reco_load">A carga de descodificação contínua é elevada. Os espaços em espera protegem os dispositivos Android TV mais modestos de engasgos.</string>
     <string name="multiview_reco_stabilizing">A reprodução está a estabilizar. O ecrã dividido restaurará mais espaços ativos quando as imagens perdidas e o carregamento acalmarem.</string>
     <string name="multiview_reco_healthy">A telemetria está saudável. Este dispositivo acompanha a carga atual do ecrã dividido.</string>

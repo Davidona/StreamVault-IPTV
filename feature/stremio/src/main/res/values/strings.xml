@@ -14,7 +14,10 @@
     <string name="stremio_status_installed">Add-on installed</string>
     <string name="stremio_status_removed">Add-on removed</string>
     <string name="stremio_status_refreshed">Add-on details refreshed</string>
-    <string name="stremio_installed_count">Stremio add-ons · %1$d installed</string>
+    <plurals name="stremio_installed_count">
+        <item quantity="one">Stremio add-ons · %1$d installed</item>
+        <item quantity="other">Stremio add-ons · %1$d installed</item>
+    </plurals>
     <string name="stremio_browse">Browse</string>
     <string name="stremio_browse_title">Browse Stremio catalogs</string>
     <string name="stremio_manage_addons">Manage add-ons</string>
@@ -65,9 +68,13 @@
     <string name="stremio_item_find_streams">Find streams</string>
     <string name="stremio_item_streams_for">Streams for %1$s</string>
     <string name="stremio_item_season_number">Season %1$d</string>
+    <string name="stremio_item_season_other">Other</string>
     <string name="stremio_item_change_episode">Change episode</string>
     <string name="stremio_item_sources_loading">Checking sources…</string>
-    <string name="stremio_item_sources_remaining">Checking sources · %1$d providers remaining</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Checking sources · %1$d provider remaining</item>
+        <item quantity="other">Checking sources · %1$d providers remaining</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">No enabled add-on supports streams for this item ID.</string>
     <string name="stremio_item_no_streams">No streams were found.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -75,6 +82,7 @@
     <string name="stremio_item_download">Download</string>
     <string name="stremio_item_download_unavailable">Download unavailable</string>
     <string name="stremio_download_queued">Added to Downloads.</string>
+    <string name="stremio_download_already_listed">This is already in your downloads.</string>
     <string name="stremio_download_failed">Could not add this download.</string>
     <string name="stremio_stream_kind_direct">Direct</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>
@@ -82,7 +90,6 @@
     <string name="stremio_stream_kind_external">External link</string>
     <string name="stremio_stream_kind_unknown">Unknown</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Requires an unsupported “%1$s” filter.</string>
     <string name="stremio_catalog_type_unsupported">%1$s catalogs are not supported yet.</string>
     <string name="stremio_catalog_repeated_page">The add-on repeated a page; loading stopped.</string>
     <string name="stremio_catalog_page_limit">Catalog page limit reached.</string>
@@ -161,4 +168,5 @@
     <string name="stremio_parental_pin_locked_out">Too many incorrect PINs. Try again in %1$d min.</string>
     <string name="stremio_more_actions">More actions</string>
     <string name="stremio_open_link">Open in browser</string>
+    <string name="stremio_sync_addons_failed">Synced, but these add-ons from your account could not be added: %1$s</string>
 </resources>

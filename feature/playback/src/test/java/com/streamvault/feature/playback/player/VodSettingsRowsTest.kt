@@ -62,6 +62,17 @@ class VodSettingsRowsTest {
     }
 
     @Test
+    fun aReplayAlsoGetsTheRecordingActionsOfItsChannel() {
+        val replay = state(quality = false, external = false, avSync = false).copy(isCatchUp = true, showRecordingActions = true)
+        val common = listOf("speed", "stop_timer", "idle_timer", "aspect", "mute", "pip", "split_screen", "cast")
+
+        assertThat(buildVodSettingsRows(replay).map { it.key }).isEqualTo(
+            common + listOf("record", "schedule_recording", "schedule_daily", "schedule_weekly", "schedule_by_time"),
+        )
+        assertThat(buildVodSettingsRows(replay.copy(isRecording = true)).map { it.key }).isEqualTo(common + "stop_recording")
+    }
+
+    @Test
     fun audioSubtitlesAndEpisodesStayOnTheOverlayOnly() {
         val keys = buildVodSettingsRows(state()).map { it.key }
 

@@ -15,17 +15,20 @@ import javax.inject.Inject
 /** Resolves a channel's link the way playback does: the provider's own link first, then the plugins. */
 class AppChannelStreamSource internal constructor(
     private val channelRepository: ChannelRepository,
-    private val preparePlayback: suspend (StreamInfo) -> Result<StreamInfo>
+    private val preparePlayback: suspend (StreamInfo) -> Result<StreamInfo>,
+    private val stopPlayback: (StreamInfo) -> Unit
 ) : ChannelStreamSource {
     @Inject
     constructor(channelRepository: ChannelRepository, pluginManager: StreamVaultPluginManager) :
-        this(channelRepository, pluginManager::preparePlaybackStreamInfo)
+        this(channelRepository, pluginManager::preparePlaybackStreamInfo, pluginManager::stopPreviewPlayback)
 
     override suspend fun resolve(channel: Channel): Result<StreamInfo> =
         when (val resolved = channelRepository.getStreamInfo(channel)) {
             is Result.Success -> preparePlayback(resolved.data)
             else -> resolved
         }
+
+    override fun release(streamInfo: StreamInfo) = stopPlayback(streamInfo)
 }
 
 @Module

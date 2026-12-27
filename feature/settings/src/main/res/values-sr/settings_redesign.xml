@@ -28,7 +28,7 @@
     <string name="settings_database_health">Здравље базе података</string>
     <string name="settings_database_last_maintenance">Последње одржавање: %1$s</string>
     <string name="settings_database_maintenance_unknown">Није доступно</string>
-    <string name="settings_database_pruned_summary">Очишћено %1$d интерних програма, %2$d спољних програма, %3$d епизода без серије и %4$d застарелих фаворита.</string>
+    <string name="settings_database_pruned_summary">Очишћено — интерни програми: %1$d, спољни програми: %2$d, епизоде без серије: %3$d, застарели фаворити: %4$d.</string>
     <string name="settings_database_size_summary">Главна БД %1$s • WAL %2$s • Може се повратити %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Извршено</string>
     <string name="settings_database_vacuum_skipped">Није потребно или прескочено</string>
@@ -68,11 +68,8 @@
     <string name="settings_epg_reset_shift">Ресетуј</string>
     <string name="settings_epg_move_up">Помери горе</string>
     <string name="settings_epg_move_down">Помери доле</string>
-    <string name="settings_epg_timezone_hint">IANA временска зона, UTC или празно за XMLTV помаке</string>
     <string name="settings_epg_source_name_hint">Назив извора</string>
     <string name="settings_epg_source_url_hint">XMLTV URL или локална датотека</string>
-    <string name="settings_epg_source_timezone_hint">Временска зона за датуме без помака; празно користи XMLTV помаке</string>
-    <string name="settings_epg_timezone_xmltv">Временска зона: потребан XMLTV помак</string>
     <string name="settings_epg_timezone_value">Временска зона: %1$s</string>
     <string name="settings_epg_timezone_saving">Чување…</string>
     <string name="settings_epg_timezone_save">Сачувај временску зону</string>
@@ -87,14 +84,34 @@
     <string name="settings_epg_add_source_action">Додај извор</string>
     <string name="settings_epg_local_source">Локално: %1$s</string>
     <string name="settings_epg_local_file">Локална датотека</string>
-    <string name="settings_epg_matches_summary">Повезано %1$d/%2$d канала</string>
-    <string name="settings_epg_matches_exact">%1$d тачних</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Повезано %1$d/%2$d канала</item>
+        <item quantity="few">Повезано %1$d/%2$d канала</item>
+        <item quantity="other">Повезано %1$d/%2$d канала</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d тачно подударање</item>
+        <item quantity="few">%1$d тачна подударања</item>
+        <item quantity="other">%1$d тачних подударања</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d по називу</string>
     <string name="settings_epg_matches_provider">%1$d од провајдера</string>
-    <string name="settings_epg_matches_manual">%1$d ручних</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ручно подударање</item>
+        <item quantity="few">%1$d ручна подударања</item>
+        <item quantity="other">%1$d ручних подударања</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
-    <string name="settings_epg_matches_weak">%1$d слабих поклапања</string>
-    <string name="settings_epg_matches_review">%1$d за проверу</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d слабо поклапање</item>
+        <item quantity="few">%1$d слаба поклапања</item>
+        <item quantity="other">%1$d слабих поклапања</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d за проверу</item>
+        <item quantity="few">%1$d за проверу</item>
+        <item quantity="other">%1$d за проверу</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Нема додељених EPG извора</string>
     <string name="settings_epg_assignment_priority">%1$s · Приоритет %2$d</string>
     <string name="settings_epg_remove_assignment">Уклони</string>
@@ -126,7 +143,6 @@
     <string name="settings_combined_add">Додај</string>
     <string name="settings_combined_section_title">Комбиновани извори</string>
     <string name="settings_combined_section_description">Гледајте више провајдера као један извор.</string>
-    <string name="settings_combined_none">Још нема комбинованих извора.</string>
     <string name="settings_combined_playlist_fallback">Провајдер %1$d</string>
     <string name="settings_combined_options">Опције</string>
     <string name="settings_combined_options_title">Опције за %1$s</string>
@@ -140,12 +156,16 @@
     <string name="settings_combined_include_series_title">Укључи серије</string>
     <string name="settings_combined_include_series_on">Серије приказују серије свих провајдера у овом извору.</string>
     <string name="settings_combined_include_series_off">Серије приказују само серије првог провајдера.</string>
-    <string name="settings_recording_items_count">%1$d од %2$d снимака</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d од %2$d снимка</item>
+        <item quantity="few">%1$d од %2$d снимка</item>
+        <item quantity="other">%1$d од %2$d снимака</item>
+    </plurals>
     <string name="settings_recording_filter_all">Све</string>
     <string name="settings_recording_search_hint">Претражите снимке</string>
     <string name="settings_recording_play">Пусти</string>
     <string name="settings_provider_delete_title">Избриши провајдера</string>
-    <string name="settings_provider_delete_description">Избрисати „%1$s“? Ово трајно уклања његове канале, програме и податке синхронизације.</string>
+    <string name="settings_provider_delete_description">Избрисати „%1$s“? Ово трајно уклања његове канале, програме и податке синхронизације. Довршени снимци се чувају, а заказана снимања се уклањају.</string>
     <string name="settings_restore_job_status">Враћање %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d примењено, %3$d чека, %4$d неуспело</string>
     <string name="settings_restore_retry">Покушај поново</string>
@@ -155,9 +175,9 @@
     <string name="settings_restore_item_title">%1$s · %2$s</string>
     <string name="settings_restore_dismiss_job">Одбаци враћање</string>
     <string name="settings_restore_dismiss_job_description">Одбаците све преостале инструкције</string>
-    <string name="settings_epg_provider_timezone_note">Primenjuje se na vremena vodiča bez pomaka. Čuvanjem se osvežava vodič ovog provajdera.</string>
-    <string name="settings_epg_provider_timezone_hint">IANA vremenska zona, npr. Europe/Paris. Prazno znači UTC</string>
-    <string name="settings_epg_provider_timezone_invalid">Nepoznata vremenska zona. Koristite IANA naziv kao što je Europe/Paris.</string>
+    <string name="settings_epg_provider_timezone_note">Примењује се на времена водича без помака. Чувањем се освежава водич овог провајдера.</string>
+    <string name="settings_epg_provider_timezone_hint">IANA временска зона, нпр. Europe/Paris. Празно значи UTC</string>
+    <string name="settings_epg_provider_timezone_invalid">Непозната временска зона. Користите IANA назив као што је Europe/Paris.</string>
     <string name="settings_combined_use">Користи овај извор</string>
     <string name="settings_combined_create_use">Направи и користи</string>
     <string name="settings_provider_in_combined">У комбинованом извору</string>

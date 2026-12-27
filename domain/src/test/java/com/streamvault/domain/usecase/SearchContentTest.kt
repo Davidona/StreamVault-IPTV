@@ -1,5 +1,6 @@
 package com.streamvault.domain.usecase
 
+import com.streamvault.domain.model.CatalogCompleteness
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.manager.ProviderSyncStateReader
 import com.streamvault.domain.model.Channel
@@ -80,6 +81,19 @@ class SearchContentTest {
         assertThat(result.channels).isEmpty()
         assertThat(result.movies).isEmpty()
         assertThat(result.series).isEmpty()
+    }
+
+    @Test
+    fun doesNotReportIndexingAfterASyncThatEndedWithWarnings() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
+            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Partial("Some entries were skipped"))
+        )
+
+        val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
+
+        assertThat(result.catalogCompleteness).isEqualTo(CatalogCompleteness.COMPLETE)
+        assertThat(result.isPartialResult).isFalse()
     }
 
     @Test
@@ -166,65 +180,6 @@ class SearchContentTest {
     }
 
     @Test
-    fun growingResultsAreAllDeliveredAndPendingUntilTheLastOne() = runTest {
-        val exact = Movie(id = 1L, name = "احمد")
-        val variant = Movie(id = 2L, name = "أحمد")
-        val useCase = SearchContent(
-            searchRepository = FakeSearchRepository(
-                searchContentFlow = flow {
-                    emit(SearchRepositoryResult(movies = listOf(exact), isPending = true, mayGrow = true))
-                    delay(6_000L)
-                    emit(SearchRepositoryResult(movies = listOf(exact, variant)))
-                }
-            ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
-        )
-
-        val emissions = useCase(providerId = 99L, query = "احمد").toList()
-
-        // The slow notice must not blank the exact match while the scan runs.
-        assertThat(emissions.map { it.movies.size }).containsExactly(1, 2).inOrder()
-        assertThat(emissions.map { it.isPending }).containsExactly(true, false).inOrder()
-    }
-
-    @Test
-    fun slowSearchWithoutAnyResultIsPending() = runTest {
-        val useCase = SearchContent(
-            searchRepository = FakeSearchRepository(
-                searchContentFlow = flow {
-                    delay(3_000L)
-                    emit(SearchRepositoryResult())
-                }
-            ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
-        )
-
-        val emissions = useCase(providerId = 99L, query = "movie").toList()
-
-        assertThat(emissions.map { it.isPending }).containsExactly(true, false).inOrder()
-    }
-
-    @Test
-    fun emptyResultStaysPendingUntilTheSearchEnds() = runTest {
-        val useCase = SearchContent(
-            searchRepository = FakeSearchRepository(
-                searchContentFlow = flow {
-                    emit(SearchRepositoryResult(isPending = true, mayGrow = true))
-                    delay(6_000L)
-                    emit(SearchRepositoryResult())
-                }
-            ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
-        )
-
-        val emissions = useCase(providerId = 99L, query = "زززز").toList()
-
-        assertThat(emissions.dropLast(1).all { it.isPending }).isTrue()
-        assertThat(emissions.last().isPending).isFalse()
-        assertThat(emissions.last().searchFailed).isFalse()
-    }
-
-    @Test
     fun singleIdeographicCharacterQueryIsSearched() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "猫"))),
@@ -235,6 +190,43 @@ class SearchContentTest {
         assertThat(useCase(providerId = 99L, query = "ね").first().movies).hasSize(1)
         assertThat(useCase(providerId = 99L, query = "한").first().movies).hasSize(1)
         assertThat(useCase(providerId = 99L, query = "a").first().movies).isEmpty()
+    }
+
+    @Test
+    fun deliversPortalResultsThatArriveAfterTheLocalOnes() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    emit(SearchRepositoryResult(isSearching = true))
+                    delay(100L)
+                    emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Portal Movie"))))
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "portal", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.first().isSearching).isTrue()
+        assertThat(emissions.last().movies.map { it.id }).containsExactly(2L)
+        assertThat(emissions.last().isSearching).isFalse()
+    }
+
+    @Test
+    fun passesOnLaterChangesToTheResults() = runTest {
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flowOf(
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1"))),
+                    SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1", isUserProtected = true)))
+                )
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader()
+        )
+
+        val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
+
+        assertThat(emissions.last().movies.single().isUserProtected).isTrue()
     }
 
     @Test
@@ -298,7 +290,9 @@ private class FakeSearchRepository(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchRepositoryResult> {
         searchCalls++
         searchContentProvider?.let { provider -> return flowOf(provider(searchCalls)) }

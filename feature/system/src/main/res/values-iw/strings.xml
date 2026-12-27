@@ -8,9 +8,14 @@
   <string name="sync_section_live">שידור חי</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">סדרות</string>
-  <string name="sync_items_indexed_format">%1$d פריטים הוכנו</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d פריט הוכן</item>
+      <item quantity="two">%1$d פריטים הוכנו</item>
+      <item quantity="many">%1$d פריטים הוכנו</item>
+      <item quantity="other">%1$d פריטים הוכנו</item>
+  </plurals>
   <string name="welcome_tagline">IPTV פרימיום לסלון</string>
-  <string name="welcome_subtitle">הישען אחורה אל ערוצים חיים, צפייה בהתעדכנות, סרטים וסדרות עם חווית Android TV של צד ראשון.</string>
+  <string name="welcome_subtitle">הישען אחורה אל ערוצי שידור חי, צפייה בהתעדכנות, סרטים וסדרות עם חווית Android TV של צד ראשון.</string>
   <string name="settings_cancel">בטל</string>
   <string name="nav_downloads">הורדות</string>
   <string name="downloads_loading">טוען הורדות...</string>
@@ -23,6 +28,17 @@
   <string name="downloads_status_pending">ממתין</string>
   <string name="downloads_status_paused">מושהה</string>
   <string name="downloads_status_cancelled">בוטל</string>
+  <string name="downloads_reason_storage_full">אין מספיק שטח אחסון</string>
+  <string name="downloads_reason_storage">לא ניתן היה לכתוב את הקובץ</string>
+  <string name="downloads_reason_access_refused">השרת דחה את הגישה</string>
+  <string name="downloads_reason_not_found">הקובץ לא נמצא בשרת</string>
+  <string name="downloads_reason_server">השרת החזיר שגיאה</string>
+  <string name="downloads_reason_network">בעיה בחיבור לרשת</string>
+  <string name="downloads_reason_not_video">השרת לא שלח סרטון</string>
+  <string name="downloads_reason_stream_only">אפשר רק להזרים את הכותר הזה</string>
+  <string name="downloads_reason_drm">הסרטון מוגן ב-DRM ולכן לא ניתן להוריד אותו</string>
+  <string name="downloads_reason_waiting_playback">ממתין להפסקת ההפעלה</string>
+  <string name="downloads_reason_interrupted">ההורדה נקטעה</string>
   <string name="downloads_item_title">הורדה ללא שם</string>
   <string name="downloads_delete_confirm_title">מחיקת הורדה</string>
   <string name="downloads_delete_confirm_msg">למחוק את %1$s מההורדות?</string>
@@ -38,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">תוספי Stremio</string>
   <string name="plugins_add">הוספת תוסף</string>
   <string name="plugins_refresh">בדיקת התוספים המותקנים</string>
-  <string name="plugins_installed_count">תוספים · %1$d מותקנים</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">תוספים · %1$d מותקן</item>
+      <item quantity="two">תוספים · %1$d מותקנים</item>
+      <item quantity="many">תוספים · %1$d מותקנים</item>
+      <item quantity="other">תוספים · %1$d מותקנים</item>
+  </plurals>
   <string name="plugins_configure">הגדרה</string>
     <string name="torrent_cache_title">מטמון טורנטים זמני</string>
     <string name="torrent_cache_description">נתונים זמניים לשידור טורנטים, עד 8 ג׳יגה-בייט. הורדות שמורות נפרדות.</string>
@@ -49,13 +70,17 @@
     <string name="torrent_cache_clear_failed">לא ניתן לנקות את המטמון הזמני.</string>
     <string name="torrent_cache_cleared">המטמון הזמני נוקה.</string>
     <string name="extensions_title">הרחבות</string>
-    <string name="plugins_section_description">הוספת תכונות ל-StreamVault עם אפליקציות Android נלוות.</string>
     <string name="plugins_install_url">התקנת תוסף מכתובת URL</string>
     <string name="plugins_install_file">התקנת קובץ APK של תוסף</string>
     <string name="plugins_install_hint">יש להשתמש בקובץ APK או בקישור הורדה ישיר של APK. לכתובות מניפסט של תוספים תואמי Stremio, יש להשתמש בלשונית תוספי Stremio.</string>
     <string name="plugins_empty_title">לא הותקנו תוספים</string>
     <string name="plugins_empty_description">יש להתקין אפליקציית לוויין תואמת של StreamVault, או לבדוק שוב תוסף שהותקן מחוץ ל-StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d מקורות ספק זמינים</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d מקור ספק זמין</item>
+        <item quantity="two">%1$d מקורות ספק זמינים</item>
+        <item quantity="many">%1$d מקורות ספק זמינים</item>
+        <item quantity="other">%1$d מקורות ספק זמינים</item>
+    </plurals>
     <string name="plugins_details">פרטים</string>
     <string name="plugins_hide_details">הסתרת פרטים</string>
     <string name="plugins_back_to_plugins">חזרה לתוספים</string>
@@ -77,11 +102,25 @@
     <string name="plugins_installer_opened">מתקין התוסף נפתח</string>
     <string name="plugins_activating">מפעיל את %1$s...</string>
     <string name="plugins_deactivating">משבית את %1$s...</string>
+    <string name="plugins_deactivate_title">להשבית את %1$s?</string>
+    <string name="plugins_deactivate_message">פעולה זו מסירה את הספק שהתוסף הזה הוסיף, כולל המועדפים והיסטוריית הצפייה.</string>
+    <string name="plugins_deactivate_confirm">השבתה</string>
     <string name="plugins_review_settings">בדקו את הגדרות התוסף המסומנות</string>
     <string name="plugins_operation_running">פעולת התוסף עדיין רצה</string>
+    <string name="plugins_load_failed">לא ניתן היה לבדוק את התוספים המותקנים. נסו שוב.</string>
     <string name="downloads_section_movies">סרטים</string>
     <string name="downloads_section_other_episodes">פרקים נוספים</string>
   <string name="welcome_phone_title">IPTV פרימיום, בכל מקום שבו אתם</string>
   <string name="welcome_phone_subtitle">צפו בערוצי שידור חי, בסרטים ובסדרות מהספק שלכם. הוסיפו ספק כדי להתחיל.</string>
   <string name="welcome_loading_subtitle_slow">הספרייה שלך מתרעננת. היא תיפתח ברגע שתהיה מוכנה.</string>
+    <string name="downloads_file_missing">הקובץ חסר</string>
+    <string name="downloads_delete_file_unreachable">הוסר מהרשימה. לא הייתה גישה לקובץ, ולכן ייתכן שהוא עדיין בכונן.</string>
+    <string name="downloads_free_space">פנוי: %1$s</string>
+    <string name="plugins_field_required">השדה %1$s הוא חובה</string>
+    <string name="plugins_field_out_of_range">הטווח המותר: %1$s</string>
+    <string name="downloads_pin_title">הזן PIN</string>
+    <string name="downloads_pin_cancel">בטל</string>
+    <string name="downloads_pin_incorrect">PIN שגוי</string>
+    <string name="downloads_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
+    <string name="downloads_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
 </resources>

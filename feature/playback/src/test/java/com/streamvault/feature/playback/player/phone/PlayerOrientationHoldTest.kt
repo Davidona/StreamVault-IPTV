@@ -86,4 +86,14 @@ class PlayerOrientationHoldTest {
         assertThat(PlayerOrientationHold().restoreTo(SCREEN_ORIENTATION_SENSOR_LANDSCAPE, largeScreen = false))
             .isNull()
     }
+
+    @Test
+    fun `releasing the touch lock goes back to the orientation requested before it`() {
+        val hold = PlayerOrientationHold()
+
+        assertThat(hold.requestThatRestores(SCREEN_ORIENTATION_SENSOR_LANDSCAPE, largeScreen = false))
+            .isEqualTo(SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+        assertThat(hold.requestThatRestores(SCREEN_ORIENTATION_UNSPECIFIED, largeScreen = true))
+            .isEqualTo(SCREEN_ORIENTATION_USER)
+    }
 }

@@ -193,10 +193,21 @@ data class PortableProviderPreferencesBackup(
     /** Provider-owned custom favorite group used as the Home start category. */
     val homeDefaultVirtualGroup: PortableVirtualGroupReference? = null,
     val homeDefaultCategorySpecified: Boolean = false,
+    /** Combined M3U category used as the Home start category; its synthetic ID is recomputed on restore. */
+    val homeDefaultCombinedCategoryName: String? = null,
     /** Per-movie and per-series VOD track selections, stored without local catalog ids. */
     val vodTrackPreferences: List<PortableVodTrackPreferenceBackup>? = null,
     /** Sparse quality overrides identified by stable provider/content keys, never local row ids. */
-    val playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null
+    val playbackQualityPreferences: List<PortablePlaybackQualityPreferenceBackup>? = null,
+    /** Categories hidden on a combined source's Movies and Series screens. Null in older backups. */
+    val combinedHiddenCategories: List<PortableCombinedHiddenCategoriesBackup>? = null
+)
+
+/** One combined source and what is hidden in it; the categories belong to its member providers. */
+data class PortableCombinedHiddenCategoriesBackup(
+    val profileIdentityKey: String,
+    val profileName: String,
+    val hiddenCategories: List<PortableCategoryReference> = emptyList()
 )
 
 data class BackupProviderReference(
@@ -279,7 +290,13 @@ data class PortableCombinedLiveChannelOrderBackup(
     val categoryKey: String,
     val categoryName: String? = null,
     val mode: String,
-    val manualChannels: List<PortableLiveChannelIdentity> = emptyList()
+    val manualChannels: List<PortableLiveChannelIdentity> = emptyList(),
+    /**
+     * Set, with [categoryRemoteId], on the order of one of several categories that share [categoryName].
+     * An entry without them covers every category of the name that no other entry names.
+     */
+    val categoryProvider: BackupProviderReference? = null,
+    val categoryRemoteId: Long? = null
 )
 
 /** Combined category IDs are derived at runtime; backups contain normalized category identities. */
@@ -578,7 +595,12 @@ data class BackupImportPlan(
      */
     @Transient
     val providerCredentials: List<ProviderCredentials> = emptyList()
-)
+) {
+    /** True when this import could change or remove parental controls, so a set PIN must be asked for. */
+    val canLoosenParentalControls: Boolean
+        get() = importPreferences ||
+            (importSavedLibrary && conflictStrategy == BackupConflictStrategy.REPLACE_EXISTING)
+}
 
 data class BackupExportPlan(
     val exportPreferences: Boolean = true,

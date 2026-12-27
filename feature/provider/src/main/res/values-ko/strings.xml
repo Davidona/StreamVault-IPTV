@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">제공업체 추가</string>
     <string name="setup_edit_provider">제공업체 수정</string>
-    <string name="setup_update_desc">IPTV 제공업체 정보를 업데이트하세요</string>
-    <string name="setup_add_desc">IPTV 제공업체를 추가하세요</string>
-    <string name="setup_shell_eyebrow">제공업체 설정</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U 또는 Jellyfin. 나중에 설정에서 수정하거나 교체할 수 있습니다.</string>
     <string name="setup_form_subtitle">소스를 선택하고 정보를 입력한 뒤 계속하세요. 나중에 설정에서 관리할 수 있습니다.</string>
     <string name="setup_source_type_label">소스 유형</string>
-    <string name="setup_info_xtream_title">자격 증명이 있으면 Xtream을 사용하세요</string>
     <string name="setup_info_xtream_body">서버, 사용자명, 비밀번호가 있을 때 최적.</string>
-    <string name="setup_info_m3u_title">URL 또는 파일 기반 재생목록에는 M3U 사용</string>
     <string name="setup_info_m3u_body">재생목록 링크를 사용하거나 로컬 파일을 가져오세요.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3U 재생목록</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">파일</string>
-    <string name="setup_choose_file">M3U 파일 선택</string>
     <string name="setup_file_replace_hint">눌러서 파일 교체</string>
     <string name="setup_file_select_title">M3U 파일 선택</string>
     <string name="setup_file_browse_hint">로컬 저장소 또는 USB 탐색</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">저장 공간이 부족합니다. 공간을 확보한 뒤 다시 가져오세요.</string>
     <string name="setup_validating">검증 중...</string>
     <string name="setup_add">재생목록 추가</string>
-    <string name="badge_beta">베타</string>
     <string name="settings_restore_subtitle">백업 파일을 선택하거나 파일 관리자에서 StreamVault로 백업을 여세요.</string>
     <string name="setup_discard_draft_body">이 공급자 설정이 불완전합니다. 돌아가서 현재 초안을 잃으시겠습니까?</string>
     <string name="setup_discard_draft_cancel">계속 편집</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">백업 가져오기</string>
     <string name="setup_info_stalker_body">포털 URL과 공급자 승인된 MAC 주소.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Drive에서 가져오기</string>
+    <string name="settings_drive_signin">Google Drive에 로그인</string>
+    <string name="settings_drive_pull">Drive에서 복원</string>
+    <string name="setup_backup_none_found">백업을 찾지 못했습니다. 재설치 전에 저장한 백업은 목록에 나타나지 않을 수 있습니다. 파일을 찾아보거나 Google Drive에서 복원하거나 파일 관리자에서 StreamVault로 백업 파일을 여세요.</string>
+    <string name="setup_backup_browse">파일 찾아보기</string>
     <string name="setup_phone_pairing_title">휴대폰에서 추가</string>
     <string name="setup_phone_pairing_body">같은 Wi-Fi에 연결된 휴대폰에서 QR 코드를 스캔하고 공급자 자격 증명을 입력하세요.</string>
     <string name="setup_phone_pairing_start">QR 코드 표시</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">이름</string>
     <string name="setup_phone_pairing_security_warning">보안: 페어링 중 로그인 정보가 로컬 네트워크를 통해 암호화되지 않은 상태로 전송됩니다. 신뢰할 수 있는 개인 Wi-Fi만 사용하세요.</string>
     <string name="setup_phone_pairing_error_help">페어링을 완료하지 못했습니다. 제공업체 정보를 확인하고 다시 시도하세요. QR 세션이 만료되었다면 TV에서 새 세션을 시작하세요.</string>
+    <string name="setup_phone_pairing_no_network">로컬 네트워크에 연결되어 있지 않습니다. Wi-Fi 또는 이더넷에 연결한 후 다시 시도하세요.</string>
+    <string name="setup_phone_pairing_expired">QR 코드가 만료되었습니다. TV에서 새 코드를 표시하세요.</string>
+    <string name="setup_phone_pairing_time_left">남은 시간: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC 주소</string>
     <string name="setup_phone_pairing_continue_on_tv">이 단계를 검토하고 완료하려면 TV에서 계속하세요.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">인증서를 안전하게 확인할 수 없습니다. TV에서 이 연결을 검토하세요.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">실시간 TV를 확인할 수 없습니다</string>
     <string name="stalker_verification_inconclusive_body">제공업체가 로그인을 승인했지만 실시간 TV 확인이 완료되지 않았습니다. 확인 대기 상태로 저장할 수 있으며, 동기화에서 재생 가능한 실시간 TV가 확인될 때까지 비활성 상태로 유지됩니다.</string>
     <string name="stalker_transport_go_back">뒤로</string>
-    <string name="stalker_transport_connect_anyway">그래도 연결</string>
     <string name="stalker_save_without_verification">확인 없이 저장</string>
 
     <string name="setup_stalker_catalog_title">영화 및 시리즈 카탈로그</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">로그인에는 성공했지만 채널 목록을 불러오는 중 초기 동기화에 실패했습니다</string>
     <string name="setup_error_login_sync_jellyfin">로그인에는 성공했지만 Jellyfin 라이브러리를 불러오는 중 초기 동기화에 실패했습니다</string>
     <string name="setup_error_playlist_sync_content">재생목록은 저장되었지만 콘텐츠를 불러오는 중 초기 동기화에 실패했습니다</string>
+    <string name="setup_error_m3u_link_is_stream">이 링크는 재생목록이 아니라 단일 동영상 스트림입니다. ‘단일 스트림’으로 추가하세요.</string>
     <string name="setup_error_tls_untrusted">보안 연결에 실패했습니다 - 서버의 TLS 인증서를 이 기기에서 신뢰할 수 없습니다</string>
     <string name="setup_error_login_failed">로그인에 실패했습니다 - 자격 증명과 서버 URL을 확인하세요</string>
     <string name="setup_error_server_busy">서버가 일시적으로 사용 중입니다 - 잠시 후 다시 동기화해 보세요</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN이 올바르지 않습니다</string>
     <string name="setup_import_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
     <string name="setup_input_server_url_required">서버 URL을 입력하세요</string>
+    <string name="setup_input_account_expired">이 계정은 만료되었습니다. 제공업체에서 갱신한 후 다시 시도하세요.</string>
+    <string name="setup_input_account_disabled">제공업체에서 이 계정을 비활성화하거나 차단했습니다. 제공업체에 문의하세요.</string>
     <string name="setup_input_portal_url_required">포털 URL을 입력하세요</string>
     <string name="setup_input_url_whitespace">URL에는 공백이나 줄바꿈을 포함할 수 없습니다.</string>
     <string name="setup_input_url_scheme_http">URL은 HTTP 또는 HTTPS를 사용해야 합니다.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL에는 올바른 MAC 주소가 포함되어야 합니다.</string>
     <string name="setup_input_username_required">사용자 이름을 입력하세요</string>
     <string name="setup_input_password_required">비밀번호를 입력하세요</string>
+    <string name="setup_input_jellyfin_password_again">서버 또는 사용자 이름이 변경되었습니다. 비밀번호를 다시 입력하세요.</string>
     <string name="setup_input_password_too_long">비밀번호가 너무 깁니다</string>
     <string name="setup_input_password_control">비밀번호에 제어 문자를 포함할 수 없습니다.</string>
     <string name="setup_input_mac_required">MAC 주소를 입력하세요</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">이 포털은 라이선스가 필요한 Ministra API-v3 방식을 요구합니다. API-v3 활성화는 기본 MAG와 별개이며 공급자가 발급한 OAuth 또는 라이선스 구성이 필요합니다.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s은(는) 실험적 기능이며 검증된 하드웨어 ID 알고리즘이 없습니다. 캡처한 일련번호와 기기 ID 필드를 입력하거나 자동을 사용하세요.</string>
     <string name="setup_error_generic">이 공급자를 추가하는 중 문제가 발생했습니다. 세부 정보를 확인하고 다시 시도하세요.</string>
+    <string name="setup_error_server_refused">서버에서 요청을 거부했습니다(HTTP %1$d). 주소와 계정을 확인하세요.</string>
+    <string name="setup_error_edit_refresh_failed">변경사항은 저장되었지만 새로고침에 실패하여 아직 적용되지 않았을 수 있습니다: %1$s</string>
     <string name="setup_progress_authenticating">인증 중...</string>
     <string name="setup_progress_profile_accepted">프로필 승인됨</string>
     <string name="setup_progress_profile_accepted_checking">프로필 승인됨, 카탈로그 확인 중</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">%1$s 준비 중...</string>
     <string name="setup_sync_loading_live_channels">라이브 채널 불러오는 중...</string>
     <string name="setup_sync_loading_live_channels_count">라이브 채널 불러오는 중... %1$s개 가져옴</string>
+    <string name="setup_sync_loading_live_tv">실시간 TV 채널을 불러오는 중...</string>
+    <string name="setup_sync_loading_live_tv_count">실시간 TV 채널을 불러오는 중...\n처리한 채널: %1$s</string>
+    <string name="setup_sync_saving_live_tv">실시간 TV 채널을 저장하는 중...</string>
+    <string name="setup_sync_live_tv_ready">실시간 TV가 준비되었습니다.</string>
     <string name="setup_sync_bulk_live_slow">대량 라이브 요청이 느립니다. 대신 카테고리를 불러오는 중...</string>
     <string name="setup_sync_restoring_backup">백업 선택 항목 복원 중...</string>
     <string name="setup_sync_marking_index_stale">기존 색인 행을 오래된 항목으로 표시하는 중...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">색인 재구성 준비 중...</string>
     <string name="setup_sync_loading_category">%1$s 불러오는 중...</string>
     <string name="setup_sync_indexing_section">%1$s 색인 생성 중...</string>
+    <string name="setup_sync_indexing_section_category">%1$s 색인 생성 중: %2$s</string>
     <string name="setup_backup_section_providers">제공업체</string>
     <string name="setup_backup_section_combined_m3u">통합 소스</string>
     <string name="setup_backup_section_epg_sources">EPG 소스</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">고급 옵션 숨기기</string>
     <string name="single_stream_user_agent_label">User-Agent(선택사항)</string>
     <string name="single_stream_referer_label">Referer(선택사항)</string>
-    <string name="single_stream_header_error">이 값에서 줄바꿈과 제어 문자를 제거하세요.</string>
+    <string name="single_stream_header_error">이 값에서 줄바꿈과 제어 문자를 제거하세요. 길이는 최대 8192자입니다.</string>
     <string name="single_stream_cookie_label">Cookie(선택 사항)</string>
     <string name="single_stream_origin_label">Origin(선택 사항)</string>
     <string name="single_stream_other_headers_label">기타 헤더(선택 사항)</string>

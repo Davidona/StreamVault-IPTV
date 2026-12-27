@@ -8,7 +8,7 @@ package com.streamvault.player.playback
  * uninterrupted healthy playback following the spent recovery, so a source that keeps failing is
  * still limited to one recovery per interval and can never loop rapidly. Use a monotonic clock.
  */
-internal class LiveRecoveryBudgetRefill(
+class LiveRecoveryBudgetRefill(
     private val stableIntervalMs: Long = DEFAULT_STABLE_INTERVAL_MS,
     private val maxTickGapMs: Long = DEFAULT_MAX_TICK_GAP_MS
 ) {

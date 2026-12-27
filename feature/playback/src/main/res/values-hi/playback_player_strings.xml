@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">सबटाइटल %1$d ms बाद में दिखाएँ</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">देरी रीसेट करें</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s लोड हो गया। प्लेयर सबटाइटल लोड कर रहा है।</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">मान्य .srt सबटाइटल फ़ाइल चुनें।</string>
+    <string name="player_subtitle_unsupported_format">कोई सबटाइटल फ़ाइल चुनें: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">सबटाइटल फ़ाइलें 20 MB या उससे छोटी होनी चाहिए।</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">यह सबटाइटल फ़ाइल लोड नहीं हो सकी।</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">सबटाइटल खोजें</string>
@@ -26,19 +26,19 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">भाषाएँ लोड हो रही हैं…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">भाषा: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">भाषा बदलें</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">भाषा सूची लोड नहीं हो सकी।</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s डाउनलोड</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">सामान्य रिलीज़</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">सबटाइटल डाउनलोड हो रहा है…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s जोड़ा गया। प्लेयर सबटाइटल लोड कर रहा है।</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">बंद करें</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d मिनट</item>
             <item quantity="other">%1$d मिनट</item>
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast सत्र डिस्कनेक्ट हो गया।</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">कैच-अप उपलब्ध (%1$d दिन)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">कैच-अप उपलब्ध (%1$d दिन)</item>
+        <item quantity="other">कैच-अप उपलब्ध (%1$d दिन)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">कैच-अप उपलब्ध</string>
     <string name="epg_no_info">कोई EPG जानकारी नहीं</string>
     <string name="epg_now_playing">अभी चल रहा है</string>
@@ -52,37 +52,22 @@
     <string name="nav_live_tv">लाइव TV</string>
     <string name="notification_permission_recording_alert_required">रिकॉर्डिंग विफलता अलर्ट पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
     <string name="notification_permission_reminder_required">कार्यक्रम रिमाइंडर पाने के लिए StreamVault की सूचनाएँ सक्षम करें।</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">डायग्नोस्टिक्स</string>
-    <string name="player_action_format">फ़ॉर्मेट</string>
-    <string name="player_action_group">समूह</string>
     <string name="player_action_guide">गाइड</string>
     <string name="player_action_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
-    <string name="player_action_mute">म्यूट</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">प्लेबैक</string>
-    <string name="player_action_quality">क्वालिटी</string>
-    <string name="player_action_split">स्प्लिट</string>
-    <string name="player_action_variants">वेरिएंट</string>
-    <string name="player_action_view">व्यू</string>
     <string name="player_archive">आर्काइव</string>
     <string name="player_aspect_ratio_label">आस्पेक्ट %1$s</string>
     <string name="player_audio">ऑडियो</string>
     <string name="player_chapters">अध्याय</string>
-    <string name="player_chapter_count">%1$d अध्याय</string>
     <string name="player_chapter_label">अध्याय %1$d</string>
     <string name="player_chapter_selected">अध्याय %1$d, चयनित</string>
     <string name="player_chapter_title">अध्याय %1$d · %2$s</string>
-    <string name="player_close_chapters">अध्याय बंद करें</string>
     <string name="player_previous_chapter">पिछला अध्याय</string>
     <string name="player_next_chapter">अगला अध्याय</string>
     <string name="player_rewind_10_seconds">10 सेकंड पीछे</string>
     <string name="player_forward_10_seconds">10 सेकंड आगे</string>
     <string name="player_vod_timeline">VOD टाइमलाइन</string>
-    <string name="player_close_controls">कंट्रोल बंद करें</string>
     <string name="player_back_to_menu">मेन्यू पर वापस</string>
     <string name="player_playback_settings">प्लेबैक सेटिंग्स</string>
-    <string name="player_close_playback_settings">प्लेबैक सेटिंग्स बंद करें</string>
     <string name="player_vod_controls">VOD प्लेबैक कंट्रोल</string>
     <string name="player_aspect_ratio">आस्पेक्ट अनुपात</string>
     <string name="player_auto_play_cancel">रद्द करें</string>
@@ -104,10 +89,9 @@
     <string name="player_browse_guide_catchup">गाइड ब्राउज़ करें</string>
     <string name="player_buffering">बफ़र हो रहा है...</string>
     <string name="player_cancel_scheduled_recording">शेड्यूल रद्द करें</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">कास्ट</string>
     <string name="player_catchup_badge">कैच-अप</string>
     <string name="player_catchup_options">कैच-अप</string>
-    <string name="player_channel_list_hint">तुरंत ट्यून करने के लिए चैनल चुनें। बैक दबाने पर सूची बंद हो जाती है।</string>
     <string name="player_channel_list_title">चैनल (%1$d)</string>
     <string name="player_channel_not_found">चैनल नहीं मिला</string>
     <string name="player_channel_selected">अभी</string>
@@ -155,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">वीडियो डिकोडर मोड</string>
     <string name="player_diagnostics_video_stalls">वीडियो रुकावटें</string>
     <string name="player_epg_overlay_hint">गाइड विवरण यहाँ ब्राउज़ करें। आर्काइव इतिहास खोलने के लिए कैच-अप पिल चुनें।</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">एपिसोड</string>
     <string name="player_previous_episode">पिछला एपिसोड</string>
     <string name="player_next_episode">अगला एपिसोड</string>
@@ -175,21 +158,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">अंतिम चैनल</string>
     <string name="player_no_last_channel">अभी तक कोई पिछला चैनल नहीं</string>
-    <string name="player_last_group_hint">आप जिस अंतिम लाइव समूह को ब्राउज़ कर रहे थे, उस पर वापस जाएँ।</string>
     <string name="player_last_group_label">अंतिम: %1$s</string>
     <string name="player_live_buffer_depth">बफ़र %1$s</string>
-    <string name="player_live_buffer_end">लाइव एज</string>
-    <string name="player_live_buffer_start">बफ़र प्रारंभ</string>
-    <string name="player_live_channel">चैनल %1$d</string>
     <string name="player_live_dvr_controls">प्लेयर</string>
-    <string name="player_live_now">अभी चल रहा है</string>
     <string name="player_live_offset">%1$s लाइव से पीछे</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">लाइव रिवाइंड टाइमलाइन। सीक करने के लिए बाएँ और दाएँ का उपयोग करें।</string>
     <string name="player_live_timeshift_buffering">स्थानीय लाइव रिवाइंड अभी भी बफ़र हो रहा है।</string>
     <string name="player_minutes_remaining">%1$d मिनट शेष</string>
-    <string name="player_more_controls">और कंट्रोल</string>
     <string name="player_multiview_short">मल्टीव्यू</string>
     <string name="player_mute">म्यूट</string>
     <string name="player_more">और</string>
@@ -202,7 +178,6 @@
     <string name="player_picture_in_picture">पिक्चर इन पिक्चर</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">चलाएँ</string>
-    <string name="player_playback_label">प्लेबैक</string>
     <string name="player_playback_speed_title">प्लेबैक गति</string>
     <string name="player_playback_speed_value">गति %1$s</string>
     <string name="player_quality_short">क्वालिटी</string>
@@ -235,7 +210,7 @@
     <string name="player_skip_outro">आउट्रो छोड़ें</string>
     <string name="player_selected">चयनित</string>
     <string name="player_stats">आंकड़े</string>
-    <string name="player_stop_casting">Cast बंद करें</string>
+    <string name="player_stop_casting">कास्ट रोकें</string>
     <string name="player_stop_playback_after">इसके बाद प्लेबैक बंद करें</string>
     <string name="player_stop_recording">रिकॉर्डिंग बंद करें</string>
     <string name="player_stop_timer_status">%1$s में बंद होगा</string>
@@ -248,18 +223,17 @@
     <string name="player_timer_warning_idle">%1$s में स्टैंडबाय की अनुमति</string>
     <string name="player_timer_warning_stop">%1$s में प्लेबैक बंद हो जाएगा</string>
     <string name="player_track_audio">ऑडियो ट्रैक चुनें</string>
+    <string name="player_sound_fallback_try">आवाज़ नहीं आ रही? दूसरा तरीका आज़माएँ (%1$s)</string>
+    <string name="player_sound_fallback_undo">सामान्य आवाज़ पर लौटें (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">रीयल-टाइम अनुवाद</string>
     <string name="player_track_off">बंद</string>
     <string name="player_track_subs">सबटाइटल चुनें</string>
     <string name="player_try_alternate_stream">दूसरा पथ आज़माएँ</string>
     <string name="player_type_channel_number">चैनल नंबर टाइप करें</string>
-    <string name="player_type_movie">फ़िल्म</string>
-    <string name="player_type_series">सीरीज़</string>
     <string name="player_unmute">अनम्यूट</string>
     <string name="player_up_next">आगे</string>
     <string name="player_variants_short">वेरिएंट</string>
     <string name="player_video_quality">वीडियो क्वालिटी</string>
-    <string name="series_seasons">सीज़न</string>
     <string name="settings_recording_status_recording">रिकॉर्डिंग</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -282,6 +256,7 @@
     <string name="player_diagnostics_quality_height_summary">रिज़ॉल्यूशन: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">बिटरेट: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
+    <string name="player_recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="player_schedule_by_time">समय के अनुसार शेड्यूल करें</string>
     <string name="player_schedule_by_time_title">रिकॉर्डिंग शेड्यूल करें</string>
     <string name="player_schedule_by_time_start">शुरू</string>
@@ -375,12 +350,6 @@
     <string name="player_subtitle_source_stream">स्ट्रीम</string>
     <string name="player_live_translation_unavailable">लाइव अनुवाद उपलब्ध नहीं है: %1$s</string>
     <string name="player_live_translation_service_error">सेवा त्रुटि</string>
-    <string name="player_seasons_count">सीज़न: %1$d</string>
-    <string name="player_episodes_count">एपिसोड: %1$d</string>
-    <string name="player_now_on_episode">अभी: %1$s</string>
-    <string name="player_season_picker_hint">कोई सीज़न चुनें, फिर एपिसोड के लिए दाईं ओर जाएँ।</string>
-    <string name="player_season_episodes_ready">चलाने के लिए तैयार एपिसोड: %1$d</string>
-    <string name="player_episode_number">एपिसोड %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">उपलब्ध</string>
     <string name="player_diagnostics_ffmpeg_available_version">उपलब्ध (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">उपलब्ध नहीं</string>
@@ -391,12 +360,18 @@
     <string name="player_diagnostics_seconds_value">%1$s सेकंड</string>
     <string name="player_diag_archive_xtream">Xtream कैच-अप समर्थित (%1$s)</string>
     <string name="player_diag_archive_portal">पोर्टल आर्काइव समर्थित (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d दिन</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">विंडो अज्ञात</string>
     <string name="player_diag_archive_m3u">M3U कैच-अप टेम्पलेट मौजूद है (यथासंभव)</string>
     <string name="player_diag_archive_incomplete">प्रदाता कैच-अप का संकेत देता है, लेकिन रीप्ले मेटाडेटा अधूरा है।</string>
     <string name="player_diag_archive_none">आर्काइव सपोर्ट का संकेत नहीं मिला</string>
-    <string name="player_diag_hint_errors">यह चैनल हाल ही में %1$d बार विफल हुआ है।</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">यह चैनल हाल ही में %1$d बार विफल हुआ है।</item>
+        <item quantity="other">यह चैनल हाल ही में %1$d बार विफल हुआ है।</item>
+    </plurals>
     <string name="player_diag_hint_alternates">उपलब्ध वैकल्पिक स्ट्रीम पथ: %1$d।</string>
     <string name="player_diag_hint_replay_metadata">रीप्ले विफल हो सकता है क्योंकि इस प्रदाता ने पर्याप्त आर्काइव मेटाडेटा उपलब्ध नहीं कराया।</string>
     <string name="player_diag_hint_window_unknown">रीप्ले विंडो की गहराई अज्ञात है; प्रदाता द्वारा चिह्नित कार्यक्रम मनमाने इतिहास से अधिक भरोसेमंद हैं।</string>
@@ -406,7 +381,7 @@
     <string name="player_season_label">सीज़न %1$d</string>
     <string name="player_episode_label">एपिसोड %1$d</string>
     <string name="player_vod_ends_at">%1$s पर समाप्त</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन Android इसे कुछ मिनट देर से शुरू कर सकता है। सटीक समय के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s शेड्यूल हो गया है, लेकिन यह तभी शुरू होगा जब उस समय ऐप खुला हो। इसे बदलने के लिए अलार्म और रिमाइंडर की अनुमति दें।</string>
     <string name="player_allow_exact_alarms_action">सटीक समय की अनुमति दें</string>
     <string name="player_single_stream_invalid_headers">इस स्ट्रीम के अनुरोध हेडर अमान्य हैं।</string>
     <string name="player_quality_value_height">%1$d p</string>

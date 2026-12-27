@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import com.streamvault.data.util.rethrowIfCancellation
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
@@ -17,6 +18,8 @@ import com.streamvault.domain.model.CombinedCategoryBinding
 import com.streamvault.domain.model.CombinedCategoryIdentity
 import com.streamvault.domain.util.joinProviderNames
 import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.model.CombinedSourceException
 import com.streamvault.domain.model.ManagedPlaylists
@@ -31,6 +34,7 @@ import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.LiveChannelOrderRepository
 import com.streamvault.domain.repository.LiveWatchUsageRepository
+import com.streamvault.domain.policy.combinedCategoryMemberOrderKeys
 import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.policy.liveProviderOrderIdentity
 import com.streamvault.domain.policy.liveOrderKeys
@@ -50,7 +54,9 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOn
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,7 +70,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     private val settings: SettingsPreferences,
     private val liveUsage: LiveWatchUsageRepository,
     private val transactionRunner: DatabaseTransactionRunner,
-    private val legacyIdentityMigrator: LegacyCombinedIdentityMigrator? = null
+    private val legacyIdentityMigrator: LegacyCombinedIdentityMigrator? = null,
+    private val categoryDao: CategoryDao? = null
 ) : CombinedM3uRepository {
 
     override fun getProfiles(): Flow<List<CombinedM3uProfile>> = flow {
@@ -180,7 +187,18 @@ class CombinedM3uRepositoryImpl @Inject constructor(
     override suspend fun deleteProfile(profileId: Long): Result<Unit> {
         return try {
         val activeSource = preferencesRepository.activeLiveSource.first()
+        val identity = profileDao.getById(profileId)?.identityKey.orEmpty()
         profileDao.delete(profileId)
+        if (identity.isNotBlank() && profileDao.getAll().first().none { it.identityKey == identity }) {
+            liveChannelOrders.removeSource("combined:$identity")
+        }
+        // Hidden and pinned categories and the sort order of this source's screens belong to it alone.
+        val vodScopeId = CombinedVodScope.scopeId(profileId)
+        listOf(ContentType.MOVIE, ContentType.SERIES).forEach { type ->
+            preferencesRepository.setHiddenCategoryIds(vodScopeId, type, emptySet())
+            preferencesRepository.setPinnedCategoryIds(vodScopeId, type, emptySet())
+            preferencesRepository.setCategorySortMode(vodScopeId, type, CategorySortMode.DEFAULT)
+        }
         if (activeSource is ActiveLiveSource.CombinedM3uSource && activeSource.profileId == profileId) {
             preferencesRepository.setActiveLiveSource(null)
         }
@@ -352,6 +370,36 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 }
                 combine(categoryFlows) { memberCategories ->
                     if (profile?.options?.mergeLiveCategories == false) {
+                        // The channel repository leaves out what the parental level hides. Those rows count too,
+                        // or a category would take over the id of a hidden one with the same name.
+                        val storedNames = categoryDao?.let { dao ->
+                            memberCategories.flatMap { (member, _, _) ->
+                                dao.getByProviderAndTypeSync(member.providerId, ContentType.LIVE.name).map { stored ->
+                                    (member.providerId to stored.categoryId) to CombinedCategoryIdentity.effectiveName(
+                                        mergeLiveCategories = false,
+                                        providerName = member.providerName,
+                                        categoryName = stored.name
+                                    )
+                                }
+                            }.toMap()
+                        }.orEmpty()
+                        val composedNames =
+                            storedNames + memberCategories.flatMap { (member, categories, _) ->
+                                categories
+                                    .filter {
+                                        !it.isVirtual &&
+                                            it.id != com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID
+                                    }
+                                    .map { category ->
+                                        (member.providerId to category.id) to CombinedCategoryIdentity.effectiveName(
+                                            mergeLiveCategories = false,
+                                            providerName = member.providerName,
+                                            categoryName = category.name
+                                        )
+                                    }
+                            }.toMap()
+                        val ids = CombinedCategoryIdentity.splitIds(composedNames)
+                        val orderKeys = settleSameNamedOrders(checkNotNull(profile), composedNames)
                         return@combine memberCategories.asList()
                             .sortedBy { it.first.priority }
                             .flatMap { (member, categories, hiddenCategoryIds) ->
@@ -367,7 +415,7 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                             providerName = member.providerName,
                                             categoryName = category.name
                                         )
-                                        val id = CombinedCategoryIdentity.idForName(composedName)
+                                        val id = ids.getValue(member.providerId to category.id)
                                         CombinedCategory(
                                             category = category.copy(
                                                 id = id,
@@ -377,7 +425,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                                                 name = composedName,
                                                 displayName = category.name.takeIf { composedName != category.name },
                                                 providerLabel = member.providerName.takeIf { composedName != category.name },
-                                                isVirtual = false
+                                                isVirtual = false,
+                                                orderKey = orderKeys[member.providerId to category.id]
                                             ),
                                             bindings = listOf(
                                                 CombinedCategoryBinding(
@@ -444,6 +493,19 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+    /** The order key of every category that shares its name with another, after giving each its own order. */
+    private suspend fun settleSameNamedOrders(
+        profile: CombinedM3uProfile,
+        composedNames: Map<Pair<Long, Long>, String>
+    ): Map<Pair<Long, Long>, String> {
+        val identities = composedNames.keys.map { it.first }.distinct().mapNotNull { providerId ->
+            providerRepository.getProvider(providerId)?.let { providerId to liveProviderOrderIdentity(it) }
+        }.toMap()
+        val memberKeys = combinedCategoryMemberOrderKeys(composedNames, identities)
+        liveChannelOrders.settleCategoryScopes("combined:${profile.identityKey}", memberKeys.mapValues { it.value.values })
+        return buildMap { memberKeys.values.filter { it.size > 1 }.forEach { putAll(it) } }
+    }
 
     override fun getCombinedChannels(profileId: Long, category: CombinedCategory): Flow<List<Channel>> =
         combineMemberChannelFlows(profileId, category, query = null, applyOrder = true)
@@ -605,7 +667,8 @@ class CombinedM3uRepositoryImpl @Inject constructor(
                     keySelector = { channel -> channel.liveOrderKeys(checkNotNull(providerIdentity[channel.providerId])) }
                 )
             }
-        }
+            // Merging and ordering every member's channels is too slow for the collector's (main) thread.
+        }.flowOn(Dispatchers.Default)
     }
 
     private fun buildCombinedProfileFlow(profileId: Long): Flow<CombinedM3uProfile?> = flow {

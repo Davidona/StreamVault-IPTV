@@ -3,6 +3,7 @@ package com.streamvault.data.repository
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
+import com.streamvault.data.local.dao.GuideChannelSpan
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.entity.ChannelGuideSyncEntity
@@ -77,6 +78,7 @@ class EpgRepositoryImplTest {
             whenever(programDao.deleteForChannels(any(), any())).thenReturn(0)
             whenever(programDao.moveChannelsToProvider(any(), any(), any())).thenReturn(0)
             whenever(programDao.getChannelIdsForProvider(any())).thenReturn(emptyList())
+            whenever(programDao.hasProgramsEndingAfter(any(), any())).thenReturn(false)
         }
         whenever(xmltvParser.maybeDecompressXmltv(any(), any())).thenAnswer { invocation ->
             invocation.getArgument(1)
@@ -848,6 +850,27 @@ class EpgRepositoryImplTest {
     }
 
     @Test
+    fun `refreshEpg keeps a guide with future programmes when the feed only covers the past`() = runTest {
+        stubParserEmitsOneProgram()
+        whenever(programDao.hasProgramsEndingAfter(eq(7L), any())).thenReturn(true)
+        val repository = EpgRepositoryImpl(
+            programDao = programDao,
+            providerDao = providerDao,
+            xmltvParser = xmltvParser,
+            okHttpClient = okHttpClientReturningXml(),
+            transactionRunner = transactionRunner,
+            epgSourceRepository = epgSourceRepository,
+            preferencesRepository = preferencesRepository
+        )
+
+        val result = repository.refreshEpg(7L, "https://example.com/epg.xml")
+
+        assertThat(result.errorMessageOrNull()).isEqualTo(EpgRepositoryImpl.PAST_GUIDE_MESSAGE)
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
+        verify(programDao, never()).moveChannelsToProvider(any(), any(), any())
+    }
+
+    @Test
     fun `refreshEpg uses the per-provider timezone for offset-less timestamps`() = runTest {
         whenever(preferencesRepository.getEpgTimezoneId(7L)).thenReturn("Europe/Paris")
         stubParserEmitsOneProgram()
@@ -917,14 +940,13 @@ class EpgRepositoryImplTest {
         whenever(programDao.getChannelIdsForProvider(7L)).thenReturn(listOf("a", "b", "gone"))
         // Cut mid-programme: the relaxed pull parser may report END_DOCUMENT instead of failing.
         val truncated = twoChannelFeed.substringBefore("<title>B</title>") + "<title>B"
+        whenever(programDao.getChannelSpans(eq(-7L), any())).thenReturn(listOf(GuideChannelSpan("a", 10L, 20L)))
 
         val result = repositoryForBody(truncated).refreshEpg(7L, "https://example.com/epg.xml")
 
-        // Whatever the relaxed parser salvaged is swapped, but "gone" (never reached) keeps its guide.
-        val deleted = argumentCaptor<List<String>>()
-        verify(programDao, atLeastOnce()).deleteForChannels(eq(7L), deleted.capture())
-        assertThat(deleted.allValues.flatten()).doesNotContain("gone")
-        assertThat(deleted.allValues.flatten()).contains("a")
+        // Only the range the salvaged programmes cover is replaced; no channel is cleared as a whole.
+        verify(programDao).deleteForChannelOverlapping(7L, "a", 10L, 20L)
+        verify(programDao, never()).deleteForChannels(eq(7L), any())
         assertThat(result.isSuccess).isTrue()
     }
 

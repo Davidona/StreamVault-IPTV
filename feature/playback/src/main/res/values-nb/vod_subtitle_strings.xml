@@ -1,14 +1,9 @@
 <resources>
-    <string name="vod_subtitle_sources">Kilder</string>
-    <string name="vod_subtitle_settings">Innstillinger</string>
     <string name="vod_subtitle_appearance">Utseende for undertekster</string>
-    <string name="vod_subtitle_provider">Leverandørens undertekster</string>
-    <string name="vod_subtitle_provider_hint">Velg et undertekstspor fra denne videoen</string>
     <string name="vod_subtitle_online">OpenSubtitles</string>
     <string name="vod_subtitle_online_hint">Finn undertekster på nettet</string>
     <string name="vod_subtitle_online_unavailable">Nettsøk er utilgjengelig for denne videoen</string>
     <string name="vod_subtitle_device_hint">Velg en SRT-fil</string>
-    <string name="vod_subtitle_back">Tilbake til kilder</string>
     <string name="vod_tracks_empty">Ingen spor tilgjengelig i denne videoen</string>
     <string name="vod_subtitle_preview">Dette er en undertekst.</string>
     <string name="vod_subtitle_font_size">Skriftstørrelse</string>

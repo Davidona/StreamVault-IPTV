@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
-import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
 enum class SearchContentScope {
@@ -40,8 +39,8 @@ data class SearchContentResult(
     val isPartialResult: Boolean = false,
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
     val searchFailed: Boolean = false,
-    /** The search is still running, so an empty result does not mean "nothing found" yet. */
-    val isPending: Boolean = false
+    /** More results may still arrive for this query. */
+    val isSearching: Boolean = false
 )
 
 class SearchContent @Inject constructor(
@@ -68,7 +67,10 @@ class SearchContent @Inject constructor(
         providerId: Long,
         query: String,
         scope: SearchContentScope = SearchContentScope.ALL,
-        maxResultsPerSection: Int = 120
+        maxResultsPerSection: Int = 120,
+        /** What a combined source hides in Movies and Series of this provider, see [SearchRepository.searchContent]. */
+        hiddenCombinedMovieCategoryIds: Set<Long> = emptySet(),
+        hiddenCombinedSeriesCategoryIds: Set<Long> = emptySet()
     ): Flow<SearchContentResult> {
         val normalizedQuery = query.trim()
         if (normalizedQuery.length < minimumQueryLength(normalizedQuery)) {
@@ -89,24 +91,25 @@ class SearchContent @Inject constructor(
             .map { it.generation }
             .distinctUntilChanged()
             .flatMapLatest {
-                contentSearchFlow(providerId, normalizedQuery, scope, maxResultsPerSection)
+                contentSearchFlow(
+                    providerId, normalizedQuery, scope, maxResultsPerSection,
+                    hiddenCombinedMovieCategoryIds, hiddenCombinedSeriesCategoryIds
+                )
             }
 
         return combine(searchFlow, indexingFlow) { outcome, indexWorkActive ->
             val result = outcome.result
             val searchDegraded = outcome.failed
-            val indexingActive = when (providerSyncStateReader.currentSyncState(providerId)) {
-                is SyncState.Syncing,
-                is SyncState.Partial -> true
-                else -> false
-            }
+            // A partial sync has ended: its warnings stay until the next one.
+            val indexingActive = providerSyncStateReader.currentSyncState(providerId) is SyncState.Syncing
             SearchContentResult(
                 channels = result.channels,
                 movies = result.movies,
                 series = result.series,
                 searchFailed = searchDegraded,
-                isPending = outcome.pending || result.isPending,
-                isPartialResult = searchDegraded || outcome.pending || indexingActive || indexWorkActive ||
+                isSearching = outcome.pending || result.isSearching,
+                isPartialResult = searchDegraded || outcome.pending || result.isSearching ||
+                    indexingActive || indexWorkActive ||
                     result.catalogCompleteness != CatalogCompleteness.COMPLETE,
                 catalogCompleteness = when {
                     searchDegraded || outcome.pending -> CatalogCompleteness.PARTIAL
@@ -116,9 +119,6 @@ class SearchContent @Inject constructor(
             )
         }
     }
-
-    private fun SearchRepositoryResult.isEmpty(): Boolean =
-        channels.isEmpty() && movies.isEmpty() && series.isEmpty()
 
     /** One character is a whole word in ideographic, kana and Hangul scripts; elsewhere it is too broad. */
     private fun minimumQueryLength(query: String): Int =
@@ -133,11 +133,14 @@ class SearchContent @Inject constructor(
             else -> false
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun contentSearchFlow(
         providerId: Long,
         query: String,
         scope: SearchContentScope,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchOutcome> =
         channelFlow {
             // A slow query is not a failed one: after the budget, show the partial/loading state and keep
@@ -147,21 +150,21 @@ class SearchContent @Inject constructor(
                 logger.warning("Search is slow for provider $providerId; still waiting for query '$query'")
                 send(SearchOutcome(pending = true))
             }
+            // Stays collected: locks, favorites and a portal's answer change the results after the first value.
             searchRepository.searchContent(
                 providerId = providerId,
                 query = query,
                 includeLive = scope == SearchContentScope.ALL || scope == SearchContentScope.LIVE,
                 includeMovies = scope == SearchContentScope.ALL || scope == SearchContentScope.MOVIES,
                 includeSeries = scope == SearchContentScope.ALL || scope == SearchContentScope.SERIES,
-                maxResultsPerSection = maxResultsPerSection
-            ).transformWhile { result ->
-                emit(result)
-                result.mayGrow
-            }.collect { result ->
-                // Something to show already beats the "still searching" notice.
-                if (!result.isPending || !result.isEmpty()) pendingNotice.cancel()
+                maxResultsPerSection = maxResultsPerSection,
+                hiddenCombinedMovieCategoryIds = hiddenCombinedMovieCategoryIds,
+                hiddenCombinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
+            ).collect { result ->
+                pendingNotice.cancel()
                 send(SearchOutcome(result = result))
             }
+            pendingNotice.cancel()
         }
             .catch { error ->
                 if (error.shouldRethrowDomainFlowFailure()) throw error

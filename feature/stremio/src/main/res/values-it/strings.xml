@@ -15,7 +15,11 @@
   <string name="extensions_tab_plugins">Plugin</string>
   <string name="extensions_tab_stremio_addons">Componenti aggiuntivi Stremio</string>
   <string name="stremio_add">Aggiungi componente Stremio</string>
-  <string name="stremio_installed_count">Componenti Stremio · %1$d installati</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Componenti Stremio · %1$d installato</item>
+      <item quantity="many">Componenti Stremio · %1$d installati</item>
+      <item quantity="other">Componenti Stremio · %1$d installati</item>
+  </plurals>
     <string name="stremio_item_find_streams">Cerca fonti di riproduzione</string>
     <string name="pin_dialog_title">Inserisci il PIN</string>
     <string name="pin_dialog_cancel">Annulla</string>
@@ -25,6 +29,7 @@
     <string name="stremio_item_download">Scarica</string>
     <string name="stremio_item_download_unavailable">Download non disponibile</string>
     <string name="stremio_download_queued">Aggiunto ai download.</string>
+    <string name="stremio_download_already_listed">È già nei tuoi download.</string>
     <string name="stremio_download_failed">Impossibile aggiungere questo download.</string>
     <string name="stremio_title">Componenti aggiuntivi Stremio</string>
     <string name="stremio_install_title">Aggiungi componente aggiuntivo Stremio</string>
@@ -79,9 +84,14 @@
     <string name="stremio_item_no_episode_ids">Gli stream degli episodi non sono disponibili finché i metadati non forniscono un ID video esatto.</string>
     <string name="stremio_item_streams_for">Stream per %1$s</string>
     <string name="stremio_item_season_number">Stagione %1$d</string>
+    <string name="stremio_item_season_other">Altro</string>
     <string name="stremio_item_change_episode">Cambia episodio</string>
     <string name="stremio_item_sources_loading">Verifica delle sorgenti…</string>
-    <string name="stremio_item_sources_remaining">Verifica delle sorgenti · %1$d fornitori rimanenti</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Verifica delle sorgenti · %1$d fornitore rimanente</item>
+        <item quantity="many">Verifica delle sorgenti · %1$d fornitori rimanenti</item>
+        <item quantity="other">Verifica delle sorgenti · %1$d fornitori rimanenti</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Nessun componente aggiuntivo abilitato supporta gli stream per questo ID.</string>
     <string name="stremio_item_no_streams">Nessuno stream trovato.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -92,7 +102,6 @@
     <string name="stremio_stream_kind_external">Link esterno</string>
     <string name="stremio_stream_kind_unknown">Sconosciuto</string>
     <string name="stremio_item_episode_id_fallback">Episodio %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Richiede un filtro «%1$s» non supportato.</string>
     <string name="stremio_catalog_type_unsupported">I cataloghi %1$s non sono ancora supportati.</string>
     <string name="stremio_catalog_repeated_page">Il componente aggiuntivo ha ripetuto una pagina; caricamento interrotto.</string>
     <string name="stremio_catalog_page_limit">Limite di pagine del catalogo raggiunto.</string>
@@ -162,4 +171,5 @@
     <string name="stremio_parental_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
     <string name="stremio_more_actions">Altre azioni</string>
     <string name="stremio_open_link">Apri nel browser</string>
+    <string name="stremio_sync_addons_failed">Sincronizzazione completata, ma non è stato possibile aggiungere questi componenti aggiuntivi del tuo account: %1$s</string>
 </resources>

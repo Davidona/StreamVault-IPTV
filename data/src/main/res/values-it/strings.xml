@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Non è stato possibile ripristinare alcune impostazioni di ordinamento dei canali TV in diretta.</string>
+    <string name="opensubtitles_download_quota_used">Hai esaurito la quota di download di OpenSubtitles per oggi.</string>
     <string name="recording_failure_channel_name">Registrazioni non riuscite</string>
     <string name="recording_failure_channel_description">Avvisi quando una registrazione programmata non riesce</string>
     <string name="recording_failure_title">Registrazione non riuscita: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Spazio libero insufficiente o impossibile scrivere nella posizione di registrazione.</string>
     <string name="recording_failure_access">Il fornitore ha negato l\'accesso allo stream oppure il link dello stream è scaduto.</string>
     <string name="recording_failure_unsupported">Questo stream è protetto o in un formato che non può essere registrato.</string>
+    <string name="recording_failure_separate_audio">Questo canale invia l\'audio separato dalle immagini, quindi non può essere registrato.</string>
     <string name="recording_failure_conflict">Un\'altra registrazione si sovrappone a questa.</string>
     <string name="recording_failure_provider_limit">È stato raggiunto il limite di connessioni del fornitore.</string>
+    <string name="recording_error_setup">Impossibile preparare la registrazione.</string>
+    <string name="recording_error_smb_connect">Impossibile connettersi alla cartella SMB. Controlla indirizzo, nome utente e password.</string>
+    <string name="recording_error_not_found">Questa registrazione non esiste più.</string>
+    <string name="recording_error_alarm">Android non ha potuto impostare la sveglia per questa registrazione.</string>
+    <string name="recording_error_program_ended">Questo programma è già terminato. Aggiorna la guida e riprova.</string>
+    <string name="recording_reason_skipped_by_user">Hai saltato questa registrazione.</string>
+    <string name="recording_reason_replaced">Sostituita da %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Saltata perché hai scelto di continuare a guardare un altro canale.</string>
+    <string name="recording_reason_window_ended">L\'orario programmato era già passato.</string>
+    <string name="recording_reason_resumed">La registrazione si è interrotta e continua in una nuova parte.</string>
+    <string name="recording_reason_interrupted">La registrazione è stata interrotta. È stata salvata solo la parte precedente l\'interruzione.</string>
+    <string name="recording_reason_stopped_before_data">Interrotta prima di ricevere alcun dato.</string>
     <string name="recording_failure_unknown">La registrazione si è interrotta a causa di un errore imprevisto.</string>
     <string name="recording_failure_background_start">Android ha impedito l\'avvio di questa registrazione in background. Consenti le sveglie esatte per StreamVault nelle impostazioni di sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Registrazione interrotta in anticipo: %1$s</string>
     <string name="recording_time_limit_body_kept">È stato raggiunto il limite giornaliero di Android di 6 ore per la registrazione in background. La parte registrata finora è stata conservata.</string>
     <string name="recording_time_limit_body_empty">Il limite giornaliero di Android di 6 ore per la registrazione in background è stato raggiunto prima che venisse registrato qualcosa.</string>
+    <string name="recording_file_size_limit_body">Il file ha raggiunto la dimensione massima consentita da questa unità (4 GB su FAT32). La parte registrata finora è stata conservata. Usa un\'unità exFAT per registrazioni più lunghe.</string>
     <string name="sync_notification_channel_name">Sincronizzazione in background</string>
     <string name="sync_notification_catalog_title">Aggiornamento di canali e playlist</string>
     <string name="sync_notification_guide_title">Aggiornamento della guida TV</string>
+    <string name="recording_error_wifi_only">L’opzione “Registra solo su Wi-Fi” è attiva e questo dispositivo non è connesso al Wi-Fi.</string>
 </resources>

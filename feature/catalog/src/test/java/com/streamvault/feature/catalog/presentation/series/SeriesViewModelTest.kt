@@ -1,5 +1,20 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.anyOrNull
+import com.streamvault.domain.model.VirtualGroup
+import com.streamvault.domain.model.Result
+import org.mockito.kotlin.verify
+import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
+import com.streamvault.domain.model.VodCategoryHydrationRequest
+import com.streamvault.domain.model.PagedResult
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.CombinedSourceOptions
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.ActiveLiveSource
+import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.usecase.ObserveVodSectionSource
 import android.content.Context
@@ -100,6 +115,7 @@ class SeriesViewModelTest {
     private fun createViewModel(
         accountState: MutableStateFlow<TraktAccountState> = MutableStateFlow(TraktAccountState()),
         customLists: com.streamvault.domain.trakt.TraktCustomLists = FakeTraktCustomLists(),
+        combinedProfile: CombinedM3uProfile? = null,
     ): SeriesViewModel {
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(accountState)
@@ -120,17 +136,137 @@ class SeriesViewModelTest {
                 providerRepository,
                 mock<CombinedM3uRepository>(defaultAnswer = flowDefaults).also { combined ->
                     // No combined source active: the section follows the active provider.
-                    whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
+                    whenever(combined.getActiveLiveSource()).thenReturn(
+                        flowOf(combinedProfile?.let { ActiveLiveSource.CombinedM3uSource(it.id) })
+                    )
+                    whenever(combined.getProfiles()).thenReturn(flowOf(listOfNotNull(combinedProfile)))
                 }
             ),
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
+            vodParentalAccess = VodParentalAccess(
+                preferencesRepository,
+                mock<CategoryRepository>(defaultAnswer = flowDefaults),
+                mock<ParentalControlManager>(defaultAnswer = flowDefaults),
+                mock(),
+                repository
+            ),
             m3uClassificationRepository = mock<M3uClassificationRepository>(),
             traktFavorites = NoopTraktFavorites(),
             traktAccount = account,
             traktWatchlist = NoopTraktWatchlist(),
             traktCustomLists = customLists,
             traktDiscovery = discovery,
+            librarySyncMonitor = mock(defaultAnswer = flowDefaults),
         )
+    }
+
+    @Test
+    fun `a combined source offers and creates groups on the title's own provider`() = runTest(scheduler) {
+        stubCommon()
+        val other = provider.copy(id = 2L, name = "Other")
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(provider, other)))
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeSeries = true),
+            members = listOf(
+                CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0),
+                CombinedM3uProfileMember(profileId = 3L, providerId = 2L, priority = 1)
+            )
+        )
+        val firstProvidersGroup = VirtualGroup(id = 11L, providerId = 1L, name = "Kids", contentType = ContentType.SERIES)
+        whenever(favoriteRepository.getGroups(1L, ContentType.SERIES)).thenReturn(flowOf(listOf(firstProvidersGroup)))
+        whenever(getCustomCategories.invoke(any<List<Long>>(), any())).thenReturn(
+            flowOf(listOf(Category(id = -11L, name = "Kids", type = ContentType.SERIES, isVirtual = true)))
+        )
+        whenever(favoriteRepository.getGroupMemberships(any(), any(), any())).thenReturn(emptyList())
+        whenever(favoriteRepository.isFavorite(any(), any(), any())).thenReturn(false)
+        whenever(favoriteRepository.createGroup(eq(2L), eq("Kids"), anyOrNull(), eq(ContentType.SERIES))).thenReturn(
+            Result.success(VirtualGroup(id = 12L, providerId = 2L, name = "Kids", contentType = ContentType.SERIES))
+        )
+        whenever(favoriteRepository.addFavorite(2L, 700L, ContentType.SERIES, 12L)).thenReturn(Result.error("rejected"))
+        whenever(context.getString(eq(R.string.vod_msg_group_add_failed), any(), any())).thenReturn("add failed")
+
+        val viewModel = createViewModel(combinedProfile = profile)
+        try {
+            runCurrent()
+            viewModel.onShowDialog(Series(id = 700L, name = "Theirs", providerId = 2L))
+            runCurrent()
+            assertThat(viewModel.uiState.value.dialogForeignGroupIds).containsExactly(-11L)
+
+            viewModel.createCustomGroup("Kids")
+            runCurrent()
+
+            verify(favoriteRepository).createGroup(eq(2L), eq("Kids"), anyOrNull(), eq(ContentType.SERIES))
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("add failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a group that cannot be created is reported in plain words`() = runTest(scheduler) {
+        stubCommon()
+        whenever(favoriteRepository.createGroup(eq(1L), eq("Kids"), anyOrNull(), eq(ContentType.SERIES)))
+            .thenReturn(Result.error("UNIQUE constraint failed"))
+        whenever(context.getString(eq(R.string.vod_msg_group_create_failed), any())).thenReturn("create failed")
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+
+            viewModel.createCustomGroup("Kids")
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.userMessage).isEqualTo("create failed")
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `a category of a combined source is fetched on open and on load more`() = runTest(scheduler) {
+        stubCommon()
+        val profile = CombinedM3uProfile(
+            id = 3L,
+            name = "Both",
+            options = CombinedSourceOptions(includeSeries = true),
+            members = listOf(CombinedM3uProfileMember(profileId = 3L, providerId = 1L, priority = 0))
+        )
+        val scope = CombinedVodScope.scopeId(profile.id)
+        val categoryId = CombinedVodScope.categoryId(1L, 5L)
+        val counts = MutableStateFlow(mapOf(categoryId to 1))
+        var browses = 0
+        whenever(repository.getCategories(scope)).thenReturn(flowOf(listOf(category.copy(id = categoryId))))
+        whenever(repository.getCategoryItemCounts(scope)).thenReturn(counts)
+        whenever(repository.getLibraryCount(scope)).thenReturn(flowOf(1))
+        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any()))
+            .thenReturn(flowOf(emptyList()))
+        whenever(repository.getCategoryPreviewRows(any(), any(), any())).thenReturn(flowOf(emptyMap()))
+        whenever(repository.browseSeries(any())).thenAnswer {
+            browses++
+            flowOf(PagedResult<Series>(emptyList(), totalCount = 0, offset = 0, limit = 40, hasMoreRemote = true))
+        }
+
+        val viewModel = createViewModel(combinedProfile = profile)
+        try {
+            runCurrent()
+            viewModel.selectCategory(VodCategoryKey.provider(categoryId))
+            runCurrent()
+            verify(repository).requestCategoryHydration(scope, categoryId, VodCategoryHydrationRequest.OPEN)
+
+            viewModel.loadMoreSelectedCategory()
+            runCurrent()
+            verify(repository).requestCategoryHydration(scope, categoryId, VodCategoryHydrationRequest.NEXT_PAGE)
+
+            val browsesBeforeNewRows = browses
+            counts.value = mapOf(categoryId to 15)
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertThat(browses).isGreaterThan(browsesBeforeNewRows)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
     }
 
     @Test

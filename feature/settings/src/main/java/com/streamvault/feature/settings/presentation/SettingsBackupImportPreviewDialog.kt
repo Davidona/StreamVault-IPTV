@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -180,7 +181,7 @@ private fun BackupPreviewRow(
             Text(title, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
             Text(
                 text = if (conflictCount > 0) {
-                    stringResource(R.string.settings_backup_conflict_count, conflictCount)
+                    pluralStringResource(R.plurals.settings_backup_conflict_count, conflictCount, conflictCount)
                 } else {
                     stringResource(R.string.settings_backup_no_conflicts)
                 },
@@ -189,7 +190,7 @@ private fun BackupPreviewRow(
             )
         }
         Text(
-            text = stringResource(R.string.settings_backup_item_count, itemCount),
+            text = pluralStringResource(R.plurals.settings_backup_item_count, itemCount, itemCount),
             style = MaterialTheme.typography.labelLarge,
             color = OnBackground
         )

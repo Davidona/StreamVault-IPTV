@@ -38,6 +38,19 @@ internal fun String.toFtsPrefixQuery(): String? {
     return tokens.joinToString(" ") { "$it*" }
 }
 
+/** A LIKE pattern (with ESCAPE '\') for names that start with this text, taken literally. */
+internal fun String.toSqlPrefixLikePattern(): String {
+    val escaped = buildString(length) {
+        this@toSqlPrefixLikePattern.forEach { char ->
+            when (char) {
+                '%', '_', '\\' -> append('\\')
+            }
+            append(char)
+        }
+    }
+    return "$escaped%"
+}
+
 private fun String.isCjk(): Boolean = isCjkCodePoint(codePointAt(0))
 
 /**

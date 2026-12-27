@@ -66,4 +66,39 @@ class PlayerPreparationCoordinatorPreloadTest {
         assertThat(coordinator.prepareStreamForPreload(input)).isNull()
         verify(preparer, never()).prepare(any())
     }
+
+    @Test
+    fun `preload never starts a torrent`() = runTest {
+        val preparer = mock<PlaybackStreamPreparer>()
+        val coordinator = PlayerPreparationCoordinator(
+            streamPreparer = preparer,
+            playerPreferencesCoordinator = mock(),
+            providerRepository = mock<ProviderRepository>(),
+            okHttpClient = OkHttpClient(),
+            playerEngineCoordinator = PlayerEngineCoordinator(mock()),
+            playerContentResolver = mock()
+        )
+        val magnet = StreamInfo(url = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567")
+
+        assertThat(coordinator.prepareStreamForPreload(magnet)).isNull()
+        verify(preparer, never()).prepare(any())
+    }
+
+    @Test
+    fun `held stream is released early only when the player moves to something unrelated`() {
+        val pack = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+        val local = "http://127.0.0.1:4000/stream/token"
+
+        assertThat(releasesBeforePreparing(null, null, pack)).isFalse()
+        // Retry or quality change on the same item.
+        assertThat(releasesBeforePreparing("$pack&so=1", local, "$pack&so=1")).isFalse()
+        assertThat(releasesBeforePreparing("$pack&so=1", local, local)).isFalse()
+        // Another episode of the same season pack switches files inside the running torrent.
+        assertThat(releasesBeforePreparing("$pack&so=1", local, "$pack&so=2")).isFalse()
+        assertThat(releasesBeforePreparing(pack, local, "magnet:?xt=urn:btih:ffffffffffffffffffffffffffffffffffffffff"))
+            .isTrue()
+        assertThat(releasesBeforePreparing(pack, local, "https://example.com/movie.mp4")).isTrue()
+        // A stream that is not a torrent is released only once its successor is ready.
+        assertThat(releasesBeforePreparing("https://example.com/a.ts", "https://example.com/a.ts", pack)).isFalse()
+    }
 }

@@ -46,4 +46,26 @@ class PlayerCatchUpActionsTest {
         assertThat(result?.userAgent).isEqualTo("StreamVaultTest")
         assertThat(result?.expirationTime).isEqualTo(123_456L)
     }
+
+    @Test
+    fun `resolving a replay again keeps it a replay`() = runTest {
+        val result = resolveSameItem(isCatchUp = true)
+
+        assertThat(result?.playbackContentKind).isEqualTo(PlaybackContentKind.CATCH_UP)
+        assertThat(result?.title).isEqualTo("Replay title")
+    }
+
+    @Test
+    fun `resolving a live channel again stays live`() = runTest {
+        assertThat(resolveSameItem(isCatchUp = false)?.playbackContentKind).isEqualTo(PlaybackContentKind.LIVE)
+    }
+
+    private suspend fun resolveSameItem(isCatchUp: Boolean): StreamInfo? = resolveSameItemStreamInfo(
+        isCatchUp = isCatchUp,
+        logicalUrl = "https://provider.example/archive.ts",
+        title = "Replay title",
+        currentContentId = 42L,
+        currentProviderId = 7L,
+        currentContentType = ContentType.LIVE
+    ) { url, _, _, _ -> StreamInfo(url = url, playbackContentKind = PlaybackContentKind.LIVE) }
 }

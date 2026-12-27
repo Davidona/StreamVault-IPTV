@@ -28,20 +28,15 @@
     <string name="multiview_replace_title">替換目前焦點插槽</string>
     <string name="multiview_replace_empty">請先使用直播電視我的最愛或最近頻道，替換選項才會顯示在這裡。</string>
     <string name="multiview_slot_label">插槽 %1$d</string>
-    <string name="multiview_policy_summary">%1$s 等級 • %2$d 個作用中插槽</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s 等級 • %2$d 個作用中插槽</item>
+    </plurals>
     <string name="multiview_policy_auto">自動</string>
     <string name="multiview_policy_conservative">保守</string>
     <string name="multiview_policy_balanced">平衡</string>
     <string name="multiview_policy_maximum">最大</string>
     <string name="multiview_policy_blocked">待機插槽</string>
     <string name="multiview_telemetry_snapshot">%1$d 個作用中 • %2$d 個待機 • %3$d 個緩衝中 • %4$d 個錯誤</string>
-    <string name="multiview_telemetry_detail">總計丟棄 %1$d • 最近 +%2$d • 負載 %3$d • %4$s 溫度</string>
-    <string name="multiview_thermal_unknown">未知</string>
-    <string name="multiview_thermal_normal">正常</string>
-    <string name="multiview_thermal_light">輕微</string>
-    <string name="multiview_thermal_moderate">中等</string>
-    <string name="multiview_thermal_severe">嚴重</string>
-    <string name="multiview_thermal_critical">危急</string>
     <string name="multiview_low_memory_warning">記憶體壓力過高。額外插槽會保持待機，直到播放穩定為止。</string>
     <string name="multiview_controls_title">分割畫面控制</string>
     <string name="multiview_standby_active">待命已啟用</string>
@@ -54,10 +49,13 @@
     <string name="multiview_no_channels">找不到頻道</string>
     <string name="multiview_replace_back">返回</string>
     <string name="multiview_held_provider_limit">因供應商連線數限制而暫緩（最多 %1$d 路串流）。</string>
+    <string name="multiview_held_recording">錄影正在使用供應商的連線，因此暫緩（最多 %1$d 路串流）。</string>
     <string name="multiview_held_device_policy">因此裝置等級的「%1$s」原則而暫緩。</string>
     <string name="multiview_throttled_thermal">受溫度壓力影響，分割畫面將多餘的位置置於待命狀態。</string>
     <string name="multiview_throttled_load">持續高負載迫使分割畫面減少此裝置上的作用中解碼器。</string>
-    <string name="multiview_reco_thermal">裝置溫度過高。請將分割畫面維持在「%1$s」模式，並將作用中播放限制在 %2$d 個位置。</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">裝置溫度過高。請將分割畫面維持在「%1$s」模式，並將作用中播放限制在 %2$d 個位置。</item>
+    </plurals>
     <string name="multiview_reco_load">持續解碼負載偏高。待命位置可避免低階 Android TV 裝置發生卡頓。</string>
     <string name="multiview_reco_stabilizing">播放正逐漸穩定。待掉格與緩衝減少後，分割畫面將恢復更多作用中位置。</string>
     <string name="multiview_reco_healthy">執行狀態良好。此裝置可應付目前的分割畫面負載。</string>

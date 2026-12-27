@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">लाइव टीवी के क्रम की कुछ सेटिंग बहाल नहीं की जा सकीं।</string>
+    <string name="opensubtitles_download_quota_used">आज के लिए आपकी OpenSubtitles डाउनलोड सीमा पूरी हो चुकी है।</string>
     <string name="recording_failure_channel_name">विफल रिकॉर्डिंग</string>
     <string name="recording_failure_channel_description">शेड्यूल की गई रिकॉर्डिंग विफल होने पर अलर्ट</string>
     <string name="recording_failure_title">रिकॉर्डिंग विफल रही: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">पर्याप्त खाली स्टोरेज नहीं था या रिकॉर्डिंग स्थान पर लिखा नहीं जा सका।</string>
     <string name="recording_failure_access">प्रदाता ने स्ट्रीम तक पहुँच अस्वीकार कर दी या स्ट्रीम लिंक की अवधि समाप्त हो गई।</string>
     <string name="recording_failure_unsupported">यह स्ट्रीम सुरक्षित है या ऐसे फ़ॉर्मैट में है जिसे रिकॉर्ड नहीं किया जा सकता।</string>
+    <string name="recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="recording_failure_conflict">कोई दूसरी रिकॉर्डिंग इसके साथ ओवरलैप हो रही है।</string>
     <string name="recording_failure_provider_limit">प्रदाता की कनेक्शन सीमा पूरी हो गई।</string>
+    <string name="recording_error_setup">रिकॉर्डिंग सेट नहीं हो सकी।</string>
+    <string name="recording_error_smb_connect">SMB फ़ोल्डर से कनेक्ट नहीं हो सका। पता, उपयोगकर्ता नाम और पासवर्ड जाँचें।</string>
+    <string name="recording_error_not_found">यह रिकॉर्डिंग अब मौजूद नहीं है।</string>
+    <string name="recording_error_alarm">Android इस रिकॉर्डिंग के लिए अलार्म सेट नहीं कर सका।</string>
+    <string name="recording_error_program_ended">यह कार्यक्रम खत्म हो चुका है। गाइड रीफ़्रेश करके फिर कोशिश करें।</string>
+    <string name="recording_reason_skipped_by_user">आपने यह रिकॉर्डिंग छोड़ दी।</string>
+    <string name="recording_reason_replaced">इसकी जगह %1$s को रखा गया।</string>
+    <string name="recording_reason_skipped_for_playback">छोड़ी गई, क्योंकि आपने दूसरा चैनल देखते रहना चुना।</string>
+    <string name="recording_reason_window_ended">तय समय पहले ही निकल चुका था।</string>
+    <string name="recording_reason_resumed">रिकॉर्डिंग बीच में रुकी थी और अब नए भाग में जारी है।</string>
+    <string name="recording_reason_interrupted">रिकॉर्डिंग बाधित हो गई। रुकावट से पहले का हिस्सा ही सहेजा गया।</string>
+    <string name="recording_reason_stopped_before_data">कुछ भी प्राप्त होने से पहले रोकी गई।</string>
     <string name="recording_failure_unknown">अप्रत्याशित त्रुटि के कारण रिकॉर्डिंग रुक गई।</string>
     <string name="recording_failure_background_start">Android ने इस रिकॉर्डिंग को बैकग्राउंड में शुरू होने से रोक दिया। सिस्टम सेटिंग में StreamVault के लिए सटीक अलार्म की अनुमति दें।</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">रिकॉर्डिंग समय से पहले रुक गई: %1$s</string>
     <string name="recording_time_limit_body_kept">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा पूरी हो गई। अब तक रिकॉर्ड किया गया हिस्सा रखा गया है।</string>
     <string name="recording_time_limit_body_empty">कुछ भी रिकॉर्ड होने से पहले ही बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा पूरी हो गई।</string>
+    <string name="recording_file_size_limit_body">फ़ाइल उस सबसे बड़े आकार तक पहुँच गई जिसकी यह ड्राइव अनुमति देती है (FAT32 पर 4 GB)। अब तक रिकॉर्ड हुआ हिस्सा रख लिया गया है। लंबी रिकॉर्डिंग के लिए exFAT ड्राइव इस्तेमाल करें।</string>
     <string name="sync_notification_channel_name">बैकग्राउंड सिंक</string>
     <string name="sync_notification_catalog_title">चैनल और प्लेलिस्ट अपडेट हो रहे हैं</string>
     <string name="sync_notification_guide_title">टीवी गाइड अपडेट हो रही है</string>
+    <string name="recording_error_wifi_only">“सिर्फ़ Wi-Fi पर रिकॉर्ड करें” चालू है और यह डिवाइस Wi-Fi पर नहीं है।</string>
 </resources>

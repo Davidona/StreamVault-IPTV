@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Activité récente</string>
 
   <!-- Compteurs sous les tuiles d\'accueil et dans les sections enregistrées -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d élément enregistré</item>
-    <item quantity="other">%d éléments enregistrés</item>
-  </plurals>
 
   <!-- Messages sur les films, les séries et la gestion des groupes -->
   <string name="series_detail_error_load_failed">Échec du chargement des détails de la série</string>

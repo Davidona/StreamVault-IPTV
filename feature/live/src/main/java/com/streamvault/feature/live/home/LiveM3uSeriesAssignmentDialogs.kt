@@ -3,6 +3,7 @@ package com.streamvault.feature.live.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.components.dialogs.maxHeightFraction
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -73,7 +74,7 @@ fun LiveM3uSeriesAssignmentDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(0.55f),
+            modifier = Modifier.fillMaxWidth(0.55f).dialogPanel(),
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
         ) {
             Column(
@@ -143,7 +144,8 @@ fun LiveM3uCategorySeriesAssignmentDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.84f)
-                .maxHeightFraction(0.86f),
+                .maxHeightFraction(0.86f)
+                .dialogPanel(),
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
         ) {
             Column(

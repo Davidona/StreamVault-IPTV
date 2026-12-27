@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Prikaži titlove %1$d ms kasnije</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Poništi kašnjenje</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s je učitano. Player učitava titl.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Odaberite valjanu .srt datoteku titlova.</string>
+    <string name="player_subtitle_unsupported_format">Odaberite datoteku titlova: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Datoteke titlova moraju imati 20 MB ili manje.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Nije moguće učitati ovu datoteku titlova.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Pronađi titlove</string>
@@ -26,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Učitavanje jezika…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Jezik: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Promijeni jezik</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Nije moguće učitati popis jezika.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s preuzimanja</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Opće izdanje</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Preuzimanje titla…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s dodano. Player učitava titl.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Zatvori</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minuta</item>
             <item quantity="few">%1$d minute</item>
@@ -39,7 +36,11 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast sesija je prekinuta.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Dostupan Catch-up (%1$d dana)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Dostupan Catch-up (%1$d dan)</item>
+        <item quantity="few">Dostupan Catch-up (%1$d dana)</item>
+        <item quantity="other">Dostupan Catch-up (%1$d dana)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Dostupan Catch-up</string>
     <string name="epg_no_info">Nema EPG informacija</string>
     <string name="epg_now_playing">Sada se reproducira</string>
@@ -53,37 +54,22 @@
     <string name="nav_live_tv">TV uživo</string>
     <string name="notification_permission_recording_alert_required">Omogućite obavijesti za StreamVault da biste primali upozorenja o neuspješnim snimanjima.</string>
     <string name="notification_permission_reminder_required">Omogućite obavijesti za StreamVault da biste primali podsjetnike za emisije.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Dijagnostika</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Grupa</string>
     <string name="player_action_guide">Vodič</string>
     <string name="player_action_add_to_playlist">Dodaj na playlistu</string>
-    <string name="player_action_mute">Isključi zvuk</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Reprodukcija</string>
-    <string name="player_action_quality">Kvaliteta</string>
-    <string name="player_action_split">Podijeli</string>
-    <string name="player_action_variants">Varijante</string>
-    <string name="player_action_view">Prikaz</string>
     <string name="player_archive">Arhiva</string>
     <string name="player_aspect_ratio_label">Omjer %1$s</string>
     <string name="player_audio">Zvuk</string>
     <string name="player_chapters">Poglavlja</string>
-    <string name="player_chapter_count">%1$d poglavlja</string>
     <string name="player_chapter_label">Poglavlje %1$d</string>
     <string name="player_chapter_selected">Poglavlje %1$d, odabrano</string>
     <string name="player_chapter_title">Poglavlje %1$d · %2$s</string>
-    <string name="player_close_chapters">Zatvori poglavlja</string>
     <string name="player_previous_chapter">Prethodno poglavlje</string>
     <string name="player_next_chapter">Sljedeće poglavlje</string>
     <string name="player_rewind_10_seconds">Natrag 10 s</string>
     <string name="player_forward_10_seconds">Naprijed 10 s</string>
     <string name="player_vod_timeline">VOD vremenska crta</string>
-    <string name="player_close_controls">Zatvori kontrole</string>
     <string name="player_back_to_menu">Natrag na izbornik</string>
     <string name="player_playback_settings">Postavke reprodukcije</string>
-    <string name="player_close_playback_settings">Zatvori postavke reprodukcije</string>
     <string name="player_vod_controls">VOD kontrole reprodukcije</string>
     <string name="player_aspect_ratio">Omjer slike</string>
     <string name="player_auto_play_cancel">Odustani</string>
@@ -105,17 +91,16 @@
     <string name="player_browse_guide_catchup">Pregledaj vodič</string>
     <string name="player_buffering">Međuspremanje...</string>
     <string name="player_cancel_scheduled_recording">Otkaži zakazano</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Emitiraj</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Odaberite kanal za trenutačno prebacivanje. Tipka Natrag zatvara popis.</string>
     <string name="player_channel_list_title">Kanali (%1$d)</string>
     <string name="player_channel_not_found">Kanal nije pronađen</string>
     <string name="player_channel_selected">Sada</string>
     <string name="player_channel_variants">Varijante kanala</string>
     <string name="player_close">Zatvori</string>
     <string name="player_diagnostics_active_decoder">Aktivni dekoder</string>
-    <string name="player_diagnostics_alternates">Alternativni tokovi</string>
+    <string name="player_diagnostics_alternates">Alternativni prijenosi</string>
     <string name="player_diagnostics_archive">Arhiva</string>
     <string name="player_diagnostics_audio_codec">Audio kodek</string>
     <string name="player_diagnostics_audio_decoder">Audio dekoder</string>
@@ -156,7 +141,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Način rada video dekodera</string>
     <string name="player_diagnostics_video_stalls">Zastoji videa</string>
     <string name="player_epg_overlay_hint">Ovdje pregledajte pojedinosti vodiča. Odaberite Catch-up za otvaranje povijesti arhive.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Epizode</string>
     <string name="player_previous_episode">Prethodna epizoda</string>
     <string name="player_next_episode">Sljedeća epizoda</string>
@@ -176,21 +160,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Posljednji kanal</string>
     <string name="player_no_last_channel">Još nema prethodnog kanala</string>
-    <string name="player_last_group_hint">Vratite se na posljednju skupinu uživo koju ste pregledavali.</string>
     <string name="player_last_group_label">Posljednje: %1$s</string>
     <string name="player_live_buffer_depth">Međuspremnik %1$s</string>
-    <string name="player_live_buffer_end">Rub uživo</string>
-    <string name="player_live_buffer_start">Početak međuspremnika</string>
-    <string name="player_live_channel">Kanal %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Sada se reproducira</string>
     <string name="player_live_offset">%1$s iza prijenosa uživo</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Vremenska crta premotavanja uživo. Za traženje koristite lijevo i desno.</string>
     <string name="player_live_timeshift_buffering">Lokalno premotavanje uživo još se učitava.</string>
     <string name="player_minutes_remaining">Još %1$d min</string>
-    <string name="player_more_controls">Više kontrola</string>
     <string name="player_multiview_short">Višestruki prikaz</string>
     <string name="player_mute">Isključi zvuk</string>
     <string name="player_more">Više</string>
@@ -203,7 +180,6 @@
     <string name="player_picture_in_picture">Slika u slici</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Reproduciraj</string>
-    <string name="player_playback_label">Reprodukcija</string>
     <string name="player_playback_speed_title">Brzina reprodukcije</string>
     <string name="player_playback_speed_value">Brzina %1$s</string>
     <string name="player_quality_short">Kvaliteta</string>
@@ -236,7 +212,7 @@
     <string name="player_skip_outro">Preskoči odjavnu špicu</string>
     <string name="player_selected">Odabrano</string>
     <string name="player_stats">Statistika</string>
-    <string name="player_stop_casting">Zaustavi Cast</string>
+    <string name="player_stop_casting">Zaustavi emitiranje</string>
     <string name="player_stop_playback_after">Zaustavi reprodukciju nakon</string>
     <string name="player_stop_recording">Zaustavi snimanje</string>
     <string name="player_stop_timer_status">Zaustavljanje za %1$s</string>
@@ -249,18 +225,17 @@
     <string name="player_timer_warning_idle">Pripravnost dopuštena za %1$s</string>
     <string name="player_timer_warning_stop">Reprodukcija se zaustavlja za %1$s</string>
     <string name="player_track_audio">Odaberi audio zapis</string>
+    <string name="player_sound_fallback_try">Nema zvuka? Pokušajte na drugi način (%1$s)</string>
+    <string name="player_sound_fallback_undo">Natrag na normalan zvuk (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Prevođenje u stvarnom vremenu</string>
     <string name="player_track_off">Isključeno</string>
     <string name="player_track_subs">Odaberi titlove</string>
     <string name="player_try_alternate_stream">Pokušaj drugu putanju</string>
     <string name="player_type_channel_number">Upišite broj kanala</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Serija</string>
     <string name="player_unmute">Uključi zvuk</string>
     <string name="player_up_next">Slijedi</string>
     <string name="player_variants_short">Varijante</string>
     <string name="player_video_quality">Kvaliteta videa</string>
-    <string name="series_seasons">Sezone</string>
     <string name="settings_recording_status_recording">Snimanje</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -283,7 +258,8 @@
     <string name="player_diagnostics_quality_height_summary">Razlučivost: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Brzina prijenosa: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Odredište snimanja nije moglo pratiti reprodukciju uživo.</string>
-    <string name="player_schedule_by_time">ZakaÅ¾i prema vremenu</string>     <string name="player_schedule_by_time_title">ZakaÅ¾i snimanje</string>     <string name="player_schedule_by_time_start">PoÄetak</string>     <string name="player_schedule_by_time_duration">Trajanje</string>     <string name="player_schedule_by_time_repeat">Ponovi</string>     <string name="player_schedule_by_time_once">Jednom</string>     <string name="player_schedule_by_time_daily">Dnevno</string>     <string name="player_schedule_by_time_weekly">Tjedno</string>     <string name="player_schedule_by_time_confirm">ZakaÅ¾i</string>     <string name="player_schedule_by_time_cancel">Odustani</string>     <string name="player_schedule_by_time_duration_hm">%1$d h %2$d min</string>     <string name="player_schedule_by_time_duration_h">%1$d h</string>     <string name="player_schedule_by_time_duration_m">%1$d min</string>     <string name="player_recording_needs_live_channel">Snimanje zahtijeva kanal uÅ¾ivo.</string>     <string name="player_recording_started_notice">Snimanje je zapoÄelo za %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s je zakazano.</string>     <string name="player_recording_scheduled_daily_notice">%1$s je zakazano dnevno.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s je zakazano tjedno.</string>     <string name="player_recording_failed_notice">Snimanje nije bilo moguÄ‡e zakazati.</string>     <string name="player_recording_stopped_notice">Snimanje je zaustavljeno.</string>
+    <string name="player_recording_failure_separate_audio">Ovaj kanal šalje zvuk odvojeno od slike pa se ne može snimiti.</string>
+    <string name="player_schedule_by_time">Zakaži prema vremenu</string>     <string name="player_schedule_by_time_title">Zakaži snimanje</string>     <string name="player_schedule_by_time_start">Početak</string>     <string name="player_schedule_by_time_duration">Trajanje</string>     <string name="player_schedule_by_time_repeat">Ponovi</string>     <string name="player_schedule_by_time_once">Jednom</string>     <string name="player_schedule_by_time_daily">Dnevno</string>     <string name="player_schedule_by_time_weekly">Tjedno</string>     <string name="player_schedule_by_time_confirm">Zakaži</string>     <string name="player_schedule_by_time_cancel">Odustani</string>     <string name="player_schedule_by_time_duration_hm">%1$d h %2$d min</string>     <string name="player_schedule_by_time_duration_h">%1$d h</string>     <string name="player_schedule_by_time_duration_m">%1$d min</string>     <string name="player_recording_needs_live_channel">Snimanje zahtijeva kanal uživo.</string>     <string name="player_recording_started_notice">Snimanje je započelo za %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s je zakazano.</string>     <string name="player_recording_scheduled_daily_notice">%1$s je zakazano dnevno.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s je zakazano tjedno.</string>     <string name="player_recording_failed_notice">Snimanje nije bilo moguće zakazati.</string>     <string name="player_recording_stopped_notice">Snimanje je zaustavljeno.</string>
     <string name="player_track_no_audio_tracks">Nema audio zapisa</string>
     <string name="player_stremio_subtitles_heading">Stremio titlovi</string>
     <string name="player_stremio_subtitles_loading">Učitavanje titlova dodatka…</string>
@@ -357,12 +333,6 @@
     <string name="player_subtitle_source_stream">Prijenos</string>
     <string name="player_live_translation_unavailable">Prijevod uživo nije dostupan: %1$s</string>
     <string name="player_live_translation_service_error">pogreška usluge</string>
-    <string name="player_seasons_count">Sezone: %1$d</string>
-    <string name="player_episodes_count">Epizode: %1$d</string>
-    <string name="player_now_on_episode">Trenutno: %1$s</string>
-    <string name="player_season_picker_hint">Odaberite sezonu, zatim idite desno za epizode.</string>
-    <string name="player_season_episodes_ready">Epizode spremne za reprodukciju: %1$d</string>
-    <string name="player_episode_number">Epizoda %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Dostupno</string>
     <string name="player_diagnostics_ffmpeg_available_version">Dostupno (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupno</string>
@@ -373,12 +343,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up je podržan (%1$s)</string>
     <string name="player_diag_archive_portal">Arhiva portala je podržana (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dan(a)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d dan</item>
+        <item quantity="few">%1$d dana</item>
+        <item quantity="other">%1$d dana</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">prozor nepoznat</string>
     <string name="player_diag_archive_m3u">Predložak M3U catch-upa postoji (najbolji pokušaj)</string>
     <string name="player_diag_archive_incomplete">Pružatelj navodi catch-up, ali su metapodaci ponovne reprodukcije nepotpuni.</string>
     <string name="player_diag_archive_none">Podrška za arhivu nije navedena</string>
-    <string name="player_diag_hint_errors">Ovaj je kanal nedavno otkazao %1$d put(a).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ovaj je kanal nedavno otkazao %1$d put.</item>
+        <item quantity="few">Ovaj je kanal nedavno otkazao %1$d puta.</item>
+        <item quantity="other">Ovaj je kanal nedavno otkazao %1$d puta.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostupni alternativni putovi prijenosa: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Ponovna reprodukcija može zakazati jer ovaj pružatelj nije dao dovoljno metapodataka arhive.</string>
     <string name="player_diag_hint_window_unknown">Dubina prozora ponovne reprodukcije nije poznata; emisije koje je označio pružatelj pouzdanije su od proizvoljne povijesti.</string>
@@ -388,7 +366,7 @@
     <string name="player_season_label">Sezona %1$d</string>
     <string name="player_episode_label">Epizoda %1$d</string>
     <string name="player_vod_ends_at">Završava u %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali ga Android može pokrenuti s nekoliko minuta kašnjenja. Dopustite alarme i podsjetnike za točno vrijeme.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s je zakazan, ali počet će samo ako je aplikacija tada otvorena. Da to promijenite, dopustite alarme i podsjetnike.</string>
     <string name="player_allow_exact_alarms_action">Dopusti točno vrijeme</string>
     <string name="player_single_stream_invalid_headers">Zaglavlja zahtjeva za ovaj stream nisu valjana.</string>
     <string name="player_quality_value_height">%1$d p</string>

@@ -34,7 +34,9 @@ data class ResolvedRecordingSource(
     val livePlaybackIdentity: LivePlaybackIdentity? = null,
     val expirationTime: Long? = null,
     val providerLabel: String? = null,
-    val failureCategory: RecordingFailureCategory = RecordingFailureCategory.NONE
+    val failureCategory: RecordingFailureCategory = RecordingFailureCategory.NONE,
+    /** Looks the link up again for a capture whose link has run out. */
+    val renew: (suspend () -> ResolvedRecordingSource?)? = null
 )
 
 @Singleton
@@ -65,8 +67,12 @@ class RecordingSourceResolver @Inject constructor(
             ?.takeIf { it.streamKind != LivePlaybackStreamKind.OTHER }
             ?.let { return it.toRecordingSource(providerLabel(providerId)) }
 
+        // A playlist's links can change with every refresh, so a scheduled run must not keep the one
+        // it was saved with. Other providers look their link up from the saved one.
+        val currentUrl = m3uChannelUrl(providerId, channelId) ?: logicalUrl
+
         val resolved = xtreamStreamUrlResolver.resolveAndCommitMetadata(
-            url = logicalUrl,
+            url = currentUrl,
             fallbackProviderId = providerId,
             fallbackStreamId = channelId,
             fallbackContentType = ContentType.LIVE,
@@ -122,6 +128,14 @@ class RecordingSourceResolver @Inject constructor(
             expirationTime = resolved.expirationTime,
             providerLabel = providerLabel
         )
+    }
+
+    private suspend fun m3uChannelUrl(providerId: Long, channelId: Long): String? {
+        if (providerDao.getById(providerId)?.type != com.streamvault.domain.model.ProviderType.M3U) return null
+        return channelDao.getById(channelId)
+            ?.takeIf { it.providerId == providerId }
+            ?.streamUrl
+            ?.takeIf { it.isNotBlank() }
     }
 
     private suspend fun providerLabel(providerId: Long): String? = providerDao.getById(providerId)?.let { provider ->

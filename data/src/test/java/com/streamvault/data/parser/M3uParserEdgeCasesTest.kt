@@ -245,7 +245,7 @@ class M3uParserEdgeCasesTest {
     }
 
     @Test
-    fun `catch-up days outside 0 to 365 fall back to a valid timeshift or null`() {
+    fun `catch-up days outside 1 to 365 fall back to a valid timeshift or null`() {
         val entries = parse(
             """
                 #EXTM3U
@@ -264,7 +264,7 @@ class M3uParserEdgeCasesTest {
             """.trimIndent()
         ).entries
 
-        assertThat(entries.map { it.catchUpDays }).containsExactly(0, null, 7, null, null, 365).inOrder()
+        assertThat(entries.map { it.catchUpDays }).containsExactly(null, null, 7, null, null, 365).inOrder()
     }
 
     @Test

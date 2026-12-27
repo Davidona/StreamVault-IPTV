@@ -37,8 +37,11 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal fun parentalPinLockoutRemainingMs(): Long = preferencesRepository.parentalPinLockoutRemainingMs()
     internal val playerAudioDecoderMode get() = preferencesRepository.playerAudioDecoderMode
     internal val playerAudioOutputPreference get() = preferencesRepository.playerAudioOutputPreference
+    internal val playerForceStereoAudio get() = preferencesRepository.playerForceStereoAudio
     internal val castAudioConversionPreference get() = preferencesRepository.castAudioConversionPreference
+    internal val castOpenBehavior get() = preferencesRepository.castOpenBehavior
     internal val playerAudioVideoOffsetMs get() = preferencesRepository.playerAudioVideoOffsetMs
+    internal val playerAudioVideoSyncEnabled get() = preferencesRepository.playerAudioVideoSyncEnabled
     internal val playerBackButtonVisibility get() = preferencesRepository.playerBackButtonVisibility
     internal val playerConfirmClosePlayback get() = preferencesRepository.playerConfirmClosePlayback
     internal val playerCompatibilityMemoryEnabled get() = preferencesRepository.playerCompatibilityMemoryEnabled
@@ -137,10 +140,6 @@ class PlayerPreferencesCoordinator @Inject constructor(
 
     internal suspend fun setPlayerMuted(muted: Boolean) {
         preferencesRepository.setPlayerMuted(muted)
-    }
-
-    internal suspend fun setPlayerPlaybackSpeed(speed: Float) {
-        preferencesRepository.setPlayerPlaybackSpeed(speed)
     }
 
     internal suspend fun setSubtitleTextScale(scale: Float) {

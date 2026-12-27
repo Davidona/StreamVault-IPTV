@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Neke postavke redoslijeda TV kanala uživo nije bilo moguće vratiti.</string>
+    <string name="opensubtitles_download_quota_used">Iskoristili ste današnju kvotu preuzimanja s OpenSubtitlesa.</string>
     <string name="recording_failure_channel_name">Neuspjela snimanja</string>
     <string name="recording_failure_channel_description">Obavijesti kada zakazano snimanje ne uspije</string>
     <string name="recording_failure_title">Snimanje nije uspjelo: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nema dovoljno slobodnog prostora ili nije moguće pisati na lokaciju snimanja.</string>
     <string name="recording_failure_access">Pružatelj je odbio pristup streamu ili je poveznica streama istekla.</string>
     <string name="recording_failure_unsupported">Ovaj stream je zaštićen ili u formatu koji se ne može snimiti.</string>
+    <string name="recording_failure_separate_audio">Ovaj kanal šalje zvuk odvojeno od slike pa se ne može snimiti.</string>
     <string name="recording_failure_conflict">Drugo snimanje preklapa se s ovim.</string>
     <string name="recording_failure_provider_limit">Dosegnuto je ograničenje veza pružatelja.</string>
+    <string name="recording_error_setup">Snimanje nije bilo moguće postaviti.</string>
+    <string name="recording_error_smb_connect">Povezivanje s SMB mapom nije uspjelo. Provjerite adresu, korisničko ime i lozinku.</string>
+    <string name="recording_error_not_found">Ova snimka više ne postoji.</string>
+    <string name="recording_error_alarm">Android nije mogao postaviti alarm za ovo snimanje.</string>
+    <string name="recording_error_program_ended">Ova je emisija već završila. Osvježite programski vodič i pokušajte ponovno.</string>
+    <string name="recording_reason_skipped_by_user">Preskočili ste ovo snimanje.</string>
+    <string name="recording_reason_replaced">Zamijenjeno snimanjem %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Preskočeno jer ste odlučili nastaviti gledati drugi kanal.</string>
+    <string name="recording_reason_window_ended">Zakazano vrijeme već je prošlo.</string>
+    <string name="recording_reason_resumed">Snimanje je prekinuto i nastavlja se u novom dijelu.</string>
+    <string name="recording_reason_interrupted">Snimanje je prekinuto. Spremljen je samo dio prije prekida.</string>
+    <string name="recording_reason_stopped_before_data">Zaustavljeno prije nego što je išta primljeno.</string>
     <string name="recording_failure_unknown">Snimanje je zaustavljeno zbog neočekivane pogreške.</string>
     <string name="recording_failure_background_start">Android je blokirao pokretanje ovog snimanja u pozadini. Dopustite točne alarme za StreamVault u postavkama sustava.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Snimanje je prijevremeno zaustavljeno: %1$s</string>
     <string name="recording_time_limit_body_kept">Dosegnuto je Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini. Dosad snimljeni dio je sačuvan.</string>
     <string name="recording_time_limit_body_empty">Androidovo dnevno ograničenje od 6 sati za snimanje u pozadini dosegnuto je prije nego što je išta snimljeno.</string>
+    <string name="recording_file_size_limit_body">Datoteka je dosegla najveću veličinu koju ovaj pogon dopušta (4 GB na FAT32). Dosad snimljeni dio je sačuvan. Za dulja snimanja upotrijebite exFAT pogon.</string>
     <string name="sync_notification_channel_name">Sinkronizacija u pozadini</string>
     <string name="sync_notification_catalog_title">Ažuriranje kanala i popisa za reprodukciju</string>
     <string name="sync_notification_guide_title">Ažuriranje TV vodiča</string>
+    <string name="recording_error_wifi_only">Uključena je opcija „Snimaj samo na Wi-Fi mreži”, a ovaj uređaj nije na Wi-Fi mreži.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
@@ -16,6 +17,17 @@ class ProviderSetupErrorMessagesTest {
         )
 
         assertThat(ProviderSetupErrorMessages.xtream(fakeStringContext(), result))
+            .isEqualTo(fakeString(R.string.setup_error_login_failed))
+    }
+
+    @Test
+    fun `a stalker portal rejecting the login uses the credential guidance`() {
+        val result = ValidateAndAddProviderResult.Error(
+            message = "login rejected",
+            exception = TestProviderSetupFailure(ProviderSetupFailureKind.AUTHENTICATION),
+        )
+
+        assertThat(ProviderSetupErrorMessages.stalker(fakeStringContext(), result))
             .isEqualTo(fakeString(R.string.setup_error_login_failed))
     }
 
@@ -45,6 +57,24 @@ class ProviderSetupErrorMessagesTest {
 
         assertThat(ProviderSetupErrorMessages.jellyfin(fakeStringContext(), result))
             .isEqualTo(fakeString(R.string.setup_error_credentials_unreadable))
+    }
+
+    @Test
+    fun `a playlist the server refused reports the status`() {
+        val failure = object : IllegalStateException("HTTP 404"), com.streamvault.domain.provider.HttpStatusFailure {
+            override val statusCode = 404
+        }
+
+        assertThat(ProviderSetupErrorMessages.syncFailure(fakeStringContext(), failure, ProviderType.M3U))
+            .isEqualTo(fakeString(R.string.setup_error_server_refused, 404))
+    }
+
+    @Test
+    fun `a playlist without entries is reported as unreadable`() {
+        val failure = IllegalStateException("Playlist is empty or contains no supported entries")
+
+        assertThat(ProviderSetupErrorMessages.syncFailure(fakeStringContext(), failure, ProviderType.M3U))
+            .isEqualTo(fakeString(R.string.setup_error_unreadable_data))
     }
 
     private class TestProviderSetupFailure(

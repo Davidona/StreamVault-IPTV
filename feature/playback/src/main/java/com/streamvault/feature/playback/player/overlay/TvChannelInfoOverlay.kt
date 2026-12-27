@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -98,6 +100,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -133,11 +136,18 @@ import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.PlayerTimeshiftUiState
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SoundFallback
+import com.streamvault.feature.playback.player.soundFallbackLabel
 import com.streamvault.player.SUBTITLE_OFFSET_STEP_MS
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+
+// A tablet window can be narrower than a television (960dp). Below the first width the programme and the
+// buttons no longer fit side by side; below the second a tray of labelled buttons may need to scroll.
+private const val StackedPanelMaxWidthDp = 840
+private const val ScrollingTrayMaxWidthDp = 960
 
 private val SafeHorizontal = 48.dp
 private val SafeVertical = 27.dp
@@ -213,12 +223,15 @@ data class TvTrackSheetInputs(
     val onSelectLiveTranslation: () -> Unit = {},
     val onAdjustSubtitleOffset: (Int) -> Unit = {},
     val onResetSubtitleOffset: () -> Unit = {},
-    val onLoadLocalSubtitle: () -> Unit = {}
+    val onLoadLocalSubtitle: () -> Unit = {},
+    val soundFallback: SoundFallback? = null,
+    val onToggleSoundFallback: (SoundFallback) -> Unit = {}
 )
 
 /**
- * Full-bleed live overlay for TV. Everything focusable sits in one bottom row because, with the
- * overlay open and no panel showing, D-pad Up and Down change channel (see playerPreviewInputDecision).
+ * Full-bleed live overlay for TV and for a tablet on its side. Everything focusable sits in one bottom
+ * row because, with the overlay open and no panel showing, D-pad Up and Down change channel (see
+ * playerPreviewInputDecision).
  */
 @Composable
 internal fun TvChannelInfoOverlay(
@@ -330,6 +343,8 @@ internal fun TvChannelInfoOverlay(
         label = "bottomPanelAlpha"
     )
 
+    val overlayInteracted by rememberUpdatedState(callbacks.onOverlayInteracted)
+
     Box(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -366,22 +381,24 @@ internal fun TvChannelInfoOverlay(
                 .then(if (sheetOpen) Modifier.clearAndSetSemantics { } else Modifier)
                 .padding(start = SafeHorizontal, end = SafeHorizontal, bottom = SafeVertical)
                 .background(PanelColor, PanelShape)
+                // A tap beside the buttons must not reach the player, where a tap closes the overlay.
+                .pointerInput(Unit) { detectTapGestures { overlayInteracted() } }
                 .padding(horizontal = PanelPaddingHorizontal, vertical = PanelPaddingVertical),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
+            val programInfo: @Composable (Modifier) -> Unit = { infoModifier ->
                 TvProgramInfo(
                     currentChannel = currentChannel,
                     displayChannelNumber = displayChannelNumber,
                     currentProgram = currentProgram,
                     singleStreamLabel = singleStreamLabel,
                     chips = tvInfoChips(actionInputs, resolutionLabel, variantLabel),
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(end = programInfoEndInset(rowActions.size))
+                    modifier = infoModifier
                 )
+            }
+            val actionRow: @Composable (Modifier) -> Unit = { rowModifier ->
                 TvActionRow(
-                    modifier = Modifier.align(Alignment.BottomEnd),
+                    modifier = rowModifier,
                     actionInputs = actionInputs,
                     rowActions = rowActions,
                     onFocusedRowActionChange = { focusedRowAction = it },
@@ -399,6 +416,19 @@ internal fun TvChannelInfoOverlay(
                     callbacks = callbacks,
                     onDismissOverlay = ::dismissOverlay
                 )
+            }
+            if (LocalConfiguration.current.screenWidthDp < StackedPanelMaxWidthDp) {
+                programInfo(Modifier.fillMaxWidth())
+                actionRow(Modifier.align(Alignment.End))
+            } else {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    programInfo(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(end = programInfoEndInset(rowActions.size))
+                    )
+                    actionRow(Modifier.align(Alignment.BottomEnd))
+                }
             }
             TvLiveProgress(
                 currentProgram = currentProgram,
@@ -531,6 +561,9 @@ private fun rememberTickingNowMs(): Long {
 // enough that 13-14 sp secondary text keeps about 8.6:1 contrast even over a white frame.
 private val PanelShape = RoundedCornerShape(16.dp)
 private val PanelPaddingHorizontal = 16.dp
+
+/** Below this the next programme would show little more than its label, so it is left out. */
+private val MinNextProgramWidth = 90.dp
 private val PanelPaddingVertical = 12.dp
 private val PanelColor: Color @Composable get() = AppColors.Canvas.copy(alpha = 0.90f)
 
@@ -1265,7 +1298,16 @@ private fun TvTrayButtons(
     ownerFocusRequester: FocusRequester,
     onInteraction: () -> Unit
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    val scrollModifier = if (LocalConfiguration.current.screenWidthDp < ScrollingTrayMaxWidthDp) {
+        Modifier.horizontalScroll(rememberScrollState())
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = scrollModifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         entries.forEachIndexed { index, entry ->
             key(entry.key) {
                 TvTrayButton(
@@ -1481,27 +1523,34 @@ private fun TvLiveProgress(
                 )
             },
             liveTag = liveTag,
-            endText = {
+            remainingText = {
                 val remainingMinutes = ((end - nowMs) / 60_000L).toInt().coerceAtLeast(0)
-                val remaining = stringResource(R.string.player_minutes_remaining, remainingMinutes)
-                val nextLabel = stringResource(R.string.player_next_label)
                 Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = AppColors.TextSecondary)) { append(remaining) }
-                        if (nextProgram != null) {
+                    text = stringResource(R.string.player_minutes_remaining, remainingMinutes),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    color = AppColors.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            nextText = {
+                if (nextProgram != null) {
+                    val nextLabel = stringResource(R.string.player_next_label)
+                    Text(
+                        text = buildAnnotatedString {
                             append(CHANNEL_LINE_SEPARATOR)
                             withStyle(SpanStyle(color = AppColors.BrandStrong, fontWeight = FontWeight.SemiBold)) {
                                 append(nextLabel)
                             }
                             append(" ")
                             append(nextProgram.title)
-                        }
-                    },
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                    color = AppColors.TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                        },
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                        color = AppColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         )
     }
@@ -1546,22 +1595,25 @@ private fun TvProgressBar(edgeFraction: Float, playheadFraction: Float, showLive
     )
 }
 
-/** Time range at the start, LIVE tag under the playhead (clamped), remaining/next text at the end. */
+/**
+ * Time range at the start, LIVE tag under the playhead, remaining time and next programme at the end.
+ * The tag stops where the remaining time needs the room. The next programme gets what is left, or is left out.
+ */
 @Composable
 private fun TvProgressMetaRow(
     playheadFraction: Float,
     startText: @Composable () -> Unit,
     liveTag: @Composable () -> Unit,
-    endText: @Composable () -> Unit
+    remainingText: @Composable () -> Unit,
+    nextText: @Composable () -> Unit
 ) {
     Layout(
-        contents = listOf(startText, liveTag, endText),
+        contents = listOf(startText, liveTag, remainingText, nextText),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 22.dp)
-    ) { (startMeasurables, tagMeasurables, endMeasurables), constraints ->
+    ) { (startMeasurables, tagMeasurables, remainingMeasurables, nextMeasurables), constraints ->
         val gap = 14.dp.roundToPx()
-        val minEndWidth = 110.dp.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val startPlaceable = startMeasurables.first().measure(loose)
         val tagPlaceable = tagMeasurables.first().measure(loose)
@@ -1571,15 +1623,21 @@ private fun TvProgressMetaRow(
             startTextWidth = startPlaceable.width,
             playheadFraction = playheadFraction,
             gap = gap,
-            minEndWidth = minEndWidth
+            minEndWidth = remainingMeasurables.first().maxIntrinsicWidth(constraints.maxHeight)
         )
         val endMaxWidth = (constraints.maxWidth - tagX - tagPlaceable.width - gap).coerceAtLeast(0)
-        val endPlaceable = endMeasurables.first().measure(loose.copy(maxWidth = endMaxWidth))
-        val height = maxOf(startPlaceable.height, tagPlaceable.height, endPlaceable.height, constraints.minHeight)
+        val remainingPlaceable = remainingMeasurables.first().measure(loose.copy(maxWidth = endMaxWidth))
+        val nextMaxWidth = endMaxWidth - remainingPlaceable.width
+        val nextPlaceable = nextMeasurables.firstOrNull()
+            ?.takeIf { nextMaxWidth >= MinNextProgramWidth.roundToPx() }
+            ?.measure(loose.copy(maxWidth = nextMaxWidth))
+        val endX = constraints.maxWidth - remainingPlaceable.width - (nextPlaceable?.width ?: 0)
+        val height = maxOf(startPlaceable.height, tagPlaceable.height, remainingPlaceable.height, constraints.minHeight)
         layout(constraints.maxWidth, height) {
             startPlaceable.placeRelative(0, (height - startPlaceable.height) / 2)
             tagPlaceable.placeRelative(tagX, (height - tagPlaceable.height) / 2)
-            endPlaceable.placeRelative(constraints.maxWidth - endPlaceable.width, (height - endPlaceable.height) / 2)
+            remainingPlaceable.placeRelative(endX, (height - remainingPlaceable.height) / 2)
+            nextPlaceable?.placeRelative(endX + remainingPlaceable.width, (height - nextPlaceable.height) / 2)
         }
     }
 }
@@ -1814,11 +1872,17 @@ private fun rememberTvTrackRows(
     onFocusedKey: (String) -> Unit
 ): TvSheetRows {
     val tracks = if (panel == ChannelInfoPanel.AUDIO) inputs.audioTracks else inputs.subtitleTracks
-    val rows = remember(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive, inputs.subtitleOffsetMs) {
+    val rows = remember(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive, inputs.subtitleOffsetMs, inputs.soundFallback) {
         if (panel == ChannelInfoPanel.SUBTITLE_DELAY) {
             tvSubtitleDelayRows(inputs.subtitleOffsetMs)
         } else {
-            tvTrackSheetRows(panel, tracks, inputs.liveTranslationAvailable, inputs.liveTranslationActive)
+            tvTrackSheetRows(
+                panel = panel,
+                tracks = tracks,
+                liveTranslationAvailable = inputs.liveTranslationAvailable,
+                liveTranslationActive = inputs.liveTranslationActive,
+                offersSoundFallback = inputs.soundFallback != null
+            )
         }
     }
     return TvSheetRows(
@@ -1832,6 +1896,7 @@ private fun rememberTvTrackRows(
                 TvTrackRow(
                     row = row,
                     subtitleOffsetMs = inputs.subtitleOffsetMs,
+                    soundFallback = inputs.soundFallback,
                     onInteraction = onInteraction,
                     onFocused = { onFocusedKey(row.key) },
                     onClick = onClick@{
@@ -1863,6 +1928,7 @@ private fun runTrackRowAction(row: TvTrackSheetRow, panel: ChannelInfoPanel, inp
         }
         TvTrackSheetRowKind.LIVE_TRANSLATION -> inputs.onSelectLiveTranslation()
         TvTrackSheetRowKind.LOAD_FROM_DEVICE -> inputs.onLoadLocalSubtitle()
+        TvTrackSheetRowKind.SOUND_FALLBACK -> inputs.soundFallback?.let(inputs.onToggleSoundFallback)
         // Handled by the caller: dividers do nothing and the delay rows and entry keep the sheet open.
         TvTrackSheetRowKind.DIVIDER,
         TvTrackSheetRowKind.SUBTITLE_DELAY,
@@ -1877,6 +1943,7 @@ private fun runTrackRowAction(row: TvTrackSheetRow, panel: ChannelInfoPanel, inp
 private fun TvTrackRow(
     row: TvTrackSheetRow,
     subtitleOffsetMs: Int,
+    soundFallback: SoundFallback?,
     onInteraction: () -> Unit,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -1895,6 +1962,7 @@ private fun TvTrackRow(
             stringResource(R.string.player_subtitle_delay_later, SUBTITLE_OFFSET_STEP_MS)
         TvTrackSheetRowKind.DELAY_RESET -> stringResource(R.string.player_subtitle_delay_reset)
         TvTrackSheetRowKind.EMPTY -> stringResource(R.string.player_track_no_audio_tracks)
+        TvTrackSheetRowKind.SOUND_FALLBACK -> soundFallback?.let { soundFallbackLabel(it) } ?: return
     }
     val selectionState = when (row.kind) {
         TvTrackSheetRowKind.OFF,
@@ -1912,6 +1980,8 @@ private fun TvTrackRow(
         // Stays focusable when unavailable, like the DVR tray: focus must not fall through to a channel change.
         enabled = row.isEnabled,
         toggleState = selectionState,
+        // The format name ends the label, so it must not be cut off.
+        labelMaxLines = if (row.kind == TvTrackSheetRowKind.SOUND_FALLBACK) 2 else 1,
         modifier = if (row.isEnabled) modifier else modifier.alpha(0.38f)
     )
 }
@@ -1998,7 +2068,8 @@ private fun TvSheetRow(
     value: String? = null,
     showCheck: Boolean = false,
     enabled: Boolean = true,
-    toggleState: ToggleableState? = null
+    toggleState: ToggleableState? = null,
+    labelMaxLines: Int = 1
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val focusedSecondary = AppColors.SurfaceAccent
@@ -2021,7 +2092,7 @@ private fun TvSheetRow(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(if (labelMaxLines > 1) 56.dp else 40.dp)
                 .semantics { toggleState?.let { toggleableState = it } }
                 .onFocusChanged {
                     isFocused = it.isFocused
@@ -2049,7 +2120,7 @@ private fun TvSheetRow(
                 text = label,
                 style = labelStyle,
                 color = ColorProducer { contentColor() },
-                maxLines = 1,
+                maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )

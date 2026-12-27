@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Không tìm thấy trình phát ngoài. Đang phát trong trình phát tích hợp.</string>
     <string name="player_external_player_failed_internal">Không thể mở trình phát ngoài. Đang phát trong trình phát tích hợp.</string>
+    <string name="player_external_player_drm_internal">Luồng được bảo vệ này chỉ có thể phát trong ứng dụng.</string>
+    <string name="player_external_player_connection_internal">Luồng này cần cài đặt kết nối của ứng dụng nên chỉ có thể phát trong ứng dụng.</string>
     <string name="player_external_player_not_found">Không tìm thấy trình phát ngoài.</string>
     <string name="player_external_player_failed">Không thể mở trình phát ngoài.</string>
 </resources>

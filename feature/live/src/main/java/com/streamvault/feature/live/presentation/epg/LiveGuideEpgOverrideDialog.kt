@@ -47,6 +47,7 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.live.presentation.epg.phone.LiveGuideOverrideSheetPhone
 
@@ -220,6 +221,13 @@ fun LiveGuideEpgOverrideDialog(
                         color = OnSurfaceDim
                     )
                 } else {
+                    if (candidates.size >= EpgSourceRepository.OVERRIDE_CANDIDATE_LIMIT) {
+                        Text(
+                            text = stringResource(R.string.epg_override_more_results),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OnSurfaceDim
+                        )
+                    }
                     FocusSafeLazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()

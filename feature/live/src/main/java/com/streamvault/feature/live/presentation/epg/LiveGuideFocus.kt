@@ -2,7 +2,7 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 
 data class LiveGuideFocusSelection(
     val channel: Channel?,
@@ -24,7 +24,7 @@ fun resolveLiveGuideFocus(
         channels.firstOrNull { it.id == current.id }
     } ?: channels.firstOrNull()
     val resolvedPrograms = resolvedChannel?.let { channel ->
-        channel.guideLookupKey()?.let { lookupKey ->
+        channel.guideRowKey()?.let { lookupKey ->
             programsByChannel[lookupKey].orEmpty()
         }.orEmpty()
     }.orEmpty()

@@ -53,6 +53,25 @@ class Media3PlayerEngineRetryContextTest {
         assertThat(plan.retryPolicy.getMinimumLoadableRetryCount(C.DATA_TYPE_MANIFEST)).isEqualTo(3)
     }
 
+    @Test
+    fun `a learned audio fallback survives preparing the same media again and not another one`() {
+        fun channel(name: String) = StreamInfo(url = "https://example.test/live/$name.ts", streamType = StreamType.MPEG_TS)
+        fun field(name: String) = Media3PlayerEngine::class.java.getDeclaredField(name).apply { isAccessible = true }
+        val pending = field("pendingLearnedAudioFallback")
+        engine.prepare(channel("one"))
+        val learned = Class.forName("com.streamvault.player.Media3PlayerEngine\$PendingLearnedAudioFallback")
+            .declaredConstructors.single { it.parameterCount == 4 }
+            .apply { isAccessible = true }
+            .newInstance(field("lastMediaId").get(engine), "MPEG_TS_LIVE", listOf("audio/ac3"), null)
+        pending.set(engine, learned)
+
+        engine.prepare(channel("one"))
+        assertThat(pending.get(engine)).isNotNull()
+
+        engine.prepare(channel("two"))
+        assertThat(pending.get(engine)).isNull()
+    }
+
     private object NoOpPlaybackCompatibilityRepository : PlaybackCompatibilityRepository {
         override suspend fun getKnownBadRecords(
             deviceFingerprint: String,

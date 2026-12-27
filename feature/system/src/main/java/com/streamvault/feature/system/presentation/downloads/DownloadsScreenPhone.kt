@@ -140,6 +140,7 @@ internal fun DownloadsPhoneContent(
                         items(section.items, key = { it.id }) { download ->
                             DownloadRowPhone(
                                 download = download,
+                                fileMissing = download.id in uiState.missingFileIds,
                                 onOpen = { onOpen(download) },
                                 onResume = { onResume(download) },
                                 onMore = { sheetItem = download },
@@ -185,7 +186,7 @@ internal fun DownloadsPhoneContent(
         }
         AppActionSheet(
             title = item.contentName.ifBlank { stringResource(R.string.downloads_item_title) },
-            subtitle = statusLabel(item.status),
+            subtitle = statusLabel(item.status, item.id in uiState.missingFileIds),
             actions = actions,
             onDismissRequest = { sheetItem = null },
         )
@@ -199,9 +200,7 @@ private fun DownloadsHeaderPhone(
     onClearTorrentCache: () -> Unit,
 ) {
     val spacing = LocalAppSpacing.current
-    val folderLabel = uiState.storageConfig.displayName
-        ?: uiState.storageConfig.treeUri
-        ?: stringResource(R.string.download_folder_default)
+    val folderLabel = downloadFolderLabel(uiState.storageConfig)
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = spacing.xs),
         verticalArrangement = Arrangement.spacedBy(spacing.xs)
@@ -378,6 +377,7 @@ private fun DownloadsEmptyPhone(modifier: Modifier = Modifier) {
 @Composable
 private fun DownloadRowPhone(
     download: DownloadItem,
+    fileMissing: Boolean,
     onOpen: () -> Unit,
     onResume: () -> Unit,
     onMore: () -> Unit,
@@ -405,11 +405,11 @@ private fun DownloadRowPhone(
                     pressedContentColor = BrowseColors.TextPrimary,
                 ),
             ) {
-                DownloadSummaryPhone(download)
+                DownloadSummaryPhone(download, fileMissing)
             }
         } else {
             Box(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                DownloadSummaryPhone(download)
+                DownloadSummaryPhone(download, fileMissing)
             }
         }
         if (completed) {
@@ -438,13 +438,12 @@ private fun DownloadRowPhone(
 }
 
 @Composable
-private fun DownloadSummaryPhone(download: DownloadItem) {
+private fun DownloadSummaryPhone(download: DownloadItem, fileMissing: Boolean) {
     val spacing = LocalAppSpacing.current
-    val progress = download.totalBytes?.takeIf { it > 0L }?.let { total ->
-        (download.bytesWritten.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-    } ?: 0f
+    val progress = downloadProgressFraction(download)
     val statusLine = listOfNotNull(
-        statusLabel(download.status),
+        statusLabel(download.status, fileMissing),
+        downloadReason(download),
         download.totalBytes?.let { formatDownloadFileSize(it) }
     ).joinToString(" · ")
 
@@ -489,17 +488,28 @@ private fun DownloadSummaryPhone(download: DownloadItem) {
                     horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(ProgressBarHeight),
-                        color = BrowseColors.Brand,
-                        // The muted brand track keeps the bar at 3:1 or more in every theme (the accent surface does not in vintage).
-                        trackColor = BrowseColors.BrandMuted
-                    )
+                    val barModifier = Modifier
+                        .weight(1f)
+                        .height(ProgressBarHeight)
+                    // The muted brand track keeps the bar at 3:1 or more in every theme (the accent surface does not in vintage).
+                    if (progress != null) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = barModifier,
+                            color = BrowseColors.Brand,
+                            trackColor = BrowseColors.BrandMuted
+                        )
+                    } else {
+                        // The size is unknown: the bar only shows that bytes are arriving.
+                        LinearProgressIndicator(
+                            modifier = barModifier,
+                            color = BrowseColors.Brand,
+                            trackColor = BrowseColors.BrandMuted
+                        )
+                    }
                     Text(
-                        text = "${(progress * 100).toInt()}%",
+                        text = progress?.let { "${(it * 100).toInt()}%" }
+                            ?: formatDownloadFileSize(download.bytesWritten),
                         style = MaterialTheme.typography.bodySmall,
                         color = BrowseColors.TextSecondary,
                         maxLines = 1

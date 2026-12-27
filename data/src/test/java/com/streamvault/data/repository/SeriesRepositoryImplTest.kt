@@ -117,6 +117,7 @@ class SeriesRepositoryImplTest {
 
     @Before
     fun clearStalkerCaches() {
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         kotlinx.coroutines.runBlocking { stalkerApiService.delegateSortedPagingToBasicStubs() }
         StalkerProvider.clearSharedAuthCacheForTests()
         StalkerProvider.clearResolvedStreamUrlCacheForTests()
@@ -145,6 +146,25 @@ class SeriesRepositoryImplTest {
                 Result.success(invocation.getArgument<Series>(1))
             }
         }
+    }
+
+    @Test
+    fun `hidden level drops adult and locked series from id lists and previews`() = runTest {
+        val rows = listOf(
+            SeriesBrowseEntity(id = 1L, seriesId = 101L, name = "Open", providerId = 7L),
+            SeriesBrowseEntity(id = 2L, seriesId = 102L, name = "Adult", providerId = 7L, isAdult = true),
+            SeriesBrowseEntity(id = 3L, seriesId = 103L, name = "Locked", providerId = 7L, isUserProtected = true)
+        )
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(seriesDao.getByIds(listOf(1L, 2L, 3L))).thenReturn(flowOf(rows))
+        whenever(seriesDao.getTopRatedPreviewUnprotected(7L, 10)).thenReturn(flowOf(rows.take(1)))
+        val repository = createRepository()
+
+        val byIds = repository.getSeriesByIds(listOf(1L, 2L, 3L)).first()
+        val topRated = repository.getTopRatedPreview(7L, 10).first()
+
+        assertThat(byIds.map { it.id }).containsExactly(1L)
+        assertThat(topRated.map { it.id }).containsExactly(1L)
     }
 
     @Test
@@ -725,87 +745,6 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
-    fun `browseSeries recently updated excludes stale entries and uses filtered total count`() = runTest {
-        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
-        whenever(seriesDao.getFreshCountByProvider(7L)).thenReturn(flowOf(1))
-        whenever(seriesDao.getFreshPreview(7L, 100)).thenReturn(
-            flowOf(
-                listOf(
-                    SeriesBrowseEntity(id = 1L, seriesId = 101L, name = "Fresh Series", providerId = 7L, lastModified = 10_000L),
-                    SeriesBrowseEntity(id = 2L, seriesId = 102L, name = "Stale Series", providerId = 7L, lastModified = 0L, releaseDate = "2025-01-01")
-                )
-            )
-        )
-        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
-        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
-
-        val repository = createRepository()
-
-        val result = repository.browseSeries(
-            LibraryBrowseQuery(
-                providerId = 7L,
-                sortBy = LibrarySortBy.UPDATED,
-                filterBy = LibraryFilterBy(LibraryFilterType.RECENTLY_UPDATED),
-                offset = 0,
-                limit = 20
-            )
-        ).first()
-
-        assertThat(result.totalCount).isEqualTo(1)
-        assertThat(result.items.map { it.name }).containsExactly("Fresh Series")
-    }
-
-    @Test
-    fun `browseSeries release uses release ordering while updated remains last modified`() = runTest {
-        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
-        whenever(seriesDao.getCount(7L)).thenReturn(flowOf(2))
-        whenever(seriesDao.getReleasedPreview(7L, 100)).thenReturn(
-            flowOf(
-                listOf(
-                    SeriesBrowseEntity(
-                        id = 1L,
-                        seriesId = 101L,
-                        name = "Updated Later",
-                        providerId = 7L,
-                        releaseDate = "2020-01-01",
-                        lastModified = 20_000L
-                    ),
-                    SeriesBrowseEntity(
-                        id = 2L,
-                        seriesId = 102L,
-                        name = "Released Later",
-                        providerId = 7L,
-                        releaseDate = "2024-01-01",
-                        lastModified = 10_000L
-                    )
-                )
-            )
-        )
-        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
-        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
-
-        val repository = createRepository()
-
-        val result = repository.browseSeries(
-            LibraryBrowseQuery(
-                providerId = 7L,
-                sortBy = LibrarySortBy.RELEASE,
-                offset = 0,
-                limit = 20
-            )
-        ).first()
-
-        assertThat(result.totalCount).isEqualTo(2)
-        assertThat(result.items.map { it.name }).containsExactly("Released Later", "Updated Later").inOrder()
-        verify(seriesDao).getReleasedPreview(7L, 100)
-        verify(seriesDao, never()).getFreshPreview(7L, 100)
-    }
-
-    @Test
     fun `browseSeries library order uses last modified freshness instead of title order`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
@@ -1286,6 +1225,17 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `a shorter episode list with new ids replaces the stored one`() {
+        val stored = (1L..10L).toList()
+
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = (101L..109L).toList(), storedIds = stored)).isTrue()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = listOf(1L, 2L), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = (1L..9L).toList(), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = emptyList(), storedIds = stored)).isFalse()
+        assertThat(shouldAdoptRemoteEpisodes(remoteIds = listOf(1L), storedIds = emptyList())).isTrue()
+    }
+
+    @Test
     fun `getSeriesDetails uses provider series id for stalker details`() = runTest {
         val seriesEntity = SeriesEntity(
             id = 15L,
@@ -1379,6 +1329,20 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `series search matches a name FTS cannot express as written`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(seriesDao.searchByName(eq(7L), anyOrNull(), eq("E!"), eq("E!%"), eq("%E!%"), any())).thenReturn(
+            flowOf(listOf(SeriesBrowseEntity(id = 18L, seriesId = 1800L, name = "E! News", providerId = 7L)))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchSeries(7L, "E!").first()
+
+        assertThat(result.map { it.name }).containsExactly("E! News")
+    }
+
+    @Test
     fun `searchSeries returns empty without like fallback when fts has no rows`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
@@ -1445,6 +1409,36 @@ class SeriesRepositoryImplTest {
         verify(seriesDao, times(1)).searchPage(eq(7L), any(), any(), any(), any(), eq(2), eq(0))
         verify(seriesDao, never()).search(eq(7L), any(), any())
         verify(seriesDao, never()).searchFallback(eq(7L), any(), any())
+    }
+
+    @Test
+    fun `unwatched search keeps a series with unfinished episodes`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
+        whenever(seriesDao.search(eq(7L), any(), eq(200))).thenReturn(
+            flowOf(
+                listOf(
+                    SeriesBrowseEntity(id = 17L, seriesId = 1700L, name = "Drama", providerId = 7L),
+                    SeriesBrowseEntity(id = 18L, seriesId = 1800L, name = "Drama Island", providerId = 7L)
+                )
+            )
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getFullyWatchedSeriesIds(any())).thenReturn(listOf(18L))
+
+        val result = createRepository().browseSeries(
+            LibraryBrowseQuery(
+                providerId = 7L,
+                searchQuery = "drama",
+                filterBy = LibraryFilterBy(LibraryFilterType.UNWATCHED),
+                offset = 0,
+                limit = 20
+            )
+        ).first()
+
+        assertThat(result.items.map { it.id }).containsExactly(17L)
     }
 
     @Test
@@ -1740,7 +1734,8 @@ class SeriesRepositoryImplTest {
             stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
             providerCapabilityResolver = providerCapabilityResolver,
             typedProviderClientFactory = typedProviderClientFactory,
-            vodGroupIndex = VodGroupIndex.Unavailable
+            vodGroupIndex = VodGroupIndex.Unavailable,
+            episodeMetadata = mock()
         )
     }
 

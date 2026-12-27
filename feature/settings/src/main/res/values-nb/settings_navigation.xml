@@ -12,7 +12,7 @@
     <string name="settings_privacy_description">Kontroller visningshistorikk og tilgang til innhold.</string>
     <string name="settings_recording_description">Administrer opptak, lagring og opptaksstandarder.</string>
     <string name="settings_backup_description">Behold en kopi av oppsettet ditt og gjenopprett det på tvers av enheter.</string>
-    <string name="settings_guide_description">Administrer programinformasjon og veiledningskilder.</string>
+    <string name="settings_guide_description">Administrer programinformasjon og kilder til programguiden.</string>
     <string name="settings_about_description">Appoppdateringer, diagnostikk og prosjektinformasjon.</string>
     <string name="settings_page_providers_description">Legg til, rediger, synkroniser og organiser innholdskildene dine.</string>
     <string name="settings_page_source_compatibility">Kildekompatibilitet</string>

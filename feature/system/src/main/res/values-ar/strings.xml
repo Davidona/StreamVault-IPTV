@@ -6,7 +6,14 @@
   <string name="sync_section_live">البث المباشر</string>
   <string name="sync_section_vod">الأفلام والمسلسلات</string>
   <string name="sync_section_series">المسلسلات</string>
-  <string name="sync_items_indexed_format">تم تجهيز %1$d عنصرًا</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="zero">تم تجهيز %1$d عنصرًا</item>
+      <item quantity="one">تم تجهيز %1$d عنصر</item>
+      <item quantity="two">تم تجهيز %1$d عنصرين</item>
+      <item quantity="few">تم تجهيز %1$d عناصر</item>
+      <item quantity="many">تم تجهيز %1$d عنصرًا</item>
+      <item quantity="other">تم تجهيز %1$d عنصرًا</item>
+  </plurals>
   <string name="welcome_tagline">تجربة IPTV متميّزة مصمَّمة لشاشة غرفة المعيشة</string>
   <string name="welcome_subtitle">ارجع إلى القنوات المباشرة وتابع ما بدأت مشاهدته واستكشف الأفلام والمسلسلات بتجربة Android TV أصيلة.</string>
   <string name="settings_cancel">إلغاء</string>
@@ -23,6 +30,17 @@
   <string name="downloads_status_pending">قيد الانتظار</string>
   <string name="downloads_status_paused">متوقّف مؤقتًا</string>
   <string name="downloads_status_cancelled">أُلغي</string>
+  <string name="downloads_reason_storage_full">مساحة التخزين غير كافية</string>
+  <string name="downloads_reason_storage">تعذرت كتابة الملف</string>
+  <string name="downloads_reason_access_refused">رفض الخادم الوصول</string>
+  <string name="downloads_reason_not_found">الملف غير موجود على الخادم</string>
+  <string name="downloads_reason_server">أرجع الخادم خطأ</string>
+  <string name="downloads_reason_network">مشكلة في الاتصال بالشبكة</string>
+  <string name="downloads_reason_not_video">لم يرسل الخادم فيديو</string>
+  <string name="downloads_reason_stream_only">هذا العنوان متاح للبث فقط</string>
+  <string name="downloads_reason_drm">هذا الفيديو محمي بإدارة الحقوق الرقمية (DRM)، لذا لا يمكن تنزيله</string>
+  <string name="downloads_reason_waiting_playback">في انتظار توقف التشغيل</string>
+  <string name="downloads_reason_interrupted">تمت مقاطعة التنزيل</string>
   <string name="downloads_item_title">تنزيل بدون عنوان</string>
   <string name="downloads_delete_confirm_title">حذف التنزيل</string>
   <string name="downloads_delete_confirm_msg">هل تريد حذف %1$s من التنزيلات؟</string>
@@ -38,7 +56,14 @@
   <string name="extensions_tab_stremio_addons">إضافات Stremio</string>
   <string name="plugins_add">إضافة ملحق</string>
   <string name="plugins_refresh">التحقق من الملحقات المثبتة</string>
-  <string name="plugins_installed_count">الملحقات · تم تثبيت %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="zero">الملحقات · %1$d ملحق مثبت</item>
+      <item quantity="one">الملحقات · %1$d ملحق مثبت</item>
+      <item quantity="two">الملحقات · %1$d ملحقان مثبتان</item>
+      <item quantity="few">الملحقات · %1$d ملحقات مثبتة</item>
+      <item quantity="many">الملحقات · %1$d ملحقًا مثبتًا</item>
+      <item quantity="other">الملحقات · %1$d ملحق مثبت</item>
+  </plurals>
   <string name="plugins_configure">تهيئة</string>
     <string name="torrent_cache_title">ذاكرة تورنت المؤقتة</string>
     <string name="torrent_cache_description">بيانات مؤقتة لبث التورنت بحد أقصى 8 غيغابايت. التنزيلات المحفوظة منفصلة.</string>
@@ -49,13 +74,19 @@
     <string name="torrent_cache_clear_failed">تعذر مسح الذاكرة المؤقتة.</string>
     <string name="torrent_cache_cleared">تم مسح الذاكرة المؤقتة.</string>
     <string name="extensions_title">التمديدات</string>
-    <string name="plugins_section_description">أضف ميزات إلى StreamVault باستخدام تطبيقات Android المرافقة.</string>
     <string name="plugins_install_url">تثبيت ملحق من رابط</string>
     <string name="plugins_install_file">تثبيت ملحق APK</string>
     <string name="plugins_install_hint">استخدم ملف APK أو رابط تنزيل APK مباشرًا. بالنسبة لروابط بيان الإضافات المتوافقة مع Stremio، استخدم تبويب إضافات Stremio.</string>
     <string name="plugins_empty_title">لا توجد ملحقات مثبتة</string>
     <string name="plugins_empty_description">ثبّت تطبيقًا مرافقًا متوافقًا مع StreamVault، أو أعد التحقق من ملحق مثبّت خارج StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d مصادر مزوّد متاحة</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="zero">%1$d مصدر مزوّد متاح</item>
+        <item quantity="one">%1$d مصدر مزوّد متاح</item>
+        <item quantity="two">%1$d مصدرا مزوّد متاحان</item>
+        <item quantity="few">%1$d مصادر مزوّد متاحة</item>
+        <item quantity="many">%1$d مصدر مزوّد متاح</item>
+        <item quantity="other">%1$d مصدر مزوّد متاح</item>
+    </plurals>
     <string name="plugins_details">التفاصيل</string>
     <string name="plugins_hide_details">إخفاء التفاصيل</string>
     <string name="plugins_back_to_plugins">العودة إلى الملحقات</string>
@@ -77,11 +108,25 @@
     <string name="plugins_installer_opened">تم فتح مثبّت الإضافة</string>
     <string name="plugins_activating">جارٍ تفعيل %1$s...</string>
     <string name="plugins_deactivating">جارٍ تعطيل %1$s...</string>
+    <string name="plugins_deactivate_title">هل تريد إلغاء تنشيط %1$s؟</string>
+    <string name="plugins_deactivate_message">سيؤدي هذا إلى إزالة المزوّد الذي أضافته هذه الإضافة، مع المفضلة وسجل المشاهدة.</string>
+    <string name="plugins_deactivate_confirm">إلغاء التنشيط</string>
     <string name="plugins_review_settings">راجع إعدادات الإضافة المميّزة</string>
     <string name="plugins_operation_running">عملية الإضافة لا تزال قيد التشغيل</string>
+    <string name="plugins_load_failed">تعذر التحقق من الإضافات المثبتة. حاول مرة أخرى.</string>
     <string name="downloads_section_movies">الأفلام</string>
     <string name="downloads_section_other_episodes">حلقات أخرى</string>
   <string name="welcome_phone_title">تلفزيون IPTV مميز أينما كنت</string>
   <string name="welcome_phone_subtitle">شاهد القنوات المباشرة والأفلام والمسلسلات من مزوّدك الخاص. أضف مزوّدًا للبدء.</string>
   <string name="welcome_loading_subtitle_slow">يتم تحديث مكتبتك. ستُفتح فور أن تصبح جاهزة.</string>
+    <string name="downloads_file_missing">الملف مفقود</string>
+    <string name="downloads_delete_file_unreachable">أُزيل من القائمة. تعذّر الوصول إلى الملف، لذا قد يظل موجودًا على وحدة التخزين.</string>
+    <string name="downloads_free_space">المتاح: %1$s</string>
+    <string name="plugins_field_required">الحقل %1$s مطلوب</string>
+    <string name="plugins_field_out_of_range">النطاق المسموح به: %1$s</string>
+    <string name="downloads_pin_title">أدخل رمز PIN</string>
+    <string name="downloads_pin_cancel">إلغاء</string>
+    <string name="downloads_pin_incorrect">رمز PIN غير صحيح</string>
+    <string name="downloads_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
+    <string name="downloads_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
 </resources>

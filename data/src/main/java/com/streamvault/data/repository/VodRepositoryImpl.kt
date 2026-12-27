@@ -21,7 +21,6 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
@@ -297,10 +296,14 @@ class VodRepositoryImpl @Inject constructor(
             val seriesIds = entries.filter { it.itemType == ContentType.SERIES }.map { it.targetId }.distinct()
             combine(
                 observeInChunks(movieIds) { chunk -> movieDao.observeByStreamIds(providerId, chunk) },
-                observeInChunks(seriesIds) { chunk -> seriesDao.observeBySeriesIds(providerId, chunk) }
-            ) { movies, series ->
-                val moviesById = movies.associateBy { it.streamId }
-                val seriesById = series.associateBy { it.seriesId }
+                observeInChunks(seriesIds) { chunk -> seriesDao.observeBySeriesIds(providerId, chunk) },
+                preferencesRepository.parentalControlLevel
+            ) { movies, series, level ->
+                // At the hidden level, left out before the row limit, as in search results.
+                val moviesById = movies.filter { level < 3 || (!it.isAdult && !it.isUserProtected) }
+                    .associateBy { it.streamId }
+                val seriesById = series.filter { level < 3 || (!it.isAdult && !it.isUserProtected) }
+                    .associateBy { it.seriesId }
                 entries.asSequence().mapNotNull { entry ->
                     when (entry.itemType) {
                         ContentType.MOVIE -> moviesById[entry.targetId]?.toDomain()?.let(VodCatalogItem::MovieItem)

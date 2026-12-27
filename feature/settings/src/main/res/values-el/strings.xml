@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Γίνεται συγχρονισμός δεδομένων...</string>
     <string name="settings_providers">Πάροχοι</string>
     <string name="settings_playback">Αναπαραγωγή</string>
-    <string name="settings_browsing">Περιήγηση</string>
     <string name="settings_privacy">Απόρρητο</string>
     <string name="settings_recording_title">Εγγραφή</string>
     <string name="settings_backup_restore">Αντίγραφο ασφαλείας &amp; Επαναφορά</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Αντίστροφη μέτρηση 10 δευτερολέπτων και αυτόματη προώθηση στο επόμενο επεισόδιο.</string>
     <string name="settings_default_playback_speed">Προεπιλεγμένη ταχύτητα αναπαραγωγής</string>
     <string name="settings_ethernet_quality_cap">Προτίμηση ποιότητας Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Γρήγορη επανάληψη σε προσωρινά σφάλματα</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Νέα προσπάθεια κάθε 500 ms σε σφάλματα ζωντανής αναπαραγωγής αντί για ολοένα μεγαλύτερες παύσεις.</string>
     <string name="settings_ffmpeg_compatibility_clear">Εκκαθάριση εκμαθημένων δεδομένων συμβατότητας</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Επαναφορά</string>
     <string name="settings_ffmpeg_compatibility_memory">Απομνημόνευση διορθώσεων συμβατότητας</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Προεπιλεγμένη κατηγορία οδηγού</string>
     <string name="settings_hide_decorative_live_rows">Απόκρυψη διακοσμητικών σειρών παρόχου</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Απόκρυψη μη αναπαραγώγιμων κεφαλίδων ενοτήτων, όπως `#### GENERAL HD/4K ####`, από τις λίστες και τις μετρήσεις της ζωντανής TV.</string>
+    <string name="settings_stream_check_colors">Έγχρωμα αποτελέσματα ελέγχου καναλιών</string>
+    <string name="settings_stream_check_colors_subtitle">Μετά τον «Έλεγχο καναλιών», οι καλές τιμές είναι πράσινες και οι αδύναμες πορτοκαλί. Όταν είναι ανενεργό, μόνο οι μικρές γραμμές δείχνουν πόσο καλές είναι.</string>
     <string name="settings_live_tv_quick_filters">Γρήγορα Φίλτρα Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Λειτουργεί σε τηλεχειριστήρια που στέλνουν τους κωδικούς χρώματος κόκκινο, πράσινο, κίτρινο και μπλε του Android.</string>
     <string name="settings_remote_shortcuts_title">Έγχρωμα κουμπιά τηλεχειριστηρίου</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Εμφάνιση πρόσφατα παρακολουθημένων καναλιών στο Live TV και στην Αρχική.</string>
     <string name="settings_time_format">Μορφή Ώρας</string>
     <string name="settings_top_navigation">Επάνω πλοήγηση</string>
-    <string name="settings_vod_complete_on_open">Φόρτωση ολόκληρης της κατηγορίας VOD στο άνοιγμα</string>
-    <string name="settings_vod_complete_on_open_off">Εμφάνιση της πρώτης σελίδας Stalker αμέσως και μετά φόρτωση περισσότερων όπως χρειάζεται.</string>
-    <string name="settings_vod_complete_on_open_on">Ανάκτηση κάθε σελίδας Stalker πριν ολοκληρωθεί η αρχική φόρτωση.</string>
     <string name="settings_vod_infinite_scroll">Ατέρμονη κύλιση</string>
     <string name="settings_vod_infinite_scroll_off">Εμφάνιση κουμπιού Φόρτωση περισσότερων για την επόμενη δέσμη.</string>
     <string name="settings_vod_infinite_scroll_on">Αυτόματη φόρτωση περισσότερων σειρών κατηγοριών κατά την κύλιση.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Έξοδος ήχου</string>
+    <string name="settings_force_stereo">Επιβολή στερεοφωνικού</string>
+    <string name="settings_force_stereo_subtitle">Αναπαραγωγή όλου του ήχου σε στέρεο, χωρίς passthrough.</string>
     <string name="settings_audio_video_sync_default">Προεπιλογή A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Θετικές τιμές καθυστερούν τον ήχο σε σχέση με το βίντεο.</string>
     <string name="settings_default_idle_standby_timer">Προεπιλεγμένος χρονοδιακόπτης αδράνειας</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Αλλαγή</string>
     <string name="settings_parental_pin">Γονικό PIN</string>
     <string name="settings_change_pin">Αλλαγή PIN</string>
+    <string name="settings_remove_pin">Κατάργηση PIN</string>
+    <string name="settings_remove_pin_title">Εισαγάγετε το PIN για να απενεργοποιήσετε τον γονικό έλεγχο</string>
+    <string name="settings_msg_pin_removed">Το PIN καταργήθηκε. Ο γονικός έλεγχος είναι απενεργοποιημένος.</string>
     <string name="settings_set_pin">Ορισμός PIN</string>
     <string name="settings_live_tv_channel_mode">Λειτουργία Καναλιών Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Επιλέξτε πώς θα εμφανίζει τα κανάλια ο περιηγητής Live TV και αν θα γίνεται προεπισκόπηση πριν από την αναπαραγωγή.</string>
@@ -405,9 +408,15 @@
     <string name="settings_backup_section_multiview">Προεπιλογές διαίρεσης οθόνης</string>
     <string name="settings_backup_section_recordings">Προγραμματισμένες εγγραφές</string>
     <string name="settings_backup_section_stremio_addons">Πρόσθετα Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d συγκρούσεις</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d σύγκρουση</item>
+        <item quantity="other">%1$d συγκρούσεις</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Χωρίς συγκρούσεις</string>
-    <string name="settings_backup_item_count">%1$d στοιχεία</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d στοιχείο</item>
+        <item quantity="other">%1$d στοιχεία</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Έλεγχοι Κατηγοριών</string>
     <string name="settings_provider_category_controls_subtitle">Κλειδώστε, ξεκλειδώστε, αποκρύψτε και επαναφέρετε κατηγορίες για την τρέχουσα playlist από ένα σημείο.</string>
     <string name="settings_provider_category_controls_search">Αναζήτηση κατηγοριών...</string>
@@ -428,16 +437,18 @@
     <string name="settings_category_protection_save_idle">Αποθήκευση κλειδωμάτων</string>
     <string name="settings_category_protection_reset">Επαναφορά</string>
     <string name="settings_category_visibility_summary_title">Οι αλλαγές ορατότητας εφαρμόζονται άμεσα</string>
-    <string name="settings_category_visibility_summary_body">Οι %1$d κατηγορίες είναι αυτή τη στιγμή κρυφές για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d κατηγορία είναι αυτή τη στιγμή κρυφή για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</item>
+        <item quantity="other">Οι %1$d κατηγορίες είναι αυτή τη στιγμή κρυφές για αυτήν τη λίστα αναπαραγωγής. Η απόκρυψη και η επαναφορά δεν απαιτούν PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Κλειδωμένο</string>
     <string name="settings_category_status_unlocked">Ξεκλείδωτο</string>
     <string name="settings_category_status_auto_locked">Αυτόματο κλείδωμα</string>
-    <string name="settings_category_status_hidden">Κρυφό</string>
     <string name="settings_unhide_category">Εμφάνιση</string>
+    <string name="settings_category_hidden_in">Κρυφή σε %1$s</string>
     <string name="settings_hide_category">Απόκρυψη</string>
     <string name="settings_hide_all_categories">Απόκρυψη Όλων</string>
     <string name="settings_unhide_all_categories">Εμφάνιση Όλων</string>
-    <string name="parental_group_auto_protected">Κατηγορία ενηλίκων (Αυτόματα προστατευμένη)</string>
     <string name="parental_group_back">Πίσω</string>
     <string name="settings_category_controls_empty">Δεν ταιριάζουν κατηγορίες σε αυτή την αναζήτηση.</string>
     <string name="settings_update_auto_check">Αυτόματος έλεγχος για ενημερώσεις</string>
@@ -470,9 +481,9 @@
     <string name="settings_update_current_message">Έχετε ήδη την πιο πρόσφατη έκδοση του StreamVault.</string>
     <string name="settings_sync_option_sync_now">Συγχρονισμός Τώρα</string>
     <string name="settings_sync_option_rebuild_index">Ανακατασκευή Ευρετηρίου</string>
-    <string name="settings_sync_option_tv">Συγχρονισμός τηλεόρασης</string>
+    <string name="settings_sync_option_tv">Ζωντανή TV</string>
     <string name="settings_sync_option_movies">Συγχρονισμός ταινιών</string>
-    <string name="settings_sync_option_series">Συγχρονισμός σειράς</string>
+    <string name="settings_sync_option_series">Σειρές</string>
     <string name="settings_sync_option_epg">Συγχρονισμός EPG</string>
     <string name="settings_capability_xtream_with_epg">Πηγή Xtream με υποστήριξη οδηγού XMLTV και εναλλακτικό οδηγό κατ\' απαίτηση. Το catch-up είναι διαθέσιμο όταν ο πάροχος εκθέτει ροές επανάληψης.</string>
     <string name="settings_capability_xtream_without_epg">Πηγή Xtream με εναλλακτικό οδηγό κατ\' απαίτηση. Το catch-up εξαρτάται από την υποστήριξη επανάληψης του παρόχου.</string>
@@ -530,12 +541,6 @@
     <string name="nav_downloads">Λήψεις</string>
     <string name="nav_plugins">Πρόσθετα</string>
     <string name="nav_settings">Ρυθμίσεις</string>
-    <string name="settings_overview_title">Κέντρο ελέγχου</string>
-    <string name="settings_overview_subtitle">Ελέγξτε με μια ματιά τον πάροχο, την προστασία και τις ρυθμίσεις αναπαραγωγής.</string>
-    <string name="settings_overview_provider_label">Πάροχος</string>
-    <string name="settings_overview_count_label">Πηγές</string>
-    <string name="settings_overview_protection_label">Προστασία</string>
-    <string name="settings_overview_language_label">Γλώσσα</string>
     <string name="settings_top_navigation_dialog_title">Προσαρμογή επάνω πλοήγησης</string>
     <string name="settings_top_navigation_dialog_subtitle">Επιλέξτε ποιες καρτέλες εμφανίζονται και τακτοποιήστε τις με τη σειρά που θέλετε. Οι Ρυθμίσεις παραμένουν πάντα διαθέσιμες.</string>
     <string name="settings_top_navigation_landing_note">Μόνο οι ορατές καρτέλες μπορούν να χρησιμοποιηθούν ως οθόνη εκκίνησης.</string>
@@ -570,14 +575,17 @@
     <string name="settings_no_providers_subtitle">Προσθέστε έναν πάροχο για να ενεργοποιήσετε την αναπαραγωγή, τα δεδομένα οδηγού και το υπόλοιπο TV περιβάλλον.</string>
     <string name="settings_recording_storage_title">Αποθήκευση εγγραφών</string>
     <string name="settings_recording_storage_unknown">Η αποθήκευση δεν είναι διαθέσιμη</string>
-    <string name="settings_recording_storage_ready">Η αποθήκευση είναι έτοιμη για τοπική ζωντανή εγγραφή</string>
+    <string name="settings_recording_storage_ready">Η αποθήκευση είναι έτοιμη για εγγραφή</string>
     <string name="settings_recording_storage_unavailable">Η αποθήκευση δεν είναι εγγράψιμη για εγγραφή</string>
     <string name="settings_recording_active_label">Ενεργές</string>
     <string name="settings_recording_scheduled_label">Προγραμματισμένες</string>
     <string name="settings_recording_space_label">Ελεύθερος χώρος</string>
     <string name="settings_recording_pattern_title">Μορφή ονόματος αρχείου</string>
     <string name="settings_recording_retention_title">Πολιτική διατήρησης</string>
-    <string name="settings_recording_retention_days">%1$d ημέρες</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ημέρα</item>
+        <item quantity="other">%1$d ημέρες</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Διατήρηση μέχρι διαγραφής</string>
     <string name="settings_recording_concurrency_title">Μέγιστες ταυτόχρονες εγγραφές</string>
     <string name="settings_recording_padding_before">Νωρίτερη Έναρξη</string>
@@ -613,7 +621,6 @@
     <string name="settings_recording_output_label">Έξοδος</string>
     <string name="settings_recording_failure_label">Αποτυχία</string>
     <string name="settings_recording_retry_count_label">Επαναπροσπάθειες</string>
-    <string name="settings_recording_item_count">%1$d στοιχεία</string>
     <string name="settings_recording_empty_title">Δεν υπάρχουν ενεργές εγγραφές</string>
     <string name="settings_recording_empty_subtitle">Ξεκινήστε μια χειροκίνητη εγγραφή από τη ζωντανή αναπαραγωγή ή προγραμματίστε μία από το πρόγραμμα αναπαραγωγής.</string>
     <string name="settings_recording_pattern_hint">Χρησιμοποιήστε tokens όπως ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +636,6 @@
     <string name="settings_backup_usb_subtitle">Αποθηκεύστε ένα αντίγραφο ασφαλείας στη συνδεδεμένη μονάδα USB.</string>
     <string name="settings_restore_usb_data">Εισαγωγή από USB</string>
     <string name="settings_restore_usb_subtitle">Επαναφέρετε ένα αντίγραφο ασφαλείας από τη συνδεδεμένη μονάδα USB.</string>
-    <string name="settings_drive_section_title">Αντίγραφο ασφαλείας Google Drive</string>
-    <string name="settings_drive_section_subtitle">Ανεβάστε και κατεβάστε τη διαμόρφωση του StreamVault σε ιδιωτικό φάκελο του Drive.</string>
     <string name="settings_drive_signin">Σύνδεση στο Google Drive</string>
     <string name="settings_drive_signin_description">Συνδέστε λογαριασμό Google για να ενεργοποιήσετε το αντίγραφο ασφαλείας στο cloud.</string>
     <string name="settings_drive_push">Αποστολή στο Drive</string>
@@ -693,7 +698,8 @@
     <string name="settings_backup_folder_picker_unavailable">Δεν υπάρχει διαθέσιμος επιλογέας φακέλου σε αυτήν τη συσκευή.</string>
     <string name="settings_backup_folder_read_failed">Δεν ήταν δυνατή η ανάγνωση αυτού του φακέλου.</string>
     <string name="settings_backup_no_files_in_folder">Δεν βρέθηκαν αρχεία αντιγράφου ασφαλείας (.json) σε αυτόν τον φάκελο.</string>
-    <string name="settings_backup_no_local_files">Δεν βρέθηκαν τοπικά αντίγραφα ασφαλείας του StreamVault. Εξάγετε πρώτα ένα ή ανοίξτε ένα αρχείο αντιγράφου με το StreamVault.</string>
+    <string name="settings_backup_no_local_files">Δεν βρέθηκαν αντίγραφα ασφαλείας εδώ. Τα αντίγραφα που αποθηκεύτηκαν πριν από επανεγκατάσταση ενδέχεται να μην εμφανίζονται. Αναζητήστε το αρχείο, κάντε επαναφορά από το Google Drive ή ανοίξτε το αρχείο με το StreamVault από μια διαχείριση αρχείων.</string>
+    <string name="settings_backup_browse">Αναζήτηση αρχείων</string>
     <string name="settings_backup_no_managed_files">Δεν βρέθηκαν τοπικά αντίγραφα ασφαλείας που δημιουργήθηκαν από το StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας χωρίς επιλογέα αρχείου.</string>
     <string name="settings_backup_picker_free_saved">Το αντίγραφο ασφαλείας αποθηκεύτηκε τοπικά. Στις υποστηριζόμενες τηλεοράσεις βρίσκεται στο Downloads/StreamVault· ανοίξτε το με διαχειριστή αρχείων.</string>
@@ -707,7 +713,6 @@
     <string name="settings_drive_choose_backup_title">Επιλέξτε αντίγραφο ασφαλείας του Drive</string>
     <string name="settings_drive_manage_subtitle">Διαγράψτε μόνο τα στιγμιότυπα που δεν χρειάζεστε πλέον.</string>
     <string name="settings_drive_manage_title">Αποθηκευμένα αντίγραφα ασφαλείας Drive</string>
-    <string name="settings_providers_subtitle">Εναλλαγή, συγχρονισμός, επεξεργασία και αντιμετώπιση προβλημάτων των πηγών IPTV σας.</string>
     <string name="settings_title">Ρυθμίσεις</string>
     <string name="settings_auto_sync_title">Αυτόματος συγχρονισμός</string>
     <string name="settings_auto_sync_enabled">Ενεργοποίηση αυτόματου συγχρονισμού</string>
@@ -759,7 +764,6 @@
     <string name="settings_auto_sync_status_queued">Η ευρετηρίαση καταλόγου μπήκε σε ουρά· η ανανέωση περιεχομένου δεν έχει ολοκληρωθεί</string>
     <string name="settings_auto_sync_overdue">Ληξιπρόθεσμο· θα εκτελεστεί όταν το επιτρέψουν οι συνθήκες</string>
     <string name="settings_auto_sync_never">Δεν έχει γίνει ακόμη επιτυχημένη ανανέωση</string>
-    <string name="settings_auto_sync_last_check">Τελευταίος αυτόματος έλεγχος</string>
     <string name="settings_auto_sync_last_live">Τελευταία επιτυχημένη ανανέωση ζωντανής TV</string>
     <string name="settings_auto_sync_last_movies">Τελευταία επιτυχημένη ανανέωση ταινιών / VOD</string>
     <string name="settings_auto_sync_last_series">Τελευταία επιτυχημένη ανανέωση σειρών</string>
@@ -776,6 +780,7 @@
     <string name="settings_sync_stop_refresh">Διακοπή ανανέωσης</string>
     <string name="settings_sync_background_note">Η διακοπή αυτής της ανανέωσης αφήνει τις ήδη προγραμματισμένες εργασίες βιβλιοθήκης και οδηγού να συνεχιστούν.</string>
     <string name="settings_sync_incomplete">Η ανανέωση δεν ολοκληρώθηκε· το περιεχόμενο από την προσωρινή μνήμη διατηρήθηκε.</string>
+    <string name="settings_sync_server_retry_later">Ο διακομιστής ζήτησε από την εφαρμογή να περιμένει πριν φορτώσει περισσότερα. Λεπτά που απομένουν: %1$s.</string>
     <string name="settings_sync_section_queued">Η ανανέωση %1$s μπήκε σε ουρά</string>
     <string name="settings_sync_stopped_queued">Η ανανέωση σταμάτησε. Οι ήδη προγραμματισμένες εργασίες βιβλιοθήκης και οδηγού θα συνεχιστούν.</string>
     <string name="settings_vod_type_badge_icons">Χρήση εικονιδίων για τις ετικέτες τύπου VOD</string>
@@ -852,9 +857,15 @@
     <string name="settings_opensubtitles_sign_out">Αποσύνδεση</string>
     <string name="settings_opensubtitles_sign_out_title">Αποσύνδεση από το OpenSubtitles;</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Τα αποθηκευμένα διαπιστευτήρια OpenSubtitles θα αφαιρεθούν από αυτήν τη συσκευή.</string>
-    <string name="settings_opensubtitles_remaining">%1$d λήψεις απομένουν σήμερα</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d λήψη απομένει σήμερα</item>
+        <item quantity="other">%1$d λήψεις απομένουν σήμερα</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 λήψη απομένει σήμερα</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d λήψεις ανά ημέρα</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d λήψη ανά ημέρα</item>
+        <item quantity="other">%1$d λήψεις ανά ημέρα</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Το ημερήσιο όριο διαχειρίζεται το OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Γίνεται αποσύνδεση…</string>
     <string name="settings_recording_smb_title">Φάκελος εγγραφών SMB</string>
@@ -890,6 +901,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Μέγιστος ρυθμός μετάδοσης βίντεο μέσω Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
+    <string name="settings_recording_failure_file_size_limit">Το αρχείο έφτασε στο μεγαλύτερο μέγεθος που επιτρέπει αυτή η μονάδα (4 GB σε FAT32). Το τμήμα που εγγράφηκε ως τώρα διατηρήθηκε. Για μεγαλύτερες εγγραφές χρησιμοποιήστε μονάδα exFAT.</string>
+    <string name="settings_recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
     <string name="settings_hide_stremio_addons">Απόκρυψη πρόσθετων Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Απόκρυψη περιήγησης, εγκατάστασης και ιστορικού πρόσθετων. Τα εγκατεστημένα πρόσθετα διατηρούνται.</string>
     <string name="nav_addons">Πρόσθετα Stremio</string>
@@ -937,7 +950,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Πρόγραμμα: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Αιτήματα που απομένουν: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Αιτήματα που απομένουν: %1$d</item>
+        <item quantity="other">Αιτήματα που απομένουν: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium κλειδί API</string>
     <string name="settings_sports_provider_secret">Κλειδί API, διακριτικό ή κωδικός πρόσβασης</string>
     <string name="settings_sports_provider_keep_credentials">Αφήστε κενό για να διατηρηθούν τα αποθηκευμένα στοιχεία σύνδεσης.</string>
@@ -1021,7 +1037,10 @@
     <string name="webhook_realtime">Σε πραγματικό χρόνο (λήξη 30 δευτερολέπτων)</string>
     <string name="webhook_history">Ιστορικό (παράθυρο επανάληψης 24 ωρών)</string>
     <string name="webhook_interval">Διάστημα προόδου</string>
-    <string name="webhook_seconds">%1$d δευτερόλεπτα</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d δευτερόλεπτο</item>
+        <item quantity="other">%1$d δευτερόλεπτα</item>
+    </plurals>
     <string name="webhook_threshold">Κατώφλι θέσης παρακολούθησης</string>
     <string name="webhook_movies">Ταινίες</string>
     <string name="webhook_episodes">Επεισόδια</string>
@@ -1064,6 +1083,13 @@
     <string name="settings_confirm_new_pin">Επιβεβαίωση νέου PIN</string>
     <string name="settings_pin_mismatch">Τα PIN δεν ταιριάζουν. Εισαγάγετε ξανά το νέο PIN.</string>
     <string name="settings_pin_forgot_hint">Ξεχάσατε το PIN; Η εκκαθάριση των δεδομένων της εφαρμογής StreamVault στις ρυθμίσεις Android το επαναφέρει, αλλά αφαιρεί επίσης τους παρόχους και τις ρυθμίσεις σας.</string>
+    <string name="settings_recovery_code">Κωδικός ανάκτησης</string>
+    <string name="settings_recovery_code_explanation">Είναι ο μόνος τρόπος να ξαναμπείτε αν ξεχάσετε το PIN. Σημειώστε τον και κρατήστε τον μακριά από παιδιά. Οι παλαιότεροι κωδικοί δεν ισχύουν πια.</string>
+    <string name="settings_recovery_code_saved">Τον αποθήκευσα</string>
+    <string name="settings_recovery_code_enter">Εισαγάγετε τον κωδικό ανάκτησης</string>
+    <string name="settings_recovery_code_wrong">Λάθος κωδικός ανάκτησης</string>
+    <string name="settings_forgot_pin">Ξεχάσατε το PIN;</string>
+    <string name="settings_recovery_code_missing">Δεν δημιουργήθηκε κωδικός ανάκτησης για αυτό το PIN, επομένως αφαιρείται μόνο με εκκαθάριση των δεδομένων της εφαρμογής StreamVault στις ρυθμίσεις Android. Έτσι αφαιρούνται επίσης οι πάροχοι και οι ρυθμίσεις σας.</string>
     <string name="settings_msg_activate_provider_not_found">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: ο πάροχος δεν βρέθηκε</string>
     <string name="settings_msg_activate_provider_failed">Δεν ήταν δυνατή η ενεργοποίηση του παρόχου: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Δεν ήταν δυνατή η ενεργοποίηση της συνδυασμένης πηγής: το προφίλ δεν βρέθηκε</string>
@@ -1182,7 +1208,10 @@
     <string name="settings_speedtest_http_error">Ο διακομιστής απάντησε με HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Ο διακομιστής δοκιμής δεν επέστρεψε δεδομένα</string>
     <string name="settings_msg_xtream_text_decoding_changed">Η αποκωδικοποίηση κειμένου Xtream άλλαξε. Ανανεώστε κάθε πάροχο Xtream μία φορά για να εισαχθούν ξανά οι τίτλοι.</string>
+    <string name="settings_msg_adult_detection_changed">Η ανίχνευση περιεχομένου για ενηλίκους άλλαξε. Ανανεώστε μία φορά κάθε πάροχο Xtream για να εισαχθούν ξανά οι τίτλοι.</string>
     <string name="settings_recording_failure_time_limit">Σταμάτησε νωρίτερα λόγω του ημερήσιου ορίου 6 ωρών του Android για εγγραφή στο παρασκήνιο.</string>
+    <string name="settings_recording_failure_interrupted">Η εγγραφή διακόπηκε. Αποθηκεύτηκε μόνο το τμήμα πριν από τη διακοπή.</string>
+    <string name="settings_recording_failure_stopped_before_data">Σταμάτησε πριν ληφθεί οτιδήποτε.</string>
     <string name="settings_category_lock_unsaved_title">Αποθήκευση αλλαγών κλειδώματος κατηγοριών;</string>
     <string name="settings_category_lock_unsaved_body">Αλλάξατε κλειδώματα κατηγοριών αλλά δεν τα έχετε αποθηκεύσει ακόμα.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Συνέχεια επεξεργασίας</string>
@@ -1190,10 +1219,22 @@
     <string name="settings_pause_downloads_during_playback">Παύση λήψεων κατά την αναπαραγωγή</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Οι λήψεις σε εξέλιξη τίθενται σε παύση όσο παίζει ένα βίντεο και συνεχίζονται όταν βγείτε από το πρόγραμμα αναπαραγωγής.</string>
     <string name="settings_epg_playlist_source_name">Οδηγός λίστας %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Αφαίρεση %1$d καταχωρίσεων οδηγού...</string>
-    <string name="settings_msg_delete_removing_channels">Αφαίρεση %1$d καναλιών...</string>
-    <string name="settings_msg_delete_removing_movies">Αφαίρεση %1$d ταινιών...</string>
-    <string name="settings_msg_delete_removing_series">Αφαίρεση %1$d σειρών...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Αφαίρεση %1$d καταχώρισης οδηγού...</item>
+        <item quantity="other">Αφαίρεση %1$d καταχωρίσεων οδηγού...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Αφαίρεση %1$d καναλιού...</item>
+        <item quantity="other">Αφαίρεση %1$d καναλιών...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Αφαίρεση %1$d ταινίας...</item>
+        <item quantity="other">Αφαίρεση %1$d ταινιών...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Αφαίρεση %1$d σειράς...</item>
+        <item quantity="other">Αφαίρεση %1$d σειρών...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Αφαίρεση εγγραφής παρόχου...</string>
     <string name="settings_msg_delete_library_removed">Η βιβλιοθήκη του παρόχου αφαιρέθηκε.</string>
     <string name="settings_msg_delete_finalizing">Ολοκλήρωση εκκαθάρισης παρόχου...</string>
@@ -1252,6 +1293,11 @@
     <string name="settings_cast_audio_conversion_convert">Μετατροπή μη υποστηριζόμενου ήχου</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Διατήρηση ήχου Dolby</string>
     <string name="settings_cast_audio_conversion_off">Ανενεργό</string>
+    <string name="settings_cast_open_behavior">Κατά τη μετάδοση, άνοιγμα νέων τίτλων</string>
+    <string name="settings_cast_open_behavior_description">Ισχύει όταν η τηλεόραση αναπαράγει ήδη κάτι που μεταδώσατε.</string>
+    <string name="settings_cast_open_behavior_ask">Ερώτηση κάθε φορά</string>
+    <string name="settings_cast_open_behavior_tv">Στην τηλεόραση</string>
+    <string name="settings_cast_open_behavior_phone">Σε αυτό το τηλέφωνο</string>
     <string name="settings_cast_audio_conversion_description">Κατά το cast, το τηλέφωνο μετατρέπει τον ήχο που η τηλεόραση δεν μπορεί να αναπαραγάγει (όπως MP2, DTS ή Dolby), ώστε να παίζει με ήχο. Καταναλώνει περισσότερη μπαταρία. Επιλέξτε Διατήρηση ήχου Dolby αν η τηλεόρασή σας στέλνει Dolby σε soundbar ή δέκτη AV.</string>
     <string name="settings_quality_saved_limits_title">Αποθηκευμένα όρια ποιότητας</string>
     <string name="settings_quality_saved_limits_none">Κανένα</string>
@@ -1260,4 +1306,25 @@
     <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
+    <string name="settings_live_timeshift_dash_note">Στα κανάλια DASH, η τοπική επανάληψη κατεβάζει τη ροή δεύτερη φορά. Χρησιμοποιεί επιπλέον δεδομένα και μία ακόμη σύνδεση στον πάροχο.</string>
+    <string name="settings_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
+    <string name="settings_guide_error_epg_url_invalid">Η διεύθυνση URL του οδηγού δεν έγινε δεκτή: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Η εισαγωγή του οδηγού δεν επέστρεψε προγράμματα· ο οδηγός ζωντανής τηλεόρασης ίσως χρειάζεται την εναλλακτική λύση του παρόχου.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Ο συγχρονισμός του οδηγού (XMLTV) απέτυχε: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Κανένα αναγνωριστικό καναλιού του οδηγού δεν ταίριαξε με τα κανάλια σας. Εκπομπές που παραλείφθηκαν: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Ο συγχρονισμός του οδηγού απέτυχε.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Η διεύθυνση URL XMLTV της πύλης δεν είναι έγκυρη· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Η εισαγωγή XMLTV της πύλης δεν επέστρεψε προγράμματα· χρησιμοποιείται αντί αυτής ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Ο συγχρονισμός XMLTV της πύλης απέτυχε (%1$s)· χρησιμοποιείται αντί αυτού ο οδηγός της πύλης.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Ο συγχρονισμός του οδηγού της πύλης παραλείφθηκε επειδή δεν υπήρχαν διαθέσιμα έγκυρα αναγνωριστικά καναλιών οδηγού.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Επιτεύχθηκε το όριο αιτημάτων της πύλης· τα υπόλοιπα αιτήματα οδηγού ακυρώθηκαν.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Η εισαγωγή του οδηγού της πύλης δεν επέστρεψε προγράμματα.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Ο οδηγός της πύλης εισήχθη με κενά. Προγράμματα που εισήχθησαν: %1$s. Κανάλια που απέτυχαν: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Η εναλλακτική λύση οδηγού της πύλης περιορίστηκε σε %1$d κανάλι σε αυτή την εκτέλεση· οι επόμενες εκτελέσεις στο παρασκήνιο θα διατρέξουν εκ περιτροπής τα υπόλοιπα κανάλια.</item>
+    <item quantity="other">Η εναλλακτική λύση οδηγού της πύλης περιορίστηκε σε %1$d κανάλια σε αυτή την εκτέλεση· οι επόμενες εκτελέσεις στο παρασκήνιο θα διατρέξουν εκ περιτροπής τα υπόλοιπα κανάλια.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Η εισαγωγή του οδηγού της πύλης φαίνεται ελλιπής. Προγράμματα: %1$s. Κανάλια: %2$s. Για τα υπόλοιπα διατηρήθηκαν τα υπάρχοντα δεδομένα οδηγού.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Η ανανέωση της εξωτερικής πηγής οδηγού απέτυχε.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Η αντιστοίχιση των εξωτερικών δεδομένων οδηγού απέτυχε.</string>
 </resources>

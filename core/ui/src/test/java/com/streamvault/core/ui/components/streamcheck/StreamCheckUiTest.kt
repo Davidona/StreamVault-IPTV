@@ -28,6 +28,17 @@ class StreamCheckUiTest {
     }
 
     @Test
+    fun `without colors every level uses the text color and stays readable in every theme`() = checkEveryBrowsePalette { palette ->
+        val badge = streamCheckContainer(StreamCheckResult.WORKING, palette)
+        StreamQualityLevel.entries.forEach { level ->
+            val color = streamValueColor(level, palette, colored = false)
+            assertThat(color).isEqualTo(palette.textPrimary)
+            expect("$level without color on the badge", color, badge, TEXT_CONTRAST)
+        }
+        expect("ink on the 4K block without color", contentOnColor(palette.textPrimary), palette.textPrimary, TEXT_CONTRAST)
+    }
+
+    @Test
     fun `the check button and its status text are readable in every theme`() = checkEveryBrowsePalette { palette ->
         expect("textPrimary on controlContainer", palette.textPrimary, palette.controlContainer, TEXT_CONTRAST)
         (pageBackdrops(palette) + ("SurfaceElevated" to palette.surfaceElevated)).forEach { (name, backdrop) ->

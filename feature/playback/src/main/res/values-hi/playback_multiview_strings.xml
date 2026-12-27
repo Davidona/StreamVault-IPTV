@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">फ़ोकस किया गया स्लॉट बदलें</string>
     <string name="multiview_replace_empty">यहाँ बदलाव के विकल्प दिखाने के लिए पहले Live TV पसंदीदा या हाल के चैनल इस्तेमाल करें।</string>
     <string name="multiview_slot_label">स्लॉट %1$d</string>
-    <string name="multiview_policy_summary">%1$s श्रेणी • %2$d सक्रिय स्लॉट</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s श्रेणी • %2$d सक्रिय स्लॉट</item>
+        <item quantity="other">%1$s श्रेणी • %2$d सक्रिय स्लॉट</item>
+    </plurals>
     <string name="multiview_policy_auto">स्वतः</string>
     <string name="multiview_policy_conservative">संयमित</string>
     <string name="multiview_policy_balanced">संतुलित</string>
     <string name="multiview_policy_maximum">अधिकतम</string>
     <string name="multiview_policy_blocked">स्टैंडबाय स्लॉट</string>
     <string name="multiview_telemetry_snapshot">%1$d सक्रिय • %2$d स्टैंडबाय • %3$d बफ़रिंग • %4$d त्रुटियाँ</string>
-    <string name="multiview_telemetry_detail">कुल %1$d ड्रॉप • हाल में +%2$d • लोड %3$d • %4$s थर्मल</string>
-    <string name="multiview_thermal_unknown">अज्ञात</string>
-    <string name="multiview_thermal_normal">सामान्य</string>
-    <string name="multiview_thermal_light">हल्का</string>
-    <string name="multiview_thermal_moderate">मध्यम</string>
-    <string name="multiview_thermal_severe">गंभीर</string>
-    <string name="multiview_thermal_critical">अति गंभीर</string>
     <string name="multiview_low_memory_warning">मेमोरी पर दबाव अधिक है। प्लेबैक स्थिर होने तक अतिरिक्त स्लॉट स्टैंडबाय में रहेंगे।</string>
     <string name="multiview_controls_title">स्प्लिट स्क्रीन नियंत्रण</string>
     <string name="multiview_standby_active">स्टैंडबाय सक्रिय</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">कोई चैनल नहीं मिला</string>
     <string name="multiview_replace_back">वापस</string>
     <string name="multiview_held_provider_limit">प्रदाता की कनेक्शन सीमा के कारण रोका गया (अधिकतम स्ट्रीम: %1$d)।</string>
+    <string name="multiview_held_recording">रोका गया: एक रिकॉर्डिंग प्रदाता का एक कनेक्शन इस्तेमाल कर रही है (अधिकतम स्ट्रीम: %1$d)।</string>
     <string name="multiview_held_device_policy">इस डिवाइस स्तर की “%1$s” नीति के कारण रोका गया।</string>
     <string name="multiview_throttled_thermal">थर्मल दबाव के कारण स्प्लिट स्क्रीन को अतिरिक्त स्लॉट स्टैंडबाय में रखने पड़े।</string>
     <string name="multiview_throttled_load">लगातार लोड के कारण स्प्लिट स्क्रीन को इस डिवाइस पर सक्रिय डिकोडर कम करने पड़े।</string>
-    <string name="multiview_reco_thermal">डिवाइस थर्मल दबाव में है। स्प्लिट स्क्रीन को “%1$s” मोड में रखें और सक्रिय प्लेबैक को %2$d स्लॉट तक सीमित करें।</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">डिवाइस थर्मल दबाव में है। स्प्लिट स्क्रीन को “%1$s” मोड में रखें और सक्रिय प्लेबैक को %2$d स्लॉट तक सीमित करें।</item>
+        <item quantity="other">डिवाइस थर्मल दबाव में है। स्प्लिट स्क्रीन को “%1$s” मोड में रखें और सक्रिय प्लेबैक को %2$d स्लॉट तक सीमित करें।</item>
+    </plurals>
     <string name="multiview_reco_load">लगातार डिकोड लोड अधिक है। स्टैंडबाय स्लॉट कम क्षमता वाले Android TV डिवाइस को अटकने से बचाएँगे।</string>
     <string name="multiview_reco_stabilizing">प्लेबैक स्थिर हो रहा है। ड्रॉप हुए फ़्रेम और बफ़रिंग कम होने पर स्प्लिट स्क्रीन और सक्रिय स्लॉट बहाल करेगी।</string>
     <string name="multiview_reco_healthy">रनटाइम टेलीमेट्री सामान्य है। यह डिवाइस स्प्लिट स्क्रीन का मौजूदा लोड संभाल सकता है।</string>

@@ -168,4 +168,5 @@ object DriveSyncError {
     const val EXPORT_FAILED = "drive_export_failed"
     const val IMPORT_FAILED = "drive_import_failed"
     const val PAYLOAD_TOO_LARGE = "drive_payload_too_large"
+    const val STORAGE_FULL = "drive_storage_full"
 }

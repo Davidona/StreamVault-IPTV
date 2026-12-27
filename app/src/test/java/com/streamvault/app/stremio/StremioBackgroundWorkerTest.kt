@@ -62,4 +62,25 @@ class StremioBackgroundWorkerTest {
         worker.doWork()
         assertSame(first,manager.activeNotifications.single().notification)
     }
+
+    @Test fun clearingTheHistoryDoesNotAnnounceOlderEpisodes()=runBlocking<Unit> {
+        val context:Application=RuntimeEnvironment.getApplication()
+        shadowOf(context).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        context.getSharedPreferences("stremio_release_delivery",Context.MODE_PRIVATE).edit().clear().commit()
+        val account=mock<StremioAccount>();whenever(account.sync()).thenReturn(true)
+        val addons=mock<StremioAddonRepository>();val histories=mock<StremioPlaybackHistoryRepository>()
+        val preferences=mock<SettingsPreferences>();whenever(preferences.hideStremioAddons).thenReturn(flowOf(false))
+        whenever(preferences.getHistoryClearedAtMs()).thenReturn(System.currentTimeMillis())
+        val addon=StremioAddon(1,"https://fixture.test/manifest.json","fixture","Fixture","1",catalogSettings=mapOf(
+            stremioLibraryKey(StremioMediaType.SERIES,"series") to true,stremioFollowedKey(StremioMediaType.SERIES,"series",1) to true))
+        whenever(addons.observeAddons()).thenReturn(MutableStateFlow(listOf(addon)))
+        whenever(histories.observeHistory()).thenReturn(flowOf(emptyList()))
+        whenever(addons.getAddon(1)).thenReturn(addon)
+        val meta=StremioMetaDetail("series",StremioMediaType.SERIES,"Fixture Series",videos=listOf(
+            StremioVideo("released",released=Instant.now().minusSeconds(3600).toString())))
+        whenever(addons.resolveMeta(any(),any(),any())).thenReturn(StremioMetaResolution(
+            StremioAttributedResource(StremioAddonSource(1,"Fixture","fixture",addon.installFingerprint()),meta)))
+        StremioBackgroundWorker(context,mock<WorkerParameters>(),account,addons,histories,preferences,NoopStremioCatalogParentalAccess).doWork()
+        assertEquals(0,context.getSystemService(NotificationManager::class.java).activeNotifications.size)
+    }
 }

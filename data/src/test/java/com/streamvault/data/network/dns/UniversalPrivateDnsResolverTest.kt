@@ -130,6 +130,22 @@ class UniversalPrivateDnsResolverTest {
     }
 
     @Test
+    fun `local network names go to Android DNS even with a secure server`() = runBlocking {
+        answerAddresses()
+        val resolver = resolver()
+        resolver.updateSettings {
+            it.copy(mode = PrivateDnsMode.CUSTOM_DOH, customDohUrl = dohUrl, strictFailClosed = true)
+        }
+
+        listOf("localhost", "nas", "jellyfin.lan", "tv.home.arpa", "box.local", "PC.Internal").forEach {
+            resolver.lookup(it)
+        }
+
+        assertThat(systemHits.get()).isEqualTo(6)
+        assertThat(dohHits.get()).isEqualTo(0)
+    }
+
+    @Test
     fun `cached answers expire after their TTL`() = runBlocking {
         answerAddresses()
         val now = AtomicLong(10_000L)

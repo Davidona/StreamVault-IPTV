@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.home
 
 import com.streamvault.core.ui.components.dialogs.dialogFooter
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -93,7 +94,7 @@ fun LiveRenameGroupDialog(
     ) {
         val dialogContent: @Composable (Modifier) -> Unit = { resolvedModifier ->
             Surface(
-                modifier = resolvedModifier,
+                modifier = resolvedModifier.dialogPanel(),
                 shape = BrowseShapes.Panel,
                 colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
             ) {

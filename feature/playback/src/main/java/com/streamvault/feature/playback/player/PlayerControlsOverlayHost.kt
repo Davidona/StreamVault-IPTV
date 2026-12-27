@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,12 +33,13 @@ import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.player.phone.LivePlayerControlsPhone
 import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
 import com.streamvault.feature.playback.player.phone.VodPlayerControlsPhone
-import com.streamvault.feature.playback.player.overlay.PlayerControlsOverlay
 import com.streamvault.feature.playback.player.overlay.PlayerResolutionBadge
 import com.streamvault.feature.playback.player.overlay.PlayerSleepTimerWarningOverlay
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.VideoFormat
+import com.streamvault.domain.playback.archivePlaybackCapability
+import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlayerTrack
@@ -67,7 +67,6 @@ internal fun PlayerControlsOverlayHost(
     aspectRatioLabel: String,
     playButtonFocusRequester: FocusRequester,
     vodPanelOpenerFocus: VodPanelOpenerFocus,
-    quickActionsFocusRequester: FocusRequester,
     onOpenArchive: () -> Unit,
     onOpenSubtitleTracks: () -> Unit,
     onOpenAudioTracks: () -> Unit,
@@ -86,6 +85,8 @@ internal fun PlayerControlsOverlayHost(
     onOpenSplitScreen: () -> Unit,
     onEnterPictureInPicture: () -> Unit,
     onRunRecordingAction: (() -> Unit) -> Unit,
+    onRunScheduleAction: (() -> Unit) -> Unit,
+    onStopRecording: () -> Unit,
     onOpenCastRouteChooser: () -> Unit,
     onOpenExternalPlayer: (() -> Unit)? = null,
     onScheduleByTime: () -> Unit = {},
@@ -95,8 +96,13 @@ internal fun PlayerControlsOverlayHost(
     onBackToMenu: () -> Unit = {}
 ) {
     val observeControls = visible || showChapterSheet || showPlaybackSettingsSheet
-    val currentPosition by playerEngine.currentPosition.collectAsControlsState(observeControls)
-    val duration by playerEngine.duration.collectAsControlsState(observeControls)
+    val enginePosition by playerEngine.currentPosition.collectAsControlsState(observeControls)
+    val engineDuration by playerEngine.duration.collectAsControlsState(observeControls)
+    // While casting a video, the timeline is the receiver's; the phone's engine is paused or stopped.
+    val castPlayback by viewModel.castPlayback.collectAsControlsState(observeControls)
+    val castTimeline = castPlayback?.takeIf { it.durationMs > 0L }
+    val currentPosition = castTimeline?.positionMs ?: enginePosition
+    val duration = castTimeline?.durationMs ?: engineDuration
     val chapters by playerEngine.chapters.collectAsControlsState(observeControls)
     val currentProgram by viewModel.currentProgram.collectAsControlsState(observeControls)
     val playbackTitle by viewModel.playbackTitle.collectAsControlsState(observeControls)
@@ -114,7 +120,7 @@ internal fun PlayerControlsOverlayHost(
     val playbackSpeed by viewModel.playbackSpeed.collectAsControlsState(observeControls)
     val aspectRatio by viewModel.aspectRatio.collectAsControlsState(observeControls)
     val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsControlsState(observeControls)
-    val castConnectionState by viewModel.castConnectionState.collectAsControlsState(observeControls)
+    val castConnectionState by viewModel.castControlsState.collectAsControlsState(observeControls)
     val seekPreview by viewModel.seekPreview.collectAsControlsState(observeControls)
     val timeshiftUiState by viewModel.timeshiftUiState.collectAsControlsState(observeControls)
     val sleepTimerUiState by viewModel.sleepTimerUiState.collectAsControlsState(observeControls)
@@ -133,7 +139,12 @@ internal fun PlayerControlsOverlayHost(
 
     val videoFormat by viewModel.videoFormat.collectAsControlsState(observeControls)
     val vodBadges = remember(videoFormat) { vodStreamBadges(videoFormat) }
-    val vodTitle = playbackTitle.ifBlank { title }
+    // Non-null only in the phone layouts, which get their own control overlays.
+    val phonePlayer = LocalPlayerPhoneState.current != null
+    // While a replay loads, the playback title turns into the channel's name; the overlay names both.
+    val replayedProgram = viewModel.playerPlaybackContextCoordinator.selectedCatchUpProgram?.takeIf { isCatchUpPlayback }
+    val replayTitle = replayedProgram?.title?.takeIf { it.isNotBlank() }
+    val vodTitle = replayTitle ?: playbackTitle.ifBlank { title }
     val vodEpisodeHeader = remember(currentEpisode, contentType, vodTitle) {
         currentEpisode?.takeIf { contentType == "SERIES_EPISODE" }?.let { buildVodEpisodeHeader(it, vodTitle) }
     }
@@ -166,12 +177,16 @@ internal fun PlayerControlsOverlayHost(
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         onlineSubtitleSearchAvailable = onlineSubtitleSearchAvailable,
         showExternalPlayerAction = showExternalPlayerAction,
-        isCastConnected = isCastConnected
+        isCastConnected = isCastConnected,
+        phoneLayout = phonePlayer,
+        liveTranslationAvailable = liveTranslationAvailable,
+        canRestartReplay = (replayedProgram ?: currentProgram)
+            ?.let { currentChannel?.isArchivePlayable(it) } == true,
+        canBrowseArchive = currentChannel?.archivePlaybackCapability()?.offersCatchUp == true,
+        isRecording = currentChannelRecording?.status == RecordingStatus.RECORDING
     )
 
-    // Non-null only in the phone layouts, which get their own control overlays.
-    val phonePlayer = LocalPlayerPhoneState.current != null
-    if (vodOverlayState.isVod) {
+    if (vodOverlayState.isVod || vodOverlayState.isCatchUp) {
         CompositionLocalProvider(LocalVodTooltipsSuppressed provides modalVisible) {
         if (phonePlayer) VodPlayerControlsPhone(
             visible = visible,
@@ -257,7 +272,16 @@ internal fun PlayerControlsOverlayHost(
                 viewModel.notifyUserActivity()
                 viewModel.refreshControlsAutoHide()
             },
-            modifier = modifier
+            modifier = modifier,
+            subtitle = if (vodOverlayState.isCatchUp) {
+                replayChannelLine(displayChannelNumber, currentChannelName).takeIf { it != vodDisplayTitle }
+            } else {
+                null
+            },
+            onRestart = viewModel::restartCurrentProgram,
+            onOpenArchive = onOpenArchive,
+            showBackButton = showBackButton && vodOverlayState.isCatchUp,
+            onBack = onBackToMenu
         )
         }
 
@@ -300,6 +324,18 @@ internal fun PlayerControlsOverlayHost(
                 onCast = { viewModel.castCurrentMedia(onOpenCastRouteChooser) },
                 onStopCasting = viewModel::stopCasting,
                 onDismiss = onDismissVodSheet,
+                onRecordingRow = { row ->
+                    onDismissVodSheet()
+                    when (row) {
+                        VodSettingsRow.RECORD -> onRunRecordingAction(viewModel::startManualRecording)
+                        VodSettingsRow.STOP_RECORDING -> onStopRecording()
+                        VodSettingsRow.SCHEDULE_RECORDING -> onRunScheduleAction(viewModel::scheduleRecording)
+                        VodSettingsRow.SCHEDULE_DAILY -> onRunScheduleAction(viewModel::scheduleDailyRecording)
+                        VodSettingsRow.SCHEDULE_WEEKLY -> onRunScheduleAction(viewModel::scheduleWeeklyRecording)
+                        VodSettingsRow.SCHEDULE_BY_TIME -> onScheduleByTime()
+                        else -> Unit
+                    }
+                },
             )
         }
     } else {
@@ -330,7 +366,6 @@ internal fun PlayerControlsOverlayHost(
             sleepTimerUiState = sleepTimerUiState,
             timeshiftUiState = timeshiftUiState,
             playButtonFocusRequester = playButtonFocusRequester,
-            quickActionsFocusRequester = quickActionsFocusRequester,
             onClose = viewModel::toggleControls,
             onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
             onSeekBackward = viewModel::seekBackward,
@@ -338,10 +373,10 @@ internal fun PlayerControlsOverlayHost(
             onRestartProgram = viewModel::restartCurrentProgram,
             onOpenArchive = onOpenArchive,
             onStartRecording = { onRunRecordingAction(viewModel::startManualRecording) },
-            onStopRecording = viewModel::stopCurrentRecording,
-            onScheduleRecording = { onRunRecordingAction(viewModel::scheduleRecording) },
-            onScheduleDailyRecording = { onRunRecordingAction(viewModel::scheduleDailyRecording) },
-            onScheduleWeeklyRecording = { onRunRecordingAction(viewModel::scheduleWeeklyRecording) },
+            onStopRecording = onStopRecording,
+            onScheduleRecording = { onRunScheduleAction(viewModel::scheduleRecording) },
+            onScheduleDailyRecording = { onRunScheduleAction(viewModel::scheduleDailyRecording) },
+            onScheduleWeeklyRecording = { onRunScheduleAction(viewModel::scheduleWeeklyRecording) },
             onScheduleByTime = onScheduleByTime,
             onToggleAspectRatio = viewModel::toggleAspectRatio,
             onOpenSubtitleTracks = onOpenSubtitleTracks,
@@ -375,8 +410,8 @@ internal fun PlayerControlsOverlayHost(
             onBackToMenu = onBackToMenu,
             nextProgram = nextProgram,
             // On a phone the reverse preference only turns the swipe around; labelled buttons keep list order.
-            onPreviousChannel = if (phonePlayer) viewModel::playPreviousInListOrder else viewModel::playPrevious,
-            onNextChannel = if (phonePlayer) viewModel::playNextInListOrder else viewModel::playNext,
+            onPreviousChannel = viewModel::playPreviousInListOrder,
+            onNextChannel = viewModel::playNextInListOrder,
             hasLastChannel = viewModel.hasLastChannel(),
             onLastChannel = viewModel::zapToLastChannel,
             onOpenChannelList = { viewModel.openChannelListOverlay() },
@@ -384,79 +419,21 @@ internal fun PlayerControlsOverlayHost(
             onAddToPlaylist = onAddToPlaylist,
             modifier = modifier
         )
-        } else
-        PlayerControlsOverlay(
-            visible = visible,
-            title = playbackTitle.ifBlank { title }.ifBlank { singleStreamLabel.orEmpty() },
-            contentType = contentType,
-            isCatchUpPlayback = isCatchUpPlayback,
-            isPlaying = isPlaying,
-            currentProgram = currentProgram,
-            currentChannel = currentChannel,
-            currentChannelName = currentChannelName,
-            displayChannelNumber = displayChannelNumber,
-            currentPosition = currentPosition,
-            duration = duration,
-            aspectRatioLabel = aspectRatioLabel,
-            subtitleTrackCount = availableSubtitleTracks.size,
-            liveTranslationAvailable = liveTranslationAvailable,
-            audioTrackCount = availableAudioTracks.size,
-            videoQualityCount = availableVideoQualities.size,
-            currentRecordingStatus = currentChannelRecording?.status,
-            isSingleStream = isSingleStream,
-            isMuted = isMuted,
-            playbackSpeed = playbackSpeed,
-            mediaTitle = mediaTitle,
-            sleepTimerUiState = sleepTimerUiState,
-            timeshiftUiState = timeshiftUiState,
-            playButtonFocusRequester = playButtonFocusRequester,
-            quickActionsFocusRequester = quickActionsFocusRequester,
-            modifier = modifier,
-            onClose = viewModel::toggleControls,
-            onTogglePlayPause = { if (isPlaying) viewModel.pause() else viewModel.play() },
-            onSeekBackward = viewModel::seekBackward,
-            onSeekForward = viewModel::seekForward,
-            onRestartProgram = viewModel::restartCurrentProgram,
-            onOpenArchive = onOpenArchive,
-            onStartRecording = { onRunRecordingAction(viewModel::startManualRecording) },
-            onStopRecording = viewModel::stopCurrentRecording,
-            onScheduleRecording = { onRunRecordingAction(viewModel::scheduleRecording) },
-            onScheduleDailyRecording = { onRunRecordingAction(viewModel::scheduleDailyRecording) },
-            onScheduleWeeklyRecording = { onRunRecordingAction(viewModel::scheduleWeeklyRecording) },
-            onScheduleByTime = onScheduleByTime,
-            onToggleAspectRatio = viewModel::toggleAspectRatio,
-            onOpenSubtitleTracks = onOpenSubtitleTracks,
-            onOpenAudioTracks = onOpenAudioTracks,
-            onOpenVideoTracks = onOpenVideoTracks,
-            onOpenPlaybackSpeed = onOpenPlaybackSpeed,
-            onOpenStopPlaybackTimer = onOpenStopPlaybackTimer,
-            onOpenIdleStandbyTimer = onOpenIdleStandbyTimer,
-            onOpenAudioVideoSync = onOpenAudioVideoSync,
-            audioVideoSyncEnabled = audioVideoSyncEnabled,
-            showEpisodesAction = canOpenEpisodePicker,
-            onOpenEpisodes = onOpenEpisodes,
-            onOpenSplitScreen = onOpenSplitScreen,
-            onEnterPictureInPicture = onEnterPictureInPicture,
-            showExternalPlayerAction = showExternalPlayerAction,
-            onOpenExternalPlayer = { onOpenExternalPlayer?.invoke() },
-            onToggleMute = viewModel::toggleMute,
-            isCastConnected = isCastConnected,
-            onCast = { viewModel.castCurrentMedia(onOpenCastRouteChooser) },
-            onStopCasting = viewModel::stopCasting,
-            onSeekToLiveEdge = viewModel::seekToLiveEdge,
-            onSeekToPosition = viewModel::seekTo,
-            onSetScrubbingMode = viewModel::setScrubbingMode,
-            seekPreview = seekPreview,
-            onSeekPreviewPositionChanged = viewModel::updateSeekPreview,
-            onUserInteraction = {
-                viewModel.notifyUserActivity()
-                viewModel.refreshControlsAutoHide()
-            },
-            showBackButton = showBackButton,
-            onBackToMenu = onBackToMenu
-        )
+        } else {
+            // Live TV has one overlay outside the phone layouts. The controls can still be up here: a tablet was
+            // turned on its side with the phone controls open, or a replay ended and went live.
+            LaunchedEffect(visible) {
+                if (visible) viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
+            }
+        }
     }
 }
+
+/** "12 · Channel name" under a replay's title. */
+internal fun replayChannelLine(channelNumber: Int, channelName: String?): String = listOfNotNull(
+    channelNumber.takeIf { it > 0 }?.toString(),
+    channelName?.takeIf { it.isNotBlank() }
+).joinToString(" · ")
 
 @Composable
 internal fun PlayerRecordingIndicatorHost(

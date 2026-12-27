@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">กำลังซิงค์ข้อมูล...</string>
     <string name="settings_providers">ผู้ให้บริการ</string>
     <string name="settings_playback">การเล่น</string>
-    <string name="settings_browsing">การเรียกดู</string>
     <string name="settings_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_recording_title">การบันทึก</string>
     <string name="settings_backup_restore">สำรอง &amp; กู้คืน</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">แสดงการนับถอยหลัง 10 วินาทีและไปยังตอนถัดไปโดยอัตโนมัติเมื่อตอนสิ้นสุด</string>
     <string name="settings_default_playback_speed">ความเร็วเล่นเริ่มต้น</string>
     <string name="settings_ethernet_quality_cap">คุณภาพที่ต้องการสำหรับอีเทอร์เน็ต</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">ลองใหม่อย่างรวดเร็วเมื่อเกิดข้อผิดพลาดชั่วคราว</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">เมื่อการเล่นสดล้มเหลว ให้ลองใหม่ทุก 500 มิลลิวินาทีแทนการเว้นช่วงนานขึ้นเรื่อยๆ</string>
     <string name="settings_ffmpeg_compatibility_clear">ล้างข้อมูลความเข้ากันได้ที่เรียนรู้ไว้</string>
     <string name="settings_ffmpeg_compatibility_clear_value">รีเซ็ต</string>
     <string name="settings_ffmpeg_compatibility_memory">จดจำการแก้ไขความเข้ากันได้</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">หมวดหมู่เริ่มต้นของผังรายการ</string>
     <string name="settings_hide_decorative_live_rows">ซ่อนแถวตกแต่งของผู้ให้บริการ</string>
     <string name="settings_hide_decorative_live_rows_subtitle">ซ่อนหัวข้อส่วนที่เล่นไม่ได้ เช่น `#### GENERAL HD/4K ####` จากรายการและจำนวนของทีวีสด</string>
+    <string name="settings_stream_check_colors">แสดงผลการตรวจสอบช่องเป็นสี</string>
+    <string name="settings_stream_check_colors_subtitle">หลังจาก “ตรวจสอบช่อง” ค่าที่ดีจะเป็นสีเขียวและค่าที่อ่อนจะเป็นสีเหลืองอำพัน เมื่อปิด จะมีเพียงแถบเล็ก ๆ ที่บอกว่าค่านั้นดีแค่ไหน</string>
     <string name="settings_live_tv_quick_filters">ตัวกรองด่วนทีวีสด</string>
     <string name="settings_remote_shortcuts_subtitle">ใช้ได้กับรีโมตที่ส่งรหัสปุ่มสีแดง เขียว เหลือง และน้ำเงินของ Android</string>
     <string name="settings_remote_shortcuts_title">ปุ่มสีบนรีโมต</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">แสดงช่องที่ดูล่าสุดในการเรียกดูทีวีสดและบนหน้าจอแรก</string>
     <string name="settings_time_format">รูปแบบเวลา</string>
     <string name="settings_top_navigation">แถบนำทางด้านบน</string>
-    <string name="settings_vod_complete_on_open">โหลดหมวดหมู่ VOD ทั้งหมดเมื่อเปิด</string>
-    <string name="settings_vod_complete_on_open_off">แสดงผลลัพธ์หน้าแรกของ Stalker ทันที แล้วโหลดเพิ่มเมื่อจำเป็น</string>
-    <string name="settings_vod_complete_on_open_on">ดึงทุกหน้าของ Stalker ก่อนการโหลดเริ่มต้นจะเสร็จสิ้น</string>
     <string name="settings_vod_infinite_scroll">เลื่อนแบบไม่สิ้นสุด</string>
     <string name="settings_vod_infinite_scroll_off">แสดงปุ่มโหลดเพิ่มเติมสำหรับหน้าถัดไป</string>
     <string name="settings_vod_infinite_scroll_on">โหลดหน้าถัดไปเมื่อเลื่อนใกล้ถึงท้าย</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">เอาต์พุตเสียง</string>
+    <string name="settings_force_stereo">บังคับสเตอริโอ</string>
+    <string name="settings_force_stereo_subtitle">เล่นเสียงทั้งหมดเป็นสเตอริโอ โดยปิดการส่งผ่านเสียง</string>
     <string name="settings_audio_video_sync_default">ค่าเริ่มต้นการซิงค์เสียง/ภาพ</string>
     <string name="settings_audio_video_sync_default_subtitle">ค่าบวกจะหน่วงเสียงให้ช้ากว่าภาพ</string>
     <string name="settings_default_idle_standby_timer">ตัวจับเวลาสแตนด์บายเมื่อไม่ใช้งานเริ่มต้น</string>
@@ -414,6 +414,9 @@
     <string name="settings_change">เปลี่ยน</string>
     <string name="settings_parental_pin">PIN ผู้ปกครอง</string>
     <string name="settings_change_pin">เปลี่ยน PIN</string>
+    <string name="settings_remove_pin">ลบ PIN</string>
+    <string name="settings_remove_pin_title">ป้อน PIN เพื่อปิดการควบคุมโดยผู้ปกครอง</string>
+    <string name="settings_msg_pin_removed">ลบ PIN แล้ว การควบคุมโดยผู้ปกครองปิดอยู่</string>
     <string name="settings_set_pin">ตั้ง PIN</string>
     <string name="settings_live_tv_channel_mode">โหมดช่องทีวีสด</string>
     <string name="settings_live_tv_channel_mode_subtitle">เลือกวิธีที่หน้าจอเรียกดูทีวีสดจะแสดงช่อง และว่าจะแสดงตัวอย่างก่อนเล่นหรือไม่</string>
@@ -451,9 +454,13 @@
     <string name="settings_backup_section_multiview">พรีเซ็ตหน้าจอแยก</string>
     <string name="settings_backup_section_recordings">ตารางการบันทึก</string>
     <string name="settings_backup_section_stremio_addons">ส่วนเสริม Stremio</string>
-    <string name="settings_backup_conflict_count">ความขัดแย้ง %1$d รายการ</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">ความขัดแย้ง %1$d รายการ</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">ไม่มีความขัดแย้ง</string>
-    <string name="settings_backup_item_count">%1$d รายการ</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d รายการ</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">การควบคุมหมวดหมู่</string>
     <string name="settings_provider_category_controls_subtitle">ล็อก ปลดล็อก ซ่อน และกู้คืนหมวดหมู่ของเพลย์ลิสต์ปัจจุบันได้ในที่เดียว</string>
     <string name="settings_provider_category_controls_search">ค้นหาหมวดหมู่...</string>
@@ -474,16 +481,17 @@
     <string name="settings_category_protection_save_idle">บันทึกการล็อก</string>
     <string name="settings_category_protection_reset">รีเซ็ต</string>
     <string name="settings_category_visibility_summary_title">การเปลี่ยนแปลงการแสดงผลมีผลทันที</string>
-    <string name="settings_category_visibility_summary_body">ขณะนี้มี %1$d หมวดหมู่ที่ถูกซ่อนสำหรับเพลย์ลิสต์นี้ การซ่อนและกู้คืนไม่ต้องใช้ PIN</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">ขณะนี้มี %1$d หมวดหมู่ที่ถูกซ่อนสำหรับเพลย์ลิสต์นี้ การซ่อนและกู้คืนไม่ต้องใช้ PIN</item>
+    </plurals>
     <string name="settings_category_status_locked">ล็อกอยู่</string>
     <string name="settings_category_status_unlocked">ปลดล็อกแล้ว</string>
     <string name="settings_category_status_auto_locked">ล็อกอัตโนมัติ</string>
-    <string name="settings_category_status_hidden">ซ่อนอยู่</string>
     <string name="settings_unhide_category">แสดง</string>
+    <string name="settings_category_hidden_in">ซ่อนอยู่ใน %1$s</string>
     <string name="settings_hide_category">ซ่อน</string>
     <string name="settings_hide_all_categories">ซ่อนทั้งหมด</string>
     <string name="settings_unhide_all_categories">แสดงทั้งหมด</string>
-    <string name="parental_group_auto_protected">หมวดหมู่ผู้ใหญ่ (ป้องกันอัตโนมัติ)</string>
     <string name="parental_group_back">กลับ</string>
     <string name="settings_category_controls_empty">ไม่มีหมวดหมู่ที่ตรงกับการค้นหานี้</string>
     <string name="settings_update_auto_check">ตรวจหาการอัปเดตอัตโนมัติ</string>
@@ -563,6 +571,7 @@
     <string name="settings_sync_no_result">ไม่ได้รับผลการซิงค์</string>
     <string name="settings_sync_provider_missing">ผู้ให้บริการไม่พร้อมใช้งานแล้ว</string>
     <string name="settings_sync_incomplete">การรีเฟรชไม่สมบูรณ์ เนื้อหาที่แคชไว้ยังคงอยู่</string>
+    <string name="settings_sync_server_retry_later">เซิร์ฟเวอร์ขอให้แอปรอก่อนโหลดเพิ่ม เวลาที่เหลือ (นาที): %1$s</string>
     <string name="settings_sync_failed">ซิงค์ล้มเหลว: %1$s</string>
     <string name="settings_sync_stop_refresh">หยุดการรีเฟรช</string>
     <string name="settings_sync_background_note">การหยุดรีเฟรชนี้จะทำให้งานไลบรารีและผังรายการที่จัดคิวไว้แล้วยังคงทำงานอยู่</string>
@@ -594,12 +603,6 @@
     <string name="nav_downloads">ดาวน์โหลด</string>
     <string name="nav_plugins">ปลั๊กอิน</string>
     <string name="nav_settings">ตั้งค่า</string>
-    <string name="settings_overview_title">ศูนย์ควบคุม</string>
-    <string name="settings_overview_subtitle">ดูภาพรวมผู้ให้บริการ การป้องกัน และการตั้งค่าการเล่นของคุณในที่เดียว</string>
-    <string name="settings_overview_provider_label">ผู้ให้บริการ</string>
-    <string name="settings_overview_count_label">แหล่งที่มา</string>
-    <string name="settings_overview_protection_label">การป้องกัน</string>
-    <string name="settings_overview_language_label">ภาษา</string>
     <string name="settings_top_navigation_dialog_title">ปรับแต่งแถบนำทางด้านบน</string>
     <string name="settings_top_navigation_dialog_subtitle">เลือกแท็บที่จะแสดงและจัดเรียงตามลำดับที่ต้องการ การตั้งค่าจะพร้อมใช้งานเสมอ</string>
     <string name="settings_top_navigation_landing_note">ใช้ได้เฉพาะแท็บที่แสดงเป็นหน้าจอเริ่มต้นเท่านั้น</string>
@@ -660,7 +663,9 @@
     <string name="settings_recording_space_label">พื้นที่ว่าง</string>
     <string name="settings_recording_pattern_title">รูปแบบชื่อไฟล์</string>
     <string name="settings_recording_retention_title">นโยบายการเก็บรักษา</string>
-    <string name="settings_recording_retention_days">%1$d วัน</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d วัน</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">เก็บไว้จนกว่าจะลบ</string>
     <string name="settings_recording_concurrency_title">จำนวนการบันทึกพร้อมกันสูงสุด</string>
     <string name="settings_recording_padding_before">เริ่มก่อนเวลา</string>
@@ -697,7 +702,6 @@
     <string name="settings_recording_output_label">เอาต์พุต</string>
     <string name="settings_recording_failure_label">ความล้มเหลว</string>
     <string name="settings_recording_retry_count_label">จำนวนครั้งที่ลองใหม่</string>
-    <string name="settings_recording_item_count">%1$d รายการ</string>
     <string name="settings_recording_empty_title">ไม่มีการบันทึกที่ใช้งานอยู่</string>
     <string name="settings_recording_empty_subtitle">เริ่มบันทึกด้วยตนเองจากการเล่นสด หรือตั้งเวลาจากเครื่องเล่น</string>
     <string name="settings_recording_pattern_hint">ใช้โทเคนเช่น ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -714,8 +718,6 @@
     <string name="settings_backup_usb_subtitle">บันทึกข้อมูลสำรองไปยังไดรฟ์ USB ที่เชื่อมต่ออยู่</string>
     <string name="settings_restore_usb_data">นำเข้าจาก USB</string>
     <string name="settings_restore_usb_subtitle">กู้คืนข้อมูลสำรองจากไดรฟ์ USB ที่เชื่อมต่ออยู่</string>
-    <string name="settings_drive_section_title">ข้อมูลสำรองบน Google Drive</string>
-    <string name="settings_drive_section_subtitle">ส่งและดึงการตั้งค่า StreamVault ของคุณไปยังโฟลเดอร์ Drive ส่วนตัว</string>
     <string name="settings_drive_signin">ลงชื่อเข้าใช้ Google Drive</string>
     <string name="settings_drive_signin_description">เชื่อมต่อบัญชี Google เพื่อเปิดใช้ข้อมูลสำรองบนคลาวด์</string>
     <string name="settings_drive_push">ส่งไปยัง Drive</string>
@@ -778,7 +780,8 @@
     <string name="settings_backup_folder_picker_unavailable">ไม่มีตัวเลือกโฟลเดอร์บนอุปกรณ์นี้</string>
     <string name="settings_backup_folder_read_failed">ไม่สามารถอ่านโฟลเดอร์นั้นได้</string>
     <string name="settings_backup_no_files_in_folder">ไม่พบไฟล์สำรอง (.json) ในโฟลเดอร์นั้น</string>
-    <string name="settings_backup_no_local_files">ไม่พบข้อมูลสำรอง StreamVault ในเครื่อง ส่งออกก่อนหนึ่งครั้ง หรือเปิดไฟล์สำรองด้วย StreamVault</string>
+    <string name="settings_backup_no_local_files">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
+    <string name="settings_backup_browse">เรียกดูไฟล์</string>
     <string name="settings_backup_no_managed_files">ไม่พบข้อมูลสำรองในเครื่องที่สร้างโดย StreamVault</string>
     <string name="settings_backup_picker_free_failed">ไม่สามารถบันทึกข้อมูลสำรองได้เนื่องจากไม่มีตัวเลือกไฟล์</string>
     <string name="settings_backup_picker_free_saved">บันทึกข้อมูลสำรองในเครื่องแล้ว บนทีวีที่รองรับจะอยู่ใน Downloads/StreamVault ให้เปิดด้วยแอปจัดการไฟล์</string>
@@ -792,7 +795,6 @@
     <string name="settings_drive_choose_backup_title">เลือกข้อมูลสำรองบน Drive</string>
     <string name="settings_drive_manage_subtitle">ลบเฉพาะสแนปช็อตที่คุณไม่ต้องการแล้ว</string>
     <string name="settings_drive_manage_title">ข้อมูลสำรองบน Drive ที่บันทึกไว้</string>
-    <string name="settings_providers_subtitle">สลับ ซิงค์ แก้ไข และแก้ปัญหาแหล่ง IPTV ของคุณ</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">การเข้าถึงแบบไม่ระบุตัวตนขึ้นอยู่กับการตั้งค่า OpenSubtitles ของแอปนี้ ลงชื่อเข้าใช้ (ไม่บังคับ) เพื่อใช้โควตาดาวน์โหลดของบัญชีคุณ</string>
     <string name="settings_opensubtitles_connect">เชื่อมต่อบัญชี (ไม่บังคับ)</string>
@@ -806,9 +808,13 @@
     <string name="settings_opensubtitles_sign_out">ออกจากระบบ</string>
     <string name="settings_opensubtitles_sign_out_title">ออกจากระบบ OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">ข้อมูลรับรอง OpenSubtitles ที่บันทึกไว้จะถูกลบออกจากอุปกรณ์นี้</string>
-    <string name="settings_opensubtitles_remaining">ดาวน์โหลดได้อีก %1$d ครั้งวันนี้</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">ดาวน์โหลดได้อีก %1$d ครั้งวันนี้</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">ดาวน์โหลดได้อีก 1 ครั้งวันนี้</string>
-    <string name="settings_opensubtitles_daily_allowance">ดาวน์โหลด %1$d ครั้งต่อวัน</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">ดาวน์โหลด %1$d ครั้งต่อวัน</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">โควตารายวันจัดการโดย OpenSubtitles</string>
     <string name="settings_opensubtitles_signing_out">กำลังออกจากระบบ…</string>
     <string name="settings_title">ตั้งค่า</string>
@@ -860,7 +866,6 @@
     <string name="settings_auto_sync_last_epg">รีเฟรชผังรายการสำเร็จล่าสุด</string>
     <string name="settings_auto_sync_next_due">กำหนดรีเฟรชครั้งถัดไป (โดยประมาณ)</string>
     <string name="settings_auto_sync_overdue">ครบกำหนดแล้ว จะทำงานเมื่อเงื่อนไขเอื้ออำนวย</string>
-    <string name="settings_auto_sync_last_check">การตรวจสอบอัตโนมัติล่าสุด</string>
     <string name="settings_auto_sync_save_failed">ไม่สามารถบันทึกการตั้งค่าซิงค์อัตโนมัติได้ ลองอีกครั้ง</string>
     <string name="settings_auto_sync_configure">ตั้งค่าการซิงค์อัตโนมัติ</string>
     <string name="settings_auto_sync_frequency_heading">ความถี่การรีเฟรช</string>
@@ -887,6 +892,8 @@
     <string name="settings_wifi_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">บิตเรตวิดีโอสูงสุดผ่าน Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
+    <string name="settings_recording_failure_file_size_limit">ไฟล์ถึงขนาดสูงสุดที่ไดรฟ์นี้รองรับแล้ว (4 GB บน FAT32) ส่วนที่บันทึกไว้ถูกเก็บแล้ว ใช้ไดรฟ์ exFAT สำหรับการบันทึกที่ยาวกว่านี้</string>
+    <string name="settings_recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="settings_hide_stremio_addons">ซ่อนส่วนเสริม Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">ซ่อนการเรียกดู การติดตั้ง และประวัติของส่วนเสริม ส่วนเสริมที่ติดตั้งไว้จะยังคงอยู่</string>
     <string name="settings_theme_forest">ป่า</string>
@@ -932,7 +939,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">แพ็กเกจ: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">คำขอที่เหลือ: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">คำขอที่เหลือ: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">คีย์ API พรีเมียม</string>
     <string name="settings_sports_provider_secret">คีย์ API โทเค็น หรือรหัสผ่าน</string>
     <string name="settings_sports_provider_keep_credentials">เว้นว่างไว้เพื่อเก็บข้อมูลเข้าสู่ระบบที่บันทึกไว้</string>
@@ -1016,7 +1025,9 @@
     <string name="webhook_realtime">เรียลไทม์ (หมดอายุ 30 วินาที)</string>
     <string name="webhook_history">ประวัติ (หน้าต่างลองใหม่ตลอด 24 ชั่วโมง)</string>
     <string name="webhook_interval">ช่วงความคืบหน้า</string>
-    <string name="webhook_seconds">%1$d วินาที</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d วินาที</item>
+    </plurals>
     <string name="webhook_threshold">เกณฑ์ตำแหน่งที่ดู</string>
     <string name="webhook_movies">ภาพยนตร์</string>
     <string name="webhook_episodes">ตอน</string>
@@ -1059,6 +1070,13 @@
     <string name="settings_confirm_new_pin">ยืนยัน PIN ใหม่</string>
     <string name="settings_pin_mismatch">PIN ไม่ตรงกัน ป้อน PIN ใหม่อีกครั้ง</string>
     <string name="settings_pin_forgot_hint">ลืม PIN ใช่ไหม การล้างข้อมูลแอป StreamVault ในการตั้งค่า Android จะรีเซ็ต PIN แต่จะลบผู้ให้บริการและการตั้งค่าของคุณด้วย</string>
+    <string name="settings_recovery_code">รหัสกู้คืน</string>
+    <string name="settings_recovery_code_explanation">นี่เป็นวิธีเดียวที่จะกลับเข้าได้หากคุณลืม PIN จดไว้และเก็บให้พ้นจากเด็ก รหัสเก่าใช้ไม่ได้อีกต่อไป</string>
+    <string name="settings_recovery_code_saved">บันทึกไว้แล้ว</string>
+    <string name="settings_recovery_code_enter">ป้อนรหัสกู้คืน</string>
+    <string name="settings_recovery_code_wrong">รหัสกู้คืนไม่ถูกต้อง</string>
+    <string name="settings_forgot_pin">ลืม PIN ใช่ไหม</string>
+    <string name="settings_recovery_code_missing">ไม่ได้สร้างรหัสกู้คืนสำหรับ PIN นี้ จึงลบได้ด้วยการล้างข้อมูลแอป StreamVault ในการตั้งค่า Android เท่านั้น ซึ่งจะลบผู้ให้บริการและการตั้งค่าของคุณด้วย</string>
     <string name="settings_msg_activate_provider_not_found">ไม่สามารถเปิดใช้งานผู้ให้บริการ: ไม่พบผู้ให้บริการ</string>
     <string name="settings_msg_activate_provider_failed">ไม่สามารถเปิดใช้งานผู้ให้บริการ: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">ไม่สามารถเปิดใช้งานแหล่งที่มาแบบรวม: ไม่พบโปรไฟล์</string>
@@ -1177,7 +1195,10 @@
     <string name="settings_speedtest_http_error">เซิร์ฟเวอร์ตอบกลับด้วย HTTP %1$d</string>
     <string name="settings_speedtest_no_data">เซิร์ฟเวอร์ทดสอบไม่ส่งข้อมูลกลับมา</string>
     <string name="settings_msg_xtream_text_decoding_changed">เปลี่ยนการถอดรหัสข้อความของ Xtream แล้ว รีเฟรชผู้ให้บริการ Xtream แต่ละรายหนึ่งครั้งเพื่อนำเข้าชื่อเรื่องอีกครั้ง</string>
+    <string name="settings_msg_adult_detection_changed">การตรวจจับเนื้อหาสำหรับผู้ใหญ่เปลี่ยนไป รีเฟรชผู้ให้บริการ Xtream แต่ละรายหนึ่งครั้งเพื่อนำเข้ารายการใหม่</string>
     <string name="settings_recording_failure_time_limit">หยุดก่อนกำหนดเนื่องจากขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลัง</string>
+    <string name="settings_recording_failure_interrupted">การบันทึกถูกขัดจังหวะ บันทึกไว้เฉพาะส่วนก่อนการขัดจังหวะ</string>
+    <string name="settings_recording_failure_stopped_before_data">หยุดก่อนได้รับข้อมูลใด ๆ</string>
     <string name="settings_category_lock_unsaved_title">บันทึกการเปลี่ยนแปลงการล็อกหมวดหมู่หรือไม่</string>
     <string name="settings_category_lock_unsaved_body">คุณเปลี่ยนการล็อกหมวดหมู่แล้วแต่ยังไม่ได้บันทึก</string>
     <string name="settings_category_lock_unsaved_keep_editing">แก้ไขต่อ</string>
@@ -1185,10 +1206,18 @@
     <string name="settings_pause_downloads_during_playback">หยุดการดาวน์โหลดชั่วคราวขณะเล่น</string>
     <string name="settings_pause_downloads_during_playback_subtitle">การดาวน์โหลดที่กำลังดำเนินอยู่จะหยุดชั่วคราวขณะเล่นวิดีโอ และดำเนินต่อเมื่อคุณออกจากเครื่องเล่น</string>
     <string name="settings_epg_playlist_source_name">คู่มือรายการเล่น %1$d</string>
-    <string name="settings_msg_delete_removing_guide">กำลังลบรายการผังรายการ %1$d รายการ...</string>
-    <string name="settings_msg_delete_removing_channels">กำลังลบ %1$d ช่อง...</string>
-    <string name="settings_msg_delete_removing_movies">กำลังลบ %1$d ภาพยนตร์...</string>
-    <string name="settings_msg_delete_removing_series">กำลังลบ %1$d ซีรีส์...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">กำลังลบรายการผังรายการ %1$d รายการ...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">กำลังลบ %1$d ช่อง...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">กำลังลบภาพยนตร์ %1$d เรื่อง...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">กำลังลบซีรีส์ %1$d เรื่อง...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">กำลังลบระเบียนผู้ให้บริการ...</string>
     <string name="settings_msg_delete_library_removed">ลบไลบรารีของผู้ให้บริการแล้ว</string>
     <string name="settings_msg_delete_finalizing">กำลังสรุปการล้างข้อมูลผู้ให้บริการ...</string>
@@ -1247,6 +1276,11 @@
     <string name="settings_cast_audio_conversion_convert">แปลงเสียงที่ไม่รองรับ</string>
     <string name="settings_cast_audio_conversion_keep_dolby">คงเสียง Dolby ไว้</string>
     <string name="settings_cast_audio_conversion_off">ปิด</string>
+    <string name="settings_cast_open_behavior">ขณะแคสต์ ให้เปิดเนื้อหาใหม่</string>
+    <string name="settings_cast_open_behavior_description">ใช้เมื่อทีวีกำลังเล่นสิ่งที่คุณแคสต์อยู่แล้ว</string>
+    <string name="settings_cast_open_behavior_ask">ถามทุกครั้ง</string>
+    <string name="settings_cast_open_behavior_tv">บนทีวี</string>
+    <string name="settings_cast_open_behavior_phone">บนโทรศัพท์เครื่องนี้</string>
     <string name="settings_cast_audio_conversion_description">เมื่อแคสต์ โทรศัพท์จะแปลงเสียงที่ทีวีเล่นไม่ได้ (เช่น MP2, DTS หรือ Dolby) เพื่อให้เล่นพร้อมเสียงได้ ใช้แบตเตอรี่มากขึ้น เลือก คงเสียง Dolby ไว้ หากทีวีของคุณส่ง Dolby ไปยังซาวด์บาร์หรือเครื่องรับ AV</string>
     <string name="settings_quality_saved_limits_title">ขีดจำกัดคุณภาพที่บันทึกไว้</string>
     <string name="settings_quality_saved_limits_none">ไม่มี</string>
@@ -1255,4 +1289,24 @@
     <string name="settings_quality_saved_limit_provider">ผู้ให้บริการทั้งหมด</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (ทุกเวอร์ชัน)</string>
     <string name="settings_quality_saved_limit_unknown">รายการนี้ไม่อยู่ในรายการแล้ว</string>
+    <string name="settings_live_timeshift_dash_note">ในช่อง DASH การย้อนดูสดจะดาวน์โหลดสตรีมเป็นครั้งที่สอง จึงใช้ข้อมูลเพิ่มและใช้การเชื่อมต่อกับผู้ให้บริการอีกหนึ่งรายการ</string>
+    <string name="settings_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
+    <string name="settings_guide_error_epg_url_invalid">URL ของคู่มือรายการไม่ได้รับการยอมรับ: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">การนำเข้าคู่มือรายการไม่พบรายการใดเลย คู่มือรายการสดอาจต้องใช้แหล่งสำรองของผู้ให้บริการ</string>
+    <string name="settings_guide_error_epg_xmltv_failed">ซิงค์คู่มือรายการ (XMLTV) ไม่สำเร็จ: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">ไม่มีรหัสช่องในคู่มือรายการที่ตรงกับช่องของคุณ รายการที่ข้าม: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">ซิงค์คู่มือรายการไม่สำเร็จ</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV ของพอร์ทัลไม่ถูกต้อง จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_portal_xmltv_zero">การนำเข้า XMLTV ของพอร์ทัลไม่พบรายการใดเลย จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_portal_xmltv_failed">ซิงค์ XMLTV ของพอร์ทัลไม่สำเร็จ (%1$s) จึงใช้คู่มือรายการของพอร์ทัลแทน</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">ข้ามการซิงค์คู่มือรายการของพอร์ทัลเนื่องจากไม่มีรหัสช่องของคู่มือรายการที่ถูกต้อง</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">ถึงขีดจำกัดอัตราของพอร์ทัลแล้ว คำขอคู่มือรายการที่เหลือถูกยกเลิก</string>
+    <string name="settings_guide_error_stalker_guide_zero">การนำเข้าคู่มือรายการของพอร์ทัลไม่พบรายการใดเลย</string>
+    <string name="settings_guide_error_stalker_guide_partial">นำเข้าคู่มือรายการของพอร์ทัลแล้วแต่ยังมีช่องว่าง รายการที่นำเข้า: %1$s ช่องที่ไม่สำเร็จ: %2$s (%3$s)</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">แหล่งสำรองคู่มือรายการของพอร์ทัลถูกจำกัดไว้ที่ %1$d ช่องในการทำงานครั้งนี้ การทำงานเบื้องหลังครั้งถัดไปจะหมุนเวียนไปยังช่องที่เหลือ</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">การนำเข้าคู่มือรายการของพอร์ทัลดูเหมือนไม่สมบูรณ์ รายการ: %1$s ช่อง: %2$s ข้อมูลคู่มือรายการเดิมถูกเก็บไว้สำหรับส่วนที่เหลือ</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">รีเฟรชแหล่งคู่มือรายการภายนอกไม่สำเร็จ</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">จับคู่ข้อมูลคู่มือรายการภายนอกไม่สำเร็จ</string>
 </resources>

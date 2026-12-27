@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Ingen ekstern afspiller fundet. Afspiller internt.</string>
     <string name="player_external_player_failed_internal">Den eksterne afspiller kunne ikke åbnes. Afspiller internt.</string>
+    <string name="player_external_player_drm_internal">Denne beskyttede stream kan kun afspilles i appen.</string>
+    <string name="player_external_player_connection_internal">Denne stream kræver appens egne forbindelsesindstillinger og kan derfor kun afspilles i appen.</string>
     <string name="player_external_player_not_found">Ingen ekstern afspiller fundet.</string>
     <string name="player_external_player_failed">Den eksterne afspiller kunne ikke åbnes.</string>
 </resources>

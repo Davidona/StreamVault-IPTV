@@ -13,22 +13,30 @@ fun PlayerViewModel.seekForward() {
     webhookState.discontinuity = true
     notifyUserActivity()
     emitSeekFeedback(SeekDirection.FORWARD)
-    playerEngine.seekForward(SEEK_STEP_MS)
+    if (castingFromThisPlayer) playerCastCoordinator.seekBy(SEEK_STEP_MS) else playerEngine.seekForward(SEEK_STEP_MS)
 }
 
 fun PlayerViewModel.seekBackward() {
+    // Going back to watch the end again abandons the next-episode countdown.
+    cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
     emitSeekFeedback(SeekDirection.BACKWARD)
-    playerEngine.seekBackward(SEEK_STEP_MS)
+    if (castingFromThisPlayer) playerCastCoordinator.seekBy(-SEEK_STEP_MS) else playerEngine.seekBackward(SEEK_STEP_MS)
 }
 
 /** The phone player's double-tap skip: the same skip as [seekForward] / [seekBackward], by the amount set for it. */
 internal fun PlayerViewModel.seekBy(direction: SeekDirection, stepMs: Long) {
+    if (direction == SeekDirection.BACKWARD) cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
     emitSeekFeedback(direction, stepMs)
-    if (direction == SeekDirection.FORWARD) playerEngine.seekForward(stepMs) else playerEngine.seekBackward(stepMs)
+    when {
+        castingFromThisPlayer ->
+            playerCastCoordinator.seekBy(if (direction == SeekDirection.FORWARD) stepMs else -stepMs)
+        direction == SeekDirection.FORWARD -> playerEngine.seekForward(stepMs)
+        else -> playerEngine.seekBackward(stepMs)
+    }
 }
 
 // Live seeks go through timeshift and have no stable position to show, so feedback is for VOD only.
@@ -36,8 +44,8 @@ private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection, stepMs: L
     if (currentContentType == ContentType.LIVE) return
     seekTargetTracker.next(
         direction = direction,
-        enginePositionMs = playerEngine.currentPosition.value,
-        durationMs = playerEngine.duration.value,
+        enginePositionMs = transportPositionMs,
+        durationMs = transportDurationMs,
         nowMs = SystemClock.elapsedRealtime(),
         stepOverrideMs = stepMs
     )?.let(_seekFeedback::tryEmit)
@@ -46,7 +54,7 @@ private fun PlayerViewModel.emitSeekFeedback(direction: SeekDirection, stepMs: L
 fun PlayerViewModel.seekToLiveEdge() {
     webhookState.discontinuity = true
     notifyUserActivity()
-    playerEngine.seekToLiveEdge()
+    if (castingFromThisPlayer) playerCastCoordinator.seekToLiveEdge() else playerEngine.seekToLiveEdge()
 }
 
 fun PlayerViewModel.playEpisode(episode: Episode, showResumePrompt: Boolean = true) {
@@ -86,6 +94,8 @@ fun PlayerViewModel.toggleMute() {
 
 fun PlayerViewModel.toggleControls() {
     closeChannelInfoOverlay()
+    // A scrub that lost its timeline must not keep the controls up for good.
+    controlsHeldForScrub = false
     showControlsFlow.value = !showControlsFlow.value
     if (!showControlsFlow.value) {
         clearSeekPreview()
@@ -116,6 +126,13 @@ fun PlayerViewModel.setAspectRatio(ratio: AspectRatio) {
 fun PlayerViewModel.dismissResumePrompt(resume: Boolean) {
     val prompt = _resumePrompt.value
     _resumePrompt.value = ResumePromptState()
+    resumeChoiceGate.settle(prepareRequestVersion)
+    if (castingFromThisPlayer) {
+        // The prompt was left open when the cast started.
+        if (resume && prompt.positionMs > 0) playerCastCoordinator.seekTo(prompt.positionMs)
+        playerCastCoordinator.play()
+        return
+    }
     if (resume && prompt.positionMs > 0) {
         webhookState.discontinuity = true
         playerEngine.seekTo(prompt.positionMs)
@@ -127,6 +144,15 @@ fun PlayerViewModel.play() {
     webhookState.handedOff = false
     webhookState.userPaused = false
     notifyUserActivity()
+    // The external player can share the screen, so we may never leave the foreground.
+    if (awaitingReturnFromExternalPlayer) {
+        resumeAfterExternalPlayer()
+        return
+    }
+    if (castingFromThisPlayer) {
+        playerCastCoordinator.play()
+        return
+    }
     if (
         currentContentType == ContentType.LIVE &&
         timeshiftConfig.enabled &&
@@ -141,6 +167,10 @@ fun PlayerViewModel.play() {
 fun PlayerViewModel.pause() {
     webhookState.userPaused = true
     notifyUserActivity()
+    if (castingFromThisPlayer) {
+        playerCastCoordinator.pause()
+        return
+    }
     if (currentContentType == ContentType.LIVE && timeshiftConfig.enabled) {
         playerEngine.pauseTimeshift()
     } else {

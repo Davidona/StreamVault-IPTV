@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.core.ui.design.LocalAppTypeTokens
@@ -276,11 +277,16 @@ internal fun isVodTitleLocked(
     isUserProtected: Boolean,
     categoryId: Long?,
     parentalControlLevel: Int,
-    unlockedCategoryIds: Set<Long>
+    unlockedCategoryIds: Set<Long>,
+    providerId: Long = 0L
 ): Boolean =
     (isAdult || isUserProtected) &&
         parentalControlLevel in 1..2 &&
-        (categoryId == null || kotlin.math.abs(categoryId) !in unlockedCategoryIds)
+        (categoryId == null || (
+            kotlin.math.abs(categoryId) !in unlockedCategoryIds &&
+                // A combined source unlocks its own id for the category; titles keep the provider's.
+                kotlin.math.abs(CombinedVodScope.categoryId(providerId, categoryId)) !in unlockedCategoryIds
+            ))
 
 /** The eyebrow label for what the configured featured mode picked, as develop's featured card showed it. */
 internal fun featuredModeLabelRes(mode: com.streamvault.domain.model.VodFeaturedMode, series: Boolean): Int = when (mode) {

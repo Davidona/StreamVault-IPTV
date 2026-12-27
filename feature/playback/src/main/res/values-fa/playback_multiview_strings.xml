@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">جایگزینی جایگاه در فوکوس</string>
     <string name="multiview_replace_empty">ابتدا از موردعلاقه‌های پخش زنده یا کانال‌های اخیر استفاده کنید تا گزینه‌های جایگزینی اینجا ظاهر شوند.</string>
     <string name="multiview_slot_label">جایگاه %1$d</string>
-    <string name="multiview_policy_summary">سطح %1$s • %2$d جایگاه فعال</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">سطح %1$s • %2$d جایگاه فعال</item>
+        <item quantity="other">سطح %1$s • %2$d جایگاه فعال</item>
+    </plurals>
     <string name="multiview_policy_auto">خودکار</string>
     <string name="multiview_policy_conservative">محافظه‌کارانه</string>
     <string name="multiview_policy_balanced">متعادل</string>
     <string name="multiview_policy_maximum">حداکثر</string>
     <string name="multiview_policy_blocked">جایگاه آماده‌به‌کار</string>
     <string name="multiview_telemetry_snapshot">%1$d فعال • %2$d آماده‌به‌کار • %3$d در حال بافر • %4$d خطا</string>
-    <string name="multiview_telemetry_detail">%1$d افت کل • +%2$d افت اخیر • بار %3$d • حرارت %4$s</string>
-    <string name="multiview_thermal_unknown">نامشخص</string>
-    <string name="multiview_thermal_normal">عادی</string>
-    <string name="multiview_thermal_light">سبک</string>
-    <string name="multiview_thermal_moderate">متوسط</string>
-    <string name="multiview_thermal_severe">شدید</string>
-    <string name="multiview_thermal_critical">بحرانی</string>
     <string name="multiview_low_memory_warning">فشار حافظه بالاست. جایگاه‌های اضافی تا پایدار شدن پخش در حالت آماده‌به‌کار می‌مانند.</string>
     <string name="multiview_controls_title">کنترل‌های صفحه تقسیم‌شده</string>
     <string name="multiview_standby_active">حالت آماده‌باش فعال است</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">کانالی پیدا نشد</string>
     <string name="multiview_replace_back">بازگشت</string>
     <string name="multiview_held_provider_limit">به دلیل محدودیت اتصال ارائه‌دهنده نگه داشته شد (حداکثر جریان: %1$d).</string>
+    <string name="multiview_held_recording">نگه داشته شد: یک ضبط در حال استفاده از یکی از اتصال‌های ارائه‌دهنده است (حداکثر جریان: %1$d).</string>
     <string name="multiview_held_device_policy">به دلیل سیاست «%1$s» برای این رده دستگاه نگه داشته شد.</string>
     <string name="multiview_throttled_thermal">فشار گرمایی باعث شد صفحه تقسیم‌شده جایگاه‌های اضافی را در حالت آماده‌باش نگه دارد.</string>
     <string name="multiview_throttled_load">بار مداوم باعث شد صفحه تقسیم‌شده تعداد رمزگشاهای فعال را در این دستگاه کاهش دهد.</string>
-    <string name="multiview_reco_thermal">دستگاه تحت فشار گرمایی است. صفحه تقسیم‌شده را در حالت «%1$s» نگه دارید و پخش فعال را به %2$d جایگاه محدود کنید.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">دستگاه تحت فشار گرمایی است. صفحه تقسیم‌شده را در حالت «%1$s» نگه دارید و پخش فعال را به %2$d جایگاه محدود کنید.</item>
+        <item quantity="other">دستگاه تحت فشار گرمایی است. صفحه تقسیم‌شده را در حالت «%1$s» نگه دارید و پخش فعال را به %2$d جایگاه محدود کنید.</item>
+    </plurals>
     <string name="multiview_reco_load">بار مداوم رمزگشایی بالاست. جایگاه‌های آماده‌باش از دستگاه‌های Android TV ضعیف‌تر در برابر لکنت محافظت می‌کنند.</string>
     <string name="multiview_reco_stabilizing">پخش در حال پایدار شدن است. وقتی افت فریم و بافر آرام شود، صفحه تقسیم‌شده جایگاه‌های فعال بیشتری را بازیابی می‌کند.</string>
     <string name="multiview_reco_healthy">داده‌های زمان اجرا سالم است. این دستگاه می‌تواند بار فعلی صفحه تقسیم‌شده را تحمل کند.</string>

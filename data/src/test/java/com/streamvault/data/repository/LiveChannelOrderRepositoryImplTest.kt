@@ -54,6 +54,74 @@ class LiveChannelOrderRepositoryImplTest {
         assertThat(repository.observe(edited).first().manualKeys).containsExactly("stream:2", "stream:1").inOrder()
     }
 
+    @Test fun `same-named categories start from the saved order and then keep their own`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "same-named.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val shared = LiveChannelOrderScope("combined:profile", "live:category:a › news")
+        val first = shared.copy(categoryKey = shared.categoryKey + "\u0000provider:one:1")
+        val second = shared.copy(categoryKey = shared.categoryKey + "\u0000provider:two:1")
+        val names = mapOf(shared.categoryKey to listOf(first.categoryKey, second.categoryKey))
+        val old = LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("provider:two|stream:1", "provider:one|stream:1"))
+        repository.initializeIfAbsent(shared, old)
+
+        repository.settleCategoryScopes(shared.sourceKey, names)
+        assertThat(repository.observe(first).first().manualKeys).isEqualTo(old.manualKeys)
+        assertThat(repository.observe(second).first().mode).isEqualTo(LiveChannelOrderMode.MANUAL)
+
+        val current = repository.observe(second).first()
+        repository.save(second, current.revision, current.copy(mode = LiveChannelOrderMode.TITLE_DESC))
+        repository.settleCategoryScopes(shared.sourceKey, names)
+        assertThat(repository.observe(first).first().mode).isEqualTo(LiveChannelOrderMode.MANUAL)
+        assertThat(repository.observe(second).first().mode).isEqualTo(LiveChannelOrderMode.TITLE_DESC)
+
+        // One category left with the name: its own order goes back under the name.
+        repository.settleCategoryScopes(shared.sourceKey, mapOf(shared.categoryKey to listOf(second.categoryKey)))
+        assertThat(repository.observe(shared).first().mode).isEqualTo(LiveChannelOrderMode.TITLE_DESC)
+        assertThat(repository.hasSavedOrder(second)).isFalse()
+        assertThat(repository.observe(first).first().mode).isEqualTo(LiveChannelOrderMode.MANUAL)
+    }
+
+    @Test fun `a later choice under the name is not copied to a category that had none`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "no-old.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val shared = LiveChannelOrderScope("combined:profile", "live:category:a › news")
+        val names = mapOf(shared.categoryKey to listOf("${shared.categoryKey}\u0000p:1", "${shared.categoryKey}\u0000p:2"))
+        repository.settleCategoryScopes(shared.sourceKey, names)
+        repository.initializeIfAbsent(shared, LiveChannelOrder(LiveChannelOrderMode.TITLE_ASC))
+        repository.settleCategoryScopes(shared.sourceKey, names)
+        assertThat(repository.observe(shared.copy(categoryKey = "${shared.categoryKey}\u0000p:2")).first().mode)
+            .isEqualTo(LiveChannelOrderMode.USE_DEFAULT)
+    }
+
+    @Test fun `deleted provider and combined source leave no orders behind`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "removal.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val order = LiveChannelOrder(LiveChannelOrderMode.TITLE_ASC)
+        val own = LiveChannelOrderScope("provider:one", "live:7")
+        val combinedOne = LiveChannelOrderScope("combined:profile", "live:category:a › news\u0000provider:one:7")
+        val combinedTwo = LiveChannelOrderScope("combined:profile", "live:category:a › news\u0000provider:two:7")
+        listOf(own, combinedOne, combinedTwo).forEach { repository.initializeIfAbsent(it, order) }
+
+        repository.removeProvider("provider:one")
+        assertThat(repository.hasSavedOrder(own)).isFalse()
+        assertThat(repository.hasSavedOrder(combinedOne)).isFalse()
+        assertThat(repository.hasSavedOrder(combinedTwo)).isTrue()
+
+        repository.removeSource("combined:profile")
+        assertThat(store.data.first().asMap()).isEmpty()
+    }
+
+    @Test fun `changed provider identity keeps the order of its same-named category`() = runTest {
+        val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "own-identity.preferences_pb") }
+        val repository = LiveChannelOrderRepositoryImpl(store)
+        val old = LiveChannelOrderScope("combined:profile", "live:category:a › news\u0000provider:old:7")
+        repository.initializeIfAbsent(old, LiveChannelOrder(LiveChannelOrderMode.MANUAL, listOf("provider:old|stream:1")))
+        repository.migrateMemberIdentity("provider:old", "provider:new")
+        val moved = old.copy(categoryKey = "live:category:a › news\u0000provider:new:7")
+        assertThat(repository.observe(moved).first().manualKeys).containsExactly("provider:new|stream:1")
+        assertThat(repository.hasSavedOrder(old)).isFalse()
+    }
+
     @Test fun `member identity migration rewrites combined keys only for the edited provider`() = runTest {
         val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "member-edit.preferences_pb") }
         val repository = LiveChannelOrderRepositoryImpl(store)

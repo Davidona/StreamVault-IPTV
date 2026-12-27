@@ -59,6 +59,14 @@ internal suspend fun PlayerViewModel.evaluateLiveTranslationSession() {
     }
     val endpoint = playerPreferencesCoordinator.playerLiveTranslationEndpoint.first()
     val sessionScope = playbackSessionScope() ?: return
+    fun endWithNotice(reason: String, recoveryType: PlayerRecoveryType) {
+        // The session is over, so the menu must not keep showing translation as on.
+        stopLiveTranslationSession()
+        showPlayerNotice(
+            message = appContext.getString(R.string.player_live_translation_unavailable, reason),
+            recoveryType = recoveryType
+        )
+    }
     playerTranslationCoordinator.start(
         scope = sessionScope,
         playerEngine = playerEngine,
@@ -70,10 +78,15 @@ internal suspend fun PlayerViewModel.evaluateLiveTranslationSession() {
             _liveTranslationDetectedLanguage.value = language
         },
         onError = { detail ->
-            val reason = detail.ifBlank { appContext.getString(R.string.player_live_translation_service_error) }
-            showPlayerNotice(
-                message = appContext.getString(R.string.player_live_translation_unavailable, reason),
-                recoveryType = PlayerRecoveryType.NETWORK
+            endWithNotice(
+                detail.ifBlank { appContext.getString(R.string.player_live_translation_service_error) },
+                PlayerRecoveryType.NETWORK
+            )
+        },
+        onPassthroughAudio = {
+            endWithNotice(
+                appContext.getString(R.string.player_live_translation_passthrough),
+                PlayerRecoveryType.UNKNOWN
             )
         }
     )

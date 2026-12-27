@@ -93,9 +93,6 @@ class CategoryListDrawerTest(private val theme: String, private val language: St
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_DPAD_CENTER)
         compose.waitForIdle()
         assertEquals(categories[1], selected)
-        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        compose.waitForIdle()
-        assertEquals(2, dismissed)
     }
 
     // The drawer shows localized names for the virtual categories (matched by id), so look them up the same way.

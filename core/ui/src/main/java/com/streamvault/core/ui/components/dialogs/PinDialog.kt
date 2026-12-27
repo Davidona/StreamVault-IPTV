@@ -9,13 +9,19 @@ fun PinDialog(
     onPinEntered: (String) -> Unit,
     title: String,
     cancelLabel: String,
-    error: String? = null
+    error: String? = null,
+    digitCount: Int = PIN_LENGTH,
+    secondaryLabel: String? = null,
+    onSecondaryAction: () -> Unit = {}
 ) {
     PinEntryDialog(
         title = title,
         cancelLabel = cancelLabel,
         onDismissRequest = onDismissRequest,
         onPinEntered = onPinEntered,
-        error = error
+        error = error,
+        digitCount = digitCount,
+        secondaryLabel = secondaryLabel,
+        onSecondaryAction = onSecondaryAction
     )
 }

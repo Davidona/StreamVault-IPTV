@@ -60,5 +60,7 @@ class CastUiMessagesTest {
             .isEqualTo(R.string.cast_receiver_unavailable)
         assertThat(CastPlaybackEvent.RouteSelectionCancelled.toCastPlaybackMessageRes())
             .isEqualTo(R.string.cast_selection_cancelled)
+        assertThat(CastPlaybackEvent.ReceiverPlaybackFailed("Live").toCastPlaybackMessageRes())
+            .isEqualTo(R.string.cast_load_failed)
     }
 }

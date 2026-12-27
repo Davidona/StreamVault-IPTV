@@ -1,5 +1,7 @@
 package com.streamvault.core.ui.time
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.Composable
 import android.content.Context
 import android.text.format.DateFormat as AndroidDateFormat
 import androidx.compose.runtime.compositionLocalOf
@@ -75,6 +77,38 @@ fun UiTimeFormat.createTimeFormatter(
     UiTimeFormat.TWELVE_HOUR -> DateTimeFormatter.ofPattern("h:mm a", locale)
     UiTimeFormat.TWENTY_FOUR_HOUR -> DateTimeFormatter.ofPattern("HH:mm", locale)
 }.withDecimalStyle(DecimalStyle.of(locale))
+
+/** The device clock setting, or the app's own choice when the user made one. */
+private fun UiTimeFormat.uses24Hour(is24Hour: Boolean?): Boolean? = when (this) {
+    UiTimeFormat.SYSTEM -> is24Hour
+    UiTimeFormat.TWELVE_HOUR -> false
+    UiTimeFormat.TWENTY_FOUR_HOUR -> true
+}
+
+/** Date with its year and time, in the locale's own order, on the chosen clock. */
+fun UiTimeFormat.createFullDateTimeFormat(
+    locale: Locale = Locale.getDefault(),
+    is24Hour: Boolean? = UiTimeFormatEnvironment.is24Hour()
+): DateFormat = uses24Hour(is24Hour)
+    ?.let { SimpleDateFormat(systemDateTimePattern(locale, it), locale) }
+    ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+
+fun UiTimeFormat.createFullDateTimeFormatter(
+    locale: Locale = Locale.getDefault(),
+    is24Hour: Boolean? = UiTimeFormatEnvironment.is24Hour()
+): DateTimeFormatter = (
+    uses24Hour(is24Hour)
+        ?.let { DateTimeFormatter.ofPattern(systemDateTimePattern(locale, it), locale) }
+        ?: DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)
+    ).withDecimalStyle(DecimalStyle.of(locale))
+
+@Composable
+fun currentFullDateTimeFormat(): DateFormat =
+    LocalUiTimeFormat.current.createFullDateTimeFormat(LocalConfiguration.current.locales[0])
+
+@Composable
+fun currentFullDateTimeFormatter(): DateTimeFormatter =
+    LocalUiTimeFormat.current.createFullDateTimeFormatter(LocalConfiguration.current.locales[0])
 
 /** Convenience for non-Compose callers (workers, notifications) holding a Context. */
 fun UiTimeFormat.createTimeFormat(context: Context, locale: Locale = Locale.getDefault()): DateFormat =

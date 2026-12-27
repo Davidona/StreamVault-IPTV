@@ -8,7 +8,10 @@
   <string name="sync_section_live">Ζωντανά</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Σειρές</string>
-  <string name="sync_items_indexed_format">%1$d στοιχεία έτοιμα</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d στοιχείο έτοιμο</item>
+      <item quantity="other">%1$d στοιχεία έτοιμα</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV για το σαλόνι</string>
   <string name="welcome_subtitle">Χαλαρώστε με ζωντανά κανάλια, catch-up προβολή, ταινίες και σειρές με μια εμπειρία Android TV πρώτης κατηγορίας.</string>
   <string name="settings_cancel">Ακύρωση</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Σε αναμονή</string>
   <string name="downloads_status_paused">Σε παύση</string>
   <string name="downloads_status_cancelled">Ακυρώθηκε</string>
+  <string name="downloads_reason_storage_full">Δεν υπάρχει αρκετός χώρος</string>
+  <string name="downloads_reason_storage">Δεν ήταν δυνατή η εγγραφή του αρχείου</string>
+  <string name="downloads_reason_access_refused">Ο διακομιστής αρνήθηκε την πρόσβαση</string>
+  <string name="downloads_reason_not_found">Το αρχείο δεν βρέθηκε στον διακομιστή</string>
+  <string name="downloads_reason_server">Ο διακομιστής επέστρεψε σφάλμα</string>
+  <string name="downloads_reason_network">Πρόβλημα σύνδεσης δικτύου</string>
+  <string name="downloads_reason_not_video">Ο διακομιστής δεν έστειλε βίντεο</string>
+  <string name="downloads_reason_stream_only">Αυτός ο τίτλος είναι διαθέσιμος μόνο ως ροή</string>
+  <string name="downloads_reason_drm">Το βίντεο προστατεύεται με DRM και δεν μπορεί να ληφθεί</string>
+  <string name="downloads_reason_waiting_playback">Αναμονή για διακοπή της αναπαραγωγής</string>
+  <string name="downloads_reason_interrupted">Η λήψη διακόπηκε</string>
   <string name="downloads_item_title">Λήψη χωρίς τίτλο</string>
   <string name="downloads_delete_confirm_title">Διαγραφή λήψης</string>
   <string name="downloads_delete_confirm_msg">Διαγραφή του %1$s από τις λήψεις;</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Πρόσθετα Stremio</string>
   <string name="plugins_add">Προσθήκη πρόσθετου</string>
   <string name="plugins_refresh">Έλεγχος εγκατεστημένων πρόσθετων</string>
-  <string name="plugins_installed_count">Πρόσθετα · %1$d εγκατεστημένα</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Πρόσθετα · %1$d εγκατεστημένο</item>
+      <item quantity="other">Πρόσθετα · %1$d εγκατεστημένα</item>
+  </plurals>
   <string name="plugins_configure">Ρύθμιση</string>
     <string name="torrent_cache_title">Προσωρινή cache torrent</string>
     <string name="torrent_cache_description">Προσωρινά δεδομένα για ροή torrent με όριο 8 GB. Οι αποθηκευμένες λήψεις είναι ξεχωριστές.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Δεν ήταν δυνατή η εκκαθάριση της προσωρινής cache.</string>
     <string name="torrent_cache_cleared">Η προσωρινή cache εκκαθαρίστηκε.</string>
     <string name="extensions_title">Επεκτάσεις</string>
-    <string name="plugins_section_description">Προσθέστε λειτουργίες στο StreamVault με συνοδευτικές εφαρμογές Android.</string>
     <string name="plugins_install_url">Εγκατάσταση πρόσθετου από URL</string>
     <string name="plugins_install_file">Εγκατάσταση APK πρόσθετου</string>
     <string name="plugins_install_hint">Χρησιμοποιήστε αρχείο APK ή απευθείας σύνδεσμο λήψης APK. Για διευθύνσεις URL manifest πρόσθετων Stremio, χρησιμοποιήστε την καρτέλα Πρόσθετα Stremio.</string>
     <string name="plugins_empty_title">Δεν υπάρχουν εγκατεστημένα πρόσθετα</string>
     <string name="plugins_empty_description">Εγκαταστήστε μια συμβατή συνοδευτική εφαρμογή StreamVault ή ελέγξτε ξανά για κάποιο πρόσθετο που εγκαταστήσατε εκτός του StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d διαθέσιμες πηγές παρόχου</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d διαθέσιμη πηγή παρόχου</item>
+        <item quantity="other">%1$d διαθέσιμες πηγές παρόχου</item>
+    </plurals>
     <string name="plugins_details">Λεπτομέρειες</string>
     <string name="plugins_hide_details">Απόκρυψη λεπτομερειών</string>
     <string name="plugins_back_to_plugins">Πίσω στα Πρόσθετα</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Το πρόγραμμα εγκατάστασης πρόσθετου άνοιξε</string>
     <string name="plugins_activating">Ενεργοποίηση του %1$s...</string>
     <string name="plugins_deactivating">Απενεργοποίηση του %1$s...</string>
+    <string name="plugins_deactivate_title">Απενεργοποίηση του %1$s;</string>
+    <string name="plugins_deactivate_message">Αυτό καταργεί τον πάροχο που πρόσθεσε αυτή η προσθήκη, μαζί με τα αγαπημένα και το ιστορικό προβολής.</string>
+    <string name="plugins_deactivate_confirm">Απενεργοποίηση</string>
     <string name="plugins_review_settings">Ελέγξτε τις επισημασμένες ρυθμίσεις του πρόσθετου</string>
     <string name="plugins_operation_running">Η λειτουργία του πρόσθετου εκτελείται ακόμη</string>
+    <string name="plugins_load_failed">Δεν ήταν δυνατός ο έλεγχος των εγκατεστημένων προσθηκών. Δοκιμάστε ξανά.</string>
     <string name="downloads_section_movies">Ταινίες</string>
     <string name="downloads_section_other_episodes">Άλλα επεισόδια</string>
   <string name="welcome_phone_title">Premium IPTV, όπου κι αν βρίσκεστε</string>
   <string name="welcome_phone_subtitle">Παρακολουθήστε ζωντανά κανάλια, ταινίες και σειρές από τον πάροχό σας. Προσθέστε έναν πάροχο για να ξεκινήσετε.</string>
   <string name="welcome_loading_subtitle_slow">Η βιβλιοθήκη σας ανανεώνεται. Θα ανοίξει μόλις είναι έτοιμη.</string>
+    <string name="downloads_file_missing">Το αρχείο λείπει</string>
+    <string name="downloads_delete_file_unreachable">Καταργήθηκε από τη λίστα. Δεν ήταν δυνατή η πρόσβαση στο αρχείο, επομένως ίσως βρίσκεται ακόμη στη μονάδα.</string>
+    <string name="downloads_free_space">Ελεύθερα: %1$s</string>
+    <string name="plugins_field_required">Το πεδίο %1$s είναι υποχρεωτικό</string>
+    <string name="plugins_field_out_of_range">Επιτρεπόμενο εύρος: %1$s</string>
+    <string name="downloads_pin_title">Εισαγάγετε PIN</string>
+    <string name="downloads_pin_cancel">Ακύρωση</string>
+    <string name="downloads_pin_incorrect">Λάθος PIN</string>
+    <string name="downloads_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
+    <string name="downloads_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
 </resources>

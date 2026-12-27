@@ -224,6 +224,8 @@ data class StalkerItemRecord(
     val allowLocalPvr: Boolean? = null,
     val allowRemotePvr: Boolean? = null,
     val archiveAvailable: Boolean? = null,
+    /** How long the portal keeps the channel's recording (`tv_archive_duration`); null when not sent. */
+    val archiveDurationHours: Int? = null,
     val addedAt: Long = 0L,
     val isAdult: Boolean = false,
     val isSeries: Boolean = false,
@@ -359,6 +361,17 @@ data class StalkerProgramRecord(
 )
 
 interface StalkerApiService {
+    /**
+     * Asks the portal for its own recording of the programme of [channelId] that starts at
+     * [startSeconds] (`tv_archive` `create_link`). An error means the portal has no usable link.
+     */
+    suspend fun createArchiveLink(
+        session: StalkerSession,
+        profile: StalkerDeviceProfile,
+        channelId: String,
+        startSeconds: Long
+    ): Result<String> = Result.error("Portal archive links are not supported")
+
     suspend fun authenticate(profile: StalkerDeviceProfile): Result<Pair<StalkerSession, StalkerProviderProfile>>
 
     /** Removes all in-memory transport/session state owned by one provider. */

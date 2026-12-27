@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Niektoré nastavenia poradia živého vysielania sa nepodarilo obnoviť.</string>
+    <string name="opensubtitles_download_quota_used">Dnešný limit sťahovania z OpenSubtitles je vyčerpaný.</string>
     <string name="recording_failure_channel_name">Zlyhania nahrávania</string>
     <string name="recording_failure_channel_description">Upozornenia, keď plánované nahrávanie zlyhá</string>
     <string name="recording_failure_title">Nahrávanie zlyhalo: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nie je dostatok voľného miesta alebo sa nedá zapisovať do umiestnenia nahrávky.</string>
     <string name="recording_failure_access">Poskytovateľ odmietol prístup k streamu alebo platnosť odkazu vypršala.</string>
     <string name="recording_failure_unsupported">Tento stream je chránený alebo má formát, ktorý sa nedá nahrávať.</string>
+    <string name="recording_failure_separate_audio">Tento kanál vysiela zvuk oddelene od obrazu, preto ho nemožno nahrať.</string>
     <string name="recording_failure_conflict">Iné nahrávanie sa prekrýva s týmto.</string>
     <string name="recording_failure_provider_limit">Bol dosiahnutý limit pripojení poskytovateľa.</string>
+    <string name="recording_error_setup">Nahrávanie sa nepodarilo nastaviť.</string>
+    <string name="recording_error_smb_connect">Nepodarilo sa pripojiť k priečinku SMB. Skontrolujte adresu, používateľské meno a heslo.</string>
+    <string name="recording_error_not_found">Toto nahrávanie už neexistuje.</string>
+    <string name="recording_error_alarm">Android nemohol pre toto nahrávanie naplánovať budík.</string>
+    <string name="recording_error_program_ended">Táto relácia sa už skončila. Obnovte programového sprievodcu a skúste to znova.</string>
+    <string name="recording_reason_skipped_by_user">Toto nahrávanie ste preskočili.</string>
+    <string name="recording_reason_replaced">Nahradené nahrávaním %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Preskočené, pretože ste sa rozhodli ďalej sledovať iný kanál.</string>
+    <string name="recording_reason_window_ended">Naplánovaný čas už uplynul.</string>
+    <string name="recording_reason_resumed">Nahrávanie bolo prerušené a pokračuje v novej časti.</string>
+    <string name="recording_reason_interrupted">Nahrávanie bolo prerušené. Uložila sa iba časť pred prerušením.</string>
+    <string name="recording_reason_stopped_before_data">Zastavené skôr, než sa niečo prijalo.</string>
     <string name="recording_failure_unknown">Nahrávanie sa zastavilo kvôli neočakávanej chybe.</string>
     <string name="recording_failure_background_start">Android zabránil spusteniu tohto nahrávania na pozadí. Povoľte pre StreamVault presné budíky v nastaveniach systému.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Nahrávanie sa zastavilo predčasne: %1$s</string>
     <string name="recording_time_limit_body_kept">Dosiahol sa denný limit Androidu 6 hodín na nahrávanie na pozadí. Doteraz nahratá časť sa zachovala.</string>
     <string name="recording_time_limit_body_empty">Denný limit Androidu 6 hodín na nahrávanie na pozadí sa dosiahol skôr, ako sa čokoľvek nahralo.</string>
+    <string name="recording_file_size_limit_body">Súbor dosiahol najväčšiu veľkosť, ktorú táto jednotka umožňuje (4 GB pri FAT32). Doteraz nahraná časť bola zachovaná. Na dlhšie nahrávky použite jednotku s exFAT.</string>
     <string name="sync_notification_channel_name">Synchronizácia na pozadí</string>
     <string name="sync_notification_catalog_title">Aktualizujú sa kanály a zoznamy skladieb</string>
     <string name="sync_notification_guide_title">Aktualizuje sa televízny program</string>
+    <string name="recording_error_wifi_only">Je zapnuté „Nahrávať iba cez Wi-Fi“ a toto zariadenie nie je pripojené k Wi-Fi.</string>
 </resources>

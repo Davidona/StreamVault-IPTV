@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">Zëvendëso vendin në fokus</string>
     <string name="multiview_replace_empty">Përdor fillimisht të preferuarat e Live TV ose kanalet e fundit, që opsionet e zëvendësimit të shfaqen këtu.</string>
     <string name="multiview_slot_label">Vendi %1$d</string>
-    <string name="multiview_policy_summary">Niveli: %1$s • %2$d vende aktive</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Niveli: %1$s • %2$d vend aktiv</item>
+        <item quantity="other">Niveli: %1$s • %2$d vende aktive</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konservativ</string>
     <string name="multiview_policy_balanced">I balancuar</string>
     <string name="multiview_policy_maximum">Maksimal</string>
     <string name="multiview_policy_blocked">Vend në pritje</string>
     <string name="multiview_telemetry_snapshot">%1$d aktive • %2$d në pritje • %3$d në buferim • %4$d gabime</string>
-    <string name="multiview_telemetry_detail">%1$d të humbura gjithsej • +%2$d së fundmi • ngarkesa %3$d • termik %4$s</string>
-    <string name="multiview_thermal_unknown">E panjohur</string>
-    <string name="multiview_thermal_normal">Normale</string>
-    <string name="multiview_thermal_light">E lehtë</string>
-    <string name="multiview_thermal_moderate">E moderuar</string>
-    <string name="multiview_thermal_severe">E rëndë</string>
-    <string name="multiview_thermal_critical">Kritike</string>
     <string name="multiview_low_memory_warning">Presioni i kujtesës është i lartë. Vendet shtesë qëndrojnë në pritje derisa riprodhimi të stabilizohet.</string>
     <string name="multiview_controls_title">Kontrollet e ekranit të ndarë</string>
     <string name="multiview_standby_active">Gatishmëria është aktive</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">Nuk u gjetën kanale</string>
     <string name="multiview_replace_back">Prapa</string>
     <string name="multiview_held_provider_limit">I mbajtur për shkak të kufirit të lidhjeve të ofruesit (maks. transmetime: %1$d).</string>
+    <string name="multiview_held_recording">I mbajtur: një regjistrim po përdor një lidhje të ofruesit (maks. transmetime: %1$d).</string>
     <string name="multiview_held_device_policy">I mbajtur nga politika «%1$s» për këtë nivel pajisjeje.</string>
     <string name="multiview_throttled_thermal">Presioni termik e detyroi ekranin e ndarë t’i mbajë vendet shtesë në gatishmëri.</string>
     <string name="multiview_throttled_load">Ngarkesa e vazhdueshme e detyroi ekranin e ndarë të ulë dekoduesit aktivë në këtë pajisje.</string>
-    <string name="multiview_reco_thermal">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vende.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vend.</item>
+        <item quantity="other">Pajisja është nën presion termik. Mbajeni ekranin e ndarë në modalitetin «%1$s» dhe kufizoni riprodhimin aktiv në %2$d vende.</item>
+    </plurals>
     <string name="multiview_reco_load">Ngarkesa e vazhdueshme e dekodimit është e lartë. Vendet në gatishmëri i mbrojnë pajisjet më të dobëta Android TV nga ngecjet.</string>
     <string name="multiview_reco_stabilizing">Riprodhimi po stabilizohet. Ekrani i ndarë do të rikthejë më shumë vende aktive kur të qetësohen kuadrot e humbura dhe ngarkimi.</string>
     <string name="multiview_reco_healthy">Telemetria është në rregull. Kjo pajisje e përballon ngarkesën aktuale të ekranit të ndarë.</string>

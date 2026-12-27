@@ -3,8 +3,18 @@ package com.streamvault.feature.playback.player
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.timeshift.LiveTimeshiftState
+import com.streamvault.player.timeshift.LiveTimeshiftStatus
 import com.streamvault.player.timeshift.TimeshiftConfig
 import javax.inject.Inject
+
+/** The buffer was given up while the player was behind live, so playback is back at the live edge. */
+internal fun isRewindLostBehindLive(previous: LiveTimeshiftState, current: LiveTimeshiftState): Boolean =
+    current.bufferReleased && !previous.bufferReleased && previous.status in setOf(
+        LiveTimeshiftStatus.PAUSED_BEHIND_LIVE,
+        LiveTimeshiftStatus.PLAYING_BEHIND_LIVE,
+        LiveTimeshiftStatus.BUFFERING
+    )
 
 /** Owns the decision to attach or detach the local live-rewind source. */
 class PlayerTimeshiftCoordinator @Inject constructor(
@@ -48,6 +58,11 @@ class PlayerTimeshiftCoordinator @Inject constructor(
             engine.stopLiveTimeshift()
             return
         }
+
+        // The saved setting arrives before a stream is ready. A capture started then runs on the main
+        // engine with its own provider connection, and nothing stops it when a preview engine takes over.
+        // Preparing or adopting a stream starts rewind itself.
+        if (request.streamInfoOverride == null && request.currentResolvedStreamInfo == null) return
 
         val streamInfo = resolveTimeshiftStreamInfo(
             streamInfoOverride = request.streamInfoOverride,

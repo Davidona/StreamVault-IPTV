@@ -27,7 +27,7 @@
     <string name="settings_database_health">Integridade do banco de dados</string>
     <string name="settings_database_last_maintenance">Última manutenção: %1$s</string>
     <string name="settings_database_maintenance_unknown">Não disponível</string>
-    <string name="settings_database_pruned_summary">Programas internos %1$d removidos, programas externos %2$d, episódios órfãos %3$d e favoritos obsoletos de %4$d.</string>
+    <string name="settings_database_pruned_summary">Limpeza concluída — programas internos: %1$d, programas externos: %2$d, episódios órfãos: %3$d, favoritos obsoletos: %4$d.</string>
     <string name="settings_database_size_summary">Banco de dados principal %1$s • WAL %2$s • %3$s recuperável • VÁCUO %4$s</string>
     <string name="settings_database_vacuum_ran">Correu</string>
     <string name="settings_database_vacuum_skipped">Não é necessário ou foi ignorado</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Redefinir</string>
     <string name="settings_epg_move_up">Subir</string>
     <string name="settings_epg_move_down">Mover para baixo</string>
-    <string name="settings_epg_timezone_hint">Fuso horário IANA, UTC ou em branco para usar compensações XMLTV</string>
     <string name="settings_epg_source_name_hint">Nome da fonte</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ou arquivo local</string>
-    <string name="settings_epg_source_timezone_hint">Fuso horário para datas sem deslocamentos; em branco usa deslocamentos XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fuso horário: deslocamento XMLTV necessário</string>
     <string name="settings_epg_timezone_value">Fuso horário: %1$s</string>
     <string name="settings_epg_timezone_saving">Salvando…</string>
     <string name="settings_epg_timezone_save">Salvar fuso horário</string>
@@ -86,14 +83,34 @@
     <string name="settings_epg_add_source_action">Adicionar fonte</string>
     <string name="settings_epg_local_source">Local: %1$s</string>
     <string name="settings_epg_local_file">Arquivo local</string>
-    <string name="settings_epg_matches_summary">Canais %1$d/%2$d correspondentes</string>
-    <string name="settings_epg_matches_exact">%1$d exato</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d canal associado</item>
+        <item quantity="many">%1$d/%2$d canais associados</item>
+        <item quantity="other">%1$d/%2$d canais associados</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d correspondência exata</item>
+        <item quantity="many">%1$d correspondências exatas</item>
+        <item quantity="other">%1$d correspondências exatas</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d por nome</string>
     <string name="settings_epg_matches_provider">%1$d do provedor</string>
-    <string name="settings_epg_matches_manual">Manual do %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d correspondência manual</item>
+        <item quantity="many">%1$d correspondências manuais</item>
+        <item quantity="other">%1$d correspondências manuais</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d sem EPG</string>
-    <string name="settings_epg_matches_weak">%1$d correspondências fracas</string>
-    <string name="settings_epg_matches_review">%1$d precisa de revisão</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d correspondência fraca</item>
+        <item quantity="many">%1$d correspondências fracas</item>
+        <item quantity="other">%1$d correspondências fracas</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d precisa de revisão</item>
+        <item quantity="many">%1$d precisam de revisão</item>
+        <item quantity="other">%1$d precisam de revisão</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nenhuma fonte EPG atribuída</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioridade %2$d</string>
     <string name="settings_epg_remove_assignment">Remover</string>
@@ -125,7 +142,6 @@
     <string name="settings_combined_add">Adicionar</string>
     <string name="settings_combined_section_title">Origens combinadas</string>
     <string name="settings_combined_section_description">Assista a vários provedores como uma única fonte.</string>
-    <string name="settings_combined_none">Ainda não há fontes combinadas.</string>
     <string name="settings_combined_playlist_fallback">Provedor %1$d</string>
     <string name="settings_combined_options">Opções</string>
     <string name="settings_combined_options_title">Opções para %1$s</string>
@@ -139,12 +155,16 @@
     <string name="settings_combined_include_series_title">Incluir séries</string>
     <string name="settings_combined_include_series_on">Séries mostra as séries de todos os provedores desta fonte.</string>
     <string name="settings_combined_include_series_off">Séries mostra apenas as séries do primeiro provedor.</string>
-    <string name="settings_recording_items_count">%1$d de gravações %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d de %2$d gravação</item>
+        <item quantity="many">%1$d de %2$d gravações</item>
+        <item quantity="other">%1$d de %2$d gravações</item>
+    </plurals>
     <string name="settings_recording_filter_all">Todos</string>
     <string name="settings_recording_search_hint">Pesquisar gravações</string>
-    <string name="settings_recording_play">Jogar</string>
+    <string name="settings_recording_play">Reproduzir</string>
     <string name="settings_provider_delete_title">Excluir provedor</string>
-    <string name="settings_provider_delete_description">Excluir %1$s? Isso remove permanentemente seus canais, programas e dados de sincronização.</string>
+    <string name="settings_provider_delete_description">Excluir %1$s? Isso remove permanentemente seus canais, programas e dados de sincronização. As gravações concluídas são mantidas; as gravações agendadas são removidas.</string>
     <string name="settings_restore_job_status">Restaurar %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d aplicado, %3$d aguardando, %4$d falhou</string>
     <string name="settings_restore_retry">Tentar novamente</string>

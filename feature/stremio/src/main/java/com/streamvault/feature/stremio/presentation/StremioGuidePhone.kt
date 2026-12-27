@@ -118,6 +118,9 @@ internal fun StremioGuidePhone(
             state.loading && state.channels.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
                 CircularProgressIndicator(color = BrowseColors.Brand)
             }
+            state.failed && state.channels.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
+                StremioPhoneSecondaryButton(label = stringResource(R.string.stremio_retry), onClick = viewModel::load)
+            }
             state.channels.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
                 StremioPhoneStateText(stringResource(R.string.stremio_empty_catalog))
             }

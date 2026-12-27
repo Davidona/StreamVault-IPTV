@@ -12,6 +12,10 @@ import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.model.ProviderContentSection
+import com.streamvault.domain.model.VodSectionSource
+import com.streamvault.domain.usecase.ObserveVodSectionSource
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.model.ActiveLiveSource
@@ -53,6 +57,7 @@ class AppNavigationCoordinator @Inject constructor(
     private val combinedM3uRepository: CombinedM3uRepository,
     private val externalItemResolver: Lazy<ExternalItemNavigationResolver>
 ) : ViewModel() {
+    private val observeVodSectionSource = ObserveVodSectionSource(providerRepository, combinedM3uRepository)
     private val commandQueue = ArrayDeque<PendingNavigationCommand>()
     private val _pendingCommand = MutableStateFlow<PendingNavigationCommand?>(null)
     val pendingCommand: StateFlow<PendingNavigationCommand?> = _pendingCommand.asStateFlow()
@@ -71,6 +76,10 @@ class AppNavigationCoordinator @Inject constructor(
     private var startupNavigationCommandId: Long? = null
     private var startupPlayerRequest: PlayerNavigationRequest? = null
     private var startupPlayerEnqueued = false
+    // Whether the lookup for the latest startup inputs has finished.
+    private var startupPlayerResolved = false
+    // The first lookup answered after startup was requested is final, also when it found nothing to play.
+    private var startupPlayerDecided = false
     private var startupLiveDestinationResumed = false
     private var resolvedStartupKey: StartupResolutionKey? = null
     private var startupResolutionKey: StartupResolutionKey? = null
@@ -151,7 +160,11 @@ class AppNavigationCoordinator @Inject constructor(
                             )
                         }
                     }
+                    startupPlayerResolved = false
                     val playerRequest = startupResolver.resolvePlayerRequest(landingDestination)
+                    startupPlayerResolved = true
+                    if (startupPlayerDecided) return@collectLatest
+                    startupPlayerDecided = startupNavigationRequested
                     if (!startupNavigationRequested || startupResolutionKey == resolutionKey) {
                         startupPlayerRequest = playerRequest
                         _state.update {
@@ -167,23 +180,40 @@ class AppNavigationCoordinator @Inject constructor(
     }
 
     /**
-     * The active provider and the tabs its content switches hide. The Live TV source is read only when
-     * Live TV or the guide is off (a combined M3U profile keeps those tabs), so startup never waits on it.
+     * The active provider and the tabs the content switches hide. The Live TV source is read only when some
+     * provider has a section off (a combined M3U profile then decides the tabs), so startup never waits on it.
      */
     private fun activeProviderWithHiddenTabs(): Flow<Pair<LegacyProvider?, Set<AppTopLevelDestination>>> =
         providerRepository.getActiveProvider().flatMapLatest { provider ->
-            val policy = provider?.contentPolicy()
-            if (policy == null || !policy.sectionsSwitchable || (policy.liveEnabled && policy.guideEnabled)) {
-                flowOf(provider to hiddenTopLevelDestinations(policy, combinedLiveSource = false))
-            } else {
-                combinedM3uRepository.getActiveLiveSource().map { source ->
-                    provider to hiddenTopLevelDestinations(
-                        policy,
-                        combinedLiveSource = source is ActiveLiveSource.CombinedM3uSource
-                    )
+            providerRepository.getProviders().flatMapLatest { providers ->
+                val policy = provider?.contentPolicy()
+                if ((providers + listOfNotNull(provider)).none { it.contentPolicy().hasSectionOff() }) {
+                    flowOf(provider to hiddenTopLevelDestinations(policy, combinedLiveSource = false))
+                } else {
+                    combine(
+                        combinedM3uRepository.getActiveLiveSource(),
+                        observeVodSectionSource(ContentType.MOVIE),
+                        observeVodSectionSource(ContentType.SERIES)
+                    ) { liveSource, movies, series ->
+                        fun policiesOf(source: VodSectionSource?): List<ProviderContentPolicy> {
+                            val ids = source?.members?.map { it.providerId }.orEmpty()
+                            return providers.filter { it.id in ids }.map { it.contentPolicy() }
+                                .ifEmpty { listOfNotNull(policy) }
+                        }
+                        provider to hiddenTopLevelDestinations(
+                            policy,
+                            combinedLiveSource = liveSource is ActiveLiveSource.CombinedM3uSource,
+                            movieSources = policiesOf(movies),
+                            seriesSources = policiesOf(series)
+                        )
+                    }
                 }
             }
         }
+
+    private fun ProviderContentPolicy.hasSectionOff(): Boolean =
+        sectionsSwitchable && !(liveEnabled && guideEnabled && moviesEnabled &&
+            isEnabled(ProviderContentSection.SERIES))
 
     private fun observeCatalogState() {
         viewModelScope.launch {
@@ -228,22 +258,26 @@ class AppNavigationCoordinator @Inject constructor(
      * On a cold start the external request arrives while Welcome is still the root and the
      * startup navigation (which pops Welcome) is suppressed. Replace Welcome with Home first so
      * Back from the external target returns to Home instead of a Welcome screen that can no
-     * longer navigate away.
+     * longer navigate away. Without a startup request the app can also be past Welcome already
+     * (first-run setup, restore after process death); then no Home is added.
      */
     private fun submitExternalCommand(command: NavigationCommand) {
         if (!startupNavigationRequested && !coldStartExternalHandled) {
             coldStartExternalHandled = true
+            val opensHome = command is NavigationCommand.Navigate && command.destination == AppDestination.Home
             enqueue(
                 NavigationCommand.Navigate(
                     destination = AppDestination.Home,
                     options = NavigationOptions(
                         launchSingleTop = true,
                         popUpTo = AppDestination.Welcome,
-                        inclusive = true
+                        inclusive = true,
+                        // A request for Home itself still has to get there.
+                        onlyFromPopUpTo = !opensHome
                     )
                 )
             )
-            if (command is NavigationCommand.Navigate && command.destination == AppDestination.Home) return
+            if (opensHome) return
         }
         submit(command)
     }
@@ -254,6 +288,7 @@ class AppNavigationCoordinator @Inject constructor(
         startupNavigationRequested = true
         startupResolutionKey = resolvedStartupKey
         startupPlayerRequest = target.playerRequest
+        startupPlayerDecided = startupPlayerResolved
         startupLiveDestinationResumed = false
         startupNavigationCommandId = enqueue(
             NavigationCommand.Navigate(
@@ -369,6 +404,7 @@ internal fun ExternalNavigationRequest.toNavigationCommand(): NavigationCommand?
         destination = AppDestination.ProviderSetup(importUri = uri),
         options = NavigationOptions(launchSingleTop = true)
     )
+    is ExternalNavigationRequest.UnsupportedFile -> null // Only a notice; MainActivity shows it.
     is ExternalNavigationRequest.ImportBackup -> NavigationCommand.Navigate(
         destination = AppDestination.Settings(backupUri = uri),
         options = NavigationOptions(launchSingleTop = true)

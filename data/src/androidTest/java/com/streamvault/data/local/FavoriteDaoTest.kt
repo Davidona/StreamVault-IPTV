@@ -70,8 +70,7 @@ class FavoriteDaoTest {
                 providerId = 2L,
                 contentId = 200L,
                 contentType = ContentType.LIVE,
-                position = 1,
-                groupId = liveGroupId
+                position = 1
             )
         )
         favoriteDao.insert(
@@ -79,10 +78,11 @@ class FavoriteDaoTest {
                 providerId = 1L,
                 contentId = 300L,
                 contentType = ContentType.MOVIE,
-                position = 2,
-                groupId = liveGroupId
+                position = 2
             )
         )
+        // The DAO refuses such rows today, but an older version may have left some behind.
+        db.openHelper.writableDatabase.execSQL("UPDATE favorites SET group_id = $liveGroupId WHERE content_id IN (200, 300)")
 
         val favorites = favoriteDao.getByGroup(liveGroupId).first()
 

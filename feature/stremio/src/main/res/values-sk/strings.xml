@@ -15,7 +15,12 @@
   <string name="extensions_tab_plugins">Pluginy</string>
   <string name="extensions_tab_stremio_addons">Doplnky Stremio</string>
   <string name="stremio_add">Pridať doplnok Stremio</string>
-  <string name="stremio_installed_count">Doplnky Stremio · nainštalovaných: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Doplnky Stremio · %1$d nainštalovaný</item>
+      <item quantity="few">Doplnky Stremio · %1$d nainštalované</item>
+      <item quantity="many">Doplnky Stremio · %1$d nainštalovaných</item>
+      <item quantity="other">Doplnky Stremio · %1$d nainštalovaných</item>
+  </plurals>
     <string name="stremio_item_find_streams">Nájsť zdroje prehrávania</string>
     <string name="pin_dialog_title">Zadajte PIN</string>
     <string name="pin_dialog_cancel">Zrušiť</string>
@@ -25,6 +30,7 @@
     <string name="stremio_item_download">Stiahnuť</string>
     <string name="stremio_item_download_unavailable">Sťahovanie nie je dostupné</string>
     <string name="stremio_download_queued">Pridané do sťahovania.</string>
+    <string name="stremio_download_already_listed">Táto položka už je v stiahnutých.</string>
     <string name="stremio_download_failed">Toto sťahovanie sa nepodarilo pridať.</string>
     <string name="stremio_title">Doplnky Stremio</string>
     <string name="stremio_install_title">Pridať doplnok Stremio</string>
@@ -78,9 +84,15 @@
     <string name="stremio_item_no_episode_ids">Streamy epizód nie sú k dispozícii, kým metadáta neposkytnú presné ID videa.</string>
     <string name="stremio_item_streams_for">Streamy pre %1$s</string>
     <string name="stremio_item_season_number">Séria %1$d</string>
+    <string name="stremio_item_season_other">Ostatné</string>
     <string name="stremio_item_change_episode">Zmeniť epizódu</string>
     <string name="stremio_item_sources_loading">Kontrola zdrojov…</string>
-    <string name="stremio_item_sources_remaining">Kontrola zdrojov · zostáva %1$d poskytovateľov</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Kontrola zdrojov · zostáva %1$d poskytovateľ</item>
+        <item quantity="few">Kontrola zdrojov · zostávajú %1$d poskytovatelia</item>
+        <item quantity="many">Kontrola zdrojov · zostáva %1$d poskytovateľov</item>
+        <item quantity="other">Kontrola zdrojov · zostáva %1$d poskytovateľov</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Žiadny povolený doplnok nepodporuje streamy pre toto ID položky.</string>
     <string name="stremio_item_no_streams">Nenašli sa žiadne streamy.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +103,6 @@
     <string name="stremio_stream_kind_external">Externý odkaz</string>
     <string name="stremio_stream_kind_unknown">Neznámy</string>
     <string name="stremio_item_episode_id_fallback">Epizóda %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Vyžaduje nepodporovaný filter „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">Katalógy %1$s zatiaľ nie sú podporované.</string>
     <string name="stremio_catalog_repeated_page">Doplnok zopakoval stránku; načítavanie sa zastavilo.</string>
     <string name="stremio_catalog_page_limit">Bol dosiahnutý limit stránok katalógu.</string>
@@ -162,4 +173,5 @@
     <string name="stremio_parental_pin_locked_out">Príliš veľa nesprávnych PIN kódov. Skúste to znova o %1$d min.</string>
     <string name="stremio_more_actions">Ďalšie akcie</string>
     <string name="stremio_open_link">Otvoriť v prehliadači</string>
+    <string name="stremio_sync_addons_failed">Synchronizované, ale tieto doplnky z vášho účtu sa nepodarilo pridať: %1$s</string>
 </resources>

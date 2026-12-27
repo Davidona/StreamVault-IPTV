@@ -35,8 +35,10 @@ internal class PlayerRecoveryExecutionPortAdapter(
     private val handleEpisodeReplacementError: (PlayerError) -> Boolean = { false },
     private val onRecoveryExhausted: () -> Unit = {},
     private val localizeMessage: (UiMessage) -> String = { it.raw.orEmpty() },
+    private val playIfForeground: () -> Unit = { engineCoordinator.currentEngine.play() },
 ) : PlayerRecoveryExecutionPort {
     override fun onRecoveryExhausted() = onRecoveryExhausted.invoke()
+    override fun playIfForeground() = playIfForeground.invoke()
     override val playerEngine: PlayerEngine
         get() = engineCoordinator.currentEngine
 

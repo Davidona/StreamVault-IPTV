@@ -1,10 +1,12 @@
 package com.streamvault.app.navigation
 
+import android.annotation.SuppressLint
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.speech.RecognizerIntent
 import com.streamvault.app.MainActivity
 import com.streamvault.app.backup.BackupFileBridge
@@ -23,6 +25,17 @@ private val SINGLE_STREAM_MEDIA_TYPES = setOf(
     "application/vnd.apple.mpegurl",
     "application/dash+xml",
 )
+private val PLAYLIST_MEDIA_TYPES = setOf(
+    "audio/x-mpegurl",
+    "audio/mpegurl",
+    "application/x-mpegurl",
+    "application/vnd.apple.mpegurl",
+    "application/mpegurl",
+)
+private val JSON_MEDIA_TYPES = setOf("application/json", "text/json", "application/x-json")
+/** Types that say nothing about the file: file managers give them to playlists and backups too. */
+private val GENERIC_MEDIA_TYPES = setOf("", "*/*", "application/octet-stream", "text/plain")
+private const val FILE_HEAD_BYTES = 4096
 
 class ExternalNavigationRequestParser @Inject constructor(
     @ApplicationContext private val context: Context
@@ -76,7 +89,7 @@ class ExternalNavigationRequestParser @Inject constructor(
         readSingleStreamUrl(intent)?.let { url ->
             return ExternalNavigationRequest.Destination(AppDestination.SingleStream(prefillUrl = url))
         }
-        readImportedBackupUri(intent)?.let { return ExternalNavigationRequest.ImportBackup(it) }
+        readImportedFile(intent)?.let { return it }
 
         val query = when (intent.action) {
             Intent.ACTION_SEARCH,
@@ -112,22 +125,9 @@ class ExternalNavigationRequestParser @Inject constructor(
     }
 
     private fun readImportedPlaylistUri(intent: Intent): String? {
-        if (intent.action != Intent.ACTION_VIEW) return null
-        val targetUri = intent.data ?: return null
-        val normalizedPath = targetUri.toString().substringBefore('?').lowercase(Locale.ROOT)
-        val mimeType = intent.type?.lowercase(Locale.ROOT).orEmpty()
-        val isPlaylistMime = mimeType in setOf(
-            "audio/x-mpegurl",
-            "audio/mpegurl",
-            "application/x-mpegurl",
-            "application/vnd.apple.mpegurl",
-            "application/mpegurl"
-        )
-        val isPlaylistPath = normalizedPath.endsWith(".m3u") || normalizedPath.endsWith(".m3u8")
-        if (!isPlaylistMime && !isPlaylistPath) return null
-        return targetUri.toString().takeIf {
-            targetUri.scheme?.lowercase(Locale.ROOT) in setOf("content", "file")
-        }
+        val targetUri = readFileUri(intent) ?: return null
+        val isPlaylist = intent.mediaType() in PLAYLIST_MEDIA_TYPES || hasExtension(targetUri, ".m3u", ".m3u8")
+        return targetUri.toString().takeIf { isPlaylist }
     }
 
     /**
@@ -147,16 +147,61 @@ class ExternalNavigationRequestParser @Inject constructor(
         return url
     }
 
-    private fun readImportedBackupUri(intent: Intent): String? {
-        val targetUri = when (intent.action) {
-            Intent.ACTION_VIEW -> intent.data
-            Intent.ACTION_SEND -> readStreamUriExtra(intent)
-            else -> null
-        } ?: return null
-        if (!isBackupJsonCandidate(intent, targetUri)) return null
-        return BackupFileBridge.copyToImportInbox(context, targetUri)?.toString()
-            ?: targetUri.toString()
+    /**
+     * A shared or opened file that is not typed or named as a playlist. The manifest claims generic
+     * types, so only the content tells a backup or a playlist from any other file.
+     */
+    private fun readImportedFile(intent: Intent): ExternalNavigationRequest? {
+        val targetUri = readFileUri(intent) ?: return null
+        val isJson = intent.mediaType() in JSON_MEDIA_TYPES || hasExtension(targetUri, ".json")
+        if (!isJson && intent.mediaType() !in GENERIC_MEDIA_TYPES) return null
+        val head = readFileHead(targetUri)
+        return when {
+            // A file that cannot be read but says it is JSON goes on to the import, which reports why.
+            head?.startsWith("{") == true || (head == null && isJson) -> ExternalNavigationRequest.ImportBackup(
+                BackupFileBridge.copyToImportInbox(context, targetUri)?.toString() ?: targetUri.toString()
+            )
+            head?.startsWith("#EXTM3U") == true || head?.startsWith("#EXTINF") == true ->
+                ExternalNavigationRequest.ImportM3u(targetUri.toString())
+            else -> ExternalNavigationRequest.UnsupportedFile
+        }
     }
+
+    /** The local file an "Open with" or "Share" intent carries. */
+    private fun readFileUri(intent: Intent): Uri? = when (intent.action) {
+        Intent.ACTION_VIEW -> intent.data
+        Intent.ACTION_SEND -> readStreamUriExtra(intent)
+        else -> null
+    }?.takeIf { it.scheme?.lowercase(Locale.ROOT) in setOf("content", "file") }
+
+    private fun Intent.mediaType(): String = type?.lowercase(Locale.ROOT).orEmpty()
+
+    /** Document URIs often carry no file name, so the provider's display name is asked too. */
+    private fun hasExtension(uri: Uri, vararg extensions: String): Boolean {
+        val path = uri.toString().substringBefore('?')
+        if (extensions.any { path.endsWith(it, ignoreCase = true) }) return true
+        if (!"content".equals(uri.scheme, ignoreCase = true)) return false
+        val name = runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        }.getOrNull() ?: return false
+        return extensions.any { name.endsWith(it, ignoreCase = true) }
+    }
+
+    /** The start of the file as text, without a byte order mark or leading space; null if unreadable. */
+    @SuppressLint("Recycle") // Closed by use.
+    private fun readFileHead(uri: Uri): String? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(FILE_HEAD_BYTES)
+            var length = 0
+            while (length < buffer.size) {
+                val read = input.read(buffer, length, buffer.size - length)
+                if (read < 0) break
+                length += read
+            }
+            String(buffer, 0, length, Charsets.UTF_8).removePrefix("\uFEFF").trimStart()
+        }
+    }.getOrNull()
 
     @Suppress("DEPRECATION")
     private fun readStreamUriExtra(intent: Intent): Uri? =

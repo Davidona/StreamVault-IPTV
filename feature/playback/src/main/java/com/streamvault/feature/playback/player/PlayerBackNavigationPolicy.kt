@@ -7,7 +7,9 @@ package com.streamvault.feature.playback.player
  * composing the player or constructing a PlayerViewModel.
  */
 internal enum class PlayerBackAction {
+    LEAVE_CAST_QUESTION,
     ANSWER_CONNECTION_PROMPT,
+    SHOW_UNLOCK_BUTTON,
     CLEAR_NUMERIC_CHANNEL_INPUT,
     CANCEL_AUTO_PLAY,
     DISMISS_PLAYER_NOTICE,
@@ -34,8 +36,10 @@ internal enum class PlayerBackAction {
 }
 
 internal data class PlayerBackNavigationState(
+    val hasCastOpenPrompt: Boolean = false,
     val hasConnectionPrompt: Boolean = false,
     val showClosePlaybackConfirmation: Boolean = false,
+    val touchLocked: Boolean = false,
     val hasPendingNumericChannelInput: Boolean = false,
     val hasAutoPlayCountdown: Boolean = false,
     val hasPlayerNotice: Boolean = false,
@@ -62,8 +66,10 @@ internal data class PlayerBackNavigationState(
 )
 
 internal fun playerBackAction(state: PlayerBackNavigationState): PlayerBackAction = when {
+    state.hasCastOpenPrompt -> PlayerBackAction.LEAVE_CAST_QUESTION
     state.hasConnectionPrompt -> PlayerBackAction.ANSWER_CONNECTION_PROMPT
     state.showClosePlaybackConfirmation -> PlayerBackAction.CANCEL_CLOSE_PLAYBACK
+    state.touchLocked -> PlayerBackAction.SHOW_UNLOCK_BUTTON
     state.hasPendingNumericChannelInput -> PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT
     state.hasAutoPlayCountdown -> PlayerBackAction.CANCEL_AUTO_PLAY
     state.hasPlayerNotice -> PlayerBackAction.DISMISS_PLAYER_NOTICE

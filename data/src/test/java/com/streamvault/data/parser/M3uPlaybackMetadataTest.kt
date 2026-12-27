@@ -328,4 +328,52 @@ class M3uPlaybackMetadataTest {
 
         assertThat(decoded).isEqualTo(metadata)
     }
+
+    @Test
+    fun `a header value HTTP does not allow is skipped and the others still apply`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=Player\u2019s Agent")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://example.com/caf\u00e9")
+        builder.applyDirective("#EXTVLCOPT:http-origin=https://caf\u00e9.example")
+        builder.applyDirective("#EXTHTTP:{\"Cookie\":\"name=Jos\u00e9\",\"X-Token\":\"abc\"}")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.stream_headers=X-Bad=%E2%80%99&X-Good=1")
+
+        val metadata = builder.build()!!
+
+        assertThat(metadata.userAgent).isNull()
+        assertThat(metadata.referer).isNull()
+        assertThat(metadata.commonHeaders).containsExactly("X-Token", "abc")
+        assertThat(metadata.streamHeaders).containsExactly("X-Good", "1")
+    }
+
+    @Test
+    fun `a skipped value does not remove a valid one set before`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyHeader("User-Agent", "PlaylistAgent/1.0")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://example.com/")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=Agent\u2019")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://example.com/\u2019")
+
+        val metadata = builder.build()!!
+
+        assertThat(metadata.userAgent).isEqualTo("PlaylistAgent/1.0")
+        assertThat(metadata.referer).isEqualTo("https://example.com/")
+    }
+
+    @Test
+    fun `an invalid value saved by an older version is skipped when read back`() {
+        val saved = M3uPlaybackMetadataCodec.encode(
+            M3uPlaybackMetadata(
+                commonHeaders = mapOf("Cookie" to "a=\u2019", "Origin" to "https://example.com"),
+                userAgent = "Agent\u2019",
+                referer = "https://example.com/"
+            )
+        )
+
+        val metadata = M3uPlaybackMetadataCodec.decode(saved)!!
+
+        assertThat(metadata.userAgent).isNull()
+        assertThat(metadata.referer).isEqualTo("https://example.com/")
+        assertThat(metadata.commonHeaders).containsExactly("Origin", "https://example.com")
+    }
 }

@@ -4,6 +4,8 @@ import java.io.IOException
 import com.streamvault.domain.model.StalkerTransportChallenge
 import com.streamvault.domain.provider.ProviderSetupDetail
 import com.streamvault.domain.provider.ProviderSetupDetailCarrier
+import com.streamvault.domain.provider.ProviderSetupFailure
+import com.streamvault.domain.provider.ProviderSetupFailureKind
 
 sealed class StalkerApiError(
     message: String,
@@ -37,6 +39,12 @@ sealed class StalkerApiError(
 
     class TokenRejected(message: String, reason: String? = null) :
         Authorization(message, portalReason = reason)
+
+    /** `do_auth` answered `false`: the portal does not accept this login and password. */
+    class WrongCredentials(message: String = "The portal rejected the login or password.") :
+        Authorization(message), ProviderSetupFailure {
+        override val kind: ProviderSetupFailureKind = ProviderSetupFailureKind.AUTHENTICATION
+    }
 
     /**
      * The portal knows this MAC but has a different device identity (device_id/signature)

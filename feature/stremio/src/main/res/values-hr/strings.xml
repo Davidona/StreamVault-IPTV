@@ -15,7 +15,11 @@
   <string name="extensions_tab_plugins">Priključci</string>
   <string name="extensions_tab_stremio_addons">Stremio dodaci</string>
   <string name="stremio_add">Dodaj Stremio dodatak</string>
-  <string name="stremio_installed_count">Stremio dodaci · %1$d instalirano</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio dodaci · %1$d instaliran</item>
+      <item quantity="few">Stremio dodaci · %1$d instalirana</item>
+      <item quantity="other">Stremio dodaci · %1$d instaliranih</item>
+  </plurals>
     <string name="stremio_item_find_streams">Pronađi izvore reprodukcije</string>
     <string name="pin_dialog_title">Unesite PIN</string>
     <string name="pin_dialog_cancel">Odustani</string>
@@ -25,6 +29,7 @@
     <string name="stremio_item_download">Preuzmi</string>
     <string name="stremio_item_download_unavailable">Preuzimanje nije dostupno</string>
     <string name="stremio_download_queued">Dodano u preuzimanja.</string>
+    <string name="stremio_download_already_listed">Ovo je već u vašim preuzimanjima.</string>
     <string name="stremio_download_failed">Nije moguće dodati ovo preuzimanje.</string>
     <string name="stremio_title">Stremio dodaci</string>
     <string name="stremio_install_title">Dodaj Stremio dodatak</string>
@@ -78,9 +83,14 @@
     <string name="stremio_item_no_episode_ids">Tokovi epizoda nisu dostupni dok metapodaci ne pruže točan ID videa.</string>
     <string name="stremio_item_streams_for">Tokovi za %1$s</string>
     <string name="stremio_item_season_number">Sezona %1$d</string>
+    <string name="stremio_item_season_other">Ostalo</string>
     <string name="stremio_item_change_episode">Promijeni epizodu</string>
     <string name="stremio_item_sources_loading">Provjera izvora…</string>
-    <string name="stremio_item_sources_remaining">Provjera izvora · još %1$d pružatelja</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Provjera izvora · još %1$d pružatelj</item>
+        <item quantity="few">Provjera izvora · još %1$d pružatelja</item>
+        <item quantity="other">Provjera izvora · još %1$d pružatelja</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Nijedan omogućeni dodatak ne podržava tokove za ovaj ID stavke.</string>
     <string name="stremio_item_no_streams">Nisu pronađeni tokovi.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +101,6 @@
     <string name="stremio_stream_kind_external">Vanjska poveznica</string>
     <string name="stremio_stream_kind_unknown">Nepoznato</string>
     <string name="stremio_item_episode_id_fallback">Epizoda %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Zahtijeva nepodržani filtar „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">Katalozi vrste %1$s još nisu podržani.</string>
     <string name="stremio_catalog_repeated_page">Dodatak je ponovio stranicu; učitavanje je zaustavljeno.</string>
     <string name="stremio_catalog_page_limit">Dosegnuto je ograničenje stranica kataloga.</string>
@@ -162,4 +171,5 @@
     <string name="stremio_parental_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
     <string name="stremio_more_actions">Više radnji</string>
     <string name="stremio_open_link">Otvori u pregledniku</string>
+    <string name="stremio_sync_addons_failed">Sinkronizirano, ali ove dodatke s vašeg računa nije bilo moguće dodati: %1$s</string>
 </resources>

@@ -246,6 +246,49 @@ class TvSurfaceParentalGateRulesTest {
         assertThat(gate.allowsHistory(history(100L, ContentType.SERIES_EPISODE, seriesId = 0L))).isFalse()
     }
 
+    @Test
+    fun `recommended movies leave out adult locked and hidden titles at every level`() = runTest {
+        val rows = listOf(
+            Category(id = 7L, name = "Mine", type = ContentType.MOVIE, isUserProtected = true),
+            Category(id = 8L, name = "Films", type = ContentType.MOVIE),
+            Category(id = 9L, name = "Hidden", type = ContentType.MOVIE)
+        )
+        val movieList = listOf(
+            Movie(id = 1L, name = "Adult", providerId = PROVIDER, categoryId = 8L, isAdult = true),
+            Movie(id = 2L, name = "Locked title", providerId = PROVIDER, categoryId = 8L, isUserProtected = true),
+            Movie(id = 3L, name = "Locked category", providerId = PROVIDER, categoryId = 7L),
+            Movie(id = 4L, name = "Hidden category", providerId = PROVIDER, categoryId = 9L),
+            Movie(id = 5L, name = "OK", providerId = PROVIDER, categoryId = 8L)
+        )
+
+        for (level in 0..3) {
+            givenProvider(level = level, hiddenCategories = mapOf(ContentType.MOVIE to setOf(9L)), categoryRows = rows)
+
+            assertThat(gate.filterMovies(PROVIDER, movieList).map { it.id }).containsExactly(5L)
+        }
+    }
+
+    @Test
+    fun `fresh series leave out adult locked and hidden titles`() = runTest {
+        givenProvider(
+            level = 1,
+            hiddenCategories = mapOf(ContentType.SERIES to setOf(9L)),
+            categoryRows = listOf(
+                Category(id = 7L, name = "Mine", type = ContentType.SERIES, isUserProtected = true),
+                Category(id = 8L, name = "Shows", type = ContentType.SERIES),
+                Category(id = 9L, name = "Hidden", type = ContentType.SERIES)
+            )
+        )
+        val shows = listOf(
+            Series(id = 1L, name = "Adult", providerId = PROVIDER, categoryId = 8L, isAdult = true),
+            Series(id = 2L, name = "Locked category", providerId = PROVIDER, categoryId = 7L),
+            Series(id = 3L, name = "Hidden category", providerId = PROVIDER, categoryId = 9L),
+            Series(id = 4L, name = "OK", providerId = PROVIDER, categoryId = 8L)
+        )
+
+        assertThat(gate.filterSeries(PROVIDER, shows).map { it.id }).containsExactly(4L)
+    }
+
     private companion object {
         const val PROVIDER = 5L
     }

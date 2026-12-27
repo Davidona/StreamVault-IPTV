@@ -31,7 +31,7 @@
     <string name="settings_database_health">صحة قاعدة البيانات</string>
     <string name="settings_database_last_maintenance">آخر صيانة: %1$s</string>
     <string name="settings_database_maintenance_unknown">غير متوفر</string>
-    <string name="settings_database_pruned_summary">برامج %1$d الداخلية المشذبة، وبرامج %2$d الخارجية، وحلقات %3$d اليتيمة، والمفضلات القديمة %4$d.</string>
+    <string name="settings_database_pruned_summary">أزال التنظيف — البرامج الداخلية: %1$d، البرامج الخارجية: %2$d، الحلقات اليتيمة: %3$d، المفضلات القديمة: %4$d.</string>
     <string name="settings_database_size_summary">قاعدة البيانات الرئيسية %1$s • WAL %2$s • %3$s القابلة للاسترداد • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">ركض</string>
     <string name="settings_database_vacuum_skipped">ليست هناك حاجة أو تخطيها</string>
@@ -69,13 +69,10 @@
     <string name="settings_epg_logo_supplier_only">شعارات الموفر فقط</string>
     <string name="settings_epg_logo_epg_only">الشعارات الإرشادية فقط</string>
     <string name="settings_epg_reset_shift">إعادة تعيين</string>
-    <string name="settings_epg_move_up">تحرك للأعلى</string>
-    <string name="settings_epg_move_down">تحرك للأسفل</string>
-    <string name="settings_epg_timezone_hint">المنطقة الزمنية لـ IANA، أو UTC، أو فارغة لاستخدام إزاحات XMLTV</string>
+    <string name="settings_epg_move_up">نقل لأعلى</string>
+    <string name="settings_epg_move_down">نقل لأسفل</string>
     <string name="settings_epg_source_name_hint">اسم المصدر</string>
     <string name="settings_epg_source_url_hint">عنوان URL لـ XMLTV أو ملف محلي</string>
-    <string name="settings_epg_source_timezone_hint">المنطقة الزمنية للتواريخ بدون إزاحات؛ يستخدم الفراغ إزاحات XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">المنطقة الزمنية: مطلوب إزاحة XMLTV</string>
     <string name="settings_epg_timezone_value">المنطقة الزمنية: %1$s</string>
     <string name="settings_epg_timezone_saving">جارٍ الحفظ…</string>
     <string name="settings_epg_timezone_save">حفظ المنطقة الزمنية</string>
@@ -90,14 +87,49 @@
     <string name="settings_epg_add_source_action">أضف المصدر</string>
     <string name="settings_epg_local_source">محلي: %1$s</string>
     <string name="settings_epg_local_file">الملف المحلي</string>
-    <string name="settings_epg_matches_summary">قنوات %1$d/%2$d المتطابقة</string>
-    <string name="settings_epg_matches_exact">%1$d بالضبط</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="zero">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="one">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="two">تمت مطابقة %1$d من %2$d قناتين</item>
+        <item quantity="few">تمت مطابقة %1$d من %2$d قنوات</item>
+        <item quantity="many">تمت مطابقة %1$d من %2$d قناة</item>
+        <item quantity="other">تمت مطابقة %1$d من %2$d قناة</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="zero">%1$d تطابق تام</item>
+        <item quantity="one">%1$d تطابق تام</item>
+        <item quantity="two">%1$d تطابقان تامان</item>
+        <item quantity="few">%1$d تطابقات تامة</item>
+        <item quantity="many">%1$d تطابقًا تامًا</item>
+        <item quantity="other">%1$d تطابق تام</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d بالاسم</string>
     <string name="settings_epg_matches_provider">%1$d من الموفر</string>
-    <string name="settings_epg_matches_manual">دليل %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="zero">%1$d تطابق يدوي</item>
+        <item quantity="one">%1$d تطابق يدوي</item>
+        <item quantity="two">%1$d تطابقان يدويان</item>
+        <item quantity="few">%1$d تطابقات يدوية</item>
+        <item quantity="many">%1$d تطابقًا يدويًا</item>
+        <item quantity="other">%1$d تطابق يدوي</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d بدون EPG</string>
-    <string name="settings_epg_matches_weak">%1$d مباريات ضعيفة</string>
-    <string name="settings_epg_matches_review">%1$d بحاجة إلى مراجعة</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="zero">%1$d تطابقًا ضعيفًا</item>
+        <item quantity="one">%1$d تطابق ضعيف</item>
+        <item quantity="two">%1$d تطابقان ضعيفان</item>
+        <item quantity="few">%1$d تطابقات ضعيفة</item>
+        <item quantity="many">%1$d تطابقًا ضعيفًا</item>
+        <item quantity="other">%1$d تطابقًا ضعيفًا</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="zero">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="one">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="two">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="few">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="many">%1$d بحاجة إلى مراجعة</item>
+        <item quantity="other">%1$d بحاجة إلى مراجعة</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">لم يتم تعيين مصادر EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · الأولوية %2$d</string>
     <string name="settings_epg_remove_assignment">إزالة</string>
@@ -113,8 +145,8 @@
     <string name="settings_combined_delete">حذف</string>
     <string name="settings_combined_empty">لا يحتوي هذا المصدر المدمج على أي مزوّدين. أضف مزوّدًا واحدًا على الأقل قبل استخدامه.</string>
     <string name="settings_combined_all_disabled">جميع المزوّدين في هذا المصدر المدمج معطّلون. فعّل مزوّدًا واحدًا على الأقل لاستخدامه في البث التلفزيوني المباشر.</string>
-    <string name="settings_combined_move_up">تحرك للأعلى</string>
-    <string name="settings_combined_move_down">تحرك للأسفل</string>
+    <string name="settings_combined_move_up">نقل لأعلى</string>
+    <string name="settings_combined_move_down">نقل لأسفل</string>
     <string name="settings_combined_remove">إزالة</string>
     <string name="settings_combined_rename_title">إعادة تسمية المصدر المدمج</string>
     <string name="settings_combined_rename_description">قم بتحديث الاسم الموضح في البث التلفزيوني المباشر وإعدادات الموفر.</string>
@@ -129,7 +161,6 @@
     <string name="settings_combined_add">أضف</string>
     <string name="settings_combined_section_title">المصادر المدمجة</string>
     <string name="settings_combined_section_description">شاهد عدة مزوّدين كمصدر واحد.</string>
-    <string name="settings_combined_none">لا توجد مصادر مشتركة حتى الآن.</string>
     <string name="settings_combined_playlist_fallback">المزوّد %1$d</string>
     <string name="settings_combined_options">الخيارات</string>
     <string name="settings_combined_options_title">خيارات %1$s</string>
@@ -143,12 +174,19 @@
     <string name="settings_combined_include_series_title">تضمين المسلسلات</string>
     <string name="settings_combined_include_series_on">يعرض قسم المسلسلات مسلسلات جميع المزوّدين في هذا المصدر.</string>
     <string name="settings_combined_include_series_off">يعرض قسم المسلسلات مسلسلات أول مزوّد فقط.</string>
-    <string name="settings_recording_items_count">%1$d من تسجيلات %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="zero">%1$d من %2$d تسجيلًا</item>
+        <item quantity="one">%1$d من %2$d تسجيل</item>
+        <item quantity="two">%1$d من %2$d تسجيلين</item>
+        <item quantity="few">%1$d من %2$d تسجيلات</item>
+        <item quantity="many">%1$d من %2$d تسجيلًا</item>
+        <item quantity="other">%1$d من %2$d تسجيلًا</item>
+    </plurals>
     <string name="settings_recording_filter_all">الكل</string>
     <string name="settings_recording_search_hint">تسجيلات البحث</string>
-    <string name="settings_recording_play">العب</string>
+    <string name="settings_recording_play">تشغيل</string>
     <string name="settings_provider_delete_title">حذف الموفر</string>
-    <string name="settings_provider_delete_description">هل تريد حذف %1$s؟ يؤدي هذا إلى إزالة القنوات والبرامج وبيانات المزامنة نهائيًا.</string>
+    <string name="settings_provider_delete_description">هل تريد حذف %1$s؟ يؤدي هذا إلى إزالة القنوات والبرامج وبيانات المزامنة نهائيًا. يتم الاحتفاظ بالتسجيلات المكتملة، وتُزال التسجيلات المجدولة.</string>
     <string name="settings_restore_job_status">استعادة %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — تم تطبيق %2$d، انتظار %3$d، فشل %4$d</string>
     <string name="settings_restore_retry">أعد المحاولة</string>

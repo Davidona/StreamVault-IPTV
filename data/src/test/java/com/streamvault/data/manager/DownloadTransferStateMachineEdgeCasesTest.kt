@@ -1,6 +1,7 @@
 package com.streamvault.data.manager
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadStatus
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -20,15 +21,15 @@ class DownloadTransferStateMachineEdgeCasesTest {
     fun `only pending and never-retried paused downloads can start`() {
         val machine = DownloadTransferStateMachine(maxRetries = 3)
 
-        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 0)).isTrue()
-        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 3)).isTrue()
-        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 4)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 0)).isTrue()
+        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 0, null)).isTrue()
+        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 3, null)).isTrue()
+        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 4, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 0, DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK)).isTrue()
         // A paused retry waits for its timer, it is not started by the queue.
-        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 1)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.FAILED, 0)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.CANCELLED, 0)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.COMPLETED, 0)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 1, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.FAILED, 0, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.CANCELLED, 0, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.COMPLETED, 0, null)).isFalse()
     }
 
     @Test

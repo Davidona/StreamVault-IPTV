@@ -11,6 +11,7 @@ import com.streamvault.core.navigation.NavigationActions
 import com.streamvault.core.navigation.NavigationCommand
 import com.streamvault.core.navigation.NavigationOptions
 import com.streamvault.core.navigation.PlayerNavigationRequest
+import com.streamvault.core.ui.platform.offerNavigationArgumentAgain
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.MovieDetailPresentationHint
 import com.streamvault.domain.model.Series
@@ -26,7 +27,10 @@ internal class NavControllerNavigator(
         } else false
         is NavigationCommand.Navigate -> navigateIfResumed(command.destination, command.options)
         is NavigationCommand.OpenPlayer -> openPlayerIfResumed(command.request)
-        NavigationCommand.Back -> back()
+        NavigationCommand.Back -> {
+            back()
+            true
+        }
         is NavigationCommand.ReturnTo -> returnTo(command.destination)
     }
 
@@ -38,7 +42,9 @@ internal class NavControllerNavigator(
         openPlayerIfResumed(request)
     }
 
-    override fun back(): Boolean = navController.popBackStack()
+    // Popping the only entry would leave the NavHost with nothing to draw.
+    override fun back(): Boolean =
+        navController.previousBackStackEntry != null && navController.popBackStack()
 
     override fun returnTo(destination: AppDestination?): Boolean {
         val route = destination?.let(AppRouteCodec::encode)
@@ -59,11 +65,34 @@ internal class NavControllerNavigator(
         if (navController.currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) {
             return false
         }
+        // Done, not postponed: the screen it was meant to replace is gone.
+        if (options.onlyFromPopUpTo &&
+            navController.currentBackStackEntry?.destination?.route != options.popUpTo?.let(::popUpToRoute)
+        ) {
+            return true
+        }
         val rootDestinationId = if (options.popUpToRoot) rootDestinationId() else null
         navController.navigate(AppRouteCodec.encode(destination)) {
             apply(options, rootDestinationId)
         }
+        offerArgumentAgain(destination)
         return true
+    }
+
+    // A single-top or restored entry keeps what it remembers, including that its argument was already applied.
+    private fun offerArgumentAgain(destination: AppDestination) {
+        val entry = navController.currentBackStackEntry ?: return
+        val arguments = entry.arguments ?: return
+        val carriesRequested = when (destination) {
+            is AppDestination.LiveTv ->
+                destination.categoryId != null && arguments.getLong("categoryId") == destination.categoryId
+            is AppDestination.Search ->
+                !destination.query.isNullOrBlank() && arguments.getString("query") == destination.query
+            is AppDestination.Settings ->
+                !destination.backupUri.isNullOrBlank() && arguments.getString("backupUri") == destination.backupUri
+            else -> false
+        }
+        if (carriesRequested) entry.savedStateHandle.offerNavigationArgumentAgain()
     }
 
     override fun openMovieDetail(movie: Movie, returnDestination: AppDestination?) {
@@ -160,10 +189,19 @@ internal class NavControllerNavigator(
             }
         }
         options.popUpTo?.let { destination ->
-            popUpTo(AppRouteCodec.encode(destination)) {
+            popUpTo(popUpToRoute(destination)) {
                 inclusive = options.inclusive
                 saveState = options.saveState && shouldSaveCurrentState()
             }
         }
     }
+}
+
+/**
+ * Setup opened with an import file or a playlist address carries it in its route, so an encoded
+ * destination without them would not match that entry. The route pattern matches any of them.
+ */
+internal fun popUpToRoute(destination: AppDestination): String = when (destination) {
+    is AppDestination.ProviderSetup -> AppRoutePatterns.PROVIDER_SETUP
+    else -> AppRouteCodec.encode(destination)
 }

@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">Palitan ang Nakapokus na Slot</string>
     <string name="multiview_replace_empty">Gamitin muna ang mga paborito sa Live TV o kamakailang mga channel para lumabas dito ang mga pagpipilian sa pagpapalit.</string>
     <string name="multiview_slot_label">Slot %1$d</string>
-    <string name="multiview_policy_summary">%1$s tier • %2$d aktibong slot</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s tier • %2$d aktibong slot</item>
+        <item quantity="other">%1$s tier • %2$d na aktibong slot</item>
+    </plurals>
     <string name="multiview_policy_auto">Auto</string>
     <string name="multiview_policy_conservative">Konserbatibo</string>
     <string name="multiview_policy_balanced">Balanse</string>
     <string name="multiview_policy_maximum">Maksimum</string>
     <string name="multiview_policy_blocked">Standby na Slot</string>
     <string name="multiview_telemetry_snapshot">%1$d aktibo • %2$d standby • %3$d nagba-buffer • %4$d error</string>
-    <string name="multiview_telemetry_detail">%1$d kabuuang nahulog • +%2$d kamakailan • load %3$d • %4$s thermal</string>
-    <string name="multiview_thermal_unknown">Hindi Alam</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Magaan</string>
-    <string name="multiview_thermal_moderate">Katamtaman</string>
-    <string name="multiview_thermal_severe">Malubha</string>
-    <string name="multiview_thermal_critical">Kritikal</string>
     <string name="multiview_low_memory_warning">Mataas ang presyon sa memorya. Mananatili sa standby ang mga dagdag na slot hanggang sa maging stable ang playback.</string>
     <string name="multiview_controls_title">Mga Kontrol ng Split Screen</string>
     <string name="multiview_standby_active">Aktibo ang standby</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">Walang nahanap na channel</string>
     <string name="multiview_replace_back">Bumalik</string>
     <string name="multiview_held_provider_limit">Pinigilan dahil sa limitasyon ng koneksyon ng provider (pinakamaraming stream: %1$d).</string>
+    <string name="multiview_held_recording">Pinigilan: may recording na gumagamit ng koneksyon ng provider (pinakamaraming stream: %1$d).</string>
     <string name="multiview_held_device_policy">Pinigilan ng patakarang %1$s para sa antas ng device na ito.</string>
     <string name="multiview_throttled_thermal">Pinilit ng thermal pressure ang Split Screen na ilagay sa standby ang mga karagdagang slot.</string>
     <string name="multiview_throttled_load">Pinilit ng tuloy-tuloy na load ang Split Screen na bawasan ang mga aktibong decoder sa device na ito.</string>
-    <string name="multiview_reco_thermal">Nasa thermal pressure ang device. Panatilihin ang Split Screen sa %1$s mode at limitahan ang aktibong pag-play sa %2$d slot.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Nasa thermal pressure ang device. Panatilihin ang Split Screen sa %1$s mode at limitahan ang aktibong pag-play sa %2$d slot.</item>
+        <item quantity="other">Nasa thermal pressure ang device. Panatilihin ang Split Screen sa %1$s mode at limitahan ang aktibong pag-play sa %2$d na slot.</item>
+    </plurals>
     <string name="multiview_reco_load">Mataas ang tuloy-tuloy na decode load. Poprotektahan ng mga standby slot ang mas mahihinang Android TV device mula sa pagkautal.</string>
     <string name="multiview_reco_stabilizing">Nagiging matatag ang pag-play. Ibabalik ng Split Screen ang mas maraming aktibong slot kapag humupa na ang mga nalaktawang frame at buffering.</string>
     <string name="multiview_reco_healthy">Maayos ang runtime telemetry. Kaya ng device na ito ang kasalukuyang load ng Split Screen.</string>

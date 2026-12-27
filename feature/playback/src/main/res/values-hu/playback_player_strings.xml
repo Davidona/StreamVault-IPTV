@@ -4,9 +4,12 @@
             <item quantity="other">%1$d perc</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Visszanézés elérhető (%1$d nap)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Visszanézés elérhető (%1$d nap)</item>
+        <item quantity="other">Visszanézés elérhető (%1$d nap)</item>
+    </plurals>
     <string name="epg_no_info">Nincs EPG-információ</string>
-    <string name="epg_now_playing">Most játszik</string>
+    <string name="epg_now_playing">Most megy</string>
     <string name="epg_title">TV-útmutató</string>
     <string name="epg_up_next">Következik</string>
     <string name="epg_upcoming_schedule">Közelgő műsorok</string>
@@ -17,19 +20,8 @@
     <string name="nav_live_tv">Élő TV</string>
     <string name="notification_permission_recording_alert_required">Engedélyezze az értesítéseket a StreamVault számára a felvételi hibák fogadásához.</string>
     <string name="notification_permission_reminder_required">Engedélyezze az értesítéseket a StreamVault számára a műsoremlékeztetők fogadásához.</string>
-    <string name="player_action_cast">Szereplők</string>
-    <string name="player_action_diagnostics">Diagnosztika</string>
-    <string name="player_action_format">Formátum</string>
-    <string name="player_action_group">Csoport</string>
-    <string name="player_action_guide">Útmutató</string>
+    <string name="player_action_guide">Műsorújság</string>
     <string name="player_action_add_to_playlist">Hozzáadás lejátszási listához</string>
-    <string name="player_action_mute">Némítás</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Lejátszás</string>
-    <string name="player_action_quality">Minőség</string>
-    <string name="player_action_split">Osztás</string>
-    <string name="player_action_variants">Változatok</string>
-    <string name="player_action_view">Megtekintés</string>
     <string name="player_archive">Archívum</string>
     <string name="player_aspect_ratio_label">Képarány %1$s</string>
     <string name="player_audio">Hang</string>
@@ -52,10 +44,9 @@
     <string name="player_browse_guide_catchup">Műsorújság böngészése</string>
     <string name="player_buffering">Pufferelés...</string>
     <string name="player_cancel_scheduled_recording">Ütemezett felvétel törlése</string>
-    <string name="player_cast">Szereplők</string>
+    <string name="player_cast">Közvetítés</string>
     <string name="player_catchup_badge">Visszanézés</string>
     <string name="player_catchup_options">Visszanézés</string>
-    <string name="player_channel_list_hint">Válasszon ki egy csatornát az azonnali hangoláshoz. Vissza zárja a listát.</string>
     <string name="player_channel_list_title">Csatornák (%1$d)</string>
     <string name="player_channel_not_found">Csatorna nem található</string>
     <string name="player_channel_selected">Most</string>
@@ -98,7 +89,6 @@
     <string name="player_diagnostics_video_codec">Videokodek</string>
     <string name="player_diagnostics_video_stalls">Videó megakadások</string>
     <string name="player_epg_overlay_hint">Böngéssze itt az útmutató részleteit. Válassza a visszanézés gombot az archívum megnyitásához.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Epizódok</string>
     <string name="player_previous_episode">Előző epizód</string>
     <string name="player_next_episode">Következő epizód</string>
@@ -118,21 +108,14 @@
     <string name="player_jump_to_live_short">ÉLŐ</string>
     <string name="player_last_channel_action">Utolsó csatorna</string>
     <string name="player_no_last_channel">Még nincs előző csatorna</string>
-    <string name="player_last_group_hint">Ugorjon vissza az utoljára böngészett élő csoporthoz.</string>
     <string name="player_last_group_label">Utolsó: %1$s</string>
     <string name="player_live_buffer_depth">Puffer: %1$s</string>
-    <string name="player_live_buffer_end">Élő él</string>
-    <string name="player_live_buffer_start">Puffer eleje</string>
-    <string name="player_live_channel">Csatorna %1$d</string>
     <string name="player_live_dvr_controls">Lejátszó</string>
-    <string name="player_live_now">Most játszik</string>
     <string name="player_live_offset">%1$s az élő mögött</string>
     <string name="player_live_ready">ÉLŐ</string>
     <string name="player_live_rewind_badge">HELYI DVR</string>
-    <string name="player_live_scrubber_cd">Élő visszatekerés idővonal. A kereséshez használja a bal/jobb gombot.</string>
     <string name="player_live_timeshift_buffering">A helyi élő visszatekerés még pufferel.</string>
     <string name="player_minutes_remaining">%1$d perc van hátra</string>
-    <string name="player_more_controls">További vezérlők</string>
     <string name="player_multiview_short">Multinézet</string>
     <string name="player_mute">Némítás</string>
     <string name="player_more">Továbbiak</string>
@@ -144,8 +127,7 @@
     <string name="player_pause">Szünet</string>
     <string name="player_picture_in_picture">Kép a képben</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Játssz</string>
-    <string name="player_playback_label">Lejátszás</string>
+    <string name="player_play">Lejátszás</string>
     <string name="player_playback_speed_title">Lejátszási sebesség</string>
     <string name="player_playback_speed_value">Sebesség %1$s</string>
     <string name="player_quality_short">Minőség</string>
@@ -183,17 +165,16 @@
     <string name="player_timer_warning_idle">Készenlét engedélyezve %1$s múlva</string>
     <string name="player_timer_warning_stop">Lejátszás leáll %1$s múlva</string>
     <string name="player_track_audio">Válassza az Audio Track lehetőséget</string>
+    <string name="player_sound_fallback_try">Nincs hang? Próbálja másképp (%1$s)</string>
+    <string name="player_sound_fallback_undo">Vissza a normál hanghoz (%1$s)</string>
     <string name="player_track_off">Ki</string>
     <string name="player_track_subs">Válassza a Feliratok lehetőséget</string>
     <string name="player_try_alternate_stream">Alternatív adatfolyam</string>
     <string name="player_type_channel_number">Adja meg a csatornaszámot</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">sorozat</string>
     <string name="player_unmute">Némítás feloldása</string>
     <string name="player_up_next">Következő</string>
     <string name="player_variants_short">Változatok</string>
     <string name="player_video_quality">Videóminőség</string>
-    <string name="series_seasons">Évszakok</string>
     <string name="settings_recording_status_recording">Felvétel</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles" tools:ignore="MissingTranslation">Online feliratok keresése</string>
@@ -206,7 +187,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Feliratok %1$d ms-mal később</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Késleltetés visszaállítása</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s betöltve. A lejátszó betölti a feliratot.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Válasszon érvényes .srt feliratfájlt.</string>
+    <string name="player_subtitle_unsupported_format">Válasszon feliratfájlt: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">A feliratfájlok legfeljebb 20 MB méretűek lehetnek.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Nem sikerült betölteni ezt a feliratfájlt.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Feliratok keresése</string>
@@ -223,12 +204,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Nyelvek betöltése…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Nyelv: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Nyelv módosítása</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Nem sikerült betölteni a nyelvlistát.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s letöltés</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Általános kiadás</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Felirat letöltése…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s hozzáadva. A lejátszó betölti a feliratot.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Bezárás</string>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">A Cast-munkamenet megszakadt.</string>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Visszanézés elérhető</string>
     <string name="player_diagnostics_audio_decoder_mode" tools:ignore="MissingTranslation">Audio dekóder mód</string>
@@ -242,18 +220,14 @@
     <string name="player_chapter_selected">%1$d. fejezet, kiválasztva</string>
     <string name="player_chapter_title">%1$d. fejezet · %2$s</string>
     <string name="player_chapter_label">%1$d. fejezet</string>
-    <string name="player_chapter_count">%1$d fejezet</string>
     <string name="player_chapters">Fejezetek</string>
-    <string name="player_close_chapters">Fejezetek bezárása</string>
     <string name="player_previous_chapter">Előző fejezet</string>
     <string name="player_next_chapter">Következő fejezet</string>
     <string name="player_rewind_10_seconds">Vissza 10 mp</string>
     <string name="player_forward_10_seconds">Előre 10 mp</string>
     <string name="player_vod_timeline">VOD idővonal</string>
-    <string name="player_close_controls">Vezérlők bezárása</string>
     <string name="player_back_to_menu">Vissza a menübe</string>
     <string name="player_playback_settings">Lejátszási beállítások</string>
-    <string name="player_close_playback_settings">Lejátszási beállítások bezárása</string>
     <string name="player_aspect_ratio">Képarány</string>
     <string name="player_skip_intro">Intro átugrása</string>
     <string name="player_skip_opening">Főcím átugrása</string>
@@ -282,8 +256,8 @@
     <string name="player_diagnostics_quality_height_summary">Felbontás: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bitráta: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">A felvétel célhelye nem tudta követni az élő lejátszás tempóját.</string>
+    <string name="player_recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
 
-<string name="player_trakt_connect_required">Csatlakoztasd a Traktot a Beállításokban</string>
 <string name="player_trakt_not_supported">A Trakt csak filmeket és epizódokat követ.</string>
 <string name="player_trakt_no_match">Nincs pontos Trakt-találat ehhez a címhez.</string>
 <string name="player_trakt_starting">Trakt-követés indítása…</string>
@@ -366,12 +340,6 @@
     <string name="player_subtitle_source_stream">Adatfolyam</string>
     <string name="player_live_translation_unavailable">Az élő fordítás nem érhető el: %1$s</string>
     <string name="player_live_translation_service_error">szolgáltatási hiba</string>
-    <string name="player_seasons_count">Évadok: %1$d</string>
-    <string name="player_episodes_count">Epizódok: %1$d</string>
-    <string name="player_now_on_episode">Most: %1$s</string>
-    <string name="player_season_picker_hint">Válasszon évadot, majd lépjen jobbra az epizódokhoz.</string>
-    <string name="player_season_episodes_ready">Lejátszásra kész epizódok: %1$d</string>
-    <string name="player_episode_number">%1$d. epizód</string>
     <string name="player_diagnostics_ffmpeg_available">Elérhető</string>
     <string name="player_diagnostics_ffmpeg_available_version">Elérhető (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nem elérhető</string>
@@ -382,12 +350,18 @@
     <string name="player_diagnostics_seconds_value">%1$s mp</string>
     <string name="player_diag_archive_xtream">Xtream visszatekintés támogatott (%1$s)</string>
     <string name="player_diag_archive_portal">A portál archívuma támogatott (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d nap</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">az időablak ismeretlen</string>
     <string name="player_diag_archive_m3u">M3U visszatekintési sablon található (legjobb igyekezettel)</string>
     <string name="player_diag_archive_incomplete">A szolgáltató jelzi a visszatekintést, de a visszajátszási metaadatok hiányosak.</string>
     <string name="player_diag_archive_none">Nincs jelezve archívumtámogatás</string>
-    <string name="player_diag_hint_errors">Ez a csatorna mostanában %1$d alkalommal hibázott.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Ez a csatorna mostanában %1$d alkalommal hibázott.</item>
+        <item quantity="other">Ez a csatorna mostanában %1$d alkalommal hibázott.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Elérhető alternatív adatfolyam-útvonalak: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">A visszajátszás meghiúsulhat, mert a szolgáltató nem adott elegendő archívum-metaadatot.</string>
     <string name="player_diag_hint_window_unknown">A visszajátszási ablak mélysége ismeretlen; a szolgáltató által megjelölt műsorok megbízhatóbbak a tetszőleges előzménynél.</string>
@@ -397,7 +371,7 @@
     <string name="player_season_label">%1$d. évad</string>
     <string name="player_episode_label">%1$d. epizód</string>
     <string name="player_vod_ends_at">Vége: %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">A(z) %1$s ütemezve van, de az Android néhány perccel később indíthatja el. Engedélyezd az ébresztéseket és emlékeztetőket a pontos időzítéshez.</string>
+    <string name="player_recording_scheduled_inexact_notice">A(z) %1$s ütemezve van, de csak akkor indul el, ha az alkalmazás akkor nyitva van. Ennek módosításához engedélyezd az ébresztéseket és emlékeztetőket.</string>
     <string name="player_allow_exact_alarms_action">Pontos időzítés engedélyezése</string>
     <string name="player_single_stream_invalid_headers">A stream kérésfejlécei érvénytelenek.</string>
     <string name="player_quality_value_height">%1$d p</string>

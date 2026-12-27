@@ -20,6 +20,13 @@ class CastMediaServerTest {
 
     private val server = CastMediaServer { "127.0.0.1" }
 
+    @Test
+    fun `knows whether the phone still has the address it serves on`() {
+        assertThat(server.isCurrentAddress("http://127.0.0.1:8080/cast-media/x/index.m3u8")).isTrue()
+        assertThat(server.isCurrentAddress("http://192.168.1.20:8080/cast-media/x/index.m3u8")).isFalse()
+        assertThat(CastMediaServer { null }.isCurrentAddress("http://127.0.0.1:8080/x")).isFalse()
+    }
+
     @After
     fun tearDown() = server.stop()
 

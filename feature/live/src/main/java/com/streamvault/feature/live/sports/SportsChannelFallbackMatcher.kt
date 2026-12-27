@@ -326,7 +326,7 @@ internal object SportsChannelFallbackMatcher {
         val isFight = event.sport == SportType.MMA || event.sport == SportType.BOXING
         val hasCompetitorPair = competitorAliases.size >= 2 && competitorAliases
             .take(2)
-            .all { aliases -> aliases.any { alias -> containsPhrase(channelName, alias) } }
+            .all { aliases -> aliases.any { alias -> SportsAliasRegistry.namesTeam(channelName, alias) } }
         val hasBroadcasterMatch = broadcasterNames.any(channelBroadcasterNames::contains)
         val reasons = linkedSetOf<SportsChannelMatchReason>()
         var score = 0

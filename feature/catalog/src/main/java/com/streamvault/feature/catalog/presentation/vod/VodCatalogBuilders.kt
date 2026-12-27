@@ -1,6 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.Favorite
 import com.streamvault.feature.catalog.presentation.vod.matchesVodGroupMembership
 
@@ -27,6 +28,7 @@ suspend fun <Item> buildVodPreviewCatalog(
     providerPreviews: Map<Long?, List<Item>>,
     itemIds: (Item) -> List<Long>,
     itemCategoryId: (Item) -> Long?,
+    itemProviderId: (Item) -> Long = { 0L },
     copyWithFavorite: (Item, Boolean) -> Item
 ): VodCatalogSnapshot<Item> {
     val globalFavoriteIds = allFavorites
@@ -48,7 +50,7 @@ suspend fun <Item> buildVodPreviewCatalog(
         val previewIds = favoritesIds.take(VodBrowseDefaults.PREVIEW_ROW_LIMIT)
         val preview = loadItemsByIds(previewIds)
             .orderByRequestedIds(previewIds, itemIds)
-            .filterNot { item -> itemCategoryId(item) in hiddenProviderCategoryIds }
+            .filterNot { item -> isInHiddenCategory(itemProviderId(item), itemCategoryId(item), hiddenProviderCategoryIds) }
             .let { items -> markVodFavorites(items, globalFavoriteIds, itemIds, copyWithFavorite) }
         if (preview.isNotEmpty()) {
             previewRows[VodBrowseDefaults.FAVORITES_CATEGORY] = preview
@@ -83,7 +85,7 @@ suspend fun <Item> buildVodPreviewCatalog(
     customCategoryPreviewIds.forEach { (category, previewIds) ->
         if (previewIds.isNotEmpty()) {
             val preview = previewIds.mapNotNull(preloadedById::get)
-                .filterNot { item -> itemCategoryId(item) in hiddenProviderCategoryIds }
+                .filterNot { item -> isInHiddenCategory(itemProviderId(item), itemCategoryId(item), hiddenProviderCategoryIds) }
                 .let { items -> markVodFavorites(items, globalFavoriteIds, itemIds, copyWithFavorite) }
             if (preview.isNotEmpty()) {
                 val key = VodCategoryKey.custom(category)
@@ -135,6 +137,7 @@ fun <Item> buildVodSearchCatalog(
     hiddenProviderCategoryIds: Set<Long>,
     itemIds: (Item) -> List<Long>,
     itemCategoryId: (Item) -> Long?,
+    itemProviderId: (Item) -> Long = { 0L },
     itemCategoryName: (Item) -> String?,
     copyWithFavorite: (Item, Boolean) -> Item
 ): VodCatalogSnapshot<Item> {
@@ -144,7 +147,7 @@ fun <Item> buildVodSearchCatalog(
         .map(Favorite::contentId)
         .toSet()
     val enrichedItems = markVodFavorites(
-        items.filterNot { item -> itemCategoryId(item) in hiddenProviderCategoryIds },
+        items.filterNot { item -> isInHiddenCategory(itemProviderId(item), itemCategoryId(item), hiddenProviderCategoryIds) },
         globalFavoriteIds,
         itemIds,
         copyWithFavorite
@@ -152,9 +155,13 @@ fun <Item> buildVodSearchCatalog(
     val labels = linkedMapOf<VodCategoryKey, String>()
     providerCategories.forEach { category -> labels[VodCategoryKey.provider(category.id)] = category.oneLineLabel }
     val grouped = linkedMapOf<VodCategoryKey, List<Item>>()
+    // A combined source lists its categories under combined ids, while titles keep their provider's own.
+    val combinedSource = providerCategories.any { CombinedVodScope.isCategory(it.id) }
     enrichedItems
         .groupBy { item ->
-            val categoryId = itemCategoryId(item)
+            val categoryId = itemCategoryId(item)?.let { id ->
+                if (combinedSource) CombinedVodScope.categoryId(itemProviderId(item), id) else id
+            }
             val categoryName = itemCategoryName(item)
             when {
                 categoryId != null -> VodCategoryKey.provider(categoryId).also { key ->

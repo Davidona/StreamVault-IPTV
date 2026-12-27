@@ -7,6 +7,9 @@ import com.streamvault.domain.model.StreamInfo
 /** Turns a channel into the exact stream the player would open, including plugin preparation. */
 interface ChannelStreamSource {
     suspend fun resolve(channel: Channel): Result<StreamInfo>
+
+    /** Ends what [resolve] opened for [streamInfo], such as a plugin's playback session. */
+    fun release(streamInfo: StreamInfo) = Unit
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.streamvault.app.player.external
 
+import android.content.ComponentName
 import android.content.Intent
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -56,7 +57,8 @@ class ExternalPlayerLauncherTest {
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.data.toString()).isEqualTo("https://example.com/stream.m3u8")
         assertThat(intent.type).isEqualTo("application/x-mpegURL")
-        assertThat(intent.categories).contains(Intent.CATEGORY_BROWSABLE)
+        // Players need not declare BROWSABLE, so asking for it would hide them.
+        assertThat(intent.categories.orEmpty()).doesNotContain(Intent.CATEGORY_BROWSABLE)
     }
 
     @Test
@@ -67,7 +69,8 @@ class ExternalPlayerLauncherTest {
 
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.type).isEqualTo("video/mp2t")
-        assertThat(intent.categories).contains(Intent.CATEGORY_BROWSABLE)
+        // Players need not declare BROWSABLE, so asking for it would hide them.
+        assertThat(intent.categories.orEmpty()).doesNotContain(Intent.CATEGORY_BROWSABLE)
     }
 
     @Test
@@ -77,5 +80,54 @@ class ExternalPlayerLauncherTest {
             assertThat(intent.type).isEqualTo("video/mp2t")
             assertThat(ExternalPlayerLauncher.isExternalPlayerLaunchUrl(url)).isTrue()
         }
+    }
+
+    @Test
+    fun `headers and title travel as extras`() {
+        val intent = checkNotNull(ExternalPlayerLauncher.buildExternalPlayerIntent(
+            "http://example.com/stream.ts",
+            headers = mapOf("User-Agent" to "Box/1", "Referer" to "http://example.com/"),
+            title = "News",
+        ))
+
+        assertThat(intent.getStringArrayExtra("headers"))
+            .asList().containsExactly("User-Agent", "Box/1", "Referer", "http://example.com/").inOrder()
+        assertThat(intent.getStringExtra("User-Agent")).isEqualTo("Box/1")
+        assertThat(intent.getStringExtra("title")).isEqualTo("News")
+    }
+
+    private val own = ComponentName("com.streamvault.app", "com.streamvault.app.MainActivity")
+    private val vlc = ComponentName("org.videolan.vlc", "org.videolan.vlc.Player")
+    private val mx = ComponentName("com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.ad.Player")
+
+    private fun route(handlers: List<ComponentName>, default: ComponentName?, chooser: Boolean = false) =
+        planExternalPlayerRoute(handlers, default, own.packageName, chooser)
+
+    @Test
+    fun `only our own activity counts as no player`() {
+        assertThat(route(listOf(own), own)).isNull()
+        assertThat(route(listOf(own), own, chooser = true)).isNull()
+        assertThat(route(emptyList(), null)).isNull()
+    }
+
+    @Test
+    fun `direct mode never lands on our own activity`() {
+        val resolver = ComponentName("android", "com.android.internal.app.ResolverActivity")
+
+        assertThat(route(listOf(own, vlc), resolver)).isEqualTo(ExternalPlayerRoute.Direct(vlc))
+        assertThat(route(listOf(own, vlc), own)).isEqualTo(ExternalPlayerRoute.Direct(vlc))
+        assertThat(route(listOf(own, vlc, mx), own)).isEqualTo(ExternalPlayerRoute.Chooser(listOf(own)))
+    }
+
+    @Test
+    fun `direct mode keeps the default player of the user`() {
+        assertThat(route(listOf(own, vlc, mx), mx)).isEqualTo(ExternalPlayerRoute.AsIs)
+        assertThat(route(listOf(vlc, mx), null)).isEqualTo(ExternalPlayerRoute.AsIs)
+    }
+
+    @Test
+    fun `chooser leaves our own activity out`() {
+        assertThat(route(listOf(own, vlc), vlc, chooser = true))
+            .isEqualTo(ExternalPlayerRoute.Chooser(listOf(own)))
     }
 }

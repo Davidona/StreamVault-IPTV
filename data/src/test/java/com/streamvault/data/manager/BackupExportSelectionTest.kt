@@ -10,9 +10,12 @@ import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ChannelPreferenceEntity
+import com.streamvault.data.local.entity.EpisodeEntity
 import com.streamvault.data.local.entity.FavoriteEntity
+import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.StremioAddonEntity
 import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.preferences.PreferencesRepository
@@ -106,6 +109,41 @@ class BackupExportSelectionTest {
     fun tearDown() { database.close(); output.delete() }
 
     @Test
+    fun `protected content export holds exactly the protected rows and their parent series identity`() = runBlocking {
+        database.channelDao().insert(ChannelEntity(id = 901, streamId = 43, providerId = 18, name = "Locked channel",
+            streamUrl = "https://example.com/locked", isUserProtected = true))
+        database.movieDao().insert(MovieEntity(id = 1, streamId = 51, providerId = 18, name = "Locked movie",
+            isUserProtected = true))
+        database.movieDao().insert(MovieEntity(id = 2, streamId = 52, providerId = 18, name = "Open movie"))
+        database.seriesDao().insert(SeriesEntity(id = 1, seriesId = 61, providerId = 18, name = "Open series"))
+        database.seriesDao().insert(SeriesEntity(id = 2, seriesId = 62, providerId = 18, name = "Locked series",
+            isUserProtected = true))
+        database.episodeDao().insert(EpisodeEntity(id = 1, episodeId = 71, providerId = 18, seriesId = 1,
+            title = "Locked episode", episodeNumber = 1, seasonNumber = 1, isUserProtected = true))
+        database.episodeDao().insert(EpisodeEntity(id = 2, episodeId = 72, providerId = 18, seriesId = 1,
+            title = "Open episode", episodeNumber = 2, seasonNumber = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(127))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        val exported = JsonParser.parseString(output.readText()).asJsonObject["portableProtectedContent"].asJsonArray
+        assertThat(exported.map { it.asJsonObject["content"].asJsonObject["name"].asString })
+            .containsExactly("Locked channel", "Locked movie", "Locked series", "Locked episode").inOrder()
+    }
+
+    @Test
+    fun `a protected episode without its series is skipped instead of failing the export`() = runBlocking {
+        database.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = OFF")
+        database.episodeDao().insert(EpisodeEntity(id = 1, episodeId = 71, providerId = 18, seriesId = 999,
+            title = "Lone episode", episodeNumber = 1, seasonNumber = 1, isUserProtected = true))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(127))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(output.readText()).doesNotContain("Lone episode")
+    }
+
+    @Test
     fun `all 127 nonempty selections omit unselected fields and inspect with matching import choices`() = runBlocking {
         for (mask in 1..127) {
             val selection = plan(mask)
@@ -135,7 +173,9 @@ class BackupExportSelectionTest {
             assertThat(output.readText().contains("provider-secret")).isEqualTo(selection.exportProviders)
             assertThat(output.readText().contains("addon-secret")).isEqualTo(selection.exportStremioAddons)
             if (selection.exportPreferences) {
-                assertThat(json["preferences"].asJsonObject.has("hiddenChannels_18")).isEqualTo(selection.exportSavedLibrary)
+                assertThat(json["preferences"].asJsonObject.has("hiddenChannels_18")).isFalse()
+                assertThat(json["portableProviderPreferences"].asJsonObject["hiddenChannels"].asJsonArray.size())
+                    .isEqualTo(if (selection.exportSavedLibrary) 1 else 0)
             }
             val inspected = ImportBackup(manager).inspect(InspectBackupCommand(output.toURI().toString()))
             assertWithMessage("inspect mask=%s", mask).that(inspected).isInstanceOf(InspectBackupResult.Success::class.java)
@@ -296,6 +336,46 @@ class BackupExportSelectionTest {
         database.providerDao().insert(ProviderEntity(id = 99, name = "Incomplete", type = ProviderType.XTREAM_CODES))
         assertThat(manager.exportConfig(output.toURI().toString(), plan(64))).isInstanceOf(Result.Success::class.java)
         assertThat(manager.exportConfig(output.toURI().toString(), plan(2))).isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `long hidden lists and a large add-on manifest export a backup that can be read back`() = runBlocking {
+        val hiddenIds = (10_001L..12_000L).toSet()
+        preferences.setHiddenChannelIds(18, hiddenIds)
+        preferences.setHiddenCategoryIds(18, ContentType.LIVE, hiddenIds)
+        val manifest = "{\"description\":\"" + "a".repeat(20_000) + "\"}"
+        database.stremioAddonDao().insert(StremioAddonEntity(installUrl = "https://addon.example/big/manifest.json",
+            manifestId = "big", name = "Big", version = "1.0.0", manifestJson = manifest, enabled = true,
+            sortOrder = 1, catalogSettingsJson = "{}", createdAt = 1, updatedAt = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), BackupExportPlan())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.inspectBackup(output.toURI().toString())).isInstanceOf(Result.Success::class.java)
+        val keys = JsonParser.parseString(output.readText()).asJsonObject["preferences"].asJsonObject.keySet()
+        assertThat(keys.filter { it.startsWith("hidden") }).isEmpty()
+    }
+
+    @Test
+    fun `a backup the importer would reject is reported as failed and not kept`() = runBlocking {
+        // JSON writes this character as six, so it fits a database row but not the importer's limit.
+        database.stremioAddonDao().insert(StremioAddonEntity(installUrl = "https://addon.example/huge/manifest.json",
+            manifestId = "huge", name = "Huge", version = "1.0.0", manifestJson = "\u0001".repeat(900_000),
+            enabled = true, sortOrder = 1, catalogSettingsJson = "{}", createdAt = 1, updatedAt = 1))
+
+        val result = manager.exportConfig(output.toURI().toString(), plan(64))
+
+        assertThat((result as Result.Error).message).contains("string longer than")
+        assertThat(output.exists()).isFalse()
+    }
+
+    @Test
+    fun `an older backup with strings over 8192 characters can be inspected`() = runBlocking {
+        val hidden = (1..3_000).joinToString(",")
+        output.writeText("""{"version":9,"preferences":{"hiddenChannels_18":"$hidden"}}""")
+
+        assertThat(manager.inspectBackup(output.toURI().toString())).isInstanceOf(Result.Success::class.java)
+        Unit
     }
 
     @Test

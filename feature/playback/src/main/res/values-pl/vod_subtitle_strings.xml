@@ -1,14 +1,9 @@
 <resources>
-    <string name="vod_subtitle_sources">Źródła</string>
-    <string name="vod_subtitle_settings">Ustawienia</string>
     <string name="vod_subtitle_appearance">Wygląd napisów</string>
-    <string name="vod_subtitle_provider">Napisy dostawcy</string>
-    <string name="vod_subtitle_provider_hint">Wybierz ścieżkę napisów z tego wideo</string>
     <string name="vod_subtitle_online">OpenSubtitles</string>
     <string name="vod_subtitle_online_hint">Znajdź napisy online</string>
     <string name="vod_subtitle_online_unavailable">Wyszukiwanie online jest niedostępne dla tego wideo</string>
     <string name="vod_subtitle_device_hint">Wybierz plik SRT</string>
-    <string name="vod_subtitle_back">Powrót do źródeł</string>
     <string name="vod_tracks_empty">Brak dostępnych ścieżek w tym wideo</string>
     <string name="vod_subtitle_preview">To jest napis.</string>
     <string name="vod_subtitle_font_size">Rozmiar czcionki</string>

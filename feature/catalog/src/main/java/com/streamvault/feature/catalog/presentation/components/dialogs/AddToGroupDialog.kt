@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -30,6 +31,7 @@ import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.*
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -58,7 +60,9 @@ fun AddToGroupDialog(
     onHideChannel: (() -> Unit)? = null,
     onMoveToMovies: (() -> Unit)? = null,
     onMoveToSeries: (() -> Unit)? = null,
-    onMoveBackToLive: (() -> Unit)? = null
+    onMoveBackToLive: (() -> Unit)? = null,
+    isWatched: Boolean = false,
+    onToggleWatched: (() -> Unit)? = null
 ) {
     var showCreateGroup by remember { mutableStateOf(false) }
     var canInteract by remember { mutableStateOf(false) }
@@ -102,6 +106,7 @@ fun AddToGroupDialog(
                     modifier = width.padding(12.dp)
                         .border(1.dp, AppColors.Outline, menuShape)
                         .onPreviewKeyEvent(blockOpenGesture)
+                        .dialogPanel()
                 ) {
                     Column(
                         Modifier.background(
@@ -154,6 +159,15 @@ fun AddToGroupDialog(
                                     selected = isFavorite,
                                     onClick = { if (canInteract) onToggleFavorite() },
                                     modifier = Modifier.focusRequester(firstActionFocus)
+                                )
+                            }
+                            if (onToggleWatched != null) item {
+                                MenuAction(
+                                    label = stringResource(
+                                        if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                                    icon = watchedActionIcon(isWatched),
+                                    accent = AppColors.Brand,
+                                    onClick = { if (canInteract) onToggleWatched() }
                                 )
                             }
                             if (onMoveToMovies != null) item {

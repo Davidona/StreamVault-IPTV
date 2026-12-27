@@ -3,6 +3,7 @@ package com.streamvault.feature.stremio.presentation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
@@ -202,9 +203,9 @@ private fun StremioItemDetailContent(
     val uriHandler = LocalUriHandler.current
     var externalFailed by remember { mutableStateOf(false) }
     var selectedSeason by rememberSaveable(state.preview.id) { mutableStateOf<Int?>(null) }
-    val seasons = state.videos.mapNotNull { it.season }.distinct().sorted()
+    val seasons = stremioSeasonGroups(state.videos)
     LaunchedEffect(seasons) {
-        if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
+        if (selectedSeason !in seasons) selectedSeason = defaultStremioSeason(seasons)
     }
     val listState = rememberLazyListState()
     val findStreamsFocus = remember { FocusRequester() }
@@ -348,7 +349,7 @@ private fun StremioItemDetailContent(
                                     modifier = if (season == selectedSeason) Modifier.focusRequester(selectedSeasonFocus) else Modifier
                                 ) {
                                     Text(
-                                        text = stringResource(R.string.stremio_item_season_number, season),
+                                        text = stremioSeasonLabel(season),
                                         color = if (season == selectedSeason) AppColors.TextPrimary else AppColors.TextSecondary
                                     )
                                 }
@@ -357,7 +358,7 @@ private fun StremioItemDetailContent(
                     }
                 }
                 items(
-                    state.videos.filter { state.preview.type != StremioMediaType.SERIES || selectedSeason == null || it.season == selectedSeason },
+                    state.videos.filter { state.preview.type != StremioMediaType.SERIES || it.isInSeasonGroup(selectedSeason) },
                     key = { "episode:${it.id}" }
                 ) { video ->
                     TvClickableSurface(
@@ -416,7 +417,8 @@ private fun StremioItemDetailContent(
                             )
                         }
                         TvButton(onClick = {
-                            selectedSeason = state.selectedVideo?.season ?: selectedSeason
+                            selectedSeason = state.selectedVideo?.let { it.season ?: StremioOtherSeason }
+                                ?.takeIf { it in seasons } ?: selectedSeason
                             onClearSelectedEpisode()
                         }) { Text(stringResource(if (state.preview.type == StremioMediaType.SERIES) R.string.stremio_item_change_episode else R.string.stremio_item_videos)) }
                     }
@@ -438,10 +440,10 @@ private fun StremioItemDetailContent(
                 item(key = "download-message") {
                     StremioDetailMessage(
                         message = stringResource(
-                            if (message == StremioDownloadMessage.QUEUED) {
-                                R.string.stremio_download_queued
-                            } else {
-                                R.string.stremio_download_failed
+                            when (message) {
+                                StremioDownloadMessage.QUEUED -> R.string.stremio_download_queued
+                                StremioDownloadMessage.ALREADY_LISTED -> R.string.stremio_download_already_listed
+                                StremioDownloadMessage.FAILED -> R.string.stremio_download_failed
                             }
                         ),
                         error = message == StremioDownloadMessage.FAILED
@@ -462,7 +464,7 @@ private fun StremioItemDetailContent(
                 item(key = "streams-progress") {
                     StremioDetailMessage(
                         if (remaining > 0) {
-                            stringResource(R.string.stremio_item_sources_remaining, remaining)
+                            pluralStringResource(R.plurals.stremio_item_sources_remaining, remaining, remaining)
                         } else {
                             stringResource(R.string.stremio_item_sources_loading)
                         }
@@ -527,11 +529,21 @@ private fun StremioItemDetailContent(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val streamText = stremioStreamText(stream, streamKindLabel)
                             Text(
-                                stream.title ?: stream.name ?: stream.description ?: streamKindLabel,
+                                streamText.title,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = AppColors.TextPrimary
                             )
+                            streamText.details?.let { details ->
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppColors.TextSecondary,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 StatusPill(
                                     label = streamKindLabel,

@@ -17,6 +17,24 @@ class StremioSubtitleSupportTest {
     }
 
     @Test
+    fun `subtitle add-on codes map and unknown codes stay readable`() {
+        assertThat(stremioSubtitleLanguageTag("pob")).isEqualTo("pt-BR")
+        assertThat(stremioSubtitleLanguageTag("ZHT")).isEqualTo("zh-TW")
+        assertThat(stremioSubtitleLanguageTag("zhe")).isEqualTo("zh")
+        assertThat(stremioSubtitleLanguageTag("ze")).isEqualTo("zh")
+
+        val option = buildStremioPlayerSubtitleOptions(
+            inlineSubtitles = listOf(
+                StremioSubtitlePlaybackSource(url = "https://cdn.example.test/a.srt", language = "qaa-x", id = "a")
+            ),
+            addonSubtitles = emptyList()
+        ).single()
+
+        assertThat(option.languageTag).isEqualTo("und")
+        assertThat(option.label).isEqualTo("qaa-x · Stream")
+    }
+
+    @Test
     fun `subtitle options include inline and addon resources and deduplicate urls`() {
         val options = buildStremioPlayerSubtitleOptions(
             inlineSubtitles = listOf(

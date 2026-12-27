@@ -2,12 +2,16 @@ package com.streamvault.app
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.streamvault.app.playback.ExternalPlaybackTracker
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.components.streamcheck.LocalStreamCheckColors
 import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.domain.model.AppTextSize
+import com.streamvault.domain.util.runSuspendCatching
 import android.content.Intent
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureControl
+import com.streamvault.feature.playback.api.ExternalPlaybackRecorder
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Build
@@ -42,6 +46,7 @@ import com.streamvault.domain.model.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 import javax.inject.Inject
+import com.streamvault.data.preferences.PreferencesCorruptionRecovery
 import com.streamvault.data.preferences.PreferencesRepository
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,6 +90,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.LayoutDirection
 import android.content.res.Configuration
 import android.text.TextUtils
+import android.view.KeyEvent
 import android.view.View
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -98,8 +104,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.streamvault.app.diagnostics.CrashReportStore
 import com.streamvault.app.backup.BackupFileBridge
 import com.streamvault.app.navigation.playerNavigationRequest
@@ -146,10 +154,28 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     lateinit var providerRepository: ProviderRepository
 
     @Inject
+    lateinit var preferencesRecovery: PreferencesCorruptionRecovery
+
+    @Inject
     internal lateinit var appStartupCoordinator: AppStartupCoordinator
 
     @Inject
     lateinit var castManager: CastManager
+
+    @Inject
+    lateinit var externalPlaybackRecorder: ExternalPlaybackRecorder
+
+    internal val externalPlaybackTracker by lazy {
+        ExternalPlaybackTracker(activityResultRegistry) { subject, report ->
+            // The write must not be cancelled with an activity that is closing again.
+            lifecycleScope.launch {
+                withContext(NonCancellable) {
+                    runSuspendCatching { externalPlaybackRecorder.save(subject, report) }
+                        .onFailure { android.util.Log.w("MainActivity", "External position not saved: ${it.javaClass.simpleName}") }
+                }
+            }
+        }
+    }
 
     @Inject
     lateinit var databaseStartupCoordinator: DatabaseStartupCoordinator
@@ -214,6 +240,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     private var playerPictureInPictureState = PlayerPictureInPictureState()
 
     private var pictureInPictureActionHandler: ((PlaybackPictureInPictureAction) -> Unit)? = null
+    private var playerStopKeyHandler: (() -> Unit)? = null
     private var pictureInPictureReceiverRegistered = false
     private val pictureInPictureActionReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -252,6 +279,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         // ignored when the theme sets windowFullscreen=true.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         applyImmersiveSystemUi()
+        externalPlaybackTracker.restore(savedInstanceState)
         _pictureInPictureModeFlow.value = isInPictureInPictureMode
         if (supportsPictureInPicture()) {
             androidx.core.content.ContextCompat.registerReceiver(
@@ -289,6 +317,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             val appTimeFormat by preferencesRepository.appTimeFormat.collectAsState(initial = com.streamvault.domain.model.AppTimeFormat.SYSTEM)
             val appTheme by preferencesRepository.appTheme.collectAsState(initial = loadedTheme ?: AppTheme.DEFAULT)
             val databaseStartupState by databaseStartupCoordinator.state.collectAsState()
+            val streamCheckColors by preferencesRepository.streamCheckColors.collectAsState(initial = true)
             val showCloseButton by preferencesRepository.showCloseButton.collectAsState(initial = false)
             // Checked once after the first frame, so loading the Cast framework stays off the startup path.
             var castAvailable by remember { mutableStateOf(false) }
@@ -309,7 +338,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
             val configuration = remember(appLanguage, deviceConfiguration, appTextSize, systemDensity) {
                 val locale = resolveAppLocale(
                     preferredLanguageTag = appLanguage,
-                    baseConfiguration = deviceConfiguration
+                    baseConfiguration = AppLanguage.baseConfiguration(appLanguage, deviceConfiguration)
                 )
                 val conf = Configuration(deviceConfiguration)
                 conf.fontScale = appTextSize.resolvedScale(systemDensity.fontScale)
@@ -354,7 +383,8 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                 LocalAppTimeFormat provides appTimeFormat,
                 LocalLiveTimeFormat provides appTimeFormat,
                 LocalUiTimeFormat provides appTimeFormat.toUiTimeFormat(),
-                LocalCastAvailable provides castAvailable
+                LocalCastAvailable provides castAvailable,
+                LocalStreamCheckColors provides streamCheckColors
             ) {
                 StreamVaultTheme(themeId = appTheme.storageValue) {
                     if (appLayout != AppLayout.Tv) {
@@ -380,6 +410,8 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 showCloseButton = showCloseButton,
                                 onImmersiveRouteChanged = ::setTouchImmersive
                             )
+                            DamagedDatabaseNotice()
+                            SettingsResetNotice(preferencesRecovery)
                             LaunchedEffect(Unit) {
                                 dispatchPendingExternalNavigationRequests()
                                 window.decorView.doOnPreDraw {
@@ -506,6 +538,24 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
 
     fun setPlayerPictureInPictureActionHandler(handler: ((PlaybackPictureInPictureAction) -> Unit)?) {
         pictureInPictureActionHandler = handler
+    }
+
+    fun setPlayerStopKeyHandler(handler: (() -> Unit)?) {
+        playerStopKeyHandler = handler
+    }
+
+    // Reached when no view took the key, for example after a touch. Android would hand it to the
+    // media session, which can only pause. Headsets and the notification talk to the session directly.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val handler = playerStopKeyHandler
+        if (keyCode != KeyEvent.KEYCODE_MEDIA_STOP || handler == null) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) handler()
+        return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        externalPlaybackTracker.save(outState)
     }
 
     override fun onDestroy() {
@@ -712,6 +762,14 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         externalIntentParseJob = lifecycleScope.launch {
             previous?.join()
             val request = externalNavigationRequestParser.parseOffMainThread(intent) ?: return@launch
+            if (request == ExternalNavigationRequest.UnsupportedFile) {
+                android.widget.Toast.makeText(
+                    this@MainActivity,
+                    R.string.external_file_unsupported,
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@launch
+            }
             pendingExternalNavigationRequests += request
             dispatchPendingExternalNavigationRequests()
         }

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Υγεία βάσης δεδομένων</string>
     <string name="settings_database_last_maintenance">Τελευταία συντήρηση: %1$s</string>
     <string name="settings_database_maintenance_unknown">Μη διαθέσιμο</string>
-    <string name="settings_database_pruned_summary">Κλαδεμένα εσωτερικά προγράμματα %1$d, εξωτερικά προγράμματα %2$d, ορφανά επεισόδια %3$d και μπαγιάτικα αγαπημένα %4$d.</string>
+    <string name="settings_database_pruned_summary">Ο καθαρισμός αφαίρεσε — εσωτερικά προγράμματα: %1$d, εξωτερικά προγράμματα: %2$d, ορφανά επεισόδια: %3$d, παλιά αγαπημένα: %4$d.</string>
     <string name="settings_database_size_summary">Κύριο DB %1$s • WAL %2$s • Ανακτήσιμο %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Έτρεξε</string>
     <string name="settings_database_vacuum_skipped">Δεν χρειάζεται ή παραλείπεται</string>
@@ -65,13 +65,10 @@
     <string name="settings_epg_logo_supplier_only">Μόνο λογότυπα παρόχων</string>
     <string name="settings_epg_logo_epg_only">Μόνο λογότυπα οδηγών</string>
     <string name="settings_epg_reset_shift">Επαναφορά</string>
-    <string name="settings_epg_move_up">Μετακινηθείτε προς τα πάνω</string>
+    <string name="settings_epg_move_up">Μετακίνηση πάνω</string>
     <string name="settings_epg_move_down">Μετακίνηση προς τα κάτω</string>
-    <string name="settings_epg_timezone_hint">Ζώνη ώρας IANA, UTC ή κενό για χρήση μετατοπίσεων XMLTV</string>
     <string name="settings_epg_source_name_hint">Όνομα πηγής</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ή τοπικό αρχείο</string>
-    <string name="settings_epg_source_timezone_hint">Ζώνη ώρας για ημερομηνίες χωρίς μετατοπίσεις. Το κενό χρησιμοποιεί μετατοπίσεις XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Ζώνη ώρας: Απαιτείται μετατόπιση XMLTV</string>
     <string name="settings_epg_timezone_value">Ζώνη ώρας: %1$s</string>
     <string name="settings_epg_timezone_saving">Αποθήκευση…</string>
     <string name="settings_epg_timezone_save">Αποθήκευση ζώνης ώρας</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Προσθήκη πηγής</string>
     <string name="settings_epg_local_source">Τοπικό: %1$s</string>
     <string name="settings_epg_local_file">Τοπικό αρχείο</string>
-    <string name="settings_epg_matches_summary">Αντιστοιχισμένα κανάλια %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">%1$d ακριβής</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Αντιστοιχίστηκε %1$d/%2$d κανάλι</item>
+        <item quantity="other">Αντιστοιχίστηκαν %1$d/%2$d κανάλια</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d ακριβής αντιστοίχιση</item>
+        <item quantity="other">%1$d ακριβείς αντιστοιχίσεις</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d με το όνομα</string>
     <string name="settings_epg_matches_provider">%1$d από τον πάροχο</string>
-    <string name="settings_epg_matches_manual">Εγχειρίδιο %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d χειροκίνητη αντιστοίχιση</item>
+        <item quantity="other">%1$d χειροκίνητες αντιστοιχίσεις</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d χωρίς EPG</string>
-    <string name="settings_epg_matches_weak">%1$d αδύναμα ταιριάσματα</string>
-    <string name="settings_epg_matches_review">Το %1$d χρειάζεται έλεγχο</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d αδύναμο ταίριασμα</item>
+        <item quantity="other">%1$d αδύναμα ταιριάσματα</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d χρειάζεται έλεγχο</item>
+        <item quantity="other">%1$d χρειάζονται έλεγχο</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Δεν έχουν εκχωρηθεί πηγές EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · Προτεραιότητα %2$d</string>
     <string name="settings_epg_remove_assignment">Αφαίρεση</string>
@@ -109,7 +121,7 @@
     <string name="settings_combined_delete">Διαγραφή</string>
     <string name="settings_combined_empty">Αυτή η συνδυασμένη πηγή δεν έχει παρόχους. Προσθέστε τουλάχιστον έναν πάροχο πριν τη χρησιμοποιήσετε.</string>
     <string name="settings_combined_all_disabled">Όλοι οι πάροχοι σε αυτήν τη συνδυασμένη πηγή είναι απενεργοποιημένοι. Ενεργοποιήστε τουλάχιστον έναν για να τη χρησιμοποιήσετε στο Live TV.</string>
-    <string name="settings_combined_move_up">Μετακινηθείτε προς τα πάνω</string>
+    <string name="settings_combined_move_up">Μετακίνηση πάνω</string>
     <string name="settings_combined_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="settings_combined_remove">Αφαίρεση</string>
     <string name="settings_combined_rename_title">Μετονομασία συνδυασμένης πηγής</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Προσθήκη</string>
     <string name="settings_combined_section_title">Συνδυασμένες πηγές</string>
     <string name="settings_combined_section_description">Παρακολουθήστε πολλούς παρόχους ως μία πηγή.</string>
-    <string name="settings_combined_none">Δεν υπάρχουν ακόμη συνδυασμένες πηγές.</string>
     <string name="settings_combined_playlist_fallback">Πάροχος %1$d</string>
     <string name="settings_combined_options">Επιλογές</string>
     <string name="settings_combined_options_title">Επιλογές για το %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Συμπερίληψη σειρών</string>
     <string name="settings_combined_include_series_on">Οι Σειρές εμφανίζουν τις σειρές όλων των παρόχων σε αυτή την πηγή.</string>
     <string name="settings_combined_include_series_off">Οι Σειρές εμφανίζουν μόνο τις σειρές του πρώτου παρόχου.</string>
-    <string name="settings_recording_items_count">%1$d των εγγραφών %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d από %2$d εγγραφή</item>
+        <item quantity="other">%1$d από %2$d εγγραφές</item>
+    </plurals>
     <string name="settings_recording_filter_all">Όλα</string>
     <string name="settings_recording_search_hint">Αναζήτηση εγγραφών</string>
-    <string name="settings_recording_play">Παίξτε</string>
+    <string name="settings_recording_play">Αναπαραγωγή</string>
     <string name="settings_provider_delete_title">Διαγραφή παρόχου</string>
-    <string name="settings_provider_delete_description">Διαγραφή %1$s; Αυτό καταργεί οριστικά τα κανάλια, τα προγράμματα και τα δεδομένα συγχρονισμού του.</string>
+    <string name="settings_provider_delete_description">Διαγραφή %1$s; Αυτό καταργεί οριστικά τα κανάλια, τα προγράμματα και τα δεδομένα συγχρονισμού του. Οι ολοκληρωμένες εγγραφές διατηρούνται, ενώ οι προγραμματισμένες καταργούνται.</string>
     <string name="settings_restore_job_status">Επαναφορά %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — Εφαρμόστηκε το %2$d, %3$d σε αναμονή, %4$d απέτυχε</string>
     <string name="settings_restore_retry">Επανάληψη</string>

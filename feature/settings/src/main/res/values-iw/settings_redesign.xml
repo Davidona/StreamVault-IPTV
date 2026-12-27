@@ -23,12 +23,13 @@
     <plurals name="settings_diagnostic_movie_warnings">
         <item quantity="one">לסרטים יש אזהרת %1$d זכורה</item>
         <item quantity="two">לסרטים יש %1$d אזהרות זכורות</item>
+        <item quantity="many">לסרטים יש אזהרות זכרו של %1$d</item>
         <item quantity="other">לסרטים יש אזהרות זכרו של %1$d</item>
     </plurals>
     <string name="settings_database_health">בריאות מסד הנתונים</string>
     <string name="settings_database_last_maintenance">תחזוקה אחרונה: %1$s</string>
     <string name="settings_database_maintenance_unknown">לא זמין</string>
-    <string name="settings_database_pruned_summary">תוכניות פנימיות של %1$d גזומות, תוכניות חיצוניות של %2$d, פרקים יתומים של %3$d ומועדפים מיושנים של %4$d.</string>
+    <string name="settings_database_pruned_summary">הניקוי הסיר — תוכניות פנימיות: %1$d, תוכניות חיצוניות: %2$d, פרקים יתומים: %3$d, מועדפים מיושנים: %4$d.</string>
     <string name="settings_database_size_summary">ראשי DB %1$s • WAL %2$s • %3$s שניתן להחזיר • ואקום %4$s</string>
     <string name="settings_database_vacuum_ran">רץ</string>
     <string name="settings_database_vacuum_skipped">לא נחוץ או דילג</string>
@@ -66,13 +67,10 @@
     <string name="settings_epg_logo_supplier_only">לוגו ספק בלבד</string>
     <string name="settings_epg_logo_epg_only">לוגו מדריך בלבד</string>
     <string name="settings_epg_reset_shift">אפס</string>
-    <string name="settings_epg_move_up">לזוז למעלה</string>
-    <string name="settings_epg_move_down">לזוז למטה</string>
-    <string name="settings_epg_timezone_hint">אזור זמן של IANA, UTC או ריק כדי להשתמש בקיזוז XMLTV</string>
+    <string name="settings_epg_move_up">העברה למעלה</string>
+    <string name="settings_epg_move_down">העברה למטה</string>
     <string name="settings_epg_source_name_hint">שם המקור</string>
     <string name="settings_epg_source_url_hint">כתובת URL של XMLTV או קובץ מקומי</string>
-    <string name="settings_epg_source_timezone_hint">אזור זמן לתאריכים ללא קיזוזים; ריק משתמש בקיזוז XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">אזור זמן: נדרש היסט של XMLTV</string>
     <string name="settings_epg_timezone_value">אזור זמן: %1$s</string>
     <string name="settings_epg_timezone_saving">שומר...</string>
     <string name="settings_epg_timezone_save">שמור אזור זמן</string>
@@ -87,14 +85,39 @@
     <string name="settings_epg_add_source_action">הוסף מקור</string>
     <string name="settings_epg_local_source">מקומי: %1$s</string>
     <string name="settings_epg_local_file">קובץ מקומי</string>
-    <string name="settings_epg_matches_summary">ערוצי %1$d/%2$d תואמים</string>
-    <string name="settings_epg_matches_exact">%1$d מדויק</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">הותאם %1$d/%2$d ערוץ</item>
+        <item quantity="two">הותאמו %1$d/%2$d ערוצים</item>
+        <item quantity="many">הותאמו %1$d/%2$d ערוצים</item>
+        <item quantity="other">הותאמו %1$d/%2$d ערוצים</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d התאמה מדויקת</item>
+        <item quantity="two">%1$d התאמות מדויקות</item>
+        <item quantity="many">%1$d התאמות מדויקות</item>
+        <item quantity="other">%1$d התאמות מדויקות</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d לפי השם</string>
     <string name="settings_epg_matches_provider">%1$d מהספק</string>
-    <string name="settings_epg_matches_manual">%1$d ידני</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d התאמה ידנית</item>
+        <item quantity="two">%1$d התאמות ידניות</item>
+        <item quantity="many">%1$d התאמות ידניות</item>
+        <item quantity="other">%1$d התאמות ידניות</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ללא EPG</string>
-    <string name="settings_epg_matches_weak">%1$d התאמות חלשות</string>
-    <string name="settings_epg_matches_review">%1$d זקוק לבדיקה</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d התאמה חלשה</item>
+        <item quantity="two">%1$d התאמות חלשות</item>
+        <item quantity="many">%1$d התאמות חלשות</item>
+        <item quantity="other">%1$d התאמות חלשות</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d זקוק לבדיקה</item>
+        <item quantity="two">%1$d זקוקים לבדיקה</item>
+        <item quantity="many">%1$d זקוקים לבדיקה</item>
+        <item quantity="other">%1$d זקוקים לבדיקה</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">לא הוקצו מקורות EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · עדיפות %2$d</string>
     <string name="settings_epg_remove_assignment">הסר</string>
@@ -110,8 +133,8 @@
     <string name="settings_combined_delete">מחק</string>
     <string name="settings_combined_empty">למקור משולב זה אין ספקים. הוסף לפחות ספק אחד לפני השימוש בו.</string>
     <string name="settings_combined_all_disabled">כל הספקים במקור משולב זה מושבתים. הפעל לפחות אחד כדי להשתמש בו ב-Live TV.</string>
-    <string name="settings_combined_move_up">לזוז למעלה</string>
-    <string name="settings_combined_move_down">לזוז למטה</string>
+    <string name="settings_combined_move_up">העברה למעלה</string>
+    <string name="settings_combined_move_down">העברה למטה</string>
     <string name="settings_combined_remove">הסר</string>
     <string name="settings_combined_rename_title">שנה את שם המקור המשולב</string>
     <string name="settings_combined_rename_description">עדכן את השם המוצג בהגדרות הטלוויזיה בשידור חי וספק.</string>
@@ -126,7 +149,6 @@
     <string name="settings_combined_add">הוסף</string>
     <string name="settings_combined_section_title">מקורות משולבים</string>
     <string name="settings_combined_section_description">צפה בכמה ספקים כמקור אחד.</string>
-    <string name="settings_combined_none">עדיין אין מקורות משולבים.</string>
     <string name="settings_combined_playlist_fallback">ספק %1$d</string>
     <string name="settings_combined_options">אפשרויות</string>
     <string name="settings_combined_options_title">אפשרויות עבור %1$s</string>
@@ -140,12 +162,17 @@
     <string name="settings_combined_include_series_title">כלול סדרות</string>
     <string name="settings_combined_include_series_on">הקטע סדרות מציג את הסדרות של כל הספקים במקור זה.</string>
     <string name="settings_combined_include_series_off">הקטע סדרות מציג רק את הסדרות של הספק הראשון.</string>
-    <string name="settings_recording_items_count">%1$d של הקלטות %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d מתוך %2$d הקלטה</item>
+        <item quantity="two">%1$d מתוך %2$d הקלטות</item>
+        <item quantity="many">%1$d מתוך %2$d הקלטות</item>
+        <item quantity="other">%1$d מתוך %2$d הקלטות</item>
+    </plurals>
     <string name="settings_recording_filter_all">הכל</string>
     <string name="settings_recording_search_hint">חפש הקלטות</string>
-    <string name="settings_recording_play">שחק</string>
+    <string name="settings_recording_play">נגן</string>
     <string name="settings_provider_delete_title">מחק ספק</string>
-    <string name="settings_provider_delete_description">למחוק את %1$s? פעולה זו מסירה לצמיתות את הערוצים, התוכניות ונתוני הסנכרון שלו.</string>
+    <string name="settings_provider_delete_description">למחוק את %1$s? פעולה זו מסירה לצמיתות את הערוצים, התוכניות ונתוני הסנכרון שלו. הקלטות שהסתיימו נשמרות; הקלטות מתוזמנות מוסרות.</string>
     <string name="settings_restore_job_status">שחזר את %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d הוחל, %3$d ממתין, %4$d נכשל</string>
     <string name="settings_restore_retry">נסה שוב</string>

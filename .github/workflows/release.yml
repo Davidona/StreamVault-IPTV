@@ -9,6 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       TRAKT_REDIRECT_URI: ${{ vars.TRAKT_REDIRECT_URI }}
@@ -38,6 +39,27 @@ jobs:
           echo "release_tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "apk_name=StreamVault-$VERSION_NAME.apk" >> "$GITHUB_OUTPUT"
 
+      # A stable release goes to every user: only from master, and never over an existing tag.
+      - name: Check that this run may release
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.app_version.outputs.release_tag }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Releases are built from master only. This run was started on $GITHUB_REF."
+            exit 1
+          fi
+
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "::error::Tag $RELEASE_TAG already exists. Raise versionName and versionCode in app/build.gradle.kts first."
+            exit 1
+          elif [ "$status" -ne 2 ]; then
+            echo "::error::Could not check whether tag $RELEASE_TAG exists."
+            exit 1
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -48,7 +70,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare optional signing files
+      - name: Prepare signing files
         shell: bash
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -56,19 +78,27 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
-            mkdir -p keystore
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-            printf '%s\n' \
-              'storeFile=keystore/release.jks' \
-              "storePassword=$RELEASE_STORE_PASSWORD" \
-              "keyAlias=$RELEASE_KEY_ALIAS" \
-              "keyPassword=$RELEASE_KEY_PASSWORD" \
-              > keystore.properties
-            echo "Release signing files prepared."
-          else
-            echo "No signing secrets configured. Building unsigned release APK."
+          # An unsigned APK cannot be installed, so a missing secret stops the run. Only names are printed.
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Signing secrets are empty:$missing. Set them in the repository secrets."
+            exit 1
           fi
+
+          mkdir -p keystore
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
+          printf '%s\n' \
+            'storeFile=keystore/release.jks' \
+            "storePassword=$RELEASE_STORE_PASSWORD" \
+            "keyAlias=$RELEASE_KEY_ALIAS" \
+            "keyPassword=$RELEASE_KEY_PASSWORD" \
+            > keystore.properties
+          echo "Release signing files prepared."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -81,21 +111,38 @@ jobs:
           done
 
       - name: Run unit tests, lint, and coverage
-        run: ./gradlew --console=plain testDebugUnitTest :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline koverXmlReportCi koverHtmlReportCi
+        run: ./gradlew --console=plain testDebugUnitTest :domain:test :core:navigation:test :data:lowHeapBackupAdmissionTest :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline koverXmlReportCi koverHtmlReportCi
+
+      # Known errors are in each module's lint-baseline.xml; a new one fails the release.
+      - name: Lint UI and feature modules
+        run: ./gradlew --console=plain :core:ui:lintDebug :feature:catalog:lintDebug :feature:live:lintDebug :feature:playback:lintDebug :feature:provider:lintDebug :feature:settings:lintDebug :feature:stremio:lintDebug :feature:system:lintDebug
 
       - name: Compile instrumentation release gates
-        run: ./gradlew --console=plain :app:assembleDebugAndroidTest :data:assembleDebugAndroidTest
+        run: ./gradlew --console=plain :app:assembleDebugAndroidTest :data:assembleDebugAndroidTest :core:ui:assembleDebugAndroidTest :feature:catalog:assembleDebugAndroidTest :feature:live:assembleDebugAndroidTest :feature:playback:assembleDebugAndroidTest :feature:provider:assembleDebugAndroidTest :feature:settings:assembleDebugAndroidTest :feature:system:assembleDebugAndroidTest
 
       - name: Build release APK
         env:
           OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
-        run: ./gradlew --console=plain :app:assembleRelease
+        run: |
+          # The app builds without these, with the feature switched off.
+          [ -n "$TRAKT_CLIENT_ID" ] || echo "::warning::TRAKT_CLIENT_ID is empty: Trakt sign-in will not work in this build."
+          [ -n "$OPENSUBTITLES_API_KEY" ] || echo "::warning::OPENSUBTITLES_API_KEY is empty: OpenSubtitles search will not work in this build."
+          ./gradlew --console=plain :app:assembleRelease
 
       - name: Verify native 16 KiB page alignment
         run: python3 tools/check-native-page-alignment.py app/build/outputs/apk/release/*.apk
 
       - name: Verify release SMB crypto retention
         run: python3 tools/verify-smb-release-crypto.py --check-only
+
+      # Needed to read crash reports from this build: R8 renames classes and methods.
+      - name: Upload release R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-mapping
+          path: app/build/outputs/mapping/release/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Prepare release artifact
         if: github.event_name == 'workflow_dispatch'
@@ -129,6 +176,9 @@ jobs:
             data/build/reports/tests/
             domain/build/reports/tests/
             player/build/reports/tests/
+            core/*/build/reports/tests/
+            feature/*/build/reports/tests/
+            **/build/reports/lint-results-*
 
       - name: Upload coverage reports
         if: always()
@@ -140,8 +190,9 @@ jobs:
 
   publish-release:
     if: github.event_name == 'workflow_dispatch'
-    needs: [build, platform-smoke]
+    needs: [build, platform-smoke, apk-smoke]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -192,6 +243,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.app_version.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
           name: StreamVault ${{ steps.app_version.outputs.version_name }}
           body: |
             ${{ steps.changelog.outputs.notes }}
@@ -209,3 +261,12 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/platform-smoke.yml
+
+  apk-smoke:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact-name: release-apk
+      apk-file: StreamVault.apk

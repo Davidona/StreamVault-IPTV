@@ -29,6 +29,8 @@ internal class AacEncodingAudioSink(
     private var listener: AudioSink.Listener? = null
     private var inputFormat: Format? = null
     private var downmixer: StereoDownmixer? = null
+    /** Only for input above [MAX_AAC_SAMPLE_RATE]. */
+    private var decimator: PcmDecimator? = null
     private var encoder: AacFrameEncoder? = null
     private var encoderFailed = false
     private val timeline = PcmTimeline()
@@ -63,8 +65,10 @@ internal class AacEncodingAudioSink(
         if (format.pcmEncoding != C.ENCODING_PCM_16BIT || format.channelCount <= 0 || format.sampleRate <= 0) {
             throw AudioSink.ConfigurationException("Cast bridge needs 16-bit PCM", format)
         }
-        if (format.sampleRate > MAX_AAC_SAMPLE_RATE) {
-            throw AudioSink.ConfigurationException("Sample rate ${format.sampleRate} is above AAC-LC's", format)
+        // Faster input (88.2 to 192 kHz) is brought down by a whole factor, to 44.1 or 48 kHz.
+        val rateFactor = (format.sampleRate + MAX_AAC_SAMPLE_RATE - 1) / MAX_AAC_SAMPLE_RATE
+        if (format.sampleRate % rateFactor != 0) {
+            throw AudioSink.ConfigurationException("Sample rate ${format.sampleRate} cannot be converted", format)
         }
         val previous = inputFormat
         inputFormat = format
@@ -75,9 +79,10 @@ internal class AacEncodingAudioSink(
         }
         val mixer = StereoDownmixer(format.channelCount)
         downmixer = mixer
+        decimator = if (rateFactor > 1) PcmDecimator(mixer.outputChannels, rateFactor) else null
         encoder?.release()
         encoder = try {
-            encoderFactory().also { it.configure(format.sampleRate, mixer.outputChannels) }
+            encoderFactory().also { it.configure(format.sampleRate / rateFactor, mixer.outputChannels) }
         } catch (error: Exception) {
             failEncoder()
             null
@@ -122,7 +127,17 @@ internal class AacEncodingAudioSink(
         if (activeEncoder != null && !encoderFailed) {
             try {
                 val mixed = downmixer?.process(pcm) ?: pcm
-                activeEncoder.queue(mixed, placedUs - outputStreamOffsetUs)
+                val resampler = decimator
+                if (resampler == null) {
+                    activeEncoder.queue(mixed, placedUs - outputStreamOffsetUs)
+                } else {
+                    // The first sample kept is not always the first of this buffer.
+                    val skippedUs = resampler.framesUntilNext * 1_000_000L / format.sampleRate
+                    val slower = resampler.process(mixed)
+                    if (slower.isNotEmpty()) {
+                        activeEncoder.queue(slower, placedUs + skippedUs - outputStreamOffsetUs)
+                    }
+                }
                 activeEncoder.drain(output)
             } catch (error: Exception) {
                 failEncoder()
@@ -179,6 +194,7 @@ internal class AacEncodingAudioSink(
             failEncoder()
         }
         timeline.reset()
+        decimator?.reset()
         hasData = false
         endRequested = false
         writtenEndUs = 0L

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.DownloadContentType
 import com.streamvault.domain.model.DownloadRequest
+import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.stremio.*
@@ -36,6 +37,7 @@ import java.net.URI
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,7 +90,8 @@ class StremioItemDetailViewModel @Inject constructor(
     private val downloadStarter: StremioDownloadStarter,
     @param:ApplicationContext private val context: Context,
     private val playbackHistoryRepository: com.streamvault.domain.repository.StremioPlaybackHistoryRepository? = null,
-    private val parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess
+    private val parentalAccess: StremioCatalogParentalAccess = NoopStremioCatalogParentalAccess,
+    private val libraryCache: StremioLibraryMetaCache? = null
 ) : ViewModel() {
 
     private val originAddonId = savedStateHandle.get<Long>(ARG_ORIGIN_ADDON_ID) ?: -1L
@@ -119,6 +122,9 @@ class StremioItemDetailViewModel @Inject constructor(
     private var metadataJob: Job? = null
     private var streamJob: Job? = null
     private var streamGeneration = 0L
+    private var mainLookupRunning = false
+    private val retryJobs = mutableMapOf<Long, Job>()
+    private val retriedStreams = mutableMapOf<Long, StremioResourceResolution<StremioStream>>()
     private var parentalUnlocked = false
     private var seenRelockGeneration = parentalAccess.relockGeneration.value
     private var pendingStreamVideoId: String? = null
@@ -216,7 +222,7 @@ class StremioItemDetailViewModel @Inject constructor(
     fun setSeasonWatched(season: Int?, watched: Boolean) {
         val current = state.value
         if (current.libraryBusy || !contentAccess.canAccessContentNow()) return
-        val videos = current.videos.filter { (season == null || it.season == season) &&
+        val videos = current.videos.filter { it.isInSeasonGroup(season) &&
             (!watched || it.releaseInstant()?.let { release -> release <= java.time.Instant.now() } != false) }
         val origin = current.catalogOriginKey ?: return
         viewModelScope.launch {
@@ -286,6 +292,8 @@ class StremioItemDetailViewModel @Inject constructor(
                             if (saved?.isError == true) _state.update { it.copy(libraryFailed = true) }
                         }
                     } else if (enabled) {
+                        libraryCache?.put(originAddonId, preview.copy(name = current.displayName,
+                            poster = current.displayPoster, genres = current.metadata?.genres ?: preview.genres))
                         repository.setCatalogEnabled(originAddonId, stremioFollowedKey(type, exactId, System.currentTimeMillis()), true)
                     }
                     viewModelScope.launch {
@@ -331,7 +339,7 @@ class StremioItemDetailViewModel @Inject constructor(
             }
             ParentalGate.OPEN -> pendingStreamVideoId = null
         }
-        streamJob?.cancel()
+        cancelStreamJobs()
         val generation = ++streamGeneration
         _state.update {
             it.copy(
@@ -363,38 +371,27 @@ class StremioItemDetailViewModel @Inject constructor(
             }
             return
         }
+        mainLookupRunning = true
         streamJob = viewModelScope.launch {
             try {
                 if (!contentAccess.canAccessContentNow()) return@launch
                 val result = repository.resolveStreamsProgressively(type, videoId) { progress ->
-                    if (generation == streamGeneration) {
-                        _state.update {
-                            it.copy(
-                                streams = progress.results,
-                                streamFailures = progress.failures,
-                                streamCandidateCount = progress.candidateCount,
-                                streamProviderOrder = progress.completedAddonIds
-                            )
-                        }
-                    }
+                    if (generation == streamGeneration) _state.update { it.withLookup(progress) }
                 }
                 if (generation == streamGeneration) {
-                    _state.update {
-                        it.copy(
-                            streamsLoading = false,
-                            streams = result.results,
-                            streamFailures = result.failures,
-                            streamCandidateCount = result.candidateCount,
-                            streamProviderOrder = result.completedAddonIds
-                        )
-                    }
+                    mainLookupRunning = false
+                    _state.update { it.withLookup(result).copy(streamsLoading = retryJobs.isNotEmpty()) }
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
                 if (generation == streamGeneration) {
+                    mainLookupRunning = false
                     _state.update {
-                        it.copy(streamsLoading = false, streamError = context.getString(R.string.stremio_error_generic))
+                        it.copy(
+                            streamsLoading = retryJobs.isNotEmpty(),
+                            streamError = context.getString(R.string.stremio_error_generic)
+                        )
                     }
                 }
             }
@@ -402,7 +399,7 @@ class StremioItemDetailViewModel @Inject constructor(
     }
 
     fun clearSelectedEpisode() {
-        streamJob?.cancel()
+        cancelStreamJobs()
         streamGeneration++
         _state.update {
             it.copy(
@@ -420,63 +417,77 @@ class StremioItemDetailViewModel @Inject constructor(
         }
     }
 
+    /** Runs beside the main lookup, so the add-ons that are still loading are not cancelled. */
     fun retryStreamsForAddon(addonId: Long) {
         if (!contentAccess.canAccessContentNow()) return
-        val current = _state.value
-        val videoId = current.requestedVideoId ?: return
-        val generation = ++streamGeneration
-        streamJob?.cancel()
+        val videoId = _state.value.requestedVideoId ?: return
+        val generation = streamGeneration
+        retryJobs.remove(addonId)?.cancel()
         _state.update { it.copy(streamsLoading = true, streamError = null) }
-        streamJob = viewModelScope.launch {
+        retryJobs[addonId] = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            var failed = false
             try {
-                if (!contentAccess.canAccessContentNow()) return@launch
-                val result = repository.resolveStreamsProgressively(type, videoId, setOf(addonId)) { progress ->
-                    if (generation == streamGeneration) {
-                        _state.update { state ->
-                            val providerOrder = state.streamProviderOrder.ifEmpty { progress.completedAddonIds }
-                            state.copy(
-                                streams = orderResourcesByProvider(
-                                    state.streams.filterNot { it.source.addonId == addonId } + progress.results,
-                                    providerOrder
-                                ),
-                                streamFailures = orderFailuresByProvider(
-                                    state.streamFailures.filterNot { it.source.addonId == addonId } + progress.failures,
-                                    providerOrder
-                                ),
-                                streamCandidateCount = maxOf(state.streamCandidateCount, progress.candidateCount),
-                                streamProviderOrder = providerOrder
-                            )
-                        }
-                    }
-                }
-                if (generation == streamGeneration) {
-                    _state.update { state ->
-                        val providerOrder = state.streamProviderOrder.ifEmpty { result.completedAddonIds }
-                        state.copy(
-                            streamsLoading = false,
-                            streams = orderResourcesByProvider(
-                                state.streams.filterNot { it.source.addonId == addonId } + result.results,
-                                providerOrder
-                            ),
-                            streamFailures = orderFailuresByProvider(
-                                state.streamFailures.filterNot { it.source.addonId == addonId } + result.failures,
-                                providerOrder
-                            ),
-                            streamCandidateCount = maxOf(state.streamCandidateCount, result.candidateCount),
-                            streamProviderOrder = providerOrder
-                        )
-                    }
+                val result = repository.resolveStreams(type, videoId, setOf(addonId))
+                if (generation != streamGeneration) return@launch
+                retriedStreams[addonId] = result
+                _state.update { state ->
+                    val providerOrder = state.streamProviderOrder.ifEmpty { result.completedAddonIds }
+                    state.copy(
+                        streams = orderResourcesByProvider(
+                            state.streams.filterNot { it.source.addonId == addonId } + result.results,
+                            providerOrder
+                        ),
+                        streamFailures = orderFailuresByProvider(
+                            state.streamFailures.filterNot { it.source.addonId == addonId } + result.failures,
+                            providerOrder
+                        ),
+                        streamCandidateCount = maxOf(state.streamCandidateCount, result.candidateCount),
+                        streamProviderOrder = providerOrder
+                    )
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
-                if (generation == streamGeneration) {
-                    _state.update {
-                        it.copy(streamsLoading = false, streamError = context.getString(R.string.stremio_error_generic))
-                    }
-                }
+                failed = true
+            }
+            if (generation != streamGeneration) return@launch
+            retryJobs.remove(addonId)
+            _state.update {
+                it.copy(
+                    streamsLoading = mainLookupRunning || retryJobs.isNotEmpty(),
+                    streamError = if (failed) context.getString(R.string.stremio_error_generic) else it.streamError
+                )
             }
         }
+        retryJobs[addonId]?.start()
+    }
+
+    /** The main lookup's list, with the newer answer of every add-on that was retried meanwhile. */
+    private fun StremioItemDetailState.withLookup(
+        lookup: StremioResourceResolution<StremioStream>
+    ): StremioItemDetailState {
+        val order = lookup.completedAddonIds
+        val retried = retriedStreams.values
+        return copy(
+            streams = orderResourcesByProvider(
+                lookup.results.filterNot { it.source.addonId in retriedStreams } + retried.flatMap { it.results },
+                order
+            ),
+            streamFailures = orderFailuresByProvider(
+                lookup.failures.filterNot { it.source.addonId in retriedStreams } + retried.flatMap { it.failures },
+                order
+            ),
+            streamCandidateCount = lookup.candidateCount,
+            streamProviderOrder = order
+        )
+    }
+
+    private fun cancelStreamJobs() {
+        streamJob?.cancel()
+        retryJobs.values.forEach { it.cancel() }
+        retryJobs.clear()
+        retriedStreams.clear()
+        mainLookupRunning = false
     }
 
     fun enqueueDownload(source: StremioAddonSource, stream: StremioStream, videoId: String) {
@@ -540,8 +551,14 @@ class StremioItemDetailViewModel @Inject constructor(
                 .getOrElse { Result.error(context.getString(R.string.stremio_error_generic), it) }
             val message = when (result) {
                 is Result.Success -> {
-                    runCatching { downloadStarter.startDownload(result.data.id) }
-                    StremioDownloadMessage.QUEUED
+                    if (result.data.status != DownloadStatus.COMPLETED) {
+                        runCatching { downloadStarter.startDownload(result.data.id) }
+                    }
+                    if (result.data.alreadyListed) {
+                        StremioDownloadMessage.ALREADY_LISTED
+                    } else {
+                        StremioDownloadMessage.QUEUED
+                    }
                 }
                 is Result.Error,
                 Result.Loading -> StremioDownloadMessage.FAILED
@@ -646,6 +663,7 @@ class StremioItemDetailViewModel @Inject constructor(
 
 enum class StremioDownloadMessage {
     QUEUED,
+    ALREADY_LISTED,
     FAILED
 }
 

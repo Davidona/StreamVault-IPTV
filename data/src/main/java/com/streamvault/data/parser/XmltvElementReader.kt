@@ -5,10 +5,19 @@ import java.util.Locale
 
 /** True when an XMLTV `lang` attribute matches the device language (e.g. "fr" or "fr-CA"). */
 internal fun isPreferredXmltvLang(lang: String?): Boolean {
-    val value = lang?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return false
+    val value = lang?.trim()?.lowercase(Locale.ROOT)?.substringBefore('-')?.substringBefore('_')
+        ?.takeIf { it.isNotEmpty() } ?: return false
     val device = Locale.getDefault().language.lowercase(Locale.ROOT)
     if (device.isEmpty()) return false
-    return value == device || value.startsWith("$device-") || value.startsWith("${device}_")
+    return currentLanguageCode(value) == currentLanguageCode(device)
+}
+
+/** Android can still report the withdrawn codes for Hebrew, Indonesian and Yiddish; feeds use either. */
+private fun currentLanguageCode(code: String): String = when (code) {
+    "iw" -> "he"
+    "in" -> "id"
+    "ji" -> "yi"
+    else -> code
 }
 
 private fun isValidXmltvProgramme(
@@ -46,6 +55,7 @@ internal class XmltvElementReader(
 
     // Programme state
     private var inProgramme = false
+    private var programmeDepth = 0
     private var currentChannelId: String? = null
     private var currentTitle: String? = null
     private var currentDescription: String? = null
@@ -137,17 +147,20 @@ internal class XmltvElementReader(
     private fun startIcon() {
         if (inChannel) {
             channelIconUrl = parser.getAttributeValue(null, "src")
-        } else if (inProgramme) {
+        } else if (inProgramme && parser.depth == programmeDepth + 1) {
+            // Icons inside <rating> or <credits> are badges, not the artwork.
             currentImageUrl = parser.getAttributeValue(null, "src")
         }
     }
 
     private fun startProgramme() {
         inProgramme = true
+        programmeDepth = parser.depth
         currentChannelId = parser.getAttributeValue(null, "channel")?.trim()
         currentStart = parseDate(parser.getAttributeValue(null, "start"))
         currentEnd = parseDate(parser.getAttributeValue(null, "stop"))
-        currentStopMissing = parser.getAttributeValue(null, "stop").isNullOrBlank()
+        // An unreadable stop is inferred like a missing one.
+        currentStopMissing = currentEnd == 0L
         resetProgrammeFields()
     }
 

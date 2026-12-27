@@ -1,5 +1,6 @@
 package com.streamvault.app.navigation
 
+import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.data.preferences.PreferencesRepository
@@ -26,7 +27,8 @@ class StartupNavigationResolver @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val channelRepository: ChannelRepository,
-    private val providerRepository: ProviderRepository
+    private val providerRepository: ProviderRepository,
+    private val parentalGate: TvSurfaceParentalGate
 ) {
     fun destinationFor(landingDestination: AppLandingDestination): AppDestination =
         landingDestination.toAppDestination()
@@ -64,15 +66,12 @@ class StartupNavigationResolver @Inject constructor(
 
     private suspend fun resolveLastWatchedStartupTarget(): PlayerNavigationRequest? {
         val context = resolveLiveStartupContext() ?: return null
-        val recentHistory = when (context) {
-            is LiveStartupContext.Provider ->
-                playbackHistoryRepository.getRecentlyWatchedByProvider(context.providerId, limit = 24).first()
-            is LiveStartupContext.Combined ->
-                playbackHistoryRepository.getRecentlyWatchedByProviders(context.providerIds.toSet(), limit = 24).first()
+        // Channel rows only, so that films and episodes do not push channels out of the limit.
+        val recentHistory = context.providerIds.flatMap { providerId ->
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit = 24).first()
         }
         return resolveStartupChannelTarget(
             channelIds = recentHistory
-                .filter { it.contentType == ContentType.LIVE }
                 .sortedByDescending { it.lastWatchedAt }
                 .map { it.contentId },
             sourceContext = context,
@@ -86,13 +85,11 @@ class StartupNavigationResolver @Inject constructor(
         virtualCategoryId: Long
     ): PlayerNavigationRequest? {
         if (channelIds.isEmpty()) return null
-        val hiddenChannelIdsByProvider = sourceContext.providerIds.associateWith { providerId ->
-            preferencesRepository.getHiddenChannelIds(providerId).first()
-        }
         for (channelId in channelIds.distinct()) {
             val channel = channelRepository.getChannel(channelId) ?: continue
             if (channel.providerId !in sourceContext.providerIds) continue
-            if (channel.id in hiddenChannelIdsByProvider[channel.providerId].orEmpty()) continue
+            // Startup plays without asking for a PIN, so locked and hidden channels are passed over.
+            if (!parentalGate.allowsChannel(channel)) continue
             return channel.toLivePlayerRequest(
                 categoryId = virtualCategoryId,
                 providerId = channel.providerId,
@@ -131,7 +128,7 @@ class StartupNavigationResolver @Inject constructor(
     }
 }
 
-private fun AppLandingDestination.toAppDestination(): AppDestination = when (this) {
+internal fun AppLandingDestination.toAppDestination(): AppDestination = when (this) {
     AppLandingDestination.HOME -> AppDestination.Home
     AppLandingDestination.LIVE_TV,
     AppLandingDestination.FIRST_FAVORITE_LIVE,

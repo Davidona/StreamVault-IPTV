@@ -97,8 +97,8 @@ data class MultiViewPresetUiModel(
 data class MultiViewPickerState(
     val categories: List<com.streamvault.domain.model.Category> = emptyList(),
     val selectedCategory: com.streamvault.domain.model.Category? = null,
-    val channels: List<Channel> = emptyList(),
-    val filteredChannels: List<Channel> = emptyList(),
+    val channels: List<com.streamvault.domain.repository.ChannelPickerEntry> = emptyList(),
+    val filteredChannels: List<com.streamvault.domain.repository.ChannelPickerEntry> = emptyList(),
     val searchQuery: String = "",
     val isLoading: Boolean = false
 )

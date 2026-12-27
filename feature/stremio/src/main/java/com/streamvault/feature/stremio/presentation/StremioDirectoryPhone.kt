@@ -40,6 +40,7 @@ internal fun StremioDirectoryPhone(
     openFailed: Boolean,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
+    onRetry: () -> Unit,
     onSelectSource: (String) -> Unit,
     onInstall: (String) -> Unit,
     onConfigure: (String?) -> Unit,
@@ -78,6 +79,9 @@ internal fun StremioDirectoryPhone(
         when {
             state.loading && state.entries.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
                 CircularProgressIndicator(color = BrowseColors.Brand)
+            }
+            state.failed && state.entries.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
+                StremioPhoneSecondaryButton(label = stringResource(R.string.stremio_retry), onClick = onRetry)
             }
             state.entries.isEmpty() -> StremioPhoneCenteredState(Modifier.weight(1f)) {
                 StremioPhoneStateText(stringResource(R.string.stremio_empty_catalog))

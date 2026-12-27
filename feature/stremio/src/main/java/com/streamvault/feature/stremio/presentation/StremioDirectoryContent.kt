@@ -38,6 +38,7 @@ internal fun StremioDirectoryContent(
             openFailed = openFailed,
             onBack = onBack,
             onRefresh = viewModel::load,
+            onRetry = viewModel::retry,
             onSelectSource = viewModel::select,
             onInstall = onInstall,
             onConfigure = { url -> openFailed = url == null || runCatching { uriHandler.openUri(url) }.isFailure }
@@ -60,7 +61,8 @@ internal fun StremioDirectoryContent(
         }
         if (state.loading) CircularProgressIndicator()
         if (state.failed || openFailed) Text(stringResource(R.string.stremio_error_generic))
-        if (!state.loading && state.entries.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
+        if (state.failed) TvButton(onClick = viewModel::retry) { Text(stringResource(R.string.stremio_retry)) }
+        if (!state.loading && !state.failed && state.entries.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
         FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(state.entries, key = { it.transportUrl }) { entry ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

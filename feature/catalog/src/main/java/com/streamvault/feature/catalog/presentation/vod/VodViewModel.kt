@@ -1,9 +1,14 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
+import android.util.Log
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.model.SeriesWatchState
 import com.streamvault.domain.model.VodViewMode
+import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.usecase.ParentalPinRejection
+import com.streamvault.domain.usecase.parentalPinRejection
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.Category
@@ -19,6 +24,7 @@ import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryKind
 import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -28,7 +34,10 @@ import com.streamvault.domain.usecase.ContinueWatchingResult
 import com.streamvault.domain.usecase.ContinueWatchingScope
 import com.streamvault.domain.usecase.GetContinueWatching
 import com.streamvault.domain.usecase.RemoveContinueWatchingItem
+import com.streamvault.domain.util.releaseOrder
 import com.streamvault.feature.catalog.R
+import com.streamvault.domain.trakt.TraktFavoriteType
+import com.streamvault.domain.trakt.TraktFavorites
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -81,6 +90,8 @@ data class VodUiState(
     val selectedRawPageSize: Int = 0,
     val canLoadMoreSelectedCategory: Boolean = false,
     val isLoadingSelectedCategory: Boolean = false,
+    /** A sort or filter is shown over a category that is not fully loaded yet. */
+    val isSelectedCategoryIncomplete: Boolean = false,
     val isLoadingMoreSelectedCategory: Boolean = false,
     val vodInfiniteScroll: Boolean = true,
     val vodPortalSearch: Boolean = true,
@@ -127,6 +138,13 @@ private data class PortalVodSearchSnapshot(
     val error: String? = null
 )
 
+/** Whether more of a category is still expected. A failed or cut off load will not finish by itself. */
+internal fun isStillCompleting(hydration: VodCategoryHydration?): Boolean = when {
+    hydration == null -> true
+    hydration.isComplete || hydration.isTruncated -> false
+    else -> hydration.isLoading || hydration.error == null
+}
+
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class VodViewModel @Inject constructor(
@@ -137,7 +155,10 @@ class VodViewModel @Inject constructor(
     private val playbackHistoryRepository: PlaybackHistoryRepository,
     private val getContinueWatching: GetContinueWatching,
     private val removeContinueWatchingItem: RemoveContinueWatchingItem,
-    preferencesRepository: PreferencesRepository
+    private val preferencesRepository: PreferencesRepository,
+    private val traktFavorites: TraktFavorites,
+    private val vodParentalAccess: VodParentalAccess,
+    private val parentalControlManager: ParentalControlManager
 ) : ViewModel() {
     private companion object {
         const val INITIAL_CATEGORY_COUNT = 12
@@ -173,10 +194,12 @@ class VodViewModel @Inject constructor(
             if (provider?.catalogLayout != CatalogLayout.UNIFIED_VOD) {
                 flowOf(emptyList())
             } else {
-                getContinueWatching(
-                    providerId = provider.id,
-                    limit = 20,
-                    scope = ContinueWatchingScope.ALL_VOD
+                vodParentalAccess.filterContinueWatching(
+                    getContinueWatching(
+                        providerId = provider.id,
+                        limit = 20,
+                        scope = ContinueWatchingScope.ALL_VOD
+                    )
                 ).map { result ->
                     when (result) {
                         is ContinueWatchingResult.Items -> result.items
@@ -350,7 +373,7 @@ class VodViewModel @Inject constructor(
         val requiresCompleteCatalog = query.isNotBlank() ||
             filterType != LibraryFilterType.ALL || sortBy != LibrarySortBy.LIBRARY
         val isCompletingBrowse = !portalSearchActive && selectedContent.category != null && requiresCompleteCatalog &&
-            selectedContent.hydration?.isComplete != true
+            isStillCompleting(selectedContent.hydration)
         VodUiState(
             provider = provider,
             rows = snapshot.rows.map { row ->
@@ -364,7 +387,8 @@ class VodViewModel @Inject constructor(
             selectedRawPageSize = selectedContent.hydration?.pageSize ?: 0,
             canLoadMoreSelectedCategory = selectedContent.items.size < selectedContent.localTotal ||
                 selectedContent.hydration?.hasMoreRemote == true,
-            isLoadingSelectedCategory = selectedContent.hydration?.isInitialLoading == true || isCompletingBrowse,
+            isLoadingSelectedCategory = selectedContent.hydration?.isInitialLoading == true,
+            isSelectedCategoryIncomplete = isCompletingBrowse,
             isLoadingMoreSelectedCategory = selectedContent.hydration?.isAppending == true,
             vodInfiniteScroll = infiniteScroll,
             vodPortalSearch = portalSearchEnabled,
@@ -405,19 +429,32 @@ class VodViewModel @Inject constructor(
         val dialog = _actionDialog.value ?: return
         val generation = actionDialogGeneration
         viewModelScope.launch {
+            val favorited = !dialog.isFavorite
             if (dialog.isFavorite) {
                 dialog.item.actionIds().forEach { itemId ->
                     setActionFavorite(dialog.item.providerId, itemId, dialog.item.contentType(), false)
                 }
             } else {
-                setActionFavorite(
+                val added = setActionFavorite(
                     dialog.item.providerId,
                     dialog.item.selectedActionId(),
                     dialog.item.contentType(),
                     true
                 )
+                if (added is Result.Error) {
+                    _userMessage.value = appContext.getString(R.string.favorite_add_failed)
+                    return@launch
+                }
             }
             refreshActionDialog(dialog.item, generation)
+            val item = dialog.item
+            val pushed = when (item) {
+                is VodCatalogItem.MovieItem ->
+                    pushTraktFavorite(traktFavorites, TraktFavoriteType.MOVIE, item.movie.tmdbId, favorited)
+                is VodCatalogItem.SeriesItem ->
+                    pushTraktFavorite(traktFavorites, TraktFavoriteType.SHOW, item.series.tmdbId, favorited)
+            }
+            if (!pushed) _userMessage.value = appContext.getString(R.string.trakt_favorite_sync_failed)
         }
     }
 
@@ -485,7 +522,8 @@ class VodViewModel @Inject constructor(
                         normalizedName
                     )
                 }
-                is Result.Error -> _userMessage.value = result.message
+                is Result.Error -> _userMessage.value =
+                    appContext.getString(R.string.vod_msg_group_create_failed, normalizedName)
                 Result.Loading -> Unit
             }
         }
@@ -510,12 +548,10 @@ class VodViewModel @Inject constructor(
         itemId: Long,
         contentType: ContentType,
         isFavorite: Boolean
-    ) {
-        if (isFavorite) {
-            favoriteRepository.addFavorite(providerId, itemId, contentType)
-        } else {
-            favoriteRepository.removeFavorite(providerId, itemId, contentType)
-        }
+    ): Result<Unit> = if (isFavorite) {
+        favoriteRepository.addFavorite(providerId, itemId, contentType)
+    } else {
+        favoriteRepository.removeFavorite(providerId, itemId, contentType)
     }
 
     private suspend fun updateActionGroupMembership(
@@ -635,6 +671,10 @@ class VodViewModel @Inject constructor(
         completeHydrationJob = null
         selectedItemLimit.value = SELECTED_PAGE_SIZE
         selectedCategoryId.value = category?.id
+        // As on Movies and Series, an unlock lasts only while its category is the open one.
+        activeProvider.value?.id?.let { providerId ->
+            parentalControlManager.retainUnlockedCategory(providerId, category?.id?.let { kotlin.math.abs(it) })
+        }
         if (category == null) {
             searchQuery.value = ""
             return
@@ -655,6 +695,34 @@ class VodViewModel @Inject constructor(
             }
         }
     }
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    suspend fun requiresPin(series: Series): Boolean = vodParentalAccess.requiresPin(series)
+
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
+
+    suspend fun requiresPin(category: Category): Boolean {
+        val providerId = activeProvider.value?.id ?: return false
+        return vodParentalAccess.requiresPin(providerId, category)
+    }
+
+    /** Opens a category whose PIN check, if it needed one, has passed. */
+    fun openCategory(category: Category) {
+        val providerId = activeProvider.value?.id ?: return
+        if (category.isAdult || category.isUserProtected) {
+            parentalControlManager.unlockCategory(providerId, kotlin.math.abs(category.id))
+        }
+        selectCategory(category)
+    }
+
+    suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
+
+    /** Why the last PIN was rejected: no PIN set, a lockout, or a wrong PIN. */
+    suspend fun explainRejectedPin(): ParentalPinRejection = parentalPinRejection(
+        hasParentalPin = preferencesRepository.hasParentalPin.first(),
+        lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
+    )
 
     fun loadMoreSelectedCategory() {
         val state = uiState.value
@@ -786,6 +854,11 @@ class VodViewModel @Inject constructor(
                         generation == portalSearchGeneration &&
                         activeProvider.value?.id == providerId
                     ) {
+                        // The screen shows a translated message; the technical text is only logged.
+                        runCatching {
+                            Log.w("VodViewModel", "Portal search failed: " +
+                                result.message.replace(Regex("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+"), "<address>"))
+                        }
                         portalSearch.value = portalSearch.value.copy(
                             isLoading = false,
                             error = result.message
@@ -832,7 +905,7 @@ class VodViewModel @Inject constructor(
     }
 
 
-    private fun applyBrowse(
+    private suspend fun applyBrowse(
         items: List<VodCatalogItem>,
         history: List<PlaybackHistory>,
         filterType: LibraryFilterType,
@@ -840,13 +913,35 @@ class VodViewModel @Inject constructor(
         query: String
     ): List<VodCatalogItem> {
         val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
-        val historyIds = history.mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val completedIds = history
-            .filter { it.totalDurationMs > 0 && it.resumePositionMs >= (it.totalDurationMs * 0.95f).toLong() }
-            .mapTo(mutableSetOf()) { it.seriesId ?: it.contentId }
-        val lastWatchedAtById = history
+        // Movies and series have separate ids, so history is kept apart by type.
+        val (seriesHistory, movieHistory) = history
+            .filter { it.contentType != ContentType.LIVE }
+            .partition { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+        val finishedMovieIds = movieHistory.filter { it.isPlaybackFinished() }.mapTo(mutableSetOf()) { it.contentId }
+        val startedMovieIds = movieHistory.filter { it.resumePositionMs > 0L }.mapTo(mutableSetOf()) { it.contentId }
+        val movieLastWatchedAt = movieHistory.associate { it.contentId to it.lastWatchedAt }
+        val seriesLastWatchedAt = seriesHistory
             .groupBy { it.seriesId ?: it.contentId }
             .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
+        val watchState = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
+            playbackHistoryRepository.getSeriesWatchState(
+                items.filterIsInstance<VodCatalogItem.SeriesItem>().map { it.series.id }
+            )
+        } else {
+            SeriesWatchState()
+        }
+        fun inProgress(item: VodCatalogItem): Boolean = when (item) {
+            is VodCatalogItem.MovieItem -> item.movie.id in startedMovieIds && item.movie.id !in finishedMovieIds
+            is VodCatalogItem.SeriesItem -> item.series.id in watchState.inProgressIds
+        }
+        fun unwatched(item: VodCatalogItem): Boolean = when (item) {
+            is VodCatalogItem.MovieItem -> item.movie.id !in startedMovieIds && item.movie.id !in finishedMovieIds
+            is VodCatalogItem.SeriesItem -> item.series.id !in watchState.fullyWatchedIds
+        }
+        fun lastWatchedAt(item: VodCatalogItem): Long = when (item) {
+            is VodCatalogItem.MovieItem -> movieLastWatchedAt[item.movie.id]
+            is VodCatalogItem.SeriesItem -> seriesLastWatchedAt[item.series.id]
+        } ?: 0L
         val searched = if (normalizedQuery.isBlank()) items else items.filter { item ->
             when (item) {
                 is VodCatalogItem.MovieItem -> SearchTextNormalizer.normalize(item.movie.name).contains(normalizedQuery) ||
@@ -860,19 +955,21 @@ class VodViewModel @Inject constructor(
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter(::isFavorite)
-            LibraryFilterType.IN_PROGRESS -> searched.filter { item -> item.historyId in historyIds }
-            LibraryFilterType.UNWATCHED -> searched.filter { item -> item.historyId !in completedIds }
+            LibraryFilterType.IN_PROGRESS -> searched.filter(::inProgress)
+            LibraryFilterType.UNWATCHED -> searched.filter(::unwatched)
             LibraryFilterType.RECENTLY_UPDATED -> searched.filter { it.sortTimestamp > 0L }
             LibraryFilterType.TOP_RATED -> searched.filter { it.rating > 0f }
         }
         return when (sortBy) {
             LibrarySortBy.LIBRARY -> filtered
             LibrarySortBy.TITLE -> filtered.sortedByVodTitle { it.title }
-            LibrarySortBy.RELEASE -> filtered.sortedByDescending { it.releaseScore }
+            LibrarySortBy.RELEASE -> filtered.sortedWith(
+                releaseOrder<VodCatalogItem>({ it.releaseDate }, { it.releaseYear }, VodCatalogItem::sortTimestamp)
+            )
             LibrarySortBy.UPDATED -> filtered.sortedByDescending(VodCatalogItem::sortTimestamp)
             LibrarySortBy.RATING -> filtered.sortedByDescending { it.rating }
             LibrarySortBy.WATCH_COUNT -> filtered.sortedWith(
-                compareByDescending<VodCatalogItem> { lastWatchedAtById[it.historyId] ?: 0L }
+                compareByDescending<VodCatalogItem> { lastWatchedAt(it) }
                     .thenBy { it.title }
                     .thenBy { it.historyId }
             )
@@ -889,9 +986,14 @@ class VodViewModel @Inject constructor(
         is VodCatalogItem.SeriesItem -> series.rating
     }
 
-    private val VodCatalogItem.releaseScore: Long get() = when (this) {
-        is VodCatalogItem.MovieItem -> movie.releaseDate?.filter(Char::isDigit)?.take(8)?.toLongOrNull() ?: movie.addedAt
-        is VodCatalogItem.SeriesItem -> series.releaseDate?.filter(Char::isDigit)?.take(8)?.toLongOrNull() ?: series.lastModified
+    private val VodCatalogItem.releaseDate: String? get() = when (this) {
+        is VodCatalogItem.MovieItem -> movie.releaseDate
+        is VodCatalogItem.SeriesItem -> series.releaseDate
+    }
+
+    private val VodCatalogItem.releaseYear: String? get() = when (this) {
+        is VodCatalogItem.MovieItem -> movie.year
+        is VodCatalogItem.SeriesItem -> null
     }
 
     private fun isFavorite(item: VodCatalogItem): Boolean = when (item) {

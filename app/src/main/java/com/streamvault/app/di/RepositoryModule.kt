@@ -104,6 +104,9 @@ abstract class RepositoryModule {
     abstract fun bindSearchRepository(impl: SearchRepositoryImpl): SearchRepository
 
     @Binds @Singleton
+    abstract fun bindGuideSearchRepository(impl: GuideSearchRepositoryImpl): GuideSearchRepository
+
+    @Binds @Singleton
     abstract fun bindEpgRepository(impl: EpgRepositoryImpl): EpgRepository
 
     @Binds @Singleton

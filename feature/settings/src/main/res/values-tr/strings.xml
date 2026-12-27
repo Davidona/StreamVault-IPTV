@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Veriler senkronize ediliyor...</string>
     <string name="settings_providers">Sağlayıcılar</string>
     <string name="settings_playback">Oynatma</string>
-    <string name="settings_browsing">Göz atma</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_recording_title">Kayıt</string>
     <string name="settings_backup_restore">Yedekle ve Geri Yükle</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Bir bölüm bittiğinde 10 saniyelik geri sayım göster ve sonraki bölüme otomatik geç.</string>
     <string name="settings_default_playback_speed">Varsayılan Oynatma Hızı</string>
     <string name="settings_ethernet_quality_cap">Ethernet Kalite Tercihi</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Geçici hatalarda hızlı yeniden deneme</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Canlı oynatma başarısız olduğunda, giderek uzayan beklemeler yerine 500 ms\'de bir yeniden dene.</string>
     <string name="settings_ffmpeg_compatibility_clear">Öğrenilen uyumluluk verilerini temizle</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Sıfırla</string>
     <string name="settings_ffmpeg_compatibility_memory">Uyumluluk düzeltmelerini hatırla</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Rehber varsayılan kategorisi</string>
     <string name="settings_hide_decorative_live_rows">Dekoratif sağlayıcı satırlarını gizle</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Canlı TV listelerinden ve sayımlarından `#### GENERAL HD/4K ####` gibi oynatılamayan bölüm başlıklarını gizleyin.</string>
+    <string name="settings_stream_check_colors">Kanal denetimi sonuçlarını renklendir</string>
+    <string name="settings_stream_check_colors_subtitle">“Kanalları denetle” sonrasında iyi değerler yeşil, zayıf değerler turuncu görünür. Kapalıyken ne kadar iyi olduklarını yalnızca küçük çubuklar gösterir.</string>
     <string name="settings_live_tv_quick_filters">Canlı TV Hızlı Filtreleri</string>
     <string name="settings_remote_shortcuts_subtitle">Android kırmızı, yeşil, sarı ve mavi renk tuş kodlarını gönderen kumandalarda çalışır.</string>
     <string name="settings_remote_shortcuts_title">Renkli Kumanda Düğmeleri</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Son izlenen kanalları Canlı TV gezinmesinde ve Ana Ekran\'da görüntüle.</string>
     <string name="settings_time_format">Saat Biçimi</string>
     <string name="settings_top_navigation">Üst navigasyon</string>
-    <string name="settings_vod_complete_on_open">Açılışta tüm VOD kategorisini yükle</string>
-    <string name="settings_vod_complete_on_open_off">İlk Stalker sayfasını hemen gösterin, ardından gerektiğinde daha fazlasını yükleyin.</string>
-    <string name="settings_vod_complete_on_open_on">İlk yükleme tamamlanmadan önce her Stalker sayfasını getir.</string>
     <string name="settings_vod_infinite_scroll">Sonsuz kaydırma</string>
     <string name="settings_vod_infinite_scroll_off">Sonraki kategori satırlarını getirmek için Daha fazla yükle düğmesini göster.</string>
     <string name="settings_vod_infinite_scroll_on">Sona yaklaştığınızda daha fazla kategori satırını otomatik yükle.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ses Çıkışı</string>
+    <string name="settings_force_stereo">Stereoyu zorla</string>
+    <string name="settings_force_stereo_subtitle">Tüm sesi stereo çal, doğrudan aktarım kapalı.</string>
     <string name="settings_audio_video_sync_default">A/V Senkronizasyon Varsayılanı</string>
     <string name="settings_audio_video_sync_default_subtitle">Pozitif değerler sesi videoya göre geciktirir.</string>
     <string name="settings_default_idle_standby_timer">Varsayılan boşta bekleme zamanlayıcısı</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Değiştir</string>
     <string name="settings_parental_pin">Ebeveyn PIN\'i</string>
     <string name="settings_change_pin">PIN\'i değiştir</string>
+    <string name="settings_remove_pin">PIN\'i kaldır</string>
+    <string name="settings_remove_pin_title">Ebeveyn denetimini kapatmak için PIN girin</string>
+    <string name="settings_msg_pin_removed">PIN kaldırıldı. Ebeveyn denetimi kapalı.</string>
     <string name="settings_set_pin">PIN\'i ayarla</string>
     <string name="settings_live_tv_channel_mode">Canlı TV Kanalı Modu</string>
     <string name="settings_live_tv_channel_mode_subtitle">Canlı TV tarayıcısının kanalları nasıl göstereceğini ve oynatmadan önce önizleme yapıp yapmayacağını seçin.</string>
@@ -405,9 +408,15 @@
     <string name="settings_backup_section_multiview">Bölünmüş Ekran Hazır Ayarları</string>
     <string name="settings_backup_section_recordings">Kayıt Programları</string>
     <string name="settings_backup_section_stremio_addons">Stremio eklentileri</string>
-    <string name="settings_backup_conflict_count">%1$d çakışma</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d çakışma</item>
+        <item quantity="other">%1$d çakışma</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Çakışma yok</string>
-    <string name="settings_backup_item_count">%1$d öğe</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d öğe</item>
+        <item quantity="other">%1$d öğe</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategori Kontrolleri</string>
     <string name="settings_provider_category_controls_subtitle">Geçerli oynatma listesi için kategorileri tek yerden kilitleyin, kilidini açın, gizleyin ve geri yükleyin.</string>
     <string name="settings_provider_category_controls_search">Kategori ara...</string>
@@ -418,7 +427,7 @@
     <string name="nav_live_tv">Canlı TV</string>
     <string name="nav_movies">Filmler</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serisi</string>
+    <string name="nav_series">Diziler</string>
     <string name="settings_category_mode_protection">Kilitle / Kilidi Aç</string>
     <string name="settings_category_mode_visibility">Gizle / Gizlemeyi Kaldır</string>
     <string name="settings_category_protection_summary_title">Kilitleme değişiklikleri yayına alınmadan önce incelenir</string>
@@ -428,16 +437,18 @@
     <string name="settings_category_protection_save_idle">Kilitlemeleri Kaydet</string>
     <string name="settings_category_protection_reset">Sıfırla</string>
     <string name="settings_category_visibility_summary_title">Görünürlük değişiklikleri hemen uygulanır</string>
-    <string name="settings_category_visibility_summary_body">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</item>
+        <item quantity="other">Bu oynatma listesi için şu anda %1$d kategori gizli. Gizleme ve geri getirme için PIN gerekmez.</item>
+    </plurals>
     <string name="settings_category_status_locked">Kilitli</string>
     <string name="settings_category_status_unlocked">Kilitsiz</string>
     <string name="settings_category_status_auto_locked">Otomatik Kilitli</string>
-    <string name="settings_category_status_hidden">Gizli</string>
     <string name="settings_unhide_category">Gizlemeyi Kaldır</string>
+    <string name="settings_category_hidden_in">%1$s içinde gizli</string>
     <string name="settings_hide_category">Gizle</string>
     <string name="settings_hide_all_categories">Tümünü Gizle</string>
     <string name="settings_unhide_all_categories">Tümünün Gizlemesini Kaldır</string>
-    <string name="parental_group_auto_protected">Yetişkin Kategorisi (Otomatik Korumalı)</string>
     <string name="parental_group_back">Geri</string>
     <string name="settings_category_controls_empty">Bu aramayla eşleşen kategori yok.</string>
     <string name="settings_update_auto_check">Güncellemeleri otomatik kontrol et</string>
@@ -470,9 +481,9 @@
     <string name="settings_update_current_message">StreamVault\'un en son sürümüne zaten sahipsiniz.</string>
     <string name="settings_sync_option_sync_now">Şimdi Senkronize Et</string>
     <string name="settings_sync_option_rebuild_index">İndeksi Yeniden Oluştur</string>
-    <string name="settings_sync_option_tv">TV\'yi senkronize et</string>
+    <string name="settings_sync_option_tv">Canlı TV</string>
     <string name="settings_sync_option_movies">Filmleri Senkronize Et</string>
-    <string name="settings_sync_option_series">Senkronizasyon Serisi</string>
+    <string name="settings_sync_option_series">Diziler</string>
     <string name="settings_sync_option_epg">EPG\'yi senkronize et</string>
     <string name="settings_capability_xtream_with_epg">XMLTV rehber desteği ve isteğe bağlı rehber yedeği olan Xtream kaynağı. Sağlayıcı tekrar akışları sunuyorsa geri alma kullanılabilir.</string>
     <string name="settings_capability_xtream_without_epg">İsteğe bağlı rehber yedeği olan Xtream kaynağı. Geri alma, sağlayıcının tekrar desteğine bağlıdır.</string>
@@ -530,12 +541,6 @@
     <string name="nav_downloads">İndirmeler</string>
     <string name="nav_plugins">Eklentiler</string>
     <string name="nav_settings">Ayarlar</string>
-    <string name="settings_overview_title">Kontrol Merkezi</string>
-    <string name="settings_overview_subtitle">Sağlayıcınızı, korumayı ve oynatma ayarlarınızı bir bakışta inceleyin.</string>
-    <string name="settings_overview_provider_label">Sağlayıcı</string>
-    <string name="settings_overview_count_label">Kaynaklar</string>
-    <string name="settings_overview_protection_label">Koruma</string>
-    <string name="settings_overview_language_label">Dil</string>
     <string name="settings_top_navigation_dialog_title">Üst navigasyonu özelleştir</string>
     <string name="settings_top_navigation_dialog_subtitle">Hangi sekmelerin görüneceğini seçin ve istediğiniz sıraya göre düzenleyin. Ayarlar her zaman kullanılabilir kalır.</string>
     <string name="settings_top_navigation_landing_note">Başlangıç ekranı olarak yalnızca görünür sekmeler kullanılabilir.</string>
@@ -548,7 +553,7 @@
     <string name="settings_provider_diagnostics_title">Sağlayıcı Tanılama</string>
     <string name="settings_diagnostic_live">Canlı</string>
     <string name="settings_diagnostic_movies">Filmler</string>
-    <string name="settings_diagnostic_series">Serisi</string>
+    <string name="settings_diagnostic_series">Diziler</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Dizin oluşturuluyor</string>
     <string name="settings_diagnostic_status">Son senkronizasyon durumu: %1$s</string>
@@ -570,14 +575,17 @@
     <string name="settings_no_providers_subtitle">Oynatma, rehber verisi ve TV deneyiminin geri kalanını açmak için bir sağlayıcı ekleyin.</string>
     <string name="settings_recording_storage_title">Kayıt Depolama</string>
     <string name="settings_recording_storage_unknown">Depolama alanı kullanılamıyor</string>
-    <string name="settings_recording_storage_ready">Yerel canlı kayıt için depolamaya hazır</string>
+    <string name="settings_recording_storage_ready">Depolama alanı kayda hazır</string>
     <string name="settings_recording_storage_unavailable">Depolama kayıt için yazılamaz</string>
     <string name="settings_recording_active_label">Aktif</string>
     <string name="settings_recording_scheduled_label">Planlandı</string>
     <string name="settings_recording_space_label">Boş Alan</string>
     <string name="settings_recording_pattern_title">Dosya Adı Deseni</string>
     <string name="settings_recording_retention_title">Saklama Politikası</string>
-    <string name="settings_recording_retention_days">%1$d gün</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Silinene kadar sakla</string>
     <string name="settings_recording_concurrency_title">En Fazla Eşzamanlı Kayıt</string>
     <string name="settings_recording_padding_before">Erken Başla</string>
@@ -613,7 +621,6 @@
     <string name="settings_recording_output_label">Çıktı</string>
     <string name="settings_recording_failure_label">Hata</string>
     <string name="settings_recording_retry_count_label">Yeniden deneme</string>
-    <string name="settings_recording_item_count">%1$d öğe</string>
     <string name="settings_recording_empty_title">Aktif kayıt yok</string>
     <string name="settings_recording_empty_subtitle">Canlı yayından manuel kayıt başlatın veya oynatıcıdan bir kayıt planlayın.</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm gibi etiketler kullanın</string>
@@ -629,8 +636,6 @@
     <string name="settings_backup_usb_subtitle">Bağlı USB sürücüsüne bir yedek kaydedin.</string>
     <string name="settings_restore_usb_data">USB\'den İçe Aktar</string>
     <string name="settings_restore_usb_subtitle">Bağlı USB sürücüsünden bir yedeği geri yükleyin.</string>
-    <string name="settings_drive_section_title">Google Drive yedeklemesi</string>
-    <string name="settings_drive_section_subtitle">StreamVault yapılandırmanızı özel bir Drive klasörüne gönderip çekin.</string>
     <string name="settings_drive_signin">Google Drive\'a giriş yap</string>
     <string name="settings_drive_signin_description">Bulut yedeklemeyi etkinleştirmek için bir Google hesabı bağlayın.</string>
     <string name="settings_drive_push">Drive\'a Gönder</string>
@@ -693,7 +698,8 @@
     <string name="settings_backup_folder_picker_unavailable">Bu cihazda kullanılabilir bir klasör seçici yok.</string>
     <string name="settings_backup_folder_read_failed">O klasör okunamadı.</string>
     <string name="settings_backup_no_files_in_folder">O klasörde yedek dosyası (.json) bulunamadı.</string>
-    <string name="settings_backup_no_local_files">Yerel StreamVault yedeği bulunamadı. Önce bir yedek dışa aktarın veya bir yedek dosyasını StreamVault ile açın.</string>
+    <string name="settings_backup_no_local_files">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
+    <string name="settings_backup_browse">Dosyalara göz at</string>
     <string name="settings_backup_no_managed_files">StreamVault tarafından oluşturulmuş yerel yedek bulunamadı.</string>
     <string name="settings_backup_picker_free_failed">Yedek, dosya seçici olmadan kaydedilemedi.</string>
     <string name="settings_backup_picker_free_saved">Yedek yerel olarak kaydedildi. Desteklenen TV\'lerde Downloads/StreamVault içindedir; bir dosya yöneticisiyle açın.</string>
@@ -707,7 +713,6 @@
     <string name="settings_drive_choose_backup_title">Bir Drive yedeği seçin</string>
     <string name="settings_drive_manage_subtitle">Yalnızca artık ihtiyaç duymadığınız anlık görüntüleri silin.</string>
     <string name="settings_drive_manage_title">Kaydedilmiş Drive yedekleri</string>
-    <string name="settings_providers_subtitle">IPTV kaynaklarınızı değiştirin, senkronize edin, düzenleyin ve sorun giderin.</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_select_theme">Tema seç</string>
@@ -730,9 +735,15 @@
     <string name="settings_opensubtitles_connect">Hesabı bağla (isteğe bağlı)</string>
     <string name="settings_opensubtitles_username">Kullanıcı adı</string>
     <string name="settings_opensubtitles_password">Parola</string>
-    <string name="settings_opensubtitles_remaining">Bugün kalan indirme: %1$d</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Bugün kalan indirme: %1$d</item>
+        <item quantity="other">Bugün kalan indirme: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Bugün 1 indirme kaldı</string>
-    <string name="settings_opensubtitles_daily_allowance">Günde %1$d indirme</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Günde %1$d indirme</item>
+        <item quantity="other">Günde %1$d indirme</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Günlük kota OpenSubtitles tarafından yönetilir.</string>
     <string name="settings_opensubtitles_signed_out">Bağlı değil</string>
     <string name="settings_opensubtitles_sign_out">Çıkış yap</string>
@@ -790,6 +801,7 @@
     <string name="settings_sync_failed">Senkronizasyon başarısız: %1$s</string>
     <string name="settings_sync_no_result">Hiçbir senkronizasyon sonucu alınmadı.</string>
     <string name="settings_sync_incomplete">Yenileme tamamlanmadı; önbelleğe alınan içerik korundu.</string>
+    <string name="settings_sync_server_retry_later">Sunucu, daha fazla yüklemeden önce uygulamanın beklemesini istedi. Kalan dakika: %1$s.</string>
     <string name="settings_sync_stopped_queued">Yenileme durduruldu. Sıraya alınmış kitaplık ve rehber çalışmaları devam edecek.</string>
     <string name="settings_sync_background_note">Bu yenilemeyi durdurmak, sıraya alınmış kitaplık ve rehber çalışmalarının çalışmaya devam etmesine izin verir.</string>
     <string name="settings_sync_provider_missing">Sağlayıcı artık kullanılamıyor.</string>
@@ -852,7 +864,6 @@
     <string name="settings_auto_sync_status_idle">Android cihaz boşta durumu bekleniyor</string>
     <string name="settings_auto_sync_status_playback">Oynatma veya kaydın durması bekleniyor</string>
     <string name="settings_auto_sync_status_failed">Yenileme başarısız oldu; mevcut içerik kullanılabilir kalır</string>
-    <string name="settings_auto_sync_last_check">Son otomatik kontrol</string>
     <string name="settings_auto_sync_last_live">Canlı TV\'nin son başarılı yenilemesi</string>
     <string name="settings_auto_sync_last_movies">Filmler / VOD son başarılı yenileme</string>
     <string name="settings_auto_sync_last_series">Dizilerin son başarılı yenilemesi</string>
@@ -890,6 +901,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi için en yüksek video bit hızı</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet için en yüksek video bit hızı</string>
     <string name="settings_recording_failure_output_too_slow">Kayıt hedefi canlı oynatmaya yetişemedi.</string>
+    <string name="settings_recording_failure_file_size_limit">Dosya, bu sürücünün izin verdiği en büyük boyuta ulaştı (FAT32\'de 4 GB). Şimdiye kadar kaydedilen bölüm saklandı. Daha uzun kayıtlar için exFAT sürücü kullanın.</string>
+    <string name="settings_recording_failure_separate_audio">Bu kanal sesi görüntüden ayrı gönderiyor, bu yüzden kaydedilemiyor.</string>
     <string name="settings_hide_stremio_addons">Stremio eklentilerini gizle</string>
     <string name="settings_hide_stremio_addons_subtitle">Eklenti göz atmayı, yüklemeyi ve geçmişi gizleyin. Yüklü eklentiler korunur.</string>
     <string name="settings_theme_forest">Orman</string>
@@ -937,7 +950,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plan düzeyi: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Kalan istek: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Kalan istek: %1$d</item>
+        <item quantity="other">Kalan istek: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API anahtarı</string>
     <string name="settings_sports_provider_secret">API anahtarı, belirteç veya parola</string>
     <string name="settings_sports_provider_keep_credentials">Kayıtlı kimlik bilgilerini korumak için boş bırakın.</string>
@@ -1021,7 +1037,10 @@
     <string name="webhook_realtime">Gerçek zamanlı (30 saniyelik süre sonu)</string>
     <string name="webhook_history">Geçmiş (24 saatlik yeniden deneme aralığı)</string>
     <string name="webhook_interval">İlerleme aralığı</string>
-    <string name="webhook_seconds">%1$d saniye</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
     <string name="webhook_threshold">İzlenen konum eşiği</string>
     <string name="webhook_movies">Filmler</string>
     <string name="webhook_episodes">Bölümler</string>
@@ -1064,6 +1083,13 @@
     <string name="settings_confirm_new_pin">Yeni PIN\'i onayla</string>
     <string name="settings_pin_mismatch">PIN\'ler eşleşmedi. Yeni PIN\'i tekrar girin.</string>
     <string name="settings_pin_forgot_hint">PIN\'inizi mi unuttunuz? Android ayarlarında StreamVault uygulama verilerini temizlemek onu sıfırlar, ancak sağlayıcılarınızı ve ayarlarınızı da kaldırır.</string>
+    <string name="settings_recovery_code">Kurtarma kodu</string>
+    <string name="settings_recovery_code_explanation">PIN\'i unutursanız geri dönmenin tek yolu budur. Bir yere yazın ve çocuklardan uzak tutun. Eski kodlar artık çalışmaz.</string>
+    <string name="settings_recovery_code_saved">Kaydettim</string>
+    <string name="settings_recovery_code_enter">Kurtarma kodunu girin</string>
+    <string name="settings_recovery_code_wrong">Kurtarma kodu yanlış</string>
+    <string name="settings_forgot_pin">PIN\'inizi mi unuttunuz?</string>
+    <string name="settings_recovery_code_missing">Bu PIN için kurtarma kodu oluşturulmadı; bu nedenle yalnızca Android ayarlarında StreamVault uygulama verileri temizlenerek kaldırılabilir. Bu işlem sağlayıcılarınızı ve ayarlarınızı da kaldırır.</string>
     <string name="settings_msg_activate_provider_not_found">Sağlayıcı etkinleştirilemedi: sağlayıcı bulunamadı</string>
     <string name="settings_msg_activate_provider_failed">Sağlayıcı etkinleştirilemedi: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Birleşik kaynak etkinleştirilemedi: profil bulunamadı</string>
@@ -1182,7 +1208,10 @@
     <string name="settings_speedtest_http_error">Sunucu HTTP %1$d ile yanıt verdi</string>
     <string name="settings_speedtest_no_data">Test sunucusu veri döndürmedi</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream metin çözme yöntemi değişti. Başlıkları yeniden içe aktarmak için her Xtream sağlayıcısını bir kez yenileyin.</string>
+    <string name="settings_msg_adult_detection_changed">Yetişkin içerik algılama değişti. Başlıkları yeniden içe aktarmak için her Xtream sağlayıcısını bir kez yenileyin.</string>
     <string name="settings_recording_failure_time_limit">Arka planda kayıt için Android\'in günlük 6 saatlik sınırı nedeniyle erken durduruldu.</string>
+    <string name="settings_recording_failure_interrupted">Kayıt kesintiye uğradı. Yalnızca kesintiden önceki bölüm kaydedildi.</string>
+    <string name="settings_recording_failure_stopped_before_data">Hiçbir veri alınmadan durduruldu.</string>
     <string name="settings_category_lock_unsaved_title">Kategori kilidi değişiklikleri kaydedilsin mi?</string>
     <string name="settings_category_lock_unsaved_body">Kategori kilitlerini değiştirdiniz ancak henüz kaydetmediniz.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Düzenlemeye devam et</string>
@@ -1190,10 +1219,22 @@
     <string name="settings_pause_downloads_during_playback">Oynatma sırasında indirmeleri duraklat</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Devam eden indirmeler video oynatılırken duraklatılır ve oynatıcıdan çıktığınızda devam eder.</string>
     <string name="settings_epg_playlist_source_name">Oynatma listesi rehberi %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d rehber girişi kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d kanal kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d film kaldırılıyor...</string>
-    <string name="settings_msg_delete_removing_series">%1$d dizi kaldırılıyor...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d rehber girişi kaldırılıyor...</item>
+        <item quantity="other">%1$d rehber girişi kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d kanal kaldırılıyor...</item>
+        <item quantity="other">%1$d kanal kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film kaldırılıyor...</item>
+        <item quantity="other">%1$d film kaldırılıyor...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d dizi kaldırılıyor...</item>
+        <item quantity="other">%1$d dizi kaldırılıyor...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Sağlayıcı kaydı kaldırılıyor...</string>
     <string name="settings_msg_delete_library_removed">Sağlayıcı kitaplığı kaldırıldı.</string>
     <string name="settings_msg_delete_finalizing">Sağlayıcı temizliği tamamlanıyor...</string>
@@ -1252,6 +1293,11 @@
     <string name="settings_cast_audio_conversion_convert">Desteklenmeyen sesi dönüştür</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby sesi koru</string>
     <string name="settings_cast_audio_conversion_off">Kapalı</string>
+    <string name="settings_cast_open_behavior">Yayın sırasında yeni içerikleri aç</string>
+    <string name="settings_cast_open_behavior_description">TV\'de sizin yayınladığınız bir içerik zaten oynatılırken kullanılır.</string>
+    <string name="settings_cast_open_behavior_ask">Her seferinde sor</string>
+    <string name="settings_cast_open_behavior_tv">TV\'de</string>
+    <string name="settings_cast_open_behavior_phone">Bu telefonda</string>
     <string name="settings_cast_audio_conversion_description">Yayın yaparken telefon, TV\'nin oynatamadığı sesi (MP2, DTS veya Dolby gibi) sesli oynatılabilmesi için dönüştürür. Daha fazla pil harcar. TV\'niz Dolby sesi bir soundbar\'a veya AV alıcıya gönderiyorsa Dolby sesi koru seçeneğini belirleyin.</string>
     <string name="settings_quality_saved_limits_title">Kayıtlı kalite sınırları</string>
     <string name="settings_quality_saved_limits_none">Yok</string>
@@ -1260,4 +1306,25 @@
     <string name="settings_quality_saved_limit_provider">Tüm sağlayıcı</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (tüm sürümler)</string>
     <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
+    <string name="settings_live_timeshift_dash_note">DASH kanallarında canlı geri sarma, yayını ikinci kez indirir. Fazladan veri ve sağlayıcıya bir bağlantı daha kullanır.</string>
+    <string name="settings_pin_not_set">Ebeveyn PIN\'i ayarlanmamış. Korumalı içeriği açmak için Ayarlar &gt; Gizlilik bölümünden bir PIN oluşturun.</string>
+    <string name="settings_guide_error_epg_url_invalid">Rehber URL’si kabul edilmedi: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Rehber içe aktarımı hiç program döndürmedi; canlı rehber için sağlayıcı yedeği gerekebilir.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Rehber (XMLTV) senkronizasyonu başarısız oldu: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Rehberdeki hiçbir kanal kimliği kanallarınızla eşleşmedi. Atlanan programlar: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Rehber senkronizasyonu başarısız oldu.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portal XMLTV URL’si geçersiz; bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portal XMLTV içe aktarımı hiç program döndürmedi; bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Portal XMLTV senkronizasyonu başarısız oldu (%1$s); bunun yerine portal rehberi kullanılıyor.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Geçerli rehber kanal kimlikleri bulunmadığı için portal rehberi senkronizasyonu atlandı.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portal istek sınırına ulaşıldı; kalan rehber istekleri iptal edildi.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Portal rehberi içe aktarımı hiç program döndürmedi.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portal rehberi eksiklerle içe aktarıldı. İçe aktarılan programlar: %1$s. Başarısız olan kanallar: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portal rehberi yedeği bu çalıştırmada %1$d kanalla sınırlandı; sonraki arka plan çalıştırmaları kalan kanallar arasında dönüşümlü ilerler.</item>
+    <item quantity="other">Portal rehberi yedeği bu çalıştırmada %1$d kanalla sınırlandı; sonraki arka plan çalıştırmaları kalan kanallar arasında dönüşümlü ilerler.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Portal rehberi içe aktarımı eksik görünüyor. Programlar: %1$s. Kanallar: %2$s. Geri kalanlar için mevcut rehber verileri korundu.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Harici rehber kaynağı yenilenemedi.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Harici rehber verileri eşleştirilemedi.</string>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Néhány élő tévécsatorna-sorrend beállítást nem sikerült visszaállítani.</string>
+    <string name="opensubtitles_download_quota_used">A mai OpenSubtitles letöltési keretet felhasználta.</string>
     <string name="recording_failure_channel_name">Sikertelen felvételek</string>
     <string name="recording_failure_channel_description">Értesítések, ha egy ütemezett felvétel meghiúsul</string>
     <string name="recording_failure_title">A felvétel sikertelen: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nem volt elég szabad tárhely, vagy nem lehetett írni a felvétel helyére.</string>
     <string name="recording_failure_access">A szolgáltató megtagadta a hozzáférést az adáshoz, vagy az adás hivatkozása lejárt.</string>
     <string name="recording_failure_unsupported">Ez az adás védett, vagy olyan formátumú, amely nem rögzíthető.</string>
+    <string name="recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
     <string name="recording_failure_conflict">Egy másik felvétel átfedésben van ezzel.</string>
     <string name="recording_failure_provider_limit">Elérte a szolgáltató kapcsolatkorlátját.</string>
+    <string name="recording_error_setup">A felvételt nem sikerült beállítani.</string>
+    <string name="recording_error_smb_connect">Nem sikerült csatlakozni az SMB-mappához. Ellenőrizze a címet, a felhasználónevet és a jelszót.</string>
+    <string name="recording_error_not_found">Ez a felvétel már nem létezik.</string>
+    <string name="recording_error_alarm">Az Android nem tudta beállítani a felvétel ébresztőjét.</string>
+    <string name="recording_error_program_ended">Ez a műsor már véget ért. Frissítse a műsorújságot, és próbálja újra.</string>
+    <string name="recording_reason_skipped_by_user">Ön kihagyta ezt a felvételt.</string>
+    <string name="recording_reason_replaced">Ez lépett a helyébe: %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Kimaradt, mert Ön egy másik csatorna további nézését választotta.</string>
+    <string name="recording_reason_window_ended">Az ütemezett időpont már elmúlt.</string>
+    <string name="recording_reason_resumed">A felvétel megszakadt, és új részben folytatódik.</string>
+    <string name="recording_reason_interrupted">A felvétel megszakadt. Csak a megszakítás előtti rész lett mentve.</string>
+    <string name="recording_reason_stopped_before_data">Leállítva, mielőtt bármi megérkezett volna.</string>
     <string name="recording_failure_unknown">A felvétel váratlan hiba miatt leállt.</string>
     <string name="recording_failure_background_start">Az Android letiltotta a felvétel háttérben történő indítását. Engedélyezd a pontos riasztásokat a StreamVault számára a rendszerbeállításokban.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">A felvétel idő előtt leállt: %1$s</string>
     <string name="recording_time_limit_body_kept">Elfogyott az Android napi 6 órás háttérfelvételi korlátja. Az eddig rögzített rész megmaradt.</string>
     <string name="recording_time_limit_body_empty">Az Android napi 6 órás háttérfelvételi korlátja még azelőtt elfogyott, hogy bármi rögzítésre került volna.</string>
+    <string name="recording_file_size_limit_body">A fájl elérte a meghajtó által engedélyezett legnagyobb méretet (FAT32 esetén 4 GB). Az eddig felvett rész megmaradt. Hosszabb felvételekhez használjon exFAT meghajtót.</string>
     <string name="sync_notification_channel_name">Háttérszinkronizálás</string>
     <string name="sync_notification_catalog_title">Csatornák és lejátszási listák frissítése</string>
     <string name="sync_notification_guide_title">A TV-műsorfüzet frissítése</string>
+    <string name="recording_error_wifi_only">A „Felvétel csak Wi-Fi-n” be van kapcsolva, és ez az eszköz nincs Wi-Fi-hálózaton.</string>
 </resources>

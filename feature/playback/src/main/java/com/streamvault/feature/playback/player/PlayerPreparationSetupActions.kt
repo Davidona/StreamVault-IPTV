@@ -72,7 +72,8 @@ internal fun PlayerViewModel.applyPrepareSessionState(
         ),
         requested = PlayerPlaylistContext(
             categoryId, providerId, isVirtual, combinedProfileId, combinedSourceFilterProviderId
-        )
+        ),
+        playlistLoaded = playlistJob != null
     )
 
     val requestedContentType = try {
@@ -130,6 +131,12 @@ internal fun PlayerViewModel.applyPrepareSessionState(
         clearSeriesEpisodeContext()
     }
     if (currentContentType != ContentType.LIVE) {
+        playlistJob?.cancel()
+        playlistJob = null
+        channelList = emptyList()
+        currentChannelFlowList.value = emptyList()
+        currentChannelIndex = -1
+        currentChannelFlow.value = null
         livePlaybackRecordCoordinator.reset()
         recentChannelsJob?.cancel()
         recentChannelsFlow.value = emptyList()

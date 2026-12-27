@@ -14,6 +14,12 @@
     </plurals>
     <string name="player_conn_record_switch">สลับไปที่ %1$s และบันทึก</string>
     <string name="player_conn_cancel">ยกเลิก</string>
+    <string name="player_cast_open_title">จะเล่นที่ไหน</string>
+    <string name="player_cast_open_body_named">%1$s กำลังเล่นเนื้อหาอื่นอยู่</string>
+    <string name="player_cast_open_body">ทีวีกำลังเล่นเนื้อหาอื่นอยู่</string>
+    <string name="player_cast_open_settings_hint">คุณเปลี่ยนได้ในการตั้งค่า</string>
+    <string name="player_cast_open_tv">เล่นบนทีวี</string>
+    <string name="player_cast_open_phone">เล่นบนโทรศัพท์เครื่องนี้</string>
     <string name="player_conn_sched_title">การบันทึก %1$s กำลังจะเริ่ม</string>
     <plurals name="player_conn_sched_body">
         <item quantity="other">บัญชีของคุณอนุญาต %1$d การเชื่อมต่อ และคุณกำลังดู %2$s สลับไปที่ %3$s เพื่อบันทึก หรือดูต่อและข้ามการบันทึกนี้</item>
@@ -36,4 +42,6 @@
     <string name="player_phone_rotate">หมุนหน้าจอ</string>
     <string name="player_phone_fullscreen">เต็มหน้าจอ</string>
     <string name="player_phone_channels">ช่อง</string>
+    <string name="player_live_translation_passthrough">เปิดใช้ passthrough เสียงอยู่ เลือก “ปิด passthrough” ในการตั้งค่า > การเล่น</string>
+    <string name="player_recording_wifi_only">เปิดใช้ “บันทึกเฉพาะบน Wi-Fi” อยู่ และอุปกรณ์นี้ไม่ได้เชื่อมต่อ Wi-Fi</string>
 </resources>

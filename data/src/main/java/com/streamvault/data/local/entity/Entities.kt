@@ -213,8 +213,8 @@ data class BackupRestoreCheckpointEntity(
         Index(value = ["provider_id", "stream_id"], unique = true),
         Index(value = ["logical_group_id"]),
         Index(value = ["provider_id", "category_id", "logical_group_id"]),
-        Index(value = ["provider_id", "number", "id"]),
-        Index(value = ["provider_id", "category_id", "number", "id"])
+        Index(value = ["provider_id", "number", "sort_order", "id"]),
+        Index(value = ["provider_id", "category_id", "number", "sort_order", "id"])
     ]
 )
 data class ChannelEntity(
@@ -229,6 +229,8 @@ data class ChannelEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,
@@ -256,6 +258,8 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,
@@ -270,6 +274,24 @@ data class ChannelBrowseEntity(
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
     @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
     @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
+)
+
+/** The columns the split screen picker and Sports need. */
+data class ChannelPickerRow(
+    val id: Long = 0,
+    val name: String,
+    @ColumnInfo(name = "stream_url") val streamUrl: String = "",
+    @ColumnInfo(name = "category_id") val categoryId: Long? = null,
+    val number: Int = 0,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
+    @ColumnInfo(name = "provider_id") val providerId: Long = 0,
+    @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
+    @ColumnInfo(name = "is_user_protected") val isUserProtected: Boolean = false,
+    @ColumnInfo(name = "logical_group_id") val logicalGroupId: String = "",
+    @ColumnInfo(name = "error_count") val errorCount: Int = 0,
+    @ColumnInfo(name = "group_title") val groupTitle: String? = null,
+    @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
+    @ColumnInfo(name = "stream_id") val streamId: Long = 0
 )
 
 data class ChannelGuideLookupEntity(
@@ -688,6 +710,8 @@ data class ChannelImportStageEntity(
     @ColumnInfo(name = "stream_url") val streamUrl: String = "",
     @ColumnInfo(name = "epg_channel_id") val epgChannelId: String? = null,
     val number: Int = 0,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same number. */
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
     @ColumnInfo(name = "catch_up_supported") val catchUpSupported: Boolean = false,
     @ColumnInfo(name = "catch_up_days") val catchUpDays: Int = 0,
     val catchUpSource: String? = null,

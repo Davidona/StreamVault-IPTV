@@ -8,7 +8,11 @@
   <string name="sync_section_live">Uživo</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serije</string>
-  <string name="sync_items_indexed_format">%1$d stavki pripremljeno</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d stavka pripremljena</item>
+      <item quantity="few">%1$d stavke pripremljene</item>
+      <item quantity="other">%1$d stavki pripremljeno</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV za dnevnu sobu</string>
   <string name="welcome_subtitle">Opustite se uz kanale uživo, gledanje unatrag, filmove i serije u izvornom Android TV iskustvu.</string>
   <string name="settings_cancel">Odustani</string>
@@ -23,6 +27,17 @@
   <string name="downloads_status_pending">Na čekanju</string>
   <string name="downloads_status_paused">Pauzirano</string>
   <string name="downloads_status_cancelled">Otkazano</string>
+  <string name="downloads_reason_storage_full">Nema dovoljno prostora za pohranu</string>
+  <string name="downloads_reason_storage">Datoteku nije moguće zapisati</string>
+  <string name="downloads_reason_access_refused">Poslužitelj je odbio pristup</string>
+  <string name="downloads_reason_not_found">Datoteka nije pronađena na poslužitelju</string>
+  <string name="downloads_reason_server">Poslužitelj je vratio pogrešku</string>
+  <string name="downloads_reason_network">Problem s mrežnom vezom</string>
+  <string name="downloads_reason_not_video">Poslužitelj nije poslao videozapis</string>
+  <string name="downloads_reason_stream_only">Ovaj se naslov može samo strujati</string>
+  <string name="downloads_reason_drm">Ovaj je videozapis zaštićen DRM-om pa se ne može preuzeti</string>
+  <string name="downloads_reason_waiting_playback">Čeka se zaustavljanje reprodukcije</string>
+  <string name="downloads_reason_interrupted">Preuzimanje je prekinuto</string>
   <string name="downloads_item_title">Preuzimanje bez naslova</string>
   <string name="downloads_delete_confirm_title">Izbriši preuzimanje</string>
   <string name="downloads_delete_confirm_msg">Izbrisati %1$s iz preuzimanja?</string>
@@ -38,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Stremio dodaci</string>
   <string name="plugins_add">Dodaj priključak</string>
   <string name="plugins_refresh">Provjeri instalirane priključke</string>
-  <string name="plugins_installed_count">Priključci · %1$d instalirano</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Priključci · %1$d instaliran</item>
+      <item quantity="few">Priključci · %1$d instalirana</item>
+      <item quantity="other">Priključci · %1$d instaliranih</item>
+  </plurals>
   <string name="plugins_configure">Konfiguriraj</string>
     <string name="torrent_cache_title">Privremena torrent predmemorija</string>
     <string name="torrent_cache_description">Privremeni podaci za reprodukciju torrenta do ograničenja od 8 GB. Spremljena preuzimanja su odvojena.</string>
@@ -49,13 +68,16 @@
     <string name="torrent_cache_clear_failed">Privremenu predmemoriju nije moguće očistiti.</string>
     <string name="torrent_cache_cleared">Privremena predmemorija je očišćena.</string>
     <string name="extensions_title">Proširenja</string>
-    <string name="plugins_section_description">Dodajte značajke u StreamVault uz popratne Android aplikacije.</string>
     <string name="plugins_install_url">Instaliraj priključak s URL-a</string>
     <string name="plugins_install_file">Instaliraj APK priključka</string>
     <string name="plugins_install_hint">Upotrijebite APK datoteku ili izravnu poveznicu za preuzimanje APK-a. Za URL-ove manifesta Stremio dodatka upotrijebite karticu Stremio dodaci.</string>
     <string name="plugins_empty_title">Nema instaliranih priključaka</string>
     <string name="plugins_empty_description">Instalirajte kompatibilnu popratnu aplikaciju za StreamVault ili ponovno provjerite priključak koji ste instalirali izvan StreamVaulta.</string>
-    <string name="plugins_provider_sources_count">Dostupno %1$d izvora pružatelja</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Dostupan %1$d izvor pružatelja</item>
+        <item quantity="few">Dostupna %1$d izvora pružatelja</item>
+        <item quantity="other">Dostupno %1$d izvora pružatelja</item>
+    </plurals>
     <string name="plugins_details">Pojedinosti</string>
     <string name="plugins_hide_details">Sakrij pojedinosti</string>
     <string name="plugins_back_to_plugins">Natrag na priključke</string>
@@ -77,11 +99,25 @@
     <string name="plugins_installer_opened">Instalacijski program dodatka je otvoren</string>
     <string name="plugins_activating">Aktiviranje: %1$s...</string>
     <string name="plugins_deactivating">Deaktiviranje: %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktivirati %1$s?</string>
+    <string name="plugins_deactivate_message">Time se uklanja pružatelj koji je dodao ovaj dodatak, zajedno s favoritima i poviješću gledanja.</string>
+    <string name="plugins_deactivate_confirm">Deaktiviraj</string>
     <string name="plugins_review_settings">Pregledajte istaknute postavke dodatka</string>
     <string name="plugins_operation_running">Operacija dodatka još traje</string>
+    <string name="plugins_load_failed">Instalirane dodatke nije bilo moguće provjeriti. Pokušajte ponovno.</string>
     <string name="downloads_section_movies">Filmovi</string>
     <string name="downloads_section_other_episodes">Ostale epizode</string>
   <string name="welcome_phone_title">Premium IPTV, gdje god bili</string>
   <string name="welcome_phone_subtitle">Gledajte kanale uživo, filmove i serije od svog davatelja usluge. Dodajte davatelja da biste započeli.</string>
   <string name="welcome_loading_subtitle_slow">Vaša biblioteka se osvježava. Otvorit će se čim bude spremna.</string>
+    <string name="downloads_file_missing">Datoteka nedostaje</string>
+    <string name="downloads_delete_file_unreachable">Uklonjeno s popisa. Datoteci se nije moglo pristupiti pa je možda još na pogonu.</string>
+    <string name="downloads_free_space">Slobodno: %1$s</string>
+    <string name="plugins_field_required">Polje %1$s je obavezno</string>
+    <string name="plugins_field_out_of_range">Dopušteni raspon: %1$s</string>
+    <string name="downloads_pin_title">Unesite PIN</string>
+    <string name="downloads_pin_cancel">Odustani</string>
+    <string name="downloads_pin_incorrect">Netočan PIN</string>
+    <string name="downloads_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
+    <string name="downloads_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
 </resources>

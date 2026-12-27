@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Sinkronizacija podataka...</string>
     <string name="settings_providers">Pružatelji</string>
     <string name="settings_playback">Reprodukcija</string>
-    <string name="settings_browsing">Pregledavanje</string>
     <string name="settings_privacy">Privatnost</string>
     <string name="settings_recording_title">Snimanje</string>
     <string name="settings_backup_restore">Sigurnosna kopija i vraćanje</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Prikazuje odbrojavanje od 10 sekundi i automatski prelazi na sljedeću epizodu kad jedna završi.</string>
     <string name="settings_default_playback_speed">Zadana brzina reprodukcije</string>
     <string name="settings_ethernet_quality_cap">Postavka kvalitete za Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Brzi ponovni pokušaj kod privremenih pogrešaka</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Kod pogrešaka prijenosa uživo pokušaj ponovno svakih 500 ms umjesto sve duljih stanki.</string>
     <string name="settings_ffmpeg_compatibility_clear">Očisti naučene podatke o kompatibilnosti</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetiraj</string>
     <string name="settings_ffmpeg_compatibility_memory">Zapamti popravke kompatibilnosti</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">Zadana kategorija vodiča</string>
     <string name="settings_hide_decorative_live_rows">Sakrij ukrasne redove pružatelja</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Sakriva neigriva zaglavlja odjeljaka poput `#### GENERAL HD/4K ####` s popisa i brojanja u TV-u uživo.</string>
+    <string name="settings_stream_check_colors">Oboji rezultate provjere kanala</string>
+    <string name="settings_stream_check_colors_subtitle">Nakon „Provjeri kanale“ dobre su vrijednosti zelene, a slabe žute. Kad je isključeno, samo male trake pokazuju koliko su dobre.</string>
     <string name="settings_live_tv_quick_filters">Brzi filtri TV-a uživo</string>
     <string name="settings_remote_shortcuts_subtitle">Radi na daljinskim upravljačima koji šalju Androidove kodove crvene, zelene, žute i plave tipke.</string>
     <string name="settings_remote_shortcuts_title">Obojene tipke daljinskog upravljača</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Prikazuje nedavno gledane kanale u pregledavanju TV-a uživo i na početnom zaslonu.</string>
     <string name="settings_time_format">Format vremena</string>
     <string name="settings_top_navigation">Gornja navigacija</string>
-    <string name="settings_vod_complete_on_open">Učitaj cijelu VOD kategoriju pri otvaranju</string>
-    <string name="settings_vod_complete_on_open_off">Prikazuje prvu Stalker stranicu odmah, zatim učitava više po potrebi.</string>
-    <string name="settings_vod_complete_on_open_on">Dohvaća svaku Stalker stranicu prije završetka početnog učitavanja.</string>
     <string name="settings_vod_infinite_scroll">Beskonačno pomicanje</string>
     <string name="settings_vod_infinite_scroll_off">Prikazuje tipku Učitaj više za sljedeću stranicu.</string>
     <string name="settings_vod_infinite_scroll_on">Učitava sljedeću stranicu tijekom pomicanja prema kraju.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio izlaz</string>
+    <string name="settings_force_stereo">Prisilni stereo</string>
+    <string name="settings_force_stereo_subtitle">Sav zvuk reproducira se u stereu, bez passthrougha.</string>
     <string name="settings_audio_video_sync_default">Zadana A/V sinkronizacija</string>
     <string name="settings_audio_video_sync_default_subtitle">Pozitivne vrijednosti odgađaju zvuk u odnosu na sliku.</string>
     <string name="settings_default_idle_standby_timer">Zadani tajmer mirovanja</string>
@@ -416,6 +416,9 @@
     <string name="settings_change">Promijeni</string>
     <string name="settings_parental_pin">Roditeljski PIN</string>
     <string name="settings_change_pin">Promijeni PIN</string>
+    <string name="settings_remove_pin">Ukloni PIN</string>
+    <string name="settings_remove_pin_title">Unesite PIN da biste isključili roditeljski nadzor</string>
+    <string name="settings_msg_pin_removed">PIN je uklonjen. Roditeljski nadzor je isključen.</string>
     <string name="settings_set_pin">Postavi PIN</string>
     <string name="settings_live_tv_channel_mode">Način prikaza kanala Live TV-a</string>
     <string name="settings_live_tv_channel_mode_subtitle">Odaberite kako preglednik Live TV-a prikazuje kanale i treba li prikazati pregled prije reprodukcije.</string>
@@ -453,9 +456,17 @@
     <string name="settings_backup_section_multiview">Predlošci podijeljenog zaslona</string>
     <string name="settings_backup_section_recordings">Rasporedi snimanja</string>
     <string name="settings_backup_section_stremio_addons">Dodaci za Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d sukoba</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d sukob</item>
+        <item quantity="few">%1$d sukoba</item>
+        <item quantity="other">%1$d sukoba</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Nema sukoba</string>
-    <string name="settings_backup_item_count">%1$d stavki</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d stavka</item>
+        <item quantity="few">%1$d stavke</item>
+        <item quantity="other">%1$d stavki</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kontrole kategorija</string>
     <string name="settings_provider_category_controls_subtitle">Zaključajte, otključajte, sakrijte i vratite kategorije trenutačne playliste s jednog mjesta.</string>
     <string name="settings_provider_category_controls_search">Pretraži kategorije...</string>
@@ -476,16 +487,19 @@
     <string name="settings_category_protection_save_idle">Spremi zaključavanja</string>
     <string name="settings_category_protection_reset">Resetiraj</string>
     <string name="settings_category_visibility_summary_title">Promjene vidljivosti primjenjuju se odmah</string>
-    <string name="settings_category_visibility_summary_body">Broj trenutačno skrivenih kategorija u ovoj playlisti: %1$d. Sakrivanje i vraćanje ne zahtijeva PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Broj trenutačno skrivenih kategorija u ovoj playlisti: %1$d. Sakrivanje i vraćanje ne zahtijeva PIN.</item>
+        <item quantity="few">Broj trenutačno skrivenih kategorija u ovoj playlisti: %1$d. Sakrivanje i vraćanje ne zahtijeva PIN.</item>
+        <item quantity="other">Broj trenutačno skrivenih kategorija u ovoj playlisti: %1$d. Sakrivanje i vraćanje ne zahtijeva PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Zaključano</string>
     <string name="settings_category_status_unlocked">Otključano</string>
     <string name="settings_category_status_auto_locked">Automatski zaključano</string>
-    <string name="settings_category_status_hidden">Skriveno</string>
     <string name="settings_unhide_category">Prikaži</string>
+    <string name="settings_category_hidden_in">Skriveno u %1$s</string>
     <string name="settings_hide_category">Sakrij</string>
     <string name="settings_hide_all_categories">Sakrij sve</string>
     <string name="settings_unhide_all_categories">Prikaži sve</string>
-    <string name="parental_group_auto_protected">Kategorija za odrasle (automatski zaštićena)</string>
     <string name="parental_group_back">Natrag</string>
     <string name="settings_category_controls_empty">Nijedna kategorija ne odgovara ovoj pretrazi.</string>
     <string name="settings_update_auto_check">Automatski provjeravaj ažuriranja</string>
@@ -565,6 +579,7 @@
     <string name="settings_sync_no_result">Nije primljen rezultat sinkronizacije.</string>
     <string name="settings_sync_provider_missing">Pružatelj više nije dostupan.</string>
     <string name="settings_sync_incomplete">Osvježavanje nije dovršeno; predmemorirani sadržaj je sačuvan.</string>
+    <string name="settings_sync_server_retry_later">Poslužitelj traži da aplikacija pričeka prije daljnjeg učitavanja. Preostale minute: %1$s.</string>
     <string name="settings_sync_failed">Sinkronizacija nije uspjela: %1$s</string>
     <string name="settings_sync_stop_refresh">Zaustavi osvježavanje</string>
     <string name="settings_sync_background_note">Zaustavljanjem ovog osvježavanja već zakazani radovi na biblioteci i vodiču nastavljaju se izvršavati.</string>
@@ -596,12 +611,6 @@
     <string name="nav_downloads">Preuzimanja</string>
     <string name="nav_plugins">Dodaci</string>
     <string name="nav_settings">Postavke</string>
-    <string name="settings_overview_title">Kontrolni centar</string>
-    <string name="settings_overview_subtitle">Pregledajte svog pružatelja, zaštitu i postavke reprodukcije na jednom mjestu.</string>
-    <string name="settings_overview_provider_label">Pružatelj</string>
-    <string name="settings_overview_count_label">Izvori</string>
-    <string name="settings_overview_protection_label">Zaštita</string>
-    <string name="settings_overview_language_label">Jezik</string>
     <string name="settings_top_navigation_dialog_title">Prilagodite gornju navigaciju</string>
     <string name="settings_top_navigation_dialog_subtitle">Odaberite koje se kartice prikazuju i poredajte ih željenim redoslijedom. Postavke su uvijek dostupne.</string>
     <string name="settings_top_navigation_landing_note">Samo vidljive kartice mogu se koristiti kao početni zaslon.</string>
@@ -664,7 +673,11 @@
     <string name="settings_recording_space_label">Slobodan prostor</string>
     <string name="settings_recording_pattern_title">Uzorak naziva datoteke</string>
     <string name="settings_recording_retention_title">Pravilo zadržavanja</string>
-    <string name="settings_recording_retention_days">%1$d dana</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dan</item>
+        <item quantity="few">%1$d dana</item>
+        <item quantity="other">%1$d dana</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Čuvaj do brisanja</string>
     <string name="settings_recording_concurrency_title">Maks. istovremenih snimanja</string>
     <string name="settings_recording_padding_before">Počni ranije</string>
@@ -701,7 +714,6 @@
     <string name="settings_recording_output_label">Izlaz</string>
     <string name="settings_recording_failure_label">Greška</string>
     <string name="settings_recording_retry_count_label">Pokušaji</string>
-    <string name="settings_recording_item_count">%1$d stavki</string>
     <string name="settings_recording_empty_title">Nema aktivnih snimanja</string>
     <string name="settings_recording_empty_subtitle">Pokrenite ručno snimanje tijekom reprodukcije uživo ili zakažite snimanje u playeru.</string>
     <string name="settings_recording_pattern_hint">Koristite oznake kao ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -718,8 +730,6 @@
     <string name="settings_backup_usb_subtitle">Spremite sigurnosnu kopiju na priključeni USB pogon.</string>
     <string name="settings_restore_usb_data">Uvezi s USB-a</string>
     <string name="settings_restore_usb_subtitle">Vratite sigurnosnu kopiju s priključenog USB pogona.</string>
-    <string name="settings_drive_section_title">Sigurnosna kopija na Google Driveu</string>
-    <string name="settings_drive_section_subtitle">Prenesite svoju StreamVault konfiguraciju u privatnu mapu na Driveu i iz nje.</string>
     <string name="settings_drive_signin">Prijavite se na Google Drive</string>
     <string name="settings_drive_signin_description">Povežite Google račun za omogućavanje kopije u oblaku.</string>
     <string name="settings_drive_push">Pošalji na Drive</string>
@@ -782,7 +792,8 @@
     <string name="settings_backup_folder_picker_unavailable">Na ovom uređaju nije dostupan odabir mapa.</string>
     <string name="settings_backup_folder_read_failed">Nije moguće čitati tu mapu.</string>
     <string name="settings_backup_no_files_in_folder">U toj mapi nema datoteka sigurnosne kopije (.json).</string>
-    <string name="settings_backup_no_local_files">Nema pronađenih lokalnih StreamVault kopija. Prvo izvezite kopiju ili otvorite datoteku kopije pomoću StreamVaulta.</string>
+    <string name="settings_backup_no_local_files">Ovdje nisu pronađene sigurnosne kopije. Kopije spremljene prije ponovne instalacije možda nisu navedene. Potražite datoteku, vratite s Google diska ili otvorite datoteku kopije aplikacijom StreamVault iz upravitelja datoteka.</string>
+    <string name="settings_backup_browse">Pregledaj datoteke</string>
     <string name="settings_backup_no_managed_files">Nema lokalnih kopija koje je stvorio StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Nije moguće spremiti kopiju bez odabira datoteka.</string>
     <string name="settings_backup_picker_free_saved">Kopija je spremljena lokalno. Na podržanim TV uređajima nalazi se u Downloads/StreamVault; otvorite je upraviteljem datoteka.</string>
@@ -796,7 +807,6 @@
     <string name="settings_drive_choose_backup_title">Odaberite Drive sigurnosnu kopiju</string>
     <string name="settings_drive_manage_subtitle">Izbrišite samo snimke koje više ne trebate.</string>
     <string name="settings_drive_manage_title">Spremljene Drive kopije</string>
-    <string name="settings_providers_subtitle">Prebacujte, sinkronizirajte, uređujte i rješavajte probleme svojih IPTV izvora.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Anonimni pristup ovisi o postavkama OpenSubtitlesa u ovoj aplikaciji. Neobavezno se prijavite kako biste koristili dnevnu kvotu preuzimanja svog računa.</string>
     <string name="settings_opensubtitles_connect">Poveži račun (neobavezno)</string>
@@ -810,9 +820,17 @@
     <string name="settings_opensubtitles_sign_out">Odjavi se</string>
     <string name="settings_opensubtitles_sign_out_title">Odjaviti se s OpenSubtitlesa?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Spremljeni OpenSubtitles podaci za prijavu bit će uklonjeni s ovog uređaja.</string>
-    <string name="settings_opensubtitles_remaining">Još %1$d preuzimanja danas</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Još %1$d preuzimanje danas</item>
+        <item quantity="few">Još %1$d preuzimanja danas</item>
+        <item quantity="other">Još %1$d preuzimanja danas</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Još 1 preuzimanje danas</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d preuzimanja dnevno</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d preuzimanje dnevno</item>
+        <item quantity="few">%1$d preuzimanja dnevno</item>
+        <item quantity="other">%1$d preuzimanja dnevno</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Dnevnom kvotom upravlja OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Odjava u tijeku…</string>
     <string name="settings_title">Postavke</string>
@@ -864,7 +882,6 @@
     <string name="settings_auto_sync_last_epg">Zadnje uspješno osvježavanje vodiča</string>
     <string name="settings_auto_sync_next_due">Sljedeće osvježavanje (približno)</string>
     <string name="settings_auto_sync_overdue">Dospjelo je; pokrenut će se kada uvjeti to dopuste</string>
-    <string name="settings_auto_sync_last_check">Zadnja automatska provjera</string>
     <string name="settings_auto_sync_save_failed">Nije moguće spremiti postavke automatske sinkronizacije. Pokušajte ponovno.</string>
     <string name="settings_auto_sync_configure">Konfiguriraj automatsku sinkronizaciju</string>
     <string name="settings_auto_sync_frequency_heading">Učestalost osvježavanja</string>
@@ -893,6 +910,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksimalna brzina prijenosa videozapisa putem Wi-Fi mreže</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimalna brzina prijenosa videozapisa putem Ethernet mreže</string>
     <string name="settings_recording_failure_output_too_slow">Odredište snimanja nije moglo pratiti reprodukciju uživo.</string>
+    <string name="settings_recording_failure_file_size_limit">Datoteka je dosegla najveću veličinu koju ovaj pogon dopušta (4 GB na FAT32). Dosad snimljeni dio je sačuvan. Za dulja snimanja upotrijebite exFAT pogon.</string>
+    <string name="settings_recording_failure_separate_audio">Ovaj kanal šalje zvuk odvojeno od slike pa se ne može snimiti.</string>
     <string name="settings_hide_stremio_addons">Sakrij Stremio dodatke</string>
     <string name="settings_hide_stremio_addons_subtitle">Sakriva pregledavanje, instalaciju i povijest dodataka. Instalirani dodaci ostaju sačuvani.</string>
     <string name="settings_theme_forest">Šuma</string>
@@ -938,7 +957,11 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Razina plana: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Preostali zahtjevi: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Preostali zahtjevi: %1$d</item>
+        <item quantity="few">Preostali zahtjevi: %1$d</item>
+        <item quantity="other">Preostali zahtjevi: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API ključ</string>
     <string name="settings_sports_provider_secret">API ključ, token ili lozinka</string>
     <string name="settings_sports_provider_keep_credentials">Ostavite prazno da biste zadržali spremljene podatke za prijavu.</string>
@@ -1022,7 +1045,11 @@
     <string name="webhook_realtime">U stvarnom vremenu (istek od 30 sekundi)</string>
     <string name="webhook_history">Povijest (24-satni prozor za ponovni pokušaj)</string>
     <string name="webhook_interval">Interval napretka</string>
-    <string name="webhook_seconds">%1$d sekundi</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekunde</item>
+        <item quantity="other">%1$d sekundi</item>
+    </plurals>
     <string name="webhook_threshold">Prag promatrane pozicije</string>
     <string name="webhook_movies">Filmovi</string>
     <string name="webhook_episodes">Epizode</string>
@@ -1065,6 +1092,13 @@
     <string name="settings_confirm_new_pin">Potvrdite novi PIN</string>
     <string name="settings_pin_mismatch">PIN-ovi se ne podudaraju. Ponovno unesite novi PIN.</string>
     <string name="settings_pin_forgot_hint">Zaboravili ste PIN? Brisanje podataka aplikacije StreamVault u postavkama Androida resetira ga, ali uklanja i vaše pružatelje i postavke.</string>
+    <string name="settings_recovery_code">Kôd za oporavak</string>
+    <string name="settings_recovery_code_explanation">To je jedini način za povratak ako zaboravite PIN. Zapišite ga i čuvajte podalje od djece. Stariji kodovi više ne vrijede.</string>
+    <string name="settings_recovery_code_saved">Spremio/la sam ga</string>
+    <string name="settings_recovery_code_enter">Unesite kôd za oporavak</string>
+    <string name="settings_recovery_code_wrong">Neispravan kôd za oporavak</string>
+    <string name="settings_forgot_pin">Zaboravili ste PIN?</string>
+    <string name="settings_recovery_code_missing">Za ovaj PIN nije izrađen kôd za oporavak, pa ga se može ukloniti samo brisanjem podataka aplikacije StreamVault u postavkama Androida. Time se uklanjaju i vaši pružatelji i postavke.</string>
     <string name="settings_msg_activate_provider_not_found">Pružatelj se nije mogao aktivirati: pružatelj nije pronađen</string>
     <string name="settings_msg_activate_provider_failed">Pružatelj se nije mogao aktivirati: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinirani izvor se nije mogao aktivirati: profil nije pronađen</string>
@@ -1183,7 +1217,10 @@
     <string name="settings_speedtest_http_error">Poslužitelj je odgovorio s HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testni poslužitelj nije vratio podatke</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekodiranje teksta za Xtream promijenjeno je. Jednom osvježite svakog Xtream pružatelja kako bi se naslovi ponovno uvezli.</string>
+    <string name="settings_msg_adult_detection_changed">Prepoznavanje sadržaja za odrasle promijenjeno je. Osvježite svakog Xtream pružatelja jednom kako biste ponovno uvezli naslove.</string>
     <string name="settings_recording_failure_time_limit">Prijevremeno zaustavljeno zbog Androidova dnevnog ograničenja od 6 sati za snimanje u pozadini.</string>
+    <string name="settings_recording_failure_interrupted">Snimanje je prekinuto. Spremljen je samo dio prije prekida.</string>
+    <string name="settings_recording_failure_stopped_before_data">Zaustavljeno prije nego što je išta primljeno.</string>
     <string name="settings_category_lock_unsaved_title">Spremiti promjene zaključavanja kategorija?</string>
     <string name="settings_category_lock_unsaved_body">Promijenili ste zaključavanja kategorija, ali ih još niste spremili.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Nastavi uređivanje</string>
@@ -1191,10 +1228,26 @@
     <string name="settings_pause_downloads_during_playback">Pauziraj preuzimanja tijekom reprodukcije</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Preuzimanja u tijeku pauziraju se dok se reproducira videozapis i nastavljaju kada napustite reproduktor.</string>
     <string name="settings_epg_playlist_source_name">Vodič popisa %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Uklanjanje %1$d unosa vodiča...</string>
-    <string name="settings_msg_delete_removing_channels">Uklanjanje %1$d kanala...</string>
-    <string name="settings_msg_delete_removing_movies">Uklanjanje %1$d filmova...</string>
-    <string name="settings_msg_delete_removing_series">Uklanjanje %1$d serija...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Uklanjanje %1$d unosa vodiča...</item>
+        <item quantity="few">Uklanjanje %1$d unosa vodiča...</item>
+        <item quantity="other">Uklanjanje %1$d unosa vodiča...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Uklanjanje %1$d kanala...</item>
+        <item quantity="few">Uklanjanje %1$d kanala...</item>
+        <item quantity="other">Uklanjanje %1$d kanala...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Uklanjanje %1$d filma...</item>
+        <item quantity="few">Uklanjanje %1$d filma...</item>
+        <item quantity="other">Uklanjanje %1$d filmova...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Uklanjanje %1$d serije...</item>
+        <item quantity="few">Uklanjanje %1$d serije...</item>
+        <item quantity="other">Uklanjanje %1$d serija...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Uklanjanje zapisa pružatelja...</string>
     <string name="settings_msg_delete_library_removed">Biblioteka pružatelja uklonjena.</string>
     <string name="settings_msg_delete_finalizing">Završavanje čišćenja pružatelja...</string>
@@ -1253,6 +1306,11 @@
     <string name="settings_cast_audio_conversion_convert">Pretvori nepodržani zvuk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Zadrži Dolby zvuk</string>
     <string name="settings_cast_audio_conversion_off">Isključeno</string>
+    <string name="settings_cast_open_behavior">Tijekom emitiranja nove naslove otvaraj</string>
+    <string name="settings_cast_open_behavior_description">Primjenjuje se kad televizor već reproducira nešto što ste emitirali.</string>
+    <string name="settings_cast_open_behavior_ask">Pitaj svaki put</string>
+    <string name="settings_cast_open_behavior_tv">Na televizoru</string>
+    <string name="settings_cast_open_behavior_phone">Na ovom telefonu</string>
     <string name="settings_cast_audio_conversion_description">Pri castanju telefon pretvara zvuk koji televizor ne može reproducirati (kao što su MP2, DTS ili Dolby) kako bi se reproducirao sa zvukom. Troši više baterije. Odaberite Zadrži Dolby zvuk ako vaš televizor šalje Dolby na soundbar ili AV risiver.</string>
     <string name="settings_quality_saved_limits_title">Spremljena ograničenja kvalitete</string>
     <string name="settings_quality_saved_limits_none">Nema</string>
@@ -1261,4 +1319,26 @@
     <string name="settings_quality_saved_limit_provider">Cijeli pružatelj</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (sve verzije)</string>
     <string name="settings_quality_saved_limit_unknown">Stavka više nije na popisu</string>
+    <string name="settings_live_timeshift_dash_note">Na DASH kanalima premotavanje uživo preuzima stream još jednom. Troši dodatne podatke i još jednu vezu s pružateljem.</string>
+    <string name="settings_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL vodiča nije prihvaćen: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Uvoz vodiča nije vratio nijednu emisiju; vodiču uživo možda treba zamjensko rješenje pružatelja usluge.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Sinkronizacija vodiča (XMLTV) nije uspjela: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Nijedan ID kanala u vodiču ne odgovara vašim kanalima. Preskočene emisije: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Sinkronizacija vodiča nije uspjela.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">XMLTV URL portala nije valjan; umjesto njega koristi se vodič portala.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">XMLTV uvoz portala nije vratio nijednu emisiju; umjesto njega koristi se vodič portala.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">XMLTV sinkronizacija portala nije uspjela (%1$s); umjesto nje koristi se vodič portala.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Sinkronizacija vodiča portala preskočena je jer nije bio dostupan nijedan valjani ID kanala vodiča.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Dosegnuto je ograničenje broja zahtjeva portala; preostali zahtjevi za vodič otkazani su.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Uvoz vodiča portala nije vratio nijednu emisiju.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Vodič portala uvezen je s prazninama. Uvezene emisije: %1$s. Kanali koji nisu uspjeli: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanal; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+    <item quantity="few">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanala; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+    <item quantity="other">Zamjensko rješenje vodiča portala ograničeno je u ovom pokretanju na %1$d kanala; kasnija pokretanja u pozadini redom obrađuju preostale kanale.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Uvoz vodiča portala djeluje nepotpuno. Emisije: %1$s. Kanali: %2$s. Postojeći podaci vodiča zadržani su za ostalo.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Osvježavanje vanjskog izvora vodiča nije uspjelo.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Usklađivanje podataka vanjskog vodiča nije uspjelo.</string>
 </resources>

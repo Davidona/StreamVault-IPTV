@@ -12,12 +12,14 @@
     <string name="home_group_name_duplicate">群組“%1$s”已存在</string>
     <string name="home_group_requires_provider_scope">選擇單一供應商來源以建立群組</string>
     <string name="home_group_created">已建立群組“%1$s”</string>
+    <string name="home_group_create_failed">無法建立群組 %1$s。請再試一次。</string>
     <string name="home_group_renamed">已將群組重新命名為 %1$s</string>
+    <string name="home_group_rename_failed">無法重新命名群組 %1$s。請再試一次。</string>
     <string name="home_group_deleted">已刪除群組“%1$s”</string>
+    <string name="home_group_delete_failed">無法刪除群組 %1$s。請再試一次。</string>
     <string name="category_pinned">已釘選 %1$s。</string>
     <string name="category_unpinned">已取消釘選 %1$s。</string>
     <string name="action_cancel">取消</string>
-    <string name="action_move">移動</string>
     <string name="action_save">儲存</string>
     <string name="action_split">分割</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -28,6 +30,7 @@
     <string name="live_preview_open_hint">再次按下 OK 鍵以開啟此頻道</string>
     <string name="live_preview_placeholder_subtitle">在專業模式下，第一次點選會預覽串流，第二次點選則開啟完整播放。</string>
     <string name="live_preview_placeholder_title">選擇一個頻道以進行預覽</string>
+    <string name="live_preview_recording_uses_connection">錄製正在佔用您的連線上限</string>
     <string name="live_preview_title">頻道預覽</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">取消</string>
@@ -103,9 +106,7 @@
     <string name="home_quick_filters_all">全部</string>
     <string name="home_quick_filters_button">快速篩選</string>
     <string name="home_quick_filters_empty">尚未儲存任何快速篩選。新增一個，就能隨時快速搜尋分類。</string>
-    <string name="home_quick_filters_hide">隱藏</string>
     <string name="home_quick_filters_manual_search">手動搜尋：%1$s</string>
-    <string name="home_quick_filters_show">顯示</string>
     <string name="home_quick_filters_showing_all">顯示所有分類</string>
     <string name="home_quick_filters_title">快速篩選</string>
     <string name="home_recent_channels_hint">觀看幾個直播頻道後，這裡就會產生最近觀看清單</string>
@@ -115,7 +116,7 @@
     <string name="label_no_schedule">無節目表資訊</string>
     <string name="label_reordering">正在重新排序 %1$s</string>
     <string name="label_selected">已選取</string>
-    <string name="live_channel_results">檢視中有 %1$d 個頻道</string>
+    <string name="live_channel_results">檢視中的頻道：%1$d</string>
     <string name="live_quick_filter_hidden_categories">隱藏的分類（%1$d）</string>
     <string name="live_quick_filter_hidden_channels">隱藏的頻道（%1$d）</string>
     <string name="live_reorder_subtitle">方向鍵可移動所選頻道。完成後請儲存順序。</string>
@@ -123,10 +124,6 @@
     <string name="live_source_unavailable_short">無法使用</string>
     <string name="nav_live_tv">直播電視</string>
     <string name="playlist_no_provider">無供應商</string>
-    <string name="epg_archive_provider_hint">此供應商支援該頻道的回看，但此節目在目前節目表時間範圍內未標記為可歸檔。</string>
-    <string name="epg_archive_ready_hint">此節目應可進行歸檔或回看播放。</string>
-    <string name="epg_archive_stale_hint">節目表資料看起來已過期，因此在節目表重新整理前，回放可用性可能不完整。</string>
-    <string name="epg_archive_unavailable_hint">此頻道不支援歸檔播放。</string>
     <string name="epg_clear_search">清除搜尋</string>
     <string name="epg_clear_search_close">清除並關閉</string>
     <string name="epg_day_selector_label">依日期瀏覽</string>
@@ -153,7 +150,6 @@
     <string name="epg_filter_label">節目表篩選</string>
     <string name="epg_filter_short">分類</string>
     <string name="epg_hero_no_program_description">此項目的節目詳情有限。</string>
-    <string name="epg_hero_no_schedule_hint">此頻道在目前時間範圍內沒有節目表項目。</string>
     <string name="epg_jump_back">-3小時</string>
     <string name="epg_jump_back_half_hour">-30分鐘</string>
     <string name="epg_jump_forward">+3小時</string>
@@ -189,6 +185,7 @@
     <string name="epg_override_manage">調整 EPG 配對</string>
     <string name="epg_override_no_candidates">沒有可用的已指派外部 EPG 頻道。請重新整理或在設定中指派來源。</string>
     <string name="epg_override_no_search_results">沒有符合此搜尋的已指派 XMLTV 頻道。</string>
+    <string name="epg_override_more_results">僅顯示部分相符項目。請繼續輸入以縮小搜尋範圍。</string>
     <string name="epg_override_search_placeholder">搜尋已指派的 XMLTV 頻道...</string>
     <string name="epg_override_selected_badge">目前</string>
     <string name="epg_override_title">EPG 配對</string>
@@ -200,18 +197,7 @@
     <string name="epg_program_reminder_cancel">取消提醒</string>
     <string name="epg_program_reminder_loading">正在更新提醒...</string>
     <string name="epg_program_reminder_set">提醒我</string>
-    <string name="epg_program_replay_partial">僅供應商回看</string>
-    <string name="epg_program_replay_ready">可歸檔</string>
-    <string name="epg_program_status_title">回放狀態</string>
     <string name="epg_program_unknown_value">未知</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">供應商聲稱支援回看，但缺少足夠的播放中繼資料，回放可能失敗。</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U 回放為盡力而為，取決於播放清單的回看範本。</string>
-    <string name="epg_provider_troubleshooting_no_archive">此頻道未被供應商標記為可歸檔。</string>
-    <string name="epg_provider_troubleshooting_ready">回放中繼資料已存在，但供應商仍可能拒絕此特定節目時段。</string>
-    <string name="epg_provider_troubleshooting_stale">節目表即時性偏低，因此在節目表重新整理前，回放對應可能仍不完整。</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">入口網站的歸檔中繼資料已存在；播放將為所選時段要求歸檔連結。</string>
-    <string name="epg_provider_troubleshooting_title">供應商疑難排解</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Xtream 回放中繼資料已存在；播放將使用頻道串流 ID 與所選歸檔時段。</string>
     <string name="epg_recording_conflict_body">“%1$s”與下列項目衝突：%2$s。要取代衝突的錄影嗎？</string>
     <string name="epg_recording_conflict_cancel">取消</string>
     <string name="epg_recording_conflict_replace">取代</string>
@@ -221,7 +207,6 @@
     <string name="epg_retry_hint">請重試或切換至其他分類。</string>
     <string name="epg_schedule_daily_recording">每日錄影</string>
     <string name="epg_schedule_recording">錄影</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d 個有節目表</string>
     <string name="epg_schedule_weekly_recording">每週錄影</string>
     <string name="epg_scheduled_only_hint">關閉“僅顯示已排程”或切換至其他分類。</string>
     <string name="epg_search_apply">搜尋</string>
@@ -229,7 +214,6 @@
     <string name="epg_search_label">節目搜尋</string>
     <string name="epg_search_placeholder">搜尋目前節目表時間範圍內的標題...</string>
     <string name="epg_show_app_navigation">顯示應用程式導覽</string>
-    <string name="epg_stale_short">節目表可能已過期</string>
     <string name="epg_stale_warning">此選取範圍的節目表資料似乎不完整或已過期。</string>
     <string name="epg_time_controls">節目表時間範圍</string>
     <string name="epg_title">電視節目表</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">體育</string>
     <string name="live_sports_on_now">正在播出</string>
     <string name="live_sports_live_badge">直播中</string>
+    <string name="live_sports_status_unconfirmed">已開賽，未確認</string>
+    <string name="live_sports_status_suspended">中斷</string>
+    <string name="live_sports_status_delayed">延後開賽</string>
+    <string name="live_sports_status_postponed">延期</string>
+    <string name="live_sports_status_cancelled">取消</string>
+    <string name="live_sports_status_finished">已結束</string>
     <string name="live_sports_empty_title">節目指南中沒有體育賽事</string>
     <string name="live_sports_empty_message">符合此檢視條件的體育賽事會顯示在這裡。</string>
     <string name="live_sports_loading">正在尋找體育賽事…</string>
     <string name="live_sports_error">無法載入體育內容。</string>
+    <string name="live_sports_provider_key_error">體育資料供應商拒絕登入。請在設定中檢查 API 金鑰。</string>
+    <string name="live_sports_provider_limit_reached">已達到體育資料供應商的要求上限。比分可能暫時無法顯示。</string>
+    <string name="live_sports_provider_unreachable">無法連線至體育資料供應商。比分可能無法顯示。</string>
     <string name="live_sports_retry">重試</string>
     <string name="live_sports_play_channel_content_description">在 %1$s 上收看</string>
     <string name="live_sports_upcoming">即將到來</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">司諾克</string>
     <string name="live_sports_darts">飛鏢</string>
     <string name="live_sports_cycling">自由車</string>
-    <string name="epg_recording_scheduled_notice">å·²é ç´„éŒ„å½±ï¼š%1$s</string>     <string name="epg_recording_failed_notice">ç„¡æ³•é ç´„éŒ„å½±</string>
+    <string name="epg_recording_scheduled_notice">已預約錄影：%1$s</string>     <string name="epg_recording_failed_notice">無法預約錄影</string>
     <string name="live_order_saved">已儲存頻道順序</string>
     <string name="live_order_save_failed">無法儲存頻道順序。請重試。</string>
     <string name="live_order_conflict">順序已在其他位置變更。請取消並重新開啟以重新載入。</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">個人分類</string>
     <string name="live_category_order_pinned">已釘選分類</string>
     <string name="live_category_order_other">供應商分類</string>
-    <string name="live_category_order_saved">已儲存分類順序</string>
     <string name="live_category_order_save_failed">無法儲存分類順序。請重試。</string>
     <string name="live_category_order_favorites">收藏</string>
     <string name="live_category_order_recent">最近</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">要以供應商順序取代已儲存的手動順序嗎？</string>
     <string name="live_order_jump_to_position">跳至此位置</string>
     <string name="home_recent_ordering_hint">頻道依最後觀看時間排序，最近觀看的頻道會排在最前面。觀看某個頻道後，它會移至清單頂端。</string>
-    <string name="live_channel_count">%1$d 個頻道</string>
     <string name="live_parental_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
     <string name="live_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
-    <string name="epg_updated_just_now">剛剛更新</string>
-    <string name="epg_updated_minutes_ago">%1$d 分鐘前</string>
     <string name="epg_source_combined_m3u">組合來源</string>
     <string name="epg_source_m3u_playlist">M3U 播放清單</string>
     <string name="live_source_playlist">播放清單</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">未能送達 %1$s 的提醒：%2$s</string>
     <string name="epg_reminder_reason_default">通知未被接受。</string>
     <string name="home_msg_added_to_group">已將 %1$s 新增至 %2$s</string>
+    <string name="home_msg_group_add_failed">無法將%1$s加入群組%2$s</string>
     <string name="home_msg_removed_from_group">已將 %1$s 從 %2$s 中移除</string>
     <string name="home_msg_moved_to_movies">已將「%1$s」移至電影</string>
     <string name="home_msg_moved_to_series">已將「%1$s」移至影集</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">已解鎖「%1$s」</string>
     <string name="home_msg_lock_failed">無法更新類別鎖定</string>
     <string name="home_msg_category_hidden">已隱藏類別「%1$s」</string>
-    <string name="home_reorder_hint_dragging">按上/下鍵移動。\n按確定鍵放下。</string>
-    <string name="home_reorder_hint_idle">按確定鍵抓取頻道。</string>
     <string name="category_row_see_all">查看全部</string>
     <string name="badge_recording">錄影</string>
     <string name="badge_scheduled">已排程</string>
-    <string name="category_rename_title">重新命名類別</string>
-    <string name="category_name_hint">類別名稱</string>
-    <string name="category_delete_title">刪除類別</string>
-    <string name="category_delete_message">此操作無法復原。</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -442,4 +426,11 @@
     <string name="live_order_editor_hint_phone">輕觸某一列，然後用箭頭移動。完成後請儲存順序。</string>
     <string name="live_source_single_stream">單一串流</string>
     <string name="live_source_no_content_yet">此供應商尚無內容。同步會在背景繼續。</string>
+    <string name="epg_load_more">載入更多</string>
+    <string name="epg_reminder_reason_notifications_off">節目提醒的通知已關閉。</string>
+    <string name="epg_reminder_reason_category_off">「節目提醒」通知類別已關閉。</string>
+    <string name="epg_reminder_set_failed">無法設定提醒。</string>
+    <string name="epg_reminder_remove_failed">無法移除提醒。</string>
+    <string name="epg_reminder_program_started">這個節目已經開始。</string>
+    <string name="favorite_add_failed">無法加入收藏。請再試一次。</string>
 </resources>

@@ -18,7 +18,7 @@ class LiveGuideFocusTest {
 
         val result = resolveLiveGuideFocus(
             channels = listOf(channel),
-            programsByChannel = mapOf("10" to listOf(program)),
+            programsByChannel = mapOf("0:10" to listOf(program)),
             focusedChannel = channel,
             focusedProgram = program,
             now = 1_500L
@@ -40,7 +40,7 @@ class LiveGuideFocusTest {
 
         val result = resolveLiveGuideFocus(
             channels = listOf(channel),
-            programsByChannel = mapOf("10" to listOf(program)),
+            programsByChannel = mapOf("0:10" to listOf(program)),
             focusedChannel = null,
             focusedProgram = null,
             now = 1_500L

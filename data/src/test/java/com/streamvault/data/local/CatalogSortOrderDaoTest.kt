@@ -79,4 +79,24 @@ class CatalogSortOrderDaoTest {
         assertEquals(listOf("avatar", "Élite"), first.map { it.name })
         assertEquals(listOf("Zoo", "Zorro"), rest.map { it.name })
     }
+
+    @Test
+    fun movieRatingPagesKeepUnratedTitlesLast() = runBlocking {
+        database.movieDao().insertAll(
+            listOf(0f, 7f, 0f).mapIndexed { i, rating ->
+                MovieEntity(id = i + 1L, streamId = i + 1L, name = "Film ${i + 1}", providerId = 1L, categoryId = 5L, rating = rating)
+            }
+        )
+        val dao = database.movieDao()
+        val expected = listOf("Film 2", "Film 1", "Film 3")
+
+        val first = dao.getTopRatedCursorPage(1L, 2)
+        val last = first.last()
+        val rest = dao.getTopRatedCursorPageAfter(1L, last.rating, last.name, last.id, 10)
+
+        assertEquals(expected, (first + rest).map { it.name })
+        assertEquals(expected, dao.getTopRatedByCategoryCursorPage(1L, 5L, 10).map { it.name })
+        assertEquals(listOf("Film 3"), dao.getTopRatedByCategoryCursorPageAfter(1L, 5L, 0f, "Film 1", 1L, 10).map { it.name })
+        assertEquals(3, dao.getGroupingRows(1L, null, false, "RATING").size)
+    }
 }

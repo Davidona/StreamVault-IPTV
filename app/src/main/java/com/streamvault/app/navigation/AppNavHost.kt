@@ -1,6 +1,10 @@
 package com.streamvault.app.navigation
 
+import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import com.streamvault.app.backup.BackupFileBridge
+import com.streamvault.app.device.removableBackupDirectory
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -19,6 +23,7 @@ import com.streamvault.feature.settings.presentation.SettingsScreen
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.feature.playback.navigation.registerPlaybackGraph
 import com.streamvault.feature.provider.api.ProviderBackupPreviewRequest
+import com.streamvault.feature.provider.api.ProviderLocalBackup
 import com.streamvault.feature.provider.navigation.registerProviderGraph
 import com.streamvault.app.navigation.toLivePlayerRequest
 import com.streamvault.app.navigation.toPlayerNavigationRequest
@@ -51,6 +56,7 @@ internal fun AppNavHost(
     onTopLevelDestinationRequested: (AppDestination) -> Unit,
     onCloseApp: () -> Unit
 ) {
+    val appContext = LocalContext.current.applicationContext
     NavHost(
         navController = navController,
         startDestination = SystemRoutePatterns.WELCOME
@@ -82,7 +88,8 @@ internal fun AppNavHost(
                     isImporting = request.isImporting,
                     onConfirm = request.onConfirm
                 )
-            }
+            },
+            localBackups = { listSetupBackups(appContext) }
         )
         registerLiveGraph(actions, onTopLevelDestinationRequested)
         registerStremioGraph(
@@ -292,3 +299,14 @@ private fun appDashboardShelfCustomizationContent(): CatalogDashboardShelfCustom
             onSave = onSave
         )
     }
+
+/** Backups that setup can restore on a TV without a file picker: saved on the device or on a USB drive. */
+private fun listSetupBackups(context: Context): List<ProviderLocalBackup> {
+    val usb = context.removableBackupDirectory()
+        ?.let { dir -> BackupFileBridge.listBackupFiles(dir).map(BackupFileBridge::candidateForFile) }
+        .orEmpty()
+    return (BackupFileBridge.listPickerFreeBackups(context) + usb)
+        .distinctBy { it.uri.toString() }
+        .sortedByDescending { it.lastModifiedMs }
+        .map { ProviderLocalBackup(uri = it.uri.toString(), fileName = it.displayName) }
+}

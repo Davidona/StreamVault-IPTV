@@ -22,7 +22,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -43,6 +45,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.feature.playback.R
+import com.streamvault.feature.playback.player.overlay.PlayerBackButton
 
 @Composable
 internal fun VodPlayerControlsOverlay(
@@ -74,10 +77,16 @@ internal fun VodPlayerControlsOverlay(
     onSetScrubbingMode: (Boolean) -> Unit,
     onSeekPreviewPositionChanged: (Long?) -> Unit,
     onUserInteraction: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onRestart: () -> Unit = {},
+    onOpenArchive: () -> Unit = {},
+    showBackButton: Boolean = false,
+    onBack: () -> Unit = {}
 ) {
     val spacing = LocalAppSpacing.current
     val timelineFocusRequester = remember { FocusRequester() }
+    val showTimeline = overlayState.showsTimeline(durationMs)
     val vodControlsLabel = stringResource(R.string.player_vod_controls)
     AnimatedVisibility(
         visible = visible,
@@ -115,12 +124,20 @@ internal fun VodPlayerControlsOverlay(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.xl),
+                // The title brings its own start padding; next to the Back button that is already the gap.
+                horizontalArrangement = Arrangement.spacedBy(if (showBackButton) spacing.xs else spacing.xl),
                 verticalAlignment = Alignment.Top
             ) {
+                if (showBackButton) {
+                    PlayerBackButton(
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = VOD_OVERLAY_HORIZONTAL_PADDING, top = VOD_OVERLAY_VERTICAL_PADDING)
+                    )
+                }
                 Box(modifier = Modifier.weight(1f)) {
                     VodHeader(
                         title = title,
+                        subtitle = subtitle,
                         episode = episodeHeader,
                         currentChapter = overlayState.currentChapter
                     )
@@ -139,18 +156,20 @@ internal fun VodPlayerControlsOverlay(
                 verticalArrangement = Arrangement.spacedBy(VOD_OVERLAY_ROW_GAP)
             ) {
                 VodEndsAtRow(positionMs = currentPositionMs, durationMs = durationMs, playbackSpeed = playbackSpeed)
-                VodTimeline(
-                    chapters = overlayState.chapters,
-                    currentChapter = overlayState.currentChapter,
-                    currentPositionMs = currentPositionMs,
-                    durationMs = durationMs,
-                    timelineFocusRequester = timelineFocusRequester,
-                    playButtonFocusRequester = playButtonFocusRequester,
-                    onSeekToPosition = onSeekToPosition,
-                    onSetScrubbingMode = onSetScrubbingMode,
-                    onSeekPreviewPositionChanged = onSeekPreviewPositionChanged,
-                    onUserInteraction = onUserInteraction
-                )
+                if (showTimeline) {
+                    VodTimeline(
+                        chapters = overlayState.chapters,
+                        currentChapter = overlayState.currentChapter,
+                        currentPositionMs = currentPositionMs,
+                        durationMs = durationMs,
+                        timelineFocusRequester = timelineFocusRequester,
+                        playButtonFocusRequester = playButtonFocusRequester,
+                        onSeekToPosition = onSeekToPosition,
+                        onSetScrubbingMode = onSetScrubbingMode,
+                        onSeekPreviewPositionChanged = onSeekPreviewPositionChanged,
+                        onUserInteraction = onUserInteraction
+                    )
+                }
                 VodTimeRow(positionMs = currentPositionMs, durationMs = durationMs)
 
                 BoxWithConstraints(
@@ -165,7 +184,9 @@ internal fun VodPlayerControlsOverlay(
                         overlayState.showAudioAction,
                         overlayState.showSubtitleAction,
                         overlayState.showChapterAction,
-                        overlayState.showEpisodesAction
+                        overlayState.showEpisodesAction,
+                        overlayState.showRestartAction,
+                        overlayState.showArchiveAction
                     ).count { it }
                     val roundButtonCount = transportCount + actionCount - 1
                     val requiredWidth = VOD_PLAY_BUTTON_SIZE +
@@ -184,7 +205,7 @@ internal fun VodPlayerControlsOverlay(
                             isPlaying = isPlaying,
                             showChapterSkip = overlayState.showChapterSkipActions,
                             playButtonFocusRequester = playButtonFocusRequester,
-                            timelineFocusRequester = timelineFocusRequester,
+                            timelineFocusRequester = if (showTimeline) timelineFocusRequester else FocusRequester.Default,
                             onPreviousChapter = onPreviousChapter,
                             onSeekBackward = onSeekBackward,
                             onTogglePlayPause = onTogglePlayPause,
@@ -201,6 +222,8 @@ internal fun VodPlayerControlsOverlay(
                             onOpenSubtitleTracks = onOpenSubtitleTracks,
                             onOpenChapters = onOpenChapters,
                             onOpenEpisodes = onOpenEpisodes,
+                            onRestart = onRestart,
+                            onOpenArchive = onOpenArchive,
                             onOpenSettings = onOpenSettings
                         )
                     }
@@ -224,7 +247,7 @@ internal fun VodPlayerControlsOverlay(
     }
 }
 
-/** End-side group: episode skips, audio, subtitles, chapter list, episode list, settings. */
+/** End-side group: episode skips or restart, audio, subtitles, chapter list, episode list or archive, settings. */
 @Composable
 private fun VodActionButtons(
     overlayState: VodOverlayState,
@@ -235,6 +258,8 @@ private fun VodActionButtons(
     onOpenSubtitleTracks: () -> Unit,
     onOpenChapters: () -> Unit,
     onOpenEpisodes: () -> Unit,
+    onRestart: () -> Unit,
+    onOpenArchive: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     Row(
@@ -253,6 +278,13 @@ private fun VodActionButtons(
                 icon = Icons.Default.SkipNext,
                 label = stringResource(R.string.player_next_episode),
                 onClick = onPlayNextEpisode
+            )
+        }
+        if (overlayState.showRestartAction) {
+            VodRoundButton(
+                icon = Icons.Default.Replay,
+                label = stringResource(R.string.player_restart),
+                onClick = onRestart
             )
         }
         if (overlayState.showAudioAction) {
@@ -285,6 +317,14 @@ private fun VodActionButtons(
                 label = stringResource(R.string.player_episodes),
                 onClick = { panelOpenerFocus.opened(VodPanelOpener.EPISODES); onOpenEpisodes() },
                 modifier = Modifier.focusRequester(panelOpenerFocus.requesterFor(VodPanelOpener.EPISODES))
+            )
+        }
+        if (overlayState.showArchiveAction) {
+            VodRoundButton(
+                icon = Icons.Default.History,
+                label = stringResource(R.string.player_archive),
+                onClick = { panelOpenerFocus.opened(VodPanelOpener.ARCHIVE); onOpenArchive() },
+                modifier = Modifier.focusRequester(panelOpenerFocus.requesterFor(VodPanelOpener.ARCHIVE))
             )
         }
         if (overlayState.showSettingsAction) {

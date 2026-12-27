@@ -5,6 +5,9 @@ import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.manager.BackupImportPlan
 import com.streamvault.domain.manager.BackupPreview
 
+/** A backup file the app can open without a system file picker. */
+data class ProviderLocalBackup(val uri: String, val fileName: String)
+
 typealias ProviderBackupPreviewContent =
     @Composable (ProviderBackupPreviewRequest) -> Unit
 

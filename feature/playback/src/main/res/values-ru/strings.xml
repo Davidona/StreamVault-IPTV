@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">Переключиться на %1$s и записать</string>
     <string name="player_conn_cancel">Отмена</string>
+    <string name="player_cast_open_title">Где воспроизвести?</string>
+    <string name="player_cast_open_body_named">На устройстве %1$s уже воспроизводится другое.</string>
+    <string name="player_cast_open_body">На телевизоре уже воспроизводится другое.</string>
+    <string name="player_cast_open_settings_hint">Это можно изменить в настройках.</string>
+    <string name="player_cast_open_tv">Смотреть на телевизоре</string>
+    <string name="player_cast_open_phone">Смотреть на этом телефоне</string>
     <string name="player_conn_sched_title">Начинается запись %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ваш аккаунт допускает %1$d подключение, а вы смотрите %2$s. Переключитесь на %3$s, чтобы записать его, или продолжайте смотреть и пропустите эту запись.</item>
@@ -45,4 +51,6 @@
     <string name="player_phone_rotate">Повернуть экран</string>
     <string name="player_phone_fullscreen">Во весь экран</string>
     <string name="player_phone_channels">Каналы</string>
+    <string name="player_live_translation_passthrough">Включён аудио passthrough. Выберите «Отключить passthrough» в разделе Настройки > Воспроизведение.</string>
+    <string name="player_recording_wifi_only">Включена настройка «Записывать только по Wi-Fi», а это устройство не подключено к Wi-Fi.</string>
 </resources>

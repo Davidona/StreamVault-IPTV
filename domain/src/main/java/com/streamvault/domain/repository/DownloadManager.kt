@@ -27,6 +27,12 @@ interface DownloadManager {
     fun observeStorageState(): Flow<DownloadStorageConfig>
 
     /**
+     * Ids of finished downloads whose file cannot be found now, for example on an unplugged drive.
+     * Nothing is changed or deleted: the file may come back.
+     */
+    suspend fun findMissingFiles(): Set<String> = emptySet()
+
+    /**
      * Enqueue a new download with the given [request].
      */
     suspend fun enqueueDownload(request: DownloadRequest): Result<DownloadItem>
@@ -71,6 +77,24 @@ interface DownloadManager {
      * Notify downloads that the in-app player stopped or closed; held downloads resume.
      */
     fun onPlaybackStopped()
+
+    /**
+     * Notify downloads that the phone streams from the provider to convert a cast. Held like
+     * playback, and apart from it: the player is stopped then and reports that.
+     */
+    fun setCastStreaming(active: Boolean) = Unit
+
+    /**
+     * Notify downloads that multiview tiles stream from the provider. Held like playback, and apart
+     * from it, so that closing the player does not release multiview's hold.
+     */
+    fun setMultiViewStreaming(active: Boolean) = Unit
+
+    /**
+     * The live preview of [screen] uses (or no longer uses) the account's only connection. Downloads
+     * are held for it like for the player, when "pause while playing" is on.
+     */
+    fun setPreviewStreaming(screen: Any, active: Boolean) = Unit
 
     /**
      * Delete a download by [id], removing its persisted state.

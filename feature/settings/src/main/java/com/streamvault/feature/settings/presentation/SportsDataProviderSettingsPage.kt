@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalUriHandler
@@ -37,6 +38,7 @@ import androidx.compose.material3.RadioButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.platform.launchPicker
 import com.streamvault.domain.sports.provider.SportsCapability
 import com.streamvault.domain.sports.provider.SportsEventSourceMode
 import com.streamvault.domain.sports.provider.SportsEventSourcePreference
@@ -519,7 +521,7 @@ private fun SportsProviderAccountCard(
             }
             usage.requestsRemaining?.let { remaining ->
                 Text(
-                    text = stringResource(R.string.settings_sports_provider_usage_remaining, remaining),
+                    text = pluralStringResource(R.plurals.settings_sports_provider_usage_remaining, remaining, remaining),
                     color = colors.secondaryText,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -709,7 +711,8 @@ private fun SportsProviderConfigDialog(
                             enabled = !isSaving,
                             onClick = {
                                 customJsonImportError = null
-                                customJsonFilePicker.launch(
+                                customJsonFilePicker.launchPicker(
+                                    context,
                                     arrayOf("application/json", "text/*", "application/octet-stream"),
                                 )
                             },

@@ -41,6 +41,12 @@ interface FavoriteRepository {
     suspend fun mergeGroupInto(sourceGroupId: Long, targetGroupId: Long): Result<Unit>
     
     suspend fun reorderFavorites(favorites: List<Favorite>): Result<Unit>
+    /**
+     * Stores one order for global favorites of several providers, as a combined source lists them together.
+     * [favorites] is the whole list in its new order.
+     */
+    suspend fun reorderFavoritesAcrossProviders(favorites: List<Favorite>): Result<Unit> =
+        throw UnsupportedOperationException()
     /** Rechecks complete partition membership and positions in the same transaction as the update. */
     suspend fun reorderFavoritesIfUnchanged(providerId: Long, contentType: ContentType, groupId: Long?,
         expected: List<Favorite>, orderedIds: List<Long>): FavoriteOrderSaveResult = throw UnsupportedOperationException()

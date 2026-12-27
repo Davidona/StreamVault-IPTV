@@ -17,8 +17,17 @@ internal data class VodOverlayState(
     val showVideoQualityAction: Boolean,
     val showAudioVideoSyncAction: Boolean,
     val showExternalPlayerAction: Boolean,
-    val showSettingsAction: Boolean
-)
+    val showSettingsAction: Boolean,
+    /** A replay from a channel's archive. It uses this overlay too, with a few actions of its channel. */
+    val isCatchUp: Boolean = false,
+    val showRestartAction: Boolean = false,
+    val showArchiveAction: Boolean = false,
+    val showRecordingActions: Boolean = false,
+    val isRecording: Boolean = false
+) {
+    /** Some archive streams do not tell how long they are; those get no seek bar instead of a dead one. */
+    fun showsTimeline(durationMs: Long): Boolean = !isCatchUp || durationMs > 0L
+}
 
 internal fun buildVodOverlayState(
     contentType: String,
@@ -36,10 +45,17 @@ internal fun buildVodOverlayState(
     onlineSubtitleSearchAvailable: Boolean = false,
     localSubtitleLoadingAvailable: Boolean = true,
     showExternalPlayerAction: Boolean,
-    isCastConnected: Boolean
+    isCastConnected: Boolean,
+    phoneLayout: Boolean = false,
+    liveTranslationAvailable: Boolean = false,
+    canRestartReplay: Boolean = false,
+    canBrowseArchive: Boolean = false,
+    isRecording: Boolean = false
 ): VodOverlayState {
     val normalizedContentType = contentType.uppercase(Locale.ROOT)
     val isVod = isVodPlayback(contentType, isCatchUpPlayback)
+    val isCatchUp = isCatchUpPlayback && !phoneLayout
+    val usesOverlay = isVod || isCatchUp
     val visibleChapters = if (isVod) {
         chapters.sortedBy(PlayerChapter::startTimeMs)
     } else {
@@ -55,18 +71,28 @@ internal fun buildVodOverlayState(
         showPreviousEpisodeAction = isVod && normalizedContentType == "SERIES_EPISODE" && hasPreviousEpisode,
         showNextEpisodeAction = isVod && normalizedContentType == "SERIES_EPISODE" && hasNextEpisode,
         showEpisodesAction = isVod && normalizedContentType == "SERIES_EPISODE" && showEpisodesAction,
-        showSubtitleAction = isVod &&
-            (subtitleTrackCount > 0 || showStremioSubtitleAction || onlineSubtitleSearchAvailable || localSubtitleLoadingAvailable),
-        showAudioAction = isVod && audioTrackCount > 0,
-        showVideoQualityAction = isVod && videoQualityCount > 0,
-        showAudioVideoSyncAction = isVod && audioVideoSyncEnabled && !isCastConnected,
-        showExternalPlayerAction = isVod && showExternalPlayerAction,
-        showSettingsAction = isVod
+        showSubtitleAction = usesOverlay &&
+            (subtitleTrackCount > 0 || showStremioSubtitleAction || onlineSubtitleSearchAvailable ||
+                localSubtitleLoadingAvailable || (isCatchUp && liveTranslationAvailable)),
+        showAudioAction = usesOverlay && audioTrackCount > 0,
+        showVideoQualityAction = usesOverlay && videoQualityCount > 0,
+        showAudioVideoSyncAction = usesOverlay && audioVideoSyncEnabled && !isCastConnected,
+        showExternalPlayerAction = usesOverlay && showExternalPlayerAction,
+        showSettingsAction = usesOverlay,
+        isCatchUp = isCatchUp,
+        showRestartAction = isCatchUp && canRestartReplay,
+        showArchiveAction = isCatchUp && canBrowseArchive,
+        showRecordingActions = isCatchUp,
+        isRecording = isCatchUp && isRecording
     )
 }
 
 private val VOD_CONTENT_TYPES = setOf("VOD", "MOVIE", "SERIES_EPISODE")
 
-/** True when the VOD overlay (not the live one) is the one on screen. */
+/** True for a movie or an episode. A replay is not one of those, although it shares their overlay. */
 internal fun isVodPlayback(contentType: String, isCatchUpPlayback: Boolean): Boolean =
     !isCatchUpPlayback && contentType.uppercase(Locale.ROOT) in VOD_CONTENT_TYPES
+
+/** True when the video overlay is the one on screen. A replay on a phone keeps the phone's live controls. */
+internal fun usesVodOverlay(contentType: String, isCatchUpPlayback: Boolean, phoneLayout: Boolean): Boolean =
+    isVodPlayback(contentType, isCatchUpPlayback) || (isCatchUpPlayback && !phoneLayout)

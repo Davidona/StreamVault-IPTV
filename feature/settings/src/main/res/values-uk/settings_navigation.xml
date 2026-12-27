@@ -12,7 +12,7 @@
     <string name="settings_privacy_description">Контролюйте історію переглядів і доступ до вмісту.</string>
     <string name="settings_recording_description">Керуйте записами, зберіганням і параметрами запису за замовчуванням.</string>
     <string name="settings_backup_description">Зберігайте копію налаштувань і відновлюйте її на всіх пристроях.</string>
-    <string name="settings_guide_description">Керуйте інформацією про програму та джерелами посібників.</string>
+    <string name="settings_guide_description">Керуйте інформацією про передачі та джерелами телепрограми.</string>
     <string name="settings_about_description">Оновлення програми, діагностика та інформація про проект.</string>
     <string name="settings_page_providers_description">Додавайте, редагуйте, синхронізуйте та впорядковуйте свої джерела вмісту.</string>
     <string name="settings_page_source_compatibility">Сумісність джерела</string>
@@ -31,8 +31,8 @@
     <string name="settings_page_timers_description">Таймери сну, тайм-аут бездіяльності та підтримка екрана в режимі сну.</string>
     <string name="settings_page_compatibility">Розширена сумісність</string>
     <string name="settings_page_compatibility_description">Параметри декодера та дисплея для усунення несправностей відтворення.</string>
-    <string name="settings_page_live_layout">Список каналів і посібник</string>
-    <string name="settings_page_live_layout_description">Макет списку, видимі категорії та типовий вигляд посібника.</string>
+    <string name="settings_page_live_layout">Список каналів і телепрограма</string>
+    <string name="settings_page_live_layout_description">Макет списку, видимі категорії та типовий вигляд телепрограми.</string>
     <string name="settings_page_live_channels">Організація каналу</string>
     <string name="settings_page_live_channels_description">Нумерація, групування, бажані варіанти та порядок сортування.</string>
     <string name="settings_page_live_filters">Швидкі фільтри</string>

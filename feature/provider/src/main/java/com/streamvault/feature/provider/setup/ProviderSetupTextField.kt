@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
@@ -25,6 +28,9 @@ import androidx.compose.ui.text.input.*
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.interaction.HorizontalKeySide
+import com.streamvault.core.ui.interaction.horizontalKeySide
+import com.streamvault.core.ui.interaction.textCursorStep
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
@@ -68,6 +74,7 @@ internal fun ProviderTextField(
     val visibilityToggleFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = hasContainerFocus || hasInputFocus
@@ -163,6 +170,21 @@ internal fun ProviderTextField(
         if (revealedPasswordIndex == idx) revealedPasswordIndex = null
     }
 
+    // Back leaves edit mode on a TV and restores the value from before the edit.
+    BackHandler(enabled = isTelevisionDevice && acceptsInput && hasInputFocus) {
+        fieldValue = TextFieldValue(
+            text = editBaselineValue,
+            selection = TextRange(editBaselineValue.length)
+        )
+        if (editBaselineValue != value) {
+            onValueChange(editBaselineValue)
+        }
+        acceptsInput = false
+        pendingInputActivation = false
+        keyboardController?.hide()
+        containerFocusRequester.requestFocus()
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -209,8 +231,8 @@ internal fun ProviderTextField(
                 .focusProperties {
                     canFocus = !isTelevisionDevice || acceptsInput
                     if (isTelevisionDevice && acceptsInput) {
-                        left = FocusRequester.Cancel
-                        right = if (isPassword) visibilityToggleFocusRequester else FocusRequester.Cancel
+                        start = FocusRequester.Cancel
+                        end = if (isPassword) visibilityToggleFocusRequester else FocusRequester.Cancel
                     }
                 }
                 .onPreviewKeyEvent { event ->
@@ -231,40 +253,24 @@ internal fun ProviderTextField(
                     }
                     val cursor = fieldValue.selection.end
                     when (event.nativeKeyEvent.keyCode) {
-                        // Back leaves edit mode and restores the value from before the edit.
-                        android.view.KeyEvent.KEYCODE_BACK -> {
-                            fieldValue = TextFieldValue(
-                                text = editBaselineValue,
-                                selection = TextRange(editBaselineValue.length)
-                            )
-                            if (editBaselineValue != value) {
-                                onValueChange(editBaselineValue)
-                            }
-                            acceptsInput = false
-                            pendingInputActivation = false
-                            keyboardController?.hide()
-                            containerFocusRequester.requestFocus()
-                            true
-                        }
                         // Back only hides the keyboard on a TV, which leaves the field in edit mode with no way out
                         // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
                         android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
                         android.view.KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
-                            val nextCursor = (cursor - 1).coerceAtLeast(0)
-                            fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
-                            true
-                        }
-                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            if (isPassword && cursor >= fieldValue.text.length) {
+                        else -> {
+                            val keyCode = event.nativeKeyEvent.keyCode
+                            val shownText = if (isPassword && !isPasswordVisible) "" else fieldValue.text
+                            val step = textCursorStep(keyCode, shownText, isRtl)
+                                ?: return@onPreviewKeyEvent false
+                            val nextCursor = cursor + step
+                            if (nextCursor in 0..fieldValue.text.length) {
+                                fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
+                            } else if (isPassword && horizontalKeySide(keyCode, isRtl) == HorizontalKeySide.END) {
+                                // The show-password button sits at the end side of the field.
                                 visibilityToggleFocusRequester.requestFocus()
-                                return@onPreviewKeyEvent true
                             }
-                            val nextCursor = (cursor + 1).coerceAtMost(fieldValue.text.length)
-                            fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
                             true
                         }
-                        else -> false
                     }
                 }
                 .onFocusEvent {
@@ -324,7 +330,7 @@ internal fun ProviderTextField(
                                 .focusRequester(visibilityToggleFocusRequester)
                                 .focusProperties {
                                     canFocus = !isTelevisionDevice || acceptsInput
-                                    left = inputFocusRequester
+                                    start = inputFocusRequester
                                 }
                                 .onFocusEvent {
                                     if (it.hasFocus) {

@@ -107,6 +107,25 @@ internal class XtreamIndexBatcher(
     }
 
     /**
+     * For a snapshot built category by category: that never returns items without a listed
+     * category, so their being unseen says nothing. Marks them seen before [finishSnapshot].
+     */
+    suspend fun keepUnlistedRows(providerId: Long, contentType: String) {
+        require(contentType == MOVIE || contentType == SERIES) { "Unsupported snapshot type" }
+        val keptAt = System.currentTimeMillis()
+        var after = Long.MIN_VALUE
+        while (true) {
+            val end = dao.nextUnseenRowIdBoundary(providerId, contentType, after, batchRows) ?: break
+            val from = after
+            batch(providerId, fenced = true) {
+                if (contentType == MOVIE) dao.keepUnlistedMoviesInRowRange(providerId, keptAt, from, end)
+                else dao.keepUnlistedSeriesInRowRange(providerId, keptAt, from, end)
+            }
+            after = end
+        }
+    }
+
+    /**
      * Marks the rows of a type STALE_REMOTE, one rowid range at a time. Never fenced, as before. Returns the number of rows marked.
      */
     suspend fun markRowsStale(providerId: Long, contentType: String): Int {

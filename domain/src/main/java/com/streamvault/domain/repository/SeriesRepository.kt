@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.map
 
 interface SeriesRepository {
     fun getSeries(providerId: Long): Flow<List<Series>>
+    fun getFeaturedPool(providerId: Long, request: com.streamvault.domain.model.FeaturedPoolRequest): Flow<List<Series>> =
+        getSeries(providerId)
     /** Loads only active-provider rows with the requested Trakt/TMDB identities. */
     suspend fun getSeriesByTmdbIds(providerId: Long, tmdbIds: List<Long>): List<Series> = emptyList()
     fun getSeriesByCategory(providerId: Long, categoryId: Long): Flow<List<Series>>
@@ -51,6 +53,15 @@ interface SeriesRepository {
         request: VodCategoryHydrationRequest
     ): Result<Unit> = Result.success(Unit)
     fun searchSeries(providerId: Long, query: String): Flow<List<Series>>
+    /**
+     * [searchSeries] that also leaves out, before the row limit, what a combined source hides of this provider.
+     * The ids are those of [com.streamvault.domain.model.CombinedVodScope.categoryId].
+     */
+    fun searchSeriesExcludingCombined(
+        providerId: Long,
+        query: String,
+        hiddenCombinedIds: Set<Long>
+    ): Flow<List<Series>> = searchSeries(providerId, query)
     suspend fun getSeriesById(seriesId: Long): Series?
     suspend fun getSeriesVariants(seriesId: Long): List<VodSeriesVariant> = emptyList()
     suspend fun hasExplicitSeriesVariantSelection(seriesId: Long): Boolean = true

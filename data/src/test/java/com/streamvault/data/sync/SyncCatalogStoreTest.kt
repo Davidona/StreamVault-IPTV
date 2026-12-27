@@ -617,6 +617,23 @@ class SyncCatalogStoreTest {
     }
 
     @Test
+    fun `an empty category reply keeps the stored categories until the third in a row`() = runTest {
+        whenever(categoryDao.getByProviderAndTypeSync(7L, ContentType.MOVIE.name)).thenReturn(
+            listOf(CategoryEntity(id = 51L, categoryId = 909L, name = "Kids", type = ContentType.MOVIE, providerId = 7L))
+        )
+        whenever(catalogSyncDao.getCategoryStages(eq(7L), any(), eq(ContentType.MOVIE.name))).thenReturn(emptyList())
+        val store = store()
+
+        repeat(2) {
+            assertThat(store.replaceCategoriesUnlessEmptyReply(7L, ContentType.MOVIE.name, emptyList())).isEqualTo(1)
+        }
+        verify(catalogSyncDao, never()).deleteStaleCategoriesForStage(any(), any(), any())
+
+        assertThat(store.replaceCategoriesUnlessEmptyReply(7L, ContentType.MOVIE.name, emptyList())).isEqualTo(0)
+        verify(catalogSyncDao).deleteStaleCategoriesForStage(eq(7L), any(), eq(ContentType.MOVIE.name))
+    }
+
+    @Test
     fun `upsertCategories preserves unstaged categories for index-first setup`() = runTest {
         val providerId = 7L
         whenever(categoryDao.getByProviderAndTypeSync(providerId, ContentType.MOVIE.name)).thenReturn(

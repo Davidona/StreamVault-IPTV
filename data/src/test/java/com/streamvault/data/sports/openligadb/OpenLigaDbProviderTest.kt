@@ -123,6 +123,41 @@ class OpenLigaDbProviderTest {
     }
 
     @Test
+    fun `a match past kick-off is live only with a result or goal data`() = runTest {
+        fun body(extra: String) = """[{"matchID":1,"matchDateTimeUTC":"2026-10-17T11:00:00Z",
+            "leagueName":"1. Bundesliga","leagueSeason":2026,"leagueShortcut":"bl1","matchIsFinished":false,
+            "team1":{"teamId":1,"teamName":"A"},"team2":{"teamId":2,"teamName":"B"}$extra}]"""
+        responses += MockResponse().setBody(body(""))
+        responses += MockResponse().setBody(body(""","goals":[{"goalID":1}]"""))
+        var time = now
+        val moving = object : Clock() {
+            override fun getZone() = ZoneOffset.UTC
+            override fun withZone(zone: java.time.ZoneId?): Clock = this
+            override fun instant() = time
+        }
+        val provider = OpenLigaDbProvider(
+            config = config("bl1:2026"),
+            descriptor = factory().descriptor,
+            httpClient = httpClient(),
+            cache = cache,
+            limiter = limiter,
+            endpointBaseUrl = server.url("/").toString().trimEnd('/'),
+            clock = moving,
+            minimumRequestIntervalMillis = 0,
+            allowInsecureHttpForTests = true,
+        )
+        val request = ProviderEventRequest(now.minusSeconds(7_200), now, leagueId = "bl1:2026")
+        suspend fun state() = (provider.events(request) as SportsProviderResult.Success)
+            .value.items.single().status?.state
+
+        assertThat(state()).isEqualTo(ProviderGameState.STARTED_UNCONFIRMED)
+        // While the match is in its window the list is only kept briefly.
+        time = now.plus(Duration.ofMinutes(3))
+        assertThat(state()).isEqualTo(ProviderGameState.LIVE)
+        assertThat(requests).hasSize(2)
+    }
+
+    @Test
     fun `standings map only localized football columns and ignore provider artwork URLs`() = runTest {
         responses += fixture("openligadb_table.json")
         val result = (provider() as StandingsProvider)

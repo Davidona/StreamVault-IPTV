@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">Πρόσθετα</string>
   <string name="extensions_tab_stremio_addons">Πρόσθετα Stremio</string>
   <string name="stremio_add">Προσθήκη πρόσθετου Stremio</string>
-  <string name="stremio_installed_count">Πρόσθετα Stremio · %1$d εγκατεστημένα</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Πρόσθετα Stremio · %1$d εγκατεστημένο</item>
+      <item quantity="other">Πρόσθετα Stremio · %1$d εγκατεστημένα</item>
+  </plurals>
     <string name="stremio_item_find_streams">Εύρεση πηγών αναπαραγωγής</string>
     <string name="pin_dialog_title">Εισαγάγετε PIN</string>
     <string name="pin_dialog_cancel">Ακύρωση</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Λήψη</string>
     <string name="stremio_item_download_unavailable">Η λήψη δεν είναι διαθέσιμη</string>
     <string name="stremio_download_queued">Προστέθηκε στις λήψεις.</string>
+    <string name="stremio_download_already_listed">Αυτό υπάρχει ήδη στις λήψεις σας.</string>
     <string name="stremio_download_failed">Δεν ήταν δυνατή η προσθήκη αυτής της λήψης.</string>
     <string name="stremio_title">Πρόσθετα Stremio</string>
     <string name="stremio_install_title">Προσθήκη πρόσθετου Stremio</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Οι ροές επεισοδίων δεν είναι διαθέσιμες μέχρι τα μεταδεδομένα να παρέχουν ακριβές αναγνωριστικό βίντεο.</string>
     <string name="stremio_item_streams_for">Ροές για %1$s</string>
     <string name="stremio_item_season_number">Σεζόν %1$d</string>
+    <string name="stremio_item_season_other">Άλλα</string>
     <string name="stremio_item_change_episode">Αλλαγή επεισοδίου</string>
     <string name="stremio_item_sources_loading">Έλεγχος πηγών…</string>
-    <string name="stremio_item_sources_remaining">Έλεγχος πηγών · %1$d πάροχοι απομένουν</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Έλεγχος πηγών · %1$d πάροχος απομένει</item>
+        <item quantity="other">Έλεγχος πηγών · %1$d πάροχοι απομένουν</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Κανένα ενεργό πρόσθετο δεν υποστηρίζει ροές για αυτό το αναγνωριστικό στοιχείου.</string>
     <string name="stremio_item_no_streams">Δεν βρέθηκαν ροές.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Εξωτερικός σύνδεσμος</string>
     <string name="stremio_stream_kind_unknown">Άγνωστο</string>
     <string name="stremio_item_episode_id_fallback">Επεισόδιο %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Απαιτεί μη υποστηριζόμενο φίλτρο «%1$s».</string>
     <string name="stremio_catalog_type_unsupported">Οι κατάλογοι %1$s δεν υποστηρίζονται ακόμη.</string>
     <string name="stremio_catalog_repeated_page">Το πρόσθετο επανέλαβε μια σελίδα· η φόρτωση σταμάτησε.</string>
     <string name="stremio_catalog_page_limit">Συμπληρώθηκε το όριο σελίδων του καταλόγου.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="stremio_more_actions">Περισσότερες ενέργειες</string>
     <string name="stremio_open_link">Άνοιγμα στο πρόγραμμα περιήγησης</string>
+    <string name="stremio_sync_addons_failed">Ο συγχρονισμός έγινε, αλλά δεν ήταν δυνατή η προσθήκη αυτών των προσθέτων από τον λογαριασμό σας: %1$s</string>
 </resources>

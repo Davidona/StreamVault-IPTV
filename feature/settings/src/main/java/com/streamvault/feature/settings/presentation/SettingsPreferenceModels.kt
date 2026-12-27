@@ -13,8 +13,8 @@ import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTopLevelDestination
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.Category
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
@@ -71,7 +71,9 @@ data class SettingsPreferenceSnapshot(
     val playerVideoDecoderMode: DecoderMode,
     val playerPlaybackBufferMode: PlaybackBufferMode,
     val playerAudioOutputPreference: AudioOutputPreference,
+    val playerForceStereoAudio: Boolean,
     val castAudioConversionPreference: CastAudioConversionPreference,
+    val castOpenBehavior: CastOpenBehavior,
     val playerCompatibilityMemoryEnabled: Boolean,
     val playerSurfaceMode: PlayerSurfaceMode,
     val playerVodHttpProtocolMode: VodHttpProtocolMode,
@@ -124,6 +126,7 @@ data class SettingsPreferenceSnapshot(
     val liveTvCategoryFilters: List<String>,
     val liveTvQuickFilterVisibilityMode: LiveTvQuickFilterVisibilityMode,
     val hideDecorativeLiveRows: Boolean,
+    val streamCheckColors: Boolean,
     val liveChannelNumberingMode: ChannelNumberingMode,
     val liveChannelGroupingMode: LiveChannelGroupingMode,
     val groupedChannelLabelMode: GroupedChannelLabelMode,
@@ -136,7 +139,6 @@ data class SettingsPreferenceSnapshot(
     val showTraktTrendingSeries: Boolean = true,
     val showTraktPopularSeries: Boolean = true,
     val vodTypeBadgeAsIcon: Boolean,
-    val vodCategoryLoadMode: VodCategoryLoadMode,
     val vodInfiniteScroll: Boolean,
     val vodPortalSearch: Boolean = true,
     val vodDuplicateHandlingMode: VodDuplicateHandlingMode,

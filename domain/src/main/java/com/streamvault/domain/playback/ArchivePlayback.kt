@@ -26,6 +26,14 @@ data class ArchivePlaybackCapability(
     val windowDays: Int?
 ) {
     val hasKnownWindow: Boolean get() = windowDays != null && windowDays > 0
+
+    /**
+     * Whether the channel is shown as having catch-up. A replay address can be built for every Xtream and
+     * Stalker channel, so those also need the provider to say so; an M3U template says it by itself.
+     */
+    val offersCatchUp: Boolean
+        get() = canBuildReplayCandidate &&
+            (advertisedByProvider || mechanism == ArchiveReplayMechanism.M3U_TEMPLATE)
 }
 
 fun Channel.archivePlaybackCapability(): ArchivePlaybackCapability {

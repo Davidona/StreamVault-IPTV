@@ -27,7 +27,7 @@
     <string name="settings_database_health">Databasegezondheid</string>
     <string name="settings_database_last_maintenance">Laatste onderhoud: %1$s</string>
     <string name="settings_database_maintenance_unknown">Niet beschikbaar</string>
-    <string name="settings_database_pruned_summary">Interne programma\'s van %1$d, externe programma\'s van %2$d, verweesde afleveringen van %3$d en oude favorieten van %4$d zijn gesnoeid.</string>
+    <string name="settings_database_pruned_summary">Opschonen heeft verwijderd — interne programma\'s: %1$d, externe programma\'s: %2$d, verweesde afleveringen: %3$d, verouderde favorieten: %4$d.</string>
     <string name="settings_database_size_summary">Hoofddatabase %1$s • WAL %2$s • Terugwinbare %3$s • VACUÜM %4$s</string>
     <string name="settings_database_vacuum_ran">Liep</string>
     <string name="settings_database_vacuum_skipped">Niet nodig of overgeslagen</string>
@@ -58,20 +58,17 @@
     <string name="settings_epg_provider_controls_description">Kies de bronnen voor gidsgegevens en kanaallogo\'s.</string>
     <string name="settings_epg_policy_auto">Automatisch</string>
     <string name="settings_epg_policy_external_only">Alleen externe gids</string>
-    <string name="settings_epg_policy_provider_only">Alleen handleiding voor aanbieder</string>
+    <string name="settings_epg_policy_provider_only">Alleen gids van aanbieder</string>
     <string name="settings_epg_policy_disabled">Gids uitgeschakeld</string>
     <string name="settings_epg_logo_supplier_preferred">Providerlogo\'s eerst</string>
     <string name="settings_epg_logo_epg_preferred">Begeleid logo\'s eerst</string>
     <string name="settings_epg_logo_supplier_only">Alleen logo\'s van leveranciers</string>
     <string name="settings_epg_logo_epg_only">Alleen gidslogo\'s</string>
     <string name="settings_epg_reset_shift">Opnieuw instellen</string>
-    <string name="settings_epg_move_up">Ga omhoog</string>
-    <string name="settings_epg_move_down">Ga naar beneden</string>
-    <string name="settings_epg_timezone_hint">IANA-tijdzone, UTC of blanco om XMLTV-offsets te gebruiken</string>
+    <string name="settings_epg_move_up">Omhoog</string>
+    <string name="settings_epg_move_down">Omlaag</string>
     <string name="settings_epg_source_name_hint">Bronnaam</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL of lokaal bestand</string>
-    <string name="settings_epg_source_timezone_hint">Tijdzone voor datums zonder verschuivingen; blanco maakt gebruik van XMLTV-offsets</string>
-    <string name="settings_epg_timezone_xmltv">Tijdzone: XMLTV-offset vereist</string>
     <string name="settings_epg_timezone_value">Tijdzone: %1$s</string>
     <string name="settings_epg_timezone_saving">Opslaan…</string>
     <string name="settings_epg_timezone_save">Tijdzone opslaan</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Bron toevoegen</string>
     <string name="settings_epg_local_source">Lokaal: %1$s</string>
     <string name="settings_epg_local_file">Lokaal bestand</string>
-    <string name="settings_epg_matches_summary">Overeenkomende %1$d/%2$d-kanalen</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d zender gekoppeld</item>
+        <item quantity="other">%1$d/%2$d zenders gekoppeld</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exacte overeenkomst</item>
+        <item quantity="other">%1$d exacte overeenkomsten</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d op naam</string>
     <string name="settings_epg_matches_provider">%1$d van leverancier</string>
-    <string name="settings_epg_matches_manual">%1$d-handleiding</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d handmatige koppeling</item>
+        <item quantity="other">%1$d handmatige koppelingen</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d zonder EPG</string>
-    <string name="settings_epg_matches_weak">%1$d zwakke overeenkomsten</string>
-    <string name="settings_epg_matches_review">%1$d moet worden beoordeeld</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d zwakke overeenkomst</item>
+        <item quantity="other">%1$d zwakke overeenkomsten</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d moet worden beoordeeld</item>
+        <item quantity="other">%1$d moeten worden beoordeeld</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Geen EPG-bronnen toegewezen</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioriteit %2$d</string>
     <string name="settings_epg_remove_assignment">Verwijderen</string>
@@ -109,8 +121,8 @@
     <string name="settings_combined_delete">Verwijderen</string>
     <string name="settings_combined_empty">Deze gecombineerde bron heeft geen aanbieders. Voeg ten minste één aanbieder toe voordat je de bron gebruikt.</string>
     <string name="settings_combined_all_disabled">Alle aanbieders in deze gecombineerde bron zijn uitgeschakeld. Schakel er ten minste één in om de bron in Live-tv te gebruiken.</string>
-    <string name="settings_combined_move_up">Ga omhoog</string>
-    <string name="settings_combined_move_down">Ga naar beneden</string>
+    <string name="settings_combined_move_up">Omhoog</string>
+    <string name="settings_combined_move_down">Omlaag</string>
     <string name="settings_combined_remove">Verwijderen</string>
     <string name="settings_combined_rename_title">Hernoem de gecombineerde bron</string>
     <string name="settings_combined_rename_description">Update de naam die wordt weergegeven in Live TV en providerinstellingen.</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Toevoegen</string>
     <string name="settings_combined_section_title">Gecombineerde bronnen</string>
     <string name="settings_combined_section_description">Bekijk meerdere aanbieders als één bron.</string>
-    <string name="settings_combined_none">Nog geen gecombineerde bronnen.</string>
     <string name="settings_combined_playlist_fallback">Aanbieder %1$d</string>
     <string name="settings_combined_options">Opties</string>
     <string name="settings_combined_options_title">Opties voor %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Series opnemen</string>
     <string name="settings_combined_include_series_on">Series toont de series van alle aanbieders in deze bron.</string>
     <string name="settings_combined_include_series_off">Series toont alleen de series van de eerste aanbieder.</string>
-    <string name="settings_recording_items_count">%1$d van %2$d-opnamen</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d van %2$d opname</item>
+        <item quantity="other">%1$d van %2$d opnamen</item>
+    </plurals>
     <string name="settings_recording_filter_all">Allemaal</string>
     <string name="settings_recording_search_hint">Zoek opnames</string>
-    <string name="settings_recording_play">Spelen</string>
+    <string name="settings_recording_play">Afspelen</string>
     <string name="settings_provider_delete_title">Aanbieder verwijderen</string>
-    <string name="settings_provider_delete_description">%1$s verwijderen? Hierdoor worden de kanalen, programma\'s en synchronisatiegegevens permanent verwijderd.</string>
+    <string name="settings_provider_delete_description">%1$s verwijderen? Hierdoor worden de kanalen, programma\'s en synchronisatiegegevens permanent verwijderd. Voltooide opnamen blijven bewaard; geplande opnamen worden verwijderd.</string>
     <string name="settings_restore_job_status">Herstel %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d toegepast, %3$d wacht, %4$d mislukt</string>
     <string name="settings_restore_retry">Opnieuw proberen</string>

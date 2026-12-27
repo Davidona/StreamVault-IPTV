@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -116,7 +117,7 @@ internal fun PlaybackWebhookSettingsPage(modifier: Modifier = Modifier,
                     PlaybackWebhookDelivery.HISTORY else PlaybackWebhookDelivery.REALTIME)
             }
             WebhookAction(stringResource(R.string.webhook_interval), if (draft.policy.progressIntervalMs == 0L) onOff(false)
-                else stringResource(R.string.webhook_seconds, draft.policy.progressIntervalMs / 1000)) {
+                else pluralStringResource(R.plurals.webhook_seconds, (draft.policy.progressIntervalMs / 1000).toInt(), draft.policy.progressIntervalMs / 1000)) {
                 val values = listOf(0L, 15_000L, 30_000L, 60_000L)
                 editing = draft.copy(policy = draft.policy.copy(progressIntervalMs = values[(values.indexOf(draft.policy.progressIntervalMs) + 1) % values.size]))
             }

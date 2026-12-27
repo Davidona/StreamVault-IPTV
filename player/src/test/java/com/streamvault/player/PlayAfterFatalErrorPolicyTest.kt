@@ -1,5 +1,6 @@
 package com.streamvault.player
 
+import androidx.media3.common.Player
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -16,6 +17,20 @@ class PlayAfterFatalErrorPolicyTest {
                 retryPending = false
             )
         ).isTrue()
+    }
+
+    @Test
+    fun `the idle that follows a fatal error keeps the error state`() {
+        assertThat(isIdleAfterFatalError(Player.STATE_IDLE, PlaybackState.ERROR, playerHasError = true)).isTrue()
+    }
+
+    @Test
+    fun `a new prepare, a pending retry and a stop all leave error`() {
+        // prepare() cleared the player's error.
+        assertThat(isIdleAfterFatalError(Player.STATE_IDLE, PlaybackState.ERROR, playerHasError = false)).isFalse()
+        assertThat(isIdleAfterFatalError(Player.STATE_BUFFERING, PlaybackState.ERROR, playerHasError = false)).isFalse()
+        // A pending source retry never published ERROR.
+        assertThat(isIdleAfterFatalError(Player.STATE_IDLE, PlaybackState.BUFFERING, playerHasError = true)).isFalse()
     }
 
     @Test

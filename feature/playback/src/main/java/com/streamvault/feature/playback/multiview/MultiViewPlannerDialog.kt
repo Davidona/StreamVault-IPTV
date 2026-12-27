@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.multiview
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -100,7 +101,7 @@ fun MultiViewPlannerDialog(
                     containerColor = AppColors.BrandMuted
                 )
                 StatusPill(
-                    label = stringResource(R.string.multiview_policy_summary, stringResource(R.string.multiview_policy_auto), slots.count { it != null }),
+                    label = pluralStringResource(R.plurals.multiview_policy_summary, slots.count { it != null }, stringResource(R.string.multiview_policy_auto), slots.count { it != null }),
                     containerColor = AppColors.SurfaceEmphasis
                 )
             }

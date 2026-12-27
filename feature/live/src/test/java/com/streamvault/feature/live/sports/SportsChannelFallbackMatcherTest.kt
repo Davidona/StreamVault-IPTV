@@ -44,6 +44,19 @@ class SportsChannelFallbackMatcherTest {
     }
 
     @Test
+    fun womensAndYouthChannelsAreNotOfferedForTheSeniorMatch() {
+        val senior = channel(1, "EPL | Man Utd vs Barcelona")
+        val women = channel(2, "EPL | Man Utd W vs Barcelona W")
+        val womenInBrackets = channel(3, "EPL | Man Utd vs Barcelona (Women)")
+        val youth = channel(4, "EPL | Man Utd U-21 vs Barcelona U-21")
+        val index = SportsChannelIndex.build(listOf(senior, women, womenInBrackets, youth).map(::entry))
+
+        val matches = SportsChannelFallbackMatcher.findMatches(teamEvent(), index, zoneId = utc)
+
+        assertEquals(listOf(senior.channel.id), matches.map { it.entry.channel.id })
+    }
+
+    @Test
     fun explicitWrongDatesAreRejectedAndUnambiguousDatesScore() {
         val event = teamEvent(start = LocalDateTime.of(2026, 10, 18, 20, 0))
         val matching = channel(1, "EPL | 18/10 | Man Utd vs Barcelona")

@@ -117,6 +117,64 @@ class CastBridgeMuxPipelineTest {
     }
 
     @Test
+    fun `a jump back in the source timestamps starts a new timeline`() {
+        pipeline.onVideoFormat(testVideoFormat())
+        pipeline.onAudioFormat(testAudioFormat())
+        feed(fromUs = 100_000_000L, untilUs = 105_000_000L)
+        val before = store.liveSegmentCount
+
+        // The panel started the source over, and one old audio frame is still on its way out.
+        pipeline.onVideoSample(10_000_000L, true, annexBFrame(true))
+        pipeline.onAudioFrame(105_000_000L, ByteArray(20) { 3 })
+        feed(fromUs = 10_040_000L, untilUs = 17_000_000L)
+
+        assertThat(store.liveSegmentCount).isAtLeast(before + 2)
+        assertThat(store.playlist()!!).contains("#EXT-X-DISCONTINUITY")
+        val tracks = parseFmp4InitTracks(store.read("init-0.mp4")!!.body)
+        val audioTrack = tracks.first { it.handler == Fmp4Handler.AUDIO }
+        val last = parseFragment(store.read(liveSegmentName(store.liveSegmentCount - 1L))!!.body)
+        assertThat(last.trafs.first { it.trackId == audioTrack.trackId }.trun.sampleCount).isAtLeast(90)
+    }
+
+    @Test
+    fun `old-position samples after a seek request do not reach the new vod segments`() {
+        val vodStore = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Vod(120_000_000L, 6_000_000L, waitMs = 0L))
+        val vod = CastBridgeMuxPipeline(vodStore, SegmentationPolicy.Vod(6_000_000L, 10), onFailure = { failures += it })
+        fun feedVod(fromUs: Long, untilUs: Long) {
+            var videoUs = fromUs
+            var audioUs = fromUs
+            var frame = 0
+            while (videoUs < untilUs || audioUs < untilUs) {
+                if (audioUs <= videoUs) {
+                    vod.onAudioFrame(audioUs, ByteArray(20) { 3 })
+                    audioUs += 21_333
+                } else {
+                    vod.onVideoSample(videoUs, frame % 25 == 0, annexBFrame(frame % 25 == 0))
+                    videoUs += 40_000
+                    frame++
+                }
+            }
+        }
+        vod.onVideoFormat(testVideoFormat())
+        vod.onAudioFormat(testAudioFormat())
+        feedVod(fromUs = 60_000_000L, untilUs = 62_000_000L)
+
+        vod.requestRestart(discontinuity = false, newPolicy = SegmentationPolicy.Vod(6_000_000L, 1))
+        // The player has not sought yet.
+        feedVod(fromUs = 62_000_000L, untilUs = 64_000_000L)
+        vod.onPositionReset()
+        feedVod(fromUs = 6_000_000L, untilUs = 13_000_000L)
+
+        assertThat(failures).isEmpty()
+        val tracks = parseFmp4InitTracks(vodStore.read(BRIDGE_VOD_INIT_NAME)!!.body)
+        val videoTrack = tracks.first { it.handler == Fmp4Handler.VIDEO }
+        val first = parseFragment(vodStore.read(vodSegmentName(1))!!.body)
+            .trafs.first { it.trackId == videoTrack.trackId }
+        assertThat(first.baseDecodeTime).isEqualTo(6L * videoTrack.timescale)
+        assertThat(first.trun.sampleCount).isEqualTo(150)
+    }
+
+    @Test
     fun `a restart continues the timeline after a discontinuity`() {
         pipeline.onVideoFormat(testVideoFormat())
         pipeline.onAudioFormat(testAudioFormat())

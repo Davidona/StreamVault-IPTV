@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -80,7 +81,7 @@ fun SavedCategoryContextCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(R.string.library_saved_active_summary, itemCount),
+                    text = pluralStringResource(R.plurals.library_saved_active_summary, itemCount, itemCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim,
                     maxLines = 1

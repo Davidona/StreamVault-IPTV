@@ -3,6 +3,7 @@ package com.streamvault.data.manager
 import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CatalogNameEntry
 import com.streamvault.data.local.dao.BackupRestoreLedgerDao
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.CategoryDao
@@ -462,16 +463,10 @@ class PendingBackupRestoreCoordinatorTest {
         whenever(ledger.getRetryableItems("__GLOBAL__")).thenReturn(emptyList())
         whenever(channelDao.getByStreamId(77, 4242)).thenReturn(null)
         // Two channels share the title, so only the URL key can decide.
-        whenever(channelDao.getByProviderSync(77)).thenReturn(
+        whenever(channelDao.getNameEntriesByProvider(77)).thenReturn(
             listOf(
-                ChannelEntity(
-                    id = 901, streamId = 9001, name = "News", providerId = 77,
-                    streamUrl = "http://cdn.example.com/live/news.m3u8?a=1&token=new-token&b=2"
-                ),
-                ChannelEntity(
-                    id = 902, streamId = 9002, name = "News", providerId = 77,
-                    streamUrl = "http://cdn.example.com/live/other.m3u8?token=new-token"
-                )
+                CatalogNameEntry(901, "News", "http://cdn.example.com/live/news.m3u8?a=1&token=new-token&b=2"),
+                CatalogNameEntry(902, "News", "http://cdn.example.com/live/other.m3u8?token=new-token")
             )
         )
         whenever(favoriteDao.get(77, 901, "LIVE", null)).thenReturn(null)
@@ -480,6 +475,7 @@ class PendingBackupRestoreCoordinatorTest {
 
         assertThat(result.appliedCount).isEqualTo(1)
         verify(favoriteDao).insert(argThat<FavoriteEntity> { contentId == 901L && contentType == ContentType.LIVE })
+        verify(channelDao, never()).getByProviderSync(any())
         Unit
     }
 

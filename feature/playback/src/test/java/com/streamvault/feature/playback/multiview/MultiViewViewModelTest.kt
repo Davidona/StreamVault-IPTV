@@ -3,16 +3,26 @@ package com.streamvault.feature.playback.multiview
 import com.google.common.truth.Truth.assertThat
 import android.app.ActivityManager
 import android.content.Context
+import android.media.AudioManager
 import androidx.lifecycle.ViewModel
+import com.streamvault.domain.manager.ActiveRecordingConnection
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.RecordingManager
+import com.streamvault.domain.manager.ParentalControlSessionState
+import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.PlaybackHistory
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.RecordingItem
+import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -21,9 +31,11 @@ import com.streamvault.domain.settings.PlayerPreferences
 import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.PlayerError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -34,6 +46,8 @@ import org.junit.After
 import org.junit.Before
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -58,6 +72,8 @@ class MultiViewViewModelTest {
     private val combined: CombinedM3uRepository = mock()
     private val parentalControl: ParentalControlManager = mock()
     private val unlockParentalCategory: UnlockParentalCategory = mock()
+    private val downloadManager: com.streamvault.domain.repository.DownloadManager = mock()
+    private val recordingManager: RecordingManager = mock()
 
     @Before
     fun setUp() {
@@ -82,6 +98,7 @@ class MultiViewViewModelTest {
         whenever(preferences.lastActiveProviderId).thenReturn(flowOf(null))
         whenever(providers.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
+        whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
     }
 
     @After
@@ -109,7 +126,8 @@ class MultiViewViewModelTest {
         whenever(favorites.getFavorites(listOf(1L, 2L), ContentType.LIVE)).thenReturn(
             flowOf(listOf(Favorite(providerId = 2L, contentId = 20L, contentType = ContentType.LIVE)))
         )
-        whenever(history.getRecentlyWatchedByProviders(setOf(1L, 2L), 12)).thenReturn(
+        whenever(history.getRecentlyWatchedLiveByProvider(2L, 12)).thenReturn(flowOf(emptyList()))
+        whenever(history.getRecentlyWatchedLiveByProvider(1L, 12)).thenReturn(
             flowOf(
                 listOf(
                     PlaybackHistory(
@@ -146,6 +164,20 @@ class MultiViewViewModelTest {
             .isEqualTo("res:${R.string.multiview_held_device_policy}")
         assertThat(viewModel.uiState.value.slots.filter(MultiViewSlot::isEmpty).map(MultiViewSlot::index))
             .containsExactly(2, 3).inOrder()
+        clear(viewModel)
+    }
+
+    @Test
+    fun `tiles hold downloads until the screen lets go of its players`() {
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        verify(downloadManager).setMultiViewStreaming(true)
+
+        viewModel.releasePlayersForBackground()
+        verify(downloadManager).setMultiViewStreaming(false)
         clear(viewModel)
     }
 
@@ -219,6 +251,78 @@ class MultiViewViewModelTest {
     }
 
     @Test
+    fun planMultiViewSlotAdmission_fourTilesOnATwoConnectionAccountFollowTheSetting() {
+        val tiles = (1L..4L).map { channel(it).copy(providerId = 7) }
+
+        val respecting = planMultiViewSlotAdmission(tiles, 4, providerConnectionLimits = mapOf(7L to 2))
+        // With the setting off no limit is handed to the plan.
+        val ignoring = planMultiViewSlotAdmission(tiles, 4, providerConnectionLimits = emptyMap())
+
+        assertThat(respecting.count { it == MultiViewSlotAdmission.Active }).isEqualTo(2)
+        assertThat(ignoring.count { it == MultiViewSlotAdmission.Active }).isEqualTo(4)
+    }
+
+    @Test
+    fun planMultiViewSlotAdmission_leavesRoomForRunningRecordings() {
+        val tiles = listOf(channel(1).copy(providerId = 7), channel(2).copy(providerId = 7), null, null)
+
+        val plan = planMultiViewSlotAdmission(
+            channels = tiles,
+            deviceActiveSlotLimit = 4,
+            providerConnectionLimits = mapOf(7L to 2),
+            providerRecordingConnections = mapOf(7L to 1)
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByRecording(2),
+            null,
+            null
+        ).inOrder()
+    }
+
+    @Test
+    fun initSlots_holdsATileWhileARecordingUsesTheConnection() {
+        whenever(preferences.multiViewRespectProviderConnectionLimit).thenReturn(flowOf(true))
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.MAXIMUM.name))
+        val recording = RecordingItem(
+            id = "rec",
+            providerId = 7L,
+            channelId = 9L,
+            channelName = "Nine",
+            streamUrl = "https://example.test/9.ts",
+            scheduledStartMs = 0L,
+            scheduledEndMs = 1L,
+            status = RecordingStatus.RECORDING
+        )
+        whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(listOf(recording)))
+        kotlinx.coroutines.runBlocking {
+            whenever(providers.getProvider(7L)).thenReturn(
+                LegacyProvider(
+                    id = 7L,
+                    name = "Seven",
+                    type = ProviderType.XTREAM_CODES,
+                    serverUrl = "https://example.test",
+                    maxConnections = 2
+                )
+            )
+            whenever(recordingManager.getActiveRecordingConnections(7L))
+                .thenReturn(listOf(ActiveRecordingConnection("rec", 7L, 9L, "Nine")))
+        }
+        manager.setSlots(listOf(channel(1).copy(providerId = 7), channel(2).copy(providerId = 7), null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.slots[0].performanceBlockedReason).isNull()
+        assertThat(viewModel.uiState.value.slots[1].performanceBlockedReason)
+            .isEqualTo("res:${R.string.multiview_held_recording}")
+        clear(viewModel)
+    }
+
+    @Test
     fun planMultiViewSlotAdmission_holdsTilesPastTheDeviceLimit() {
         val plan = planMultiViewSlotAdmission(
             channels = listOf(channel(1), channel(2), channel(3), null),
@@ -232,6 +336,123 @@ class MultiViewViewModelTest {
             MultiViewSlotAdmission.HeldByDevice,
             null
         ).inOrder()
+    }
+
+    @Test
+    fun planMultiViewSlotAdmission_holdsFailedTilesBeforePlayingOnes() {
+        val plan = planMultiViewSlotAdmission(
+            channels = listOf(channel(1), channel(2), channel(3), channel(4)),
+            deviceActiveSlotLimit = 3,
+            providerConnectionLimits = emptyMap(),
+            failedSlots = setOf(0, 1)
+        )
+
+        assertThat(plan).containsExactly(
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.HeldByDevice,
+            MultiViewSlotAdmission.Active,
+            MultiViewSlotAdmission.Active
+        ).inOrder()
+    }
+
+    @Test
+    fun `a tile that cannot start shows no technical text`() {
+        kotlinx.coroutines.runBlocking {
+            whenever(channels.getStreamInfo(any(), any()))
+                .thenReturn(com.streamvault.domain.model.Result.error("Unable to resolve host example.test"))
+        }
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.advanceTimeBy(5_000)
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(viewModel.uiState.value.slots[0].hasError).isTrue()
+        assertThat(viewModel.uiState.value.slots[0].errorMessage).isNull()
+        clear(viewModel)
+    }
+
+    @Test
+    fun `a portal's cap applies only when it can be told from the stored default`() {
+        fun portal(maxConnections: Int) = LegacyProvider(
+            id = 7L, name = "Portal", type = ProviderType.STALKER_PORTAL,
+            serverUrl = "http://example.test", maxConnections = maxConnections
+        )
+
+        assertThat(splitScreenConnectionLimit(portal(2))).isEqualTo(2)
+        assertThat(splitScreenConnectionLimit(portal(1))).isNull()
+    }
+
+    @Test
+    fun `a tile shows the app's wording and not the player's error text`() {
+        val failed = MultiViewSlot(index = 0, channel = channel(1))
+            .withEngineError(PlayerError.NetworkError("Unable to resolve host"), mock(), "Network problem")
+
+        assertThat(failed.errorMessage).isEqualTo("Network problem")
+    }
+
+    @Test
+    fun engineError_leavesTheTileOnceTheSameEnginePreparesAgain() {
+        val engine: PlayerEngine = mock()
+        val failed = MultiViewSlot(index = 0, channel = channel(1))
+            .withEngineError(PlayerError.NetworkError("timeout"), engine)
+        assertThat(failed.hasError).isTrue()
+
+        val recovered = failed.withEngineError(null, engine)
+
+        assertThat(recovered.hasError).isFalse()
+        assertThat(recovered.errorMessage).isNull()
+        assertThat(recovered.playerEngine).isSameInstanceAs(engine)
+    }
+
+    @Test
+    fun retryFocusedSlot_startsAFailedTileAgain() {
+        whenever(preferences.multiViewPerformanceMode).thenReturn(flowOf(MultiViewPerformanceMode.MAXIMUM.name))
+        manager.setSlots(listOf(channel(1), null, null, null))
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        dispatcher.scheduler.runCurrent()
+        // The bare test mocks cannot start a stream, so the tile ends in the error state.
+        assertThat(viewModel.uiState.value.slots[0].hasError).isTrue()
+
+        viewModel.retryFocusedSlot()
+        dispatcher.scheduler.advanceTimeBy(1_000)
+        dispatcher.scheduler.runCurrent()
+
+        verify(playerEngineProvider, times(2)).get()
+        clear(viewModel)
+    }
+
+    @Test
+    fun audioFocus_lossSilencesTheAudibleTileAndGainRestoresIt() {
+        val audioManager: AudioManager = mock()
+        whenever(context.getSystemService(Context.AUDIO_SERVICE)).thenReturn(audioManager)
+        whenever(audioManager.requestAudioFocus(any(), any(), any()))
+            .thenReturn(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val viewModel = createViewModel()
+        dispatcher.scheduler.runCurrent()
+        val engine: PlayerEngine = mock()
+        attachEngine(viewModel, 0, engine)
+        viewModel.requestAudioFocus()
+        val listener = argumentCaptor<AudioManager.OnAudioFocusChangeListener>()
+        verify(audioManager).requestAudioFocus(listener.capture(), any(), any())
+        clearInvocations(engine)
+
+        listener.firstValue.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        val silenced = argumentCaptor<Float>()
+        verify(engine, atLeastOnce()).setVolume(silenced.capture())
+        assertThat(silenced.lastValue).isEqualTo(0f)
+        clearInvocations(engine)
+
+        listener.firstValue.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        val restored = argumentCaptor<Float>()
+        verify(engine, atLeastOnce()).setVolume(restored.capture())
+        assertThat(restored.lastValue).isEqualTo(1f)
+        clear(viewModel)
     }
 
     @Test
@@ -317,7 +538,7 @@ class MultiViewViewModelTest {
         whenever(preferences.getMultiViewPreset(0)).thenReturn(flowOf(listOf(1L, 2L)))
         whenever(parentalControl.unlockedCategoriesByProvider)
             .thenReturn(kotlinx.coroutines.flow.MutableStateFlow(emptyMap()))
-        whenever(channels.getChannelsByIds(any())).thenReturn(flowOf(listOf(channel(1), adultChannel)))
+        whenever(channels.getChannelsByIds(any(), any())).thenReturn(flowOf(listOf(channel(1), adultChannel)))
         val viewModel = createViewModel()
         dispatcher.scheduler.runCurrent()
 
@@ -357,7 +578,86 @@ class MultiViewViewModelTest {
         clear(viewModel)
     }
 
-    private fun createViewModel() = MultiViewViewModel(
+    @Test
+    fun initSlots_emptiesTilesOfLockedChannelsThatWereNotUnlocked() {
+        val session = givenParentalSession(level = 1)
+        session.unlockChannel(0L, 2L)
+        manager.setSlots(listOf(channel(1).copy(isAdult = true), channel(2).copy(isAdult = true), channel(3), null))
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(manager.slots.value.map { it?.id }).containsExactly(null, 2L, 3L, null).inOrder()
+        clear(viewModel)
+    }
+
+    @Test
+    fun initSlots_emptiesAnUnlockedChannelAgainOnceTheAppRelocked() {
+        val session = givenParentalSession(level = 1)
+        session.unlockChannel(0L, 1L)
+        manager.setSlots(listOf(channel(1).copy(isUserProtected = true), null, null, null))
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]?.id).isEqualTo(1L)
+
+        session.clearUnlockedCategories()
+        viewModel.initSlots()
+        dispatcher.scheduler.runCurrent()
+
+        assertThat(manager.slots.value[0]).isNull()
+        clear(viewModel)
+    }
+
+    @Test
+    fun replaceFocusedSlot_refusesALockedChannelUntilItIsUnlocked() {
+        val session = givenParentalSession(level = 1)
+        val locked = channel(5).copy(isAdult = true)
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.replaceFocusedSlot(locked)
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isNull()
+        assertThat(viewModel.isPickerChannelLocked(entry(locked))).isTrue()
+
+        viewModel.unlockPickerChannel(entry(locked))
+        viewModel.replaceFocusedSlot(locked)
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]?.id).isEqualTo(5L)
+        clear(viewModel)
+    }
+
+    @Test
+    fun replaceFocusedSlot_loadsTheFullChannelOfAPickerEntry_andKeepsTheLock() {
+        val session = givenParentalSession(level = 1)
+        val locked = channel(5).copy(isAdult = true)
+        runBlocking { whenever(channels.getPickedChannel(entry(locked))).thenReturn(locked) }
+        val viewModel = createViewModel(session)
+        dispatcher.scheduler.runCurrent()
+
+        viewModel.replaceFocusedSlot(entry(locked))
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isNull()
+
+        viewModel.unlockPickerChannel(entry(locked))
+        viewModel.replaceFocusedSlot(entry(locked))
+        dispatcher.scheduler.runCurrent()
+        assertThat(manager.slots.value[0]).isEqualTo(locked)
+        clear(viewModel)
+    }
+
+    private fun givenParentalSession(level: Int): ParentalControlManager {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(level))
+        val store: ParentalControlSessionStore = mock()
+        whenever(store.readSessionState()).thenReturn(ParentalControlSessionState())
+        return ParentalControlManager(store)
+    }
+
+    private fun createViewModel(session: ParentalControlManager = parentalControl) = MultiViewViewModel(
         context = context,
         multiViewManager = manager,
         playerEngineProvider = playerEngineProvider,
@@ -367,11 +667,25 @@ class MultiViewViewModelTest {
         playbackHistoryRepository = history,
         providerRepository = providers,
         combinedM3uRepository = combined,
-        parentalControlManager = parentalControl,
+        parentalControlManager = session,
         unlockParentalCategory = unlockParentalCategory,
         hardwareDecoderCapacity = object : HardwareDecoderCapacity {
             override fun maxConcurrentDecoders() = Int.MAX_VALUE
-        }
+        },
+        downloadManager = downloadManager,
+        recordingManager = recordingManager
+    )
+
+    private fun entry(channel: Channel) = ChannelPickerEntry(
+        id = channel.id,
+        name = channel.name,
+        providerId = channel.providerId,
+        categoryId = channel.categoryId,
+        isAdult = channel.isAdult,
+        isUserProtected = channel.isUserProtected,
+        number = channel.number,
+        variantIds = listOf(channel.id),
+        variantNames = listOf(channel.name)
     )
 
     private fun channel(id: Long) = Channel(

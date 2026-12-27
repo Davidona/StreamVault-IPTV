@@ -6,7 +6,10 @@
   <string name="sync_section_live">Élő</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Sorozatok</string>
-  <string name="sync_items_indexed_format">%1$d elem előkészítve</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d elem előkészítve</item>
+      <item quantity="other">%1$d elem előkészítve</item>
+  </plurals>
   <string name="welcome_tagline">Prémium IPTV a nappaliba</string>
   <string name="welcome_subtitle">Dőlj hátra élő csatornák, visszanézés, filmek és sorozatok között egy Android TV-élménnyel.</string>
   <string name="settings_cancel">Mégse</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Függőben</string>
   <string name="downloads_status_paused">Szüneteltetve</string>
   <string name="downloads_status_cancelled">Megszakítva</string>
+  <string name="downloads_reason_storage_full">Nincs elég tárhely</string>
+  <string name="downloads_reason_storage">A fájlt nem sikerült írni</string>
+  <string name="downloads_reason_access_refused">A kiszolgáló megtagadta a hozzáférést</string>
+  <string name="downloads_reason_not_found">A fájl nem található a kiszolgálón</string>
+  <string name="downloads_reason_server">A kiszolgáló hibát adott vissza</string>
+  <string name="downloads_reason_network">Hálózati kapcsolati probléma</string>
+  <string name="downloads_reason_not_video">A kiszolgáló nem küldött videót</string>
+  <string name="downloads_reason_stream_only">Ez a cím csak streamelhető</string>
+  <string name="downloads_reason_drm">A videó DRM-védelemmel rendelkezik, ezért nem tölthető le</string>
+  <string name="downloads_reason_waiting_playback">Várakozás a lejátszás leállítására</string>
+  <string name="downloads_reason_interrupted">A letöltés megszakadt</string>
   <string name="downloads_item_title">Cím nélküli letöltés</string>
   <string name="downloads_delete_confirm_title">Letöltés törlése</string>
   <string name="downloads_delete_confirm_msg">Törli a(z) %1$s elemet a letöltések közül?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-kiegészítők</string>
   <string name="plugins_add">Bővítmény hozzáadása</string>
   <string name="plugins_refresh">Telepített bővítmények ellenőrzése</string>
-  <string name="plugins_installed_count">Bővítmények · %1$d telepítve</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Bővítmények · %1$d telepítve</item>
+      <item quantity="other">Bővítmények · %1$d telepítve</item>
+  </plurals>
   <string name="plugins_configure">Beállítás</string>
     <string name="torrent_cache_title">Ideiglenes torrent-gyorsítótár</string>
     <string name="torrent_cache_description">Torrentstreamelés ideiglenes adatai, legfeljebb 8 GB. A mentett letöltések különállók.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Az ideiglenes gyorsítótár nem törölhető.</string>
     <string name="torrent_cache_cleared">Az ideiglenes gyorsítótár törölve.</string>
     <string name="extensions_title">Kiterjesztések</string>
-    <string name="plugins_section_description">Adjon új funkciókat a StreamVaulthoz társ Android-alkalmazásokkal.</string>
     <string name="plugins_install_url">Bővítmény telepítése URL-ről</string>
     <string name="plugins_install_file">Bővítmény telepítése APK-fájlból</string>
     <string name="plugins_install_hint">Használjon APK-fájlt vagy közvetlen APK-letöltési hivatkozást. A Stremio-kompatibilis kiegészítők manifeszt URL-címeihez használja a Stremio-kiegészítők lapot.</string>
     <string name="plugins_empty_title">Nincs telepített bővítmény</string>
     <string name="plugins_empty_description">Telepítsen egy kompatibilis StreamVault-társalkalmazást, vagy ellenőrizze újra a StreamVaulton kívül telepített bővítményt.</string>
-    <string name="plugins_provider_sources_count">%1$d szolgáltatói forrás érhető el</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d szolgáltatói forrás érhető el</item>
+        <item quantity="other">%1$d szolgáltatói forrás érhető el</item>
+    </plurals>
     <string name="plugins_details">Részletek</string>
     <string name="plugins_hide_details">Részletek elrejtése</string>
     <string name="plugins_back_to_plugins">Vissza a bővítményekhez</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">A bővítmény telepítője megnyílt</string>
     <string name="plugins_activating">%1$s aktiválása...</string>
     <string name="plugins_deactivating">%1$s deaktiválása...</string>
+    <string name="plugins_deactivate_title">Deaktiválja a(z) %1$s bővítményt?</string>
+    <string name="plugins_deactivate_message">Ez eltávolítja a bővítmény által hozzáadott szolgáltatót a kedvencekkel és a megtekintési előzményekkel együtt.</string>
+    <string name="plugins_deactivate_confirm">Deaktiválás</string>
     <string name="plugins_review_settings">Ellenőrizze a kiemelt bővítménybeállításokat</string>
     <string name="plugins_operation_running">A bővítmény művelete még folyamatban van</string>
+    <string name="plugins_load_failed">A telepített bővítményeket nem sikerült ellenőrizni. Próbálja újra.</string>
     <string name="downloads_section_movies">Filmek</string>
     <string name="downloads_section_other_episodes">Egyéb epizódok</string>
   <string name="welcome_phone_title">Prémium IPTV, bárhol is vagy</string>
   <string name="welcome_phone_subtitle">Nézz élő csatornákat, filmeket és sorozatokat a saját szolgáltatódtól. A kezdéshez adj hozzá egy szolgáltatót.</string>
   <string name="welcome_loading_subtitle_slow">A könyvtárad frissítése folyamatban van. Amint elkészül, megnyílik.</string>
+    <string name="downloads_file_missing">A fájl hiányzik</string>
+    <string name="downloads_delete_file_unreachable">Eltávolítva a listáról. A fájl nem volt elérhető, ezért lehet, hogy még a meghajtón van.</string>
+    <string name="downloads_free_space">Szabad: %1$s</string>
+    <string name="plugins_field_required">A(z) %1$s megadása kötelező</string>
+    <string name="plugins_field_out_of_range">Megengedett tartomány: %1$s</string>
+    <string name="downloads_pin_title">PIN megadása</string>
+    <string name="downloads_pin_cancel">Mégse</string>
+    <string name="downloads_pin_incorrect">Hibás PIN</string>
+    <string name="downloads_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
+    <string name="downloads_pin_locked_out">Túl sok hibás PIN-kód. Próbálja újra %1$d perc múlva.</string>
 </resources>

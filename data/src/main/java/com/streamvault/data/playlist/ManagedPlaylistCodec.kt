@@ -25,10 +25,13 @@ import kotlinx.serialization.json.jsonObject
  * ```
  * The importer reads the same file through the normal M3U parser, so anything written here must
  * stay a valid single-line M3U entry: no newlines in any value, and no `"` in the tvg-name
- * attribute. [parse] tolerates hand edits and blank lines but only understands this subset.
+ * attribute. After a rename the tvg-name keeps the first name, see
+ * [ManagedPlaylistEntry.identityName]. [parse] tolerates hand edits and blank lines but only
+ * understands this subset.
  */
 object ManagedPlaylistCodec {
     private const val HEADER = "#EXTM3U"
+    private val TVG_NAME = Regex("tvg-name=\"([^\"]*)\"")
     private const val EXTINF = "#EXTINF:"
     private const val USER_AGENT_OPT = "#EXTVLCOPT:http-user-agent="
     private const val REFERER_OPT = "#EXTVLCOPT:http-referrer="
@@ -41,7 +44,7 @@ object ManagedPlaylistCodec {
         append(HEADER).append('\n')
         entries.forEach { raw ->
             val entry = sanitize(raw)
-            val attributeName = entry.name.replace('"', '\'')
+            val attributeName = attributeValue(entry.identityName.ifEmpty { entry.name })
             append(EXTINF).append("-1 tvg-name=\"").append(attributeName).append("\",")
                 .append(entry.name).append('\n')
             if (entry.userAgent.isNotEmpty()) append(USER_AGENT_OPT).append(entry.userAgent).append('\n')
@@ -63,6 +66,7 @@ object ManagedPlaylistCodec {
     fun parse(content: String): List<ManagedPlaylistEntry> {
         val entries = mutableListOf<ManagedPlaylistEntry>()
         var name: String? = null
+        var tvgName = ""
         var userAgent = ""
         var referer = ""
         var headers: Map<String, String> = emptyMap()
@@ -73,6 +77,7 @@ object ManagedPlaylistCodec {
                 line.startsWith(HEADER, ignoreCase = true) -> Unit
                 line.startsWith(EXTINF, ignoreCase = true) -> {
                     name = extinfTitle(line)
+                    tvgName = TVG_NAME.find(line)?.groupValues?.get(1).orEmpty()
                     userAgent = ""
                     referer = ""
                     headers = emptyMap()
@@ -93,16 +98,19 @@ object ManagedPlaylistCodec {
                     referer = line.substring(REFERER_OPT_ALT.length).trim()
                 line.startsWith("#") -> Unit
                 else -> {
+                    val entryName = name?.takeIf { it.isNotBlank() } ?: defaultName(line)
                     entries += ManagedPlaylistEntry(
-                        name = name?.takeIf { it.isNotBlank() } ?: defaultName(line),
+                        name = entryName,
                         url = line,
                         userAgent = userAgent,
                         referer = referer,
                         headers = headers,
                         drmScheme = drmScheme,
-                        drmLicense = if (drmScheme == null) "" else drmLicense
+                        drmLicense = if (drmScheme == null) "" else drmLicense,
+                        identityName = identityNameFor(tvgName, entryName)
                     )
                     name = null
+                    tvgName = ""
                     userAgent = ""
                     referer = ""
                     headers = emptyMap()
@@ -127,7 +135,8 @@ object ManagedPlaylistCodec {
         val name = entry.name.trim().ifEmpty { defaultName(url) }
         val drmScheme = entry.drmScheme
         val drmLicense = if (drmScheme == null) "" else entry.drmLicense.trim()
-        if (listOf(url, name).any(::containsLineBreak) ||
+        val identityName = identityNameFor(entry.identityName.trim(), name)
+        if (listOf(url, name, identityName).any(::containsLineBreak) ||
             !ManagedPlaylists.isValidHeaderValue(userAgent) || !ManagedPlaylists.isValidHeaderValue(referer)
         ) {
             throw invalid("Line breaks are not allowed")
@@ -143,9 +152,16 @@ object ManagedPlaylistCodec {
             referer = referer,
             headers = headers,
             drmScheme = drmScheme,
-            drmLicense = drmLicense
+            drmLicense = drmLicense,
+            identityName = identityName
         )
     }
+
+    /** [identityName] for an entry called [name]: blank when both write the same tvg-name. */
+    fun identityNameFor(identityName: String, name: String): String =
+        identityName.takeIf { attributeValue(it) != attributeValue(name) }.orEmpty()
+
+    private fun attributeValue(value: String): String = value.replace('"', '\'')
 
     fun isSupportedStreamUrl(url: String): Boolean = ManagedPlaylists.isSupportedStreamUrl(url)
 

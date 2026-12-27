@@ -18,6 +18,16 @@ class HomeUiStateTest {
             categories = emptyList(), filteredChannels = firstPage.take(10)).channelResultCount).isEqualTo(10)
     }
 
+    @Test fun `a fully loaded list is counted without its hidden channels`() {
+        val state = HomeUiState(
+            selectedCategory = largeCategory.copy(count = 10), filteredChannels = firstPage.take(7),
+            hasChannels = true, hasMoreChannels = false, isLoading = false
+        )
+        assertThat(state.channelResultCount).isEqualTo(7)
+        assertThat(state.copy(hasMoreChannels = true).channelResultCount).isEqualTo(10)
+        assertThat(state.copy(filteredChannels = emptyList(), hasChannels = false).channelResultCount).isEqualTo(0)
+    }
+
     @Test fun `search virtual and provider filtered results use their own membership`() {
         val state = HomeUiState(selectedCategory = largeCategory, filteredChannels = firstPage)
         assertThat(state.copy(channelSearchQuery = "news").channelResultCount).isEqualTo(200)

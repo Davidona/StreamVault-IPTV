@@ -26,7 +26,7 @@ class StalkerLiveRowReaderTest {
             "mc_cmd":"http://cdn.example/three.ts","cmds":[null,7,{"url":" ","cmd":"http://cdn.example/four.ts"},{"url":"http://cdn.example/five.ts"}],
             "use_http_tmp_link":"1","nginx_secure_link":true,"flussonic_tmp_link":"yes",
             "wowza_tmp_link":"TRUE","use_load_balancing":1,"allow_local_timeshift":"1",
-            "allow_local_pvr":true,"allow_remote_pvr":"yes","archive":"true","censored":"1",
+            "allow_local_pvr":true,"allow_remote_pvr":"yes","archive":"true","tv_archive_duration":"72","censored":"1",
             "description":"plot","actors":"cast","director":"director","genres_str":"genre",
             "year":"2020","added":"2026-10-10 12:00:00","rating_imdb":"7.2","tmdb_id":42,
             "trailer_url":"trailer","backdrop_path":"/backdrop.jpg","container_extension":"ts","is_series":"0",
@@ -34,6 +34,7 @@ class StalkerLiveRowReaderTest {
         }"""
         val legacy = decode(payload, false)
         assertThat(legacy).isNotNull()
+        assertThat(legacy?.archiveDurationHours).isEqualTo(72)
         assertThat(decode(payload, true)).isEqualTo(legacy)
     }
 

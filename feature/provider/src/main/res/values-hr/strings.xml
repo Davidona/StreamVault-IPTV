@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Dodaj pružatelja</string>
     <string name="setup_edit_provider">Uredi pružatelja</string>
-    <string name="setup_update_desc">Ažurirajte pojedinosti svog IPTV pružatelja</string>
-    <string name="setup_add_desc">Dodajte svoj IPTV pružatelj</string>
-    <string name="setup_shell_eyebrow">Uvođenje pružatelja</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U ili Jellyfin. Uredite kasnije u Postavkama.</string>
     <string name="setup_form_subtitle">Odaberite izvor, unesite pojedinosti i nastavite. Kasnije možete upravljati iz postavki.</string>
     <string name="setup_source_type_label">Vrsta izvora</string>
-    <string name="setup_info_xtream_title">Koristite Xtream kada su vjerodajnice dostupne</string>
     <string name="setup_info_xtream_body">Najbolje za poslužitelj, korisnika, lozinku.</string>
     <string name="setup_info_stalker_body">URL portala i MAC adresa koju je pružatelj odobrio.</string>
-    <string name="setup_info_m3u_title">Koristite M3U za playliste iz URL-a ili datoteke</string>
     <string name="setup_info_m3u_body">Koristite poveznicu na playlistu ili uvezite lokalnu datoteku.</string>
     <string name="setup_import_backup">Uvezi sigurnosnu kopiju</string>
-    <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U playlista</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Datoteka</string>
-    <string name="setup_choose_file">Odaberite M3U datoteku</string>
     <string name="setup_file_replace_hint">Pritisnite za zamjenu datoteke</string>
     <string name="setup_file_select_title">Odaberite M3U datoteku</string>
     <string name="setup_file_browse_hint">Pregledajte lokalnu pohranu ili USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">Korisničko ime</string>
     <string name="setup_password">Lozinka</string>
     <string name="setup_name">Naziv</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">Uvezi s Drivea</string>
+    <string name="settings_drive_signin">Prijavite se na Google Drive</string>
+    <string name="settings_drive_pull">Vrati s Drivea</string>
+    <string name="setup_backup_none_found">Ovdje nisu pronađene sigurnosne kopije. Kopije spremljene prije ponovne instalacije možda nisu navedene. Potražite datoteku, vratite s Google diska ili otvorite datoteku kopije aplikacijom StreamVault iz upravitelja datoteka.</string>
+    <string name="setup_backup_browse">Pregledaj datoteke</string>
     <string name="stalker_transport_invalid_tls_title">Sigurnosni certifikat ovog pružatelja nije moguće provjeriti</string>
     <string name="stalker_transport_invalid_tls_body">Veza s %1$s možda je i dalje šifrirana, ali aplikacija ne može potvrditi da zaista pripada ovom pružatelju. Netko na mreži mogao bi pročitati vaše podatke za prijavu ili pojedinosti o streamu.</string>
     <string name="stalker_transport_http_title">Ovaj pružatelj koristi nešifriranu vezu</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">Ovaj pružatelj želi koristiti drugu adresu</string>
     <string name="stalker_transport_origin_changed_body">Pružatelj je preusmjerio vezu na %1$s. Nastavite samo ako prepoznajete ovu adresu.</string>
     <string name="stalker_transport_go_back">Natrag</string>
-    <string name="stalker_transport_connect_anyway">Ipak se poveži</string>
     <string name="stalker_verification_inconclusive_title">Nije moguće potvrditi TV uživo</string>
     <string name="stalker_verification_inconclusive_body">Pružatelj je prihvatio vašu prijavu, ali provjera TV-a uživo nije dovršena. Možete ga spremiti dok je provjera na čekanju; ostat će neaktivan dok sinkronizacija ne potvrdi da se TV uživo može reproducirati.</string>
     <string name="stalker_save_without_verification">Spremi bez provjere</string>
     <string name="setup_phone_pairing_security_warning">Sigurnost: Uparivanje šalje podatke za prijavu nešifrirane putem vaše lokalne mreže. Koristite samo pouzdanu privatnu Wi-Fi mrežu.</string>
     <string name="setup_phone_pairing_error_help">Uparivanje nije dovršeno. Provjerite podatke pružatelja usluge i pokušajte ponovno. Ako je QR sesija istekla, pokrenite novu na TV-u.</string>
+    <string name="setup_phone_pairing_no_network">Nema veze s lokalnom mrežom. Povežite se putem Wi-Fi-ja ili Etherneta i pokušajte ponovno.</string>
+    <string name="setup_phone_pairing_expired">QR kod je istekao. Prikažite novi na televizoru.</string>
+    <string name="setup_phone_pairing_time_left">Preostalo vrijeme: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresa</string>
     <string name="setup_phone_pairing_continue_on_tv">Nastavite na televizoru da biste pregledali i dovršili ovaj korak.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Certifikat nije bilo moguće sigurno provjeriti. Pregledajte ovu vezu na televizoru.</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Prijava je uspjela, ali početna sinkronizacija nije uspjela pri učitavanju popisa kanala</string>
     <string name="setup_error_login_sync_jellyfin">Prijava je uspjela, ali početna sinkronizacija nije uspjela pri učitavanju Jellyfin biblioteke</string>
     <string name="setup_error_playlist_sync_content">Popis za reprodukciju je spremljen, ali početna sinkronizacija nije uspjela pri učitavanju sadržaja</string>
+    <string name="setup_error_m3u_link_is_stream">Ova poveznica je jedan videostream, a ne popis za reprodukciju. Dodajte je putem „Pojedinačni stream“.</string>
     <string name="setup_error_tls_untrusted">Sigurna veza nije uspjela - TLS certifikat poslužitelja nije pouzdan na ovom uređaju</string>
     <string name="setup_error_login_failed">Prijava nije uspjela - provjerite svoje vjerodajnice i URL poslužitelja</string>
     <string name="setup_error_server_busy">Poslužitelj je privremeno zauzet - pokušajte ponovno sinkronizirati za trenutak</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Neispravan PIN</string>
     <string name="setup_import_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
     <string name="setup_input_server_url_required">Unesite URL poslužitelja</string>
+    <string name="setup_input_account_expired">Ovaj je račun istekao. Obnovite ga kod pružatelja i pokušajte ponovno.</string>
+    <string name="setup_input_account_disabled">Vaš pružatelj onemogućio je ili blokirao ovaj račun. Obratite mu se.</string>
     <string name="setup_input_portal_url_required">Unesite URL portala</string>
     <string name="setup_input_url_whitespace">URL-ovi ne smiju sadržavati razmake ni prijelome redaka.</string>
     <string name="setup_input_url_scheme_http">URL mora koristiti HTTP ili HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL mora sadržavati valjanu MAC adresu.</string>
     <string name="setup_input_username_required">Unesite korisničko ime</string>
     <string name="setup_input_password_required">Unesite lozinku</string>
+    <string name="setup_input_jellyfin_password_again">Poslužitelj ili korisničko ime su promijenjeni. Ponovno unesite lozinku.</string>
     <string name="setup_input_password_too_long">Lozinka je preduga</string>
     <string name="setup_input_password_control">Lozinka ne smije sadržavati kontrolne znakove.</string>
     <string name="setup_input_mac_required">Unesite MAC adresu</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Ovaj portal zahtijeva licencirani Ministra API-v3 tijek. API-v3 aktivacija odvojena je od klasičnog MAG-a i zahtijeva OAuth ili licencijsku konfiguraciju koju izdaje pružatelj.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s je eksperimentalan i nema provjeren algoritam hardverskog ID-a. Unesite snimljena polja serijskog broja i identiteta uređaja ili koristite Automatski.</string>
     <string name="setup_error_generic">Došlo je do pogreške pri dodavanju ovog pružatelja. Provjerite podatke i pokušajte ponovno.</string>
+    <string name="setup_error_server_refused">Poslužitelj je odbio zahtjev (HTTP %1$d). Provjerite adresu i svoj račun.</string>
+    <string name="setup_error_edit_refresh_failed">Promjene su spremljene, ali osvježavanje nije uspjelo pa se možda još ne koriste: %1$s</string>
     <string name="setup_progress_authenticating">Autentifikacija...</string>
     <string name="setup_progress_profile_accepted">Profil prihvaćen</string>
     <string name="setup_progress_profile_accepted_checking">Profil prihvaćen; provjera kataloga</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Priprema: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Učitavanje live kanala...</string>
     <string name="setup_sync_loading_live_channels_count">Učitavanje live kanala... uvezeno: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Učitavanje kanala televizije uživo...</string>
+    <string name="setup_sync_loading_live_tv_count">Učitavanje kanala televizije uživo...\nObrađeni kanali: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Spremanje kanala televizije uživo...</string>
+    <string name="setup_sync_live_tv_ready">Televizija uživo je spremna.</string>
     <string name="setup_sync_bulk_live_slow">Skupni live zahtjev je spor; umjesto toga učitavaju se kategorije...</string>
     <string name="setup_sync_restoring_backup">Vraćanje odabira iz sigurnosne kopije...</string>
     <string name="setup_sync_marking_index_stale">Označavanje postojećih redaka indeksa kao zastarjelih...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Priprema ponovne izgradnje indeksa...</string>
     <string name="setup_sync_loading_category">Učitavanje: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksiranje: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indeksiranje: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Pružatelji</string>
     <string name="setup_backup_section_combined_m3u">Kombinirani izvori</string>
     <string name="setup_backup_section_epg_sources">EPG izvori</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Sakrij napredne opcije</string>
     <string name="single_stream_user_agent_label">User-Agent (neobavezno)</string>
     <string name="single_stream_referer_label">Referer (neobavezno)</string>
-    <string name="single_stream_header_error">Uklonite prijelome redaka i kontrolne znakove iz ove vrijednosti.</string>
+    <string name="single_stream_header_error">Uklonite prijelome redaka i kontrolne znakove iz ove vrijednosti. Može sadržavati najviše 8192 znaka.</string>
     <string name="single_stream_cookie_label">Cookie (neobavezno)</string>
     <string name="single_stream_origin_label">Origin (neobavezno)</string>
     <string name="single_stream_other_headers_label">Ostala zaglavlja (neobavezno)</string>

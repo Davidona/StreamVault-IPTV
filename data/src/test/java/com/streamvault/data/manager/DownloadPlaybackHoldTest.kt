@@ -62,6 +62,7 @@ class DownloadPlaybackHoldTest {
         manager = DownloadManagerImpl(
             context = context,
             downloadDao = database.downloadDao(),
+            movieDao = org.mockito.kotlin.mock(),
             preferencesRepository = preferences,
             okHttpClient = OkHttpClient(),
             xtreamStreamUrlResolver = mock<XtreamStreamUrlResolver>(),
@@ -116,6 +117,22 @@ class DownloadPlaybackHoldTest {
         assertThat(server.requestCount).isEqualTo(0)
 
         pauseSetting.value = false
+
+        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+    }
+
+    @Test
+    fun `a preview on the only connection holds the queue until it closes`() = runBlocking {
+        pauseSetting.value = true
+        val screen = Any()
+        manager.setPreviewStreaming(screen, true)
+        settle()
+
+        queueDownload()
+        settle()
+        assertThat(server.requestCount).isEqualTo(0)
+
+        manager.setPreviewStreaming(screen, false)
 
         assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
     }

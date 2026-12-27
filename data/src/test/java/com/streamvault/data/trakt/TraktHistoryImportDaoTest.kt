@@ -59,6 +59,45 @@ class TraktHistoryImportDaoTest {
         assertEquals(1, database.playbackHistoryDao().getAllSync().size)
         assertEquals(100000L, database.movieDao().getByProviderAndTmdbIdSync(1, 603).single().watchProgress)
     }
+    @Test fun removedTitleComesBackOnlyForAPlayAfterTheRemoval() = runBlocking {
+        provider()
+        database.movieDao().insertAll(listOf(Movie(id = 10, providerId = 1, streamId = 500, name = "Movie",
+            tmdbId = 603, durationSeconds = 100).toEntity()))
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.isIncognitoMode).thenReturn(flowOf(false))
+        val repository = PlaybackHistoryRepositoryImpl(database.playbackHistoryDao(), preferences,
+            database.movieDao(), database.episodeDao(), RoomDatabaseTransactionRunner(database),
+            removalDao = database.playbackHistoryRemovalDao())
+        val base = PlaybackHistory(contentId = 10, contentType = ContentType.MOVIE, providerId = 1,
+            title = "Movie", streamUrl = "", totalDurationMs = 100000)
+        val identity = TraktMediaIdentity.MovieId(603)
+        val old = TraktHistoryMatch(identity, 5000, 1)
+        assertEquals(true, repository.importTraktHistory(base, identity, old).getOrNull())
+        repository.removeFromHistory(10, ContentType.MOVIE, 1)
+
+        assertEquals(false, repository.importTraktHistory(base, identity, old).getOrNull())
+        assertEquals(0, database.playbackHistoryDao().getAllSync().size)
+
+        val watchedAgain = TraktHistoryMatch(identity, System.currentTimeMillis() + 120_000, 2)
+        assertEquals(true, repository.importTraktHistory(base, identity, watchedAgain).getOrNull())
+        assertEquals(1, database.playbackHistoryDao().getAllSync().size)
+    }
+    @Test fun playsFromBeforeAClearedHistoryStayGone() = runBlocking {
+        provider()
+        database.movieDao().insertAll(listOf(Movie(id = 10, providerId = 1, name = "Movie", tmdbId = 603,
+            durationSeconds = 100).toEntity()))
+        val preferences = mock<PreferencesRepository>()
+        whenever(preferences.isIncognitoMode).thenReturn(flowOf(false))
+        whenever(preferences.getHistoryClearedAtMs()).thenReturn(10_000L)
+        val repository = PlaybackHistoryRepositoryImpl(database.playbackHistoryDao(), preferences,
+            database.movieDao(), database.episodeDao(), RoomDatabaseTransactionRunner(database))
+        val base = PlaybackHistory(contentId = 10, contentType = ContentType.MOVIE, providerId = 1,
+            title = "Movie", streamUrl = "", totalDurationMs = 100000)
+        val identity = TraktMediaIdentity.MovieId(603)
+
+        assertEquals(false, repository.importTraktHistory(base, identity, TraktHistoryMatch(identity, 5000, 1)).getOrNull())
+        assertEquals(true, repository.importTraktHistory(base, identity, TraktHistoryMatch(identity, 20_000, 2)).getOrNull())
+    }
     @Test fun unknownDurationCompletedEpisodeIsExcludedFromUnwatchedCount() = runBlocking {
         provider()
         database.seriesDao().insertAll(listOf(Series(id = 42, providerId = 1, name = "Show", tmdbId = 1396).toEntity()))

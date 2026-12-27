@@ -7,6 +7,9 @@ import java.io.ByteArrayOutputStream
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -15,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TARGET_SAMPLE_RATE = 16_000
@@ -34,6 +38,12 @@ private const val MIN_PARTIAL_DISPLAY_MS = 1_500L
 // Clear the caption after this much idle time with no new text (TV-caption feel).
 private const val SUBTITLE_LINGER_MS = 20_000L
 
+/** Outlives every playback session, so that closing a server session is never cancelled with it. */
+private val sessionCleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+/** The audio is passed through to the output device, so there is nothing to translate. */
+private class PassthroughAudioException : Exception()
+
 internal data class CaptionTick(
     val text: String,
     val isFinal: Boolean,
@@ -48,7 +58,8 @@ class LiveTranslationSession(
     private val providerId: Long,
     private val contentId: Long,
     private val onSourceLanguageDetected: (String) -> Unit,
-    private val onError: (String) -> Unit
+    private val onError: (String) -> Unit,
+    private val onPassthroughAudio: () -> Unit
 ) {
     private var sessionId: String? = null
     private var pollingJob: Job? = null
@@ -66,21 +77,30 @@ class LiveTranslationSession(
         }
         pollingJob = scope.launch {
             runCatching {
-                sessionId = client.startSession(
-                    logicalUrl = logicalUrl,
-                    providerId = providerId,
-                    contentId = contentId
-                )
+                // Not cancellable: a session the server has created must get its id back to be closed.
+                val startedSessionId = withContext(NonCancellable) {
+                    client.startSession(
+                        logicalUrl = logicalUrl,
+                        providerId = providerId,
+                        contentId = contentId
+                    )
+                }
+                if (!isActive) {
+                    closeRemoteSession(startedSessionId)
+                    return@launch
+                }
+                sessionId = startedSessionId
                 coroutineScope {
                     launch { displayLoop() }
                     audioUploadLoop()
                 }
             }.onFailure {
-                if (it is CancellationException) {
+                // A failure that arrives after stop() is not the viewer's concern.
+                if (it is CancellationException || !isActive) {
                     clearCues()
                     return@onFailure
                 }
-                onError(it.message.orEmpty())
+                if (it is PassthroughAudioException) onPassthroughAudio() else onError(it.message.orEmpty())
                 clearCues()
             }
         }
@@ -95,10 +115,12 @@ class LiveTranslationSession(
         val currentSessionId = sessionId
         sessionId = null
         clearCues()
-        if (currentSessionId != null) {
-            scope.launch {
-                client.stopSession(currentSessionId)
-            }
+        if (currentSessionId != null) closeRemoteSession(currentSessionId)
+    }
+
+    private fun closeRemoteSession(id: String) {
+        sessionCleanupScope.launch {
+            client.stopSession(id)
         }
     }
 
@@ -107,9 +129,11 @@ class LiveTranslationSession(
         var chunkStartMs: Long? = null
         var chunkEndMs = 0L
         var fallbackPositionMs = playerEngine.currentPosition.value
+        val failures = UploadFailureBudget()
         for (buffer in audioBuffers) {
             if (!scope.isActive) return
             val activeSessionId = sessionId ?: return
+            if (buffer.encoding == PlayerPcmEncoding.PASSTHROUGH) throw PassthroughAudioException()
             val converted = convertToPcm16Mono16k(buffer, fallbackPositionMs) ?: continue
             fallbackPositionMs = converted.endMs
             if (converted.data.isEmpty()) continue
@@ -120,7 +144,7 @@ class LiveTranslationSession(
             if (chunkEndMs - activeChunkStartMs < UPLOAD_CHUNK_MS) {
                 continue
             }
-            uploadChunk(activeSessionId, chunk.toByteArray(), activeChunkStartMs, chunkEndMs)
+            failures.attempt { uploadChunk(activeSessionId, chunk.toByteArray(), activeChunkStartMs, chunkEndMs) }
             chunk.reset()
             chunkStartMs = null
             delay(50L)
@@ -170,6 +194,29 @@ class LiveTranslationSession(
 
     private fun clearCues() {
         playerEngine.setInjectedSubtitleText(null)
+    }
+}
+
+private const val MAX_UPLOAD_FAILURES = 4
+private const val UPLOAD_RETRY_STEP_MS = 1_000L
+
+/**
+ * One timeout or server error must not end the captions: a failed chunk is skipped after a short
+ * wait, and only [MAX_UPLOAD_FAILURES] failures in a row are passed on.
+ */
+internal class UploadFailureBudget {
+    private var failures = 0
+
+    suspend fun attempt(upload: suspend () -> Unit) {
+        try {
+            upload()
+            failures = 0
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            if (++failures >= MAX_UPLOAD_FAILURES) throw error
+            delay(failures * UPLOAD_RETRY_STEP_MS)
+        }
     }
 }
 

@@ -63,6 +63,33 @@ class ProgramGuideSwapDaoTest {
         assertThat(titles(7L)).containsExactly("live")
     }
 
+    @Test
+    fun `spans and overlap delete keep the rows outside the staged range`() = runTest {
+        val dao = database.programDao()
+        dao.insertAll(listOf(program(7, "c", "before", 10L), program(7, "c", "inside", 20L), program(7, "c", "after", 30L)))
+        dao.insertAll(listOf(program(-7, "c", "new", 20L), program(-7, "c", "new2", 21L)))
+
+        val span = dao.getChannelSpans(-7L, listOf("c")).single()
+        dao.deleteForChannelOverlapping(7L, span.channelId, span.startTime, span.endTime)
+
+        assertThat(titles(7L)).containsExactly("after", "before")
+    }
+
+    @Test
+    fun `bounded delete removes only the channel's rows ending inside the window`() = runTest {
+        val dao = database.programDao()
+        dao.insertAll(listOf(
+            program(7, "c", "past", start = 10L),
+            program(7, "c", "replaced", start = 20L),
+            program(7, "c", "inserted", start = 30L),
+            program(7, "d", "other", start = 20L)
+        ))
+
+        dao.deleteForChannelEndingWithin(7L, "c", after = 11L, upTo = 30L)
+
+        assertThat(titles(7L)).containsExactly("inserted", "other", "past")
+    }
+
     private fun titles(providerId: Long): List<String> =
         database.openHelper.readableDatabase
             .stringColumn("SELECT title FROM programs WHERE provider_id = ? ORDER BY title", providerId)

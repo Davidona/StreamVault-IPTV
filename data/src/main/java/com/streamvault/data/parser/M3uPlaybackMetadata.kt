@@ -1,5 +1,6 @@
 package com.streamvault.data.parser
 
+import com.streamvault.data.remote.http.isValidHttpHeader
 import com.streamvault.domain.model.DrmScheme
 import com.streamvault.domain.model.StaticClearKeyLicense
 import com.streamvault.domain.model.StreamDrm
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import com.streamvault.domain.model.ManagedPlaylists
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -24,7 +26,7 @@ import java.util.Locale
 private const val METADATA_VERSION = 1
 private const val MAX_HEADER_COUNT = 32
 private const val MAX_HEADER_NAME_LENGTH = 128
-private const val MAX_HEADER_VALUE_LENGTH = 4_096
+private const val MAX_HEADER_VALUE_LENGTH = ManagedPlaylists.MAX_HEADER_VALUE_LENGTH
 private const val MAX_METADATA_LENGTH = 32_768
 private const val EXT_HTTP_TAG = "#EXTHTTP:"
 
@@ -88,8 +90,10 @@ class M3uPlaybackMetadataBuilder {
                 val key = property.substring(0, separator).trim().lowercase(Locale.ROOT)
                 val value = property.substring(separator + 1).trim()
                 when (key) {
-                    "http-user-agent" -> userAgent = value.takeIf(String::isNotBlank)
-                    "http-referrer", "http-referer" -> referer = value.takeIf(String::isNotBlank)
+                    "http-user-agent" ->
+                        if (canSendHeader("User-Agent", value)) userAgent = value.takeIf(String::isNotBlank)
+                    "http-referrer", "http-referer" ->
+                        if (canSendHeader("Referer", value)) referer = value.takeIf(String::isNotBlank)
                     "http-origin" -> applyHeader("Origin", value)
                 }
             }
@@ -150,6 +154,7 @@ class M3uPlaybackMetadataBuilder {
         if (normalizedName.any(Char::isISOControl) ||
             normalizedValue.any { it == '\r' || it == '\n' || it == '\t' }
         ) return
+        if (!canSendHeader(normalizedName, normalizedValue)) return
         when {
             normalizedName.equals("User-Agent", ignoreCase = true) ||
                 normalizedName.equals("http-user-agent", ignoreCase = true) ->
@@ -287,11 +292,18 @@ class M3uPlaybackMetadataBuilder {
             ?.let(kodiDrm.headers::putAll)
     }
 
+    /**
+     * False for a header the HTTP client refuses, such as a value with a curly quote or an accented
+     * letter. Sending it would fail every request of the channel, so only that header is skipped.
+     */
+    private fun canSendHeader(name: String, value: String): Boolean = isValidHttpHeader(name, value)
+
     private fun putHeader(target: String, rawName: String, rawValue: String) {
         val name = rawName.trim()
         val value = rawValue.trim()
         if (name.isBlank() || name.length > MAX_HEADER_NAME_LENGTH || value.length > MAX_HEADER_VALUE_LENGTH) return
         if (name.any(Char::isISOControl) || value.any { it == '\r' || it == '\n' }) return
+        if (!canSendHeader(name, value)) return
         if (name.equals("Host", ignoreCase = true) ||
             name.equals("Content-Length", ignoreCase = true) ||
             name.equals("Transfer-Encoding", ignoreCase = true) ||

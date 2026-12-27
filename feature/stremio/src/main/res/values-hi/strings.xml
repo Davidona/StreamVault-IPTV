@@ -15,7 +15,10 @@
   <string name="extensions_tab_plugins">प्लगइन</string>
   <string name="extensions_tab_stremio_addons">Stremio ऐड-ऑन</string>
   <string name="stremio_add">Stremio ऐड-ऑन जोड़ें</string>
-  <string name="stremio_installed_count">Stremio ऐड-ऑन · %1$d इंस्टॉल किए गए</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio ऐड-ऑन · %1$d इंस्टॉल किया गया</item>
+      <item quantity="other">Stremio ऐड-ऑन · %1$d इंस्टॉल किए गए</item>
+  </plurals>
     <string name="stremio_item_find_streams">प्लेबैक स्रोत खोजें</string>
     <string name="pin_dialog_title">PIN दर्ज करें</string>
     <string name="pin_dialog_cancel">रद्द करें</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">डाउनलोड</string>
     <string name="stremio_item_download_unavailable">डाउनलोड उपलब्ध नहीं है</string>
     <string name="stremio_download_queued">डाउनलोड में जोड़ा गया।</string>
+    <string name="stremio_download_already_listed">यह पहले से आपके डाउनलोड में है।</string>
     <string name="stremio_download_failed">यह डाउनलोड नहीं जोड़ा जा सका।</string>
     <string name="stremio_title">Stremio ऐड-ऑन</string>
     <string name="stremio_install_title">Stremio ऐड-ऑन जोड़ें</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">जब तक मेटाडेटा सटीक वीडियो ID नहीं देता, एपिसोड स्ट्रीम उपलब्ध नहीं हैं।</string>
     <string name="stremio_item_streams_for">%1$s के लिए स्ट्रीम</string>
     <string name="stremio_item_season_number">सीज़न %1$d</string>
+    <string name="stremio_item_season_other">अन्य</string>
     <string name="stremio_item_change_episode">एपिसोड बदलें</string>
     <string name="stremio_item_sources_loading">स्रोत जाँचे जा रहे हैं…</string>
-    <string name="stremio_item_sources_remaining">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</item>
+        <item quantity="other">स्रोत जाँचे जा रहे हैं · %1$d प्रोवाइडर शेष</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">इस आइटम ID के लिए स्ट्रीम समर्थन देने वाला कोई सक्षम ऐड-ऑन नहीं है।</string>
     <string name="stremio_item_no_streams">कोई स्ट्रीम नहीं मिली।</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">बाहरी लिंक</string>
     <string name="stremio_stream_kind_unknown">अज्ञात</string>
     <string name="stremio_item_episode_id_fallback">एपिसोड %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">असमर्थित “%1$s” फ़िल्टर आवश्यक है।</string>
     <string name="stremio_catalog_type_unsupported">%1$s कैटलॉग अभी समर्थित नहीं हैं।</string>
     <string name="stremio_catalog_repeated_page">ऐड-ऑन ने एक ही पेज दोहराया; लोडिंग रोक दी गई।</string>
     <string name="stremio_catalog_page_limit">कैटलॉग पेज सीमा तक पहुँच गई।</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
     <string name="stremio_more_actions">और कार्रवाइयाँ</string>
     <string name="stremio_open_link">ब्राउज़र में खोलें</string>
+    <string name="stremio_sync_addons_failed">सिंक हो गया, लेकिन आपके खाते के ये ऐड-ऑन नहीं जोड़े जा सके: %1$s</string>
 </resources>

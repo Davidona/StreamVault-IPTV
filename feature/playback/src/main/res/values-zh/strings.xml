@@ -14,6 +14,12 @@
     </plurals>
     <string name="player_conn_record_switch">切换到 %1$s 并录制</string>
     <string name="player_conn_cancel">取消</string>
+    <string name="player_cast_open_title">在哪里播放？</string>
+    <string name="player_cast_open_body_named">%1$s 正在播放其他内容。</string>
+    <string name="player_cast_open_body">电视正在播放其他内容。</string>
+    <string name="player_cast_open_settings_hint">您可以在“设置”中更改。</string>
+    <string name="player_cast_open_tv">在电视上播放</string>
+    <string name="player_cast_open_phone">在本手机上播放</string>
     <string name="player_conn_sched_title">%1$s 的录制即将开始</string>
     <plurals name="player_conn_sched_body">
         <item quantity="other">您的账户允许%1$d 个连接，而您正在观看 %2$s。切换到 %3$s 进行录制，或继续观看并跳过本次录制。</item>
@@ -36,4 +42,6 @@
     <string name="player_phone_rotate">旋转屏幕</string>
     <string name="player_phone_fullscreen">全屏</string>
     <string name="player_phone_channels">频道</string>
+    <string name="player_live_translation_passthrough">音频直通已开启。请在“设置 > 播放”中选择“禁用直通”。</string>
+    <string name="player_recording_wifi_only">“仅在 Wi-Fi 下录制”已开启，但此设备未连接 Wi-Fi。</string>
 </resources>

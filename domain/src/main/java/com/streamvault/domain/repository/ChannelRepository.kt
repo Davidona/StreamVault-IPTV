@@ -22,6 +22,33 @@ data class ChannelPage(
     fun hasMoreAfter(limit: Int): Boolean = limit > 0 && rawRowCount >= limit
 }
 
+/**
+ * A channel as the split screen picker and Sports list it, without logos, qualities or alternative
+ * streams. [ChannelRepository.getPickedChannel] builds the full [Channel] of one that is needed.
+ */
+data class ChannelPickerEntry(
+    val id: Long,
+    val name: String,
+    val providerId: Long,
+    val categoryId: Long?,
+    val isAdult: Boolean,
+    val isUserProtected: Boolean,
+    val number: Int,
+    /** Raw rows grouped into this entry, and the provider's own name of each. */
+    val variantIds: List<Long>,
+    val variantNames: List<String>,
+    /** As on the full [Channel]; [streamUrl], [epgChannelId] and [streamId] are the shown variant's. */
+    val canonicalName: String = name,
+    val groupTitle: String? = null,
+    val streamUrl: String = "",
+    val epgChannelId: String? = null,
+    val streamId: Long = 0L
+) {
+    /** Same rule as [com.streamvault.domain.model.matchesNameSearch] for a full channel. */
+    fun matchesNameSearch(query: String): Boolean =
+        name.contains(query, ignoreCase = true) || variantNames.any { it.contains(query, ignoreCase = true) }
+}
+
 interface ChannelRepository {
     fun getChannels(providerId: Long): Flow<List<Channel>>
     fun getChannelCount(providerId: Long): Flow<Int>
@@ -30,6 +57,11 @@ interface ChannelRepository {
     fun getChannelsByNumber(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrors(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     fun getChannelsWithoutErrorsPage(providerId: Long, categoryId: Long = ALL_CHANNELS_ID, limit: Int): Flow<List<Channel>>
+    /**
+     * [getChannelsWithoutErrors], or the whole [getChannelsByCategory] list when that is empty, read
+     * with one query. Use it where the full list would otherwise be loaded only as a fallback.
+     */
+    fun getChannelsPreferringHealthy(providerId: Long, categoryId: Long = ALL_CHANNELS_ID): Flow<List<Channel>>
     suspend fun getChannelsByCategoryPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
     suspend fun getChannelsWithoutErrorsPageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<Channel>
 
@@ -42,6 +74,35 @@ interface ChannelRepository {
         val channels = getChannelsByCategoryPageOffset(providerId, ALL_CHANNELS_ID, limit, offset)
         return ChannelPage(channels, channels.size)
     }
+    /**
+     * The entries of [getChannelsByCategory] ([ALL_CHANNELS_ID] for all channels), in the same order
+     * and with the same names, filters and grouping, read once and without building full channels.
+     */
+    suspend fun getChannelPickerEntries(providerId: Long, categoryId: Long): List<ChannelPickerEntry>
+
+    /**
+     * The entries of all of [getChannels], following changes like it does.
+     */
+    fun observeChannelPickerEntries(providerId: Long): Flow<List<ChannelPickerEntry>>
+
+    /** The full channel of [entry], or null when its rows are gone. */
+    suspend fun getPickedChannel(entry: ChannelPickerEntry): Channel?
+
+    /** [getPickedChannel] for many entries at once, by entry id. Entries whose rows are gone are left out. */
+    suspend fun getPickedChannels(entries: List<ChannelPickerEntry>): Map<Long, Channel>
+    /**
+     * The channel after ([direction] > 0) or before [channelId] in the provider's whole
+     * [getChannelsByNumber] list, wrapping around and passing over the ones [skip] accepts, found
+     * without loading that list. Returns [channelId]'s own channel when it is the only one. In
+     * Group numbering the number is 0, as only the list knows it. Null when it cannot be told
+     * cheaply: the caller then waits for the list.
+     */
+    suspend fun getAdjacentChannel(
+        providerId: Long,
+        channelId: Long,
+        direction: Int,
+        skip: (Channel) -> Boolean
+    ): Channel? = null
     fun searchChannelsByCategory(providerId: Long, categoryId: Long, query: String): Flow<List<Channel>>
     fun searchChannelsByCategoryPaged(providerId: Long, categoryId: Long, query: String, limit: Int): Flow<ChannelPage>
     fun getCategories(providerId: Long): Flow<List<Category>>
@@ -55,8 +116,17 @@ interface ChannelRepository {
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>
     suspend fun getChannel(channelId: Long): Channel?
     suspend fun getStreamInfo(channel: Channel, preferStableUrl: Boolean = false): Result<StreamInfo>
+    /**
+     * A replay's [streamInfo] with the headers and DRM the playlist declares for its channel.
+     * [getStreamInfo] already includes them for the live address.
+     */
+    suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo = streamInfo
     suspend fun refreshChannels(providerId: Long): Result<Unit>
-    fun getChannelsByIds(ids: List<Long>): Flow<List<Channel>>
+    /**
+     * Channels in the order of [ids]. Hidden channels are left out, unless [includeHidden] is set
+     * for the screens that manage them (un-hiding, ordering).
+     */
+    fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean = false): Flow<List<Channel>>
     suspend fun incrementChannelErrorCount(channelId: Long): Result<Unit>
     suspend fun resetChannelErrorCount(channelId: Long): Result<Unit>
 

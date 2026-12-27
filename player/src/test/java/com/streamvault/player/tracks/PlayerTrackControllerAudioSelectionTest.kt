@@ -67,6 +67,29 @@ class PlayerTrackControllerAudioSelectionTest {
     }
 
     @Test
+    fun `a live audio choice is applied again after a re-prepare and dropped with the media`() {
+        controller.onMediaPrepared("channel-1", sameContent = false)
+        controller.onTracksChanged(tracks)
+        controller.selectAudioTrack(player, "audio-fr")
+
+        fun prepareAgain(mediaId: String, sameContent: Boolean) {
+            controller.resetSelections()
+            controller.onMediaPrepared(mediaId, sameContent)
+            parameters = TrackSelectionParameters.Builder(context).build()
+            controller.onTracksChanged(tracks)
+            controller.applyVodTrackPreferences(player)
+        }
+
+        prepareAgain("channel-1", sameContent = false)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+        prepareAgain("channel-1-fresh-link", sameContent = true)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+
+        prepareAgain("channel-2", sameContent = false)
+        assertThat(parameters.overrides).isEmpty()
+    }
+
+    @Test
     fun `manual audio choice without a vod preference does not create one`() {
         controller.onTracksChanged(tracks)
         controller.selectAudioTrack(player, "audio-fr")
@@ -94,6 +117,25 @@ class PlayerTrackControllerAudioSelectionTest {
         controller.applyVodTrackPreferences(player)
 
         assertThat(parameters.disabledTrackTypes).contains(C.TRACK_TYPE_TEXT)
+    }
+
+    @Test
+    fun `audio that only exceeds the reported capabilities stays in the list`() {
+        controller.onTracksChanged(
+            Tracks(
+                listOf(
+                    Tracks.Group(
+                        englishGroup,
+                        false,
+                        intArrayOf(C.FORMAT_EXCEEDS_CAPABILITIES),
+                        booleanArrayOf(true)
+                    ),
+                    Tracks.Group(frenchGroup, false, intArrayOf(C.FORMAT_UNSUPPORTED_SUBTYPE), booleanArrayOf(false))
+                )
+            )
+        )
+
+        assertThat(controller.availableAudioTracks.value.map { it.language }).containsExactly("en")
     }
 
     private fun audioGroup(id: String, language: String, label: String) = TrackGroup(

@@ -16,10 +16,6 @@
   <string name="library_chip_sort_rating">Puan</string>
   <string name="library_chip_sort_recent_activity">Son Etkinlik</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d kayıtlı öğe</item>
-    <item quantity="other">%d kayıtlı öğe</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">Dizi ayrıntıları yüklenemedi</string>
 

@@ -11,142 +11,47 @@
     <string name="nav_settings">Настройки</string>
 
 
-    <string name="welcome_enter_app">Влезте в приложението</string>
-    <string name="welcome_manage_providers">Управление на доставчици</string>
-    <string name="welcome_version">v1.0.3</string>
-    <string name="welcome_feature_live">Бързо разглеждане на живо с фокус върху дистанционното</string>
-    <string name="welcome_feature_library">Голяма библиотека с филми и сериали без излишна претрупаност</string>
-    <string name="welcome_feature_player">Единен плейър с наслагвания, достъп до програмата и запазено съдържание</string>
-    <string name="welcome_manage_hint">Сменете доставчик, обновете метаданните или добавете нов източник.</string>
 
 
-    <string name="home_recent_channels">Скорошни</string>
-    <string name="home_last_channel">Последен канал</string>
-    <string name="home_last_channel_label">Последен: %1$s</string>
-    <string name="home_last_group_label">Последна: %1$s</string>
     <string name="home_loading">Зареждане…</string>
     <string name="home_locked_short">ЗАКЛЮЧЕНО</string>
-    <string name="live_shell_subtitle">Разглеждайте категориите на живо бързо, поддържайте последователна навигация и показвайте само данните от програмата, които имат значение на екрана.</string>
-    <string name="live_shell_context">%1$d категории • %2$d канала</string>
-    <string name="live_shell_provider">Доставчик</string>
-    <string name="live_shell_split">Мултиизглед</string>
-    <string name="live_manage_groups">Управление на слотовете за мултиизглед</string>
-    <string name="live_reorder_title">Пренареждане на %1$s</string>
-    <string name="live_empty_hint_favorites">Добавете канали в Любими или в запазена група, за да попълните този ред.</string>
-    <string name="live_empty_hint_recent">Стартирайте възпроизвеждане на няколко канала и те ще се появят тук.</string>
-    <string name="home_saved_subtitle">Любими и персонализирани групи на живо</string>
-    <string name="home_saved_empty_hint">Добавете канал в Любими или в персонализирана група на живо, за да го закачите тук.</string>
-
-
-    <string name="dashboard_customize_home">Персонализиране на началото</string>
-    <string name="dashboard_customize_home_subtitle">Изберете кои рафтове да се показват тук, добавете още редове и ги пренаредете по всяко време.</string>
-    <string name="dashboard_customize_home_action">Персонализирай</string>
 
 
 
-    <string name="m3u_classification_saved">M3U класификацията е запазена</string>
 
-    <string name="add_group_reorder_title">Пренареди</string>
-    <string name="add_group_move_up">Премести нагоре</string>
-    <string name="add_group_move_down">Премести надолу</string>
+
+
 
     <!-- M4 hide individual channels -->
 
     <string name="card_live_badge">LIVE</string>
-    <string name="card_locked">Заключено</string>
 
 
-    <string name="live_source_label">ИЗТОЧНИК</string>
-    <string name="live_source_filter_label">Филтър за плейлиста</string>
-    <string name="live_source_filter_all">Всички източници</string>
-    <string name="live_source_empty_short">Празен</string>
 
 
-    <string name="movies_shell_subtitle">Подбрани рафтове, запазени групи и разглеждане на цялата библиотека, без да напускате контекста на текущия доставчик.</string>
-    <string name="movies_all_categories">Всички категории</string>
-    <string name="movies_search_launch_title">Търсене във филмовата библиотека</string>
-    <string name="movies_search_launch_subtitle">Отворете специалния екран за търсене, без да губите текущото разглеждане.</string>
     <string name="movies_group_created">Създадена е група %1$s</string>
-    <string name="movies_group_renamed">Групата е преименувана на %1$s</string>
-    <string name="movies_group_deleted">Групата %1$s е изтрита</string>
     <string name="movies_group_name_invalid">Въведете име на група</string>
     <string name="movies_group_name_reserved">„Любими“ е запазено име</string>
     <string name="movies_group_name_duplicate">Вече съществува филмова група с това име</string>
-    <string name="movies_saved_empty_hint">Добавете филм в Любими или в персонализирана група, за да го видите тук.</string>
-    <string name="movies_filter_subtitle">Филтрирайте избраната филмова категория, без да пресъздавате цялата библиотека.</string>
-    <string name="movies_reorder_title">Пренареждане на %1$s</string>
 
 
-    <string name="series_shell_subtitle">Подбрани рафтове, запазени групи и разглеждане на сериали на страници, оптимизирано за големи библиотеки на доставчици.</string>
-    <string name="series_all_categories">Всички категории</string>
-    <string name="series_search_launch_title">Търсене в библиотеката със сериали</string>
-    <string name="series_search_launch_subtitle">Отворете екрана за командно търсене, за да намерите заглавия, епизоди или запазени групи по-бързо.</string>
     <string name="series_group_created">Създадена е група %1$s</string>
-    <string name="series_group_renamed">Групата е преименувана на %1$s</string>
-    <string name="series_group_deleted">Групата %1$s е изтрита</string>
     <string name="series_group_name_invalid">Въведете име на група</string>
     <string name="series_group_name_reserved">„Любими“ е запазено име</string>
     <string name="series_group_name_duplicate">Вече съществува група със сериали с това име</string>
-    <string name="series_saved_empty_hint">Добавете сериал в Любими или в персонализирана група, за да го видите тук.</string>
-    <string name="series_filter_subtitle">Превключвайте между запазени, текущи, обновени и високо оценени сериали.</string>
-    <string name="series_reorder_title">Пренареждане на %1$s</string>
-
-    <string name="library_saved_title">Запазени</string>
-    <string name="library_saved_subtitle">Любими и персонализирани групи</string>
-    <string name="library_lens_title">Изглед на библиотеката</string>
-    <string name="library_filter_results">Показани %1$d от %2$d елемента</string>
-    <string name="library_loaded_results">Заредени %1$d от %2$d елемента</string>
-    <string name="library_sort_library">Ред на библиотеката</string>
-    <string name="library_sort_az">A-Z</string>
-    <string name="library_sort_release">Най-нови</string>
-    <string name="library_sort_updated">Скорошни промени</string>
-    <string name="library_sort_rating">Оценка</string>
 
 
-    <string name="settings_parental_subtitle">Защитете съдържание за възрастни или чувствително съдържание с удобни за телевизор контроли.</string>
-    <string name="settings_parental_groups_title">Защитени групи</string>
-    <string name="settings_parental_groups_hint">Заключете или отключете категории за активния доставчик.</string>
-    <string name="settings_parental_groups_action">Управление</string>
-    <string name="settings_categories_title">Предпочитания за категории</string>
-    <string name="settings_categories_subtitle">Скрийте категории на доставчика и запазете реда им точно както желаете.</string>
-    <string name="settings_category_sorting_title">Сортиране на категории</string>
-    <string name="settings_category_sorting_subtitle">Сортирайте категориите за активния плейлист. Заключването и скриването вече са в „Контроли на категориите“.</string>
-    <string name="settings_hidden_categories_title">Скрити категории</string>
-    <string name="settings_hidden_categories_subtitle">Възстановете категории на доставчика, които преди сте скрили от екраните за разглеждане.</string>
-    <string name="settings_hidden_categories_none">Няма скрити</string>
-    <string name="settings_hidden_categories_count">%1$d скрити</string>
-    <string name="settings_hidden_categories_empty">Няма скрити категории в момента.</string>
-    <string name="settings_playback_subtitle">Настройте декодера и буферирането за по-гладко възпроизвеждане.</string>
-    <string name="settings_live_timeshift_backend_value">Автоматично</string>
-    <string name="vod_classic_categories_title">Категории</string>
-    <string name="settings_decoder_mode">Режим на декодера</string>
-    <string name="settings_select_decoder_mode">Изберете режим на декодера</string>
-    <string name="settings_buffer_duration">Продължителност на буфера</string>
-    <string name="settings_buffer_5s">5 секунди</string>
-    <string name="settings_about_subtitle">Данни за версията, компилацията и поддръжката на тази инсталация.</string>
-    <string name="settings_syncing">Синхронизиране на данни, моля изчакайте…</string>
+
     <string name="settings_cancel">Отказ</string>
-    <string name="settings_sync_option_all">Синхронизирай всичко</string>
-    <string name="settings_sync_option_fast">Бърза синхронизация</string>
-    <string name="settings_pc_btn">Родителски контрол</string>
-    <string name="settings_language">Език</string>
-    <string name="settings_language_subtitle">Изберете езика на приложението, без да напускате телевизионния интерфейс.</string>
 
     <string name="settings_backup_share_failed">Никое приложение не можа да получи файла с резервно копие.</string>
     <string name="settings_crash_report_share_failed">Никое приложение не можа да получи доклада за срив.</string>
     <string name="settings_crash_report_missing">Няма наличен доклад за срив.</string>
-    <string name="settings_catalog_count_pending">Изчаква</string>
-    <string name="settings_diagnostic_never">Никога</string>
-    <string name="settings_diagnostic_items">%1$d елемента</string>
-    <string name="settings_recording_subtitle">Управлявайте локални DVR записи на живо, хранилище и планирани записвания.</string>
-    <string name="settings_recording_pattern_summary">%1$s</string>
 
 
     <string name="saved_preset_watch_next">Следващи за гледане</string>
     <string name="tv_channel_continue_watching_title">Продължи гледането</string>
     <string name="tv_channel_continue_watching_description">Продължете заглавия, които сте започнали наскоро</string>
-    <string name="tv_channel_top_movies_title">Топ филми</string>
-    <string name="tv_channel_top_movies_description">Популярни предложения от %1$s</string>
     <string name="tv_channel_recommended_movies_title">Препоръчани филми</string>
     <string name="tv_channel_recommended_movies_description">Съобразени с последните ви избори в %1$s</string>
     <string name="tv_channel_fresh_series_title">Нови сериали</string>
@@ -154,11 +59,7 @@
 
 
     <string name="search_title">Търсене</string>
-    <string name="parental_group_shell_subtitle">Прегледайте защитените групи за канали на живо, филми и сериали, без да напускате екрана с настройки.</string>
-    <string name="search_command_title">Командно търсене</string>
     <string name="search_hint">Търсене…</string>
-    <string name="search_actions_title">%1$s</string>
-    <string name="search_actions_pin_subtitle">Въведете родителския си PIN за потвърждение</string>
     <string name="a11y_locked">Заключено</string>
     <string name="a11y_favorite">Любимо</string>
     <string name="a11y_catch_up_available">Достъпен архив</string>
@@ -169,59 +70,12 @@
 
 
 
-    <string name="player_no_external_player">Няма инсталиран външен плейър</string>
-    <string name="player_unsafe_stream_url">Този поток не може да се отвори във външен плейър</string>
-    <string name="player_external_launch_failed">Външният плейър не стартира</string>
-    <string name="player_next">СЛЕДВАЩ</string>
-    <string name="player_recording_started">Записът започна за %1$s.</string>
-    <string name="player_recording_stopped">Записът е спрян.</string>
-    <string name="player_recording_scheduled">Записът е планиран за %1$s.</string>
-    <string name="player_recording_missing_context">За записа е необходим валиден контекст на канал на живо.</string>
-    <string name="player_categories_label">Категории</string>
-    <string name="player_full_epg">Пълна EPG</string>
-    <string name="player_action_controls">Контроли</string>
-    <string name="player_action_restart_short">Рестарт</string>
-    <string name="player_action_recent_short">Скорошни</string>
-    <string name="player_diagnostics_decoder">Декодер</string>
-    <string name="player_diagnostics_policy_guard">Защита на политиката</string>
-    <string name="player_diagnostics_policy_profile">Профил на политиката</string>
-    <string name="player_diagnostics_policy_buffer">Профил на буфера</string>
-    <string name="player_diagnostics_policy_render_path">Път на изобразяване</string>
-    <string name="player_diagnostics_policy_known_bad">Политика за проблемни потоци</string>
-    <string name="player_diagnostics_policy_recovery">Автоматично възстановяване</string>
-    <string name="player_diagnostics_policy_last_action">Последно действие на политиката</string>
-    <string name="epg_search_short">Търсене на предавания</string>
-    <string name="epg_show_options">Покажи опциите на програмата</string>
-    <string name="epg_hide_options">Скрий опциите на програмата</string>
-    <string name="epg_showing_channels">Показани %1$d от %2$d канала</string>
-    <string name="epg_schedule_summary">Данни за програмата за %1$d от %2$d канала</string>
-    <string name="epg_window_label">%1$s - %2$s</string>
-    <string name="epg_timeline_label">Времева линия</string>
-    <string name="epg_timeline_range_label">Прозорец %1$s</string>
-    <string name="epg_updated_now">Обновено току-що</string>
-    <string name="epg_updated_minutes_ago">Обновено преди %1$d мин</string>
-    <string name="epg_minutes_remaining">Остават %1$d мин</string>
-    <string name="epg_program_channel_label">Канал</string>
-    <string name="epg_program_provider_label">Доставчик</string>
-    <string name="epg_program_provider_type_label">Източник</string>
-    <string name="epg_program_language_label">Език</string>
-    <string name="epg_program_replay_label">Повторение</string>
-    <string name="epg_program_progress_label">Напредък</string>
-    <string name="epg_program_replay_unavailable">Недостъпно</string>
-    <string name="epg_program_progress_value">%1$d%% завършено • %2$s</string>
-    <string name="epg_provider_troubleshooting_missing_template">Повторението може да се провали, защото доставчикът предоставя поддръжка на архив без използваем шаблон за повторение.</string>
-    <string name="epg_provider_troubleshooting_missing_stream_id">Повторението може да се провали, защото доставчикът не предостави идентификатор на потока за повторение.</string>
-
-
-    <string name="parental_group_title">Защитени групи</string>
-    <string name="parental_group_search">Търсене на категории…</string>
-    <string name="player_live_timeshift_ready">Отложеното гледане е готово.</string>
-    <string name="player_live_timeshift_failed">Локалното превъртане назад е недостъпно за този поток.</string>
 
 
 
 
-    <string name="settings_privacy_subtitle">Управлявайте историята на гледане и инкогнито режима.</string>
+
+
 
 
     <string name="action_done">Готово</string>
@@ -230,16 +84,12 @@
     <string name="action_space">Интервал</string>
 
 
-    <string name="label_provider">ДОСТАВЧИК</string>
     <string name="label_no_schedule">Няма информация за програмата</string>
-    <string name="label_slots_count">%1$d/4 слота</string>
-    <string name="label_rating">★ %1$s/10</string>
     <string name="label_episode">E%1$d</string>
     <string name="label_episode_full">Епизод %1$d</string>
     <string name="badge_saved">ЗАПАЗЕНО</string>
     <string name="badge_catch_up">АРХИВ</string>
     <string name="badge_moving">ПРЕМЕСТВАНЕ</string>
-    <string name="badge_fav">FAV</string>
 
 
 
@@ -251,7 +101,6 @@
 
 
 
-    <string name="split_count_format">%1$s %2$d/4</string>
     <string name="tv_input_setup_scanning_title">Сканиране на каналите на StreamVault</string>
     <string name="tv_input_setup_success_title">ТВ на живо е готово</string>
     <string name="tv_input_setup_no_provider_title">Няма конфигуриран IPTV доставчик</string>
@@ -269,7 +118,6 @@
     <string name="tv_input_setup_success_hint">ТВ на живо на Android TV вече може да отваря каналите ви в StreamVault.</string>
 
     <!-- M2: Google Drive backup sync -->
-    <string name="settings_drive_cancel_backup_choice_subtitle">Върнете се към действията за резервно копие в Drive.</string>
 
     <!-- Download feature -->
     <string name="download_failed">Изтеглянето се провали: %1$s</string>
@@ -278,15 +126,13 @@
     <string name="download_notification_channel">Изтегляния</string>
     <string name="download_notification_channel_description">Показва напредъка и завършването на изтеглянията</string>
     <string name="download_in_progress">Изтегляне на %s</string>
-    <string name="download_progress">%1$s / %2$s</string>
     <string name="nav_downloads">Изтегляния</string>
-    <string name="downloads_empty">Още няма изтегляния</string>
-    <string name="downloads_delete_confirm">Да се изтрие ли това изтегляне?</string>
-    <string name="download_play_local">Възпроизведи</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Възпроизвеждането на торент не можа да започне. Опитайте отново.</string>
     <string name="torrent_cache_capacity_reached">Поточното възпроизвеждане достигна лимита за временно съхранение. Изчистете кеша или освободете място и опитайте отново.</string>
+    <string name="torrent_file_too_large">Файлът не се побира в свободното място. Нужни са %1$s, а могат да се използват само %2$s. Освободете място или изберете по-малък източник.</string>
     <string name="torrent_storage_check_failed">Свободното място не можа да бъде проверено. Възпроизвеждането на торент не може да продължи безопасно.</string>
+    <string name="torrent_resolving_metadata">Получаване на данните за торента…</string>
     <string name="nav_extensions">Разширения</string>
     <string name="nav_sports">Спорт</string>
     <string name="stremio_new_episode_channel">Известия за нови епизоди</string>
@@ -296,6 +142,8 @@
     <string name="download_service_preparing">Подготовка на услугата за изтегляне</string>
     <string name="download_service_starting">Стартиране на услугата за изтегляне</string>
     <string name="download_failed_generic">Изтеглянето е неуспешно</string>
+    <string name="download_failure_not_video">сървърът изпрати страница за грешка или празен отговор вместо видеото</string>
+    <string name="download_failure_stream_only">Това видео се предлага само като поток (HLS или DASH) и не може да бъде изтеглено</string>
     <string name="download_notification_progress_total">Изтегляне: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Изтегляне: записани %1$s</string>
     <string name="download_notification_in_progress_named">Изтеглянето е в ход: %1$s</string>
@@ -306,6 +154,10 @@
     <string name="db_startup_failed_message">Локалната база данни не можа да бъде надградена. Данните ви не са изтрити.</string>
     <string name="db_startup_retry">Опитайте отново</string>
     <string name="db_startup_share_report">Споделяне на отчета</string>
+    <string name="db_damaged_title">Файлът с данни беше повреден</string>
+    <string name="db_damaged_message">StreamVault не можа да прочете данните си и стартира празен. За да върнете плейлистите, любимите и историята, импортирайте резервно копие.</string>
+    <string name="settings_reset_title">Настройките ви бяха нулирани</string>
+    <string name="settings_reset_message">StreamVault не успя да прочете файла с настройки, затова настройките са по подразбиране, включително родителският контрол. За да ги върнете, импортирайте резервно копие.</string>
     <string name="tv_input_setup_synced_format">Каналите ви са синхронизирани. Android TV Live TV ще използва %1$s.</string>
     <string name="tv_input_service_label">StreamVault Live канали</string>
     <string name="update_error_download_unavailable">Изтеглянето на актуализацията не е налично за това издание.</string>
@@ -324,6 +176,7 @@
     <string name="update_check_failed">Проверката за актуализации е неуспешна.</string>
     <string name="plugin_discovery_timeout">Времето за откриване на добавката изтече</string>
     <string name="plugin_error_operation_failed">Операцията на добавката е неуспешна.</string>
+    <string name="plugin_error_no_answer">%1$s не отговори навреме. Опитайте отново.</string>
     <string name="plugin_activated">Добавката е активирана</string>
     <string name="plugin_deactivated">Добавката е деактивирана</string>
     <string name="plugin_error_apk_unavailable">APK файлът на добавката не можа да бъде получен.</string>
@@ -354,4 +207,5 @@
     <string name="background_playback_channel_name">Възпроизвеждане на заден план</string>
     <string name="background_playback_notification_text">Възпроизвежда се на заден план</string>
     <string name="background_playback_notification_stop">Стоп</string>
+    <string name="external_file_unsupported">StreamVault не може да отвори този файл. Отваря плейлисти и резервни копия на StreamVault.</string>
 </resources>

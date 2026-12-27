@@ -322,11 +322,13 @@ interface CatalogSyncDao {
     )
     suspend fun insertMissingCategoriesFromStage(providerId: Long, sessionId: Long, type: String)
 
+    /** A locked category stays when the list leaves it out: deleting it would drop the lock. */
     @Query(
         """
         DELETE FROM categories
         WHERE provider_id = :providerId
           AND type = :type
+          AND is_user_protected = 0
           AND NOT EXISTS (
               SELECT 1
               FROM category_import_stage AS stage
@@ -494,6 +496,57 @@ interface CatalogSyncDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM channels AS c
+        JOIN channel_import_stage AS stage
+          ON stage.session_id = :sessionId AND stage.provider_id = c.provider_id AND stage.stream_id = c.stream_id
+        WHERE c.provider_id = :providerId
+          AND c.stream_id BETWEEN :fromKey AND :toKey
+          AND c.sort_order != stage.sort_order
+        """
+    )
+    suspend fun countMovedChannelsInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long): Int
+
+    @Query(
+        """
+        UPDATE channels
+        SET sort_order = (
+                SELECT stage.sort_order
+                FROM channel_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = channels.stream_id
+            )
+        WHERE provider_id = :providerId
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
+          AND EXISTS (
+              SELECT 1
+              FROM channel_import_stage AS stage
+              WHERE stage.session_id = :sessionId
+                AND stage.provider_id = :providerId
+                AND stage.stream_id = channels.stream_id
+                AND channels.sort_order != stage.sort_order
+          )
+        """
+    )
+    suspend fun updateChannelSortOrderFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    /**
+     * The position is not part of the sync fingerprint: a moved channel gets only its `sort_order`
+     * rewritten. [keepingSearchIndex] stops that write from re-indexing the names for search.
+     */
+    suspend fun updateChannelPositionsFromStage(
+        providerId: Long,
+        sessionId: Long,
+        fromKey: Long,
+        toKey: Long,
+        keepingSearchIndex: suspend (suspend () -> Unit) -> Unit
+    ) {
+        if (countMovedChannelsInRange(providerId, sessionId, fromKey, toKey) == 0) return
+        keepingSearchIndex { updateChannelSortOrderFromStageInRange(providerId, sessionId, fromKey, toKey) }
+    }
+
+    @Query(
+        """
         INSERT INTO channels (
             stream_id,
             name,
@@ -504,6 +557,7 @@ interface CatalogSyncDao {
             stream_url,
             epg_channel_id,
             number,
+            sort_order,
             catch_up_supported,
             catch_up_days,
             catchUpSource,
@@ -528,6 +582,7 @@ interface CatalogSyncDao {
             stage.stream_url,
             stage.epg_channel_id,
             stage.number,
+            stage.sort_order,
             stage.catch_up_supported,
             stage.catch_up_days,
             stage.catchUpSource,
@@ -1119,11 +1174,11 @@ interface CatalogSyncDao {
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
           AND stage.rowid BETWEEN :fromKey AND :toKey
-          AND NOT EXISTS (
-              SELECT 1
+          -- Not NOT EXISTS: no index matches the key expression, so it would scan the series per staged row.
+          AND stage.provider_series_key NOT IN (
+              SELECT COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT))
               FROM series AS existing
-              WHERE existing.provider_id = stage.provider_id
-                AND COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT)) = stage.provider_series_key
+              WHERE existing.provider_id = :providerId
           )
         """
     )

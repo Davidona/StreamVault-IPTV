@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synchronizace dat...</string>
     <string name="settings_providers">Poskytovatelé</string>
     <string name="settings_playback">Přehrávání</string>
-    <string name="settings_browsing">Procházení</string>
     <string name="settings_privacy">soukromí</string>
     <string name="settings_recording_title">Nahrávání</string>
     <string name="settings_backup_restore">Zálohování a obnovení</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Zobrazit 10sekundový odpočet a automaticky přejít na další epizodu po skončení aktuální.</string>
     <string name="settings_default_playback_speed">Výchozí rychlost přehrávání</string>
     <string name="settings_ethernet_quality_cap">Předvolba kvality Ethernetu</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Rychlé opakování při dočasných chybách</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Při chybách živého vysílání opakovat po 500 ms místo postupně se prodlužujících prodlev.</string>
     <string name="settings_ffmpeg_compatibility_clear">Vymazat naučená data kompatibility</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetovat</string>
     <string name="settings_ffmpeg_compatibility_memory">Pamatovat si opravy kompatibility</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Výchozí kategorie průvodce</string>
     <string name="settings_hide_decorative_live_rows">Skrýt dekorativní řádky poskytovatele</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Skrýt nehratelné záhlaví sekcí, jako je `#### GENERAL HD/4K ####`, ze seznamů a počtů živé TV.</string>
+    <string name="settings_stream_check_colors">Barevné výsledky kontroly kanálů</string>
+    <string name="settings_stream_check_colors_subtitle">Po volbě „Zkontrolovat kanály“ jsou dobré hodnoty zelené a slabé oranžové. Když je vypnuto, kvalitu ukazují jen malé proužky.</string>
     <string name="settings_live_tv_quick_filters">Rychlé filtry Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Funguje na dálkových ovladačích, které odesílají kódy barevných tlačítek Androidu – červené, zelené, žluté a modré.</string>
     <string name="settings_remote_shortcuts_title">Barevná tlačítka dálkového ovladače</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Zobrazit nedávno sledované kanály při procházení živé TV a na domovské obrazovce.</string>
     <string name="settings_time_format">Formát času</string>
     <string name="settings_top_navigation">Horní navigace</string>
-    <string name="settings_vod_complete_on_open">Načíst celou kategorii VOD při otevření</string>
-    <string name="settings_vod_complete_on_open_off">Zobrazit první stránku Stalkeru okamžitě a podle potřeby načítat další.</string>
-    <string name="settings_vod_complete_on_open_on">Načíst všechny stránky Stalkeru před dokončením počátečního načtení.</string>
     <string name="settings_vod_infinite_scroll">Nekonečné rolování</string>
     <string name="settings_vod_infinite_scroll_off">Zobrazit tlačítko Načíst více pro načtení další dávky řad kategorií.</string>
     <string name="settings_vod_infinite_scroll_on">Automaticky načítat další řady kategorií při rolování ke konci.</string>
@@ -256,6 +254,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Zvukový výstup</string>
+    <string name="settings_force_stereo">Vynutit stereo</string>
+    <string name="settings_force_stereo_subtitle">Veškerý zvuk se přehrává ve stereu, bez passthrough.</string>
     <string name="settings_audio_video_sync_default">Výchozí A/V synchronizace</string>
     <string name="settings_audio_video_sync_default_subtitle">Kladné hodnoty zpožďují zvuk vůči videu.</string>
     <string name="settings_default_idle_standby_timer">Výchozí časovač pohotovostního režimu</string>
@@ -387,6 +387,9 @@
     <string name="settings_change">Změna</string>
     <string name="settings_parental_pin">Rodičovský PIN</string>
     <string name="settings_change_pin">Změňte PIN</string>
+    <string name="settings_remove_pin">Odebrat PIN</string>
+    <string name="settings_remove_pin_title">Zadejte PIN pro vypnutí rodičovské kontroly</string>
+    <string name="settings_msg_pin_removed">PIN byl odebrán. Rodičovská kontrola je vypnutá.</string>
     <string name="settings_set_pin">Nastavte PIN</string>
     <string name="settings_live_tv_channel_mode">Režim kanálů Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Zvolte, jak má prohlížeč Live TV zobrazovat kanály a zda má před přehráním zobrazit náhled.</string>
@@ -421,9 +424,19 @@
     <string name="settings_backup_section_multiview">Předvolby rozdělené obrazovky</string>
     <string name="settings_backup_section_recordings">Plány nahrávání</string>
     <string name="settings_backup_section_stremio_addons">Doplňky Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d konfliktů</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="few">%1$d konflikty</item>
+        <item quantity="many">%1$d konfliktů</item>
+        <item quantity="other">%1$d konfliktů</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Žádné konflikty</string>
-    <string name="settings_backup_item_count">%1$d položek</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d položka</item>
+        <item quantity="few">%1$d položky</item>
+        <item quantity="many">%1$d položek</item>
+        <item quantity="other">%1$d položek</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Ovládání kategorií</string>
     <string name="settings_provider_category_controls_subtitle">Zamkněte, odemkněte, skryjte a obnovte kategorie pro aktuální playlist na jednom místě.</string>
     <string name="settings_provider_category_controls_search">Hledat kategorie...</string>
@@ -434,7 +447,7 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="nav_movies">Filmy</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">série</string>
+    <string name="nav_series">Seriály</string>
     <string name="settings_category_mode_protection">Zamknout / Odemknout</string>
     <string name="settings_category_mode_visibility">Skrýt / Zobrazit</string>
     <string name="settings_category_protection_summary_title">Změny zámků se před zveřejněním kontrolují</string>
@@ -444,16 +457,20 @@
     <string name="settings_category_protection_save_idle">Uložit zámky</string>
     <string name="settings_category_protection_reset">Resetovat</string>
     <string name="settings_category_visibility_summary_title">Změny viditelnosti se projeví okamžitě</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorií je pro tento playlist aktuálně skryto. Skrytí a obnovení nevyžaduje PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Pro tento playlist je skryta %1$d kategorie. Skrytí a obnovení nevyžaduje PIN.</item>
+        <item quantity="few">Pro tento playlist jsou skryty %1$d kategorie. Skrytí a obnovení nevyžaduje PIN.</item>
+        <item quantity="many">Pro tento playlist je skryto %1$d kategorií. Skrytí a obnovení nevyžaduje PIN.</item>
+        <item quantity="other">Pro tento playlist je skryto %1$d kategorií. Skrytí a obnovení nevyžaduje PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Zamčeno</string>
     <string name="settings_category_status_unlocked">Odemčeno</string>
     <string name="settings_category_status_auto_locked">Automaticky zamčeno</string>
-    <string name="settings_category_status_hidden">Skryto</string>
     <string name="settings_unhide_category">Zobrazit</string>
+    <string name="settings_category_hidden_in">Skryto v %1$s</string>
     <string name="settings_hide_category">Skrýt</string>
     <string name="settings_hide_all_categories">Skrýt vše</string>
     <string name="settings_unhide_all_categories">Zobrazit vše</string>
-    <string name="parental_group_auto_protected">Kategorie pro dospělé (automaticky chráněno)</string>
     <string name="parental_group_back">Zpět</string>
     <string name="settings_category_controls_empty">Tomuto hledání neodpovídají žádné kategorie.</string>
     <string name="settings_update_auto_check">Automaticky kontrolovat aktualizace</string>
@@ -486,9 +503,9 @@
     <string name="settings_update_current_message">Máte již nejnovější verzi StreamVault.</string>
     <string name="settings_sync_option_sync_now">Synchronizovat nyní</string>
     <string name="settings_sync_option_rebuild_index">Přebudovat index</string>
-    <string name="settings_sync_option_tv">Synchronizovat TV</string>
+    <string name="settings_sync_option_tv">Živé TV</string>
     <string name="settings_sync_option_movies">Synchronizovat filmy</string>
-    <string name="settings_sync_option_series">Synchronizovat seriály</string>
+    <string name="settings_sync_option_series">Seriály</string>
     <string name="settings_sync_option_epg">Synchronizace EPG</string>
     <string name="settings_capability_xtream_with_epg">Zdroj Xtream s podporou průvodce XMLTV a záložním průvodcem na vyžádání. Catch-up je k dispozici, pokud poskytovatel nabízí replay streamy.</string>
     <string name="settings_capability_xtream_without_epg">Zdroj Xtream se záložním průvodcem na vyžádání. Catch-up závisí na podpoře replay od poskytovatele.</string>
@@ -546,12 +563,6 @@
     <string name="nav_downloads">Stahování</string>
     <string name="nav_plugins">Doplňky</string>
     <string name="nav_settings">Nastavení</string>
-    <string name="settings_overview_title">Řídicí centrum</string>
-    <string name="settings_overview_subtitle">Na první pohled zkontrolujte svého poskytovatele, ochranu a nastavení přehrávání.</string>
-    <string name="settings_overview_provider_label">Poskytovatel</string>
-    <string name="settings_overview_count_label">Zdroje</string>
-    <string name="settings_overview_protection_label">Ochrana</string>
-    <string name="settings_overview_language_label">Jazyk</string>
     <string name="settings_top_navigation_dialog_title">Přizpůsobit horní navigaci</string>
     <string name="settings_top_navigation_dialog_subtitle">Vyberte, které karty se zobrazí, a uspořádejte je v pořadí, které chcete. Nastavení zůstávají vždy dostupná.</string>
     <string name="settings_top_navigation_landing_note">Jako úvodní obrazovku lze použít pouze viditelné karty.</string>
@@ -564,7 +575,7 @@
     <string name="settings_provider_diagnostics_title">Diagnostika poskytovatele</string>
     <string name="settings_diagnostic_live">Živě</string>
     <string name="settings_diagnostic_movies">Filmy</string>
-    <string name="settings_diagnostic_series">série</string>
+    <string name="settings_diagnostic_series">Seriály</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexování</string>
     <string name="settings_diagnostic_status">Stav poslední synchronizace: %1$s</string>
@@ -586,14 +597,19 @@
     <string name="settings_no_providers_subtitle">Přidejte poskytovatele a odemkněte přehrávání, data průvodce a zbytek TV zážitku.</string>
     <string name="settings_recording_storage_title">Úložiště záznamů</string>
     <string name="settings_recording_storage_unknown">Úložiště není k dispozici</string>
-    <string name="settings_recording_storage_ready">Úložiště je připravené pro místní záznam živého vysílání</string>
+    <string name="settings_recording_storage_ready">Úložiště je připravené pro nahrávání</string>
     <string name="settings_recording_storage_unavailable">Úložiště není pro záznam zapisovatelné</string>
     <string name="settings_recording_active_label">Aktivní</string>
     <string name="settings_recording_scheduled_label">Naplánováno</string>
     <string name="settings_recording_space_label">Volné místo</string>
     <string name="settings_recording_pattern_title">Vzor názvu souboru</string>
     <string name="settings_recording_retention_title">Pravidla uchování</string>
-    <string name="settings_recording_retention_days">%1$d dní</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d den</item>
+        <item quantity="few">%1$d dny</item>
+        <item quantity="many">%1$d dní</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Ponechat do smazání</string>
     <string name="settings_recording_concurrency_title">Max. současných nahrávání</string>
     <string name="settings_recording_padding_before">Začít dříve</string>
@@ -630,7 +646,6 @@
     <string name="settings_recording_output_label">Výstup</string>
     <string name="settings_recording_failure_label">Selhání</string>
     <string name="settings_recording_retry_count_label">Opakování</string>
-    <string name="settings_recording_item_count">%1$d položek</string>
     <string name="settings_recording_empty_title">Žádné aktivní záznamy</string>
     <string name="settings_recording_empty_subtitle">Spusťte ruční záznam z živého přehrávání nebo jej naplánujte z přehrávače.</string>
     <string name="settings_recording_pattern_hint">Použijte tokeny jako ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -647,8 +662,6 @@
     <string name="settings_backup_usb_subtitle">Uložit zálohu na připojenou USB jednotku.</string>
     <string name="settings_restore_usb_data">Importovat z USB</string>
     <string name="settings_restore_usb_subtitle">Obnovit zálohu z připojené USB jednotky.</string>
-    <string name="settings_drive_section_title">Záloha na Disku Google</string>
-    <string name="settings_drive_section_subtitle">Odesílejte a stahujte konfiguraci StreamVault do soukromé složky na Disku.</string>
     <string name="settings_drive_signin">Přihlásit se k Disku Google</string>
     <string name="settings_drive_signin_description">Připojte účet Google a povolte zálohu do cloudu.</string>
     <string name="settings_drive_push">Odeslat na Disk</string>
@@ -711,7 +724,8 @@
     <string name="settings_backup_folder_picker_unavailable">Na tomto zařízení není k dispozici žádný výběr složky.</string>
     <string name="settings_backup_folder_read_failed">Tuto složku se nepodařilo přečíst.</string>
     <string name="settings_backup_no_files_in_folder">V této složce nebyly nalezeny žádné záložní soubory (.json).</string>
-    <string name="settings_backup_no_local_files">Nebyly nalezeny žádné místní zálohy StreamVault. Nejprve nějakou exportujte nebo otevřete záložní soubor pomocí StreamVault.</string>
+    <string name="settings_backup_no_local_files">Nebyly nalezeny žádné zálohy. Zálohy uložené před přeinstalací se nemusí zobrazit. Vyhledejte soubor, obnovte z Disku Google nebo otevřete soubor zálohy ve StreamVault ze správce souborů.</string>
+    <string name="settings_backup_browse">Procházet soubory</string>
     <string name="settings_backup_no_managed_files">Nebyly nalezeny žádné místní zálohy vytvořené aplikací StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Zálohu se nepodařilo uložit bez výběru souboru.</string>
     <string name="settings_backup_picker_free_saved">Záloha uložena místně. Na podporovaných televizorech je ve složce Downloads/StreamVault; otevřete ji pomocí správce souborů.</string>
@@ -725,7 +739,6 @@
     <string name="settings_drive_choose_backup_title">Vyberte zálohu na Disku</string>
     <string name="settings_drive_manage_subtitle">Mažte pouze snímky, které už nepotřebujete.</string>
     <string name="settings_drive_manage_title">Uložené zálohy na Disku</string>
-    <string name="settings_providers_subtitle">Přepínejte, synchronizujte, upravujte a řešte problémy se zdroji IPTV.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Anonymní přístup závisí na nastavení OpenSubtitles této aplikace. Volitelně se přihlaste a využijte limit stahování svého účtu.</string>
     <string name="settings_opensubtitles_connect">Připojit účet (volitelné)</string>
@@ -739,9 +752,19 @@
     <string name="settings_opensubtitles_sign_out">Odhlásit se</string>
     <string name="settings_opensubtitles_sign_out_title">Odhlásit se z OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Uložené přihlašovací údaje OpenSubtitles budou z tohoto zařízení odebrány.</string>
-    <string name="settings_opensubtitles_remaining">Dnes zbývá %1$d stažení</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Dnes zbývá %1$d stažení</item>
+        <item quantity="few">Dnes zbývají %1$d stažení</item>
+        <item quantity="many">Dnes zbývá %1$d stažení</item>
+        <item quantity="other">Dnes zbývá %1$d stažení</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Dnes zbývá 1 stažení</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d stažení denně</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d stažení denně</item>
+        <item quantity="few">%1$d stažení denně</item>
+        <item quantity="many">%1$d stažení denně</item>
+        <item quantity="other">%1$d stažení denně</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Denní limit spravuje OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Odhlašování…</string>
     <string name="settings_title">Nastavení</string>
@@ -793,7 +816,6 @@
     <string name="settings_auto_sync_last_epg">Průvodce: poslední úspěšná aktualizace</string>
     <string name="settings_auto_sync_next_due">Další aktualizace (přibližně)</string>
     <string name="settings_auto_sync_overdue">Termín je nyní; spustí se, jakmile to podmínky dovolí</string>
-    <string name="settings_auto_sync_last_check">Poslední automatická kontrola</string>
     <string name="settings_auto_sync_save_failed">Nastavení automatické synchronizace se nepodařilo uložit. Zkuste to znovu.</string>
     <string name="settings_auto_sync_configure">Nakonfigurovat automatickou synchronizaci</string>
     <string name="settings_auto_sync_frequency_heading">Frekvence aktualizací</string>
@@ -880,6 +902,7 @@
     <string name="settings_sync_no_result">Nebyl přijat žádný výsledek synchronizace.</string>
     <string name="settings_sync_provider_missing">Poskytovatel už není k dispozici.</string>
     <string name="settings_sync_incomplete">Aktualizace je neúplná; obsah z mezipaměti byl zachován.</string>
+    <string name="settings_sync_server_retry_later">Server požádal aplikaci, aby před dalším načítáním počkala. Zbývající minuty: %1$s.</string>
     <string name="settings_sync_failed">Synchronizace se nezdařila: %1$s</string>
     <string name="settings_sync_stop_refresh">Zastavit aktualizaci</string>
     <string name="settings_sync_background_note">Zastavením této aktualizace zůstane již zařazená práce na knihovně a průvodci běžet.</string>
@@ -896,6 +919,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximální datový tok videa přes Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximální datový tok videa přes Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Cílové úložiště záznamu nestíhalo živé přehrávání.</string>
+    <string name="settings_recording_failure_file_size_limit">Soubor dosáhl největší velikosti, kterou tato jednotka umožňuje (4 GB u FAT32). Dosud nahraná část byla zachována. Pro delší nahrávky použijte jednotku s exFAT.</string>
+    <string name="settings_recording_failure_separate_audio">Tento kanál vysílá zvuk odděleně od obrazu, proto jej nelze nahrát.</string>
     <string name="settings_hide_stremio_addons">Skrýt doplňky kompatibilní se Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Skrýt procházení, instalaci a historii doplňků. Nainstalované doplňky zůstanou zachovány.</string>
     <string name="settings_theme_forest">Les</string>
@@ -943,7 +968,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plán: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Zbývající požadavky: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Zbývající požadavky: %1$d</item>
+        <item quantity="few">Zbývající požadavky: %1$d</item>
+        <item quantity="many">Zbývající požadavky: %1$d</item>
+        <item quantity="other">Zbývající požadavky: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Prémiový klíč API</string>
     <string name="settings_sports_provider_secret">Klíč API, token nebo heslo</string>
     <string name="settings_sports_provider_keep_credentials">Nechte prázdné, chcete-li zachovat uložené přihlašovací údaje.</string>
@@ -1027,7 +1057,12 @@
     <string name="webhook_realtime">Reálný čas (vypršení 30 sekund)</string>
     <string name="webhook_history">Historie (24hodinové okno pro opakování)</string>
     <string name="webhook_interval">Interval postupu</string>
-    <string name="webhook_seconds">%1$d sekund</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+        <item quantity="other">%1$d sekund</item>
+    </plurals>
     <string name="webhook_threshold">Práh sledované polohy</string>
     <string name="webhook_movies">Filmy</string>
     <string name="webhook_episodes">Epizody</string>
@@ -1070,6 +1105,13 @@
     <string name="settings_confirm_new_pin">Potvrďte nový PIN</string>
     <string name="settings_pin_mismatch">Kódy PIN se neshodují. Zadejte nový PIN znovu.</string>
     <string name="settings_pin_forgot_hint">Zapomněli jste PIN? Vymazání dat aplikace StreamVault v nastavení Androidu jej resetuje, ale odstraní také vaše poskytovatele a nastavení.</string>
+    <string name="settings_recovery_code">Obnovovací kód</string>
+    <string name="settings_recovery_code_explanation">Pokud PIN zapomenete, je to jediná cesta zpět. Zapište si ho a uchovejte mimo dosah dětí. Starší kódy už neplatí.</string>
+    <string name="settings_recovery_code_saved">Mám ho uložený</string>
+    <string name="settings_recovery_code_enter">Zadejte obnovovací kód</string>
+    <string name="settings_recovery_code_wrong">Nesprávný obnovovací kód</string>
+    <string name="settings_forgot_pin">Zapomněli jste PIN?</string>
+    <string name="settings_recovery_code_missing">K tomuto PINu nebyl vytvořen obnovovací kód, takže ho lze odstranit jen vymazáním dat aplikace StreamVault v nastavení Androidu. Tím se odstraní také vaši poskytovatelé a nastavení.</string>
     <string name="settings_msg_activate_provider_not_found">Poskytovatele nelze aktivovat: nebyl nalezen</string>
     <string name="settings_msg_activate_provider_failed">Poskytovatele nelze aktivovat: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Kombinovaný zdroj nelze aktivovat: profil nebyl nalezen</string>
@@ -1188,7 +1230,10 @@
     <string name="settings_speedtest_http_error">Server odpověděl kódem HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testovací server nevrátil žádná data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Dekódování textu Xtream se změnilo. Jednou obnovte každého poskytovatele Xtream, aby se názvy znovu importovaly.</string>
+    <string name="settings_msg_adult_detection_changed">Detekce obsahu pro dospělé se změnila. Obnovte jednou každého poskytovatele Xtream, aby se tituly znovu importovaly.</string>
     <string name="settings_recording_failure_time_limit">Předčasně zastaveno denním limitem Androidu 6 hodin pro nahrávání na pozadí.</string>
+    <string name="settings_recording_failure_interrupted">Nahrávání bylo přerušeno. Uložena je jen část před přerušením.</string>
+    <string name="settings_recording_failure_stopped_before_data">Zastaveno dříve, než byla přijata jakákoli data.</string>
     <string name="settings_category_lock_unsaved_title">Uložit změny zámků kategorií?</string>
     <string name="settings_category_lock_unsaved_body">Změnili jste zámky kategorií, ale ještě jste je neuložili.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Pokračovat v úpravách</string>
@@ -1196,10 +1241,30 @@
     <string name="settings_pause_downloads_during_playback">Pozastavit stahování během přehrávání</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Probíhající stahování se během přehrávání videa pozastaví a po opuštění přehrávače pokračuje.</string>
     <string name="settings_epg_playlist_source_name">Průvodce playlistu %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Odstraňování %1$d záznamů průvodce...</string>
-    <string name="settings_msg_delete_removing_channels">Odstraňování %1$d kanálů...</string>
-    <string name="settings_msg_delete_removing_movies">Odstraňování %1$d filmů...</string>
-    <string name="settings_msg_delete_removing_series">Odstraňování %1$d seriálů...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Odstraňování %1$d záznamu průvodce...</item>
+        <item quantity="few">Odstraňování %1$d záznamů průvodce...</item>
+        <item quantity="many">Odstraňování %1$d záznamů průvodce...</item>
+        <item quantity="other">Odstraňování %1$d záznamů průvodce...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Odstraňování %1$d kanálu...</item>
+        <item quantity="few">Odstraňování %1$d kanálů...</item>
+        <item quantity="many">Odstraňování %1$d kanálů...</item>
+        <item quantity="other">Odstraňování %1$d kanálů...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Odstraňování %1$d filmu...</item>
+        <item quantity="few">Odstraňování %1$d filmů...</item>
+        <item quantity="many">Odstraňování %1$d filmů...</item>
+        <item quantity="other">Odstraňování %1$d filmů...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Odstraňování %1$d seriálu...</item>
+        <item quantity="few">Odstraňování %1$d seriálů...</item>
+        <item quantity="many">Odstraňování %1$d seriálů...</item>
+        <item quantity="other">Odstraňování %1$d seriálů...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Odstraňování záznamu poskytovatele...</string>
     <string name="settings_msg_delete_library_removed">Knihovna poskytovatele byla odstraněna.</string>
     <string name="settings_msg_delete_finalizing">Dokončování úklidu poskytovatele...</string>
@@ -1258,6 +1323,11 @@
     <string name="settings_cast_audio_conversion_convert">Převádět nepodporovaný zvuk</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Ponechat zvuk Dolby</string>
     <string name="settings_cast_audio_conversion_off">Vypnuto</string>
+    <string name="settings_cast_open_behavior">Při odesílání otevírat nové tituly</string>
+    <string name="settings_cast_open_behavior_description">Použije se, když televizor už přehrává něco, co jste na něj odeslali.</string>
+    <string name="settings_cast_open_behavior_ask">Pokaždé se zeptat</string>
+    <string name="settings_cast_open_behavior_tv">Na televizoru</string>
+    <string name="settings_cast_open_behavior_phone">V tomto telefonu</string>
     <string name="settings_cast_audio_conversion_description">Při přenosu telefon převádí zvuk, který televizor nepřehraje (například MP2, DTS nebo Dolby), aby se přehrával se zvukem. Spotřebovává více baterie. Zvolte Ponechat zvuk Dolby, pokud televizor posílá Dolby do soundbaru nebo AV receiveru.</string>
     <string name="settings_quality_saved_limits_title">Uložené limity kvality</string>
     <string name="settings_quality_saved_limits_none">Žádné</string>
@@ -1266,4 +1336,27 @@
     <string name="settings_quality_saved_limit_provider">Celý poskytovatel</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (všechny verze)</string>
     <string name="settings_quality_saved_limit_unknown">Položka už v seznamu není</string>
+    <string name="settings_live_timeshift_dash_note">U kanálů DASH stahuje živé přetáčení stream podruhé. Spotřebuje tak další data a jedno připojení k poskytovateli navíc.</string>
+    <string name="settings_pin_not_set">Rodičovský PIN není nastaven. Vytvořte ho v Nastavení &gt; Soukromí, abyste mohli otevřít chráněný obsah.</string>
+    <string name="settings_guide_error_epg_url_invalid">Adresa URL programu nebyla přijata: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Import programu nevrátil žádné pořady; živé vysílání může potřebovat záložní program od poskytovatele.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synchronizace programu (XMLTV) selhala: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Žádné ID kanálu v programu neodpovídá vašim kanálům. Přeskočené pořady: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synchronizace programu selhala.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Adresa URL XMLTV portálu je neplatná; místo ní se použije program portálu.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Import XMLTV z portálu nevrátil žádné pořady; místo něj se použije program portálu.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synchronizace XMLTV z portálu selhala (%1$s); místo ní se použije program portálu.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synchronizace programu portálu byla přeskočena, protože nebyla k dispozici žádná platná ID kanálů programu.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Byl dosažen limit požadavků portálu; zbývající požadavky na program byly zrušeny.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Import programu z portálu nevrátil žádné pořady.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Program z portálu byl importován s mezerami. Importované pořady: %1$s. Kanály, které selhaly: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Záložní program portálu byl při tomto běhu omezen na %1$d kanál; další běhy na pozadí postupně projdou zbývající kanály.</item>
+    <item quantity="few">Záložní program portálu byl při tomto běhu omezen na %1$d kanály; další běhy na pozadí postupně projdou zbývající kanály.</item>
+    <item quantity="many">Záložní program portálu byl při tomto běhu omezen na %1$d kanálu; další běhy na pozadí postupně projdou zbývající kanály.</item>
+    <item quantity="other">Záložní program portálu byl při tomto běhu omezen na %1$d kanálů; další běhy na pozadí postupně projdou zbývající kanály.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Import programu z portálu vypadá neúplně. Pořady: %1$s. Kanály: %2$s. Pro zbytek byla ponechána stávající data programu.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Aktualizace externího zdroje programu selhala.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Přiřazení externích dat programu selhalo.</string>
 </resources>

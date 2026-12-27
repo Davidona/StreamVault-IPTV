@@ -25,9 +25,12 @@ import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.core.ui.platform.rememberNotificationPermissionAsk
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -44,6 +47,7 @@ import com.streamvault.feature.catalog.presentation.components.phone.PhoneDetail
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneDetailPlot
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneShelf
 import com.streamvault.feature.catalog.presentation.components.phone.phoneDetailGutter
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.time.formatPositionMs
 import kotlinx.coroutines.launch
 
@@ -52,6 +56,7 @@ import kotlinx.coroutines.launch
 internal fun MovieDetailPhoneStatus(
     isLoading: Boolean,
     errorMessage: String,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     PhoneDetailMessage(
@@ -59,6 +64,18 @@ internal fun MovieDetailPhoneStatus(
         backContentDescription = stringResource(R.string.movie_detail_back),
         onBack = onBack,
         isError = !isLoading,
+        extra = if (isLoading) {
+            null
+        } else {
+            {
+                DetailActionButton(
+                    label = stringResource(R.string.catalog_retry),
+                    onClick = onRetry,
+                    primary = true,
+                    icon = null,
+                )
+            }
+        },
     )
 }
 
@@ -76,6 +93,8 @@ internal fun MovieDetailPhone(
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     traktWatchlistConnected: Boolean,
     traktWatchlistLoaded: Boolean,
     traktWatchlisted: Boolean,
@@ -89,6 +108,8 @@ internal fun MovieDetailPhone(
     onDownload: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
     onBack: () -> Unit,
@@ -100,7 +121,7 @@ internal fun MovieDetailPhone(
     val askNotifications = rememberNotificationPermissionAsk()
     var moreOpen by remember { mutableStateOf(false) }
 
-    val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(movie.youtubeTrailer) != null
     val copyUrl: () -> Unit = {
         scope.launch { copyStreamUrlToClipboard(context, onCopyUrl()) }
     }
@@ -121,6 +142,7 @@ internal fun MovieDetailPhone(
     val copyLabel = stringResource(R.string.stream_url_copy)
     val castLabel = stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label)
     val kindLabel = stringResource(R.string.nav_movies)
+    val watchedLabel = if (isWatched) stringResource(R.string.watched_status) else null
     val relatedTitle = stringResource(R.string.movie_detail_related)
     val facts = listOfNotNull(
         movie.director?.takeIf { it.isNotBlank() }?.let { PhoneDetailFact(stringResource(R.string.movie_detail_director), it) },
@@ -141,7 +163,7 @@ internal fun MovieDetailPhone(
         posterUrl = movie.posterUrl ?: movie.backdropUrl,
         title = movie.name,
         metadata = metadata,
-        badges = { PhoneDetailBadges(kindLabel = kindLabel, rating = movie.rating) },
+        badges = { PhoneDetailBadges(kindLabel = kindLabel, rating = movie.rating, trailingLabel = watchedLabel) },
         primaryAction = { PhoneDetailPlayButton(label = playLabel, onClick = onPlay) },
         secondaryActions = {
             if (hasTrailer) {
@@ -155,6 +177,15 @@ internal fun MovieDetailPhone(
                     onClick = onToggleFavorite,
                     icon = if (movie.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 )
+            }
+            if (onToggleWatched != null) {
+                item(key = "action-watched") {
+                    DetailActionButton(
+                        label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                        onClick = onToggleWatched,
+                        icon = watchedActionIcon(isWatched),
+                    )
+                }
             }
             item(key = "action-download") {
                 DetailActionButton(
@@ -197,6 +228,8 @@ internal fun MovieDetailPhone(
                 isLoadingExternalRatings = isLoadingExternalRatings,
                 relatedContent = relatedContent,
                 relatedTitle = relatedTitle,
+                alsoOn = alsoOn,
+                onOpenCopy = onOpenCopy,
                 onSelectVariant = onSelectVariant,
                 onRelatedClick = onRelatedClick,
             )
@@ -234,6 +267,8 @@ private fun LazyListScope.movieDetailPhoneContent(
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
     relatedTitle: String,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
 ) {
@@ -248,6 +283,17 @@ private fun LazyListScope.movieDetailPhoneContent(
                     edgeGutterEnd = LocalAppSpacing.current.screenGutter,
                 )
             }
+        }
+    }
+    if (alsoOn.isNotEmpty()) {
+        item(key = "also-on") {
+            DetailAlsoOnRow(
+                copies = alsoOn,
+                onOpenCopy = onOpenCopy,
+                modifier = Modifier.phoneDetailGutter(),
+                edgeGutterStart = LocalAppSpacing.current.screenGutter,
+                edgeGutterEnd = LocalAppSpacing.current.screenGutter,
+            )
         }
     }
     item(key = "plot") { PhoneDetailPlot(text = plot, modifier = Modifier.phoneDetailGutter()) }

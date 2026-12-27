@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Adatok szinkronizálása...</string>
     <string name="settings_providers">Szolgáltatók</string>
     <string name="settings_playback">Lejátszás</string>
-    <string name="settings_browsing">Böngészés</string>
     <string name="settings_privacy">Adatvédelem</string>
     <string name="settings_recording_title">Felvétel</string>
     <string name="settings_backup_restore">Biztonsági mentés és visszaállítás</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10 másodperces visszaszámlálást mutat és automatikusan a következő epizódra lép, amikor az aktuális véget ér.</string>
     <string name="settings_default_playback_speed">Alapértelmezett lejátszási sebesség</string>
     <string name="settings_ethernet_quality_cap">Ethernet minőségi preferencia</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Gyors újrapróbálkozás átmeneti hibáknál</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Élő lejátszási hiba esetén 500 ms-onként próbálja újra, egyre hosszabb várakozás helyett.</string>
     <string name="settings_ffmpeg_compatibility_clear">Tanult kompatibilitási adatok törlése</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Visszaállítás</string>
     <string name="settings_ffmpeg_compatibility_memory">Kompatibilitási javítások megjegyzése</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Műsorújság alapértelmezett kategória</string>
     <string name="settings_hide_decorative_live_rows">Dekoratív szolgáltatói sorok elrejtése</string>
     <string name="settings_hide_decorative_live_rows_subtitle">A nem lejátszható szakaszfejlécek, például a `#### GENERAL HD/4K ####`, elrejtése az Élő TV listáiból és számaiból.</string>
+    <string name="settings_stream_check_colors">A csatornaellenőrzés eredményeinek színezése</string>
+    <string name="settings_stream_check_colors_subtitle">A „Csatornák ellenőrzése” után a jó értékek zöldek, a gyengék sárgák. Kikapcsolva csak a kis sávok mutatják, mennyire jók.</string>
     <string name="settings_live_tv_quick_filters">Élő TV gyorsszűrők</string>
     <string name="settings_remote_shortcuts_subtitle">Azokon a távirányítókon működik, amelyek az Android piros, zöld, sárga és kék színbillentyű-kódjait küldik.</string>
     <string name="settings_remote_shortcuts_title">Színes távirányítógombok</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">A nemrég nézett csatornák megjelenítése az élő TV böngészőben és a főképernyőn.</string>
     <string name="settings_time_format">Időformátum</string>
     <string name="settings_top_navigation">Felső navigáció</string>
-    <string name="settings_vod_complete_on_open">Teljes VOD-kategória betöltése megnyitáskor</string>
-    <string name="settings_vod_complete_on_open_off">Az első Stalker-oldal azonnali megjelenítése, majd továbbiak betöltése igény szerint.</string>
-    <string name="settings_vod_complete_on_open_on">Minden Stalker-oldal lekérése az első betöltés befejezése előtt.</string>
     <string name="settings_vod_infinite_scroll">Végtelen görgetés</string>
     <string name="settings_vod_infinite_scroll_off">Megjelenít egy Továbbiak betöltése gombot a következő kategóriaköteg lekéréséhez.</string>
     <string name="settings_vod_infinite_scroll_on">Automatikusan betölt több kategóriasort, ahogy a végéhez közel görget.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Hangkimenet</string>
+    <string name="settings_force_stereo">Sztereó kényszerítése</string>
+    <string name="settings_force_stereo_subtitle">Minden hang sztereóban szól, átengedés nélkül.</string>
     <string name="settings_audio_video_sync_default">A/V szinkron alapértelmezett</string>
     <string name="settings_audio_video_sync_default_subtitle">A pozitív értékek késleltetik a hangot a képhez képest.</string>
     <string name="settings_default_idle_standby_timer">Alapértelmezett tétlen készenléti időzítő</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Változás</string>
     <string name="settings_parental_pin">Szülői PIN</string>
     <string name="settings_change_pin">PIN módosítása</string>
+    <string name="settings_remove_pin">PIN törlése</string>
+    <string name="settings_remove_pin_title">Adja meg a PIN-kódot a szülői felügyelet kikapcsolásához</string>
+    <string name="settings_msg_pin_removed">A PIN törölve. A szülői felügyelet ki van kapcsolva.</string>
     <string name="settings_set_pin">PIN beállítása</string>
     <string name="settings_live_tv_channel_mode">Élő TV csatornamód</string>
     <string name="settings_live_tv_channel_mode_subtitle">Válassza ki, hogyan jelenítse meg az Élő TV böngésző a csatornákat, és hogy előnézetet mutasson-e lejátszás előtt.</string>
@@ -405,9 +408,15 @@
     <string name="settings_backup_section_multiview">Osztott képernyő előbeállítások</string>
     <string name="settings_backup_section_recordings">Felvételi ütemezések</string>
     <string name="settings_backup_section_stremio_addons">Stremio-bővítmények</string>
-    <string name="settings_backup_conflict_count">%1$d ütközés</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d ütközés</item>
+        <item quantity="other">%1$d ütközés</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Nincsenek konfliktusok</string>
-    <string name="settings_backup_item_count">%1$d elem</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d elem</item>
+        <item quantity="other">%1$d elem</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategóriavezérlés</string>
     <string name="settings_provider_category_controls_subtitle">Zárja le, oldja fel, rejtse el és állítsa vissza a kategóriákat az aktuális lejátszási listához egy helyen.</string>
     <string name="settings_provider_category_controls_search">Kategóriák keresése...</string>
@@ -418,7 +427,7 @@
     <string name="nav_live_tv">Élő TV</string>
     <string name="nav_movies">Filmek</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">sorozat</string>
+    <string name="nav_series">Sorozatok</string>
     <string name="settings_category_mode_protection">Zárolás / Feloldás</string>
     <string name="settings_category_mode_visibility">Elrejtés / Megjelenítés</string>
     <string name="settings_category_protection_summary_title">A zárolási módosításokat jóváhagyás előtt ellenőrizzük</string>
@@ -428,16 +437,18 @@
     <string name="settings_category_protection_save_idle">Zárolások mentése</string>
     <string name="settings_category_protection_reset">Visszaállítás</string>
     <string name="settings_category_visibility_summary_title">A láthatósági módosítások azonnal érvénybe lépnek</string>
-    <string name="settings_category_visibility_summary_body">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</item>
+        <item quantity="other">Jelenleg %1$d kategória van elrejtve ehhez a lejátszási listához. Az elrejtés és visszaállítás nem igényel PIN-kódot.</item>
+    </plurals>
     <string name="settings_category_status_locked">Zárolva</string>
     <string name="settings_category_status_unlocked">Feloldva</string>
     <string name="settings_category_status_auto_locked">Automatikusan zárolva</string>
-    <string name="settings_category_status_hidden">Elrejtve</string>
     <string name="settings_unhide_category">Visszaállítás</string>
+    <string name="settings_category_hidden_in">Elrejtve itt: %1$s</string>
     <string name="settings_hide_category">Elrejtés</string>
     <string name="settings_hide_all_categories">Összes elrejtése</string>
     <string name="settings_unhide_all_categories">Összes visszaállítása</string>
-    <string name="parental_group_auto_protected">Felnőtt kategória (automatikusan védett)</string>
     <string name="parental_group_back">Vissza</string>
     <string name="settings_category_controls_empty">Nincs a keresésnek megfelelő kategória.</string>
     <string name="settings_update_auto_check">Frissítések automatikus keresése</string>
@@ -470,9 +481,9 @@
     <string name="settings_update_current_message">Már a StreamVault legújabb kiadását használja.</string>
     <string name="settings_sync_option_sync_now">Szinkronizálás most</string>
     <string name="settings_sync_option_rebuild_index">Index újraépítése</string>
-    <string name="settings_sync_option_tv">TV szinkronizálása</string>
+    <string name="settings_sync_option_tv">Élő TV</string>
     <string name="settings_sync_option_movies">Filmek szinkronizálása</string>
-    <string name="settings_sync_option_series">Sync sorozat</string>
+    <string name="settings_sync_option_series">Sorozatok</string>
     <string name="settings_sync_option_epg">EPG szinkronizálása</string>
     <string name="settings_capability_xtream_with_epg">Xtream forrás XMLTV műsorújság-támogatással és on-demand műsorújság tartalékkal. A catch-up akkor érhető el, ha a szolgáltató visszajátszási streameket biztosít.</string>
     <string name="settings_capability_xtream_without_epg">Xtream forrás on-demand műsorújság tartalékkal. A catch-up a szolgáltató visszajátszási támogatásától függ.</string>
@@ -523,19 +534,13 @@
     <string name="settings_speed_test_ethernet_applied">Alkalmazta az ajánlott Ethernet-minőségkorlátot.</string>
     <string name="settings_history_cleared">A nézési előzmények és a legutóbbi elemek törölve</string>
     <string name="settings_pin_changed">A PIN sikeresen mentve</string>
-    <string name="nav_home">Otthon</string>
+    <string name="nav_home">Kezdőlap</string>
     <string name="settings_startup_first_favorite_live">Az első kedvenc csatorna lejátszása</string>
     <string name="settings_startup_last_watched_live">A legutóbb nézett élő csatorna lejátszása</string>
     <string name="nav_epg">Műsorújság</string>
     <string name="nav_downloads">Letöltések</string>
     <string name="nav_plugins">Bővítmények</string>
     <string name="nav_settings">Beállítások elemre</string>
-    <string name="settings_overview_title">Vezérlőközpont</string>
-    <string name="settings_overview_subtitle">Ellenőrizze áttekintve a szolgáltatót, a védelmet és a lejátszási beállításokat.</string>
-    <string name="settings_overview_provider_label">Szolgáltató</string>
-    <string name="settings_overview_count_label">Források</string>
-    <string name="settings_overview_protection_label">Védelem</string>
-    <string name="settings_overview_language_label">Nyelv</string>
     <string name="settings_top_navigation_dialog_title">Felső navigáció testreszabása</string>
     <string name="settings_top_navigation_dialog_subtitle">Válassza ki, mely lapok jelenjenek meg, és rendezze őket a kívánt sorrendbe. A Beállítások mindig elérhető marad.</string>
     <string name="settings_top_navigation_landing_note">Kezdőképernyőként csak látható lapok használhatók.</string>
@@ -548,7 +553,7 @@
     <string name="settings_provider_diagnostics_title">Szolgáltató diagnosztika</string>
     <string name="settings_diagnostic_live">Élőben</string>
     <string name="settings_diagnostic_movies">Filmek</string>
-    <string name="settings_diagnostic_series">sorozat</string>
+    <string name="settings_diagnostic_series">Sorozatok</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexelés</string>
     <string name="settings_diagnostic_status">Utolsó szinkronizálás állapota: %1$s</string>
@@ -570,14 +575,17 @@
     <string name="settings_no_providers_subtitle">Adj hozzá egy szolgáltatót a lejátszás, az EPG-adatok és a TV-élmény többi részének feloldásához.</string>
     <string name="settings_recording_storage_title">Felvétel tárolása</string>
     <string name="settings_recording_storage_unknown">A tárhely nem érhető el</string>
-    <string name="settings_recording_storage_ready">A tárhely készen áll a helyi élő felvételre</string>
+    <string name="settings_recording_storage_ready">A tárhely készen áll a felvételre</string>
     <string name="settings_recording_storage_unavailable">A tárhely nem írható felvételhez</string>
     <string name="settings_recording_active_label">Aktív</string>
     <string name="settings_recording_scheduled_label">Ütemezett</string>
     <string name="settings_recording_space_label">Szabad hely</string>
     <string name="settings_recording_pattern_title">Fájlnév minta</string>
     <string name="settings_recording_retention_title">Megőrzési szabályzat</string>
-    <string name="settings_recording_retention_days">%1$d nap</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Törlésig megőrizve</string>
     <string name="settings_recording_concurrency_title">Max. egyidejű felvételek</string>
     <string name="settings_recording_padding_before">Korábban kezd</string>
@@ -613,7 +621,6 @@
     <string name="settings_recording_output_label">Kimenet</string>
     <string name="settings_recording_failure_label">Hiba</string>
     <string name="settings_recording_retry_count_label">Újrapróbálkozások</string>
-    <string name="settings_recording_item_count">%1$d elem</string>
     <string name="settings_recording_empty_title">Nincsenek aktív felvételek</string>
     <string name="settings_recording_empty_subtitle">Indíts kézi felvételt élő adásból, vagy ütemezz egyet a lejátszóból.</string>
     <string name="settings_recording_pattern_hint">Használj ilyen tokeneket: ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +636,6 @@
     <string name="settings_backup_usb_subtitle">Biztonsági mentés készítése a csatlakoztatott USB-meghajtóra.</string>
     <string name="settings_restore_usb_data">Importálás USB-ről</string>
     <string name="settings_restore_usb_subtitle">Biztonsági mentés visszaállítása a csatlakoztatott USB-meghajtóról.</string>
-    <string name="settings_drive_section_title">Google Drive biztonsági mentés</string>
-    <string name="settings_drive_section_subtitle">A StreamVault-konfiguráció feltöltése és letöltése egy privát Drive-mappába.</string>
     <string name="settings_drive_signin">Bejelentkezés a Google Drive-ba</string>
     <string name="settings_drive_signin_description">Google-fiók csatlakoztatása a felhőbeli biztonsági mentés engedélyezéséhez.</string>
     <string name="settings_drive_push">Küldés a Drive-ra</string>
@@ -693,7 +698,8 @@
     <string name="settings_backup_folder_picker_unavailable">Ezen az eszközön nem érhető el mappaválasztó.</string>
     <string name="settings_backup_folder_read_failed">Nem sikerült beolvasni azt a mappát.</string>
     <string name="settings_backup_no_files_in_folder">Nem találhatók biztonsági mentési fájlok (.json) abban a mappában.</string>
-    <string name="settings_backup_no_local_files">Nem találhatók helyi StreamVault biztonsági mentések. Először exportáljon egyet, vagy nyisson meg egy mentési fájlt a StreamVaulttal.</string>
+    <string name="settings_backup_no_local_files">Itt nem található biztonsági mentés. Az újratelepítés előtt készült mentések esetleg nem jelennek meg. Tallózza be a fájlt, állítsa vissza a Google Drive-ról, vagy nyissa meg a mentésfájlt a StreamVaulttal egy fájlkezelőből.</string>
+    <string name="settings_backup_browse">Fájlok tallózása</string>
     <string name="settings_backup_no_managed_files">Nem találhatók StreamVault által létrehozott helyi biztonsági mentések.</string>
     <string name="settings_backup_picker_free_failed">Fájlválasztó nélkül nem sikerült menteni a biztonsági mentést.</string>
     <string name="settings_backup_picker_free_saved">A biztonsági mentés helyben mentve. A támogatott TV-ken a Downloads/StreamVault mappában található; nyissa meg fájlkezelővel.</string>
@@ -707,7 +713,6 @@
     <string name="settings_drive_choose_backup_title">Válasszon Drive biztonsági mentést</string>
     <string name="settings_drive_manage_subtitle">Csak azokat a pillanatképeket törölje, amelyekre már nincs szüksége.</string>
     <string name="settings_drive_manage_title">Mentett Drive biztonsági mentések</string>
-    <string name="settings_providers_subtitle">Váltsa, szinkronizálja, szerkessze és hárítsa el az IPTV-forrásokat.</string>
     <string name="settings_title">Beállítások elemre</string>
     <string name="settings_auto_sync_history">Frissítési előzmények</string>
     <string name="settings_auto_sync_hours">Minden %1$d órában</string>
@@ -734,7 +739,10 @@
     <string name="settings_live_clock_font">Óra betűtípusa</string>
     <string name="settings_auto_sync_status_window">Várakozás az előnyben részesített időablakra</string>
     <string name="settings_auto_sync_start">Az időablak kezdete</string>
-    <string name="settings_opensubtitles_remaining">%1$d letöltés maradt ma</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d letöltés maradt ma</item>
+        <item quantity="other">%1$d letöltés maradt ma</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Felhasználónév</string>
     <string name="settings_confirm_close_playback">Lejátszás bezárásának megerősítése</string>
     <string name="settings_auto_sync_overdue">Eszedékes; fut, amint a feltételek engedik</string>
@@ -764,7 +772,6 @@
     <string name="settings_opensubtitles_sign_out">Kijelentkezés</string>
     <string name="settings_player_back_button_with_controls">Megjelenítés vezérlőkkel</string>
     <string name="settings_live_tv_auto_hide_categories_on">Be</string>
-    <string name="settings_auto_sync_last_check">Utolsó automatikus ellenőrzés</string>
     <string name="settings_auto_sync_last_live">Élő TV utolsó sikeres frissítése</string>
     <string name="settings_live_clock_position_top_left">Balra fent</string>
     <string name="settings_provider_inventory_title">Az Ön szolgáltatói</string>
@@ -827,12 +834,16 @@
     <string name="settings_recording_use_smb_storage">SMB-megosztás használata</string>
     <string name="settings_auto_sync_status_charging">Várakozás a töltésre</string>
     <string name="settings_sync_incomplete">A frissítés hiányos; a gyorsítótárazott tartalom megmaradt.</string>
+    <string name="settings_sync_server_retry_later">A szerver azt kérte, hogy az alkalmazás várjon a további betöltés előtt. Hátralévő percek: %1$s.</string>
     <string name="settings_vod_portal_search_off">A helyben indexelt VOD-katalógus használata kereséshez.</string>
     <string name="settings_player_back_button_always">Mindig látható</string>
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
     <string name="settings_auto_sync_sections_heading">Frissítendő tartalom</string>
     <string name="settings_select_live_clock_size">Óraméret kiválasztása</string>
-    <string name="settings_opensubtitles_daily_allowance">Napi %1$d letöltés</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Napi %1$d letöltés</item>
+        <item quantity="other">Napi %1$d letöltés</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">A biztonsági mentések olvasható formában tartalmazzák a szolgáltatói jelszavakat és a beállított Stremio-bővítmények URL-címeit. Ezek az URL-ek hozzáférési tokeneket tartalmazhatnak. A mentéseket tartsa bizalmasan, és csak megbízható személyekkel ossza meg.</string>
     <string name="settings_theme_m3_purple">M3 lila</string>
     <string name="settings_auto_sync_status_network">Várakozás megfelelő hálózatra</string>
@@ -890,6 +901,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximális videó bitráta Wi-Fi-hálózaton</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximális videó bitráta Ethernet-hálózaton</string>
     <string name="settings_recording_failure_output_too_slow">A felvétel célhelye nem tudta követni az élő lejátszás tempóját.</string>
+    <string name="settings_recording_failure_file_size_limit">A fájl elérte a meghajtó által engedélyezett legnagyobb méretet (FAT32 esetén 4 GB). Az eddig felvett rész megmaradt. Hosszabb felvételekhez használjon exFAT meghajtót.</string>
+    <string name="settings_recording_failure_separate_audio">Ez a csatorna a hangot a képtől külön küldi, ezért nem vehető fel.</string>
     <string name="settings_hide_stremio_addons">Stremio-kiegészítők elrejtése</string>
     <string name="settings_hide_stremio_addons_subtitle">A kiegészítők böngészésének, telepítésének és előzményeinek elrejtése. A telepített kiegészítők megmaradnak.</string>
     <string name="settings_theme_forest">Erdő</string>
@@ -937,7 +950,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Csomag: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Hátralévő kérések: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Hátralévő kérések: %1$d</item>
+        <item quantity="other">Hátralévő kérések: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Prémium API-kulcs</string>
     <string name="settings_sports_provider_secret">API-kulcs, token vagy jelszó</string>
     <string name="settings_sports_provider_keep_credentials">Hagyd üresen a mentett hitelesítő adatok megtartásához.</string>
@@ -1021,7 +1037,10 @@
     <string name="webhook_realtime">Valós idejű (30 másodperces lejárat)</string>
     <string name="webhook_history">Előzmények (24 órás újrapróbálkozási időszak)</string>
     <string name="webhook_interval">Haladási intervallum</string>
-    <string name="webhook_seconds">%1$d másodperc</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d másodperc</item>
+        <item quantity="other">%1$d másodperc</item>
+    </plurals>
     <string name="webhook_threshold">Figyelt pozíció küszöbe</string>
     <string name="webhook_movies">Filmek</string>
     <string name="webhook_episodes">Epizódok</string>
@@ -1064,6 +1083,13 @@
     <string name="settings_confirm_new_pin">Új PIN megerősítése</string>
     <string name="settings_pin_mismatch">A PIN-kódok nem egyeznek. Add meg újra az új PIN-kódot.</string>
     <string name="settings_pin_forgot_hint">Elfelejtetted a PIN-kódot? A StreamVault alkalmazásadatainak törlése az Android beállításaiban visszaállítja, de a szolgáltatóidat és beállításaidat is eltávolítja.</string>
+    <string name="settings_recovery_code">Helyreállítási kód</string>
+    <string name="settings_recovery_code_explanation">Ha elfelejted a PIN-kódot, csak ezzel juthatsz vissza. Írd fel, és tartsd távol a gyerekektől. A korábbi kódok már nem érvényesek.</string>
+    <string name="settings_recovery_code_saved">Elmentettem</string>
+    <string name="settings_recovery_code_enter">Add meg a helyreállítási kódot</string>
+    <string name="settings_recovery_code_wrong">Hibás helyreállítási kód</string>
+    <string name="settings_forgot_pin">Elfelejtetted a PIN-kódot?</string>
+    <string name="settings_recovery_code_missing">Ehhez a PIN-kódhoz nem készült helyreállítási kód, ezért csak a StreamVault alkalmazásadatainak törlésével távolítható el az Android beállításaiban. Ez a szolgáltatóidat és beállításaidat is eltávolítja.</string>
     <string name="settings_msg_activate_provider_not_found">A szolgáltatót nem sikerült aktiválni: a szolgáltató nem található</string>
     <string name="settings_msg_activate_provider_failed">A szolgáltatót nem sikerült aktiválni: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Az összevont forrást nem sikerült aktiválni: a profil nem található</string>
@@ -1182,7 +1208,10 @@
     <string name="settings_speedtest_http_error">A kiszolgáló HTTP %1$d kóddal válaszolt</string>
     <string name="settings_speedtest_no_data">A tesztkiszolgáló nem adott vissza adatot</string>
     <string name="settings_msg_xtream_text_decoding_changed">Az Xtream szövegdekódolása megváltozott. Frissítsd egyszer az összes Xtream-szolgáltatót a címek újraimportálásához.</string>
+    <string name="settings_msg_adult_detection_changed">A felnőtt tartalmak felismerése megváltozott. Frissítse egyszer mindegyik Xtream-szolgáltatót a címek újraimportálásához.</string>
     <string name="settings_recording_failure_time_limit">Idő előtt leállítva az Android napi 6 órás háttérfelvételi korlátja miatt.</string>
+    <string name="settings_recording_failure_interrupted">A felvétel megszakadt. Csak a megszakítás előtti rész lett mentve.</string>
+    <string name="settings_recording_failure_stopped_before_data">Leállítva, mielőtt bármi megérkezett volna.</string>
     <string name="settings_category_lock_unsaved_title">Menti a kategóriazárak módosításait?</string>
     <string name="settings_category_lock_unsaved_body">Módosította a kategóriazárakat, de még nem mentette őket.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Szerkesztés folytatása</string>
@@ -1190,10 +1219,22 @@
     <string name="settings_pause_downloads_during_playback">Letöltések szüneteltetése lejátszás közben</string>
     <string name="settings_pause_downloads_during_playback_subtitle">A folyamatban lévő letöltések szünetelnek, amíg videó játszik, és folytatódnak, amikor kilép a lejátszóból.</string>
     <string name="settings_epg_playlist_source_name">Lejátszási lista útmutatója %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d műsorfüzet-bejegyzés eltávolítása...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d csatorna eltávolítása...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d film eltávolítása...</string>
-    <string name="settings_msg_delete_removing_series">%1$d sorozat eltávolítása...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d műsorfüzet-bejegyzés eltávolítása...</item>
+        <item quantity="other">%1$d műsorfüzet-bejegyzés eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d csatorna eltávolítása...</item>
+        <item quantity="other">%1$d csatorna eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film eltávolítása...</item>
+        <item quantity="other">%1$d film eltávolítása...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d sorozat eltávolítása...</item>
+        <item quantity="other">%1$d sorozat eltávolítása...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Szolgáltatói rekord eltávolítása...</string>
     <string name="settings_msg_delete_library_removed">A szolgáltató könyvtára eltávolítva.</string>
     <string name="settings_msg_delete_finalizing">A szolgáltatói takarítás befejezése...</string>
@@ -1252,6 +1293,11 @@
     <string name="settings_cast_audio_conversion_convert">Nem támogatott hang átalakítása</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-hang megtartása</string>
     <string name="settings_cast_audio_conversion_off">Ki</string>
+    <string name="settings_cast_open_behavior">Átküldés közben az új címek megnyitása</string>
+    <string name="settings_cast_open_behavior_description">Akkor érvényes, amikor a tévé már lejátszik valamit, amit átküldött.</string>
+    <string name="settings_cast_open_behavior_ask">Kérdezzen rá minden alkalommal</string>
+    <string name="settings_cast_open_behavior_tv">A tévén</string>
+    <string name="settings_cast_open_behavior_phone">Ezen a telefonon</string>
     <string name="settings_cast_audio_conversion_description">Átküldéskor a telefon átalakítja azt a hangot, amelyet a TV nem tud lejátszani (például MP2, DTS vagy Dolby), hogy hanggal szóljon. Több akkumulátort használ. Válassza a Dolby-hang megtartása lehetőséget, ha a TV a Dolbyt hangprojektornak vagy AV-erősítőnek küldi.</string>
     <string name="settings_quality_saved_limits_title">Mentett minőségi korlátok</string>
     <string name="settings_quality_saved_limits_none">Nincs</string>
@@ -1260,4 +1306,25 @@
     <string name="settings_quality_saved_limit_provider">Teljes szolgáltató</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (minden verzió)</string>
     <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
+    <string name="settings_live_timeshift_dash_note">DASH-csatornákon az élő visszatekerés másodszor is letölti az adást. Ez több adatot és még egy szolgáltatói kapcsolatot használ.</string>
+    <string name="settings_pin_not_set">Nincs beállítva szülői PIN-kód. Hozzon létre egyet a Beállítások &gt; Adatvédelem menüben a védett tartalom megnyitásához.</string>
+    <string name="settings_guide_error_epg_url_invalid">A műsorfüzet URL-jét nem fogadta el a rendszer: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">A műsorfüzet importálása nem hozott vissza műsort; az élő műsorfüzethez a szolgáltató tartaléka szükséges lehet.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">A műsorfüzet (XMLTV) szinkronizálása sikertelen: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">A műsorfüzet egyetlen csatornaazonosítója sem egyezik a csatornáiddal. Kihagyott műsorok: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">A műsorfüzet szinkronizálása sikertelen.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">A portál XMLTV URL-je érvénytelen; helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">A portál XMLTV-importálása nem hozott vissza műsort; helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">A portál XMLTV-szinkronizálása sikertelen (%1$s); helyette a portál műsorfüzete lesz használva.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">A portál műsorfüzetének szinkronizálása kimaradt, mert nem állt rendelkezésre érvényes műsorfüzet-csatornaazonosító.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">A portál elérte a kérésszámkorlátot; a hátralévő műsorfüzet-kérések megszakadtak.</string>
+    <string name="settings_guide_error_stalker_guide_zero">A portál műsorfüzetének importálása nem hozott vissza műsort.</string>
+    <string name="settings_guide_error_stalker_guide_partial">A portál műsorfüzete hiányosan lett importálva. Importált műsorok: %1$s. Sikertelen csatornák: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">A portál műsorfüzet-tartaléka ebben a futásban %1$d csatornára lett korlátozva; a későbbi háttérfutások sorban végigmennek a többi csatornán.</item>
+    <item quantity="other">A portál műsorfüzet-tartaléka ebben a futásban %1$d csatornára lett korlátozva; a későbbi háttérfutások sorban végigmennek a többi csatornán.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">A portál műsorfüzetének importálása hiányosnak tűnt. Műsorok: %1$s. Csatornák: %2$s. A meglévő műsorfüzet-adatok a többihez megmaradtak.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">A külső műsorfüzet-forrás frissítése sikertelen.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">A külső műsorfüzet-adatok párosítása sikertelen.</string>
 </resources>

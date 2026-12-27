@@ -15,6 +15,7 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.DrmInfo
 import com.streamvault.domain.model.DrmScheme
+import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.StaticClearKey
 import com.streamvault.domain.model.StaticClearKeyLicense
 import okhttp3.OkHttpClient
@@ -254,6 +255,24 @@ class PlayerMediaSourceFactoryTest {
         assertThat(mediumSourceId).isNotEqualTo(autoSourceId)
         assertThat(largeSourceId).isNotEqualTo(mediumSourceId)
         assertThat(largeSourceId).isNotEqualTo(legacyId)
+    }
+
+    @Test
+    fun `learned memory id of a known channel does not change with the url token`() {
+        val factory = PlayerMediaSourceFactory(dataSourceProvider())
+        val first = liveHls().copy(
+            url = "https://example.test/live/1.m3u8?play_token=first",
+            livePlaybackIdentity = LivePlaybackIdentity(providerId = 1L, channelId = 2L)
+        )
+        val second = first.copy(url = "https://example.test/live/1.m3u8?play_token=second")
+        val other = first.copy(livePlaybackIdentity = LivePlaybackIdentity(providerId = 1L, channelId = 3L))
+
+        assertThat(factory.learnedMemoryIdFor(second)).isEqualTo(factory.learnedMemoryIdFor(first))
+        assertThat(factory.learnedMemoryIdFor(other)).isNotEqualTo(factory.learnedMemoryIdFor(first))
+        // The session id still follows the URL, and media without a channel identity keeps using it.
+        assertThat(factory.compatibilityMediaIdFor(second)).isNotEqualTo(factory.compatibilityMediaIdFor(first))
+        val unknown = second.copy(livePlaybackIdentity = null)
+        assertThat(factory.learnedMemoryIdFor(unknown)).isEqualTo(factory.compatibilityMediaIdFor(unknown))
     }
 
     @Test

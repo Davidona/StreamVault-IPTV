@@ -1,10 +1,12 @@
 package com.streamvault.app.tv
 
+import androidx.core.content.edit
 import com.streamvault.domain.util.runSuspendCatching
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.media.tv.TvContract
 import android.net.Uri
 import android.os.Build
@@ -19,6 +21,9 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.usecase.ContinueWatchingResult
+import com.streamvault.domain.usecase.GetContinueWatching
+import com.streamvault.domain.usecase.isPlaybackFinished
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -47,21 +52,10 @@ class WatchNextManager @Inject constructor(
     private val parentalGate: TvSurfaceParentalGate
 ) {
     private val updateMutex = Mutex()
+    private val getContinueWatching = GetContinueWatching(playbackHistoryRepository)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @OptIn(FlowPreview::class)
     private val historyRefresh: Job by lazy { scope.launch {
-        if (context.isTelevisionDevice()) {
-            // Rows of the previous provider must leave the launcher when the active provider changes. The first
-            // emission is the provider the startup refresh already covers, so it is skipped.
-            launch {
-                providerRepository.getActiveProvider().map { it?.id }.distinctUntilChanged().drop(1)
-                    .collectLatest {
-                        try { refreshWatchNext()
-                        } catch (cancel: CancellationException) { throw cancel
-                        } catch (error: Exception) { Log.w(TAG, "Watch Next provider-change refresh failed", error) }
-                    }
-            }
-        }
         if (context.isTelevisionDevice()) combine(stremioHistory.observeHistory(),
             stremioAddons.observeAddons(), preferences.hideStremioAddons, parental.state) { _, _, _, _ -> Unit }
             .debounce(500).collectLatest {
@@ -89,7 +83,7 @@ class WatchNextManager @Inject constructor(
                         parent.accessFor(StremioCatalogRef(StremioMediaType.fromTypeName(h.mediaType), h.parentSeriesId ?: h.exactVideoId, h.title)).let { !it.hidden && !it.locked }
                 }.take(10)
             runSuspendCatching {
-                val existingEntries = loadExistingEntries()
+                val existingEntries = removeDismissedEntries(loadExistingEntries())
                 val targetKeys = historyEntries.mapTo(mutableSetOf(), ::watchNextKey)
                 targetKeys += stremio.map { "stremio:${it.contentKey}" }
 
@@ -99,6 +93,7 @@ class WatchNextManager @Inject constructor(
                     .forEach { entry -> deleteWatchNextEntry(entry.id) }
 
                 stremio.forEach { history ->
+                    if (isDismissed("stremio:${history.contentKey}", history.lastWatchedAt)) return@forEach
                     val addon = addonByOrigin[history.catalogOriginKey] ?: return@forEach
                     val values = buildStremioWatchNextValues(addon.id, history)
                     val existingId = existingEntries["stremio:${history.contentKey}"]?.id
@@ -106,6 +101,7 @@ class WatchNextManager @Inject constructor(
                     else updateWatchNextEntry(existingId, values)
                 }
                 historyEntries.forEach { history ->
+                    if (isDismissed(watchNextKey(history), history.lastWatchedAt)) return@forEach
                     val values = buildWatchNextValues(history)
                     val existingId = existingEntries[watchNextKey(history)]?.id
                     if (existingId == null) {
@@ -133,14 +129,22 @@ class WatchNextManager @Inject constructor(
             val activeProviderId = providerRepository.getActiveProvider().first()?.id
             if (activeProviderId == null || history.providerId != activeProviderId) return@withLock
             runSuspendCatching {
+                if (isStartOfWatchedTitle(history)) return@runSuspendCatching
                 val key = watchNextKey(history)
-                val existingEntries = loadExistingEntries()
+                val allEntries = removeDismissedEntries(loadExistingEntries())
+                // Like Continue watching, a series is its latest episode: its other episodes leave.
+                val superseded = history.seriesId?.takeIf { it > 0L }?.let { seriesId ->
+                    allEntries.filter { (otherKey, entry) -> otherKey != key && entry.seriesId == seriesId }
+                }.orEmpty()
+                superseded.values.forEach { deleteWatchNextEntry(it.id) }
+                val existingEntries = allEntries - superseded.keys
                 val existing = existingEntries[key]
                 if (!isEligibleForWatchNext(history) || !parentalGate.allowsHistory(history)) {
                     existing?.let { deleteWatchNextEntry(it.id) }
                     return@runSuspendCatching
                 }
 
+                if (isDismissed(key, history.lastWatchedAt)) return@runSuspendCatching
                 val values = buildWatchNextValues(history)
                 if (existing != null) {
                     updateWatchNextEntry(existing.id, values)
@@ -164,31 +168,33 @@ class WatchNextManager @Inject constructor(
     }
 
     /**
-     * Resumable, parental-allowed rows for the active provider. History is shared with live
-     * zapping and finished titles, so the window widens until enough rows are found.
+     * The app's own Continue watching shelf for the active provider (one card per series, finished titles gone),
+     * reduced to the parental-allowed rows the launcher can show.
      */
-    private suspend fun loadWatchNextHistory(providerId: Long): List<PlaybackHistory> {
-        var window = WATCH_NEXT_HISTORY_WINDOW
-        while (true) {
-            val rows = playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit = window).first()
-            val candidates = selectWatchNextHistoryEntries(providerId, rows, maxItems = Int.MAX_VALUE)
-            val allowed = mutableListOf<PlaybackHistory>()
-            for (chunk in candidates.chunked(MAX_WATCH_NEXT_ITEMS)) {
-                allowed += parentalGate.filterHistory(providerId, chunk)
-                if (allowed.size >= MAX_WATCH_NEXT_ITEMS) break
-            }
-            if (allowed.size >= MAX_WATCH_NEXT_ITEMS || rows.size < window || window >= MAX_HISTORY_WINDOW) {
-                return allowed.take(MAX_WATCH_NEXT_ITEMS)
-            }
-            window = (window * 4).coerceAtMost(MAX_HISTORY_WINDOW)
+    internal suspend fun loadWatchNextHistory(providerId: Long): List<PlaybackHistory> {
+        val result = getContinueWatching(
+            providerId = providerId,
+            limit = SHELF_CANDIDATES,
+            requireResumePosition = true
+        ).first()
+        // Rows already on the launcher stay as they are when the shelf cannot be read.
+        check(result is ContinueWatchingResult.Items) { "Continue watching unavailable" }
+        val candidates = selectWatchNextHistoryEntries(providerId, result.items, maxItems = Int.MAX_VALUE)
+        val allowed = mutableListOf<PlaybackHistory>()
+        for (chunk in candidates.chunked(MAX_WATCH_NEXT_ITEMS)) {
+            allowed += parentalGate.filterHistory(providerId, chunk)
+            if (allowed.size >= MAX_WATCH_NEXT_ITEMS) break
         }
+        return allowed.take(MAX_WATCH_NEXT_ITEMS)
     }
 
     private fun loadExistingEntries(): Map<String, ExistingWatchNextEntry> {
         val projection = arrayOf(
             BaseColumns._ID,
             COLUMN_INTERNAL_PROVIDER_ID,
-            COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS
+            COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS,
+            COLUMN_SERIES_KEY,
+            COLUMN_BROWSABLE
         )
         return context.contentResolver.query(
             watchNextProgramsUri,
@@ -200,6 +206,8 @@ class WatchNextManager @Inject constructor(
             val idIndex = cursor.getColumnIndexOrThrow(BaseColumns._ID)
             val keyIndex = cursor.getColumnIndexOrThrow(COLUMN_INTERNAL_PROVIDER_ID)
             val lastEngagementIndex = cursor.getColumnIndex(COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS)
+            val seriesIndex = cursor.getColumnIndex(COLUMN_SERIES_KEY)
+            val browsableIndex = cursor.getColumnIndex(COLUMN_BROWSABLE)
             buildMap {
                 while (cursor.moveToNext()) {
                     put(
@@ -209,13 +217,51 @@ class WatchNextManager @Inject constructor(
                             lastEngagementAtMs = lastEngagementIndex
                                 .takeIf { it >= 0 }
                                 ?.let(cursor::getLong)
-                                ?: 0L
+                                ?: 0L,
+                            seriesId = seriesIndex.takeIf { it >= 0 }?.let(cursor::getLong) ?: 0L,
+                            dismissed = browsableIndex >= 0 && cursor.getString(browsableIndex) == "0"
                         )
                     )
                 }
             }
         }.orEmpty()
     }
+
+    /**
+     * The launcher marks a card the viewer removed as not browsable, and an app cannot undo that. Such rows are
+     * deleted and remembered, so a new row is inserted only after the title is played again.
+     */
+    private fun removeDismissedEntries(
+        entries: Map<String, ExistingWatchNextEntry>
+    ): Map<String, ExistingWatchNextEntry> {
+        val dismissed = entries.filterValues { it.dismissed }
+        if (dismissed.isEmpty()) return entries
+        dismissedPreferences()?.let { preferences ->
+            val editor = preferences.edit()
+            // Oldest marks go first, so the file cannot grow without limit.
+            preferences.all.entries
+                .sortedByDescending { it.value as? Long ?: 0L }
+                .drop(MAX_DISMISSED_MARKS)
+                .forEach { editor.remove(it.key) }
+            val now = System.currentTimeMillis()
+            dismissed.keys.forEach { editor.putLong(it, now) }
+            editor.apply()
+        }
+        dismissed.values.forEach { deleteWatchNextEntry(it.id) }
+        return entries - dismissed.keys
+    }
+
+    private fun isDismissed(key: String, lastWatchedAt: Long): Boolean {
+        val preferences = dismissedPreferences() ?: return false
+        val dismissedAt = preferences.getLong(key, 0L)
+        if (dismissedAt == 0L) return false
+        if (lastWatchedAt <= dismissedAt) return true
+        preferences.edit { remove(key) }
+        return false
+    }
+
+    private fun dismissedPreferences(): SharedPreferences? =
+        context.getSharedPreferences(DISMISSED_PREFERENCES, Context.MODE_PRIVATE)
 
     private fun updateWatchNextEntry(id: Long, values: ContentValues) {
         context.contentResolver.update(
@@ -260,6 +306,7 @@ class WatchNextManager @Inject constructor(
 
         return ContentValues().apply {
             put(COLUMN_INTERNAL_PROVIDER_ID, watchNextKey(history))
+            put(COLUMN_SERIES_KEY, history.seriesId ?: 0L)
             put(COLUMN_TYPE, watchNextProgramType(history.contentType))
             put(COLUMN_TITLE, history.title)
             put(COLUMN_DESCRIPTION, context.getString(R.string.saved_preset_watch_next))
@@ -296,24 +343,36 @@ class WatchNextManager @Inject constructor(
         if (history.contentType != ContentType.MOVIE && history.contentType != ContentType.SERIES_EPISODE) {
             return false
         }
-        return history.resumePositionMs < history.totalDurationMs * WATCH_NEXT_COMPLETION_THRESHOLD
+        return !history.isPlaybackFinished()
     }
+
+    /**
+     * A watched title starts again from zero, and history ignores a stop in its first minute. The
+     * stored row then still says watched, so the launcher must not get a card for it either.
+     */
+    private suspend fun isStartOfWatchedTitle(history: PlaybackHistory): Boolean =
+        history.resumePositionMs < MIN_REWATCH_POSITION_MS &&
+            playbackHistoryRepository.getPlaybackHistory(
+                history.contentId, history.contentType, history.providerId
+            )?.isPlaybackFinished() == true
 
     private fun watchNextKey(history: PlaybackHistory): String =
         "${history.providerId}:${history.contentType.name}:${history.contentId}"
 
     private data class ExistingWatchNextEntry(
         val id: Long,
-        val lastEngagementAtMs: Long
+        val lastEngagementAtMs: Long,
+        val seriesId: Long,
+        val dismissed: Boolean
     )
 
     private companion object {
         const val TAG = "WatchNextManager"
         const val WATCH_NEXT_PROGRAMS_URI = "content://android.media.tv/watch_next_program"
         const val MAX_WATCH_NEXT_ITEMS = 12
-        const val WATCH_NEXT_HISTORY_WINDOW = 40
-        const val MAX_HISTORY_WINDOW = 2_000
-        const val WATCH_NEXT_COMPLETION_THRESHOLD = 0.95f
+        const val SHELF_CANDIDATES = 100
+        // The same minute the history uses to tell a rewatch from opening a title and backing out.
+        const val MIN_REWATCH_POSITION_MS = 60_000L
         const val COLUMN_INTERNAL_PROVIDER_ID = "internal_provider_id"
         const val COLUMN_TYPE = "type"
         const val COLUMN_TITLE = "title"
@@ -325,6 +384,11 @@ class WatchNextManager @Inject constructor(
         const val COLUMN_DURATION_MILLIS = "duration_millis"
         const val COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS = "last_engagement_time_utc_millis"
         const val COLUMN_WATCH_NEXT_TYPE = "watch_next_type"
+        // App-private column of the row; holds the local series id of an episode card.
+        const val COLUMN_SERIES_KEY = "internal_provider_flag1"
+        const val COLUMN_BROWSABLE = "browsable"
+        const val DISMISSED_PREFERENCES = "watch_next_dismissed"
+        const val MAX_DISMISSED_MARKS = 200
     }
 
     private val watchNextProgramsUri: Uri
@@ -344,7 +408,7 @@ internal fun selectWatchNextHistoryEntries(
             history.resumePositionMs > 0L &&
                 history.totalDurationMs > 0L &&
                 (history.contentType == ContentType.MOVIE || history.contentType == ContentType.SERIES_EPISODE) &&
-                history.resumePositionMs < history.totalDurationMs * 0.95f
+                !history.isPlaybackFinished()
         }
         .distinctBy { history -> "${history.providerId}:${history.contentType.name}:${history.contentId}" }
         .sortedByDescending { it.lastWatchedAt }

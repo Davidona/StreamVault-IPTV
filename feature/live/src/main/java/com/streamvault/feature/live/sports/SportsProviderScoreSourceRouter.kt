@@ -9,6 +9,7 @@ import com.streamvault.domain.sports.provider.CUSTOM_SPORTS_PROVIDER_TYPE_ID
 import com.streamvault.domain.sports.provider.SourcedValue
 import com.streamvault.domain.sports.provider.SportsCapability
 import com.streamvault.domain.sports.provider.SportsProviderConfig
+import com.streamvault.domain.sports.provider.SportsProviderError
 import com.streamvault.domain.sports.provider.SportsProviderRegistry
 import com.streamvault.domain.sports.provider.SportsProviderResult
 import com.streamvault.domain.sports.provider.SportsScoreSourceMode
@@ -25,6 +26,8 @@ internal data class LoadedSportsProviderScores(
     val typeId: String? = null,
     val events: List<ProviderEvent> = emptyList(),
     val scores: List<SourcedValue<ProviderScore>> = emptyList(),
+    /** Why no account delivered fresh scores, for the notice in the hub. */
+    val failure: SportsProviderError? = null,
 )
 
 /** Chooses score-capable accounts independently and bounds score-provider traffic. */
@@ -35,7 +38,7 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
 ) {
     private val eventCache = object : LinkedHashMap<EventCacheKey, CachedEvents>(16, 0.75f, true) {}
     private val scoreCache = object : LinkedHashMap<ScoreCacheKey, CachedScores>(16, 0.75f, true) {}
-    private val failureCooldowns = object : LinkedHashMap<SportsProviderConfig, Instant>(16, 0.75f, true) {}
+    private val failureCooldowns = object : LinkedHashMap<SportsProviderConfig, Cooldown>(16, 0.75f, true) {}
 
     fun eligibleProviders(
         configs: Collection<SportsProviderConfig>,
@@ -68,9 +71,14 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
         now: Instant = Instant.now(),
     ): LoadedSportsProviderScores {
         var staleFallback: LoadedSportsProviderScores? = null
+        var failure: SportsProviderError? = null
         for (config in providers) {
-            val providerEvents = loadEvents(config, reusableEventLoad, from, until, now)
-            if (providerEvents.isEmpty()) continue
+            val eventLoad = loadEvents(config, reusableEventLoad, from, until, now)
+            val providerEvents = eventLoad.events
+            if (providerEvents.isEmpty()) {
+                failure = eventLoad.failure ?: failure
+                continue
+            }
             val eventIds = providerEvents.asSequence()
                 .filter { it.isRelevantForScoreRefresh(now) }
                 .sortedWith(compareBy<com.streamvault.domain.sports.provider.ProviderEvent> {
@@ -86,8 +94,9 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
             if (cached != null && now.isBefore(cached.fetchedAt.plus(SCORE_CACHE_TTL))) {
                 return loaded(config, providerEvents, cached.scores, stale = false, fetchedAt = cached.fetchedAt)
             }
-            val cooldownUntil = synchronized(failureCooldowns) { failureCooldowns[config] }
-            if (cooldownUntil != null && now.isBefore(cooldownUntil)) {
+            val cooldown = synchronized(failureCooldowns) { failureCooldowns[config] }
+            if (cooldown != null && now.isBefore(cooldown.until)) {
+                failure = cooldown.failure
                 val stale = cached?.takeIf { now.isBefore(it.fetchedAt.plus(STALE_SCORE_CACHE_TTL)) }
                 if (stale != null && staleFallback == null) {
                     staleFallback = loaded(config, providerEvents, stale.scores, stale = true, fetchedAt = stale.fetchedAt)
@@ -103,7 +112,8 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
                 null
             }
             if (provider == null) {
-                putFailureCooldown(config, retryAt = null, now = now)
+                putFailureCooldown(config, SportsProviderError.INVALID_CONFIGURATION, retryAt = null, now = now)
+                failure = SportsProviderError.INVALID_CONFIGURATION
                 continue
             }
             val result = try {
@@ -131,14 +141,16 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
                     return loaded(config, providerEvents, scores, stale = false, fetchedAt = now)
                 }
                 is SportsProviderResult.Failure -> {
-                    putFailureCooldown(config, result.retryAt, now)
+                    putFailureCooldown(config, result.category, result.retryAt, now)
+                    failure = result.category
                     val stale = cached?.takeIf { now.isBefore(it.fetchedAt.plus(STALE_SCORE_CACHE_TTL)) }
                     if (stale != null && staleFallback == null) {
                         staleFallback = loaded(config, providerEvents, stale.scores, stale = true, fetchedAt = stale.fetchedAt)
                     }
                 }
                 null -> {
-                    putFailureCooldown(config, retryAt = null, now = now)
+                    putFailureCooldown(config, SportsProviderError.NETWORK, retryAt = null, now = now)
+                    failure = SportsProviderError.NETWORK
                     val stale = cached?.takeIf { now.isBefore(it.fetchedAt.plus(STALE_SCORE_CACHE_TTL)) }
                     if (stale != null && staleFallback == null) {
                         staleFallback = loaded(config, providerEvents, stale.scores, stale = true, fetchedAt = stale.fetchedAt)
@@ -146,7 +158,7 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
                 }
             }
         }
-        return staleFallback ?: LoadedSportsProviderScores()
+        return (staleFallback ?: LoadedSportsProviderScores()).copy(failure = failure)
     }
 
     private suspend fun loadEvents(
@@ -155,10 +167,10 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
         from: Instant,
         until: Instant,
         now: Instant,
-    ): List<ProviderEvent> {
+    ): LoadedSportsProviderEvents {
         if (reusableEventLoad.instanceId == config.instanceId && reusableEventLoad.typeId == config.typeId) {
             putEvents(config, reusableEventLoad.events, from, until, now)
-            return reusableEventLoad.events
+            return reusableEventLoad
         }
 
         val key = EventCacheKey(config)
@@ -168,22 +180,28 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
                     !from.isBefore(candidate.from) && !until.isAfter(candidate.until.plus(EVENT_WINDOW_DRIFT))
             }
         }
-        cached?.let { return it.events }
-        val cooldownUntil = synchronized(failureCooldowns) { failureCooldowns[config] }
-        if (cooldownUntil != null && now.isBefore(cooldownUntil)) return emptyList()
+        cached?.let { return LoadedSportsProviderEvents(events = it.events) }
+        val cooldown = synchronized(failureCooldowns) { failureCooldowns[config] }
+        if (cooldown != null && now.isBefore(cooldown.until)) return LoadedSportsProviderEvents(failure = cooldown.failure)
         val loaded = eventRouter.load(listOf(config), from, until)
         if (loaded.instanceId != config.instanceId || loaded.typeId != config.typeId) {
-            putFailureCooldown(config, retryAt = null, now = now)
-            return emptyList()
+            val failure = loaded.failure ?: SportsProviderError.NETWORK
+            putFailureCooldown(config, failure, retryAt = null, now = now)
+            return LoadedSportsProviderEvents(failure = failure)
         }
         putEvents(config, loaded.events, from, until, now)
-        return loaded.events
+        return loaded
     }
 
-    private fun putFailureCooldown(config: SportsProviderConfig, retryAt: Instant?, now: Instant) {
+    private fun putFailureCooldown(
+        config: SportsProviderConfig,
+        failure: SportsProviderError,
+        retryAt: Instant?,
+        now: Instant,
+    ) {
         synchronized(failureCooldowns) {
-            failureCooldowns[config] = retryAt?.takeIf { it.isAfter(now) }
-                ?: now.plus(FAILURE_COOLDOWN)
+            val until = retryAt?.takeIf { it.isAfter(now) } ?: now.plus(FAILURE_COOLDOWN)
+            failureCooldowns[config] = Cooldown(until, failure)
             trim(failureCooldowns, MAX_SCORE_CACHE_ENTRIES)
         }
     }
@@ -235,6 +253,8 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
         val start = eventStart ?: return false
         return !start.isBefore(now.minus(SCORE_LOOKBACK)) && !start.isAfter(now.plus(SCORE_LOOKAHEAD))
     }
+
+    private data class Cooldown(val until: Instant, val failure: SportsProviderError)
 
     private data class EventCacheKey(val config: SportsProviderConfig)
 

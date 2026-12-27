@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Geen externe speler gevonden. Afspelen in de ingebouwde speler.</string>
     <string name="player_external_player_failed_internal">De externe speler kon niet worden geopend. Afspelen in de ingebouwde speler.</string>
+    <string name="player_external_player_drm_internal">Deze beveiligde stream kan alleen in de app worden afgespeeld.</string>
+    <string name="player_external_player_connection_internal">Deze stream heeft de verbindingsinstellingen van de app nodig en kan daarom alleen in de app worden afgespeeld.</string>
     <string name="player_external_player_not_found">Geen externe speler gevonden.</string>
     <string name="player_external_player_failed">De externe speler kon niet worden geopend.</string>
 </resources>

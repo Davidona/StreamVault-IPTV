@@ -47,18 +47,44 @@ private val supportedLanguageTags = listOf(
 
 fun supportedAppLanguageTags(): List<String> = supportedLanguageTags
 
+/** The shipped language that serves [languageTag], spelled as in [supportedAppLanguageTags]. */
+fun supportedAppLanguageTag(languageTag: String): String? {
+    if (languageTag.isBlank()) return null
+    val matched = matchSupportedLocale(Locale.forLanguageTag(canonicalLanguageTag(languageTag))) ?: return null
+    val canonical = canonicalLanguageTag(matched.toLanguageTag())
+    return supportedLanguageTags.firstOrNull { canonicalLanguageTag(it) == canonical }
+}
+
 fun localeForLanguageTag(languageTag: String): Locale = Locale.forLanguageTag(canonicalLanguageTag(languageTag))
 
 fun resolveAppLocale(preferredLanguageTag: String, baseConfiguration: Configuration): Locale {
+    val systemLocales = systemLocaleCandidates(baseConfiguration)
     val requestedLocales = if (preferredLanguageTag == "system") {
-        systemLocaleCandidates(baseConfiguration)
+        systemLocales
     } else {
         listOf(localeForLanguageTag(preferredLanguageTag))
     }
 
-    return requestedLocales
-        .firstNotNullOfOrNull(::matchSupportedLocale)
-        ?: Locale.ENGLISH
+    return resolveSupportedLocale(requestedLocales, systemLocales)
+}
+
+/**
+ * The first supported language of [requested], with the region and regional preferences the device
+ * uses for that language, so that dates and numbers follow the user's country.
+ */
+internal fun resolveSupportedLocale(requested: List<Locale>, system: List<Locale>): Locale {
+    val matched = requested.firstNotNullOfOrNull(::matchSupportedLocale) ?: return Locale.ENGLISH
+    val regional = system.firstOrNull { it.country.isNotEmpty() && matchSupportedLocale(it) == matched }
+        ?: return matched
+    return Locale.Builder()
+        .setLocale(matched)
+        .setRegion(regional.country)
+        .apply {
+            // Only Chinese: for other languages a foreign script would select no resources at all.
+            if (matched.language == "zh") setScript(regional.script)
+            regional.extensionKeys.forEach { setExtension(it, regional.getExtension(it)) }
+        }
+        .build()
 }
 
 private fun systemLocaleCandidates(configuration: Configuration): List<Locale> {
@@ -75,7 +101,11 @@ private fun systemLocaleCandidates(configuration: Configuration): List<Locale> {
     return if (locales.isNotEmpty()) locales else listOf(Locale.getDefault())
 }
 
+/** Serbian is shipped in Cyrillic only; Croatian is the closest translation in Latin script. */
+fun isSerbianLatin(locale: Locale): Boolean = locale.language == "sr" && locale.script == "Latn"
+
 internal fun matchSupportedLocale(locale: Locale): Locale? {
+    if (isSerbianLatin(locale)) return Locale.forLanguageTag("hr")
     val candidates = buildList {
         locale.toLanguageTag().takeIf { it.isNotBlank() }?.let(::add)
         locale.language.takeIf { it.isNotBlank() }?.let(::add)

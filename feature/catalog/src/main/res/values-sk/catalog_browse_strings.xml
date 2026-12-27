@@ -19,12 +19,6 @@
   <string name="library_chip_sort_recent_activity">Nedávna aktivita</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d uložená položka</item>
-    <item quantity="few">%d uložené položky</item>
-    <item quantity="many">%d uloženej položky</item>
-    <item quantity="other">%d uložených položiek</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">Podrobnosti o seriáli sa nepodarilo načítať</string>

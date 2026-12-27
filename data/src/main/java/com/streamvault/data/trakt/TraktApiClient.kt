@@ -67,11 +67,24 @@ class TraktApiClient(
     private val episodeIds = object : LinkedHashMap<TraktMediaIdentity.EpisodeId, Long>(128, .75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TraktMediaIdentity.EpisodeId, Long>?) = size > 128
     }
+    /** Episodes Trakt answered 404 for, kept until the process ends so each sync does not ask again. */
+    private val unknownEpisodes = object : LinkedHashMap<TraktMediaIdentity.EpisodeId, Unit>(128, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TraktMediaIdentity.EpisodeId, Unit>?) = size > 512
+    }
 
-    override suspend fun history(accessToken: String, page: Int): TraktHistoryPage {
+    override suspend fun history(accessToken: String, page: Int): TraktHistoryPage =
+        historyPage("sync/history", accessToken, page)
+
+    override suspend fun showHistory(accessToken: String, showTmdbId: Long, page: Int): TraktHistoryPage {
+        val showId = resolveShowTraktId(accessToken, showTmdbId)
+            ?: return TraktHistoryPage(emptyList(), page, hasMore = false)
+        return historyPage("sync/history/shows/$showId", accessToken, page)
+    }
+
+    private suspend fun historyPage(path: String, accessToken: String, page: Int): TraktHistoryPage {
         require(page in 1..10000)
         var pageCount: Int? = null
-        val response = request("sync/history?page=$page&limit=$TRAKT_HISTORY_PAGE_SIZE", accessToken,
+        val response = request("$path?page=$page&limit=$TRAKT_HISTORY_PAGE_SIZE", accessToken,
             observeHeaders = { pageCount = it["X-Pagination-Page-Count"]?.toIntOrNull()?.takeIf { count -> count >= 0 } })
         val rows = gson.fromJson(response, JsonArray::class.java)
         var skipped = 0
@@ -421,6 +434,8 @@ class TraktApiClient(
         val movies = mutableListOf<Map<String, Any>>()
         val episodes = mutableListOf<Map<String, Any>>()
         var unmatched = 0
+        val unknown = mutableSetOf<TraktMediaIdentity>()
+        val episodesByTraktId = mutableMapOf<Long, TraktMediaIdentity>()
         for (event in events.distinctBy { it.media to (it.watchedAtMs / 60_000) }) {
             val watchedAt = Instant.ofEpochMilli(event.watchedAtMs).truncatedTo(ChronoUnit.MINUTES).toString()
             when (val media = event.media) {
@@ -430,14 +445,20 @@ class TraktApiClient(
                 )
                 is TraktMediaIdentity.EpisodeId -> {
                     val episodeId = resolveEpisodeTraktId(accessToken, media)
-                    if (episodeId == null) unmatched++ else episodes += mapOf(
-                        "watched_at" to watchedAt,
-                        "ids" to mapOf("trakt" to episodeId),
-                    )
+                    if (episodeId == null) {
+                        unmatched++
+                        unknown += media
+                    } else {
+                        episodesByTraktId[episodeId] = media
+                        episodes += mapOf(
+                            "watched_at" to watchedAt,
+                            "ids" to mapOf("trakt" to episodeId),
+                        )
+                    }
                 }
             }
         }
-        if (movies.isEmpty() && episodes.isEmpty()) return TraktHistoryUploadResult.Success(0, unmatched)
+        if (movies.isEmpty() && episodes.isEmpty()) return TraktHistoryUploadResult.Success(0, unmatched, unknown)
         val payload = buildMap<String, Any> {
             if (movies.isNotEmpty()) put("movies", movies)
             if (episodes.isNotEmpty()) put("episodes", episodes)
@@ -449,13 +470,30 @@ class TraktApiClient(
         val accepted = count(added, "movies") + count(added, "episodes") +
             count(updated, "movies") + count(updated, "episodes")
         val rejected = notFound?.let { countArray(it, "movies") + countArray(it, "episodes") } ?: 0
-        return TraktHistoryUploadResult.Success(accepted, unmatched + rejected)
+        notFound?.let { missing ->
+            ids(missing, "movies", "tmdb").forEach { unknown += TraktMediaIdentity.MovieId(it) }
+            ids(missing, "episodes", "trakt").mapNotNullTo(unknown, episodesByTraktId::get)
+        }
+        return TraktHistoryUploadResult.Success(accepted, unmatched + rejected, unknown)
+    }
+
+    override suspend fun removePlays(accessToken: String, historyIds: List<Long>) {
+        if (historyIds.isNotEmpty()) request("sync/history/remove", accessToken, mapOf("ids" to historyIds))
     }
 
     private suspend fun resolveEpisodeTraktId(accessToken: String, identity: TraktMediaIdentity.EpisodeId): Long? {
         synchronized(episodeIds) { episodeIds[identity] }?.let { return it }
+        if (synchronized(unknownEpisodes) { unknownEpisodes[identity] } != null) return null
         val showId = resolveShowTraktId(accessToken, identity.showTmdbId) ?: return null
-        val episode = gson.fromJson(request("shows/$showId/seasons/${identity.season}/episodes/${identity.number}", accessToken), JsonObject::class.java)
+        val body = try {
+            request("shows/$showId/seasons/${identity.season}/episodes/${identity.number}", accessToken)
+        } catch (failure: TraktApiException) {
+            // The episode is numbered differently on Trakt. Only this item is unmatched.
+            if (failure.status != 404) throw failure
+            synchronized(unknownEpisodes) { unknownEpisodes[identity] = Unit }
+            return null
+        }
+        val episode = gson.fromJson(body, JsonObject::class.java)
         val season = episode["season"]?.takeUnless { it.isJsonNull }?.asInt
         val number = episode["number"]?.takeUnless { it.isJsonNull }?.asInt
         if (season != identity.season || number != identity.number) return null
@@ -478,6 +516,12 @@ class TraktApiClient(
 
     private fun count(parent: JsonObject?, key: String): Int =
         parent?.get(key)?.takeUnless { it.isJsonNull }?.asInt?.coerceAtLeast(0) ?: 0
+
+    private fun ids(parent: JsonObject, key: String, idType: String): List<Long> =
+        parent.getAsJsonArray(key)?.mapNotNull { element ->
+            element.asJsonObject.getAsJsonObject("ids")?.get(idType)?.takeUnless { it.isJsonNull }
+                ?.asLong?.takeIf { it > 0L }
+        }.orEmpty()
 
     private fun countArray(parent: JsonObject, key: String): Int =
         parent.getAsJsonArray(key)?.size() ?: 0

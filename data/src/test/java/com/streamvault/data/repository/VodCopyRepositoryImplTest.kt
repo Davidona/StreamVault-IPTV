@@ -7,6 +7,7 @@ import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.catalogSortKey
 import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.repository.combined.CombinedVodGroupIndex
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.CombinedM3uProfileMember
@@ -14,6 +15,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodCopy
+import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.repository.CombinedM3uRepository
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -31,7 +33,9 @@ class VodCopyRepositoryImplTest {
     private val seriesDao: SeriesDao = mock()
     private val preferences: PreferencesRepository = mock()
 
-    private val repository = VodCopyRepositoryImpl(combined, movieDao, seriesDao, preferences)
+    private val groupIndex: CombinedVodGroupIndex = mock()
+
+    private val repository = VodCopyRepositoryImpl(combined, movieDao, seriesDao, preferences, groupIndex)
 
     private fun member(providerId: Long, priority: Int, enabled: Boolean = true) =
         CombinedM3uProfileMember(
@@ -48,6 +52,8 @@ class VodCopyRepositoryImplTest {
         whenever(combined.getProfile(1L)).thenReturn(CombinedM3uProfile(id = 1L, name = "Combo", members = members.toList()))
         whenever(preferences.parentalControlLevel).thenReturn(flowOf(parentalLevel))
         whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.vodDuplicateHandlingMode).thenReturn(flowOf(VodDuplicateHandlingMode.GROUPED))
+        whenever(groupIndex.groupContentIds(any(), any(), any(), any())).thenReturn(emptyList())
         whenever(movieDao.getByProviderTmdbIdsSync(any(), any())).thenReturn(emptyList())
         whenever(movieDao.getByProviderSortNameSync(any(), any())).thenReturn(emptyList())
         whenever(seriesDao.getByProviderTmdbIdsSync(any(), any())).thenReturn(emptyList())
@@ -88,6 +94,17 @@ class VodCopyRepositoryImplTest {
         setup(member(1, 0), member(2, 1))
         whenever(movieDao.getByProviderSortNameSync(2L, MATRIX_KEY))
             .thenReturn(listOf(MovieEntity(id = 78L, name = "The Matrix", providerId = 2L, releaseDate = "1999-03-31")))
+        assertThat(repository.otherMovieCopies(source)).containsExactly(VodCopy(2L, "P2", 78L))
+    }
+
+    @Test
+    fun `a copy merged in All under another name is listed`() = runTest {
+        setup(member(1, 0), member(2, 1))
+        whenever(groupIndex.groupContentIds(1L, ContentType.MOVIE, 10L, true)).thenReturn(listOf(10L, 78L))
+        whenever(movieDao.getByIdsSync(listOf(10L, 78L))).thenReturn(
+            listOf(source.let { MovieEntity(id = it.id, name = it.name, providerId = 1L) },
+                MovieEntity(id = 78L, name = "EN| The Matrix 4K", providerId = 2L))
+        )
         assertThat(repository.otherMovieCopies(source)).containsExactly(VodCopy(2L, "P2", 78L))
     }
 

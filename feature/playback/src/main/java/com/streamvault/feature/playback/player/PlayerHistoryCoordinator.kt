@@ -20,13 +20,15 @@ class PlayerHistoryCoordinator @Inject constructor(
     private val markAsWatched: MarkAsWatched,
     private val watchProgressSync: WatchProgressSync
 ) {
+    internal suspend fun isIncognito(): Boolean = repository.isIncognitoModeEnabled()
+
     /** Asks for an upload of this device's progress now, after the player has flushed it. Never blocks. */
     internal fun requestImmediateProgressUpload() = watchProgressSync.requestPush(immediate = true)
 
     internal fun sampleLiveUsage(sample: com.streamvault.domain.model.LiveWatchSample) = repository.sampleLiveUsage(sample)
 
     internal fun recentlyWatchedByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> =
-        repository.getRecentlyWatchedByProvider(providerId, limit)
+        repository.getRecentlyWatchedLiveByProvider(providerId, limit)
 
     internal suspend fun getPlaybackHistory(
         contentId: Long,
@@ -47,8 +49,9 @@ class PlayerHistoryCoordinator @Inject constructor(
     internal suspend fun recordPlayback(history: PlaybackHistory): Result<Unit> =
         repository.recordPlayback(history)
 
+    /** For a title that was played to its end. */
     internal suspend fun markAsWatched(history: PlaybackHistory): Result<Unit> =
-        markAsWatched.invoke(history)
+        markAsWatched.invoke(history, playedToEnd = true)
 
     internal suspend fun updateResumePosition(history: PlaybackHistory): Result<Unit> =
         repository.updateResumePosition(history)
@@ -63,8 +66,12 @@ class PlayerHistoryCoordinator @Inject constructor(
     internal suspend fun getStremioPlaybackHistory(contentKey: String): StremioPlaybackHistory? =
         stremioRepository.get(contentKey)
 
+    /**
+     * Saves nothing in incognito mode, like the provider history does itself. The check is here and
+     * not in the Stremio repository, which also stores what the viewer sets by hand (watched, start over).
+     */
     internal suspend fun saveStremioPlaybackHistory(history: StremioPlaybackHistory): Result<Unit> =
-        stremioRepository.save(history)
+        if (isIncognito()) Result.success(Unit) else stremioRepository.save(history)
 
     internal suspend fun refreshPlaybackSurfaces() {
         playbackSurfaceRefreshPort.refreshWatchNext()

@@ -11,10 +11,8 @@ data class SearchRepositoryResult(
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
-    /** Early result of a search that is still running: empty does not mean "nothing found". */
-    val isPending: Boolean = false,
-    /** A later emission may add matches, so collectors keep listening. Can stay true on the last result. */
-    val mayGrow: Boolean = false
+    /** Spelling variants or a provider's own server are still searched; a later value of the same flow has the rest. */
+    val isSearching: Boolean = false
 )
 
 interface SearchRepository {
@@ -24,7 +22,10 @@ interface SearchRepository {
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        /** Movie and series categories of this provider that a combined source hides (combined category ids). */
+        hiddenCombinedMovieCategoryIds: Set<Long> = emptySet(),
+        hiddenCombinedSeriesCategoryIds: Set<Long> = emptySet()
     ): Flow<SearchRepositoryResult>
 
     fun searchChannels(providerId: Long, query: String): Flow<List<Channel>>

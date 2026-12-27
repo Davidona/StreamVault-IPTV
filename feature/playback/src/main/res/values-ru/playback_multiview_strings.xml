@@ -28,20 +28,18 @@
     <string name="multiview_replace_title">Заменить выбранный слот</string>
     <string name="multiview_replace_empty">Сначала используйте избранное Live TV или недавние каналы, чтобы здесь появились варианты замены.</string>
     <string name="multiview_slot_label">Слот %1$d</string>
-    <string name="multiview_policy_summary">Тариф %1$s • %2$d активн. слот(ов)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Тариф %1$s • %2$d активный слот</item>
+        <item quantity="few">Тариф %1$s • %2$d активных слота</item>
+        <item quantity="many">Тариф %1$s • %2$d активных слотов</item>
+        <item quantity="other">Тариф %1$s • %2$d активных слотов</item>
+    </plurals>
     <string name="multiview_policy_auto">Авто</string>
     <string name="multiview_policy_conservative">Экономный</string>
     <string name="multiview_policy_balanced">Сбалансированный</string>
     <string name="multiview_policy_maximum">Максимальный</string>
     <string name="multiview_policy_blocked">Слот ожидания</string>
     <string name="multiview_telemetry_snapshot">%1$d активн. • %2$d в ожидании • %3$d буферизуется • %4$d ошибок</string>
-    <string name="multiview_telemetry_detail">Всего пропущено %1$d • +%2$d недавно • нагрузка %3$d • терм. %4$s</string>
-    <string name="multiview_thermal_unknown">Неизвестно</string>
-    <string name="multiview_thermal_normal">Нормально</string>
-    <string name="multiview_thermal_light">Низкая</string>
-    <string name="multiview_thermal_moderate">Умеренная</string>
-    <string name="multiview_thermal_severe">Сильная</string>
-    <string name="multiview_thermal_critical">Критическая</string>
     <string name="multiview_low_memory_warning">Высокая нагрузка на память. Дополнительные слоты остаются в ожидании, пока воспроизведение не стабилизируется.</string>
     <string name="multiview_controls_title">Управление разделённым экраном</string>
     <string name="multiview_standby_active">Режим ожидания включён</string>
@@ -54,10 +52,16 @@
     <string name="multiview_no_channels">Каналы не найдены</string>
     <string name="multiview_replace_back">Назад</string>
     <string name="multiview_held_provider_limit">Приостановлено из-за ограничения подключений провайдера (макс. потоков: %1$d).</string>
+    <string name="multiview_held_recording">Приостановлено: запись занимает одно из подключений провайдера (макс. потоков: %1$d).</string>
     <string name="multiview_held_device_policy">Приостановлено политикой «%1$s» для этого класса устройств.</string>
     <string name="multiview_throttled_thermal">Из-за перегрева разделённый экран перевёл дополнительные слоты в режим ожидания.</string>
     <string name="multiview_throttled_load">Из-за длительной нагрузки разделённый экран сократил число активных декодеров на этом устройстве.</string>
-    <string name="multiview_reco_thermal">Устройство перегревается. Оставьте разделённый экран в режиме «%1$s» и ограничьте активное воспроизведение %2$d слотами.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Устройство перегревается. Оставьте разделённый экран в режиме «%1$s» и ограничьте активное воспроизведение %2$d слотом.</item>
+        <item quantity="few">Устройство перегревается. Оставьте разделённый экран в режиме «%1$s» и ограничьте активное воспроизведение %2$d слотами.</item>
+        <item quantity="many">Устройство перегревается. Оставьте разделённый экран в режиме «%1$s» и ограничьте активное воспроизведение %2$d слотами.</item>
+        <item quantity="other">Устройство перегревается. Оставьте разделённый экран в режиме «%1$s» и ограничьте активное воспроизведение %2$d слотами.</item>
+    </plurals>
     <string name="multiview_reco_load">Нагрузка на декодирование остаётся высокой. Слоты в режиме ожидания защитят менее мощные устройства Android TV от подтормаживания.</string>
     <string name="multiview_reco_stabilizing">Воспроизведение стабилизируется. Разделённый экран вернёт больше активных слотов, когда пропуски кадров и буферизация утихнут.</string>
     <string name="multiview_reco_healthy">Телеметрия в норме. Это устройство справляется с текущей нагрузкой разделённого экрана.</string>

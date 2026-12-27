@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Sağlayıcı ekle</string>
     <string name="setup_edit_provider">Sağlayıcıyı düzenle</string>
-    <string name="setup_update_desc">IPTV sağlayıcı bilgilerinizi güncelleyin</string>
-    <string name="setup_add_desc">IPTV sağlayıcınızı ekleyin</string>
-    <string name="setup_shell_eyebrow">Sağlayıcı Kurulumu</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U veya Jellyfin. Sonra Ayarlar\'dan düzenleyin.</string>
     <string name="setup_form_subtitle">Bir kaynak seçin, bilgileri girin ve devam edin. Daha sonra Ayarlar\'dan yönetebilirsiniz.</string>
     <string name="setup_source_type_label">Kaynak Türü</string>
-    <string name="setup_info_xtream_title">Bilgiler varsa Xtream kullanın</string>
     <string name="setup_info_xtream_body">Sunucu, kullanıcı adı, şifre için en iyisi.</string>
-    <string name="setup_info_m3u_title">URL veya dosya tabanlı çalma listeleri için M3U\'yu kullanın</string>
     <string name="setup_info_m3u_body">Bir oynatma listesi bağlantısı kullanın veya yerel bir dosya içe aktarın.</string>
     <string name="setup_xtream">Xtream Kodları</string>
     <string name="setup_m3u">M3U Çalma Listesi</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL\'si</string>
     <string name="setup_tab_url">URL\'si</string>
     <string name="setup_tab_file">Dosya</string>
-    <string name="setup_choose_file">M3U Dosyasını Seçin</string>
     <string name="setup_file_replace_hint">Dosyayı değiştirmek için basın</string>
     <string name="setup_file_select_title">M3U Dosyasını Seçin</string>
     <string name="setup_file_browse_hint">Yerel depolamaya veya USB’ye göz atın</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Depolama alanı dolu. Yer açın ve içe aktarmayı tekrar deneyin.</string>
     <string name="setup_validating">Doğrulanıyor...</string>
     <string name="setup_add">Oynatma Listesi Ekle</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Bir yedek dosyası seçin veya bir dosya yöneticisinden StreamVault ile bir yedek açın.</string>
     <string name="setup_discard_draft_body">Bu sağlayıcı kurulumu tamamlanmamış. Geri gidip mevcut taslağı kaybedelim mi?</string>
     <string name="setup_discard_draft_cancel">Düzenlemeye devam et</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Yedeği İçe Aktar</string>
     <string name="setup_info_stalker_body">Portal URL\'si ve sağlayıcı onaylı MAC adresi.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Drive\'dan İçe Aktar</string>
+    <string name="settings_drive_signin">Google Drive\'a giriş yap</string>
+    <string name="settings_drive_pull">Drive\'dan Geri Yükle</string>
+    <string name="setup_backup_none_found">Burada yedek bulunamadı. Yeniden yüklemeden önce kaydedilen yedekler listelenmeyebilir. Dosyaya göz atın, Google Drive\'dan geri yükleyin veya yedek dosyasını bir dosya yöneticisinden StreamVault ile açın.</string>
+    <string name="setup_backup_browse">Dosyalara göz at</string>
     <string name="setup_phone_pairing_title">Telefondan ekle</string>
     <string name="setup_phone_pairing_body">Aynı Wi-Fi ağındaki bir telefondan QR kodunu tarayın ve sağlayıcı kimlik bilgilerini girin.</string>
     <string name="setup_phone_pairing_start">QR kodunu göster</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Ad</string>
     <string name="setup_phone_pairing_security_warning">Güvenlik: Eşleştirme, oturum açma bilgilerini yerel ağınız üzerinden şifrelemeden gönderir. Yalnızca güvendiğiniz özel bir Wi-Fi ağı kullanın.</string>
     <string name="setup_phone_pairing_error_help">Eşleştirme tamamlanamadı. Sağlayıcı bilgilerini kontrol edip yeniden deneyin. QR oturumunun süresi dolduysa TV’de yeni bir oturum başlatın.</string>
+    <string name="setup_phone_pairing_no_network">Yerel ağ bağlantısı yok. Wi-Fi veya Ethernet ile bağlanıp tekrar deneyin.</string>
+    <string name="setup_phone_pairing_expired">QR kodunun süresi doldu. TV\'de yeni bir kod gösterin.</string>
+    <string name="setup_phone_pairing_time_left">Kalan süre: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC adresi</string>
     <string name="setup_phone_pairing_continue_on_tv">Bu adımı inceleyip tamamlamak için TV\'de devam edin.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sertifika güvenli şekilde denetlenemedi. Bu bağlantıyı TV\'de inceleyin.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Canlı TV doğrulanamadı</string>
     <string name="stalker_verification_inconclusive_body">Sağlayıcı oturum açmanızı kabul etti ancak Canlı TV denetimi tamamlanmadı. Doğrulama beklemedeyken kaydedebilirsiniz; eşitleme Canlı TV\'nin oynatılabildiğini doğrulayana kadar etkin olmayacaktır.</string>
     <string name="stalker_transport_go_back">Geri dön</string>
-    <string name="stalker_transport_connect_anyway">Yine de bağlan</string>
     <string name="stalker_save_without_verification">Doğrulamadan kaydet</string>
 
     <string name="setup_stalker_catalog_title">Film ve dizi kataloğu</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Giriş başarılı oldu ancak kanal listesi yüklenirken ilk senkronizasyon başarısız oldu</string>
     <string name="setup_error_login_sync_jellyfin">Giriş başarılı oldu ancak Jellyfin kitaplığı yüklenirken ilk senkronizasyon başarısız oldu</string>
     <string name="setup_error_playlist_sync_content">Oynatma listesi kaydedildi ancak içerik yüklenirken ilk senkronizasyon başarısız oldu</string>
+    <string name="setup_error_m3u_link_is_stream">Bu bağlantı bir oynatma listesi değil, tek bir video yayını. Bunun yerine “Tek yayın” ile ekleyin.</string>
     <string name="setup_error_tls_untrusted">Güvenli bağlantı başarısız oldu - sunucunun TLS sertifikası bu cihazda güvenilir değil</string>
     <string name="setup_error_login_failed">Giriş başarısız oldu - lütfen kimlik bilgilerinizi ve sunucu URL\'sini kontrol edin</string>
     <string name="setup_error_server_busy">Sunucu geçici olarak meşgul - birazdan tekrar senkronize etmeyi deneyin</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN yanlış</string>
     <string name="setup_import_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
     <string name="setup_input_server_url_required">Lütfen sunucu URL\'sini girin</string>
+    <string name="setup_input_account_expired">Bu hesabın süresi doldu. Sağlayıcınızdan yenileyip tekrar deneyin.</string>
+    <string name="setup_input_account_disabled">Sağlayıcınız bu hesabı devre dışı bıraktı veya yasakladı. Sağlayıcınızla iletişime geçin.</string>
     <string name="setup_input_portal_url_required">Lütfen portal URL\'sini girin</string>
     <string name="setup_input_url_whitespace">URL\'ler boşluk veya satır sonu içeremez.</string>
     <string name="setup_input_url_scheme_http">URL, HTTP veya HTTPS kullanmalıdır.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL\'si geçerli bir MAC adresi içermelidir.</string>
     <string name="setup_input_username_required">Lütfen kullanıcı adını girin</string>
     <string name="setup_input_password_required">Lütfen parolayı girin</string>
+    <string name="setup_input_jellyfin_password_again">Sunucu veya kullanıcı adı değişti. Parolayı yeniden girin.</string>
     <string name="setup_input_password_too_long">Parola çok uzun</string>
     <string name="setup_input_password_control">Parola denetim karakterleri içeremez.</string>
     <string name="setup_input_mac_required">Lütfen MAC adresini girin</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Bu portal, lisanslı Ministra API-v3 akışını gerektirir. API-v3 etkinleştirmesi klasik MAG\'den ayrıdır ve sağlayıcı tarafından verilen OAuth veya lisans yapılandırması gerektirir.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s deneyseldir ve doğrulanmış bir donanım kimliği algoritması yoktur. Yakalanan seri numarası ve cihaz kimliği alanlarını girin veya Otomatik seçeneğini kullanın.</string>
     <string name="setup_error_generic">Bu sağlayıcı eklenirken bir sorun oluştu. Ayrıntıları kontrol edip tekrar deneyin.</string>
+    <string name="setup_error_server_refused">Sunucu isteği reddetti (HTTP %1$d). Adresi ve hesabınızı kontrol edin.</string>
+    <string name="setup_error_edit_refresh_failed">Değişiklikleriniz kaydedildi ancak yenileme başarısız oldu; bu yüzden henüz kullanılmıyor olabilir: %1$s</string>
     <string name="setup_progress_authenticating">Kimlik doğrulanıyor...</string>
     <string name="setup_progress_profile_accepted">Profil kabul edildi</string>
     <string name="setup_progress_profile_accepted_checking">Profil kabul edildi; katalog denetleniyor</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">%1$s hazırlanıyor...</string>
     <string name="setup_sync_loading_live_channels">Canlı kanallar yükleniyor...</string>
     <string name="setup_sync_loading_live_channels_count">Canlı kanallar yükleniyor... %1$s içe aktarıldı</string>
+    <string name="setup_sync_loading_live_tv">Canlı TV kanalları yükleniyor...</string>
+    <string name="setup_sync_loading_live_tv_count">Canlı TV kanalları yükleniyor...\nİşlenen kanal: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Canlı TV kanalları kaydediliyor...</string>
+    <string name="setup_sync_live_tv_ready">Canlı TV hazır.</string>
     <string name="setup_sync_bulk_live_slow">Toplu canlı istek yavaş; bunun yerine kategoriler yükleniyor...</string>
     <string name="setup_sync_restoring_backup">Yedek seçimleri geri yükleniyor...</string>
     <string name="setup_sync_marking_index_stale">Mevcut dizin satırları eski olarak işaretleniyor...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Dizin yeniden oluşturma hazırlanıyor...</string>
     <string name="setup_sync_loading_category">%1$s yükleniyor...</string>
     <string name="setup_sync_indexing_section">%1$s dizinleniyor...</string>
+    <string name="setup_sync_indexing_section_category">%1$s dizinleniyor: %2$s</string>
     <string name="setup_backup_section_providers">Sağlayıcılar</string>
     <string name="setup_backup_section_combined_m3u">Birleşik kaynaklar</string>
     <string name="setup_backup_section_epg_sources">EPG kaynakları</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Gelişmiş seçenekleri gizle</string>
     <string name="single_stream_user_agent_label">User-Agent (isteğe bağlı)</string>
     <string name="single_stream_referer_label">Referer (isteğe bağlı)</string>
-    <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın.</string>
+    <string name="single_stream_header_error">Bu değerden satır sonlarını ve denetim karakterlerini kaldırın. En fazla 8192 karakter olabilir.</string>
     <string name="single_stream_cookie_label">Cookie (isteğe bağlı)</string>
     <string name="single_stream_origin_label">Origin (isteğe bağlı)</string>
     <string name="single_stream_other_headers_label">Diğer başlıklar (isteğe bağlı)</string>

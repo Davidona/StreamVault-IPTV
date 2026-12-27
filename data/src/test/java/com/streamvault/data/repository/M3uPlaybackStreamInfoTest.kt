@@ -29,6 +29,24 @@ class M3uPlaybackStreamInfoTest {
     }
 
     @Test
+    fun `a replay gets the channel headers but keeps its own recognised format`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.manifest_type=mpd")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=PlaylistAgent/1.0")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://origin.example/")
+        val metadata = M3uPlaybackMetadataCodec.encode(builder.build()!!)
+
+        val archive = StreamInfo(url = "https://stream.example/archive.ts", streamType = StreamType.MPEG_TS)
+            .withM3uReplayMetadata(metadata)
+
+        assertThat(archive.streamType).isEqualTo(StreamType.MPEG_TS)
+        assertThat(archive.userAgent).isEqualTo("PlaylistAgent/1.0")
+        assertThat(archive.headers["Referer"]).isEqualTo("https://origin.example/")
+        assertThat(StreamInfo(url = "https://stream.example/live?utc=1").withM3uReplayMetadata(metadata).streamType)
+            .isEqualTo(StreamType.DASH)
+    }
+
+    @Test
     fun `remote license metadata enriches resolved stream`() {
         val builder = M3uPlaybackMetadataBuilder()
         builder.applyDirective("#KODIPROP:inputstream.adaptive.manifest_type=mpd")

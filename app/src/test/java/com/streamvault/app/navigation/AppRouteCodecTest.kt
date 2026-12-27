@@ -16,6 +16,8 @@ class AppRouteCodecTest {
             AppDestination.LiveTv(42L) to "live_tv?categoryId=42",
             AppDestination.Guide(21L, 1_700_000_000_000L, true) to
                 "epg?categoryId=21&anchorTime=1700000000000&favoritesOnly=true",
+            AppDestination.Guide(21L, 1_700_000_000_000L, channelId = 5L) to
+                "epg?categoryId=21&anchorTime=1700000000000&favoritesOnly=false&channelId=5",
             AppDestination.Search("night shift") to "search?query=night%20shift",
             AppDestination.Welcome to SystemRoutePatterns.WELCOME,
             AppDestination.Downloads to SystemRoutePatterns.DOWNLOADS,
@@ -49,6 +51,9 @@ class AppRouteCodecTest {
             .isEqualTo(AppDestination.LiveTv())
         assertThat(
             AppRouteCodec.decode("epg?categoryId=-1&anchorTime=-1&favoritesOnly=false")
+        ).isEqualTo(AppDestination.Guide())
+        assertThat(
+            AppRouteCodec.decode("epg?categoryId=-1&anchorTime=-1&favoritesOnly=false&channelId=-1")
         ).isEqualTo(AppDestination.Guide())
         assertThat(AppRouteCodec.decode("provider_setup?providerId=-1&importUri="))
             .isEqualTo(AppDestination.ProviderSetup())

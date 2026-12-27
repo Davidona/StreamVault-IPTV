@@ -1,5 +1,8 @@
 package com.streamvault.feature.playback.player
 
+import android.content.Context
+import android.os.Build
+import android.view.accessibility.AccessibilityManager
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
@@ -10,6 +13,26 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val DIAGNOSTICS_EXTRA_VISIBLE_MS = 10_000L
+
+private fun Context.accessibilityManager(): AccessibilityManager? =
+    getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+
+/**
+ * How long controls stay before they hide themselves. Null means they stay: with a screen reader exploring by
+ * touch there is no telling when the viewer is done. Otherwise the system's "time to take action" setting
+ * can stretch [timeoutMs].
+ */
+internal fun autoHideDelayMs(manager: AccessibilityManager?, timeoutMs: Long): Long? {
+    if (manager == null) return timeoutMs
+    if (manager.isTouchExplorationEnabled) return null
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return timeoutMs
+    return manager.getRecommendedTimeoutMillis(
+        timeoutMs.toInt(),
+        AccessibilityManager.FLAG_CONTENT_CONTROLS or
+            AccessibilityManager.FLAG_CONTENT_ICONS or
+            AccessibilityManager.FLAG_CONTENT_TEXT
+    ).toLong()
+}
 
 fun PlayerViewModel.openChannelListOverlay(preserveCategoryBrowse: Boolean = false) {
     if (isSingleStreamFlow.value) return
@@ -202,8 +225,10 @@ fun PlayerViewModel.onLiveOverlayInteraction() {
 
 fun PlayerViewModel.hideControlsAfterDelay() {
     controlsHideJob?.cancel()
+    if (controlsHeldForScrub) return
+    val delayMs = autoHideDelayMs(appContext.accessibilityManager(), playerControlsTimeoutMs) ?: return
     controlsHideJob = viewModelScope.launch {
-        delay(playerControlsTimeoutMs)
+        delay(delayMs)
         showControlsFlow.value = false
     }
 }
@@ -251,8 +276,17 @@ internal fun PlayerViewModel.scheduleLiveOverlayAutoHide() {
     liveOverlayHideJob?.cancel()
     liveOverlayHideJob = null
     if (liveOverlayAutoHidePaused) return
+    // The banner that only reports a channel change has nothing to move through, so it always leaves.
+    val passiveBannerOnly = showChannelInfoOverlayFlow.value &&
+        channelInfoOverlayModeFlow.value == ChannelInfoOverlayMode.PASSIVE &&
+        !showChannelListOverlayFlow.value && !showCategoryListOverlayFlow.value && !showEpgOverlayFlow.value
+    val delayMs = if (passiveBannerOnly) {
+        liveOverlayTimeoutMs
+    } else {
+        autoHideDelayMs(appContext.accessibilityManager(), liveOverlayTimeoutMs) ?: return
+    }
     liveOverlayHideJob = viewModelScope.launch {
-        delay(liveOverlayTimeoutMs)
+        delay(delayMs)
         showChannelInfoOverlayFlow.value = false
         showChannelListOverlayFlow.value = false
         showCategoryListOverlayFlow.value = false

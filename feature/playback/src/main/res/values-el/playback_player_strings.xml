@@ -4,7 +4,10 @@
             <item quantity="other">%1$d λεπτά</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Διαθέσιμο catch-up (%1$d ημέρες)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Διαθέσιμο catch-up (%1$d ημέρα)</item>
+        <item quantity="other">Διαθέσιμο catch-up (%1$d ημέρες)</item>
+    </plurals>
     <string name="epg_no_info">Χωρίς πληροφορίες EPG</string>
     <string name="epg_now_playing">Τώρα παίζει</string>
     <string name="epg_title">Οδηγός TV</string>
@@ -17,19 +20,8 @@
     <string name="nav_live_tv">Ζωντανή TV</string>
     <string name="notification_permission_recording_alert_required">Ενεργοποιήστε ειδοποιήσεις για StreamVault για λήψη ειδοποιήσεων αποτυχίας εγγραφής.</string>
     <string name="notification_permission_reminder_required">Ενεργοποιήστε ειδοποιήσεις για StreamVault για λήψη υπενθυμίσεων προγράμματος.</string>
-    <string name="player_action_cast">Μετάδοση</string>
-    <string name="player_action_diagnostics">Διαγνωστικά</string>
-    <string name="player_action_format">Μορφή</string>
-    <string name="player_action_group">Ομάδα</string>
     <string name="player_action_guide">Οδηγός</string>
     <string name="player_action_add_to_playlist">Προσθήκη στη λίστα αναπαραγωγής</string>
-    <string name="player_action_mute">Σίγαση</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Αναπαραγωγή</string>
-    <string name="player_action_quality">Ποιότητα</string>
-    <string name="player_action_split">Διαίρεση</string>
-    <string name="player_action_variants">Παραλλαγές</string>
-    <string name="player_action_view">Προβολή</string>
     <string name="player_archive">Αρχείο</string>
     <string name="player_aspect_ratio_label">Αναλογία %1$s</string>
     <string name="player_audio">Ήχος</string>
@@ -55,7 +47,6 @@
     <string name="player_cast">Μετάδοση</string>
     <string name="player_catchup_badge">Αναπλήρωση</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Επιλέξτε ένα κανάλι για άμεσο συντονισμό. Το Πίσω κλείνει τη λίστα.</string>
     <string name="player_channel_list_title">Κανάλια (%1$d)</string>
     <string name="player_channel_not_found">Δεν βρέθηκε κανάλι</string>
     <string name="player_channel_selected">Τώρα</string>
@@ -98,7 +89,6 @@
     <string name="player_diagnostics_video_codec">Κωδικοποιητής βίντεο</string>
     <string name="player_diagnostics_video_stalls">Διακοπές Βίντεο</string>
     <string name="player_epg_overlay_hint">Περιηγηθείτε στις λεπτομέρειες του οδηγού εδώ. Επιλέξτε το κουμπί catch-up για να ανοίξετε το ιστορικό αρχείου.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Επεισόδια</string>
     <string name="player_previous_episode">Προηγούμενο επεισόδιο</string>
     <string name="player_next_episode">Επόμενο επεισόδιο</string>
@@ -118,21 +108,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Τελευταίο κανάλι</string>
     <string name="player_no_last_channel">Δεν υπάρχει ακόμη προηγούμενο κανάλι</string>
-    <string name="player_last_group_hint">Επιστρέψτε γρήγορα στην τελευταία ζωντανή ομάδα που περιηγηθήκατε.</string>
     <string name="player_last_group_label">Τελευταίο: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
-    <string name="player_live_buffer_end">Άκρη LIVE</string>
-    <string name="player_live_buffer_start">Αρχή buffer</string>
-    <string name="player_live_channel">Κανάλι %1$d</string>
     <string name="player_live_dvr_controls">Αναπαραγωγή</string>
-    <string name="player_live_now">Τώρα παίζει</string>
     <string name="player_live_offset">%1$s πίσω από LIVE</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Χρονολωρίδα επανάληψης. Χρησιμοποιήστε αριστερά/δεξιά για μετακίνηση.</string>
     <string name="player_live_timeshift_buffering">Τοπική επανάληψη ακόμα σε buffering.</string>
     <string name="player_minutes_remaining">Απομένουν %1$d λεπτά</string>
-    <string name="player_more_controls">Περισσότερα στοιχεία ελέγχου</string>
     <string name="player_multiview_short">Πολλαπλή προβολή</string>
     <string name="player_mute">Σίγαση</string>
     <string name="player_more">Περισσότερα</string>
@@ -145,7 +128,6 @@
     <string name="player_picture_in_picture">Εικόνα σε εικόνα</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Αναπαραγωγή</string>
-    <string name="player_playback_label">Αναπαραγωγή</string>
     <string name="player_playback_speed_title">Ταχύτητα αναπαραγωγής</string>
     <string name="player_playback_speed_value">Ταχύτητα %1$s</string>
     <string name="player_quality_short">Ποιότητα</string>
@@ -183,17 +165,16 @@
     <string name="player_timer_warning_idle">Αναμονή επιτρέπεται σε %1$s</string>
     <string name="player_timer_warning_stop">Η αναπαραγωγή σταματά σε %1$s</string>
     <string name="player_track_audio">Επιλογή ηχητικού κομματιού</string>
+    <string name="player_sound_fallback_try">Χωρίς ήχο; Δοκιμάστε άλλον τρόπο (%1$s)</string>
+    <string name="player_sound_fallback_undo">Επιστροφή στον κανονικό ήχο (%1$s)</string>
     <string name="player_track_off">Απενεργοποιημένο</string>
     <string name="player_track_subs">Επιλογή υποτίτλων</string>
     <string name="player_try_alternate_stream">Δοκιμάστε άλλη διαδρομή</string>
     <string name="player_type_channel_number">Πληκτρολογήστε αριθμό καναλιού</string>
-    <string name="player_type_movie">Ταινία</string>
-    <string name="player_type_series">Σειρά</string>
     <string name="player_unmute">Κατάργηση σίγασης</string>
     <string name="player_up_next">Επόμενο</string>
     <string name="player_variants_short">Παραλλαγές</string>
     <string name="player_video_quality">Ποιότητα βίντεο</string>
-    <string name="series_seasons">Σεζόν</string>
     <string name="settings_recording_status_recording">Εγγραφή</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles">Αναζήτηση διαδικτυακών υποτίτλων</string>
@@ -206,7 +187,7 @@
     <string name="player_subtitle_delay_later">Εμφάνιση υποτίτλων %1$d ms αργότερα</string>
     <string name="player_subtitle_delay_reset">Επαναφορά καθυστέρησης</string>
     <string name="player_subtitle_loaded">Το %1$s φορτώθηκε. Ο παίκτης φορτώνει τον υπότιτλο.</string>
-    <string name="player_subtitle_invalid_file">Επιλέξτε ένα έγκυρο αρχείο υποτίτλων .srt.</string>
+    <string name="player_subtitle_unsupported_format">Επιλέξτε ένα αρχείο υποτίτλων: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large">Τα αρχεία υποτίτλων πρέπει να είναι 20 MB ή μικρότερα.</string>
     <string name="player_subtitle_load_failed">Δεν ήταν δυνατή η φόρτωση αυτού του αρχείου υποτίτλων.</string>
     <string name="player_subtitle_search_title">Εύρεση υποτίτλων</string>
@@ -223,29 +204,22 @@
     <string name="player_subtitle_search_loading_languages">Φόρτωση γλωσσών…</string>
     <string name="player_subtitle_search_back_to_languages">Γλώσσα: %1$s</string>
     <string name="player_subtitle_search_change_language">Αλλαγή γλώσσας</string>
-    <string name="player_subtitle_search_languages_unavailable">Δεν ήταν δυνατή η φόρτωση της λίστας γλωσσών.</string>
     <string name="player_subtitle_search_download_count">%1$s λήψεις</string>
     <string name="player_subtitle_search_release_unknown">Γενική κυκλοφορία</string>
-    <string name="player_subtitle_search_downloading">Λήψη υπότιτλου…</string>
     <string name="player_subtitle_search_applied">Το %1$s προστέθηκε. Ο παίκτης φορτώνει τον υπότιτλο.</string>
-    <string name="player_subtitle_search_close">Κλείσιμο</string>
     <string name="cast_disconnected">Η συνεδρία μετάδοσης αποσυνδέθηκε.</string>
     <string name="epg_catchup_available_unknown">Διαθέσιμο catch-up</string>
     <string name="player_chapters">Κεφάλαια</string>
-    <string name="player_chapter_count">%1$d κεφάλαια</string>
     <string name="player_chapter_label">Κεφάλαιο %1$d</string>
     <string name="player_chapter_selected">Κεφάλαιο %1$d, επιλεγμένο</string>
     <string name="player_chapter_title">Κεφάλαιο %1$d · %2$s</string>
-    <string name="player_close_chapters">Κλείσιμο κεφαλαίων</string>
     <string name="player_previous_chapter">Προηγούμενο κεφάλαιο</string>
     <string name="player_next_chapter">Επόμενο κεφάλαιο</string>
     <string name="player_rewind_10_seconds">Πίσω 10 δλ</string>
     <string name="player_forward_10_seconds">Μπρος 10 δλ</string>
     <string name="player_vod_timeline">Χρονογραμμή VOD</string>
-    <string name="player_close_controls">Κλείσιμο χειριστηρίων</string>
     <string name="player_back_to_menu">Επιστροφή στο μενού</string>
     <string name="player_playback_settings">Ρυθμίσεις αναπαραγωγής</string>
-    <string name="player_close_playback_settings">Κλείσιμο ρυθμίσεων αναπαραγωγής</string>
     <string name="player_vod_controls">Χειριστήρια αναπαραγωγής VOD</string>
     <string name="player_aspect_ratio">Αναλογία διαστάσεων</string>
     <string name="player_close_playback_title">Κλείσιμο αναπαραγωγής;</string>
@@ -282,8 +256,8 @@
     <string name="player_diagnostics_quality_height_summary">Ανάλυση: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Ρυθμός μετάδοσης: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Ο προορισμός εγγραφής δεν μπόρεσε να συμβαδίσει με τη ζωντανή αναπαραγωγή.</string>
+    <string name="player_recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
 
-<string name="player_trakt_connect_required">Συνδέστε το Trakt στις Ρυθμίσεις</string>
 <string name="player_trakt_not_supported">Το Trakt παρακολουθεί μόνο ταινίες και επεισόδια.</string>
 <string name="player_trakt_no_match">Δεν βρέθηκε ακριβής αντιστοιχία στο Trakt για αυτόν τον τίτλο.</string>
 <string name="player_trakt_starting">Έναρξη παρακολούθησης Trakt…</string>
@@ -292,7 +266,7 @@
 <string name="player_trakt_failed">Αποτυχία παρακολούθησης Trakt</string>
 <string name="player_trakt_sent">Στάλθηκε στο Trakt</string>
     <string name="player_trakt_badge">TRAKT</string>
-    <string name="player_schedule_by_time">Î ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¹ÏƒÎ¼ÏŒÏ‚ Î±Î½Î¬ ÏŽÏÎ±</string>     <string name="player_schedule_by_time_title">Î ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¹ÏƒÎ¼ÏŒÏ‚ ÎµÎ³Î³ÏÎ±Ï†Î®Ï‚</string>     <string name="player_schedule_by_time_start">ÎˆÎ½Î±ÏÎ¾Î·</string>     <string name="player_schedule_by_time_duration">Î”Î¹Î¬ÏÎºÎµÎ¹Î±</string>     <string name="player_schedule_by_time_repeat">Î•Ï€Î±Î½Î¬Î»Î·ÏˆÎ·</string>     <string name="player_schedule_by_time_once">ÎœÎ¯Î± Ï†Î¿ÏÎ¬</string>     <string name="player_schedule_by_time_daily">ÎšÎ±Î¸Î·Î¼ÎµÏÎ¹Î½Î¬</string>     <string name="player_schedule_by_time_weekly">Î•Î²Î´Î¿Î¼Î±Î´Î¹Î±Î¯Î±</string>     <string name="player_schedule_by_time_confirm">Î ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¹ÏƒÎ¼ÏŒÏ‚</string>     <string name="player_schedule_by_time_cancel">Î†ÎºÏ…ÏÎ¿</string>     <string name="player_schedule_by_time_duration_hm">%1$d ÏŽ %2$d Î»</string>     <string name="player_schedule_by_time_duration_h">%1$d ÏŽ</string>     <string name="player_schedule_by_time_duration_m">%1$d Î»</string>     <string name="player_recording_needs_live_channel">Î— ÎµÎ³Î³ÏÎ±Ï†Î® Î±Ï€Î±Î¹Ï„ÎµÎ¯ Î¶Ï‰Î½Ï„Î±Î½ÏŒ ÎºÎ±Î½Î¬Î»Î¹.</string>     <string name="player_recording_started_notice">Î— ÎµÎ³Î³ÏÎ±Ï†Î® Î¾ÎµÎºÎ¯Î½Î·ÏƒÎµ Î³Î¹Î± %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¯ÏƒÏ„Î·ÎºÎµ.</string>     <string name="player_recording_scheduled_daily_notice">%1$s Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¯ÏƒÏ„Î·ÎºÎµ ÎºÎ±Î¸Î·Î¼ÎµÏÎ¹Î½Î¬.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¯ÏƒÏ„Î·ÎºÎµ ÎµÎ²Î´Î¿Î¼Î±Î´Î¹Î±Î¯Î±.</string>     <string name="player_recording_failed_notice">Î”ÎµÎ½ Î®Ï„Î±Î½ Î´Ï…Î½Î±Ï„ÏŒÏ‚ Î¿ Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¹ÏƒÎ¼ÏŒÏ‚ Ï„Î·Ï‚ ÎµÎ³Î³ÏÎ±Ï†Î®Ï‚.</string>     <string name="player_recording_stopped_notice">Î— ÎµÎ³Î³ÏÎ±Ï†Î® ÏƒÏ„Î±Î¼Î¬Ï„Î·ÏƒÎµ.</string>
+    <string name="player_schedule_by_time">Προγραμματισμός ανά ώρα</string>     <string name="player_schedule_by_time_title">Προγραμματισμός εγγραφής</string>     <string name="player_schedule_by_time_start">Έναρξη</string>     <string name="player_schedule_by_time_duration">Διάρκεια</string>     <string name="player_schedule_by_time_repeat">Επανάληψη</string>     <string name="player_schedule_by_time_once">Μία φορά</string>     <string name="player_schedule_by_time_daily">Καθημερινά</string>     <string name="player_schedule_by_time_weekly">Εβδομαδιαία</string>     <string name="player_schedule_by_time_confirm">Προγραμματισμός</string>     <string name="player_schedule_by_time_cancel">Άκυρο</string>     <string name="player_schedule_by_time_duration_hm">%1$d ώ %2$d λ</string>     <string name="player_schedule_by_time_duration_h">%1$d ώ</string>     <string name="player_schedule_by_time_duration_m">%1$d λ</string>     <string name="player_recording_needs_live_channel">Η εγγραφή απαιτεί ζωντανό κανάλι.</string>     <string name="player_recording_started_notice">Η εγγραφή ξεκίνησε για %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s προγραμματίστηκε.</string>     <string name="player_recording_scheduled_daily_notice">%1$s προγραμματίστηκε καθημερινά.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s προγραμματίστηκε εβδομαδιαία.</string>     <string name="player_recording_failed_notice">Δεν ήταν δυνατός ο προγραμματισμός της εγγραφής.</string>     <string name="player_recording_stopped_notice">Η εγγραφή σταμάτησε.</string>
     <string name="player_track_no_audio_tracks">Δεν υπάρχουν κομμάτια ήχου</string>
     <string name="player_stremio_subtitles_heading">Υπότιτλοι Stremio</string>
     <string name="player_stremio_subtitles_loading">Φόρτωση υποτίτλων πρόσθετου…</string>
@@ -366,12 +340,6 @@
     <string name="player_subtitle_source_stream">Ροή</string>
     <string name="player_live_translation_unavailable">Η ζωντανή μετάφραση δεν είναι διαθέσιμη: %1$s</string>
     <string name="player_live_translation_service_error">σφάλμα υπηρεσίας</string>
-    <string name="player_seasons_count">Σεζόν: %1$d</string>
-    <string name="player_episodes_count">Επεισόδια: %1$d</string>
-    <string name="player_now_on_episode">Τώρα: %1$s</string>
-    <string name="player_season_picker_hint">Επιλέξτε σεζόν και μετά μετακινηθείτε δεξιά για τα επεισόδια.</string>
-    <string name="player_season_episodes_ready">Επεισόδια έτοιμα για αναπαραγωγή: %1$d</string>
-    <string name="player_episode_number">Επεισόδιο %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Διαθέσιμο</string>
     <string name="player_diagnostics_ffmpeg_available_version">Διαθέσιμο (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Μη διαθέσιμο</string>
@@ -382,12 +350,18 @@
     <string name="player_diagnostics_seconds_value">%1$s δ</string>
     <string name="player_diag_archive_xtream">Υποστηρίζεται catch-up Xtream (%1$s)</string>
     <string name="player_diag_archive_portal">Υποστηρίζεται αρχείο πύλης (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d ημέρα(ες)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d ημέρα</item>
+        <item quantity="other">%1$d ημέρες</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">άγνωστο παράθυρο</string>
     <string name="player_diag_archive_m3u">Υπάρχει πρότυπο catch-up M3U (κατά το δυνατόν)</string>
     <string name="player_diag_archive_incomplete">Ο πάροχος δηλώνει catch-up, αλλά τα μεταδεδομένα επανάληψης είναι ελλιπή.</string>
     <string name="player_diag_archive_none">Δεν δηλώνεται υποστήριξη αρχείου</string>
-    <string name="player_diag_hint_errors">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορά(ές).</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορά.</item>
+        <item quantity="other">Αυτό το κανάλι απέτυχε πρόσφατα %1$d φορές.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Διαθέσιμες εναλλακτικές διαδρομές ροής: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Η επανάληψη μπορεί να αποτύχει επειδή ο πάροχος δεν παρείχε αρκετά μεταδεδομένα αρχείου.</string>
     <string name="player_diag_hint_window_unknown">Το βάθος του παραθύρου επανάληψης είναι άγνωστο· οι εκπομπές που επισημαίνει ο πάροχος είναι πιο αξιόπιστες από τυχαίο ιστορικό.</string>
@@ -397,7 +371,7 @@
     <string name="player_season_label">Σεζόν %1$d</string>
     <string name="player_episode_label">Επεισόδιο %1$d</string>
     <string name="player_vod_ends_at">Λήγει στις %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">Το %1$s προγραμματίστηκε, αλλά το Android μπορεί να το ξεκινήσει με καθυστέρηση λίγων λεπτών. Επιτρέψτε τις αφυπνίσεις και τις υπενθυμίσεις για ακριβή χρονισμό.</string>
+    <string name="player_recording_scheduled_inexact_notice">Το %1$s προγραμματίστηκε, αλλά θα ξεκινήσει μόνο αν η εφαρμογή είναι ανοιχτή εκείνη την ώρα. Για να αλλάξει αυτό, επιτρέψτε τις αφυπνίσεις και τις υπενθυμίσεις.</string>
     <string name="player_allow_exact_alarms_action">Να επιτρέπεται ο ακριβής χρονισμός</string>
     <string name="player_single_stream_invalid_headers">Οι κεφαλίδες αιτήματος για αυτήν τη ροή δεν είναι έγκυρες.</string>
     <string name="player_quality_value_height">%1$d p</string>

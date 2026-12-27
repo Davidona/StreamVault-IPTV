@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">ไม่พบเครื่องเล่นภายนอก กำลังเล่นในเครื่องเล่นภายใน</string>
     <string name="player_external_player_failed_internal">ไม่สามารถเปิดเครื่องเล่นภายนอกได้ กำลังเล่นในเครื่องเล่นภายใน</string>
+    <string name="player_external_player_drm_internal">สตรีมที่มีการป้องกันนี้เล่นได้ภายในแอปเท่านั้น</string>
+    <string name="player_external_player_connection_internal">สตรีมนี้ต้องใช้การตั้งค่าการเชื่อมต่อของแอป จึงเล่นได้เฉพาะในแอปเท่านั้น</string>
     <string name="player_external_player_not_found">ไม่พบเครื่องเล่นภายนอก</string>
     <string name="player_external_player_failed">ไม่สามารถเปิดเครื่องเล่นภายนอกได้</string>
 </resources>

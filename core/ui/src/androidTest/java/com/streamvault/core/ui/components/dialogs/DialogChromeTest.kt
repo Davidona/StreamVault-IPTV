@@ -20,9 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
@@ -242,5 +244,20 @@ class DialogChromeTest {
         rule.onNodeWithTag("create").assertIsFocused()
         focus("field")
         key(KeyEvent.KEYCODE_DPAD_LEFT); rule.onNodeWithTag("cancel").assertIsFocused()
+    }
+
+    @Test fun tapOnAnEmptyPartOfThePanel_keepsTheDialogOpen() {
+        var dismissed = 0
+        host {
+            AppAlertDialog(
+                onDismissRequest = { dismissed++ },
+                title = { Text("Heading") },
+                confirmButton = { PremiumDialogFooterButton("Create", onClick = {}) },
+            )
+        }
+        settle()
+        rule.onNodeWithText("Heading").performTouchInput { click() }
+        rule.waitForIdle()
+        assertEquals(0, dismissed)
     }
 }

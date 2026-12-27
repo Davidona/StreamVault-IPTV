@@ -1,6 +1,7 @@
 package com.streamvault.data.remote.stalker
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.StalkerPortalStateDao
 import com.streamvault.data.local.dao.StalkerRemoteIdentityDao
@@ -883,6 +884,36 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun authenticate_ignores_an_endpoint_saved_for_earlier_settings() = runTest {
+        val dao = FakePortalStateDao()
+        dao.upsert(
+            StalkerPortalStateEntity(
+                providerId = 7L,
+                workingEndpoint = "https://old.example.com/server/load.php",
+                bootstrapRecipe = StalkerBootstrapRecipe.GENERIC_SAFE.name,
+                validatedAt = System.currentTimeMillis(),
+                configurationGeneration = 1L
+            )
+        )
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://new.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG250",
+            timezone = "UTC",
+            locale = "en",
+            configurationGeneration = 2L,
+            portalStateStore = StalkerPortalStateStore(dao, TestCredentialCrypto())
+        )
+
+        assertThat(provider.authenticate()).isInstanceOf(Result.Success::class.java)
+
+        assertThat(checkNotNull(api.lastAuthenticateProfile).portalUrl).contains("new.example.com")
+    }
+
+    @Test
     fun authenticate_unsavedProvider_allowsExplicitCompatibilityDiscovery() = runTest {
         val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
         val provider = StalkerProvider(
@@ -1517,6 +1548,131 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun catch_up_of_a_recorded_channel_plays_the_portal_recording() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            archiveLinkResult = Result.success("http://storage.example.com/rec/77.ts")
+        )
+        val provider = plainChannelProvider(api)
+
+        val token = StalkerUrlFactory.parseInternalStreamUrl(
+            recordedChannelCatchUpUrls(provider, StalkerPortalCapabilities(archiveAvailable = true)).first()
+        )!!
+        val result = provider.resolvePlaybackInfo(
+            kind = token.kind,
+            descriptor = token.playbackDescriptor,
+            archiveStartSeconds = token.archiveStartSeconds,
+            archiveEndSeconds = token.archiveEndSeconds,
+            portalArchiveItemId = token.itemId.takeIf { token.portalArchive }
+        )
+
+        assertThat((result as Result.Success).data.url).isEqualTo("http://storage.example.com/rec/77.ts")
+        assertThat(api.archiveLinkChannels).containsExactly("1200")
+        assertThat(api.createLinkCalls).isEqualTo(0)
+    }
+
+    @Test
+    fun catch_up_looks_the_recording_up_by_the_portals_own_guide_time() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = plainChannelProvider(api)
+        val liveUrl = StalkerUrlFactory.buildInternalStreamUrl(
+            providerId = 7,
+            kind = StalkerStreamKind.LIVE,
+            itemId = 1200L,
+            cmd = "ffmpeg http://localhost/ch/1200_",
+            playbackDescriptor = checkNotNull(
+                buildStalkerPlaybackDescriptor(
+                    primaryCmd = "ffmpeg http://localhost/ch/1200_",
+                    capabilities = StalkerPortalCapabilities(archiveAvailable = true)
+                )
+            )
+        )
+
+        val urls = provider.buildCatchUpUrls(
+            com.streamvault.domain.provider.CatchUpRequest(
+                streamId = 1200L,
+                start = 10_000L,
+                end = 13_600L,
+                sourceStreamUrl = liveUrl,
+                portalGuideStart = 6_400L
+            )
+        )
+        val token = StalkerUrlFactory.parseInternalStreamUrl(urls.first())!!
+        provider.resolvePlaybackInfo(
+            kind = token.kind,
+            descriptor = token.playbackDescriptor,
+            archiveStartSeconds = token.archiveStartSeconds,
+            archiveEndSeconds = token.archiveEndSeconds,
+            portalArchiveItemId = token.itemId.takeIf { token.portalArchive },
+            portalGuideStartSeconds = token.portalGuideStartSeconds
+        )
+
+        assertThat(api.archiveLinkStarts).containsExactly(6_400L)
+        assertThat(token.archiveStartSeconds).isEqualTo(10_000L)
+    }
+
+    @Test
+    fun catch_up_falls_back_to_the_rewritten_live_link_when_the_portal_has_no_recording() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        val provider = plainChannelProvider(api)
+
+        val token = StalkerUrlFactory.parseInternalStreamUrl(
+            recordedChannelCatchUpUrls(provider, StalkerPortalCapabilities(archiveAvailable = true)).first()
+        )!!
+        val result = provider.resolvePlaybackInfo(
+            kind = token.kind,
+            descriptor = token.playbackDescriptor,
+            archiveStartSeconds = token.archiveStartSeconds,
+            archiveEndSeconds = token.archiveEndSeconds,
+            portalArchiveItemId = token.itemId.takeIf { token.portalArchive }
+        )
+
+        assertThat((result as Result.Success).data.url).contains("utc=${token.archiveStartSeconds}")
+        assertThat(api.archiveLinkChannels).hasSize(1)
+        assertThat(api.createLinkCalls).isEqualTo(1)
+    }
+
+    @Test
+    fun catch_up_of_a_flussonic_channel_keeps_the_rewritten_link_first() = runTest {
+        val provider = plainChannelProvider(
+            FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        )
+
+        val tokens = recordedChannelCatchUpUrls(
+            provider,
+            StalkerPortalCapabilities(archiveAvailable = true, flussonicTemporaryLink = true)
+        ).map { StalkerUrlFactory.parseInternalStreamUrl(it)!! }
+
+        assertThat(tokens.map { it.portalArchive }).containsExactly(false, true).inOrder()
+    }
+
+    private suspend fun recordedChannelCatchUpUrls(
+        provider: StalkerProvider,
+        capabilities: StalkerPortalCapabilities
+    ): List<String> {
+        val liveUrl = StalkerUrlFactory.buildInternalStreamUrl(
+            providerId = 7,
+            kind = StalkerStreamKind.LIVE,
+            itemId = 1200L,
+            cmd = "ffmpeg http://localhost/ch/1200_",
+            playbackDescriptor = checkNotNull(
+                buildStalkerPlaybackDescriptor(
+                    primaryCmd = "ffmpeg http://localhost/ch/1200_",
+                    capabilities = capabilities
+                )
+            )
+        )
+        val start = Instant.parse("2024-01-01T10:00:00Z").epochSecond
+        return provider.buildCatchUpUrls(
+            streamId = 1200L,
+            start = start,
+            end = start + 3_600L,
+            sourceStreamUrl = liveUrl,
+            sourceCatchUpSource = liveUrl
+        )
+    }
+
+    @Test
     fun buildCatchUpUrls_ignores_tokens_from_other_providers() = runTest {
         val provider = StalkerProvider(
             providerId = 7,
@@ -1652,7 +1808,7 @@ class StalkerProviderTest {
         assertThat(success.data.headers["Cookie"]).doesNotContain("signature=")
         assertThat(success.data.headers["Accept"]).isEqualTo("*/*")
         assertThat(success.data.headers["Connection"]).isEqualTo("keep-alive")
-        assertThat(success.data.headers["Host"]).isEqualTo("fdox.org:8080")
+        assertThat(success.data.headers).doesNotContainKey("Host")
         assertThat(success.data.userAgent).isEqualTo("Lavf53.32.100")
         assertThat(success.data.allowInvalidSsl).isFalse()
         assertThat(success.data.transportPolicy).isNull()
@@ -1690,7 +1846,7 @@ class StalkerProviderTest {
         assertThat(success.data.userAgent).isEqualTo("Lavf53.32.100")
         assertThat(success.data.headers["Accept"]).isEqualTo("*/*")
         assertThat(success.data.headers["Connection"]).isEqualTo("keep-alive")
-        assertThat(success.data.headers["Host"]).isEqualTo("cdn.example.com")
+        assertThat(success.data.headers).doesNotContainKey("Host")
     }
 
     @Test
@@ -2037,6 +2193,86 @@ class StalkerProviderTest {
     }
 
     @Test
+    fun runtime_login_does_not_repeat_the_live_tv_acceptance_test() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+
+        plainChannelProvider(api).getAccountProfile()
+
+        assertThat(api.lastAuthenticateProfile?.requireCatalogValidation).isFalse()
+    }
+
+    @Test
+    fun resolvePlaybackInfo_renews_the_session_once_for_a_plain_channel_with_a_dead_token() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            createLinkResultQueue = ArrayDeque(listOf(rejectedTokenLink()))
+        )
+
+        val result = plainChannelProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://localhost/ch/1_"
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(api.authenticateCalls).isEqualTo(2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    @Test
+    fun resolvePlaybackInfo_gives_up_after_one_session_renewal() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            uniqueTokens = true,
+            createLinkResultsByCmd = mapOf("ffmpeg http://localhost/ch/1_" to rejectedTokenLink())
+        )
+
+        val result = plainChannelProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://localhost/ch/1_"
+        )
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(api.authenticateCalls).isEqualTo(2)
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    private fun rejectedTokenLink(): Result<String> = Result.error(
+        "Authorization failed.",
+        StalkerApiError.Authorization("Authorization failed.")
+    )
+
+    @Test
+    fun a_session_is_not_shared_between_different_device_serials() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+        fun provider(serialNumber: String) = StalkerProvider(
+            providerId = 7,
+            api = api,
+            portalUrl = "https://portal.example.com/c/",
+            macAddress = "00:1A:79:12:34:56",
+            deviceProfile = "MAG322",
+            timezone = "UTC",
+            locale = "en",
+            serialNumber = serialNumber
+        )
+
+        provider("SERIAL-A").getAccountProfile()
+        provider("SERIAL-B").getAccountProfile()
+
+        assertThat(api.authenticateCalls).isEqualTo(2)
+    }
+
+    private fun plainChannelProvider(api: StalkerApiService) = StalkerProvider(
+        providerId = 7,
+        api = api,
+        portalUrl = "https://portal.example.com/c/",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG322",
+        timezone = "UTC",
+        locale = "en"
+    )
+
+    @Test
     fun authenticate_persists_effective_learned_mag_identity() = runTest {
         val provider = StalkerProvider(
             providerId = 7,
@@ -2183,12 +2419,16 @@ class StalkerProviderTest {
         private val vodFiles: List<StalkerItemRecord> = emptyList(),
         private val vodFilesResult: Result<List<StalkerItemRecord>>? = null,
         private val createLinkResultsByCmd: Map<String, Result<String>> = emptyMap(),
+        private val createLinkResultQueue: ArrayDeque<Result<String>> = ArrayDeque(),
+        private val archiveLinkResult: Result<String> = Result.error("no portal recording"),
         private val vodPageResultsByPage: Map<Int, StalkerPagedItems> = emptyMap(),
         private val uniqueTokens: Boolean = false,
         private val categoriesInterceptor: (suspend (ContentType, StalkerSession) -> Result<List<StalkerCategoryRecord>>?)? = null
     ) : StalkerApiService, StalkerRawVodPageApi {
         var createLinkCalls: Int = 0
             private set
+        val archiveLinkChannels: MutableList<String> = mutableListOf()
+        val archiveLinkStarts = mutableListOf<Long>()
         var seriesCategoryCalls: Int = 0
         var vodCategoryCalls: Int = 0
         var authenticateCalls: Int = 0
@@ -2379,6 +2619,17 @@ class StalkerProviderTest {
             onProgram: suspend (StalkerProgramRecord) -> Unit
         ) = Result.success(0)
 
+        override suspend fun createArchiveLink(
+            session: StalkerSession,
+            profile: StalkerDeviceProfile,
+            channelId: String,
+            startSeconds: Long
+        ): Result<String> {
+            archiveLinkChannels += channelId
+            archiveLinkStarts += startSeconds
+            return archiveLinkResult
+        }
+
         override suspend fun createLink(
             session: StalkerSession,
             profile: StalkerDeviceProfile,
@@ -2390,6 +2641,7 @@ class StalkerProviderTest {
         ): Result<String> {
             createLinkCalls += 1
             createLinkCmds += cmd
+            createLinkResultQueue.removeFirstOrNull()?.let { return it }
             return createLinkResultsByCmd[cmd] ?: Result.success(createLinkUrl)
         }
 
@@ -2494,6 +2746,132 @@ class StalkerProviderTest {
         val success = result as Result.Success
         assertThat(success.data.url).isEqualTo("http://cdn.example.com/live/stream.ts")
     }
+
+    @Test
+    fun resolvePlaybackInfo_asks_create_link_first_for_a_flagged_channel_with_a_real_host() = runTest {
+        listOf(
+            StalkerPortalCapabilities(useHttpTemporaryLink = true),
+            StalkerPortalCapabilities(useLoadBalancing = true)
+        ).forEachIndexed { index, capabilities ->
+            val api = FakeStalkerApiService(
+                profile = StalkerProviderProfile(accountName = "Room"),
+                createLinkUrl = "http://edge.example.com/token/$index.ts"
+            )
+
+            val result = linkTestProvider(api).resolvePlaybackInfo(
+                kind = StalkerStreamKind.LIVE,
+                descriptor = checkNotNull(
+                    buildStalkerPlaybackDescriptor(
+                        primaryCmd = "ffmpeg http://stream.example.com:8080/flagged$index",
+                        capabilities = capabilities
+                    )
+                )
+            )
+
+            assertThat(api.createLinkCalls).isEqualTo(1)
+            assertThat((result as Result.Success).data.url).isEqualTo("http://edge.example.com/token/$index.ts")
+        }
+    }
+
+    @Test
+    fun resolvePlaybackInfo_plays_the_direct_address_when_create_link_fails_for_a_flagged_channel() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkResultQueue = ArrayDeque(listOf(Result.error("link_fault")))
+        )
+
+        val result = linkTestProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            descriptor = checkNotNull(
+                buildStalkerPlaybackDescriptor(
+                    primaryCmd = "ffmpeg http://stream.example.com:8080/fallback",
+                    capabilities = StalkerPortalCapabilities(useLoadBalancing = true)
+                )
+            )
+        )
+
+        assertThat(api.createLinkCalls).isEqualTo(1)
+        assertThat((result as Result.Success).data.url).isEqualTo("http://stream.example.com:8080/fallback")
+    }
+
+    @Test
+    fun resolvePlaybackInfo_keeps_an_unflagged_channel_with_a_real_host_direct() = runTest {
+        val api = FakeStalkerApiService(profile = StalkerProviderProfile(accountName = "Room"))
+
+        val result = linkTestProvider(api).resolvePlaybackInfo(
+            kind = StalkerStreamKind.LIVE,
+            cmd = "ffmpeg http://stream.example.com:8080/unflagged"
+        )
+
+        assertThat(api.createLinkCalls).isEqualTo(0)
+        assertThat((result as Result.Success).data.url).isEqualTo("http://stream.example.com:8080/unflagged")
+    }
+
+    @Test
+    fun resolvePlaybackInfo_gets_a_new_link_after_the_cached_one_failed() = runTest {
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            createLinkResultQueue = ArrayDeque(
+                listOf(
+                    Result.success("http://edge.example.com/once.ts?play_token=1"),
+                    Result.success("http://edge.example.com/once.ts?play_token=2")
+                )
+            )
+        )
+        val provider = linkTestProvider(api)
+        suspend fun resolvedUrl() = (
+            provider.resolvePlaybackInfo(
+                kind = StalkerStreamKind.LIVE,
+                cmd = "ffmpeg http://localhost/ch/90909_"
+            ) as Result.Success
+            ).data.url
+
+        val first = resolvedUrl()
+        // Preview and then fullscreen share the link while it works.
+        assertThat(resolvedUrl()).isEqualTo(first)
+        assertThat(api.createLinkCalls).isEqualTo(1)
+
+        FailedPlaybackLinks.report(first)
+
+        assertThat(resolvedUrl()).isEqualTo("http://edge.example.com/once.ts?play_token=2")
+        assertThat(api.createLinkCalls).isEqualTo(2)
+    }
+
+    @Test
+    fun getLiveStreams_keeps_the_portals_recording_length_as_catch_up_days() = runTest {
+        fun channel(id: String, hours: Int?, archive: Boolean = true) = StalkerItemRecord(
+            id = id,
+            name = "Channel $id",
+            cmd = "ffmpeg http://localhost/ch/${id}_",
+            archiveAvailable = archive,
+            archiveDurationHours = hours
+        )
+        val api = FakeStalkerApiService(
+            profile = StalkerProviderProfile(accountName = "Room"),
+            liveStreams = listOf(
+                channel("1", 24),
+                channel("2", 25),
+                channel("3", null),
+                channel("4", 0),
+                channel("5", 48, archive = false)
+            )
+        )
+
+        val result = linkTestProvider(api).getLiveStreams()
+
+        assertThat((result as Result.Success).data.map { it.catchUpDays })
+            .containsExactly(1, 2, 0, 0, 0).inOrder()
+    }
+
+    private fun linkTestProvider(api: StalkerApiService) = StalkerProvider(
+        providerId = 7,
+        api = api,
+        portalUrl = "https://portal.example.com/c/",
+        macAddress = "00:1A:79:12:34:56",
+        deviceProfile = "MAG322",
+        timezone = "UTC",
+        locale = "en"
+    )
 
     private object DirectTransactionRunner : DatabaseTransactionRunner {
         override suspend fun <T> inTransaction(block: suspend () -> T): T = block()

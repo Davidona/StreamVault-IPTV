@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">字幕延後 %1$d ms 顯示</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">重設延遲</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">已載入 %1$s。播放器正在載入字幕。</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">請選擇有效的 .srt 字幕檔案。</string>
+    <string name="player_subtitle_unsupported_format">請選擇字幕檔案：.srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">字幕檔案必須為 20 MB 或更小。</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">無法載入此字幕檔案。</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">尋找字幕</string>
@@ -26,18 +26,17 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">正在載入語言…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">語言：%1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">變更語言</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">無法載入語言清單。</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s 次下載</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">一般發行</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">正在下載字幕…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">已新增 %1$s。播放器正在載入字幕。</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">關閉</string>
     <plurals name="settings_timer_minutes">
             <item quantity="other">%1$d 分鐘</item>
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast 工作階段已中斷。</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">可回看（%1$d 天）</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">可回看（%1$d 天）</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">可回看</string>
     <string name="epg_no_info">無 EPG 資訊</string>
     <string name="epg_now_playing">正在播放</string>
@@ -51,37 +50,22 @@
     <string name="nav_live_tv">直播電視</string>
     <string name="notification_permission_recording_alert_required">為 StreamVault 啟用通知，以接收錄影失敗警示。</string>
     <string name="notification_permission_reminder_required">為 StreamVault 啟用通知，以接收節目提醒。</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">診斷</string>
-    <string name="player_action_format">格式</string>
-    <string name="player_action_group">群組</string>
     <string name="player_action_guide">節目表</string>
     <string name="player_action_add_to_playlist">加入播放清單</string>
-    <string name="player_action_mute">靜音</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">播放</string>
-    <string name="player_action_quality">畫質</string>
-    <string name="player_action_split">分割畫面</string>
-    <string name="player_action_variants">變體</string>
-    <string name="player_action_view">檢視</string>
     <string name="player_archive">歸檔</string>
     <string name="player_aspect_ratio_label">比例 %1$s</string>
     <string name="player_audio">音訊</string>
     <string name="player_chapters">章節</string>
-    <string name="player_chapter_count">%1$d 個章節</string>
     <string name="player_chapter_label">第 %1$d 章</string>
     <string name="player_chapter_selected">第 %1$d 章，已選取</string>
     <string name="player_chapter_title">第 %1$d 章 · %2$s</string>
-    <string name="player_close_chapters">關閉章節</string>
     <string name="player_previous_chapter">上一章</string>
     <string name="player_next_chapter">下一章</string>
     <string name="player_rewind_10_seconds">倒轉 10 秒</string>
     <string name="player_forward_10_seconds">快轉 10 秒</string>
     <string name="player_vod_timeline">VOD 時間軸</string>
-    <string name="player_close_controls">關閉控制項</string>
     <string name="player_back_to_menu">返回選單</string>
     <string name="player_playback_settings">播放設定</string>
-    <string name="player_close_playback_settings">關閉播放設定</string>
     <string name="player_vod_controls">VOD 播放控制</string>
     <string name="player_aspect_ratio">畫面比例</string>
     <string name="player_auto_play_cancel">取消</string>
@@ -103,10 +87,9 @@
     <string name="player_browse_guide_catchup">瀏覽節目表</string>
     <string name="player_buffering">緩衝中...</string>
     <string name="player_cancel_scheduled_recording">取消已排程</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">投放</string>
     <string name="player_catchup_badge">回看</string>
     <string name="player_catchup_options">回看</string>
-    <string name="player_channel_list_hint">選擇頻道即可立即轉台。按返回鍵可關閉清單。</string>
     <string name="player_channel_list_title">頻道 (%1$d)</string>
     <string name="player_channel_not_found">找不到頻道</string>
     <string name="player_channel_selected">目前</string>
@@ -154,7 +137,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">視訊解碼器模式</string>
     <string name="player_diagnostics_video_stalls">視訊停頓</string>
     <string name="player_epg_overlay_hint">在此瀏覽節目表詳細資料。選擇回看按鈕以開啟歸檔記錄。</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">集數</string>
     <string name="player_previous_episode">上一集</string>
     <string name="player_next_episode">下一集</string>
@@ -174,21 +156,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">上一個頻道</string>
     <string name="player_no_last_channel">還沒有上一個頻道</string>
-    <string name="player_last_group_hint">跳回你上次瀏覽的直播群組。</string>
     <string name="player_last_group_label">上次：%1$s</string>
     <string name="player_live_buffer_depth">緩衝 %1$s</string>
-    <string name="player_live_buffer_end">直播末端</string>
-    <string name="player_live_buffer_start">緩衝起點</string>
-    <string name="player_live_channel">頻道 %1$d</string>
     <string name="player_live_dvr_controls">播放器</string>
-    <string name="player_live_now">正在播放</string>
     <string name="player_live_offset">落後直播 %1$s</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">直播倒轉時間軸。使用左右鍵進行定位。</string>
     <string name="player_live_timeshift_buffering">本機直播倒轉仍在緩衝中。</string>
     <string name="player_minutes_remaining">剩餘 %1$d 分鐘</string>
-    <string name="player_more_controls">更多控制項</string>
     <string name="player_multiview_short">多畫面</string>
     <string name="player_mute">靜音</string>
     <string name="player_more">更多</string>
@@ -201,7 +176,6 @@
     <string name="player_picture_in_picture">子母畫面</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">播放</string>
-    <string name="player_playback_label">播放</string>
     <string name="player_playback_speed_title">播放速度</string>
     <string name="player_playback_speed_value">速度 %1$s</string>
     <string name="player_quality_short">畫質</string>
@@ -247,18 +221,17 @@
     <string name="player_timer_warning_idle">%1$s 後允許待機</string>
     <string name="player_timer_warning_stop">播放將在 %1$s 後停止</string>
     <string name="player_track_audio">選擇音軌</string>
+    <string name="player_sound_fallback_try">沒有聲音？換個方式試試（%1$s）</string>
+    <string name="player_sound_fallback_undo">恢復正常聲音（%1$s）</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">即時翻譯</string>
     <string name="player_track_off">關閉</string>
     <string name="player_track_subs">選擇字幕</string>
     <string name="player_try_alternate_stream">嘗試其他路徑</string>
     <string name="player_type_channel_number">輸入頻道號碼</string>
-    <string name="player_type_movie">電影</string>
-    <string name="player_type_series">影集</string>
     <string name="player_unmute">取消靜音</string>
     <string name="player_up_next">即將播放</string>
     <string name="player_variants_short">變體</string>
     <string name="player_video_quality">視訊畫質</string>
-    <string name="series_seasons">季</string>
     <string name="settings_recording_status_recording">錄影中</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -281,7 +254,8 @@
     <string name="player_diagnostics_quality_height_summary">解析度：%1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">位元率：%1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">錄影目的地無法跟上直播播放。</string>
-    <string name="player_schedule_by_time">ä¾æ™‚é–“é ç´„</string>     <string name="player_schedule_by_time_title">é ç´„éŒ„å½±</string>     <string name="player_schedule_by_time_start">é–‹å§‹</string>     <string name="player_schedule_by_time_duration">æ™‚é•·</string>     <string name="player_schedule_by_time_repeat">é‡è¤‡</string>     <string name="player_schedule_by_time_once">ä¸€æ¬¡</string>     <string name="player_schedule_by_time_daily">æ¯å¤©</string>     <string name="player_schedule_by_time_weekly">æ¯é€±</string>     <string name="player_schedule_by_time_confirm">é ç´„</string>     <string name="player_schedule_by_time_cancel">å–æ¶ˆ</string>     <string name="player_schedule_by_time_duration_hm">%1$d å°æ™‚ %2$d åˆ†é˜</string>     <string name="player_schedule_by_time_duration_h">%1$d å°æ™‚</string>     <string name="player_schedule_by_time_duration_m">%1$d åˆ†é˜</string>     <string name="player_recording_needs_live_channel">éŒ„å½±éœ€è¦ç›´æ’­é »é“ã€‚</string>     <string name="player_recording_started_notice">å·²é–‹å§‹ç‚º %1$s éŒ„å½±ã€‚</string>     <string name="player_recording_scheduled_notice">å·²é ç´„ %1$sã€‚</string>     <string name="player_recording_scheduled_daily_notice">å·²æ¯å¤©é ç´„ %1$sã€‚</string>     <string name="player_recording_scheduled_weekly_notice">å·²æ¯é€±é ç´„ %1$sã€‚</string>     <string name="player_recording_failed_notice">ç„¡æ³•é ç´„éŒ„å½±ã€‚</string>     <string name="player_recording_stopped_notice">éŒ„å½±å·²åœæ­¢ã€‚</string>
+    <string name="player_recording_failure_separate_audio">此頻道的聲音與畫面分開傳送，因此無法錄製。</string>
+    <string name="player_schedule_by_time">依時間預約</string>     <string name="player_schedule_by_time_title">預約錄影</string>     <string name="player_schedule_by_time_start">開始</string>     <string name="player_schedule_by_time_duration">時長</string>     <string name="player_schedule_by_time_repeat">重複</string>     <string name="player_schedule_by_time_once">一次</string>     <string name="player_schedule_by_time_daily">每天</string>     <string name="player_schedule_by_time_weekly">每週</string>     <string name="player_schedule_by_time_confirm">預約</string>     <string name="player_schedule_by_time_cancel">取消</string>     <string name="player_schedule_by_time_duration_hm">%1$d 小時 %2$d 分鐘</string>     <string name="player_schedule_by_time_duration_h">%1$d 小時</string>     <string name="player_schedule_by_time_duration_m">%1$d 分鐘</string>     <string name="player_recording_needs_live_channel">錄影需要直播頻道。</string>     <string name="player_recording_started_notice">已開始為 %1$s 錄影。</string>     <string name="player_recording_scheduled_notice">已預約 %1$s。</string>     <string name="player_recording_scheduled_daily_notice">已每天預約 %1$s。</string>     <string name="player_recording_scheduled_weekly_notice">已每週預約 %1$s。</string>     <string name="player_recording_failed_notice">無法預約錄影。</string>     <string name="player_recording_stopped_notice">錄影已停止。</string>
     <string name="player_track_no_audio_tracks">無音軌</string>
     <string name="player_stremio_subtitles_heading">Stremio 字幕</string>
     <string name="player_stremio_subtitles_loading">正在載入外掛字幕…</string>
@@ -355,12 +329,6 @@
     <string name="player_subtitle_source_stream">串流</string>
     <string name="player_live_translation_unavailable">即時翻譯無法使用：%1$s</string>
     <string name="player_live_translation_service_error">服務錯誤</string>
-    <string name="player_seasons_count">季數：%1$d</string>
-    <string name="player_episodes_count">集數：%1$d</string>
-    <string name="player_now_on_episode">目前：%1$s</string>
-    <string name="player_season_picker_hint">請先選擇季，再向右移動查看影集。</string>
-    <string name="player_season_episodes_ready">可播放的集數：%1$d</string>
-    <string name="player_episode_number">第 %1$d 集</string>
     <string name="player_diagnostics_ffmpeg_available">可用</string>
     <string name="player_diagnostics_ffmpeg_available_version">可用（%1$s）</string>
     <string name="player_diagnostics_ffmpeg_unavailable">無法使用</string>
@@ -371,12 +339,16 @@
     <string name="player_diagnostics_seconds_value">%1$s 秒</string>
     <string name="player_diag_archive_xtream">支援 Xtream 回看（%1$s）</string>
     <string name="player_diag_archive_portal">支援入口網站封存（%1$s）</string>
-    <string name="player_diag_archive_window_days">%1$d 天</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">時間範圍未知</string>
     <string name="player_diag_archive_m3u">存在 M3U 回看範本（盡力而為）</string>
     <string name="player_diag_archive_incomplete">供應商宣告支援回看，但重播中繼資料不完整。</string>
     <string name="player_diag_archive_none">未宣告支援封存</string>
-    <string name="player_diag_hint_errors">此頻道最近失敗了 %1$d 次。</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">此頻道最近失敗了 %1$d 次。</item>
+    </plurals>
     <string name="player_diag_hint_alternates">可用的備用串流路徑：%1$d。</string>
     <string name="player_diag_hint_replay_metadata">重播可能失敗，因為此供應商未提供足夠的封存中繼資料。</string>
     <string name="player_diag_hint_window_unknown">重播時間範圍深度未知；供應商標記的節目比任意歷史記錄更可靠。</string>
@@ -386,7 +358,7 @@
     <string name="player_season_label">第 %1$d 季</string>
     <string name="player_episode_label">第 %1$d 集</string>
     <string name="player_vod_ends_at">結束於 %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">已排程 %1$s，但 Android 可能會延遲幾分鐘才啟動。請允許鬧鐘和提醒，以便準時開始。</string>
+    <string name="player_recording_scheduled_inexact_notice">已預約 %1$s，但只有當應用程式在預定時間處於開啟狀態時才會開始錄影。若要變更，請允許鬧鐘和提醒。</string>
     <string name="player_allow_exact_alarms_action">允許精確計時</string>
     <string name="player_single_stream_invalid_headers">此串流的要求標頭無效。</string>
     <string name="player_quality_value_height">%1$d p</string>

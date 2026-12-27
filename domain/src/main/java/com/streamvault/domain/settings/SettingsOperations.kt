@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface SettingsOperations {
     fun requestAutomaticSyncCheck() {}
+    /** Call once per refresh the user started: its first section asks for the account again. */
+    fun requestAccountCheck(providerId: Long) {}
 
     fun observeProgramCount(providerId: Long): Flow<Int>
     fun observeXtreamIndexJobs(): Flow<List<SettingsXtreamIndexJob>>

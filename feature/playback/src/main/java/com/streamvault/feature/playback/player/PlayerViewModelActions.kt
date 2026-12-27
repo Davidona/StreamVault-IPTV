@@ -1,11 +1,17 @@
 package com.streamvault.feature.playback.player
 
+import com.streamvault.core.ui.platform.RecordingAction
+import com.streamvault.core.ui.platform.RecordingConfirmGate
+import com.streamvault.domain.model.RecordingStatus
 import androidx.lifecycle.viewModelScope
 import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ExactRecordingAlarmAccessException
+import com.streamvault.domain.model.LivePlaybackIdentity
+import com.streamvault.domain.model.RecordingConflictException
 import com.streamvault.domain.model.RecordingRecurrence
 import com.streamvault.domain.model.RecordingRequest
+import com.streamvault.domain.model.RecordingWifiRequiredException
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.usecase.ScheduleRecordingCommand
@@ -31,31 +37,73 @@ import com.streamvault.feature.playback.cast.CastStartResult
 import com.streamvault.feature.playback.cast.castUnsupportedAudioFormatName
 import com.streamvault.feature.playback.cast.shouldConvertCastAudio
 import com.streamvault.feature.playback.cast.toCastBuildFailureMessageRes
+import com.streamvault.feature.playback.cast.toCastBridgeAudioTrack
 import com.streamvault.feature.playback.cast.toCastPlaybackMessageRes
 import com.streamvault.feature.playback.cast.toCastUnsupportedMessageRes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
+/**
+ * A converted cast keeps running when its player screen is left. A screen that opens something
+ * meanwhile takes the cast over, so the item goes to the TV and the phone opens no second stream.
+ */
+internal fun PlayerViewModel.adoptRunningConversion() {
+    // A title the viewer put on this device stays here, whatever the TV converts.
+    if (castingFromThisPlayer || playsBesideCast.value || !playerCastCoordinator.isConverting) return
+    castingFromThisPlayer = true
+    lastCastConvertedAudio = true
+}
+
+/**
+ * The one rule for whether the phone must not start its own stream: the receiver plays this
+ * screen's cast, or a cast is on its way to a connected receiver. While the user is still picking
+ * a receiver, the phone keeps playing.
+ */
+internal fun receiverOwnsPlayback(
+    castingFromThisPlayer: Boolean,
+    castLoadPending: Boolean,
+    connectionState: CastConnectionState
+): Boolean = castingFromThisPlayer || (castLoadPending && connectionState == CastConnectionState.CONNECTED)
+
+internal val PlayerViewModel.receiverHasPlayback: Boolean
+    get() = receiverOwnsPlayback(castingFromThisPlayer, castLoadPending, castConnectionState.value)
+
+fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) =
+    launchCast(onRouteSelectionRequired, switched = null)
+
+/** Casts what is on screen, or [switched]: an item chosen while casting, which the phone never loaded. */
+internal fun PlayerViewModel.launchCast(onRouteSelectionRequired: () -> Unit, switched: CastSwitchedContent?) {
     // Only the latest zap's load may run: older ones are cancelled so they cannot finish later.
     val requested = castContentIdentity()
     // Read now, while the phone still plays this item: after a zap its stats belong to the old one.
-    val phonePlaysItem = playerEngine.playbackState.value == PlaybackState.READY
+    val phonePlaysItem = switched == null && playerEngine.playbackState.value == PlaybackState.READY
     val stats = playerEngine.playerStats.value
     val playingAudioMimeType = stats.audioCodec.takeIf { phonePlaysItem }
     val playingVideoMimeType = stats.videoCodec.takeIf { phonePlaysItem }
     val unsupportedAudioFormat = castUnsupportedAudioFormatName(playingAudioMimeType)
-    val vodDurationMs = playerEngine.duration.value.takeIf { it > 0L }
+    val vodDurationMs = if (switched != null) switched.durationMs else playerEngine.duration.value.takeIf { it > 0L }
     val audioLanguage = playerEngine.availableAudioTracks.value.firstOrNull { it.isSelected }
         ?.language?.takeIf { it.isNotBlank() }
+    // Read before the conversion stops the phone's player, which forgets them.
+    val phoneAudioTracks = if (switched != null) {
+        emptyList()
+    } else {
+        playerEngine.availableAudioTracks.value.map { it.toCastBridgeAudioTrack() }
+    }
+    castLoadPending = true
     playerCastCoordinator.launchLoad(viewModelScope) {
         castPlaybackReportMode = CastPlaybackReportMode.NONE
         castAudioConversion = CastAudioConversion.NONE
-        val result = buildCastRequestResult()
-        if (requested != castContentIdentity()) return@launchLoad
+        val result = switched?.let { switchedCastRequestResult(it) } ?: buildCastRequestResult()
+        if (isCastRequestSuperseded(requested, switched)) {
+            castLoadPending = false
+            return@launchLoad
+        }
         val request = when (result) {
             is PlayerCastRequestResult.Success -> result.request
             is PlayerCastRequestResult.Failure -> {
+                castLoadPending = false
+                resumeAfterReleasedCast()
                 showPlayerNotice(
                     message = result.message,
                     recoveryType = PlayerRecoveryType.SOURCE
@@ -78,15 +126,28 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
                 streamInfo = it,
                 durationMs = vodDurationMs.takeIf { !request.isLive },
                 audioLanguage = audioLanguage,
+                liveIdentity = LivePlaybackIdentity(requested.providerId, requested.contentId)
+                    .takeIf { request.isLive && requested.providerId > 0L && requested.contentId > 0L },
+                audioTrack = phoneAudioTracks.firstOrNull { it.isSelected },
+                phoneAudioTracks = phoneAudioTracks,
                 releaseLocalPlayback = ::releaseLocalPlaybackForCast
             )
         }
         // Warn about audio the TV may not play only when the phone does not convert it.
         castUnsupportedAudioFormat = unsupportedAudioFormat.takeIf { bridgeSource == null }
 
-        val startResult = playerCastCoordinator.startCasting(request, bridgeSource)
-        if (!shouldTrackCastAfterContentChange(startResult)) resumeAfterReleasedCast()
-        if (requested != castContentIdentity()) {
+        val startResult = playerCastCoordinator.startCasting(
+            request,
+            bridgeSource,
+            castProgressItem(vodDurationMs),
+            currentCastItemKey()
+        )
+        if (!shouldTrackCastAfterContentChange(startResult)) {
+            castLoadPending = false
+            // A newer choice brings its own cast; this one must not take the TV away from it.
+            if (!castSwitchPending || !isCastRequestSuperseded(requested, switched)) resumeAfterReleasedCast()
+        }
+        if (isCastRequestSuperseded(requested, switched)) {
             // The receiver already took the old media: keep tracking the session so its load
             // events still set castingFromThisPlayer and the cast state is not lost.
             if (shouldTrackCastAfterContentChange(startResult)) {
@@ -127,17 +188,59 @@ fun PlayerViewModel.castCurrentMedia(onRouteSelectionRequired: () -> Unit) {
     }
 }
 
+/** A switched live channel's metadata can arrive during the load, so its channel id does not count. */
+private fun PlayerViewModel.isCastRequestSuperseded(
+    requested: CastContentIdentity,
+    switched: CastSwitchedContent?
+): Boolean {
+    val current = castContentIdentity()
+    return requested != if (switched != null) current.copy(channelId = requested.channelId) else current
+}
+
+private suspend fun PlayerViewModel.switchedCastRequestResult(switched: CastSwitchedContent): PlayerCastRequestResult {
+    val isLive = isCastSwitchLive(currentContentType, switched.streamInfo.playbackContentKind)
+    val channel = currentChannelFlow.value?.takeIf { isLive && it.id == currentContentId }
+    // As for a first cast: the stable portal URL does not expire on the receiver.
+    val streamInfo = channel?.let { playerChannelCoordinator.getStreamInfo(it, preferStableUrl = true).getOrNull() }
+        ?: switched.streamInfo
+    return toPlayerCastRequestResult(
+        playerCastCoordinator.buildFromStreamInfo(
+            streamInfo = streamInfo,
+            title = currentTitle,
+            subtitle = null,
+            artworkUrl = currentArtworkUrl ?: channel?.logoUrl,
+            isLive = isLive,
+            startPositionMs = switched.startPositionMs
+        ),
+        streamInfo = streamInfo
+    )
+}
+
 /** Stops the phone's own playback so the audio bridge is the only connection to the provider. */
-private fun PlayerViewModel.releaseLocalPlaybackForCast() {
+internal fun PlayerViewModel.releaseLocalPlaybackForCast() {
+    // Stopping resets position and duration, so save them first. A 0 would overwrite a saved position.
+    if (playerEngine.currentPosition.value > 0L) queueForcedProgressFlush()
     castReleasedLocalPlayback = true
+    // Converting anew ends the conversion the receiver was playing.
+    if (castingFromThisPlayer) castSwitchPending = true
     playerEngine.stop()
 }
 
 /** The cast that stopped the phone's playback did not reach the TV: play here again. */
 private fun PlayerViewModel.resumeAfterReleasedCast() {
-    if (!castReleasedLocalPlayback || castingFromThisPlayer) return
+    if (!shouldResumeAfterFailedCast(castReleasedLocalPlayback, castingFromThisPlayer, castSwitchPending)) return
+    var remotePositionMs: Long? = null
+    if (castSwitchPending) {
+        // First end what the TV still plays, so the provider never sees two connections.
+        remotePositionMs = playerCastCoordinator.peekRemoteProgress()
+            ?.takeIf { isCurrentCastItem(it.item) }?.positionMs
+        playerCastCoordinator.stopReceiverMedia()
+        castSwitchPending = false
+        castingFromThisPlayer = false
+        lastCastConvertedAudio = false
+    }
     castReleasedLocalPlayback = false
-    resumeLocalPlaybackAfterCast()
+    resumeLocalPlaybackAfterCast(remotePositionMs)
 }
 
 /** True when a cast start already reached the receiver (or is waiting on a route), so it must stay tracked. */
@@ -149,14 +252,16 @@ private fun PlayerViewModel.castContentIdentity(): CastContentIdentity = CastCon
     contentType = currentContentType,
     contentId = currentContentId,
     channelId = currentChannelFlow.value?.id,
-    streamUrl = currentStreamUrl
+    streamUrl = currentStreamUrl,
+    providerId = currentProviderId
 )
 
 internal data class CastContentIdentity(
     val contentType: ContentType,
     val contentId: Long,
     val channelId: Long?,
-    val streamUrl: String
+    val streamUrl: String,
+    val providerId: Long
 )
 
 internal fun PlayerViewModel.observeCastPlaybackEvents() {
@@ -179,13 +284,22 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
                 castSessionWasActive = true
             } else if (state == CastConnectionState.DISCONNECTED || state == CastConnectionState.UNAVAILABLE) {
                 // CONNECTING (suspended or resuming) is still the same session, so it is ignored.
-                val resumeHere = castSessionWasActive && castingFromThisPlayer
+                // Also when the cast had only stopped the phone's playback and not reached the TV.
+                val resumeHere = castSessionWasActive && (castingFromThisPlayer || castReleasedLocalPlayback)
+                if (castSessionWasActive) {
+                    castLoadPending = false
+                    // Nothing left to ask about, or to stay beside.
+                    playsBesideCast.value = false
+                    playOpenedTitleHere()
+                }
                 // Always consume so a stale position cannot leak into a later session.
-                val remotePositionMs = playerCastCoordinator.consumeRemotePositionMs()
+                val remoteProgress = playerCastCoordinator.consumeRemoteProgress()
+                val remotePositionMs = remoteProgress?.takeIf { isCurrentCastItem(it.item) }?.positionMs
                 castSessionWasActive = false
                 castingFromThisPlayer = false
                 lastCastConvertedAudio = false
                 castReleasedLocalPlayback = false
+                castSwitchPending = false
                 if (resumeHere) resumeLocalPlaybackAfterCast(remotePositionMs)
             }
         }
@@ -199,11 +313,8 @@ internal fun PlayerViewModel.observeCastConnectionForLocalPlayback() {
 internal fun shouldRestartAfterCastOnForeground(isScreenActive: Boolean, engineHasMedia: Boolean): Boolean =
     isScreenActive && !engineHasMedia
 
+/** [remotePositionMs] is where the receiver got to with the item this player is on, if it had it. */
 internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long? = null) {
-    // Keep receiver progress as the resume point even if this screen is no longer showing.
-    if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
-        persistRemoteCastProgress(remotePositionMs)
-    }
     if (currentStreamUrl.isBlank()) return
     val engineHasMedia = currentResolvedPlaybackUrl.isNotBlank() &&
         playerEngine.playbackState.value != com.streamvault.player.PlaybackState.IDLE &&
@@ -217,6 +328,14 @@ internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long
         )
         return
     }
+    // This player took over a cast it never loaded here: open the title as the screen asked for it.
+    val takenOver = takenOverCast?.takeIf { it.requestVersion == prepareRequestVersion }
+    if (takenOver != null) {
+        takenOverCast = null
+        pendingProcessRestorePosition = remotePositionMs?.let { currentContentId to it }
+        takenOver.open()
+        return
+    }
     if (engineHasMedia) {
         if (remotePositionMs != null && currentContentType != ContentType.LIVE) {
             // Progress made on the receiver: continue from it.
@@ -226,16 +345,6 @@ internal fun PlayerViewModel.resumeLocalPlaybackAfterCast(remotePositionMs: Long
     } else {
         // Zaps made while casting only updated the receiver: start the current channel here.
         retryStream(currentStreamUrl, currentChannelFlow.value?.epgChannelId)
-    }
-}
-
-private fun PlayerViewModel.persistRemoteCastProgress(positionMs: Long) {
-    val durationMs = playerEngine.duration.value
-    if (durationMs <= 0L || currentStremioPlaybackReference != null) return
-    val history = buildPlaybackHistorySnapshot(positionMs, durationMs) ?: return
-    viewModelScope.launch {
-        val result = playbackHistoryCoordinator.updateResumePosition(history)
-        if (result.isSuccess) playbackHistoryCoordinator.updateWatchNextProgress(history)
     }
 }
 
@@ -252,7 +361,14 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
         }
         return
     }
-    if (event is CastPlaybackEvent.MediaLoadFailed) resumeAfterReleasedCast()
+    if (event is CastPlaybackEvent.ReceiverPlaybackFailed) {
+        if (castingFromThisPlayer) returnToPhoneAfterReceiverFailure(event)
+        return
+    }
+    // Every other event ends the wait for the receiver.
+    castLoadPending = false
+    // While a newer load is still being prepared, its own result decides.
+    if (event is CastPlaybackEvent.MediaLoadFailed && !playerCastCoordinator.isLoading) resumeAfterReleasedCast()
     val reportMode = castPlaybackReportMode
     if (reportMode == CastPlaybackReportMode.NONE) return
     if (event is CastPlaybackEvent.RouteSelectionCancelled) {
@@ -262,6 +378,7 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     if (event is CastPlaybackEvent.MediaLoadSucceeded) {
         // Only casts this player requested set a report mode; another screen's cast does not.
         castingFromThisPlayer = true
+        castSwitchPending = false
     }
     val isSuccess = event is CastPlaybackEvent.MediaLoadSucceeded
     if (isSuccess && reportMode == CastPlaybackReportMode.FAILURES_ONLY) {
@@ -279,6 +396,17 @@ private fun PlayerViewModel.handleCastPlaybackEvent(event: CastPlaybackEvent) {
     castUnsupportedAudioFormat = null
 }
 
+/** The TV cannot play what the phone made for it: play on the phone again and say so. */
+private fun PlayerViewModel.returnToPhoneAfterReceiverFailure(event: CastPlaybackEvent) {
+    val remote = playerCastCoordinator.peekRemoteProgress()
+    castingFromThisPlayer = false
+    lastCastConvertedAudio = false
+    castReleasedLocalPlayback = false
+    castSwitchPending = false
+    resumeLocalPlaybackAfterCast(remote?.takeIf { isCurrentCastItem(it.item) }?.positionMs)
+    showPlayerNotice(message = toPlayerCastPlaybackMessage(event), recoveryType = PlayerRecoveryType.SOURCE)
+}
+
 /**
  * "Casting", saying when the phone converts the audio, or warning when the TV probably cannot
  * decode the audio the phone was playing.
@@ -294,6 +422,7 @@ private fun PlayerViewModel.castStartedMessage(): String = when {
 }
 
 fun PlayerViewModel.stopCasting() {
+    castLoadPending = false
     playerCastCoordinator.stopCasting()
     showPlayerNotice(
         message = appContext.getString(R.string.cast_disconnected),
@@ -319,11 +448,18 @@ internal fun selectLiveRecordingStreamUrl(
     channelStreamUrl: String
 ): String = if (isCatchUpPlayback && channelStreamUrl.isNotBlank()) channelStreamUrl else playingStreamUrl
 
-internal fun recordingFailureMessageRes(error: Result.Error): Int =
-    if (error.exception is ExactRecordingAlarmAccessException) {
-        R.string.player_recording_exact_alarm_required
+internal fun recordingFailureMessageRes(error: Result.Error): Int = when (error.exception) {
+    is ExactRecordingAlarmAccessException -> R.string.player_recording_exact_alarm_required
+    is RecordingWifiRequiredException -> R.string.player_recording_wifi_only
+    else -> R.string.player_recording_failed_notice
+}
+
+/** A conflict says what is in the way, in a message the recording manager already localized. */
+internal fun recordingFailureMessage(error: Result.Error, text: (Int) -> String): String =
+    if (error.exception is RecordingConflictException && error.message.isNotBlank()) {
+        error.message
     } else {
-        R.string.player_recording_failed_notice
+        text(recordingFailureMessageRes(error))
     }
 
 fun PlayerViewModel.startManualRecording() {
@@ -350,7 +486,7 @@ fun PlayerViewModel.startManualRecording() {
         val mayStopEarly = playerRecordingCoordinator.mayExceedBackgroundTimeAllowance(result)
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (mayStopEarly) {
                 appContext.getString(R.string.player_recording_started_time_limit_notice, channel.name)
             } else {
@@ -402,7 +538,7 @@ fun PlayerViewModel.scheduleRecordingByTime(
         val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (inexactAlarm) {
                 appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
@@ -436,7 +572,7 @@ private fun PlayerViewModel.scheduleRecordingInternal(recurrence: RecordingRecur
         val inexactAlarm = result is Result.Success && !playerRecordingCoordinator.canScheduleExactAlarms()
         showPlayerNotice(
             message = if (result is Result.Error) {
-                appContext.getString(recordingFailureMessageRes(result))
+                recordingFailureMessage(result, appContext::getString)
             } else if (inexactAlarm) {
                 appContext.getString(R.string.player_recording_scheduled_inexact_notice, title)
             } else if (mayStopEarly) {
@@ -463,10 +599,30 @@ private fun PlayerViewModel.recordingScheduledNotice(
     title
 )
 
-fun PlayerViewModel.stopCurrentRecording() {
+/** Stops the channel's running recording, or cancels its scheduled one, asking first where that loses something. */
+fun PlayerViewModel.stopCurrentRecording(confirmGate: RecordingConfirmGate) {
     val recording = currentChannelRecording.value ?: return
+    val running = recording.status == RecordingStatus.RECORDING
+    val repeats = recording.recurringRuleId != null
+    fun end(command: suspend (String) -> Result<Unit>) {
+        endRecording { command(recording.id) }
+    }
+    confirmGate.request(
+        action = if (running) RecordingAction.STOP else RecordingAction.CANCEL_SCHEDULE,
+        name = recording.programTitle ?: recording.channelName,
+        repeats = repeats,
+        onConfirm = {
+            // Stopping a scheduled run alone would leave a series without its next run.
+            if (!running && repeats) end(playerRecordingCoordinator::cancelRecording)
+            else end(playerRecordingCoordinator::stopRecording)
+        },
+        onThisTimeOnly = { end(playerRecordingCoordinator::skipOccurrence) }
+    )
+}
+
+private fun PlayerViewModel.endRecording(command: suspend () -> Result<Unit>) {
     viewModelScope.launch {
-        val result = playerRecordingCoordinator.stopRecording(recording.id)
+        val result = command()
         showPlayerNotice(
             message = if (result is Result.Error) {
                 appContext.getString(R.string.player_recording_failed_notice)

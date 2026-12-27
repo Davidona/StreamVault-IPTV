@@ -18,7 +18,10 @@
     <string name="trakt_custom_lists_failed">Bu Trakt listesi yüklenemedi veya güncellenemedi. Tekrar deneyin.</string>
     <string name="trakt_custom_lists_incognito">Gizli mod açıkken Trakt listeleri kullanılamaz.</string>
     <string name="trakt_custom_lists_too_large">Bu liste tamamen StreamVault\'ya yüklenemeyecek kadar büyük.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d öğeleri</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d öğe</item>
+        <item quantity="other">%1$s · %2$d öğe</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s bu listede.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s bu listede yok.</string>
     <string name="trakt_custom_list_add_item">Listeye ekle</string>
@@ -32,8 +35,8 @@
     <string name="trakt_custom_lists_back">Listelere geri dön</string>
     <string name="trakt_custom_lists_choose_item">Ne ekleyeceğinizi veya kaldıracağınızı seçin</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Seri</string>
-    <string name="trakt_custom_lists_seasons_count">Mevsimler (%1$d)</string>
+    <string name="trakt_custom_lists_series">Diziler</string>
+    <string name="trakt_custom_lists_seasons_count">Sezonlar (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Bölümler (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Başlığı değiştir</string>
 </resources>

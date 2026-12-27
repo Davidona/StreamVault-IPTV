@@ -125,18 +125,78 @@ class StalkerNativeGuideInterruptionTest {
             .containsExactly("Old covered guide", "Old uncovered guide")
     }
 
+    @Test
+    fun `per-channel guide is requested by portal id and stored under the guide id`() = runTest {
+        val fixture = Fixture(
+            bulkFailsAfterPrefix = false,
+            bulkFailsBeforePrefix = true,
+            channels = listOf(
+                ChannelGuideSyncEntity(name = "News", streamId = 100L, epgChannelId = "bbc.uk"),
+                ChannelGuideSyncEntity(name = "News HD", streamId = 101L, epgChannelId = "bbc.uk")
+            )
+        )
+        fixture.setUp()
+
+        fixture.run()
+
+        assertThat(fixture.requestedChannelIds).containsExactly("100")
+        assertThat(fixture.savedPrograms.count { it.channelId == "bbc.uk" }).isEqualTo(2)
+    }
+
+    @Test
+    fun `windowed crawl is retried only until every window has run`() = runTest {
+        val fixture = Fixture(
+            bulkFailsAfterPrefix = false,
+            bulkFailsBeforePrefix = true,
+            channels = (1L..96L).map { id ->
+                ChannelGuideSyncEntity(name = "Channel $id", streamId = id, epgChannelId = null)
+            }
+        )
+        fixture.setUp()
+
+        val firstWindow = fixture.run()
+        val lastWindow = fixture.run()
+
+        assertThat(firstWindow.hasRetryableFailure).isTrue()
+        assertThat(lastWindow.hasRetryableFailure).isFalse()
+        assertThat(lastWindow.warnings).isNotEmpty()
+        assertThat(fixture.requestedChannelIds).hasSize(96)
+    }
+
+    @Test
+    fun `guide refresh keeps finished programmes and replaces overlapping ones`() = runTest {
+        val fixture = Fixture(bulkFailsAfterPrefix = false, bulkFailsBeforePrefix = true)
+        fixture.savedPrograms += ProgramEntity(
+            providerId = 7L, channelId = "100", title = "Earlier show", startTime = -120_000L, endTime = -60_000L
+        )
+        fixture.savedPrograms += ProgramEntity(
+            providerId = 7L, channelId = "100", title = "Overlapping show", startTime = -30_000L, endTime = 30_000L
+        )
+        fixture.setUp()
+
+        fixture.run()
+
+        assertThat(fixture.savedPrograms.map { it.title }).contains("Earlier show")
+        assertThat(fixture.savedPrograms.map { it.title }).doesNotContain("Overlapping show")
+    }
+
     private class Fixture(
         private val bulkFailsAfterPrefix: Boolean,
         private val bulkFailsBeforePrefix: Boolean = false,
         perChannelFailsInitially: Boolean = false,
-        private val perChannelBulkShaped: Boolean = false
+        private val perChannelBulkShaped: Boolean = false,
+        private val channels: List<ChannelGuideSyncEntity> = listOf(
+            ChannelGuideSyncEntity(name = "Covered", streamId = 100L, epgChannelId = "100"),
+            ChannelGuideSyncEntity(name = "Uncovered", streamId = 200L, epgChannelId = "200")
+        )
     ) {
+        val requestedChannelIds = mutableListOf<String>()
         val now = 2_000L
         val previousSuccess = 1_000L
         val metadataRepository: SyncMetadataRepository = mock()
         val savedPrograms = mutableListOf(
-            ProgramEntity(providerId = 7L, channelId = "100", title = "Old covered guide"),
-            ProgramEntity(providerId = 7L, channelId = "200", title = "Old uncovered guide")
+            ProgramEntity(providerId = 7L, channelId = "100", title = "Old covered guide", endTime = 60_000L),
+            ProgramEntity(providerId = 7L, channelId = "200", title = "Old uncovered guide", endTime = 60_000L)
         )
 
         private val preferences: PreferencesRepository = mock()
@@ -182,16 +242,13 @@ class StalkerNativeGuideInterruptionTest {
         suspend fun setUp() {
             whenever(preferences.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
             whenever(epgSources.resolveForProvider(7L, emptySet())).thenReturn(EpgResolutionSummary())
-            whenever(channelDao.getGuideSyncEntriesByProvider(7L)).thenReturn(
-                listOf(
-                    ChannelGuideSyncEntity(name = "Covered", streamId = 100L, epgChannelId = "100"),
-                    ChannelGuideSyncEntity(name = "Uncovered", streamId = 200L, epgChannelId = "200")
-                )
-            )
+            whenever(channelDao.getGuideSyncEntriesByProvider(7L)).thenReturn(channels)
             whenever(programDao.countByProvider(7L)).thenAnswer { savedPrograms.size }
-            whenever(programDao.deleteForChannel(eq(7L), any())).thenAnswer { invocation ->
+            whenever(programDao.deleteForChannelEndingWithin(eq(7L), any(), any(), any())).thenAnswer { invocation ->
                 val channelId = invocation.getArgument<String>(1)
-                savedPrograms.removeAll { it.channelId == channelId }
+                val after = invocation.getArgument<Long>(2)
+                val upTo = invocation.getArgument<Long>(3)
+                savedPrograms.removeAll { it.channelId == channelId && it.endTime > after && it.endTime <= upTo }
                 Unit
             }
             whenever(programDao.insertAll(any<List<ProgramEntity>>())).doSuspendableAnswer { invocation ->
@@ -230,6 +287,7 @@ class StalkerNativeGuideInterruptionTest {
             whenever(stalkerProvider.streamEpg(any(), eq(6), any())).doSuspendableAnswer { invocation ->
                 channelCallCount += 1
                 val channelId = invocation.getArgument<String>(0)
+                requestedChannelIds += channelId
                 val onProgram = invocation.getArgument<suspend (Program) -> Unit>(2)
                 if (perChannelFails) {
                     return@doSuspendableAnswer Result.error("Temporary guide outage", IOException("fixture reset"))

@@ -18,7 +18,12 @@
     <string name="trakt_custom_lists_failed">לא ניתן היה לטעון או לעדכן את רשימת Trakt זו. נסה שוב.</string>
     <string name="trakt_custom_lists_incognito">רשימות Trakt אינן זמינות כאשר מצב גלישה בסתר מופעל.</string>
     <string name="trakt_custom_lists_too_large">רשימה זו גדולה מדי לטעינה מלאה ב-StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d פריטים</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d פריט</item>
+        <item quantity="two">%1$s · %2$d פריטים</item>
+        <item quantity="many">%1$s · %2$d פריטים</item>
+        <item quantity="other">%1$s · %2$d פריטים</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s נמצא ברשימה זו.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s אינו ברשימה זו.</string>
     <string name="trakt_custom_list_add_item">הוסף לרשימה</string>
@@ -32,7 +37,7 @@
     <string name="trakt_custom_lists_back">חזרה לרשימות</string>
     <string name="trakt_custom_lists_choose_item">בחר מה להוסיף או להסיר</string>
     <string name="trakt_custom_lists_movies">סרט</string>
-    <string name="trakt_custom_lists_series">סדרה</string>
+    <string name="trakt_custom_lists_series">סדרות</string>
     <string name="trakt_custom_lists_seasons_count">עונות (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">פרקים (%1$d)</string>
     <string name="trakt_custom_lists_change_item">שנה כותרת</string>

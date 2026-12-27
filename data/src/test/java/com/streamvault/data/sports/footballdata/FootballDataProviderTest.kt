@@ -121,8 +121,7 @@ class FootballDataProviderTest {
     }
 
     @Test
-    fun `same-day event windows do not share a locally filtered response`() = runTest {
-        responses += fixture("football_data_matches.json")
+    fun `same-day event windows share one response and each keeps its own games`() = runTest {
         responses += fixture("football_data_matches.json")
         val provider = provider() as EventProvider
 
@@ -133,7 +132,7 @@ class FootballDataProviderTest {
             .containsExactly("330299")
         assertThat((evening as SportsProviderResult.Success).value.items.map(ProviderEvent::providerEventId))
             .containsExactly("330300")
-        assertThat(requests).hasSize(2)
+        assertThat(requests).hasSize(1)
     }
 
     @Test
@@ -227,6 +226,21 @@ class FootballDataProviderTest {
         assertThat(wrongScope).isEqualTo(SportsProviderResult.Failure(SportsProviderError.INVALID_CONFIGURATION))
         assertThat(wrongSport).isEqualTo(SportsProviderResult.Failure(SportsProviderError.INVALID_CONFIGURATION))
         assertThat(requests).isEmpty()
+    }
+
+    @Test
+    fun `extra time and penalties are live`() = runTest {
+        val body = requireNotNull(javaClass.classLoader?.getResourceAsStream("sports/providers/football_data_matches.json"))
+            .bufferedReader().use { it.readText() }
+            .replace("\"IN_PLAY\"", "\"EXTRA_TIME\"")
+            .replace("\"TIMED\"", "\"PENALTY_SHOOTOUT\"")
+        responses += MockResponse().setBody(body).addHeader("Content-Type", "application/json")
+
+        val result = (provider(config("PL")) as EventProvider)
+            .events(eventRequest("2026-10-17T00:00:00Z", "2026-10-18T00:00:00Z"))
+
+        assertThat((result as SportsProviderResult.Success).value.items.map { it.status?.state })
+            .containsExactly(ProviderGameState.LIVE, ProviderGameState.LIVE)
     }
 
     private fun factory() = FootballDataProviderFactory(

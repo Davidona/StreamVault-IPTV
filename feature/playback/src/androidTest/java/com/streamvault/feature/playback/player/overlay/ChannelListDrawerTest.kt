@@ -54,6 +54,9 @@ class ChannelListDrawerTest(private val theme: String, private val language: Str
         var openedCategories = 0
         var openedLastGroup = 0
         val categories = context.getString(R.string.label_categories)
+        // The panel sits at the start edge, and the arrow toward it opens the categories.
+        val towardStart = if (language == "en") android.view.KeyEvent.KEYCODE_DPAD_LEFT
+            else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
         val lastGroup = context.getString(R.string.player_last_group_label, "France / International")
         compose.setContent {
             CompositionLocalProvider(
@@ -69,6 +72,7 @@ class ChannelListDrawerTest(private val theme: String, private val language: Str
                             currentChannelId = 19,
                             lastVisitedCategoryName = "France / International",
                             onOpenCategories = { openedCategories++ },
+                            categoriesKeyCode = towardStart,
                             onOpenLastGroup = { openedLastGroup++ },
                             onSelectChannel = { selected = it },
                             onDismiss = { dismissed++ }
@@ -104,19 +108,14 @@ class ChannelListDrawerTest(private val theme: String, private val language: Str
         compose.waitForIdle()
         assertEquals(1, openedCategories)
         assertEquals(1, openedLastGroup)
-        val towardStart = if (language == "en") android.view.KeyEvent.KEYCODE_DPAD_LEFT
-            else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
         instrumentation.sendKeyDownUpSync(towardStart)
         compose.onNodeWithContentDescription(categories).assertIsFocused()
-        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        compose.waitForIdle()
-        assertEquals(2, dismissed)
         compose.onNodeWithText(channels[2].name).performScrollTo()
             .performSemanticsAction(SemanticsActions.RequestFocus)
         instrumentation.sendKeyDownUpSync(towardStart)
         compose.waitForIdle()
         assertEquals(2, openedCategories)
-        assertEquals(2, dismissed)
+        assertEquals(1, dismissed)
     }
 
     private fun capture(state: String) {

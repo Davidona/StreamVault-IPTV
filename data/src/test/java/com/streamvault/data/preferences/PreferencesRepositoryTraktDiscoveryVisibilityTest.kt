@@ -70,6 +70,17 @@ class PreferencesRepositoryTraktDiscoveryVisibilityTest {
     }
 
     @Test
+    fun `incognito mode stops Trakt scrobbling without changing the user's switch`() = runBlocking {
+        val repository = repository()
+
+        repository.setIncognitoMode(true)
+        assertThat(repository.scrobblingAllowed.first()).isFalse()
+        assertThat(repository.scrobblingEnabled.first()).isTrue()
+        repository.setIncognitoMode(false)
+        assertThat(repository.scrobblingAllowed.first()).isTrue()
+    }
+
+    @Test
     fun `Trakt history sync preference defaults on and can be disabled`() = runBlocking {
         val repository = repository()
 

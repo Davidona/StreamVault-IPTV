@@ -28,6 +28,24 @@ interface CombinedVodGroupDao {
     @Query("UPDATE combined_vod_group_state SET built_at = :builtAt WHERE profile_id = :profileId AND content_type = :contentType")
     suspend fun markBuilt(profileId: Long, contentType: String, builtAt: Long)
 
+    /** [contentId] and the titles stored in its group; empty when it is in none. */
+    @Query(
+        """
+        SELECT content_id FROM combined_vod_group_members
+        WHERE profile_id = :profileId AND content_type = :contentType
+          AND (:includeLikely = 1 OR confidence != 'LIKELY')
+          AND anchor_id IN (SELECT anchor_id FROM combined_vod_group_members
+                            WHERE profile_id = :profileId AND content_type = :contentType AND content_id = :contentId)
+        ORDER BY content_id
+        """
+    )
+    suspend fun getGroupContentIds(
+        profileId: Long,
+        contentType: String,
+        contentId: Long,
+        includeLikely: Boolean
+    ): List<Long>
+
     @Query("DELETE FROM combined_vod_group_members WHERE profile_id = :profileId AND content_type = :contentType")
     suspend fun deleteMembers(profileId: Long, contentType: String)
 
@@ -42,8 +60,7 @@ interface CombinedVodGroupDao {
         LEFT JOIN combined_vod_group_members g
             ON g.profile_id = :profileId AND g.content_type = 'MOVIE' AND g.content_id = m.id
         WHERE m.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR m.rating > 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (m.category_id IS NULL OR (m.provider_id || ':' || m.category_id) NOT IN (:hiddenCategoryKeys))
         GROUP BY 1
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN MAX(m.rating) END DESC,
@@ -73,8 +90,7 @@ interface CombinedVodGroupDao {
         LEFT JOIN combined_vod_group_members g
             ON g.profile_id = :profileId AND g.content_type = 'MOVIE' AND g.content_id = m.id
         WHERE m.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR m.rating > 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (m.category_id IS NULL OR (m.provider_id || ':' || m.category_id) NOT IN (:hiddenCategoryKeys))
         """
     )
@@ -82,7 +98,6 @@ interface CombinedVodGroupDao {
         profileId: Long,
         providerIds: List<Long>,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryKeys: List<String>,
         includeLikely: Boolean
     ): Int
@@ -95,8 +110,7 @@ interface CombinedVodGroupDao {
         WHERE g.profile_id = :profileId AND g.content_type = 'MOVIE' AND g.anchor_id IN (:anchorIds)
           AND (:includeLikely = 1 OR g.confidence != 'LIKELY')
           AND m.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR m.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR m.rating > 0)
+          AND (:hideProtected = 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
           AND (m.category_id IS NULL OR (m.provider_id || ':' || m.category_id) NOT IN (:hiddenCategoryKeys))
         ORDER BY g.content_id
         """
@@ -105,7 +119,6 @@ interface CombinedVodGroupDao {
         profileId: Long,
         providerIds: List<Long>,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryKeys: List<String>,
         includeLikely: Boolean,
         anchorIds: List<Long>
@@ -119,8 +132,7 @@ interface CombinedVodGroupDao {
         LEFT JOIN combined_vod_group_members g
             ON g.profile_id = :profileId AND g.content_type = 'SERIES' AND g.content_id = s.id
         WHERE s.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR s.rating > 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (s.category_id IS NULL OR (s.provider_id || ':' || s.category_id) NOT IN (:hiddenCategoryKeys))
         GROUP BY 1
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN MAX(s.rating) END DESC,
@@ -149,8 +161,7 @@ interface CombinedVodGroupDao {
         LEFT JOIN combined_vod_group_members g
             ON g.profile_id = :profileId AND g.content_type = 'SERIES' AND g.content_id = s.id
         WHERE s.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR s.rating > 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (s.category_id IS NULL OR (s.provider_id || ':' || s.category_id) NOT IN (:hiddenCategoryKeys))
         """
     )
@@ -158,7 +169,6 @@ interface CombinedVodGroupDao {
         profileId: Long,
         providerIds: List<Long>,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryKeys: List<String>,
         includeLikely: Boolean
     ): Int
@@ -171,8 +181,7 @@ interface CombinedVodGroupDao {
         WHERE g.profile_id = :profileId AND g.content_type = 'SERIES' AND g.anchor_id IN (:anchorIds)
           AND (:includeLikely = 1 OR g.confidence != 'LIKELY')
           AND s.provider_id IN (:providerIds)
-          AND (:hideProtected = 0 OR s.is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR s.rating > 0)
+          AND (:hideProtected = 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
           AND (s.category_id IS NULL OR (s.provider_id || ':' || s.category_id) NOT IN (:hiddenCategoryKeys))
         ORDER BY g.content_id
         """
@@ -181,7 +190,6 @@ interface CombinedVodGroupDao {
         profileId: Long,
         providerIds: List<Long>,
         hideProtected: Boolean,
-        sortBy: String,
         hiddenCategoryKeys: List<String>,
         includeLikely: Boolean,
         anchorIds: List<Long>

@@ -2,19 +2,28 @@ package com.streamvault.data.repository
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.DatabaseTransactionRunner
+import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.CombinedM3uProfileDao
 import com.streamvault.data.local.dao.CombinedM3uProfileMemberDao
+import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileEntity
 import com.streamvault.data.local.entity.CombinedM3uProfileMemberWithProvider
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedCategoryIdentity
+import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.policy.combinedLiveChannelOrderScope
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.repository.ProviderRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
@@ -24,22 +33,26 @@ class CombinedCategoryModesTest {
     private val memberDao: CombinedM3uProfileMemberDao = mock()
     private val channelRepository: ChannelRepository = mock()
     private val preferencesRepository: PreferencesRepository = mock()
+    private val categoryDao: CategoryDao = mock()
+    private val providerRepository: ProviderRepository = mock()
 
     private val repository = CombinedM3uRepositoryImpl(
         profileDao = profileDao,
         memberDao = memberDao,
         channelRepository = channelRepository,
         preferencesRepository = preferencesRepository,
-        providerRepository = mock(),
+        providerRepository = providerRepository,
         liveChannelOrders = mock(),
         settings = mock(),
         liveUsage = mock(),
         transactionRunner = object : DatabaseTransactionRunner {
             override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
-        }
+        },
+        categoryDao = categoryDao
     )
 
     private fun arrange(mergeLiveCategories: Boolean) {
+        runBlocking { whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList()) }
         whenever(profileDao.getAll()).thenReturn(
             flowOf(listOf(CombinedM3uProfileEntity(id = 7L, name = "Mix", mergeLiveCategories = mergeLiveCategories)))
         )
@@ -88,6 +101,81 @@ class CombinedCategoryModesTest {
         // Lists show the category's own name with the provider on a line under it; the composed name stays the identity.
         assertThat(categories.map { it.category.displayName to it.category.providerLabel })
             .containsExactly("Zoo" to "B", "Sports" to "B", "Sports" to "A", "News" to "A").inOrder()
+    }
+
+    @Test
+    fun notMerged_categoriesSharingANameKeepDistinctStableIds() = runTest {
+        arrange(mergeLiveCategories = false)
+        // One member with "SPORTS" and "Sports", listed in either order between refreshes.
+        val upper = Category(id = 13L, name = "SPORTS")
+        val lower = Category(id = 10L, name = "Sports")
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(upper, lower)))
+        whenever(channelRepository.getCategories(2L)).thenReturn(flowOf(emptyList()))
+
+        suspend fun idsByCategory() = repository.getCombinedCategories(7L).first()
+            .associate { it.bindings.single().categoryId to it.category.id }
+        val first = idsByCategory()
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(lower, upper)))
+        val refreshed = idsByCategory()
+
+        assertThat(first.values.toSet()).hasSize(2)
+        assertThat(refreshed).isEqualTo(first)
+        // The first one keeps the id that saved orders and choices already hold.
+        assertThat(first[10L]).isEqualTo(CombinedCategoryIdentity.idForName("A \u203A Sports"))
+
+        // Hiding it must not hand its id to the other one.
+        whenever(preferencesRepository.getHiddenCategoryIds(1L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
+        assertThat(idsByCategory()).containsExactly(13L, first.getValue(13L))
+    }
+
+    @Test
+    fun notMerged_categoriesSharingANameKeepTheirOwnChannelOrder() = runTest {
+        arrange(mergeLiveCategories = false)
+        whenever(providerRepository.getProvider(1L)).thenReturn(
+            LegacyProvider(id = 1L, name = "A", type = ProviderType.M3U, serverUrl = "https://a")
+        )
+        whenever(providerRepository.getProvider(2L)).thenReturn(
+            LegacyProvider(id = 2L, name = "B", type = ProviderType.M3U, serverUrl = "https://b")
+        )
+        whenever(channelRepository.getCategories(1L)).thenReturn(
+            flowOf(listOf(Category(id = 10L, name = "Sports"), Category(id = 13L, name = "SPORTS"), Category(id = 11L, name = "News")))
+        )
+        val profile = CombinedM3uProfile(id = 7L, name = "Mix", identityKey = "mix")
+
+        val categories = repository.getCombinedCategories(7L).first().map { it.category }
+        val scopes = categories.map { combinedLiveChannelOrderScope(profile, it).categoryKey }
+
+        assertThat(scopes.toSet()).hasSize(categories.size)
+        // A name of its own keeps the key that saved orders already use.
+        assertThat(categories.single { it.name == "A \u203A News" }.orderKey).isNull()
+    }
+
+    @Test
+    fun notMerged_aCategoryHiddenByTheParentalLevelKeepsItsId() = runTest {
+        arrange(mergeLiveCategories = false)
+        // The strictest level leaves the first of the two "Sports" categories out of the repository's list.
+        whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.LIVE.name)).thenReturn(
+            listOf(
+                CategoryEntity(categoryId = 10L, name = "Sports", providerId = 1L),
+                CategoryEntity(categoryId = 13L, name = "SPORTS", providerId = 1L)
+            )
+        )
+        whenever(channelRepository.getCategories(1L)).thenReturn(flowOf(listOf(Category(id = 13L, name = "SPORTS"))))
+        whenever(channelRepository.getCategories(2L)).thenReturn(flowOf(emptyList()))
+
+        val id = repository.getCombinedCategories(7L).first().single().category.id
+
+        assertThat(id).isNotEqualTo(CombinedCategoryIdentity.idForName("A \u203A Sports"))
+    }
+
+    @Test
+    fun splitIds_sameProviderNameAndCategoryAcrossMembersDiffer() {
+        val ids = CombinedCategoryIdentity.splitIds(
+            mapOf((2L to 5L) to "Same \u203A News", (1L to 9L) to "Same \u203A News")
+        )
+
+        assertThat(ids[1L to 9L]).isEqualTo(CombinedCategoryIdentity.idForName("Same \u203A News"))
+        assertThat(ids[2L to 5L]).isNotEqualTo(ids[1L to 9L])
     }
 
     @Test

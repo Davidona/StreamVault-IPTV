@@ -102,7 +102,7 @@ class GetContinueWatching @Inject constructor(
             .coerceIn(MIN_CANDIDATE_WINDOW.toLong(), MAX_CANDIDATE_WINDOW.toLong()).toInt()
 
     /**
-     * Rows arrive newest first. A series is represented by its most recently watched episode, picked
+     * Rows arrive newest first. A series is represented by one episode, see [decidingSeriesRow], picked
      * before finished rows are dropped: when that episode is finished the series leaves the shelf
      * instead of falling back to an older episode left unfinished (#411).
      */
@@ -112,7 +112,9 @@ class GetContinueWatching @Inject constructor(
         requireResumePosition: Boolean
     ): List<PlaybackHistory> = asSequence()
         .filter { entry -> scope.matches(entry.contentType) }
-        .distinctBy(::continueWatchingKey)
+        .groupBy(::continueWatchingKey).values.asSequence()
+        .mapNotNull { rows -> rows.decidingSeriesRow() }
+        .sortedByDescending { entry -> entry.lastWatchedAt }
         .filterNot { entry -> entry.isPlaybackFinished() }
         .filter { entry -> !requireResumePosition || entry.isResumeEligible() }
         .take(limit)
@@ -149,11 +151,11 @@ class GetContinueWatching @Inject constructor(
 }
 
 /**
- * True when a movie or episode row is marked watched or is past the completion threshold, so the shelf drops it.
- * Series and live rows never count as finished. Shared with [RemoveContinueWatchingItem] so both agree on what is
- * still on the shelf.
+ * True when a movie or episode row is marked watched or is past the completion threshold. A watched mark counts
+ * without any position: a title imported from Trakt may have no known duration. Series and live rows never count
+ * as finished. Decides Continue watching, resume and the watched filters.
  */
-internal fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
+fun PlaybackHistory.isPlaybackFinished(): Boolean = when (contentType) {
     ContentType.MOVIE,
     ContentType.SERIES_EPISODE -> watchedStatus != PlaybackWatchedStatus.IN_PROGRESS ||
         isPlaybackComplete(resumePositionMs, totalDurationMs)

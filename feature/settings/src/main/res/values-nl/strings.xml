@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Gegevens synchroniseren...</string>
     <string name="settings_providers">Aanbieders</string>
     <string name="settings_playback">Afspelen</string>
-    <string name="settings_browsing">Bladeren</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Opname</string>
     <string name="settings_backup_restore">Back-up en herstel</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Toon een aftelling van 10 seconden en ga automatisch naar de volgende aflevering wanneer een aflevering eindigt.</string>
     <string name="settings_default_playback_speed">Standaard afspeelsnelheid</string>
     <string name="settings_ethernet_quality_cap">Ethernet-kwaliteitsvoorkeur</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Snel opnieuw proberen bij tijdelijke fouten</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Bij fouten tijdens live afspelen om de 500 ms opnieuw proberen in plaats van steeds langer wachten.</string>
     <string name="settings_ffmpeg_compatibility_clear">Geleerd compatibiliteitsgegevens wissen</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Resetten</string>
     <string name="settings_ffmpeg_compatibility_memory">Compatibiliteitsoplossingen onthouden</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Standaardcategorie gids</string>
     <string name="settings_hide_decorative_live_rows">Decoratieve providerrijen verbergen</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Verberg niet-afspeelbare sectiekoppen zoals `#### GENERAL HD/4K ####` in Live TV-lijsten en -tellingen.</string>
+    <string name="settings_stream_check_colors">Resultaten van zendercontrole kleuren</string>
+    <string name="settings_stream_check_colors_subtitle">Na ‘Zenders controleren’ zijn goede waarden groen en zwakke oranje. Als dit uit staat, laten alleen de balkjes zien hoe goed ze zijn.</string>
     <string name="settings_live_tv_quick_filters">Snelfilters voor Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Werkt op afstandsbedieningen die de rode, groene, gele en blauwe Android-kleurcodes verzenden.</string>
     <string name="settings_remote_shortcuts_title">Gekleurde afstandsbedieningsknoppen</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Toon recent bekeken zenders in Live TV en op het startscherm.</string>
     <string name="settings_time_format">Tijdformaat</string>
     <string name="settings_top_navigation">Bovenste navigatie</string>
-    <string name="settings_vod_complete_on_open">Volledige VOD-categorie laden bij openen</string>
-    <string name="settings_vod_complete_on_open_off">Toon de eerste Stalker-pagina onmiddellijk en laad daarna meer naar behoefte.</string>
-    <string name="settings_vod_complete_on_open_on">Haal elke Stalker-pagina op voordat de eerste lading wordt voltooid.</string>
     <string name="settings_vod_infinite_scroll">Eindeloos scrollen</string>
     <string name="settings_vod_infinite_scroll_off">Toon een knop Meer laden om de volgende batch categorierijen op te halen.</string>
     <string name="settings_vod_infinite_scroll_on">Laad automatisch meer categorierijen terwijl u naar het einde scrolt.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio-uitvoer</string>
+    <string name="settings_force_stereo">Stereo forceren</string>
+    <string name="settings_force_stereo_subtitle">Speel al het geluid in stereo af, zonder passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync-standaard</string>
     <string name="settings_audio_video_sync_default_subtitle">Positieve waarden vertragen audio ten opzichte van video.</string>
     <string name="settings_default_idle_standby_timer">Standaard inactieve standbytimer</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Verandering</string>
     <string name="settings_parental_pin">Ouderlijke pincode</string>
     <string name="settings_change_pin">Wijzig pincode</string>
+    <string name="settings_remove_pin">Pincode verwijderen</string>
+    <string name="settings_remove_pin_title">Voer de pincode in om ouderlijk toezicht uit te schakelen</string>
+    <string name="settings_msg_pin_removed">Pincode verwijderd. Ouderlijk toezicht is uit.</string>
     <string name="settings_set_pin">Pincode instellen</string>
     <string name="settings_live_tv_channel_mode">Live tv-kanaalmodus</string>
     <string name="settings_live_tv_channel_mode_subtitle">Kies hoe de Live TV-browser kanalen moet presenteren en of er een voorbeeld moet worden bekeken voordat ze worden afgespeeld.</string>
@@ -405,9 +408,15 @@
     <string name="settings_backup_section_multiview">Voorinstellingen voor gesplitst scherm</string>
     <string name="settings_backup_section_recordings">Opnameschema\'s</string>
     <string name="settings_backup_section_stremio_addons">Stremio-add-ons</string>
-    <string name="settings_backup_conflict_count">%1$d conflicten</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflicten</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Geen conflicten</string>
-    <string name="settings_backup_item_count">%1$d artikelen</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Categoriebeheer</string>
     <string name="settings_provider_category_controls_subtitle">Vergrendel, ontgrendel, verberg en herstel categorieën voor de huidige playlist op één plek.</string>
     <string name="settings_provider_category_controls_search">Categorieën zoeken...</string>
@@ -418,7 +427,7 @@
     <string name="nav_live_tv">Live-tv</string>
     <string name="nav_movies">Films</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Series</string>
     <string name="settings_category_mode_protection">Vergrendelen / Ontgrendelen</string>
     <string name="settings_category_mode_visibility">Verbergen / Zichtbaar maken</string>
     <string name="settings_category_protection_summary_title">Wijzigingen in vergrendeling worden beoordeeld voordat ze live gaan</string>
@@ -428,16 +437,18 @@
     <string name="settings_category_protection_save_idle">Vergrendelingen opslaan</string>
     <string name="settings_category_protection_reset">Opnieuw instellen</string>
     <string name="settings_category_visibility_summary_title">Zichtbaarheidswijzigingen worden direct toegepast</string>
-    <string name="settings_category_visibility_summary_body">%1$d categorieën zijn momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d categorie is momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</item>
+        <item quantity="other">%1$d categorieën zijn momenteel verborgen voor deze afspeellijst. Verbergen en herstellen vereist geen pincode.</item>
+    </plurals>
     <string name="settings_category_status_locked">Vergrendeld</string>
     <string name="settings_category_status_unlocked">Ontgrendeld</string>
     <string name="settings_category_status_auto_locked">Automatisch vergrendeld</string>
-    <string name="settings_category_status_hidden">Verborgen</string>
     <string name="settings_unhide_category">Zichtbaar maken</string>
+    <string name="settings_category_hidden_in">Verborgen in %1$s</string>
     <string name="settings_hide_category">Verbergen</string>
     <string name="settings_hide_all_categories">Alles verbergen</string>
     <string name="settings_unhide_all_categories">Alles weergeven</string>
-    <string name="parental_group_auto_protected">Categorie volwassenen (automatisch beveiligd)</string>
     <string name="parental_group_back">Terug</string>
     <string name="settings_category_controls_empty">Geen categorieën komen overeen met deze zoekopdracht.</string>
     <string name="settings_update_auto_check">Automatisch op updates controleren</string>
@@ -470,9 +481,9 @@
     <string name="settings_update_current_message">Je hebt al de nieuwste StreamVault-release.</string>
     <string name="settings_sync_option_sync_now">Nu synchroniseren</string>
     <string name="settings_sync_option_rebuild_index">Index herbouwen</string>
-    <string name="settings_sync_option_tv">Synchroniseer televisie</string>
+    <string name="settings_sync_option_tv">Live-tv</string>
     <string name="settings_sync_option_movies">Synchroniseer films</string>
-    <string name="settings_sync_option_series">Sync-serie</string>
+    <string name="settings_sync_option_series">Series</string>
     <string name="settings_sync_option_epg">EPG synchroniseren</string>
     <string name="settings_capability_xtream_with_epg">Xtream-bron met ondersteuning voor XMLTV-gidsen en on-demand terugval in gidsen. Inhalen is beschikbaar wanneer de aanbieder herhalingsstreams openbaar maakt.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-bron met on-demand terugval in de gids. Inhalen is afhankelijk van de herhalingsondersteuning van de provider.</string>
@@ -523,19 +534,13 @@
     <string name="settings_speed_test_ethernet_applied">Pas de aanbevolen Ethernet-kwaliteitslimiet toe.</string>
     <string name="settings_history_cleared">Kijkgeschiedenis en recente beelden gewist</string>
     <string name="settings_pin_changed">Pincode succesvol opgeslagen</string>
-    <string name="nav_home">Thuis</string>
+    <string name="nav_home">Start</string>
     <string name="settings_startup_first_favorite_live">Eerste favoriete kanaal afspelen</string>
     <string name="settings_startup_last_watched_live">Laatst bekeken livekanaal afspelen</string>
     <string name="nav_epg">Gids</string>
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Instellingen</string>
-    <string name="settings_overview_title">Controlecentrum</string>
-    <string name="settings_overview_subtitle">Bekijk in één oogopslag uw provider, bescherming en afspeelinstellingen.</string>
-    <string name="settings_overview_provider_label">Aanbieder</string>
-    <string name="settings_overview_count_label">Bronnen</string>
-    <string name="settings_overview_protection_label">Bescherming</string>
-    <string name="settings_overview_language_label">Taal</string>
     <string name="settings_top_navigation_dialog_title">Bovenste navigatie aanpassen</string>
     <string name="settings_top_navigation_dialog_subtitle">Kies welke tabbladen verschijnen en rangschik ze in de gewenste volgorde. Instellingen blijft altijd beschikbaar.</string>
     <string name="settings_top_navigation_landing_note">Alleen zichtbare tabbladen kunnen als startscherm worden gebruikt.</string>
@@ -546,9 +551,9 @@
     <string name="settings_timeout_validation">Voer een waarde in tussen 2 en 60 seconden.</string>
     <string name="search_title">Zoeken</string>
     <string name="settings_provider_diagnostics_title">Diagnostische gegevens van leveranciers</string>
-    <string name="settings_diagnostic_live">Leef</string>
+    <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Films</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Series</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexeren</string>
     <string name="settings_diagnostic_status">Laatste synchronisatiestatus: %1$s</string>
@@ -570,14 +575,17 @@
     <string name="settings_no_providers_subtitle">Voeg een provider toe om het afspelen, de begeleidingsgegevens en de rest van de tv-ervaring te ontgrendelen.</string>
     <string name="settings_recording_storage_title">Opnameopslag</string>
     <string name="settings_recording_storage_unknown">Opslag niet beschikbaar</string>
-    <string name="settings_recording_storage_ready">Opslag klaar voor lokale live-opname</string>
+    <string name="settings_recording_storage_ready">Opslag klaar voor opname</string>
     <string name="settings_recording_storage_unavailable">Opslag is niet beschrijfbaar voor opname</string>
     <string name="settings_recording_active_label">Actief</string>
     <string name="settings_recording_scheduled_label">Gepland</string>
     <string name="settings_recording_space_label">Vrije ruimte</string>
     <string name="settings_recording_pattern_title">Bestandsnaampatroon</string>
     <string name="settings_recording_retention_title">Bewaarbeleid</string>
-    <string name="settings_recording_retention_days">%1$d dagen</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Bewaren tot verwijderd</string>
     <string name="settings_recording_concurrency_title">Max. gelijktijdige opnames</string>
     <string name="settings_recording_padding_before">Vroeger beginnen</string>
@@ -613,7 +621,6 @@
     <string name="settings_recording_output_label">Uitvoer</string>
     <string name="settings_recording_failure_label">Fout</string>
     <string name="settings_recording_retry_count_label">Opnieuw proberen</string>
-    <string name="settings_recording_item_count">%1$d items</string>
     <string name="settings_recording_empty_title">Geen actieve opnames</string>
     <string name="settings_recording_empty_subtitle">Start een handmatige opname vanuit live afspelen of plan er een vanaf de speler.</string>
     <string name="settings_recording_pattern_hint">Gebruik tokens zoals ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +636,6 @@
     <string name="settings_backup_usb_subtitle">Sla een back-up op het aangesloten USB-station op.</string>
     <string name="settings_restore_usb_data">Importeren van USB</string>
     <string name="settings_restore_usb_subtitle">Herstel een back-up vanaf het aangesloten USB-station.</string>
-    <string name="settings_drive_section_title">Google Drive-back-up</string>
-    <string name="settings_drive_section_subtitle">Push en pull uw StreamVault-configuratie naar een privémap op Drive.</string>
     <string name="settings_drive_signin">Aanmelden bij Google Drive</string>
     <string name="settings_drive_signin_description">Verbind een Google-account om cloudback-up in te schakelen.</string>
     <string name="settings_drive_push">Naar Drive verzenden</string>
@@ -693,7 +698,8 @@
     <string name="settings_backup_folder_picker_unavailable">Er is geen mapkiezer beschikbaar op dit apparaat.</string>
     <string name="settings_backup_folder_read_failed">Die map kon niet worden gelezen.</string>
     <string name="settings_backup_no_files_in_folder">Geen back-upbestanden (.json) in die map gevonden.</string>
-    <string name="settings_backup_no_local_files">Geen lokale StreamVault-back-ups gevonden. Exporteer er eerst een of open een back-upbestand met StreamVault.</string>
+    <string name="settings_backup_no_local_files">Hier zijn geen back-ups gevonden. Back-ups van vóór een herinstallatie worden mogelijk niet getoond. Blader naar het bestand, herstel vanaf Google Drive of open het back-upbestand met StreamVault vanuit een bestandsbeheerder.</string>
+    <string name="settings_backup_browse">Bestanden zoeken</string>
     <string name="settings_backup_no_managed_files">Geen door StreamVault gemaakte lokale back-ups gevonden.</string>
     <string name="settings_backup_picker_free_failed">De back-up kon niet worden opgeslagen zonder bestandskiezer.</string>
     <string name="settings_backup_picker_free_saved">Back-up lokaal opgeslagen. Op ondersteunde tv\'s staat deze in Downloads/StreamVault; open hem met een bestandsbeheerder.</string>
@@ -707,7 +713,6 @@
     <string name="settings_drive_choose_backup_title">Kies een Drive-back-up</string>
     <string name="settings_drive_manage_subtitle">Verwijder alleen momentopnamen die u niet meer nodig hebt.</string>
     <string name="settings_drive_manage_title">Opgeslagen Drive-back-ups</string>
-    <string name="settings_providers_subtitle">Schakel, synchroniseer, bewerk en los problemen op met uw IPTV-bronnen.</string>
     <string name="settings_title">Instellingen</string>
     <string name="settings_auto_sync_history">Vernieuwingsgeschiedenis</string>
     <string name="settings_auto_sync_hours">Elke %1$d uur</string>
@@ -734,7 +739,10 @@
     <string name="settings_live_clock_font">Kloklettertype</string>
     <string name="settings_auto_sync_status_window">Wachten op het voorkeurstijdvenster</string>
     <string name="settings_auto_sync_start">Venster begint om</string>
-    <string name="settings_opensubtitles_remaining">Nog %1$d downloads vandaag</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Nog %1$d download vandaag</item>
+        <item quantity="other">Nog %1$d downloads vandaag</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Gebruikersnaam</string>
     <string name="settings_confirm_close_playback">Afsluiten van afspelen bevestigen</string>
     <string name="settings_auto_sync_overdue">Nu verschuldigd; wordt uitgevoerd zodra de omstandigheden het toelaten</string>
@@ -764,7 +772,6 @@
     <string name="settings_opensubtitles_sign_out">Afmelden</string>
     <string name="settings_player_back_button_with_controls">Tonen met bediening</string>
     <string name="settings_live_tv_auto_hide_categories_on">Aan</string>
-    <string name="settings_auto_sync_last_check">Laatste automatische controle</string>
     <string name="settings_auto_sync_last_live">Live TV laatst succesvol vernieuwd</string>
     <string name="settings_live_clock_position_top_left">Linksboven</string>
     <string name="settings_provider_inventory_title">Uw aanbieders</string>
@@ -827,12 +834,16 @@
     <string name="settings_recording_use_smb_storage">SMB-share gebruiken</string>
     <string name="settings_auto_sync_status_charging">Wachten op opladen</string>
     <string name="settings_sync_incomplete">Vernieuwing is onvolledig; inhoud uit de cache is behouden.</string>
+    <string name="settings_sync_server_retry_later">De server vraagt de app te wachten voordat er meer wordt geladen. Resterende minuten: %1$s.</string>
     <string name="settings_vod_portal_search_off">Gebruik de lokaal geïndexeerde VOD-catalogus voor zoeken.</string>
     <string name="settings_player_back_button_always">Altijd zichtbaar</string>
     <string name="settings_live_clock_font_classic_serif">Klassieke serif</string>
     <string name="settings_auto_sync_sections_heading">Inhoud om te vernieuwen</string>
     <string name="settings_select_live_clock_size">Klokgrootte selecteren</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads per dag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download per dag</item>
+        <item quantity="other">%1$d downloads per dag</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">Back-ups bevatten providerwachtwoorden en ingestelde Stremio-add-on-URL\'s in leesbare vorm. Deze URL\'s kunnen toegangstokens bevatten. Houd back-ups privé en deel ze alleen met mensen die u vertrouwt.</string>
     <string name="settings_theme_m3_purple">M3-paars</string>
     <string name="settings_auto_sync_status_network">Wachten op een geschikt netwerk</string>
@@ -890,6 +901,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximale videobitsnelheid via wifi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximale videobitsnelheid via ethernet</string>
     <string name="settings_recording_failure_output_too_slow">De opnamelocatie kon het live afspelen niet bijhouden.</string>
+    <string name="settings_recording_failure_file_size_limit">Het bestand heeft de maximale grootte bereikt die deze schijf toestaat (4 GB op FAT32). Het tot nu toe opgenomen deel is bewaard. Gebruik een exFAT-schijf voor langere opnamen.</string>
+    <string name="settings_recording_failure_separate_audio">Deze zender verstuurt het geluid los van het beeld en kan daarom niet worden opgenomen.</string>
     <string name="settings_hide_stremio_addons">Stremio-add-ons verbergen</string>
     <string name="settings_hide_stremio_addons_subtitle">Verberg het browsen, installeren en de geschiedenis van add-ons. Geïnstalleerde add-ons blijven behouden.</string>
     <string name="settings_theme_forest">Bos</string>
@@ -937,7 +950,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Abonnement: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Resterende verzoeken: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Resterende verzoeken: %1$d</item>
+        <item quantity="other">Resterende verzoeken: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API-sleutel</string>
     <string name="settings_sports_provider_secret">API-sleutel, token of wachtwoord</string>
     <string name="settings_sports_provider_keep_credentials">Laat leeg om de opgeslagen aanmeldgegevens te behouden.</string>
@@ -1021,7 +1037,10 @@
     <string name="webhook_realtime">Realtime (vervaldatum van 30 seconden)</string>
     <string name="webhook_history">Geschiedenis (24-uurs periode voor opnieuw proberen)</string>
     <string name="webhook_interval">Voortgangsinterval</string>
-    <string name="webhook_seconds">%1$d seconden</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="other">%1$d seconden</item>
+    </plurals>
     <string name="webhook_threshold">Positiedrempel bekeken</string>
     <string name="webhook_movies">Films</string>
     <string name="webhook_episodes">Afleveringen</string>
@@ -1064,6 +1083,13 @@
     <string name="settings_confirm_new_pin">Nieuwe pincode bevestigen</string>
     <string name="settings_pin_mismatch">De pincodes komen niet overeen. Voer de nieuwe pincode opnieuw in.</string>
     <string name="settings_pin_forgot_hint">Pincode vergeten? Als je de appgegevens van StreamVault wist in de Android-instellingen, wordt deze gereset, maar worden ook je providers en instellingen verwijderd.</string>
+    <string name="settings_recovery_code">Herstelcode</string>
+    <string name="settings_recovery_code_explanation">Dit is de enige manier om weer binnen te komen als je de pincode vergeet. Schrijf hem op en houd hem buiten bereik van kinderen. Oudere codes werken niet meer.</string>
+    <string name="settings_recovery_code_saved">Ik heb hem bewaard</string>
+    <string name="settings_recovery_code_enter">Voer de herstelcode in</string>
+    <string name="settings_recovery_code_wrong">Onjuiste herstelcode</string>
+    <string name="settings_forgot_pin">Pincode vergeten?</string>
+    <string name="settings_recovery_code_missing">Voor deze pincode is geen herstelcode gemaakt. Je kunt hem alleen verwijderen door de appgegevens van StreamVault te wissen in de Android-instellingen. Daarmee verdwijnen ook je providers en instellingen.</string>
     <string name="settings_msg_activate_provider_not_found">Aanbieder kon niet worden geactiveerd: aanbieder niet gevonden</string>
     <string name="settings_msg_activate_provider_failed">Aanbieder kon niet worden geactiveerd: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Gecombineerde bron kon niet worden geactiveerd: profiel niet gevonden</string>
@@ -1182,7 +1208,10 @@
     <string name="settings_speedtest_http_error">Server antwoordde met HTTP %1$d</string>
     <string name="settings_speedtest_no_data">De testserver gaf geen gegevens terug</string>
     <string name="settings_msg_xtream_text_decoding_changed">De Xtream-tekstdecodering is gewijzigd. Vernieuw elke Xtream-aanbieder één keer om de titels opnieuw te importeren.</string>
+    <string name="settings_msg_adult_detection_changed">De herkenning van inhoud voor volwassenen is gewijzigd. Vernieuw elke Xtream-provider één keer om de titels opnieuw te importeren.</string>
     <string name="settings_recording_failure_time_limit">Vroegtijdig gestopt door de dagelijkse Android-limiet van 6 uur voor opnemen op de achtergrond.</string>
+    <string name="settings_recording_failure_interrupted">De opname is onderbroken. Alleen het deel vóór de onderbreking is opgeslagen.</string>
+    <string name="settings_recording_failure_stopped_before_data">Gestopt voordat er iets was ontvangen.</string>
     <string name="settings_category_lock_unsaved_title">Wijzigingen in categorievergrendelingen opslaan?</string>
     <string name="settings_category_lock_unsaved_body">Je hebt categorievergrendelingen gewijzigd maar nog niet opgeslagen.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Verder bewerken</string>
@@ -1190,10 +1219,22 @@
     <string name="settings_pause_downloads_during_playback">Downloads pauzeren tijdens afspelen</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Lopende downloads worden gepauzeerd terwijl een video wordt afgespeeld en gaan verder wanneer je de speler verlaat.</string>
     <string name="settings_epg_playlist_source_name">Afspeellijstgids %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d gidsitems verwijderen...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d zenders verwijderen...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d films verwijderen...</string>
-    <string name="settings_msg_delete_removing_series">%1$d series verwijderen...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d gidsitem verwijderen...</item>
+        <item quantity="other">%1$d gidsitems verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d zender verwijderen...</item>
+        <item quantity="other">%1$d zenders verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d film verwijderen...</item>
+        <item quantity="other">%1$d films verwijderen...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d serie verwijderen...</item>
+        <item quantity="other">%1$d series verwijderen...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Providerrecord verwijderen...</string>
     <string name="settings_msg_delete_library_removed">Providerbibliotheek verwijderd.</string>
     <string name="settings_msg_delete_finalizing">Provideropschoning afronden...</string>
@@ -1252,6 +1293,11 @@
     <string name="settings_cast_audio_conversion_convert">Niet-ondersteunde audio converteren</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby-audio behouden</string>
     <string name="settings_cast_audio_conversion_off">Uit</string>
+    <string name="settings_cast_open_behavior">Tijdens het casten nieuwe titels openen</string>
+    <string name="settings_cast_open_behavior_description">Geldt wanneer de tv al iets afspeelt dat je hebt gecast.</string>
+    <string name="settings_cast_open_behavior_ask">Elke keer vragen</string>
+    <string name="settings_cast_open_behavior_tv">Op de tv</string>
+    <string name="settings_cast_open_behavior_phone">Op deze telefoon</string>
     <string name="settings_cast_audio_conversion_description">Tijdens het casten zet de telefoon audio om die de tv niet kan afspelen (zoals MP2, DTS of Dolby), zodat deze met geluid wordt afgespeeld. Gebruikt meer batterij. Kies Dolby-audio behouden als je tv Dolby doorstuurt naar een soundbar of AV-receiver.</string>
     <string name="settings_quality_saved_limits_title">Opgeslagen kwaliteitslimieten</string>
     <string name="settings_quality_saved_limits_none">Geen</string>
@@ -1260,4 +1306,25 @@
     <string name="settings_quality_saved_limit_provider">Hele aanbieder</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versies)</string>
     <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
+    <string name="settings_live_timeshift_dash_note">Op DASH-zenders downloadt live terugspoelen de stream een tweede keer. Dat kost extra data en nog een verbinding met de provider.</string>
+    <string name="settings_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
+    <string name="settings_guide_error_epg_url_invalid">De gids-URL is niet geaccepteerd: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Bij het importeren van de gids zijn geen programma\'s opgehaald; voor de live-gids is mogelijk de terugvaloptie van de aanbieder nodig.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synchronisatie van de gids (XMLTV) mislukt: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Geen enkele zender-ID in de gids komt overeen met je zenders. Overgeslagen programma’s: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synchronisatie van de gids mislukt.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">De XMLTV-URL van de portal is ongeldig; de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Bij het importeren van de XMLTV van de portal zijn geen programma\'s opgehaald; de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synchronisatie van de XMLTV van de portal mislukt (%1$s); de portalgids wordt in plaats daarvan gebruikt.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synchronisatie van de portalgids is overgeslagen omdat er geen geldige kanaal-ID\'s voor de gids beschikbaar waren.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">De aanvraaglimiet van de portal is bereikt; de resterende gidsaanvragen zijn geannuleerd.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Bij het importeren van de portalgids zijn geen programma\'s opgehaald.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portalgids met hiaten geïmporteerd. Geïmporteerde programma\'s: %1$s. Mislukte kanalen: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">De terugvaloptie voor de portalgids was in deze run beperkt tot %1$d kanaal; latere achtergrondruns doorlopen de resterende kanalen om beurten.</item>
+    <item quantity="other">De terugvaloptie voor de portalgids was in deze run beperkt tot %1$d kanalen; latere achtergrondruns doorlopen de resterende kanalen om beurten.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Het importeren van de portalgids leek onvolledig. Programma\'s: %1$s. Kanalen: %2$s. Bestaande gidsgegevens zijn behouden voor de rest.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Het vernieuwen van de externe gidsbron is mislukt.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Het koppelen van externe gidsgegevens is mislukt.</string>
 </resources>

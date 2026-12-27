@@ -16,6 +16,7 @@ import com.streamvault.domain.model.stremio.StremioResourceKind
 import com.streamvault.domain.model.stremio.StremioResourceResolution
 import com.streamvault.domain.model.stremio.StremioStream
 import com.streamvault.domain.model.stremio.StremioSubtitle
+import com.streamvault.domain.model.stremio.installFingerprint
 import com.streamvault.domain.repository.StremioAddonRepository
 import com.streamvault.domain.repository.StremioResourceResolver
 import javax.inject.Inject
@@ -170,7 +171,13 @@ class StremioAddonRepositoryImpl @Inject constructor(
         })
     }
 
-    override suspend fun installAddon(installUrl: String): Result<StremioAddon> {
+    override suspend fun installAddon(installUrl: String): Result<StremioAddon> =
+        install(installUrl, replaceSameAddon = true)
+
+    override suspend fun installAddonIfNew(installUrl: String): Result<StremioAddon> =
+        install(installUrl, replaceSameAddon = false)
+
+    private suspend fun install(installUrl: String, replaceSameAddon: Boolean): Result<StremioAddon> {
         val snapshotResult = client.fetchManifestSnapshot(installUrl)
         val snapshot = snapshotResult.getOrNull() ?: return Result.error(
             snapshotResult.errorMessageOrNull() ?: "Addon could not be installed",
@@ -188,7 +195,9 @@ class StremioAddonRepositoryImpl @Inject constructor(
         // The same add-on (manifest id) reached through another URL, such as a reconfigured variant,
         // replaces the installed row instead of installing twice; order and switches are kept.
         dao.getByManifestId(snapshot.manifest.id)?.let { existing ->
-            dao.replaceInstall(
+            if (!replaceSameAddon) return Result.success(existing.toDomain())
+            val previous = existing.toDomain()
+            dao.replaceInstallKeepingHistory(
                 id = existing.id,
                 installUrl = snapshot.manifestUrl,
                 manifestId = snapshot.manifest.id,
@@ -196,7 +205,9 @@ class StremioAddonRepositoryImpl @Inject constructor(
                 version = snapshot.manifest.version,
                 manifestJson = snapshot.manifestJson,
                 updatedAt = now,
-                manifestRefreshedAt = now
+                manifestRefreshedAt = now,
+                oldOriginKey = previous.installFingerprint(),
+                newOriginKey = previous.copy(installUrl = snapshot.manifestUrl).installFingerprint()
             )
             val replaced = dao.getById(existing.id) ?: return Result.error("Addon disappeared during install")
             return Result.success(replaced.toDomain())

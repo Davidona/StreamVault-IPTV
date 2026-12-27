@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Cambiar a %1$s y grabar</string>
     <string name="player_conn_cancel">Cancelar</string>
+    <string name="player_cast_open_title">¿Dónde quieres reproducirlo?</string>
+    <string name="player_cast_open_body_named">%1$s ya está reproduciendo otra cosa.</string>
+    <string name="player_cast_open_body">La TV ya está reproduciendo otra cosa.</string>
+    <string name="player_cast_open_settings_hint">Puedes cambiarlo en Ajustes.</string>
+    <string name="player_cast_open_tv">Reproducir en la TV</string>
+    <string name="player_cast_open_phone">Reproducir en este teléfono</string>
     <string name="player_conn_sched_title">Va a empezar la grabación de %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Tu cuenta permite %1$d conexión y estás viendo %2$s. Cambia a %3$s para grabarlo, o sigue viendo y omite esta grabación.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Girar pantalla</string>
     <string name="player_phone_fullscreen">Pantalla completa</string>
     <string name="player_phone_channels">Canales</string>
+    <string name="player_live_translation_passthrough">El passthrough de audio está activado. Elige «Desactivar passthrough» en Ajustes > Reproducción.</string>
+    <string name="player_recording_wifi_only">La opción «Grabar solo con Wi-Fi» está activada y este dispositivo no está conectado a una red Wi-Fi.</string>
 </resources>

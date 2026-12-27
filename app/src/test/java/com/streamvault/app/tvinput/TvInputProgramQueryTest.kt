@@ -63,7 +63,13 @@ class TvInputProgramQueryTest {
 
         val actual = manager.loadExistingProgramsForTest(setOf(5L, 7L))
 
-        assertEquals(mapOf("eligible-5" to 11L, "eligible-7" to 14L), actual)
+        assertEquals(
+            mapOf(
+                tvProgramKeyHash("eligible-5") to ExistingTvProgram(11L, 5L),
+                tvProgramKeyHash("eligible-7") to ExistingTvProgram(14L, 7L)
+            ),
+            actual
+        )
         assertEquals(1, provider.queryCount)
         assertNull(provider.lastSelection)
         assertEquals(
@@ -74,7 +80,7 @@ class TvInputProgramQueryTest {
 
     @Test
     fun loadExistingPrograms_emptyChannelSetSkipsProviderQuery() {
-        assertEquals(emptyMap<String, Long>(), manager.loadExistingProgramsForTest(emptySet()))
+        assertEquals(emptyMap<Long, ExistingTvProgram>(), manager.loadExistingProgramsForTest(emptySet()))
         assertEquals(0, provider.queryCount)
     }
 
@@ -88,7 +94,13 @@ class TvInputProgramQueryTest {
 
         val actual = manager.loadExistingProgramsForTest((1L..1200L).toSet())
 
-        assertEquals(mapOf("first" to 1L, "last" to 2L), actual)
+        assertEquals(
+            mapOf(
+                tvProgramKeyHash("first") to ExistingTvProgram(1L, 1L),
+                tvProgramKeyHash("last") to ExistingTvProgram(2L, 1200L)
+            ),
+            actual
+        )
         assertEquals(1, provider.queryCount)
         assertNull(provider.lastSelection)
     }
@@ -107,11 +119,11 @@ class TvInputProgramQueryTest {
 
     private fun TvInputChannelSyncManager.loadExistingProgramsForTest(
         channelIds: Set<Long>
-    ): Map<String, Long> {
+    ): Map<Long, ExistingTvProgram> {
         val method = javaClass.getDeclaredMethod("loadExistingPrograms", Set::class.java)
         method.isAccessible = true
         @Suppress("UNCHECKED_CAST")
-        return method.invoke(this, channelIds) as Map<String, Long>
+        return method.invoke(this, channelIds) as Map<Long, ExistingTvProgram>
     }
 
     private data class ProgramRow(

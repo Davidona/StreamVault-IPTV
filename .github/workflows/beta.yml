@@ -10,9 +10,65 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Test CI helper scripts
+        shell: bash
+        run: |
+          for test_script in tools/tests/*-test.sh; do
+            bash "$test_script"
+          done
+
+      - name: Run unit tests
+        run: ./gradlew --console=plain testDebugUnitTest :domain:test :core:navigation:test
+
+      # The same lint gate as the release. Known errors are in each module's lint-baseline.xml.
+      - name: Lint
+        run: ./gradlew --console=plain :app:lintDebug :data:lintDebug :player:lintDebug verifyLintBaseline
+
+      - name: Lint UI and feature modules
+        run: ./gradlew --console=plain :core:ui:lintDebug :feature:catalog:lintDebug :feature:live:lintDebug :feature:playback:lintDebug :feature:provider:lintDebug :feature:settings:lintDebug :feature:stremio:lintDebug :feature:system:lintDebug
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-*
+
   build-beta:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version_name: ${{ steps.app_version.outputs.version_name }}
+      beta_sequence: ${{ steps.app_version.outputs.beta_sequence }}
+      beta_tag: ${{ steps.app_version.outputs.beta_tag }}
     env:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       TRAKT_REDIRECT_URI: ${{ vars.TRAKT_REDIRECT_URI }}
@@ -53,7 +109,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare optional signing files
+      - name: Prepare signing files
         shell: bash
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -61,19 +117,27 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
-            mkdir -p keystore
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-            printf '%s\n' \
-              'storeFile=keystore/release.jks' \
-              "storePassword=$RELEASE_STORE_PASSWORD" \
-              "keyAlias=$RELEASE_KEY_ALIAS" \
-              "keyPassword=$RELEASE_KEY_PASSWORD" \
-              > keystore.properties
-            echo "Release signing files prepared for beta."
-          else
-            echo "No signing secrets configured. Building unsigned beta APK."
+          # An unsigned APK cannot be installed, so a missing secret stops the run. Only names are printed.
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Signing secrets are empty:$missing. Set them in the repository secrets."
+            exit 1
           fi
+
+          mkdir -p keystore
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
+          printf '%s\n' \
+            'storeFile=keystore/release.jks' \
+            "storePassword=$RELEASE_STORE_PASSWORD" \
+            "keyAlias=$RELEASE_KEY_ALIAS" \
+            "keyPassword=$RELEASE_KEY_PASSWORD" \
+            > keystore.properties
+          echo "Release signing files prepared for beta."
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -81,10 +145,27 @@ jobs:
       - name: Build beta APK
         env:
           OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
-        run: ./gradlew --console=plain :app:assembleBeta
+          STREAMVAULT_BETA_SEQUENCE: ${{ steps.app_version.outputs.beta_sequence }}
+        run: |
+          # The app builds without these, with the feature switched off.
+          [ -n "$TRAKT_CLIENT_ID" ] || echo "::warning::TRAKT_CLIENT_ID is empty: Trakt sign-in will not work in this build."
+          [ -n "$OPENSUBTITLES_API_KEY" ] || echo "::warning::OPENSUBTITLES_API_KEY is empty: OpenSubtitles search will not work in this build."
+          ./gradlew --console=plain :app:assembleBeta
 
       - name: Verify native 16 KiB page alignment
         run: python3 tools/check-native-page-alignment.py app/build/outputs/apk/beta/*.apk
+
+      - name: Verify beta SMB crypto retention
+        run: python3 tools/verify-smb-release-crypto.py --check-only --mapping app/build/outputs/mapping/beta/mapping.txt
+
+      # Needed to read crash reports from this build: R8 renames classes and methods.
+      - name: Upload beta R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-mapping
+          path: app/build/outputs/mapping/beta/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Prepare beta artifact
         shell: bash
@@ -108,33 +189,25 @@ jobs:
             dist/${{ steps.app_version.outputs.apk_name }}
             dist/StreamVault-beta.apk
 
-  publish-beta:
+  apk-smoke:
     needs: build-beta
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apk-smoke.yml
+    with:
+      artifact-name: beta-apk
+      apk-file: StreamVault-beta.apk
+
+  publish-beta:
+    needs: [test, build-beta, apk-smoke]
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-
-      - name: Read app version
-        id: app_version
-        shell: bash
-        run: |
-          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)
-          SHORT_SHA="${GITHUB_SHA::7}"
-          BETA_SEQUENCE=$(printf "%06d.%02d" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")
-
-          if [ -z "$VERSION_NAME" ]; then
-            echo "Failed to read app version from app/build.gradle.kts"
-            exit 1
-          fi
-
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
-          echo "beta_sequence=$BETA_SEQUENCE" >> "$GITHUB_OUTPUT"
-          echo "beta_tag=v$VERSION_NAME-beta.$BETA_SEQUENCE" >> "$GITHUB_OUTPUT"
 
       - name: Download beta APK artifact
         uses: actions/download-artifact@v4
@@ -145,13 +218,13 @@ jobs:
       - name: Publish GitHub Pre-release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.app_version.outputs.beta_tag }}
+          tag_name: ${{ needs.build-beta.outputs.beta_tag }}
           target_commitish: ${{ github.sha }}
-          name: StreamVault Beta ${{ steps.app_version.outputs.version_name }} build ${{ steps.app_version.outputs.beta_sequence }}
+          name: StreamVault Beta ${{ needs.build-beta.outputs.version_name }} build ${{ needs.build-beta.outputs.beta_sequence }}
           body: |
             Automated beta build from `develop`.
 
-            Beta sequence: `${{ steps.app_version.outputs.beta_sequence }}`
+            Beta sequence: `${{ needs.build-beta.outputs.beta_sequence }}`
             Commit: `${{ github.sha }}`
           files: |
             dist/*.apk

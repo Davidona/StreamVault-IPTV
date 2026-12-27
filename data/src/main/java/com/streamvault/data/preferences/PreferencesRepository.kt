@@ -1,5 +1,7 @@
 package com.streamvault.data.preferences
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import com.streamvault.domain.model.AppTextSize
 import android.content.Context
 import android.content.SharedPreferences
@@ -42,6 +44,7 @@ import com.streamvault.domain.model.LiveRemoteLayout
 import com.streamvault.domain.model.LiveZapAxis
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
@@ -93,10 +96,11 @@ import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.trakt.TraktFeaturePreferences
 import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -143,9 +147,20 @@ class PreferencesCorruptionRecovery @Inject constructor(
     private companion object {
         const val MAX_SNAPSHOT_BYTES = 4L * 1024L * 1024L
         const val MAX_SNAPSHOTS = 3
+        const val NOTICE_MARKER = "notice-pending"
     }
 
     private val lastRecoveryAt = AtomicLong(0L)
+    private val noticeMarker get() = File(File(context.filesDir, "preference-recovery"), NOTICE_MARKER)
+    private val pendingNotice by lazy { MutableStateFlow(noticeMarker.isFile) }
+
+    /** True until the user has been told that the settings were reset. */
+    val noticePending: StateFlow<Boolean> get() = pendingNotice
+
+    fun dismissNotice() {
+        noticeMarker.delete()
+        pendingNotice.value = false
+    }
 
     fun recover(
         cause: Throwable,
@@ -183,6 +198,8 @@ class PreferencesCorruptionRecovery @Inject constructor(
                     "message=${cause.message.orEmpty().take(512)}\n"
             )
         }
+        runCatching { noticeMarker.writeText("") }
+        pendingNotice.value = true
         Log.e("PreferencesRecovery", "Preferences DataStore was corrupt; defaults restored", cause)
         return emptyPreferences()
     }
@@ -456,8 +473,8 @@ class PreferencesRepository @Inject constructor(
         private const val AUDIO_VIDEO_OFFSET_MAX_MS = 2_000
         private const val PIN_SALT_BYTES = 16
         private const val PIN_HASH_ITERATIONS = 120_000
-        private const val PIN_HASH_KEY_BITS = 256
         private const val PIN_MAX_ATTEMPTS = 5
+        private const val RECOVERY_CODE_LENGTH = 12
         private const val PIN_LOCKOUT_DURATION_MS = 15 * 60 * 1000L
         private val secureRandom = SecureRandom()
     }
@@ -466,13 +483,16 @@ class PreferencesRepository @Inject constructor(
         val LAST_ACTIVE_PROVIDER_ID = longPreferencesKey("last_active_provider_id")
         val ACTIVE_LIVE_SOURCE_TYPE = stringPreferencesKey("active_live_source_type")
         val ACTIVE_LIVE_SOURCE_ID = longPreferencesKey("active_live_source_id")
-        val DEFAULT_VIEW_MODE = stringPreferencesKey("default_view_mode")
         val HIDE_STREMIO_ADDONS = booleanPreferencesKey("hide_stremio_addons")
         val PARENTAL_CONTROL_LEVEL = intPreferencesKey("parental_control_level")
         val PARENTAL_V2_MIGRATED = booleanPreferencesKey("parental_v2_migrated")
         val LEGACY_PARENTAL_PIN = stringPreferencesKey("parental_pin")
         val PARENTAL_PIN_HASH = stringPreferencesKey("parental_pin_hash")
         val PARENTAL_PIN_SALT = stringPreferencesKey("parental_pin_salt")
+        val PROTECTED_RECORDING_IDS = stringSetPreferencesKey("protected_recording_ids")
+        val PROTECTED_DOWNLOAD_IDS = stringSetPreferencesKey("protected_download_ids")
+        val PARENTAL_RECOVERY_CODE_HASH = stringPreferencesKey("parental_recovery_code_hash")
+        val PARENTAL_RECOVERY_CODE_SALT = stringPreferencesKey("parental_recovery_code_salt")
         val DEFAULT_CATEGORY_ID = longPreferencesKey("default_category_id")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val APP_LANDING_DESTINATION = stringPreferencesKey("app_landing_destination")
@@ -499,6 +519,7 @@ class PreferencesRepository @Inject constructor(
         val LIVE_TV_CATEGORY_FILTERS = stringPreferencesKey("live_tv_category_filters")
         val LIVE_TV_QUICK_FILTER_VISIBILITY = stringPreferencesKey("live_tv_quick_filter_visibility")
         val HIDE_DECORATIVE_LIVE_ROWS = booleanPreferencesKey("hide_decorative_live_rows")
+        val STREAM_CHECK_COLORS = booleanPreferencesKey("stream_check_colors")
         val LIVE_CHANNEL_NUMBERING_MODE = stringPreferencesKey("live_channel_numbering_mode")
         val LIVE_CHANNEL_GROUPING_MODE = stringPreferencesKey("live_channel_grouping_mode")
         val GROUPED_CHANNEL_LABEL_MODE = stringPreferencesKey("grouped_channel_label_mode")
@@ -515,12 +536,15 @@ class PreferencesRepository @Inject constructor(
         val SHOW_TRAKT_POPULAR_SERIES = booleanPreferencesKey("show_trakt_popular_series")
         val TRAKT_SCROBBLING_ENABLED = booleanPreferencesKey("trakt_scrobbling_enabled")
         val TRAKT_HISTORY_SYNC_ENABLED = booleanPreferencesKey("trakt_history_sync_enabled")
+        val TRAKT_REMOVE_UNMARKED_ENABLED = booleanPreferencesKey("trakt_remove_unmarked_enabled")
+        val LAST_TRAKT_ACCOUNT = stringPreferencesKey("last_trakt_account")
+        val HISTORY_CLEARED_AT = longPreferencesKey("history_cleared_at")
         val WATCH_PROGRESS_SYNC_ENABLED = booleanPreferencesKey("watch_progress_sync_enabled")
         val WATCH_PROGRESS_SYNC_LAST_AT = longPreferencesKey("watch_progress_sync_last_at")
         val WATCH_PROGRESS_SYNC_DEVICE_ID = stringPreferencesKey("watch_progress_sync_device_id")
         val WATCH_PROGRESS_SYNC_UPLOAD_HASH = stringPreferencesKey("watch_progress_sync_upload_hash")
         val WATCH_PROGRESS_SYNC_APPLIED_MARKERS = stringPreferencesKey("watch_progress_sync_applied_markers")
-        val VOD_CATEGORY_LOAD_MODE = stringPreferencesKey("vod_category_load_mode")
+        val WATCH_PROGRESS_SYNC_CLOCK_OFFSET = longPreferencesKey("watch_progress_sync_clock_offset_ms")
         val VOD_DUPLICATE_HANDLING_MODE = stringPreferencesKey("vod_duplicate_handling_mode")
         val VOD_VARIANT_PREFERENCE_MODE = stringPreferencesKey("vod_variant_preference_mode")
         val VOD_VARIANT_SELECTIONS = stringPreferencesKey("vod_variant_selections")
@@ -546,6 +570,8 @@ class PreferencesRepository @Inject constructor(
         val PLAYER_BACK_BUTTON_VISIBILITY = stringPreferencesKey("player_back_button_visibility")
         val PLAYER_CONFIRM_CLOSE_PLAYBACK = booleanPreferencesKey("player_confirm_close_playback")
         val SHOW_CLOSE_BUTTON = booleanPreferencesKey("show_close_button")
+        val SEARCH_INCLUDE_GUIDE = booleanPreferencesKey("search_include_guide")
+        val SEARCH_GUIDE_UPCOMING = booleanPreferencesKey("search_guide_upcoming")
         val PLAYER_FAST_RETRY_ON_TRANSIENT_FAILURES =
             booleanPreferencesKey("player_fast_retry_on_transient_failures")
         val PLAYER_DECODER_MODE = stringPreferencesKey("player_decoder_mode")
@@ -557,7 +583,9 @@ class PreferencesRepository @Inject constructor(
         val LEGACY_PLAYER_MOVIE_HTTP_PROTOCOL_MODE = stringPreferencesKey("player_movie_http_protocol_mode")
         val PLAYER_AUDIO_OUTPUT_PREFERENCE = stringPreferencesKey("player_audio_output_preference")
         val CAST_AUDIO_CONVERSION_PREFERENCE = stringPreferencesKey("cast_audio_conversion_preference")
+        val CAST_OPEN_BEHAVIOR = stringPreferencesKey("cast_open_behavior")
         val PLAYER_COMPATIBILITY_MEMORY_ENABLED = booleanPreferencesKey("player_compatibility_memory_enabled")
+        val PLAYER_FORCE_STEREO_AUDIO = booleanPreferencesKey("player_force_stereo_audio")
         val PLAYER_SURFACE_MODE = stringPreferencesKey("player_surface_mode")
         val PLAYER_PLAYBACK_SPEED = stringPreferencesKey("player_playback_speed")
         val PLAYER_EXTERNAL_PLAYBACK_MODE = stringPreferencesKey("player_external_playback_mode")
@@ -630,7 +658,6 @@ class PreferencesRepository @Inject constructor(
         val CONTINUE_PLAYBACK_IN_BACKGROUND = booleanPreferencesKey("continue_playback_in_background")
         val PHONE_PLAYER_LEVEL_GESTURES = booleanPreferencesKey("phone_player_level_gestures")
         val PHONE_DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("phone_double_tap_seek_seconds")
-        val MAX_CONCURRENT_STREAMS = intPreferencesKey("max_concurrent_streams")
         val LAST_APP_UPDATE_CHECK_TIMESTAMP = longPreferencesKey("last_app_update_check_timestamp")
         val LAST_APP_UPDATE_ATTEMPT_TIMESTAMP = longPreferencesKey("last_app_update_attempt_timestamp")
         val LAST_APP_UPDATE_FAILURE_TIMESTAMP = longPreferencesKey("last_app_update_failure_timestamp")
@@ -778,10 +805,6 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
-    val defaultViewMode: Flow<String?> = context.dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.DEFAULT_VIEW_MODE]
-    }.distinctUntilChanged()
-
     override val isIncognitoMode: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.IS_INCOGNITO_MODE] ?: false
     }.distinctUntilChanged()
@@ -816,6 +839,16 @@ class PreferencesRepository @Inject constructor(
 
     override val showCloseButton: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.SHOW_CLOSE_BUTTON] ?: false
+    }.distinctUntilChanged()
+
+    /** Whether Search also finds channels by the programmes in their TV guide. */
+    val searchIncludeGuide: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.SEARCH_INCLUDE_GUIDE] ?: false
+    }.distinctUntilChanged()
+
+    /** Whether that guide search also covers the next 24 hours, not only what is on now. */
+    val searchGuideUpcoming: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.SEARCH_GUIDE_UPCOMING] ?: false
     }.distinctUntilChanged()
 
     override val playerFastRetryOnTransientFailures: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -871,6 +904,16 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE]
             ?.let { saved -> CastAudioConversionPreference.entries.firstOrNull { it.name == saved } }
             ?: CastAudioConversionPreference.CONVERT_UNSUPPORTED
+    }.distinctUntilChanged()
+
+    override val castOpenBehavior: Flow<CastOpenBehavior> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR]
+            ?.let { saved -> CastOpenBehavior.entries.firstOrNull { it.name == saved } }
+            ?: CastOpenBehavior.ASK
+    }.distinctUntilChanged()
+
+    override val playerForceStereoAudio: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PLAYER_FORCE_STEREO_AUDIO] ?: false
     }.distinctUntilChanged()
 
     override val playerCompatibilityMemoryEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -1150,6 +1193,9 @@ class PreferencesRepository @Inject constructor(
 
     override val hasParentalPin: Flow<Boolean> = context.dataStore.data.map(::hasStoredParentalPin).distinctUntilChanged()
 
+    override val hasParentalRecoveryCode: Flow<Boolean> =
+        context.dataStore.data.map(::hasStoredRecoveryCode).distinctUntilChanged()
+
     override suspend fun setLastActiveProviderId(id: Long) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.LAST_ACTIVE_PROVIDER_ID] = id
@@ -1173,12 +1219,6 @@ class PreferencesRepository @Inject constructor(
                     preferences[PreferencesKeys.ACTIVE_LIVE_SOURCE_ID] = source.profileId
                 }
             }
-        }
-    }
-
-    suspend fun setDefaultViewMode(viewMode: String) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.DEFAULT_VIEW_MODE] = viewMode
         }
     }
 
@@ -1384,10 +1424,6 @@ class PreferencesRepository @Inject constructor(
             ?.takeIf { it.isNotBlank() }
     }.distinctUntilChanged()
 
-    val maxConcurrentStreams: Flow<Int> = context.dataStore.data.map { preferences ->
-        (preferences[PreferencesKeys.MAX_CONCURRENT_STREAMS] ?: 2).coerceIn(1, 4)
-    }.distinctUntilChanged()
-
     override suspend fun setZapAutoRevert(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.ZAP_AUTO_REVERT] = enabled
@@ -1502,12 +1538,6 @@ class PreferencesRepository @Inject constructor(
             } else {
                 preferences[PreferencesKeys.DOWNLOAD_TREE_URI] = normalized
             }
-        }
-    }
-
-    suspend fun setMaxConcurrentStreams(count: Int) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.MAX_CONCURRENT_STREAMS] = count.coerceIn(1, 4)
         }
     }
 
@@ -1733,6 +1763,18 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun setSearchIncludeGuide(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SEARCH_INCLUDE_GUIDE] = enabled
+        }
+    }
+
+    suspend fun setSearchGuideUpcoming(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.SEARCH_GUIDE_UPCOMING] = enabled
+        }
+    }
+
     override suspend fun setPlayerFastRetryOnTransientFailures(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.PLAYER_FAST_RETRY_ON_TRANSIENT_FAILURES] = enabled
@@ -1766,6 +1808,18 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.CAST_AUDIO_CONVERSION_PREFERENCE] = preference.name
+        }
+    }
+
+    override suspend fun setCastOpenBehavior(behavior: CastOpenBehavior) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.CAST_OPEN_BEHAVIOR] = behavior.name
+        }
+    }
+
+    override suspend fun setPlayerForceStereoAudio(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PLAYER_FORCE_STEREO_AUDIO] = enabled
         }
     }
 
@@ -2126,12 +2180,9 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setM3uCatchUpQueryFormat(format: String) {
         val normalized = format.trim().filterNot { it == '\r' || it == '\n' || it == '\t' }
             .take(8_192)
+        // A stored empty value means "off"; a missing key means the default format.
         context.dataStore.edit { preferences ->
-            if (normalized.isBlank()) {
-                preferences.remove(PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT)
-            } else {
-                preferences[PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT] = normalized
-            }
+            preferences[PreferencesKeys.M3U_CATCH_UP_QUERY_FORMAT] = normalized
         }
     }
 
@@ -2258,16 +2309,37 @@ class PreferencesRepository @Inject constructor(
     }
 
     override suspend fun setParentalPin(pin: String) {
-        val salt = ByteArray(PIN_SALT_BYTES).also { secureRandom.nextBytes(it) }
-        val hash = hashPin(pin, salt)
-        val saltBase64 = java.util.Base64.getEncoder().encodeToString(salt)
+        // A new PIN ends the old recovery code; the screen that set it creates the next one.
+        writeParentalPin(pin, keepRecoveryCode = false)
+    }
+
+    private suspend fun writeParentalPin(pin: String, keepRecoveryCode: Boolean) {
+        val (hash, saltBase64) = newSaltedHash(pin)
         context.dataStore.edit { preferences ->
+            if (!keepRecoveryCode) removeRecoveryCode(preferences)
+            // A first PIN over level Off (which removing the PIN leaves behind) protects as on a new install.
+            if (!hasStoredParentalPin(preferences) && preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] == 0) {
+                preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 1
+            }
             preferences[PreferencesKeys.PARENTAL_PIN_HASH] = hash
             preferences[PreferencesKeys.PARENTAL_PIN_SALT] = saltBase64
             preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
         }
         // Setting a PIN is only reachable without a PIN or after verifying the current one, so a
         // lockout left over from earlier attempts must not block the PIN the user just chose.
+        updatePinAttemptState(valid = true)
+    }
+
+    override suspend fun removeParentalPin() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.PARENTAL_PIN_HASH)
+            preferences.remove(PreferencesKeys.PARENTAL_PIN_SALT)
+            preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
+            removeRecoveryCode(preferences)
+            // A protection level without a PIN would lock content with no way to open it.
+            preferences[PreferencesKeys.PARENTAL_CONTROL_LEVEL] = 0
+            preferences[PreferencesKeys.PARENTAL_V2_MIGRATED] = true
+        }
         updatePinAttemptState(valid = true)
     }
 
@@ -2300,13 +2372,56 @@ class PreferencesRepository @Inject constructor(
         val valid = !legacyPin.isNullOrBlank() && pin == legacyPin
 
         if (valid) {
-            // One-way migrate legacy PIN storage to hashed PIN storage.
-            setParentalPin(pin)
+            // One-way migrate legacy PIN storage to hashed PIN storage. The PIN stays the same, so a code stays too.
+            writeParentalPin(pin, keepRecoveryCode = true)
         }
 
         updatePinAttemptState(valid)
 
         return valid
+    }
+
+    override suspend fun createParentalRecoveryCode(): String? = withContext(Dispatchers.Default) {
+        val code = newRecoveryCode()
+        val (hash, saltBase64) = newSaltedHash(code)
+        var stored = false
+        context.dataStore.edit { preferences ->
+            stored = hasStoredParentalPin(preferences)
+            if (stored) {
+                preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH] = hash
+                preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT] = saltBase64
+            }
+        }
+        code.takeIf { stored }
+    }
+
+    override suspend fun verifyParentalRecoveryCode(code: String): Boolean = withContext(Dispatchers.Default) {
+        val preferences = context.dataStore.data.first()
+        // As for the PIN: nothing stored means nothing to guess, so the attempt does not count.
+        if (!hasStoredRecoveryCode(preferences) || isPinLockedOut()) return@withContext false
+        val digits = normalizedRecoveryCode(code) ?: return@withContext false
+        val salt = runCatching {
+            java.util.Base64.getDecoder().decode(preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT].orEmpty())
+        }.getOrNull() ?: return@withContext false
+        val valid = hashPin(digits, salt) == preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH]
+        updatePinAttemptState(valid)
+        valid
+    }
+
+    override suspend fun resetParentalPin(code: String, newPin: String): String? = withContext(Dispatchers.Default) {
+        if (!verifyParentalRecoveryCode(code)) return@withContext null
+        val newCode = newRecoveryCode()
+        val (pinHash, pinSalt) = newSaltedHash(newPin)
+        val (codeHash, codeSalt) = newSaltedHash(newCode)
+        // One edit: the new PIN and the code that replaces the used one are stored together or not at all.
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PARENTAL_PIN_HASH] = pinHash
+            preferences[PreferencesKeys.PARENTAL_PIN_SALT] = pinSalt
+            preferences.remove(PreferencesKeys.LEGACY_PARENTAL_PIN)
+            preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH] = codeHash
+            preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT] = codeSalt
+        }
+        newCode
     }
 
     /** True when any PIN (hashed or legacy) is stored right now. */
@@ -2324,6 +2439,11 @@ class PreferencesRepository @Inject constructor(
 
     suspend fun restoreParentalPinBackup(backup: ParentalPinBackupData?) {
         context.dataStore.edit { preferences ->
+            // The recovery code belongs to the PIN on this device and is not in backups.
+            val samePin = backup != null &&
+                backup.hash == preferences[PreferencesKeys.PARENTAL_PIN_HASH] &&
+                backup.saltBase64 == preferences[PreferencesKeys.PARENTAL_PIN_SALT]
+            if (!samePin) removeRecoveryCode(preferences)
             if (backup == null || backup.hash.isBlank() || backup.saltBase64.isBlank()) {
                 preferences.remove(PreferencesKeys.PARENTAL_PIN_HASH)
                 preferences.remove(PreferencesKeys.PARENTAL_PIN_SALT)
@@ -2349,12 +2469,6 @@ class PreferencesRepository @Inject constructor(
             remove(ParentalSessionKeys.UNLOCK_TIMEOUT_MS)
             remove(ParentalSessionKeys.UNLOCK_ENTRIES)
         }.apply()
-    }
-
-    suspend fun clearDefaultViewMode() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(PreferencesKeys.DEFAULT_VIEW_MODE)
-        }
     }
 
     val defaultCategoryId: Flow<Long?> = context.dataStore.data.map { preferences ->
@@ -2626,6 +2740,16 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    override val streamCheckColors: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.STREAM_CHECK_COLORS] ?: true
+    }.distinctUntilChanged()
+
+    override suspend fun setStreamCheckColors(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.STREAM_CHECK_COLORS] = enabled
+        }
+    }
+
     override val liveChannelNumberingMode: Flow<ChannelNumberingMode> = context.dataStore.data.map { preferences ->
         ChannelNumberingMode.fromStorage(preferences[PreferencesKeys.LIVE_CHANNEL_NUMBERING_MODE])
     }.distinctUntilChanged()
@@ -2669,6 +2793,13 @@ class PreferencesRepository @Inject constructor(
     val liveVariantSelections: Flow<Map<String, Long>> = context.dataStore.data.map { preferences ->
         decodeLiveVariantSelections(preferences[PreferencesKeys.LIVE_VARIANT_SELECTIONS])
     }.distinctUntilChanged()
+
+    suspend fun hasPreferredVariant(providerId: Long, logicalGroupId: String, live: Boolean): Boolean =
+        if (live) {
+            liveVariantSelectionKey(providerId, logicalGroupId) in liveVariantSelections.first()
+        } else {
+            vodVariantSelectionKey(providerId, logicalGroupId) in vodVariantSelections.first()
+        }
 
     override suspend fun setPreferredLiveVariant(providerId: Long, logicalGroupId: String, rawChannelId: Long) {
         if (providerId <= 0L || logicalGroupId.isBlank() || rawChannelId <= 0L) return
@@ -2898,6 +3029,10 @@ class PreferencesRepository @Inject constructor(
         preferences[PreferencesKeys.TRAKT_SCROBBLING_ENABLED] ?: true
     }.distinctUntilChanged()
 
+    override val scrobblingAllowed: Flow<Boolean>
+        get() = combine(scrobblingEnabled, isIncognitoMode) { enabled, incognito -> enabled && !incognito }
+            .distinctUntilChanged()
+
     override suspend fun setScrobblingEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.TRAKT_SCROBBLING_ENABLED] = enabled
@@ -2912,6 +3047,74 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.TRAKT_HISTORY_SYNC_ENABLED] = enabled
         }
+    }
+
+    override val removeUnmarkedEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.TRAKT_REMOVE_UNMARKED_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    override suspend fun setRemoveUnmarkedEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.TRAKT_REMOVE_UNMARKED_ENABLED] = enabled
+        }
+    }
+
+    /** Name of the account that synced last, for when Trakt cannot be asked who is signed in. */
+    suspend fun getLastTraktAccount(): String? = context.dataStore.data.first()[PreferencesKeys.LAST_TRAKT_ACCOUNT]
+
+    suspend fun setLastTraktAccount(account: String) {
+        if (getLastTraktAccount() != account) {
+            context.dataStore.edit { it[PreferencesKeys.LAST_TRAKT_ACCOUNT] = account }
+        }
+    }
+
+    /** Titles unmarked by hand whose plays [account] still has on Trakt, as TraktPendingUnmark writes them. */
+    suspend fun getTraktPendingUnmarks(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_pending_unmarks_$account")]
+
+    suspend fun updateTraktPendingUnmarks(account: String, add: Set<String>, remove: Set<String>) {
+        context.dataStore.edit {
+            val key = stringSetPreferencesKey("trakt_pending_unmarks_$account")
+            it[key] = it[key].orEmpty() - remove + add
+        }
+    }
+
+    /** When the user last cleared the watch history; Trakt and Stremio do not bring back what is older. */
+    override suspend fun getHistoryClearedAtMs(): Long? =
+        context.dataStore.data.first()[PreferencesKeys.HISTORY_CLEARED_AT]
+
+    suspend fun setHistoryClearedAtMs(value: Long) {
+        context.dataStore.edit { it[PreferencesKeys.HISTORY_CLEARED_AT] = value }
+    }
+
+    /**
+     * Completions up to this time have already been compared with [account]'s Trakt history. One that is missing
+     * there now was removed on Trakt, so it is not uploaded again.
+     */
+    suspend fun getTraktUploadMarkMs(account: String): Long? =
+        context.dataStore.data.first()[longPreferencesKey("trakt_upload_mark_$account")]
+
+    suspend fun setTraktUploadMarkMs(account: String, value: Long) {
+        context.dataStore.edit { it[longPreferencesKey("trakt_upload_mark_$account")] = value }
+    }
+
+    /** Titles that Trakt did not know when this account uploaded them. */
+    suspend fun getTraktUnknownUploads(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_unknown_uploads_$account")]
+
+    suspend fun setTraktUnknownUploads(account: String, value: Set<String>) {
+        context.dataStore.edit { it[stringSetPreferencesKey("trakt_unknown_uploads_$account")] = value }
+    }
+
+    /**
+     * Completions that could not be told to [account] yet because the title had no TMDB number. They
+     * are still uploaded once it has one, although the upload mark has passed them.
+     */
+    suspend fun getTraktUnresolvedCompletions(account: String): Set<String>? =
+        context.dataStore.data.first()[stringSetPreferencesKey("trakt_unresolved_$account")]
+
+    suspend fun setTraktUnresolvedCompletions(account: String, values: Set<String>) {
+        context.dataStore.edit { it[stringSetPreferencesKey("trakt_unresolved_$account")] = values }
     }
 
     override val enabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -2956,6 +3159,13 @@ class PreferencesRepository @Inject constructor(
         context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_UPLOAD_HASH] = hash }
     }
 
+    override suspend fun clockOffsetMs(): Long =
+        context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_CLOCK_OFFSET] ?: 0L
+
+    override suspend fun setClockOffsetMs(value: Long) {
+        context.dataStore.edit { it[PreferencesKeys.WATCH_PROGRESS_SYNC_CLOCK_OFFSET] = value }
+    }
+
     override suspend fun appliedMarkers(): Map<String, String> {
         val raw = context.dataStore.data.first()[PreferencesKeys.WATCH_PROGRESS_SYNC_APPLIED_MARKERS]
             ?: return emptyMap()
@@ -2975,19 +3185,6 @@ class PreferencesRepository @Inject constructor(
         kotlinx.serialization.serializer<String>(),
         kotlinx.serialization.serializer<String>()
     )
-
-    override val vodCategoryLoadMode: Flow<com.streamvault.domain.model.VodCategoryLoadMode> =
-        context.dataStore.data.map { preferences ->
-            com.streamvault.domain.model.VodCategoryLoadMode.fromStorage(
-                preferences[PreferencesKeys.VOD_CATEGORY_LOAD_MODE]
-            )
-        }.distinctUntilChanged()
-
-    override suspend fun setVodCategoryLoadMode(mode: com.streamvault.domain.model.VodCategoryLoadMode) {
-        context.dataStore.edit { preferences ->
-            preferences[PreferencesKeys.VOD_CATEGORY_LOAD_MODE] = mode.storageValue
-        }
-    }
 
     val guideDensity: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[PreferencesKeys.GUIDE_DENSITY]
@@ -3220,6 +3417,55 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    override val protectedRecordingIds: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PROTECTED_RECORDING_IDS].orEmpty()
+    }.distinctUntilChanged()
+
+    override val protectedDownloadIds: Flow<Set<String>> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PROTECTED_DOWNLOAD_IDS].orEmpty()
+    }.distinctUntilChanged()
+
+    suspend fun addProtectedRecordingIds(ids: Set<String>) = addToSet(PreferencesKeys.PROTECTED_RECORDING_IDS, ids)
+
+    suspend fun removeProtectedRecordingId(id: String) = removeFromSet(PreferencesKeys.PROTECTED_RECORDING_IDS, id)
+
+    suspend fun addProtectedDownloadIds(ids: Set<String>) = addToSet(PreferencesKeys.PROTECTED_DOWNLOAD_IDS, ids)
+
+    suspend fun removeProtectedDownloadId(id: String) = removeFromSet(PreferencesKeys.PROTECTED_DOWNLOAD_IDS, id)
+
+    private suspend fun addToSet(key: Preferences.Key<Set<String>>, values: Set<String>) {
+        if (values.isEmpty()) return
+        context.dataStore.edit { preferences -> preferences[key] = preferences[key].orEmpty() + values }
+    }
+
+    private suspend fun removeFromSet(key: Preferences.Key<Set<String>>, value: String) {
+        context.dataStore.edit { preferences ->
+            val current = preferences[key] ?: return@edit
+            if (value in current) preferences[key] = current - value
+        }
+    }
+
+    /** Series categories the user unlocked although the film category of the same name is locked. */
+    fun getUnlockedSeriesCategoryIds(providerId: Long): Flow<Set<Long>> {
+        val key = stringPreferencesKey(unlockedSeriesCategoriesKey(providerId))
+        return context.dataStore.data.map { preferences ->
+            preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet().orEmpty()
+        }.distinctUntilChanged()
+    }
+
+    suspend fun addUnlockedSeriesCategoryId(providerId: Long, categoryId: Long) {
+        addIds(stringPreferencesKey(unlockedSeriesCategoriesKey(providerId)), setOf(categoryId))
+    }
+
+    suspend fun removeUnlockedSeriesCategoryIds(providerId: Long, categoryIds: Set<Long>) {
+        val key = stringPreferencesKey(unlockedSeriesCategoriesKey(providerId))
+        context.dataStore.edit { preferences ->
+            val current = preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() } ?: return@edit
+            val left = current.toSet() - categoryIds
+            if (left.isEmpty()) preferences.remove(key) else preferences[key] = left.sorted().joinToString(",")
+        }
+    }
+
     fun getHiddenChannelIds(providerId: Long): Flow<Set<Long>> {
         val key = stringPreferencesKey(hiddenChannelsKey(providerId))
         return context.dataStore.data.map { preferences ->
@@ -3267,6 +3513,24 @@ class PreferencesRepository @Inject constructor(
             } else {
                 preferences[key] = channelIds.sorted().joinToString(",")
             }
+        }
+    }
+
+    /** Adds to the hidden channels in one edit; what is already hidden stays hidden. */
+    suspend fun addHiddenChannelIds(providerId: Long, channelIds: Set<Long>) {
+        addIds(stringPreferencesKey(hiddenChannelsKey(providerId)), channelIds)
+    }
+
+    /** Adds to the hidden categories in one edit; what is already hidden stays hidden. */
+    suspend fun addHiddenCategoryIds(providerId: Long, type: ContentType, categoryIds: Set<Long>) {
+        addIds(stringPreferencesKey(hiddenCategoriesKey(providerId, type)), categoryIds)
+    }
+
+    private suspend fun addIds(key: Preferences.Key<String>, ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        context.dataStore.edit { preferences ->
+            val current = preferences[key]?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
+            preferences[key] = (current.toSet() + ids).sorted().joinToString(",")
         }
     }
 
@@ -3602,15 +3866,14 @@ class PreferencesRepository @Inject constructor(
         channelPreferenceDao.setAudioVideoOffset(channelId = channelId, offsetMs = null)
     }
 
+    /**
+     * The "last visited categories" part of clearing watch history. Channel settings, the default category and
+     * recent searches are choices the dialog does not name, so they stay.
+     */
     override suspend fun clearAllRecentData() {
-        channelPreferenceDao.deleteAll()
-        searchHistoryDao.deleteAll()
         context.dataStore.edit { preferences ->
             val keysToRemove = preferences.asMap().keys.filter { key ->
-                key.name.startsWith("last_live_category_id_") || 
-                key.name.startsWith("aspect_ratio_") ||
-                key.name == PreferencesKeys.DEFAULT_CATEGORY_ID.name ||
-                key.name == PreferencesKeys.RECENT_SEARCH_QUERIES.name
+                key.name.startsWith("last_live_category_id_")
             }
             keysToRemove.forEach { key ->
                 preferences.remove(key)
@@ -3618,14 +3881,84 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
+    /** Removes every setting of one provider, for when it is deleted. A new key per provider belongs here. */
+    suspend fun clearProviderPreferences(providerId: Long) {
+        if (providerId <= 0L) return
+        val names = setOf(
+            "automatic_sync_provider_$providerId",
+            "automatic_sync_status_$providerId",
+            "catalog_sync_engine_$providerId",
+            "catalog_sync_upgrade_started_$providerId",
+            "guide_empty_keys_v1_$providerId",
+            "last_live_category_id_$providerId",
+            "last_split_catalog_type_$providerId",
+            hiddenChannelsKey(providerId),
+            unlockedSeriesCategoriesKey(providerId),
+            xtreamTextImportAppliedGenerationKey(providerId)
+        )
+        val prefixes = listOf(
+            "hidden_categories_${providerId}_",
+            "pinned_categories_${providerId}_",
+            "category_sort_${providerId}_",
+            "liveCategoryOrder_${providerId}_"
+        )
+        context.dataStore.edit { preferences ->
+            preferences.asMap().entries
+                .filter { (key, value) ->
+                    key.name in names || prefixes.any(key.name::startsWith) ||
+                        // A sports channel pick is stored per event, with the provider in the value.
+                        (key.name.startsWith(SPORTS_EVENT_CHANNEL_PICK_PREFIX) &&
+                            (value as? String)?.startsWith("$providerId|") == true)
+                }
+                .map { it.key }
+                .forEach { preferences.remove(it) }
+        }
+        clearVodTrackPreferencesForProvider(providerId)
+        clearPreferredLiveVariants(providerId)
+        clearPreferredVodVariants(providerId)
+        setEpgTimeShiftMinutes(providerId, 0)
+        setEpgTimezoneId(providerId, null)
+    }
+
     private fun hashPin(pin: String, salt: ByteArray): String {
-        val spec = PBEKeySpec(pin.toCharArray(), salt, PIN_HASH_ITERATIONS, PIN_HASH_KEY_BITS)
-        val secret = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec)
-        return java.util.Base64.getEncoder().encodeToString(secret.encoded)
+        return java.util.Base64.getEncoder().encodeToString(pbkdf2Sha256(pin, salt, PIN_HASH_ITERATIONS))
+    }
+
+    private fun newSaltedHash(secret: String): Pair<String, String> {
+        val salt = ByteArray(PIN_SALT_BYTES).also { secureRandom.nextBytes(it) }
+        return hashPin(secret, salt) to java.util.Base64.getEncoder().encodeToString(salt)
+    }
+
+    private fun newRecoveryCode(): String =
+        (1..RECOVERY_CODE_LENGTH).joinToString("") { secureRandom.nextInt(10).toString() }
+
+    /** The code as ASCII digits, without the spaces or dashes used to group it; null if it is not a code. */
+    private fun normalizedRecoveryCode(input: String): String? {
+        val digits = StringBuilder()
+        for (char in input) {
+            if (char.isWhitespace() || char == '-') continue
+            val value = Character.digit(char, 10)
+            if (value < 0) return null
+            digits.append(value)
+        }
+        return digits.toString().takeIf { it.length == RECOVERY_CODE_LENGTH }
+    }
+
+    private fun hasStoredRecoveryCode(preferences: Preferences): Boolean =
+        hasStoredParentalPin(preferences) &&
+            !preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH].isNullOrBlank() &&
+            !preferences[PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT].isNullOrBlank()
+
+    private fun removeRecoveryCode(preferences: MutablePreferences) {
+        preferences.remove(PreferencesKeys.PARENTAL_RECOVERY_CODE_HASH)
+        preferences.remove(PreferencesKeys.PARENTAL_RECOVERY_CODE_SALT)
     }
 
     private fun hiddenCategoriesKey(providerId: Long, type: ContentType): String =
         "hidden_categories_${providerId}_${type.name}"
+
+    private fun unlockedSeriesCategoriesKey(providerId: Long): String =
+        "unlocked_series_categories_${providerId}"
 
     private fun hiddenChannelsKey(providerId: Long): String =
         "hidden_channels_${providerId}"

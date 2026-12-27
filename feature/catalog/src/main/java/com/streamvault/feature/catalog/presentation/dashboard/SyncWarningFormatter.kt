@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
 import android.content.Context
+import android.util.Log
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.streamvault.domain.model.SyncState
@@ -11,8 +12,7 @@ import com.streamvault.feature.catalog.R
 
 /**
  * Renders sync warnings and errors for the Dashboard from their typed [SyncMessageCode], never from the
- * English diagnostic text. Unknown codes and legacy untokenized text fall back to [plainText], which
- * can never contain a `[sm:` token.
+ * English diagnostic text. Unknown codes and untokenized text become a general translated message.
  */
 internal object SyncWarningFormatter {
 
@@ -26,6 +26,7 @@ internal object SyncWarningFormatter {
     )
 
     private val specs: Map<SyncMessageCode, Spec> = mapOf(
+        SyncMessageCode.WARN_SERVER_RETRY_LATER to Spec(R.string.sync_msg_server_retry_later),
         SyncMessageCode.WARN_M3U_EPG_URL_TOO_LONG to Spec(R.string.sync_msg_m3u_epg_url_too_long),
         SyncMessageCode.WARN_M3U_EPG_URL_UNSUPPORTED to Spec(R.string.sync_msg_m3u_epg_url_unsupported),
         SyncMessageCode.WARN_M3U_INSECURE_STREAMS to Spec(plural = R.plurals.sync_msg_m3u_insecure_streams, countArg = 0),
@@ -39,6 +40,7 @@ internal object SyncWarningFormatter {
         SyncMessageCode.WARN_EPG_ZERO_PROGRAMS to Spec(R.string.sync_msg_epg_zero_programs),
         SyncMessageCode.WARN_EPG_XMLTV_FAILED to Spec(R.string.sync_msg_epg_xmltv_failed),
         SyncMessageCode.WARN_EPG_SYNC_FAILED to Spec(R.string.sync_msg_epg_sync_failed),
+        SyncMessageCode.WARN_EPG_NO_MATCHING_IDS to Spec(R.string.sync_msg_epg_no_matching_ids),
         SyncMessageCode.WARN_PORTAL_XMLTV_INVALID to Spec(R.string.sync_msg_portal_xmltv_invalid),
         SyncMessageCode.WARN_PORTAL_XMLTV_ZERO to Spec(R.string.sync_msg_portal_xmltv_zero),
         SyncMessageCode.WARN_PORTAL_XMLTV_FAILED to Spec(R.string.sync_msg_portal_xmltv_failed),
@@ -52,6 +54,7 @@ internal object SyncWarningFormatter {
         SyncMessageCode.WARN_EXTERNAL_EPG_RESOLUTION_FAILED to Spec(R.string.sync_msg_external_epg_resolution_failed),
         SyncMessageCode.WARN_INDEX_REBUILD_NOT_QUEUED to Spec(R.string.sync_msg_index_rebuild_not_queued, sectionArgs = setOf(0)),
         SyncMessageCode.WARN_INDEXING_FAILED to Spec(R.string.sync_msg_indexing_failed, sectionArgs = setOf(0)),
+        SyncMessageCode.WARN_INDEXING_PARTIAL to Spec(R.string.sync_msg_indexing_partial, sectionArgs = setOf(0)),
         SyncMessageCode.WARN_LIVE_CATEGORIES_RECOVERED_BULK to Spec(R.string.sync_msg_live_categories_recovered_bulk),
         SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY to Spec(R.string.sync_msg_live_bulk_recovered_per_category),
         SyncMessageCode.WARN_LIVE_CATEGORY_BULK_UNAVAILABLE to Spec(R.string.sync_msg_live_category_bulk_unavailable),
@@ -75,34 +78,35 @@ internal object SyncWarningFormatter {
     /** Every code this formatter renders from a resource. */
     val mappedCodes: Set<SyncMessageCode> get() = specs.keys
 
-    /** Localized text for one warning; unknown codes and legacy text fall back to [plainText]. */
-    fun format(context: Context, raw: String): String {
-        val message = SyncMessages.decode(raw) ?: return plainText(raw)
-        val spec = specs[message.code] ?: return plainText(raw)
-        return render(context, message, spec) ?: plainText(raw)
-    }
+    /** Localized text for one warning; text without a known code becomes a general message. */
+    fun format(context: Context, raw: String): String =
+        localized(context, raw) ?: fallback(context, raw, R.string.sync_msg_sync_warning)
 
-    /**
-     * Text for a failed sync. A tokenized message is localized; anything else is shown as plain text
-     * because this module has no generic "sync failed" string to substitute.
-     */
-    fun formatError(context: Context, raw: String): String = format(context, raw)
+    /** Text for a failed sync. */
+    fun formatError(context: Context, raw: String): String =
+        localized(context, raw) ?: fallback(context, raw, R.string.sync_msg_sync_failed)
 
     /**
      * Dashboard lines for a provider's sync state: degradations of a partial sync, the failure of an
      * errored sync, and the informational notices of a sync that completed in full.
      */
     fun formatState(context: Context, state: SyncState?): List<String> = when (state) {
-        is SyncState.Partial -> state.warnings.map { format(context, it) }
-        is SyncState.Success -> state.notices.map { format(context, it) }
+        is SyncState.Partial -> state.warnings.map { format(context, it) }.distinct()
+        is SyncState.Success -> state.notices.map { format(context, it) }.distinct()
         is SyncState.Error -> listOf(formatError(context, state.message))
         else -> emptyList()
     }
 
-    /** [raw] without any `[sm:...]` token; the English diagnostic text, or [raw] itself. */
-    fun plainText(raw: String): String {
-        SyncMessages.decode(raw)?.let { return it.english }
-        return raw.replace(LEADING_TOKEN, "")
+    private fun localized(context: Context, raw: String): String? {
+        val message = SyncMessages.decode(raw) ?: return null
+        val spec = specs[message.code] ?: return null
+        return render(context, message, spec)
+    }
+
+    /** The English diagnostic text goes to the log only, with addresses removed. */
+    private fun fallback(context: Context, raw: String, @StringRes general: Int): String {
+        runCatching { Log.w("SyncWarningFormatter", "Sync message: " + raw.replace(ADDRESS, "<address>")) }
+        return context.getString(general)
     }
 
     private fun render(context: Context, message: SyncMessage, spec: Spec): String? {
@@ -127,5 +131,5 @@ internal object SyncWarningFormatter {
         else -> value
     }
 
-    private val LEADING_TOKEN = Regex("^\\[sm:[^\\]]*]\\s?")
+    private val ADDRESS = Regex("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
 }

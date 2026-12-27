@@ -15,3 +15,8 @@ interface ProviderSetupFailure {
     val statusCode: Int?
         get() = null
 }
+
+/** A failed download the server answered with an HTTP error status. */
+interface HttpStatusFailure {
+    val statusCode: Int?
+}

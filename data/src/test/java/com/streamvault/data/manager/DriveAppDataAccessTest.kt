@@ -207,6 +207,17 @@ class DriveAppDataAccessTest {
     }
 
     @Test
+    fun fullDrive_isReportedAsStorageFull() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(403).setBody("""{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}""")
+        )
+
+        val result = manager().withSession { it.list("p") }
+
+        assertThat((result as Result.Error).message).isEqualTo(DriveSyncError.STORAGE_FULL)
+    }
+
+    @Test
     fun unauthorized_retriesOnceWithFreshToken() = runTest {
         server.enqueue(MockResponse().setResponseCode(401))
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"files":[]}"""))

@@ -12,7 +12,9 @@ data class StremioAccountState(
     val linkCode: String? = null,
     val busy: Boolean = false,
     val lastSyncAt: Long = 0,
-    val error: StremioAccountError? = null
+    val error: StremioAccountError? = null,
+    /** Names of account add-ons the last sync could not add. The rest of the sync went through. */
+    val failedAddons: List<String> = emptyList()
 )
 
 /** Presentation never receives the account credential. */

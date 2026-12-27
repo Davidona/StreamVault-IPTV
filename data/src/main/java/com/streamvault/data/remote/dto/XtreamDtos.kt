@@ -17,7 +17,8 @@ data class XtreamUserInfo(
     @SerialName("message") val message: String = "",
     @SerialName("auth") @Serializable(with = LenientIntSerializer::class) val auth: Int = 0,
     @SerialName("status") val status: String = "",
-    @SerialName("exp_date") val expDate: String? = null,
+    // "" when the panel leaves the field out; null when it says the account never expires.
+    @SerialName("exp_date") val expDate: String? = "",
     @SerialName("is_trial") val isTrial: String = "0",
     @SerialName("active_cons") val activeConnections: String = "0",
     @SerialName("created_at") val createdAt: String = "",

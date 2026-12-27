@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -157,11 +158,9 @@ internal fun DriveBackupSnapshotChoiceDialog(
 
 @Composable
 private fun formatDriveSnapshotDetails(snapshot: DriveBackupSnapshot): String {
+    val dateTimeFormat = currentFullDateTimeFormat()
     val date = snapshot.modifiedAtMs?.let {
-        java.text.DateFormat.getDateTimeInstance(
-            java.text.DateFormat.SHORT,
-            java.text.DateFormat.SHORT,
-        ).format(java.util.Date(it))
+        dateTimeFormat.format(java.util.Date(it))
     } ?: stringResource(R.string.setup_drive_date_unavailable)
     val size = if (snapshot.sizeBytes > 0L) "${snapshot.sizeBytes / 1024L} KB" else stringResource(R.string.setup_drive_size_unavailable)
     return "$date · $size"

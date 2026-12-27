@@ -79,21 +79,6 @@ class TvInputChannelSyncManagerTest {
         assertThat(shouldReplaceTvPrograms(channel, emptyList())).isTrue()
     }
 
-    @Test
-    fun tvProgramChannelKey_recoversTheChannelKeyFromAProgramFingerprint() {
-        val provider = LegacyProvider(
-            id = 1,
-            name = "Provider",
-            type = ProviderType.XTREAM_CODES,
-            serverUrl = "https://example.com",
-            username = "user",
-            password = "pass"
-        )
-        val channelKey = stableTvChannelKey(provider, Channel(id = 5, streamId = 42, name = "News", providerId = 1))
-
-        assertThat(tvProgramChannelKey("$channelKey:1000:2000:abcdef")).isEqualTo(channelKey)
-    }
-
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun republishOnVisibilityChange_skipsInitialStateAndDebouncesBursts() = runTest {
@@ -169,7 +154,8 @@ class TvInputChannelSyncManagerTest {
         val active = kotlinx.coroutines.flow.MutableStateFlow<Long?>(1L)
         val picked = kotlinx.coroutines.flow.MutableStateFlow<Long?>(null)
         val seen = mutableListOf<Long?>()
-        val job = launch { tvInputTargetProviderIds(active, picked).collect { seen += it } }
+        val existing = kotlinx.coroutines.flow.MutableStateFlow(listOf(1L, 2L, 7L))
+        val job = launch { tvInputTargetProviderIds(active, picked, existing).collect { seen += it } }
         runCurrent()
         picked.value = 7L
         runCurrent()
@@ -177,7 +163,12 @@ class TvInputChannelSyncManagerTest {
         runCurrent()
         active.value = 2L
         runCurrent()
+        picked.value = 7L
+        runCurrent()
+        // Deleting the picked provider goes back to the active one.
+        existing.value = listOf(1L, 2L)
+        runCurrent()
         job.cancel()
-        assertThat(seen).containsExactly(1L, 7L, 1L, 2L).inOrder()
+        assertThat(seen).containsExactly(1L, 7L, 1L, 2L, 7L, 2L).inOrder()
     }
 }

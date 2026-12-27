@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Δεν ήταν δυνατή η επαναφορά ορισμένων ρυθμίσεων ταξινόμησης ζωντανής τηλεόρασης.</string>
+    <string name="opensubtitles_download_quota_used">Εξαντλήσατε το σημερινό όριο λήψεων του OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Αποτυχίες εγγραφής</string>
     <string name="recording_failure_channel_description">Ειδοποιήσεις όταν αποτυγχάνει μια προγραμματισμένη εγγραφή</string>
     <string name="recording_failure_title">Η εγγραφή απέτυχε: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Δεν υπήρχε αρκετός ελεύθερος χώρος ή δεν ήταν δυνατή η εγγραφή στη θέση αποθήκευσης.</string>
     <string name="recording_failure_access">Ο πάροχος απέρριψε την πρόσβαση στη ροή ή ο σύνδεσμος της ροής έληξε.</string>
     <string name="recording_failure_unsupported">Αυτή η ροή είναι προστατευμένη ή έχει μορφή που δεν μπορεί να εγγραφεί.</string>
+    <string name="recording_failure_separate_audio">Αυτό το κανάλι μεταδίδει τον ήχο ξεχωριστά από την εικόνα, επομένως δεν μπορεί να εγγραφεί.</string>
     <string name="recording_failure_conflict">Μια άλλη εγγραφή επικαλύπτεται με αυτή.</string>
     <string name="recording_failure_provider_limit">Συμπληρώθηκε το όριο συνδέσεων του παρόχου.</string>
+    <string name="recording_error_setup">Δεν ήταν δυνατή η ρύθμιση της εγγραφής.</string>
+    <string name="recording_error_smb_connect">Δεν ήταν δυνατή η σύνδεση με τον φάκελο SMB. Ελέγξτε τη διεύθυνση, το όνομα χρήστη και τον κωδικό.</string>
+    <string name="recording_error_not_found">Αυτή η εγγραφή δεν υπάρχει πια.</string>
+    <string name="recording_error_alarm">Το Android δεν μπόρεσε να ορίσει ξυπνητήρι για αυτή την εγγραφή.</string>
+    <string name="recording_error_program_ended">Αυτή η εκπομπή έχει ήδη τελειώσει. Ανανεώστε τον οδηγό προγράμματος και δοκιμάστε ξανά.</string>
+    <string name="recording_reason_skipped_by_user">Παραλείψατε αυτή την εγγραφή.</string>
+    <string name="recording_reason_replaced">Αντικαταστάθηκε από: %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Παραλείφθηκε επειδή επιλέξατε να συνεχίσετε να βλέπετε άλλο κανάλι.</string>
+    <string name="recording_reason_window_ended">Η προγραμματισμένη ώρα είχε ήδη περάσει.</string>
+    <string name="recording_reason_resumed">Η εγγραφή διακόπηκε και συνεχίζεται σε νέο τμήμα.</string>
+    <string name="recording_reason_interrupted">Η εγγραφή διακόπηκε. Αποθηκεύτηκε μόνο το τμήμα πριν από τη διακοπή.</string>
+    <string name="recording_reason_stopped_before_data">Σταμάτησε πριν ληφθεί οτιδήποτε.</string>
     <string name="recording_failure_unknown">Η εγγραφή σταμάτησε λόγω μη αναμενόμενου σφάλματος.</string>
     <string name="recording_failure_background_start">Το Android απέτρεψε την έναρξη αυτής της εγγραφής στο παρασκήνιο. Επιτρέψτε τους ακριβείς συναγερμούς για το StreamVault στις ρυθμίσεις του συστήματος.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Η εγγραφή σταμάτησε νωρίτερα: %1$s</string>
     <string name="recording_time_limit_body_kept">Συμπληρώθηκε το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο. Το τμήμα που έχει εγγραφεί μέχρι τώρα διατηρήθηκε.</string>
     <string name="recording_time_limit_body_empty">Το ημερήσιο όριο 6 ωρών του Android για εγγραφή στο παρασκήνιο συμπληρώθηκε πριν εγγραφεί οτιδήποτε.</string>
+    <string name="recording_file_size_limit_body">Το αρχείο έφτασε στο μεγαλύτερο μέγεθος που επιτρέπει αυτή η μονάδα (4 GB σε FAT32). Το τμήμα που εγγράφηκε ως τώρα διατηρήθηκε. Για μεγαλύτερες εγγραφές χρησιμοποιήστε μονάδα exFAT.</string>
     <string name="sync_notification_channel_name">Συγχρονισμός στο παρασκήνιο</string>
     <string name="sync_notification_catalog_title">Ενημέρωση καναλιών και λιστών αναπαραγωγής</string>
     <string name="sync_notification_guide_title">Ενημέρωση του τηλεοπτικού οδηγού</string>
+    <string name="recording_error_wifi_only">Η επιλογή «Εγγραφή μόνο με Wi-Fi» είναι ενεργή και αυτή η συσκευή δεν είναι σε Wi-Fi.</string>
 </resources>

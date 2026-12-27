@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.layout.currentAppLayout
 
@@ -153,8 +154,9 @@ internal fun resolveEntryChannelFocus(
 }
 
 private sealed interface FocusedRemoteShortcutTarget {
-    data class CategoryTarget(val category: Category) : FocusedRemoteShortcutTarget
-    data class ChannelTarget(val channel: Channel) : FocusedRemoteShortcutTarget
+    // Ids only: the object is looked up when a button is pressed, so a second press sees the change of the first.
+    data class CategoryTarget(val categoryId: Long) : FocusedRemoteShortcutTarget
+    data class ChannelTarget(val channelId: Long) : FocusedRemoteShortcutTarget
 }
 
 // ׳’ג€ג‚¬׳’ג€ג‚¬ Screen ׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬׳’ג€ג‚¬
@@ -240,6 +242,7 @@ fun LiveHomeScreen(
     var pinError by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingUnlockCategory by remember { mutableStateOf<Category?>(null) }
     var pendingUnlockChannel by remember { mutableStateOf<Channel?>(null) }
+    var pendingUnlockSplitChannel by remember { mutableStateOf<Channel?>(null) }
     var pendingLockToggleCategory by remember { mutableStateOf<Category?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -300,6 +303,8 @@ fun LiveHomeScreen(
                 pinError = null
                 pendingUnlockCategory = null
                 pendingUnlockChannel = null
+                pendingUnlockSplitChannel = null
+                pendingLockToggleCategory = null
             }
             pendingSplitPlannerChannel != null -> pendingSplitPlannerChannel = null
             uiState.showDeleteGroupDialog -> viewModel.cancelDeleteGroup()
@@ -325,13 +330,28 @@ fun LiveHomeScreen(
         }
     }
 
+    fun requestSplitScreen(channel: Channel) {
+        if (viewModel.admitToSplitScreen(channel)) {
+            pendingSplitPlannerChannel = channel
+        } else {
+            viewModel.onDismissDialog()
+            pendingUnlockSplitChannel = channel
+            showPinDialog = true
+        }
+    }
+
+    val hiddenChannelsLiveTv by viewModel.hiddenChannelsLiveTv.collectAsStateWithLifecycle()
+
     LiveHomeDialogsHost(
         uiState = uiState,
+        hiddenChannelCount = hiddenChannelsLiveTv.size,
+        onShowHiddenChannels = { showHiddenChannelsDialog = true },
         viewModel = viewModel,
         showPinDialog = showPinDialog,
         pinError = pinError,
         pendingUnlockCategory = pendingUnlockCategory,
         pendingUnlockChannel = pendingUnlockChannel,
+        pendingUnlockSplitChannel = pendingUnlockSplitChannel,
         pendingLockToggleCategory = pendingLockToggleCategory,
         showAddQuickFilterDialog = showAddQuickFilterDialog,
         showSplitManagerDialog = showSplitManagerDialog,
@@ -340,6 +360,8 @@ fun LiveHomeScreen(
         onPinErrorChange = { pinError = it },
         onPendingUnlockCategoryChange = { pendingUnlockCategory = it },
         onPendingUnlockChannelChange = { pendingUnlockChannel = it },
+        onPendingUnlockSplitChannelChange = { pendingUnlockSplitChannel = it },
+        onRequestSplitScreen = { requestSplitScreen(it) },
         onPendingLockToggleCategoryChange = { pendingLockToggleCategory = it },
         onShowAddQuickFilterDialogChange = { showAddQuickFilterDialog = it },
         onShowSplitManagerDialogChange = { showSplitManagerDialog = it },
@@ -387,8 +409,6 @@ fun LiveHomeScreen(
             onDismiss = { showHiddenCategoriesDialog = false }
         )
     }
-
-    val hiddenChannelsLiveTv by viewModel.hiddenChannelsLiveTv.collectAsStateWithLifecycle()
 
     if (showQuickFiltersDialog) {
         val activeCategoryFilter = uiState.activeCategoryFilter
@@ -519,7 +539,8 @@ fun LiveHomeScreen(
                     onOpenSplit = { showSplitManagerDialog = true },
                     onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) },
                     onRequestExitReorder = requestExitReorder,
-                    onOpenMoveTools = { showChannelMoveDialog = true }
+                    onOpenMoveTools = { showChannelMoveDialog = true },
+                    onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } }
                 )
                 return@scaffold
             }
@@ -591,7 +612,7 @@ fun LiveHomeScreen(
                 val resources = LocalContext.current.resources
                 val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
                     uiState.categories.filter {
-                        categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
+                        it.matchesSearch(uiState.categorySearchQuery, resources)
                     }
                 }
                 // Favourites and Recent are rows of the list again, as before the pill row.
@@ -642,6 +663,25 @@ fun LiveHomeScreen(
                 var pendingRestoreTarget by remember { mutableStateOf<FocusRestoreTarget?>(null) }
                 var focusRestoreNonce by rememberSaveable { mutableStateOf(0) }
                 var focusedRemoteShortcutTarget by remember { mutableStateOf<FocusedRemoteShortcutTarget?>(null) }
+
+                // Click and the "play channel" remote button share this, so both ask for the PIN.
+                fun playChannel(channel: Channel) {
+                    if (isChannelLocked(channel)) {
+                        pendingUnlockChannel = channel
+                        showPinDialog = true
+                        return
+                    }
+                    if (isProMode && viewModel.isPreviewing(channel.id) && !viewModel.beginPreviewHandoff(channel)) {
+                        viewModel.clearPreview()
+                    }
+                    onChannelClick(
+                        channel,
+                        uiState.selectedCategory,
+                        resolveProviderForChannel(channel),
+                        (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
+                        uiState.selectedCombinedSourceProviderId
+                    )
+                }
 
                 fun requestChannelFocus(channelId: Long?): Boolean {
                     val resolvedChannelId = channelId ?: return false
@@ -812,6 +852,7 @@ fun LiveHomeScreen(
                     uiState.showDialog,
                     showPinDialog,
                     showAddQuickFilterDialog,
+                    showHiddenChannelsDialog,
                     uiState.showDeleteGroupDialog,
                     uiState.selectedCategoryForOptions,
                     uiState.showRenameGroupDialog,
@@ -823,6 +864,7 @@ fun LiveHomeScreen(
                         !uiState.showDialog &&
                         !showPinDialog &&
                         !showAddQuickFilterDialog &&
+                        !showHiddenChannelsDialog &&
                         !uiState.showDeleteGroupDialog &&
                         !uiState.showRenameGroupDialog &&
                         !showSplitManagerDialog &&
@@ -920,25 +962,22 @@ fun LiveHomeScreen(
                             val button = remoteColorButtonForKeyCode(event.nativeKeyEvent.keyCode) ?: return@onPreviewKeyEvent false
                             val action = remoteShortcutPreferences.resolvedAction(RemoteShortcutProfile.BROWSE, button)
                             val handler = when (val target = focusedRemoteShortcutTarget) {
-                                is FocusedRemoteShortcutTarget.ChannelTarget -> LiveBrowseRemoteShortcutHandler.Channel(
-                                    onToggleFavorite = {
-                                        if (target.channel.isFavorite) viewModel.removeFavorite(target.channel)
-                                        else viewModel.addFavorite(target.channel)
-                                    },
-                                    onPlayChannel = {
-                                        onChannelClick(
-                                            target.channel,
-                                            uiState.selectedCategory,
-                                            resolveProviderForChannel(target.channel),
-                                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                            uiState.selectedCombinedSourceProviderId
+                                is FocusedRemoteShortcutTarget.ChannelTarget -> uiState.filteredChannels
+                                    .firstOrNull { it.id == target.channelId }
+                                    ?.let { channel ->
+                                        LiveBrowseRemoteShortcutHandler.Channel(
+                                            onToggleFavorite = {
+                                                if (channel.isFavorite) viewModel.removeFavorite(channel)
+                                                else viewModel.addFavorite(channel)
+                                            },
+                                            onPlayChannel = { playChannel(channel) },
+                                            onAddToSplitScreen = { requestSplitScreen(channel) },
+                                            onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
                                         )
-                                    },
-                                    onAddToSplitScreen = { pendingSplitPlannerChannel = target.channel },
-                                    onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
-                                )
+                                    }
                                 is FocusedRemoteShortcutTarget.CategoryTarget -> {
-                                    val category = target.category
+                                    val category = uiState.categories.firstOrNull { it.id == target.categoryId }
+                                        ?: return@onPreviewKeyEvent false
                                     val isLockedCategory = isCategoryLocked(category)
                                     if (isLockedCategory && action in setOf(
                                             com.streamvault.domain.model.RemoteShortcutAction.PIN_CATEGORY,
@@ -950,8 +989,10 @@ fun LiveHomeScreen(
                                         LiveBrowseRemoteShortcutHandler.Category(
                                             onPinCategory = { viewModel.toggleCategoryPinned(category) },
                                             onToggleCategoryLock = {
-                                                pendingLockToggleCategory = category
-                                                showPinDialog = true
+                                                if (viewModel.canToggleCategoryLock(category)) {
+                                                    pendingLockToggleCategory = category
+                                                    showPinDialog = true
+                                                }
                                             },
                                             onHideCategory = { viewModel.hideCategory(category) },
                                             onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) }
@@ -1075,9 +1116,9 @@ fun LiveHomeScreen(
                                 onFocused = { lastFocusedCategoryId = category.id },
                                 onFocusChanged = { isFocused ->
                                     focusedRemoteShortcutTarget = if (isFocused) {
-                                        FocusedRemoteShortcutTarget.CategoryTarget(category)
+                                        FocusedRemoteShortcutTarget.CategoryTarget(category.id)
                                     } else if (focusedRemoteShortcutTarget is FocusedRemoteShortcutTarget.CategoryTarget &&
-                                        (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.CategoryTarget).category.id == category.id
+                                        (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.CategoryTarget).categoryId == category.id
                                     ) {
                                         null
                                     } else {
@@ -1109,12 +1150,13 @@ fun LiveHomeScreen(
                             } else {
                                 stringResource(R.string.home_all_channels)
                             },
-                            resultCountLabel = stringResource(
-                                R.string.live_channel_count,
+                            resultCountLabel = pluralStringResource(
+                                R.plurals.epg_picker_channels_count,
+                                uiState.channelResultCount,
                                 uiState.channelResultCount
                             ),
                             metadataValues = buildList {
-                                add(stringResource(R.string.live_channel_count, uiState.channelResultCount))
+                                add(pluralStringResource(R.plurals.epg_picker_channels_count, uiState.channelResultCount, uiState.channelResultCount))
                                 uiState.lastVisitedCategory?.name?.let {
                                     add(
                                         stringResource(
@@ -1168,6 +1210,12 @@ fun LiveHomeScreen(
                             }
                         }
 
+                        // Drops a picked-up channel first; with none, the screen's Back handler above leaves reorder mode.
+                        BackHandler(enabled = isReorderMode && draggingChannel != null) {
+                            viewModel.cancelChannelReorderMove()
+                            draggingChannel = null
+                        }
+
                         LiveChannelContentHost(
                             isLoading = uiState.isLoading,
                             errorMessage = uiState.errorMessage,
@@ -1197,7 +1245,6 @@ fun LiveHomeScreen(
                                 contentPaddingBottom = if (isDenseMode) 8.dp else 12.dp,
                                 channelListSpacing = channelListSpacing,
                                 onDraggingChannelChange = { draggingChannel = it },
-                                onExitReorderMode = requestExitReorder,
                                 onMoveChannelUp = viewModel::moveChannelUp,
                                 onMoveChannelDown = viewModel::moveChannelDown,
                                 onCancelMove = viewModel::cancelChannelReorderMove,
@@ -1224,7 +1271,7 @@ fun LiveHomeScreen(
                                         savedLabel = stringResource(R.string.badge_saved),
                                         catchUpLabel = stringResource(R.string.badge_catch_up),
                                         accessibilityDescription = buildString {
-                                            val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+                                            val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
                                             append(
                                                 channel.displayNumber?.let {
                                                     stringResource(R.string.a11y_channel_with_number, it, channel.name)
@@ -1250,33 +1297,11 @@ fun LiveHomeScreen(
                                             } else if (ignoreNextClick) {
                                                 ignoreNextClick = false
                                             } else if (!uiState.showDialog) {
-                                                if (isLocked) {
-                                                    pendingUnlockChannel = channel
-                                                    showPinDialog = true
-                                                } else if (isProMode) {
-                                                    if (viewModel.isPreviewing(channel.id)) {
-                                                        val handedOff = viewModel.beginPreviewHandoff(channel)
-                                                        if (!handedOff) {
-                                                            viewModel.clearPreview()
-                                                        }
-                                                        onChannelClick(
-                                                            channel,
-                                                            uiState.selectedCategory,
-                                                            resolveProviderForChannel(channel),
-                                                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                                            uiState.selectedCombinedSourceProviderId
-                                                        )
-                                                    } else {
-                                                        viewModel.previewChannel(channel)
-                                                    }
+                                                // Pro mode previews on the first click; a locked channel goes to the PIN.
+                                                if (!isLocked && isProMode && !viewModel.isPreviewing(channel.id)) {
+                                                    viewModel.previewChannel(channel)
                                                 } else {
-                                                    onChannelClick(
-                                                        channel,
-                                                        uiState.selectedCategory,
-                                                        resolveProviderForChannel(channel),
-                                                        (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
-                                                        uiState.selectedCombinedSourceProviderId
-                                                    )
+                                                    playChannel(channel)
                                                 }
                                             }
                                         },
@@ -1293,9 +1318,9 @@ fun LiveHomeScreen(
                                             .onFocusChanged { focusState ->
                                                 if (focusState.isFocused) {
                                                     lastFocusedChannelId = channel.id
-                                                    focusedRemoteShortcutTarget = FocusedRemoteShortcutTarget.ChannelTarget(channel)
+                                                    focusedRemoteShortcutTarget = FocusedRemoteShortcutTarget.ChannelTarget(channel.id)
                                                 } else if (focusedRemoteShortcutTarget is FocusedRemoteShortcutTarget.ChannelTarget &&
-                                                    (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.ChannelTarget).channel.id == channel.id
+                                                    (focusedRemoteShortcutTarget as FocusedRemoteShortcutTarget.ChannelTarget).channelId == channel.id
                                                 ) {
                                                     focusedRemoteShortcutTarget = null
                                                 }

@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Seneste aktivitet</string>
 
   <!-- Antal under fliserne og i gemte sektioner -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d gemt element</item>
-    <item quantity="other">%d gemte elementer</item>
-  </plurals>
 
   <!-- Meddelelser om film, serier og gruppestyring -->
   <string name="series_detail_error_load_failed">Seriedetaljer kunne ikke indlæses</string>

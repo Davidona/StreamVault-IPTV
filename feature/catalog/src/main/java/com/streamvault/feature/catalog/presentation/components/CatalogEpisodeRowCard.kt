@@ -82,6 +82,7 @@ import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
 import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
@@ -95,6 +96,7 @@ fun LiveChannelRowCard(
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
     rowHeight: Dp = 68.dp,
+    guideMatch: Program? = null,
     checkBadge: StreamCheckBadge? = null
 ) {
     val isUltraCompact = rowHeight <= 60.dp
@@ -105,7 +107,8 @@ fun LiveChannelRowCard(
     val logoPadding = if (isDense) 5.dp else if (isUltraCompact) 6.dp else 8.dp
     val contentSpacing = if (isUltraCompact) 8.dp else 10.dp
     val badgeSpacing = if (isUltraCompact) 3.dp else 4.dp
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
+    val shown = channel.cardProgram(guideMatch, nowMs)
 
     Box(
         modifier = modifier
@@ -149,7 +152,7 @@ fun LiveChannelRowCard(
                         // A narrow row has no room for both, and the check result says more than "Live".
                         if (checkBadge != null) {
                             StreamCheckPill(checkBadge)
-                        } else {
+                        } else if (shown?.isUpcoming != true) {
                             StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
                         }
                         sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { label ->
@@ -184,16 +187,16 @@ fun LiveChannelRowCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val program = channel.currentProgram
-                if (program != null) {
+                if (shown != null) {
+                    val program = shown.program
                     Text(
-                        text = program.title,
+                        text = shown.label(),
                         style = if (isDense) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
                         color = AppColors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (!isDense) {
+                    if (!isDense && !shown.isUpcoming) {
                         LinearProgressIndicator(
                             progress = {
                                 channelProgressFraction(
@@ -234,6 +237,7 @@ fun LiveChannelRowSurface(
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
     rowHeight: Dp = 68.dp,
+    guideMatch: Program? = null,
     checkBadge: StreamCheckBadge? = null
 ) {
     val checkLabel = checkBadge?.let { streamCheckLabel(it) }
@@ -243,16 +247,16 @@ fun LiveChannelRowSurface(
     val favoriteLabel = stringResource(R.string.a11y_favorite)
     val catchUpLabel = stringResource(R.string.a11y_catch_up_available)
     val lockedLabel = stringResource(R.string.a11y_locked)
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
     val channelDescription = buildString {
         append(
             channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
-        channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let {
+        channel.cardProgram(guideMatch, nowMs)?.spokenLabel()?.let {
             append(". ")
-            append(stringResource(R.string.a11y_now_playing, it))
+            append(it)
         }
         if (channel.isFavorite) {
             append(". ")
@@ -331,6 +335,7 @@ fun LiveChannelRowSurface(
                 sourceBadgeLabel = sourceBadgeLabel,
                 modifier = Modifier.fillMaxWidth(),
                 rowHeight = rowHeight,
+                guideMatch = guideMatch,
                 checkBadge = checkBadge
             )
             if (isLocked) {
@@ -407,7 +412,7 @@ private val EpisodeActionGap = 8.dp
 
 /**
  * One episode in the series detail row: art with an episode badge, title, duration and an icon row (copy link and cast when wired,
- * then download).
+ * then the watched toggle and download). A watched episode carries a tick on its art.
  * The icon is a sibling of the card surface, not a child, so Down and Up move between two real focus targets
  * (the icon is always composed: adding a control on focus change costs main-thread time on the TV).
  */
@@ -421,18 +426,22 @@ fun EpisodeCard(
     hasVersionRowBelow: Boolean = false,
     onCopyUrl: (() -> Unit)? = null,
     onCast: (() -> Unit)? = null,
-    isCasting: Boolean = false
+    isCasting: Boolean = false,
+    isWatched: Boolean = false,
+    onToggleWatched: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     val cardFocus = remember { FocusRequester() }
     val downloadFocus = remember { FocusRequester() }
-    val hasExtraActions = onCopyUrl != null || onCast != null
+    val hasExtraActions = onCopyUrl != null || onCast != null || onToggleWatched != null
     val durationMs = episode.durationSeconds.toLong() * 1000L
-    val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
+    val showProgress = !isWatched && episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
     val displayUrl = episode.coverUrl.takeIf { !it.isNullOrBlank() } ?: fallbackImageUrl
     Box(modifier = modifier.width(EpisodeCardWidth)) {
         TvClickableSurface(
             onClick = onClick,
+            onLongClick = onLongClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(cardFocus)
@@ -484,6 +493,12 @@ fun EpisodeCard(
                             .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(6.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
+                    if (isWatched) {
+                        WatchedTick(
+                            contentDescription = stringResource(R.string.watched_status),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                        )
+                    }
                     if (showProgress) {
                         LinearProgressIndicator(
                             progress = { (episode.watchProgress.toFloat() / durationMs).coerceIn(0f, 1f) },
@@ -554,6 +569,16 @@ fun EpisodeCard(
                     onClick = onCast,
                     cardFocus = cardFocus,
                     enabled = !isCasting
+                )
+            }
+            if (onToggleWatched != null) {
+                val action = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark)
+                EpisodeActionIconButton(
+                    icon = watchedActionIcon(isWatched),
+                    contentDescription = "$episodeName. $action",
+                    onClick = onToggleWatched,
+                    cardFocus = cardFocus,
+                    hasVersionRowBelow = hasVersionRowBelow
                 )
             }
             EpisodeActionIconButton(

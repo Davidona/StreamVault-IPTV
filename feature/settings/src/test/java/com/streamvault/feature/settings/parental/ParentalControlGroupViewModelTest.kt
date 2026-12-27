@@ -17,6 +17,13 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedM3uProfileMember
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.repository.CombinedM3uRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.verify
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -28,6 +35,9 @@ class ParentalControlGroupViewModelTest {
 
     private val categoryRepository: CategoryRepository = mock()
     private val preferencesRepository: SettingsPreferences = mock()
+    private val combinedM3uRepository: CombinedM3uRepository = mock {
+        on { getProfiles() } doReturn flowOf(emptyList())
+    }
     private val parentalControlManager = com.streamvault.domain.manager.ParentalControlManager(
         object : com.streamvault.domain.manager.ParentalControlSessionStore {
             private var state = com.streamvault.domain.manager.ParentalControlSessionState()
@@ -73,6 +83,7 @@ class ParentalControlGroupViewModelTest {
             categoryRepository = categoryRepository,
             preferencesRepository = preferencesRepository,
             parentalControlManager = parentalControlManager,
+            combinedM3uRepository = combinedM3uRepository,
             savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
         )
 
@@ -105,6 +116,7 @@ class ParentalControlGroupViewModelTest {
                 categoryRepository = categoryRepository,
                 preferencesRepository = preferencesRepository,
             parentalControlManager = parentalControlManager,
+            combinedM3uRepository = combinedM3uRepository,
                 savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
             )
             val collector = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -133,6 +145,7 @@ class ParentalControlGroupViewModelTest {
             categoryRepository = categoryRepository,
             preferencesRepository = preferencesRepository,
             parentalControlManager = parentalControlManager,
+            combinedM3uRepository = combinedM3uRepository,
             savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
         )
         return viewModel to news
@@ -261,6 +274,55 @@ class ParentalControlGroupViewModelTest {
         advanceUntilIdle()
 
         assertThat(parentalControlManager.isCategoryUnlocked(7L, 99L)).isTrue()
+        collector.cancel()
+    }
+
+    @Test
+    fun categoryHiddenInACombinedSourceIsListedAndRestored() = runTest {
+        val scope = CombinedVodScope.scopeId(3L)
+        val combinedId = CombinedVodScope.categoryId(7L, 1L)
+        val otherMembersId = CombinedVodScope.categoryId(8L, 1L)
+        val action = Category(id = 1L, name = "Action", type = ContentType.MOVIE)
+        val hiddenInCombined = MutableStateFlow(setOf(combinedId, otherMembersId))
+        whenever(categoryRepository.getCategories(7L)).thenReturn(flowOf(listOf(action)))
+        ContentType.entries.forEach { type ->
+            whenever(preferencesRepository.getHiddenCategoryIds(7L, type)).thenReturn(flowOf(emptySet()))
+        }
+        whenever(preferencesRepository.getHiddenCategoryIds(scope, ContentType.MOVIE)).thenReturn(hiddenInCombined)
+        whenever(preferencesRepository.getHiddenCategoryIds(scope, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.hasParentalPin).thenReturn(flowOf(false))
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(
+            flowOf(
+                listOf(
+                    CombinedM3uProfile(
+                        id = 3L,
+                        name = "Both",
+                        members = listOf(CombinedM3uProfileMember(profileId = 3L, providerId = 7L, priority = 0))
+                    )
+                )
+            )
+        )
+        val viewModel = ParentalControlGroupViewModel(
+            appContext = com.streamvault.feature.settings.presentation.fakeSettingsContext(),
+            categoryRepository = categoryRepository,
+            preferencesRepository = preferencesRepository,
+            parentalControlManager = parentalControlManager,
+            combinedM3uRepository = combinedM3uRepository,
+            savedStateHandle = SavedStateHandle(mapOf("providerId" to 7L))
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect { } }
+        val item = viewModel.uiState.first { !it.isLoading && it.categories.isNotEmpty() }.categories.single()
+
+        assertThat(item.isHidden).isTrue()
+        assertThat(item.hiddenInSources.map { it.name }).containsExactly("Both")
+
+        viewModel.toggleCategoryHidden(item)
+        viewModel.unhideAllCategories(ContentType.MOVIE)
+        advanceUntilIdle()
+
+        verify(preferencesRepository).setCategoryHidden(scope, ContentType.MOVIE, combinedId, false)
+        // "Unhide all" restores this provider's categories only.
+        verify(preferencesRepository).setHiddenCategoryIds(scope, ContentType.MOVIE, setOf(otherMembersId))
         collector.cancel()
     }
 }

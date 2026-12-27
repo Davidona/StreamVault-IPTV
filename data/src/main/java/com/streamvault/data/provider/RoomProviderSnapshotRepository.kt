@@ -125,8 +125,22 @@ class RoomProviderSnapshotRepository internal constructor(
         )
     }
 
-    override suspend fun updateServerTimezone(providerId: Long, serverTimezone: String) {
-        snapshotDao.updateServerTimezone(providerId, serverTimezone)
+    override suspend fun recordAccountObservation(
+        providerId: Long,
+        account: ProviderAccountRuntime,
+        status: ProviderStatus
+    ) {
+        snapshotDao.updateAccountObservation(
+            providerId = providerId,
+            maxConnections = account.maxConnections,
+            expirationDate = account.expirationDate,
+            apiVersion = account.apiVersion,
+            allowedOutputFormatsJson = gson.toJson(account.allowedOutputFormats),
+            serverTimezone = account.serverTimezone,
+            observedAt = account.observedAt
+        )
+        val current = providerDao.getById(providerId)?.status ?: return
+        accountStatusToStore(current, status)?.let { providerDao.updateStatus(providerId, it) }
     }
 
     override suspend fun updateCatalogLayout(providerId: Long, layout: CatalogLayout, detectionVersion: Int) {
@@ -137,3 +151,28 @@ class RoomProviderSnapshotRepository internal constructor(
         const val TAG = "ProviderSnapshotRepository"
     }
 }
+
+/**
+ * The provider status a login changes, or null to leave the sync-owned status as it is. A login
+ * only says something when the server blocks the account, or calls a blocked one active again.
+ */
+internal fun accountStatusToStore(current: ProviderStatus, reported: ProviderStatus): ProviderStatus? {
+    return when {
+        reported in BLOCKED_ACCOUNT_STATUSES && reported != current -> reported
+        reported == ProviderStatus.ACTIVE && current in BLOCKED_ACCOUNT_STATUSES -> ProviderStatus.ACTIVE
+        else -> null
+    }
+}
+
+private val BLOCKED_ACCOUNT_STATUSES = setOf(ProviderStatus.EXPIRED, ProviderStatus.DISABLED)
+
+/**
+ * The status a sync outcome may store. The server's word on an Xtream account outranks how a sync
+ * went; only a later login that calls the account active lifts it ([accountStatusToStore]).
+ */
+internal fun syncStatusKeepingAccountState(
+    type: ProviderType,
+    current: ProviderStatus,
+    syncStatus: ProviderStatus
+): ProviderStatus =
+    if (type == ProviderType.XTREAM_CODES && current in BLOCKED_ACCOUNT_STATUSES) current else syncStatus
