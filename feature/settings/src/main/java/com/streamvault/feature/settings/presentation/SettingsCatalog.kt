@@ -59,15 +59,16 @@ object SettingsCatalogSearch {
         query: String,
     ): List<ResolvedSettingsCatalogEntry> {
         val needle = query.normalized()
-        val matcher = SearchTextMatcher(needle)
-        val foldedNeedle = SearchIndexText.fold(needle).ifEmpty { needle }
         val available = entries.filter { it.available }
         if (needle.isBlank()) return available
+        val matcher = SearchTextMatcher(needle)
+        val foldedNeedle = SearchIndexText.fold(needle).ifEmpty { needle }
 
         return available
-            .mapNotNull { entry ->
+            .filter { matcher.matches(it.searchableText().normalized()) }
+            .map { entry ->
                 val label = SearchIndexText.fold(entry.label.normalized())
-                if (!matcher.matches(entry.searchableText().normalized())) null else entry to when {
+                entry to when {
                     label == foldedNeedle -> 0
                     label.startsWith(foldedNeedle) -> 1
                     label.split(' ').any { it.startsWith(foldedNeedle) } -> 2

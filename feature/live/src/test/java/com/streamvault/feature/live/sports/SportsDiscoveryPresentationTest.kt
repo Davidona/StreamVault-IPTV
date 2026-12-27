@@ -68,4 +68,7 @@ class SportsDiscoveryPresentationTest {
         assertThat(derby.matchesDiscovery(SportsHubUiState(searchQuery = "القمه"))).isTrue()
         assertThat(derby.matchesDiscovery(SportsHubUiState(searchQuery = "الاتحاد"))).isFalse()
     }
+
+    private fun SportsEvent.matchesDiscovery(state: SportsHubUiState): Boolean =
+        visibleSportsEvents(state.copy(events = listOf(this))).isNotEmpty()
 }

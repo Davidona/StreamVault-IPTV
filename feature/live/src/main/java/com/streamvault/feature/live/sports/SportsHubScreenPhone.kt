@@ -254,7 +254,7 @@ internal fun SportsHubPhoneContent(
     val localizedLeagueNames = sportsLeagueLabels()
     val fallbackLeague = stringResource(R.string.nav_sports)
     val allLeaguesLabel = stringResource(R.string.live_sports_filter_all_leagues)
-    val visibleEvents = state.events.filter { it.matchesDiscovery(state) }
+    val visibleEvents = remember(state) { visibleSportsEvents(state) }
     val availableLeagues = state.events.asSequence()
         .filter {
             it.matches(state.selectedSportFilter) && it.sport.discoveryKey !in state.excludedSports &&

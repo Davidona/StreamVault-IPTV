@@ -20,12 +20,20 @@ internal fun sportsDescriptionForPresentation(description: String): String = des
     .replace("\r\n", "\n")
     .trim()
 
-internal fun SportsEvent.matchesDiscovery(state: SportsHubUiState): Boolean {
+/** The events the hub shows. */
+internal fun visibleSportsEvents(state: SportsHubUiState): List<SportsEvent> {
+    val query = sportsSearchMatchers(state.searchQuery)
+    return state.events.filter { it.matchesDiscovery(state, query) }
+}
+
+/** One matcher per word, built once per search. */
+private fun sportsSearchMatchers(query: String): List<SearchTextMatcher> =
+    SportsTextNormalizer.normalize(query).split(' ').filter(String::isNotBlank).map(::SearchTextMatcher)
+
+private fun SportsEvent.matchesDiscovery(state: SportsHubUiState, query: List<SearchTextMatcher>): Boolean {
     if (sport.discoveryKey in state.excludedSports || leagueFilterKey in state.excludedLeagues) return false
     if (!matches(state.selectedSportFilter)) return false
     if (state.selectedLeagueFilter != null && leagueFilterKey != state.selectedLeagueFilter) return false
-    val query = SportsTextNormalizer.normalize(state.searchQuery).split(' ').filter(String::isNotBlank)
-        .map(::SearchTextMatcher)
     if (query.isEmpty()) return true
     val text = SearchableText(SportsTextNormalizer.normalize(buildList {
         add(title)
