@@ -2617,9 +2617,9 @@ private val CatalogCompleteness.canBuildCompleteIndex: Boolean
  */
 @Composable
 private fun SearchStatusNotice(indexProgress: StateFlow<SearchIndexProgress>, catalogIndexing: Boolean) {
-    val upgrading by remember(indexProgress) {
-        indexProgress.map { it !is SearchIndexProgress.Ready }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(initialValue = indexProgress.value !is SearchIndexProgress.Ready)
+    val progress = indexProgress.collectAsStateWithLifecycle()
+    // Derived, so this recomposes only when the upgrade starts or ends and not on every progress step.
+    val upgrading by remember(progress) { derivedStateOf { progress.value !is SearchIndexProgress.Ready } }
     val modifier = LocalAppSpacing.current.let { Modifier.padding(top = it.sm, bottom = it.xs) }
     when {
         upgrading -> SearchIndexNotice(indexProgress, modifier)
