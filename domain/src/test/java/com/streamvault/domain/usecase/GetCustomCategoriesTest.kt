@@ -214,6 +214,9 @@ class GetCustomCategoriesTest {
         override suspend fun refreshChannels(providerId: Long) = error("Not used in test")
         override fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean): Flow<List<Channel>> =
             flowOf(channels.filter { channel -> channel.allVariantRawIds().any(ids::contains) })
+        override fun getVisibleChannelsByIds(
+            ids: List<Long>, hiddenCategoryIds: Set<Long>, includeProtected: Boolean
+        ): Flow<List<Channel>> = error("Not used in test")
         override suspend fun incrementChannelErrorCount(channelId: Long) = error("Not used in test")
         override suspend fun resetChannelErrorCount(channelId: Long) = error("Not used in test")
     }

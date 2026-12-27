@@ -16,6 +16,7 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LiveChannelVariant
+import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
@@ -68,6 +69,7 @@ class SearchRepositoryImplTest {
         on { getHiddenCategoryIds(any(), any()) } doReturn(flowOf(emptySet()))
         on { getHiddenChannelIds(any()) } doReturn(flowOf(emptySet()))
         on { vodPortalSearch } doReturn(flowOf(true))
+        on { liveChannelGroupingMode } doReturn(flowOf(LiveChannelGroupingMode.RAW_VARIANTS))
     }
 
     private val repository = SearchRepositoryImpl(
@@ -339,7 +341,7 @@ class SearchRepositoryImplTest {
                         hit("LIVE", 500L, "World News", 2).copy(categoryId = 9L)
                 )
             )
-        whenever(channelRepository.getChannelsByIds(listOf(500L)))
+        whenever(channelRepository.getVisibleChannelsByIds(listOf(500L), setOf(8L), true))
             .thenReturn(flowOf(listOf(Channel(id = 500L, name = "World News", categoryId = 9L))))
 
         val result = repository.searchContent(PROVIDER_ID, "news", true, false, false, LIMIT).first()
