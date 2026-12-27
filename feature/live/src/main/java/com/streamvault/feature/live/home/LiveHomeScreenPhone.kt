@@ -63,6 +63,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.components.shell.LocalPhoneContentGutter
 import com.streamvault.core.ui.components.sheets.AppActionSheet
 import com.streamvault.core.ui.components.sheets.AppSheetAction
@@ -227,10 +228,8 @@ internal fun ColumnScope.LiveHomePhoneContent(
         }
     }
     // Same list, in the same order, as the TV sidebar.
-    val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
-        uiState.categories.filter {
-            categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
-        }
+    val visibleCategories = rememberSearchResults(uiState.categories, uiState.categorySearchQuery, resources) {
+        categorySearch(it, resources)
     }
     val unlockedVisibleCategories = remember(visibleCategories, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
         visibleCategories.filterNot(isCategoryLocked)

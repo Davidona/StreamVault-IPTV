@@ -99,11 +99,11 @@ data class Channel(
 }
 
 /**
- * Matches the shown name and the provider's own names: a grouped channel is shown with a cleaned one,
- * for example "C + Action" for "C+ Action".
+ * The names a search finds this channel by: the shown name and the provider's own names. A grouped channel is shown
+ * with a cleaned one, for example "C + Action" for "C+ Action".
  */
-fun Channel.matchesNameSearch(query: String): Boolean =
-    name.contains(query, ignoreCase = true) || variants.any { it.originalName.contains(query, ignoreCase = true) }
+val Channel.searchNames: List<String>
+    get() = if (variants.isEmpty()) listOf(name) else (listOf(name) + variants.map(LiveChannelVariant::originalName)).distinct()
 
 data class ChannelQualityOption(
     val label: String,

@@ -8,17 +8,28 @@ class LiveGuideSearchPolicyTest {
     @Test
     fun `guide metadata search matches channel name or category case insensitively`() {
         val channel = Channel(id = 9L, name = "News One", categoryName = "World")
+        val search = liveGuideMetadataSearch(listOf(channel))
 
-        assertThat(matchesLiveGuideMetadataSearch(channel, "news")).isTrue()
-        assertThat(matchesLiveGuideMetadataSearch(channel, "WORLD")).isTrue()
-        assertThat(matchesLiveGuideMetadataSearch(channel, "sports")).isFalse()
+        assertThat(search.filter("news")).containsExactly(channel)
+        assertThat(search.filter("WORLD")).containsExactly(channel)
+        assertThat(search.filter("sports")).isEmpty()
     }
 
     @Test
     fun `blank guide metadata search matches every channel`() {
         val channel = Channel(id = 9L, name = "News One")
 
-        assertThat(matchesLiveGuideMetadataSearch(channel, "")).isTrue()
+        assertThat(liveGuideMetadataSearch(listOf(channel)).filter("")).containsExactly(channel)
+    }
+
+    @Test
+    fun `guide metadata search finds spelling variants of a channel or category`() {
+        val byName = Channel(id = 1L, name = "الأهلي TV", categoryName = "Sports")
+        val byCategory = Channel(id = 2L, name = "MBC", categoryName = "قنوات أهلي")
+        val other = Channel(id = 3L, name = "الزمالك", categoryName = "رياضة")
+
+        assertThat(liveGuideMetadataSearch(listOf(byName, byCategory, other)).filter("الاهلي"))
+            .containsExactly(byName, byCategory).inOrder()
     }
 
     @Test

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -35,8 +36,8 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.feature.live.R
+import com.streamvault.feature.live.home.categorySearch
 import com.streamvault.feature.live.home.localizedName
-import com.streamvault.feature.live.home.matchesSearch
 import com.streamvault.feature.live.presentation.epg.GuideChannelMode
 import com.streamvault.feature.live.presentation.epg.GuideDensity
 import com.streamvault.feature.live.presentation.epg.LiveGuideCategoryPickerLabels
@@ -66,13 +67,8 @@ internal fun LiveGuideCategoryPickerSheetPhone(
     val spacing = LocalAppSpacing.current
     var query by rememberSaveable { mutableStateOf("") }
     val resources = LocalContext.current.resources
-    val filteredCategories = remember(categories, query, selectedCategoryId, resources) {
-        val trimmed = query.trim()
-        val baseCategories = if (trimmed.isBlank()) {
-            categories
-        } else {
-            categories.filter { it.matchesSearch(trimmed, resources) }
-        }
+    val baseCategories = rememberSearchResults(categories, query.trim(), resources) { categorySearch(it, resources) }
+    val filteredCategories = remember(baseCategories, selectedCategoryId) {
         val selectedCategory = baseCategories.firstOrNull { it.id == selectedCategoryId }
         buildList {
             if (selectedCategory != null) add(selectedCategory)

@@ -168,7 +168,10 @@ class EpgViewModelTest {
             pluginManager = pluginManager,
             livePreviewHandoffManager = livePreviewHandoffManager,
             application = application
-        ).also(createdViewModels::add)
+        ).also {
+            it.computeDispatcher = testDispatcher
+            createdViewModels.add(it)
+        }
 
     private fun clearViewModel(viewModel: EpgViewModel) {
         val clearMethod = ViewModel::class.java.declaredMethods.firstOrNull {

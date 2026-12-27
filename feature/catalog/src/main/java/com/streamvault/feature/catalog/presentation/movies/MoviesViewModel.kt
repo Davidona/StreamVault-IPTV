@@ -6,6 +6,7 @@ import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.firstVisibleByIds
+import com.streamvault.feature.catalog.presentation.vod.matchingLibrarySearch
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
 import com.streamvault.feature.catalog.presentation.vod.VodLibrarySync
@@ -30,7 +31,6 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
@@ -2053,16 +2053,7 @@ class MoviesViewModel @Inject constructor(
         sortBy: LibrarySortBy,
         query: String
     ): List<Movie> {
-        val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
-        val searched = if (normalizedQuery.isBlank()) {
-            items
-        } else {
-            items.filter { movie ->
-                SearchTextNormalizer.normalize(movie.name).contains(normalizedQuery) ||
-                    (movie.plot?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true) ||
-                    (movie.genre?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true)
-            }
-        }
+        val searched = items.matchingLibrarySearch(query, Movie::name, Movie::plot, Movie::genre)
         // A watched title may carry no position at all (imported from Trakt, duration unknown).
         val watchedIds = if (filterType == LibraryFilterType.IN_PROGRESS || filterType == LibraryFilterType.UNWATCHED) {
             watchedMovieIds(searched)

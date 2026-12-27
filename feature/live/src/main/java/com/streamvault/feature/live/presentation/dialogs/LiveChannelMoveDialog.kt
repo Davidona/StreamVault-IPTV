@@ -25,6 +25,7 @@ import androidx.tv.material3.Icon
 import com.streamvault.core.ui.components.TvOutlinedTextField
 import com.streamvault.core.ui.components.dialogs.AppDialog
 import com.streamvault.core.ui.components.dialogs.dialogPanel
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
@@ -35,6 +36,7 @@ import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.live.R
 import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
@@ -79,9 +81,10 @@ fun LiveChannelMoveDialog(
                 } else {
                     Text(selectedChannels.singleOrNull()?.name ?: stringResource(R.string.live_order_move_selected, selectedChannels.size), color = OnSurface)
                 }
-                val results = remember(channels, query, destinationAfter, selectedKeys) {
-                    channels.withIndex().filter { it.value.name.contains(query.trim(), ignoreCase = true) &&
-                        (destinationAfter == null || key(it.value) !in selectedKeys) }
+                val rows = remember(channels) { channels.withIndex().toList() }
+                val found = rememberSearchResults(rows, query.trim()) { SearchableList(it, { row -> row.value.name })::filter }
+                val results = remember(found, destinationAfter, selectedKeys) {
+                    if (destinationAfter == null) found else found.filter { key(it.value) !in selectedKeys }
                 }
                 val target = position.toIntOrNull()
                 FocusSafeLazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {

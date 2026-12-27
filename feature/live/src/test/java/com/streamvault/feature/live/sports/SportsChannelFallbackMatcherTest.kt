@@ -372,4 +372,19 @@ class SportsChannelFallbackMatcherTest {
         val channel: Channel,
         val combinedProfileId: Long?,
     )
+
+    @Test
+    fun manualSearchFindsSpellingVariantsNextToExactNames() {
+        val exact = channel(1, "اهلي مصر")
+        val variant = channel(2, "الأهلي TV")
+        val other = channel(3, "الزمالك TV")
+        val latin = channel(4, "Local Sports")
+        val index = SportsChannelIndex.build(listOf(exact, variant, other, latin).map(::entry))
+        fun found(query: String) =
+            SportsChannelFallbackMatcher.searchChannels(teamEvent(), index, query).map { it.entry.channel.id }.toSet()
+
+        assertEquals(setOf(1L, 2L), found("اهلي"))
+        assertEquals(setOf(1L, 2L), found("الاهلي"))
+        assertEquals(setOf(4L), found("local"))
+    }
 }

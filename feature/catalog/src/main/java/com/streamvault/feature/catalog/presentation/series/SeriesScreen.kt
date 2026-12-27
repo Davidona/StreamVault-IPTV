@@ -2,6 +2,8 @@
 
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
@@ -75,7 +77,6 @@ import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Series
-import com.streamvault.domain.util.SearchTextNormalizer
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.pluralStringResource
@@ -1540,7 +1541,6 @@ private fun SeriesVodClassicContent(
             uiState.favoriteCategoryKey,
             uiState.selectedCategory,
             selectedFilterType,
-            categoryQuery,
             continueCount,
             recentCount,
             uiState.libraryCount,
@@ -1557,7 +1557,6 @@ private fun SeriesVodClassicContent(
             traktPopularLabel,
             traktWatchlistLabel
         ) {
-            val normalizedCategoryQuery = SearchTextNormalizer.normalize(categoryQuery.trim())
             buildList {
                 add(
                     VodClassicCategoryOption(
@@ -1658,18 +1657,18 @@ private fun SeriesVodClassicContent(
                             )
                         )
                     }
-            }.filter { option ->
-                normalizedCategoryQuery.isBlank() ||
-                    SearchTextNormalizer.normalize(option.label).contains(normalizedCategoryQuery)
             }
         }
+    val visibleRailOptions = rememberSearchResults(railOptions, categoryQuery.trim()) {
+        SearchableList(it, VodClassicCategoryOption::label)::filter
+    }
 
     VodClassicSplitLayout(
         railTitle = stringResource(R.string.nav_series),
         railSearchValue = categoryQuery,
         onRailSearchValueChange = { categoryQuery = it },
         railSearchPlaceholder = stringResource(R.string.vod_classic_category_search),
-        categories = railOptions
+        categories = visibleRailOptions
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),

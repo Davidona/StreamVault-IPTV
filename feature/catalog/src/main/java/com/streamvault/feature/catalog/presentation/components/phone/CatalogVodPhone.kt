@@ -76,6 +76,7 @@ import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.components.shell.LoadMoreCard
@@ -107,7 +108,7 @@ import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.VodViewMode
-import com.streamvault.domain.util.SearchTextNormalizer
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingCard
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
@@ -1431,13 +1432,8 @@ private fun <T : Any> VodPhoneClassic(
 ) {
     val landscape = currentAppLayout() == AppLayout.PhoneLandscape
     var categoryQuery by rememberSaveable { mutableStateOf("") }
-    val options = remember(model.classicOptions, categoryQuery) {
-        val query = SearchTextNormalizer.normalize(categoryQuery.trim())
-        if (query.isBlank()) {
-            model.classicOptions
-        } else {
-            model.classicOptions.filter { SearchTextNormalizer.normalize(it.label).contains(query) }
-        }
+    val options = rememberSearchResults(model.classicOptions, categoryQuery.trim()) {
+        SearchableList(it, VodClassicCategoryOption::label)::filter
     }
     val selected = state.selectedCategory
     when {
@@ -1607,10 +1603,7 @@ private fun PhoneCategoryRow(
 private fun PhoneCategorySheet(options: List<VodCategoryOption>, onDismiss: () -> Unit) {
     val spacing = LocalAppSpacing.current
     var query by rememberSaveable { mutableStateOf("") }
-    val filtered = remember(options, query) {
-        val folded = SearchTextNormalizer.normalize(query.trim())
-        if (folded.isBlank()) options else options.filter { SearchTextNormalizer.normalize(it.name).contains(folded) }
-    }
+    val filtered = rememberSearchResults(options, query.trim()) { SearchableList(it, VodCategoryOption::name)::filter }
     val listHeight = (LocalConfiguration.current.screenHeightDp * CategorySheetListFraction).dp
     val roomy = isRoomyPhoneLayout()
     PremiumDialog(

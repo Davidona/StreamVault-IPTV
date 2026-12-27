@@ -1,5 +1,11 @@
 package com.streamvault.feature.live.sports
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchTextMatcher
+import com.streamvault.domain.util.SearchableList
+import com.streamvault.domain.util.SearchableText
 import java.time.Duration
 import java.time.Instant
 
@@ -19,15 +25,30 @@ internal fun SportsEvent.matchesDiscovery(state: SportsHubUiState): Boolean {
     if (!matches(state.selectedSportFilter)) return false
     if (state.selectedLeagueFilter != null && leagueFilterKey != state.selectedLeagueFilter) return false
     val query = SportsTextNormalizer.normalize(state.searchQuery).split(' ').filter(String::isNotBlank)
+        .map(::SearchTextMatcher)
     if (query.isEmpty()) return true
-    val text = SportsTextNormalizer.normalize(buildList {
+    val text = SearchableText(SportsTextNormalizer.normalize(buildList {
         add(title)
         league?.let(::add)
         competitors.forEach { add(it.displayName); add(it.canonicalName) }
         provenance.score?.value?.scores?.forEach { add(it.competitor.name) }
         provenance.teamMetadata?.value?.forEach { add(it.team.name) }
-    }.joinToString(" "))
-    return query.all(text::contains)
+    }.joinToString(" ")))
+    return query.all { it.matches(text) }
+}
+
+/** The leagues of the inclusions dialog by shown name, narrowed by its search box. */
+@Composable
+internal fun rememberInclusionLeagues(state: SportsHubUiState, query: String): List<Map.Entry<String, String>> {
+    val localizedNames = sportsLeagueLabels()
+    val leagues = remember(state.excludedLeagues, state.knownLeagues, localizedNames) {
+        (state.excludedLeagues.associateWith { it } + state.knownLeagues)
+            .mapValues { (id, name) -> localizedNames[id] ?: name }.entries
+            .sortedBy { it.value }
+    }
+    return rememberSearchResults(leagues, SportsTextNormalizer.normalize(query)) {
+        SearchableList(it, { league -> SportsTextNormalizer.normalize(league.value) })::filter
+    }
 }
 
 /** The large card: a match still to be watched comes before one that is already over. */

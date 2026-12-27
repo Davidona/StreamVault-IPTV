@@ -1661,11 +1661,7 @@ private fun PhoneInclusionsSheet(
     onDismiss: () -> Unit,
 ) {
     var leagueQuery by remember { mutableStateOf("") }
-    val localizedLeagueNames = sportsLeagueLabels()
-    val leagues = (state.excludedLeagues.associateWith { it } + state.knownLeagues)
-        .mapValues { (id, name) -> localizedLeagueNames[id] ?: name }.entries
-        .filter { SportsTextNormalizer.normalize(it.value).contains(SportsTextNormalizer.normalize(leagueQuery)) }
-        .sortedBy { it.value }
+    val leagues = rememberInclusionLeagues(state, leagueQuery)
     PremiumDialog(
         title = stringResource(R.string.live_sports_inclusions),
         subtitle = stringResource(R.string.live_sports_inclusions_hint),

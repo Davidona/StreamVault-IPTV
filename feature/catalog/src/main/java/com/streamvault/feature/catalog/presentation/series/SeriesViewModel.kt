@@ -7,6 +7,7 @@ import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.domain.util.releaseOrder
 import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.feature.catalog.presentation.vod.firstVisibleByIds
+import com.streamvault.feature.catalog.presentation.vod.matchingLibrarySearch
 import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import android.content.Context
 import com.streamvault.feature.catalog.presentation.vod.VodLibrarySync
@@ -31,7 +32,6 @@ import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VodCategoryHydrationRequest
 import com.streamvault.domain.model.Series
-import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -2010,16 +2010,7 @@ class SeriesViewModel @Inject constructor(
             .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
             .groupBy { it.seriesId ?: it.contentId }
             .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
-        val normalizedQuery = SearchTextNormalizer.normalize(query.trim())
-        val searched = if (normalizedQuery.isBlank()) {
-            items
-        } else {
-            items.filter { series ->
-                SearchTextNormalizer.normalize(series.name).contains(normalizedQuery) ||
-                    (series.plot?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true) ||
-                    (series.genre?.let { SearchTextNormalizer.normalize(it).contains(normalizedQuery) } == true)
-            }
-        }
+        val searched = items.matchingLibrarySearch(query, Series::name, Series::plot, Series::genre)
         val filtered = when (filterType) {
             LibraryFilterType.ALL -> searched
             LibraryFilterType.FAVORITES -> searched.filter { it.isFavorite }

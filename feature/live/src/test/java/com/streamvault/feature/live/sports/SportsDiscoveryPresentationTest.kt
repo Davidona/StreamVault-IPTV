@@ -61,4 +61,11 @@ class SportsDiscoveryPresentationTest {
         assertThat(event.matchesDiscovery(SportsHubUiState(excludedSports = setOf("FOOTBALL"), searchQuery = "Atlanta"))).isTrue()
         assertThat(event.matchesDiscovery(SportsHubUiState(selectedSportFilter = SportsSportFilter.FOOTBALL))).isFalse()
     }
+
+    @Test fun `event search finds spelling variants in any word order`() {
+        val derby = event.copy(title = "القمة: الأهلي ضد الزمالك", competitors = emptyList())
+        assertThat(derby.matchesDiscovery(SportsHubUiState(searchQuery = "الزمالك الاهلي"))).isTrue()
+        assertThat(derby.matchesDiscovery(SportsHubUiState(searchQuery = "القمه"))).isTrue()
+        assertThat(derby.matchesDiscovery(SportsHubUiState(searchQuery = "الاتحاد"))).isFalse()
+    }
 }

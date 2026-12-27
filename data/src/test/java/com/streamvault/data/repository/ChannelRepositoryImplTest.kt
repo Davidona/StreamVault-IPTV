@@ -20,7 +20,9 @@ import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
-import com.streamvault.domain.model.matchesNameSearch
+import com.streamvault.domain.model.searchNames
+import com.streamvault.domain.repository.ChannelPickerEntry
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -1024,7 +1026,7 @@ class ChannelRepositoryImplTest {
 
         assertThat(result.map { it.id }).containsExactly(101L)
         // The list shows "C + Action"; filtering it again by the typed text must keep it.
-        assertThat(result.single().matchesNameSearch("C+")).isTrue()
+        assertThat(SearchableList.ofNames(result, Channel::searchNames).filter("C+")).isEqualTo(result)
     }
 
     @Test
@@ -1151,8 +1153,8 @@ class ChannelRepositoryImplTest {
                                     full.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) }
                                 ).inOrder()
                             for (query in listOf("action", "4k", "uk:", "kids", "hidden")) {
-                                assertThat(entries.filter { it.matchesNameSearch(query) }.map { it.id })
-                                    .isEqualTo(full.filter { it.matchesNameSearch(query) }.map { it.id })
+                                assertThat(SearchableList.ofNames(entries, ChannelPickerEntry::searchNames).filter(query).map { it.id })
+                                    .isEqualTo(SearchableList.ofNames(full, Channel::searchNames).filter(query).map { it.id })
                             }
                         }
                     }

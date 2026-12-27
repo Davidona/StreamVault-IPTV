@@ -2,6 +2,8 @@ package com.streamvault.feature.settings.parental
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.res.pluralStringResource
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.settings.presentation.localizedName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -130,9 +132,11 @@ fun ParentalControlGroupScreen(
     val recoveryStep by recovery.step.collectAsStateWithLifecycle()
     val hasRecoveryCode by recovery.hasRecoveryCode.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val filteredCategories = uiState.categories.filter { item ->
-        item.category.type == selectedType &&
-            (uiState.searchQuery.isBlank() || item.category.name.contains(uiState.searchQuery, ignoreCase = true))
+    val categoriesOfType = remember(uiState.categories, selectedType) {
+        uiState.categories.filter { it.category.type == selectedType }
+    }
+    val filteredCategories = rememberSearchResults(categoriesOfType, uiState.searchQuery) {
+        SearchableList(it, { item -> item.category.name })::filter
     }
     val hiddenCount = uiState.categories.count { item ->
         item.category.type == selectedType && item.isHidden

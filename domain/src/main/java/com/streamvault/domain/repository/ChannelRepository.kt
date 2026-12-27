@@ -44,9 +44,9 @@ data class ChannelPickerEntry(
     val epgChannelId: String? = null,
     val streamId: Long = 0L
 ) {
-    /** Same rule as [com.streamvault.domain.model.matchesNameSearch] for a full channel. */
-    fun matchesNameSearch(query: String): Boolean =
-        name.contains(query, ignoreCase = true) || variantNames.any { it.contains(query, ignoreCase = true) }
+    /** Same names as [com.streamvault.domain.model.searchNames] of a full channel. */
+    val searchNames: List<String>
+        get() = if (variantNames.isEmpty()) listOf(name) else (listOf(name) + variantNames).distinct()
 }
 
 interface ChannelRepository {
