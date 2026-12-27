@@ -25,6 +25,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -215,6 +218,41 @@ class ScrollFocusGuardTest {
     }
 
     @Test
+    fun `a list scrolled thousands of rows away takes keys again within a few frames`() {
+        setVerticalContent { List(rowHeight = 52.dp, count = LARGE_COUNT) }
+        assertKeysWorkSoonAfterLargeJump(DOWN, step = 1) { listState.scrollToItem(it) }
+    }
+
+    @Test
+    fun `a grid scrolled thousands of cells away takes keys again within a few frames`() {
+        setVerticalContent { Grid(count = LARGE_COUNT) }
+        assertKeysWorkSoonAfterLargeJump(DOWN, step = COLUMNS) { gridState.scrollToItem(it) }
+    }
+
+    @Test
+    fun `a right to left row scrolled thousands of cards away takes keys again within a few frames`() {
+        setRowContent(LayoutDirection.Rtl, count = LARGE_COUNT)
+        assertKeysWorkSoonAfterLargeJump(LEFT, step = 1) { listState.scrollToItem(it) }
+    }
+
+    @Test
+    fun `an item that moved in the list while it was off screen is still found`() {
+        var added by mutableIntStateOf(0)
+        setVerticalContent { List(rowHeight = 52.dp, headers = added) }
+        for (awayTo in listOf(0, COUNT - 1)) {
+            added = 0
+            focus(START) { listState.scrollToItem(START) }
+            scroll { listState.scrollToItem(awayTo) }
+            added = 30
+            rule.mainClock.advanceTimeBy(SETTLE_MS)
+            press(DOWN)
+            rule.mainClock.advanceTimeBy(SETTLE_MS)
+            press(DOWN)
+            assertWithMessage("away to $awayTo").that(focused).isEqualTo(START + 1)
+        }
+    }
+
+    @Test
     fun `a key handled by an item reaches it while the guard holds`() {
         var handled = 0
         setVerticalContent { List(rowHeight = 52.dp, item = Modifier.onKeyEvent { handled++; true }) }
@@ -227,6 +265,23 @@ class ScrollFocusGuardTest {
     private fun assertVisitsAllAtAnySpeed(key: Int, expected: List<Int>, from: Int = START) = CADENCES.forEach { cadence ->
         focus(from) { scrollTo(from) }
         assertWithMessage("$cadence").that(press(key, cadence, until = expected.last())).isEqualTo(expected)
+    }
+
+    /** From an item in the middle, with the list then scrolled to either end, a key pressed on every frame. */
+    private fun assertKeysWorkSoonAfterLargeJump(key: Int, step: Int, scrollTo: suspend (Int) -> Unit) {
+        val item = LARGE_COUNT / 2 + 2
+        for (awayTo in listOf(0, LARGE_COUNT - 1)) {
+            focus(item) { scrollTo(item) }
+            scroll { scrollTo(awayTo) }
+            var frames = 0
+            while (focused == item && frames < 2000) {
+                press(key)
+                rule.mainClock.advanceTimeByFrame()
+                frames++
+            }
+            assertWithMessage("away to $awayTo").that(focused).isEqualTo(item + step)
+            assertWithMessage("frames, away to $awayTo").that(frames).isAtMost(MAX_RECOVERY_FRAMES)
+        }
     }
 
     private fun assertSlowPressMovesOne(key: Int, from: Int = START, times: Int = 10) {
@@ -249,13 +304,13 @@ class ScrollFocusGuardTest {
         }
     }
 
-    private fun setRowContent(direction: LayoutDirection) = rule.setContent {
+    private fun setRowContent(direction: LayoutDirection, count: Int = COUNT) = rule.setContent {
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             Row(Modifier.height(140.dp)) {
                 Stop(PAST_BEFORE, Modifier.width(60.dp).fillMaxHeight())
                 Stop(BEFORE, Modifier.width(40.dp).fillMaxHeight())
                 FocusSafeLazyRow(Modifier.weight(1f), listState, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(COUNT, key = { it }) { Stop(it, Modifier.size(140.dp)) }
+                    items(count, key = { it }) { Stop(it, Modifier.size(140.dp)) }
                 }
                 Stop(AFTER, Modifier.width(40.dp).fillMaxHeight())
                 Stop(PAST_AFTER, Modifier.width(60.dp).fillMaxHeight())
@@ -269,6 +324,7 @@ class ScrollFocusGuardTest {
         spacing: Dp = 0.dp,
         fadeHeight: Dp = MoreContentFadeHeight,
         headers: Int = 0,
+        count: Int = COUNT,
         item: Modifier = Modifier
     ) = FocusSafeLazyColumn(
         Modifier.fillMaxSize(),
@@ -277,11 +333,11 @@ class ScrollFocusGuardTest {
         fadeHeight = fadeHeight
     ) {
         items(headers, key = { "header $it" }) { Spacer(Modifier.height(60.dp)) }
-        items(COUNT, key = { it }) { Stop(it, item.fillMaxWidth().height(rowHeight)) }
+        items(count, key = { it }) { Stop(it, item.fillMaxWidth().height(rowHeight)) }
     }
 
     @Composable
-    private fun Grid() = FocusSafeLazyVerticalGrid(
+    private fun Grid(count: Int = COUNT) = FocusSafeLazyVerticalGrid(
         columns = GridCells.Fixed(COLUMNS),
         modifier = Modifier.fillMaxSize(),
         state = gridState,
@@ -289,7 +345,7 @@ class ScrollFocusGuardTest {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        items(COUNT, key = { it }) { Stop(it, Modifier.fillMaxWidth().height(190.dp)) }
+        items(count, key = { it }) { Stop(it, Modifier.fillMaxWidth().height(190.dp)) }
     }
 
     @Composable
@@ -379,6 +435,8 @@ class ScrollFocusGuardTest {
         const val COLUMNS = 5
         const val COUNT = 120
         const val START = 60
+        const val LARGE_COUNT = 5000
+        const val MAX_RECOVERY_FRAMES = 10
         const val MAX_ROUNDS = 1200
         const val SETTLE_MS = 1000L
         const val NOWHERE = -1
