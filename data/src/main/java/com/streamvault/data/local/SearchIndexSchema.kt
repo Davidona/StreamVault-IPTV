@@ -24,9 +24,14 @@ internal object SearchIndexSchema {
                 "CREATE TRIGGER IF NOT EXISTS `search_index_${table}_ai_v1` AFTER INSERT ON `$table` " +
                     "WHEN NEW.`search_name` <> '' BEGIN ${remove}NEW.`id`; $add END"
             )
+            // A new name without searchable text only removes the old entry. That case compares the name, because a row
+            // that the fill indexed has an empty key before the change too.
             db.execSQL(
-                "CREATE TRIGGER IF NOT EXISTS `search_index_${table}_au_v1` AFTER UPDATE OF `search_name` ON `$table` " +
-                    "WHEN NEW.`search_name` <> OLD.`search_name` AND NEW.`search_name` <> '' BEGIN ${remove}NEW.`id`; $add END"
+                "CREATE TRIGGER IF NOT EXISTS `search_index_${table}_au_v1` AFTER UPDATE OF `name`, `search_name` ON `$table` " +
+                    "WHEN (NEW.`search_name` <> OLD.`search_name` AND NEW.`search_name` <> '') " +
+                    "OR (NEW.`name` <> OLD.`name` AND NEW.`search_name` = '') BEGIN ${remove}NEW.`id`; " +
+                    "INSERT INTO `${table}_search_fts`(`docid`, `search_name`) " +
+                    "SELECT NEW.`id`, NEW.`search_name` WHERE NEW.`search_name` <> ''; END"
             )
             db.execSQL(
                 "CREATE TRIGGER IF NOT EXISTS `search_index_${table}_ad_v1` AFTER DELETE ON `$table` " +
