@@ -2,6 +2,7 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.streamvault.core.ui.layout.isPortraitLayout
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.design.holdFocusUntilScrolled
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
@@ -179,7 +181,7 @@ fun LiveGuideGrid(
             Spacer(modifier = Modifier.height(4.dp))
             LazyColumn(
                 state = verticalListState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().holdFocusUntilScrolled(verticalListState, Orientation.Vertical),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 itemsIndexed(
