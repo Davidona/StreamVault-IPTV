@@ -71,13 +71,39 @@ internal class NavControllerNavigator(
         ) {
             return true
         }
+        if (options.popUpToRoot) leaveScreensOpenedOverTheTab()
         val rootDestinationId = if (options.popUpToRoot) rootDestinationId() else null
-        navController.navigate(AppRouteCodec.encode(destination)) {
+        val route = AppRouteCodec.encode(destination)
+        navController.navigate(route) {
             apply(options, rootDestinationId)
         }
+        if (options.popUpToRoot) leaveOtherTabRestoredFor(route)
         offerArgumentAgain(destination)
         return true
     }
+
+    /**
+     * An outside request, or a link inside a screen, can open one tab's screen over another tab. Saved with the tab
+     * below, it would come back whenever that tab is selected and the tab would look dead.
+     */
+    @SuppressLint("RestrictedApi")
+    private fun leaveScreensOpenedOverTheTab() {
+        fun screens() = navController.currentBackStack.value.filter { it.destination !is NavGraph }
+        while (screens().size > ROOT_AND_TAB && screens().last().tabRoute() != null) {
+            if (!navController.popBackStack()) return
+        }
+    }
+
+    /** The library also saves the first screen popped off the root under the root, and restores it for the root's tab. */
+    private fun leaveOtherTabRestoredFor(route: String) {
+        while (true) {
+            val shown = navController.currentBackStackEntry?.tabRoute() ?: return
+            if (shown == route.substringBefore('?') || !back()) return
+        }
+    }
+
+    private fun NavBackStackEntry.tabRoute(): String? =
+        destination.route?.substringBefore('?')?.takeIf { it in TAB_ROUTES }
 
     // A single-top or restored entry keeps what it remembers, including that its argument was already applied.
     private fun offerArgumentAgain(destination: AppDestination) {
@@ -194,6 +220,26 @@ internal class NavControllerNavigator(
                 saveState = options.saveState && shouldSaveCurrentState()
             }
         }
+    }
+
+    private companion object {
+        /** The first screen, and the tab opened from it. */
+        const val ROOT_AND_TAB = 2
+
+        val TAB_ROUTES = setOf(
+            AppRoutePatterns.HOME,
+            AppRoutePatterns.LIVE_TV,
+            AppRoutePatterns.SPORTS,
+            AppRoutePatterns.MOVIES,
+            AppRoutePatterns.SERIES,
+            AppRoutePatterns.VOD,
+            AppRoutePatterns.DOWNLOADS,
+            AppRoutePatterns.EPG,
+            AppRoutePatterns.SEARCH,
+            AppRoutePatterns.PLUGINS,
+            AppRoutePatterns.ADDONS,
+            AppRoutePatterns.SETTINGS
+        )
     }
 }
 
