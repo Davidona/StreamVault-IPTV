@@ -602,13 +602,18 @@ class ChannelRepositoryImpl @Inject constructor(
         val favoritesFlow = favoriteDao.getGlobalByType(providerId, ContentType.LIVE.name)
         return flow {
             // Hidden and protected channels are dropped after the query, so read further when there are any.
-            val nothingHidden = preferencesRepository.getHiddenChannelIds(providerId).first().isEmpty() &&
-                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).first().isEmpty() &&
-                AdultContentVisibilityPolicy.showInAggregatedSurfaces(
-                    preferencesRepository.parentalControlLevel.first()
-                )
+            val hiddenCategoryIds = preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).first()
+            val includeProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                preferencesRepository.parentalControlLevel.first()
+            )
+            val nothingHidden = hiddenCategoryIds.isEmpty() && includeProtected &&
+                preferencesRepository.getHiddenChannelIds(providerId).first().isEmpty()
             val limit = if (nothingHidden) GLOBAL_SEARCH_LIMIT else FILTERED_SEARCH_LIMIT
-            emitAll(searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit))
+            // Before variants are grouped, so that a hidden one is never the one that stands for the channel.
+            emitAll(
+                searchChannelEntities(providerId, ChannelRepository.ALL_CHANNELS_ID, query, limit)
+                    .map { rows -> rows.outsideCategories(hiddenCategoryIds, includeProtected) }
+            )
         }
             .let { flow -> observeChannels(flow, providerId) }
             .map { channels ->
@@ -700,7 +705,24 @@ class ChannelRepositoryImpl @Inject constructor(
     override suspend fun refreshChannels(providerId: Long): Result<Unit> =
         Result.success(Unit)
 
-    override fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean): Flow<List<Channel>> {
+    override fun getChannelsByIds(ids: List<Long>, includeHidden: Boolean): Flow<List<Channel>> =
+        observeChannelsByIds(ids, includeHidden, hiddenCategoryIds = emptySet(), includeProtected = true)
+
+    override fun getVisibleChannelsByIds(
+        ids: List<Long>, hiddenCategoryIds: Set<Long>, includeProtected: Boolean
+    ): Flow<List<Channel>> =
+        observeChannelsByIds(ids, includeHidden = false, hiddenCategoryIds, includeProtected)
+
+    private fun List<ChannelBrowseEntity>.outsideCategories(
+        hiddenCategoryIds: Set<Long>, includeProtected: Boolean
+    ): List<ChannelBrowseEntity> =
+        if (hiddenCategoryIds.isEmpty() && includeProtected) this else filterNot {
+            it.categoryId in hiddenCategoryIds || !includeProtected && (it.isAdult || it.isUserProtected)
+        }
+
+    private fun observeChannelsByIds(
+        ids: List<Long>, includeHidden: Boolean, hiddenCategoryIds: Set<Long>, includeProtected: Boolean
+    ): Flow<List<Channel>> {
         if (ids.isEmpty()) return flowOf(emptyList())
         // SQLite on Android 7-10 caps bound variables at 999; chunk the IN (...) queries.
         return observeInChunks(ids.distinct()) { chunk -> channelDao.getByIds(chunk) }.flatMapLatest { requestedEntities ->
@@ -725,7 +747,9 @@ class ChannelRepositoryImpl @Inject constructor(
             }
             combine(
                 combine(flowOf(requestedEntities), entityPoolFlow, hiddenIdsFlow) { requested, pool, hiddenIds ->
-                    requested.filterNot { it.id in hiddenIds } to pool.filterNot { it.id in hiddenIds }
+                    fun List<ChannelBrowseEntity>.shown() =
+                        filterNot { it.id in hiddenIds }.outsideCategories(hiddenCategoryIds, includeProtected)
+                    requested.shown() to pool.shown()
                 },
                 preferencesRepository.parentalControlLevel,
                 currentPresentationSettingsFlow(),

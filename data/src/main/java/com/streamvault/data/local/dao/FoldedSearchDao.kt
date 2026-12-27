@@ -173,13 +173,13 @@ interface FoldedSearchDao {
 
     // What decides whether a match may be shown, as search hits without a rank. Order is not kept.
 
-    @Query("SELECT 'LIVE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM channels WHERE id IN (:ids)")
+    @Query("SELECT 'LIVE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, logical_group_id FROM channels WHERE id IN (:ids)")
     suspend fun channelHits(ids: List<Long>): List<SearchHitEntity>
 
-    @Query("SELECT 'MOVIE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM movies WHERE id IN (:ids)")
+    @Query("SELECT 'MOVIE' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, '' AS logical_group_id FROM movies WHERE id IN (:ids)")
     suspend fun movieHits(ids: List<Long>): List<SearchHitEntity>
 
-    @Query("SELECT 'SERIES' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected FROM series WHERE id IN (:ids)")
+    @Query("SELECT 'SERIES' AS content_type, id AS content_id, name AS title, 0 AS section_rank, 0 AS match_rank, category_id, is_adult, is_user_protected, '' AS logical_group_id FROM series WHERE id IN (:ids)")
     suspend fun seriesHits(ids: List<Long>): List<SearchHitEntity>
 }
 
