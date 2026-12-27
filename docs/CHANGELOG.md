@@ -17,6 +17,9 @@ All notable product changes are recorded in this document.
 
 ### Fixed
 
+- Searching in Arabic, Hebrew, Greek or Cyrillic now shows the exact matches almost at once and then adds the other spellings, instead of showing nothing for several seconds with a large library. While nothing has been found yet, Search says it is still searching instead of "No matches". Thanks to @DefiniteCoding (#424).
+- With grouped channels, Search no longer lets a version in a hidden category, or a locked or adult one that parental control hides, stand in for the version you can see. Thanks to @DefiniteCoding (#424).
+- With grouped channels, all versions of a channel now count as one search result, so they no longer push other channels off the list. Thanks to @DefiniteCoding (#424).
 - Phone search: the menu button on a poster no longer covers the favorite star.
 - "Prefer passthrough" no longer undoes the automatic switch to the app's own audio decoder after the device's one has failed.
 - When the device fails to output Dolby or surround sound, the player now tries the app's own decoder.
