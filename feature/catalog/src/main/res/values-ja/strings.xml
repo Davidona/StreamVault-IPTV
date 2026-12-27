@@ -511,4 +511,9 @@
     <string name="watched_mark_up_to_here">これ以前のエピソードをすべて視聴済みにする</string>
     <string name="watched_unmark_season_message">このシーズンの全エピソードの視聴済みマークと再開位置が消去されます。</string>
     <string name="watched_change_failed">視聴状態を変更できませんでした。もう一度お試しください。</string>
+  <string name="search_index_title">検索を改善しています</string>
+  <string name="search_index_paused_playback">動画の再生中のため %1$s で一時停止中</string>
+  <string name="search_index_paused_sync">プロバイダーの同期中のため %1$s で一時停止中</string>
+  <string name="search_index_failed">%1$s で停止しました。自動的に再試行します。</string>
+  <string name="search_index_detail">完了するまで、検索が遅くなったり、一部の結果が表示されなかったりすることがあります。</string>
 </resources>

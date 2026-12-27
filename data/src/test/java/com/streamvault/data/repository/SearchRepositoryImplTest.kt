@@ -4,9 +4,11 @@ import kotlinx.coroutines.CompletableDeferred
 import android.database.sqlite.SQLiteException
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.FavoriteDao
+import com.streamvault.data.local.dao.FoldedSearchDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.SearchHitEntity
+import com.streamvault.data.local.dao.VodLabelNames
 import com.streamvault.data.local.entity.FavoriteEntity
 import com.streamvault.data.local.entity.ProviderEntity
 import com.streamvault.data.preferences.PreferencesRepository
@@ -28,6 +30,7 @@ import com.streamvault.domain.repository.SearchRepositoryResult
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.domain.repository.VodRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -39,7 +42,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -70,7 +75,9 @@ class SearchRepositoryImplTest {
         on { vodPortalSearch } doReturn(flowOf(true))
     }
 
-    private val repository = SearchRepositoryImpl(
+    private val repository = repository(foldedSearchStillFilling())
+
+    private fun repository(foldedSearch: FoldedCatalogSearch) = SearchRepositoryImpl(
         searchDao = searchDao,
         channelRepository = channelRepository,
         movieRepository = movieRepository,
@@ -80,7 +87,8 @@ class SearchRepositoryImplTest {
         providerSnapshotDao = mock(),
         vodRepository = vodRepository,
         preferencesRepository = preferences,
-        favoriteDao = favoriteDao
+        favoriteDao = favoriteDao,
+        foldedSearch = foldedSearch
     )
 
     @Test
@@ -401,6 +409,58 @@ class SearchRepositoryImplTest {
         val result = repository.searchContent(PROVIDER_ID, "sports 1 4k", true, false, false, LIMIT).first()
 
         assertThat(result.channels.map { it.id }).containsExactly(1L)
+    }
+
+    private fun titleHits(channels: List<Long>, movies: List<Long>, series: List<Long>): FoldedSearchDao = mock {
+        on { channelIds(any(), anyOrNull(), any(), any(), any()) } doReturn flowOf(channels)
+        on { movieIds(any(), anyOrNull(), any(), any(), any(), any(), any()) } doReturn flowOf(movies)
+        on { seriesIds(any(), anyOrNull(), any(), any(), any(), any(), any()) } doReturn flowOf(series)
+    }
+
+    private suspend fun searchFolded(dao: FoldedSearchDao, query: String): List<SearchRepositoryResult> {
+        whenever(movieRepository.getMoviesByIds(any())).thenAnswer { call ->
+            flowOf(call.getArgument<List<Long>>(0).map { Movie(id = it, name = "m$it") })
+        }
+        whenever(seriesRepository.getSeriesByIds(any())).thenAnswer { call ->
+            flowOf(call.getArgument<List<Long>>(0).map { Series(id = it, name = "s$it") })
+        }
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenAnswer { call ->
+            flowOf(call.getArgument<List<Long>>(0).map { Channel(id = it, name = "c$it") })
+        }
+        return repository(foldedSearchReady(dao))
+            .searchContent(PROVIDER_ID, query, true, true, true, LIMIT).toList()
+    }
+
+    @Test
+    fun `only the sections without a title match fall back, after the title matches are shown`() = runTest {
+        val dao = titleHits(channels = emptyList(), movies = listOf(1L), series = emptyList())
+        whenever(dao.channelGroupNames(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(dao.channelIdsContaining(any(), anyOrNull(), any(), any(), any())).thenReturn(emptyList())
+        whenever(dao.seriesIdsContaining(any(), anyOrNull(), any(), any(), any(), any())).thenReturn(emptyList())
+        whenever(dao.seriesLabelNames(PROVIDER_ID)).doSuspendableAnswer {
+            delay(1_000)
+            listOf(VodLabelNames("دراما", null))
+        }
+        whenever(dao.seriesIdsLabelled(any(), anyOrNull(), any(), any(), any(), any())).thenReturn(listOf(9L))
+
+        val results = searchFolded(dao, "دراما")
+
+        assertThat(results.map { it.movies.map(Movie::id) to it.series.map(Series::id) })
+            .containsExactly(listOf(1L) to emptyList<Long>(), listOf(1L) to listOf(9L)).inOrder()
+        assertThat(results.map { it.isSearching }).containsExactly(true, false).inOrder()
+        verify(dao, never()).movieIdsContaining(any(), anyOrNull(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun `a latin search with a title match in one section does not scan the others`() = runTest {
+        val dao = titleHits(channels = emptyList(), movies = listOf(1L), series = emptyList())
+
+        val result = searchFolded(dao, "lupin").single()
+
+        assertThat(result.movies.map(Movie::id)).containsExactly(1L)
+        assertThat(result.isSearching).isFalse()
+        verify(dao, never()).channelIdsContaining(any(), anyOrNull(), any(), any(), any())
+        verify(dao, never()).seriesLabelNames(any())
     }
 
     @Test

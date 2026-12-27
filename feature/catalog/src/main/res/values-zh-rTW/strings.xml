@@ -496,4 +496,9 @@
     <string name="watched_mark_up_to_here">將本集及先前集數標記為已觀看</string>
     <string name="watched_unmark_season_message">這會清除本季所有集數的已觀看標記和續播位置。</string>
     <string name="watched_change_failed">無法變更觀看狀態，請再試一次。</string>
+  <string name="search_index_title">正在改善搜尋</string>
+  <string name="search_index_paused_playback">影片播放期間暫停於 %1$s</string>
+  <string name="search_index_paused_sync">供應商同步期間暫停於 %1$s</string>
+  <string name="search_index_failed">已在 %1$s 停止，將自動重試。</string>
+  <string name="search_index_detail">完成之前，搜尋可能較慢，部分結果可能缺少。</string>
 </resources>

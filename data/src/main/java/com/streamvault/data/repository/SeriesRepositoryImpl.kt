@@ -69,6 +69,7 @@ import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.provider.ProviderContentReference
 import com.streamvault.domain.util.KeyedMutexRegistry
 import com.streamvault.domain.util.BoundedKeySet
+import com.streamvault.domain.util.SearchIndexText
 import com.streamvault.domain.util.SearchTextNormalizer
 import javax.inject.Singleton
 
@@ -92,7 +93,8 @@ class SeriesRepositoryImpl @Inject constructor(
     private val providerCapabilityResolver: ProviderCapabilityResolver,
     private val typedProviderClientFactory: TypedProviderClientFactory,
     private val vodGroupIndex: VodGroupIndex,
-    private val episodeMetadata: M3uEpisodeMetadataStore
+    private val episodeMetadata: M3uEpisodeMetadataStore,
+    private val foldedSearch: FoldedCatalogSearch
 ) : SeriesRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -486,6 +488,12 @@ class SeriesRepositoryImpl @Inject constructor(
             .flatMapLatest { hidden -> if (hidden) unprotected() else all() }
 
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> {
+        // A search page is loaded again when the folded index takes over; other pages load once.
+        if (query.searchQuery.isBlank()) return loadSeriesPage(query)
+        return foldedSearch.whenReady(before = { loadSeriesPage(query) }, after = { loadSeriesPage(query) })
+    }
+
+    private fun loadSeriesPage(query: LibraryBrowseQuery): Flow<PagedResult<Series>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
             val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
@@ -611,9 +619,17 @@ class SeriesRepositoryImpl @Inject constructor(
                 }
                 val results = combine(
                     safeSeriesSearchFlow(
+                        providerId = providerId,
+                        categoryId = null,
+                        limit = limit,
                         source = seriesSearchSource(providerId, searchable, categoryId = null, limit = limit),
                         fallback = { fallbackSeriesSearch(providerId, query.trim(), limit) },
-                        rawQuery = query.trim()
+                        rawQuery = query.trim(),
+                        isVisible = {
+                            it.categoryId !in hiddenCategoryIds &&
+                                !isHiddenInCombined(providerId, it.categoryId, hiddenCombinedIds) &&
+                                (showsProtected || !it.isAdult && !it.isUserProtected)
+                        }
                     ),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level: Int ->
@@ -1082,6 +1098,9 @@ class SeriesRepositoryImpl @Inject constructor(
                 query.categoryId?.let { categoryId ->
                     combine(
                         safeSeriesSearchFlow(
+                            providerId = query.providerId,
+                            categoryId = categoryId,
+                            limit = categoryLimit,
                             source = seriesSearchSource(query.providerId, normalizedSearch, categoryId, categoryLimit),
                             fallback = {
                                 fallbackSeriesSearch(
@@ -1091,7 +1110,8 @@ class SeriesRepositoryImpl @Inject constructor(
                                     categoryId
                                 )
                             },
-                            rawQuery = normalizedSearch
+                            rawQuery = normalizedSearch,
+                            isVisible = { !hideProtected || !it.isAdult && !it.isUserProtected }
                         ),
                         preferencesRepository.parentalControlLevel
                     ) { entities, level ->
@@ -1267,8 +1287,18 @@ class SeriesRepositoryImpl @Inject constructor(
                 .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         } else query.limit + 1
         val rawOffset = if (windowed) 0 else query.offset
-        suspend fun readRows(limit: Int) =
-            query.categoryId?.let { categoryId ->
+        val foldedIndexReady = foldedSearch.isReady()
+        suspend fun readRows(limit: Int): List<SeriesBrowseEntity> {
+            if (foldedIndexReady) {
+                val ids = foldedSearch.seriesPage(
+                    query.providerId, query.categoryId, normalizedSearch, limit, rawOffset, includeProtected != 0
+                ) { matches ->
+                    if (hiddenCategories.isEmpty()) matches.isNotEmpty()
+                    else foldedSearch.hits(ContentType.SERIES, matches).any { it.categoryId !in hiddenCategories }
+                }
+                return loadInOrder(ids, SeriesBrowseEntity::id) { seriesDao.getBrowseByIds(query.providerId, it) }
+            }
+            return query.categoryId?.let { categoryId ->
                 seriesDao.searchByCategoryPage(
                     providerId = query.providerId,
                     categoryId = categoryId,
@@ -1288,6 +1318,7 @@ class SeriesRepositoryImpl @Inject constructor(
                 limit = limit,
                 offset = rawOffset
             )
+        }
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.SERIES.name)
             .first()
             .asSequence()
@@ -1658,10 +1689,11 @@ class SeriesRepositoryImpl @Inject constructor(
         }
     }
 
-    // The SQL page reads exact spellings only, so scripts with spelling variants take the merged search.
-    private fun supportsFastSeriesSearchBrowse(query: LibraryBrowseQuery): Boolean =
+    // Until the folded index is ready the SQL page reads exact spellings only, so scripts with spelling variants
+    // take the merged search.
+    private suspend fun supportsFastSeriesSearchBrowse(query: LibraryBrowseQuery): Boolean =
         query.searchQuery.trim().toFtsPrefixQuery() != null &&
-            !query.searchQuery.requiresNormalizedSearch() &&
+            (!query.searchQuery.requiresNormalizedSearch() || foldedSearch.isReady()) &&
             query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
@@ -1688,11 +1720,13 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     private fun seriesMatchesSearch(series: Series, searchQuery: String): Boolean {
-        val normalizedQuery = SearchTextNormalizer.normalize(searchQuery.trim())
-        if (normalizedQuery.isBlank()) return true
+        val foldedQuery = SearchIndexText.fold(searchQuery)
+        if (foldedQuery.isEmpty()) return true
         return sequenceOf(series.name, series.genre, series.categoryName)
             .filterNotNull()
-            .any { value -> SearchTextNormalizer.normalize(value).contains(normalizedQuery) }
+            .any { value -> SearchIndexText.fold(value).contains(foldedQuery) } ||
+            // "C+" is matched as written: its one letter would match every title with a word that starts with it.
+            (searchQuery.trim().toFtsPrefixQuery() != null && SearchIndexText.matches(series.name, searchQuery))
     }
 
     /** FTS rows for [query], or for names such as "C+" or "E!", which FTS cannot express, literal matches. */
@@ -1723,6 +1757,32 @@ class SeriesRepositoryImpl @Inject constructor(
     }
 
     private fun safeSeriesSearchFlow(
+        providerId: Long,
+        categoryId: Long?,
+        limit: Int,
+        source: Flow<List<SeriesBrowseEntity>>,
+        fallback: () -> Flow<List<SeriesBrowseEntity>>,
+        rawQuery: String,
+        /** What the caller does not drop afterwards: a search with only hidden title matches still falls back. */
+        isVisible: (SeriesBrowseEntity) -> Boolean = { true }
+    ): Flow<List<SeriesBrowseEntity>> {
+        // Matched as written, from the titles themselves: no index can find "C+".
+        if (rawQuery.toFtsPrefixQuery() == null) return exactSpellingSeriesSearchFlow(source, fallback, rawQuery)
+        return foldedSearch.whenReady(
+            before = { exactSpellingSeriesSearchFlow(source, fallback, rawQuery) },
+            after = {
+                suspend fun load(ids: List<Long>) =
+                    loadInOrder(ids, SeriesBrowseEntity::id) { seriesDao.getBrowseByIds(providerId, it) }
+                foldedSearch.seriesIds(providerId, categoryId, rawQuery, limit).map { ids ->
+                    load(ids).takeIf { it.any(isVisible) } ?: load(
+                        foldedSearch.seriesFallbackIds(providerId, categoryId, rawQuery, limit) { load(it).any(isVisible) }
+                    )
+                }
+            }
+        )
+    }
+
+    private fun exactSpellingSeriesSearchFlow(
         source: Flow<List<SeriesBrowseEntity>>,
         fallback: () -> Flow<List<SeriesBrowseEntity>>,
         rawQuery: String

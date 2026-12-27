@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Merk denne og tidligere som sett</string>
     <string name="watched_unmark_season_message">Dette fjerner sett-merker og gjenopptakelsesposisjoner for alle episoder i sesongen.</string>
     <string name="watched_change_failed">Kunne ikke endre sett-statusen. Prøv igjen.</string>
+  <string name="search_index_title">Søket forbedres</string>
+  <string name="search_index_paused_playback">Satt på pause ved %1$s mens en video spilles av</string>
+  <string name="search_index_paused_sync">Satt på pause ved %1$s mens leverandøren din synkroniseres</string>
+  <string name="search_index_failed">Stoppet ved %1$s. Det prøves automatisk på nytt.</string>
+  <string name="search_index_detail">Inntil dette er ferdig, kan søk være tregere og noen resultater kan mangle.</string>
 </resources>

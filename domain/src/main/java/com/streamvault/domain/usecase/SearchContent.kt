@@ -6,6 +6,8 @@ import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.SyncState
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
 import com.streamvault.domain.repository.SearchRepository
 import com.streamvault.domain.repository.SearchRepositoryResult
 import com.streamvault.domain.util.shouldRethrowDomainFlowFailure
@@ -45,7 +47,8 @@ data class SearchContentResult(
 
 class SearchContent @Inject constructor(
     private val searchRepository: SearchRepository,
-    private val providerSyncStateReader: ProviderSyncStateReader
+    private val providerSyncStateReader: ProviderSyncStateReader,
+    private val searchIndexStatus: SearchIndexStatus
 ) {
     private companion object {
         const val SEARCH_RESPONSE_TIMEOUT_MS = 2_500L
@@ -89,6 +92,8 @@ class SearchContent @Inject constructor(
                 )
             }
             .map { it.generation }
+            // The search is also re-run when the upgraded index is complete and finds more.
+            .combine(searchIndexStatus.progress.map { it is SearchIndexProgress.Ready }) { generation, ready -> generation to ready }
             .distinctUntilChanged()
             .flatMapLatest {
                 contentSearchFlow(

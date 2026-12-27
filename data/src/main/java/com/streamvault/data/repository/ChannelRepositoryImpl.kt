@@ -75,7 +75,8 @@ class ChannelRepositoryImpl @Inject constructor(
     private val parentalControlManager: com.streamvault.domain.manager.ParentalControlManager,
     private val xtreamStreamUrlResolver: XtreamStreamUrlResolver,
     private val providerSnapshotDao: ProviderSnapshotDao,
-    private val providerConfigurationCodec: ProviderConfigurationCodec
+    private val providerConfigurationCodec: ProviderConfigurationCodec,
+    private val foldedSearch: FoldedCatalogSearch
 ) : ChannelRepository {
     private companion object {
         const val TAG = "ChannelRepository"
@@ -916,6 +917,9 @@ class ChannelRepositoryImpl @Inject constructor(
                 else -> channelDao.searchByCategory(providerId, categoryId, ftsQuery, limit)
             }
             safeSearchFlow(
+                providerId = providerId,
+                categoryId = categoryId,
+                limit = limit,
                 source = source,
                 fallback = { fallbackChannelSearch(providerId, categoryId, rawQuery, limit) },
                 rawQuery = rawQuery
@@ -1297,6 +1301,30 @@ class ChannelRepositoryImpl @Inject constructor(
         }
 
     private fun safeSearchFlow(
+        providerId: Long,
+        categoryId: Long,
+        limit: Int,
+        source: Flow<List<ChannelBrowseEntity>>,
+        fallback: () -> Flow<List<ChannelBrowseEntity>>,
+        rawQuery: String
+    ): Flow<List<ChannelBrowseEntity>> {
+        // Matched as written, from the channels themselves: no index can find "C+".
+        if (rawQuery.toFtsPrefixQuery() == null) return exactSpellingSearchFlow(source, fallback, rawQuery)
+        val category = categoryId.takeIf { it != ChannelRepository.ALL_CHANNELS_ID }
+        return foldedSearch.whenReady(
+            before = { exactSpellingSearchFlow(source, fallback, rawQuery) },
+            after = {
+                foldedSearch.channelIds(providerId, category, rawQuery, limit).map { ids ->
+                    loadInOrder(
+                        ids.ifEmpty { foldedSearch.channelIdsContaining(providerId, category, rawQuery, limit) },
+                        ChannelBrowseEntity::id
+                    ) { channelDao.getBrowseByIds(providerId, it) }
+                }
+            }
+        )
+    }
+
+    private fun exactSpellingSearchFlow(
         source: Flow<List<ChannelBrowseEntity>>,
         fallback: () -> Flow<List<ChannelBrowseEntity>>,
         rawQuery: String

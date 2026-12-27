@@ -3,6 +3,7 @@ package com.streamvault.data.sync
 import com.streamvault.domain.util.KeyedMutexRegistry
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,6 +22,10 @@ class ProviderWorkLockRegistry @Inject constructor() {
     private val providerMutexes = KeyedMutexRegistry<Long>()
     private val stalkerGuideMutexes = KeyedMutexRegistry<Long>()
     private val admittedCount = AtomicInteger(0)
+    private val mutableWorkActive = MutableStateFlow(false)
+
+    /** [isAnyWorkActiveOrWaiting] for observers. */
+    val workActive: StateFlow<Boolean> get() = mutableWorkActive
 
     /**
      * True while maintenance runs. The admission mutex is only held to flip this flag, so a
@@ -49,7 +54,7 @@ class ProviderWorkLockRegistry @Inject constructor() {
             mutexes.withLock(providerId, block)
         } finally {
             withContext(NonCancellable) {
-                admissionMutex.withLock { admittedCount.decrementAndGet() }
+                admissionMutex.withLock { mutableWorkActive.value = admittedCount.decrementAndGet() > 0 }
             }
         }
     }
@@ -69,6 +74,7 @@ class ProviderWorkLockRegistry @Inject constructor() {
                     false
                 } else {
                     admittedCount.incrementAndGet()
+                    mutableWorkActive.value = true
                     true
                 }
             }

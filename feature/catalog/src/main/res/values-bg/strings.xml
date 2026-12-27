@@ -507,4 +507,9 @@
     <string name="watched_mark_up_to_here">Отбелязване на този и предишните като гледани</string>
     <string name="watched_unmark_season_message">Това изчиства отметките за гледане и позициите за продължаване на всички епизоди в този сезон.</string>
     <string name="watched_change_failed">Състоянието на гледане не можа да се промени. Опитайте отново.</string>
+  <string name="search_index_title">Подобряване на търсенето</string>
+  <string name="search_index_paused_playback">На пауза при %1$s, докато се възпроизвежда видео</string>
+  <string name="search_index_paused_sync">На пауза при %1$s, докато доставчикът ви се синхронизира</string>
+  <string name="search_index_failed">Спряно при %1$s. Ще бъде направен нов опит автоматично.</string>
+  <string name="search_index_detail">Докато това приключи, търсенето може да е по-бавно и някои резултати може да липсват.</string>
 </resources>

@@ -1364,7 +1364,8 @@ class ChannelRepositoryImplTest {
         parentalControlManager = parentalControlManager,
         xtreamStreamUrlResolver = xtreamStreamUrlResolver,
         providerSnapshotDao = providerSnapshotDao,
-        providerConfigurationCodec = providerConfigurationCodec
+        providerConfigurationCodec = providerConfigurationCodec,
+        foldedSearch = foldedSearchStillFilling()
     )
 
     private fun categoryEntity(

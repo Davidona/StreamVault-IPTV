@@ -511,4 +511,9 @@
     <string name="watched_mark_up_to_here">이 회차와 이전 회차를 시청함으로 표시</string>
     <string name="watched_unmark_season_message">이 시즌에 속한 모든 회차의 시청 표시와 이어보기 위치가 지워집니다.</string>
     <string name="watched_change_failed">시청 상태를 변경할 수 없습니다. 다시 시도하세요.</string>
+  <string name="search_index_title">검색 개선 중</string>
+  <string name="search_index_paused_playback">동영상 재생 중이라 %1$s에서 일시중지됨</string>
+  <string name="search_index_paused_sync">공급자 동기화 중이라 %1$s에서 일시중지됨</string>
+  <string name="search_index_failed">%1$s에서 중지되었습니다. 자동으로 다시 시도합니다.</string>
+  <string name="search_index_detail">완료될 때까지 검색이 느려지거나 일부 결과가 표시되지 않을 수 있습니다.</string>
 </resources>

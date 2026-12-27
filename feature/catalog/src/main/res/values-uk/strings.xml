@@ -544,4 +544,9 @@
     <string name="watched_mark_up_to_here">Позначити цю та попередні як переглянуті</string>
     <string name="watched_unmark_season_message">Позначки перегляду й позиції продовження всіх серій цього сезону буде видалено.</string>
     <string name="watched_change_failed">Не вдалося змінити стан перегляду. Спробуйте ще раз.</string>
+  <string name="search_index_title">Пошук покращується</string>
+  <string name="search_index_paused_playback">Призупинено на %1$s на час відтворення відео</string>
+  <string name="search_index_paused_sync">Призупинено на %1$s на час синхронізації провайдера</string>
+  <string name="search_index_failed">Зупинено на %1$s. Спробу буде повторено автоматично.</string>
+  <string name="search_index_detail">До завершення пошук може працювати повільніше, а деяких результатів може бракувати.</string>
 </resources>

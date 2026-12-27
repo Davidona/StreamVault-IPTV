@@ -64,7 +64,8 @@ class SearchRepositoryImpl @Inject constructor(
     private val providerSnapshotDao: ProviderSnapshotDao,
     private val vodRepository: VodRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val favoriteDao: FavoriteDao
+    private val favoriteDao: FavoriteDao,
+    private val foldedSearch: FoldedCatalogSearch
 ) : SearchRepository {
     override fun searchContent(
         providerId: Long,
@@ -83,7 +84,7 @@ class SearchRepositoryImpl @Inject constructor(
             return flowOf(SearchRepositoryResult())
         }
 
-        fun matches(vodCandidateLimit: Int, hidden: HiddenContent): Flow<SearchRepositoryResult> =
+        suspend fun matches(vodCandidateLimit: Int, hidden: HiddenContent): Flow<SearchRepositoryResult> =
             if (ftsQuery == null) {
                 searchByName(
                     providerId, normalizedQuery, includeLive, includeMovies, includeSeries,
@@ -92,7 +93,7 @@ class SearchRepositoryImpl @Inject constructor(
             } else {
                 searchCatalog(
                     providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
-                    maxResultsPerSection, vodCandidateLimit, hidden
+                    maxResultsPerSection, vodCandidateLimit, hidden, foldedSearch.isReady()
                 )
             }
 
@@ -167,7 +168,8 @@ class SearchRepositoryImpl @Inject constructor(
         includeSeries: Boolean,
         maxResultsPerSection: Int,
         vodCandidateLimit: Int,
-        hidden: HiddenContent
+        hidden: HiddenContent,
+        foldedIndexReady: Boolean
     ): Flow<SearchRepositoryResult> {
         val startedAtNanos = System.nanoTime()
         val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
@@ -330,7 +332,27 @@ class SearchRepositoryImpl @Inject constructor(
                     }
                 }
             }
-        val catalogResults = if (normalizedQuery.requiresNormalizedSearch()) {
+        val catalogResults = if (foldedIndexReady) {
+            foldedResults(
+                providerId = providerId,
+                query = normalizedQuery,
+                includeLive = includeLive,
+                includeMovies = includeMovies,
+                includeSeries = includeSeries,
+                liveLimit = maxResultsPerSection,
+                vodLimit = vodCandidateLimit,
+                hidden = hidden
+            ).onEach { result ->
+                logSearchResult(
+                    source = "folded-index",
+                    providerId = providerId,
+                    queryLength = normalizedQuery.length,
+                    scopeLabel = scopeLabel,
+                    startedAtNanos = startedAtNanos,
+                    result = result
+                )
+            }
+        } else if (normalizedQuery.requiresNormalizedSearch()) {
             exactThenVariantResults(
                 exactHits = hitsFlow.map { it.visible() },
                 providerId = providerId,
@@ -397,6 +419,71 @@ class SearchRepositoryImpl @Inject constructor(
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
             )
         }
+    }
+
+    /**
+     * Title matches of all spellings from the folded index, best match first. A section without one that may be shown
+     * then falls back to text inside words, groups, genres and categories. That scan is slower, so what is found shows
+     * meanwhile. As in the exact search, which rows match is read once and what each row says stays live.
+     */
+    private fun foldedResults(
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        liveLimit: Int,
+        vodLimit: Int,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> = flow {
+        // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
+        val liveRead = if (hidden.hidesLive) maxOf(liveLimit, FILTERED_HIT_LIMIT) else liveLimit
+        val vodRead = if (hidden.hidesVod) maxOf(vodLimit, FILTERED_HIT_LIMIT) else vodLimit
+        suspend fun visible(type: ContentType, ids: List<Long>): List<Long> {
+            if (ids.isEmpty() || !hidden.hidesSection(type.name)) return ids
+            val shown = foldedSearch.hits(type, ids).filterNot(hidden::hides).mapTo(HashSet()) { it.contentId }
+            return ids.filter(shown::contains)
+        }
+        val titles = FoundIds(
+            channels = if (!includeLive) emptyList() else
+                visible(ContentType.LIVE, foldedSearch.channelIds(providerId, null, query, liveRead).first()).take(liveLimit),
+            movies = if (!includeMovies) emptyList() else
+                visible(ContentType.MOVIE, foldedSearch.movieIds(providerId, null, query, vodRead).first()).take(vodLimit),
+            series = if (!includeSeries) emptyList() else
+                visible(ContentType.SERIES, foldedSearch.seriesIds(providerId, null, query, vodRead).first()).take(vodLimit)
+        )
+        val nothingFound = titles.channels.isEmpty() && titles.movies.isEmpty() && titles.series.isEmpty()
+        // A Latin search has only ever left the titles when no section had a match.
+        val fallback = nothingFound || foldedSearch.searchesBeyondTitleWords(query)
+        val channelFallback = fallback && includeLive && titles.channels.isEmpty()
+        val movieFallback = fallback && includeMovies && titles.movies.isEmpty()
+        val seriesFallback = fallback && includeSeries && titles.series.isEmpty()
+        if (!channelFallback && !movieFallback && !seriesFallback) {
+            emit(titles to false)
+            return@flow
+        }
+        // Also when nothing is found yet, so a portal's results do not wait for the scan.
+        emit(titles to true)
+        emit(
+            FoundIds(
+                channels = if (!channelFallback) titles.channels else
+                    visible(ContentType.LIVE, foldedSearch.channelIdsContaining(providerId, null, query, liveRead)).take(liveLimit),
+                movies = if (!movieFallback) titles.movies else visible(
+                    ContentType.MOVIE,
+                    foldedSearch.movieFallbackIds(providerId, null, query, vodRead) {
+                        visible(ContentType.MOVIE, it).isNotEmpty()
+                    }
+                ).take(vodLimit),
+                series = if (!seriesFallback) titles.series else visible(
+                    ContentType.SERIES,
+                    foldedSearch.seriesFallbackIds(providerId, null, query, vodRead) {
+                        visible(ContentType.SERIES, it).isNotEmpty()
+                    }
+                ).take(vodLimit)
+            ) to false
+        )
+    }.flatMapLatest { (found, isSearching) ->
+        hydrateIds(providerId, found.channels, found.movies, found.series).map { it.copy(isSearching = isSearching) }
     }
 
     /**

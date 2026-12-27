@@ -1,5 +1,6 @@
 package com.streamvault.data.util
 
+import com.streamvault.domain.util.SearchIndexText
 import java.util.Locale
 
 /** Same separator set as SQLite's `unicode61` tokenizer: anything that is not a letter, mark or number. */
@@ -49,6 +50,14 @@ internal fun String.toSqlPrefixLikePattern(): String {
         }
     }
     return "$escaped%"
+}
+
+/** [toFtsPrefixQuery] for the folded indexes: the same folding as the stored text, and the same length rules. */
+internal fun String.toFoldedFtsQuery(): String? {
+    val tokens = SearchIndexText.queryTokens(this)
+    if (tokens.isEmpty()) return null
+    if (tokens.size == 1 && tokens[0].codePointCount(0, tokens[0].length) < 2 && !tokens[0].isCjk()) return null
+    return tokens.joinToString(" ") { "$it*" }
 }
 
 private fun String.isCjk(): Boolean = isCjkCodePoint(codePointAt(0))

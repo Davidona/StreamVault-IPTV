@@ -507,4 +507,9 @@
     <string name="watched_mark_up_to_here">علامت‌گذاری این قسمت و قسمت‌های قبلی به‌عنوان دیده‌شده</string>
     <string name="watched_unmark_season_message">با این کار، نشان‌های دیده‌شده و محل ادامهٔ پخش همهٔ قسمت‌های این فصل پاک می‌شود.</string>
     <string name="watched_change_failed">وضعیت تماشا تغییر نکرد. دوباره امتحان کنید.</string>
+  <string name="search_index_title">در حال بهبود جست‌وجو</string>
+  <string name="search_index_paused_playback">در %1$s متوقف شده تا پخش ویدیو تمام شود</string>
+  <string name="search_index_paused_sync">در %1$s متوقف شده تا همگام‌سازی سرویس‌دهنده تمام شود</string>
+  <string name="search_index_failed">در %1$s متوقف شد. به‌طور خودکار دوباره تلاش می‌شود.</string>
+  <string name="search_index_detail">تا پایان این کار، جست‌وجو ممکن است کندتر باشد و برخی نتایج نمایش داده نشوند.</string>
 </resources>

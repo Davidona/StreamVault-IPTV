@@ -529,4 +529,9 @@
     <string name="watched_mark_up_to_here">Označiť túto a predchádzajúce ako pozreté</string>
     <string name="watched_unmark_season_message">Vymažú sa značky pozretia a pozície pokračovania všetkých epizód tejto série.</string>
     <string name="watched_change_failed">Stav pozretia sa nepodarilo zmeniť. Skúste to znova.</string>
+  <string name="search_index_title">Vylepšuje sa vyhľadávanie</string>
+  <string name="search_index_paused_playback">Pozastavené na %1$s, kým sa prehráva video</string>
+  <string name="search_index_paused_sync">Pozastavené na %1$s, kým sa synchronizuje poskytovateľ</string>
+  <string name="search_index_failed">Zastavené na %1$s. Pokus sa automaticky zopakuje.</string>
+  <string name="search_index_detail">Kým sa to nedokončí, vyhľadávanie môže byť pomalšie a niektoré výsledky môžu chýbať.</string>
 </resources>

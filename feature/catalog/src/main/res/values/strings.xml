@@ -564,4 +564,9 @@
     <string name="watched_mark_up_to_here">Mark this and earlier as watched</string>
     <string name="watched_unmark_season_message">This clears the watched marks and resume positions of all episodes in this season.</string>
     <string name="watched_change_failed">Couldn\'t change the watched state. Try again.</string>
+  <string name="search_index_title">Improving search</string>
+  <string name="search_index_paused_playback">Paused at %1$s while a video is playing</string>
+  <string name="search_index_paused_sync">Paused at %1$s while your provider is syncing</string>
+  <string name="search_index_failed">Stopped at %1$s. It will be retried automatically.</string>
+  <string name="search_index_detail">Until this finishes, searches may be slower and some results may be missing.</string>
 </resources>

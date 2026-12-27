@@ -64,6 +64,7 @@ internal class AppStartupCoordinator internal constructor(
         streamVaultPluginManager: Provider<StreamVaultPluginManager>,
         programReminderManager: Provider<ProgramReminderManager>,
         providerSyncLifecycle: Provider<ProviderSyncLifecycle>,
+        searchIndexBuilder: Provider<com.streamvault.data.sync.SearchIndexBuilder>,
         pendingBackupRestoreCoordinator: Provider<PendingBackupRestoreCoordinator>,
         providerRepository: Provider<ProviderRepository>,
         watchNextManager: Provider<WatchNextManager>,
@@ -91,6 +92,7 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
             },
+            providerTask("search-index-fill", searchIndexBuilder) { it.run() },
             // Older versions could leave Live TV on one provider and Movies, Series and Settings on another.
             providerTask("active-source-reconciliation", providerRepository) { it.reconcileActiveSelection() },
             providerTask("automatic-provider-names", providerRepository) { it.replaceOutdatedAutomaticNames() },

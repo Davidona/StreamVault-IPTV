@@ -8,6 +8,7 @@ import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.M3uChannelStageCursor
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
+import com.streamvault.data.local.dao.StagedNameRow
 import com.streamvault.data.local.dao.StagedStreamCategory
 import com.streamvault.data.local.dao.TmdbIdentityDao
 import com.streamvault.data.local.dao.UserContentBindingFloor
@@ -27,6 +28,7 @@ import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.util.SearchIndexText
 import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -236,6 +238,7 @@ internal class SyncCatalogStore(
                         }
                     },
                     items = {
+                        fillChannelSearchNames(providerId, sessionId)
                         if (batchedFor(afterCatalogApply)) {
                             // Each category chunk deletes in its own transaction, after all updates and inserts.
                             val deleteOps = completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE)
@@ -731,7 +734,7 @@ internal class SyncCatalogStore(
                 if (includeLive && sectionOpen(providerId, ContentType.LIVE)) {
                     stageCategories(providerId, sessionId, liveCategories.orEmpty())
                     applyCategories(providerId, sessionId, "LIVE")
-                    applyChannels(providerId, sessionId)
+                    applyChannelItems(providerId, sessionId, deleteStale = true, batched = false)
                     // Membership changes do not change a channel's fingerprint, so always rebuild.
                     catalogSyncDao.clearChannelCategoryMemberships(providerId)
                     catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
@@ -740,7 +743,7 @@ internal class SyncCatalogStore(
                 if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
                     stageCategories(providerId, sessionId, movieCategories.orEmpty())
                     applyCategories(providerId, sessionId, "MOVIE")
-                    applyMovies(providerId, sessionId)
+                    applyMovieItems(providerId, sessionId, deleteStale = true, batched = false)
                 }
                 if (includeLive || includeMovies) {
                     afterCatalogApply?.invoke()
@@ -780,11 +783,11 @@ internal class SyncCatalogStore(
             } else providerTransaction(providerId) {
                 stageCategories(providerId, movieSessionId, movieCategories)
                 applyCategories(providerId, movieSessionId, "MOVIE")
-                applyMovies(providerId, movieSessionId)
+                applyMovieItems(providerId, movieSessionId, deleteStale = true, batched = false)
 
                 stageCategories(providerId, seriesSessionId, seriesCategories)
                 applyCategories(providerId, seriesSessionId, "SERIES")
-                applySeries(providerId, seriesSessionId)
+                applySeriesItems(providerId, seriesSessionId, deleteStale = true, batched = false)
                 afterCatalogApply?.invoke()
             }
             movieDao.restoreWatchProgress(providerId)
@@ -960,6 +963,45 @@ internal class SyncCatalogStore(
         transactionRunner.keepingChannelSearchIndex(update)
     }
 
+    private suspend fun fillChannelSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getChannelStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setChannelStageSearchName
+    )
+
+    private suspend fun fillMovieSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getMovieStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setMovieStageSearchName
+    )
+
+    private suspend fun fillSeriesSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getSeriesStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setSeriesStageSearchName
+    )
+
+    /**
+     * Must run before the staged rows of a section are copied to the catalog. Rows staged by a version before
+     * database 109 have an empty `search_name`; the index triggers skip those, and nothing would add them later.
+     * Normally this finds no rows. Advances by row id, because a name without letters keeps an empty key.
+     */
+    private suspend fun fillSearchNames(
+        providerId: Long,
+        // Nullable for the same reason as in [batchKeys].
+        rowsAfter: suspend (after: Long, limit: Int) -> List<StagedNameRow>?,
+        save: suspend (rowId: Long, searchName: String) -> Unit
+    ) {
+        var after = 0L
+        do {
+            val rows = rowsAfter(after, applyBatchRows).orEmpty()
+            if (rows.isEmpty()) return
+            val keys = rows.map { it.rowId to SearchIndexText.indexKey(it.name) }
+            providerTransaction(providerId) { keys.forEach { (rowId, key) -> save(rowId, key) } }
+            after = rows.last().rowId
+        } while (rows.size == applyBatchRows)
+    }
+
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
         if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
@@ -1132,6 +1174,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyChannelItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillChannelSearchNames(providerId, sessionId)
         when {
             batched -> runBatched(
                 providerId, ContentType.LIVE,
@@ -1171,6 +1214,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyMovieItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillMovieSearchNames(providerId, sessionId)
         when {
             batched -> {
                 val ranges = batchRanges(batchKeys { catalogSyncDao.getMovieBatchKeys(providerId, sessionId) })
@@ -1204,6 +1248,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applySeriesItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillSeriesSearchNames(providerId, sessionId)
         when {
             batched -> {
                 // Series are keyed by a text expression, so ranges are over the live row id

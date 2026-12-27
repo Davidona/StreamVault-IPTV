@@ -35,6 +35,8 @@ import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
 import com.streamvault.domain.repository.M3uClassificationRepository
 import com.streamvault.domain.trakt.TraktFavorites
 import com.streamvault.domain.trakt.TraktFavoriteType
@@ -76,6 +78,8 @@ import com.streamvault.feature.catalog.presentation.vod.setVodLibrarySortBy
 import com.streamvault.feature.catalog.presentation.vod.setVodSearchQuery
 import com.streamvault.feature.catalog.presentation.vod.setVodFavorite
 import com.streamvault.feature.catalog.presentation.vod.updateVodGroupMembership
+import com.streamvault.feature.catalog.presentation.components.librarySearchUsesIndex
+import com.streamvault.feature.catalog.presentation.components.shownWhile
 import com.streamvault.feature.catalog.presentation.vod.VodBrowseDefaults
 import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
 import com.streamvault.feature.catalog.presentation.vod.TraktListCategory
@@ -157,6 +161,7 @@ class MoviesViewModel @Inject constructor(
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
     private val traktCustomLists: TraktCustomLists,
+    searchIndexStatus: SearchIndexStatus,
     private val traktDiscovery: TraktDiscovery,
     private val librarySyncMonitor: VodLibrarySyncMonitor,
 ) : ViewModel() {
@@ -175,6 +180,12 @@ class MoviesViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _searchQuery = MutableStateFlow("")
+    private val searchIndexReady = searchIndexStatus.progress.map { it is SearchIndexProgress.Ready }.distinctUntilChanged()
+
+    /** The search upgrade while the open search depends on it, else Ready. Not in [uiState], so a percent does not touch the grid. */
+    val searchIndexProgress: StateFlow<SearchIndexProgress> = searchIndexStatus.progress
+        .shownWhile(_uiState.map { librarySearchUsesIndex(it.searchQuery, MIN_SEARCH_QUERY_LENGTH, it.selectedCategory) })
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchIndexProgress.Ready)
     private val searchQueryForBrowse = _searchQuery
         .map { it.trim() }
         .distinctUntilChanged()
@@ -530,6 +541,8 @@ class MoviesViewModel @Inject constructor(
                             categorySortMode = dependencies.categorySortMode,
                             query = query
                         )
+                    }.combine(searchIndexReady) { params, ready ->
+                        params.copy(searchIndexReady = params.query.isBlank() || ready)
                     }
                     // Counts change on every sync batch; publish them separately so the expensive preview
                     // pipeline can stay deduped while the UI still receives the latest counts.
@@ -754,6 +767,8 @@ class MoviesViewModel @Inject constructor(
                         dependencies.copy(traktListsState = listsState)
                     }.combine(gridRevision) { dependencies, revision ->
                         dependencies.copy(gridRevision = revision)
+                    }.combine(searchIndexReady) { dependencies, ready ->
+                        dependencies.copy(searchIndexReady = ready)
                     }.combine(
                         combine(
                             _uiState.map { it.selectedCategory }.distinctUntilChanged(),
@@ -782,6 +797,7 @@ class MoviesViewModel @Inject constructor(
                                     ?: dependencies.providerCategoryCounts.values.sum(),
                             loadLimit = selection.loadLimit,
                             query = selection.query,
+                            searchIndexReady = selection.query.isBlank() || dependencies.searchIndexReady,
                             filterType = selection.filterType,
                             sortBy = selection.sortBy,
                             allFavorites = dependencies.allFavorites,
@@ -2093,7 +2109,9 @@ private data class MovieCatalogParams(
     val hiddenCategoryIds: Set<Long>,
     val pinnedCategoryIds: Set<Long> = emptySet(),
     val categorySortMode: CategorySortMode,
-    val query: String
+    val query: String,
+    /** Not read: a change makes the params differ, so the counts of an open search load again from the finished index. */
+    val searchIndexReady: Boolean = false
 ) {
     fun withCounts(counts: MovieCatalogCounts): MovieCatalogParams = copy(
         providerCategoryCounts = counts.providerCategoryCounts,
@@ -2146,6 +2164,7 @@ private data class MovieCategorySelectionDependencies(
     val traktAccountState: TraktAccountState = TraktAccountState(),
     val traktWatchlistState: TraktWatchlistState = TraktWatchlistState(),
     val traktListsState: TraktCustomListsState = TraktCustomListsState(),
+    val searchIndexReady: Boolean = false,
     val traktDiscoveryState: TraktDiscoveryState = TraktDiscoveryState()
 )
 
@@ -2156,6 +2175,8 @@ private data class SelectedMovieCategoryRequest(
     val selectedProviderCategoryItemCount: Int,
     val loadLimit: Int,
     val query: String,
+    /** Not read: a change makes the request differ, so an open search loads again from the finished index. */
+    val searchIndexReady: Boolean,
     val filterType: LibraryFilterType,
     val sortBy: LibrarySortBy,
     val allFavorites: List<com.streamvault.domain.model.Favorite>,

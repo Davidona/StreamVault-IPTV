@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Σήμανση αυτού και των προηγούμενων ως προβληθέντων</string>
     <string name="watched_unmark_season_message">Θα διαγραφούν οι σημάνσεις προβολής και οι θέσεις συνέχισης όλων των επεισοδίων αυτής της σεζόν.</string>
     <string name="watched_change_failed">Δεν ήταν δυνατή η αλλαγή της κατάστασης προβολής. Δοκιμάστε ξανά.</string>
+  <string name="search_index_title">Βελτίωση αναζήτησης</string>
+  <string name="search_index_paused_playback">Σε παύση στο %1$s όσο αναπαράγεται βίντεο</string>
+  <string name="search_index_paused_sync">Σε παύση στο %1$s όσο συγχρονίζεται ο πάροχός σας</string>
+  <string name="search_index_failed">Σταμάτησε στο %1$s. Θα γίνει αυτόματα νέα προσπάθεια.</string>
+  <string name="search_index_detail">Μέχρι να ολοκληρωθεί, η αναζήτηση μπορεί να είναι πιο αργή και να λείπουν ορισμένα αποτελέσματα.</string>
 </resources>

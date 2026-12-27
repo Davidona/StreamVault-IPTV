@@ -1,5 +1,10 @@
 package com.streamvault.feature.catalog.presentation.search
 
+import kotlinx.coroutines.flow.Flow
+import com.streamvault.domain.repository.SearchIndexStatus
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexPauseReason
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.domain.model.CombinedVodScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
@@ -76,6 +81,9 @@ class SearchViewModelTest {
     private val guideSearchRepository: GuideSearchRepository = mock()
     private val streamChecker: com.streamvault.domain.streamcheck.ChannelStreamChecker = mock()
 
+    private val indexProgress = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Ready)
+    private val searchIndexStatus = object : SearchIndexStatus { override val progress = indexProgress }
+
     private lateinit var viewModel: SearchViewModel
 
     @Before
@@ -107,13 +115,84 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private val upgradeStates = listOf(
+        SearchIndexProgress.Running(42),
+        SearchIndexProgress.Paused(42, SearchIndexPauseReason.PLAYBACK),
+        SearchIndexProgress.Paused(42, SearchIndexPauseReason.PROVIDER_SYNC),
+        SearchIndexProgress.Failed(42),
+    )
+
+    private suspend fun kotlinx.coroutines.test.TestScope.openSearch(results: Flow<SearchContentResult>) {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(emptyMap())
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(results)
+        viewModel = newViewModel()
+        backgroundScope.launch { viewModel.uiState.collect { } }
+        backgroundScope.launch { viewModel.searchIndexProgress.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `the search upgrade is shown with results, while loading and when nothing is found`() = runTest {
+        val movie = Movie(id = 1L, name = "News")
+        val cases: Map<String, Pair<Flow<SearchContentResult>, (SearchUiState) -> Boolean>> = mapOf(
+            "results" to (flowOf(SearchContentResult(movies = listOf(movie))) to { state -> state.movies.size == 1 }),
+            "loading" to (flowOf(SearchContentResult(isSearching = true)) to { state -> state.isLoading }),
+            "empty" to (flowOf(SearchContentResult()) to { state -> state.isEmpty && !state.isLoading }),
+        )
+        cases.forEach { (name, case) ->
+            indexProgress.value = SearchIndexProgress.Ready
+            openSearch(case.first)
+            assertWithMessage(name).that(case.second(viewModel.uiState.value)).isTrue()
+            assertWithMessage(name).that(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
+            upgradeStates.forEach { state ->
+                indexProgress.value = state
+                advanceUntilIdle()
+                assertWithMessage("$name $state").that(viewModel.searchIndexProgress.value).isEqualTo(state)
+                assertWithMessage("$name $state").that(case.second(viewModel.uiState.value)).isTrue()
+            }
+        }
+    }
+
+    @Test
+    fun `a new percent neither changes the results state nor searches again`() = runTest {
+        indexProgress.value = SearchIndexProgress.Running(1)
+        openSearch(flowOf(SearchContentResult(movies = listOf(Movie(id = 1L, name = "News")))))
+        val before = viewModel.uiState.value
+        org.mockito.kotlin.clearInvocations(searchContent)
+
+        (2..99).forEach {
+            indexProgress.value = SearchIndexProgress.Running(it)
+            advanceUntilIdle()
+        }
+
+        assertThat(viewModel.uiState.value).isSameInstanceAs(before)
+        verify(searchContent, org.mockito.kotlin.never()).invoke(any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun `the search upgrade is not shown before a search is open`() = runTest {
+        indexProgress.value = SearchIndexProgress.Running(42)
+        openSearch(flowOf(SearchContentResult()))
+
+        viewModel.onQueryChange("")
+        advanceUntilIdle()
+
+        assertThat(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
     }
 
     @Test
@@ -503,7 +582,8 @@ class SearchViewModelTest {
         epgRepository,
         combinedM3uRepository,
         guideSearchRepository,
-        streamChecker
+        streamChecker,
+        searchIndexStatus
     )
 
     @Test
@@ -531,7 +611,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -577,7 +658,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -631,7 +713,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -669,7 +752,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
         val states = mutableListOf<SearchUiState>()
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { states += it } }
@@ -716,7 +800,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -782,7 +867,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -820,7 +906,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -881,7 +968,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -923,7 +1011,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -966,7 +1055,8 @@ class SearchViewModelTest {
             epgRepository,
             combinedM3uRepository,
             guideSearchRepository,
-            streamChecker
+            streamChecker,
+            searchIndexStatus
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()

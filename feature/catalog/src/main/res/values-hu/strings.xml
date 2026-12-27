@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Ennek és a korábbiaknak a megjelölése megnézettként</string>
     <string name="watched_unmark_season_message">Ez törli az évad összes epizódjának megnézett jelölését és folytatási pozícióját.</string>
     <string name="watched_change_failed">Nem sikerült módosítani a megtekintési állapotot. Próbáld újra.</string>
+  <string name="search_index_title">A keresés fejlesztése folyamatban</string>
+  <string name="search_index_paused_playback">Szünetel ennél: %1$s, amíg videó megy</string>
+  <string name="search_index_paused_sync">Szünetel ennél: %1$s, amíg a szolgáltató szinkronizál</string>
+  <string name="search_index_failed">Leállt ennél: %1$s. Automatikusan újrapróbáljuk.</string>
+  <string name="search_index_detail">Amíg ez be nem fejeződik, a keresés lassabb lehet, és egyes találatok hiányozhatnak.</string>
 </resources>
