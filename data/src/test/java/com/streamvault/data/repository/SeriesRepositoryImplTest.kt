@@ -1735,7 +1735,8 @@ class SeriesRepositoryImplTest {
             providerCapabilityResolver = providerCapabilityResolver,
             typedProviderClientFactory = typedProviderClientFactory,
             vodGroupIndex = VodGroupIndex.Unavailable,
-            episodeMetadata = mock()
+            episodeMetadata = mock(),
+            foldedSearch = foldedSearchStillFilling()
         )
     }
 

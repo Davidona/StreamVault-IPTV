@@ -544,4 +544,9 @@
     <string name="watched_mark_up_to_here">Označit tuto a předchozí jako zhlédnuté</string>
     <string name="watched_unmark_season_message">Tím se u všech epizod této řady smažou značky zhlédnutí i pozice pro pokračování.</string>
     <string name="watched_change_failed">Stav zhlédnutí se nepodařilo změnit. Zkuste to znovu.</string>
+  <string name="search_index_title">Vylepšování vyhledávání</string>
+  <string name="search_index_paused_playback">Pozastaveno na %1$s, protože se přehrává video</string>
+  <string name="search_index_paused_sync">Pozastaveno na %1$s, protože se synchronizuje poskytovatel</string>
+  <string name="search_index_failed">Zastaveno na %1$s. Pokus se automaticky zopakuje.</string>
+  <string name="search_index_detail">Než se to dokončí, může být vyhledávání pomalejší a některé výsledky mohou chybět.</string>
 </resources>

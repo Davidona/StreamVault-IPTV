@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.withSearchIndexTriggers
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -25,16 +26,18 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.SQLiteMode
 
-/** Channels with several variants (HD, SD, 4K) in search, on the real repositories and the real SQL. */
-@RunWith(RobolectricTestRunner::class)
+/** Channels with several variants (HD, SD, 4K) in search, on the real repositories the real SQL and either search index. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
-class ChannelVariantSearchTest {
+class ChannelVariantSearchTest(folded: Boolean) {
     private val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
-        .allowMainThreadQueries().build()
+        .allowMainThreadQueries().withSearchIndexTriggers().build()
+    private val index =
+        if (folded) FoldedCatalogSearch(db.foldedSearchDao(), db.searchIndexFillDao()) else foldedSearchStillFilling()
     private var hiddenCategories = emptySet<Long>()
     private var parentalLevel = 0
     private var grouping = LiveChannelGroupingMode.GROUPED
@@ -55,12 +58,13 @@ class ChannelVariantSearchTest {
         channelDao = db.channelDao(), categoryDao = db.categoryDao(), favoriteDao = db.favoriteDao(),
         categoryFlowCache = mock(), preferencesRepository = preferences,
         parentalControlManager = mock { on { unlockedCategoriesForProvider(any()) } doReturn flowOf(emptySet()) },
-        xtreamStreamUrlResolver = mock(), providerSnapshotDao = mock(), providerConfigurationCodec = mock()
+        xtreamStreamUrlResolver = mock(), providerSnapshotDao = mock(), providerConfigurationCodec = mock(),
+        foldedSearch = index
     )
     private val search = SearchRepositoryImpl(
         searchDao = db.searchDao(), channelRepository = channels, movieRepository = mock(), seriesRepository = mock(),
         providerDao = db.providerDao(), stalkerIndexJobDao = mock(), providerSnapshotDao = mock(), vodRepository = mock(),
-        preferencesRepository = preferences, favoriteDao = db.favoriteDao()
+        preferencesRepository = preferences, favoriteDao = db.favoriteDao(), foldedSearch = index
     )
 
     @Before fun addProvider() = runBlocking<Unit> {
@@ -136,7 +140,11 @@ class ChannelVariantSearchTest {
             .first { !it.isSearching }.channels
     }
 
-    private companion object {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "folded index = {0}")
+        fun indexes() = listOf(arrayOf<Any>(false), arrayOf<Any>(true))
+
         const val P = 1L
         const val VISIBLE = 5L
         const val HIDDEN = 6L

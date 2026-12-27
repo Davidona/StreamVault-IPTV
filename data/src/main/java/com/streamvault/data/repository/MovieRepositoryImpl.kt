@@ -77,6 +77,7 @@ import com.streamvault.domain.model.VodCategoryHydrationRequest
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
+import com.streamvault.domain.util.SearchIndexText
 import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.provider.ProviderContentReference
@@ -123,7 +124,8 @@ class MovieRepositoryImpl @Inject constructor(
     private val stalkerRequestCoordinator: StalkerRequestCoordinator,
     private val providerCapabilityResolver: ProviderCapabilityResolver,
     private val typedProviderClientFactory: TypedProviderClientFactory,
-    private val vodGroupIndex: VodGroupIndex
+    private val vodGroupIndex: VodGroupIndex,
+    private val foldedSearch: FoldedCatalogSearch
 ) : MovieRepository {
     private companion object {
         const val MAX_BACKGROUND_CATEGORY_REFRESHES = 256
@@ -560,6 +562,12 @@ class MovieRepositoryImpl @Inject constructor(
             .flatMapLatest { hidden -> if (hidden) unprotected() else all() }
 
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> {
+        // A search page is loaded again when the folded index takes over; other pages load once.
+        if (query.searchQuery.isBlank()) return loadMoviesPage(query)
+        return foldedSearch.whenReady(before = { loadMoviesPage(query) }, after = { loadMoviesPage(query) })
+    }
+
+    private fun loadMoviesPage(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> {
         return flow {
             val normalizedSearch = query.searchQuery.trim()
             val requiresCompleteCategory = (normalizedSearch.length >= MIN_SEARCH_QUERY_LENGTH || normalizedSearch.containsCjk()) ||
@@ -679,9 +687,17 @@ class MovieRepositoryImpl @Inject constructor(
                 }
                 val results = combine(
                     safeMovieSearchFlow(
+                        providerId = providerId,
+                        categoryId = null,
+                        limit = limit,
                         source = movieSearchSource(providerId, searchable, categoryId = null, limit = limit),
                         fallback = { fallbackMovieSearch(providerId, query.trim(), limit) },
-                        rawQuery = query.trim()
+                        rawQuery = query.trim(),
+                        isVisible = {
+                            it.categoryId !in hiddenCategoryIds &&
+                                !isHiddenInCombined(providerId, it.categoryId, hiddenCombinedIds) &&
+                                (showsProtected || !it.isAdult && !it.isUserProtected)
+                        }
                     ),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level: Int ->
@@ -1071,6 +1087,9 @@ class MovieRepositoryImpl @Inject constructor(
                 query.categoryId?.let { categoryId ->
                     combine(
                         safeMovieSearchFlow(
+                            providerId = query.providerId,
+                            categoryId = categoryId,
+                            limit = categoryLimit,
                             source = movieSearchSource(query.providerId, normalizedSearch, categoryId, categoryLimit),
                             fallback = {
                                 fallbackMovieSearch(
@@ -1080,7 +1099,8 @@ class MovieRepositoryImpl @Inject constructor(
                                     categoryId
                                 )
                             },
-                            rawQuery = normalizedSearch
+                            rawQuery = normalizedSearch,
+                            isVisible = { !hideProtected || !it.isAdult && !it.isUserProtected }
                         ),
                         preferencesRepository.parentalControlLevel
                     ) { entities, level ->
@@ -1091,11 +1111,15 @@ class MovieRepositoryImpl @Inject constructor(
                     }
                 } ?: combine(
                     safeMovieSearchFlow(
+                        providerId = query.providerId,
+                        categoryId = null,
+                        limit = allLimit,
                         source = movieSearchSource(query.providerId, normalizedSearch, categoryId = null, limit = allLimit),
                         fallback = {
                             fallbackMovieSearch(query.providerId, normalizedSearch, allLimit)
                         },
-                        rawQuery = normalizedSearch
+                        rawQuery = normalizedSearch,
+                        isVisible = { it.categoryId !in hiddenCategories && (!hideProtected || !it.isAdult && !it.isUserProtected) }
                     ),
                     preferencesRepository.parentalControlLevel
                 ) { entities, level ->
@@ -1271,8 +1295,18 @@ class MovieRepositoryImpl @Inject constructor(
                 .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         } else query.limit + 1
         val rawOffset = if (windowed) 0 else query.offset
-        suspend fun readRows(limit: Int) =
-            query.categoryId?.let { categoryId ->
+        val foldedIndexReady = foldedSearch.isReady()
+        suspend fun readRows(limit: Int): List<MovieBrowseEntity> {
+            if (foldedIndexReady) {
+                val ids = foldedSearch.moviePage(
+                    query.providerId, query.categoryId, normalizedSearch, limit, rawOffset, includeProtected != 0
+                ) { matches ->
+                    if (hiddenCategories.isEmpty()) matches.isNotEmpty()
+                    else foldedSearch.hits(ContentType.MOVIE, matches).any { it.categoryId !in hiddenCategories }
+                }
+                return loadInOrder(ids, MovieBrowseEntity::id) { movieDao.getBrowseByIds(query.providerId, it) }
+            }
+            return query.categoryId?.let { categoryId ->
                 movieDao.searchByCategoryPage(
                     providerId = query.providerId,
                     categoryId = categoryId,
@@ -1292,6 +1326,7 @@ class MovieRepositoryImpl @Inject constructor(
                 limit = limit,
                 offset = rawOffset
             )
+        }
         val favoriteIds = favoriteDao.getAllByType(query.providerId, ContentType.MOVIE.name)
             .first()
             .asSequence()
@@ -1666,10 +1701,11 @@ class MovieRepositoryImpl @Inject constructor(
         }
     }
 
-    // The SQL page reads exact spellings only, so scripts with spelling variants take the merged search.
-    private fun supportsFastMovieSearchBrowse(query: LibraryBrowseQuery): Boolean =
+    // Until the folded index is ready the SQL page reads exact spellings only, so scripts with spelling variants
+    // take the merged search.
+    private suspend fun supportsFastMovieSearchBrowse(query: LibraryBrowseQuery): Boolean =
         query.searchQuery.trim().toFtsPrefixQuery() != null &&
-            !query.searchQuery.requiresNormalizedSearch() &&
+            (!query.searchQuery.requiresNormalizedSearch() || foldedSearch.isReady()) &&
             query.filterBy.type == LibraryFilterType.ALL &&
             query.sortBy in setOf(LibrarySortBy.LIBRARY, LibrarySortBy.TITLE)
 
@@ -1683,11 +1719,13 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     private fun movieMatchesSearch(movie: Movie, searchQuery: String): Boolean {
-        val normalizedQuery = SearchTextNormalizer.normalize(searchQuery.trim())
-        if (normalizedQuery.isBlank()) return true
+        val foldedQuery = SearchIndexText.fold(searchQuery)
+        if (foldedQuery.isEmpty()) return true
         return sequenceOf(movie.name, movie.genre, movie.categoryName, movie.year)
             .filterNotNull()
-            .any { value -> SearchTextNormalizer.normalize(value).contains(normalizedQuery) }
+            .any { value -> SearchIndexText.fold(value).contains(foldedQuery) } ||
+            // "C+" is matched as written: its one letter would match every title with a word that starts with it.
+            (searchQuery.trim().toFtsPrefixQuery() != null && SearchIndexText.matches(movie.name, searchQuery))
     }
 
     /** FTS rows for [query], or for names such as "C+" or "E!", which FTS cannot express, literal matches. */
@@ -1718,6 +1756,32 @@ class MovieRepositoryImpl @Inject constructor(
     }
 
     private fun safeMovieSearchFlow(
+        providerId: Long,
+        categoryId: Long?,
+        limit: Int,
+        source: Flow<List<MovieBrowseEntity>>,
+        fallback: () -> Flow<List<MovieBrowseEntity>>,
+        rawQuery: String,
+        /** What the caller does not drop afterwards: a search with only hidden title matches still falls back. */
+        isVisible: (MovieBrowseEntity) -> Boolean = { true }
+    ): Flow<List<MovieBrowseEntity>> {
+        // Matched as written, from the titles themselves: no index can find "C+".
+        if (rawQuery.toFtsPrefixQuery() == null) return exactSpellingMovieSearchFlow(source, fallback, rawQuery)
+        return foldedSearch.whenReady(
+            before = { exactSpellingMovieSearchFlow(source, fallback, rawQuery) },
+            after = {
+                suspend fun load(ids: List<Long>) =
+                    loadInOrder(ids, MovieBrowseEntity::id) { movieDao.getBrowseByIds(providerId, it) }
+                foldedSearch.movieIds(providerId, categoryId, rawQuery, limit).map { ids ->
+                    load(ids).takeIf { it.any(isVisible) } ?: load(
+                        foldedSearch.movieFallbackIds(providerId, categoryId, rawQuery, limit) { load(it).any(isVisible) }
+                    )
+                }
+            }
+        )
+    }
+
+    private fun exactSpellingMovieSearchFlow(
         source: Flow<List<MovieBrowseEntity>>,
         fallback: () -> Flow<List<MovieBrowseEntity>>,
         rawQuery: String

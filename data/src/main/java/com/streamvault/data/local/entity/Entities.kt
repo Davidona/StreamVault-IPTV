@@ -8,6 +8,7 @@ import androidx.room.Fts4
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.util.SearchIndexText
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderStatus
@@ -245,7 +246,15 @@ data class ChannelEntity(
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
     @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
     @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 data class ChannelBrowseEntity(
     val id: Long = 0,
@@ -459,7 +468,15 @@ data class MovieEntity(
     @ColumnInfo(name = "detail_hydrated_at") val detailHydratedAt: Long = 0L,
     @ColumnInfo(name = "remote_stale_at") val remoteStaleAt: Long = 0L,
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 data class MovieBrowseEntity(
     val id: Long = 0,
@@ -535,7 +552,15 @@ data class SeriesEntity(
     @ColumnInfo(name = "remote_stale_at") val remoteStaleAt: Long = 0L,
     @ColumnInfo(name = "catalog_origin") val catalogOrigin: SeriesCatalogOrigin = SeriesCatalogOrigin.NATIVE,
     @ColumnInfo(name = "episode_playback_template_url") val episodePlaybackTemplateUrl: String? = null
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 data class SeriesBrowseEntity(
     val id: Long = 0,
@@ -723,7 +748,15 @@ data class ChannelImportStageEntity(
     @ColumnInfo(name = "catch_up_type") val catchUpType: String? = null,
     @ColumnInfo(name = "catch_up_correction_seconds") val catchUpCorrectionSeconds: Int = 0,
     @ColumnInfo(name = "epg_shift_minutes") val epgShiftMinutes: Int = 0
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 /**
  * Secondary category membership of an M3U channel that lists several groups in one `group-title`
@@ -822,7 +855,15 @@ data class MovieImportStageEntity(
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = "",
     @ColumnInfo(name = "playback_metadata_json") val playbackMetadataJson: String? = null,
     @ColumnInfo(name = "added_at") val addedAt: Long = 0L
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 @Entity(
     tableName = "series_import_stage",
@@ -862,7 +903,15 @@ data class SeriesImportStageEntity(
     @ColumnInfo(name = "last_modified") val lastModified: Long = 0L,
     @ColumnInfo(name = "is_adult") val isAdult: Boolean = false,
     @ColumnInfo(name = "sync_fingerprint") val syncFingerprint: String = ""
-)
+) {
+    /**
+     * Spelling-folded name for the search index, computed when the row is written. Kept out of the constructor
+     * so that `copy(name = ...)` cannot carry the key of the old name.
+     */
+    @ColumnInfo(name = "search_name", defaultValue = "''")
+    var searchName: String = ""
+        get() = field.ifEmpty { SearchIndexText.indexKey(name) }
+}
 
 @Entity(
     tableName = "category_import_stage",
@@ -1472,4 +1521,51 @@ data class ChannelEpgMappingEntity(
     val source: String? = null,
     @ColumnInfo(name = "is_manual_override") val isManualOverride: Boolean = false,
     @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
+)
+
+/**
+ * Folded search index of `channels`: rowid is the row's id. It stores its own text, so the background fill
+ * writes here only and never touches (or invalidates observers of) `channels`. Kept current by [com.streamvault.data.local.SearchIndexSchema].
+ */
+@Fts4(tokenizer = "unicode61", tokenizerArgs = ["remove_diacritics=1"])
+@Entity(tableName = "channels_search_fts")
+data class ChannelSearchFtsEntity(
+    @ColumnInfo(name = "search_name") val searchName: String
+)
+
+/**
+ * Folded search index of `movies`: rowid is the row's id. It stores its own text, so the background fill
+ * writes here only and never touches (or invalidates observers of) `movies`. Kept current by [com.streamvault.data.local.SearchIndexSchema].
+ */
+@Fts4(tokenizer = "unicode61", tokenizerArgs = ["remove_diacritics=1"])
+@Entity(tableName = "movies_search_fts")
+data class MovieSearchFtsEntity(
+    @ColumnInfo(name = "search_name") val searchName: String
+)
+
+/**
+ * Folded search index of `series`: rowid is the row's id. It stores its own text, so the background fill
+ * writes here only and never touches (or invalidates observers of) `series`. Kept current by [com.streamvault.data.local.SearchIndexSchema].
+ */
+@Fts4(tokenizer = "unicode61", tokenizerArgs = ["remove_diacritics=1"])
+@Entity(tableName = "series_search_fts")
+data class SeriesSearchFtsEntity(
+    @ColumnInfo(name = "search_name") val searchName: String
+)
+
+/**
+ * Saved position of the folded index fill after an upgrade: one row while it is unfinished, none when the
+ * index is complete. Rows above the `max` ids were added after the upgrade and are indexed on write.
+ */
+@Entity(tableName = "search_index_fill")
+data class SearchIndexFillEntity(
+    @PrimaryKey val id: Int = 1,
+    /** Table being filled: 0 channels, 1 movies, 2 series, 3 all done. */
+    val section: Int,
+    @ColumnInfo(name = "last_id") val lastId: Long,
+    @ColumnInfo(name = "channels_max_id") val channelsMaxId: Long,
+    @ColumnInfo(name = "movies_max_id") val moviesMaxId: Long,
+    @ColumnInfo(name = "series_max_id") val seriesMaxId: Long,
+    @ColumnInfo(name = "rows_done") val rowsDone: Long,
+    val percent: Int
 )

@@ -518,4 +518,9 @@
     <string name="watched_mark_up_to_here">Označi ovu i ranije epizode kao pogledane</string>
     <string name="watched_unmark_season_message">Time se brišu oznake gledanja i mjesta nastavka za sve epizode ove sezone.</string>
     <string name="watched_change_failed">Stanje gledanja nije promijenjeno. Pokušajte ponovno.</string>
+  <string name="search_index_title">Poboljšavanje pretrage</string>
+  <string name="search_index_paused_playback">Pauzirano na %1$s dok se reproducira videozapis</string>
+  <string name="search_index_paused_sync">Pauzirano na %1$s dok se pružatelj sinkronizira</string>
+  <string name="search_index_failed">Zaustavljeno na %1$s. Automatski će se pokušati ponovno.</string>
+  <string name="search_index_detail">Dok se ovo ne završi, pretraga može biti sporija i neki rezultati mogu nedostajati.</string>
 </resources>

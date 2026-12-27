@@ -89,7 +89,8 @@ class RepositoryCancellationTest {
             parentalControlManager = mock(),
             xtreamStreamUrlResolver = mock(),
             providerSnapshotDao = mock(),
-            providerConfigurationCodec = mock()
+            providerConfigurationCodec = mock(),
+            foldedSearch = foldedSearchStillFilling()
         )
         assertThrows(CancellationException::class.java) {
             kotlinx.coroutines.runBlocking { repository.incrementChannelErrorCount(1L) }

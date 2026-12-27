@@ -104,6 +104,8 @@ import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.LiveChannelRowSurface
 import com.streamvault.feature.catalog.presentation.components.MovieCard
+import com.streamvault.feature.catalog.presentation.components.SearchIndexNotice
+import com.streamvault.feature.catalog.presentation.components.shownWhile
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
@@ -136,6 +138,8 @@ import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.GuideSearchRepository
 import com.streamvault.domain.repository.GuideSearchResult
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
 import com.streamvault.domain.usecase.SearchContent
 import com.streamvault.domain.usecase.SearchContentResult
 import com.streamvault.domain.usecase.SearchContentScope
@@ -170,6 +174,7 @@ class SearchViewModel @Inject constructor(
     private val combinedM3uRepository: CombinedM3uRepository,
     private val guideSearchRepository: GuideSearchRepository,
     private val streamChecker: ChannelStreamChecker,
+    searchIndexStatus: SearchIndexStatus,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
@@ -541,6 +546,11 @@ class SearchViewModel @Inject constructor(
         }
         state.scopedTo(tab).withRefinements(refinementsFor(tab)).copy(tabCounts = counts)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
+
+    /** The search upgrade while a search is open, else Ready. Not in [uiState], so a percent does not touch the results. */
+    val searchIndexProgress: StateFlow<SearchIndexProgress> = searchIndexStatus.progress
+        .shownWhile(uiState.map { it.hasActiveProvider && it.isQuerySearchable })
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchIndexProgress.Ready)
 
     fun setSort(sort: SearchSort) = updateRefinements { it.copy(sort = sort) }
 
@@ -1539,6 +1549,10 @@ fun SearchScreen(
                                 }
                         )
                     }
+                    SearchStatusNotice(
+                        indexProgress = viewModel.searchIndexProgress,
+                        catalogIndexing = hasResults && uiState.catalogCompleteness == CatalogCompleteness.INDEXING
+                    )
                     // Fades the rows at the edges they scroll under with backdrop-coloured strips, not an offscreen mask
                     // over the whole results pane (about 7 ms of TV GPU time on the Movies list in PR 5).
                     val fadeBackdropAt = rememberBrowseFadeBackdrop()
@@ -1654,7 +1668,7 @@ fun SearchScreen(
                             }
 
                             else -> {
-                                if (uiState.catalogCompleteness != CatalogCompleteness.COMPLETE) {
+                                if (uiState.catalogCompleteness.canBuildCompleteIndex) {
                                     item {
                                         SearchCatalogNotice(
                                             completeness = uiState.catalogCompleteness,
@@ -2573,6 +2587,29 @@ fun SectionHeader(title: String) {
     )
 }
 
+/** The catalog itself is incomplete and the user can do something about it. */
+private val CatalogCompleteness.canBuildCompleteIndex: Boolean
+    get() = this == CatalogCompleteness.PARTIAL || this == CatalogCompleteness.TRUNCATED
+
+/**
+ * The one line of background work shown above the results. The search upgrade comes first: "catalog is being
+ * indexed" says nearly the same, and a sync shows up as the reason the upgrade is paused.
+ *
+ * It sits outside the results list, so it stays through loading, results and "no matches", and coming or going
+ * neither re-creates a row nor moves focus.
+ */
+@Composable
+private fun SearchStatusNotice(indexProgress: StateFlow<SearchIndexProgress>, catalogIndexing: Boolean) {
+    val upgrading by remember(indexProgress) {
+        indexProgress.map { it !is SearchIndexProgress.Ready }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = indexProgress.value !is SearchIndexProgress.Ready)
+    val modifier = LocalAppSpacing.current.let { Modifier.padding(top = it.sm, bottom = it.xs) }
+    when {
+        upgrading -> SearchIndexNotice(indexProgress, modifier)
+        catalogIndexing -> SearchCatalogNoticeText(CatalogCompleteness.INDEXING, modifier)
+    }
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SearchCatalogNotice(
@@ -2582,38 +2619,42 @@ private fun SearchCatalogNotice(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
     ) {
-        Text(
-            text = stringResource(
-                when (completeness) {
-                    CatalogCompleteness.INDEXING -> R.string.search_catalog_indexing
-                    CatalogCompleteness.TRUNCATED -> R.string.search_catalog_truncated
-                    CatalogCompleteness.PARTIAL -> R.string.search_catalog_downloaded_only
-                    CatalogCompleteness.COMPLETE -> R.string.search_catalog_complete
-                }
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = AppColors.Warning
-        )
-        if (completeness == CatalogCompleteness.PARTIAL || completeness == CatalogCompleteness.TRUNCATED) {
-            // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
-            TvMaterialButton(
-                onClick = onBuildCompleteIndex,
-                colors = secondaryButtonColors(),
-                shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
-                border = focusRingButtonBorder(BrowseShapes.Control),
-                scale = ButtonDefaults.scale(focusedScale = 1.03f)
-            ) {
-                Text(
-                    text = stringResource(R.string.search_build_complete_index),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        SearchCatalogNoticeText(completeness)
+        // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
+        TvMaterialButton(
+            onClick = onBuildCompleteIndex,
+            colors = secondaryButtonColors(),
+            shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
+            border = focusRingButtonBorder(BrowseShapes.Control),
+            scale = ButtonDefaults.scale(focusedScale = 1.03f)
+        ) {
+            Text(
+                text = stringResource(R.string.search_build_complete_index),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
+}
+
+@Composable
+private fun SearchCatalogNoticeText(completeness: CatalogCompleteness, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(
+            when (completeness) {
+                CatalogCompleteness.INDEXING -> R.string.search_catalog_indexing
+                CatalogCompleteness.TRUNCATED -> R.string.search_catalog_truncated
+                CatalogCompleteness.PARTIAL -> R.string.search_catalog_downloaded_only
+                CatalogCompleteness.COMPLETE -> R.string.search_catalog_complete
+            }
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = AppColors.Warning,
+        modifier = modifier
+    )
 }
 
 @Composable

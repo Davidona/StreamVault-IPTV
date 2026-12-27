@@ -511,4 +511,9 @@
     <string name="watched_mark_up_to_here">将本集及之前标记为已观看</string>
     <string name="watched_unmark_season_message">这将清除本季所有剧集的已观看标记和续播位置。</string>
     <string name="watched_change_failed">无法更改观看状态，请重试。</string>
+  <string name="search_index_title">正在改进搜索</string>
+  <string name="search_index_paused_playback">视频播放期间暂停于 %1$s</string>
+  <string name="search_index_paused_sync">提供商同步期间暂停于 %1$s</string>
+  <string name="search_index_failed">已在 %1$s 处停止，将自动重试。</string>
+  <string name="search_index_detail">完成之前，搜索可能较慢，部分结果可能缺失。</string>
 </resources>

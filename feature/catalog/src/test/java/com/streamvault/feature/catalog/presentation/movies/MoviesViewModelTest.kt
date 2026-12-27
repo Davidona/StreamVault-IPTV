@@ -1,5 +1,11 @@
 package com.streamvault.feature.catalog.presentation.movies
 
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.launch
+import com.streamvault.domain.model.LibraryBrowseQuery
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
+import com.streamvault.domain.repository.SearchIndexPauseReason
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.VodMovieVariant
@@ -122,6 +128,7 @@ class MoviesViewModelTest {
         customLists: com.streamvault.domain.trakt.TraktCustomLists = FakeTraktCustomLists(),
         combinedProfile: CombinedM3uProfile? = null,
         combinedProfiles: Flow<List<CombinedM3uProfile>> = flowOf(listOfNotNull(combinedProfile)),
+        indexProgress: Flow<SearchIndexProgress> = flowOf(SearchIndexProgress.Ready),
     ): MoviesViewModel {
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(accountState)
@@ -161,9 +168,122 @@ class MoviesViewModelTest {
             traktAccount = account,
             traktWatchlist = NoopTraktWatchlist(),
             traktCustomLists = customLists,
+            searchIndexStatus = object : SearchIndexStatus { override val progress = indexProgress },
             traktDiscovery = discovery,
             librarySyncMonitor = mock(defaultAnswer = flowDefaults),
         )
+    }
+
+    @Test
+    fun `the search upgrade is shown while a library search that uses the index is open, loading, found or empty`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val found = listOf(Movie(id = 9L, name = "Lupin", providerId = 1L))
+        // null never answers, so the grid keeps loading.
+        val pages = mapOf("lupin" to found, "none" to emptyList(), "slow" to null)
+        whenever(repository.browseMovies(any())).thenAnswer { call ->
+            val query = call.getArgument<LibraryBrowseQuery>(0).searchQuery
+            if (query == "slow") {
+                kotlinx.coroutines.flow.flow<PagedResult<Movie>> { kotlinx.coroutines.awaitCancellation() }
+            } else {
+                val items = pages[query].orEmpty()
+                flowOf(PagedResult(items = items, totalCount = items.size, offset = 0, limit = 1))
+            }
+        }
+        val index = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Running(42))
+        val viewModel = createViewModel(indexProgress = index)
+        backgroundScope.launch { viewModel.searchIndexProgress.collect { } }
+        viewModel.selectFullLibraryBrowse()
+        advanceUntilIdle()
+        assertThat(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
+
+        pages.forEach { (query, items) ->
+            viewModel.setSearchQuery(query)
+            // The grid shows its loading state when a category opens, not when only the query changes.
+            if (items == null) {
+                viewModel.selectCategory(null)
+                advanceUntilIdle()
+                viewModel.selectFullLibraryBrowse()
+            }
+            advanceUntilIdle()
+            listOf(
+                SearchIndexProgress.Running(42),
+                SearchIndexProgress.Running(43),
+                SearchIndexProgress.Paused(43, SearchIndexPauseReason.PLAYBACK),
+                SearchIndexProgress.Paused(43, SearchIndexPauseReason.PROVIDER_SYNC),
+                SearchIndexProgress.Failed(43),
+            ).forEach { state ->
+                index.value = state
+                advanceUntilIdle()
+                assertThat(viewModel.searchIndexProgress.value).isEqualTo(state)
+                if (items == null) {
+                    assertThat(viewModel.uiState.value.isLoadingSelectedCategory).isTrue()
+                } else {
+                    assertThat(viewModel.uiState.value.isLoadingSelectedCategory).isFalse()
+                    assertThat(viewModel.uiState.value.selectedCategoryItems.map { it.id }).isEqualTo(items.map { it.id })
+                }
+            }
+        }
+
+        viewModel.setSearchQuery("")
+        advanceUntilIdle()
+        assertThat(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
+    }
+
+    @Test
+    fun `an open library search loads again when the search index is complete, other pages do not`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        val queries = mutableListOf<String>()
+        whenever(repository.browseMovies(any())).thenAnswer { call ->
+            queries += call.getArgument<LibraryBrowseQuery>(0).searchQuery
+            flowOf(PagedResult(items = emptyList<Movie>(), totalCount = 0, offset = 0, limit = 1))
+        }
+        val index = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Running(99))
+        val viewModel = createViewModel(indexProgress = index)
+        viewModel.selectFullLibraryBrowse()
+        advanceUntilIdle()
+        viewModel.setSearchQuery("احمد")
+        advanceUntilIdle()
+        val whileFilling = queries.toList()
+
+        index.value = SearchIndexProgress.Ready
+        advanceUntilIdle()
+
+        assertThat(whileFilling.last()).isEqualTo("احمد")
+        assertThat(queries).isEqualTo(whileFilling + "احمد")
+
+        viewModel.setSearchQuery("")
+        advanceUntilIdle()
+        val before = queries.size
+        index.value = SearchIndexProgress.Running(99)
+        advanceUntilIdle()
+        assertThat(queries).hasSize(before)
+    }
+
+    @Test
+    fun `the category counts of an open search load again when the search index is complete`() = runTest(scheduler) {
+        stubCommon()
+        whenever(repository.getCategories(1L)).thenReturn(flowOf(listOf(category)))
+        whenever(repository.getCategoryItemCounts(1L)).thenReturn(flowOf(mapOf(5L to 1)))
+        whenever(repository.browseMovies(any())).thenReturn(
+            flowOf(PagedResult(items = emptyList<Movie>(), totalCount = 0, offset = 0, limit = 1))
+        )
+        var found = listOf(Movie(id = 9L, name = "أحمد", providerId = 1L, categoryId = 5L))
+        whenever(repository.searchMovies(1L, "أحمد")).thenAnswer { flowOf(found) }
+        val index = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Running(99))
+        val viewModel = createViewModel(indexProgress = index)
+        viewModel.setSearchQuery("أحمد")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.libraryCount).isEqualTo(1)
+
+        found = found + Movie(id = 10L, name = "احمد", providerId = 1L, categoryId = 5L)
+        index.value = SearchIndexProgress.Ready
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.libraryCount).isEqualTo(2)
     }
 
     @Test

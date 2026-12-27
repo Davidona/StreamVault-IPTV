@@ -507,4 +507,9 @@
     <string name="watched_mark_up_to_here">इसे और पिछले एपिसोड को देखा हुआ चिह्नित करें</string>
     <string name="watched_unmark_season_message">इससे इस सीज़न के सभी एपिसोड के देखे जाने के निशान और फिर से शुरू करने की जगहें हट जाएँगी।</string>
     <string name="watched_change_failed">देखे जाने की स्थिति बदली नहीं जा सकी। फिर से कोशिश करें।</string>
+  <string name="search_index_title">खोज को बेहतर बनाया जा रहा है</string>
+  <string name="search_index_paused_playback">वीडियो चलने के दौरान %1$s पर रुका है</string>
+  <string name="search_index_paused_sync">आपके प्रदाता के सिंक होने के दौरान %1$s पर रुका है</string>
+  <string name="search_index_failed">%1$s पर रुक गया। अपने आप दोबारा प्रयास किया जाएगा।</string>
+  <string name="search_index_detail">इसके पूरा होने तक खोज धीमी हो सकती है और कुछ परिणाम छूट सकते हैं।</string>
 </resources>

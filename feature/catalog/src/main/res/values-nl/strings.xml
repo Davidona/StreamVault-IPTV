@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Deze en eerdere als bekeken markeren</string>
     <string name="watched_unmark_season_message">Hiermee wis je de bekeken-markeringen en hervatposities van alle afleveringen in dit seizoen.</string>
     <string name="watched_change_failed">De kijkstatus kon niet worden gewijzigd. Probeer het opnieuw.</string>
+  <string name="search_index_title">Zoeken wordt verbeterd</string>
+  <string name="search_index_paused_playback">Gepauzeerd op %1$s zolang er een video speelt</string>
+  <string name="search_index_paused_sync">Gepauzeerd op %1$s zolang uw provider synchroniseert</string>
+  <string name="search_index_failed">Gestopt op %1$s. Er wordt automatisch opnieuw geprobeerd.</string>
+  <string name="search_index_detail">Tot dit klaar is, kan zoeken trager zijn en kunnen sommige resultaten ontbreken.</string>
 </resources>

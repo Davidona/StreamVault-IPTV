@@ -544,4 +544,9 @@
     <string name="watched_mark_up_to_here">סימון הפרק הזה והקודמים כנצפו</string>
     <string name="watched_unmark_season_message">הפעולה תמחק את סימוני הצפייה ואת נקודות ההמשך של כל הפרקים בעונה הזו.</string>
     <string name="watched_change_failed">לא ניתן היה לשנות את מצב הצפייה. נסו שוב.</string>
+  <string name="search_index_title">החיפוש בתהליך שיפור</string>
+  <string name="search_index_paused_playback">מושהה ב-%1$s בזמן הפעלת סרטון</string>
+  <string name="search_index_paused_sync">מושהה ב-%1$s בזמן סנכרון הספק שלך</string>
+  <string name="search_index_failed">נעצר ב-%1$s. יתבצע ניסיון נוסף באופן אוטומטי.</string>
+  <string name="search_index_detail">עד לסיום, החיפוש עשוי להיות איטי יותר וחלק מהתוצאות עשויות להיות חסרות.</string>
 </resources>

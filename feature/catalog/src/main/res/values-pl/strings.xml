@@ -544,4 +544,9 @@
     <string name="watched_mark_up_to_here">Oznacz ten i wcześniejsze jako obejrzane</string>
     <string name="watched_unmark_season_message">Spowoduje to usunięcie oznaczeń obejrzenia i pozycji wznowienia wszystkich odcinków tego sezonu.</string>
     <string name="watched_change_failed">Nie udało się zmienić stanu obejrzenia. Spróbuj ponownie.</string>
+  <string name="search_index_title">Ulepszanie wyszukiwania</string>
+  <string name="search_index_paused_playback">Wstrzymano na %1$s na czas odtwarzania wideo</string>
+  <string name="search_index_paused_sync">Wstrzymano na %1$s na czas synchronizacji dostawcy</string>
+  <string name="search_index_failed">Zatrzymano na %1$s. Próba zostanie ponowiona automatycznie.</string>
+  <string name="search_index_detail">Do czasu zakończenia wyszukiwanie może być wolniejsze, a niektórych wyników może brakować.</string>
 </resources>

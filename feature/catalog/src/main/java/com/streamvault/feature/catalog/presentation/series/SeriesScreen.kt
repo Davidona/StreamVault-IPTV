@@ -50,6 +50,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.SearchIndexNotice
 import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
@@ -65,14 +66,17 @@ import com.streamvault.feature.catalog.presentation.components.SelectionChip
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.repository.SearchIndexProgress
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.util.SearchTextNormalizer
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -373,6 +377,7 @@ private fun SeriesScreenBody(
         } else {
             SeriesVodContent(
                 uiState = uiState,
+                searchIndexProgress = viewModel.searchIndexProgress,
                 topInset = topInset,
                 selectedFilterType = uiState.selectedLibraryFilterType,
                 onSelectedFilterTypeChange = viewModel::setSelectedLibraryFilterType,
@@ -515,6 +520,7 @@ private fun SeriesScreenBody(
 @Composable
 private fun SeriesVodContent(
     uiState: SeriesUiState,
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     topInset: Dp,
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
     onContinueWatchingMarkWatched: ((PlaybackHistory) -> Unit)?,
@@ -744,6 +750,7 @@ private fun SeriesVodContent(
     if (uiState.vodViewMode == VodViewMode.CLASSIC) {
         Box(Modifier.fillMaxSize().padding(top = topInset)) {
         SeriesVodClassicContent(
+            searchIndexProgress = searchIndexProgress,
             uiState = uiState,
             selectedFilterType = selectedFilterType,
             onSelectedFilterTypeChange = onSelectedFilterTypeChange,
@@ -1232,14 +1239,20 @@ private fun SeriesVodContent(
 
             if (showSearchBar) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    SearchInput(
-                        value = searchQuery,
-                        onValueChange = onSearchQueryChange,
-                        placeholder = stringResource(R.string.series_search_placeholder),
-                        onSearch = {},
-                        focusRequester = initialFocusRequester,
-                        modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
+                    Column {
+                        SearchInput(
+                            value = searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            placeholder = stringResource(R.string.series_search_placeholder),
+                            onSearch = {},
+                            focusRequester = initialFocusRequester,
+                            modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                        SearchIndexNotice(
+                            progress = searchIndexProgress,
+                            modifier = Modifier.padding(horizontal = LocalAppSpacing.current.xxs, vertical = LocalAppSpacing.current.xs)
+                        )
+                    }
                 }
             }
         }
@@ -1360,6 +1373,7 @@ private fun SeriesVodContent(
 
 @Composable
 private fun SeriesVodClassicContent(
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     uiState: SeriesUiState,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
@@ -1716,6 +1730,7 @@ private fun SeriesVodClassicContent(
                     focusRequester = initialFocusRequester,
                     modifier = Modifier.fillMaxWidth()
                 )
+                SearchIndexNotice(progress = searchIndexProgress)
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()

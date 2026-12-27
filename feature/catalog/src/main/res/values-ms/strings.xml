@@ -499,4 +499,9 @@
     <string name="watched_mark_up_to_here">Tandakan ini dan sebelumnya sebagai ditonton</string>
     <string name="watched_unmark_season_message">Tindakan ini memadamkan tanda ditonton dan kedudukan sambung semula semua episod dalam musim ini.</string>
     <string name="watched_change_failed">Status tontonan tidak dapat diubah. Cuba lagi.</string>
+  <string name="search_index_title">Menambah baik carian</string>
+  <string name="search_index_paused_playback">Dijeda pada %1$s semasa video dimainkan</string>
+  <string name="search_index_paused_sync">Dijeda pada %1$s semasa penyedia anda disegerakkan</string>
+  <string name="search_index_failed">Terhenti pada %1$s. Akan dicuba semula secara automatik.</string>
+  <string name="search_index_detail">Sehingga ini selesai, carian mungkin lebih perlahan dan sesetengah keputusan mungkin tiada.</string>
 </resources>

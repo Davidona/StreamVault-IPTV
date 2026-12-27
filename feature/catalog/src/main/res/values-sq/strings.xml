@@ -507,4 +507,9 @@
     <string name="watched_mark_up_to_here">Shëno këtë dhe të mëparshmet si të para</string>
     <string name="watched_unmark_season_message">Kjo fshin shenjat e shikimit dhe pikat e vazhdimit të të gjitha episodeve të këtij sezoni.</string>
     <string name="watched_change_failed">Gjendja e shikimit nuk u ndryshua. Provo përsëri.</string>
+  <string name="search_index_title">Kërkimi po përmirësohet</string>
+  <string name="search_index_paused_playback">Në pauzë në %1$s ndërsa po luhet një video</string>
+  <string name="search_index_paused_sync">Në pauzë në %1$s ndërsa ofruesi yt po sinkronizohet</string>
+  <string name="search_index_failed">U ndal në %1$s. Do të provohet përsëri automatikisht.</string>
+  <string name="search_index_detail">Derisa të përfundojë kjo, kërkimet mund të jenë më të ngadalta dhe disa rezultate mund të mungojnë.</string>
 </resources>

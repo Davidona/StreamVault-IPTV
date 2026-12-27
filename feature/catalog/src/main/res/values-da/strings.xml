@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Markér denne og tidligere som set</string>
     <string name="watched_unmark_season_message">Dette fjerner set-markeringer og genoptagelsespositioner for alle afsnit i sæsonen.</string>
     <string name="watched_change_failed">Set-status kunne ikke ændres. Prøv igen.</string>
+  <string name="search_index_title">Søgningen forbedres</string>
+  <string name="search_index_paused_playback">Sat på pause ved %1$s, mens en video afspilles</string>
+  <string name="search_index_paused_sync">Sat på pause ved %1$s, mens din udbyder synkroniseres</string>
+  <string name="search_index_failed">Stoppet ved %1$s. Der prøves automatisk igen.</string>
+  <string name="search_index_detail">Indtil dette er færdigt, kan søgninger være langsommere, og nogle resultater kan mangle.</string>
 </resources>

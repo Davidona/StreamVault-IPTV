@@ -7,6 +7,8 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.SyncState
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
 import com.streamvault.domain.repository.SearchRepository
 import com.streamvault.domain.repository.SearchRepositoryResult
 import kotlinx.coroutines.delay
@@ -24,6 +26,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SearchContentTest {
+    private val readyIndex = object : SearchIndexStatus {
+        override val progress = flowOf(SearchIndexProgress.Ready)
+    }
 
     @Test
     fun returnsCombinedResultsAcrossAllSections() = runTest {
@@ -33,7 +38,8 @@ class SearchContentTest {
                 movieResults = listOf(Movie(id = 2L, name = "Movie 1")),
                 seriesResults = listOf(Series(id = 3L, name = "Series 1"))
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "star").first()
@@ -51,7 +57,8 @@ class SearchContentTest {
                 movieResults = listOf(Movie(id = 2L, name = "Movie 1")),
                 seriesResults = listOf(Series(id = 3L, name = "Series 1"))
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(
@@ -73,7 +80,8 @@ class SearchContentTest {
                 movieResults = listOf(Movie(id = 2L, name = "Movie 1")),
                 seriesResults = listOf(Series(id = 3L, name = "Series 1"))
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "a").first()
@@ -87,7 +95,8 @@ class SearchContentTest {
     fun doesNotReportIndexingAfterASyncThatEndedWithWarnings() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
-            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Partial("Some entries were skipped"))
+            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Partial("Some entries were skipped")),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
@@ -100,7 +109,8 @@ class SearchContentTest {
     fun marksSearchPartialWhileProviderSyncIsActive() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
-            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Syncing("Indexing movies"))
+            providerSyncStateReader = FakeProviderSyncStateReader(SyncState.Syncing("Indexing movies")),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
@@ -113,7 +123,8 @@ class SearchContentTest {
     fun marksSearchPartialWhileBackgroundIndexJobIsActive() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "Movie 1"))),
-            providerSyncStateReader = FakeProviderSyncStateReader(backgroundIndexingActive = true)
+            providerSyncStateReader = FakeProviderSyncStateReader(backgroundIndexingActive = true),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).first()
@@ -128,7 +139,8 @@ class SearchContentTest {
             searchRepository = FakeSearchRepository(
                 channelFlow = flow { throw IllegalStateException("channel search failed") }
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val result = useCase(providerId = 99L, query = "star").first()
@@ -143,7 +155,8 @@ class SearchContentTest {
             searchRepository = FakeSearchRepository(
                 channelFlow = flow { throw OutOfMemoryError("boom") }
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val thrown = try {
@@ -165,7 +178,8 @@ class SearchContentTest {
                     emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Late Movie"))))
                 }
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
@@ -180,10 +194,40 @@ class SearchContentTest {
     }
 
     @Test
+    fun openSearchRunsAgainOnceWhenTheIndexIsReady() = runTest {
+        var searches = 0
+        val index = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Running(1))
+        val useCase = SearchContent(
+            searchRepository = FakeSearchRepository(
+                searchContentFlow = flow {
+                    searches++
+                    emit(SearchRepositoryResult())
+                }
+            ),
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = object : SearchIndexStatus {
+                override val progress = index
+            }
+        )
+        backgroundScope.launch { useCase(providerId = 99L, query = "movie").collect { } }
+
+        for (state in listOf(1, 2, 99).map(SearchIndexProgress::Running)) {
+            index.value = state
+            testScheduler.runCurrent()
+        }
+        assertThat(searches).isEqualTo(1)
+
+        index.value = SearchIndexProgress.Ready
+        testScheduler.runCurrent()
+        assertThat(searches).isEqualTo(2)
+    }
+
+    @Test
     fun singleIdeographicCharacterQueryIsSearched() = runTest {
         val useCase = SearchContent(
             searchRepository = FakeSearchRepository(movieResults = listOf(Movie(id = 2L, name = "猫"))),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         assertThat(useCase(providerId = 99L, query = "猫").first().movies).hasSize(1)
@@ -202,7 +246,8 @@ class SearchContentTest {
                     emit(SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Portal Movie"))))
                 }
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val emissions = useCase(providerId = 99L, query = "portal", scope = SearchContentScope.MOVIES).toList()
@@ -221,7 +266,8 @@ class SearchContentTest {
                     SearchRepositoryResult(movies = listOf(Movie(id = 2L, name = "Movie 1", isUserProtected = true)))
                 )
             ),
-            providerSyncStateReader = FakeProviderSyncStateReader()
+            providerSyncStateReader = FakeProviderSyncStateReader(),
+            searchIndexStatus = readyIndex
         )
 
         val emissions = useCase(providerId = 99L, query = "movie", scope = SearchContentScope.MOVIES).toList()
@@ -240,7 +286,8 @@ class SearchContentTest {
         )
         val useCase = SearchContent(
             searchRepository = repository,
-            providerSyncStateReader = FakeProviderSyncStateReader(indexingFlow = indexing)
+            providerSyncStateReader = FakeProviderSyncStateReader(indexingFlow = indexing),
+            searchIndexStatus = readyIndex
         )
 
         val results = mutableListOf<SearchContentResult>()

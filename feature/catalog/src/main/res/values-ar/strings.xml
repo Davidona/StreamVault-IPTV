@@ -566,4 +566,9 @@
     <string name="watched_mark_up_to_here">تحديد هذه الحلقة وما قبلها كمُشاهَدة</string>
     <string name="watched_unmark_season_message">سيؤدي هذا إلى مسح علامات المشاهدة ومواضع الاستئناف لجميع حلقات هذا الموسم.</string>
     <string name="watched_change_failed">تعذّر تغيير حالة المشاهدة. حاول مرة أخرى.</string>
+  <string name="search_index_title">جارٍ تحسين البحث</string>
+  <string name="search_index_paused_playback">متوقف مؤقتًا عند %1$s أثناء تشغيل فيديو</string>
+  <string name="search_index_paused_sync">متوقف مؤقتًا عند %1$s أثناء مزامنة مزودك</string>
+  <string name="search_index_failed">توقف عند %1$s. ستُعاد المحاولة تلقائيًا.</string>
+  <string name="search_index_detail">حتى يكتمل ذلك، قد يكون البحث أبطأ وقد تغيب بعض النتائج.</string>
 </resources>

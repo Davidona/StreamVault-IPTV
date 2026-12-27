@@ -496,4 +496,9 @@
     <string name="watched_mark_up_to_here">ทำเครื่องหมายตอนนี้และตอนก่อนหน้าว่าดูแล้ว</string>
     <string name="watched_unmark_season_message">การดำเนินการนี้จะล้างเครื่องหมายดูแล้วและตำแหน่งดูต่อของทุกตอนในซีซันนี้</string>
     <string name="watched_change_failed">เปลี่ยนสถานะการดูไม่ได้ ลองอีกครั้ง</string>
+  <string name="search_index_title">กำลังปรับปรุงการค้นหา</string>
+  <string name="search_index_paused_playback">หยุดชั่วคราวที่ %1$s ขณะเล่นวิดีโอ</string>
+  <string name="search_index_paused_sync">หยุดชั่วคราวที่ %1$s ขณะซิงค์ผู้ให้บริการของคุณ</string>
+  <string name="search_index_failed">หยุดที่ %1$s ระบบจะลองอีกครั้งโดยอัตโนมัติ</string>
+  <string name="search_index_detail">จนกว่าจะเสร็จสิ้น การค้นหาอาจช้าลงและผลลัพธ์บางรายการอาจหายไป</string>
 </resources>

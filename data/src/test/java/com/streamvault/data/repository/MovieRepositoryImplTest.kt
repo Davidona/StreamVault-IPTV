@@ -1562,7 +1562,8 @@ class MovieRepositoryImplTest {
             stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
             providerCapabilityResolver = providerCapabilityResolver,
             typedProviderClientFactory = typedProviderClientFactory,
-            vodGroupIndex = VodGroupIndex.Unavailable
+            vodGroupIndex = VodGroupIndex.Unavailable,
+            foldedSearch = foldedSearchStillFilling()
         )
     }
 

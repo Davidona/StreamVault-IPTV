@@ -64,6 +64,8 @@ object DatabaseObserverWarmUp {
 
     internal fun isWatched(table: String): Boolean = when {
         table.startsWith("sqlite_") || table.startsWith("room_") || table == "android_metadata" -> false
+        // Self-contained index: Room tracks it by its own name, so a search must not be its first observer.
+        table.endsWith("_search_fts") -> true
         // FTS virtual tables and their shadow tables; Room tracks FTS through the content tables.
         table.contains("_fts") -> false
         table.endsWith("_import_stage") || table.endsWith("_staging") -> false

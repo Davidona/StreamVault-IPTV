@@ -2,6 +2,7 @@ package com.streamvault.data.sync
 
 import android.util.Log
 import androidx.annotation.WorkerThread
+import com.streamvault.data.local.SearchIndexSchema
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.EpgProgrammeDao
@@ -128,7 +129,10 @@ class DatabaseMaintenanceManager @Inject constructor(
             "channels_fts" to { syncDao.rebuildChannelFts() },
             "movies_fts" to { syncDao.rebuildMovieFts() },
             "series_fts" to { syncDao.rebuildSeriesFts() }
-        )
+        ).filter { (index, _) ->
+            // A rebuild would refill an index that the folded one has replaced.
+            SearchIndexSchema.isOldIndexActive(database.openHelper.writableDatabase, index.removeSuffix("_fts"))
+        }
         val rebuilt = mutableListOf<String>()
         for ((table, rebuild) in indexes) {
             try {

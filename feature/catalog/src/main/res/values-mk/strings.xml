@@ -507,4 +507,9 @@
     <string name="watched_mark_up_to_here">Означи ја оваа и претходните како гледани</string>
     <string name="watched_unmark_season_message">Ова ги брише ознаките за гледање и позициите за продолжување на сите епизоди од сезонава.</string>
     <string name="watched_change_failed">Состојбата на гледање не можеше да се промени. Обидете се повторно.</string>
+  <string name="search_index_title">Се подобрува пребарувањето</string>
+  <string name="search_index_paused_playback">Паузирано на %1$s додека се репродуцира видео</string>
+  <string name="search_index_paused_sync">Паузирано на %1$s додека провајдерот се синхронизира</string>
+  <string name="search_index_failed">Запрено на %1$s. Автоматски ќе се обиде повторно.</string>
+  <string name="search_index_detail">Додека не заврши ова, пребарувањето може да биде побавно и некои резултати може да недостасуваат.</string>
 </resources>

@@ -533,4 +533,9 @@
     <string name="watched_mark_up_to_here">Marchează acesta și cele anterioare ca vizionate</string>
     <string name="watched_unmark_season_message">Se vor șterge marcajele de vizionare și pozițiile de reluare pentru toate episoadele acestui sezon.</string>
     <string name="watched_change_failed">Starea de vizionare nu a putut fi schimbată. Încearcă din nou.</string>
+  <string name="search_index_title">Se îmbunătățește căutarea</string>
+  <string name="search_index_paused_playback">În pauză la %1$s cât timp se redă un videoclip</string>
+  <string name="search_index_paused_sync">În pauză la %1$s cât timp furnizorul se sincronizează</string>
+  <string name="search_index_failed">Oprit la %1$s. Se va reîncerca automat.</string>
+  <string name="search_index_detail">Până la finalizare, căutările pot fi mai lente și unele rezultate pot lipsi.</string>
 </resources>

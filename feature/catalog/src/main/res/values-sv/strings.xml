@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Markera detta och tidigare som sedda</string>
     <string name="watched_unmark_season_message">Detta tar bort sedd-markeringar och återupptagningspositioner för alla avsnitt i säsongen.</string>
     <string name="watched_change_failed">Det gick inte att ändra visningsstatusen. Försök igen.</string>
+  <string name="search_index_title">Sökningen förbättras</string>
+  <string name="search_index_paused_playback">Pausad vid %1$s medan en video spelas</string>
+  <string name="search_index_paused_sync">Pausad vid %1$s medan din leverantör synkroniseras</string>
+  <string name="search_index_failed">Stoppades vid %1$s. Ett nytt försök görs automatiskt.</string>
+  <string name="search_index_detail">Tills detta är klart kan sökningar vara långsammare och vissa resultat kan saknas.</string>
 </resources>

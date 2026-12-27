@@ -511,4 +511,9 @@
     <string name="watched_mark_up_to_here">Đánh dấu tập này và các tập trước là đã xem</string>
     <string name="watched_unmark_season_message">Thao tác này xóa dấu đã xem và vị trí xem tiếp của mọi tập trong mùa này.</string>
     <string name="watched_change_failed">Không thể thay đổi trạng thái đã xem. Hãy thử lại.</string>
+  <string name="search_index_title">Đang cải thiện tìm kiếm</string>
+  <string name="search_index_paused_playback">Tạm dừng ở %1$s trong khi phát video</string>
+  <string name="search_index_paused_sync">Tạm dừng ở %1$s trong khi nhà cung cấp đang đồng bộ</string>
+  <string name="search_index_failed">Đã dừng ở %1$s. Sẽ tự động thử lại.</string>
+  <string name="search_index_detail">Cho đến khi hoàn tất, việc tìm kiếm có thể chậm hơn và một số kết quả có thể bị thiếu.</string>
 </resources>

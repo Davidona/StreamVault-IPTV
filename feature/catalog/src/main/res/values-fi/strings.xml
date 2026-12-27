@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Merkitse tämä ja aiemmat katsotuiksi</string>
     <string name="watched_unmark_season_message">Tämä poistaa kauden kaikkien jaksojen katsottu-merkinnät ja jatkamiskohdat.</string>
     <string name="watched_change_failed">Katselutilaa ei voitu muuttaa. Yritä uudelleen.</string>
+  <string name="search_index_title">Hakua parannetaan</string>
+  <string name="search_index_paused_playback">Tauolla kohdassa %1$s videon toiston ajan</string>
+  <string name="search_index_paused_sync">Tauolla kohdassa %1$s palveluntarjoajan synkronoinnin ajan</string>
+  <string name="search_index_failed">Pysähtyi kohtaan %1$s. Yritetään automaattisesti uudelleen.</string>
+  <string name="search_index_detail">Kunnes tämä on valmis, haku voi olla hitaampi ja osa tuloksista voi puuttua.</string>
 </resources>

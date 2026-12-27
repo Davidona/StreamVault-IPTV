@@ -533,4 +533,9 @@
     <string name="watched_mark_up_to_here">Marcar este e os anteriores como assistidos</string>
     <string name="watched_unmark_season_message">Isto apaga as marcas de visto e as posições de retoma de todos os episódios desta temporada.</string>
     <string name="watched_change_failed">Não foi possível alterar o estado de visualização. Tente novamente.</string>
+  <string name="search_index_title">Melhorando a pesquisa</string>
+  <string name="search_index_paused_playback">Pausado em %1$s enquanto um vídeo é reproduzido</string>
+  <string name="search_index_paused_sync">Pausado em %1$s enquanto seu provedor é sincronizado</string>
+  <string name="search_index_failed">Parou em %1$s. Uma nova tentativa será feita automaticamente.</string>
+  <string name="search_index_detail">Até isso terminar, as pesquisas podem ficar mais lentas e alguns resultados podem faltar.</string>
 </resources>

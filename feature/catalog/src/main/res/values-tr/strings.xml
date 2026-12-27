@@ -522,4 +522,9 @@
     <string name="watched_mark_up_to_here">Bunu ve öncekileri izlendi olarak işaretle</string>
     <string name="watched_unmark_season_message">Bu işlem, bu sezondaki tüm bölümlerin izlendi işaretlerini ve devam etme konumlarını siler.</string>
     <string name="watched_change_failed">İzlenme durumu değiştirilemedi. Tekrar deneyin.</string>
+  <string name="search_index_title">Arama iyileştiriliyor</string>
+  <string name="search_index_paused_playback">Video oynatılırken %1$s noktasında duraklatıldı</string>
+  <string name="search_index_paused_sync">Sağlayıcınız eşitlenirken %1$s noktasında duraklatıldı</string>
+  <string name="search_index_failed">%1$s noktasında durdu. Otomatik olarak yeniden denenecek.</string>
+  <string name="search_index_detail">Bu tamamlanana kadar aramalar daha yavaş olabilir ve bazı sonuçlar eksik olabilir.</string>
 </resources>
