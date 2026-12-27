@@ -18,11 +18,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +67,7 @@ fun TvOutlinedTextField(
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val containerFocusRequester = remember { FocusRequester() }
     val inputFocusRequester = remember { FocusRequester() }
     var hasContainerFocus by remember { mutableStateOf(false) }
@@ -129,6 +137,17 @@ fun TvOutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(inputFocusRequester)
+                // A single line has nowhere to move the caret with Up and Down, so they leave the field.
+                .onPreviewKeyEvent { event ->
+                    if (!isTelevisionDevice || !acceptsInput || !singleLine) return@onPreviewKeyEvent false
+                    val direction = when (event.key) {
+                        Key.DirectionUp -> FocusDirection.Up
+                        Key.DirectionDown -> FocusDirection.Down
+                        else -> return@onPreviewKeyEvent false
+                    }
+                    if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(direction)
+                    true
+                }
                 .focusProperties {
                     canFocus = enabled && (!isTelevisionDevice || acceptsInput)
                     if (isTelevisionDevice && acceptsInput) {
