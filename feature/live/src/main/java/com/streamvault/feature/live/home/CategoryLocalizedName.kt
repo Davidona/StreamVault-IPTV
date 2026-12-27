@@ -38,5 +38,5 @@ fun Category.matchesSearch(query: String, resources: Resources): Boolean =
     categoryMatchesSearch(query, name, localizedName(resources))
 
 /** The [categoryMatchesSearch] rule for a whole list. */
-fun categorySearch(categories: List<Category>, resources: Resources): (String) -> List<Category> =
+fun categorySearch(categories: List<Category>, resources: Resources): suspend (String) -> List<Category> =
     SearchableList(categories, { it.name }, { it.localizedName(resources) })::filter

@@ -386,7 +386,8 @@ class EpgViewModel @Inject constructor(
     /** Dispatcher for searching the names of a long channel list off the main thread. */
     internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
     @Volatile
-    private var guideMetadataSearch: SearchableList<Channel>? = null
+    internal var guideMetadataSearch: SearchableList<Channel>? = null
+        private set
     private val startupCategoryId = MutableStateFlow<Long?>(null)
     // Navigation arguments win over restored preferences. restoreGuidePreferences() reads several
     // DataStore values and can finish after applyNavigationContext(), so it must not overwrite them.
@@ -2787,6 +2788,7 @@ class EpgViewModel @Inject constructor(
     ): GuideDisplaySnapshot {
         val normalizedQuery = searchQuery.trim()
         val (candidateChannels, candidateProgramsByChannel) = if (normalizedQuery.isBlank()) {
+            guideMetadataSearch = null
             baseSnapshot.visibleChannels to baseSnapshot.baseProgramsByChannel
         } else {
             buildSearchGuideSnapshot(baseSnapshot, normalizedQuery)

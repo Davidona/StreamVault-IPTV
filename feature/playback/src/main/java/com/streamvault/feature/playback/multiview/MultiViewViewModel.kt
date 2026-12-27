@@ -85,7 +85,8 @@ class MultiViewViewModel @Inject constructor(
     
     /** Dispatcher for searching a long channel list off the main thread. */
     internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
-    private var pickerSearch: SearchableList<ChannelPickerEntry>? = null
+    internal var pickerSearch: SearchableList<ChannelPickerEntry>? = null
+        private set
     private var borderHideJob: kotlinx.coroutines.Job? = null
     private var telemetryJob: kotlinx.coroutines.Job? = null
     private var pickerSearchJob: kotlinx.coroutines.Job? = null
@@ -909,6 +910,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun selectPickerCategory(category: Category) {
+        endPickerSearch()
         val providerId = currentProviderId ?: return
         parentalControlManager.retainUnlockedCategory(
             providerId = providerId,
@@ -940,6 +942,7 @@ class MultiViewViewModel @Inject constructor(
         pickerSearchJob?.cancel()
         updatePickerState { it.copy(searchQuery = query) }
         if (query.isBlank()) {
+            endPickerSearch()
             updatePickerState { it.copy(filteredChannels = channels) }
             return
         }
@@ -956,7 +959,13 @@ class MultiViewViewModel @Inject constructor(
         _uiState.update { it.copy(pickerState = change(it.pickerState)) }
     }
 
+    private fun endPickerSearch() {
+        pickerSearchJob?.cancel()
+        pickerSearch = null
+    }
+
     fun backToPickerCategories() {
+        endPickerSearch()
         currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(
             pickerState = _uiState.value.pickerState.copy(
@@ -969,6 +978,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun resetPicker() {
+        endPickerSearch()
         currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(pickerState = MultiViewPickerState())
     }

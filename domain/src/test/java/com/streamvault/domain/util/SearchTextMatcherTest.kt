@@ -2,6 +2,10 @@ package com.streamvault.domain.util
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SearchTextMatcherTest {
@@ -85,7 +89,7 @@ class SearchTextMatcherTest {
     }
 
     @Test
-    fun asciiResultsAreTheSameAsPlainContains() {
+    fun asciiResultsAreTheSameAsPlainContains() = runTest {
         val names = listOf("Sky News", "News Sky", "CNN", "cnn HD", "ALAN", "Al Jazeera", "9-1-1", "A&E [HD]", "", " ")
         val queries = listOf("cnn", "CNN ", " hd", "news sky", "sky news", "al", "-1", "&", "[", "|", " ", "zzz")
         queries.forEach { query ->
@@ -115,14 +119,14 @@ class SearchTextMatcherTest {
     }
 
     @Test
-    fun listMatchesAnyOfItsTextsAndKeepsTheOrder() {
+    fun listMatchesAnyOfItsTextsAndKeepsTheOrder() = runTest {
         val rows = listOf("أحمد" to null, "CNN" to "احمد", "BBC" to "News")
 
         assertThat(SearchableList(rows, { it.first }, { it.second }).filter("احمد")).containsExactly(rows[0], rows[1]).inOrder()
     }
 
     @Test
-    fun listFoldsItsTextsOnlyOnce() {
+    fun listFoldsItsTextsOnlyOnce() = runTest {
         var reads = 0
         val list = SearchableList(listOf("أحمد", "محمد"), { reads++; it })
         assertThat(reads).isEqualTo(0)
@@ -131,5 +135,36 @@ class SearchTextMatcherTest {
         list.filter("محمد")
 
         assertThat(reads).isEqualTo(2)
+    }
+
+    @Test
+    fun listMatchesOneNameOfAnItemNotWordsFromTwo() = runTest {
+        val list = SearchableList.ofNames(listOf("C + Action" to "C+ Action", "أهلي" to "مباشر")) { listOf(it.first, it.second) }
+
+        assertThat(list.filter("C+").map { it.first }).containsExactly("C + Action")
+        assertThat(list.filter("مباشر").map { it.first }).containsExactly("أهلي")
+        assertThat(list.filter("اهلي مباشر")).isEmpty()
+    }
+
+    @Test
+    fun cancelledSearchStopsBeforeTheEndOfTheList() = runTest {
+        var compared = 0
+        val names = object : AbstractList<String>() {
+            override val size = 100_000
+            override fun get(index: Int): String = "Channel".also { compared++ }
+        }
+        val list = SearchableList(names, { it })
+        list.filter("x")
+        val fullSearch = compared
+        compared = 0
+
+        val search = launch(start = CoroutineStart.UNDISPATCHED) {
+            coroutineContext.cancel()
+            list.filter("x")
+        }
+        search.join()
+
+        assertThat(search.isCancelled).isTrue()
+        assertThat(compared).isLessThan(fullSearch / 100)
     }
 }

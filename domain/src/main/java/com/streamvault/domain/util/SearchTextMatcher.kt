@@ -1,5 +1,8 @@
 package com.streamvault.domain.util
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 /** A name for repeated matching. It is folded at most once, and only for a query that needs it: folding is slow. */
 class SearchableText(internal val raw: String) {
     internal val isAscii = raw.isAscii()
@@ -72,12 +75,19 @@ class SearchableList<T> private constructor(private val names: (T) -> List<Strin
         items.map { item -> names(item).mapNotNull { it?.let(::SearchableText) } }
     }
 
-    fun filter(query: String): List<T> {
+    /** Stops soon after its coroutine is cancelled, so fast typing does not leave searches running side by side. */
+    suspend fun filter(query: String): List<T> {
+        val context = currentCoroutineContext()
         val matcher = SearchTextMatcher(query)
-        return items.filterIndexed { index, _ -> searchable[index].any(matcher::matches) }
+        return items.filterIndexed { index, _ ->
+            if (index % ITEMS_PER_CANCELLATION_CHECK == 0) context.ensureActive()
+            searchable[index].any(matcher::matches)
+        }
     }
 
     companion object {
+        private const val ITEMS_PER_CANCELLATION_CHECK = 200
+
         /** For items with several names each. A search has to match one of them, not words from two. */
         fun <T> ofNames(items: List<T>, names: (T) -> List<String?>): SearchableList<T> = SearchableList(names, items)
     }

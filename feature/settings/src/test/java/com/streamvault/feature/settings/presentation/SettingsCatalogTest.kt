@@ -3,6 +3,7 @@ package com.streamvault.feature.settings.presentation
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.RecordingItem
 import com.streamvault.domain.model.RecordingStatus
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import com.streamvault.domain.model.RemoteColorButton
 import com.streamvault.domain.model.RemoteShortcutProfile
@@ -103,7 +104,7 @@ class SettingsCatalogTest {
     }
 
     @Test
-    fun `recordings are found by a spelling variant of the channel or programme`() {
+    fun `recordings are found by a spelling variant of the channel or programme`() = runTest {
         val byChannel = recording("1", "الأهلي TV", null)
         val byTitle = recording("2", "MBC", "مدرسة المشاغبين")
 

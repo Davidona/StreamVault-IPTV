@@ -2,28 +2,39 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.LiveChannelVariant
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class LiveGuideSearchPolicyTest {
     @Test
-    fun `guide metadata search matches channel name or category case insensitively`() {
-        val channel = Channel(id = 9L, name = "News One", categoryName = "World")
+    fun `guide metadata search matches channel name or category case insensitively`() = runTest {
+        val channel = Channel(
+            id = 9L, name = "News One", categoryName = "World",
+            variants = listOf(
+                LiveChannelVariant(
+                    rawChannelId = 9L, logicalGroupId = "news", providerId = 1L,
+                    originalName = "News+ One", canonicalName = "News One", streamUrl = ""
+                )
+            )
+        )
         val search = liveGuideMetadataSearch(listOf(channel))
 
         assertThat(search.filter("news")).containsExactly(channel)
+        assertThat(search.filter("news+")).containsExactly(channel)
         assertThat(search.filter("WORLD")).containsExactly(channel)
         assertThat(search.filter("sports")).isEmpty()
     }
 
     @Test
-    fun `blank guide metadata search matches every channel`() {
+    fun `blank guide metadata search matches every channel`() = runTest {
         val channel = Channel(id = 9L, name = "News One")
 
         assertThat(liveGuideMetadataSearch(listOf(channel)).filter("")).containsExactly(channel)
     }
 
     @Test
-    fun `guide metadata search finds spelling variants of a channel or category`() {
+    fun `guide metadata search finds spelling variants of a channel or category`() = runTest {
         val byName = Channel(id = 1L, name = "الأهلي TV", categoryName = "Sports")
         val byCategory = Channel(id = 2L, name = "MBC", categoryName = "قنوات أهلي")
         val other = Channel(id = 3L, name = "الزمالك", categoryName = "رياضة")

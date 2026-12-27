@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -135,8 +136,11 @@ fun ParentalControlGroupScreen(
     val categoriesOfType = remember(uiState.categories, selectedType) {
         uiState.categories.filter { it.category.type == selectedType }
     }
-    val filteredCategories = rememberSearchResults(categoriesOfType, uiState.searchQuery) {
-        SearchableList(it, { item -> item.category.name })::filter
+    // Per type, so rows of the tab just left are never shown under the new one.
+    val filteredCategories = key(selectedType) {
+        rememberSearchResults(categoriesOfType, uiState.searchQuery) {
+            SearchableList(it, { item -> item.category.name })::filter
+        }
     }
     val hiddenCount = uiState.categories.count { item ->
         item.category.type == selectedType && item.isHidden

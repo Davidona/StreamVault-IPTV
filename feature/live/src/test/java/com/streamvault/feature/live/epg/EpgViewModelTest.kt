@@ -1633,6 +1633,12 @@ class EpgViewModelTest {
         verify(epgRepository).searchPrograms(eq(2L), eq("Derby"), any(), any(), anyOrNull(), any())
         verify(epgRepository, never()).searchPrograms(eq(0L), any(), any(), any(), anyOrNull(), any())
         verify(channelRepository, never()).getChannels(0L)
+
+        assertThat(viewModel.guideMetadataSearch).isNotNull()
+        viewModel.clearProgramSearch()
+        testDispatcher.scheduler.advanceTimeBy(200L)
+        advanceUntilIdle()
+        waitForUiState { viewModel.guideMetadataSearch == null }
     }
 
     @Test

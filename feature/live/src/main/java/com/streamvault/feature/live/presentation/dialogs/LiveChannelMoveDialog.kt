@@ -25,7 +25,7 @@ import androidx.tv.material3.Icon
 import com.streamvault.core.ui.components.TvOutlinedTextField
 import com.streamvault.core.ui.components.dialogs.AppDialog
 import com.streamvault.core.ui.components.dialogs.dialogPanel
-import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.core.ui.components.rememberSearch
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
@@ -82,9 +82,9 @@ fun LiveChannelMoveDialog(
                     Text(selectedChannels.singleOrNull()?.name ?: stringResource(R.string.live_order_move_selected, selectedChannels.size), color = OnSurface)
                 }
                 val rows = remember(channels) { channels.withIndex().toList() }
-                val found = rememberSearchResults(rows, query.trim()) { SearchableList(it, { row -> row.value.name })::filter }
-                val results = remember(found, destinationAfter, selectedKeys) {
-                    if (destinationAfter == null) found else found.filter { key(it.value) !in selectedKeys }
+                val search = rememberSearch(rows, query.trim()) { SearchableList(it, { row -> row.value.name })::filter }
+                val results = remember(search.items, destinationAfter, selectedKeys) {
+                    if (destinationAfter == null) search.items else search.items.filter { key(it.value) !in selectedKeys }
                 }
                 val target = position.toIntOrNull()
                 FocusSafeLazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -131,7 +131,7 @@ fun LiveChannelMoveDialog(
                             if (!multiple) item { TvButton(onClick = { multiple = true }) { Text(stringResource(R.string.live_order_select_multiple)) } }
                             else {
                                 item {
-                                    TvButton(onClick = { selectedKeys = selectedKeys + results.map { key(it.value) } }, enabled = results.isNotEmpty()) {
+                                    TvButton(onClick = { selectedKeys = selectedKeys + results.map { key(it.value) } }, enabled = !search.isSearching && results.isNotEmpty()) {
                                         Text(stringResource(R.string.live_order_select_results))
                                     }
                                 }

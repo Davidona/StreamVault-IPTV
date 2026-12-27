@@ -180,7 +180,7 @@ public fun RecordingBrowserDialog(
 }
 
 /** Recordings are found by channel or programme title. */
-internal fun recordingSearch(items: List<RecordingItem>): (String) -> List<RecordingItem> =
+internal fun recordingSearch(items: List<RecordingItem>): suspend (String) -> List<RecordingItem> =
     SearchableList(items, RecordingItem::channelName, RecordingItem::programTitle)::filter
 
 @Composable

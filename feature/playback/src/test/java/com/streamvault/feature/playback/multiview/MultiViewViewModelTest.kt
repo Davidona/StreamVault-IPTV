@@ -717,8 +717,20 @@ class MultiViewViewModelTest {
         dispatcher.scheduler.runCurrent()
         assertThat(found()).containsExactly(9L)
 
+        viewModel.updatePickerSearch("zzz")
+        dispatcher.scheduler.runCurrent()
+        assertThat(found()).isEmpty()
+        assertThat(viewModel.pickerSearch).isNotNull()
+
         viewModel.updatePickerSearch("")
         assertThat(found()).containsExactly(9L)
+        assertThat(viewModel.pickerSearch).isNull()
+
+        viewModel.updatePickerSearch("zzz")
+        viewModel.resetPicker()
+        dispatcher.scheduler.runCurrent()
+        assertThat(viewModel.pickerSearch).isNull()
+        assertThat(found()).isEmpty()
         clear(viewModel)
     }
 
