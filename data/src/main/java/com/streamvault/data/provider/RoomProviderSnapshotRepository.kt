@@ -9,6 +9,7 @@ import com.google.gson.reflect.TypeToken
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
 import com.streamvault.data.local.dao.StalkerPortalStateDao
+import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.StalkerPortalStateEntity
 import com.streamvault.domain.model.*
 import com.streamvault.domain.repository.ProviderSnapshotRepository
@@ -45,7 +46,18 @@ class RoomProviderSnapshotRepository internal constructor(
 
     private val stringListType = object : TypeToken<List<String>>() {}.type
 
-    override suspend fun getSnapshot(providerId: Long): ProviderSnapshot? = withContext(workDispatcher) {
+    override suspend fun getSnapshot(providerId: Long): ProviderSnapshot? =
+        loadSnapshot(providerId, ::openConfiguration)
+
+    override suspend fun getSnapshotWithoutCredentials(providerId: Long): ProviderSnapshot? =
+        loadSnapshot(providerId) { stored ->
+            codec.decodeForPublicProjection(stored.type, stored.encryptedConfigJson)
+        }
+
+    private suspend fun loadSnapshot(
+        providerId: Long,
+        decode: suspend (ProviderConfigEntity) -> ProviderConfiguration
+    ): ProviderSnapshot? = withContext(workDispatcher) {
         val provider = providerDao.getById(providerId) ?: return@withContext null
         val storedConfig = snapshotDao.getConfig(providerId) ?: return@withContext null
         if (storedConfig.type != provider.type) {
@@ -58,28 +70,7 @@ class RoomProviderSnapshotRepository internal constructor(
                 storedConfig.configurationGeneration
             )
         } else null
-        val decodedConfiguration = codec.decodeForKeyMigration(
-            storedConfig.type,
-            storedConfig.encryptedConfigJson
-        )
-        if (decodedConfiguration.requiresReencryption) {
-            runSuspendCatching {
-                val replacement = codec.encodeForKeyMigration(decodedConfiguration.configuration)
-                if (replacement.usesPreferredKey &&
-                    replacement.payload != storedConfig.encryptedConfigJson
-                ) {
-                    snapshotDao.rekeyConfigIfUnchanged(
-                        providerId = providerId,
-                        configurationGeneration = storedConfig.configurationGeneration,
-                        expectedJson = storedConfig.encryptedConfigJson,
-                        replacementJson = replacement.payload,
-                        updatedAt = System.currentTimeMillis()
-                    )
-                }
-            }.onFailure { error ->
-                Log.w(TAG, "Could not migrate provider credential encryption for $providerId.", error)
-            }
-        }
+        val configuration = decode(storedConfig)
         ProviderSnapshot(
             provider = StableProvider(
                 id = provider.id,
@@ -90,7 +81,7 @@ class RoomProviderSnapshotRepository internal constructor(
                 lastSyncedAt = provider.lastSyncedAt,
                 createdAt = provider.createdAt
             ),
-            configuration = decodedConfiguration.configuration,
+            configuration = configuration,
             configurationGeneration = storedConfig.configurationGeneration,
             accountRuntime = runtime?.let {
                 ProviderAccountRuntime(
@@ -106,6 +97,32 @@ class RoomProviderSnapshotRepository internal constructor(
             } ?: ProviderAccountRuntime(),
             stalkerLearning = learning
         )
+    }
+
+    private suspend fun openConfiguration(storedConfig: ProviderConfigEntity): ProviderConfiguration {
+        val decodedConfiguration = codec.decodeForKeyMigration(
+            storedConfig.type,
+            storedConfig.encryptedConfigJson
+        )
+        if (decodedConfiguration.requiresReencryption) {
+            runSuspendCatching {
+                val replacement = codec.encodeForKeyMigration(decodedConfiguration.configuration)
+                if (replacement.usesPreferredKey &&
+                    replacement.payload != storedConfig.encryptedConfigJson
+                ) {
+                    snapshotDao.rekeyConfigIfUnchanged(
+                        providerId = storedConfig.providerId,
+                        configurationGeneration = storedConfig.configurationGeneration,
+                        expectedJson = storedConfig.encryptedConfigJson,
+                        replacementJson = replacement.payload,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                }
+            }.onFailure { error ->
+                Log.w(TAG, "Could not migrate provider credential encryption for ${storedConfig.providerId}.", error)
+            }
+        }
+        return decodedConfiguration.configuration
     }
 
     override suspend fun compareAndSetStalkerLearning(

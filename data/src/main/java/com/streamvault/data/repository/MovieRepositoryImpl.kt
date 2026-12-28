@@ -298,7 +298,7 @@ class MovieRepositoryImpl @Inject constructor(
                 val previewCategories = if (hydrationAllowed && provider?.type == ProviderType.STALKER_PORTAL) {
                     val stalkerProvider = createStalkerProvider(providerId)
                     val nonWildcard = filteredCategories.filterNot { category ->
-                        stalkerProvider.isWildcardCategory(ContentType.MOVIE, category.categoryId)
+                        stalkerProvider?.isWildcardCategory(ContentType.MOVIE, category.categoryId) == true
                     }
                     if (nonWildcard.isNotEmpty()) nonWildcard else filteredCategories
                 } else {
@@ -597,7 +597,7 @@ class MovieRepositoryImpl @Inject constructor(
                 }
             }
             val browseQuery = if (moviesOn && browsingProvider?.type == ProviderType.STALKER_PORTAL &&
-                query.categoryId?.let { createStalkerProvider(query.providerId).isWildcardCategory(ContentType.MOVIE, it) } == true
+                query.categoryId?.let { createStalkerProvider(query.providerId)?.isWildcardCategory(ContentType.MOVIE, it) } == true
             ) query.copy(categoryId = null) else query
             emit(fetchMovieBrowseResult(browseQuery))
         }.flowOn(Dispatchers.IO)
@@ -628,7 +628,11 @@ class MovieRepositoryImpl @Inject constructor(
         categoryId: Long,
         request: VodCategoryHydrationRequest
     ): Result<Unit> {
-        val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
+        val provider = try {
+            loadProviderForSignIn(providerId)
+        } catch (error: CredentialDecryptionException) {
+            return Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        } ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
         // Movies switched off: nothing to hydrate, and that is not an error.
         if (!provider.contentPolicy().moviesEnabled) return Result.success(Unit)
@@ -758,8 +762,13 @@ class MovieRepositoryImpl @Inject constructor(
         val movieEntity = movieDao.getById(movieId)
             ?: return Result.error("Movie not found")
 
-        val provider = loadCompatibilityProvider(providerId)
-            ?: return Result.error("Provider not found")
+        val provider = try {
+            loadProviderForSignIn(providerId)
+        } catch (_: CredentialDecryptionException) {
+            // No detail fetch without the password; the stored movie is still worth showing.
+            logUnreadableProviderCredentials(providerId)
+            return Result.success(attachMoviePresentation(movieEntity.toDomain(), knownPresentation))
+        } ?: return Result.error("Provider not found")
 
         // Movies switched off: return the stored movie without a detail fetch.
         if (!provider.contentPolicy().moviesEnabled) {
@@ -1922,7 +1931,7 @@ class MovieRepositoryImpl @Inject constructor(
         repositoryScope.launch {
             if (!backgroundRefreshes.awaitAdd(key)) return@launch
             try {
-                val provider = loadBackgroundCompatibilityProvider(providerId) ?: return@launch
+                val provider = loadCompatibilityProvider(providerId) ?: return@launch
                 if (provider.type != ProviderType.XTREAM_CODES && provider.type != ProviderType.STALKER_PORTAL) {
                     return@launch
                 }
@@ -2004,7 +2013,7 @@ class MovieRepositoryImpl @Inject constructor(
         xtreamCategoryLoadLocks.withLock(key) {
             val persistedHydration = movieCategoryHydrationDao.get(providerId, categoryId)
             if (requestedPage != null && (persistedHydration?.lastSuccessfulPage ?: 0) >= requestedPage) return@withLock
-            val stalkerProvider = createStalkerProvider(providerId)
+            val stalkerProvider = createStalkerProvider(providerId) ?: return@withLock
             if (!allowWildcard && stalkerProvider.isWildcardCategory(ContentType.MOVIE, categoryId)) return@withLock
             var currentCount = localCount ?: movieDao.getCountByCategory(providerId, categoryId).first()
             var currentHydration = persistedHydration ?: hydration
@@ -2239,8 +2248,14 @@ class MovieRepositoryImpl @Inject constructor(
     private fun movieAddedScore(movie: Movie): Long =
         movie.addedAt.takeIf { it > 0L } ?: 0L
 
-    private suspend fun createStalkerProvider(providerId: Long): StalkerProvider {
-        val snapshot = providerCapabilityResolver.snapshot(providerId)
+    /** Null while the stored password is unreadable. */
+    private suspend fun createStalkerProvider(providerId: Long): StalkerProvider? {
+        val snapshot = try {
+            providerCapabilityResolver.snapshot(providerId)
+        } catch (_: CredentialDecryptionException) {
+            logUnreadableProviderCredentials(providerId)
+            return null
+        }
             ?: throw IllegalStateException("Provider $providerId has no typed configuration")
         return when (val resolution = typedProviderClientFactory.stalker(snapshot)) {
             is CapabilityResolution.Available -> resolution.capability
@@ -2255,15 +2270,19 @@ class MovieRepositoryImpl @Inject constructor(
         return progressMs >= (totalDurationMs * 0.95f).toLong()
     }
 
-    private suspend fun loadCompatibilityProvider(providerId: Long): Provider? =
+    private suspend fun loadProviderForSignIn(providerId: Long): Provider? =
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()
 
-    private suspend fun loadBackgroundCompatibilityProvider(providerId: Long): Provider? =
-        try {
-            loadCompatibilityProvider(providerId)
-        } catch (_: CredentialDecryptionException) {
-            Log.w(TAG, "Skipping background movie work because provider credentials are unreadable (providerId=$providerId)")
-            null
-        }
+    /** Null while the stored password is unreadable: browsing goes on with the stored movies. */
+    private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
+        loadProviderForSignIn(providerId)
+    } catch (_: CredentialDecryptionException) {
+        logUnreadableProviderCredentials(providerId)
+        null
+    }
+
+    private fun logUnreadableProviderCredentials(providerId: Long) {
+        Log.w(TAG, "Skipping movie provider work because stored credentials are unreadable (providerId=$providerId)")
+    }
 }
 

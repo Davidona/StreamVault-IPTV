@@ -1,5 +1,8 @@
 package com.streamvault.data.provider
 
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertThrows
+import com.streamvault.data.security.CredentialDecryptionException
 import com.google.common.truth.Truth.assertThat
 import com.google.gson.Gson
 import com.streamvault.data.local.dao.ProviderDao
@@ -288,5 +291,30 @@ class RoomProviderSnapshotRepositoryTest {
             .isEqualTo(ProviderStatus.ACTIVE)
         assertThat(syncStatusKeepingAccountState(ProviderType.STALKER_PORTAL, ProviderStatus.EXPIRED, ProviderStatus.ACTIVE))
             .isEqualTo(ProviderStatus.ACTIVE)
+    }
+
+    @Test
+    fun `an unreadable password fails the normal snapshot and leaves the metadata snapshot usable`() = runTest {
+        val lostKey = object : com.streamvault.data.security.CredentialCrypto {
+            override fun encryptIfNeeded(value: String): String = value
+            override fun decryptIfNeeded(value: String): String = throw CredentialDecryptionException()
+        }
+        val provider = providerEntity()
+        val providerDao = mock<ProviderDao>()
+        val snapshotDao = mock<ProviderSnapshotDao>()
+        whenever(providerDao.getById(provider.id)).thenReturn(provider)
+        whenever(snapshotDao.getConfig(provider.id))
+            .thenReturn(configEntity(XtreamConfig("https://example.test", "user", "enc:v1:lost")))
+        val repository = RoomProviderSnapshotRepository(
+            providerDao, snapshotDao, mock(), ProviderConfigurationCodec(gson, lostKey), gson,
+            UnconfinedTestDispatcher(testScheduler)
+        )
+
+        assertThrows(CredentialDecryptionException::class.java) { runBlocking { repository.getSnapshot(provider.id) } }
+        val snapshot = repository.getMetadataSnapshot(provider.id)
+
+        assertThat(snapshot?.configurationGeneration).isEqualTo(3L)
+        // Neither the lost password nor its stored form may leak out as if it were a password.
+        assertThat(snapshot?.configuration).isEqualTo(XtreamConfig("https://example.test", "user", ""))
     }
 }

@@ -571,6 +571,7 @@
     <string name="settings_sync_no_result">未收到同步結果。</string>
     <string name="settings_sync_provider_missing">供應商已無法使用。</string>
     <string name="settings_sync_incomplete">重新整理未完成；已保留快取的內容。</string>
+    <string name="settings_sync_credentials_unreadable">已儲存的憑證無法再讀取。請重新輸入服務供應商的憑證。</string>
     <string name="settings_sync_server_retry_later">伺服器要求應用程式稍候再繼續載入。剩餘分鐘數：%1$s</string>
     <string name="settings_sync_failed">同步失敗：%1$s</string>
     <string name="settings_sync_stop_refresh">停止重新整理</string>

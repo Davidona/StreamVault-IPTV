@@ -846,6 +846,7 @@
     <string name="settings_sync_stopped_queued">Penyegaran dihentikan. Pekerjaan pustaka dan panduan yang sudah dalam antrean akan berlanjut.</string>
     <string name="settings_sync_section_queued">Penyegaran %1$s dalam antrean</string>
     <string name="settings_sync_incomplete">Penyegaran tidak selesai; konten yang di-cache dipertahankan.</string>
+    <string name="settings_sync_credentials_unreadable">Kredensial tersimpan tidak lagi dapat dibaca. Silakan masukkan ulang kredensial penyedia Anda.</string>
     <string name="settings_sync_server_retry_later">Server meminta aplikasi menunggu sebelum memuat lagi. Sisa menit: %1$s.</string>
     <string name="settings_sync_failed">Sinkronisasi gagal: %1$s</string>
     <string name="settings_sync_stop_refresh">Hentikan penyegaran</string>

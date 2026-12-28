@@ -846,6 +846,7 @@
     <string name="settings_recording_use_smb_storage">Brug SMB-deling</string>
     <string name="settings_auto_sync_status_charging">Venter på opladning</string>
     <string name="settings_sync_incomplete">Opdateringen er ufuldstændig; cachelagret indhold blev bevaret.</string>
+    <string name="settings_sync_credentials_unreadable">De gemte loginoplysninger kan ikke længere læses. Indtast udbyderens loginoplysninger igen.</string>
     <string name="settings_sync_server_retry_later">Serveren har bedt appen om at vente, før den henter mere. Minutter tilbage: %1$s.</string>
     <string name="settings_vod_portal_search_off">Brug det lokalt indekserede VOD-katalog til søgning.</string>
     <string name="settings_player_back_button_always">Altid synlig</string>

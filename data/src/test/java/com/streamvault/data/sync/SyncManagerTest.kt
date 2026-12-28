@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.security.CredentialDecryptionException
 import com.google.common.truth.Truth.assertThat
 import android.content.Context
 import android.content.pm.PackageManager
@@ -491,7 +492,8 @@ class SyncManagerTest {
         readinessTracker: StalkerReadinessTracker = StalkerReadinessTracker(),
         portalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore = mock(),
         commitFence: ProviderWorkflowCommitFence = ProviderWorkflowCommitFence(),
-        workLocks: ProviderWorkLockRegistry = ProviderWorkLockRegistry()
+        workLocks: ProviderWorkLockRegistry = ProviderWorkLockRegistry(),
+        credentialsUnreadable: Boolean = false
     ): SyncManager {
         val configuredProvider = if (providerPresent) providerEntity ?: sampleProvider(providerType) else null
         // Keep the existing sync fixtures on the streaming fallback contract while their
@@ -655,7 +657,12 @@ class SyncManagerTest {
                 recordedAccounts += account to status
             }
 
-            override suspend fun getSnapshot(providerId: Long) =
+            override suspend fun getSnapshot(providerId: Long): com.streamvault.domain.model.ProviderSnapshot? {
+                if (credentialsUnreadable) throw CredentialDecryptionException()
+                return getSnapshotWithoutCredentials(providerId)
+            }
+
+            override suspend fun getSnapshotWithoutCredentials(providerId: Long) =
                 configuredProvider?.takeIf { it.id == providerId }?.toProviderSnapshot()
 
             override suspend fun compareAndSetStalkerLearning(
@@ -1137,6 +1144,78 @@ class SyncManagerTest {
         assertThat(xtreamBackend.requestedActions).contains("get_live_streams")
         verify(catalogSyncDao).clearChannelStages(1L, 456L)
         verify(catalogSyncDao, org.mockito.kotlin.never()).deleteStaleChannelsForStage(1L, 456L)
+    }
+
+    @Test
+    fun `unreadable credentials are a failed result for every kind of sync`() = runTest {
+        for (type in listOf(ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL)) {
+            val mgr = buildManager(providerType = type, credentialsUnreadable = true)
+            val results = buildList {
+                add(mgr.sync(1L, force = true))
+                add(mgr.syncEpg(1L, force = true))
+                add(mgr.syncSection(1L, SyncRepairSection.LIVE))
+                add(mgr.hydrateSplitVodSeriesCategory(1L, 5L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+                add(mgr.hydrateUnifiedVodCategory(1L, 5L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+                if (type == ProviderType.XTREAM_CODES) add(mgr.rebuildIndex(1L)) else {
+                    add(mgr.resumeStalkerBootstrap(1L))
+                    add(mgr.processQueuedStalkerIndexJobs(1L))
+                }
+            }
+            results.forEach {
+                assertThat((it as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+            }
+            mgr.reconcileStalkerIndexWorkAtStartup()
+        }
+    }
+
+    /** Runs an edit whose saved password is unreadable; true when the new settings were committed. */
+    private suspend fun editOverUnreadableCredentials(candidate: Provider): Pair<Result<Unit>, Boolean> {
+        var committed = false
+        val result = buildManager(providerType = candidate.type, providerEntity = candidate, credentialsUnreadable = true)
+            .syncWithProviderOverride(
+                providerId = 1L,
+                force = true,
+                epgSyncModeOverride = null,
+                onProgress = null,
+                trackInitialLiveOnboarding = true,
+                providerOverride = candidate,
+                afterCatalogApply = { committed = true }
+            )
+        return result to committed
+    }
+
+    @Test
+    fun `an xtream edit commits over unreadable credentials`() = runTest {
+        stubXtreamLiveCatalog()
+        stubXtreamEmptyVodAndSeriesCategories()
+
+        val (result, committed) = editOverUnreadableCredentials(sampleProvider(ProviderType.XTREAM_CODES))
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(committed).isTrue()
+    }
+
+    @Test
+    fun `a stalker edit commits over unreadable credentials`() = runTest {
+        stubGatedStalkerPortal()
+
+        val (result, committed) = editOverUnreadableCredentials(gatedStalker())
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(committed).isTrue()
+    }
+
+    @Test
+    fun `a jellyfin edit reaches the server with its new token over unreadable credentials`() = runTest {
+        val candidate = sampleProvider(ProviderType.JELLYFIN).copy(password = "new-token")
+        org.mockito.kotlin.whenever(jellyfinProvider.fetchMoviesPage(any(), eq(0))).thenReturn(Result.error("offline"))
+
+        val (result, _) = editOverUnreadableCredentials(candidate)
+
+        val used = argumentCaptor<Provider>()
+        verify(jellyfinProvider).fetchMoviesPage(used.capture(), eq(0))
+        assertThat(used.firstValue.password).isEqualTo("new-token")
+        assertThat((result as Result.Error).exception).isNotInstanceOf(CredentialDecryptionException::class.java)
     }
 
     @Test

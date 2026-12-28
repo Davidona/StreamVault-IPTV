@@ -485,6 +485,34 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `getMovieDetails returns the stored movie when provider credentials are unreadable`() = runTest {
+        whenever(movieDao.getById(99L)).thenReturn(
+            movieRecord(id = 99L, name = "Stored Movie", genre = "Drama", categoryId = 42L, rating = 7.1f)
+        )
+        whenever(providerCapabilityResolver.snapshot(7L)).thenThrow(CredentialDecryptionException())
+
+        val result = createRepository().getMovieDetails(7L, 99L)
+
+        assertThat(result.getOrNull()?.name).isEqualTo("Stored Movie")
+        verify(xtreamApiService, never()).getVodInfo(any(), any())
+    }
+
+    @Test
+    fun `movie preview and category hydration survive unreadable provider credentials`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.MOVIE.name)).thenReturn(
+            flowOf(listOf(CategoryEntity(providerId = 7L, categoryId = 42L, name = "Action", type = ContentType.MOVIE)))
+        )
+        whenever(movieDao.getByCategoryPreview(7L, 42L, 18)).thenReturn(flowOf(emptyList()))
+        whenever(providerCapabilityResolver.snapshot(7L)).thenThrow(CredentialDecryptionException())
+        val repository = createRepository()
+
+        assertThat(repository.getCategoryPreviewRows(7L, listOf(42L), 18).first()).containsKey(42L)
+        val hydration = repository.requestCategoryHydration(7L, 42L, VodCategoryHydrationRequest.OPEN)
+        assertThat((hydration as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+    }
+
+    @Test
     fun `getMovieDetails uses fresh xtream hydrated cache without refetching`() = runTest {
         val hydratedAt = System.currentTimeMillis()
         whenever(movieDao.getById(99L)).thenReturn(

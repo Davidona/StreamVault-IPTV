@@ -1,5 +1,7 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.provider.metadataSnapshot
+import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.SQL_IN_CHUNK_SIZE
@@ -159,7 +161,7 @@ class VodRepositoryImpl @Inject constructor(
 
     /** True unless the provider is known and has switched off its VOD catalogue (read per call: it can change at runtime). */
     private suspend fun vodEnabled(providerId: Long): Boolean =
-        capabilityResolver.snapshot(providerId)?.contentPolicy()?.vodEnabled != false
+        capabilityResolver.metadataSnapshot(providerId)?.contentPolicy()?.vodEnabled != false
 
     override suspend fun hydrateCompletely(providerId: Long, categoryId: Long): Result<Unit> =
         requestCategoryHydration(providerId, categoryId, VodCategoryHydrationRequest.OPEN)
@@ -179,7 +181,11 @@ class VodRepositoryImpl @Inject constructor(
             VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
         )
 
-        val snapshot = capabilityResolver.snapshot(providerId)
+        val snapshot = try {
+            capabilityResolver.snapshot(providerId)
+        } catch (error: CredentialDecryptionException) {
+            return Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        }
             ?: return Result.error("Provider $providerId has no typed configuration")
         if (snapshot.provider.type != com.streamvault.domain.model.ProviderType.STALKER_PORTAL) {
             return Result.error("Portal search is only available for Stalker providers")

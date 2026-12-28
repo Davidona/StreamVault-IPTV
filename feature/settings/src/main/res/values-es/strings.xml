@@ -776,6 +776,7 @@
     <string name="settings_sync_no_result">No se recibió ningún resultado de sincronización.</string>
     <string name="settings_sync_provider_missing">El proveedor ya no está disponible.</string>
     <string name="settings_sync_incomplete">La actualización está incompleta; se conservó el contenido en caché.</string>
+    <string name="settings_sync_credentials_unreadable">Las credenciales guardadas ya no se pueden leer. Vuelve a introducir las credenciales del proveedor.</string>
     <string name="settings_sync_server_retry_later">El servidor pidió a la aplicación que espere antes de cargar más. Minutos restantes: %1$s.</string>
     <string name="settings_sync_failed">Error de sincronización: %1$s</string>
     <string name="settings_sync_stop_refresh">Detener actualización</string>

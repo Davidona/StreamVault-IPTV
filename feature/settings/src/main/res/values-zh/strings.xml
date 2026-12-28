@@ -558,6 +558,7 @@
     <string name="settings_sync_no_result">未收到同步结果。</string>
     <string name="settings_sync_provider_missing">提供商不再可用。</string>
     <string name="settings_sync_incomplete">刷新未完成；已保留缓存内容。</string>
+    <string name="settings_sync_credentials_unreadable">已存储的凭据无法再读取。请重新输入服务提供商的凭据。</string>
     <string name="settings_sync_server_retry_later">服务器要求应用稍后再继续加载。剩余分钟数：%1$s</string>
     <string name="settings_sync_failed">同步失败：%1$s</string>
     <string name="settings_sync_stop_refresh">停止刷新</string>

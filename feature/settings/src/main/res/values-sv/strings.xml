@@ -772,6 +772,7 @@
     <string name="settings_sync_no_result">Inget synkroniseringsresultat togs emot.</string>
     <string name="settings_sync_provider_missing">Leverantören är inte längre tillgänglig.</string>
     <string name="settings_sync_incomplete">Uppdateringen är ofullständig; cachelagrat innehåll bevarades.</string>
+    <string name="settings_sync_credentials_unreadable">De sparade inloggningsuppgifterna går inte längre att läsa. Ange leverantörens inloggningsuppgifter igen.</string>
     <string name="settings_sync_server_retry_later">Servern har bett appen att vänta innan mer läses in. Minuter kvar: %1$s.</string>
     <string name="settings_sync_failed">Synkronisering misslyckades: %1$s</string>
     <string name="settings_sync_stop_refresh">Stoppa uppdatering</string>

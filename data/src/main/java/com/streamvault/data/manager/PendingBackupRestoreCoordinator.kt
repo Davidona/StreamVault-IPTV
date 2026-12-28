@@ -1,5 +1,6 @@
 package com.streamvault.data.manager
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import com.google.gson.Gson
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.matching.CatalogContentMatcher
@@ -848,7 +849,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
         val cache = currentCoroutineContext()[RestorePassCache]
         cache?.providers?.let { return it }
         return providerDao.getAllSync().mapNotNull { entity ->
-            providerSnapshotRepository.getSnapshot(entity.id)?.toLegacyProvider()
+            providerSnapshotRepository.getMetadataSnapshot(entity.id)?.toLegacyProvider()
         }.also { cache?.providers = it }
     }
 
@@ -889,7 +890,7 @@ class PendingBackupRestoreCoordinator @Inject constructor(
 
     private suspend fun retryableItemsForProvider(providerId: Long): List<BackupRestoreItemEntity> {
         val byLocalId = ledgerDao.getRetryableItemsByLocalProviderId(providerId).orEmpty()
-        val provider = providerSnapshotRepository.getSnapshot(providerId)?.toLegacyProvider()
+        val provider = providerSnapshotRepository.getMetadataSnapshot(providerId)?.toLegacyProvider()
             ?: return byLocalId
         val identityKey = BackupProviderReference(
             serverUrl = normalizeUrl(provider.serverUrl),

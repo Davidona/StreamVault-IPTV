@@ -1,5 +1,6 @@
 package com.streamvault.data.epg
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import android.util.Log
 import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.local.dao.ChannelDao
@@ -362,7 +363,7 @@ class EpgResolutionEngine @Inject constructor(
 
     /** The playlist header guides that the EPG URL entered on the playlist takes priority over. */
     private suspend fun headerFallbackSourceIds(providerId: Long): Set<Long> {
-        val config = providerSnapshotRepository.getSnapshot(providerId)?.configuration as? M3uConfig
+        val config = providerSnapshotRepository.getMetadataSnapshot(providerId)?.configuration as? M3uConfig
         val epgUrl = config?.epgUrl?.trim()?.takeIf(String::isNotEmpty) ?: return emptySet()
         return providerEpgSourceDao.getPlaylistSourceIdsExcept(providerId, epgUrl).orEmpty().toSet()
     }

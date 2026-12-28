@@ -293,6 +293,20 @@ class SeriesRepositoryImplTest {
     }
 
     @Test
+    fun `getSeriesDetails returns the stored series when provider credentials are unreadable`() = runTest {
+        whenever(seriesDao.getById(99L)).thenReturn(
+            SeriesEntity(id = 99L, seriesId = 301L, name = "Stored Series", providerId = 7L)
+        )
+        whenever(episodeDao.getBySeriesSync(99L)).thenReturn(emptyList())
+        whenever(providerCapabilityResolver.snapshot(7L)).thenThrow(CredentialDecryptionException())
+
+        val result = createRepository().getSeriesDetails(7L, 99L)
+
+        assertThat(result.getOrNull()?.name).isEqualTo("Stored Series")
+        verify(xtreamApiService, never()).getSeriesInfo(any(), any())
+    }
+
+    @Test
     fun `getSeriesDetails uses fresh xtream hydrated cache without refetching`() = runTest {
         val hydratedAt = System.currentTimeMillis()
         val seriesEntity = SeriesEntity(

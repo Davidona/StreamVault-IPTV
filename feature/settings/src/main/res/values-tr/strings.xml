@@ -801,6 +801,7 @@
     <string name="settings_sync_failed">Senkronizasyon başarısız: %1$s</string>
     <string name="settings_sync_no_result">Hiçbir senkronizasyon sonucu alınmadı.</string>
     <string name="settings_sync_incomplete">Yenileme tamamlanmadı; önbelleğe alınan içerik korundu.</string>
+    <string name="settings_sync_credentials_unreadable">Kayıtlı kimlik bilgileri artık okunamıyor. Lütfen sağlayıcı kimlik bilgilerini yeniden girin.</string>
     <string name="settings_sync_server_retry_later">Sunucu, daha fazla yüklemeden önce uygulamanın beklemesini istedi. Kalan dakika: %1$s.</string>
     <string name="settings_sync_stopped_queued">Yenileme durduruldu. Sıraya alınmış kitaplık ve rehber çalışmaları devam edecek.</string>
     <string name="settings_sync_background_note">Bu yenilemeyi durdurmak, sıraya alınmış kitaplık ve rehber çalışmalarının çalışmaya devam etmesine izin verir.</string>

@@ -1,5 +1,7 @@
 package com.streamvault.data.repository
 
+import com.streamvault.domain.model.JellyfinConfig
+import com.streamvault.data.security.CredentialDecryptionException
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonParser
@@ -2391,5 +2393,148 @@ class ProviderRepositoryImplTest {
         val capabilities = mock<ProviderCapabilitySet>()
         whenever(capabilities.guide()).thenReturn(CapabilityResolution.Available(guide))
         whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
+    }
+
+    /** A saved provider whose stored password this device can no longer open. */
+    private suspend fun stubUnreadableProvider(saved: Provider) {
+        val metadata = saved.copy(password = "").toProviderSnapshot()
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenThrow(CredentialDecryptionException())
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerDao.getAllSync()).thenReturn(listOf(saved.toEntity()))
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenThrow(CredentialDecryptionException())
+        whenever(providerCapabilityResolver.snapshotWithoutCredentials(saved.id)).thenReturn(metadata)
+        whenever(providerSnapshotDao.getConfig(saved.id)).thenReturn(
+            ProviderConfigEntity(
+                providerId = saved.id,
+                type = saved.type,
+                schemaVersion = metadata.configuration.schemaVersion,
+                configurationGeneration = 3L,
+                identityKey = "identity",
+                encryptedConfigJson = gson.toJson(metadata.configuration).replace("\"password\":\"\"", "\"password\":\"enc:v1:lost\""),
+                updatedAt = 1L
+            )
+        )
+        whenever(providerConfigRevisionDao.markCommitted(any(), any(), any())).thenReturn(1)
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).doSuspendableAnswer { invocation ->
+            invocation.getArgument<(suspend () -> Unit)?>(6)?.invoke()
+            Result.success(Unit)
+        }
+    }
+
+    private suspend fun verifyNothingSaved() {
+        verify(providerSnapshotDao, never()).commitConfiguration(any())
+        verify(providerConfigRevisionDao, never()).upsert(any())
+    }
+
+    private val unreadableXtream = Provider(
+        id = 5L, name = "Xtream", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com",
+        username = "user", password = "lost", status = ProviderStatus.ACTIVE
+    )
+
+    private suspend fun editXtream(password: String) = repository.loginXtream(
+        serverUrl = "https://example.com", username = "user", password = password, name = "", id = unreadableXtream.id
+    )
+
+    @Test
+    fun `a new xtream password replaces an unreadable one`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(XtreamUserInfo(auth = 1, status = "Active"), XtreamServerInfo())
+        )
+
+        editXtream("new-password")
+
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        assertThat(committed.firstValue.providerId).isEqualTo(5L)
+        assertThat(committed.firstValue.configurationGeneration).isEqualTo(4L)
+        assertThat(gson.fromJson(committed.firstValue.encryptedConfigJson, XtreamConfig::class.java).password)
+            .isEqualTo("new-password")
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `an xtream edit without a password asks for it when the saved one is unreadable`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        val result = editXtream("")
+
+        assertThat((result as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verify(xtreamApiService, never()).authenticate(any(), any())
+        verifyNothingSaved()
+    }
+
+    @Test
+    fun `a settings change never replaces an unreadable password with a blank one`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        val result = repository.updateProvider(unreadableXtream.copy(password = "", name = "Renamed"))
+
+        assertThat((result as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verifyNothingSaved()
+    }
+
+    @Test
+    fun `an unreadable password does not stop startup names or the credential export`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        repository.replaceOutdatedAutomaticNames()
+
+        assertThat(repository.getAllProviderCredentials()).isEmpty()
+    }
+
+    @Test
+    fun `a jellyfin login replaces an unreadable token and a refused blank one asks for the password`() = runTest {
+        stubUnreadableProvider(
+            Provider(
+                id = 6L, name = "Home", type = ProviderType.JELLYFIN, serverUrl = "https://example.com",
+                username = "dad", password = "lost", status = ProviderStatus.ACTIVE
+            )
+        )
+        whenever(jellyfinProvider.authenticate(any(), any(), eq(""))).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+        whenever(jellyfinProvider.authenticate(any(), any(), eq("new-password"))).thenReturn(Result.success("new-token"))
+        suspend fun edit(password: String) =
+            repository.loginJellyfin(serverUrl = "https://example.com", username = "dad", password = password, name = "", id = 6L)
+
+        assertThat((edit("") as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verifyNothingSaved()
+
+        edit("new-password")
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        assertThat(gson.fromJson(committed.firstValue.encryptedConfigJson, JellyfinConfig::class.java).credential)
+            .isEqualTo("new-token")
+    }
+
+    @Test
+    fun `a stalker edit signs in with a new password and asks for it when left blank`() = runTest {
+        StalkerProvider.clearSharedAuthCacheForTests()
+        stubUnreadableProvider(
+            Provider(
+                id = 8L, name = "Portal", type = ProviderType.STALKER_PORTAL, serverUrl = "https://portal.example.com/c/",
+                stalkerMacAddress = "00:1A:79:12:34:56", username = "user", password = "lost", status = ProviderStatus.ACTIVE
+            )
+        )
+        whenever(stalkerApiService.authenticate(any())).thenReturn(Result.error("offline"))
+        suspend fun edit(password: String) = repository.loginStalker(
+            portalUrl = "https://portal.example.com/c/", macAddress = "00:1A:79:12:34:56", name = "Portal",
+            username = "user", password = password, id = 8L
+        )
+
+        assertThat((edit("") as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verify(stalkerApiService, never()).authenticate(any())
+
+        edit("new-password")
+        val signIn = argumentCaptor<StalkerDeviceProfile>()
+        verify(stalkerApiService, org.mockito.kotlin.atLeastOnce()).authenticate(signIn.capture())
+        assertThat(signIn.firstValue.password).isEqualTo("new-password")
+        StalkerProvider.clearSharedAuthCacheForTests()
     }
 }

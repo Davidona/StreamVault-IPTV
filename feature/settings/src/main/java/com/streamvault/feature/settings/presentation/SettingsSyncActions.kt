@@ -139,7 +139,14 @@ internal class SettingsSyncActions(
                         hasQueuedWork = preparation.data.queued
                         if (SettingsSyncNotices.warningsFor(SettingsSyncSection.EPG, preparation.data.partial, preparation.data.warnings).any { !it.isNotice }) failures += appContext.getString(R.string.settings_sync_incomplete)
                     }
-                    is Result.Error -> failures += SettingsSyncNotices.failureText(appContext, preparation.message)
+                    is Result.Error -> {
+                        val text = SettingsSyncNotices.failureText(appContext, preparation)
+                        if (SettingsSyncNotices.needsCredentials(preparation)) {
+                            uiState.update { it.copy(userMessage = text) }
+                            return
+                        }
+                        failures += text
+                    }
                     Result.Loading -> failures += appContext.getString(R.string.settings_sync_no_result)
                 }
             }
@@ -173,7 +180,15 @@ internal class SettingsSyncActions(
                     settingsOperations.syncPlaylistCatalog(providerId, onProgress)
                 } else settingsOperations.syncProviderSection(providerId, section, onProgress)
                 when (result) {
-                    is Result.Error -> failures += SettingsSyncNotices.failureText(appContext, result.message)
+                    is Result.Error -> {
+                        val text = SettingsSyncNotices.failureText(appContext, result)
+                        // The other sections need the same password: say it once and stop.
+                        if (SettingsSyncNotices.needsCredentials(result)) {
+                            uiState.update { it.copy(userMessage = text) }
+                            return
+                        }
+                        failures += text
+                    }
                     Result.Loading -> failures += "$sectionLabel: ${appContext.getString(R.string.settings_sync_no_result)}"
                     is Result.Success -> {
                         val receipt = result.data

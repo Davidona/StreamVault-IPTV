@@ -875,6 +875,7 @@
     <string name="settings_sync_no_result">Ingen synkroniseringsresultat mottatt.</string>
     <string name="settings_sync_provider_missing">Leverandøren er ikke lenger tilgjengelig.</string>
     <string name="settings_sync_incomplete">Oppdateringen er ufullstendig; bufret innhold ble bevart.</string>
+    <string name="settings_sync_credentials_unreadable">De lagrede påloggingsopplysningene kan ikke lenger leses. Skriv inn leverandørens påloggingsopplysninger på nytt.</string>
     <string name="settings_sync_server_retry_later">Serveren har bedt appen om å vente før den laster mer. Minutter igjen: %1$s.</string>
     <string name="settings_sync_failed">Synkronisering mislyktes: %1$s</string>
     <string name="settings_sync_stop_refresh">Stopp oppdatering</string>

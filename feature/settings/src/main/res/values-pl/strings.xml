@@ -876,6 +876,7 @@
     <string name="settings_sync_no_result">Nie otrzymano wyniku synchronizacji.</string>
     <string name="settings_sync_provider_missing">Dostawca nie jest już dostępny.</string>
     <string name="settings_sync_incomplete">Odświeżanie jest niekompletne; zbuforowane treści zostały zachowane.</string>
+    <string name="settings_sync_credentials_unreadable">Zapisane dane logowania nie są już czytelne. Wprowadź ponownie dane logowania dostawcy.</string>
     <string name="settings_sync_server_retry_later">Serwer poprosił aplikację o odczekanie przed dalszym wczytywaniem. Pozostałe minuty: %1$s.</string>
     <string name="settings_sync_failed">Synchronizacja nie powiodła się: %1$s</string>
     <string name="settings_sync_stop_refresh">Zatrzymaj odświeżanie</string>

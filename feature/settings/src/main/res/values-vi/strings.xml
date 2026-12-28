@@ -776,6 +776,7 @@
     <string name="settings_sync_no_result">Không nhận được kết quả đồng bộ.</string>
     <string name="settings_sync_provider_missing">Nhà cung cấp không còn khả dụng.</string>
     <string name="settings_sync_incomplete">Làm mới chưa hoàn tất; nội dung đã lưu đệm được giữ nguyên.</string>
+    <string name="settings_sync_credentials_unreadable">Không thể đọc thông tin đăng nhập đã lưu nữa. Vui lòng nhập lại thông tin đăng nhập của nhà cung cấp.</string>
     <string name="settings_sync_server_retry_later">Máy chủ yêu cầu ứng dụng chờ trước khi tải thêm. Số phút còn lại: %1$s.</string>
     <string name="settings_sync_section_queued">Đã xếp hàng làm mới %1$s</string>
     <string name="settings_sync_stopped_queued">Đã dừng làm mới. Công việc thư viện và hướng dẫn đã xếp hàng sẽ tiếp tục.</string>

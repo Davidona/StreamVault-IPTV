@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderContentPolicy
@@ -22,7 +23,7 @@ internal class ProviderSectionGate(
     private val loadPolicy: suspend (Long) -> ProviderContentPolicy?
 ) {
     constructor(snapshots: ProviderSnapshotRepository?) : this(
-        { providerId -> snapshots?.getSnapshot(providerId)?.contentPolicy() }
+        { providerId -> snapshots?.getMetadataSnapshot(providerId)?.contentPolicy() }
     )
 
     suspend fun policy(providerId: Long): ProviderContentPolicy? = loadPolicy(providerId)

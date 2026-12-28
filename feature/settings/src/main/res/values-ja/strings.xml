@@ -768,6 +768,7 @@
     <string name="settings_sync_no_result">同期結果を受信しませんでした。</string>
     <string name="settings_sync_provider_missing">プロバイダーは利用できなくなりました。</string>
     <string name="settings_sync_incomplete">更新が完了していません。キャッシュされたコンテンツは保持されました。</string>
+    <string name="settings_sync_credentials_unreadable">保存されている認証情報を読み取れなくなりました。プロバイダーの認証情報をもう一度入力してください。</string>
     <string name="settings_sync_server_retry_later">サーバーから、続きを読み込む前に待つよう要求されました。残り時間（分）: %1$s</string>
     <string name="settings_sync_failed">同期に失敗しました: %1$s</string>
     <string name="settings_sync_stop_refresh">更新を停止</string>

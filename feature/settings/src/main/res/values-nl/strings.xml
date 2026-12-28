@@ -834,6 +834,7 @@
     <string name="settings_recording_use_smb_storage">SMB-share gebruiken</string>
     <string name="settings_auto_sync_status_charging">Wachten op opladen</string>
     <string name="settings_sync_incomplete">Vernieuwing is onvolledig; inhoud uit de cache is behouden.</string>
+    <string name="settings_sync_credentials_unreadable">De opgeslagen inloggegevens zijn niet meer leesbaar. Voer de inloggegevens van de aanbieder opnieuw in.</string>
     <string name="settings_sync_server_retry_later">De server vraagt de app te wachten voordat er meer wordt geladen. Resterende minuten: %1$s.</string>
     <string name="settings_vod_portal_search_off">Gebruik de lokaal geïndexeerde VOD-catalogus voor zoeken.</string>
     <string name="settings_player_back_button_always">Altijd zichtbaar</string>

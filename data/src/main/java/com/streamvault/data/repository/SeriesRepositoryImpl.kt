@@ -554,7 +554,11 @@ class SeriesRepositoryImpl @Inject constructor(
         categoryId: Long,
         request: VodCategoryHydrationRequest
     ): Result<Unit> {
-        val provider = loadCompatibilityProvider(providerId) ?: return Result.error("Provider not found")
+        val provider = try {
+            loadProviderForSignIn(providerId)
+        } catch (error: CredentialDecryptionException) {
+            return Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        } ?: return Result.error("Provider not found")
         if (provider.type != ProviderType.STALKER_PORTAL) return Result.success(Unit)
         // Series switched off: nothing to hydrate, and that is not an error.
         if (!provider.seriesAllowed()) return Result.success(Unit)
@@ -689,8 +693,13 @@ class SeriesRepositoryImpl @Inject constructor(
             ?: seriesDao.getBySeriesId(providerId, seriesId)
             ?: return Result.error("Series not found")
 
-        val provider = loadCompatibilityProvider(providerId)
-            ?: return Result.error("Provider not found")
+        val provider = try {
+            loadProviderForSignIn(providerId)
+        } catch (_: CredentialDecryptionException) {
+            // No detail fetch without the password; the stored series is still worth showing.
+            logUnreadableProviderCredentials(providerId)
+            return Result.success(attachSeriesPresentation(buildSeriesWithPersistedEpisodes(seriesEntity), knownPresentation))
+        } ?: return Result.error("Provider not found")
 
         // Series switched off: return the stored series without a detail fetch.
         if (!provider.seriesAllowed()) {
@@ -2232,8 +2241,11 @@ class SeriesRepositoryImpl @Inject constructor(
     private fun Provider.seriesAllowed(): Boolean =
         contentPolicy().let { !it.sectionsSwitchable || it.allows(ContentType.SERIES) }
 
-    private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
+    private suspend fun loadProviderForSignIn(providerId: Long): Provider? =
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()
+
+    private suspend fun loadCompatibilityProvider(providerId: Long): Provider? = try {
+        loadProviderForSignIn(providerId)
     } catch (_: CredentialDecryptionException) {
         logUnreadableProviderCredentials(providerId)
         null

@@ -1,5 +1,6 @@
 package com.streamvault.data.manager
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import com.streamvault.domain.model.Provider as StableProvider
 import com.streamvault.domain.model.Channel
 
@@ -553,7 +554,7 @@ class BackupManagerImpl @Inject constructor(
             val prefs = if (plan.exportPreferences) buildExportPreferences(providerEntities) else emptyMap()
 
             val sourceProviders = providerEntities.mapNotNull { entity ->
-                providerSnapshotRepository?.getSnapshot(entity.id)?.toLegacyProvider()
+                providerSnapshotRepository?.getMetadataSnapshot(entity.id)?.toLegacyProvider()
             }
             val providers = sourceProviders.map { provider ->
                 provider.copy(

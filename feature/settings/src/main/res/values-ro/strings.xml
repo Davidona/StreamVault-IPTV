@@ -889,6 +889,7 @@
     <string name="settings_sync_no_result">Nu s-a primit niciun rezultat de sincronizare.</string>
     <string name="settings_sync_provider_missing">Furnizorul nu mai este disponibil.</string>
     <string name="settings_sync_incomplete">Reîmprospătarea este incompletă; conținutul din cache a fost păstrat.</string>
+    <string name="settings_sync_credentials_unreadable">Datele de autentificare stocate nu mai pot fi citite. Introduceți din nou datele de autentificare ale furnizorului.</string>
     <string name="settings_sync_server_retry_later">Serverul a cerut aplicației să aștepte înainte de a încărca mai mult. Minute rămase: %1$s.</string>
     <string name="settings_sync_failed">Sincronizare eșuată: %1$s</string>
     <string name="settings_sync_stop_refresh">Opriți reîmprospătarea</string>

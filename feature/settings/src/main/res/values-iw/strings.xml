@@ -861,6 +861,7 @@
     <string name="settings_recording_use_smb_storage">השתמש בשיתוף SMB</string>
     <string name="settings_auto_sync_status_charging">ממתין לחיבור למטען</string>
     <string name="settings_sync_incomplete">הרענון אינו שלם; התוכן השמור במטמון נשמר.</string>
+    <string name="settings_sync_credentials_unreadable">פרטי הכניסה השמורים אינם קריאים עוד. הזינו מחדש את פרטי הכניסה של הספק.</string>
     <string name="settings_sync_server_retry_later">השרת ביקש מהאפליקציה להמתין לפני טעינה נוספת. דקות שנותרו: %1$s.</string>
     <string name="settings_vod_portal_search_off">השתמש בקטלוג ה-VOD שנכנס לאינדקס מקומית לחיפוש.</string>
     <string name="settings_player_back_button_always">גלוי תמיד</string>

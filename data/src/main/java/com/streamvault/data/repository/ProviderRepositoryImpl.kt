@@ -49,6 +49,7 @@ import com.streamvault.data.remote.stalker.StalkerApiError
 import com.streamvault.data.remote.xtream.XtreamProvider
 import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.security.CredentialDecryptionException
+import com.streamvault.data.provider.metadataSnapshot
 import com.streamvault.data.util.ProviderUrlProtocolResolver
 import com.streamvault.data.sync.ProviderSyncCommands
 import com.streamvault.data.sync.ProviderSectionTransitions
@@ -273,7 +274,7 @@ class ProviderRepositoryImpl @Inject constructor(
 
     override suspend fun replaceOutdatedAutomaticNames() {
         providerDao.getAllSync().map { it.id }.sorted().forEach { id ->
-            val provider = loadLegacyProvider(id) ?: return@forEach
+            val provider = loadProviderMetadata(id) ?: return@forEach
             if (!AutomaticProviderName.isOutdated(provider)) return@forEach
             val newName = automaticProviderName(provider.m3uUrl.ifBlank { provider.serverUrl }, id)
             if (newName == provider.name) return@forEach
@@ -289,10 +290,11 @@ class ProviderRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateProvider(provider: Provider): Result<Unit> = try {
-        val previousProvider = loadLegacyProvider(provider.id)
+        val previousProvider = loadProviderMetadata(provider.id)
         transactionRunner.inTransaction {
             val current = providerSnapshotDao.getConfig(provider.id)
-            val currentConfiguration = current?.let { stored ->
+            // Only a blank password needs the saved one; an unreadable one is never overwritten with blank.
+            val currentConfiguration = current?.takeIf { provider.password.isBlank() }?.let { stored ->
                 providerConfigurationCodec.decode(stored.type, stored.encryptedConfigJson)
             }
             val persistedProvider = provider.withPersistedCredential(currentConfiguration)
@@ -301,7 +303,7 @@ class ProviderRepositoryImpl @Inject constructor(
             providerDao.updateName(provider.id, persistedProvider.name)
             persistTypedSnapshot(provider.id, persistedProvider, current?.configurationGeneration)
         }
-        val updatedProvider = loadLegacyProvider(provider.id)
+        val updatedProvider = loadProviderMetadata(provider.id)
         migrateLiveOrderIdentity(previousProvider, updatedProvider)
         if (provider.type == ProviderType.STALKER_PORTAL) {
             stalkerPortalStateStore.invalidate(provider.id)
@@ -336,7 +338,7 @@ class ProviderRepositoryImpl @Inject constructor(
             }
             val now = System.currentTimeMillis()
             val unifiedVod = providerSnapshotDao.getRuntime(providerId)?.catalogLayout == CatalogLayout.UNIFIED_VOD
-            val contentPolicy = providerCapabilityResolver.snapshot(providerId)?.contentPolicy()
+            val contentPolicy = providerCapabilityResolver.metadataSnapshot(providerId)?.contentPolicy()
             // Only VOD sections the user left on are indexed; with both off there is nothing to queue.
             val sections = (if (unifiedVod) listOf(ContentType.MOVIE) else listOf(ContentType.MOVIE, ContentType.SERIES))
                 .filter { contentPolicy?.allows(it) ?: true }
@@ -369,7 +371,13 @@ class ProviderRepositoryImpl @Inject constructor(
 
     override suspend fun getAllProviderCredentials(): List<ProviderCredentials> {
         return providerDao.getAllSync()
-            .mapNotNull { entity -> loadLegacyProvider(entity.id) }
+            .mapNotNull { entity ->
+                try {
+                    loadLegacyProvider(entity.id)
+                } catch (_: CredentialDecryptionException) {
+                    null
+                }
+            }
             .map { provider ->
                 ProviderCredentials(
                     serverUrl = provider.serverUrl,
@@ -389,7 +397,7 @@ class ProviderRepositoryImpl @Inject constructor(
     ): Boolean {
         var matchedSnapshot: ProviderSnapshot? = null
         for (identity in providerDao.getAllSync()) {
-            val candidate = providerCapabilityResolver.snapshot(identity.id) ?: continue
+            val candidate = providerCapabilityResolver.metadataSnapshot(identity.id) ?: continue
             val matches =
                 when (val config = candidate.configuration) {
                     is XtreamConfig -> config.serverUrl == serverUrl && config.username == username
@@ -533,7 +541,7 @@ class ProviderRepositoryImpl @Inject constructor(
         rememberLocksOfKeptFiles(id, estimatedRecordingRunIds)
         // Read while the provider row still exists: saved channel orders are keyed on it.
         val orderIdentity = runSuspendCatching {
-            loadLegacyProvider(id)?.let { com.streamvault.domain.policy.liveProviderOrderIdentity(it) }
+            loadProviderMetadata(id)?.let { com.streamvault.domain.policy.liveProviderOrderIdentity(it) }
         }.getOrNull()
         // Before the catalogue goes: a running capture still uses the connection.
         recordingManager.get().releaseProviderRecordings(id)
@@ -862,10 +870,10 @@ class ProviderRepositoryImpl @Inject constructor(
             if (collision != null && collision.id != id) {
                 return invalidInput(ProviderInputIssue.DUPLICATE_XTREAM_PROVIDER)
             }
-            loadLegacyProvider(id)
+            loadProviderMetadata(id)
         } else {
             findProviderByConfigurationIdentity(XtreamConfig(resolvedServerUrl, normalizedUsername, ""))
-                ?.let { loadLegacyProvider(it.id) }
+                ?.let { loadProviderMetadata(it.id) }
         }
         // An add that matches a saved provider updates it: what the form left alone stays as saved.
         val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
@@ -878,14 +886,15 @@ class ProviderRepositoryImpl @Inject constructor(
         val liveSyncMode = xtreamLiveSyncMode.orSaved(com.streamvault.domain.model.ProviderXtreamLiveSyncMode.AUTO, kept?.xtreamLiveSyncMode)
         val liveStreamFormat = preferredLiveStreamFormat ?: kept?.preferredLiveStreamFormat
         val effectivePassword = try {
+            // Only a password left blank needs the saved one, so a new one replaces an unreadable one.
             password.takeIf { it.isNotBlank() }
-                ?: existingProvider?.password
+                ?: existingProvider?.let { loadLegacyProvider(it.id)?.password }
                 ?: ""
         } catch (e: CredentialDecryptionException) {
             return Result.error(e.message ?: CredentialDecryptionException.MESSAGE, e)
         }
         val candidateGeneration = existingProvider
-            ?.let { providerCapabilityResolver.snapshot(it.id)?.configurationGeneration }
+            ?.let { providerCapabilityResolver.metadataSnapshot(it.id)?.configurationGeneration }
             ?.plus(1L)
             ?: 1L
         val provider = when (val resolution = typedProviderClientFactory.xtream(
@@ -1042,10 +1051,10 @@ class ProviderRepositoryImpl @Inject constructor(
             if (collision != null && collision.id != id) {
                 return invalidInput(ProviderInputIssue.DUPLICATE_M3U_PROVIDER)
             }
-            loadLegacyProvider(id)
+            loadProviderMetadata(id)
         } else {
             findProviderByConfigurationIdentity(M3uConfig(normalizedUrl))
-                ?.let { loadLegacyProvider(it.id) }
+                ?.let { loadProviderMetadata(it.id) }
         }
         // An add that matches a saved provider updates it: what the form left alone stays as saved.
         val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
@@ -1137,11 +1146,11 @@ class ProviderRepositoryImpl @Inject constructor(
                     JellyfinConfig(normalizedServerUrl, normalizedUsername, "")
                 )
                 if (collision != null && collision.id != id) return invalidInput(ProviderInputIssue.DUPLICATE_JELLYFIN_PROVIDER)
-                loadLegacyProvider(id)
+                loadProviderMetadata(id)
             } else {
                 findProviderByConfigurationIdentity(
                     JellyfinConfig(normalizedServerUrl, normalizedUsername, "")
-                )?.let { loadLegacyProvider(it.id) }
+                )?.let { loadProviderMetadata(it.id) }
             }
             val existingProvider = existingProviderEntity
             // An add that matches a saved provider updates it: what the form left alone stays as saved.
@@ -1151,15 +1160,30 @@ class ProviderRepositoryImpl @Inject constructor(
             val sameAccount = existingProvider != null &&
                 existingProvider.serverUrl.trimEnd('/').equals(normalizedServerUrl.trimEnd('/'), ignoreCase = true) &&
                 existingProvider.username.equals(normalizedUsername, ignoreCase = true)
+            var unreadableToken: CredentialDecryptionException? = null
+            val savedToken = if (normalizedPassword.isEmpty() && sameAccount) {
+                try {
+                    loadLegacyProvider(existingProvider!!.id)?.password.orEmpty()
+                } catch (e: CredentialDecryptionException) {
+                    // An account without a password can still sign in again below.
+                    unreadableToken = e
+                    null
+                }
+            } else {
+                null
+            }
             val authResult = when {
                 // Left empty on a saved account: keep its token. A new account may have no password.
-                normalizedPassword.isEmpty() && sameAccount -> existingProvider!!.password
+                savedToken != null -> savedToken
                 else -> {
                     onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.SIGNING_IN_JELLYFIN))
                     when (val loginResult = jellyfinProvider.authenticate(normalizedServerUrl, normalizedUsername, normalizedPassword)) {
                         is Result.Success -> loginResult.data
                         is Result.Error -> {
                             val refused = (loginResult.exception as? JellyfinHttpException)?.statusCode == 401
+                            unreadableToken?.takeIf { refused }?.let {
+                                return Result.error(it.message ?: CredentialDecryptionException.MESSAGE, it)
+                            }
                             return if (refused && normalizedPassword.isEmpty()) {
                                 invalidInput(
                                     if (existingProvider == null) {
@@ -1226,7 +1250,7 @@ class ProviderRepositoryImpl @Inject constructor(
             )
             val normalizedName = ProviderInputSanitizer.normalizeProviderName(name)
             ProviderInputSanitizer.validateUrlIssue(normalizedServerUrl)?.let { return invalidInput(it) }
-            val editedProvider = id?.let { loadLegacyProvider(it) }
+            val editedProvider = id?.let { loadProviderMetadata(it) }
             onProgress?.invoke(ProviderSetupProgress.Step(ProviderSetupStep.REQUESTING_QUICK_CONNECT_CODE))
             val quickConnect = when (val quickConnectResult = jellyfinProvider.authenticateQuickConnect(
                 serverUrl = normalizedServerUrl, onCode = onCode, onProgress = onProgress
@@ -1244,7 +1268,7 @@ class ProviderRepositoryImpl @Inject constructor(
             if (id != null && accountOwner != null && accountOwner.id != id) {
                 return invalidInput(ProviderInputIssue.DUPLICATE_JELLYFIN_PROVIDER)
             }
-            val existingProvider = editedProvider ?: accountOwner?.let { loadLegacyProvider(it.id) }
+            val existingProvider = editedProvider ?: accountOwner?.let { loadProviderMetadata(it.id) }
             val providerName = normalizedName.ifBlank {
                 existingProvider?.name ?: automaticProviderName(normalizedServerUrl)
             }
@@ -1386,7 +1410,7 @@ class ProviderRepositoryImpl @Inject constructor(
             if (collision != null && collision.id != id) {
                 return invalidInput(ProviderInputIssue.DUPLICATE_STALKER_PROVIDER)
             }
-            loadLegacyProvider(id)
+            loadProviderMetadata(id)
         } else {
             findProviderByConfigurationIdentity(
                 StalkerConfig(
@@ -1394,7 +1418,7 @@ class ProviderRepositoryImpl @Inject constructor(
                     device = StalkerDeviceIdentity(normalizedMacAddress),
                     username = normalizedUsername
                 )
-            )?.let { loadLegacyProvider(it.id) }
+            )?.let { loadProviderMetadata(it.id) }
         }
         // An add that matches a saved provider updates it: what the form left alone stays as saved.
         val kept = existingProvider?.takeIf { id == null && it.lastSyncedAt > 0L }
@@ -1417,8 +1441,9 @@ class ProviderRepositoryImpl @Inject constructor(
         val signatureToUse = normalizedSignature.ifBlank { kept?.stalkerSignature.orEmpty() }
         val advancedOptions = normalizedAdvancedOptionsJson.ifBlank { kept?.stalkerAdvancedOptionsJson.orEmpty() }
         val effectivePassword = try {
+            // Only a password left blank needs the saved one, so a new one replaces an unreadable one.
             password.takeIf { it.isNotBlank() }
-                ?: existingProvider?.password
+                ?: existingProvider?.let { loadLegacyProvider(it.id)?.password }
                 ?: ""
         } catch (e: CredentialDecryptionException) {
             return Result.error(e.message ?: CredentialDecryptionException.MESSAGE, e)
@@ -1439,7 +1464,7 @@ class ProviderRepositoryImpl @Inject constructor(
         }
 
         val candidateGeneration = existingProvider
-            ?.let { providerCapabilityResolver.snapshot(it.id)?.configurationGeneration }
+            ?.let { providerCapabilityResolver.metadataSnapshot(it.id)?.configurationGeneration }
             ?.plus(1L)
             ?: 1L
         fun discoveryProvider(requireLiveReadiness: Boolean): StalkerProvider {
@@ -2010,6 +2035,10 @@ class ProviderRepositoryImpl @Inject constructor(
     private suspend fun loadLegacyProvider(providerId: Long): Provider? =
         providerCapabilityResolver.snapshot(providerId)?.toLegacyProvider()
 
+    /** The saved provider for settings and identity; its password is blank when it is unreadable. */
+    private suspend fun loadProviderMetadata(providerId: Long): Provider? =
+        providerCapabilityResolver.metadataSnapshot(providerId)?.toLegacyProvider()
+
     private suspend fun restoreStalkerEditIfStillPending(
         existingProvider: Provider?,
         pendingEdit: PendingProviderEdit?,
@@ -2046,7 +2075,7 @@ class ProviderRepositoryImpl @Inject constructor(
      */
     private suspend fun promoteProviderEdit(pendingEdit: PendingProviderEdit) {
         val now = System.currentTimeMillis()
-        val previousProvider = loadLegacyProvider(pendingEdit.candidate.id)
+        val previousProvider = loadProviderMetadata(pendingEdit.candidate.id)
         check(
             providerConfigRevisionDao.markCommitted(
                 pendingEdit.candidate.id,
@@ -2068,7 +2097,7 @@ class ProviderRepositoryImpl @Inject constructor(
             )
         )
         // Runs before the post-sync live-order reconciliation, so it sees the migrated orders.
-        val promotedProvider = loadLegacyProvider(pendingEdit.candidate.id)
+        val promotedProvider = loadProviderMetadata(pendingEdit.candidate.id)
         migrateLiveOrderIdentity(previousProvider, promotedProvider)
         // Still inside the catalog transaction: only record what changed. The purge runs after the
         // transaction (and the edit sync) are done, see [syncInitialOnboarding].
@@ -2336,7 +2365,7 @@ class ProviderRepositoryImpl @Inject constructor(
     override suspend fun reconcileLiveOrderingAfterRefresh(providerId: Long) = reconcileLiveChannelOrders(providerId)
 
     private suspend fun reconcileLiveChannelOrders(providerId: Long) {
-        val provider = loadLegacyProvider(providerId) ?: return
+        val provider = loadProviderMetadata(providerId) ?: return
         val categories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.LIVE.name)
         val channels = channelDao.getByProviderSync(providerId)
         val secondaryMembers = secondaryMemberIdsByCategory(providerId)
@@ -2386,7 +2415,7 @@ class ProviderRepositoryImpl @Inject constructor(
             val categoryChannelKeys = mutableMapOf<Pair<Long, Long>, List<String>>()
             val identities = mutableMapOf<Long, String>()
             for (member in members) {
-                val provider = loadLegacyProvider(member.providerId) ?: return@forEach
+                val provider = loadProviderMetadata(member.providerId) ?: return@forEach
                 val identity = com.streamvault.domain.policy.liveProviderOrderIdentity(provider)
                 val rows = channelDao.getByProviderSync(member.providerId)
                 val secondaryMembers = secondaryMemberIdsByCategory(member.providerId)
@@ -2817,7 +2846,7 @@ class ProviderRepositoryImpl @Inject constructor(
     }
 
     private suspend fun maybeScheduleBackgroundEpgSync(providerId: Long) {
-        val provider = loadLegacyProvider(providerId) ?: return
+        val provider = loadProviderMetadata(providerId) ?: return
         if (provider.epgSyncMode != ProviderEpgSyncMode.BACKGROUND || !provider.contentPolicy().guideEnabled) {
             return
         }

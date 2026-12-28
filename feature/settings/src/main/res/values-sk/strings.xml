@@ -583,6 +583,7 @@
     <string name="settings_sync_no_result">Nebol prijatý žiadny výsledok synchronizácie.</string>
     <string name="settings_sync_provider_missing">Poskytovateľ už nie je dostupný.</string>
     <string name="settings_sync_incomplete">Obnovenie je neúplné; obsah v pamäti cache zostal zachovaný.</string>
+    <string name="settings_sync_credentials_unreadable">Uložené prihlasovacie údaje už nie je možné prečítať. Zadajte prihlasovacie údaje poskytovateľa znova.</string>
     <string name="settings_sync_server_retry_later">Server požiadal aplikáciu, aby pred ďalším načítaním počkala. Zostávajúce minúty: %1$s.</string>
     <string name="settings_sync_failed">Synchronizácia zlyhala: %1$s</string>
     <string name="settings_sync_stop_refresh">Zastaviť obnovovanie</string>

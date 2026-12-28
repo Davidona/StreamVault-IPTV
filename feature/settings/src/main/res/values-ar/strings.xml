@@ -855,6 +855,7 @@
     <string name="settings_sync_no_result">لم يتم استلام نتيجة مزامنة.</string>
     <string name="settings_sync_provider_missing">لم يعد المزوّد متاحًا.</string>
     <string name="settings_sync_incomplete">التحديث غير مكتمل؛ تم الحفاظ على المحتوى المخزّن مؤقتًا.</string>
+    <string name="settings_sync_credentials_unreadable">لم تعد بيانات الاعتماد المخزنة قابلة للقراءة. يرجى إعادة إدخال بيانات اعتماد المزوّد.</string>
     <string name="settings_sync_server_retry_later">طلب الخادم من التطبيق الانتظار قبل تحميل المزيد. الدقائق المتبقية: %1$s.</string>
     <string name="settings_sync_failed">فشلت المزامنة: %1$s</string>
     <string name="settings_sync_stop_refresh">إيقاف التحديث</string>

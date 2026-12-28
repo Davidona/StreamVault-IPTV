@@ -780,6 +780,7 @@
     <string name="settings_sync_stop_refresh">Διακοπή ανανέωσης</string>
     <string name="settings_sync_background_note">Η διακοπή αυτής της ανανέωσης αφήνει τις ήδη προγραμματισμένες εργασίες βιβλιοθήκης και οδηγού να συνεχιστούν.</string>
     <string name="settings_sync_incomplete">Η ανανέωση δεν ολοκληρώθηκε· το περιεχόμενο από την προσωρινή μνήμη διατηρήθηκε.</string>
+    <string name="settings_sync_credentials_unreadable">Τα αποθηκευμένα διαπιστευτήρια δεν είναι πλέον αναγνώσιμα. Εισαγάγετε ξανά τα διαπιστευτήρια του παρόχου.</string>
     <string name="settings_sync_server_retry_later">Ο διακομιστής ζήτησε από την εφαρμογή να περιμένει πριν φορτώσει περισσότερα. Λεπτά που απομένουν: %1$s.</string>
     <string name="settings_sync_section_queued">Η ανανέωση %1$s μπήκε σε ουρά</string>
     <string name="settings_sync_stopped_queued">Η ανανέωση σταμάτησε. Οι ήδη προγραμματισμένες εργασίες βιβλιοθήκης και οδηγού θα συνεχιστούν.</string>

@@ -1,5 +1,6 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.provider.metadataSnapshot
 import java.util.Locale
 import android.util.Log
 import com.streamvault.data.util.guideTextPatterns
@@ -336,7 +337,7 @@ class EpgRepositoryImpl @Inject constructor(
                             if (!usable) Log.w("EpgRepository", "Ignoring unknown EPG timezone for provider $providerId")
                         }
                     }
-                val providerTimezoneId = userTimezoneId ?: (providerCapabilityResolver?.snapshot(providerId)?.configuration as? StalkerConfig)
+                val providerTimezoneId = userTimezoneId ?: (providerCapabilityResolver?.metadataSnapshot(providerId)?.configuration as? StalkerConfig)
                     ?.device
                     ?.timezone
                     ?.trim()
@@ -371,7 +372,7 @@ class EpgRepositoryImpl @Inject constructor(
                 }
                 try {
                     val providerRequestProfile = providerCapabilityResolver
-                        ?.snapshot(providerId)
+                        ?.metadataSnapshot(providerId)
                         ?.toLegacyProvider()
                         ?.toGenericRequestProfile(ownerTag = "provider:$providerId/epg")
                         ?: HttpRequestProfile(ownerTag = "provider:$providerId/epg")

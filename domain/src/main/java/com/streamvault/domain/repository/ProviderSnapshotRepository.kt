@@ -9,6 +9,12 @@ import com.streamvault.domain.model.CatalogLayout
 interface ProviderSnapshotRepository {
     suspend fun getSnapshot(providerId: Long): ProviderSnapshot?
 
+    /**
+     * The same snapshot with a blank password or token, read without opening the stored one. For
+     * type, settings and identity only: it must not be used to sign in or be saved back.
+     */
+    suspend fun getSnapshotWithoutCredentials(providerId: Long): ProviderSnapshot? = getSnapshot(providerId)
+
     /** Returns false when the observation was produced by a stale configuration generation. */
     suspend fun compareAndSetStalkerLearning(
         providerId: Long,
