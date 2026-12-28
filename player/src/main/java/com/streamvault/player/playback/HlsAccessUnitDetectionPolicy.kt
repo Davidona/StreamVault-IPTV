@@ -3,7 +3,9 @@
 package com.streamvault.player.playback
 
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.media3.common.Format
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.TimestampAdjuster
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
@@ -55,12 +57,14 @@ internal class AccessUnitDetectingHlsExtractorFactory : HlsExtractorFactory {
     override fun setSubtitleParserFactory(subtitleParserFactory: SubtitleParser.Factory): HlsExtractorFactory =
         apply { upstream.setSubtitleParserFactory(subtitleParserFactory) }
 
+    @OptIn(ExperimentalApi::class)
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     override fun experimentalParseSubtitlesDuringExtraction(
         parseSubtitlesDuringExtraction: Boolean
     ): HlsExtractorFactory =
         apply { upstream.experimentalParseSubtitlesDuringExtraction(parseSubtitlesDuringExtraction) }
 
+    @OptIn(ExperimentalApi::class)
     override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecs: Int): HlsExtractorFactory =
         apply { upstream.experimentalSetCodecsToParseWithinGopSampleDependencies(codecs) }
 
