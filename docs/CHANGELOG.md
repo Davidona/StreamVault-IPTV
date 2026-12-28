@@ -38,6 +38,7 @@ All notable product changes are recorded in this document.
 - Trakt: the sync result now says what the numbers mean: titles not found in your library, episodes that are marked when you open their series, and titles watched here that Trakt does not know. A series page now says when Trakt could not be reached, instead of that the show is unknown (#417).
 - Grouped channels from an M3U playlist: switching to another version or stream format now plays it with its own referrer, user agent, other request headers and DRM settings, also when the player switches by itself.
 - M3U playlists: a referrer, user agent or other request header with a character that HTTP does not allow, such as a curly quote or an accented letter, no longer stops the channel from playing. Only that header is left out.
+- Some HLS live channels that stayed on "Buffering" although they play in VLC now start. Their H.264 video leaves out the markers between frames, and the app waited for them; direct MPEG-TS channels already played without them (#423).
 - In Arabic, Hebrew and Persian, the left and right keys in the player's questions, such as "Resume?", no longer jump to the button on the other side.
 - On TV, the left and right keys in a text field now move the cursor the way they point in Arabic, Hebrew and Persian text, and the show-password button is reached with the key that points at it.
 - In Arabic, Hebrew and Persian, the right key in Settings now goes back to the section you are in, not to whichever one is level with the current row.

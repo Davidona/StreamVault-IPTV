@@ -29,27 +29,35 @@ internal class AvcAccessUnitExtractorsFactory(
 
 @UnstableApi
 private class AvcAccessUnitExtractor(delegate: Extractor) : ForwardingExtractor(delegate) {
-    private val outputs = mutableMapOf<Int, AvcAccessUnitTrackOutput>()
+    private var output: AvcAccessUnitExtractorOutput? = null
 
     override fun init(output: ExtractorOutput) {
-        outputs.clear()
-        super.init(object : ForwardingExtractorOutput(output) {
-            override fun track(id: Int, type: Int): TrackOutput {
-                val delegate = super.track(id, type)
-                return if (type == C.TRACK_TYPE_VIDEO) {
-                    outputs.getOrPut(id) { AvcAccessUnitTrackOutput(delegate) }
-                } else delegate
-            }
-        })
+        super.init(AvcAccessUnitExtractorOutput(output).also { this.output = it })
     }
 
     override fun seek(position: Long, timeUs: Long) {
-        outputs.values.forEach { it.reset() }
+        output?.reset()
         super.seek(position, timeUs)
     }
 
     override fun release() {
-        outputs.clear()
+        output = null
         super.release()
     }
+}
+
+/** Sends every video track through [AvcAccessUnitTrackOutput]. */
+@UnstableApi
+internal class AvcAccessUnitExtractorOutput(output: ExtractorOutput) : ForwardingExtractorOutput(output) {
+    private val videoOutputs = mutableMapOf<Int, AvcAccessUnitTrackOutput>()
+
+    override fun track(id: Int, type: Int): TrackOutput {
+        val delegate = super.track(id, type)
+        return if (type == C.TRACK_TYPE_VIDEO) {
+            videoOutputs.getOrPut(id) { AvcAccessUnitTrackOutput(delegate) }
+        } else delegate
+    }
+
+    /** For a seek or a cut-off segment: samples in progress will not be finished. */
+    fun reset() = videoOutputs.values.forEach { it.reset() }
 }

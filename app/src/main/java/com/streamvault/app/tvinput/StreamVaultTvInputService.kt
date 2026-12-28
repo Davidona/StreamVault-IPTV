@@ -49,6 +49,7 @@ import com.streamvault.player.playback.LiveMpegTsEndRecovery
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
+import com.streamvault.player.playback.applyPlaybackAccessUnitDetectionPolicy
 import com.streamvault.player.playback.applyPlaybackTimestampInitializationPolicy
 import com.streamvault.player.playback.applyPlaybackRenditionLoadingPolicy
 import dagger.hilt.android.AndroidEntryPoint
@@ -663,6 +664,7 @@ class StreamVaultTvInputService : TvInputService() {
                 StreamType.HLS -> HlsMediaSource.Factory(buildHttpDataSource(streamInfo))
                     .applyPlaybackTimestampInitializationPolicy(streamInfo.playbackContentKind)
                     .applyPlaybackRenditionLoadingPolicy(streamInfo.playbackContentKind)
+                    .applyPlaybackAccessUnitDetectionPolicy()
                     .applyTvInputStaticClearKey(streamInfo)
                     .createMediaSource(mediaItem)
                 StreamType.DASH -> DashMediaSource.Factory(buildHttpDataSource(streamInfo))

@@ -174,6 +174,7 @@ class PlayerMediaSourceFactory(
             resolvedStreamType == ResolvedStreamType.HLS -> HlsMediaSource.Factory(dataSourceFactory)
                 .applyPlaybackTimestampInitializationPolicy(streamInfo.playbackContentKind)
                 .applyPlaybackRenditionLoadingPolicy(streamInfo.playbackContentKind)
+                .applyPlaybackAccessUnitDetectionPolicy()
                 .setPlaylistParserFactory(LenientHlsPlaylistParserFactory(
                     stabilityTargetOffsetMs = liveTargetOffsetMsFor(streamInfo, resolvedStreamType)
                 ))
