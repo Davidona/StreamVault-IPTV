@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.sports
 
 import com.streamvault.domain.model.Program
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Locale
 
 /** Parses the event-shaped parts of an EPG programme without assuming team sports. */
@@ -63,7 +65,16 @@ internal object SportsEventParser {
     )
 
     private val replayPattern = Regex(
-        """\b(?:replay|re-run|rerun|repeat|encore|classic\s+match)\b""",
+        """\b(?:replay|re-run|rerun|repeat|encore|classics?|""" +
+            """classic\s+(?:match|game|fixture|encounter|clash|sport(?:\s+event)?)|""" +
+            """archive|vault|relive|throwback|vintage)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    // Descriptions often mention a "classic rivalry"; require a stronger archive phrase there.
+    private val descriptionReplayPattern = Regex(
+        """\b(?:replay|re-run|rerun|encore|classics|""" +
+            """classic\s+(?:match|game|fixture|encounter|clash|sport(?:\s+event)?)|""" +
+            """archive|vault|relive|throwback|vintage)\b""",
         RegexOption.IGNORE_CASE,
     )
     private val highlightsPattern = Regex(
@@ -71,13 +82,98 @@ internal object SportsEventParser {
         RegexOption.IGNORE_CASE,
     )
     private val previewPattern = Regex("\\bpreview\\b", RegexOption.IGNORE_CASE)
-    private val preGamePattern = Regex("\\bpre[ -]?game\\b|\\bpregame\\b", RegexOption.IGNORE_CASE)
+    private val descriptionPreviewPattern = Regex(
+        """^\s*(?:a\s+|live\s+|match\s+|game\s+|event\s+|fixture\s+)?preview\b|""" +
+            """\b(?:match|game|event|fixture|season|tournament)\s+preview\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val preGamePattern = Regex("\\bpre[ -]?(?:game|match)\\b|\\bpregame\\b", RegexOption.IGNORE_CASE)
     private val postGamePattern = Regex("\\bpost[ -]?(?:game|match)\\b", RegexOption.IGNORE_CASE)
     private val sportsNewsPattern = Regex("\\b(?:sports?\\s*news|sportscenter|newscast|weather|traffic)\\b", RegexOption.IGNORE_CASE)
     private val sportsShowPattern = Regex(
         """\b(?:match\s+of\s+the\s+day|analysis|review|magazine|weekly|inside|coverage|exclusive|""" +
             """home\s+of|studio|roundup|wrap\s*up|intermission|break|prestavka|morning\s+edition|""" +
-            """evening\s+edition|sur\s+canal|talk\s*show|documentary)\b""",
+            """evening\s+edition|sur\s+canal|talk\s*show|documentary|""" +
+            """watch\s*[-–—]?\s*(?:party|along)|reaction|press\s+conference|presser|fan\s+debate|debate|""" +
+            """podcast|matchday\s+live|build[ -]?up|discussion|phone[ -]?in|call[ -]?in|fan\s+forum|""" +
+            """music\s*&\s*radio|music\s+and\s+radio|radio\s+show|radio\s+commentary|talk\s*sport|talksport|""" +
+            """report|behind[ -]?the[ -]?scenes|gaming\s+creators|livestreams?|studio\s+show|feature\s+show)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    // Unambiguous talk/reaction phrases that can identify a programme show from its description
+    // on non-sports channels without picking up ordinary match-description wording.
+    private val programmeDescriptionPattern = Regex(
+        """\b(?:watch\s*[-–—]?\s*(?:party|along)|reaction|press\s+conference|presser|fan\s+debate|debate|""" +
+            """podcast|matchday\s+live|build[ -]?up|discussion|talk\s*show|phone[ -]?in|call[ -]?in|fan\s+forum)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    // Description wording that identifies a studio/feature/talk show even on a sports channel.
+    // Deliberately excludes reaction/discussion/analysis so live match descriptions still work.
+    private val unambiguousDescriptionShowPattern = Regex(
+        """\b(?:behind[ -]?the[ -]?scenes|gaming\s+creators|livestreams?|radio\s+commentary|""" +
+            """presents\s+live\b[^.]*\bcommentary|call\s+the\s+show|phone[ -]?in|call[ -]?in|podcast|""" +
+            """watch\s*[-–—]?\s*(?:party|along)|press\s+conference|presser|fan\s+forum|talk\s+show|""" +
+            """studio\s+show|feature\s+show)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val quotedTextPattern = Regex("[\"“”]")
+    private val seasonMarkerPattern = Regex(
+        "\\b(?:s\\d{1,2}|season\\s+\\d+|series\\s+\\d+|episode\\s+\\d+|ep\\.?\\s*\\d+)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+    private val seriesHeatPattern = Regex(
+        "\\bseries\\s+\\d+\\b.*\\bheat\\s+[a-z0-9]+\\b",
+        RegexOption.IGNORE_CASE,
+    )
+    private val rejectedCompetitorSidePattern = Regex(
+        """\b(?:s\d{1,2}|season\s+\d+|series\s+\d+|episode\s+\d+|ep\.?\s*\d+|heat\s+[a-z0-9]+|""" +
+            """day\s+\d+|round\s+\d+|part\s+\d+|vol(?:ume)?\.?\s*\d+|(?:1st|2nd|3rd|4th|5th)\s+test)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val showTitlePrefixPattern = Regex(
+        """^\s*(?:kick\s+off|matchday\s+live|watch\s+along|watch\s+party)\s*[-–—:]\s*""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val competitorAnnotationTailPattern = Regex("""\s+:\s+.*$|\s*;\s*.*$""")
+    private val spacedDashSplitPattern = Regex("""\s+[-–—]{1,2}\s+""")
+    private val competitionPrefixChunkPattern = Regex(
+        """\b(?:league|cup|championship|premiership|tournament|champions|trophy|copa|liga|serie|""" +
+            """bundesliga|ligue|eredivisie|atp|wta|fifa|uefa|nfl|nba|mlb|nhl|ufc|formula\s*1|f1|spfl|efl)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val annotationChunkKeywordPattern = Regex(
+        """\b(?:round|leg|test|day|heat|session|qualifying|practice|sprint|stage|matchday)\b|""" +
+            """\b(?:1st|2nd|3rd|4th|5th)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val monthNamePattern =
+        """(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|""" +
+            """sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"""
+    private val dayMonthYearPattern = Regex(
+        """\b(\d{1,2})(?:st|nd|rd|th)?\s+$monthNamePattern\s+((?:19|20)\d{2})\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val monthDayYearPattern = Regex(
+        """\b$monthNamePattern\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+((?:19|20)\d{2})\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val dateCuePrefixPattern = Regex(
+        """\b(?:on|from|aired|originally|recorded|first\s+aired|broadcast|released|held\s+(?:on|in)|""" +
+            """played\s+on|took\s+place\s+on)\s*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val historicalDateContextPattern = Regex(
+        """\b(?:founded|established|born|died|since|won|signed|joined|formed|created|opened)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val yearPattern = Regex("""\b((?:19|20)\d{2})\b""")
+    private val seasonRangePattern = Regex("""\b((?:19|20)\d{2})\s*[/-]\s*(?:(?:19|20)?\d{2})\b""")
+    private val shortSeasonPattern = Regex("""\b(\d{2})\s*/\s*(\d{2})\b""")
+    private val descriptionYearCuePattern = Regex(
+        """\b(?:recorded|aired|originally|first\s+aired|broadcast|held)\s+""" +
+            """(?:in\s+|on\s+)?((?:19|20)\d{2})\b|""" +
+            """\b(?:championships?|games?|tournament|edition|season|series)\s+""" +
+            """(?:in\s+|of\s+)?((?:19|20)\d{2})\b""",
         RegexOption.IGNORE_CASE,
     )
     private val explicitLivePattern = Regex("\\blive\\b", RegexOption.IGNORE_CASE)
@@ -101,6 +197,7 @@ internal object SportsEventParser {
         if (explicitMatch != null) {
             val first = cleanCompetitorName(explicitMatch.groupValues[1].substringAfterLast(':').trim())
             val second = cleanCompetitorName(explicitMatch.groupValues[3])
+            if (isRejectedCompetitorSide(first) || isRejectedCompetitorSide(second)) return null
             val isWeakSeparator = explicitMatch.groupValues[2].lowercase(Locale.ROOT) in weakSeparators
             val separatorAccepted = !isWeakSeparator ||
                 (SportsAliasRegistry.isKnownTeam(first) && SportsAliasRegistry.isKnownTeam(second)) ||
@@ -140,6 +237,8 @@ internal object SportsEventParser {
         val first = cleanCompetitorName(sides[0])
         val second = cleanCompetitorName(sides[1])
         if (first.length < 2 || second.length < 2) return null
+        if (isRejectedCompetitorSide(first) || isRejectedCompetitorSide(second)) return null
+        if (!matchingBody.second && (first.split(' ').size > 7 || second.split(' ').size > 7)) return null
         val normalizedFirst = normalizeText(first)
         val normalizedSecond = normalizeText(second)
         if (listOf(normalizedFirst, normalizedSecond).any { side ->
@@ -151,8 +250,23 @@ internal object SportsEventParser {
         return first to second
     }
 
+    private fun isRejectedCompetitorSide(side: String): Boolean {
+        if (side.isBlank()) return true
+        if (quotedTextPattern.containsMatchIn(side)) return true
+        if (rejectedCompetitorSidePattern.containsMatchIn(side)) return true
+        val normalized = normalizeText(side)
+        return normalized.isBlank() || normalized in genericEventTitles
+    }
+
+    fun isEpisodeStyleTitle(title: String): Boolean {
+        val hasQuotedEpisode = quotedTextPattern.containsMatchIn(title) &&
+            (seasonMarkerPattern.containsMatchIn(title) || hyphenMatchupPattern.containsMatchIn(title))
+        return hasQuotedEpisode || seriesHeatPattern.containsMatchIn(title)
+    }
+
     private fun isPlausibleWeakFixture(first: String, second: String): Boolean {
         if (first.isBlank() || second.isBlank()) return false
+        if (isRejectedCompetitorSide(first) || isRejectedCompetitorSide(second)) return false
         return listOf(first, second).none { side ->
             val normalized = normalizeText(side)
             normalized.isBlank() || normalized in genericEventTitles || normalized in nonCompetitorSides ||
@@ -160,26 +274,136 @@ internal object SportsEventParser {
         }
     }
 
-    fun classifyEventType(program: Program, hasCompetitiveSignal: Boolean): SportsEventType {
+    fun classifyEventType(
+        program: Program,
+        hasCompetitiveSignal: Boolean,
+        includeDescriptionSignals: Boolean = false,
+    ): SportsEventType {
         val title = program.title.trim()
+        val description = program.description
         val signals = listOf(title, program.category.orEmpty(), program.genre.orEmpty())
+        val descriptionReplay = description.isNotBlank() &&
+            descriptionReplayPattern.containsMatchIn(description)
+        val descriptionHighlights = hasDescriptionHighlights(description)
+        val descriptionPreview = description.isNotBlank() &&
+            descriptionPreviewPattern.containsMatchIn(description)
+        val descriptionIndicatesShow = description.isNotBlank() && (
+            unambiguousDescriptionShowPattern.containsMatchIn(description) ||
+                (includeDescriptionSignals && hasCompetitiveSignal &&
+                    programmeDescriptionPattern.containsMatchIn(description))
+            )
+        val pastDateCue = hasCompetitiveSignal && hasPastEventDateCue(title, description)
         return when {
             signals.any(replayPattern::containsMatchIn) ||
+                descriptionReplay ||
                 signals.any { hasNormalizedPhrase(it, "reprise", "reapresentacao") } ||
-                replayTitlePrefixPattern.containsMatchIn(title) || hasAiringNote(title, "vt") -> SportsEventType.REPLAY
+                (description.isNotBlank() && hasNormalizedPhrase(description, "reprise", "reapresentacao")) ||
+                replayTitlePrefixPattern.containsMatchIn(title) || hasAiringNote(title, "vt") ||
+                pastDateCue -> SportsEventType.REPLAY
             signals.any(highlightsPattern::containsMatchIn) ||
-                signals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } -> SportsEventType.HIGHLIGHTS
+                descriptionHighlights ||
+                signals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } ||
+                (description.isNotBlank() && hasNormalizedPhrase(description, "melhores momentos", "compacto")) ->
+                SportsEventType.HIGHLIGHTS
             signals.any(preGamePattern::containsMatchIn) -> SportsEventType.PRE_GAME
             signals.any(postGamePattern::containsMatchIn) -> SportsEventType.POST_GAME
             signals.any(previewPattern::containsMatchIn) ||
+                descriptionPreview ||
                 announcementTitlePrefixLength(title) != null -> SportsEventType.PREVIEW
             signals.any(sportsNewsPattern::containsMatchIn) -> SportsEventType.SPORTS_NEWS
-            signals.any(sportsShowPattern::containsMatchIn) -> SportsEventType.SPORTS_SHOW
+            signals.any(sportsShowPattern::containsMatchIn) ||
+                descriptionIndicatesShow ||
+                isEpisodeStyleTitle(title) -> SportsEventType.SPORTS_SHOW
             hasCompetitiveSignal && (explicitLivePattern.containsMatchIn(title) ||
                 hasNormalizedPhrase(title, "ao vivo")) -> SportsEventType.LIVE_EVENT
             hasCompetitiveSignal -> SportsEventType.SCHEDULED_EVENT
             else -> SportsEventType.UNKNOWN
         }
+    }
+
+    private fun hasDescriptionHighlights(description: String): Boolean {
+        if (description.isBlank()) return false
+        return highlightsPattern.findAll(description).any { match ->
+            val after = description.substring(match.range.last + 1).trimStart()
+                .lowercase(Locale.ROOT)
+            val before = description.substring(0, match.range.first).lowercase(Locale.ROOT)
+            val futureReference = after.startsWith("after ") || after.startsWith("following ") ||
+                Regex("""\b(?:followed\s+by|after)\s+$""").containsMatchIn(before)
+            !futureReference
+        }
+    }
+
+    fun hasPastEventDateCue(title: String, description: String): Boolean {
+        val today = LocalDate.now(ZoneOffset.UTC)
+        return containsPastDateInTitle(title, today) ||
+            containsPastDateInDescription(description, today)
+    }
+
+    private fun containsPastDateInTitle(title: String, today: LocalDate): Boolean {
+        if (containsPastFullDate(title, today, requireCue = false)) return true
+        if (seasonRangePattern.findAll(title).any { it.groupValues[1].toInt() < today.year }) return true
+        if (yearPattern.findAll(title).any { it.groupValues[1].toInt() < today.year }) return true
+        return shortSeasonPattern.findAll(title).any { match ->
+            val first = match.groupValues[1].toInt()
+            val second = match.groupValues[2].toInt()
+            second == (first + 1) % 100 && (if (first >= 90) 1900 + first else 2000 + first) < today.year
+        }
+    }
+
+    private fun containsPastDateInDescription(description: String, today: LocalDate): Boolean {
+        if (description.isBlank()) return false
+        if (containsPastFullDate(description, today, requireCue = true)) return true
+        return descriptionYearCuePattern.findAll(description).any { match ->
+            val year = match.groupValues.drop(1).firstOrNull { it.isNotEmpty() }?.toIntOrNull()
+            year != null && year < today.year
+        }
+    }
+
+    private fun containsPastFullDate(text: String, today: LocalDate, requireCue: Boolean): Boolean {
+        val dayMonthMatches = dayMonthYearPattern.findAll(text).map { match ->
+            val date = runCatching {
+                LocalDate.of(
+                    match.groupValues[3].toInt(),
+                    monthNumber(match.groupValues[2]),
+                    match.groupValues[1].toInt(),
+                )
+            }.getOrNull()
+            Triple(match.range, date, match.range.first)
+        }
+        val monthDayMatches = monthDayYearPattern.findAll(text).map { match ->
+            val date = runCatching {
+                LocalDate.of(
+                    match.groupValues[3].toInt(),
+                    monthNumber(match.groupValues[1]),
+                    match.groupValues[2].toInt(),
+                )
+            }.getOrNull()
+            Triple(match.range, date, match.range.first)
+        }
+        return (dayMonthMatches + monthDayMatches).any { (range, date, _) ->
+            if (date == null || !date.isBefore(today)) return@any false
+            if (!requireCue) return@any true
+            val prefixStart = (range.first - 40).coerceAtLeast(0)
+            val prefix = text.substring(prefixStart, range.first).lowercase(Locale.ROOT)
+            val hasCue = prefix.isBlank() || dateCuePrefixPattern.containsMatchIn(prefix)
+            val historicalContext = historicalDateContextPattern.containsMatchIn(prefix)
+            hasCue && !historicalContext
+        }
+    }
+
+    private fun monthNumber(value: String): Int = when (value.take(3).lowercase(Locale.ROOT)) {
+        "jan" -> 1
+        "feb" -> 2
+        "mar" -> 3
+        "apr" -> 4
+        "may" -> 5
+        "jun" -> 6
+        "jul" -> 7
+        "aug" -> 8
+        "sep" -> 9
+        "oct" -> 10
+        "nov" -> 11
+        else -> 12
     }
 
     fun isGenericEventTitle(title: String): Boolean = normalizeText(title) in genericEventTitles
@@ -294,6 +518,7 @@ internal object SportsEventParser {
     private fun stripAiringDecorations(title: String): String {
         val stripped = (announcementTitlePrefixLength(title)?.let(title::substring) ?: title)
             .replace(replayTitlePrefixPattern, "")
+            .replace(showTitlePrefixPattern, "")
             .let(::stripAiringNoteSuffixes)
             .trim()
         return stripped.ifBlank { title }
@@ -360,12 +585,43 @@ internal object SportsEventParser {
         return index
     }
 
-    private fun cleanCompetitorName(value: String): String = value
-        .let(::stripCompetitionHeader)
-        .replace(competitorPrefixPattern, "")
-        .replace(competitorDecorationPattern, "")
+    private fun cleanCompetitorName(value: String): String = stripCompetitorAnnotations(
+        value
+            .let(::stripCompetitionHeader)
+            .replace(competitorPrefixPattern, "")
+            .replace(competitorDecorationPattern, ""),
+    )
         .replace(qualitySuffixPattern, "")
         .trim()
+
+    private fun stripCompetitorAnnotations(value: String): String {
+        val withoutTail = value.replace(competitorAnnotationTailPattern, "").trim()
+        val chunks = spacedDashSplitPattern.split(withoutTail)
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .toMutableList()
+        if (chunks.isEmpty()) return withoutTail
+        while (chunks.size > 1 && isAnnotationChunk(chunks.last())) {
+            chunks.removeAt(chunks.lastIndex)
+        }
+        while (chunks.size > 1 && isCompetitionPrefixChunk(chunks.first())) {
+            chunks.removeAt(0)
+        }
+        return chunks.joinToString(" - ")
+    }
+
+    private fun isAnnotationChunk(chunk: String): Boolean {
+        val normalized = normalizeText(chunk)
+        return hyphenatedYearPattern.containsMatchIn(normalized) ||
+            annotationChunkKeywordPattern.containsMatchIn(normalized)
+    }
+
+    private fun isCompetitionPrefixChunk(chunk: String): Boolean {
+        val normalized = normalizeText(chunk)
+        if (normalized.isBlank() || SportsAliasRegistry.isKnownTeam(chunk)) return false
+        return SportsLeagueRegistry.detectNormalized(normalized) != null ||
+            competitionPrefixChunkPattern.containsMatchIn(normalized)
+    }
 
     private fun stripCompetitionHeader(value: String): String {
         val separators = competitorHeaderSeparatorPattern.findAll(value).toList()

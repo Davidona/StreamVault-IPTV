@@ -16,6 +16,8 @@ internal class SportsClassificationCache(
         val category: String?,
         val channelSport: SportType,
         val isSportsChannel: Boolean,
+        val isSportsTalkRadioChannel: Boolean,
+        val isArchiveChannel: Boolean,
         val groupTitle: String?,
     )
 
@@ -32,7 +34,8 @@ internal class SportsClassificationCache(
     fun classify(program: Program, context: SportsProgrammeClassifier.ChannelContext): SportsClassification {
         val key = Key(
             program.title, program.description, program.genre, program.category,
-            context.detectedSport, context.isSportsChannel, context.channel.groupTitle,
+            context.detectedSport, context.isSportsChannel, context.isSportsTalkRadioChannel,
+            context.isArchiveChannel, context.channel.groupTitle,
         )
         entries[key]?.let { cached ->
             hits++
