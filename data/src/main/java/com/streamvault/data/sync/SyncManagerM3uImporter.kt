@@ -25,6 +25,7 @@ import com.streamvault.domain.repository.M3uClassificationTarget
 import com.streamvault.domain.repository.M3uSeriesAssignment
 import com.streamvault.domain.sync.Section
 import com.streamvault.domain.sync.SyncProgress
+import com.streamvault.domain.util.ChannelNormalizer
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -349,6 +350,7 @@ internal class SyncManagerM3uImporter(
                                     epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
                                     isAdult = groups.any(AdultContentClassifier::isAdultCategoryName),
+                                    logicalGroupId = ChannelNormalizer.getLogicalGroupId(entry.name, provider.id),
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )
@@ -451,6 +453,7 @@ internal class SyncManagerM3uImporter(
                                     epgShiftMinutes = entry.epgShiftMinutes,
                                     providerId = provider.id,
                                     isAdult = isAdult,
+                                    logicalGroupId = ChannelNormalizer.getLogicalGroupId(entry.name, provider.id),
                                     playbackMetadataJson = playbackMetadataJson
                                 )
                             )

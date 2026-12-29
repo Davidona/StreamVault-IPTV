@@ -1,10 +1,14 @@
 package com.streamvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.dao.M3uClassificationDao
+import com.streamvault.data.local.entity.M3uClassificationOverrideEntity
 import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.util.ChannelNormalizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType
@@ -729,6 +733,76 @@ class SyncManagerM3uImporterTest {
         assertThat(fixture.finalized).isTrue()
     }
 
+    @Test
+    fun `live channels get non-blank logical group ids and variants share one group`() = runTest {
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            append(playlistRows("BBC One HD", "News", "https://stream.example.com/bbc-hd.ts"))
+            append(playlistRows("BBC One SD", "News", "https://stream.example.com/bbc-sd.ts"))
+            append(playlistRows("ITV", "News", "https://stream.example.com/itv.ts"))
+        }
+        val fixture = fixture(
+            body = playlist.toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+        val channels = captureChannels(fixture)
+
+        fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        val byName = channels().associateBy { it.name }
+        assertThat(byName.keys).containsExactly("BBC One HD", "BBC One SD", "ITV")
+        assertThat(byName.values.map { it.logicalGroupId }).containsNoneOf("", null)
+        byName.forEach { (name, channel) ->
+            assertThat(channel.logicalGroupId)
+                .isEqualTo(ChannelNormalizer.getLogicalGroupId(name, PROVIDER_ID))
+        }
+        assertThat(byName.getValue("BBC One HD").logicalGroupId)
+            .isEqualTo(byName.getValue("BBC One SD").logicalGroupId)
+        assertThat(byName.getValue("BBC One HD").logicalGroupId)
+            .isNotEqualTo(byName.getValue("ITV").logicalGroupId)
+    }
+
+    @Test
+    fun `live channels classified as series also get logical group ids`() = runTest {
+        val hdUrl = "https://stream.example.com/series-hd.ts"
+        val sdUrl = "https://stream.example.com/series-sd.ts"
+        val playlist = buildString {
+            appendLine("#EXTM3U")
+            append(playlistRows("BBC One HD", "Series", hdUrl))
+            append(playlistRows("BBC One SD", "Series", sdUrl))
+        }
+        val classificationDao = mock<M3uClassificationDao>()
+        val fixture = fixture(
+            body = playlist.toByteArray(),
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024),
+            classificationDao = classificationDao
+        )
+        val channels = captureChannels(fixture)
+        whenever(classificationDao.getOverrides(PROVIDER_ID)).thenReturn(
+            listOf(
+                M3uClassificationOverrideEntity(
+                    providerId = PROVIDER_ID,
+                    sourceKey = M3uSourceIdentity.sourceKeyOf(PROVIDER_ID, null, hdUrl),
+                    streamId = 777L,
+                    targetType = "SERIES"
+                ),
+                M3uClassificationOverrideEntity(
+                    providerId = PROVIDER_ID,
+                    sourceKey = M3uSourceIdentity.sourceKeyOf(PROVIDER_ID, null, sdUrl),
+                    streamId = 778L,
+                    targetType = "SERIES"
+                )
+            )
+        )
+
+        fixture.importer.importPlaylist(provider(), onProgress = null)
+
+        val staged = channels()
+        assertThat(staged.map { it.streamId }).containsExactly(777L, 778L)
+        assertThat(staged.map { it.logicalGroupId }).containsNoneOf("", null)
+        assertThat(staged.map { it.logicalGroupId }.distinct()).hasSize(1)
+    }
+
     private suspend fun fixture(
         body: ByteArray,
         limits: CatalogSizeLimits,
@@ -736,7 +810,8 @@ class SyncManagerM3uImporterTest {
         reportedLength: Long = -1L,
         contentType: MediaType? = null,
         firstAttemptBody: (() -> ResponseBody)? = null,
-        retryTransient: suspend (suspend () -> Unit) -> Unit = { operation -> operation() }
+        retryTransient: suspend (suspend () -> Unit) -> Unit = { operation -> operation() },
+        classificationDao: M3uClassificationDao? = null
     ): Fixture {
         val store = mock<SyncCatalogStore>()
         whenever(store.newSessionId()).thenReturn(SESSION_ID)
@@ -813,7 +888,8 @@ class SyncManagerM3uImporterTest {
             retryTransient = retryTransient,
             progress = { _, _, _ -> },
             emitProgress = { _, _ -> },
-            sizeLimits = limits
+            sizeLimits = limits,
+            classificationDao = classificationDao
         )
         return fixture
     }
