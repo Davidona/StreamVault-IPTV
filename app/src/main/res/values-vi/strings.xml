@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">Cấu hình plugin không khả dụng hoặc không hợp lệ.</string>
     <string name="plugin_success">Yêu cầu của plugin đã hoàn tất.</string>
     <string name="plugin_error_provider_url">Plugin không cung cấp URL của nhà cung cấp.</string>
+    <string name="plugin_error_provider_credentials">Plugin không cung cấp thông tin đăng nhập Xtream.</string>
     <string name="plugin_error_provider_busy">Một thao tác của nhà cung cấp vẫn đang chạy.</string>
     <string name="plugin_error_allow_installs">Hãy cho phép cài đặt từ StreamVault, rồi chọn lại APK của plugin.</string>
     <string name="plugin_error_open_settings_allow">Hãy mở cài đặt Android, cho phép StreamVault cài đặt từ nguồn không xác định, rồi chọn lại APK của plugin.</string>

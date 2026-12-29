@@ -331,6 +331,7 @@
     <string name="plugin_error_config_unavailable">การกำหนดค่าปลั๊กอินไม่พร้อมใช้งานหรือไม่ถูกต้อง</string>
     <string name="plugin_success">คำขอของปลั๊กอินเสร็จสมบูรณ์</string>
     <string name="plugin_error_provider_url">ปลั๊กอินไม่ได้ระบุ URL ของผู้ให้บริการ</string>
+    <string name="plugin_error_provider_credentials">ปลั๊กอินไม่ได้ให้ข้อมูลรับรอง Xtream</string>
     <string name="plugin_error_provider_busy">การดำเนินการของผู้ให้บริการยังทำงานอยู่</string>
     <string name="plugin_error_allow_installs">อนุญาตการติดตั้งจาก StreamVault แล้วเลือก APK ของปลั๊กอินอีกครั้ง</string>
     <string name="plugin_error_open_settings_allow">เปิดการตั้งค่า Android อนุญาตให้ StreamVault ติดตั้งจากแหล่งที่ไม่รู้จัก แล้วเลือก APK ของปลั๊กอินอีกครั้ง</string>

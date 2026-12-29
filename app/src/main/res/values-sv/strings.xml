@@ -279,6 +279,7 @@
     <string name="plugin_error_config_unavailable">Tilläggets konfiguration är inte tillgänglig eller ogiltig.</string>
     <string name="plugin_success">Tilläggets begäran slutfördes.</string>
     <string name="plugin_error_provider_url">Tillägget angav ingen leverantörs-URL.</string>
+    <string name="plugin_error_provider_credentials">Programtillägget angav inga Xtream-uppgifter.</string>
     <string name="plugin_error_provider_busy">En leverantörsåtgärd pågår fortfarande.</string>
     <string name="plugin_error_allow_installs">Tillåt installationer från StreamVault och välj sedan tilläggets APK igen.</string>
     <string name="plugin_error_open_settings_allow">Öppna Android-inställningarna, tillåt att StreamVault installerar från okända källor och välj sedan tilläggets APK igen.</string>

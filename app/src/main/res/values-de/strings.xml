@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">Die Plugin-Konfiguration ist nicht verfügbar oder ungültig.</string>
     <string name="plugin_success">Die Plugin-Anfrage wurde abgeschlossen.</string>
     <string name="plugin_error_provider_url">Das Plugin hat keine Anbieter-URL bereitgestellt.</string>
+    <string name="plugin_error_provider_credentials">Das Plugin hat keine Xtream-Anmeldedaten bereitgestellt.</string>
     <string name="plugin_error_provider_busy">Ein Anbietervorgang läuft noch.</string>
     <string name="plugin_error_allow_installs">Erlaube Installationen aus StreamVault und wähle dann die APK des Plugins erneut aus.</string>
     <string name="plugin_error_open_settings_allow">Öffne die Android-Einstellungen, erlaube StreamVault Installationen aus unbekannten Quellen und wähle dann die APK des Plugins erneut aus.</string>

@@ -69,6 +69,29 @@ Example manifest for host-rendered configuration:
 }
 ```
 
+Example manifest for an Xtream provider companion plugin (native Activity configuration):
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "com.example.xtreamplugin",
+  "name": "Xtream Companion",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "description": "Provides an Xtream Codes account to StreamVault.",
+  "providerName": "Xtream Companion",
+  "configurationMode": "activity",
+  "configurationActivityAction": "com.example.xtreamplugin.CONFIGURE",
+  "capabilities": [
+    "provider.xtream",
+    "playback.prepare",
+    "configuration.activity"
+  ],
+  "playbackUrlSchemes": ["http"],
+  "playbackUrlHosts": ["127.0.0.1"]
+}
+```
+
 Example manifest for native Activity configuration:
 
 ```json
@@ -135,6 +158,11 @@ Capability names:
 
 - `provider.m3u`: the plugin can expose an M3U URL that StreamVault imports as a
   provider when enabled.
+- `provider.xtream`: the plugin can expose an Xtream Codes server URL, username,
+  and password that StreamVault imports as an Xtream Codes provider when enabled.
+  StreamVault authenticates the account and uses the server's native
+  `xmltv.php` EPG path automatically. If a plugin advertises both
+  `provider.xtream` and `provider.m3u`, StreamVault prefers `provider.xtream`.
 - `playback.prepare`: the plugin can prepare a stream URL before playback starts.
 - `cast.rewriteUrl`: the plugin can rewrite a playback URL before Google Cast
   loads it.
@@ -164,7 +192,7 @@ Messages:
 | 1 | `MSG_GET_MANIFEST` | Return `manifest_json`. |
 | 2 | `MSG_SET_ENABLED` | Start or stop plugin functionality using `enabled`. |
 | 3 | `MSG_GET_STATUS` | Return a short `status_label` and optional `message`. |
-| 4 | `MSG_GET_PROVIDER_URL` | Return `url` and optional `provider_name`. |
+| 4 | `MSG_GET_PROVIDER_URL` | Return provider endpoint and credentials; see below. |
 | 5 | `MSG_PREPARE_PLAYBACK` | Prepare `input_url`; set `handled` when relevant. |
 | 6 | `MSG_REWRITE_CAST_URL` | Rewrite `input_url`; return `output_url` when relevant. |
 | 7 | `MSG_GET_CONFIGURATION_SCHEMA` | Return `configuration_schema_json`. |
@@ -172,6 +200,33 @@ Messages:
 | 9 | `MSG_SET_CONFIGURATION_VALUES` | Persist `configuration_values_json`. |
 | 10 | `MSG_RUN_CONFIGURATION_ACTION` | Run `configuration_action_id`. |
 | 11 | `MSG_STOP_PLAYBACK` | Release a prepared playback session identified by `output_url`. |
+
+`MSG_GET_PROVIDER_URL` responses depend on the advertised provider capability:
+
+- `provider.m3u`: return `url` with the playlist URL and optional
+  `provider_name`. Existing M3U plugins need no changes.
+- `provider.xtream`: return `server_url` (or `url` as an accepted fallback) with
+  the Xtream server URL, `username`, `password`, and optional `provider_name`.
+  StreamVault requires all three values for Xtream and fails the enable or
+  reconcile operation without creating a provider when any are missing. A
+  successful Xtream enable/reconcile creates or updates the tracked Xtream
+  provider (reusing its provider ID and preserving user-edited provider
+  settings when it already exists), activates it, attaches it to the live
+  source, and records plugin ownership. Disabling the plugin or uninstalling its
+  package removes the owned provider.
+
+  Compatibility: a companion plugin that advertises both `provider.xtream` and
+  `provider.m3u` can also include the legacy `url` M3U field in the same
+  response. New hosts prefer `provider.xtream` and ignore `url` for provider
+  creation; older hosts that only understand `provider.m3u` continue to import
+  the M3U URL.
+
+  Security: provider credentials are transmitted only over the locally bound
+  Android `Messenger` IPC service (the host binds the plugin's explicit package
+  and service component), never over the network. StreamVault stores them in
+  the encrypted provider configuration; plugins must treat `username` and
+  `password` as secrets, avoid logging them, and return them only after the
+  plugin is enabled and credentials are configured.
 
 For `playback.prepare` and `cast.rewriteUrl`, StreamVault only sends the message
 to plugins whose manifest already owns the URL (see `playbackUrlSchemes` /
@@ -437,5 +492,6 @@ Before publishing a plugin:
 - Validate user-provided URLs and secrets inside the plugin before persisting
   them.
 - Return user-facing error messages from IPC failures.
-- Verify install, enable, disable, configure, provider URL, playback prepare, and
-  Cast URL rewrite on real devices.
+- Verify install, enable, disable, configure, provider URL (including Xtream
+  `server_url`, `username`, `password` when advertising `provider.xtream`),
+  playback prepare, and Cast URL rewrite on real devices.

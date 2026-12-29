@@ -36,6 +36,9 @@ object StreamVaultPluginContract {
     const val KEY_MANIFEST_JSON = "manifest_json"
     const val KEY_STATUS_LABEL = "status_label"
     const val KEY_URL = "url"
+    const val KEY_SERVER_URL = "server_url"
+    const val KEY_USERNAME = "username"
+    const val KEY_PASSWORD = "password"
     const val KEY_PROVIDER_NAME = "provider_name"
     const val KEY_INPUT_URL = "input_url"
     const val KEY_OUTPUT_URL = "output_url"
@@ -56,6 +59,7 @@ object StreamVaultPluginContract {
     const val KEY_CONFIGURATION_ERRORS_JSON = "configuration_errors_json"
 
     const val CAPABILITY_PROVIDER_M3U = "provider.m3u"
+    const val CAPABILITY_PROVIDER_XTREAM = "provider.xtream"
     const val CAPABILITY_PLAYBACK_PREPARE = "playback.prepare"
     const val CAPABILITY_CAST_REWRITE_URL = "cast.rewriteUrl"
     const val CAPABILITY_CONFIGURATION_SCHEMA = "configuration.schema"

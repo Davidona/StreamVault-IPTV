@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">Η διαμόρφωση του προσθέτου δεν είναι διαθέσιμη ή δεν είναι έγκυρη.</string>
     <string name="plugin_success">Το αίτημα του προσθέτου ολοκληρώθηκε.</string>
     <string name="plugin_error_provider_url">Το πρόσθετο δεν παρείχε διεύθυνση URL παρόχου.</string>
+    <string name="plugin_error_provider_credentials">Το πρόσθετο δεν παρείχε διαπιστευτήρια Xtream.</string>
     <string name="plugin_error_provider_busy">Μια λειτουργία παρόχου εκτελείται ακόμη.</string>
     <string name="plugin_error_allow_installs">Επιτρέψτε εγκαταστάσεις από το StreamVault και επιλέξτε ξανά το APK του προσθέτου.</string>
     <string name="plugin_error_open_settings_allow">Ανοίξτε τις ρυθμίσεις του Android, επιτρέψτε εγκαταστάσεις από άγνωστες πηγές για το StreamVault και επιλέξτε ξανά το APK του προσθέτου.</string>

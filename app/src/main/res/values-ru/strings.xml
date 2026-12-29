@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">Конфигурация плагина недоступна или недействительна.</string>
     <string name="plugin_success">Запрос плагина выполнен.</string>
     <string name="plugin_error_provider_url">Плагин не предоставил URL провайдера.</string>
+    <string name="plugin_error_provider_credentials">Плагин не предоставил учётные данные Xtream.</string>
     <string name="plugin_error_provider_busy">Операция провайдера всё ещё выполняется.</string>
     <string name="plugin_error_allow_installs">Разрешите установку из StreamVault и снова выберите APK плагина.</string>
     <string name="plugin_error_open_settings_allow">Откройте настройки Android, разрешите StreamVault установку из неизвестных источников и снова выберите APK плагина.</string>

@@ -331,6 +331,7 @@
     <string name="plugin_error_config_unavailable">Konfigurimi i shtesës nuk është i disponueshëm ose është i pavlefshëm.</string>
     <string name="plugin_success">Kërkesa e shtesës u përfundua.</string>
     <string name="plugin_error_provider_url">Shtesa nuk dha URL të ofruesit.</string>
+    <string name="plugin_error_provider_credentials">Shtesa nuk dha kredencialet e Xtream.</string>
     <string name="plugin_error_provider_busy">Një veprim i ofruesit është ende në ekzekutim.</string>
     <string name="plugin_error_allow_installs">Lejo instalimet nga StreamVault, pastaj zgjidh përsëri APK-në e shtesës.</string>
     <string name="plugin_error_open_settings_allow">Hap cilësimet e Android, lejo StreamVault të instalojë nga burime të panjohura, pastaj zgjidh përsëri APK-në e shtesës.</string>

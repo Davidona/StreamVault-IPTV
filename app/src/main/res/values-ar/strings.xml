@@ -280,6 +280,7 @@
     <string name="plugin_error_config_unavailable">إعدادات الإضافة غير متاحة أو غير صالحة.</string>
     <string name="plugin_success">اكتمل طلب الإضافة.</string>
     <string name="plugin_error_provider_url">لم توفّر الإضافة عنوان URL للمزوّد.</string>
+    <string name="plugin_error_provider_credentials">لم توفّر الإضافة بيانات اعتماد Xtream.</string>
     <string name="plugin_error_provider_busy">لا تزال عملية المزوّد قيد التنفيذ.</string>
     <string name="plugin_error_allow_installs">اسمح بالتثبيت من StreamVault، ثم اختر ملف APK الخاص بالإضافة مرة أخرى.</string>
     <string name="plugin_error_open_settings_allow">افتح إعدادات Android، واسمح بالتثبيت من مصادر غير معروفة لتطبيق StreamVault، ثم اختر ملف APK الخاص بالإضافة مرة أخرى.</string>

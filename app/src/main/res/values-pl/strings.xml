@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">Konfiguracja wtyczki jest niedostępna lub nieprawidłowa.</string>
     <string name="plugin_success">Żądanie wtyczki zostało zakończone.</string>
     <string name="plugin_error_provider_url">Wtyczka nie podała adresu URL dostawcy.</string>
+    <string name="plugin_error_provider_credentials">Wtyczka nie podała danych logowania Xtream.</string>
     <string name="plugin_error_provider_busy">Operacja dostawcy jest nadal w toku.</string>
     <string name="plugin_error_allow_installs">Zezwól na instalowanie ze StreamVault, a potem ponownie wybierz plik APK wtyczki.</string>
     <string name="plugin_error_open_settings_allow">Otwórz ustawienia Androida, zezwól StreamVault na instalowanie z nieznanych źródeł, a potem ponownie wybierz plik APK wtyczki.</string>

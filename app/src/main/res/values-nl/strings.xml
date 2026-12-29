@@ -278,6 +278,7 @@
     <string name="plugin_error_config_unavailable">De plug-inconfiguratie is niet beschikbaar of ongeldig.</string>
     <string name="plugin_success">Het plug-inverzoek is voltooid.</string>
     <string name="plugin_error_provider_url">De plug-in heeft geen aanbieder-URL opgegeven.</string>
+    <string name="plugin_error_provider_credentials">De plug-in heeft geen Xtream-inloggegevens opgegeven.</string>
     <string name="plugin_error_provider_busy">Er wordt nog een aanbiederbewerking uitgevoerd.</string>
     <string name="plugin_error_allow_installs">Sta installaties vanuit StreamVault toe en kies de APK van de plug-in opnieuw.</string>
     <string name="plugin_error_open_settings_allow">Open de Android-instellingen, sta StreamVault toe om uit onbekende bronnen te installeren en kies de APK van de plug-in opnieuw.</string>

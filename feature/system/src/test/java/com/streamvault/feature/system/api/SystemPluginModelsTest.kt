@@ -35,4 +35,30 @@ class SystemPluginModelsTest {
         assertThat(hostManifest.supportsHostRenderedConfiguration).isTrue()
         assertThat(hostManifest.canConfigure).isTrue()
     }
+
+    @Test
+    fun manifestProviderCapabilitiesAreRecognized() {
+        val manifest = kotlinx.serialization.json.Json.decodeFromString<StreamVaultPluginManifest>(
+            """
+            {
+              "schemaVersion": 1,
+              "id": "xtream",
+              "name": "Xtream Companion",
+              "capabilities": ["provider.xtream", "provider.m3u"]
+            }
+            """.trimIndent()
+        )
+        val m3uManifest = StreamVaultPluginManifest(
+            id = "m3u",
+            name = "M3U Companion",
+            capabilities = listOf(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)
+        )
+
+        assertThat(manifest.supportsXtreamProvider).isTrue()
+        assertThat(manifest.supportsM3uProvider).isTrue()
+        assertThat(manifest.supportsPluginProvider).isTrue()
+        assertThat(m3uManifest.supportsXtreamProvider).isFalse()
+        assertThat(m3uManifest.supportsM3uProvider).isTrue()
+        assertThat(m3uManifest.supportsPluginProvider).isTrue()
+    }
 }

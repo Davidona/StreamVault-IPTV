@@ -300,6 +300,7 @@
     <string name="plugin_error_config_unavailable">外掛程式設定無法使用或無效。</string>
     <string name="plugin_success">外掛程式要求已完成。</string>
     <string name="plugin_error_provider_url">外掛程式未提供供應商 URL。</string>
+    <string name="plugin_error_provider_credentials">外掛程式未提供 Xtream 認證資訊。</string>
     <string name="plugin_error_provider_busy">供應商操作仍在進行中。</string>
     <string name="plugin_error_allow_installs">請允許從 StreamVault 安裝，然後重新選擇外掛程式 APK。</string>
     <string name="plugin_error_open_settings_allow">請開啟 Android 設定，允許 StreamVault 安裝來自不明來源的應用程式，然後重新選擇外掛程式 APK。</string>
