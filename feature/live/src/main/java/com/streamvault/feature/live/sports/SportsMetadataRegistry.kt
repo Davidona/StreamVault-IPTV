@@ -176,6 +176,92 @@ internal object SportsLeagueRegistry {
         ),
         Definition("Bundesliga", SportType.FOOTBALL, listOf("Bundesliga", "1 Bundesliga")),
         Definition("Ligue 1", SportType.FOOTBALL, listOf("Ligue 1")),
+        // African competitions must be declared with long aliases so they sort ahead of the
+        // shorter European aliases they contain (e.g. "Champions League", "Algérie").
+        Definition(
+            "Ligue Professionnelle 1",
+            SportType.FOOTBALL,
+            listOf(
+                "Ligue Professionnelle 1", "Ligue Professionnelle 1 Algérie",
+                "Ligue 1 Algérie", "Ligue 1 Algeria", "Ligue 1 Mobilis", "Ligue 1 Mobilis Algérie",
+                "Ligue 1 Mobilis Algeria", "Algerian Ligue 1", "Algerian Ligue 1 Mobilis",
+                "الرابطة المحترفة الأولى", "الدوري الجزائري",
+            ),
+        ),
+        Definition(
+            "Ligue 2 Algérie",
+            SportType.FOOTBALL,
+            listOf(
+                "Ligue 2 Algérie", "Ligue 2 Algeria", "Ligue 2 Mobilis", "Ligue 2 Mobilis Algérie",
+                "Ligue Professionnelle 2", "Ligue Professionnelle 2 Algérie",
+                "Algerian Ligue 2", "Algerian League 2", "Algerian Ligue 2 Mobilis",
+                "الرابطة المحترفة الثانية", "القسم الثاني الجزائري",
+            ),
+        ),
+        Definition(
+            "Coupe d'Algérie",
+            SportType.FOOTBALL,
+            listOf(
+                "Coupe d'Algérie", "Coupe d'Algérie de Football", "Coupe d'Algerie",
+                "Algerian Cup", "Algeria Cup", "كأس الجزائر",
+            ),
+        ),
+        Definition(
+            "Algeria",
+            SportType.FOOTBALL,
+            listOf(
+                "Algeria", "Algérie", "Algerian National Team", "Algeria National Team",
+                "Les Verts", "Équipe d'Algérie", "Equipe d'Algérie",
+                "المنتخب الجزائري", "منتخب الجزائر",
+            ),
+        ),
+        Definition(
+            "AFCON Qualifying",
+            SportType.FOOTBALL,
+            listOf(
+                "AFCON Qualifying", "AFCON Qualifiers", "TotalEnergies AFCON Qualifying",
+                "Africa Cup of Nations Qualifying", "Africa Cup of Nations Qualification",
+                "African Cup of Nations Qualifying", "CAN Qualifying", "CAN Qualifiers",
+                "Coupe d'Afrique des Nations Qualification", "Coupe d'Afrique des Nations Qualifying",
+                "تصفيات كأس أمم أفريقيا",
+            ),
+        ),
+        Definition(
+            "Africa Cup of Nations",
+            SportType.FOOTBALL,
+            listOf(
+                "Africa Cup of Nations", "TotalEnergies AFCON", "TotalEnergies Africa Cup of Nations",
+                "AFCON", "CAN", "Coupe d'Afrique des Nations", "African Cup of Nations",
+                "كأس أمم أفريقيا", "كأس الأمم الأفريقية",
+            ),
+        ),
+        Definition(
+            "CAF Champions League",
+            SportType.FOOTBALL,
+            listOf(
+                "CAF Champions League", "African Champions League", "CAF Champions Cup",
+                "Ligue des Champions de la CAF", "Ligue des Champions CAF",
+                "دوري أبطال أفريقيا", "دوري أبطال إفريقيا",
+            ),
+        ),
+        Definition(
+            "CAF Confederation Cup",
+            SportType.FOOTBALL,
+            listOf(
+                "CAF Confederation Cup", "CAF Confederations Cup", "African Confederation Cup",
+                "Confederation Cup", "Coupe de la Confédération de la CAF", "Coupe de la Confédération CAF",
+                "Coupe de la Confédération", "كأس الكونفدرالية الأفريقية", "كأس الكونفدرالية الإفريقية",
+            ),
+        ),
+        Definition(
+            "Arab Club Champions Cup",
+            SportType.FOOTBALL,
+            listOf(
+                "Arab Club Champions Cup", "Arab Champions League", "Arab Club Championship",
+                "UAFA Champions League", "King Salman Club Cup", "دوري أبطال العرب",
+                "كأس الملك سلمان للأندية العربية",
+            ),
+        ),
         Definition("FA Cup", SportType.FOOTBALL, listOf("FA Cup")),
         Definition("Eredivisie", SportType.FOOTBALL, listOf("Eredivisie")),
         Definition("Primeira Liga", SportType.FOOTBALL, listOf("Primeira Liga")),
