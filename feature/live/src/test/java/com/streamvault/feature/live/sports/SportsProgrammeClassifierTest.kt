@@ -388,6 +388,364 @@ class SportsProgrammeClassifierTest {
         assertThat(show.isCompetitiveEvent).isFalse()
     }
 
+    @Test
+    fun `screenshot cases keep non-football competitions out of football and UEFA Champions League`() {
+        val ehf = classify(
+            title = "EHF Men's Champions League: Aalborg Håndbold vs Orlen Wisła Płock (2 december 2026)",
+            category = "Sports Series",
+            channel = channel("Pluto TV Handball"),
+        )
+        assertThat(ehf.isCompetitiveEvent).isTrue()
+        assertThat(ehf.sport).isEqualTo(SportType.HANDBALL)
+        assertThat(ehf.league).isEqualTo("EHF Men's Champions League")
+
+        val ehfWithHandballClub = classify(
+            title = "EHF Men's Champions League: Paris Saint-Germain Handball vs One Veszprém HC (10 december 2026)",
+            category = "Sports Series",
+            channel = channel("Pluto TV Handball"),
+        )
+        assertThat(ehfWithHandballClub.sport).isEqualTo(SportType.HANDBALL)
+        assertThat(ehfWithHandballClub.league).isEqualTo("EHF Men's Champions League")
+
+        val strongman = classify(
+            title = "Kraftsport: Strongman Champions League",
+            category = "Kraftsport",
+            channel = channel("More Than Sports TV"),
+        )
+        assertThat(strongman.sport).isEqualTo(SportType.OTHER)
+        assertThat(strongman.league).isEqualTo("Strongman Champions League")
+
+        val strongmanFinals = classify(
+            title = "SCL 2017 Strongman Champions League Mexico World Finals",
+            category = "Kraftsport",
+            channel = channel("More Than Sports TV"),
+        )
+        assertThat(strongmanFinals.sport).isEqualTo(SportType.OTHER)
+        assertThat(strongmanFinals.league).isEqualTo("Strongman Champions League")
+    }
+
+    @Test
+    fun `qualified non-football aliases win over generic football league names`() {
+        val cev = classify(
+            title = "CEV Champions League Volley: Trentino vs Jastrzębski Węgiel",
+            category = "Sports",
+        )
+        assertThat(cev.sport).isEqualTo(SportType.VOLLEYBALL)
+        assertThat(cev.league).isEqualTo("CEV Champions League Volley")
+
+        val darts = classify(
+            title = "Premier League Darts: Luke Littler vs Luke Humphries",
+            category = "Sports",
+            channel = channel("Sky Sports"),
+        )
+        assertThat(darts.sport).isEqualTo(SportType.DARTS)
+        assertThat(darts.league).isEqualTo("Premier League Darts")
+
+        val cricket = classify(
+            title = "Live - Indian Street Premier League T10 Cricket",
+            category = "Cricket",
+            channel = channel("Star Sports Khel"),
+        )
+        assertThat(cricket.sport).isEqualTo(SportType.CRICKET)
+        assertThat(cricket.league).isEqualTo("Indian Street Premier League")
+
+        val handball = classify(
+            title = "Ligue 1 Handball: Paris Saint-Germain vs Nantes",
+            category = "Sports",
+            channel = channel("beIN Sports"),
+        )
+        assertThat(handball.sport).isEqualTo(SportType.HANDBALL)
+        assertThat(handball.league).isNotEqualTo("Ligue 1")
+        assertThat(handball.leagueInfo?.sport).isEqualTo(SportType.HANDBALL)
+
+        val volleyball = classify(
+            title = "Serie A Volleyball: Perugia vs Trentino",
+            category = "Sports",
+        )
+        assertThat(volleyball.sport).isEqualTo(SportType.VOLLEYBALL)
+        assertThat(volleyball.league).isNotEqualTo("Serie A")
+        assertThat(volleyball.leagueInfo?.sport).isNotEqualTo(SportType.FOOTBALL)
+
+        val bundesligaHandball = classify(
+            title = "Handball-Bundesliga: THW Kiel vs SG Flensburg-Handewitt",
+            category = "Sports",
+        )
+        assertThat(bundesligaHandball.sport).isEqualTo(SportType.HANDBALL)
+        assertThat(bundesligaHandball.league).isEqualTo("Handball-Bundesliga")
+
+        val secondBundesliga = classify(
+            title = "2. Bundesliga: Schalke 04 vs Hertha BSC",
+            category = "Sports",
+        )
+        assertThat(secondBundesliga.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(secondBundesliga.league).isEqualTo("2. Bundesliga")
+    }
+
+    @Test
+    fun `regional premier leagues and women's competitions keep their identity`() {
+        val egyptian = classify(
+            title = "Egyptian Premier League",
+            category = "Football",
+            channel = channel("Jordan Sport"),
+        )
+        assertThat(egyptian.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(egyptian.league).isEqualTo("Egyptian Premier League")
+
+        val scottish = classify(
+            title = "Live: Scottish Premier League Soccer",
+            category = "Sports Soccer",
+            channel = channel("CBS Sports Golazo Network"),
+        )
+        assertThat(scottish.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(scottish.league).isEqualTo("Scottish Premiership")
+
+        val wsl = classify(
+            title = "Barclays Women's Super League: Arsenal vs Chelsea",
+            category = "Football",
+            channel = channel("Sky Sports"),
+        )
+        assertThat(wsl.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(wsl.league).isEqualTo("Women's Super League")
+
+        val wslShort = classify(
+            title = "WSL: Arsenal vs Chelsea",
+            category = "Football",
+            channel = channel("Sky Sports"),
+        )
+        assertThat(wslShort.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(wslShort.league).isEqualTo("Women's Super League")
+
+        val surfing = classify(
+            title = "World Surf League 2026 - Pro Portugal (Direto)",
+            channel = channel("Sports Channel"),
+        )
+        assertThat(surfing.sport).isEqualTo(SportType.OTHER)
+        assertThat(surfing.league).isEqualTo("World Surf League")
+
+        val serieAWomen = classify(
+            title = "Football: Serie A Women's Cup",
+            category = "Sports",
+        )
+        assertThat(serieAWomen.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(serieAWomen.league).isEqualTo("Serie A Women")
+
+        val algerian = classify(
+            title = "Ligue 1 Mobilis: CR Témouchent vs USM Alger",
+            category = "Football",
+        )
+        assertThat(algerian.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(algerian.league).isEqualTo("Ligue Professionnelle 1")
+
+        val french = classify(
+            title = "Ligue 1 McDonald's: Paris Saint-Germain vs Olympique de Marseille",
+            category = "Football",
+        )
+        assertThat(french.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(french.league).isEqualTo("Ligue 1")
+
+        val tunisian = classify(
+            title = "Ligue 1 Tunisie: Espérance vs Étoile du Sahel",
+            category = "Football",
+        )
+        assertThat(tunisian.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(tunisian.league).isEqualTo("Tunisian Ligue Professionnelle 1")
+
+        val caf = classify(
+            title = "CAF Champions League: MC Alger vs Club Africain",
+            category = "Football",
+        )
+        assertThat(caf.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(caf.league).isEqualTo("CAF Champions League")
+
+        val uefaWomen = classify(
+            title = "UEFA Women's Champions League: Barcelona vs Lyon",
+            category = "Football",
+        )
+        assertThat(uefaWomen.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(uefaWomen.league).isEqualTo("UEFA Women's Champions League")
+    }
+
+    @Test
+    fun `college football and provider league hints resolve American football`() {
+        val college = classify(
+            title = "College Football",
+            category = "Sports",
+            channel = channel("ESPN (United States) (1080p)"),
+        )
+        assertThat(college.sport).isEqualTo(SportType.AMERICAN_FOOTBALL)
+        assertThat(college.league).isEqualTo("College Football")
+
+        val college150 = classify(
+            title = "College Football 150: The American Game",
+            category = "Series Football",
+            channel = channel("ESPNU HD (720p)"),
+        )
+        assertThat(college150.sport).isEqualTo(SportType.AMERICAN_FOOTBALL)
+        assertThat(college150.league).isEqualTo("College Football")
+
+        assertThat(SportsProgrammeClassifier.sportForProvider("football", "EHF Men's Champions League"))
+            .isEqualTo(SportType.HANDBALL)
+        assertThat(SportsProgrammeClassifier.sportForProvider("football", "Premier League Darts"))
+            .isEqualTo(SportType.DARTS)
+    }
+
+    @Test
+    fun `lexical league-like phrases in entertainment and anime are not sports`() {
+        val french = classify(
+            title = "Cette arnaqueuse en série a ruiné leur vie !",
+            category = "Entertainment",
+            channel = channel("Crimes Enquêtes Faits Divers", groupTitle = "French"),
+        )
+        assertThat(french.sport).isEqualTo(SportType.UNKNOWN)
+        assertThat(french.league).isNull()
+        assertThat(french.isSports).isFalse()
+
+        val anime = classify(
+            title = "Detective Conan: La vida en peligro por una reaparición. La Liga Juvenil de Detectives en La Gruta",
+            category = "Anime",
+            channel = channel("Detective Conan", groupTitle = "Anime"),
+        )
+        assertThat(anime.sport).isEqualTo(SportType.UNKNOWN)
+        assertThat(anime.league).isNull()
+        assertThat(anime.isSports).isFalse()
+
+        val can = classify(
+            title = "You can watch this movie tonight",
+            category = "Entertainment",
+            channel = channel("Movies", groupTitle = "Entertainment"),
+        )
+        assertThat(can.sport).isEqualTo(SportType.UNKNOWN)
+        assertThat(can.league).isNull()
+
+        val afcon = classify(
+            title = "CAN 2025: Algeria vs Zambia",
+            category = "Football",
+            channel = channel("beIN Sports"),
+        )
+        assertThat(afcon.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(afcon.league).isEqualTo("Africa Cup of Nations")
+    }
+
+    @Test
+    fun `entertainment show mentioning UFC only in description is not a sports event`() {
+        val snackWars = classify(
+            title = "Snack Wars - S0 E35",
+            description = "UFC Star Alexander Volkanovski joins us for Snack Wars: UK v Australia.",
+            category = "Entertainment",
+            channel = channel("LADbible", groupTitle = "English"),
+        )
+
+        assertThat(snackWars.isSports).isFalse()
+        assertThat(snackWars.isCompetitiveEvent).isFalse()
+        assertThat(snackWars.sport).isEqualTo(SportType.UNKNOWN)
+        assertThat(snackWars.league).isNull()
+        assertThat(snackWars.competitors).isEmpty()
+        assertThat(snackWars.displayTitle).isEqualTo("Snack Wars - S0 E35")
+    }
+
+    @Test
+    fun `expanded registry cases classify with the right sport and canonical league`() {
+        val legaBasket = classify(
+            title = "Lega Basket Serie A: Olimpia Milano vs Virtus Bologna",
+            category = "Sports",
+            channel = channel("Sky Sports"),
+        )
+        assertThat(legaBasket.sport).isEqualTo(SportType.BASKETBALL)
+        assertThat(legaBasket.league).isEqualTo("Lega Basket Serie A")
+
+        val spfl = classify(
+            title = "SPFL PREMIERSHIP - Scottish Premiership - Celtic v Aberdeen - 12 Nov 2023",
+            category = "Sports",
+            channel = channel("Sky Sports"),
+        )
+        assertThat(spfl.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(spfl.league).isEqualTo("Scottish Premiership")
+
+        val botola = classify(
+            title = "Botola Pro: Raja Casablanca vs Wydad AC",
+            category = "Football",
+        )
+        assertThat(botola.sport).isEqualTo(SportType.FOOTBALL)
+        assertThat(botola.league).isEqualTo("Botola Pro")
+
+        val lnb = classify(
+            title = "LNB Pro A: Monaco vs ASVEL",
+            category = "Basketball",
+        )
+        assertThat(lnb.sport).isEqualTo(SportType.BASKETBALL)
+        assertThat(lnb.league).isEqualTo("LNB Élite")
+
+        val usOpenTennis = classify(
+            title = "US Open Tennis: Alcaraz vs Sinner",
+            category = "Tennis",
+            channel = channel("Tennis Channel"),
+        )
+        assertThat(usOpenTennis.sport).isEqualTo(SportType.TENNIS)
+        assertThat(usOpenTennis.league).isEqualTo("US Open (Tennis)")
+
+        val usOpenGolf = classify(
+            title = "US Open Golf: Round 1",
+            category = "Golf",
+            channel = channel("Golf Channel"),
+        )
+        assertThat(usOpenGolf.sport).isEqualTo(SportType.GOLF)
+        assertThat(usOpenGolf.league).isEqualTo("US Open (Golf)")
+
+        val usOpenBare = classify(
+            title = "US Open",
+            category = "Entertainment",
+        )
+        assertThat(usOpenBare.sport).isEqualTo(SportType.UNKNOWN)
+        assertThat(usOpenBare.league).isNull()
+        assertThat(usOpenBare.isSports).isFalse()
+    }
+
+    @Test
+    fun `football filter returns only football events after classification`() {
+        val inputs = listOf(
+            classify("EHF Men's Champions League: Aalborg Håndbold vs Orlen Wisła Płock", category = "Sports Series") to "EHF Men's Champions League handball",
+            classify("Serie A Volleyball: Perugia vs Trentino", category = "Sports") to "Serie A Volleyball",
+            classify("Ligue 1 McDonald's: Paris Saint-Germain vs Olympique de Marseille", category = "Football") to "Ligue 1 football",
+            classify("College Football", category = "Sports", channel = channel("ESPN")) to "College Football",
+            classify("Formula 1 Japanese Grand Prix Qualifying", category = "Motorsport") to "Formula 1",
+            classify("Premier League Darts: Luke Littler vs Luke Humphries", category = "Sports") to "Premier League Darts",
+            classify("Live - Indian Street Premier League T10 Cricket", category = "Cricket") to "Indian Street Premier League T10 Cricket",
+            classify("Premier League: Arsenal vs Liverpool", category = "Football") to "Premier League Arsenal vs Liverpool",
+        )
+        val start = 1_800_000_000_000L
+        val events = inputs.mapIndexed { index, (classification, title) ->
+            SportsEvent(
+                id = "event-$index",
+                title = title,
+                league = classification.league,
+                categoryLabel = classification.categoryLabel,
+                description = "",
+                sport = classification.sport,
+                startTime = start,
+                endTime = start + 7_200_000L,
+                broadcasts = emptyList(),
+                confidence = classification.confidence,
+                competitors = emptyList(),
+                session = classification.session,
+                eventType = SportsEventType.LIVE_EVENT,
+                rawProgrammeRefs = emptyList(),
+                leagueInfo = classification.leagueInfo,
+            )
+        }
+
+        val footballEvents = events.filter { it.matches(SportsSportFilter.FOOTBALL) }
+        assertThat(footballEvents.map(SportsEvent::title))
+            .containsExactly("Ligue 1 football", "Premier League Arsenal vs Liverpool").inOrder()
+        assertThat(footballEvents.all { it.sport == SportType.FOOTBALL }).isTrue()
+
+        val discoveredFootball = events.filter {
+            it.matchesDiscovery(SportsHubUiState(selectedSportFilter = SportsSportFilter.FOOTBALL))
+        }
+        assertThat(discoveredFootball.map(SportsEvent::title))
+            .containsExactly("Ligue 1 football", "Premier League Arsenal vs Liverpool").inOrder()
+        assertThat(discoveredFootball.none { it.matches(SportsSportFilter.OTHER) }).isTrue()
+    }
+
     private fun classify(
         title: String,
         description: String = "",
@@ -407,9 +765,10 @@ class SportsProgrammeClassifierTest {
         channel = channel,
     )
 
-    private fun channel(name: String): Channel = Channel(
+    private fun channel(name: String, groupTitle: String? = null): Channel = Channel(
         id = name.hashCode().toLong(),
         name = name,
+        groupTitle = groupTitle,
         streamUrl = "test://sports/$name",
         providerId = 1L,
     )

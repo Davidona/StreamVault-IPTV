@@ -81,6 +81,10 @@ internal object SportsEventParser {
         RegexOption.IGNORE_CASE,
     )
     private val explicitLivePattern = Regex("\\blive\\b", RegexOption.IGNORE_CASE)
+    private val episodeCodePattern = Regex(
+        """\b(?:s\d{1,2}\s*e\d{1,3}|season\s+\d+|episode\s+\d+)\b""",
+        RegexOption.IGNORE_CASE,
+    )
 
     private val sprintQualifyingPattern = Regex("\\bsprint\\s+qualifying\\b", RegexOption.IGNORE_CASE)
     private val practiceNumberPattern = Regex("\\b(?:fp|practice\\s*)([1-3])\\b", RegexOption.IGNORE_CASE)
@@ -97,6 +101,7 @@ internal object SportsEventParser {
 
     fun extractMatchup(rawTitle: String, hasSportsSignal: Boolean = false): Pair<String, String>? {
         val title = stripAiringDecorations(rawTitle)
+        if (episodeCodePattern.containsMatchIn(title)) return null
         val explicitMatch = matchupPattern.find(title)
         if (explicitMatch != null) {
             val first = cleanCompetitorName(explicitMatch.groupValues[1].substringAfterLast(':').trim())
@@ -183,6 +188,8 @@ internal object SportsEventParser {
     }
 
     fun isGenericEventTitle(title: String): Boolean = normalizeText(title) in genericEventTitles
+
+    fun hasEpisodeCode(title: String): Boolean = episodeCodePattern.containsMatchIn(title)
 
     fun hasCompetitionTerm(title: String): Boolean = competitionPattern.containsMatchIn(normalizeText(title))
 
