@@ -123,7 +123,11 @@ internal object SportsProgrammeClassifier {
             )
         val hasCompetitiveEventSignal = !isGenericTitle &&
             (matchup != null || eventActionPattern.containsMatchIn(titleText))
-        val eventType = SportsEventParser.classifyEventType(program, hasCompetitiveEventSignal)
+        val eventType = SportsEventParser.classifyEventType(
+            program = program,
+            hasCompetitiveSignal = hasCompetitiveEventSignal,
+            includeDescriptionSignals = !hasSportsChannel,
+        )
         val isProgrammeShow = eventType in setOf(
             SportsEventType.REPLAY,
             SportsEventType.HIGHLIGHTS,

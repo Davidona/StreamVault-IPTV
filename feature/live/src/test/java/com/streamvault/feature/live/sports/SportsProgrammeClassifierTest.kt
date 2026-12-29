@@ -388,6 +388,106 @@ class SportsProgrammeClassifierTest {
         assertThat(show.isCompetitiveEvent).isFalse()
     }
 
+    @Test
+    fun `watch party programme is a show instead of a live competitive event`() {
+        val classification = classify(
+            title = "Jamie Vardy's Having A Watch Party: Bayern Munich v Stuttgart LIVE - Jamie Vardy's Having a Party",
+            description = "Jamie Vardy and Christian Fuchs watch Bayern v Stuttgart live, sharing Bundesliga insight, stories and reaction.",
+            category = "Entertainment",
+            channel = channel("Jamie Vardy's Having a Party"),
+        )
+
+        assertThat(classification.isSports).isTrue()
+        assertThat(classification.isCompetitiveEvent).isFalse()
+        assertThat(classification.eventType).isEqualTo(SportsEventType.SPORTS_SHOW)
+        assertThat(classification.reasons).contains(SportsClassificationReason.PROGRAMME_SHOW)
+    }
+
+    @Test
+    fun `talk and reaction programme titles are not competitive live events`() {
+        val expectedTypes = mapOf(
+            "Matchday Live | Everton v Man City | Premier League" to SportsEventType.SPORTS_SHOW,
+            "Everton v Man City | Post-Match Reaction" to SportsEventType.POST_GAME,
+            "Everton v Man City - Reaction" to SportsEventType.SPORTS_SHOW,
+            "Everton v Man City - Press Conference" to SportsEventType.SPORTS_SHOW,
+            "Arsenal vs Chelsea Watch-Along LIVE" to SportsEventType.SPORTS_SHOW,
+            "Arsenal vs Chelsea - Fan Debate" to SportsEventType.SPORTS_SHOW,
+            "Premier League Podcast: Liverpool v Man Utd" to SportsEventType.SPORTS_SHOW,
+            "Liverpool v Man Utd Build-Up LIVE" to SportsEventType.SPORTS_SHOW,
+            "Tactics Discussion: Chelsea v Tottenham" to SportsEventType.SPORTS_SHOW,
+        )
+
+        expectedTypes.forEach { (title, expectedType) ->
+            val classification = classify(
+                title = title,
+                description = "Premier League football coverage and reaction.",
+                genre = "Sports",
+                channel = channel("Club Channel"),
+            )
+
+            assertThat(classification.isSports).isTrue()
+            assertThat(classification.isCompetitiveEvent).isFalse()
+            assertThat(classification.eventType).isEqualTo(expectedType)
+        }
+    }
+
+    @Test
+    fun `genuine live match on a sports channel remains a competitive live event`() {
+        val live = classify(
+            title = "Arsenal vs Chelsea LIVE",
+            description = "Premier League live match from the Emirates with reaction and discussion after the final whistle.",
+            genre = "Football",
+            channel = channel("Sky Sports Football"),
+        )
+        val scheduled = classify(
+            title = "Arsenal vs Chelsea",
+            description = "Premier League match from the Emirates.",
+            channel = channel("Sky Sports Football"),
+        )
+
+        assertThat(live.isCompetitiveEvent).isTrue()
+        assertThat(live.eventType).isEqualTo(SportsEventType.LIVE_EVENT)
+        assertThat(live.competitors).containsExactly("Arsenal", "Chelsea").inOrder()
+        assertThat(scheduled.isCompetitiveEvent).isTrue()
+        assertThat(scheduled.eventType).isEqualTo(SportsEventType.SCHEDULED_EVENT)
+    }
+
+    @Test
+    fun `replay highlights and classics signals in non-sports descriptions suppress events`() {
+        val replay = classify(
+            title = "Arsenal vs Chelsea",
+            description = "Replay of the Premier League match at the Emirates.",
+            category = "Entertainment",
+            channel = channel("Entertainment One"),
+        )
+        val highlights = classify(
+            title = "Arsenal vs Chelsea",
+            description = "Highlights from the Premier League clash at the Emirates.",
+            category = "Entertainment",
+            channel = channel("Entertainment One"),
+        )
+        val classics = classify(
+            title = "Arsenal vs Chelsea",
+            description = "Classics from the Premier League at the Emirates.",
+            category = "Entertainment",
+            channel = channel("Entertainment One"),
+        )
+        val sportsClassics = classify(
+            title = "Premier League Classics: Arsenal vs Chelsea",
+            genre = "Sports",
+            channel = channel("Sky Sports Football"),
+        )
+
+        assertThat(replay.eventType).isEqualTo(SportsEventType.REPLAY)
+        assertThat(replay.isCompetitiveEvent).isFalse()
+        assertThat(highlights.eventType).isEqualTo(SportsEventType.HIGHLIGHTS)
+        assertThat(highlights.isCompetitiveEvent).isFalse()
+        assertThat(classics.eventType).isEqualTo(SportsEventType.REPLAY)
+        assertThat(classics.isCompetitiveEvent).isFalse()
+        assertThat(sportsClassics.eventType).isEqualTo(SportsEventType.REPLAY)
+        assertThat(sportsClassics.isCompetitiveEvent).isFalse()
+    }
+
     private fun classify(
         title: String,
         description: String = "",

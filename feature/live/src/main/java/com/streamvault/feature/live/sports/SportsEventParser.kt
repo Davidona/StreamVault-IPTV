@@ -63,7 +63,7 @@ internal object SportsEventParser {
     )
 
     private val replayPattern = Regex(
-        """\b(?:replay|re-run|rerun|repeat|encore|classic\s+match)\b""",
+        """\b(?:replay|re-run|rerun|repeat|encore|classics|classic\s+(?:match|game|fixture))\b""",
         RegexOption.IGNORE_CASE,
     )
     private val highlightsPattern = Regex(
@@ -71,13 +71,22 @@ internal object SportsEventParser {
         RegexOption.IGNORE_CASE,
     )
     private val previewPattern = Regex("\\bpreview\\b", RegexOption.IGNORE_CASE)
-    private val preGamePattern = Regex("\\bpre[ -]?game\\b|\\bpregame\\b", RegexOption.IGNORE_CASE)
+    private val preGamePattern = Regex("\\bpre[ -]?(?:game|match)\\b|\\bpregame\\b", RegexOption.IGNORE_CASE)
     private val postGamePattern = Regex("\\bpost[ -]?(?:game|match)\\b", RegexOption.IGNORE_CASE)
     private val sportsNewsPattern = Regex("\\b(?:sports?\\s*news|sportscenter|newscast|weather|traffic)\\b", RegexOption.IGNORE_CASE)
     private val sportsShowPattern = Regex(
         """\b(?:match\s+of\s+the\s+day|analysis|review|magazine|weekly|inside|coverage|exclusive|""" +
             """home\s+of|studio|roundup|wrap\s*up|intermission|break|prestavka|morning\s+edition|""" +
-            """evening\s+edition|sur\s+canal|talk\s*show|documentary)\b""",
+            """evening\s+edition|sur\s+canal|talk\s*show|documentary|""" +
+            """watch\s*[-–—]?\s*(?:party|along)|reaction|press\s+conference|presser|fan\s+debate|debate|""" +
+            """podcast|matchday\s+live|build[ -]?up|discussion|phone[ -]?in|call[ -]?in|fan\s+forum)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    // Unambiguous talk/reaction phrases that can identify a programme show from its description
+    // on non-sports channels without picking up ordinary match-description wording.
+    private val programmeDescriptionPattern = Regex(
+        """\b(?:watch\s*[-–—]?\s*(?:party|along)|reaction|press\s+conference|presser|fan\s+debate|debate|""" +
+            """podcast|matchday\s+live|build[ -]?up|discussion|talk\s*show|phone[ -]?in|call[ -]?in|fan\s+forum)\b""",
         RegexOption.IGNORE_CASE,
     )
     private val explicitLivePattern = Regex("\\blive\\b", RegexOption.IGNORE_CASE)
@@ -160,21 +169,32 @@ internal object SportsEventParser {
         }
     }
 
-    fun classifyEventType(program: Program, hasCompetitiveSignal: Boolean): SportsEventType {
+    fun classifyEventType(
+        program: Program,
+        hasCompetitiveSignal: Boolean,
+        includeDescriptionSignals: Boolean = false,
+    ): SportsEventType {
         val title = program.title.trim()
         val signals = listOf(title, program.category.orEmpty(), program.genre.orEmpty())
+        val playbackSignals = if (includeDescriptionSignals && program.description.isNotBlank()) {
+            signals + program.description
+        } else {
+            signals
+        }
+        val descriptionIndicatesShow = includeDescriptionSignals && hasCompetitiveSignal &&
+            programmeDescriptionPattern.containsMatchIn(program.description)
         return when {
-            signals.any(replayPattern::containsMatchIn) ||
-                signals.any { hasNormalizedPhrase(it, "reprise", "reapresentacao") } ||
+            playbackSignals.any(replayPattern::containsMatchIn) ||
+                playbackSignals.any { hasNormalizedPhrase(it, "reprise", "reapresentacao") } ||
                 replayTitlePrefixPattern.containsMatchIn(title) || hasAiringNote(title, "vt") -> SportsEventType.REPLAY
-            signals.any(highlightsPattern::containsMatchIn) ||
-                signals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } -> SportsEventType.HIGHLIGHTS
+            playbackSignals.any(highlightsPattern::containsMatchIn) ||
+                playbackSignals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } -> SportsEventType.HIGHLIGHTS
             signals.any(preGamePattern::containsMatchIn) -> SportsEventType.PRE_GAME
             signals.any(postGamePattern::containsMatchIn) -> SportsEventType.POST_GAME
             signals.any(previewPattern::containsMatchIn) ||
                 announcementTitlePrefixLength(title) != null -> SportsEventType.PREVIEW
             signals.any(sportsNewsPattern::containsMatchIn) -> SportsEventType.SPORTS_NEWS
-            signals.any(sportsShowPattern::containsMatchIn) -> SportsEventType.SPORTS_SHOW
+            signals.any(sportsShowPattern::containsMatchIn) || descriptionIndicatesShow -> SportsEventType.SPORTS_SHOW
             hasCompetitiveSignal && (explicitLivePattern.containsMatchIn(title) ||
                 hasNormalizedPhrase(title, "ao vivo")) -> SportsEventType.LIVE_EVENT
             hasCompetitiveSignal -> SportsEventType.SCHEDULED_EVENT
