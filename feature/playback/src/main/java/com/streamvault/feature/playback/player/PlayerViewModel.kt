@@ -162,6 +162,10 @@ class PlayerViewModel @Inject constructor(
     private val _currentEpisode = MutableStateFlow<Episode?>(null)
     val currentEpisode: StateFlow<Episode?> = _currentEpisode.asStateFlow()
 
+    internal fun updateCurrentEpisodeForRecovery(episode: Episode) {
+        _currentEpisode.value = episode
+    }
+
     private val _nextEpisode = MutableStateFlow<Episode?>(null)
     val nextEpisode: StateFlow<Episode?> = _nextEpisode.asStateFlow()
 
@@ -362,8 +366,8 @@ class PlayerViewModel @Inject constructor(
         tryFallbackToAvcMovieVariant = { requestVersion, playbackUrl ->
             tryFallbackToAvcMovieVariant(requestVersion, playbackUrl)
         },
-        tryRefreshXtreamPlaybackAfterAuthError = { error, requestVersion, playbackUrl ->
-            tryRefreshXtreamPlaybackAfterAuthError(error, requestVersion, playbackUrl)
+        tryRefreshPlaybackAfterAuthError = { error, requestVersion, playbackUrl ->
+            tryRefreshPlaybackAfterAuthError(error, requestVersion, playbackUrl)
         },
         recordMovieVariantFailureObservation = { error ->
             recordMovieVariantFailureObservation(error)

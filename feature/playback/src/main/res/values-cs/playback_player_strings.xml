@@ -444,4 +444,5 @@
     <string name="player_quality_no_limit_channel">Pro tento kanál není limit</string>
     <string name="player_quality_no_limit_title">Pro tento titul není limit</string>
     <string name="player_quality_no_limit_value">bez omezení</string>
+    <string name="player_recovery_m3u_playlist_expired">Odkaz playlistu vypršel nebo byl odmítnut. Zkuste přehrávání znovu nebo aktualizujte playlist poskytovatele v Nastavení, abyste získali nový odkaz.</string>
 </resources>

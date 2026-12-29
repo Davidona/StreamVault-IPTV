@@ -431,4 +431,5 @@
     <string name="player_quality_no_limit_channel">ช่องนี้ไม่จำกัด</string>
     <string name="player_quality_no_limit_title">เรื่องนี้ไม่จำกัด</string>
     <string name="player_quality_no_limit_value">ไม่จำกัด</string>
+    <string name="player_recovery_m3u_playlist_expired">ลิงก์เพลย์ลิสต์นี้หมดอายุหรือถูกปฏิเสธ ลองเล่นอีกครั้งหรือรีเฟรชเพลย์ลิสต์ของผู้ให้บริการในการตั้งค่าเพื่อรับลิงก์ใหม่</string>
 </resources>

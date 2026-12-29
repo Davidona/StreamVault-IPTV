@@ -412,4 +412,5 @@
     <string name="player_quality_no_limit_channel">此頻道不限</string>
     <string name="player_quality_no_limit_title">此影片不限</string>
     <string name="player_quality_no_limit_value">不限</string>
+    <string name="player_recovery_m3u_playlist_expired">此播放清單連結已過期或被拒絕。請重試播放，或在設定中重新整理供應商的播放清單以取得新連結。</string>
 </resources>

@@ -444,4 +444,5 @@
     <string name="player_quality_no_limit_channel">Без ограничений для этого канала</string>
     <string name="player_quality_no_limit_title">Без ограничений для этого фильма или сериала</string>
     <string name="player_quality_no_limit_value">без ограничений</string>
+    <string name="player_recovery_m3u_playlist_expired">Срок действия ссылки плейлиста истёк или она отклонена. Повторите воспроизведение или обновите плейлист поставщика в Настройках, чтобы получить новую ссылку.</string>
 </resources>

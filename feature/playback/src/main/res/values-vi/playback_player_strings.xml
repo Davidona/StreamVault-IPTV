@@ -442,4 +442,5 @@
     <string name="player_quality_no_limit_channel">Không giới hạn cho kênh này</string>
     <string name="player_quality_no_limit_title">Không giới hạn cho tiêu đề này</string>
     <string name="player_quality_no_limit_value">không giới hạn</string>
+    <string name="player_recovery_m3u_playlist_expired">Liên kết danh sách phát này đã hết hạn hoặc bị từ chối. Hãy thử phát lại hoặc làm mới danh sách phát của nhà cung cấp trong Cài đặt để nhận liên kết mới.</string>
 </resources>

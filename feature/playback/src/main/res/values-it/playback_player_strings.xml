@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Nessun limite per questo canale</string>
     <string name="player_quality_no_limit_title">Nessun limite per questo titolo</string>
     <string name="player_quality_no_limit_value">nessun limite</string>
+    <string name="player_recovery_m3u_playlist_expired">Questo collegamento alla playlist è scaduto o è stato rifiutato. Riprova la riproduzione o aggiorna la playlist del provider nelle Impostazioni per ottenere un nuovo collegamento.</string>
 </resources>

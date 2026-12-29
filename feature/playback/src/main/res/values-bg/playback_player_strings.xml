@@ -432,4 +432,5 @@
     <string name="player_quality_no_limit_channel">Без лимит за този канал</string>
     <string name="player_quality_no_limit_title">Без лимит за това заглавие</string>
     <string name="player_quality_no_limit_value">без лимит</string>
+    <string name="player_recovery_m3u_playlist_expired">Връзката към плейлиста е изтекла или е отказана. Опитайте отново или обновете плейлиста на доставчика в Настройки, за да получите нова връзка.</string>
 </resources>

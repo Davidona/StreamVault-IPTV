@@ -36,6 +36,12 @@ internal data class PlayerRecoveryRequest(
     val requestedVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
 )
 
+internal enum class PlaybackAuthRefreshResult {
+    NOT_HANDLED,
+    RETRIED,
+    PLAYLIST_EXPIRED
+}
+
 internal interface PlayerRecoveryExecutionPort {
     fun onRecoveryExhausted() = Unit
     val appPackageName: String
@@ -53,11 +59,11 @@ internal interface PlayerRecoveryExecutionPort {
     suspend fun tryFallbackToAvcEpisodeVariant(requestVersion: Long, playbackUrl: String): EpisodeFallbackResult =
         EpisodeFallbackResult.NotEligible
     fun handleEpisodeReplacementError(error: PlayerError): Boolean = false
-    suspend fun tryRefreshXtreamPlaybackAfterAuthError(
+    suspend fun tryRefreshPlaybackAfterAuthError(
         error: PlayerError,
         requestVersion: Long,
         playbackUrl: String,
-    ): Boolean
+    ): PlaybackAuthRefreshResult
     fun recordMovieVariantFailureObservation(error: PlayerError)
     fun updateDecoderModes(audioMode: DecoderMode, videoMode: DecoderMode)
     fun setLastFailureReason(message: String?)
@@ -202,8 +208,21 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             ) {
                 return@launch
             }
-            if (port.tryRefreshXtreamPlaybackAfterAuthError(error, request.requestVersion, request.playbackUrl)) {
-                return@launch
+            when (port.tryRefreshPlaybackAfterAuthError(error, request.requestVersion, request.playbackUrl)) {
+                PlaybackAuthRefreshResult.RETRIED -> return@launch
+                PlaybackAuthRefreshResult.PLAYLIST_EXPIRED -> {
+                    if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
+                    port.setLastFailureReason(error.message)
+                    port.onRecoveryExhausted()
+                    showFinalFailure(
+                        request = request,
+                        port = port,
+                        message = port.localize(UiMessage.of(R.string.player_recovery_m3u_playlist_expired)),
+                        recoveryType = PlayerRecoveryType.SOURCE
+                    )
+                    return@launch
+                }
+                PlaybackAuthRefreshResult.NOT_HANDLED -> Unit
             }
 
             val recoveryType = classifyPlaybackError(error)

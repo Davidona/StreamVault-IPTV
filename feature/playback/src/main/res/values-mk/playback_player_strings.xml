@@ -432,4 +432,5 @@
     <string name="player_quality_no_limit_channel">Без ограничување за овој канал</string>
     <string name="player_quality_no_limit_title">Без ограничување за овој наслов</string>
     <string name="player_quality_no_limit_value">без ограничување</string>
+    <string name="player_recovery_m3u_playlist_expired">Оваа врска за списокот за репродукција истече или беше одбиена. Обидете се повторно да репродуцирате или освежете го списокот на добавувачот во Поставки за да добиете нова врска.</string>
 </resources>

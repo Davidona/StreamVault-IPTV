@@ -1260,4 +1260,9 @@
     <string name="settings_quality_saved_limit_provider">Teljes szolgáltató</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (minden verzió)</string>
     <string name="settings_quality_saved_limit_unknown">A tétel már nincs a listában</string>
+    <string name="settings_auto_sync_summary_minutes">Katalógus %1$d perc · útmutató %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Globális alapértékek használata · katalógus %1$d perc · útmutató %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Minden %1$d percben</item>
+    </plurals>
 </resources>

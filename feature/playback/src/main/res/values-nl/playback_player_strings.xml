@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Geen limiet voor deze zender</string>
     <string name="player_quality_no_limit_title">Geen limiet voor deze titel</string>
     <string name="player_quality_no_limit_value">geen limiet</string>
+    <string name="player_recovery_m3u_playlist_expired">Deze afspeellijstlink is verlopen of geweigerd. Probeer opnieuw af te spelen of vernieuw de afspeellijst van de provider in Instellingen voor een nieuwe link.</string>
 </resources>

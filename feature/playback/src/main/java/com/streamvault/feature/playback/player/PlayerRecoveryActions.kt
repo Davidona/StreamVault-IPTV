@@ -2,7 +2,10 @@ package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.StreamInfo
+import com.streamvault.domain.provider.PlaybackPlaylistRefreshOutcome
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerError
@@ -33,6 +36,25 @@ internal fun PlayerViewModel.cooldownLivePreloadForCurrentProvider(reason: Strin
     if (playerRecoveryCoordinator.markLivePreloadCoolingDown(providerId)) {
         appendRecoveryAction("Disabled live preload for provider: $reason")
         clearPreloadWindow()
+    }
+}
+
+internal suspend fun PlayerViewModel.tryRefreshPlaybackAfterAuthError(
+    error: PlayerError,
+    requestVersion: Long,
+    playbackUrl: String
+): PlaybackAuthRefreshResult {
+    if (!isActivePlaybackSession(requestVersion, playbackUrl)) return PlaybackAuthRefreshResult.NOT_HANDLED
+    val providerId = currentProviderId.takeIf { it > 0L } ?: return PlaybackAuthRefreshResult.NOT_HANDLED
+    val provider = playerProviderCoordinator.getProvider(providerId) ?: return PlaybackAuthRefreshResult.NOT_HANDLED
+    return when {
+        PlayerRecoveryPolicy.shouldRefreshM3uPlaylistForError(provider.type, error) ->
+            tryRefreshM3uPlaybackAfterAuthError(error, requestVersion, playbackUrl, providerId)
+        else -> if (tryRefreshXtreamPlaybackAfterAuthError(error, requestVersion, playbackUrl)) {
+            PlaybackAuthRefreshResult.RETRIED
+        } else {
+            PlaybackAuthRefreshResult.NOT_HANDLED
+        }
     }
 }
 
@@ -72,6 +94,83 @@ internal suspend fun PlayerViewModel.tryRefreshXtreamPlaybackAfterAuthError(
     if (!preparePlayer(refreshedStreamInfo, requestVersion, probeBeforePlayback = false)) return true
     playIfForeground()
     return true
+}
+
+private suspend fun PlayerViewModel.tryRefreshM3uPlaybackAfterAuthError(
+    error: PlayerError,
+    requestVersion: Long,
+    playbackUrl: String,
+    providerId: Long
+): PlaybackAuthRefreshResult {
+    if (isCatchUpPlayback()) return PlaybackAuthRefreshResult.NOT_HANDLED
+    if (!playerRecoveryCoordinator.canRetryM3uAuthRefresh()) {
+        return PlaybackAuthRefreshResult.PLAYLIST_EXPIRED
+    }
+    if (!isActivePlaybackSession(requestVersion, playbackUrl)) return PlaybackAuthRefreshResult.NOT_HANDLED
+
+    playerRecoveryCoordinator.markM3uAuthRefreshRetried()
+    setLastFailureReason(error.message)
+    cooldownLivePreloadForCurrentProvider("M3U stream token or path rejected")
+    probePassedPlaybackKeys.remove(
+        resolvePlaybackProbeCacheKey(
+            currentStreamUrl = currentStreamUrl,
+            url = playbackUrl
+        )
+    )
+    appendRecoveryAction("Refreshing M3U playlist after playback failure")
+    val outcome = playerProviderCoordinator.refreshM3uPlaylistOnPlaybackFailure(providerId)
+    if (outcome == PlaybackPlaylistRefreshOutcome.FAILED) {
+        appendRecoveryAction("M3U playlist refresh failed")
+        return PlaybackAuthRefreshResult.PLAYLIST_EXPIRED
+    }
+    if (!isActivePlaybackSession(requestVersion, playbackUrl)) return PlaybackAuthRefreshResult.RETRIED
+
+    val refreshedStreamInfo = resolveRefreshedM3uStreamInfo()
+    if (refreshedStreamInfo == null) {
+        appendRecoveryAction("M3U playlist refresh produced no playable stream")
+        return PlaybackAuthRefreshResult.PLAYLIST_EXPIRED
+    }
+    delay(PROVIDER_AUTH_RETRY_GRACE_MS)
+    // The refreshed M3U URL replaces currentStreamUrl, so only the session version is still comparable.
+    if (!isActivePlaybackSession(requestVersion)) return PlaybackAuthRefreshResult.RETRIED
+    clearResolvedStream()
+    clearPreloadWindow()
+    if (!preparePlayer(refreshedStreamInfo, requestVersion, probeBeforePlayback = false)) {
+        return PlaybackAuthRefreshResult.RETRIED
+    }
+    playIfForeground()
+    return PlaybackAuthRefreshResult.RETRIED
+}
+
+/** Re-resolves the current playback item from the freshly imported M3U catalog rows. */
+internal suspend fun PlayerViewModel.resolveRefreshedM3uStreamInfo(): StreamInfo? {
+    val streamInfo = when (currentContentType) {
+        ContentType.LIVE -> {
+            val channel = playerChannelCoordinator.getChannel(currentContentId) ?: return null
+            currentChannelFlow.value = channel
+            if (channel.streamUrl.isNotBlank()) currentStreamUrl = channel.streamUrl
+            playerChannelCoordinator.getStreamInfo(channel).getOrNull()
+        }
+        ContentType.MOVIE, ContentType.VOD -> {
+            val movie = playerContentResolver.getMovie(currentContentId) ?: return null
+            if (movie.streamUrl.isNotBlank()) currentStreamUrl = movie.streamUrl
+            playerContentResolver.getMovieStreamInfo(movie).getOrNull()
+        }
+        ContentType.SERIES, ContentType.SERIES_EPISODE -> {
+            val episode = playerContentResolver.getEpisodeById(currentContentId) ?: return null
+            if (episode.streamUrl.isNotBlank()) currentStreamUrl = episode.streamUrl
+            updateCurrentEpisodeForRecovery(episode)
+            playerContentResolver.getEpisodeStreamInfo(episode).getOrNull()
+        }
+    } ?: return null
+    return streamInfo.copy(
+        title = streamInfo.title ?: currentTitle,
+        playbackContentKind = if (currentContentType == ContentType.LIVE) {
+            PlaybackContentKind.LIVE
+        } else {
+            PlaybackContentKind.ON_DEMAND
+        }
+    )
 }
 
 internal suspend fun PlayerViewModel.isXtreamPlaybackSession(): Boolean {

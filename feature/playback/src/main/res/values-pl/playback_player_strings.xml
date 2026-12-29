@@ -425,4 +425,5 @@
     <string name="player_quality_no_limit_channel">Brak limitu dla tego kanału</string>
     <string name="player_quality_no_limit_title">Brak limitu dla tego tytułu</string>
     <string name="player_quality_no_limit_value">bez limitu</string>
+    <string name="player_recovery_m3u_playlist_expired">Ten link do listy odtwarzania wygasł lub został odrzucony. Spróbuj ponownie odtworzyć lub odśwież listę odtwarzania dostawcy w Ustawieniach, aby uzyskać nowy link.</string>
 </resources>

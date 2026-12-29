@@ -442,4 +442,5 @@
     <string name="player_quality_no_limit_channel">이 채널은 제한 없음</string>
     <string name="player_quality_no_limit_title">이 제목은 제한 없음</string>
     <string name="player_quality_no_limit_value">제한 없음</string>
+    <string name="player_recovery_m3u_playlist_expired">이 재생목록 링크가 만료되었거나 거부되었습니다. 다시 재생하거나 설정에서 공급자 재생목록을 새로 고쳐 새 링크를 받으세요.</string>
 </resources>

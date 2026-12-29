@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Sin límite para este canal</string>
     <string name="player_quality_no_limit_title">Sin límite para este título</string>
     <string name="player_quality_no_limit_value">sin límite</string>
+    <string name="player_recovery_m3u_playlist_expired">Este enlace de lista de reproducción caducó o fue rechazado. Vuelve a intentar la reproducción o actualiza la lista del proveedor en Ajustes para obtener un enlace nuevo.</string>
 </resources>

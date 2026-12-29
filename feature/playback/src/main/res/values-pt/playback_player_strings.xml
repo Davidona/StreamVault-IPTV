@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Sem limite para este canal</string>
     <string name="player_quality_no_limit_title">Sem limite para este título</string>
     <string name="player_quality_no_limit_value">sem limite</string>
+    <string name="player_recovery_m3u_playlist_expired">Este link da lista de reprodução expirou ou foi rejeitado. Tente reproduzir novamente ou atualize a lista do provedor nas Configurações para obter um novo link.</string>
 </resources>

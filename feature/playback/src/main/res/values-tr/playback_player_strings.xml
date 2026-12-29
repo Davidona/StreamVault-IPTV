@@ -434,4 +434,5 @@
     <string name="player_quality_no_limit_channel">Bu kanal için sınır yok</string>
     <string name="player_quality_no_limit_title">Bu başlık için sınır yok</string>
     <string name="player_quality_no_limit_value">sınır yok</string>
+    <string name="player_recovery_m3u_playlist_expired">Bu oynatma listesi bağlantısının süresi doldu veya reddedildi. Yeniden oynatmayı deneyin veya yeni bir bağlantı almak için Ayarlar\'da sağlayıcının oynatma listesini yenileyin.</string>
 </resources>

@@ -123,6 +123,10 @@ interface ProviderRepository {
         epgSyncModeOverride: ProviderEpgSyncMode? = null,
         onProgress: ((String) -> Unit)? = null
     ): Result<Unit>
+
+    /** Re-downloads an M3U provider's live/movie playlist after a playback token failure. */
+    suspend fun refreshPlaylistForPlaybackFailure(providerId: Long): Result<Unit> =
+        Result.error("Playlist refresh is unavailable")
     suspend fun buildStalkerSearchIndexOnce(providerId: Long): Result<Unit> =
         Result.error("Complete Stalker indexing is unavailable")
     suspend fun getProgramsForLiveStream(

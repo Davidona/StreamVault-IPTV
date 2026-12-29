@@ -414,4 +414,5 @@
     <string name="player_quality_no_limit_channel">Bez ograničenja za ovaj kanal</string>
     <string name="player_quality_no_limit_title">Bez ograničenja za ovaj naslov</string>
     <string name="player_quality_no_limit_value">bez ograničenja</string>
+    <string name="player_recovery_m3u_playlist_expired">Ova poveznica popisa reprodukcije je istekla ili je odbijena. Pokušajte ponovno reproducirati ili osvježite popis pružatelja u Postavkama da biste dobili novu poveznicu.</string>
 </resources>

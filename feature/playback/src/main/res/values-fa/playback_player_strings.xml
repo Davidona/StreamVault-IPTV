@@ -432,4 +432,5 @@
     <string name="player_quality_no_limit_channel">بدون محدودیت برای این کانال</string>
     <string name="player_quality_no_limit_title">بدون محدودیت برای این عنوان</string>
     <string name="player_quality_no_limit_value">بدون محدودیت</string>
+    <string name="player_recovery_m3u_playlist_expired">پیوند این فهرست پخش منقضی شده یا رد شده است. دوباره پخش را امتحان کنید یا فهرست پخش ارائه‌دهنده را در تنظیمات تازه کنید تا پیوند جدید دریافت کنید.</string>
 </resources>

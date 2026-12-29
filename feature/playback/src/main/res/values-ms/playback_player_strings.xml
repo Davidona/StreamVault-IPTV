@@ -412,4 +412,5 @@
     <string name="player_quality_no_limit_channel">Tiada had untuk saluran ini</string>
     <string name="player_quality_no_limit_title">Tiada had untuk tajuk ini</string>
     <string name="player_quality_no_limit_value">tiada had</string>
+    <string name="player_recovery_m3u_playlist_expired">Pautan senarai main ini telah tamat tempoh atau ditolak. Cuba main semula atau muat semula senarai main penyedia dalam Tetapan untuk mendapatkan pautan baharu.</string>
 </resources>

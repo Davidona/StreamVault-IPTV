@@ -415,4 +415,5 @@
     <string name="player_quality_no_limit_channel">Bez limitu pre tento kanál</string>
     <string name="player_quality_no_limit_title">Bez limitu pre tento titul</string>
     <string name="player_quality_no_limit_value">bez limitu</string>
+    <string name="player_recovery_m3u_playlist_expired">Odkaz playlistu vypršal alebo bol odmietnutý. Skúste prehrávanie znova alebo obnovte playlist poskytovateľa v Nastaveniach, aby ste získali nový odkaz.</string>
 </resources>

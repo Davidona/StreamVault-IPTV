@@ -432,4 +432,5 @@
     <string name="player_quality_no_limit_channel">इस चैनल के लिए कोई सीमा नहीं</string>
     <string name="player_quality_no_limit_title">इस शीर्षक के लिए कोई सीमा नहीं</string>
     <string name="player_quality_no_limit_value">कोई सीमा नहीं</string>
+    <string name="player_recovery_m3u_playlist_expired">यह प्लेलिस्ट लिंक समाप्त हो गया है या अस्वीकार कर दिया गया है। नया लिंक पाने के लिए फिर से चलाने का प्रयास करें या सेटिंग्स में प्रदाता की प्लेलिस्ट रीफ़्रेश करें।</string>
 </resources>

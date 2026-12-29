@@ -19,14 +19,38 @@ data class AutomaticSyncSettings(
     val chargingOnly: Boolean = false,
     val deviceIdleOnly: Boolean = false,
     val windowStartHour: Int = 0,
-    val windowEndHour: Int = 0
+    val windowEndHour: Int = 0,
+    /**
+     * Exact catalog interval in minutes (15 min minimum) for playlists with short-lived tokens.
+     * Zero keeps the legacy [catalogHours] representation for older stored settings/backups.
+     */
+    val catalogIntervalMinutes: Int = 0
 ) {
-    fun normalized() = copy(
-        catalogHours = catalogHours.coerceIn(1, 168),
-        epgHours = epgHours.coerceIn(1, 168),
-        windowStartHour = windowStartHour.coerceIn(0, 23),
-        windowEndHour = windowEndHour.coerceIn(0, 23)
-    )
+    val effectiveCatalogMinutes: Int
+        get() = if (catalogIntervalMinutes > 0) {
+            catalogIntervalMinutes.coerceIn(15, 168 * 60)
+        } else {
+            catalogHours.coerceIn(1, 168) * 60
+        }
+
+    fun withCatalogIntervalMinutes(minutes: Int): AutomaticSyncSettings {
+        val normalizedMinutes = minutes.coerceIn(15, 168 * 60)
+        return copy(
+            catalogHours = (normalizedMinutes / 60).coerceAtLeast(1),
+            catalogIntervalMinutes = normalizedMinutes
+        )
+    }
+
+    fun normalized(): AutomaticSyncSettings {
+        val minutes = effectiveCatalogMinutes
+        return copy(
+            catalogHours = (minutes / 60).coerceAtLeast(1),
+            catalogIntervalMinutes = minutes,
+            epgHours = epgHours.coerceIn(1, 168),
+            windowStartHour = windowStartHour.coerceIn(0, 23),
+            windowEndHour = windowEndHour.coerceIn(0, 23)
+        )
+    }
 
     fun allowsHour(hour: Int): Boolean = when {
         windowStartHour == windowEndHour -> true
@@ -92,7 +116,11 @@ object ProviderRefreshPlanner {
             if (policy.epg && guideAvailable) add(RefreshSection.EPG to (metadata?.lastEpgSuccess ?: 0L))
         }
         val due = candidates.map { (section, success) ->
-            val interval = (if (section == RefreshSection.EPG) policy.epgHours else policy.catalogHours) * 3_600_000L
+            val interval = if (section == RefreshSection.EPG) {
+                policy.epgHours * 3_600_000L
+            } else {
+                policy.effectiveCatalogMinutes * 60_000L
+            }
             section to if (success <= 0L || success > now) now else success + interval
         }
         return ProviderRefreshPlan(

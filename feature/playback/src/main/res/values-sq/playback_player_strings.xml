@@ -413,4 +413,5 @@
     <string name="player_quality_no_limit_channel">Pa kufi për këtë kanal</string>
     <string name="player_quality_no_limit_title">Pa kufi për këtë titull</string>
     <string name="player_quality_no_limit_value">pa kufi</string>
+    <string name="player_recovery_m3u_playlist_expired">Kjo lidhje e listës së luajtjes skadoi ose u refuzua. Provo të luash përsëri ose rifresko listën e ofruesit te Cilësimet për të marrë një lidhje të re.</string>
 </resources>

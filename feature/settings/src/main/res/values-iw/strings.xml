@@ -1263,4 +1263,9 @@
     <string name="settings_quality_saved_limit_provider">הספק כולו</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (כל הגרסאות)</string>
     <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
+    <string name="settings_auto_sync_summary_minutes">קטלוג %1$d דק׳ — מדריך %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">משתמש בברירות מחדל גלובליות — קטלוג %1$d דק׳ — מדריך %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">כל %1$d דק׳</item>
+    </plurals>
 </resources>

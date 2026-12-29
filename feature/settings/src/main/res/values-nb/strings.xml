@@ -1260,4 +1260,9 @@
     <string name="settings_quality_saved_limit_provider">Hele leverandøren</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versjoner)</string>
     <string name="settings_quality_saved_limit_unknown">Elementet finnes ikke lenger i listen</string>
+    <string name="settings_auto_sync_summary_minutes">Katalog %1$d min · guide %2$dt</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Bruker globale standardverdier · katalog %1$d min · guide %2$dt</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Hvert %1$d min</item>
+    </plurals>
 </resources>

@@ -1260,4 +1260,9 @@
     <string name="settings_quality_saved_limit_provider">Ολόκληρος ο πάροχος</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (όλες οι εκδόσεις)</string>
     <string name="settings_quality_saved_limit_unknown">Το στοιχείο δεν υπάρχει πια στη λίστα</string>
+    <string name="settings_auto_sync_summary_minutes">Κατάλογος %1$d λεπ. · οδηγός %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Χρήση καθολικών προεπιλογών · κατάλογος %1$d λεπ. · οδηγός %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Κάθε %1$d λεπ.</item>
+    </plurals>
 </resources>

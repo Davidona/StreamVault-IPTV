@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Ingen grænse for denne kanal</string>
     <string name="player_quality_no_limit_title">Ingen grænse for denne titel</string>
     <string name="player_quality_no_limit_value">ingen grænse</string>
+    <string name="player_recovery_m3u_playlist_expired">Dette playlistlink er udløbet eller blev afvist. Prøv afspilning igen, eller opdater udbyderens playliste i Indstillinger for at få et nyt link.</string>
 </resources>

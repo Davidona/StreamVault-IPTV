@@ -107,6 +107,21 @@ class ProviderRefreshPlannerTest {
         assertThat(plan.sections).containsExactly(RefreshSection.LIVE)
     }
 
+    @Test fun `minutes interval allows fifteen and thirty minute M3U refresh`() {
+        val halfHour = policy.withCatalogIntervalMinutes(30)
+        val metadata = fresh.copy(lastLiveSuccess = now - 31 * 60_000L)
+        assertThat(ProviderRefreshPlanner.plan(content(ProviderType.M3U), metadata, halfHour, now).sections)
+            .containsExactly(RefreshSection.LIVE)
+        assertThat(ProviderRefreshPlanner.plan(content(ProviderType.M3U), fresh.copy(lastLiveSuccess = now - 16 * 60_000L), halfHour, now).sections)
+            .isEmpty()
+
+        val quarterHour = policy.withCatalogIntervalMinutes(15)
+        assertThat(ProviderRefreshPlanner.plan(content(ProviderType.M3U), fresh.copy(lastLiveSuccess = now - 16 * 60_000L), quarterHour, now).sections)
+            .containsExactly(RefreshSection.LIVE)
+        assertThat(halfHour.effectiveCatalogMinutes).isEqualTo(30)
+        assertThat(halfHour.normalized().effectiveCatalogMinutes).isEqualTo(30)
+    }
+
     @Test fun `manual refresh ignores automatic disable and freshness`() {
         assertThat(ProviderRefreshPlanner.plan(content(ProviderType.JELLYFIN, GuideSourcePolicy.DISABLED), fresh, policy.copy(enabled = false), now, force = true).sections)
             .containsExactly(RefreshSection.MOVIES, RefreshSection.SERIES)

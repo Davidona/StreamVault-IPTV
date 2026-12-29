@@ -2090,6 +2090,19 @@ class ProviderRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun refreshPlaylistForPlaybackFailure(providerId: Long): Result<Unit> {
+        val provider = providerDao.getById(providerId)
+            ?: return Result.error("Provider $providerId not found")
+        if (provider.type != ProviderType.M3U) {
+            return Result.error("Playlist refresh is only available for M3U providers")
+        }
+        return when (val result = syncManager.refreshPlaylistCatalog(providerId)) {
+            is Result.Success -> Result.success(Unit)
+            is Result.Error -> result
+            Result.Loading -> Result.error("Playlist refresh did not complete")
+        }
+    }
+
     /**
      * Reconcile only after the full sync committed and reported no partial sections. Read the raw
      * Room catalog so categories and channels hidden by parental controls keep their saved slots.

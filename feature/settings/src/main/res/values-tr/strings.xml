@@ -1260,4 +1260,9 @@
     <string name="settings_quality_saved_limit_provider">Tüm sağlayıcı</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (tüm sürümler)</string>
     <string name="settings_quality_saved_limit_unknown">Öğe artık listede yok</string>
+    <string name="settings_auto_sync_summary_minutes">Katalog %1$d dk · rehber %2$dsa</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Global varsayılanlar kullanılıyor · katalog %1$d dk · rehber %2$dsa</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Her %1$d dk</item>
+    </plurals>
 </resources>
