@@ -5,7 +5,7 @@ import com.streamvault.domain.model.Program
 
 internal object SportsProgrammeClassifier {
     private val eventActionPattern = Regex(
-        """\b(?:qualifying|practice|race|championship|tournament|round|fight\s+night|main\s+card|""" +
+        """\b(?:qualifying|practice|race(?!\s+to\s+the\b)|championship|tournament|round|fight\s+night|main\s+card|""" +
             """stage|playoffs?|grand\s+prix|world\s+series|finals?|semi[ -]?finals?|quarter[ -]?finals?|""" +
             """matchday|md\s*\d+|week\s+\d+|day\s+\d+|qf\s*\d+|open|asian\s+games|""" +
             """friday\s+fights|pro\s+portugal|""" +
@@ -15,6 +15,15 @@ internal object SportsProgrammeClassifier {
     )
     private val tennisTourIdPattern = Regex("\\batp\\s*\\d{3,4}\\b", RegexOption.IGNORE_CASE)
     private val genericCategoryNames = setOf("sport", "sports", "live tv", "tv")
+    private val archiveChannelPattern = Regex(
+        """\b(?:classics?|archive|vault|retro|throwback|replays?)\b|\bcricket\s+gold\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val strongMotorsportTitlePattern = Regex(
+        """\b(?:formula\s*(?:1|one)|f1|nascar|motogp|rally|stock\s+car|motorsport|automobilismo|""" +
+            """sim[ -]?racing|gran\s+turismo|iracing|sprint|qualifying|practice|race)\b""",
+        RegexOption.IGNORE_CASE,
+    )
 
     private val sportsTerms = mapOf(
         SportType.AMERICAN_FOOTBALL to listOf(
@@ -22,7 +31,7 @@ internal object SportsProgrammeClassifier {
         ),
         SportType.FOOTBALL to listOf(
             "football", "soccer", "futbol", "fútbol", "futebol", "fußball", "fussball", "fudbal",
-            "رياضة كرة القدم", "كرة القدم", "premier league", "champions league", "la liga",
+            "رياضة كرة القدم", "كرة القدم", "uefa champions league", "premier league", "la liga",
             "laliga", "serie a", "bundesliga", "ligue 1", "mls", "fa cup", "europa league",
             "eredivisie", "primeira liga", "copa del rey", "copa libertadores", "copa america",
             "uefa nations league", "carabao cup", "efl cup", "saudi pro league",
@@ -37,25 +46,31 @@ internal object SportsProgrammeClassifier {
         SportType.TENNIS to listOf("tennis", "tenis", "atp", "wta", "grand slam"),
         SportType.MOTORSPORT to listOf(
             "motorsport", "formula 1", "formula one", "f1", "grand prix", "nascar", "motogp", "rally",
-            "automobilismo", "stock car",
+            "automobilismo", "stock car", "sim racing", "sim-racing", "gran turismo", "iracing",
+            "esport", "e-sport",
         ),
-        SportType.MMA to listOf("mma", "ufc", "mixed martial arts", "one friday fights"),
-        SportType.BOXING to listOf("boxing", "boxeo", "boxe"),
-        SportType.CRICKET to listOf("cricket", "ipl"),
+        SportType.MMA to listOf("mma", "ufc", "mixed martial arts", "one friday fights", "kickboxing"),
+        SportType.BOXING to listOf(
+            "boxing", "boxeo", "boxe", "bare knuckle", "bare-knuckle", "bkfc", "fightbox", "fight box",
+            "mixfight",
+        ),
+        SportType.CRICKET to listOf("cricket", "ipl", "t20", "twenty20"),
         SportType.RUGBY to listOf("rugby"),
         SportType.GOLF to listOf("golf", "pga tour", "lpga"),
         SportType.VOLLEYBALL to listOf("volleyball", "volleball", "volei", "voleibol"),
-        SportType.HANDBALL to listOf("handball", "handebol"),
+        SportType.HANDBALL to listOf("handball", "handebol", "ehf", "ehf champions league"),
         SportType.SNOOKER to listOf("snooker"),
         SportType.DARTS to listOf("darts"),
         SportType.CYCLING to listOf("cycling", "cyclisme", "ciclismo", "tour de france"),
-        SportType.OTHER to listOf("gymnastics", "padel", "surfing", "world surf league", "wsl"),
+        SportType.OTHER to listOf(
+            "gymnastics", "padel", "surfing", "world surf league", "wsl", "weightlifting", "softball",
+        ),
     )
 
     private val sportsChannelTerms = listOf(
         "espn", "bein sports", "sky sports", "supersport", "sportsnet", "fox sports",
         "tnt sports", "dazn", "arena sport", "canal+ sport", "eurosport", "tennis channel",
-        "golf channel", "nfl network", "nba tv", "mlb network", "nhl network",
+        "golf channel", "nfl network", "nba tv", "mlb network", "nhl network", "flohockey",
         "sportv", "bandsports", "premiere clubes",
     )
     private val normalizedSportsTerms = sportsTerms.mapValues { (_, terms) ->
@@ -64,9 +79,17 @@ internal object SportsProgrammeClassifier {
     private val normalizedSportsChannelTerms = sportsChannelTerms.map { " " + normalizeText(it) + " " }
     private val sportsTalkRadioTerms = listOf(
         "talk sport", "talksport", "sports radio", "sport radio", "radio sport", "sport talk radio",
+        "sports talk", "talk radio",
     ).map { " " + normalizeText(it) + " " }
     private val normalizedGenericSportsTerms = listOf(
         "sport", "sports", "رياضة", "спорт", "deportes", "desporto",
+    ).map { " " + normalizeText(it) + " " }
+    private val nonSportsCategoryTerms = listOf(
+        "movie", "movies", "film", "films", "cinema", "drama", "dramas", "comedy", "comedies",
+        "science fiction", "sci fi", "scifi", "fantasy", "reality", "entertainment",
+        "game show", "game shows", "quiz show", "talk show", "talk shows", "variety show", "soap",
+        "animation", "anime", "children", "kids", "documentary", "documentaries", "docu series",
+        "docuseries", "music", "radio", "series",
     ).map { " " + normalizeText(it) + " " }
 
     class ChannelContext internal constructor(
@@ -74,23 +97,30 @@ internal object SportsProgrammeClassifier {
         val detectedSport: SportType,
         val isSportsChannel: Boolean,
         val isSportsTalkRadioChannel: Boolean,
+        val isArchiveChannel: Boolean,
     )
 
     fun prepareChannel(channel: Channel): ChannelContext {
+        val channelNameText = normalizeText(channel.name)
         val normalizedText = normalizeText(listOfNotNull(channel.name, channel.groupTitle).joinToString(" "))
+        val paddedChannelName = " $channelNameText "
         val paddedChannelText = " $normalizedText "
-        val isSportsChannel = normalizedSportsChannelTerms.any { term ->
-            containsNormalizedTerm(paddedChannelText, term)
-        } || containsNormalizedTerm(paddedChannelText, " sport ") ||
-            containsNormalizedTerm(paddedChannelText, " sports ")
+        val detectedSportFromName = detectNormalizedSport(channelNameText)
         val isSportsTalkRadioChannel = sportsTalkRadioTerms.any { term ->
             containsNormalizedTerm(paddedChannelText, term)
         }
+        val isSportsChannel = normalizedSportsChannelTerms.any { term ->
+            containsNormalizedTerm(paddedChannelName, term)
+        } || containsNormalizedTerm(paddedChannelName, " sport ") ||
+            containsNormalizedTerm(paddedChannelName, " sports ") ||
+            detectedSportFromName != SportType.UNKNOWN ||
+            isSportsTalkRadioChannel
         return ChannelContext(
             channel = channel,
             detectedSport = detectNormalizedSport(normalizedText),
             isSportsChannel = isSportsChannel,
             isSportsTalkRadioChannel = isSportsTalkRadioChannel,
+            isArchiveChannel = archiveChannelPattern.containsMatchIn(channelNameText),
         )
     }
 
@@ -101,36 +131,72 @@ internal object SportsProgrammeClassifier {
         val channel = channelContext.channel
         val title = program.title.trim()
         val titleText = normalizeText(title)
+        val metadataText = normalizeText(
+            listOfNotNull(program.genre, program.category).joinToString(" "),
+        )
+        val descriptionText = normalizeText(program.description)
         val programText = normalizeText(
             listOfNotNull(program.title, program.description, program.genre, program.category)
                 .joinToString(" "),
         )
-        val league = SportsLeagueRegistry.detectNormalized(titleText)
-            ?: SportsLeagueRegistry.detectNormalized(
-                normalizeText(listOfNotNull(program.genre, program.category).joinToString(" ")),
-            )
-            ?: SportsLeagueRegistry.detectNormalized(normalizeText(program.description))
+        val titleLeague = SportsLeagueRegistry.detectNormalized(titleText)
+        val metaLeague = SportsLeagueRegistry.detectNormalized(metadataText)
+        val descriptionLeague = SportsLeagueRegistry.detectNormalized(descriptionText)
+        val league = titleLeague
+            ?: metaLeague
+            ?: descriptionLeague
             ?: SportsLeagueRegistry.detectNormalized(programText)
-        val sport = detectNormalizedSport(programText).takeUnless { it == SportType.UNKNOWN }
-            ?: if (tennisTourIdPattern.containsMatchIn(programText)) SportType.TENNIS else null
-            ?: league?.sport
-            ?: channelContext.detectedSport
+        val titleSport = detectNormalizedSport(titleText).let {
+            if (it == SportType.UNKNOWN && tennisTourIdPattern.containsMatchIn(titleText)) {
+                SportType.TENNIS
+            } else {
+                it
+            }
+        }
+        val metaSport = detectNormalizedSport(metadataText)
+        val descriptionSport = detectNormalizedSport(descriptionText)
+        var sport = when {
+            // A combat channel's show called "Grand Prix" is not a motorsport event; bare
+            // "Grand Prix" is too weak to override explicit combat identity.
+            channelContext.detectedSport in setOf(SportType.MMA, SportType.BOXING) &&
+                titleSport == SportType.MOTORSPORT &&
+                !strongMotorsportTitlePattern.containsMatchIn(titleText) ->
+                channelContext.detectedSport
+            titleSport != SportType.UNKNOWN -> titleSport
+            metaSport != SportType.UNKNOWN -> metaSport
+            // Explicit channel/sport identity (e.g. Pluto TV Handball) wins over an
+            // ambiguous league alias such as bare "Champions League".
+            channelContext.detectedSport != SportType.UNKNOWN -> channelContext.detectedSport
+            titleLeague != null -> titleLeague.sport
+            descriptionSport != SportType.UNKNOWN -> descriptionSport
+            league != null -> league.sport
+            else -> SportType.UNKNOWN
+        }
         val hasSportsCategory = listOfNotNull(program.genre, program.category)
             .any { isSportsCategory(it) || detectSport(it) != SportType.UNKNOWN }
         val hasSportsChannel = channelContext.isSportsChannel
         val matchup = SportsEventParser.extractMatchup(
             title,
-            hasSportsSignal = league != null || hasSportsCategory || hasSportsChannel,
+            hasSportsSignal = titleLeague != null || metaLeague != null ||
+                titleSport != SportType.UNKNOWN || metaSport != SportType.UNKNOWN ||
+                hasSportsCategory || hasSportsChannel,
         )
+        val isEpisodeStyleTitle = SportsEventParser.isEpisodeStyleTitle(title)
+        val negativeCategory = isNonSportsCategory(program.category) || isNonSportsCategory(program.genre)
+        val hasTitleOrMetadataSportsEvidence = hasSportsCategory || titleLeague != null ||
+            metaLeague != null || titleSport != SportType.UNKNOWN || metaSport != SportType.UNKNOWN ||
+            tennisTourIdPattern.containsMatchIn(titleText) || matchup != null
+        val negativeCategoryVeto = negativeCategory && !hasTitleOrMetadataSportsEvidence
+        if (negativeCategoryVeto) sport = SportType.UNKNOWN
         val hasSportTerm = sport != SportType.UNKNOWN || containsNormalizedGenericSportsTerm(programText)
-        val isSports = hasSportsCategory || hasSportsChannel || hasSportTerm
+        val isSports = !negativeCategoryVeto && (hasSportsCategory || hasSportsChannel || hasSportTerm)
         val isGenericTitle = SportsEventParser.isGenericEventTitle(titleText)
         val hasCompetitionSignal = !isGenericTitle && (
             SportsEventParser.hasCompetitionTerm(titleText) ||
                 matchup != null || titleText.contains("grand prix")
             )
-        val hasCompetitiveEventSignal = !isGenericTitle &&
-            (matchup != null || eventActionPattern.containsMatchIn(titleText))
+        val hasCompetitiveEventSignal = !isGenericTitle && !negativeCategoryVeto && !isEpisodeStyleTitle &&
+            isSports && (matchup != null || eventActionPattern.containsMatchIn(titleText))
         val rawEventType = SportsEventParser.classifyEventType(
             program = program,
             hasCompetitiveSignal = hasCompetitiveEventSignal,
@@ -138,17 +204,19 @@ internal object SportsProgrammeClassifier {
         )
         // Sports talk/radio channels (e.g. talkSPORT) air studio/commentary shows, not live
         // match broadcasts; a fixture-shaped show title must not become a live game event.
-        val eventType = if (
-            channelContext.isSportsTalkRadioChannel &&
-            rawEventType in setOf(
+        // Archive-branded channels (e.g. Top Rank Classics) replay historical events.
+        val eventType = when {
+            channelContext.isSportsTalkRadioChannel && rawEventType in setOf(
                 SportsEventType.LIVE_EVENT,
                 SportsEventType.SCHEDULED_EVENT,
                 SportsEventType.UNKNOWN,
-            )
-        ) {
-            SportsEventType.SPORTS_SHOW
-        } else {
-            rawEventType
+            ) -> SportsEventType.SPORTS_SHOW
+            channelContext.isArchiveChannel && rawEventType in setOf(
+                SportsEventType.LIVE_EVENT,
+                SportsEventType.SCHEDULED_EVENT,
+                SportsEventType.UNKNOWN,
+            ) -> SportsEventType.REPLAY
+            else -> rawEventType
         }
         val isProgrammeShow = eventType in setOf(
             SportsEventType.REPLAY,
@@ -233,6 +301,12 @@ internal object SportsProgrammeClassifier {
             "رياضة", "رياضة عامة", "deportes", "desporto", "sporto", "спорт", "спортивные",
             "urheilu", "sports", "athletics",
         )
+    }
+
+    private fun isNonSportsCategory(value: String?): Boolean {
+        if (value.isNullOrBlank()) return false
+        val padded = " " + normalizeText(value) + " "
+        return nonSportsCategoryTerms.any { term -> containsNormalizedTerm(padded, term) }
     }
 
     private fun detectSport(text: String): SportType =

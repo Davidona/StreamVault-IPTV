@@ -128,6 +128,11 @@ internal object SportsLeagueRegistry {
 
     private val definitions = listOf(
         Definition("UEFA Champions League", SportType.FOOTBALL, listOf("UEFA Champions League", "Champions League", "UCL")),
+        Definition(
+            "EHF Champions League",
+            SportType.HANDBALL,
+            listOf("EHF Champions League", "EHF Men's Champions League"),
+        ),
         Definition("UEFA Europa League", SportType.FOOTBALL, listOf("UEFA Europa League", "Europa League", "UEL")),
         Definition(
             "UEFA Conference League",
