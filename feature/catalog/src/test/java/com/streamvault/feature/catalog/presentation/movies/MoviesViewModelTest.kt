@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.movies
 
 import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.usecase.ObserveLiveTvVod
 import com.streamvault.domain.usecase.ObserveVodSectionSource
 import android.content.Context
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,11 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.LiveTvVodAiring
+import com.streamvault.domain.model.LiveTvVodKind
+import com.streamvault.domain.model.LiveTvVodShowing
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.Movie
@@ -84,6 +90,7 @@ class MoviesViewModelTest {
     private val favoriteRepository: FavoriteRepository = mock(defaultAnswer = flowDefaults)
     private val getContinueWatching: GetContinueWatching = mock(defaultAnswer = flowDefaults)
     private val getCustomCategories: GetCustomCategories = mock(defaultAnswer = flowDefaults)
+    private val observeLiveTvVod: ObserveLiveTvVod = mock(defaultAnswer = flowDefaults)
 
     private fun stubCommon() {
         whenever(providerRepository.getProviders()).thenReturn(flowOf(listOf(provider)))
@@ -123,6 +130,7 @@ class MoviesViewModelTest {
                     whenever(combined.getActiveLiveSource()).thenReturn(flowOf(null))
                 }
             ),
+            observeLiveTvVod = observeLiveTvVod,
             parentalControlManager = mock<ParentalControlManager>(defaultAnswer = flowDefaults),
             m3uClassificationRepository = mock<M3uClassificationRepository>(),
             traktFavorites = NoopTraktFavorites(),
@@ -343,6 +351,32 @@ class MoviesViewModelTest {
         try {
             runCurrent()
             assertThat(viewModel.uiState.value.traktListCategories).isEmpty()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    @Test
+    fun `on tv now shelf is populated from the live tv vod flow`() = runTest(scheduler) {
+        stubCommon()
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        val airing = LiveTvVodAiring(
+            kind = LiveTvVodKind.MOVIE,
+            key = "key-1",
+            title = "Judy",
+            showings = listOf(
+                LiveTvVodShowing(
+                    channel = Channel(id = 10L, name = "Alpha Movies", number = 2),
+                    program = Program(channelId = "alpha", title = "Judy", startTime = 1_000L, endTime = 5_000L),
+                )
+            ),
+        )
+        whenever(observeLiveTvVod(any(), any(), any(), any(), any())).thenReturn(flowOf(listOf(airing)))
+
+        val viewModel = createViewModel()
+        try {
+            runCurrent()
+            assertThat(viewModel.uiState.value.onTvNow).containsExactly(airing)
         } finally {
             viewModel.viewModelScope.cancel()
         }

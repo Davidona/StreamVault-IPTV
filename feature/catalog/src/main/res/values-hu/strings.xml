@@ -573,4 +573,6 @@
   <string name="vod_phone_item_menu">További lehetőségek: %1$s</string>
   <string name="vod_phone_category_menu">Lehetőségek: %1$s</string>
   <string name="vod_phone_reorder_subtitle">A nyilakkal mozgasd a címeket előrébb vagy hátrébb, majd mentsd a csoport sorrendjét.</string>
+  <string name="live_tv_now_title">Most a TV-ben</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

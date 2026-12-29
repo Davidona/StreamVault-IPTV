@@ -573,4 +573,6 @@
   <string name="vod_phone_item_menu">Flere alternativer: %1$s</string>
   <string name="vod_phone_category_menu">Alternativer: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Bruk pilene til å flytte titler tidligere eller senere, og lagre deretter rekkefølgen for denne gruppen.</string>
+  <string name="live_tv_now_title">På TV nå</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

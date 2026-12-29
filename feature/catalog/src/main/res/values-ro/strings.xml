@@ -579,4 +579,6 @@
   <string name="vod_phone_item_menu">Mai multe opțiuni: %1$s</string>
   <string name="vod_phone_category_menu">Opțiuni: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Folosește săgețile pentru a muta titlurile mai devreme sau mai târziu, apoi salvează ordinea acestui grup.</string>
+  <string name="live_tv_now_title">Acum la TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

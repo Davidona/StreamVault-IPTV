@@ -21,6 +21,8 @@ import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VodCategoryHydrationRequest
+import com.streamvault.domain.model.LiveTvVodAiring
+import com.streamvault.domain.model.LiveTvVodKind
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.domain.repository.FavoriteRepository
@@ -107,6 +109,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import com.streamvault.domain.model.VodSectionSource
+import com.streamvault.domain.usecase.ObserveLiveTvVod
 import com.streamvault.domain.usecase.ObserveVodSectionSource
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
@@ -136,6 +139,7 @@ class SeriesViewModel @Inject constructor(
     private val markAsWatched: MarkAsWatched,
     private val getCustomCategories: GetCustomCategories,
     private val observeVodSectionSource: ObserveVodSectionSource,
+    private val observeLiveTvVod: ObserveLiveTvVod,
     private val parentalControlManager: ParentalControlManager,
     private val m3uClassificationRepository: M3uClassificationRepository,
     private val traktFavorites: TraktFavorites,
@@ -859,6 +863,40 @@ class SeriesViewModel @Inject constructor(
                 }
                 .collect { pinnedIds ->
                     _uiState.update { it.copy(pinnedCategoryIds = pinnedIds) }
+                }
+        }
+
+        viewModelScope.launch {
+            sectionSource
+                .flatMapLatest { section ->
+                    if (section == null) {
+                        flowOf(emptyList<LiveTvVodAiring>())
+                    } else {
+                        val providerIds = section.memberProviderIds
+                        val hiddenFlows = providerIds.map { providerId ->
+                            preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE)
+                        }
+                        val hiddenFlow = when (hiddenFlows.size) {
+                            0 -> flowOf(emptySet<Long>())
+                            1 -> hiddenFlows.first()
+                            else -> combine(hiddenFlows) { sets ->
+                                sets.flatMapTo(linkedSetOf()) { it }
+                            }
+                        }
+                        combine(hiddenFlow, preferencesRepository.parentalControlLevel) { hidden, level ->
+                            hidden to level
+                        }.flatMapLatest { (hidden, level) ->
+                            observeLiveTvVod(
+                                providerIds = providerIds,
+                                kind = LiveTvVodKind.SERIES_EPISODE,
+                                hiddenLiveCategoryIds = hidden,
+                                parentalControlLevel = level,
+                            )
+                        }
+                    }
+                }
+                .collectLatest { items ->
+                    _uiState.update { it.copy(onTvNow = items) }
                 }
         }
     }
@@ -2061,6 +2099,8 @@ data class SeriesUiState(
     val vodViewMode: VodViewMode = VodViewMode.MODERN,
     val vodInfiniteScroll: Boolean = true,
     val continueWatching: List<PlaybackHistory> = emptyList(),
+    /** Movies/series episodes airing on live TV right now, grouped per title. */
+    val onTvNow: List<LiveTvVodAiring> = emptyList(),
     val hasProviders: Boolean = false,
     val hasActiveProvider: Boolean = false,
     val isM3uProvider: Boolean = false,

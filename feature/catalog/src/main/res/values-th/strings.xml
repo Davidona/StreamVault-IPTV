@@ -553,4 +553,6 @@
   <string name="vod_phone_item_menu">ตัวเลือกเพิ่มเติม: %1$s</string>
   <string name="vod_phone_category_menu">ตัวเลือก: %1$s</string>
   <string name="vod_phone_reorder_subtitle">ใช้ลูกศรเพื่อย้ายรายการไปก่อนหน้าหรือหลัง แล้วบันทึกลำดับของกลุ่มนี้</string>
+  <string name="live_tv_now_title">ตอนนี้ทางทีวี</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

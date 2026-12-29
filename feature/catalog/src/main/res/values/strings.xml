@@ -610,4 +610,6 @@
   <string name="vod_phone_item_menu">More options for %1$s</string>
   <string name="vod_phone_category_menu">Options for %1$s</string>
   <string name="vod_phone_reorder_subtitle">Use the arrows to move titles earlier or later, then save the order for this group.</string>
+  <string name="live_tv_now_title">On TV now</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

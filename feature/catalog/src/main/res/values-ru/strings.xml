@@ -585,4 +585,6 @@
   <string name="vod_phone_item_menu">Другие параметры: %1$s</string>
   <string name="vod_phone_category_menu">Параметры: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Перемещайте названия стрелками раньше или позже, затем сохраните порядок этой группы.</string>
+  <string name="live_tv_now_title">Сейчас по ТВ</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

@@ -559,4 +559,6 @@
   <string name="vod_phone_item_menu">Higit pang opsyon: %1$s</string>
   <string name="vod_phone_category_menu">Mga opsyon: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gamitin ang mga arrow para ilipat ang mga pamagat nang mas maaga o mas huli, pagkatapos ay i-save ang ayos ng grupong ito.</string>
+  <string name="live_tv_now_title">Ngayon sa TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

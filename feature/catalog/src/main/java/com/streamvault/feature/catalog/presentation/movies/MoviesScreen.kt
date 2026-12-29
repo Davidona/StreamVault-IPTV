@@ -57,6 +57,7 @@ import com.streamvault.feature.catalog.presentation.components.ContinueWatchingM
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRemovalDialog
 import com.streamvault.feature.catalog.presentation.components.MovieCard
+import com.streamvault.feature.catalog.presentation.components.OnTvNowShelf
 import com.streamvault.feature.catalog.presentation.components.TraktRatingSummary
 import com.streamvault.feature.catalog.presentation.components.SelectionChip
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
@@ -65,6 +66,7 @@ import com.streamvault.feature.catalog.presentation.components.SavedCategoryShor
 import com.streamvault.feature.catalog.presentation.components.SavedCategoryShortcutsRow
 import com.streamvault.core.ui.design.browse.*
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
@@ -133,6 +135,7 @@ import com.streamvault.core.ui.layout.currentAppLayout
 fun MoviesScreen(
     onMovieClick: (Movie) -> Unit,
     onPlayMovie: (Movie) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -144,6 +147,7 @@ fun MoviesScreen(
         MoviesScreenBody(
             onMovieClick = onMovieClick,
             onPlayMovie = onPlayMovie,
+            onPlayLiveChannel = onPlayLiveChannel,
             onContinueWatchingPlay = onContinueWatchingPlay,
             onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
             scaffold = scaffold,
@@ -157,6 +161,7 @@ fun MoviesScreen(
 private fun MoviesScreenBody(
     onMovieClick: (Movie) -> Unit,
     onPlayMovie: (Movie) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -235,6 +240,7 @@ private fun MoviesScreenBody(
                 isIncognito = isIncognito,
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
+                onPlayLiveChannel = onPlayLiveChannel,
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
@@ -295,14 +301,14 @@ private fun MoviesScreenBody(
                     subtitle = stringResource(R.string.home_add_first_provider_subtitle)
                 )
             }
-        } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.moviesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && !uiState.isLoadingPreviewRows)) {
+        } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.moviesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && uiState.onTvNow.isEmpty() && !uiState.isLoadingPreviewRows)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.vod_sync_needed_title),
                     subtitle = stringResource(R.string.vod_sync_needed_subtitle)
                 )
             }
-        } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.moviesByCategory.isEmpty() && !uiState.isLoadingPreviewRows) {
+        } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.moviesByCategory.isEmpty() && uiState.onTvNow.isEmpty() && !uiState.isLoadingPreviewRows) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.movies_no_found),
@@ -320,6 +326,7 @@ private fun MoviesScreenBody(
                 onSearchQueryChange = viewModel::setSearchQuery,
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
+                onPlayLiveChannel = onPlayLiveChannel,
                 topInset = topInset,
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
@@ -464,6 +471,7 @@ private fun MoviesVodContent(
     onSearchQueryChange: (String) -> Unit,
     onMovieClick: (Movie) -> Unit,
     onPlayMovie: (Movie) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     topInset: Dp,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
@@ -863,6 +871,14 @@ private fun MoviesVodContent(
                     },
                     firstActionFocusRequester = initialFocusRequester.takeIf { !hasHero }
                 )
+            }
+            if (uiState.onTvNow.isNotEmpty()) {
+                item(key = "on_tv_now") {
+                    OnTvNowShelf(
+                        items = uiState.onTvNow,
+                        onChannelClick = onPlayLiveChannel,
+                    )
+                }
             }
             if (continueWatching.isNotEmpty()) {
             item(key = "continue_watching") {
