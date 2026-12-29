@@ -8,6 +8,7 @@ import com.streamvault.data.parser.M3uGroupTitles
 import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.data.parser.M3uMediaKind
+import com.streamvault.data.parser.M3uSeriesDetector
 import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.parser.M3uVodClassifier
 import com.streamvault.data.parser.M3uXtreamAccounts
@@ -141,6 +142,8 @@ internal class SyncManagerM3uImporter(
         val secondaryCategories = HashMap<Pair<Long, Long?>, List<Long>>()
         val movieBatch = ArrayList<MovieEntity>(batchSize)
         val seriesCategoryIds = mutableSetOf<Long>()
+        val seriesStreamIds = mutableSetOf<Long>()
+        val seriesAssignmentsByStreamId = HashMap<Long, M3uSeriesAssignment>()
         val persistedOverrides = classificationDao?.getOverrides(provider.id).orEmpty()
         val itemOverrides = persistedOverrides.associateBy { it.sourceKey }
         // A movie that was automatically classified before the override tables existed may
@@ -204,6 +207,8 @@ internal class SyncManagerM3uImporter(
             secondaryCategories.clear()
             movieBatch.clear()
             seriesCategoryIds.clear()
+            seriesStreamIds.clear()
+            seriesAssignmentsByStreamId.clear()
             header = M3uParser.M3uHeader()
             liveCount = 0
             movieCount = 0
@@ -221,6 +226,59 @@ internal class SyncManagerM3uImporter(
                 invalidEntryCount * 100 > candidateCount * sizeLimits.maxM3uInvalidEntryRatioPercent
             ) {
                 throw CatalogAdmissionExceeded("M3U invalid-entry ratio limit exceeded")
+            }
+        }
+
+        suspend fun stageSeriesEntry(
+            entry: M3uParser.M3uEntry,
+            groups: List<String>,
+            ids: M3uSourceIdentity.EntryIds,
+            override: com.streamvault.data.local.entity.M3uClassificationOverrideEntity?,
+            safeLogoUrl: String?,
+            safeCatchUpSource: String?,
+            playbackMetadataJson: String?
+        ) {
+            identityCollisions.claim(entry, asMovie = false)
+            val groupTitle = groups.first()
+            val stableStreamId = override?.streamId ?: ids.sourceStableId
+            val categoryId = liveCategories.idFor(groupTitle)
+            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
+            if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) {
+                throw CatalogAdmissionExceeded("M3U live category limit exceeded")
+            }
+            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
+            if (classificationRepository != null) {
+                seriesCategoryIds += categoryId
+                seriesStreamIds += stableStreamId
+            }
+            seriesAssignmentsByStreamId[stableStreamId] =
+                M3uSeriesDetector.inferSeriesAssignment(entry.name).copy(plot = entry.plot)
+            channelBatch.add(
+                ChannelEntity(
+                    streamId = stableStreamId,
+                    name = entry.name,
+                    logoUrl = safeLogoUrl,
+                    groupTitle = groupTitle,
+                    categoryId = categoryId,
+                    categoryName = groupTitle,
+                    epgChannelId = entry.tvgId ?: entry.tvgName,
+                    number = (entry.tvgChno ?: 0).coerceAtLeast(0),
+                    streamUrl = entry.url,
+                    catchUpSupported = !entry.catchUp.isNullOrBlank() ||
+                        !entry.catchUpSource.isNullOrBlank() ||
+                        ((entry.timeshift?.trim()?.toIntOrNull() ?: 0) > 0),
+                    catchUpDays = (entry.catchUpDays ?: 0).coerceAtLeast(0),
+                    catchUpSource = safeCatchUpSource,
+                    catchUpType = entry.catchUpType,
+                    catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
+                    epgShiftMinutes = entry.epgShiftMinutes,
+                    providerId = provider.id,
+                    isAdult = groups.any(AdultContentClassifier::isAdultCategoryName),
+                    playbackMetadataJson = playbackMetadataJson
+                )
+            )
+            if (channelBatch.size >= batchSize) {
+                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
             }
         }
 
@@ -319,42 +377,15 @@ internal class SyncManagerM3uImporter(
                             ?.let { target -> runCatching { M3uClassificationTarget.valueOf(target) }.getOrNull() }
                         if (manualTarget == M3uClassificationTarget.SERIES) {
                             if (!includeLive) return@parseStreaming
-                            identityCollisions.claim(entry, asMovie = false)
-                            val groupTitle = groups.first()
-                            val stableStreamId = override?.streamId
-                                ?: sourceStableId
-                            val categoryId = liveCategories.idFor(groupTitle)
-                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
-                            if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
-                            if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
-                            if (classificationRepository != null) seriesCategoryIds += categoryId
-                            channelBatch.add(
-                                ChannelEntity(
-                                    streamId = stableStreamId,
-                                    name = entry.name,
-                                    logoUrl = safeLogoUrl,
-                                    groupTitle = groupTitle,
-                                    categoryId = categoryId,
-                                    categoryName = groupTitle,
-                                    epgChannelId = entry.tvgId ?: entry.tvgName,
-                                    number = (entry.tvgChno ?: 0).coerceAtLeast(0),
-                                    streamUrl = entry.url,
-                                    catchUpSupported = !entry.catchUp.isNullOrBlank() ||
-                                        !entry.catchUpSource.isNullOrBlank() ||
-                                        ((entry.timeshift?.trim()?.toIntOrNull() ?: 0) > 0),
-                                    catchUpDays = (entry.catchUpDays ?: 0).coerceAtLeast(0),
-                                    catchUpSource = safeCatchUpSource,
-                                    catchUpType = entry.catchUpType,
-                                    catchUpCorrectionSeconds = entry.catchUpCorrectionSeconds,
-                                    epgShiftMinutes = entry.epgShiftMinutes,
-                                    providerId = provider.id,
-                                    isAdult = groups.any(AdultContentClassifier::isAdultCategoryName),
-                                    playbackMetadataJson = playbackMetadataJson
-                                )
+                            stageSeriesEntry(
+                                entry = entry,
+                                groups = groups,
+                                ids = ids,
+                                override = override,
+                                safeLogoUrl = safeLogoUrl,
+                                safeCatchUpSource = safeCatchUpSource,
+                                playbackMetadataJson = playbackMetadataJson
                             )
-                            if (channelBatch.size >= batchSize) {
-                                liveCount += flushChannelBatch(provider.id, sessionId, channelBatch, secondaryCategories)
-                            }
                             return@parseStreaming
                         }
 
@@ -378,6 +409,24 @@ internal class SyncManagerM3uImporter(
                             return@parseStreaming
                         }
                         if (mediaClassification.isVod) {
+                            val autoSeries = manualTarget == null && override == null && groupRule == null &&
+                                classificationRepository != null &&
+                                M3uSeriesDetector.isAutoSeriesCandidate(entry, isVod = true)
+                            if (autoSeries) {
+                                // Auto-detected VOD series need the live staging path for
+                                // reconciliation, and belong to the VOD/Movies section selection.
+                                if (!includeLive || !includeMovies) return@parseStreaming
+                                stageSeriesEntry(
+                                    entry = entry,
+                                    groups = groups,
+                                    ids = ids,
+                                    override = override,
+                                    safeLogoUrl = safeLogoUrl,
+                                    safeCatchUpSource = safeCatchUpSource,
+                                    playbackMetadataJson = playbackMetadataJson
+                                )
+                                return@parseStreaming
+                            }
                             if (!includeMovies) return@parseStreaming
                             identityCollisions.claim(entry, asMovie = true)
                             // Movies have no secondary categories: only the first group is used.
@@ -410,6 +459,7 @@ internal class SyncManagerM3uImporter(
                                     rating = sanitizeM3uRating(entry.rating),
                                     year = entry.year,
                                     genre = entry.genre,
+                                    plot = entry.plot,
                                     isAdult = isAdult,
                                     playbackMetadataJson = playbackMetadataJson
                                 )
@@ -525,17 +575,19 @@ internal class SyncManagerM3uImporter(
                     if (stagedChannels.isEmpty()) break
                     stagedChannels.forEach { stagedChannel ->
                         val override = itemOverridesByStreamId[stagedChannel.streamId]
-                        val shouldReconcile = if (override != null) {
-                            override.targetType == M3uClassificationTarget.SERIES.name
-                        } else {
-                            stagedChannel.categoryId in seriesCategoryIds
-                        }
+                        val shouldReconcile = stagedChannel.streamId in seriesStreamIds ||
+                            override?.targetType == M3uClassificationTarget.SERIES.name
                         if (shouldReconcile) {
+                            val storedAssignment = seriesAssignmentsByStreamId[stagedChannel.streamId]
+                            val overrideAssignment = override?.toSeriesAssignment()
+                            val assignment = overrideAssignment
+                                ?.copy(plot = overrideAssignment.plot ?: storedAssignment?.plot)
+                                ?: storedAssignment
                             when (val result = classificationRepository.classifyChannelByStream(
                                 provider.id,
                                 stagedChannel.streamId,
                                 M3uClassificationTarget.SERIES,
-                                override?.toSeriesAssignment()
+                                assignment
                             )) {
                                 is com.streamvault.domain.model.Result.Error ->
                                     warnings += syncMessage(SyncMessageCode.WARN_M3U_CLASSIFICATION_FAILED, result.message)
@@ -789,7 +841,8 @@ internal class SyncManagerM3uImporter(
             userAgent = entry.userAgent.keep(),
             rating = entry.rating.keep(),
             year = entry.year.keep(),
-            genre = entry.genre.keep()
+            genre = entry.genre.keep(),
+            plot = entry.plot.keep()
         )
     }
 

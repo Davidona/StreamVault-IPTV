@@ -18,6 +18,7 @@ import com.streamvault.data.local.entity.M3uCategoryClassificationRuleEntity
 import com.streamvault.data.local.entity.M3uClassificationOverrideEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.SeriesEntity
+import com.streamvault.data.parser.M3uSeriesDetector
 import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
@@ -337,6 +338,9 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         val seriesKey = seriesKey(channel.providerId, assignment.seriesName)
         val existing = seriesDao.getByProviderSeriesId(channel.providerId, seriesKey)
         return if (existing != null) {
+            if (existing.plot.isNullOrBlank() && !assignment.plot.isNullOrBlank()) {
+                seriesDao.update(existing.copy(plot = assignment.plot))
+            }
             existing.id
         } else {
             // series insert aborts on a (provider, series_id) clash instead of replacing the other series
@@ -353,6 +357,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
                     posterUrl = channel.logoUrl,
                     categoryId = manualCategoryId(channel.providerId, ContentType.SERIES),
                     categoryName = "Series",
+                    plot = assignment.plot,
                     providerId = channel.providerId,
                     catalogOrigin = SeriesCatalogOrigin.VOD_DERIVED
                 )
@@ -380,6 +385,7 @@ class M3uClassificationRepositoryImpl @Inject constructor(
                 seasonNumber = assignment.seasonNumber.coerceAtLeast(1),
                 streamUrl = channel.streamUrl,
                 coverUrl = channel.logoUrl,
+                plot = assignment.plot?.takeIf(String::isNotBlank) ?: existing?.plot,
                 seriesId = localSeriesId,
                 providerId = channel.providerId,
                 isAdult = channel.isAdult
@@ -526,44 +532,11 @@ class M3uClassificationRepositoryImpl @Inject constructor(
         episodeTitle = series?.episodeTitle
     )
 
-    private fun cleanSeriesName(title: String): String = title
-        .replace(Regex("(?i)\\b(?:s\\d+e\\d+|\\d+x\\d+|season\\s+\\d+\\s+episode\\s+\\d+|phần\\s+\\d+\\s*-\\s*tập\\s+\\d+)\\b"), "")
-        .replace(Regex("(?i)\\b(?:episode|ep|tập)\\s+(?:cuối|\\d+)\\b"), "")
-        .replace(Regex("\\s{2,}"), " ")
-        .trim()
-        .ifBlank { title.trim() }
+    private fun cleanSeriesName(title: String): String =
+        M3uSeriesDetector.cleanSeriesName(title)
 
-    private fun inferSeriesAssignment(title: String): M3uSeriesAssignment? {
-        val patterns = listOf(
-            Regex("(?i)^(.*?)[\\s._-]*s(\\d{1,2})[\\s._-]*e(\\d{1,3}).*$"),
-            Regex("(?i)^(.*?)[\\s._-]*(\\d{1,2})x(\\d{1,3}).*$"),
-            Regex("(?i)^(.*?)\\s+season\\s+(\\d{1,2})\\s+episode\\s+(\\d{1,3}).*$"),
-            Regex("(?i)^(.*?)\\s+phần\\s+(\\d{1,2})\\s*-\\s*tập\\s+(\\d{1,3}).*$"),
-            Regex("(?i)^(.*?)[\\s._-]*(?:episode|ep|tập)\\s+(\\d{1,3}).*$")
-        )
-        patterns.forEach { pattern ->
-            val match = pattern.matchEntire(title.trim()) ?: return@forEach
-            val groups = match.groupValues
-            val hasSeason = groups.size >= 4 && groups[2].toIntOrNull() != null && groups[3].toIntOrNull() != null
-            val season = if (hasSeason) groups[2].toInt() else 1
-            val episode = if (hasSeason) groups[3].toIntOrNull() else groups.getOrNull(2)?.toIntOrNull()
-            if (episode != null) {
-                return M3uSeriesAssignment(
-                    seriesName = cleanSeriesName(groups[1]),
-                    seasonNumber = season.coerceAtLeast(1),
-                    episodeNumber = episode.coerceAtLeast(1),
-                    episodeTitle = title.trim()
-                )
-            }
-        }
-        // Keep the item in the series projection, but mark its episode number as unresolved
-        // rather than inventing E1. The original title is retained for manual correction.
-        return M3uSeriesAssignment(
-            seriesName = cleanSeriesName(title),
-            episodeNumber = 0,
-            episodeTitle = title.trim()
-        )
-    }
+    private fun inferSeriesAssignment(title: String): M3uSeriesAssignment? =
+        M3uSeriesDetector.inferSeriesAssignment(title)
 
     private fun seriesKey(providerId: Long, name: String): String =
         "m3u-series:${hashToId("$providerId|${M3uSourceIdentity.groupKey(name)}")}" 

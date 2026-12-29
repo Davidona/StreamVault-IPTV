@@ -729,6 +729,58 @@ class SyncManagerM3uImporterTest {
         assertThat(fixture.finalized).isTrue()
     }
 
+    @Test
+    fun `plot attribute is staged on movie entity`() = runTest {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 plot="A classic silent horror film." group-title="Movies",Nosferatu (1922)
+            https://vod.example.com/nosferatu.mp4
+        """.trimIndent().toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(maxM3uDecompressedBytes = 4_096, maxM3uLineBytes = 1_024)
+        )
+        val stagedMovies = mutableListOf<com.streamvault.data.local.entity.MovieEntity>()
+        doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            stagedMovies += invocation.arguments[2] as List<com.streamvault.data.local.entity.MovieEntity>
+            (invocation.arguments[2] as List<*>).size
+        }.whenever(fixture.store).stageM3uMovieBatch(any(), any(), any())
+
+        fixture.importer.importPlaylist(provider(vodClassificationEnabled = true), onProgress = null)
+
+        assertThat(stagedMovies.single().plot).isEqualTo("A classic silent horror film.")
+    }
+
+    @Test
+    fun `overlong plot is dropped but the movie is kept`() = runTest {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 plot="${"P".repeat(80)}" group-title="Movies",Feature
+            https://vod.example.com/feature.mp4
+        """.trimIndent().toByteArray()
+        val fixture = fixture(
+            body = playlist,
+            limits = CatalogSizeLimits(
+                maxM3uDecompressedBytes = 4_096,
+                maxM3uLineBytes = 1_024,
+                maxM3uFieldLength = 64
+            )
+        )
+        val stagedMovies = mutableListOf<com.streamvault.data.local.entity.MovieEntity>()
+        doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            stagedMovies += invocation.arguments[2] as List<com.streamvault.data.local.entity.MovieEntity>
+            (invocation.arguments[2] as List<*>).size
+        }.whenever(fixture.store).stageM3uMovieBatch(any(), any(), any())
+
+        val stats = fixture.importer.importPlaylist(provider(vodClassificationEnabled = true), onProgress = null)
+
+        assertThat(stats.movieCount).isEqualTo(1)
+        assertThat(stagedMovies.single().name).isEqualTo("Feature")
+        assertThat(stagedMovies.single().plot).isNull()
+    }
+
     private suspend fun fixture(
         body: ByteArray,
         limits: CatalogSizeLimits,

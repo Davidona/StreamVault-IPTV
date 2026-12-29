@@ -13,7 +13,9 @@ data class M3uSeriesAssignment(
     val seasonNumber: Int = 1,
     /** Zero is reserved for an episode whose number could not be resolved automatically. */
     val episodeNumber: Int? = 1,
-    val episodeTitle: String? = null
+    val episodeTitle: String? = null,
+    /** Optional plot/description from the M3U entry, applied to the episode/series metadata. */
+    val plot: String? = null
 )
 
 data class M3uCategoryItem(
