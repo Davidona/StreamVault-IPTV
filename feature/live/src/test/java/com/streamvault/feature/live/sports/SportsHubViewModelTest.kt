@@ -11,6 +11,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.EpgRepository
@@ -111,6 +112,10 @@ class SportsHubViewModelTest {
         categoryId = 10L, streamUrl = "https://example.test/live",
     )
     private val channelRows = MutableStateFlow(listOf(channel))
+    private val providerRows = MutableStateFlow(listOf(
+        LegacyProvider(7L, "Test", ProviderType.XTREAM_CODES, "https://example.test"),
+    ))
+    private val syncMetadata = MutableStateFlow<SyncMetadata?>(null)
     private val activeSource = MutableStateFlow<ActiveLiveSource?>(ActiveLiveSource.ProviderSource(7L))
     private val hiddenCategories = MutableStateFlow(emptySet<Long>())
 
@@ -120,7 +125,7 @@ class SportsHubViewModelTest {
         repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val provider = LegacyProvider(7L, "Test", ProviderType.XTREAM_CODES, "https://example.test")
         whenever(providers.getActiveProvider()).thenReturn(flowOf(provider))
-        whenever(providers.getProviders()).thenReturn(flowOf(listOf(provider)))
+        whenever(providers.getProviders()).thenReturn(providerRows)
         whenever(combined.getActiveLiveSource()).thenReturn(activeSource)
         whenever(combined.getProfiles()).thenReturn(flowOf(emptyList()))
         whenever(channels.getChannels(7L)).thenReturn(flow {
@@ -137,7 +142,7 @@ class SportsHubViewModelTest {
         whenever(preferences.getSportsEventChannelPicks(any(), any())).thenReturn(emptyMap())
         whenever(preferences.getExcludedSports()).thenReturn(flowOf(emptySet()))
         whenever(preferences.getExcludedSportsLeagues()).thenReturn(flowOf(emptySet()))
-        whenever(sync.observeMetadata(7L)).thenReturn(flowOf(null))
+        whenever(sync.observeMetadata(7L)).thenReturn(syncMetadata)
         whenever(sources.getAllSources()).thenReturn(flowOf(emptyList()))
         whenever(sources.getAssignmentsForProvider(7L)).thenReturn(flowOf(emptyList()))
         whenever(epg.getResolvedProgramsForChannels(any(), any(), any(), any())).thenAnswer {
@@ -314,14 +319,101 @@ class SportsHubViewModelTest {
 
     @Test
     fun `minute refresh reads current programmes without reloading channel catalog`() = sportsTest {
-        val model = createModel()
+        val repository = createRepository()
+        var cacheClock = System.currentTimeMillis()
+        repository.eventCacheClockMillis = { cacheClock }
+        val model = createModel(repository)
         await { !model.uiState.value.isLoading }
         val firstReads = programmeReads.get()
 
+        cacheClock += 60_001L
         scheduler.advanceTimeBy(60_001L)
         await { programmeReads.get() > firstReads && !model.uiState.value.isLoading }
 
         assertThat(subscriptions.get()).isEqualTo(1)
+        assertThat(model.uiState.value.events).hasSize(1)
+    }
+
+    @Test
+    fun `ON_NOW cache hits within ttl and reloads after expiry`() = sportsTest {
+        val repository = createRepository()
+        var cacheClock = 2_000_000L
+        repository.eventCacheClockMillis = { cacheClock }
+        val model = createModel(repository)
+        await { !model.uiState.value.isLoading }
+        val initialReads = programmeReads.get()
+
+        model.selectTimeRange(SportsTimeRange.TODAY)
+        await { !model.uiState.value.isLoading }
+        val readsAfterToday = programmeReads.get()
+        assertThat(readsAfterToday).isEqualTo(initialReads + 1)
+
+        model.selectTimeRange(SportsTimeRange.ON_NOW)
+        await { !model.uiState.value.isLoading }
+        assertThat(programmeReads.get()).isEqualTo(readsAfterToday)
+        assertThat(model.uiState.value.events).hasSize(1)
+
+        cacheClock += 300_001L
+        model.selectTimeRange(SportsTimeRange.TODAY)
+        await { !model.uiState.value.isLoading }
+        model.selectTimeRange(SportsTimeRange.ON_NOW)
+        await { !model.uiState.value.isLoading }
+
+        assertThat(programmeReads.get()).isEqualTo(readsAfterToday + 2)
+        assertThat(model.uiState.value.events).hasSize(1)
+    }
+
+    @Test
+    fun `provider metadata churn does not reload or clear cached ON_NOW events`() = sportsTest {
+        val repository = createRepository()
+        val model = createModel(repository)
+        await { !model.uiState.value.isLoading }
+        val reads = programmeReads.get()
+        val events = model.uiState.value.events
+
+        providerRows.value = providerRows.value.map { it.copy(lastSyncedAt = it.lastSyncedAt + 60_000L) }
+        syncMetadata.value = SyncMetadata(providerId = 7L, lastLiveSync = 99L, epgCount = 10)
+        scheduler.advanceTimeBy(1_000L)
+        scheduler.runCurrent()
+
+        assertThat(programmeReads.get()).isEqualTo(reads)
+        assertThat(model.uiState.value.events).isEqualTo(events)
+
+        model.selectTimeRange(SportsTimeRange.TODAY)
+        await { !model.uiState.value.isLoading }
+        val readsAfterToday = programmeReads.get()
+        model.selectTimeRange(SportsTimeRange.ON_NOW)
+        await { !model.uiState.value.isLoading }
+
+        assertThat(readsAfterToday).isEqualTo(reads + 1)
+        assertThat(programmeReads.get()).isEqualTo(readsAfterToday)
+        assertThat(model.uiState.value.events).isEqualTo(events)
+    }
+
+    @Test
+    fun `guide EPG revision change invalidates cached events`() = sportsTest {
+        var title = "Arsenal vs Chelsea"
+        whenever(epg.getResolvedProgramsForChannels(any(), any(), any(), any())).thenAnswer {
+            programmeReads.incrementAndGet()
+            lastQueryStart.set(it.getArgument(2))
+            val now = System.currentTimeMillis()
+            mapOf("1" to listOf(Program(
+                id = 1L, channelId = "1", title = title,
+                category = "Football", startTime = now - 60_000L, endTime = now + 3_600_000L,
+            )))
+        }
+        val repository = createRepository()
+        val model = createModel(repository)
+        await { !model.uiState.value.isLoading }
+        val reads = programmeReads.get()
+
+        title = "Liverpool vs Everton"
+        syncMetadata.value = SyncMetadata(providerId = 7L, lastEpgSuccess = 123_456L)
+
+        await {
+            programmeReads.get() > reads &&
+                model.uiState.value.events.singleOrNull()?.title == "Liverpool vs Everton"
+        }
         assertThat(model.uiState.value.events).hasSize(1)
     }
 
@@ -508,13 +600,17 @@ class SportsHubViewModelTest {
         )
         sportsProviderConfigs = listOf(SportsProviderConfig("test-api", factory.descriptor.typeId))
         val registry = SportsProviderRegistry(listOf(factory), SportsProviderReleasePolicy(development = true))
-        val model = createModel(createRepository(registry))
+        val repository = createRepository(registry)
+        var cacheClock = System.currentTimeMillis()
+        repository.eventCacheClockMillis = { cacheClock }
+        val model = createModel(repository)
         await { model.uiState.value.events.singleOrNull()?.provenance?.score != null }
         // Let the first load finish, then collect every state during a scheduled refresh.
         delay(100L)
         val observed = mutableListOf<SportsHubUiState>()
         val collector = repositoryScope.launch { model.uiState.collect { observed.add(it) } }
         val initialCalls = calls.get()
+        cacheClock += 60_001L
         scheduler.advanceTimeBy(60_000L)
         scheduler.runCurrent()
         await { calls.get() > initialCalls }

@@ -6,7 +6,6 @@ import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
-import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.EpgRepository
@@ -27,7 +26,6 @@ import com.streamvault.domain.sports.provider.SportsStandingsSourcePreference
 import com.streamvault.domain.sports.provider.SportsMetadataSourceSettings
 import com.streamvault.domain.sports.provider.SportsMetadataSourcePreference
 import com.streamvault.domain.sports.provider.SportsProviderStore
-import com.streamvault.domain.sports.provider.SportsProviderConfig
 import com.streamvault.domain.sports.provider.SportsSourceRef
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -129,7 +127,8 @@ internal class SportsHubRepository @Inject constructor(
     private val retryRequest = MutableStateFlow(0)
     private val selectedTimeRange = MutableStateFlow(SportsTimeRange.ON_NOW)
     private var lastRequestedLocalDate: LocalDate? = null
-    private val eventIndexCache = linkedMapOf<SportsIndexKey, CachedSportsEvents>()
+    internal var eventCacheClockMillis: () -> Long = System::currentTimeMillis
+    private val eventIndexCache = SportsEventIndexCache(clockMillis = { eventCacheClockMillis() })
     @Volatile private var fallbackChannelIndexCache: CachedSportsChannelIndex? = null
     @Volatile private var availableChannelEntries: List<SportsChannelIndexEntry> = emptyList()
     private val initialLoadStartedAt = SystemClock.elapsedRealtime()
@@ -259,7 +258,7 @@ internal class SportsHubRepository @Inject constructor(
             true
         }
 
-        var previousInputs: SportsLoadInputs? = null
+        var previousRequest: SportsLoadRequest? = null
         var previouslyActive = false
         val sourcePreferences = combine(
             sportsEventSourceSettings.eventSourcePreference,
@@ -274,9 +273,10 @@ internal class SportsHubRepository @Inject constructor(
             retryRequest,
             sourcePreferences,
             sportsMetadataSourceSettings.metadataSourcePreference,
-        ) { range, _, retry, sourceSelection, metadataSourcePreference ->
+        ) { range, refresh, retry, sourceSelection, metadataSourcePreference ->
             SportsLoadSettings(
                 range,
+                refresh,
                 retry,
                 sourceSelection.first,
                 sourceSelection.second,
@@ -285,36 +285,67 @@ internal class SportsHubRepository @Inject constructor(
             )
         }
         val loadRequests = combine(channelSnapshots, guideRevision, loadSettings) { channels, revision, settings ->
-            SportsLoadInputs(
-                channels,
-                revision,
-                settings.retry,
-                settings.eventSourcePreference,
-                settings.scoreSourcePreference,
-                settings.metadataSourcePreference,
-                settings.providerRevision,
-            ) to settings.range
+            SportsLoadRequest(
+                inputs = SportsLoadInputs(
+                    channels,
+                    revision,
+                    settings.retry,
+                    settings.eventSourcePreference,
+                    settings.scoreSourcePreference,
+                    settings.metadataSourcePreference,
+                    settings.providerRevision,
+                ),
+                range = settings.range,
+                refresh = settings.refresh,
+            )
         }
         scope.launch {
             combine(loadRequests, activeObservers) { request, active -> request to active }.collectLatest { (request, active) ->
-                val (inputs, range) = request
+                val (inputs, range) = request.inputs to request.range
                 val resumed = active && !previouslyActive
                 previouslyActive = active
-                if (previousInputs != inputs) {
-                    eventIndexCache.clear()
-                    fallbackChannelIndexCache = null
-                    availableChannelEntries = emptyList()
-                    val previous = previousInputs
-                    if (previous?.retry != inputs.retry) classificationCache.clear()
-                    if (previous == null || requiresFullReset(previous, inputs)) {
+                val previous = previousRequest
+                val sameRequest = previous != null && previous.inputs == inputs &&
+                    previous.range == range && previous.refresh == request.refresh
+                if (!sameRequest) {
+                    val previousInputs = previous?.inputs
+                    if (previousInputs == null) {
+                        eventIndexCache.clear()
+                        fallbackChannelIndexCache = null
+                        availableChannelEntries = emptyList()
                         _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
                     } else {
-                        // Catalog/guide churn (including while nobody observes): keep showing the
-                        // retained events, minus anything whose channels are gone, and refresh
-                        // quietly instead of wiping the screen behind a spinner.
-                        retainEventsForVisibleChannels(inputs)
+                        val reset = requiresFullReset(previousInputs, inputs)
+                        val channelsChanged = previousInputs.providers != inputs.providers
+                        val guideChanged = previousInputs.guideRevision != inputs.guideRevision
+                        if (reset) {
+                            eventIndexCache.clear()
+                            fallbackChannelIndexCache = null
+                            availableChannelEntries = emptyList()
+                            if (previousInputs.retry != inputs.retry) classificationCache.clear()
+                            _uiState.update { it.copy(events = emptyList(), isLoading = true, hasError = false) }
+                        } else if (channelsChanged || guideChanged) {
+                            if (channelsChanged) {
+                                val changedProviders = changedChannelProviderIds(previousInputs, inputs)
+                                eventIndexCache.invalidateProviders(changedProviders)
+                                fallbackChannelIndexCache = null
+                                availableChannelEntries = emptyList()
+                            }
+                            if (guideChanged) {
+                                val affectedProviders = changedGuideProviderIds(previousInputs, inputs)
+                                if (affectedProviders == null) {
+                                    eventIndexCache.clear()
+                                } else {
+                                    eventIndexCache.invalidateProviders(affectedProviders)
+                                }
+                            }
+                            // Catalog/guide churn (including while nobody observes): keep showing the
+                            // retained events, minus anything whose channels are gone, and refresh
+                            // quietly instead of wiping the screen behind a spinner.
+                            retainEventsForVisibleChannels(inputs)
+                        }
                     }
-                    previousInputs = inputs
+                    previousRequest = request
                 }
                 if (active) {
                     if (resumed) {
@@ -323,7 +354,9 @@ internal class SportsHubRepository @Inject constructor(
                             SportsDiagnostics.performance("retained-presentation", 0L, _uiState.value.events.size)
                         }
                     }
-                    loadEvents(inputs, range, System.currentTimeMillis())
+                    if (!sameRequest || resumed) {
+                        loadEvents(inputs, range, System.currentTimeMillis(), forceRefresh = resumed)
+                    }
                 }
             }
         }
@@ -354,6 +387,45 @@ internal class SportsHubRepository @Inject constructor(
             previous.scoreSourcePreference != current.scoreSourcePreference ||
             previous.metadataSourcePreference != current.metadataSourcePreference ||
             previous.providerRevision != current.providerRevision
+
+    private fun changedChannelProviderIds(
+        previous: SportsLoadInputs,
+        current: SportsLoadInputs,
+    ): Set<Long> {
+        val old = previous.providers.associateBy { it.providerId to it.combinedProfileId }
+        val new = current.providers.associateBy { it.providerId to it.combinedProfileId }
+        return (old.keys + new.keys)
+            .filter { key -> old[key]?.channels != new[key]?.channels }
+            .mapTo(mutableSetOf()) { it.first }
+    }
+
+    /** Returns null when the change is global and all cached providers must be invalidated. */
+    private fun changedGuideProviderIds(
+        previous: SportsLoadInputs,
+        current: SportsLoadInputs,
+    ): Set<Long>? {
+        val oldRevision = previous.guideRevision
+        val newRevision = current.guideRevision
+        if (oldRevision.combinedProfiles != newRevision.combinedProfiles) return null
+        val affected = mutableSetOf<Long>()
+        val oldProviders = oldRevision.providers.associateBy(ProviderGuideRevision::providerId)
+        val newProviders = newRevision.providers.associateBy(ProviderGuideRevision::providerId)
+        (oldProviders.keys + newProviders.keys).forEach { providerId ->
+            if (oldProviders[providerId] != newProviders[providerId]) affected += providerId
+        }
+        if (oldRevision.sources != newRevision.sources) {
+            val oldSources = oldRevision.sources.associateBy(ExternalGuideRevision::sourceId)
+            val newSources = newRevision.sources.associateBy(ExternalGuideRevision::sourceId)
+            val changedSourceIds = (oldSources.keys + newSources.keys)
+                .filterTo(mutableSetOf()) { sourceId -> oldSources[sourceId] != newSources[sourceId] }
+            (oldRevision.providers + newRevision.providers).forEach { provider ->
+                if (provider.assignments.any { it.sourceId in changedSourceIds }) {
+                    affected += provider.providerId
+                }
+            }
+        }
+        return affected
+    }
 
     private suspend fun retainEventsForVisibleChannels(inputs: SportsLoadInputs) {
         val visibleIds = withContext(dispatchers.default) {
@@ -438,7 +510,12 @@ internal class SportsHubRepository @Inject constructor(
 
     fun resetInclusions() { scope.launch { preferencesRepository.resetSportsInclusions() } }
 
-    private suspend fun loadEvents(inputs: SportsLoadInputs, range: SportsTimeRange, now: Long) {
+    private suspend fun loadEvents(
+        inputs: SportsLoadInputs,
+        range: SportsTimeRange,
+        now: Long,
+        forceRefresh: Boolean = false,
+    ) {
         val loadStartedAt = SystemClock.elapsedRealtime()
         loadInProgress = true
         progressiveLoad = _uiState.value.events.isEmpty() || _uiState.value.isLoading
@@ -452,20 +529,21 @@ internal class SportsHubRepository @Inject constructor(
                 configuredProviders,
                 inputs.eventSourcePreference,
             )
-            val cacheKey = if (range == SportsTimeRange.ON_NOW) null else {
-                SportsIndexKey(
-                    sources = providerChannels.map { provider ->
-                        SportsSourceKey(provider.providerId, provider.combinedProfileId)
-                    },
-                    range = range,
-                    localDate = localDate(now),
-                    eventSourcePreference = inputs.eventSourcePreference,
-                    scoreSourcePreference = inputs.scoreSourcePreference,
-                    metadataSourcePreference = inputs.metadataSourcePreference,
-                    eventProviderScopes = eventProviders,
-                )
-            }
-            val cachedEvents = cacheKey?.let(::cachedEventsFor)
+            val cacheKey = SportsIndexKey(
+                providers = providerChannels.map { provider ->
+                    SportsProviderContentKey(provider.providerId, provider.combinedProfileId, provider.channels)
+                },
+                range = range,
+                localDate = localDate(now),
+                eventSourcePreference = inputs.eventSourcePreference,
+                scoreSourcePreference = inputs.scoreSourcePreference,
+                metadataSourcePreference = inputs.metadataSourcePreference,
+                eventProviderScopes = eventProviders,
+                guideRevision = inputs.guideRevision.scopedTo(
+                    providerChannels.mapTo(mutableSetOf()) { it.providerId },
+                ),
+            )
+            val cachedEvents = if (forceRefresh) null else eventIndexCache.get(cacheKey, eventCacheTtlMillis(range))
             val (baseEvents, reusableProviderEvents) = cachedEvents?.let { cached ->
                 cached.events to cached.providerEvents
             } ?: withContext(dispatchers.default) {
@@ -567,7 +645,7 @@ internal class SportsHubRepository @Inject constructor(
                         resolvedEvent
                     }
                 }
-                if (cacheKey != null) cacheEvents(cacheKey, resolved, providerEventLoad)
+                eventIndexCache.put(cacheKey, resolved, providerEventLoad)
                 resolved to providerEventLoad
             }
             publishEvents(baseEvents, range, now, window)
@@ -850,7 +928,6 @@ internal class SportsHubRepository @Inject constructor(
                         ) { metadata, assignments, hiddenChannelIds, hiddenCategoryIds ->
                             ProviderGuideRevision(
                                 providerId = provider.id,
-                                lastSyncedAt = provider.lastSyncedAt,
                                 lastEpgSuccess = metadata?.lastEpgSuccess ?: 0L,
                                 guideSourcePolicy = provider.guideSourcePolicy,
                                 assignments = assignments.map { assignment ->
@@ -869,24 +946,9 @@ internal class SportsHubRepository @Inject constructor(
             }
         }
 
-    private fun cachedEventsFor(key: SportsIndexKey): CachedSportsEvents? {
-        val cached = eventIndexCache[key] ?: return null
-        if (System.currentTimeMillis() - cached.cachedAtMillis > EVENT_INDEX_CACHE_TTL_MS) {
-            eventIndexCache.remove(key)
-            return null
-        }
-        return cached
-    }
-
-    private fun cacheEvents(
-        key: SportsIndexKey,
-        events: List<SportsEvent>,
-        providerEvents: LoadedSportsProviderEvents,
-    ) {
-        eventIndexCache[key] = CachedSportsEvents(events, providerEvents, System.currentTimeMillis())
-        while (eventIndexCache.size > MAX_EVENT_INDEX_ENTRIES) {
-            eventIndexCache.remove(eventIndexCache.keys.first())
-        }
+    private fun eventCacheTtlMillis(range: SportsTimeRange): Long = when (range) {
+        SportsTimeRange.ON_NOW -> ON_NOW_EVENT_INDEX_CACHE_TTL_MS
+        SportsTimeRange.TODAY, SportsTimeRange.UPCOMING -> EVENT_INDEX_CACHE_TTL_MS
     }
 
     suspend fun searchChannels(event: SportsEvent, query: String): List<SportsBroadcast> {
@@ -1002,15 +1064,13 @@ internal class SportsHubRepository @Inject constructor(
                         ?: channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
                         ?: return@forEach
                     val channelPrograms = programsByChannelKey[lookupKey].orEmpty()
+                        .filter { program -> programMatchesRange(program.startTime, program.endTime, range, now, window) }
                     if (channelPrograms.isEmpty()) return@forEach
                     val channelContext = provider.contexts.getOrPut(channel.id) {
                         SportsProgrammeClassifier.prepareChannel(channel)
                     }
-                    channelPrograms.forEachIndexed programLoop@{ index, program ->
+                    channelPrograms.forEachIndexed { index, program ->
                         if (index % 128 == 0) coroutineContext.ensureActive()
-                        if (!programMatchesRange(program.startTime, program.endTime, range, now, window)) {
-                            return@programLoop
-                        }
                         val classification = classificationCache.classify(program, channelContext)
                         val fingerprint = if (classification.isCompetitiveEvent || diagnosticsEnabled) {
                             SportsProgrammeClassifier.eventIdentity(
@@ -1098,8 +1158,6 @@ internal class SportsHubRepository @Inject constructor(
 
     private data class SportsTimeWindow(val startTime: Long, val endTime: Long)
 
-    private data class SportsSourceKey(val providerId: Long, val combinedProfileId: Long?)
-
     private data class ProviderChannels(
         val providerId: Long,
         val combinedProfileId: Long?,
@@ -1120,11 +1178,18 @@ internal class SportsHubRepository @Inject constructor(
 
     private data class SportsLoadSettings(
         val range: SportsTimeRange,
+        val refresh: Int,
         val retry: Int,
         val eventSourcePreference: SportsEventSourcePreference,
         val scoreSourcePreference: SportsScoreSourcePreference,
         val metadataSourcePreference: SportsMetadataSourcePreference,
         val providerRevision: Long,
+    )
+
+    private data class SportsLoadRequest(
+        val inputs: SportsLoadInputs,
+        val range: SportsTimeRange,
+        val refresh: Int,
     )
 
     private data class LoadedSportsProvider(
@@ -1137,69 +1202,13 @@ internal class SportsHubRepository @Inject constructor(
         val index: SportsChannelIndex,
     )
 
-    private data class SportsIndexKey(
-        val sources: List<SportsSourceKey>,
-        val range: SportsTimeRange,
-        val localDate: LocalDate,
-        val eventSourcePreference: SportsEventSourcePreference,
-        val scoreSourcePreference: SportsScoreSourcePreference,
-        val metadataSourcePreference: SportsMetadataSourcePreference,
-        val eventProviderScopes: List<SportsProviderConfig>,
-    )
-
-    private data class CachedSportsEvents(
-        val events: List<SportsEvent>,
-        val providerEvents: LoadedSportsProviderEvents,
-        val cachedAtMillis: Long,
-    )
-
-    private data class ProviderGuideRevision(
-        val providerId: Long,
-        val lastSyncedAt: Long,
-        val lastEpgSuccess: Long,
-        val guideSourcePolicy: GuideSourcePolicy,
-        val assignments: List<ExternalAssignmentRevision>,
-        val hiddenChannelIds: Set<Long>,
-        val hiddenCategoryIds: Set<Long>,
-    )
-
-    private data class ExternalAssignmentRevision(
-        val sourceId: Long,
-        val enabled: Boolean,
-        val priority: Int,
-    )
-
-    private data class ExternalGuideRevision(
-        val sourceId: Long,
-        val lastSuccessAt: Long,
-        val updatedAt: Long,
-    )
-
-    private data class CombinedProfileRevision(
-        val profileId: Long,
-        val enabled: Boolean,
-        val members: List<CombinedProfileMemberRevision>,
-    )
-
-    private data class CombinedProfileMemberRevision(
-        val providerId: Long,
-        val enabled: Boolean,
-        val priority: Int,
-    )
-
-    private data class SportsGuideRevision(
-        val providers: List<ProviderGuideRevision>,
-        val sources: List<ExternalGuideRevision>,
-        val combinedProfiles: List<CombinedProfileRevision>,
-    )
-
     private companion object {
         const val PROVIDER_LOAD_TIMEOUT_MS = 25_000L
         const val CHANNEL_SUBSCRIPTION_GRACE_MS = 20_000L
         const val CHANNEL_SNAPSHOT_DEBOUNCE_MS = 400L
         const val ENRICHMENT_TIMEOUT_MS = 5_000L
         const val EVENT_INDEX_CACHE_TTL_MS = 5 * 60_000L
-        const val MAX_EVENT_INDEX_ENTRIES = 8
+        const val ON_NOW_EVENT_INDEX_CACHE_TTL_MS = 30_000L
         const val PROVIDER_EVENT_LOOKBACK_MS = 18 * 60 * 60_000L
         const val MIN_PROVIDER_EVENT_DURATION_MS = 30 * 60_000L
         val PROVIDER_EVENT_DEFAULT_DURATION: Duration = Duration.ofHours(6)
