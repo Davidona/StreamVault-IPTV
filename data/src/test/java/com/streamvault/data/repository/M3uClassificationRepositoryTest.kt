@@ -345,6 +345,51 @@ class M3uClassificationRepositoryTest {
         assertThat(database.favoriteDao().get(PROVIDER_ID, episode.id, ContentType.SERIES_EPISODE.name, null)).isNotNull()
     }
 
+    @Test
+    fun `series classification stores plot on series and episode and preserves existing series plot`() = runTest {
+        insertLiveCategory()
+        val firstId = database.channelDao().insert(channel(610L, "Plot Show S01E01"))
+        assertThat(
+            repository.classifyChannel(
+                PROVIDER_ID,
+                firstId,
+                M3uClassificationTarget.SERIES,
+                M3uSeriesAssignment(
+                    seriesName = "Plot Show",
+                    seasonNumber = 1,
+                    episodeNumber = 1,
+                    episodeTitle = "Plot Show S01E01",
+                    plot = "First episode plot"
+                )
+            ).isSuccess
+        ).isTrue()
+
+        val secondId = database.channelDao().insert(channel(611L, "Plot Show S01E02"))
+        assertThat(
+            repository.classifyChannel(
+                PROVIDER_ID,
+                secondId,
+                M3uClassificationTarget.SERIES,
+                M3uSeriesAssignment(
+                    seriesName = "Plot Show",
+                    seasonNumber = 1,
+                    episodeNumber = 2,
+                    episodeTitle = "Plot Show S01E02",
+                    plot = "Second episode plot"
+                )
+            ).isSuccess
+        ).isTrue()
+
+        val series = database.seriesDao().getByProviderSync(PROVIDER_ID).single()
+        assertThat(series.name).isEqualTo("Plot Show")
+        assertThat(series.plot).isEqualTo("First episode plot")
+        val episodes = database.episodeDao().getEntitiesBySeriesSync(series.id)
+        assertThat(episodes.map { it.episodeNumber to it.plot }).containsExactly(
+            1 to "First episode plot",
+            2 to "Second episode plot"
+        ).inOrder()
+    }
+
     private suspend fun insertLiveCategory() {
         database.categoryDao().insertAll(
             listOf(

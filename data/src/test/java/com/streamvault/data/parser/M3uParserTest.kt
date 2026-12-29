@@ -1062,6 +1062,65 @@ class M3uParserTest {
         assertThat(channels.single().catchUpDays).isEqualTo(3)
     }
 
+    @Test
+    fun `parse_plotAndDescriptionAttributes_areRetained`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 plot="Plot from plot, with comma" group-title="Movies",Movie A
+            https://stream.example.com/a.mp4
+            #EXTINF:-1 description="Plot from description" group-title="Movies",Movie B
+            https://stream.example.com/b.mp4
+            #EXTINF:-1 desc="Plot from desc" group-title="Movies",Movie C
+            https://stream.example.com/c.mp4
+            #EXTINF:-1 tvg-description="Plot from tvg-description" group-title="Movies",Movie D
+            https://stream.example.com/d.mp4
+            #EXTINF:-1 DESCRIPTION="Plot from uppercase attribute" group-title="Movies",Movie E
+            https://stream.example.com/e.mp4
+        """.trimIndent()
+
+        val entries = parseEntries(m3u)
+
+        assertThat(entries.map { it.plot }).containsExactly(
+            "Plot from plot, with comma",
+            "Plot from description",
+            "Plot from desc",
+            "Plot from tvg-description",
+            "Plot from uppercase attribute"
+        ).inOrder()
+    }
+
+    @Test
+    fun `parse_blankPlotAttribute_fallsBackToDescriptionAndOtherAliases`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 plot=" " description="Fallback description" group-title="Movies",Movie A
+            https://stream.example.com/a.mp4
+            #EXTINF:-1 plot="Primary" description="Secondary" group-title="Movies",Movie B
+            https://stream.example.com/b.mp4
+        """.trimIndent()
+
+        val entries = parseEntries(m3u)
+
+        assertThat(entries.map { it.plot }).containsExactly("Fallback description", "Primary").inOrder()
+    }
+
+    @Test
+    fun `parse_extdescDirective_isRetainedWhenNoPlotAttributeExists`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 group-title="Movies",Movie A
+            #EXTDESC:Plot from EXTDESC
+            https://stream.example.com/a.mp4
+            #EXTINF:-1 plot="Attribute wins" group-title="Movies",Movie B
+            #EXTDESC:Directive ignored
+            https://stream.example.com/b.mp4
+        """.trimIndent()
+
+        val entries = parseEntries(m3u)
+
+        assertThat(entries.map { it.plot }).containsExactly("Plot from EXTDESC", "Attribute wins").inOrder()
+    }
+
     private fun parseEntries(m3u: String): List<M3uParser.M3uEntry> {
         return parser.parse(m3u.byteInputStream()).entries
     }

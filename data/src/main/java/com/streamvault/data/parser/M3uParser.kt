@@ -57,6 +57,8 @@ class M3uParser {
         val rating: String? = null,
         val year: String? = null,
         val genre: String? = null,
+        /** Plot/description parsed from `plot`, `description`, `desc`, `tvg-description` or `#EXTDESC`. */
+        val plot: String? = null,
         val durationSeconds: Int? = null,
         val playbackMetadata: M3uPlaybackMetadata? = null,
         val catchUpType: String? = catchUp,
@@ -384,6 +386,7 @@ class M3uParser {
             rating = extinf.rating,
             year = extinf.year,
             genre = extinf.genre,
+            plot = extinf.plot,
             durationSeconds = extinf.durationSeconds,
             playbackMetadata = playbackMetadata,
             catchUpType = (extinf.catchUp?.takeIf(String::isNotBlank) ?: extinf.catchUpType)
@@ -426,8 +429,13 @@ class M3uParser {
     }
 
     private fun applyPendingDirective(extinf: ParsedExtinf, line: String): ParsedExtinf {
-        val extGrpTitle = parseStandaloneGroupTitle(line) ?: return extinf
-        return extinf.copy(groupTitle = extGrpTitle)
+        parseStandaloneGroupTitle(line)?.let { extGrpTitle ->
+            return extinf.copy(groupTitle = extGrpTitle)
+        }
+        parseStandaloneDescription(line)?.let { description ->
+            return if (extinf.plot == null) extinf.copy(plot = description) else extinf
+        }
+        return extinf
     }
 
     private fun sanitizeLine(rawLine: String): String =
@@ -454,6 +462,7 @@ class M3uParser {
         val rating: String?,
         val year: String?,
         val genre: String?,
+        val plot: String?,
         /** Raw `tvg-id ?: tvg-name` before blank normalization; see [M3uEntry.identityExternalId]. */
         val identityExternalId: String?
     )
@@ -591,6 +600,27 @@ class M3uParser {
         return rawValue.trim().trim('"').takeIf { it.isNotEmpty() }
     }
 
+    private fun parseStandaloneDescription(line: String): String? {
+        if (!line.startsWith(EXT_DESC_TAG, ignoreCase = true) &&
+            !line.startsWith(EXT_DESC_LONG_TAG, ignoreCase = true)
+        ) return null
+        val tagLength = if (line.startsWith(EXT_DESC_LONG_TAG, ignoreCase = true)) {
+            EXT_DESC_LONG_TAG.length
+        } else {
+            EXT_DESC_TAG.length
+        }
+        val suffix = line.substring(tagLength).trimStart()
+        val rawValue = when {
+            suffix.startsWith(":") || suffix.startsWith("=") -> suffix.substring(1)
+            else -> suffix
+        }
+        val trimmed = rawValue.trim()
+        return trimmed
+            .removeSurrounding("\"")
+            .trim()
+            .takeIf { it.isNotEmpty() }
+    }
+
     private fun parseExtinf(line: String): ParsedExtinf? {
         val colonIndex = line.indexOf(':')
         if (colonIndex < 0 || colonIndex == line.lastIndex) return null
@@ -630,6 +660,10 @@ class M3uParser {
             rating = attributes["rating"],
             year = attributes["year"],
             genre = attributes["genre"],
+            plot = listOf("plot", "description", "desc", "tvg-description")
+                .firstNotNullOfOrNull { key ->
+                    attributes[key]?.trim()?.takeIf { it.isNotEmpty() }
+                },
             identityExternalId = if (legacy != null) legacy.value else attributes["tvg-id"] ?: attributes["tvg-name"]
         )
     }
@@ -900,6 +934,8 @@ class M3uParser {
 
     companion object {
         private const val EXT_GRP_TAG = "#EXTGRP"
+        private const val EXT_DESC_TAG = "#EXTDESC"
+        private const val EXT_DESC_LONG_TAG = "#EXTDESCRIPTION"
         private const val MAX_PRE_DIRECTIVES = 64
         private val DURATION_TOKEN = Regex("^-?\\d+(\\.\\d+)?$")
 
@@ -941,7 +977,11 @@ class M3uParser {
             "user-agent",
             "rating",
             "year",
-            "genre"
+            "genre",
+            "plot",
+            "description",
+            "desc",
+            "tvg-description"
         )
     }
 }
