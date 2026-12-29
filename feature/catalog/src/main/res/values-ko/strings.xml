@@ -567,4 +567,6 @@
   <string name="vod_phone_item_menu">옵션 더보기: %1$s</string>
   <string name="vod_phone_category_menu">옵션: %1$s</string>
   <string name="vod_phone_reorder_subtitle">화살표로 제목을 앞이나 뒤로 옮긴 다음 이 그룹의 순서를 저장하세요.</string>
+  <string name="live_tv_now_title">지금 TV에서</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

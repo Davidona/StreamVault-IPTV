@@ -305,6 +305,7 @@ internal fun <T : Any> VodPhoneRoot(
     actions: VodPhoneActions<T>,
     kind: VodPhoneKind<T>,
     hero: (@Composable () -> Unit)?,
+    topShelf: (@Composable () -> Unit)? = null,
 ) {
     // The remote's Back key leaves reorder through a key handler on the television; a finger uses system Back.
     BackHandler(enabled = state.isReorderMode) { actions.onDismissReorder() }
@@ -317,17 +318,18 @@ internal fun <T : Any> VodPhoneRoot(
             stringResource(R.string.home_add_first_provider_subtitle),
         )
         !state.hasActiveProvider || (
-            state.selectedCategory == null && state.itemsByCategory.isEmpty() && state.libraryCount == 0 &&
-                state.searchQuery.isBlank() && !state.isLoadingPreviewRows
+            topShelf == null && state.selectedCategory == null && state.itemsByCategory.isEmpty() &&
+                state.libraryCount == 0 && state.searchQuery.isBlank() && !state.isLoadingPreviewRows
             ) -> VodPhoneMessage(
             stringResource(R.string.vod_sync_needed_title),
             stringResource(R.string.vod_sync_needed_subtitle),
         )
-        state.selectedCategory == null && state.searchQuery.isBlank() && state.itemsByCategory.isEmpty() &&
-            !state.isLoadingPreviewRows -> VodPhoneMessage(kind.labels.noFound, kind.labels.noFoundSubtitle)
+        topShelf == null && state.selectedCategory == null && state.searchQuery.isBlank() &&
+            state.itemsByCategory.isEmpty() && !state.isLoadingPreviewRows ->
+            VodPhoneMessage(kind.labels.noFound, kind.labels.noFoundSubtitle)
         state.isReorderMode && state.reorderCategoryName != null ->
             VodPhoneReorder(state, actions, kind, state.reorderCategoryName)
-        else -> VodPhoneBrowse(state, actions, kind, hero)
+        else -> VodPhoneBrowse(state, actions, kind, hero, topShelf)
     }
 }
 
@@ -590,6 +592,7 @@ private fun <T : Any> VodPhoneBrowse(
     actions: VodPhoneActions<T>,
     kind: VodPhoneKind<T>,
     hero: (@Composable () -> Unit)?,
+    topShelf: (@Composable () -> Unit)? = null,
 ) {
     val model = rememberVodPhoneModel(state, actions, kind)
     var showCategorySheet by rememberSaveable { mutableStateOf(false) }
@@ -628,6 +631,7 @@ private fun <T : Any> VodPhoneBrowse(
         shouldShowVodPreview(state.selectedCategory, state.isReorderMode) -> VodPhoneShelves(
             state, actions, kind, model, hero,
             onOpenCategorySheet = { showCategorySheet = true },
+            topShelf = topShelf,
         )
         else -> VodPhoneGridPane(
             state = state,
@@ -655,6 +659,7 @@ private fun <T : Any> VodPhoneShelves(
     model: VodPhoneModel<T>,
     hero: (@Composable () -> Unit)?,
     onOpenCategorySheet: () -> Unit,
+    topShelf: (@Composable () -> Unit)? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val labels = kind.labels
@@ -745,6 +750,9 @@ private fun <T : Any> VodPhoneShelves(
             item(key = "hero") { hero() }
         }
         item(key = "filters") { VodPhoneChipRow(chips) }
+        if (topShelf != null) {
+            item(key = "on_tv_now") { topShelf() }
+        }
         if (state.continueWatching.isNotEmpty()) {
             item(key = "continue_watching") {
                 VodPhoneContinueWatching(

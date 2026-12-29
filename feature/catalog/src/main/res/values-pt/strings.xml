@@ -579,4 +579,6 @@
   <string name="vod_phone_item_menu">Mais opções: %1$s</string>
   <string name="vod_phone_category_menu">Opções: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Use as setas para mover os títulos para antes ou depois e, em seguida, salve a ordem deste grupo.</string>
+  <string name="live_tv_now_title">Agora na TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

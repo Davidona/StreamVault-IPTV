@@ -90,6 +90,18 @@ fun NavGraphBuilder.registerCatalogGraph(
         MoviesScreen(
             onMovieClick = { movie -> onOpenMovieDetail(movie, AppDestination.Movies) },
             onPlayMovie = { movie -> onPlayMovie(movie, AppDestination.Movies) },
+            onPlayLiveChannel = { channel ->
+                onPlayChannel(
+                    channel,
+                    CatalogChannelPlaybackContext(
+                        categoryId = channel.categoryId,
+                        providerId = channel.providerId,
+                        isVirtual = false,
+                        combinedProfileId = null,
+                        returnDestination = AppDestination.Movies,
+                    )
+                )
+            },
             onContinueWatchingPlay = { history -> onPlayHistory(history, AppDestination.Movies) },
             onContinueWatchingOpenDetails = { history -> openHistoryDetails(actions, history, AppDestination.Movies) },
             scaffold = scaffold,
@@ -100,6 +112,18 @@ fun NavGraphBuilder.registerCatalogGraph(
         SeriesScreen(
             onFeaturedPlay = { history -> onPlayHistory(history, AppDestination.Series) },
             onSeriesClick = { series -> onOpenSeriesDetail(series, AppDestination.Series) },
+            onPlayLiveChannel = { channel ->
+                onPlayChannel(
+                    channel,
+                    CatalogChannelPlaybackContext(
+                        categoryId = channel.categoryId,
+                        providerId = channel.providerId,
+                        isVirtual = false,
+                        combinedProfileId = null,
+                        returnDestination = AppDestination.Series,
+                    )
+                )
+            },
             onSeriesIdClick = { seriesId ->
                 actions.navigate(
                     AppDestination.SeriesDetail(seriesId, AppDestination.Series),

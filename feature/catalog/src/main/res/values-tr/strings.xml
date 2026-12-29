@@ -573,4 +573,6 @@
   <string name="vod_phone_item_menu">Diğer seçenekler: %1$s</string>
   <string name="vod_phone_category_menu">Seçenekler: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Başlıkları öne veya arkaya taşımak için okları kullanın, ardından bu grubun sırasını kaydedin.</string>
+  <string name="live_tv_now_title">Şu an TV\'de</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

@@ -553,4 +553,6 @@
   <string name="vod_phone_item_menu">更多選項：%1$s</string>
   <string name="vod_phone_category_menu">選項：%1$s</string>
   <string name="vod_phone_reorder_subtitle">使用箭頭將標題前移或後移，然後儲存此群組的順序。</string>
+  <string name="live_tv_now_title">正在電視上播出</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

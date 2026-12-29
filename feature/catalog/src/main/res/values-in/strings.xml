@@ -567,4 +567,6 @@
   <string name="vod_phone_item_menu">Opsi lainnya: %1$s</string>
   <string name="vod_phone_category_menu">Opsi: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gunakan panah untuk memindahkan judul lebih awal atau lebih akhir, lalu simpan urutan grup ini.</string>
+  <string name="live_tv_now_title">Sekarang di TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

@@ -571,4 +571,6 @@
   <string name="vod_phone_item_menu">Ďalšie možnosti: %1$s</string>
   <string name="vod_phone_category_menu">Možnosti: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Pomocou šípok presuňte tituly dopredu alebo dozadu a potom uložte poradie tejto skupiny.</string>
+  <string name="live_tv_now_title">Teraz v TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

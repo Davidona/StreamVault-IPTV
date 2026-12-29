@@ -55,6 +55,7 @@ import com.streamvault.feature.catalog.presentation.components.savedItemsCountTe
 import com.streamvault.feature.catalog.presentation.components.featuredHeroTitle
 import com.streamvault.feature.catalog.presentation.components.featuredModeLabelRes
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
+import com.streamvault.feature.catalog.presentation.components.OnTvNowShelf
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRemovalDialog
 import com.streamvault.feature.catalog.presentation.components.SavedCategoryContextCard
@@ -65,6 +66,7 @@ import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.design.browse.*
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterType
@@ -134,6 +136,7 @@ import com.streamvault.core.ui.layout.currentAppLayout
 fun SeriesScreen(
     onSeriesClick: (Series) -> Unit,
     onSeriesIdClick: (Long) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -145,6 +148,7 @@ fun SeriesScreen(
         SeriesScreenBody(
             onSeriesClick = onSeriesClick,
             onSeriesIdClick = onSeriesIdClick,
+            onPlayLiveChannel = onPlayLiveChannel,
             onFeaturedPlay = onFeaturedPlay,
             onContinueWatchingPlay = onContinueWatchingPlay,
             scaffold = scaffold,
@@ -158,6 +162,7 @@ fun SeriesScreen(
 private fun SeriesScreenBody(
     onSeriesClick: (Series) -> Unit,
     onSeriesIdClick: (Long) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -236,6 +241,7 @@ private fun SeriesScreenBody(
                 isIncognito = isIncognito,
                 onSeriesClick = onSeriesClick,
                 onSeriesIdClick = onSeriesIdClick,
+                onPlayLiveChannel = onPlayLiveChannel,
                 onFeaturedPlay = onFeaturedPlay,
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
@@ -296,14 +302,14 @@ private fun SeriesScreenBody(
                     subtitle = stringResource(R.string.home_add_first_provider_subtitle)
                 )
             }
-        } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.seriesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && !uiState.isLoadingPreviewRows)) {
+        } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.seriesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && uiState.onTvNow.isEmpty() && !uiState.isLoadingPreviewRows)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.vod_sync_needed_title),
                     subtitle = stringResource(R.string.vod_sync_needed_subtitle)
                 )
             }
-        } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.seriesByCategory.isEmpty() && !uiState.isLoadingPreviewRows) {
+        } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.seriesByCategory.isEmpty() && uiState.onTvNow.isEmpty() && !uiState.isLoadingPreviewRows) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.series_no_found),
@@ -322,6 +328,7 @@ private fun SeriesScreenBody(
                 onSearchQueryChange = viewModel::setSearchQuery,
                 onSeriesClick = onSeriesClick,
                 onSeriesIdClick = onSeriesIdClick,
+                onPlayLiveChannel = onPlayLiveChannel,
                 onFeaturedPlay = { history -> viewModel.playFeaturedHistory(history, onFeaturedPlay, onSeriesIdClick) },
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingRemove = viewModel::onRemoveContinueWatching,
@@ -464,6 +471,7 @@ private fun SeriesVodContent(
     onSearchQueryChange: (String) -> Unit,
     onSeriesClick: (Series) -> Unit,
     onSeriesIdClick: (Long) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onFeaturedPlay: (PlaybackHistory) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
     onProtectedSeriesClick: (Series) -> Unit,
@@ -881,6 +889,14 @@ private fun SeriesVodContent(
                     },
                     firstActionFocusRequester = initialFocusRequester.takeIf { !hasHero }
                 )
+            }
+            if (uiState.onTvNow.isNotEmpty()) {
+                item(key = "on_tv_now") {
+                    OnTvNowShelf(
+                        items = uiState.onTvNow,
+                        onChannelClick = onPlayLiveChannel,
+                    )
+                }
             }
             if (continueWatching.isNotEmpty()) {
             item(key = "continue_watching") {

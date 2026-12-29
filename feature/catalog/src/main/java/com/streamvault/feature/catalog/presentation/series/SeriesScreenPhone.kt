@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
@@ -12,6 +13,7 @@ import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.titleOrCode
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
+import com.streamvault.feature.catalog.presentation.components.OnTvNowShelf
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.feature.catalog.presentation.components.featuredHeroTitle
 import com.streamvault.feature.catalog.presentation.components.featuredModeLabelRes
@@ -39,6 +41,7 @@ internal fun SeriesScreenPhone(
     isIncognito: Boolean,
     onSeriesClick: (Series) -> Unit,
     onSeriesIdClick: (Long) -> Unit,
+    onPlayLiveChannel: (Channel) -> Unit,
     onFeaturedPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
@@ -236,7 +239,17 @@ internal fun SeriesScreenPhone(
         }
     }
 
-    VodPhoneRoot(state = state, actions = actions, kind = kind, hero = heroContent.takeIf { heroTitle != null })
+    VodPhoneRoot(
+        state = state,
+        actions = actions,
+        kind = kind,
+        hero = heroContent.takeIf { heroTitle != null },
+        topShelf = if (uiState.onTvNow.isNotEmpty()) {
+            { OnTvNowShelf(items = uiState.onTvNow, onChannelClick = onPlayLiveChannel) }
+        } else {
+            null
+        },
+    )
 }
 
 @Composable

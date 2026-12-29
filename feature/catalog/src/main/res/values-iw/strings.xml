@@ -579,4 +579,6 @@
   <string name="vod_phone_item_menu">אפשרויות נוספות: %1$s</string>
   <string name="vod_phone_category_menu">אפשרויות: %1$s</string>
   <string name="vod_phone_reorder_subtitle">השתמש בחצים כדי להזיז כותרים קדימה או אחורה, ואז שמור את הסדר של הקבוצה.</string>
+  <string name="live_tv_now_title">עכשיו בטלוויזיה</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>

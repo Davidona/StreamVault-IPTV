@@ -556,4 +556,6 @@
   <string name="vod_phone_item_menu">Pilihan lain: %1$s</string>
   <string name="vod_phone_category_menu">Pilihan: %1$s</string>
   <string name="vod_phone_reorder_subtitle">Gunakan anak panah untuk mengalihkan tajuk lebih awal atau lebih lewat, kemudian simpan susunan kumpulan ini.</string>
+  <string name="live_tv_now_title">Sedang di TV</string>
+  <string name="live_tv_now_extra_channels">+%1$d</string>
 </resources>
