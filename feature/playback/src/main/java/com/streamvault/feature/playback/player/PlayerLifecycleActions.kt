@@ -257,12 +257,20 @@ internal fun PlayerViewModel.startTokenRenewalMonitoring(
         playerEngine.isPlaying.first { isPlaying -> isPlaying }
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
-        val refreshed = resolvePlaybackStreamInfo(
-            logicalUrl = currentStreamUrl,
-            internalContentId = currentContentId,
-            providerId = currentProviderId,
-            contentType = currentContentType
-        ) ?: return@launch
+        val isM3uProvider = playerProviderCoordinator.isM3uProvider(currentProviderId)
+        if (isM3uProvider) {
+            playerProviderCoordinator.refreshM3uPlaylistOnPlaybackFailure(currentProviderId)
+        }
+        val refreshed = if (isM3uProvider) {
+            resolveRefreshedM3uStreamInfo()
+        } else {
+            resolvePlaybackStreamInfo(
+                logicalUrl = currentStreamUrl,
+                internalContentId = currentContentId,
+                providerId = currentProviderId,
+                contentType = currentContentType
+            )
+        } ?: return@launch
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
         val now = System.currentTimeMillis()

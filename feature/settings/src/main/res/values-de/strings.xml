@@ -1256,4 +1256,9 @@
     <string name="settings_quality_saved_limit_provider">Gesamter Anbieter</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle Versionen)</string>
     <string name="settings_quality_saved_limit_unknown">Eintrag nicht mehr in der Liste</string>
+    <string name="settings_auto_sync_summary_minutes">Katalog %1$d Min. • Guide %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Globale Standardwerte • Katalog %1$d Min. • Guide %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Alle %1$d Min.</item>
+    </plurals>
 </resources>

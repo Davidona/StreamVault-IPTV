@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Nincs korlát ehhez a csatornához</string>
     <string name="player_quality_no_limit_title">Nincs korlát ehhez a címhez</string>
     <string name="player_quality_no_limit_value">nincs korlát</string>
+    <string name="player_recovery_m3u_playlist_expired">A lejátszási lista hivatkozása lejárt vagy elutasították. Próbálja meg újra a lejátszást, vagy frissítse a szolgáltató lejátszási listáját a Beállításokban egy új hivatkozásért.</string>
 </resources>

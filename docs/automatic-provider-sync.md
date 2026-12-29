@@ -5,7 +5,8 @@ Settings > Sources > Providers contains global automatic-sync defaults and per-p
 Default behavior:
 
 - Automatic sync enabled for all saved providers, including inactive providers.
-- Live, Movies/VOD and Series catalogs due every 24 hours; guides due every six hours.
+- Live, Movies/VOD and Series catalogs due every 24 hours by default; catalog intervals can be as short as 15 minutes (15 and 30 minute choices are available for M3U playlists whose stream URLs carry short-lived tokens); guides are due every six hours.
+- On a playback 401/403/404 (or token-expired) failure for an M3U provider, the player refreshes that provider's playlist once, debounced and coalesced per provider, then retries with the fresh stream URL. A repeated failure in the same playback session stops retrying and shows an actionable playlist-expired message instead of a generic 404.
 - Connected network and battery not low; charging, unmetered networking and device idle are optional.
 - Automatic work waits while local playback (including paused/buffering players) or recording is active. An idle transition requests a catch-up check.
 - No preferred time window by default. Windows can cross midnight and use device-local time.
@@ -19,7 +20,7 @@ Provider behavior:
 
 - Xtream: current Live strategy plus resumable Movies/Series index jobs.
 - Stalker: current Live executor and its own index-job store. On-demand VOD refreshes category shells and invalidates completed content checkpoints while retaining cached rows; revisiting a category can fetch new entries. Background-index mode queues resumable item indexing. Unified VOD does not request split Series.
-- M3U: one playlist download applies the selected Live/Movie sections. Complete snapshots add, update and prune entries using existing import safety rules.
+- M3U: one playlist download applies the selected Live/Movie sections. Complete snapshots add, update and prune entries using existing import safety rules. Expiring URL parameters (`exp`, `e`, and JWT `token` exp claims) are detected so active playback can renew the stream URL proactively before expiry; automatic sync may still be deferred during playback when that option is enabled.
 - Jellyfin: Movies and Series refresh only when due, including for inactive saved providers; there are no Live/guide requests.
 
 Automatic index continuations retain their policy/provenance, recheck restrictions and section selections, and preserve pending progress. Explicit manual index work can replace pending automatic work with restrictive constraints. Permanent index failures require explicit retry. Scheduled refreshes do not change the selected provider or deactivate it after a refresh failure.

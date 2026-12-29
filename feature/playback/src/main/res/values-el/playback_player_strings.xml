@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Χωρίς όριο για αυτό το κανάλι</string>
     <string name="player_quality_no_limit_title">Χωρίς όριο για αυτόν τον τίτλο</string>
     <string name="player_quality_no_limit_value">χωρίς όριο</string>
+    <string name="player_recovery_m3u_playlist_expired">Αυτός ο σύνδεσμος λίστας αναπαραγωγής έληξε ή απορρίφθηκε. Δοκιμάστε ξανά ή ανανεώστε τη λίστα του παρόχου στις Ρυθμίσεις για νέο σύνδεσμο.</string>
 </resources>

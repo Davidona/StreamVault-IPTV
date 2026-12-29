@@ -298,6 +298,41 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `M3U auth refresh retry stops normal recovery`() = runTest {
+        val port = RecordingRecoveryPort().apply {
+            authRefreshResult = PlaybackAuthRefreshResult.RETRIED
+        }
+        val request = deadLiveRequest(
+            PlayerError.NetworkError("Access denied (HTTP 403).", PlayerErrorReason.ACCESS_DENIED)
+        )
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.authRefreshCalls).isEqualTo(1)
+        assertThat(port.alternateStreamCalls).isEqualTo(0)
+        assertThat(port.playbackFailures).isEmpty()
+        assertThat(port.notices).isEmpty()
+    }
+
+    @Test
+    fun `M3U playlist expiry raises a clear failure message`() = runTest {
+        val port = RecordingRecoveryPort().apply {
+            authRefreshResult = PlaybackAuthRefreshResult.PLAYLIST_EXPIRED
+        }
+        val request = deadLiveRequest(
+            PlayerError.NetworkError("Access denied (HTTP 403).", PlayerErrorReason.ACCESS_DENIED)
+        )
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(request, this, port)
+        advanceUntilIdle()
+
+        assertThat(port.playbackFailures)
+            .containsExactly("res:${R.string.player_recovery_m3u_playlist_expired}")
+        assertThat(port.alternateStreamCalls).isEqualTo(0)
+    }
+
+    @Test
     fun handledEpisodeFailureDoesNotFallThroughAuthOrNotice() = runTest {
         val port = RecordingRecoveryPort().apply {
             recoveryState.retriedWithSoftwareDecoder = true
@@ -400,6 +435,7 @@ class PlayerRecoveryExecutionCoordinatorTest {
         var episodeFallbackResult = EpisodeFallbackResult.NotEligible
         var episodeFallbackCalls = 0
         var authRefreshCalls = 0
+        var authRefreshResult = PlaybackAuthRefreshResult.NOT_HANDLED
         var lastAllowXtreamTsFallback: Boolean? = null
         val notices = mutableListOf<Notice>()
         val playbackFailures = mutableListOf<String>()
@@ -424,11 +460,11 @@ class PlayerRecoveryExecutionCoordinatorTest {
             return avcFallbackResult
         }
 
-        override suspend fun tryRefreshXtreamPlaybackAfterAuthError(
+        override suspend fun tryRefreshPlaybackAfterAuthError(
             error: PlayerError,
             requestVersion: Long,
             playbackUrl: String
-        ): Boolean { authRefreshCalls++; return false }
+        ): PlaybackAuthRefreshResult { authRefreshCalls++; return authRefreshResult }
 
         override suspend fun tryFallbackToAvcEpisodeVariant(requestVersion: Long, playbackUrl: String): EpisodeFallbackResult {
             episodeFallbackCalls++

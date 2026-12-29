@@ -433,4 +433,5 @@
     <string name="player_quality_no_limit_channel">Без ограничења за овај канал</string>
     <string name="player_quality_no_limit_title">Без ограничења за овај наслов</string>
     <string name="player_quality_no_limit_value">без ограничења</string>
+    <string name="player_recovery_m3u_playlist_expired">Ова веза плејлисте је истекла или је одбијена. Покушајте поново да репродукујете или освежите плејлисту добављача у Подешавањима да бисте добили нову везу.</string>
 </resources>

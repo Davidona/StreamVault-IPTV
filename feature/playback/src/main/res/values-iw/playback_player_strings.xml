@@ -424,4 +424,5 @@
     <string name="player_quality_no_limit_channel">ללא מגבלה לערוץ הזה</string>
     <string name="player_quality_no_limit_title">ללא מגבלה לכותר הזה</string>
     <string name="player_quality_no_limit_value">ללא מגבלה</string>
+    <string name="player_recovery_m3u_playlist_expired">קישור הפלייליסט הזה פג תוקף או נדחה. נסה להפעיל שוב או רענן את הפלייליסט של הספק בהגדרות כדי לקבל קישור חדש.</string>
 </resources>

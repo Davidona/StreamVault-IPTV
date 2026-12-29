@@ -14,6 +14,7 @@ class PlayerRecoveryCoordinator @Inject constructor() {
     private var softwareDecoderRetryUsed = false
     private var avcMovieVariantRetryUsed = false
     private var xtreamAuthRefreshRetryUsed = false
+    private var m3uAuthRefreshRetryUsed = false
     private val livePreloadCooldownProviderIds = mutableSetOf<Long>()
     private val triedStreamUrls = mutableSetOf<String>()
     private val failedStreamCounts = mutableMapOf<String, Int>()
@@ -22,6 +23,7 @@ class PlayerRecoveryCoordinator @Inject constructor() {
         if (sessionId == newSessionId) return
         sessionId = newSessionId
         xtreamAuthRefreshRetryUsed = false
+        m3uAuthRefreshRetryUsed = false
         resetPreparationAttempts()
         // A new preparation/recovery transition is not a new root playback identity. Keep
         // attempted and failed URLs until an explicit root playback change clears them.
@@ -55,6 +57,12 @@ class PlayerRecoveryCoordinator @Inject constructor() {
 
     internal fun markXtreamAuthRefreshRetried() {
         xtreamAuthRefreshRetryUsed = true
+    }
+
+    internal fun canRetryM3uAuthRefresh(): Boolean = !m3uAuthRefreshRetryUsed
+
+    internal fun markM3uAuthRefreshRetried() {
+        m3uAuthRefreshRetryUsed = true
     }
 
     internal fun isLivePreloadCoolingDown(providerId: Long): Boolean =

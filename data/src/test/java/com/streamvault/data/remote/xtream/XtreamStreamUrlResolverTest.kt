@@ -400,6 +400,26 @@ class XtreamStreamUrlResolverTest {
     }
 
     @Test
+    fun extractStreamExpirationTime_reads_short_exp_parameter() {
+        val expirationTime = extractStreamExpirationTime(
+            "https://stream.example.com/live.m3u8?e=1774017000"
+        )
+
+        assertThat(expirationTime).isEqualTo(1_774_017_000_000L)
+    }
+
+    @Test
+    fun extractStreamExpirationTime_reads_jwt_token_exp_claim() {
+        val payload = java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString("""{"sub":"channel","exp":1774017000}""".toByteArray())
+        val expirationTime = extractStreamExpirationTime(
+            "https://stream.example.com/live.m3u8?token=header.$payload.signature"
+        )
+
+        assertThat(expirationTime).isEqualTo(1_774_017_000_000L)
+    }
+
+    @Test
     fun resolveWithMetadata_resolves_stalker_internal_url_via_cached_provider() {
         runBlocking {
         val fakeStalkerApiService = FakeStalkerApiService()

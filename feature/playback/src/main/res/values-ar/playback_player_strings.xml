@@ -446,4 +446,5 @@
     <string name="player_quality_no_limit_channel">لا حد لهذه القناة</string>
     <string name="player_quality_no_limit_title">لا حد لهذا العنوان</string>
     <string name="player_quality_no_limit_value">بلا حد</string>
+    <string name="player_recovery_m3u_playlist_expired">انتهت صلاحية رابط قائمة التشغيل هذه أو تم رفضه. أعد محاولة التشغيل أو حدّث قائمة تشغيل المزوّد من الإعدادات للحصول على رابط جديد.</string>
 </resources>

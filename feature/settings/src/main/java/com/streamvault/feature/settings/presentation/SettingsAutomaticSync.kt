@@ -92,8 +92,13 @@ internal fun AutomaticSyncSettingsCard(
                 if (override == null) {
                     Text(
                         text = stringResource(
-                            R.string.settings_auto_sync_using_defaults,
-                            configuration.defaults.catalogHours,
+                            if (configuration.defaults.effectiveCatalogMinutes < 60) {
+                                R.string.settings_auto_sync_using_defaults_minutes
+                            } else {
+                                R.string.settings_auto_sync_using_defaults
+                            },
+                            configuration.defaults.effectiveCatalogMinutes.takeIf { it < 60 }
+                                ?: configuration.defaults.catalogHours,
                             configuration.defaults.epgHours,
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -206,8 +211,12 @@ internal fun AutomaticSyncSettingsCard(
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_auto_sync_configure),
                     value = stringResource(
-                        R.string.settings_auto_sync_summary,
-                        policy.catalogHours,
+                        if (policy.effectiveCatalogMinutes < 60) {
+                            R.string.settings_auto_sync_summary_minutes
+                        } else {
+                            R.string.settings_auto_sync_summary
+                        },
+                        policy.effectiveCatalogMinutes.takeIf { it < 60 } ?: policy.catalogHours,
                         policy.epgHours,
                     ),
                     onClick = { expanded = !expanded },
@@ -223,11 +232,7 @@ internal fun AutomaticSyncSettingsCard(
                 )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_auto_sync_catalog_interval),
-                    value = pluralStringResource(
-                        R.plurals.settings_auto_sync_hours,
-                        policy.catalogHours,
-                        policy.catalogHours,
-                    ),
+                    value = autoSyncIntervalLabel(policy.effectiveCatalogMinutes),
                     onClick = { dialog = "catalog" },
                     enabled = editable,
                 )
@@ -387,16 +392,28 @@ internal fun AutomaticSyncSettingsCard(
                         },
                     )
                 }
+                "catalog" -> listOf(15, 30, 60, 180, 360, 720, 1440, 2880, 10080).forEach { minutes ->
+                    val hours = minutes / 60
+                    SettingsChoiceOption(
+                        label = if (minutes < 60) {
+                            pluralStringResource(R.plurals.settings_auto_sync_minutes, minutes, minutes)
+                        } else {
+                            pluralStringResource(R.plurals.settings_auto_sync_hours, hours, hours)
+                        },
+                        selected = minutes == policy.effectiveCatalogMinutes,
+                        onSelect = {
+                            update(policy.withCatalogIntervalMinutes(minutes))
+                            dialog = null
+                        },
+                    )
+                }
                 else -> listOf(1, 3, 6, 12, 24, 48, 168).forEach { hours ->
-                    val selectedHours = if (choice == "catalog") policy.catalogHours else policy.epgHours
+                    val selectedHours = policy.epgHours
                     SettingsChoiceOption(
                         label = pluralStringResource(R.plurals.settings_auto_sync_hours, hours, hours),
                         selected = hours == selectedHours,
                         onSelect = {
-                            update(
-                                if (choice == "catalog") policy.copy(catalogHours = hours)
-                                else policy.copy(epgHours = hours)
-                            )
+                            update(policy.copy(epgHours = hours))
                             dialog = null
                         },
                     )
@@ -405,6 +422,15 @@ internal fun AutomaticSyncSettingsCard(
         }
     }
 }
+
+@Composable
+private fun autoSyncIntervalLabel(minutes: Int): String =
+    if (minutes < 60) {
+        pluralStringResource(R.plurals.settings_auto_sync_minutes, minutes, minutes)
+    } else {
+        val hours = minutes / 60
+        pluralStringResource(R.plurals.settings_auto_sync_hours, hours, hours)
+    }
 
 /** The Series row and history line follow the provider's Series switch. */
 private fun com.streamvault.domain.model.ProviderContentPolicy.seriesSwitchShown(): Boolean =

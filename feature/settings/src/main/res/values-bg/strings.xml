@@ -1258,4 +1258,9 @@
     <string name="settings_quality_saved_limit_provider">Целият доставчик</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (всички версии)</string>
     <string name="settings_quality_saved_limit_unknown">Елементът вече не е в списъка</string>
+    <string name="settings_auto_sync_summary_minutes">Каталог %1$d мин · програма %2$d ч</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Използват се глобални настройки · каталог %1$d мин · програма %2$d ч</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">На всеки %1$d мин</item>
+    </plurals>
 </resources>

@@ -146,7 +146,7 @@ internal fun extractStreamExpirationTime(url: String): Long? {
         ?: return null
     val expirationKeys = setOf(
         "expire", "expires", "expiry", "expiration", "expires_at", "exp",
-        "token_exp", "token_expires", "token_expiry"
+        "e", "expiresat", "token_exp", "token_expires", "token_expiry"
     )
     return query.split('&')
         .asSequence()
@@ -155,10 +155,28 @@ internal fun extractStreamExpirationTime(url: String): Long? {
                 .lowercase()
                 .takeIf(String::isNotBlank)
                 ?: return@mapNotNull null
-            if (key !in expirationKeys) return@mapNotNull null
-            parseXtreamExpirationDate(
-                XtreamUrlCodec.decode(part.substringAfter('=', missingDelimiterValue = ""))
-            )
+            val value = XtreamUrlCodec.decode(part.substringAfter('=', missingDelimiterValue = ""))
+            when {
+                key in expirationKeys -> parseXtreamExpirationDate(value)
+                key == "token" -> parseJwtExpirationDate(value)
+                else -> null
+            }
         }
         .firstOrNull()
+}
+
+/** Reads the `exp` claim of an unencrypted JWT token query parameter, when present. */
+internal fun parseJwtExpirationDate(token: String): Long? {
+    val payload = token.split('.').takeIf { it.size >= 2 }?.get(1)?.takeIf(String::isNotBlank) ?: return null
+    val decoded = runCatching {
+        val normalized = payload.replace('-', '+').replace('_', '/')
+        val padded = normalized + "=".repeat((4 - normalized.length % 4) % 4)
+        java.util.Base64.getDecoder().decode(padded).toString(Charsets.UTF_8)
+    }.getOrNull() ?: return null
+    val expSeconds = Regex("""(?i)"exp"\s*:\s*(\d{9,13})""").find(decoded)
+        ?.groupValues
+        ?.getOrNull(1)
+        ?.toLongOrNull()
+        ?: return null
+    return if (expSeconds >= 1_000_000_000_000L) expSeconds else expSeconds * 1_000L
 }

@@ -18,7 +18,7 @@ internal class PlayerRecoveryExecutionPortAdapter(
     private val tryAlternateStream: (Channel, Boolean, Boolean) -> Boolean,
     private val tryNextCatchUpVariant: () -> Boolean,
     private val tryFallbackToAvcMovieVariant: suspend (Long, String) -> Boolean,
-    private val tryRefreshXtreamPlaybackAfterAuthError: suspend (PlayerError, Long, String) -> Boolean,
+    private val tryRefreshPlaybackAfterAuthError: suspend (PlayerError, Long, String) -> PlaybackAuthRefreshResult,
     private val recordMovieVariantFailureObservation: (PlayerError) -> Unit,
     private val updateDecoderModes: (DecoderMode, DecoderMode) -> Unit,
     private val setLastFailureReason: (String?) -> Unit,
@@ -59,11 +59,11 @@ internal class PlayerRecoveryExecutionPortAdapter(
 
     override fun handleEpisodeReplacementError(error: PlayerError): Boolean = handleEpisodeReplacementError.invoke(error)
 
-    override suspend fun tryRefreshXtreamPlaybackAfterAuthError(
+    override suspend fun tryRefreshPlaybackAfterAuthError(
         error: PlayerError,
         requestVersion: Long,
         playbackUrl: String,
-    ): Boolean = tryRefreshXtreamPlaybackAfterAuthError.invoke(error, requestVersion, playbackUrl)
+    ): PlaybackAuthRefreshResult = tryRefreshPlaybackAfterAuthError.invoke(error, requestVersion, playbackUrl)
 
     override fun recordMovieVariantFailureObservation(error: PlayerError) {
         recordMovieVariantFailureObservation.invoke(error)

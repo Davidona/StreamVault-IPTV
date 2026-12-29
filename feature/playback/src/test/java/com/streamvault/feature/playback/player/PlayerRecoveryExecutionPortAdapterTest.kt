@@ -34,7 +34,7 @@ class PlayerRecoveryExecutionPortAdapterTest {
         tryAlternateStream = { _, _, _ -> false },
         tryNextCatchUpVariant = { false },
         tryFallbackToAvcMovieVariant = { _, _ -> false },
-        tryRefreshXtreamPlaybackAfterAuthError = { _, _, _ -> false },
+        tryRefreshPlaybackAfterAuthError = { _, _, _ -> PlaybackAuthRefreshResult.NOT_HANDLED },
         recordMovieVariantFailureObservation = { _: PlayerError -> },
         updateDecoderModes = { _: DecoderMode, _: DecoderMode -> },
         setLastFailureReason = { _: String? -> },

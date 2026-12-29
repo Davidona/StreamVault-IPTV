@@ -302,6 +302,7 @@
     <string name="player_recovery_network">This stream is not responding right now. You can retry or try another source.</string>
     <string name="player_recovery_http_404">This stream was not found (HTTP 404). The provider may have removed it.</string>
     <string name="player_recovery_provider_rejected">This provider rejected playback for this channel. The MAC address or subscription may not have access to this stream.</string>
+    <string name="player_recovery_m3u_playlist_expired">This playlist link expired or was rejected. Retry playback or refresh the provider playlist in Settings to get a fresh link.</string>
     <string name="player_recovery_http_509">The provider rejected playback, likely because of a connection or bandwidth limit.</string>
     <string name="player_recovery_temporary_link">This portal issued an empty or invalid temporary link for playback.</string>
     <string name="player_recovery_playback_path">This portal requires a different playback path than the default stream command.</string>

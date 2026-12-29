@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">此频道不限</string>
     <string name="player_quality_no_limit_title">此影片不限</string>
     <string name="player_quality_no_limit_value">不限</string>
+    <string name="player_recovery_m3u_playlist_expired">此播放列表链接已过期或被拒绝。请重试播放，或在设置中刷新提供商播放列表以获取新链接。</string>
 </resources>

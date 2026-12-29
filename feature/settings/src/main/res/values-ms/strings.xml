@@ -1255,4 +1255,9 @@
     <string name="settings_quality_saved_limit_provider">Seluruh penyedia</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (semua versi)</string>
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam senarai</string>
+    <string name="settings_auto_sync_summary_minutes">Katalog %1$d min · panduan %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Menggunakan lalai global · katalog %1$d min · panduan %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Setiap %1$d min</item>
+    </plurals>
 </resources>

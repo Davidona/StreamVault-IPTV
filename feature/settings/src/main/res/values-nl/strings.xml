@@ -1260,4 +1260,9 @@
     <string name="settings_quality_saved_limit_provider">Hele aanbieder</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versies)</string>
     <string name="settings_quality_saved_limit_unknown">Item staat niet meer in de lijst</string>
+    <string name="settings_auto_sync_summary_minutes">Catalogus %1$d min · gids %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Algemene standaardwaarden gebruiken · catalogus %1$d min · gids %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Elke %1$d min</item>
+    </plurals>
 </resources>

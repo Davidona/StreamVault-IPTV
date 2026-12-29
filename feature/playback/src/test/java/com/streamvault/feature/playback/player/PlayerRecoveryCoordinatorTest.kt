@@ -15,6 +15,7 @@ class PlayerRecoveryCoordinatorTest {
         coordinator.retriedWithSoftwareDecoder = true
         coordinator.retriedWithAvcMovieVariant = true
         coordinator.markXtreamAuthRefreshRetried()
+        coordinator.markM3uAuthRefreshRetried()
         assertThat(coordinator.markLivePreloadCoolingDown(42L)).isTrue()
 
         coordinator.beginSession(2L)
@@ -22,7 +23,24 @@ class PlayerRecoveryCoordinatorTest {
         assertThat(coordinator.retriedWithSoftwareDecoder).isFalse()
         assertThat(coordinator.retriedWithAvcMovieVariant).isFalse()
         assertThat(coordinator.canRetryXtreamAuthRefresh()).isTrue()
+        assertThat(coordinator.canRetryM3uAuthRefresh()).isTrue()
         assertThat(coordinator.isLivePreloadCoolingDown(42L)).isTrue()
+    }
+
+    @Test
+    fun `M3U auth refresh is allowed once per playback session`() {
+        val coordinator = PlayerRecoveryCoordinator()
+        coordinator.beginSession(1L)
+
+        assertThat(coordinator.canRetryM3uAuthRefresh()).isTrue()
+        coordinator.markM3uAuthRefreshRetried()
+        assertThat(coordinator.canRetryM3uAuthRefresh()).isFalse()
+
+        coordinator.beginSession(1L)
+        assertThat(coordinator.canRetryM3uAuthRefresh()).isFalse()
+
+        coordinator.beginSession(2L)
+        assertThat(coordinator.canRetryM3uAuthRefresh()).isTrue()
     }
 
     @Test

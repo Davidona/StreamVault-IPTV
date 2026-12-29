@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Tällä kanavalla ei ole rajaa</string>
     <string name="player_quality_no_limit_title">Tällä nimikkeellä ei ole rajaa</string>
     <string name="player_quality_no_limit_value">ei rajaa</string>
+    <string name="player_recovery_m3u_playlist_expired">Tämä soittolistalinkki on vanhentunut tai hylätty. Yritä toistoa uudelleen tai päivitä palveluntarjoajan soittolista Asetuksissa saadaksesi uuden linkin.</string>
 </resources>

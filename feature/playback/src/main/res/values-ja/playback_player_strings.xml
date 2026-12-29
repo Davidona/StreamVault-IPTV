@@ -442,4 +442,5 @@
     <string name="player_quality_no_limit_channel">このチャンネルは上限なし</string>
     <string name="player_quality_no_limit_title">このタイトルは上限なし</string>
     <string name="player_quality_no_limit_value">制限なし</string>
+    <string name="player_recovery_m3u_playlist_expired">このプレイリストのリンクは期限切れか拒否されました。再生を再試行するか、設定でプロバイダーのプレイリストを更新して新しいリンクを取得してください。</string>
 </resources>

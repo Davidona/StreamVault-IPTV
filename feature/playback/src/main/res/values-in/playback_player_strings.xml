@@ -423,4 +423,5 @@
     <string name="player_quality_no_limit_channel">Tanpa batas untuk saluran ini</string>
     <string name="player_quality_no_limit_title">Tanpa batas untuk judul ini</string>
     <string name="player_quality_no_limit_value">tanpa batas</string>
+    <string name="player_recovery_m3u_playlist_expired">Tautan daftar putar ini kedaluwarsa atau ditolak. Coba putar ulang atau segarkan daftar putar penyedia di Pengaturan untuk mendapatkan tautan baru.</string>
 </resources>

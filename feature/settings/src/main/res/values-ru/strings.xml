@@ -1266,4 +1266,9 @@
     <string name="settings_quality_saved_limit_provider">Весь провайдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (все версии)</string>
     <string name="settings_quality_saved_limit_unknown">Элемента больше нет в списке</string>
+    <string name="settings_auto_sync_summary_minutes">Каталог %1$d мин · гид %2$dч</string>
+    <string name="settings_auto_sync_using_defaults_minutes">Используются глобальные значения по умолчанию · каталог %1$d мин · гид %2$dч</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">Каждые %1$d мин</item>
+    </plurals>
 </resources>

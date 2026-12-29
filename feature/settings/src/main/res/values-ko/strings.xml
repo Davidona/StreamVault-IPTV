@@ -1256,4 +1256,9 @@
     <string name="settings_quality_saved_limit_provider">공급자 전체</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(모든 버전)</string>
     <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
+    <string name="settings_auto_sync_summary_minutes">카탈로그 %1$d 분 · 가이드 %2$dh</string>
+    <string name="settings_auto_sync_using_defaults_minutes">전역 기본값 사용 · 카탈로그 %1$d 분 · 가이드 %2$dh</string>
+    <plurals name="settings_auto_sync_minutes">
+        <item quantity="other">%1$d분마다</item>
+    </plurals>
 </resources>
