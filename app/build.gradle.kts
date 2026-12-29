@@ -45,7 +45,9 @@ fun localProp(key: String): String =
 // Public app configuration; OAuth user credentials are never build inputs.
 val traktClientId = providers.environmentVariable("TRAKT_CLIENT_ID").orNull ?: localProp("trakt.client.id")
 val traktRedirectUri = providers.environmentVariable("TRAKT_REDIRECT_URI").orNull ?: localProp("trakt.redirect.uri")
-val opensubtitlesApiKey = providers.environmentVariable("OPENSUBTITLES_API_KEY").orNull
+// Play bundles are built locally, so release builds read the key from local.properties too.
+val opensubtitlesApiKey = providers.environmentVariable("OPENSUBTITLES_API_KEY").orNull?.takeIf(String::isNotBlank)
+    ?: localProp("opensubtitles.api.key")
 val traktCallback = runCatching { URI(traktRedirectUri) }.getOrNull()
 fun buildStringLiteral(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -74,7 +76,7 @@ android {
         providers.gradleProperty("compatApi").orNull?.let { expectedApi ->
             testInstrumentationRunnerArguments["expected_api"] = expectedApi
         }
-        buildConfigField("String", "OPENSUBTITLES_API_KEY", buildStringLiteral(opensubtitlesApiKey.orEmpty()))
+        buildConfigField("String", "OPENSUBTITLES_API_KEY", buildStringLiteral(opensubtitlesApiKey))
         buildConfigField("String", "APP_UPDATE_CHANNEL", "\"stable\"")
         buildConfigField("long", "BUILD_TIMESTAMP_UTC", "0L")
         buildConfigField("String", "BETA_SEQUENCE", "\"\"")
@@ -117,11 +119,6 @@ android {
             buildConfigField("String", "XTREAM_DEV_NAME", "\"${localProp("xtream.dev.name")}\"")
             buildConfigField("String", "M3U_DEV_URL", "\"${localProp("m3u.dev.url")}\"")
             buildConfigField("String", "M3U_DEV_NAME", "\"${localProp("m3u.dev.name")}\"")
-            buildConfigField(
-                "String",
-                "OPENSUBTITLES_API_KEY",
-                buildStringLiteral(opensubtitlesApiKey ?: localProp("opensubtitles.api.key"))
-            )
         }
         create("beta") {
             initWith(getByName("release"))
@@ -588,7 +585,23 @@ val r8DexOutputDirectories = listOf("release", "beta").associate { variant ->
     val taskName = "minify${variant.replaceFirstChar(Char::uppercase)}WithR8"
     taskName to layout.buildDirectory.dir("intermediates/dex/$variant/$taskName").get().asFile.absolutePath
 }
+// A Play bundle without these still builds, but online subtitles or Trakt sign-in would not work.
+val verifyPlayReleaseKeys = tasks.register("verifyPlayReleaseKeys") {
+    val missing = mapOf(
+        "opensubtitles.api.key" to opensubtitlesApiKey,
+        "trakt.client.id" to traktClientId,
+        "trakt.redirect.uri" to traktRedirectUri,
+    ).filterValues(String::isBlank).keys.joinToString()
+    doLast {
+        if (missing.isNotEmpty()) throw GradleException("Missing in local.properties for the Play bundle: $missing")
+    }
+}
+
 tasks.configureEach {
+    if (name == "bundleRelease") dependsOn(verifyPlayReleaseKeys)
+    // Fail before the long shrinking step rather than after it.
+    if (name == "preReleaseBuild") mustRunAfter(verifyPlayReleaseKeys)
+
     if (name == "hiltJavaCompileDebugUnitTest") {
         enabled = false
     }

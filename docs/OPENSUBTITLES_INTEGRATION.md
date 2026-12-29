@@ -22,13 +22,13 @@ Online search is hidden for live TV and catch-up. Search uses the movie or serie
 
 ## API key
 
-For a local debug build, add this line to the root `local.properties` file (already gitignored), then rebuild:
+For a local build (debug, or the Play release bundle), add this line to the root `local.properties` file (already gitignored), then rebuild:
 
 ```properties
 opensubtitles.api.key=YOUR_OPENSUBTITLES_API_KEY
 ```
 
-For GitHub Actions, add the repository Actions secret `OPENSUBTITLES_API_KEY`. The beta and release workflows pass it to Gradle when assembling their APKs, so both variants can use online subtitles. Local `local.properties` values remain debug-only. Builds without the key still compile, but OpenSubtitles requests return setup guidance and online subtitle search cannot work. The key is required even when no user is signed in.
+For GitHub Actions, add the repository Actions secret `OPENSUBTITLES_API_KEY`. The beta and release workflows pass it to Gradle when assembling their APKs, so both variants can use online subtitles. On this branch release builds also read `local.properties`, and `bundleRelease` stops if the OpenSubtitles or Trakt values are missing. Other builds without the key still compile, but OpenSubtitles requests return setup guidance and online subtitle search cannot work. The key is required even when no user is signed in.
 
 The key is packaged into the app binary and can be extracted from an APK. A GitHub Actions secret keeps it out of the repository and workflow source, but cannot hide it from people who receive the APK. Keep it in Actions Secrets and rotate it if exposed; protecting it from APK users would require routing API requests through a server. Account passwords and bearer tokens remain encrypted locally.
 
