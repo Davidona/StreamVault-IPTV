@@ -28,5 +28,15 @@
         "79:64:0D:DA:63:77:00:C3:27:68:C7:B6:60:E1:8A:BF:99:13:66:2C:7B:92:D6:33:ED:87:8B:91:B4:D1:AC:DF"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.streamvaultiptv.app",
+      "sha256_cert_fingerprints": [
+        "2F:CA:F8:66:6C:AB:BA:18:96:7B:18:12:3A:B7:1B:EE:01:04:78:90:3A:62:AB:C1:3D:DF:F6:54:7B:38:38:57"
+      ]
+    }
   }
 ]
