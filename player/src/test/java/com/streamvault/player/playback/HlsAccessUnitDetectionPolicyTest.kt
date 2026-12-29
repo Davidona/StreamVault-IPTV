@@ -97,7 +97,7 @@ internal class HlsPlayResult(
     val audio: List<HlsSample>
 )
 
-/** Plays until both tracks end, or for a live playlist until playback starts (at most 12 s). */
+/** Plays until both tracks end, or for a live playlist until playback starts (at most 30 s). */
 internal fun playHls(
     directory: File,
     live: Boolean = false,
@@ -148,12 +148,13 @@ internal fun playHls(
         player.setMediaSource(factory.createMediaSource(MediaItem.fromUri(url)))
         player.playWhenReady = true
         player.prepare()
-        // Real time for the loader threads, 100 ms of player time per step.
-        var step = 0
-        while (step++ < if (live) 120 else 600) {
+        // The loader threads need real time, and a busy machine needs more of it. The player's clock stays close to
+        // real time, so a slow load does not look like a live playlist that stopped updating.
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        while (System.nanoTime() < deadline) {
             if (error != null || (if (live) started else video.ended && audio.ended)) break
             Thread.sleep(5)
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
         }
     } finally {
         player.release()
