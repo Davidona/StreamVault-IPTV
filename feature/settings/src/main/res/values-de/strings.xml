@@ -1324,4 +1324,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Der Import des Portalprogramms wirkte unvollständig. Sendungen: %1$s. Kanäle: %2$s. Für den Rest wurden die vorhandenen Programmdaten beibehalten.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Die Aktualisierung der externen Programmquelle ist fehlgeschlagen.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Der Abgleich externer Programmdaten ist fehlgeschlagen.</string>
+    <string name="settings_tv_home_recommendations">Vorschläge auf dem TV-Startbildschirm</string>
+    <string name="settings_tv_home_recommendations_subtitle">Fügt dem Startbildschirm deines Fernsehers Reihen mit empfohlenen Filmen und neuen Serien hinzu. Titel für Erwachsene werden dort nie angezeigt.</string>
 </resources>

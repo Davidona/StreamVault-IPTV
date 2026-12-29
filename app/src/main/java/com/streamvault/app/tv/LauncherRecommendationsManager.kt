@@ -21,6 +21,7 @@ import com.streamvault.app.navigation.ExternalItemLinkCodec
 import com.streamvault.core.navigation.ExternalItemAction
 import com.streamvault.core.navigation.ExternalItemLink
 import com.streamvault.core.navigation.ExternalItemType
+import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
@@ -63,7 +64,8 @@ class LauncherRecommendationsManager @Inject constructor(
     movieRepository: MovieRepository,
     private val seriesRepository: SeriesRepository,
     private val favoritesSource: Lazy<LauncherFavoritesSource>,
-    private val parentalGate: TvSurfaceParentalGate
+    private val parentalGate: TvSurfaceParentalGate,
+    private val preferencesRepository: PreferencesRepository
 ) {
     private val getRecommendations = GetRecommendations(movieRepository)
     private val getContinueWatching = GetContinueWatching(playbackHistoryRepository)
@@ -258,6 +260,15 @@ class LauncherRecommendationsManager @Inject constructor(
                 )
             }
 
+        val continueWatchingSpec = RecommendationChannelSpec(
+            key = CHANNEL_CONTINUE_WATCHING,
+            title = context.getString(R.string.tv_channel_continue_watching_title),
+            description = context.getString(R.string.tv_channel_continue_watching_description),
+            programs = continueWatching
+        )
+        // Suggestions the viewer did not ask for stay off a shared screen until they turn them on in Settings.
+        if (!preferencesRepository.tvHomeRecommendations.first()) return listOf(continueWatchingSpec)
+
         // Ask for more than the rows hold, so they stay full after the same parental filter.
         val recommendationsResult = getRecommendations(provider.id, limit = RECOMMENDATION_FETCH_LIMIT).first()
         val recommendedMovies: List<RecommendationProgramSpec>?
@@ -311,12 +322,7 @@ class LauncherRecommendationsManager @Inject constructor(
             }
 
         return listOf(
-            RecommendationChannelSpec(
-                key = CHANNEL_CONTINUE_WATCHING,
-                title = context.getString(R.string.tv_channel_continue_watching_title),
-                description = context.getString(R.string.tv_channel_continue_watching_description),
-                programs = continueWatching
-            ),
+            continueWatchingSpec,
             RecommendationChannelSpec(
                 key = CHANNEL_TOP_MOVIES,
                 title = context.getString(R.string.tv_channel_recommended_movies_title),
@@ -494,6 +500,22 @@ class LauncherRecommendationsManager @Inject constructor(
     private fun writeDefaultLogo(stream: OutputStream) {
         val bitmap = requireNotNull(ContextCompat.getDrawable(context, R.mipmap.ic_launcher)).toBitmap()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+    }
+
+    /** Empties every row, keeping the rows themselves so the viewer's launcher layout stays as it is. */
+    internal suspend fun clearPublishedPrograms() = withContext(Dispatchers.IO) {
+        if (!context.isTelevisionDevice() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@withContext
+        refreshMutex.withLock {
+            loadExistingChannels(MANAGED_CHANNEL_KEYS + CHANNEL_FAVORITES).values.forEach { channelId ->
+                loadExistingPrograms(channelId).values.forEach { programId ->
+                    context.contentResolver.delete(
+                        ContentUris.withAppendedId(TvContract.PreviewPrograms.CONTENT_URI, programId),
+                        null,
+                        null
+                    )
+                }
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)

@@ -6,6 +6,7 @@ import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.ParentalControlSessionState
 import com.streamvault.domain.manager.ParentalControlSessionStore
 import com.streamvault.domain.model.Category
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PlaybackHistory
@@ -125,5 +126,65 @@ class VodParentalAccessTest {
         assertThat(access.requiresPin(history(1L))).isFalse()
         assertThat(access.requiresPin(history(2L))).isTrue()
         assertThat(access.requiresPin(history(6L, ContentType.SERIES_EPISODE, seriesId = 20L))).isTrue()
+    }
+
+    private suspend fun VodParentalAccess.locks(vararg history: PlaybackHistory): CardLocks =
+        withCardLocks(flowOf(history.toList())) { it }.first().second
+
+    private fun watched(id: Long, movieId: Long) = PlaybackHistory(
+        id = id, contentId = movieId, contentType = ContentType.MOVIE, providerId = 1L, title = "Movie", streamUrl = ""
+    )
+
+    @Test
+    fun `protected cards are locked and ordinary ones are not`() = runTest {
+        whenever(movieRepository.getMovie(10L)).thenReturn(movie(isAdult = true))
+        whenever(movieRepository.getMovie(11L)).thenReturn(movie())
+        val locks = access(1).locks(watched(1L, movieId = 10L), watched(2L, movieId = 11L))
+
+        assertThat(locks.isLocked(movie(isAdult = true))).isTrue()
+        assertThat(locks.isLocked(movie(isUserProtected = true))).isTrue()
+        assertThat(locks.isLocked(movie())).isFalse()
+        assertThat(locks.isLocked(Series(id = 20L, name = "Show", providerId = 1L, isAdult = true))).isTrue()
+        assertThat(locks.isLocked(Channel(id = 30L, name = "Channel", providerId = 1L, isAdult = true))).isTrue()
+        assertThat(locks.isLocked(Channel(id = 31L, name = "Channel", providerId = 1L))).isFalse()
+        assertThat(locks.isLocked(watched(1L, movieId = 10L))).isTrue()
+        assertThat(locks.isLocked(watched(2L, movieId = 11L))).isFalse()
+    }
+
+    @Test
+    fun `a watched title in a locked category is locked`() = runTest {
+        whenever(movieRepository.getMovie(10L)).thenReturn(movie(categoryId = 6L))
+
+        assertThat(access(1).locks(watched(1L, movieId = 10L)).isLocked(watched(1L, movieId = 10L))).isTrue()
+    }
+
+    @Test
+    fun `a watched title that cannot be read is locked instead of failing the screen`() = runTest {
+        whenever(movieRepository.getMovie(10L)).thenThrow(IllegalStateException("database is full"))
+        whenever(movieRepository.getMovie(11L)).thenReturn(movie())
+        val locks = access(1).locks(watched(1L, movieId = 10L), watched(2L, movieId = 11L))
+
+        assertThat(locks.isLocked(watched(1L, movieId = 10L))).isTrue()
+        assertThat(locks.isLocked(watched(2L, movieId = 11L))).isFalse()
+    }
+
+    @Test
+    fun `no card is locked when parental control is off`() = runTest {
+        whenever(movieRepository.getMovie(10L)).thenReturn(movie(isAdult = true))
+        val locks = access(0).locks(watched(1L, movieId = 10L))
+
+        assertThat(locks.isLocked(movie(isAdult = true))).isFalse()
+        assertThat(locks.isLocked(watched(1L, movieId = 10L))).isFalse()
+    }
+
+    @Test
+    fun `cards of an unlocked category open up`() = runTest {
+        whenever(movieRepository.getMovie(10L)).thenReturn(movie(categoryId = 6L, isAdult = true))
+        parentalControlManager.unlockCategory(1L, 6L)
+        val locks = access(1).locks(watched(1L, movieId = 10L))
+
+        assertThat(locks.isLocked(movie(categoryId = 6L, isAdult = true))).isFalse()
+        assertThat(locks.isLocked(movie(categoryId = 5L, isAdult = true))).isTrue()
+        assertThat(locks.isLocked(watched(1L, movieId = 10L))).isFalse()
     }
 }

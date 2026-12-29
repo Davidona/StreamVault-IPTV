@@ -1328,4 +1328,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Het importeren van de portalgids leek onvolledig. Programma\'s: %1$s. Kanalen: %2$s. Bestaande gidsgegevens zijn behouden voor de rest.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Het vernieuwen van de externe gidsbron is mislukt.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Het koppelen van externe gidsgegevens is mislukt.</string>
+    <string name="settings_tv_home_recommendations">Suggesties op het startscherm van de tv</string>
+    <string name="settings_tv_home_recommendations_subtitle">Voegt rijen met aanbevolen films en nieuwe series toe aan het startscherm van je tv. Titels voor volwassenen worden daar nooit getoond.</string>
 </resources>

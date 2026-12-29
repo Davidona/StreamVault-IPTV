@@ -1360,4 +1360,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Імпорт телепрограми порталу виглядає неповним. Передач: %1$s. Каналів: %2$s. Наявні дані телепрограми збережено для решти.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Не вдалося оновити зовнішнє джерело телепрограми.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Не вдалося зіставити зовнішні дані телепрограми.</string>
+    <string name="settings_tv_home_recommendations">Рекомендації на головному екрані телевізора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Додає на головний екран телевізора ряди з рекомендованими фільмами та новими серіалами. Контент для дорослих там ніколи не показується.</string>
 </resources>

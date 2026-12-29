@@ -1312,4 +1312,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Việc nhập hướng dẫn chương trình của cổng có vẻ chưa đầy đủ. Chương trình: %1$s. Kênh: %2$s. Dữ liệu hướng dẫn hiện có được giữ lại cho phần còn lại.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Làm mới nguồn hướng dẫn chương trình bên ngoài không thành công.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Đối chiếu dữ liệu hướng dẫn chương trình bên ngoài không thành công.</string>
+    <string name="settings_tv_home_recommendations">Gợi ý trên màn hình chính của TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Thêm các hàng phim đề xuất và phim bộ mới vào màn hình chính của TV. Nội dung người lớn không bao giờ hiển thị ở đó.</string>
 </resources>

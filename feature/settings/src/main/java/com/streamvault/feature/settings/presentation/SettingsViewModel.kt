@@ -1448,6 +1448,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setHideStremioAddons(hidden) }
     }
 
+    fun setTvHomeRecommendations(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setTvHomeRecommendations(enabled)
+            surfaceRefreshPort.refreshRecommendations()
+        }
+    }
+
     fun toggleIncognitoMode() {
         viewModelScope.launch {
             val current = _uiState.value.isIncognitoMode

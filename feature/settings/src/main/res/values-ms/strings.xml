@@ -1310,4 +1310,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Import panduan portal kelihatan tidak lengkap. Program: %1$s. Saluran: %2$s. Data panduan sedia ada dikekalkan untuk selebihnya.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Penyegaran sumber panduan luaran gagal.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Pemadanan data panduan luaran gagal.</string>
+    <string name="settings_tv_home_recommendations">Cadangan pada skrin utama TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Menambahkan baris filem disyorkan dan siri baharu pada skrin utama TV anda. Tajuk dewasa tidak pernah dipaparkan di sana.</string>
 </resources>

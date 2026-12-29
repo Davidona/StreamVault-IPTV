@@ -261,6 +261,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(lastSpeedTestEstimated = lastSpeedTestEstimated)
     }.combine(preferencesRepository.hideStremioAddons) { snapshot, hidden ->
         snapshot.copy(hideStremioAddons = hidden)
+    }.combine(preferencesRepository.tvHomeRecommendations) { snapshot, enabled ->
+        snapshot.copy(tvHomeRecommendations = enabled)
     }.combine(preferencesRepository.isIncognitoMode) { snapshot, incognito ->
         snapshot.copy(isIncognitoMode = incognito)
     }.combine(preferencesRepository.useXtreamTextClassification) { snapshot, useTextClass ->

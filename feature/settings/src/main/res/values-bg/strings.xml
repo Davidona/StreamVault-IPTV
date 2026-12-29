@@ -1326,4 +1326,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Импортирането на програмата от портала изглежда непълно. Предавания: %1$s. Канали: %2$s. За останалото са запазени съществуващите данни за програмата.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Обновяването на външния източник на програма е неуспешно.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Съпоставянето на външните данни за програмата е неуспешно.</string>
+    <string name="settings_tv_home_recommendations">Предложения на началния екран на телевизора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Добавя редове с препоръчани филми и нови сериали на началния екран на телевизора. Заглавия за възрастни никога не се показват там.</string>
 </resources>

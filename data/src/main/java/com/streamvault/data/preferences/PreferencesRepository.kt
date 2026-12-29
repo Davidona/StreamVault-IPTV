@@ -294,6 +294,14 @@ class PreferencesRepository @Inject constructor(
         preferencesDataStore.edit { it[PreferencesKeys.SEARCH_INDEX_CLEANUP_DONE] = true }
     }
 
+    /** The adult category names (`AdultContentNameClassifier.VERSION`) the stored library was last checked with. */
+    suspend fun adultCategoryCheckVersion(): Int =
+        preferencesDataStore.data.first()[PreferencesKeys.ADULT_CATEGORY_CHECK_VERSION] ?: 0
+
+    suspend fun setAdultCategoryCheckVersion(version: Int) {
+        preferencesDataStore.edit { it[PreferencesKeys.ADULT_CATEGORY_CHECK_VERSION] = version }
+    }
+
     suspend fun setSportsSportIncluded(sport: String, included: Boolean) {
         preferencesDataStore.edit { values ->
             val key = stringSetPreferencesKey("sports_excluded_sports")
@@ -484,6 +492,7 @@ class PreferencesRepository @Inject constructor(
         val ACTIVE_LIVE_SOURCE_TYPE = stringPreferencesKey("active_live_source_type")
         val ACTIVE_LIVE_SOURCE_ID = longPreferencesKey("active_live_source_id")
         val HIDE_STREMIO_ADDONS = booleanPreferencesKey("hide_stremio_addons")
+        val TV_HOME_RECOMMENDATIONS = booleanPreferencesKey("tv_home_recommendations")
         val PARENTAL_CONTROL_LEVEL = intPreferencesKey("parental_control_level")
         val PARENTAL_V2_MIGRATED = booleanPreferencesKey("parental_v2_migrated")
         val LEGACY_PARENTAL_PIN = stringPreferencesKey("parental_pin")
@@ -679,6 +688,7 @@ class PreferencesRepository @Inject constructor(
         val LAST_MAINTENANCE_DELETED_STALE_FAVORITES = intPreferencesKey("last_maintenance_deleted_stale_favorites")
         val LAST_MAINTENANCE_VACUUM_RAN = booleanPreferencesKey("last_maintenance_vacuum_ran")
         val SEARCH_INDEX_CLEANUP_DONE = booleanPreferencesKey("search_index_cleanup_done")
+        val ADULT_CATEGORY_CHECK_VERSION = intPreferencesKey("adult_category_check_version")
         val LAST_MAINTENANCE_MAIN_DB_BYTES = longPreferencesKey("last_maintenance_main_db_bytes")
         val LAST_MAINTENANCE_WAL_BYTES = longPreferencesKey("last_maintenance_wal_bytes")
         val LAST_MAINTENANCE_RECLAIMABLE_BYTES = longPreferencesKey("last_maintenance_reclaimable_bytes")
@@ -1174,6 +1184,16 @@ class PreferencesRepository @Inject constructor(
     override suspend fun setHideStremioAddons(hidden: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.HIDE_STREMIO_ADDONS] = hidden
+        }
+    }
+
+    override val tvHomeRecommendations: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.TV_HOME_RECOMMENDATIONS] ?: false
+    }.distinctUntilChanged()
+
+    override suspend fun setTvHomeRecommendations(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.TV_HOME_RECOMMENDATIONS] = enabled
         }
     }
 

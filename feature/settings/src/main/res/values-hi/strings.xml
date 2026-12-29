@@ -1326,4 +1326,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">पोर्टल गाइड आयात अधूरा लगा। कार्यक्रम: %1$s. चैनल: %2$s. बाकी के लिए मौजूदा गाइड डेटा रखा गया।</string>
     <string name="settings_guide_error_external_epg_refresh_failed">बाहरी गाइड स्रोत को रीफ़्रेश करना विफल रहा।</string>
     <string name="settings_guide_error_external_epg_resolution_failed">बाहरी गाइड डेटा का मिलान विफल रहा।</string>
+    <string name="settings_tv_home_recommendations">टीवी की होम स्क्रीन पर सुझाव</string>
+    <string name="settings_tv_home_recommendations_subtitle">आपके टीवी की होम स्क्रीन पर सुझाई गई फ़िल्मों और नई सीरीज़ की पंक्तियाँ जोड़ता है। वयस्क शीर्षक वहाँ कभी नहीं दिखाए जाते।</string>
 </resources>

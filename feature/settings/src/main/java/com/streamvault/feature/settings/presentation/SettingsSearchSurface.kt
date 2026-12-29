@@ -159,6 +159,7 @@ private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
         id == "live.remote_layout" ||
         id == "live.auto_hide_categories" ||
         id == "appearance.close_button" ||
+        id == "appearance.tv_home_recommendations" ||
         id == "about.close_app" ||
         id == "page.${SettingsPage.REMOTE.name.lowercase()}" ||
         page == SettingsPage.REMOTE
@@ -342,6 +343,7 @@ private fun resolvedSettingsCatalog(
         setting("appearance.time_format", SettingsCategory.APP, SettingsPage.APPEARANCE, R.string.settings_time_format, "clock"),
         setting("appearance.top_navigation", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_top_navigation, "menu"),
         setting("appearance.home_shelves", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_customize_home, "dashboard"),
+        setting("appearance.tv_home_recommendations", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_tv_home_recommendations, "recommended movies", "launcher", "channels"),
         setting("appearance.landing", SettingsCategory.APP, SettingsPage.HOME, R.string.settings_default_landing_screen, "startup"),
         remoteSetting(RemoteShortcutProfile.GLOBAL, R.string.settings_remote_profile_global, RemoteColorButton.RED, R.string.settings_remote_button_red),
         remoteSetting(RemoteShortcutProfile.GLOBAL, R.string.settings_remote_profile_global, RemoteColorButton.GREEN, R.string.settings_remote_button_green),

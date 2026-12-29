@@ -153,6 +153,13 @@ public fun LazyListScope.settingsBrowsingSection(
                     onClick = { onShowHomeDashboardDialogChange(true) }
                 ,
                     modifier = if (targetItemId == "appearance.home_shelves") targetFocusModifier else Modifier,)
+                if (showTelevisionOnlySettings) SwitchSettingsRow(
+                    label = stringResource(R.string.settings_tv_home_recommendations),
+                    value = stringResource(R.string.settings_tv_home_recommendations_subtitle),
+                    checked = uiState.tvHomeRecommendations,
+                    onCheckedChange = viewModel::setTvHomeRecommendations,
+                    modifier = if (targetItemId == "appearance.tv_home_recommendations") targetFocusModifier else Modifier,
+                )
                 ClickableSettingsRow(
                     label = stringResource(R.string.settings_default_landing_screen),
                     value = appLandingDestinationLabel,

@@ -78,7 +78,7 @@ class TvSurfaceParentalGateRulesTest {
     }
 
     @Test
-    fun `channel in a locked or adult category is dropped only while protection is on`() = runTest {
+    fun `a locked category is published only with protection off and an adult one never`() = runTest {
         val rows = listOf(
             Category(id = 7L, name = "Adult", type = ContentType.LIVE, isAdult = true),
             Category(id = 8L, name = "Mine", type = ContentType.LIVE, isUserProtected = true)
@@ -90,7 +90,9 @@ class TvSurfaceParentalGateRulesTest {
         assertThat(gate.filterChannels(PROVIDER, listOf(a, b))).isEmpty()
 
         givenProvider(level = 0, categoryRows = rows)
-        assertThat(gate.filterChannels(PROVIDER, listOf(a, b))).containsExactly(a, b)
+        assertThat(gate.filterChannels(PROVIDER, listOf(a, b))).containsExactly(b)
+        // Playing it is still up to the parental level.
+        assertThat(gate.allowsChannel(a)).isTrue()
     }
 
     @Test
@@ -287,6 +289,43 @@ class TvSurfaceParentalGateRulesTest {
         )
 
         assertThat(gate.filterSeries(PROVIDER, shows).map { it.id }).containsExactly(4L)
+    }
+
+    @Test
+    fun `items the provider did not flag are recognised by title category and genre at every level`() = runTest {
+        val movieRows = listOf(
+            Category(id = 7L, name = "VIP \uD83D\uDD1E", type = ContentType.MOVIE),
+            Category(id = 8L, name = "Films", type = ContentType.MOVIE),
+            Category(id = 17L, name = "Brazzers", type = ContentType.SERIES),
+            Category(id = 27L, name = "OnlyFans", type = ContentType.LIVE)
+        )
+        val movieList = listOf(
+            Movie(id = 1L, name = "Plain name", providerId = PROVIDER, categoryId = 7L),
+            Movie(id = 2L, name = "Brazzers Clip", providerId = PROVIDER, categoryId = null),
+            Movie(id = 3L, name = "Plain name", providerId = PROVIDER, categoryId = 8L, genre = "Drama, Erotic"),
+            Movie(id = 4L, name = "Plain name", providerId = PROVIDER, categoryId = null, categoryName = "XXX"),
+            Movie(id = 5L, name = "Young Adult", providerId = PROVIDER, categoryId = 8L, genre = "Comedy")
+        )
+        val shows = listOf(
+            Series(id = 1L, name = "Plain name", providerId = PROVIDER, categoryId = 17L),
+            Series(id = 2L, name = "Sex Education", providerId = PROVIDER)
+        )
+        val channelList = listOf(
+            Channel(id = 1L, name = "One", providerId = PROVIDER, categoryId = 27L),
+            Channel(id = 2L, name = "Dorcel TV", providerId = PROVIDER),
+            Channel(id = 3L, name = "Adult Swim", providerId = PROVIDER)
+        )
+        whenever(movies.getMovie(any())).thenAnswer { call -> movieList.first { it.id == call.getArgument<Long>(0) } }
+
+        for (level in 0..3) {
+            givenProvider(level = level, categoryRows = movieRows)
+
+            assertThat(gate.filterMovies(PROVIDER, movieList).map { it.id }).containsExactly(5L)
+            assertThat(gate.filterHistory(PROVIDER, movieList.map { history(it.id, ContentType.MOVIE) }).map { it.contentId })
+                .containsExactly(5L)
+            assertThat(gate.filterSeries(PROVIDER, shows).map { it.id }).containsExactly(2L)
+            assertThat(gate.filterChannels(PROVIDER, channelList).map { it.id }).containsExactly(3L)
+        }
     }
 
     private companion object {

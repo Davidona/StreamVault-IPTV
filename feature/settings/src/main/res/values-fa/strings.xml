@@ -1326,4 +1326,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">واردکردن راهنمای پورتال ناقص به نظر می‌رسید. برنامه‌ها: %1$s. کانال‌ها: %2$s. داده‌های موجود راهنما برای بقیه حفظ شد.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">به‌روزرسانی منبع راهنمای خارجی ناموفق بود.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">تطبیق داده‌های راهنمای خارجی ناموفق بود.</string>
+    <string name="settings_tv_home_recommendations">پیشنهادها در صفحهٔ اصلی تلویزیون</string>
+    <string name="settings_tv_home_recommendations_subtitle">ردیف‌هایی از فیلم‌های پیشنهادی و سریال‌های جدید به صفحهٔ اصلی تلویزیون اضافه می‌کند. عنوان‌های بزرگسالان هرگز آنجا نمایش داده نمی‌شوند.</string>
 </resources>

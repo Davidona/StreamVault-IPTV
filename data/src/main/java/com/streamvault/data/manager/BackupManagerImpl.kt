@@ -423,6 +423,7 @@ class BackupManagerImpl @Inject constructor(
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("isIncognitoMode", preferencesRepository.isIncognitoMode.first().toString())
             put("hideStremioAddons", preferencesRepository.hideStremioAddons.first().toString())
+            put("tvHomeRecommendations", preferencesRepository.tvHomeRecommendations.first().toString())
             put("useXtreamTextClassification", preferencesRepository.useXtreamTextClassification.first().toString())
             put("xtreamBase64TextCompatibility", preferencesRepository.xtreamBase64TextCompatibility.first().toString())
             put("guideDensity", preferencesRepository.guideDensity.first() ?: "")
@@ -4844,6 +4845,7 @@ class BackupManagerImpl @Inject constructor(
             put("recordingPaddingAfterMinutes", preferencesRepository.recordingPaddingAfterMinutes.first().toString())
             put("isIncognitoMode", preferencesRepository.isIncognitoMode.first().toString())
             put("hideStremioAddons", preferencesRepository.hideStremioAddons.first().toString())
+            put("tvHomeRecommendations", preferencesRepository.tvHomeRecommendations.first().toString())
             put("useXtreamTextClassification", preferencesRepository.useXtreamTextClassification.first().toString())
             put("xtreamBase64TextCompatibility", preferencesRepository.xtreamBase64TextCompatibility.first().toString())
             put("guideDensity", preferencesRepository.guideDensity.first() ?: "")
@@ -6387,6 +6389,8 @@ class BackupManagerImpl @Inject constructor(
             ?.let { preferencesRepository.setIncognitoMode(it) }
         prefs["hideStremioAddons"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setHideStremioAddons(it) }
+        prefs["tvHomeRecommendations"]?.toBooleanStrictOrNull()
+            ?.let { preferencesRepository.setTvHomeRecommendations(it) }
         prefs["useXtreamTextClassification"]?.toBooleanStrictOrNull()
             ?.let { preferencesRepository.setUseXtreamTextClassification(it) }
         prefs["xtreamBase64TextCompatibility"]?.toBooleanStrictOrNull()

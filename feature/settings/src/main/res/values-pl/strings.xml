@@ -1360,4 +1360,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Import przewodnika portalu wyglądał na niekompletny. Programy: %1$s. Kanały: %2$s. Dla pozostałych zachowano istniejące dane przewodnika.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Odświeżenie zewnętrznego źródła przewodnika programowego nie powiodło się.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Dopasowanie zewnętrznych danych przewodnika programowego nie powiodło się.</string>
+    <string name="settings_tv_home_recommendations">Sugestie na ekranie głównym telewizora</string>
+    <string name="settings_tv_home_recommendations_subtitle">Dodaje do ekranu głównego telewizora wiersze z polecanymi filmami i nowymi serialami. Tytuły dla dorosłych nigdy się tam nie pojawiają.</string>
 </resources>

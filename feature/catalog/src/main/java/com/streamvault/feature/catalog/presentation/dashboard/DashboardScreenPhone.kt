@@ -78,7 +78,10 @@ import com.streamvault.feature.catalog.presentation.components.ContinueWatchingR
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.feature.catalog.presentation.components.VodHeroModel
+import com.streamvault.feature.catalog.presentation.components.LockedTile
 import com.streamvault.feature.catalog.presentation.components.continueWatchingMinutesLeft
+import com.streamvault.feature.catalog.presentation.components.continueWatchingTitle
+import com.streamvault.feature.catalog.presentation.vod.CardLocks
 import com.streamvault.feature.catalog.presentation.components.phone.CatalogPhoneMetrics
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneShelf
 import com.streamvault.feature.catalog.presentation.components.phone.PhoneVodHero
@@ -539,7 +542,7 @@ private fun PhoneHomeShelf(
             key = { it.id },
             onSeeAll = { openLive(VirtualCategoryIds.FAVORITES) },
         ) { channel ->
-            PhoneChannelTile(channel = channel, onClick = { actions.requestChannelPlay(channel, true) })
+            PhoneChannelTile(channel = channel, isLocked = uiState.cardLocks.isLocked(channel), onClick = { actions.requestChannelPlay(channel, true) })
         }
 
         AppHomeDashboardShelf.RECENT_CHANNELS -> PhoneShelf(
@@ -552,6 +555,7 @@ private fun PhoneHomeShelf(
                 ChannelCard(
                     channel = channel,
                     nowMs = nowMs,
+                    isLocked = uiState.cardLocks.isLocked(channel),
                     isRecording = channel.id in recordingChannelIds,
                     isScheduledRecording = channel.id in scheduledChannelIds,
                     onClick = { actions.requestChannelPlay(channel, false) },
@@ -573,6 +577,7 @@ private fun PhoneHomeShelf(
             items = uiState.continueWatching,
             onItemClick = actions.onContinueWatchingClick,
             menu = actions.continueWatchingMenu,
+            isLocked = uiState.cardLocks::isLocked,
         )
 
         AppHomeDashboardShelf.CONTINUE_WATCHING_MOVIES -> PhoneContinueWatchingShelf(
@@ -580,6 +585,7 @@ private fun PhoneHomeShelf(
             items = uiState.continueWatchingMovies,
             onItemClick = actions.onPlaybackHistoryClick,
             menu = actions.continueWatchingMenu,
+            isLocked = uiState.cardLocks::isLocked,
         )
 
         AppHomeDashboardShelf.CONTINUE_WATCHING_SERIES -> PhoneContinueWatchingShelf(
@@ -587,51 +593,52 @@ private fun PhoneHomeShelf(
             items = uiState.continueWatchingSeriesItems,
             onItemClick = actions.onContinueWatchingClick,
             menu = actions.continueWatchingMenu,
+            isLocked = uiState.cardLocks::isLocked,
         )
 
         AppHomeDashboardShelf.PINNED_CATEGORIES -> Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
             uiState.pinnedMovieCategories.forEach { (categoryId, categoryName, movies) ->
                 if (movies.isNotEmpty()) key("movies", categoryId) {
-                    PhoneMovieShelf(categoryName, movies, null, actions)
+                    PhoneMovieShelf(categoryName, movies, null, uiState.cardLocks, actions)
                 }
             }
             uiState.pinnedSeriesCategories.forEach { (categoryId, categoryName, seriesList) ->
                 if (seriesList.isNotEmpty()) key("series", categoryId) {
-                    PhoneSeriesShelf(categoryName, seriesList, null, actions)
+                    PhoneSeriesShelf(categoryName, seriesList, null, uiState.cardLocks, actions)
                 }
             }
         }
 
         AppHomeDashboardShelf.RECENT_MOVIES -> PhoneMovieShelf(
-            stringResource(R.string.dashboard_recent_movies), uiState.recentMovies, AppDestination.Movies, actions
+            stringResource(R.string.dashboard_recent_movies), uiState.recentMovies, AppDestination.Movies, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.RECENT_SERIES -> PhoneSeriesShelf(
-            stringResource(R.string.dashboard_recent_series), uiState.recentSeries, AppDestination.Series, actions
+            stringResource(R.string.dashboard_recent_series), uiState.recentSeries, AppDestination.Series, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.FAVORITE_MOVIES -> PhoneMovieShelf(
-            stringResource(R.string.dashboard_favorite_movies), uiState.favoriteMovies, AppDestination.Movies, actions
+            stringResource(R.string.dashboard_favorite_movies), uiState.favoriteMovies, AppDestination.Movies, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.FAVORITE_SERIES -> PhoneSeriesShelf(
-            stringResource(R.string.dashboard_favorite_series), uiState.favoriteSeries, AppDestination.Series, actions
+            stringResource(R.string.dashboard_favorite_series), uiState.favoriteSeries, AppDestination.Series, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.TRAKT_WATCHLIST_MOVIES -> PhoneMovieShelf(
-            stringResource(R.string.dashboard_trakt_watchlist_movies), uiState.traktWatchlistMovies, AppDestination.Movies, actions
+            stringResource(R.string.dashboard_trakt_watchlist_movies), uiState.traktWatchlistMovies, AppDestination.Movies, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.TRAKT_WATCHLIST_SERIES -> PhoneSeriesShelf(
-            stringResource(R.string.dashboard_trakt_watchlist_series), uiState.traktWatchlistSeries, AppDestination.Series, actions
+            stringResource(R.string.dashboard_trakt_watchlist_series), uiState.traktWatchlistSeries, AppDestination.Series, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.TOP_RATED_MOVIES -> PhoneMovieShelf(
-            stringResource(R.string.dashboard_top_rated_movies), uiState.topRatedMovies, AppDestination.Movies, actions
+            stringResource(R.string.dashboard_top_rated_movies), uiState.topRatedMovies, AppDestination.Movies, uiState.cardLocks, actions
         )
 
         AppHomeDashboardShelf.RECOMMENDED_MOVIES -> PhoneMovieShelf(
-            stringResource(R.string.dashboard_recommended_movies), uiState.recommendedMovies, AppDestination.Movies, actions
+            stringResource(R.string.dashboard_recommended_movies), uiState.recommendedMovies, AppDestination.Movies, uiState.cardLocks, actions
         )
     }
 }
@@ -641,6 +648,7 @@ private fun PhoneMovieShelf(
     title: String,
     movies: List<Movie>,
     seeAll: AppDestination?,
+    locks: CardLocks,
     actions: PhoneHomeActions,
 ) {
     PhoneShelf(
@@ -651,6 +659,7 @@ private fun PhoneMovieShelf(
     ) { movie ->
         MovieCard(
             movie = movie,
+            isLocked = locks.isLocked(movie),
             onClick = { actions.onMovieClick(movie) },
             width = CatalogPhoneMetrics.PosterWidth,
             height = CatalogPhoneMetrics.PosterHeight,
@@ -663,6 +672,7 @@ private fun PhoneSeriesShelf(
     title: String,
     seriesList: List<Series>,
     seeAll: AppDestination?,
+    locks: CardLocks,
     actions: PhoneHomeActions,
 ) {
     PhoneShelf(
@@ -673,6 +683,7 @@ private fun PhoneSeriesShelf(
     ) { series ->
         SeriesCard(
             series = series,
+            isLocked = locks.isLocked(series),
             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
             onClick = { actions.onSeriesClick(series) },
             width = CatalogPhoneMetrics.PosterWidth,
@@ -683,7 +694,7 @@ private fun PhoneSeriesShelf(
 
 /** Favourite channel: logo tile with the name under it (two lines at most). */
 @Composable
-private fun PhoneChannelTile(channel: Channel, onClick: () -> Unit) {
+private fun PhoneChannelTile(channel: Channel, isLocked: Boolean, onClick: () -> Unit) {
     val spacing = LocalAppSpacing.current
     TvClickableSurface(
         onClick = onClick,
@@ -695,7 +706,9 @@ private fun PhoneChannelTile(channel: Channel, onClick: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ChannelLogoBadge(
+            if (isLocked) LockedTile(
+                Modifier.size(CatalogPhoneMetrics.ChannelTileSize).clip(BrowseShapes.Control)
+            ) else ChannelLogoBadge(
                 channelName = channel.name,
                 logoUrl = channel.logoUrl,
                 modifier = Modifier.size(CatalogPhoneMetrics.ChannelTileSize),
@@ -706,7 +719,7 @@ private fun PhoneChannelTile(channel: Channel, onClick: () -> Unit) {
                 textColor = BrowseColors.TextPrimary,
             )
             Text(
-                text = channel.name,
+                text = if (isLocked) stringResource(R.string.card_locked_channel) else channel.name,
                 style = MaterialTheme.typography.labelMedium,
                 color = BrowseColors.TextPrimary,
                 textAlign = TextAlign.Center,
@@ -793,6 +806,7 @@ private fun PhoneContinueWatchingShelf(
     items: List<PlaybackHistory>,
     onItemClick: (PlaybackHistory) -> Unit,
     menu: ContinueWatchingMenuActions,
+    isLocked: (PlaybackHistory) -> Boolean,
 ) {
     if (items.isEmpty()) return
     var menuTarget by remember { mutableStateOf<PlaybackHistory?>(null) }
@@ -801,6 +815,7 @@ private fun PhoneContinueWatchingShelf(
     PhoneShelf(title = title, items = items, key = { it.id }) { history ->
         PhoneContinueWatchingCard(
             history = history,
+            isLocked = isLocked(history),
             onClick = { onItemClick(history) },
             onMenu = { menuTarget = history },
         )
@@ -833,7 +848,7 @@ private fun PhoneContinueWatchingShelf(
             )
         }
         AppActionSheet(
-            title = target.title,
+            title = continueWatchingTitle(target, isLocked(target)),
             actions = sheetActions,
             onDismissRequest = { menuTarget = null },
         )
@@ -843,6 +858,7 @@ private fun PhoneContinueWatchingShelf(
     if (removal != null) {
         ContinueWatchingRemovalDialog(
             history = removal,
+            title = continueWatchingTitle(removal, isLocked(removal)),
             onDismiss = { pendingRemoval = null },
             onConfirm = {
                 pendingRemoval = null
@@ -855,6 +871,7 @@ private fun PhoneContinueWatchingShelf(
 @Composable
 private fun PhoneContinueWatchingCard(
     history: PlaybackHistory,
+    isLocked: Boolean,
     onClick: () -> Unit,
     onMenu: () -> Unit,
 ) {
@@ -882,12 +899,12 @@ private fun PhoneContinueWatchingCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     // Fallback always visible; covered by the image on a successful load.
-                    Text(
+                    if (isLocked) LockedTile(Modifier.fillMaxSize()) else Text(
                         text = phoneKindLabel(history),
                         style = MaterialTheme.typography.titleLarge,
                         color = BrowseColors.TextSecondary,
                     )
-                    if (!history.posterUrl.isNullOrBlank()) {
+                    if (!isLocked && !history.posterUrl.isNullOrBlank()) {
                         AsyncImage(
                             model = rememberCrossfadeImageModel(history.posterUrl),
                             contentDescription = null,
@@ -896,7 +913,7 @@ private fun PhoneContinueWatchingCard(
                         )
                     }
                     // Rules 2 and 9: white ink on a black scrim of at least 55%, limited to the chip.
-                    if (minutesLeft != null) {
+                    if (minutesLeft != null && !isLocked) {
                         Text(
                             text = phoneTimeLeftLabel(minutesLeft),
                             style = MaterialTheme.typography.bodyMedium,
@@ -910,7 +927,7 @@ private fun PhoneContinueWatchingCard(
                                 .padding(horizontal = spacing.xs, vertical = spacing.xxs),
                         )
                     }
-                    if (progress > 0f) {
+                    if (progress > 0f && !isLocked) {
                         LinearProgressIndicator(
                             progress = { progress },
                             modifier = Modifier
@@ -931,7 +948,7 @@ private fun PhoneContinueWatchingCard(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = history.title,
+                        text = continueWatchingTitle(history, isLocked),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = BrowseColors.TextPrimary,

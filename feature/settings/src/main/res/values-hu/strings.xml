@@ -1328,4 +1328,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">A portál műsorfüzetének importálása hiányosnak tűnt. Műsorok: %1$s. Csatornák: %2$s. A meglévő műsorfüzet-adatok a többihez megmaradtak.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">A külső műsorfüzet-forrás frissítése sikertelen.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">A külső műsorfüzet-adatok párosítása sikertelen.</string>
+    <string name="settings_tv_home_recommendations">Javaslatok a tévé kezdőképernyőjén</string>
+    <string name="settings_tv_home_recommendations_subtitle">Ajánlott filmek és új sorozatok sorait adja a tévé kezdőképernyőjéhez. Felnőtt tartalmak soha nem jelennek meg ott.</string>
 </resources>

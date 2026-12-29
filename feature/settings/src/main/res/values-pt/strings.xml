@@ -1337,4 +1337,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">A importação do guia do portal parecia incompleta. Programas: %1$s. Canais: %2$s. Os dados de guia existentes foram mantidos para o restante.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Falha ao atualizar a fonte de guia externa.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Falha ao fazer a correspondência dos dados de guia externos.</string>
+    <string name="settings_tv_home_recommendations">Sugestões no ecrã inicial da TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Adiciona filas de filmes recomendados e séries novas ao ecrã inicial da TV. Os títulos para adultos nunca são mostrados aí.</string>
 </resources>

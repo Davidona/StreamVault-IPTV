@@ -1310,4 +1310,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">การนำเข้าคู่มือรายการของพอร์ทัลดูเหมือนไม่สมบูรณ์ รายการ: %1$s ช่อง: %2$s ข้อมูลคู่มือรายการเดิมถูกเก็บไว้สำหรับส่วนที่เหลือ</string>
     <string name="settings_guide_error_external_epg_refresh_failed">รีเฟรชแหล่งคู่มือรายการภายนอกไม่สำเร็จ</string>
     <string name="settings_guide_error_external_epg_resolution_failed">จับคู่ข้อมูลคู่มือรายการภายนอกไม่สำเร็จ</string>
+    <string name="settings_tv_home_recommendations">คำแนะนำบนหน้าจอหลักของทีวี</string>
+    <string name="settings_tv_home_recommendations_subtitle">เพิ่มแถวภาพยนตร์แนะนำและซีรีส์ใหม่บนหน้าจอหลักของทีวี เนื้อหาสำหรับผู้ใหญ่จะไม่แสดงที่นั่น</string>
 </resources>

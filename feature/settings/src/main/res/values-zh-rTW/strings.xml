@@ -1310,4 +1310,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">入口網站節目表匯入似乎不完整。節目：%1$s。頻道：%2$s。其餘部分保留了現有節目表資料。</string>
     <string name="settings_guide_error_external_epg_refresh_failed">重新整理外部節目表來源失敗。</string>
     <string name="settings_guide_error_external_epg_resolution_failed">比對外部節目表資料失敗。</string>
+    <string name="settings_tv_home_recommendations">電視主畫面上的推薦</string>
+    <string name="settings_tv_home_recommendations_subtitle">在電視主畫面上新增推薦電影和新影集的列。成人內容絕不會顯示在那裡。</string>
 </resources>

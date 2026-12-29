@@ -1392,4 +1392,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">بدا استيراد دليل البوابة غير مكتمل. البرامج: %1$s. القنوات: %2$s. تم الاحتفاظ ببيانات الدليل الحالية لبقية العناصر.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">فشل تحديث مصدر الدليل الخارجي.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">فشلت مطابقة بيانات الدليل الخارجي.</string>
+    <string name="settings_tv_home_recommendations">اقتراحات على الشاشة الرئيسية للتلفزيون</string>
+    <string name="settings_tv_home_recommendations_subtitle">يضيف صفوفًا من الأفلام الموصى بها والمسلسلات الجديدة إلى الشاشة الرئيسية للتلفزيون. لا تظهر عناوين البالغين هناك أبدًا.</string>
 </resources>

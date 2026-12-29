@@ -1342,4 +1342,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Uvoz vodiča portala djeluje nepotpuno. Emisije: %1$s. Kanali: %2$s. Postojeći podaci vodiča zadržani su za ostalo.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Osvježavanje vanjskog izvora vodiča nije uspjelo.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Usklađivanje podataka vanjskog vodiča nije uspjelo.</string>
+    <string name="settings_tv_home_recommendations">Prijedlozi na početnom zaslonu televizora</string>
+    <string name="settings_tv_home_recommendations_subtitle">Dodaje redove s preporučenim filmovima i novim serijama na početni zaslon televizora. Naslovi za odrasle ondje se nikad ne prikazuju.</string>
 </resources>

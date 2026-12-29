@@ -1328,4 +1328,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Portal rehberi içe aktarımı eksik görünüyor. Programlar: %1$s. Kanallar: %2$s. Geri kalanlar için mevcut rehber verileri korundu.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Harici rehber kaynağı yenilenemedi.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Harici rehber verileri eşleştirilemedi.</string>
+    <string name="settings_tv_home_recommendations">TV ana ekranında öneriler</string>
+    <string name="settings_tv_home_recommendations_subtitle">TV\'nizin ana ekranına önerilen filmler ve yeni diziler satırları ekler. Yetişkin içerikleri orada asla gösterilmez.</string>
 </resources>

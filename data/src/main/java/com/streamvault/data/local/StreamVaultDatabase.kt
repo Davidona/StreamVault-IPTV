@@ -103,6 +103,7 @@ abstract class StreamVaultDatabase : RoomDatabase() {
     abstract fun seriesDao(): SeriesDao
     abstract fun episodeDao(): EpisodeDao
     abstract fun categoryDao(): CategoryDao
+    abstract fun adultCategoryDao(): AdultCategoryDao
     abstract fun catalogSyncDao(): CatalogSyncDao
     abstract fun programDao(): ProgramDao
     abstract fun favoriteDao(): FavoriteDao

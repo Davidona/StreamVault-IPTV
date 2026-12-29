@@ -1315,4 +1315,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Impor panduan portal tampak tidak lengkap. Program: %1$s. Saluran: %2$s. Data panduan yang ada dipertahankan untuk sisanya.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Gagal menyegarkan sumber panduan eksternal.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Gagal mencocokkan data panduan eksternal.</string>
+    <string name="settings_tv_home_recommendations">Saran di layar utama TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Menambahkan baris film yang direkomendasikan dan serial baru ke layar utama TV. Judul dewasa tidak pernah ditampilkan di sana.</string>
 </resources>

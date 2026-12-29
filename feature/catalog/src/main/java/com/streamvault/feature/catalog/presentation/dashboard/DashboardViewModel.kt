@@ -34,6 +34,7 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.feature.catalog.presentation.series.HeroSeriesResolver
 import com.streamvault.feature.catalog.presentation.movies.HeroMovieResolver
+import com.streamvault.feature.catalog.presentation.vod.CardLocks
 import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodHeroModel
@@ -509,13 +510,19 @@ class DashboardViewModel @Inject constructor(
             snapshot.copy(favoriteChannelKeys = favoriteKeys)
         }
 
+        // Read with the rows they belong to, so a protected card is never drawn open first.
+        val lockedSnapshot = vodParentalAccess.withCardLocks(snapshotWithFavoriteKeys) { snapshot ->
+            with(snapshot.shelves) { continueWatching + continueWatchingMovies + continueWatchingSeriesItems }
+        }.map { (snapshot, locks) -> snapshot.copy(cardLocks = locks) }
+
         return combine(
-            snapshotWithFavoriteKeys,
+            lockedSnapshot,
             syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) },
             accountProvider
         ) { snapshot, syncState, account ->
             DashboardUiState(
                 provider = provider,
+                cardLocks = snapshot.cardLocks,
                 homeDashboardShelves = snapshot.homeDashboardShelves,
                 favoriteChannels = snapshot.shelves.favoriteChannels,
                 favoriteChannelKeys = snapshot.favoriteChannelKeys,
@@ -1168,11 +1175,13 @@ private data class DashboardSnapshot(
     val updateNotice: DashboardUpdateNotice?,
     val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
     val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList(),
-    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet()
+    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet(),
+    val cardLocks: CardLocks = CardLocks()
 )
 
 data class DashboardUiState(
     val provider: Provider? = null,
+    val cardLocks: CardLocks = CardLocks(),
     val homeDashboardShelves: List<AppHomeDashboardShelf> = AppHomeDashboardShelf.defaultOrder,
     val favoriteChannels: List<Channel> = emptyList(),
     val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet(),

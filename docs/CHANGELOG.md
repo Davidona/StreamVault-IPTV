@@ -167,6 +167,10 @@ All notable product changes are recorded in this document.
 - Split screen now pauses other apps' music and goes quiet during calls and voice assistants.
 - Catch-up now works for playlist channels that need their own user agent, referrer, cookies or decryption keys.
 - Adult, locked and hidden movies and series no longer appear in the Android TV home screen recommendation rows.
+- More adult categories are recognised and locked by parental control: names that adult sites use without the word "adult", names in more languages, and names with the 🔞 sign. "Adult Swim" is no longer taken for an adult category. Libraries that are already loaded are checked again once after updating, so a provider does not have to be added again.
+- Home now shows locked movies, series and channels as "Locked", without their poster or name, like Search does. Before, their posters were shown and only opening one asked for the PIN.
+- The Android TV home screen no longer shows adult titles and channels, at any parental control level, also when it is off. The title, category and genre are checked too, in case the provider did not mark something as adult. This covers Continue watching, the recommendation rows, favorites and the TV's Live Channels app.
+- The "Recommended Movies" and "Fresh Series" rows on the Android TV home screen are now off by default. Turn them on in Settings > App & Remote > Home & navigation > "Suggestions on the TV home screen". Cards an earlier version left there are removed after updating.
 - After leaving the app or letting the TV sleep, the player asks for the PIN again before opening a locked channel; the channel already playing carries on.
 - Hidden channels no longer show in Favorites, Recent, custom groups or Home rows, and hiding or unhiding a channel with several qualities now works in one go.
 - Categories hidden in a combined source, or on one of its providers, no longer come back in Movies and Series, and the All count matches the titles shown.
