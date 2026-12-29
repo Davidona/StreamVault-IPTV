@@ -852,6 +852,15 @@ class RecordingManagerImplTest {
         whenever(preferencesRepository.recordingPaddingBeforeMinutes).thenReturn(flowOf(2))
         whenever(preferencesRepository.recordingPaddingAfterMinutes).thenReturn(flowOf(5))
         whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        // Every answer is set before the manager exists: it starts background work that calls these mocks, and an
+        // answer that is being set at that moment can get lost.
+        val inserted = java.util.concurrent.ConcurrentHashMap<String, RecordingRunEntity>()
+        whenever(recordingRunDao.insert(any())).doSuspendableAnswer {
+            val run = it.getArgument<RecordingRunEntity>(0)
+            inserted[run.id] = run
+        }
+        whenever(recordingRunDao.getById(any())).doSuspendableAnswer { inserted[it.getArgument<String>(0)] }
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
         val manager = createManager()
 
         manager.scheduleRecording(
@@ -863,8 +872,6 @@ class RecordingManagerImplTest {
         )
         val first = argumentCaptor<RecordingRunEntity>()
         verify(recordingRunDao).insert(first.capture())
-        whenever(recordingRunDao.getById(first.firstValue.id)).thenReturn(first.firstValue)
-        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
         manager.skipOccurrence(first.firstValue.id)
 
         val runs = argumentCaptor<RecordingRunEntity>()
