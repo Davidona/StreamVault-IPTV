@@ -5,6 +5,7 @@ import com.streamvault.domain.model.Result
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -27,6 +28,40 @@ class StalkerCatalogAcceptanceTest {
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         assertThat((result as Result.Error).message).contains("no live channel categories")
+    }
+
+    @Test
+    fun addConnection_acceptsPortalWithFilmsButNoLiveChannels() = runTest {
+        val service = service { action ->
+            when (action) {
+                "handshake" -> """{"js":{"token":"token"}}"""
+                "get_profile" -> """{"js":{"id":"1","name":"Portal","status":"1","auth_access":true}}"""
+                "get_categories" -> """{"js":[{"id":"*","title":"All"},{"id":"5","title":"Drama"}]}"""
+                else -> """{"js":[]}"""
+            }
+        }
+
+        val result = service.authenticate(profile(requireCatalog = true))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun addConnection_acceptsPortalWithOnlySeries() = runTest {
+        val service = serviceForUrl { url ->
+            when (url.queryParameter("action")) {
+                "handshake" -> """{"js":{"token":"token"}}"""
+                "get_profile" -> """{"js":{"id":"1","name":"Portal","status":"1","auth_access":true}}"""
+                "get_categories" ->
+                    if (url.queryParameter("type") == "series") """{"js":[{"id":"5","title":"Drama"}]}"""
+                    else """{"js":[{"id":"*","title":"All"}]}"""
+                else -> """{"js":[]}"""
+            }
+        }
+
+        val result = service.authenticate(profile(requireCatalog = true))
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
     }
 
     @Test
@@ -58,6 +93,9 @@ class StalkerCatalogAcceptanceTest {
     )
 
     private fun service(bodyFor: (String) -> String): OkHttpStalkerApiService =
+        serviceForUrl { url -> bodyFor(url.queryParameter("action").orEmpty()) }
+
+    private fun serviceForUrl(bodyFor: (HttpUrl) -> String): OkHttpStalkerApiService =
         OkHttpStalkerApiService(
             okHttpClient = OkHttpClient.Builder().addInterceptor { chain ->
                 val request = chain.request()
@@ -66,7 +104,7 @@ class StalkerCatalogAcceptanceTest {
                     .protocol(Protocol.HTTP_1_1)
                     .code(200)
                     .message("OK")
-                    .body(bodyFor(request.url.queryParameter("action").orEmpty()).toResponseBody("application/json".toMediaType()))
+                    .body(bodyFor(request.url).toResponseBody("application/json".toMediaType()))
                     .build()
             }.build(),
             json = Json { ignoreUnknownKeys = true }

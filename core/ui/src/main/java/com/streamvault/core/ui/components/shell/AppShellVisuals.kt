@@ -1018,13 +1018,29 @@ fun StatusPill(
     // Set for pills drawn over artwork: a near-solid container carrying [contentColor], instead of the fill's own alpha.
     containerAlpha: Float? = null
 ) {
-    val shape = RoundedCornerShape(cornerRadius)
     val resolvedContentColor = when {
         contentColor.isSpecified -> contentColor
         containerAlpha == null && isStatusFill(containerColor) -> contentOnColor(containerColor)
         containerColor.copy(alpha = 1f) == Color.Black -> Color.White
         else -> AppColors.TextPrimary
     }
+    StatusPillContainer(modifier, containerColor, cornerRadius, horizontalPadding, verticalPadding, containerAlpha) {
+        Text(text = label, style = textStyle, color = resolvedContentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The fill, shape and shadow of a [StatusPill], for pills whose content is more than one label. */
+@Composable
+internal fun StatusPillContainer(
+    modifier: Modifier,
+    containerColor: Color,
+    cornerRadius: Dp,
+    horizontalPadding: Dp,
+    verticalPadding: Dp,
+    containerAlpha: Float? = null,
+    content: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(cornerRadius)
     val shadow = remember(containerColor) { pillShadowFor(containerColor) }
     Box(
         modifier = modifier
@@ -1048,7 +1064,7 @@ fun StatusPill(
             .background(if (containerAlpha != null) containerColor.copy(alpha = containerAlpha) else containerColor)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
     ) {
-        Text(text = label, style = textStyle, color = resolvedContentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        content()
     }
 }
 

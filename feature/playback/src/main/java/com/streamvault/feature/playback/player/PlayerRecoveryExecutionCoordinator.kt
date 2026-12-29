@@ -15,6 +15,9 @@ import com.streamvault.player.playback.ResolvedStreamType
 import com.streamvault.player.playback.StreamTypeResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -41,6 +44,9 @@ internal interface PlayerRecoveryExecutionPort {
     val appPackageName: String
     val playerEngine: PlayerEngine
     val recoveryState: PlayerRecoveryCoordinator
+
+    /** Starts playback unless the app is hidden without background playback. */
+    fun playIfForeground() = playerEngine.play()
 
     fun isActivePlaybackSession(requestVersion: Long, playbackUrl: String): Boolean
     fun tryAlternateStream(
@@ -86,10 +92,15 @@ internal interface PlayerRecoveryExecutionPort {
 /** Owns the playback-error decision tree and its session-scoped recovery job. */
 class PlayerRecoveryExecutionCoordinator @Inject constructor() {
     private var recoveryJob: Job? = null
+    private val _recovering = MutableStateFlow(false)
+
+    /** True while another source is being looked for, so the error is not final yet. */
+    internal val recovering: StateFlow<Boolean> = _recovering.asStateFlow()
 
     internal fun cancel() {
         recoveryJob?.cancel()
         recoveryJob = null
+        _recovering.value = false
     }
 
     internal fun handlePlaybackError(
@@ -156,7 +167,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 )
                 port.setLastFailureReason(error.message)
                 port.appendRecoveryAction("Switched to software decoder")
-                port.playerEngine.play()
+                port.playIfForeground()
                 port.showPlayerNotice(
                     message = port.localize(UiMessage.of(R.string.player_recovery_software_decoding)),
                     recoveryType = PlayerRecoveryType.DECODER,
@@ -186,7 +197,7 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
             }
         }
 
-        recoveryJob = sessionScope?.launch {
+        val job = sessionScope?.launch {
             if (!port.isActivePlaybackSession(request.requestVersion, request.playbackUrl)) return@launch
             if (error is PlayerError.DecoderError && request.contentType == ContentType.SERIES_EPISODE) {
                 when (port.tryFallbackToAvcEpisodeVariant(request.requestVersion, request.playbackUrl)) {
@@ -325,7 +336,10 @@ class PlayerRecoveryExecutionCoordinator @Inject constructor() {
                 )
             }
         }
-        return recoveryJob
+        recoveryJob = job
+        _recovering.value = job?.isActive == true
+        job?.invokeOnCompletion { if (recoveryJob === job) _recovering.value = false }
+        return job
     }
 
     /**

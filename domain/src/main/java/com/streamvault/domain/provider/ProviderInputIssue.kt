@@ -35,7 +35,6 @@ enum class ProviderInputIssue(val englishMessage: String) {
 
     USERNAME_REQUIRED("Please enter username"),
     PASSWORD_REQUIRED("Please enter password"),
-    JELLYFIN_PASSWORD_REQUIRED("Password is required"),
     PASSWORD_TOO_LONG("Password is too long"),
     PASSWORD_CONTROL_CHARACTERS("Password cannot contain control characters."),
 
@@ -76,8 +75,11 @@ enum class ProviderInputIssue(val englishMessage: String) {
     RULE_PARAM_DUPLICATE("Request rule '%s' contains duplicate parameter '%s'."),
 
     // Rejections raised while saving, not while parsing the form.
+    XTREAM_ACCOUNT_EXPIRED("The account has expired."),
+    XTREAM_ACCOUNT_DISABLED("The account is disabled or banned."),
     JELLYFIN_USERNAME_REQUIRED("Please enter Jellyfin username"),
     JELLYFIN_PASSWORD_ENTRY_REQUIRED("Please enter Jellyfin password"),
+    JELLYFIN_ACCOUNT_CHANGED("The server or user name changed. Enter the password again."),
     DUPLICATE_XTREAM_PROVIDER("A provider with this server URL and username already exists."),
     DUPLICATE_M3U_PROVIDER("A playlist provider with this URL already exists."),
     DUPLICATE_JELLYFIN_PROVIDER("A Jellyfin provider with this server URL and username already exists."),

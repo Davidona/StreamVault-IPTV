@@ -8,14 +8,19 @@
     <string name="stremio_browse_title">עיון בקטלוגים של Stremio</string>
     <string name="stremio_browse_hint">סרטים, סדרות וטלוויזיה בשידור חי מהתוספים שלך</string>
     <string name="stremio_media_movies">סרטים</string>
-    <string name="stremio_media_series">סדרה</string>
+    <string name="stremio_media_series">סדרות</string>
     <string name="stremio_media_tv">טלוויזיה בשידור חי</string>
     <string name="stremio_continue_watching">המשך לצפות</string>
     <string name="stremio_cancel">בטל</string>
   <string name="extensions_tab_plugins">תוספים</string>
   <string name="extensions_tab_stremio_addons">תוספי Stremio</string>
   <string name="stremio_add">הוספת תוסף תואם Stremio</string>
-  <string name="stremio_installed_count">תוספי Stremio · %1$d מותקנים</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">תוספי Stremio · %1$d מותקן</item>
+      <item quantity="two">תוספי Stremio · %1$d מותקנים</item>
+      <item quantity="many">תוספי Stremio · %1$d מותקנים</item>
+      <item quantity="other">תוספי Stremio · %1$d מותקנים</item>
+  </plurals>
     <string name="stremio_item_find_streams">חיפוש מקורות ניגון</string>
     <string name="pin_dialog_title">הזן PIN</string>
     <string name="pin_dialog_cancel">בטל</string>
@@ -25,6 +30,7 @@
     <string name="stremio_item_download">הורדה</string>
     <string name="stremio_item_download_unavailable">ההורדה אינה זמינה</string>
     <string name="stremio_download_queued">נוסף להורדות.</string>
+    <string name="stremio_download_already_listed">הפריט הזה כבר נמצא בהורדות שלך.</string>
     <string name="stremio_download_failed">לא ניתן להוסיף את ההורדה הזו.</string>
     <string name="stremio_title">תוספים תואמי Stremio</string>
     <string name="stremio_install_title">הוספת תוסף תואם Stremio</string>
@@ -78,9 +84,15 @@
     <string name="stremio_item_no_episode_ids">מקורות הפרק יהיו זמינים לאחר שהמטא-נתונים יספקו מזהה וידאו מדויק.</string>
     <string name="stremio_item_streams_for">מקורות עבור %1$s</string>
     <string name="stremio_item_season_number">עונה %1$d</string>
+    <string name="stremio_item_season_other">אחר</string>
     <string name="stremio_item_change_episode">החלפת פרק</string>
     <string name="stremio_item_sources_loading">בודק מקורות…</string>
-    <string name="stremio_item_sources_remaining">בודק מקורות · נותרו %1$d ספקים</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">בודק מקורות · נותר %1$d ספק</item>
+        <item quantity="two">בודק מקורות · נותרו %1$d ספקים</item>
+        <item quantity="many">בודק מקורות · נותרו %1$d ספקים</item>
+        <item quantity="other">בודק מקורות · נותרו %1$d ספקים</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">אין תוסף מופעל שמספק מקורות למזהה הפריט הזה.</string>
     <string name="stremio_item_no_streams">לא נמצאו מקורות.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +103,6 @@
     <string name="stremio_stream_kind_external">קישור חיצוני</string>
     <string name="stremio_stream_kind_unknown">לא ידוע</string>
     <string name="stremio_item_episode_id_fallback">פרק %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">נדרש מסנן לא נתמך „%1$s”.</string>
     <string name="stremio_catalog_type_unsupported">קטלוגים מסוג %1$s עדיין אינם נתמכים.</string>
     <string name="stremio_catalog_repeated_page">התוסף החזיר דף שכבר הופיע; הטעינה נעצרה.</string>
     <string name="stremio_catalog_page_limit">הגעת למגבלת דפי הקטלוג.</string>
@@ -162,4 +173,5 @@
     <string name="stremio_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
     <string name="stremio_more_actions">פעולות נוספות</string>
     <string name="stremio_open_link">פתיחה בדפדפן</string>
+    <string name="stremio_sync_addons_failed">הסנכרון בוצע, אך לא ניתן היה להוסיף את התוספים האלה מהחשבון שלך: %1$s</string>
 </resources>

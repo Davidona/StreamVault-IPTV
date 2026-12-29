@@ -1,8 +1,10 @@
 package com.streamvault.feature.live.epg
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.google.common.truth.Truth.assertWithMessage
 import android.app.Application
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.streamvault.feature.live.api.LivePreviewHandoffPort
 import com.streamvault.feature.live.api.LivePreviewStreamPreparer
@@ -99,6 +101,7 @@ class EpgViewModelTest {
         whenever(preferencesRepository.getPinnedCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(playerEngineProvider.get()).thenReturn(playerEngine)
         whenever(parentalControlManager.unlockedCategoriesByProvider).thenReturn(MutableStateFlow(emptyMap()))
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(kotlinx.coroutines.flow.emptyFlow())
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(true))
@@ -116,7 +119,7 @@ class EpgViewModelTest {
         whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(channelRepository.getChannelsByCategory(any(), any())).thenReturn(flowOf(emptyList()))
-        whenever(channelRepository.getChannelsWithoutErrors(any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsPreferringHealthy(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
         whenever(application.getString(any())).thenAnswer { "resource-${it.arguments[0]}" }
@@ -142,8 +145,12 @@ class EpgViewModelTest {
         assertWithMessage(createdViewModels.lastOrNull()?.uiState?.value.toString()).that(condition()).isTrue()
     }
 
-    private fun createViewModel(providerRepository: ProviderRepository = this.providerRepository): EpgViewModel =
+    private fun createViewModel(
+        providerRepository: ProviderRepository = this.providerRepository,
+        savedState: SavedStateHandle = SavedStateHandle()
+    ): EpgViewModel =
         EpgViewModel(
+            savedState = savedState,
             liveChannelOrderRepository = liveChannelOrderRepository,
             providerRepository = providerRepository,
             combinedM3uRepository = combinedM3uRepository,
@@ -161,7 +168,10 @@ class EpgViewModelTest {
             pluginManager = pluginManager,
             livePreviewHandoffManager = livePreviewHandoffManager,
             application = application
-        ).also(createdViewModels::add)
+        ).also {
+            it.computeDispatcher = testDispatcher
+            createdViewModels.add(it)
+        }
 
     private fun clearViewModel(viewModel: EpgViewModel) {
         val clearMethod = ViewModel::class.java.declaredMethods.firstOrNull {
@@ -178,7 +188,7 @@ class EpgViewModelTest {
         whenever(preferencesRepository.getCategorySortMode(provider.id, ContentType.LIVE)).thenReturn(flowOf(CategorySortMode.DEFAULT))
         whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
@@ -261,18 +271,18 @@ class EpgViewModelTest {
         configureGuide(provider, listOf(channel))
         val emissions = MutableStateFlow(listOf(channel))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val program = Program(id = 1L, channelId = "one", title = "Headline", startTime = System.currentTimeMillis() - 60_000L,
             endTime = System.currentTimeMillis() + 60_000L, providerId = provider.id)
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
             .thenReturn(mapOf("101" to listOf(program)))
         val viewModel = createViewModel()
-        waitForUiState { viewModel.uiState.value.programsByChannel["101"] == listOf(program) }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:101"] == listOf(program) }
 
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any())).thenReturn(emptyMap())
         emissions.value = listOf(channel.copy(name = "Updated channel"))
         waitForUiState { viewModel.uiState.value.channels.firstOrNull()?.name == "Updated channel" }
-        assertThat(viewModel.uiState.value.programsByChannel["101"]).containsExactly(program)
+        assertThat(viewModel.uiState.value.programsByChannel["1:101"]).containsExactly(program)
         assertThat(viewModel.uiState.value.channelsWithSchedule).isEqualTo(1)
         assertThat(viewModel.uiState.value.failedScheduleCount).isEqualTo(0)
 
@@ -293,7 +303,7 @@ class EpgViewModelTest {
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
             .thenReturn(mapOf("101" to listOf(program)))
         val viewModel = createViewModel()
-        waitForUiState { viewModel.uiState.value.programsByChannel["101"] == listOf(program) }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:101"] == listOf(program) }
 
         whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any())).thenReturn(emptyMap())
         activeProvider.value = provider.copy(guideSourcePolicy = com.streamvault.domain.model.GuideSourcePolicy.DISABLED)
@@ -358,6 +368,46 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `a guide filter that matches nothing on the first page loads further pages itself`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..600L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        whenever(preferencesRepository.guideScheduledOnly).thenReturn(flowOf(true))
+        stubPrograms(provider, setOf(75L, 500L))
+        val viewModel = createViewModel()
+
+        waitForUiState { viewModel.uiState.value.channels.map { it.id } == listOf(75L) }
+
+        // Nothing but channel 500 matches now: paging stops after a few empty pages and offers more.
+        stubPrograms(provider, setOf(500L))
+        viewModel.jumpForward()
+        waitForUiState { viewModel.uiState.value.canLoadMoreFilteredChannels }
+        assertThat(viewModel.uiState.value.channels).isEmpty()
+
+        repeat(3) {
+            if (viewModel.uiState.value.channels.isEmpty()) {
+                waitForUiState { viewModel.uiState.value.canLoadMoreFilteredChannels }
+                viewModel.loadMoreFilteredChannels()
+                testDispatcher.scheduler.advanceUntilIdle()
+            }
+        }
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(500L)
+    }
+
+    private fun stubPrograms(provider: Provider, idsWithPrograms: Set<Long>) = runBlocking {
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), any(), any(), any()))
+            .thenAnswer { invocation ->
+                val ids: List<Long> = invocation.getArgument(1)
+                val start: Long = invocation.getArgument(2)
+                val end: Long = invocation.getArgument(3)
+                ids.filter { it in idsWithPrograms }.associate { id ->
+                    id.toString() to listOf(Program(id = id, channelId = id.toString(), title = "Program $id",
+                        startTime = start, endTime = end, providerId = provider.id))
+                }
+            }
+    }
+
+    @Test
     fun `guide keeps loaded channel pages when the snapshot is republished`() = runTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..150L).map {
@@ -366,7 +416,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         val emissions = MutableStateFlow(channels)
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
 
@@ -405,7 +455,128 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `a name match beyond the loaded page shows its external guide schedule`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..200L).map {
+            Channel(id = it, name = if (it == 150L) "Zebra" else "Channel $it", providerId = provider.id, streamId = it)
+        }
+        configureGuide(provider, channels)
+        stubPrograms(provider, setOf(150L))
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+
+        viewModel.updateProgramSearchQuery("Zebra")
+
+        waitForUiState { viewModel.uiState.value.channels.map { it.id } == listOf(150L) }
+        val row = viewModel.uiState.value.channels.single()
+        assertThat(viewModel.uiState.value.programsByChannel[row.guideRowKey()].orEmpty().map { it.title })
+            .containsExactly("Program 150")
+    }
+
+    @Test
+    fun `favorites only narrows a custom group`() = runTest {
+        val provider = Provider(id = 73L, name = "Provider", type = ProviderType.M3U,
+            serverUrl = "https://example.test", createdAt = 123)
+        val rows = listOf(
+            Channel(id = 101L, providerId = provider.id, streamId = 101L, name = "One"),
+            Channel(id = 102L, providerId = provider.id, streamId = 102L, name = "Two")
+        )
+        val group = com.streamvault.domain.model.VirtualGroup(id = 5L, providerId = provider.id, name = "Mine", identityKey = "mine")
+        val members = rows.mapIndexed { index, row ->
+            Favorite(id = index + 1L, providerId = provider.id, contentId = row.id, contentType = ContentType.LIVE,
+                position = index, groupId = group.id, addedAt = 1)
+        }
+        val favorite = Favorite(id = 9L, providerId = provider.id, contentId = 102L, contentType = ContentType.LIVE, addedAt = 1)
+        configureGuide(provider, rows)
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(-group.id))
+        whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(true))
+        whenever(favoriteRepository.getGroups(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(group)))
+        whenever(favoriteRepository.getGroups(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(group)))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(listOf(favorite)))
+        whenever(favoriteRepository.getAllFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(members + favorite))
+        whenever(favoriteRepository.getFavoritesByGroup(group.id)).thenReturn(flowOf(members))
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(rows))
+        whenever(liveChannelOrderRepository.hasSavedOrder(any())).thenReturn(false)
+        whenever(liveChannelOrderRepository.initializeIfAbsent(any(), any())).thenAnswer {
+            it.getArgument<com.streamvault.domain.model.LiveChannelOrder>(1)
+        }
+        whenever(liveChannelOrderRepository.save(any(), any(), any())).thenAnswer {
+            com.streamvault.domain.repository.LiveChannelOrderSaveResult.Saved(it.getArgument(2))
+        }
+
+        val viewModel = createViewModel()
+
+        waitForUiState {
+            viewModel.uiState.value.selectedCategoryId == -group.id &&
+                viewModel.uiState.value.channels.map { it.id } == listOf(102L)
+        }
+    }
+
+    @Test
+    fun `EPG match cannot be adjusted when the guide policy ignores external sources`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        configureGuide(provider, emptyList())
+        val viewModel = createViewModel()
+
+        fun stubPolicy(policy: com.streamvault.domain.model.GuideSourcePolicy) = runBlocking {
+            whenever(providerRepository.getProvider(provider.id)).thenReturn(provider.copy(guideSourcePolicy = policy))
+        }
+        stubPolicy(com.streamvault.domain.model.GuideSourcePolicy.PROVIDER_ONLY)
+        assertThat(viewModel.canAdjustEpgMatch(provider.id)).isFalse()
+        stubPolicy(com.streamvault.domain.model.GuideSourcePolicy.AUTO)
+        assertThat(viewModel.canAdjustEpgMatch(provider.id)).isTrue()
+    }
+
+    @Test
+    fun `changing an EPG match keeps the loaded rows and drops the old programmes`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..300L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        stubPrograms(provider, setOf(150L))
+        whenever(epgSourceRepository.getOverrideCandidates(any(), any(), any())).thenReturn(emptyList())
+        whenever(epgSourceRepository.clearManualOverride(provider.id, 150L))
+            .thenReturn(com.streamvault.domain.model.Result.success(Unit))
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 120 && !viewModel.uiState.value.isLoadingMoreChannels }
+        viewModel.requestMoreChannels()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 180 && !viewModel.uiState.value.isLoadingMoreChannels }
+        val key = checkNotNull(channels[149].guideRowKey())
+        assertThat(viewModel.uiState.value.programsByChannel[key]).isNotEmpty()
+
+        stubPrograms(provider, emptySet())
+        viewModel.openEpgOverride(channels[149])
+        viewModel.clearEpgOverride()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.loadedChannelCount).isEqualTo(180)
+        assertThat(viewModel.uiState.value.programsByChannel[key].orEmpty()).isEmpty()
+    }
+
+    @Test
+    fun `an open guide shows programmes fetched later for a picked match`() = runTest {
+        val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
+        val channels = (1L..3L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
+        configureGuide(provider, channels)
+        stubPrograms(provider, emptySet())
+        val fetches = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(fetches)
+        val viewModel = createViewModel()
+        waitForUiState { viewModel.uiState.value.loadedChannelCount == 3 }
+        val key = checkNotNull(channels[1].guideRowKey())
+
+        stubPrograms(provider, setOf(2L))
+        fetches.tryEmit(Unit)
+
+        waitForUiState { viewModel.uiState.value.programsByChannel[key].orEmpty().isNotEmpty() }
+    }
+
+    @Test
     fun `focus restore to a far channel loads its page in one request`() = runTest {
+
+
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
         configureGuide(provider, channels)
@@ -473,7 +644,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         val emissions = MutableStateFlow(channels)
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(emissions)
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()
@@ -513,7 +684,8 @@ class EpgViewModelTest {
         val before = programQueryCount()
         viewModel.updateProgramSearchQuery("n")
         testDispatcher.scheduler.advanceUntilIdle()
-        assertThat(programQueryCount() - before).isEqualTo(0)
+        // Only the shown matches are read, never the 600 rows of the skipped pages.
+        assertThat(programQueryIds().drop(before).flatten().size).isAtMost(EpgViewModel.MAX_CHANNELS)
     }
 
     @Test
@@ -521,9 +693,12 @@ class EpgViewModelTest {
         val provider = Provider(id = 1L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://provider.example.com")
         val channels = (1L..1000L).map { Channel(id = it, name = "Channel $it", providerId = provider.id, streamId = it) }
         configureGuide(provider, channels)
+        // One visible row, so the guide shows its grid and does not page on by itself.
+        stubPrograms(provider, setOf(1L))
         val viewModel = createViewModel()
         waitForUiState { viewModel.uiState.value.loadedChannelCount == 60 }
         viewModel.toggleScheduledOnly()
+
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()
@@ -589,8 +764,8 @@ class EpgViewModelTest {
         testDispatcher.scheduler.advanceTimeBy(1_000L)
         waitForUiStateWithoutIdle { viewModel.uiState.value.loadedChannelCount == 60 }
         assertThat(viewModel.requestChannelWindow(700L)).isTrue()
-        waitForUiState { viewModel.uiState.value.programsByChannel["700"].orEmpty().isNotEmpty() }
-        waitForUiState { viewModel.uiState.value.programsByChannel["1"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:700"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:1"].orEmpty().isNotEmpty() }
     }
 
     private fun waitForUiStateWithoutIdle(condition: () -> Boolean) {
@@ -633,7 +808,7 @@ class EpgViewModelTest {
         waitForUiState { viewModel.uiState.value.channelsWithSchedule == 60 }
         viewModel.requestMoreChannels()
         waitForUiState { viewModel.uiState.value.channels.size == 61 }
-        waitForUiState { viewModel.uiState.value.programsByChannel["61"].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:61"].orEmpty().isNotEmpty() }
         assertThat(viewModel.uiState.value.channelsWithSchedule).isEqualTo(61)
         assertThat(viewModel.uiState.value.failedScheduleCount).isEqualTo(0)
     }
@@ -657,7 +832,7 @@ class EpgViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -685,9 +860,9 @@ class EpgViewModelTest {
         val viewModel = createViewModel()
 
         advanceUntilIdle()
-        waitForUiState { viewModel.uiState.value.programsByChannel.keys == setOf("one") }
+        waitForUiState { viewModel.uiState.value.programsByChannel.keys == setOf("1:one") }
 
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("one")
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:one")
         verify(epgRepository, atLeastOnce()).getResolvedProgramsForChannels(eq(provider.id), eq(listOf(1L, 2L)), any(), any())
         verify(epgRepository, atLeastOnce()).getProgramsForChannelsSnapshot(eq(provider.id), eq(listOf("one", "two")), any(), any())
         verify(epgRepository, never()).getProgramsForChannel(any(), any(), any(), any())
@@ -712,7 +887,7 @@ class EpgViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -739,9 +914,9 @@ class EpgViewModelTest {
         val viewModel = createViewModel()
 
         advanceUntilIdle()
-        waitForUiState { viewModel.uiState.value.programsByChannel[streamId.toString()].orEmpty().isNotEmpty() }
+        waitForUiState { viewModel.uiState.value.programsByChannel["1:$streamId"].orEmpty().isNotEmpty() }
 
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly(streamId.toString())
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:$streamId")
         verify(epgRepository, atLeastOnce()).getProgramsForChannelsSnapshot(eq(provider.id), eq(listOf("native.one", streamId.toString())), any(), any())
     }
 
@@ -761,7 +936,7 @@ class EpgViewModelTest {
         whenever(parentalControlManager.unlockedCategoriesForProvider(originalProvider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getCategories(originalProvider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News"))))
         whenever(channelRepository.getChannelsByCategory(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
-        whenever(channelRepository.getChannelsWithoutErrors(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
+        whenever(channelRepository.getChannelsPreferringHealthy(originalProvider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(originalProvider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -801,8 +976,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -852,7 +1027,7 @@ class EpgViewModelTest {
             viewModel.uiState.value.selectedCategoryId == 10L &&
                 !viewModel.uiState.value.isRefreshing &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one")
         }
         viewModel.updateProgramSearchQuery("Headline")
         testDispatcher.scheduler.advanceTimeBy(200L)
@@ -860,11 +1035,11 @@ class EpgViewModelTest {
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Headline" &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(2L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(2L)
-        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("two")
+        assertThat(viewModel.uiState.value.programsByChannel.keys).containsExactly("1:two")
         assertThat(viewModel.uiState.value.programSearchQuery).isEqualTo("Headline")
         verify(epgRepository).searchPrograms(eq(provider.id), eq("Headline"), any(), any(), eq(10L), any())
         verify(epgRepository, never()).getProgramsForChannel(any(), any(), any(), any())
@@ -889,8 +1064,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannels(provider.id)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(listOf(loadedChannel)))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(listOf(loadedChannel)))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -939,7 +1114,7 @@ class EpgViewModelTest {
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(2L)
-        assertThat(viewModel.uiState.value.programsByChannel["two"].orEmpty().map { it.title })
+        assertThat(viewModel.uiState.value.programsByChannel["1:two"].orEmpty().map { it.title })
             .containsExactly("Headline Update")
         verify(epgRepository).searchResolvedPrograms(
             eq(provider.id), eq("Headline"), any(), any(), eq(listOf(1L, 2L)), any()
@@ -967,8 +1142,8 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -1022,7 +1197,7 @@ class EpgViewModelTest {
             viewModel.uiState.value.selectedCategoryId == 10L &&
                 !viewModel.uiState.value.isRefreshing &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L, 2L) &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "1:two")
         }
         viewModel.updateProgramSearchQuery("BBC")
         testDispatcher.scheduler.advanceTimeBy(200L)
@@ -1030,11 +1205,11 @@ class EpgViewModelTest {
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "BBC" &&
                 viewModel.uiState.value.channels.map { it.id } == listOf(1L) &&
-                viewModel.uiState.value.programsByChannel["one"]?.size == 2
+                viewModel.uiState.value.programsByChannel["1:one"]?.size == 2
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
-        assertThat(viewModel.uiState.value.programsByChannel["one"]?.map(Program::title))
+        assertThat(viewModel.uiState.value.programsByChannel["1:one"]?.map(Program::title))
             .containsExactly("Breakfast", "Midday Update")
         assertThat(viewModel.uiState.value.programSearchQuery).isEqualTo("BBC")
     }
@@ -1073,13 +1248,13 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(healthyChannel, unhealthyFavorite))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(healthyChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
             flowOf(listOf(healthyChannel, unhealthyFavorite))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(
             flowOf(listOf(healthyChannel))
         )
         whenever(channelRepository.getChannelsByIds(listOf(unhealthyFavorite.id))).thenReturn(
@@ -1139,13 +1314,13 @@ class EpgViewModelTest {
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(
             flowOf(listOf(firstPageChannel))
         )
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(
@@ -1209,7 +1384,7 @@ class EpgViewModelTest {
         whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(emptySet()))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(Category(id = 10L, name = "News", count = 1))))
         whenever(channelRepository.getChannelsByCategory(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, ChannelRepository.ALL_CHANNELS_ID)).thenReturn(flowOf(channels))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
         whenever(preferencesRepository.guideChannelMode).thenReturn(flowOf(null))
@@ -1380,6 +1555,65 @@ class EpgViewModelTest {
     }
 
     @Test
+    fun `combined guide keeps the schedules of providers that reuse a stream id apart`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        // Both panels number their channel 101.
+        val one = fixture.one.copy(streamId = 101L)
+        val two = fixture.two.copy(streamId = 101L)
+        whenever(combinedM3uRepository.getCombinedAllChannels(77L)).thenReturn(flowOf(listOf(one, two)))
+        val news = combinedSearchProgram(1L, "101", 1L).copy(title = "News")
+        val sports = combinedSearchProgram(2L, "101", 2L).copy(title = "Sports")
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(1L), any(), any(), any()))
+            .thenReturn(mapOf("101" to listOf(news)))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(2L), any(), any(), any()))
+            .thenReturn(mapOf("101" to listOf(sports)))
+
+        advanceUntilIdle()
+        waitForUiState {
+            fixture.viewModel.uiState.value.programsByChannel.size == 2
+        }
+
+        val programs = fixture.viewModel.uiState.value.programsByChannel
+        assertThat(programs[one.guideRowKey()]).containsExactly(news)
+        assertThat(programs[two.guideRowKey()]).containsExactly(sports)
+    }
+
+    @Test
+    fun `unlocking a combined category unlocks all of a provider's categories at once`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        val merged = CombinedCategory(
+            category = Category(id = 10L, name = "Sports"),
+            bindings = listOf(
+                CombinedCategoryBinding(providerId = 1L, providerName = "One", categoryId = 10L),
+                CombinedCategoryBinding(providerId = 1L, providerName = "One", categoryId = 11L),
+                CombinedCategoryBinding(providerId = 2L, providerName = "Two", categoryId = 20L)
+            )
+        )
+        whenever(combinedM3uRepository.getCombinedCategories(77L)).thenReturn(flowOf(listOf(merged)))
+        advanceUntilIdle()
+        waitForUiState {
+            fixture.viewModel.uiState.value.combinedProfileId != null &&
+                fixture.viewModel.uiState.value.categories.any { it.id == 10L }
+        }
+
+        fixture.viewModel.unlockCategory(10L)
+
+        verify(parentalControlManager).unlockCategories(1L, setOf(10L, 11L))
+        verify(parentalControlManager).unlockCategories(2L, setOf(20L))
+        verify(parentalControlManager, never()).unlockCategory(any(), any())
+    }
+
+    @Test
+    fun `the PIN for a channel of a combined guide unlocks that channel's own category`() = runTest {
+        val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
+        waitForUiState { fixture.viewModel.uiState.value.combinedProfileId != null }
+
+        fixture.viewModel.unlockCategoryOf(Channel(id = 5L, name = "Five", categoryId = 20L, providerId = 2L))
+
+        verify(parentalControlManager).unlockCategory(2L, 20L)
+    }
+
+    @Test
     fun `combined guide search on All Channels fans out to member providers`() = runTest {
         val fixture = setUpCombinedSearch(ChannelRepository.ALL_CHANNELS_ID)
         val viewModel = fixture.viewModel
@@ -1391,7 +1625,7 @@ class EpgViewModelTest {
         advanceUntilIdle()
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Derby" &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "2:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(101L, 201L)
@@ -1399,6 +1633,12 @@ class EpgViewModelTest {
         verify(epgRepository).searchPrograms(eq(2L), eq("Derby"), any(), any(), anyOrNull(), any())
         verify(epgRepository, never()).searchPrograms(eq(0L), any(), any(), any(), anyOrNull(), any())
         verify(channelRepository, never()).getChannels(0L)
+
+        assertThat(viewModel.guideMetadataSearch).isNotNull()
+        viewModel.clearProgramSearch()
+        testDispatcher.scheduler.advanceTimeBy(200L)
+        advanceUntilIdle()
+        waitForUiState { viewModel.guideMetadataSearch == null }
     }
 
     @Test
@@ -1416,7 +1656,7 @@ class EpgViewModelTest {
         advanceUntilIdle()
         waitForUiState {
             viewModel.uiState.value.programSearchQuery == "Derby" &&
-                viewModel.uiState.value.programsByChannel.keys == setOf("one", "two")
+                viewModel.uiState.value.programsByChannel.keys == setOf("1:one", "2:two")
         }
 
         assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(101L, 201L)
@@ -1432,7 +1672,7 @@ class EpgViewModelTest {
         configureGuide(provider, channels)
         runBlocking { whenever(providerRepository.getProvider(provider.id)).thenReturn(provider) }
         whenever(channelRepository.getChannelsByCategory(provider.id, 10L)).thenReturn(flowOf(channels))
-        whenever(channelRepository.getChannelsWithoutErrors(provider.id, 10L)).thenReturn(flowOf(channels))
+        whenever(channelRepository.getChannelsPreferringHealthy(provider.id, 10L)).thenReturn(flowOf(channels))
         // Saved preferences that differ from every navigation argument below.
         whenever(preferencesRepository.guideDefaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
         whenever(preferencesRepository.guideFavoritesOnly).thenReturn(flowOf(true))
@@ -1456,7 +1696,7 @@ class EpgViewModelTest {
 
         val viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
-        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = requestedAnchor, favoritesOnly = false)
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = requestedAnchor, favoritesOnly = null)
         gate.complete(Unit) // the saved preferences now finish restoring
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -1466,7 +1706,23 @@ class EpgViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.selectedCategoryId).isEqualTo(10L)
         assertThat(state.guideAnchorTime).isEqualTo(requestedAnchor)
-        assertThat(state.showFavoritesOnly).isFalse()
+        assertThat(state.showFavoritesOnly).isTrue()
+    }
+
+    @Test
+    fun `a route without the favourites filter keeps the saved one and a later toggle`() = runTest(testDispatcher) {
+        val provider = Provider(id = 75L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        configureSavedGuidePreferences(provider, System.currentTimeMillis() - 30 * 60 * 1000L, gate = null)
+
+        val viewModel = createViewModel()
+        viewModel.applyNavigationContext(categoryId = null, anchorTime = null, favoritesOnly = false)
+        waitForUiState { viewModel.uiState.value.showFavoritesOnly }
+
+        viewModel.toggleFavoritesOnly()
+        viewModel.applyNavigationContext(categoryId = null, anchorTime = null, favoritesOnly = false)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        waitForUiState { !viewModel.uiState.value.showFavoritesOnly }
     }
 
     @Test
@@ -1484,6 +1740,80 @@ class EpgViewModelTest {
         assertThat(state.showFavoritesOnly).isTrue()
     }
 
+    @Test
+    fun `opens once at a programme of tomorrow, with its details`() = runTest(testDispatcher) {
+        val provider = Provider(id = 75L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val tomorrow = now + 20 * 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = tomorrow, endTime = tomorrow + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(tomorrow), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+
+        val viewModel = createViewModel()
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+
+        waitForUiState { viewModel.uiState.value.guideAnchorTime == tomorrow && viewModel.programTarget.value != null }
+        assertThat(viewModel.uiState.value.selectedCategoryId).isEqualTo(10L)
+        assertThat(viewModel.uiState.value.showFavoritesOnly).isFalse()
+        assertThat(viewModel.programTarget.value).isEqualTo(GuideProgramTarget(channel, program, isLocked = false))
+
+        viewModel.onProgramTargetOpened()
+        viewModel.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.programTarget.value).isNull()
+    }
+
+    @Test
+    fun `a restored guide does not open the route's programme again`() = runTest(testDispatcher) {
+        val provider = Provider(id = 78L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val tomorrow = now + 20 * 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = tomorrow, endTime = tomorrow + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(tomorrow), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+        val savedState = SavedStateHandle()
+        val first = createViewModel(savedState = savedState)
+        first.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        waitForUiState { first.programTarget.value != null }
+
+        val restored = createViewModel(savedState = savedState)
+        restored.applyNavigationContext(categoryId = 10L, anchorTime = tomorrow, favoritesOnly = false, channelId = 5L)
+        waitForUiState { restored.uiState.value.showFavoritesOnly }
+
+        assertThat(restored.programTarget.value).isNull()
+        assertThat(restored.uiState.value.guideAnchorTime).isNotEqualTo(tomorrow)
+    }
+
+    @Test
+    fun `a programme in a locked category asks for the PIN unless Search already unlocked it`() = runTest(testDispatcher) {
+        val provider = Provider(id = 76L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test", createdAt = 123)
+        val now = System.currentTimeMillis()
+        configureSavedGuidePreferences(provider, savedAnchor = now, gate = null)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(1))
+        whenever(channelRepository.getCategories(provider.id))
+            .thenReturn(flowOf(listOf(Category(id = 10L, name = "Locked", isUserProtected = true))))
+        val channel = Channel(id = 5L, name = "Five", providerId = provider.id, categoryId = 10L, streamUrl = "u", epgChannelId = "five")
+        val start = now + 60 * 60 * 1000L
+        val program = Program(channelId = "five", title = "Final", startTime = start, endTime = start + 3_600_000L)
+        whenever(channelRepository.getChannel(5L)).thenReturn(channel)
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(provider.id), eq(listOf(5L)), eq(start), any()))
+            .thenReturn(mapOf("five" to listOf(program)))
+
+        listOf(emptySet<Long>() to true, setOf(10L) to false).forEach { (unlocked, locked) ->
+            whenever(parentalControlManager.unlockedCategoriesForProvider(provider.id)).thenReturn(flowOf(unlocked))
+            val viewModel = createViewModel()
+            viewModel.applyNavigationContext(categoryId = 10L, anchorTime = start, favoritesOnly = false, channelId = 5L)
+            waitForUiState { viewModel.programTarget.value != null }
+            assertThat(viewModel.programTarget.value?.isLocked).isEqualTo(locked)
+        }
+    }
+
     private fun recordingFixture(): Triple<Channel, Program, com.streamvault.domain.model.RecordingItem> {
         val channel = Channel(id = 5L, name = "Five", providerId = 9L, streamId = 5L, streamUrl = "https://example.test/5")
         val now = System.currentTimeMillis()
@@ -1493,6 +1823,22 @@ class EpgViewModelTest {
             scheduledStartMs = program.startTime, scheduledEndMs = program.endTime
         )
         return Triple(channel, program, existing)
+    }
+
+    @Test
+    fun `a reminder that cannot be set is reported`() = runTest(testDispatcher) {
+        val (channel, program, _) = recordingFixture()
+        whenever(programReminderManager.scheduleReminder(any(), any(), any(), any(), any()))
+            .thenReturn(com.streamvault.domain.model.Result.error("alarm limit"))
+        whenever(programReminderManager.isReminderScheduled(any(), any(), any(), any())).thenReturn(false)
+        configureGuide(Provider(id = 9L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://example.test"), listOf(channel))
+        val viewModel = createViewModel()
+
+        viewModel.toggleProgramReminder(channel, program)
+        waitForUiState { viewModel.uiState.value.reminderMessage != null }
+
+        assertThat(viewModel.uiState.value.reminderMessage)
+            .isEqualTo("resource-${com.streamvault.feature.live.R.string.epg_reminder_set_failed}")
     }
 
     @Test

@@ -22,12 +22,4 @@ class VodCatalogTest {
 
         assertThat(movie.stableId).isNotEqualTo(series.stableId)
     }
-
-    @Test
-    fun categoryLoadMode_defaultsUnknownValuesToPaged() {
-        assertThat(VodCategoryLoadMode.fromStorage(null)).isEqualTo(VodCategoryLoadMode.PAGED)
-        assertThat(VodCategoryLoadMode.fromStorage("future-mode")).isEqualTo(VodCategoryLoadMode.PAGED)
-        assertThat(VodCategoryLoadMode.fromStorage("complete_on_open"))
-            .isEqualTo(VodCategoryLoadMode.COMPLETE_ON_OPEN)
-    }
 }

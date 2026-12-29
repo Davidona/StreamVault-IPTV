@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.core.navigation.PlaybackStartMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
 import com.streamvault.domain.model.PlaybackContentKind
@@ -18,6 +19,41 @@ internal suspend fun resolveCatchUpStreamInfo(
     resolveStreamInfo: suspend (String, Long, Long, ContentType) -> StreamInfo?
 ): StreamInfo? = resolveStreamInfo(candidateUrl, currentContentId, currentProviderId, ContentType.LIVE)
     ?.copy(title = title, playbackContentKind = PlaybackContentKind.CATCH_UP)
+
+/** Resolves the item on screen again: a replay stays a replay, anything else keeps its content type. */
+internal suspend fun resolveSameItemStreamInfo(
+    isCatchUp: Boolean,
+    logicalUrl: String,
+    title: String,
+    currentContentId: Long,
+    currentProviderId: Long,
+    currentContentType: ContentType,
+    resolveStreamInfo: suspend (String, Long, Long, ContentType) -> StreamInfo?
+): StreamInfo? = if (isCatchUp) {
+    resolveCatchUpStreamInfo(logicalUrl, title, currentContentId, currentProviderId, resolveStreamInfo)
+} else {
+    resolveStreamInfo(logicalUrl, currentContentId, currentProviderId, currentContentType)
+}
+
+internal suspend fun PlayerViewModel.resolveCurrentItemStreamInfo(logicalUrl: String): StreamInfo? =
+    resolveSameItemStreamInfo(
+        isCatchUp = isCatchUpPlayback(),
+        logicalUrl = logicalUrl,
+        title = currentTitle,
+        currentContentId = currentContentId,
+        currentProviderId = currentProviderId,
+        currentContentType = currentContentType,
+        resolveStreamInfo = if (isCatchUpPlayback()) this::resolveArchiveStreamInfo else ::resolvePlaybackStreamInfo
+    )
+
+/** Resolves a replay address, with what the playlist declares for its channel. */
+internal suspend fun PlayerViewModel.resolveArchiveStreamInfo(
+    logicalUrl: String,
+    channelId: Long,
+    providerId: Long,
+    contentType: ContentType
+): StreamInfo? = resolvePlaybackStreamInfo(logicalUrl, channelId, providerId, contentType)
+    ?.let { playerContentResolver.withReplayMetadata(channelId, it) }
 
 internal suspend fun PlayerViewModel.startCatchUpPlayback(
     urls: List<String>,
@@ -68,13 +104,18 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
             title = currentTitle,
             currentContentId = currentContentId,
             currentProviderId = currentProviderId,
-            resolveStreamInfo = ::resolvePlaybackStreamInfo
+            resolveStreamInfo = this::resolveArchiveStreamInfo
         ) ?: run {
             android.util.Log.w(
                 "PlayerVM",
                 "catch-up candidate unresolved index=${index + 1}/${candidates.size}"
             )
             return@forEachIndexed
+        }
+
+        if (receiverHasPlayback) {
+            castInsteadOfPlaying(catchupStream, PlaybackStartMode.START_OVER, requestVersion)
+            return
         }
 
         attemptedPreparation = true
@@ -90,7 +131,7 @@ internal suspend fun PlayerViewModel.startCatchUpPlayback(
                 "PlayerVM",
                 "catch-up candidate prepared index=${index + 1}/${candidates.size}"
             )
-            playerEngine.play()
+            playIfForeground()
             return
         }
         if (shouldShowFailureNotice) {

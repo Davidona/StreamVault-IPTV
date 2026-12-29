@@ -11,7 +11,7 @@ class LiveRoutePatternsTest {
             .isEqualTo("live_tv?categoryId={categoryId}")
         assertThat(LiveRoutePatterns.EPG).isEqualTo("epg")
         assertThat(LiveRoutePatterns.EPG_DESTINATION)
-            .isEqualTo("epg?categoryId={categoryId}&anchorTime={anchorTime}&favoritesOnly={favoritesOnly}")
+            .isEqualTo("epg?categoryId={categoryId}&anchorTime={anchorTime}&favoritesOnly={favoritesOnly}&channelId={channelId}")
         assertThat(LiveRoutePatterns.epg()).isEqualTo(
             "epg?categoryId=-1&anchorTime=-1&favoritesOnly=false"
         )

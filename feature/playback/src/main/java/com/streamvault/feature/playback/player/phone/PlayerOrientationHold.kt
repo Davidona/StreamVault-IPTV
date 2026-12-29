@@ -34,10 +34,14 @@ internal class PlayerOrientationHold {
     fun restoreTo(current: Int, largeScreen: Boolean): Int? {
         val before = original ?: return null
         if (!changedByPlayer && current == before) return null
-        return if (largeScreen && before == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+        return requestThatRestores(before, largeScreen)
+    }
+
+    /** What to request to get back to [before]; see the note on large screens above. */
+    fun requestThatRestores(before: Int, largeScreen: Boolean): Int =
+        if (largeScreen && before == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
             ActivityInfo.SCREEN_ORIENTATION_USER
         } else {
             before
         }
-    }
 }

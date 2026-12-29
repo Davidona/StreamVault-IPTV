@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.PlaybackHistoryEntity
 import com.streamvault.data.local.entity.ProviderEntity
@@ -39,9 +40,9 @@ class BrowseQueryPlanTest {
         seedProviderCatalog()
 
         val browsePlan = explainQueryPlan(
-            "SELECT * FROM movies WHERE provider_id = 1 ORDER BY name ASC, id ASC LIMIT 25"
+            "SELECT * FROM movies WHERE provider_id = 1 ORDER BY sort_name ASC, id ASC LIMIT 25"
         )
-        assertUsesIndex(browsePlan, "index_movies_provider_id_name_id")
+        assertUsesIndex(browsePlan, "index_movies_provider_id_sort_name_id")
         assertNoTempSort(browsePlan)
 
         val inProgressPlan = explainQueryPlan(
@@ -54,17 +55,24 @@ class BrowseQueryPlanTest {
                     AND playback_history.content_type = 'MOVIE'
                     AND playback_history.content_id = movies.id
                     AND playback_history.resume_position_ms > 0
+                    AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                     AND (
                         playback_history.total_duration_ms <= 0
                         OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
                     )
               )
-            ORDER BY movies.name ASC
+            ORDER BY movies.sort_name ASC, movies.id ASC
             LIMIT 25 OFFSET 0
             """.trimIndent()
         )
-        assertUsesIndex(inProgressPlan, "index_movies_provider_id_name_id")
-        assertUsesIndex(inProgressPlan, "index_playback_history_provider_id_content_type_content_id")
+        assertUsesIndex(inProgressPlan, "index_movies_provider_id_sort_name_id")
+        // Two indexes cover these three columns; SQLite versions differ in which one they take.
+        assertWithMessage("$inProgressPlan").that(
+            inProgressPlan.any { step ->
+                "playback_history USING INDEX" in step &&
+                    listOf("provider_id=?", "content_type=?", "content_id=?").all { it in step }
+            }
+        ).isTrue()
         assertNoTempSort(inProgressPlan)
     }
 
@@ -140,7 +148,7 @@ class BrowseQueryPlanTest {
     }
 
     private fun assertUsesIndex(plan: List<String>, indexName: String) {
-        assertThat(plan.any { it.contains(indexName) }).isTrue()
+        assertWithMessage("$indexName in $plan").that(plan.any { it.contains(indexName) }).isTrue()
     }
 
     private fun assertNoTempSort(plan: List<String>) {

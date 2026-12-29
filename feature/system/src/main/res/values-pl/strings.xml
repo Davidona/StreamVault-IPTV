@@ -8,7 +8,12 @@
   <string name="sync_section_live">Na żywo</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Seriale</string>
-  <string name="sync_items_indexed_format">%1$d elementów przygotowano</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d element przygotowany</item>
+      <item quantity="few">%1$d elementy przygotowane</item>
+      <item quantity="many">%1$d elementów przygotowanych</item>
+      <item quantity="other">%1$d elementów przygotowanych</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV do salonu</string>
   <string name="welcome_subtitle">Oglądaj kanały na żywo, catch-up, filmy i seriale w natywnym doświadczeniu Android TV.</string>
   <string name="settings_cancel">Anuluj</string>
@@ -23,6 +28,17 @@
   <string name="downloads_status_pending">Oczekuje</string>
   <string name="downloads_status_paused">Wstrzymano</string>
   <string name="downloads_status_cancelled">Anulowano</string>
+  <string name="downloads_reason_storage_full">Za mało miejsca w pamięci</string>
+  <string name="downloads_reason_storage">Nie udało się zapisać pliku</string>
+  <string name="downloads_reason_access_refused">Serwer odmówił dostępu</string>
+  <string name="downloads_reason_not_found">Nie znaleziono pliku na serwerze</string>
+  <string name="downloads_reason_server">Serwer zwrócił błąd</string>
+  <string name="downloads_reason_network">Problem z połączeniem sieciowym</string>
+  <string name="downloads_reason_not_video">Serwer nie wysłał filmu</string>
+  <string name="downloads_reason_stream_only">Ten tytuł można tylko odtwarzać strumieniowo</string>
+  <string name="downloads_reason_drm">Ten film jest chroniony przez DRM, więc nie można go pobrać</string>
+  <string name="downloads_reason_waiting_playback">Czeka na zakończenie odtwarzania</string>
+  <string name="downloads_reason_interrupted">Pobieranie zostało przerwane</string>
   <string name="downloads_item_title">Pobieranie bez tytułu</string>
   <string name="downloads_delete_confirm_title">Usuń pobieranie</string>
   <string name="downloads_delete_confirm_msg">Usunąć %1$s z pobranych?</string>
@@ -38,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">Dodatki Stremio</string>
   <string name="plugins_add">Dodaj wtyczkę</string>
   <string name="plugins_refresh">Sprawdź zainstalowane wtyczki</string>
-  <string name="plugins_installed_count">Wtyczki · zainstalowano: %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Wtyczki · zainstalowano: %1$d</item>
+      <item quantity="few">Wtyczki · zainstalowano: %1$d</item>
+      <item quantity="many">Wtyczki · zainstalowano: %1$d</item>
+      <item quantity="other">Wtyczki · zainstalowano: %1$d</item>
+  </plurals>
   <string name="plugins_configure">Konfiguruj</string>
     <string name="torrent_cache_title">Tymczasowa pamięć torrentów</string>
     <string name="torrent_cache_description">Tymczasowe dane do odtwarzania torrentów z limitem 8 GB. Zapisane pliki są oddzielne.</string>
@@ -49,13 +70,17 @@
     <string name="torrent_cache_clear_failed">Nie udało się wyczyścić pamięci tymczasowej.</string>
     <string name="torrent_cache_cleared">Pamięć tymczasowa została wyczyszczona.</string>
     <string name="extensions_title">Rozszerzenia</string>
-    <string name="plugins_section_description">Dodaj funkcje do StreamVault dzięki towarzyszącym aplikacjom na Androida.</string>
     <string name="plugins_install_url">Zainstaluj wtyczkę z adresu URL</string>
     <string name="plugins_install_file">Zainstaluj wtyczkę APK</string>
     <string name="plugins_install_hint">Użyj pliku APK lub bezpośredniego linku do pobrania APK. W przypadku adresów URL manifestów dodatków Stremio użyj karty Dodatki Stremio.</string>
     <string name="plugins_empty_title">Nie zainstalowano wtyczek</string>
     <string name="plugins_empty_description">Nie znaleziono zgodnych zainstalowanych wtyczek.</string>
-    <string name="plugins_provider_sources_count">Dostępne źródła dostawcy: %1$d</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Dostępne źródła dostawcy: %1$d</item>
+        <item quantity="few">Dostępne źródła dostawcy: %1$d</item>
+        <item quantity="many">Dostępne źródła dostawcy: %1$d</item>
+        <item quantity="other">Dostępne źródła dostawcy: %1$d</item>
+    </plurals>
     <string name="plugins_details">Szczegóły</string>
     <string name="plugins_hide_details">Ukryj szczegóły</string>
     <string name="plugins_back_to_plugins">Powrót do wtyczek</string>
@@ -77,11 +102,25 @@
     <string name="plugins_installer_opened">Otwarto instalator wtyczki</string>
     <string name="plugins_activating">Aktywowanie: %1$s...</string>
     <string name="plugins_deactivating">Dezaktywowanie: %1$s...</string>
+    <string name="plugins_deactivate_title">Dezaktywować %1$s?</string>
+    <string name="plugins_deactivate_message">Spowoduje to usunięcie dostawcy dodanego przez tę wtyczkę wraz z ulubionymi i historią oglądania.</string>
+    <string name="plugins_deactivate_confirm">Dezaktywuj</string>
     <string name="plugins_review_settings">Sprawdź wyróżnione ustawienia wtyczki</string>
     <string name="plugins_operation_running">Operacja wtyczki jest nadal w toku</string>
+    <string name="plugins_load_failed">Nie udało się sprawdzić zainstalowanych wtyczek. Spróbuj ponownie.</string>
     <string name="downloads_section_movies">Filmy</string>
     <string name="downloads_section_other_episodes">Pozostałe odcinki</string>
   <string name="welcome_phone_title">Premium IPTV, gdziekolwiek jesteś</string>
   <string name="welcome_phone_subtitle">Oglądaj kanały na żywo, filmy i seriale od swojego dostawcy. Dodaj dostawcę, aby zacząć.</string>
   <string name="welcome_loading_subtitle_slow">Twoja biblioteka jest odświeżana. Otworzy się, gdy tylko będzie gotowa.</string>
+    <string name="downloads_file_missing">Brak pliku</string>
+    <string name="downloads_delete_file_unreachable">Usunięto z listy. Plik był niedostępny, więc może nadal być na dysku.</string>
+    <string name="downloads_free_space">Wolne: %1$s</string>
+    <string name="plugins_field_required">Pole %1$s jest wymagane</string>
+    <string name="plugins_field_out_of_range">Dozwolony zakres: %1$s</string>
+    <string name="downloads_pin_title">Wprowadź PIN</string>
+    <string name="downloads_pin_cancel">Anuluj</string>
+    <string name="downloads_pin_incorrect">Nieprawidłowy PIN</string>
+    <string name="downloads_pin_not_set">Nie ustawiono rodzicielskiego kodu PIN. Utwórz go w Ustawienia &gt; Prywatność, aby otworzyć chronione treści.</string>
+    <string name="downloads_pin_locked_out">Zbyt wiele błędnych kodów PIN. Spróbuj ponownie za %1$d min.</string>
 </resources>

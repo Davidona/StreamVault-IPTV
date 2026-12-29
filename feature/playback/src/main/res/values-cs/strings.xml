@@ -20,6 +20,12 @@
     </plurals>
     <string name="player_conn_record_switch">Přepnout na %1$s a nahrávat</string>
     <string name="player_conn_cancel">Zrušit</string>
+    <string name="player_cast_open_title">Kde to chcete přehrát?</string>
+    <string name="player_cast_open_body_named">%1$s už přehrává něco jiného.</string>
+    <string name="player_cast_open_body">Televizor už přehrává něco jiného.</string>
+    <string name="player_cast_open_settings_hint">Můžete to změnit v Nastavení.</string>
+    <string name="player_cast_open_tv">Přehrát na televizoru</string>
+    <string name="player_cast_open_phone">Přehrát v tomto telefonu</string>
     <string name="player_conn_sched_title">Začíná nahrávání kanálu %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Váš účet povoluje %1$d připojení a vy sledujete %2$s. Přepněte na %3$s, aby se nahrál, nebo pokračujte ve sledování a toto nahrávání přeskočte.</item>
@@ -45,4 +51,6 @@
     <string name="player_phone_rotate">Otočit obrazovku</string>
     <string name="player_phone_fullscreen">Celá obrazovka</string>
     <string name="player_phone_channels">Kanály</string>
+    <string name="player_live_translation_passthrough">Je zapnutý průchod zvuku. V nabídce Nastavení > Přehrávání zvolte „Zakázat průchod“.</string>
+    <string name="player_recording_wifi_only">Je zapnuto „Nahrávat pouze na Wi-Fi“ a toto zařízení není připojeno k Wi-Fi.</string>
 </resources>

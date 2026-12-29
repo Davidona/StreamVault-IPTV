@@ -8,7 +8,12 @@
   <string name="sync_section_live">Прямий ефір</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Серіали</string>
-  <string name="sync_items_indexed_format">%1$d елементів підготовлено</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d елемент підготовлено</item>
+      <item quantity="few">%1$d елементи підготовлено</item>
+      <item quantity="many">%1$d елементів підготовлено</item>
+      <item quantity="other">%1$d елементів підготовлено</item>
+  </plurals>
   <string name="welcome_tagline">Преміум IPTV для вітальні</string>
   <string name="welcome_subtitle">Відпочивайте, переглядаючи прямі канали, архів, фільми та серіали в нативному досвіді Android TV.</string>
   <string name="settings_cancel">Скасувати</string>
@@ -23,6 +28,17 @@
   <string name="downloads_status_pending">Очікує</string>
   <string name="downloads_status_paused">Призупинено</string>
   <string name="downloads_status_cancelled">Скасовано</string>
+  <string name="downloads_reason_storage_full">Недостатньо місця у сховищі</string>
+  <string name="downloads_reason_storage">Не вдалося записати файл</string>
+  <string name="downloads_reason_access_refused">Сервер відмовив у доступі</string>
+  <string name="downloads_reason_not_found">Файл не знайдено на сервері</string>
+  <string name="downloads_reason_server">Сервер повернув помилку</string>
+  <string name="downloads_reason_network">Проблема з підключенням до мережі</string>
+  <string name="downloads_reason_not_video">Сервер не надіслав відео</string>
+  <string name="downloads_reason_stream_only">Це можна лише дивитися онлайн</string>
+  <string name="downloads_reason_drm">Це відео захищене DRM, тому його не можна завантажити</string>
+  <string name="downloads_reason_waiting_playback">Очікування зупинки відтворення</string>
+  <string name="downloads_reason_interrupted">Завантаження було перервано</string>
   <string name="downloads_item_title">Завантаження без назви</string>
   <string name="downloads_delete_confirm_title">Видалити завантаження</string>
   <string name="downloads_delete_confirm_msg">Видалити %1$s із завантажень?</string>
@@ -38,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">Доповнення Stremio</string>
   <string name="plugins_add">Додати плагін</string>
   <string name="plugins_refresh">Перевірити встановлені плагіни</string>
-  <string name="plugins_installed_count">Плагіни · встановлено: %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Плагіни · встановлено: %1$d</item>
+      <item quantity="few">Плагіни · встановлено: %1$d</item>
+      <item quantity="many">Плагіни · встановлено: %1$d</item>
+      <item quantity="other">Плагіни · встановлено: %1$d</item>
+  </plurals>
   <string name="plugins_configure">Налаштувати</string>
     <string name="torrent_cache_title">Тимчасовий кеш торрентів</string>
     <string name="torrent_cache_description">Тимчасові дані для потокового відтворення торрентів, ліміт 8 ГБ. Збережені завантаження зберігаються окремо.</string>
@@ -49,13 +70,17 @@
     <string name="torrent_cache_clear_failed">Не вдалося очистити тимчасовий кеш.</string>
     <string name="torrent_cache_cleared">Тимчасовий кеш очищено.</string>
     <string name="extensions_title">Розширення</string>
-    <string name="plugins_section_description">Розширюйте можливості StreamVault за допомогою супутніх Android-додатків.</string>
     <string name="plugins_install_url">Встановити плагін з URL-адреси</string>
     <string name="plugins_install_file">Встановити APK плагіна</string>
     <string name="plugins_install_hint">Використовуйте APK-файл або пряме посилання на завантаження APK. Для URL-адрес маніфестів доповнень Stremio скористайтеся вкладкою «Доповнення Stremio».</string>
     <string name="plugins_empty_title">Плагіни не встановлено</string>
     <string name="plugins_empty_description">Сумісних установлених плагінів не знайдено.</string>
-    <string name="plugins_provider_sources_count">Доступно джерел провайдера: %1$d</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">Доступно джерел провайдера: %1$d</item>
+        <item quantity="few">Доступно джерел провайдера: %1$d</item>
+        <item quantity="many">Доступно джерел провайдера: %1$d</item>
+        <item quantity="other">Доступно джерел провайдера: %1$d</item>
+    </plurals>
     <string name="plugins_details">Подробиці</string>
     <string name="plugins_hide_details">Приховати подробиці</string>
     <string name="plugins_back_to_plugins">Назад до плагінів</string>
@@ -77,11 +102,25 @@
     <string name="plugins_installer_opened">Засіб встановлення плагіна відкрито</string>
     <string name="plugins_activating">Активація: %1$s...</string>
     <string name="plugins_deactivating">Деактивація: %1$s...</string>
+    <string name="plugins_deactivate_title">Вимкнути %1$s?</string>
+    <string name="plugins_deactivate_message">Провайдера, доданого цим плагіном, буде видалено разом з обраним та історією переглядів.</string>
+    <string name="plugins_deactivate_confirm">Вимкнути</string>
     <string name="plugins_review_settings">Перевірте виділені налаштування плагіна</string>
     <string name="plugins_operation_running">Операція з плагіном ще виконується</string>
+    <string name="plugins_load_failed">Не вдалося перевірити встановлені плагіни. Повторіть спробу.</string>
     <string name="downloads_section_movies">Фільми</string>
     <string name="downloads_section_other_episodes">Інші серії</string>
   <string name="welcome_phone_title">Преміум IPTV, де б ви не були</string>
   <string name="welcome_phone_subtitle">Дивіться ТВ-канали наживо, фільми та серіали від вашого провайдера. Додайте провайдера, щоб почати.</string>
   <string name="welcome_loading_subtitle_slow">Ваша бібліотека оновлюється. Вона відкриється, щойно буде готова.</string>
+    <string name="downloads_file_missing">Файл відсутній</string>
+    <string name="downloads_delete_file_unreachable">Вилучено зі списку. Файл був недоступний, тому він може й досі бути на накопичувачі.</string>
+    <string name="downloads_free_space">Вільно: %1$s</string>
+    <string name="plugins_field_required">Поле «%1$s» є обов’язковим</string>
+    <string name="plugins_field_out_of_range">Допустимий діапазон: %1$s</string>
+    <string name="downloads_pin_title">Введіть PIN</string>
+    <string name="downloads_pin_cancel">Скасувати</string>
+    <string name="downloads_pin_incorrect">Невірний PIN</string>
+    <string name="downloads_pin_not_set">Батьківський PIN-код не задано. Створіть його в Налаштування &gt; Конфіденційність, щоб відкрити захищений вміст.</string>
+    <string name="downloads_pin_locked_out">Забагато неправильних PIN-кодів. Спробуйте ще раз через %1$d хв.</string>
 </resources>

@@ -1,7 +1,9 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.provider.metadataSnapshot
 import java.util.Locale
 import android.util.Log
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProgramDao
@@ -62,6 +64,11 @@ import com.streamvault.domain.model.shiftedByMinutes
 import com.streamvault.domain.util.KeyedMutexRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** An XMLTV feed with programmes, none of them under a channel id the provider's channels use. */
+internal class EpgNoMatchingIdsException(val skippedProgrammes: Int) : RuntimeException(
+    "No guide channel IDs matched your channels ($skippedProgrammes programmes skipped); kept the existing guide"
+)
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -128,11 +135,7 @@ class EpgRepositoryImpl @Inject constructor(
         private const val NOW_AND_NEXT_REFRESH_INTERVAL_MS = 60L * 1000L
         private const val PROVIDER_XMLTV_DEFAULT_TIMEZONE = "UTC"
         internal const val EMPTY_GUIDE_MESSAGE = "EPG contained no programmes; kept the existing guide"
-
-        private fun String.escapeSqlLike(escape: Char = '\\'): String =
-            this.replace("$escape", "$escape$escape")
-                .replace("%", "$escape%")
-                .replace("_", "${escape}_")
+        internal const val PAST_GUIDE_MESSAGE = "EPG contained only past programmes; kept the existing guide"
     }
 
     override fun getProgramsForChannel(
@@ -225,12 +228,13 @@ class EpgRepositoryImpl @Inject constructor(
     ): Flow<List<Program>> {
         val normalizedQuery = query.trim()
         if (normalizedQuery.length < 2) return flowOf(emptyList())
-        val escaped = normalizedQuery.escapeSqlLike()
+        val patterns = guideTextPatterns(normalizedQuery)
         return preferencesRepository.epgTimeShiftMinutes(providerId).flatMapLatest { minutes ->
             val offsetMs = minutes * 60_000L
             programDao.searchPrograms(
                 providerId = providerId,
-                queryPattern = "%$escaped%",
+                queryPattern = patterns.pattern,
+                foldedPattern = patterns.foldedPattern,
                 startTime = startTime - offsetMs,
                 endTime = endTime - offsetMs,
                 categoryId = categoryId,
@@ -333,7 +337,7 @@ class EpgRepositoryImpl @Inject constructor(
                             if (!usable) Log.w("EpgRepository", "Ignoring unknown EPG timezone for provider $providerId")
                         }
                     }
-                val providerTimezoneId = userTimezoneId ?: (providerCapabilityResolver?.snapshot(providerId)?.configuration as? StalkerConfig)
+                val providerTimezoneId = userTimezoneId ?: (providerCapabilityResolver?.metadataSnapshot(providerId)?.configuration as? StalkerConfig)
                     ?.device
                     ?.timezone
                     ?.trim()
@@ -352,6 +356,7 @@ class EpgRepositoryImpl @Inject constructor(
                 // carries. Keep only programmes the guide can actually show for this provider.
                 val knownGuideKeys = loadKnownGuideKeys(providerId)
                 var stagedProgramCount = 0
+                var newestStagedEnd = 0L
                 var parseResult: XmltvParseResult? = null
                 var skippedProgramCount = 0
                 val stagedChannelIds = LinkedHashSet<String>()
@@ -367,7 +372,7 @@ class EpgRepositoryImpl @Inject constructor(
                 }
                 try {
                     val providerRequestProfile = providerCapabilityResolver
-                        ?.snapshot(providerId)
+                        ?.metadataSnapshot(providerId)
                         ?.toLegacyProvider()
                         ?.toGenericRequestProfile(ownerTag = "provider:$providerId/epg")
                         ?: HttpRequestProfile(ownerTag = "provider:$providerId/epg")
@@ -435,6 +440,7 @@ class EpgRepositoryImpl @Inject constructor(
                                         )
                                         stagedChannelIds += storedId
                                         stagedProgramCount++
+                                        newestStagedEnd = maxOf(newestStagedEnd, program.endTime)
                                         if (batch.size >= EPG_PROGRAM_BATCH_SIZE) {
                                             flushBatch()
                                         }
@@ -452,6 +458,13 @@ class EpgRepositoryImpl @Inject constructor(
                         )
                     }
 
+                    if (stagedProgramCount == 0 && skippedProgramCount > 0) {
+                        // The feed has programmes, just none under an id of this catalog.
+                        clearProgrammes(stagingProviderId)
+                        val failure = EpgNoMatchingIdsException(skippedProgramCount)
+                        return@withLock Result.error(failure.message.orEmpty(), failure)
+                    }
+
                     if (stagedProgramCount == 0) {
                         // An empty or fully unparseable feed (e.g. `<tv></tv>` while the panel
                         // regenerates its guide) must not wipe the guide we already have.
@@ -460,11 +473,19 @@ class EpgRepositoryImpl @Inject constructor(
                         return@withLock Result.error(EMPTY_GUIDE_MESSAGE)
                     }
 
+                    // A stale cached file must not replace a guide that still reaches into the future.
+                    val now = System.currentTimeMillis()
+                    if (newestStagedEnd <= now && programDao.hasProgramsEndingAfter(providerId, now)) {
+                        Log.w("EpgRepository", "EPG for provider $providerId has only past programmes; keeping the existing guide")
+                        clearProgrammes(stagingProviderId)
+                        return@withLock Result.error(PAST_GUIDE_MESSAGE)
+                    }
+
                     val rootClosed = parseResult?.rootClosed == true
                     if (!rootClosed) {
-                        Log.w("EpgRepository", "EPG for provider $providerId ended before the closing </tv>; keeping existing guide for channels missing from this partial import")
+                        Log.w("EpgRepository", "EPG for provider $providerId ended before the closing </tv>; merging this partial import into the existing guide")
                     }
-                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds, removeMissing = rootClosed)
+                    swapStagedGuide(stagingProviderId, providerId, stagedChannelIds, complete = rootClosed)
 
                     Result.success(Unit)
                 } catch (e: Exception) {
@@ -496,12 +517,15 @@ class EpgRepositoryImpl @Inject constructor(
      * staged ones, so a reader sees every channel either fully old or fully new, never empty. If
      * the swap stops part way, unswapped channels keep their old guide and the leftover staging
      * rows are cleared by the next refresh. Channels the new feed no longer lists are removed last.
+     *
+     * A feed that is not [complete] may stop part way through a channel's schedule, so it only
+     * replaces the live rows inside the time range it covers and removes no channel.
      */
     private suspend fun swapStagedGuide(
         stagingProviderId: Long,
         providerId: Long,
         stagedChannelIds: Collection<String>,
-        removeMissing: Boolean = true
+        complete: Boolean = true
     ) {
         val previousChannelIds = programDao.getChannelIdsForProvider(providerId)
         // Statements stay at 100 channels (bind-arg bound); several statements share one transaction
@@ -511,13 +535,19 @@ class EpgRepositoryImpl @Inject constructor(
             .forEach { group ->
                 transactionRunner.inTransaction {
                     group.forEach { channels ->
-                        programDao.deleteForChannels(providerId, channels)
+                        if (complete) {
+                            programDao.deleteForChannels(providerId, channels)
+                        } else {
+                            programDao.getChannelSpans(stagingProviderId, channels).orEmpty().forEach { span ->
+                                programDao.deleteForChannelOverlapping(providerId, span.channelId, span.startTime, span.endTime)
+                            }
+                        }
                         programDao.moveChannelsToProvider(stagingProviderId, providerId, channels)
                     }
                 }
                 yield()
             }
-        if (!removeMissing) return
+        if (!complete) return
         val staged = stagedChannelIds.toHashSet()
         previousChannelIds.filterNot(staged::contains).chunked(PROGRAM_SWAP_CHANNEL_CHUNK).forEach { channels ->
             programDao.deleteForChannels(providerId, channels)

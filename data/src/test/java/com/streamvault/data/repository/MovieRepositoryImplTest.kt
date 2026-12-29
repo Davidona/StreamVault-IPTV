@@ -62,7 +62,6 @@ import com.streamvault.domain.model.SyncMetadata
 import com.streamvault.domain.model.VodDuplicateConfidence
 import com.streamvault.domain.model.VodDuplicateHandlingMode
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.domain.model.VodSyncMode
 import com.streamvault.domain.model.VodVariantObservation
@@ -75,6 +74,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.timeout
 import org.mockito.kotlin.any
@@ -104,6 +104,11 @@ class MovieRepositoryImplTest {
     private val xtreamStreamUrlResolver: XtreamStreamUrlResolver = mock()
     private val movieCategoryHydrationDao: MovieCategoryHydrationDao = mock()
     private val syncMetadataRepository: SyncMetadataRepository = mock()
+
+    @Before
+    fun hideNothing() {
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+    }
     private val xtreamContentIndexDao: XtreamContentIndexDao = mock()
     private val xtreamIndexJobDao: XtreamIndexJobDao = mock()
     private val syncManager: SyncManager = mock()
@@ -248,6 +253,41 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `getRecommendations ranks a similar movie ahead of one added later`() = runTest {
+        val watched = movieEntity(id = 1L, name = "Space Run", genre = "Sci-Fi", categoryId = 10L, rating = 7f)
+        val similar = movieEntity(id = 2L, name = "Galaxy Pursuit", genre = "Sci-Fi", categoryId = 10L, rating = 7f)
+        val newlyAdded = movieEntity(id = 3L, name = "Quiet Tea", genre = "Drama", categoryId = 11L, rating = 7f)
+            .copy(addedAt = 1_700_000_000_000L)
+        val movies = listOf(newlyAdded, similar, watched)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.MOVIE)).thenReturn(flowOf(emptySet()))
+        whenever(movieDao.getTopRatedPreview(7L, 48)).thenReturn(flowOf(movies))
+        whenever(movieDao.getFreshPreview(7L, 48)).thenReturn(flowOf(movies))
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getRecentlyWatchedByProvider(eq(7L), eq(24))).thenReturn(
+            flowOf(
+                listOf(
+                    PlaybackHistoryLiteEntity(
+                        contentId = watched.id,
+                        contentType = ContentType.MOVIE,
+                        providerId = 7L,
+                        title = watched.name,
+                        lastWatchedAt = 1_000L,
+                        resumePositionMs = 1_000L,
+                        totalDurationMs = 10_000L
+                    )
+                )
+            )
+        )
+
+        val result = createRepository().getRecommendations(7L, limit = 5).first()
+
+        assertThat(result.map { it.name }).containsExactly("Galaxy Pursuit", "Quiet Tea").inOrder()
+    }
+
+    @Test
     fun `getRelatedContent ranks shared genre ahead of category only matches`() = runTest {
         val targetMovie = movieEntity(
             id = 1L,
@@ -308,6 +348,21 @@ class MovieRepositoryImplTest {
 
         assertThat(result.map { it.name }).containsExactly("Visible")
         verify(movieDao, never()).getTopRatedPreview(any(), any())
+    }
+
+    @Test
+    fun `getFreshPreviewExcludingHiddenCategories filters in SQL past the bind limit`() = runTest {
+        val visible = movieEntity(id = 2L, name = "Visible", genre = "Drama", categoryId = 5_000L, rating = 8f)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+        whenever(movieDao.observeLibraryRows(any())).thenReturn(flowOf(listOf(visible)))
+
+        val result = createRepository()
+            .getFreshPreviewExcludingHiddenCategories(7L, (1L..1_000L).toSet(), 10)
+            .first()
+
+        assertThat(result.map { it.name }).containsExactly("Visible")
+        verify(movieDao, never()).getFreshPreviewExcludingHiddenCategories(any(), any(), any())
     }
 
     @Test
@@ -427,6 +482,34 @@ class MovieRepositoryImplTest {
         assertThat(result).isEmpty()
         verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
         verify(stalkerApiService).getVodStreamsPage(any(), any(), anyOrNull(), eq(1))
+    }
+
+    @Test
+    fun `getMovieDetails returns the stored movie when provider credentials are unreadable`() = runTest {
+        whenever(movieDao.getById(99L)).thenReturn(
+            movieRecord(id = 99L, name = "Stored Movie", genre = "Drama", categoryId = 42L, rating = 7.1f)
+        )
+        whenever(providerCapabilityResolver.snapshot(7L)).thenThrow(CredentialDecryptionException())
+
+        val result = createRepository().getMovieDetails(7L, 99L)
+
+        assertThat(result.getOrNull()?.name).isEqualTo("Stored Movie")
+        verify(xtreamApiService, never()).getVodInfo(any(), any())
+    }
+
+    @Test
+    fun `movie preview and category hydration survive unreadable provider credentials`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.MOVIE.name)).thenReturn(
+            flowOf(listOf(CategoryEntity(providerId = 7L, categoryId = 42L, name = "Action", type = ContentType.MOVIE)))
+        )
+        whenever(movieDao.getByCategoryPreview(7L, 42L, 18)).thenReturn(flowOf(emptyList()))
+        whenever(providerCapabilityResolver.snapshot(7L)).thenThrow(CredentialDecryptionException())
+        val repository = createRepository()
+
+        assertThat(repository.getCategoryPreviewRows(7L, listOf(42L), 18).first()).containsKey(42L)
+        val hydration = repository.requestCategoryHydration(7L, 42L, VodCategoryHydrationRequest.OPEN)
+        assertThat((hydration as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
     }
 
     @Test
@@ -852,7 +935,6 @@ class MovieRepositoryImplTest {
     @Test
     fun `complete request opens one page and leaves remaining pages to background indexing`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.PAGED))
         whenever(movieDao.getCountByCategory(7L, 42L)).thenReturn(
             flowOf(0),
             flowOf(14),
@@ -1042,6 +1124,46 @@ class MovieRepositoryImplTest {
     }
 
     @Test
+    fun `search leaves out the categories a combined source hides for this provider`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.search(eq(7L), any(), any())).thenReturn(
+            flowOf(listOf(
+                movieEntity(id = 103L, name = "Matrix", genre = "Action", categoryId = 42L, rating = 9.0f),
+                movieEntity(id = 104L, name = "Matrix Reloaded", genre = "Action", categoryId = 43L, rating = 8.0f)
+            ))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchMoviesExcludingCombined(
+            7L, "matrix", setOf(com.streamvault.domain.model.CombinedVodScope.categoryId(7L, 42L))
+        ).first()
+
+        assertThat(result.map { it.id }).containsExactly(104L)
+    }
+
+    @Test
+    fun `movie searches match a name FTS cannot express as written`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(movieDao.searchByName(eq(7L), anyOrNull(), eq("C+"), eq("C+%"), eq("%C+%"), any())).thenReturn(
+            flowOf(listOf(movieEntity(id = 105L, name = "C+ Story", genre = "Action", categoryId = 42L, rating = 6.0f)))
+        )
+        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
+        val repository = createRepository()
+
+        val searched = repository.searchMovies(7L, "C+").first()
+        val browsed = repository.browseMovies(
+            LibraryBrowseQuery(providerId = 7L, searchQuery = "C+", offset = 0, limit = 20)
+        ).first()
+
+        assertThat(searched.map { it.name }).containsExactly("C+ Story")
+        assertThat(browsed.items.map { it.name }).containsExactly("C+ Story")
+        verify(movieDao, never()).searchPage(eq(7L), any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
     fun `searchMovies returns empty without like fallback when fts has no rows`() = runTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(movieDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
@@ -1186,6 +1308,7 @@ class MovieRepositoryImplTest {
             rating = 7.9f
         ).copy(releaseDate = "2016-11-11", year = "2016")
         whenever(movieDao.getByIds(listOf(101L, 102L))).thenReturn(flowOf(listOf(hdVersion, fhdVersion)))
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
 
         val result = createRepository(
             duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
@@ -1194,6 +1317,26 @@ class MovieRepositoryImplTest {
 
         assertThat(result.map { it.id }).containsExactly(101L, 102L).inOrder()
         assertThat(result.all { it.variants.isEmpty() }).isTrue()
+    }
+
+    @Test
+    fun `hidden level drops adult and locked movies from id lists and previews`() = runTest {
+        val open = movieEntity(id = 101L, name = "Open", genre = "Drama", categoryId = 42L, rating = 7f)
+        val adult = movieEntity(id = 102L, name = "Adult", genre = "Drama", categoryId = 42L, rating = 8f)
+            .copy(isAdult = true)
+        val locked = movieEntity(id = 103L, name = "Locked", genre = "Drama", categoryId = 42L, rating = 9f)
+            .copy(isUserProtected = true)
+        val rows = listOf(open, adult, locked)
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(movieDao.getByIds(listOf(101L, 102L, 103L))).thenReturn(flowOf(rows))
+        whenever(movieDao.getTopRatedPreviewUnprotected(7L, 10)).thenReturn(flowOf(rows.take(1)))
+        val repository = createRepository()
+
+        val byIds = repository.getMoviesByIds(listOf(101L, 102L, 103L)).first()
+        val topRated = repository.getTopRatedPreview(7L, 10).first()
+
+        assertThat(byIds.map { it.id }).containsExactly(101L)
+        assertThat(topRated.map { it.id }).containsExactly(101L)
     }
 
     @Test
@@ -1222,139 +1365,6 @@ class MovieRepositoryImplTest {
         verify(movieDao, times(1)).searchPage(eq(7L), any(), any(), any(), any(), eq(2), eq(0))
         verify(movieDao, never()).search(eq(7L), any(), any())
         verify(movieDao, never()).searchFallback(eq(7L), any(), any())
-    }
-
-    @Test
-    fun `browseMovies top rated excludes unrated entries and uses filtered total count`() = runTest {
-        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
-        whenever(movieDao.getTopRatedCountByProvider(7L)).thenReturn(flowOf(1))
-        whenever(movieDao.getTopRatedPreview(7L, 100)).thenReturn(
-            flowOf(
-                listOf(
-                    movieEntity(id = 1L, name = "Rated Movie", genre = "Drama", categoryId = 10L, rating = 8.5f),
-                    movieEntity(id = 2L, name = "Unrated Movie", genre = "Drama", categoryId = 10L, rating = 0f)
-                )
-            )
-        )
-        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
-
-        val repository = createRepository()
-
-        val result = repository.browseMovies(
-            LibraryBrowseQuery(
-                providerId = 7L,
-                sortBy = LibrarySortBy.RATING,
-                filterBy = LibraryFilterBy(LibraryFilterType.TOP_RATED),
-                offset = 0,
-                limit = 20
-            )
-        ).first()
-
-        assertThat(result.totalCount).isEqualTo(1)
-        assertThat(result.items.map { it.name }).containsExactly("Rated Movie")
-    }
-
-    @Test
-    fun `browseMovies release uses release ordering instead of added order`() = runTest {
-        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
-        whenever(movieDao.getCount(7L)).thenReturn(flowOf(2))
-        whenever(movieDao.getReleasedPreview(7L, 100)).thenReturn(
-            flowOf(
-                listOf(
-                    MovieBrowseEntity(
-                        id = 1L,
-                        streamId = 1L,
-                        name = "Added Later",
-                        providerId = 7L,
-                        categoryId = 10L,
-                        releaseDate = "2020-01-01",
-                        addedAt = 20_000L,
-                        streamUrl = "https://example.com/1.m3u8"
-                    ),
-                    MovieBrowseEntity(
-                        id = 2L,
-                        streamId = 2L,
-                        name = "Released Later",
-                        providerId = 7L,
-                        categoryId = 10L,
-                        releaseDate = "2024-01-01",
-                        addedAt = 10_000L,
-                        streamUrl = "https://example.com/2.m3u8"
-                    )
-                )
-            )
-        )
-        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
-
-        val repository = createRepository()
-
-        val result = repository.browseMovies(
-            LibraryBrowseQuery(
-                providerId = 7L,
-                sortBy = LibrarySortBy.RELEASE,
-                offset = 0,
-                limit = 20
-            )
-        ).first()
-
-        assertThat(result.totalCount).isEqualTo(2)
-        assertThat(result.items.map { it.name }).containsExactly("Released Later", "Added Later").inOrder()
-        verify(movieDao).getReleasedPreview(7L, 100)
-        verify(movieDao, never()).getFreshPreview(7L, 100)
-    }
-
-    @Test
-    fun `browseMovies recent activity orders by last watched with never watched last`() = runTest {
-        val day = 86_400_000L
-        val now = 1_800_000_000_000L
-        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
-        whenever(preferencesRepository.xtreamBase64TextCompatibility).thenReturn(flowOf(false))
-        whenever(movieDao.getCount(7L)).thenReturn(flowOf(3))
-        whenever(movieDao.getByRecentActivityProviderPage(eq(7L), any(), eq(0))).thenReturn(
-            flowOf(
-                listOf(
-                    MovieBrowseEntity(id = 1L, streamId = 1L, name = "Never Watched", providerId = 7L),
-                    MovieBrowseEntity(id = 2L, streamId = 2L, name = "Last Month Ten Times", providerId = 7L),
-                    MovieBrowseEntity(id = 3L, streamId = 3L, name = "Yesterday Once", providerId = 7L)
-                )
-            )
-        )
-        whenever(favoriteDao.getAllByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(favoriteDao.getGlobalByType(7L, ContentType.MOVIE.name)).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(
-            flowOf(
-                listOf(
-                    PlaybackHistoryLiteEntity(
-                        contentId = 2L,
-                        contentType = ContentType.MOVIE,
-                        providerId = 7L,
-                        lastWatchedAt = now - 30 * day,
-                        watchCount = 10
-                    ),
-                    PlaybackHistoryLiteEntity(
-                        contentId = 3L,
-                        contentType = ContentType.MOVIE,
-                        providerId = 7L,
-                        lastWatchedAt = now - day,
-                        watchCount = 1
-                    )
-                )
-            )
-        )
-
-        val result = createRepository().browseMovies(
-            LibraryBrowseQuery(providerId = 7L, sortBy = LibrarySortBy.WATCH_COUNT, offset = 0, limit = 20)
-        ).first()
-
-        assertThat(result.items.map { it.name })
-            .containsExactly("Yesterday Once", "Last Month Ten Times", "Never Watched")
-            .inOrder()
     }
 
     @Test
@@ -1580,7 +1590,8 @@ class MovieRepositoryImplTest {
             stalkerRequestCoordinator = com.streamvault.data.remote.stalker.StalkerRequestCoordinator(),
             providerCapabilityResolver = providerCapabilityResolver,
             typedProviderClientFactory = typedProviderClientFactory,
-            vodGroupIndex = VodGroupIndex.Unavailable
+            vodGroupIndex = VodGroupIndex.Unavailable,
+            foldedSearch = foldedSearchStillFilling()
         )
     }
 

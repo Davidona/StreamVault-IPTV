@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.dao.DownloadDao
 import com.streamvault.data.local.entity.DownloadEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
@@ -58,13 +59,18 @@ class DownloadHostLossTest {
         }
         downloadDir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "StreamVault")
             .apply { mkdirs() }
+        manager = newManager()
+    }
+
+    private fun newManager(dao: DownloadDao = database.downloadDao()): DownloadManagerImpl {
         val preferences = mock<PreferencesRepository> {
             on { downloadTreeUri } doReturn flowOf(null)
             on { pauseDownloadsDuringPlayback } doReturn MutableStateFlow(false)
         }
-        manager = DownloadManagerImpl(
+        return DownloadManagerImpl(
             context = context,
-            downloadDao = database.downloadDao(),
+            downloadDao = dao,
+            movieDao = org.mockito.kotlin.mock(),
             preferencesRepository = preferences,
             okHttpClient = OkHttpClient(),
             xtreamStreamUrlResolver = mock<XtreamStreamUrlResolver>(),
@@ -103,6 +109,20 @@ class DownloadHostLossTest {
     }
 
     @Test
+    fun `a download the user stopped stays paused after a restart of the app`() = runBlocking {
+        startRunningDownload()
+        manager.pauseActiveForHostLoss(resumeWhenHostReturns = false)
+        database.downloadDao().deleteById("second")
+
+        // A new process: a new manager over the same rows.
+        newManager().recoverInterruptedDownloads()
+
+        Thread.sleep(500)
+        assertThat(server.requestCount).isEqualTo(1)
+        assertThat(database.downloadDao().getByIdOnce("first")?.status).isEqualTo(DownloadStatus.PAUSED)
+    }
+
+    @Test
     fun `host loss with a returning host re-queues the transfer`() = runBlocking {
         startRunningDownload()
 
@@ -118,6 +138,22 @@ class DownloadHostLossTest {
     }
 
     @Test
+    fun `a job that finds its row gone does not stall the queue`() = runBlocking {
+        val rows = database.downloadDao()
+        var reads = 0
+        // The row vanishes between the claim and the job's first look at it, as a delete can make it.
+        val dao = object : DownloadDao by rows {
+            override suspend fun getByIdOnce(id: String): DownloadEntity? =
+                if (id == "first" && ++reads == 2) null else rows.getByIdOnce(id)
+        }
+        insertQueue()
+
+        newManager(dao).recoverInterruptedDownloads()
+
+        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+    }
+
+    @Test
     fun `host loss with nothing running is a no-op`() = runBlocking {
         val result = manager.pauseActiveForHostLoss(resumeWhenHostReturns = true)
 
@@ -125,6 +161,15 @@ class DownloadHostLossTest {
     }
 
     private suspend fun startRunningDownload() {
+        insertQueue()
+        manager.recoverInterruptedDownloads()
+        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
+        Thread.sleep(300)
+        val running = database.downloadDao().getByIdOnce("first")
+        assertWithMessage("reason=${running?.failureReason}").that(running?.status).isEqualTo(DownloadStatus.DOWNLOADING)
+    }
+
+    private suspend fun insertQueue() {
         listOf("first", "second").forEach { id ->
             database.downloadDao().insert(
                 DownloadEntity(
@@ -139,10 +184,5 @@ class DownloadHostLossTest {
                 )
             )
         }
-        manager.recoverInterruptedDownloads()
-        assertThat(server.takeRequest(5, TimeUnit.SECONDS)).isNotNull()
-        Thread.sleep(300)
-        val running = database.downloadDao().getByIdOnce("first")
-        assertWithMessage("reason=${running?.failureReason}").that(running?.status).isEqualTo(DownloadStatus.DOWNLOADING)
     }
 }

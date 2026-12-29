@@ -8,6 +8,7 @@ import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.parser.XmltvParser
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.xtream.XtreamNetworkException
+import com.streamvault.data.sync.XTREAM_MAX_SERVER_PAUSE_MS
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.EpgSourceRepository
 import kotlinx.coroutines.test.runTest
@@ -68,5 +69,29 @@ class EpgRetryAfterStoreTest {
         values.replaceAll { _, _ -> 1L }
         repository().refreshEpg(7L, url)
         assertThat(requests).isEqualTo(4)
+    }
+
+    @Test
+    fun `server pauses are limited, also ones saved without a limit`() {
+        val values = mutableMapOf<String, Long>()
+        val prefs: SharedPreferences = mock()
+        val editor: SharedPreferences.Editor = mock()
+        whenever(prefs.edit()).thenReturn(editor)
+        whenever(prefs.getLong(any(), any())).thenAnswer { values[it.getArgument<String>(0)] ?: it.getArgument<Long>(1) }
+        whenever(editor.putLong(any(), any())).thenAnswer {
+            values[it.getArgument<String>(0)] = it.getArgument(1)
+            editor
+        }
+        whenever(editor.commit()).thenReturn(true)
+        val store = EpgRetryAfterStore(prefs)
+        val url = "https://example.test/xmltv"
+        val week = 7 * 24 * 60 * 60_000L
+
+        store.record(7L, url, 1_000L, week)
+        assertThat(store.remainingMillis(7L, url, 1_000L)).isEqualTo(XTREAM_MAX_SERVER_PAUSE_MS)
+
+        values.replaceAll { _, _ -> 1_000L + week }
+        assertThat(store.remainingMillis(7L, url, 1_000L)).isEqualTo(XTREAM_MAX_SERVER_PAUSE_MS)
+        assertThat(store.remainingMillis(7L, url, 1_000L + XTREAM_MAX_SERVER_PAUSE_MS)).isEqualTo(0L)
     }
 }

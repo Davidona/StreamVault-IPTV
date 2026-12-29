@@ -3,8 +3,6 @@ package com.streamvault.feature.live.phone
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.text.TextUtils
 import android.view.View
 import androidx.lifecycle.ViewModel
@@ -12,14 +10,13 @@ import androidx.lifecycle.viewModelScope
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.streamvault.core.ui.companion.LanAddressResolver
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.feature.live.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.NetworkInterface
 import java.net.ServerSocket
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -109,7 +106,7 @@ internal class PhoneOrderingViewModel @Inject constructor(
         var unclaimed: ServerSocket? = null
         try {
             val result = withContext(Dispatchers.IO) {
-                val address = checkNotNull(lanAddress())
+                val address = checkNotNull(LanAddressResolver.resolve(context))
                 val listener = ServerSocket().apply { bind(InetSocketAddress(InetAddress.getByName(address), 0), 8) }
                 unclaimed = listener
                 val host = "$address:${listener.localPort}"
@@ -177,20 +174,5 @@ internal class PhoneOrderingViewModel @Inject constructor(
         val matrix = QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, size, size, mapOf(EncodeHintType.MARGIN to 4))
         val pixels = IntArray(size * size) { index -> if (matrix[index % size, index / size]) Color.BLACK else Color.WHITE }
         return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).apply { setPixels(pixels, 0, size, 0, 0, size, size) }
-    }
-
-    private fun lanAddress(): String? {
-        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val network = manager?.activeNetwork
-        val caps = network?.let { manager.getNetworkCapabilities(it) }
-        if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true || caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true) {
-            manager.getLinkProperties(network)?.linkAddresses?.mapNotNull { it.address as? Inet4Address }
-                ?.firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress && !it.isAnyLocalAddress }?.hostAddress?.let { return it }
-        }
-        return NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().asSequence()
-            .filter { it.name.startsWith("wlan", true) || it.name.startsWith("eth", true) || it.name.startsWith("en", true) }
-            .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
-            .flatMap { it.inetAddresses.toList().asSequence() }.filterIsInstance<Inet4Address>()
-            .firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress && !it.isAnyLocalAddress }?.hostAddress
     }
 }

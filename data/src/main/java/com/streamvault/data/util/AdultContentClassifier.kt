@@ -1,16 +1,13 @@
 package com.streamvault.data.util
 
 import com.streamvault.domain.util.AdultContentNameClassifier
-import java.text.Normalizer
 import java.util.Collections
 import java.util.LinkedHashMap
-import java.util.Locale
 
 object AdultContentClassifier {
     private const val MAX_CLASSIFICATION_CACHE_SIZE = 4096
-    private val diacriticsRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
-    private val separatorsRegex = Regex("[^a-z0-9+]+")
 
+    // Keyed by the exact name: a simplified key would drop other scripts and mix their names up.
     private val classificationCache: MutableMap<String, Boolean> = Collections.synchronizedMap(
         object : LinkedHashMap<String, Boolean>(256, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?): Boolean {
@@ -21,13 +18,12 @@ object AdultContentClassifier {
 
     fun isAdultCategoryName(name: String?): Boolean {
         if (name.isNullOrBlank()) return false
-        val normalized = normalize(name)
         synchronized(classificationCache) {
-            classificationCache[normalized]?.let { return it }
+            classificationCache[name]?.let { return it }
         }
         val isAdult = AdultContentNameClassifier.isAdultCategoryName(name)
         synchronized(classificationCache) {
-            classificationCache[normalized] = isAdult
+            classificationCache[name] = isAdult
         }
         return isAdult
     }
@@ -36,15 +32,6 @@ object AdultContentClassifier {
         return namesById
             .filterValues(::isAdultCategoryName)
             .keys
-    }
-
-    private fun normalize(value: String): String {
-        val decomposed = Normalizer.normalize(value, Normalizer.Form.NFD)
-        return decomposed
-            .replace(diacriticsRegex, "")
-            .lowercase(Locale.ROOT)
-            .replace(separatorsRegex, " ")
-            .trim()
     }
 
     internal fun resetCacheForTesting() {
@@ -57,5 +44,5 @@ object AdultContentClassifier {
         synchronized(classificationCache) { classificationCache.size }
 
     internal fun isCachedForTesting(name: String): Boolean =
-        synchronized(classificationCache) { classificationCache.containsKey(normalize(name)) }
+        synchronized(classificationCache) { classificationCache.containsKey(name) }
 }

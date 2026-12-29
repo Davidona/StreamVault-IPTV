@@ -18,6 +18,7 @@ import com.streamvault.data.remote.http.toGenericRequestProfile
 import com.streamvault.data.remote.http.withRequestProfile
 import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.data.util.UrlSecurityPolicy
+import com.streamvault.domain.provider.HttpStatusFailure
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.repository.M3uClassificationRepository
@@ -163,10 +164,18 @@ internal class SyncManagerM3uImporter(
             // A movie (and an override written by M3uSourceIdentity.fromMovie) is keyed by URL only.
             itemOverrides[movieSourceKey]?.let { return it }
             val externalId = entry.identityExternalId
+            // The classification screen keys a row by the link it plays, which differs for a
+            // relative link behind a redirect.
+            if (entry.url != entry.identityUrl) {
+                itemOverrides[M3uSourceIdentity.sourceKeyOf(provider.id, externalId, entry.url)]
+                    ?.let { return it }
+                itemOverrides[M3uSourceIdentity.sourceKeyOf(provider.id, null, entry.url)]
+                    ?.let { return it }
+            }
             val legacyKeys = listOf(
-                M3uSourceIdentity.legacySourceKey(provider.id, externalId, entry.url, entry.name),
+                M3uSourceIdentity.legacySourceKey(provider.id, externalId, entry.identityUrl, entry.name),
                 // v1 fromMovie ignored the tvg-id.
-                M3uSourceIdentity.legacySourceKey(provider.id, null, entry.url, entry.name)
+                M3uSourceIdentity.legacySourceKey(provider.id, null, entry.identityUrl, entry.name)
             ).distinct()
             for (legacyKey in legacyKeys) {
                 val legacy = itemOverrides[legacyKey] ?: continue
@@ -176,13 +185,15 @@ internal class SyncManagerM3uImporter(
             return itemOverridesByStreamId[sourceStableId]
                 ?: itemOverridesByStreamId[movieStableId]
                 ?: itemOverridesByStreamId[
-                    M3uSourceIdentity.legacyStableLongId(provider.id, externalId, entry.url, entry.name)
+                    M3uSourceIdentity.legacyStableLongId(provider.id, externalId, entry.identityUrl, entry.name)
                 ]
         }
         var header = M3uParser.M3uHeader()
         var liveCount = 0
         var movieCount = 0
         var parsedCount = 0
+        // Playlist position of the latest channel row, stored as its sort order.
+        var channelPosition = 0
         var invalidEntryCount = 0
         var xtreamSeriesEpisodeCount = 0
         var nextMilestone = M3U_PROGRESS_INTERVAL
@@ -208,6 +219,7 @@ internal class SyncManagerM3uImporter(
             liveCount = 0
             movieCount = 0
             parsedCount = 0
+            channelPosition = 0
             invalidEntryCount = 0
             xtreamSeriesEpisodeCount = 0
             nextMilestone = M3U_PROGRESS_INTERVAL
@@ -338,6 +350,7 @@ internal class SyncManagerM3uImporter(
                                     categoryName = groupTitle,
                                     epgChannelId = entry.tvgId ?: entry.tvgName,
                                     number = (entry.tvgChno ?: 0).coerceAtLeast(0),
+                                    sortOrder = ++channelPosition,
                                     streamUrl = entry.url,
                                     catchUpSupported = !entry.catchUp.isNullOrBlank() ||
                                         !entry.catchUpSource.isNullOrBlank() ||
@@ -440,6 +453,7 @@ internal class SyncManagerM3uImporter(
                                     categoryName = groupTitle,
                                     epgChannelId = entry.tvgId ?: entry.tvgName,
                                     number = (entry.tvgChno ?: 0).coerceAtLeast(0),
+                                    sortOrder = ++channelPosition,
                                     streamUrl = entry.url,
                                     catchUpSupported = !entry.catchUp.isNullOrBlank() ||
                                         !entry.catchUpSource.isNullOrBlank() ||
@@ -464,7 +478,8 @@ internal class SyncManagerM3uImporter(
                         enforceInvalidEntryRatio()
                         },
                         declaredCharset = streamed.declaredCharset,
-                        baseUrl = provider.m3uUrl.ifBlank { provider.serverUrl },
+                        baseUrl = streamed.baseUrl,
+                        identityBaseUrl = streamed.sourceName,
                         // Well-formed URLs with a scheme the player cannot open are not
                         // malformed input: warn about them instead of failing the ratio guard.
                         onUnsupportedUrl = {
@@ -563,7 +578,8 @@ internal class SyncManagerM3uImporter(
             header = header,
             liveCount = liveCount,
             movieCount = movieCount,
-            warnings = warnings
+            // Guide links carry over between #EXTM3U lines, so one bad link is reported per line.
+            warnings = warnings.distinct()
         )
     }
 
@@ -640,6 +656,7 @@ internal class SyncManagerM3uImporter(
                             contentEncoding = response.header("Content-Encoding"),
                             contentLength = body.contentLength().takeIf { it >= 0L },
                             sourceName = urlStr,
+                            baseUrl = response.request.url.toString(),
                             declaredCharset = body.contentType()?.charset(null)
                         )
                     )
@@ -656,7 +673,7 @@ internal class SyncManagerM3uImporter(
         )
         if (response.code in 500..599 || response.code == 429) {
             // Transient — the retry wrapper will attempt again automatically.
-            throw IOException("Transient HTTP ${response.code}")
+            throw TransientPlaylistHttpException(response.code)
         }
         // Non-transient failures: produce an actionable message so the user understands
         // exactly why this source was skipped (especially relevant for CombinedM3U profiles).
@@ -925,7 +942,12 @@ internal class SyncManagerM3uImporter(
  * explanation or URL-policy rejection). [SyncErrorSanitizer] keeps the message (after URL and
  * credential redaction) instead of collapsing it to a generic "Playlist download failed.".
  */
-internal class PlaylistDownloadException(message: String, val statusCode: Int? = null) : IllegalStateException(message)
+internal class PlaylistDownloadException(message: String, override val statusCode: Int? = null) :
+    IllegalStateException(message), HttpStatusFailure
+
+/** An [IOException], so the download is retried. */
+internal class TransientPlaylistHttpException(override val statusCode: Int) :
+    IOException("Transient HTTP $statusCode"), HttpStatusFailure
 
 internal class CatalogAdmissionExceeded(message: String) : IllegalStateException(message)
 

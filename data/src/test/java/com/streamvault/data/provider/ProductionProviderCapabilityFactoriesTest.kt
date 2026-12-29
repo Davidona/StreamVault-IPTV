@@ -86,7 +86,13 @@ class ProductionProviderCapabilityFactoriesTest {
             assertThat(resolved.url).isEqualTo(url)
             assertThat(resolved.userAgent).isEqualTo("ArchiveTest/1")
             assertThat(resolved.headers).containsEntry("X-Archive", "validation")
-            assertThat(resolved.containerExtension).isEqualTo("m3u8")
+            // The label follows the URL, not the forced or requested live format.
+            val named = when {
+                url.endsWith(".ts") || url.endsWith("extension=ts") -> "ts"
+                url.endsWith(".m3u8") || url.endsWith("extension=m3u8") -> "m3u8"
+                else -> null
+            }
+            assertThat(resolved.containerExtension).isEqualTo(named)
         }
     }
 

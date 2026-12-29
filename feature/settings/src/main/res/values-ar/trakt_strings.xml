@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">فئات اكتشاف Trakt</string>
-    <string name="settings_trakt_discovery_description">اختر الفئات الشائعة والشائعة التي تظهر في الأفلام والمسلسلات.</string>
+    <string name="settings_trakt_discovery_title">فئات الاكتشاف من Trakt</string>
+    <string name="settings_trakt_discovery_description">اختر فئات «الرائج» و«الشائع» التي تظهر في الأفلام والمسلسلات.</string>
     <string name="settings_trakt_discovery_trending_movies">الأفلام الرائجة على Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">الأفلام المشهورة على Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">سلسلة رائجة على Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">سلسلة مشهورة على Trakt</string>
-    <string name="settings_trakt_discovery_visible">مرئية</string>
-    <string name="settings_trakt_discovery_hidden">مخفي</string>
+    <string name="settings_trakt_discovery_popular_movies">الأفلام الشائعة على Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">المسلسلات الرائجة على Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">المسلسلات الشائعة على Trakt</string>
+    <string name="settings_trakt_discovery_visible">ظاهرة</string>
+    <string name="settings_trakt_discovery_hidden">مخفية</string>
     <string name="trakt_sync_now">المزامنة الآن</string>
     <string name="trakt_sync_description">قم بمزامنة الأفلام والحلقات التي شاهدتها مع Trakt. يتم الحفاظ على التقدم المحلي الأحدث والإكمال اليدوي.</string>
-    <string name="trakt_sync_complete">%1$d مستورد · تم تحميل %2$d · %3$d بدون تغيير · %4$d لا مثيل له · تم تخطي %5$d</string>
+    <string name="trakt_sync_complete">تم استيراد %1$d · تم رفع %2$d · بدون تغيير %3$d · غير موجود في مكتبتك %4$d · تم تخطي %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">حلقات تمت مشاهدتها وستُعلَّم عند فتح مسلسلها: %1$d</string>
+    <string name="trakt_sync_not_sent">تمت مشاهدته هنا ولم يُعثر عليه في Trakt: %1$d</string>
     <string name="trakt_sync_failed">تعذر إنهاء المزامنة. يتم فحص سجل Trakt قبل التحميل مرة أخرى.</string>
     <string name="trakt_sync_limit">يتجاوز سجلك حد هذه المزامنة. لم يتم استيراد أي عناصر.</string>
     <string name="trakt_sync_incognito">قم بإيقاف تشغيل وضع التصفح المتخفي لمزامنة سجل المشاهدة.</string>
     <string name="trakt_sync_more_uploads">قد يكون هناك المزيد من التاريخ المحلي للتحميل. حدد المزامنة الآن مرة أخرى للمتابعة.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">قم بتوصيل حساب Trakt الخاص بك وقم بمزامنة سجل المشاهدة.</string>
-    <string name="trakt_connect">قم بتوصيل Trakt</string>
     <string name="trakt_disconnect">قطع الاتصال</string>
     <string name="trakt_connected">متصل</string>
     <string name="trakt_disconnected">غير متصل</string>
@@ -31,6 +32,7 @@
     <string name="trakt_profile_about">حول: %1$s</string>
     <string name="trakt_scrobbling_setting">تتبع نشاط التشغيل مع Trakt</string>
     <string name="trakt_history_sync_setting">استيراد وتحميل التاريخ</string>
+    <string name="trakt_remove_unmarked_setting">حذف سجلات المشاهدة من Trakt عند التحديد كغير مُشاهَد</string>
     <string name="trakt_setting_enabled">ممكّن</string>
     <string name="trakt_setting_disabled">معطل</string>
     <string name="trakt_import_favorites">قم باستيراد مفضلات Trakt إلى هذا المزود</string>
@@ -57,22 +59,34 @@
     <string name="trakt_custom_lists_private_note">القوائم الجديدة خاصة على Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">قم بالتحديث لتحميل قوائمك.</string>
     <string name="trakt_custom_lists_no_items">لا تحتوي هذه القائمة على عناصر أفلام أو عروض أو مواسم أو حلقات مدعومة.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · عناصر %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="zero">%1$s · %2$d عنصرًا · %3$s</item>
+        <item quantity="one">%1$s · %2$d عنصر · %3$s</item>
+        <item quantity="two">%1$s · %2$d عنصران · %3$s</item>
+        <item quantity="few">%1$s · %2$d عناصر · %3$s</item>
+        <item quantity="many">%1$s · %2$d عنصرًا · %3$s</item>
+        <item quantity="other">%1$s · %2$d عنصرًا · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">جارٍ تحميل معلومات القائمة...</string>
     <string name="trakt_custom_lists_empty">ليس لديك قوائم مخصصة حتى الآن. إنشاء واحد أعلاه.</string>
     <string name="trakt_custom_lists_connect_first">قم بتوصيل Trakt في الإعدادات لاستخدام قوائمك.</string>
     <string name="trakt_custom_lists_failed">تعذر تحميل أو تحديث قائمة Trakt هذه. حاول ثانية.</string>
+    <string name="trakt_limit_reached">بلغ حسابك في Trakt الحد المسموح به. احذف عنصرًا على Trakt أو قم بترقية الحساب.</string>
     <string name="trakt_custom_lists_incognito">لا تتوفر قوائم Trakt أثناء تشغيل وضع التصفح المتخفي.</string>
     <string name="trakt_custom_lists_too_large">هذه القائمة كبيرة جدًا بحيث لا يمكن تحميلها بالكامل في StreamVault.</string>
     <string name="trakt_custom_list_remove_item">إزالة</string>
     <string name="trakt_custom_lists_delete">حذف</string>
     <string name="trakt_custom_lists_delete_title">هل تريد حذف قائمة Trakt هذه؟</string>
-    <string name="trakt_custom_lists_delete_message">سيتم حذف "%1$s" وجميع عناصره من حساب Trakt الخاص بك.</string>
-    <string name="trakt_custom_lists_move_up">تحرك للأعلى</string>
-    <string name="trakt_custom_lists_move_down">تحرك للأسفل</string>
+    <string name="trakt_custom_lists_delete_message">سيتم حذف \"%1$s\" وجميع عناصره من حساب Trakt الخاص بك.</string>
+    <string name="trakt_custom_lists_move_up">نقل لأعلى</string>
+    <string name="trakt_custom_lists_move_down">نقل لأسفل</string>
     <string name="trakt_custom_list_items_truncated">عرض أول 200 عنصر.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">تم استيراد العنصر المحلي %1$d.</item>
-        <item quantity="other">%1$d العناصر المحلية المستوردة.</item>
+        <item quantity="zero">تم استيراد %1$d عنصرًا محليًا.</item>
+        <item quantity="one">تم استيراد %1$d عنصر محلي.</item>
+        <item quantity="two">تم استيراد %1$d عنصرين محليين.</item>
+        <item quantity="few">تم استيراد %1$d عناصر محلية.</item>
+        <item quantity="many">تم استيراد %1$d عنصرًا محليًا.</item>
+        <item quantity="other">تم استيراد %1$d عنصرًا محليًا.</item>
     </plurals>
 </resources>

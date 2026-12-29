@@ -16,9 +16,6 @@
   <string name="library_chip_sort_rating">Penilaian</string>
   <string name="library_chip_sort_recent_activity">Aktiviti Terkini</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="other">%d item disimpan</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">Gagal memuatkan butiran siri</string>
 

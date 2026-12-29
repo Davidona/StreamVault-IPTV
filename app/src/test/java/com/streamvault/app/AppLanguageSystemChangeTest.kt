@@ -63,6 +63,18 @@ class AppLanguageSystemChangeTest {
     }
 
     @Test
+    fun `serbian latin device gets latin script strings`() {
+        AppLanguage.onSystemConfigurationChanged(
+            application.resources,
+            systemConfig(Locale.forLanguageTag("sr-Latn-RS"))
+        )
+        val expected = application.createConfigurationContext(systemConfig(Locale.forLanguageTag("hr")))
+
+        assertThat(application.getString(R.string.settings_cancel))
+            .isEqualTo(expected.getString(R.string.settings_cancel))
+    }
+
+    @Test
     fun `wrap returns a context in the chosen language without touching the base`() {
         AppLanguage.apply(application.resources, "fr")
 

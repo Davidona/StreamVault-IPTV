@@ -18,7 +18,6 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.BehindLiveWindowException
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.streamvault.player.playback.PlaybackLogSanitizer
 import com.streamvault.player.playback.PlaybackRetryContext
@@ -44,6 +43,20 @@ class Media3CastAudioBridge @Inject constructor(
         Media3CastBridgeSession(context, okHttpClient, request).also { it.start() }
 }
 
+/** What the bridge does when its source stops delivering, at its end or with an error. */
+internal enum class BridgeSourceEndAction { FINISH, RECONNECT, FAIL }
+
+/**
+ * A VOD that ends is complete. A live stream never is: panels close the connection cleanly, so it
+ * is reopened like after an error, within the same retry budget.
+ */
+internal fun bridgeSourceEndAction(isLive: Boolean, isError: Boolean, retries: Int, maxRetries: Int): BridgeSourceEndAction =
+    when {
+        isLive && retries < maxRetries -> BridgeSourceEndAction.RECONNECT
+        isLive || isError -> BridgeSourceEndAction.FAIL
+        else -> BridgeSourceEndAction.FINISH
+    }
+
 /**
  * One conversion: a player with no screen and no speaker on its own thread. Its video renderer
  * passes samples through, its audio sink encodes AAC, and the pipeline cuts both into segments.
@@ -56,6 +69,8 @@ private class Media3CastBridgeSession(
     private val _state = MutableStateFlow<CastBridgeState>(CastBridgeState.Starting)
     override val state: StateFlow<CastBridgeState> = _state.asStateFlow()
     override val isLive: Boolean = request.isLive
+    private val _audioTracks = MutableStateFlow<List<CastBridgeAudioTrack>>(emptyList())
+    override val audioTracks: StateFlow<List<CastBridgeAudioTrack>> = _audioTracks.asStateFlow()
 
     private val vodDurationUs = (request.durationMs ?: 0L).coerceAtLeast(0L) * 1_000L
     private val startVodIndex: Int = if (isLive) 0 else {
@@ -69,8 +84,6 @@ private class Media3CastBridgeSession(
     private val thread = HandlerThread("CastAudioBridge").apply { start() }
     private val handler = Handler(thread.looper)
     private var player: ExoPlayer? = null
-    private var lastStoredVodIndex = startVodIndex - 1
-    private var producingFromVodIndex = startVodIndex
     private var retries = 0
     private var released = false
 
@@ -86,7 +99,7 @@ private class Media3CastBridgeSession(
         override fun onVideoSample(mediaTimeUs: Long, isKeyFrame: Boolean, data: ByteArray) =
             pipeline.onVideoSample(mediaTimeUs, isKeyFrame, data)
         override fun onVideoEnded() = Unit
-        override fun onVideoPositionReset() = Unit
+        override fun onVideoPositionReset() = pipeline.onPositionReset()
     }
 
     private val audioOutput = object : AacFrameOutput {
@@ -104,6 +117,7 @@ private class Media3CastBridgeSession(
         }, STARTUP_TIMEOUT_MS)
         if (!isLive) {
             store.anchorVod(startVodIndex)
+            store.startVodProductionAt(startVodIndex)
             store.onVodSegmentRequested = { index -> handler.post { onVodSegmentRequested(index) } }
         }
     }
@@ -138,7 +152,7 @@ private class Media3CastBridgeSession(
             fail(CastBridgeFailure.SOURCE_ERROR)
             return
         }
-        val trackSelector = DefaultTrackSelector(context).apply {
+        val trackSelector = CastBridgeTrackSelector(context, request.audioTrack).apply {
             parameters = buildUponParameters()
                 .setPreferredAudioLanguage(request.audioLanguage)
                 // Most Chromecasts decode at most 1080p, and one fixed variant avoids a new init
@@ -228,15 +242,28 @@ private class Media3CastBridgeSession(
             if (tracks.groups.isEmpty()) return
             val videoGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
             val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+            _audioTracks.value = castBridgeAudioTracks(audioGroups)
+            // First: a stream the receiver plays itself need not be one the phone can convert.
+            if (!request.needsConversion(playingMimeType(audioGroups), playingMimeType(videoGroups))) {
+                fail(CastBridgeFailure.NOT_NEEDED)
+                return
+            }
             when {
                 videoGroups.isEmpty() || videoGroups.none { it.isSupported } -> fail(CastBridgeFailure.UNSUPPORTED_VIDEO)
                 audioGroups.isEmpty() || audioGroups.none { it.isSupported } -> fail(CastBridgeFailure.NO_AUDIO)
             }
         }
 
+        /** The selected track's type, or the first track's when the phone selected none. */
+        private fun playingMimeType(groups: List<Tracks.Group>): String? {
+            val group = groups.firstOrNull { it.isSelected } ?: groups.firstOrNull() ?: return null
+            val index = (0 until group.length).firstOrNull { group.isTrackSelected(it) } ?: 0
+            return group.getTrackFormat(index).sampleMimeType
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             Log.i(TAG, "bridge player state=$playbackState segments=${store.liveSegmentCount}")
-            if (playbackState == Player.STATE_ENDED) pipeline.onEndOfStream()
+            if (playbackState == Player.STATE_ENDED) handleEnded()
         }
 
         override fun onPositionDiscontinuity(
@@ -255,25 +282,41 @@ private class Media3CastBridgeSession(
     private fun handlePlayerError(error: PlaybackException) {
         val exoPlayer = player ?: return
         Log.w(TAG, "bridge player error code=${error.errorCodeName} retry=$retries")
-        if (!isLive || retries >= MAX_LIVE_RETRIES) {
+        if (bridgeSourceEndAction(isLive, isError = true, retries, MAX_LIVE_RETRIES) == BridgeSourceEndAction.FAIL) {
             fail(CastBridgeFailure.SOURCE_ERROR)
             return
         }
+        reconnectLive(exoPlayer, seekToDefault = error.cause is BehindLiveWindowException)
+    }
+
+    private fun handleEnded() {
+        val exoPlayer = player ?: return
+        when (bridgeSourceEndAction(isLive, isError = false, retries, MAX_LIVE_RETRIES)) {
+            BridgeSourceEndAction.FINISH -> pipeline.onEndOfStream()
+            BridgeSourceEndAction.FAIL -> fail(CastBridgeFailure.SOURCE_ERROR)
+            BridgeSourceEndAction.RECONNECT -> {
+                Log.i(TAG, "bridge live source ended retry=$retries")
+                reconnectLive(exoPlayer, seekToDefault = true)
+            }
+        }
+    }
+
+    /** Prepares the source again after a delay that grows until a segment is stored. */
+    private fun reconnectLive(exoPlayer: ExoPlayer, seekToDefault: Boolean) {
         retries++
         val delayMs = RETRY_BASE_DELAY_MS shl (retries - 1)
         handler.postDelayed({
             if (released) return@postDelayed
-            pipeline.restartTimeline(discontinuity = true)
-            if (error.cause is BehindLiveWindowException) exoPlayer.seekToDefaultPosition()
+            pipeline.requestRestart(discontinuity = true)
+            // prepare() does nothing on an ended player until it is stopped.
+            if (exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.stop()
+            if (seekToDefault) exoPlayer.seekToDefaultPosition()
             exoPlayer.prepare()
         }, delayMs)
     }
 
     /** Runs on the bridge thread after each stored segment. */
     private fun onSegmentStored() {
-        if (!isLive) {
-            lastStoredVodIndex = maxOf(lastStoredVodIndex, highestStoredVodIndexFrom(producingFromVodIndex))
-        }
         val ready = if (isLive) store.liveSegmentCount >= LIVE_SEGMENTS_BEFORE_READY else store.hasVodSegment(startVodIndex)
         if (ready && _state.value == CastBridgeState.Starting) {
             retries = 0
@@ -283,23 +326,22 @@ private class Media3CastBridgeSession(
         if (ready && isLive) retries = 0
     }
 
-    private fun highestStoredVodIndexFrom(from: Int): Int {
-        var index = from
-        while (store.hasVodSegment(index + 1)) index++
-        return if (store.hasVodSegment(index)) index else from - 1
-    }
-
     /** VOD: the receiver asked for [index]; restart production there unless it is (about to be) made. */
     private fun onVodSegmentRequested(index: Int) {
         val exoPlayer = player ?: return
+        // Read before the lookup: a segment stored in between must not look like an evicted one.
+        val producing = store.vodProducingIndex
         if (store.hasVodSegment(index)) return
-        val producing = lastStoredVodIndex + 1
-        if (index in producingFromVodIndex..(producing + VOD_WAIT_AHEAD_SEGMENTS)) return
+        if (!needsVodProductionRestart(index, producing, VOD_WAIT_AHEAD_SEGMENTS)) return
         Log.i(TAG, "bridge vod-seek segment=$index producing=$producing")
-        producingFromVodIndex = index
-        lastStoredVodIndex = index - 1
-        pipeline.restartTimeline(discontinuity = false, newPolicy = SegmentationPolicy.Vod(VOD_SEGMENT_DURATION_US, index))
+        store.startVodProductionAt(index)
+        pipeline.requestRestart(discontinuity = false, newPolicy = SegmentationPolicy.Vod(VOD_SEGMENT_DURATION_US, index))
         exoPlayer.seekTo(index * VOD_SEGMENT_DURATION_US / 1_000L)
+        // The seek's position reset applies the restart. This follows the seek on the playback thread,
+        // in case the player found nothing to reset.
+        exoPlayer.createMessage { _, _ -> pipeline.applyPendingRestart() }
+            .setLooper(exoPlayer.playbackLooper)
+            .send()
         if (exoPlayer.playbackState == Player.STATE_ENDED || exoPlayer.playbackState == Player.STATE_IDLE) exoPlayer.prepare()
     }
 

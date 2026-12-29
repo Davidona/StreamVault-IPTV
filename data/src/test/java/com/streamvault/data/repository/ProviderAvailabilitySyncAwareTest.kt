@@ -62,14 +62,32 @@ class ProviderAvailabilitySyncAwareTest {
         assertThat(status).isEqualTo(ProviderAvailabilityStatus.UNAVAILABLE)
     }
 
+    @Test
+    fun `a successful login stores the account details and status`() = runTest {
+        val renewed = provider.copy(
+            status = com.streamvault.domain.model.ProviderStatus.EXPIRED,
+            expirationDate = 123L,
+            maxConnections = 3
+        )
+        val snapshots: ProviderSnapshotRepository = mock()
+
+        check(syncState = SyncState.Idle, authDelayMillis = 0L, authResult = Result.success(renewed), snapshots = snapshots)
+
+        org.mockito.kotlin.verify(snapshots).recordAccountObservation(
+            org.mockito.kotlin.eq(7L),
+            org.mockito.kotlin.argThat { expirationDate == 123L && maxConnections == 3 },
+            org.mockito.kotlin.eq(com.streamvault.domain.model.ProviderStatus.EXPIRED)
+        )
+    }
+
     private suspend fun check(
         syncState: SyncState,
         indexingActive: Boolean = false,
         authDelayMillis: Long,
-        authResult: Result<LegacyProvider> = Result.success(provider)
+        authResult: Result<LegacyProvider> = Result.success(provider),
+        snapshots: ProviderSnapshotRepository = mock()
     ): ProviderAvailabilityStatus {
         val snapshot = provider.toProviderSnapshot()
-        val snapshots: ProviderSnapshotRepository = mock()
         whenever(snapshots.getSnapshot(7L)).thenReturn(snapshot)
         val xtream: XtreamProvider = mock()
         whenever(xtream.authenticate()).doSuspendableAnswer {

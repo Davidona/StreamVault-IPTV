@@ -4,7 +4,9 @@
             <item quantity="other">%1$d 분</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">다시보기 가능 (%1$d일)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="other">다시보기 가능 (%1$d일)</item>
+    </plurals>
     <string name="epg_no_info">EPG 정보 없음</string>
     <string name="epg_now_playing">현재 재생 중</string>
     <string name="epg_title">TV 가이드</string>
@@ -17,19 +19,8 @@
     <string name="nav_live_tv">라이브 TV</string>
     <string name="notification_permission_recording_alert_required">녹화 실패 알림을 받으려면 StreamVault 알림을 활성화하세요.</string>
     <string name="notification_permission_reminder_required">프로그램 알림을 받으려면 StreamVault 알림을 활성화하세요.</string>
-    <string name="player_action_cast">전송</string>
-    <string name="player_action_diagnostics">진단</string>
-    <string name="player_action_format">형식</string>
-    <string name="player_action_group">그룹</string>
     <string name="player_action_guide">가이드</string>
     <string name="player_action_add_to_playlist">재생목록에 추가</string>
-    <string name="player_action_mute">음소거</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">재생</string>
-    <string name="player_action_quality">품질</string>
-    <string name="player_action_split">분할</string>
-    <string name="player_action_variants">변형</string>
-    <string name="player_action_view">보기</string>
     <string name="player_archive">아카이브</string>
     <string name="player_aspect_ratio_label">화면 비율 %1$s</string>
     <string name="player_audio">오디오</string>
@@ -55,7 +46,6 @@
     <string name="player_cast">전송</string>
     <string name="player_catchup_badge">다시보기</string>
     <string name="player_catchup_options">다시보기</string>
-    <string name="player_channel_list_hint">채널을 선택하면 바로 시청합니다. 뒤로를 누르면 목록이 닫힙니다.</string>
     <string name="player_channel_list_title">채널 (%1$d)</string>
     <string name="player_channel_not_found">채널을 찾을 수 없음</string>
     <string name="player_channel_selected">현재</string>
@@ -98,7 +88,6 @@
     <string name="player_diagnostics_video_codec">비디오 코덱</string>
     <string name="player_diagnostics_video_stalls">비디오 정지</string>
     <string name="player_epg_overlay_hint">여기서 가이드 세부 정보를 확인하세요. 아카이브 기록을 열려면 캐치업 항목을 선택하세요.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">에피소드</string>
     <string name="player_previous_episode">이전 에피소드</string>
     <string name="player_next_episode">다음 에피소드</string>
@@ -118,21 +107,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">마지막 채널</string>
     <string name="player_no_last_channel">아직 이전 채널이 없습니다</string>
-    <string name="player_last_group_hint">마지막으로 보던 라이브 그룹으로 돌아갑니다.</string>
     <string name="player_last_group_label">마지막: %1$s</string>
     <string name="player_live_buffer_depth">버퍼 %1$s</string>
-    <string name="player_live_buffer_end">라이브 엣지</string>
-    <string name="player_live_buffer_start">버퍼 시작</string>
-    <string name="player_live_channel">채널 %1$d</string>
     <string name="player_live_dvr_controls">플레이어</string>
-    <string name="player_live_now">지금 재생 중</string>
     <string name="player_live_offset">라이브보다 %1$s 지연</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">라이브 되감기 타임라인. 좌우로 탐색하세요.</string>
     <string name="player_live_timeshift_buffering">로컬 라이브 되감기가 아직 버퍼링 중입니다.</string>
     <string name="player_minutes_remaining">%1$d분 남음</string>
-    <string name="player_more_controls">추가 컨트롤</string>
     <string name="player_multiview_short">멀티뷰</string>
     <string name="player_mute">음소거</string>
     <string name="player_more">더보기</string>
@@ -145,7 +127,6 @@
     <string name="player_picture_in_picture">화면 속 화면</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">재생</string>
-    <string name="player_playback_label">재생</string>
     <string name="player_playback_speed_title">재생 속도</string>
     <string name="player_playback_speed_value">속도 %1$s</string>
     <string name="player_quality_short">품질</string>
@@ -183,17 +164,16 @@
     <string name="player_timer_warning_idle">%1$s 후 대기 허용</string>
     <string name="player_timer_warning_stop">%1$s 후 재생 정지</string>
     <string name="player_track_audio">오디오 트랙 선택</string>
+    <string name="player_sound_fallback_try">소리가 안 나나요? 다른 방법 시도 (%1$s)</string>
+    <string name="player_sound_fallback_undo">기본 소리로 돌아가기 (%1$s)</string>
     <string name="player_track_off">끔</string>
     <string name="player_track_subs">자막 선택</string>
     <string name="player_try_alternate_stream">다른 경로 시도</string>
     <string name="player_type_channel_number">채널 번호 입력</string>
-    <string name="player_type_movie">영화</string>
-    <string name="player_type_series">시리즈</string>
     <string name="player_unmute">음소거 해제</string>
     <string name="player_up_next">다음 재생</string>
     <string name="player_variants_short">변형</string>
     <string name="player_video_quality">화질</string>
-    <string name="series_seasons">시즌</string>
     <string name="settings_recording_status_recording">녹화 중</string>
     <string name="time_range_format">%1$s ~ %2$s</string>
     <string name="player_search_online_subtitles">온라인 자막 검색</string>
@@ -206,7 +186,7 @@
     <string name="player_subtitle_delay_later">자막을 %1$d ms 더 늦게 표시</string>
     <string name="player_subtitle_delay_reset">지연 초기화</string>
     <string name="player_subtitle_loaded">%1$s을(를) 불러왔습니다. 플레이어가 자막을 로드하고 있습니다.</string>
-    <string name="player_subtitle_invalid_file">올바른 .srt 자막 파일을 선택하세요.</string>
+    <string name="player_subtitle_unsupported_format">자막 파일을 선택하세요: .srt, .vtt, .ass, .ssa</string>
     <string name="player_subtitle_file_too_large">자막 파일은 20MB 이하여야 합니다.</string>
     <string name="player_subtitle_load_failed">이 자막 파일을 불러올 수 없습니다.</string>
     <string name="player_subtitle_search_title">자막 찾기</string>
@@ -223,29 +203,22 @@
     <string name="player_subtitle_search_loading_languages">언어 불러오는 중…</string>
     <string name="player_subtitle_search_back_to_languages">언어: %1$s</string>
     <string name="player_subtitle_search_change_language">언어 변경</string>
-    <string name="player_subtitle_search_languages_unavailable">언어 목록을 불러올 수 없습니다.</string>
     <string name="player_subtitle_search_download_count">%1$s 다운로드</string>
     <string name="player_subtitle_search_release_unknown">일반 릴리스</string>
-    <string name="player_subtitle_search_downloading">자막 다운로드 중…</string>
     <string name="player_subtitle_search_applied">%1$s을(를) 추가했습니다. 플레이어가 자막을 로드하고 있습니다.</string>
-    <string name="player_subtitle_search_close">닫기</string>
     <string name="cast_disconnected">캐스트 세션이 끊어졌습니다.</string>
     <string name="epg_catchup_available_unknown">다시보기 가능</string>
     <string name="player_chapters">챕터</string>
-    <string name="player_chapter_count">챕터 %1$d개</string>
     <string name="player_chapter_label">챕터 %1$d</string>
     <string name="player_chapter_selected">챕터 %1$d, 선택됨</string>
     <string name="player_chapter_title">챕터 %1$d · %2$s</string>
-    <string name="player_close_chapters">챕터 닫기</string>
     <string name="player_previous_chapter">이전 챕터</string>
     <string name="player_next_chapter">다음 챕터</string>
     <string name="player_rewind_10_seconds">10초 되감기</string>
     <string name="player_forward_10_seconds">10초 앞으로</string>
     <string name="player_vod_timeline">VOD 타임라인</string>
-    <string name="player_close_controls">컨트롤 닫기</string>
     <string name="player_back_to_menu">메뉴로 돌아가기</string>
     <string name="player_playback_settings">재생 설정</string>
-    <string name="player_close_playback_settings">재생 설정 닫기</string>
     <string name="player_vod_controls">VOD 재생 컨트롤</string>
     <string name="player_aspect_ratio">화면 비율</string>
     <string name="player_close_playback_title">재생을 종료하시겠습니까?</string>
@@ -282,8 +255,8 @@
     <string name="player_diagnostics_quality_height_summary">해상도: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">비트레이트: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">녹화 저장 위치가 실시간 재생 속도를 따라가지 못했습니다.</string>
+    <string name="player_recording_failure_separate_audio">이 채널은 소리를 영상과 따로 전송하므로 녹화할 수 없습니다.</string>
 
-<string name="player_trakt_connect_required">설정에서 Trakt 연결</string>
 <string name="player_trakt_not_supported">Trakt는 영화와 에피소드만 추적합니다.</string>
 <string name="player_trakt_no_match">이 제목과 정확히 일치하는 Trakt 항목이 없습니다.</string>
 <string name="player_trakt_starting">Trakt 추적 시작 중…</string>
@@ -385,12 +358,6 @@
     <string name="player_subtitle_source_stream">스트림</string>
     <string name="player_live_translation_unavailable">실시간 번역을 사용할 수 없음: %1$s</string>
     <string name="player_live_translation_service_error">서비스 오류</string>
-    <string name="player_seasons_count">시즌: %1$d</string>
-    <string name="player_episodes_count">에피소드: %1$d</string>
-    <string name="player_now_on_episode">현재: %1$s</string>
-    <string name="player_season_picker_hint">시즌을 선택한 다음 오른쪽으로 이동해 에피소드를 선택하세요.</string>
-    <string name="player_season_episodes_ready">재생 가능한 에피소드: %1$d</string>
-    <string name="player_episode_number">에피소드 %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">사용 가능</string>
     <string name="player_diagnostics_ffmpeg_available_version">사용 가능(%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">사용 불가</string>
@@ -401,12 +368,16 @@
     <string name="player_diagnostics_seconds_value">%1$s 초</string>
     <string name="player_diag_archive_xtream">Xtream 캐치업 지원(%1$s)</string>
     <string name="player_diag_archive_portal">포털 아카이브 지원(%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d일</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">기간 알 수 없음</string>
     <string name="player_diag_archive_m3u">M3U 캐치업 템플릿 있음(최선 노력)</string>
     <string name="player_diag_archive_incomplete">제공업체가 캐치업을 지원한다고 하지만 다시보기 메타데이터가 불완전합니다.</string>
     <string name="player_diag_archive_none">아카이브 지원이 표시되지 않음</string>
-    <string name="player_diag_hint_errors">이 채널은 최근 %1$d회 실패했습니다.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="other">이 채널은 최근 %1$d회 실패했습니다.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">사용 가능한 대체 스트림 경로: %1$d개.</string>
     <string name="player_diag_hint_replay_metadata">이 제공업체가 아카이브 메타데이터를 충분히 제공하지 않아 다시보기에 실패할 수 있습니다.</string>
     <string name="player_diag_hint_window_unknown">다시보기 기간을 알 수 없습니다. 제공업체가 표시한 프로그램이 임의의 기록보다 더 안정적입니다.</string>
@@ -416,7 +387,7 @@
     <string name="player_season_label">시즌 %1$d</string>
     <string name="player_episode_label">에피소드 %1$d</string>
     <string name="player_vod_ends_at">%1$s에 종료</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s 예약이 완료되었지만 Android에서 몇 분 늦게 시작할 수 있습니다. 정확한 시간에 시작하려면 알람 및 미리 알림을 허용하세요.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s 예약이 완료되었지만 해당 시각에 앱이 열려 있을 때만 시작됩니다. 이를 바꾸려면 알람 및 리마인더를 허용하세요.</string>
     <string name="player_allow_exact_alarms_action">정확한 시간 허용</string>
     <string name="player_single_stream_invalid_headers">이 스트림의 요청 헤더가 올바르지 않습니다.</string>
     <string name="player_quality_value_height">%1$d p</string>

@@ -53,6 +53,9 @@ interface LivePreviewHandoffPort {
 /** Feature seam for host-provided stream preparation and URL renewal policy. */
 interface LivePreviewStreamPreparer {
     suspend fun prepare(streamInfo: StreamInfo): Result<StreamInfo>
+
+    /** Gives the owning plugin a chance to end the session behind a prepared stream. */
+    fun stop(streamInfo: StreamInfo) = Unit
 }
 
 /** Host seam for optional platform refresh work triggered by live presentation. */
@@ -153,6 +156,7 @@ typealias LiveEpgContent = @Composable (
     initialCategoryId: Long?,
     initialAnchorTime: Long?,
     initialFavoritesOnly: Boolean,
+    initialChannelId: Long?,
     onChannelPlaybackRequested: (LiveChannelPlaybackRequest) -> Unit,
     onArchivePlaybackRequested: (LiveArchivePlaybackRequest) -> Boolean,
     onNavigate: (String) -> Unit,

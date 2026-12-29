@@ -4,7 +4,11 @@
             <item quantity="other">%1$d minuti</item>
         </plurals>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Recupero disponibile (%1$d giorni)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Recupero disponibile (%1$d giorno)</item>
+        <item quantity="many">Recupero disponibile (%1$d giorni)</item>
+        <item quantity="other">Recupero disponibile (%1$d giorni)</item>
+    </plurals>
     <string name="epg_no_info">Nessuna informazione EPG</string>
     <string name="epg_now_playing">Ora in riproduzione</string>
     <string name="epg_title">Guida televisiva</string>
@@ -17,19 +21,8 @@
     <string name="nav_live_tv">TV in diretta</string>
     <string name="notification_permission_recording_alert_required">Abilita le notifiche per StreamVault per ricevere avvisi di errore di registrazione.</string>
     <string name="notification_permission_reminder_required">Abilita le notifiche per StreamVault per ricevere promemoria dei programmi.</string>
-    <string name="player_action_cast">Trasmetti</string>
-    <string name="player_action_diagnostics">Diagnostica</string>
-    <string name="player_action_format">Formato</string>
-    <string name="player_action_group">Gruppo</string>
     <string name="player_action_guide">Guida</string>
     <string name="player_action_add_to_playlist">Aggiungi alla playlist</string>
-    <string name="player_action_mute">Muto</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Riproduzione</string>
-    <string name="player_action_quality">Qualità</string>
-    <string name="player_action_split">Diviso</string>
-    <string name="player_action_variants">Varianti</string>
-    <string name="player_action_view">Visualizza</string>
     <string name="player_archive">Archivio</string>
     <string name="player_aspect_ratio_label">Aspetto %1$s</string>
     <string name="player_audio">Audio</string>
@@ -55,7 +48,6 @@
     <string name="player_cast">Trasmetti</string>
     <string name="player_catchup_badge">Recupero</string>
     <string name="player_catchup_options">Recupero</string>
-    <string name="player_channel_list_hint">Seleziona un canale per sintonizzarti immediatamente. Indietro chiude l\'elenco.</string>
     <string name="player_channel_list_title">Canali (%1$d)</string>
     <string name="player_channel_not_found">Canale non trovato</string>
     <string name="player_channel_selected">Ora</string>
@@ -90,7 +82,7 @@
     <string name="player_diagnostics_section_source">Fonte</string>
     <string name="player_diagnostics_section_video">Video</string>
     <string name="player_diagnostics_source">Fonte</string>
-    <string name="player_diagnostics_stream_class">Lezione in streaming</string>
+    <string name="player_diagnostics_stream_class">Classe dello stream</string>
     <string name="player_diagnostics_surface">Superficie</string>
     <string name="player_diagnostics_title">Diagnostica della riproduzione</string>
     <string name="player_diagnostics_troubleshooting">Risoluzione dei problemi</string>
@@ -98,7 +90,6 @@
     <string name="player_diagnostics_video_codec">Codec video</string>
     <string name="player_diagnostics_video_stalls">Blocchi video</string>
     <string name="player_epg_overlay_hint">Sfoglia i prossimi programmi qui. Seleziona un elemento pronto per l\'archiviazione per iniziare il recupero.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Episodi</string>
     <string name="player_previous_episode">Episodio precedente</string>
     <string name="player_next_episode">Episodio successivo</string>
@@ -118,21 +109,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Ultimo canale</string>
     <string name="player_no_last_channel">Nessun canale precedente</string>
-    <string name="player_last_group_hint">Torna all\'ultimo gruppo live che stavi sfogliando.</string>
     <string name="player_last_group_label">Ultimo: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
-    <string name="player_live_buffer_end">Bordo live</string>
-    <string name="player_live_buffer_start">Inizio buffer</string>
-    <string name="player_live_channel">Canale %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Ora in riproduzione</string>
     <string name="player_live_offset">%1$s indietro rispetto al live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">DVR LOCALE</string>
-    <string name="player_live_scrubber_cd">Linea temporale di riavvolgimento live. Usa sinistra e destra per cercare.</string>
     <string name="player_live_timeshift_buffering">Il riavvolgimento live locale è ancora in buffering.</string>
     <string name="player_minutes_remaining">%1$d minuti rimanenti</string>
-    <string name="player_more_controls">Altri controlli</string>
     <string name="player_multiview_short">Visualizzazione multipla</string>
     <string name="player_mute">Muto</string>
     <string name="player_more">Altro</string>
@@ -144,8 +128,7 @@
     <string name="player_pause">Pausa</string>
     <string name="player_picture_in_picture">Immagine nell\'immagine</string>
     <string name="player_pip_short">PiP</string>
-    <string name="player_play">Gioca</string>
-    <string name="player_playback_label">Riproduzione</string>
+    <string name="player_play">Riproduci</string>
     <string name="player_playback_speed_title">Velocità di riproduzione</string>
     <string name="player_playback_speed_value">Velocità %1$s</string>
     <string name="player_quality_short">Qualità</string>
@@ -183,17 +166,16 @@
     <string name="player_timer_warning_idle">Standby consentito in %1$s</string>
     <string name="player_timer_warning_stop">Riproduzione si ferma in %1$s</string>
     <string name="player_track_audio">Seleziona Traccia audio</string>
+    <string name="player_sound_fallback_try">Nessun audio? Prova un altro modo (%1$s)</string>
+    <string name="player_sound_fallback_undo">Torna all\'audio normale (%1$s)</string>
     <string name="player_track_off">Spento</string>
     <string name="player_track_subs">Seleziona Sottotitoli</string>
     <string name="player_try_alternate_stream">Flusso alternativo</string>
     <string name="player_type_channel_number">Digitare il numero del canale</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Serie</string>
     <string name="player_unmute">Riattiva</string>
     <string name="player_up_next">Prossimo</string>
     <string name="player_variants_short">Varianti</string>
     <string name="player_video_quality">Qualità video</string>
-    <string name="series_seasons">Stagioni</string>
     <string name="settings_recording_status_recording">Registrazione</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="player_search_online_subtitles" tools:ignore="MissingTranslation">Cerca sottotitoli online</string>
@@ -206,7 +188,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Mostra i sottotitoli %1$d ms dopo</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Reimposta ritardo</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s caricato. Il lettore sta caricando il sottotitolo.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Scegli un file di sottotitoli .srt valido.</string>
+    <string name="player_subtitle_unsupported_format">Scegli un file di sottotitoli: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">I file dei sottotitoli devono essere di 20 MB o meno.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Impossibile caricare questo file di sottotitoli.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Trova sottotitoli</string>
@@ -223,29 +205,22 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Caricamento lingue…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Lingua: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Cambia lingua</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Impossibile caricare l\'elenco delle lingue.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s download</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Edizione generale</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Download del sottotitolo…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s aggiunto. Il lettore sta caricando il sottotitolo.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Chiudi</string>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Sessione Cast disconnessa.</string>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Recupero disponibile</string>
     <string name="player_chapters">Capitoli</string>
-    <string name="player_chapter_count">%1$d capitoli</string>
     <string name="player_chapter_label">Capitolo %1$d</string>
     <string name="player_chapter_selected">Capitolo %1$d, selezionato</string>
     <string name="player_chapter_title">Capitolo %1$d · %2$s</string>
-    <string name="player_close_chapters">Chiudi capitoli</string>
     <string name="player_previous_chapter">Capitolo precedente</string>
     <string name="player_next_chapter">Capitolo successivo</string>
     <string name="player_rewind_10_seconds">Indietro 10 s</string>
     <string name="player_forward_10_seconds">Avanti 10 s</string>
     <string name="player_vod_timeline">Linea temporale VOD</string>
-    <string name="player_close_controls">Chiudi controlli</string>
     <string name="player_back_to_menu">Torna al menu</string>
     <string name="player_playback_settings">Impostazioni di riproduzione</string>
-    <string name="player_close_playback_settings">Chiudi impostazioni di riproduzione</string>
     <string name="player_vod_controls">Controlli di riproduzione VOD</string>
     <string name="player_aspect_ratio">Proporzioni</string>
     <string name="player_diagnostics_audio_decoder_mode" tools:ignore="MissingTranslation">Modalità decodificatore audio</string>
@@ -282,8 +257,8 @@
     <string name="player_diagnostics_quality_height_summary">Risoluzione: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Bitrate: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">La destinazione della registrazione non è riuscita a tenere il passo con la riproduzione in diretta.</string>
+    <string name="player_recording_failure_separate_audio">Questo canale invia l\'audio separato dalle immagini, quindi non può essere registrato.</string>
 
-<string name="player_trakt_connect_required">Collega Trakt nelle Impostazioni</string>
 <string name="player_trakt_not_supported">Trakt monitora solo film ed episodi.</string>
 <string name="player_trakt_no_match">Nessuna corrispondenza esatta in Trakt per questo titolo.</string>
 <string name="player_trakt_starting">Avvio del monitoraggio Trakt…</string>
@@ -366,12 +341,6 @@
     <string name="player_subtitle_source_stream">Flusso</string>
     <string name="player_live_translation_unavailable">Traduzione in tempo reale non disponibile: %1$s</string>
     <string name="player_live_translation_service_error">errore del servizio</string>
-    <string name="player_seasons_count">Stagioni: %1$d</string>
-    <string name="player_episodes_count">Episodi: %1$d</string>
-    <string name="player_now_on_episode">Ora: %1$s</string>
-    <string name="player_season_picker_hint">Scegli una stagione, poi vai a destra per gli episodi.</string>
-    <string name="player_season_episodes_ready">Episodi pronti da riprodurre: %1$d</string>
-    <string name="player_episode_number">Episodio %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Disponibile</string>
     <string name="player_diagnostics_ffmpeg_available_version">Disponibile (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Non disponibile</string>
@@ -382,12 +351,20 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream supportato (%1$s)</string>
     <string name="player_diag_archive_portal">Archivio del portale supportato (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d giorno/i</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">finestra sconosciuta</string>
     <string name="player_diag_archive_m3u">Modello catch-up M3U presente (al meglio)</string>
     <string name="player_diag_archive_incomplete">Il provider dichiara il catch-up, ma i metadati di replay sono incompleti.</string>
     <string name="player_diag_archive_none">Nessun supporto all’archivio dichiarato</string>
-    <string name="player_diag_hint_errors">Questo canale ha avuto %1$d errori di recente.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Questo canale ha avuto %1$d errore di recente.</item>
+        <item quantity="many">Questo canale ha avuto %1$d errori di recente.</item>
+        <item quantity="other">Questo canale ha avuto %1$d errori di recente.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Percorsi di flusso alternativi disponibili: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Il replay potrebbe non riuscire perché questo provider non ha fornito abbastanza metadati di archivio.</string>
     <string name="player_diag_hint_window_unknown">La profondità della finestra di replay è sconosciuta; i programmi indicati dal provider sono più affidabili di una cronologia arbitraria.</string>
@@ -397,7 +374,7 @@
     <string name="player_season_label">Stagione %1$d</string>
     <string name="player_episode_label">Episodio %1$d</string>
     <string name="player_vod_ends_at">Termina alle %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s è programmato, ma Android potrebbe avviarlo con qualche minuto di ritardo. Consenti sveglie e promemoria per un orario esatto.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s è programmato, ma partirà solo se in quel momento l\'app è aperta. Consenti sveglie e promemoria per cambiare questo comportamento.</string>
     <string name="player_allow_exact_alarms_action">Consenti orario esatto</string>
     <string name="player_single_stream_invalid_headers">Le intestazioni della richiesta per questo stream non sono valide.</string>
     <string name="player_quality_value_height">%1$d p</string>

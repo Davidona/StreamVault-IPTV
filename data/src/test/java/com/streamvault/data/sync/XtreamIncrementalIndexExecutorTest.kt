@@ -507,6 +507,103 @@ class XtreamIncrementalIndexExecutorTest {
         assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
     }
 
+    @Test fun `category sweep keeps items outside the listed categories before pruning`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L)),
+            streamMovieResult = Result.error("unreadable"),
+            movieRowsByCategory = mapOf(1L to 3)
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+
+        assertThat(operations.snapshots.takeLast(2)).containsExactly("keep-unlisted", "finish").inOrder()
+    }
+
+    @Test fun `empty bulk answer keeps the stored library and leaves the section to be retried`() = runTest {
+        val operations = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(0), storedItems = 100)
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.snapshots).doesNotContain("finish")
+        val saved = operations.updates.last()
+        assertThat(saved.state).isEqualTo("PARTIAL")
+        assertThat(saved.nextCategoryIndex).isEqualTo(0)
+        assertThat(saved.lastSuccessAt).isNull()
+        assertThat(operations.metadataUpdates).containsExactly(ContentType.MOVIE, 0, "PARTIAL")
+    }
+
+    @Test fun `every category answering empty keeps the stored library`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L), category(2L)),
+            streamMovieResult = Result.error("unreadable"),
+            storedItems = 100
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, null, onProgress = null)
+
+        assertThat(operations.fetchedCategoryIds).containsExactly(1L, 2L)
+        assertThat(operations.snapshots).doesNotContain("finish")
+        val saved = operations.updates.last()
+        assertThat(saved.state).isEqualTo("PARTIAL")
+        assertThat(saved.nextCategoryIndex).isEqualTo(0)
+        assertThat(saved.completedCategories).isEqualTo(0)
+    }
+
+    @Test fun `empty answer for an empty library completes the section`() = runTest {
+        val operations = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(0))
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.snapshots).contains("finish")
+        assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
+    }
+
+    @Test fun `index run locks titles of locked categories even when it ends partial`() = runTest {
+        val complete = FakeOperations(listOf(category(1L)), streamMovieResult = Result.success(7))
+        XtreamIncrementalIndexExecutor(complete).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+        assertThat(complete.lockRepairs).containsExactly(ContentType.MOVIE)
+
+        val partial = FakeOperations(listOf(category(1L)), streamMovieResult = Result.error("unavailable"), failureCategoryId = 1L)
+        runCatching {
+            XtreamIncrementalIndexExecutor(partial).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+        }
+        assertThat(partial.lockRepairs).containsExactly(ContentType.MOVIE)
+    }
+
+    @Test fun `a few unreadable bulk rows complete the section without pruning`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L)),
+            streamMovieResult = Result.success(99),
+            storedItems = 100,
+            streamSkippedRows = 1
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.snapshots).doesNotContain("finish")
+        assertThat(operations.fetchedCategoryIds).isEmpty()
+        assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
+        assertThat(operations.updates.last().skippedMalformedRows).isEqualTo(1)
+    }
+
+    @Test fun `a finished sweep stuck on unreadable rows starts over`() = runTest {
+        val operations = FakeOperations(
+            listOf(category(1L)),
+            job = XtreamIndexJobEntity(
+                providerId = 1L, section = "MOVIE", state = "PARTIAL",
+                totalCategories = 1, completedCategories = 1, nextCategoryIndex = 1,
+                failedCategories = 0, indexedRows = 99, skippedMalformedRows = 1
+            ),
+            streamMovieResult = Result.success(99),
+            streamSkippedRows = 1
+        )
+
+        XtreamIncrementalIndexExecutor(operations).processSummary(provider(), mock(), ContentType.MOVIE, 4, onProgress = null)
+
+        assertThat(operations.updates.last().state).isEqualTo("SUCCESS")
+        assertThat(operations.updates.last().lastSuccessAt).isNotNull()
+    }
+
     private class FakeOperations(
         var categories: List<CategoryEntity>,
         private val job: XtreamIndexJobEntity? = null,
@@ -515,15 +612,23 @@ class XtreamIncrementalIndexExecutorTest {
         private val categoryFailure: Throwable = IOException("category failed"),
         private val cancelCategoryId: Long? = null,
         private val movieRowsByCategory: Map<Long, Int> = emptyMap(),
-        private val categoryDurationMillis: Long = 1L
+        private val categoryDurationMillis: Long = 1L,
+        private val storedItems: Int = 0,
+        private val streamSkippedRows: Int = 0
     ) : XtreamIncrementalIndexOperations {
         val updates = mutableListOf<CatalogIndexJobUpdate>()
         val fetchedCategoryIds = mutableListOf<Long>()
         val metadataUpdates = mutableListOf<Any>()
         val scheduled = mutableListOf<ContentType>()
         val snapshots = mutableListOf<String>()
+        val lockRepairs = mutableListOf<ContentType>()
+        override suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType) {
+            lockRepairs += contentType
+        }
         override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) { snapshots += "begin" }
         override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) { snapshots += "finish" }
+        override suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType) { snapshots += "keep-unlisted" }
+        override suspend fun countStoredItems(providerId: Long, contentType: ContentType) = storedItems
         private var elapsedRealtimeMillis = 0L
 
         override fun monotonicTimeMillis() = elapsedRealtimeMillis
@@ -606,13 +711,18 @@ class XtreamIncrementalIndexExecutorTest {
             provider: Provider,
             api: XtreamProvider,
             adultCategoryIds: Set<Long>,
+            onSkippedRows: (Int) -> Unit,
             onBatch: suspend (List<Movie>) -> Unit
-        ) = streamMovieResult
+        ): Result<Int> {
+            if (streamSkippedRows > 0) onSkippedRows(streamSkippedRows)
+            return streamMovieResult
+        }
 
         override suspend fun streamSeries(
             provider: Provider,
             api: XtreamProvider,
             adultCategoryIds: Set<Long>,
+            onSkippedRows: (Int) -> Unit,
             onBatch: suspend (List<Series>) -> Unit
         ): Result<Int> = Result.error("series not used")
 

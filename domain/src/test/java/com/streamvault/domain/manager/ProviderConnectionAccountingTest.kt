@@ -88,6 +88,24 @@ class ProviderConnectionAccountingTest {
     }
 
     @Test
+    fun aConvertedCastCannotShareItsConnectionWithARecordingOfTheSameChannel() {
+        val check = connectionsInUseAfter(
+            ConnectionChange.StartRecording(1L, 5L), emptyList(), playing(5L),
+            providerMaxConnections = 1, playbackShareable = false
+        )
+        assertThat(check.allowed).isFalse()
+        assertThat(check.connectionsInUse).isEqualTo(2)
+        // No other channel to offer a switch from.
+        assertThat(check.playingChannelId).isNull()
+
+        val roomForBoth = connectionsInUseAfter(
+            ConnectionChange.StartRecording(1L, 5L), emptyList(), playing(5L),
+            providerMaxConnections = 2, playbackShareable = false
+        )
+        assertThat(roomForBoth.allowed).isTrue()
+    }
+
+    @Test
     fun unknownLimitIsNeverFull() {
         val check = connectionsInUseAfter(
             ConnectionChange.StartRecording(1L, 7L),

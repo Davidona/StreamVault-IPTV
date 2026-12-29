@@ -50,9 +50,13 @@ class WatchProgressSyncWorker(
             .driveWatchProgressSync().also { injected = it }
 
     override suspend fun doWork(): Result {
-        val pull = inputData.getString(KEY_MODE) == MODE_PULL
+        val mode = inputData.getString(KEY_MODE)
         val outcome = try {
-            if (pull) sync().pull() else sync().push()
+            when (mode) {
+                MODE_PULL -> sync().pull()
+                MODE_CLOCK_CHANGED -> SyncResult.success(sync().onDeviceClockChanged())
+                else -> sync().push()
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -66,6 +70,8 @@ class WatchProgressSyncWorker(
         internal const val KEY_MODE = "mode"
         internal const val MODE_PUSH = "push"
         internal const val MODE_PULL = "pull"
+        internal const val MODE_CLOCK_CHANGED = "clock-changed"
+        internal const val CLOCK_WORK_NAME = "watch-progress-clock"
         internal const val PUSH_WORK_NAME = "watch-progress-push"
         internal const val PULL_WORK_NAME = "watch-progress-pull"
         internal const val PERIODIC_WORK_NAME = "watch-progress-pull-periodic"
@@ -79,6 +85,17 @@ class WatchProgressSyncWorker(
         private fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
         private fun input(mode: String): Data = Data.Builder().putString(KEY_MODE, mode).build()
+
+        /** Local only, so it needs no network. */
+        fun requestClockReset(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                CLOCK_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<WatchProgressSyncWorker>()
+                    .setInputData(input(MODE_CLOCK_CHANGED))
+                    .build(),
+            )
+        }
 
         fun requestPush(context: Context, immediate: Boolean) {
             val builder = OneTimeWorkRequestBuilder<WatchProgressSyncWorker>()

@@ -1,5 +1,7 @@
 package com.streamvault.data.remote.xtream
 
+import com.streamvault.domain.sync.SyncMessageCode
+import com.streamvault.domain.sync.SyncMessages
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import java.io.IOException
@@ -7,6 +9,14 @@ import java.io.IOException
 sealed class XtreamApiException(message: String, cause: Throwable? = null) :
     Exception(message, cause),
     ProviderSetupFailure
+
+/** The provider asked for a pause too long to sit out; no request was sent. */
+class XtreamRetryLaterException(val remainingMs: Long) :
+    IOException(serverRetryLaterMessage(remainingMs))
+
+/** Localizable message naming the whole minutes left of a server-requested pause. */
+internal fun serverRetryLaterMessage(remainingMs: Long): String =
+    SyncMessages.encode(SyncMessageCode.WARN_SERVER_RETRY_LATER, (remainingMs + 59_999L) / 60_000L)
 
 class XtreamNetworkException(
     message: String,

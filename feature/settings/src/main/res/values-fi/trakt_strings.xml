@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt etsintäluokat</string>
-    <string name="settings_trakt_discovery_description">Valitse, mitkä Trendaavat ja Suositut luokat näkyvät elokuvissa ja sarjoissa.</string>
-    <string name="settings_trakt_discovery_trending_movies">Nousussa olevat elokuvat Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Suosittuja elokuvia Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Trendaavat sarjat Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Suosittu sarja Trakt</string>
-    <string name="settings_trakt_discovery_visible">Näkyy</string>
+    <string name="settings_trakt_discovery_title">Traktin löytöluokat</string>
+    <string name="settings_trakt_discovery_description">Valitse, mitkä nousussa olevien ja suosittujen luokat näkyvät Elokuvissa ja Sarjoissa.</string>
+    <string name="settings_trakt_discovery_trending_movies">Nousussa olevat elokuvat Traktissa</string>
+    <string name="settings_trakt_discovery_popular_movies">Suositut elokuvat Traktissa</string>
+    <string name="settings_trakt_discovery_trending_series">Nousussa olevat sarjat Traktissa</string>
+    <string name="settings_trakt_discovery_popular_series">Suositut sarjat Traktissa</string>
+    <string name="settings_trakt_discovery_visible">Näkyvissä</string>
     <string name="settings_trakt_discovery_hidden">Piilotettu</string>
     <string name="trakt_sync_now">Synkronoi nyt</string>
     <string name="trakt_sync_description">Synkronoi katsomasi elokuvat ja jaksot Trakt:n kanssa. Uudempi paikallinen edistyminen ja manuaalinen viimeistely säilyvät.</string>
-    <string name="trakt_sync_complete">Tuotu %1$d · Ladattu %2$d · Ei muutoksia %3$d · Verraton %4$d · Ohitettu %5$d</string>
+    <string name="trakt_sync_complete">Tuotu %1$d · Lähetetty %2$d · Ennallaan %3$d · Ei löytynyt kirjastostasi %4$d · Ohitettu %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Katsotut jaksot, jotka merkitään, kun avaat niiden sarjan: %1$d</string>
+    <string name="trakt_sync_not_sent">Katsottu täällä, mutta ei löytynyt Traktista: %1$d</string>
     <string name="trakt_sync_failed">Synkronointia ei voitu suorittaa loppuun. Trakt-historia tarkistetaan ennen uutta latausta.</string>
     <string name="trakt_sync_limit">Historiasi ylittää tämän synkronoinnin rajan. Tuotteita ei tuotu.</string>
     <string name="trakt_sync_incognito">Poista incognito-tila käytöstä synkronoidaksesi katseluhistorian.</string>
     <string name="trakt_sync_more_uploads">Paikallishistoriaa voi olla enemmän ladattavissa. Jatka valitsemalla Synkronoi nyt uudelleen.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Yhdistä Trakt-tilisi ja synkronoi katseluhistoria.</string>
-    <string name="trakt_connect">Yhdistä Trakt</string>
     <string name="trakt_disconnect">Katkaise yhteys</string>
     <string name="trakt_connected">Yhdistetty</string>
     <string name="trakt_disconnected">Yhteys katkaistu</string>
@@ -31,6 +32,7 @@
     <string name="trakt_profile_about">Tietoja: %1$s</string>
     <string name="trakt_scrobbling_setting">Seuraa toistotoimintaa Trakt</string>
     <string name="trakt_history_sync_setting">Katseluhistorian tuonti ja lähetys</string>
+    <string name="trakt_remove_unmarked_setting">Poista katselut Traktista, kun merkitään katsomattomaksi</string>
     <string name="trakt_setting_enabled">Käytössä</string>
     <string name="trakt_setting_disabled">Ei käytössä</string>
     <string name="trakt_import_favorites">Tuo Trakt suosikit tälle palveluntarjoajalle</string>
@@ -57,17 +59,21 @@
     <string name="trakt_custom_lists_private_note">Uudet luettelot ovat yksityisiä Trakt:ssa.</string>
     <string name="trakt_custom_lists_not_loaded">Päivitä ladataksesi luettelosi.</string>
     <string name="trakt_custom_lists_no_items">Tässä luettelossa ei ole tuettuja elokuva-, ohjelma-, kausi- tai jaksokohteita.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d tuotteet · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d kohde · %3$s</item>
+        <item quantity="other">%1$s · %2$d kohdetta · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Ladataan luettelotietoja…</string>
     <string name="trakt_custom_lists_empty">Sinulla ei ole vielä omia luetteloita. Luo sellainen yllä.</string>
     <string name="trakt_custom_lists_connect_first">Liitä Trakt asetuksissa käyttääksesi luetteloitasi.</string>
     <string name="trakt_custom_lists_failed">Tätä Trakt-luetteloa ei voitu ladata tai päivittää. Yritä uudelleen.</string>
+    <string name="trakt_limit_reached">Trakt-tilisi raja on täynnä. Poista jotakin Traktissa tai päivitä tili.</string>
     <string name="trakt_custom_lists_incognito">Trakt-luettelot eivät ole käytettävissä, kun incognito-tila on käytössä.</string>
     <string name="trakt_custom_lists_too_large">Tämä luettelo on liian suuri ladattavaksi kokonaan StreamVault:ssa.</string>
     <string name="trakt_custom_list_remove_item">Poista</string>
     <string name="trakt_custom_lists_delete">Poista</string>
     <string name="trakt_custom_lists_delete_title">Poistetaanko tämä Trakt-luettelo?</string>
-    <string name="trakt_custom_lists_delete_message">"%1$s" ja kaikki sen kohteet poistetaan Trakt-tililtäsi.</string>
+    <string name="trakt_custom_lists_delete_message">\"%1$s\" ja kaikki sen kohteet poistetaan Trakt-tililtäsi.</string>
     <string name="trakt_custom_lists_move_up">Siirrä ylös</string>
     <string name="trakt_custom_lists_move_down">Siirrä alas</string>
     <string name="trakt_custom_list_items_truncated">Näytetään 200 ensimmäistä kohdetta.</string>

@@ -23,7 +23,8 @@ object StremioAccountModule {
     @Provides @Singleton
     fun account(@ApplicationContext context: Context,crypto: CredentialCrypto,client: OkHttpClient,
         addons: StremioAddonRepository,histories: StremioPlaybackHistoryRepository,
-        privacy: com.streamvault.domain.repository.PlaybackHistoryRepository): StremioAccount =
+        privacy: com.streamvault.domain.repository.PlaybackHistoryRepository,
+        preferences: com.streamvault.domain.settings.SettingsPreferences): StremioAccount =
         StremioAccountService(StremioAccountApi(client),EncryptedStremioAccountStore(context,crypto),addons,histories,
-            allowed={ !privacy.isIncognitoModeEnabled() })
+            allowed={ !privacy.isIncognitoModeEnabled() },historyClearedAt={ preferences.getHistoryClearedAtMs() ?: 0L })
 }

@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Nu a fost găsit niciun player extern. Se redă în playerul intern.</string>
     <string name="player_external_player_failed_internal">Playerul extern nu a putut fi deschis. Se redă în playerul intern.</string>
+    <string name="player_external_player_drm_internal">Acest flux protejat poate fi redat numai în aplicație.</string>
+    <string name="player_external_player_connection_internal">Acest flux are nevoie de setările de conexiune ale aplicației, așa că poate fi redat doar în aplicație.</string>
     <string name="player_external_player_not_found">Nu a fost găsit niciun player extern.</string>
     <string name="player_external_player_failed">Playerul extern nu a putut fi deschis.</string>
 </resources>

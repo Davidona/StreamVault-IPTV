@@ -2,6 +2,7 @@ package com.streamvault.data.sync
 
 import android.util.Log
 import androidx.annotation.WorkerThread
+import com.streamvault.data.local.SearchIndexSchema
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.EpgProgrammeDao
@@ -117,8 +118,8 @@ class DatabaseMaintenanceManager @Inject constructor(
      * admission, so it never competes with a refresh. A failure is logged and retried on the next run.
      *
      * Deliberately not an FTS `integrity-check`: a mismatch there raises SQLITE_CORRUPT, which Android
-     * treats as a corrupt database and hands to the open helper's corruption handler (which deletes
-     * the database file by default).
+     * treats as a corrupt database and hands to the open helper's corruption handler (which sets the
+     * database file aside, so the app starts empty).
      * Returns the names of the rebuilt indexes.
      */
     internal suspend fun rebuildSearchIndexesOnce(): List<String> {
@@ -128,7 +129,10 @@ class DatabaseMaintenanceManager @Inject constructor(
             "channels_fts" to { syncDao.rebuildChannelFts() },
             "movies_fts" to { syncDao.rebuildMovieFts() },
             "series_fts" to { syncDao.rebuildSeriesFts() }
-        )
+        ).filter { (index, _) ->
+            // A rebuild would refill an index that the folded one has replaced.
+            SearchIndexSchema.isOldIndexActive(database.openHelper.writableDatabase, index.removeSuffix("_fts"))
+        }
         val rebuilt = mutableListOf<String>()
         for ((table, rebuild) in indexes) {
             try {

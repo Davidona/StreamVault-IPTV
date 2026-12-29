@@ -6,7 +6,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serier</string>
-  <string name="sync_items_indexed_format">%1$d elementer klargjort</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d element klargjort</item>
+      <item quantity="other">%1$d elementer klargjort</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV til stuen</string>
   <string name="welcome_subtitle">Læn dig tilbage til livekanaler, catch-up, film og serier med en førsteparts Android TV-oplevelse.</string>
   <string name="settings_cancel">Annuller</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Afventer</string>
   <string name="downloads_status_paused">Sat på pause</string>
   <string name="downloads_status_cancelled">Annulleret</string>
+  <string name="downloads_reason_storage_full">Ikke nok lagerplads</string>
+  <string name="downloads_reason_storage">Filen kunne ikke skrives</string>
+  <string name="downloads_reason_access_refused">Serveren nægtede adgang</string>
+  <string name="downloads_reason_not_found">Filen blev ikke fundet på serveren</string>
+  <string name="downloads_reason_server">Serveren returnerede en fejl</string>
+  <string name="downloads_reason_network">Problem med netværksforbindelsen</string>
+  <string name="downloads_reason_not_video">Serveren sendte ikke en video</string>
+  <string name="downloads_reason_stream_only">Denne titel kan kun streames</string>
+  <string name="downloads_reason_drm">Videoen er DRM-beskyttet og kan derfor ikke downloades</string>
+  <string name="downloads_reason_waiting_playback">Venter på, at afspilningen stopper</string>
+  <string name="downloads_reason_interrupted">Downloaden blev afbrudt</string>
   <string name="downloads_item_title">Download uden titel</string>
   <string name="downloads_delete_confirm_title">Slet download</string>
   <string name="downloads_delete_confirm_msg">Slet %1$s fra downloads?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-tilføjelser</string>
   <string name="plugins_add">Tilføj plugin</string>
   <string name="plugins_refresh">Tjek installerede plugins</string>
-  <string name="plugins_installed_count">Plugins · %1$d installeret</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugins · %1$d installeret</item>
+      <item quantity="other">Plugins · %1$d installeret</item>
+  </plurals>
   <string name="plugins_configure">Konfigurer</string>
     <string name="torrent_cache_title">Midlertidig torrentcache</string>
     <string name="torrent_cache_description">Midlertidige data til torrentstreaming med en grænse på 8 GB. Gemte downloads er separate.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Den midlertidige cache kunne ikke ryddes.</string>
     <string name="torrent_cache_cleared">Den midlertidige cache er ryddet.</string>
     <string name="extensions_title">Udvidelser</string>
-    <string name="plugins_section_description">Føj funktioner til StreamVault med ledsagende Android-apps.</string>
     <string name="plugins_install_url">Installér plugin fra URL</string>
     <string name="plugins_install_file">Installér plugin-APK</string>
     <string name="plugins_install_hint">Brug en APK-fil eller et direkte downloadlink til APK. Brug fanen Stremio-tilføjelser til manifest-URL\'er for Stremio-kompatible tilføjelser.</string>
     <string name="plugins_empty_title">Ingen plugins installeret</string>
     <string name="plugins_empty_description">Der blev ikke fundet nogen kompatible installerede plugins.</string>
-    <string name="plugins_provider_sources_count">%1$d tilgængelige udbyderkilder</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d tilgængelig udbyderkilde</item>
+        <item quantity="other">%1$d tilgængelige udbyderkilder</item>
+    </plurals>
     <string name="plugins_details">Oplysninger</string>
     <string name="plugins_hide_details">Skjul detaljer</string>
     <string name="plugins_back_to_plugins">Tilbage til plugins</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Plugin-installationsprogrammet er åbnet</string>
     <string name="plugins_activating">Aktiverer %1$s...</string>
     <string name="plugins_deactivating">Deaktiverer %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktiver %1$s?</string>
+    <string name="plugins_deactivate_message">Dette fjerner udbyderen, som dette plugin har tilføjet, inklusive favoritter og visningshistorik.</string>
+    <string name="plugins_deactivate_confirm">Deaktiver</string>
     <string name="plugins_review_settings">Gennemgå de markerede plugin-indstillinger</string>
     <string name="plugins_operation_running">Plugin-handlingen kører stadig</string>
+    <string name="plugins_load_failed">De installerede plugins kunne ikke kontrolleres. Prøv igen.</string>
     <string name="downloads_section_movies">Film</string>
     <string name="downloads_section_other_episodes">Andre afsnit</string>
   <string name="welcome_phone_title">Premium IPTV, uanset hvor du er</string>
   <string name="welcome_phone_subtitle">Se live-kanaler, film og serier fra din egen udbyder. Tilføj en udbyder for at komme i gang.</string>
   <string name="welcome_loading_subtitle_slow">Dit bibliotek opdateres. Det åbner, så snart det er klar.</string>
+    <string name="downloads_file_missing">Filen mangler</string>
+    <string name="downloads_delete_file_unreachable">Fjernet fra listen. Filen kunne ikke nås, så den ligger måske stadig på drevet.</string>
+    <string name="downloads_free_space">Ledigt: %1$s</string>
+    <string name="plugins_field_required">%1$s skal udfyldes</string>
+    <string name="plugins_field_out_of_range">Tilladt interval: %1$s</string>
+    <string name="downloads_pin_title">Indtast PIN-kode</string>
+    <string name="downloads_pin_cancel">Annuller</string>
+    <string name="downloads_pin_incorrect">Forkert pinkode</string>
+    <string name="downloads_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
+    <string name="downloads_pin_locked_out">For mange forkerte PIN-koder. Prøv igen om %1$d min.</string>
 </resources>

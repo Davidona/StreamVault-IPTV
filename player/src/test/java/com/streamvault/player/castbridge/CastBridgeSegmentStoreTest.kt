@@ -62,6 +62,16 @@ class CastBridgeSegmentStoreTest {
     }
 
     @Test
+    fun `the default live window keeps a minute and more for a paused receiver`() {
+        val store = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Live())
+        store.putInit(0, byteArrayOf(1))
+        repeat(60) { store.addLiveSegment(0, 2_000_000L, discontinuity = false, bytes = byteArrayOf(2)) }
+
+        assertThat(store.liveSegmentCount).isEqualTo(60)
+        assertThat(store.read("live-0.m4s")).isNotNull()
+    }
+
+    @Test
     fun `target duration grows with the longest segment and never shrinks`() {
         val store = CastBridgeSegmentStore(CastBridgeSegmentStore.Mode.Live(windowSegments = 1))
         store.putInit(0, byteArrayOf(1))
@@ -141,6 +151,37 @@ class CastBridgeSegmentStoreTest {
         assertThat(store.hasVodSegment(7)).isFalse()
         assertThat(store.hasVodSegment(14)).isTrue()
         assertThat(store.vodSegmentsReadyAhead()).isAtMost(3)
+    }
+
+    @Test
+    fun `seeking back to an evicted vod segment restarts production`() {
+        val store = CastBridgeSegmentStore(
+            CastBridgeSegmentStore.Mode.Vod(totalDurationUs = 900_000_000L, segmentDurationUs = 6_000_000L, waitMs = 0L)
+        )
+        store.startVodProductionAt(0)
+        for (index in 0..100) {
+            store.read("vod-$index.m4s")
+            store.putVodSegment(index, ByteArray(1))
+        }
+
+        assertThat(store.hasVodSegment(5)).isFalse()
+        assertThat(store.vodProducingIndex).isEqualTo(101)
+        assertThat(needsVodProductionRestart(5, store.vodProducingIndex, waitAhead = 3)).isTrue()
+    }
+
+    @Test
+    fun `retries and neighbours after a vod restart wait for it`() {
+        val store = CastBridgeSegmentStore(
+            CastBridgeSegmentStore.Mode.Vod(totalDurationUs = 900_000_000L, segmentDurationUs = 6_000_000L)
+        )
+        store.putVodSegment(100, ByteArray(1))
+        store.startVodProductionAt(5)
+
+        for (index in 5..8) {
+            assertThat(needsVodProductionRestart(index, store.vodProducingIndex, waitAhead = 3)).isFalse()
+        }
+        assertThat(needsVodProductionRestart(9, store.vodProducingIndex, waitAhead = 3)).isTrue()
+        assertThat(needsVodProductionRestart(4, store.vodProducingIndex, waitAhead = 3)).isTrue()
     }
 
     @Test

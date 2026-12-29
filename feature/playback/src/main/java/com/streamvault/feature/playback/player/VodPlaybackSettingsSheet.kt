@@ -65,6 +65,8 @@ internal fun VodPlaybackSettingsSheet(
     onCast: () -> Unit,
     onStopCasting: () -> Unit,
     onDismiss: () -> Unit,
+    /** A recording row of a replay was chosen; the caller closes this frame. */
+    onRecordingRow: (VodSettingsRow) -> Unit = {},
 ) {
     var page by remember { mutableStateOf<VodSettingsPage?>(null) }
     // After a page closes, focus goes back to the row that opened it instead of the first row.
@@ -148,6 +150,12 @@ internal fun VodPlaybackSettingsSheet(
                                         VodSettingsRow.SPLIT_SCREEN -> onOpenSplitScreen()
                                         VodSettingsRow.CAST -> if (isCastConnected) onStopCasting() else onCast()
                                         VodSettingsRow.AV_SYNC -> onOpenAudioVideoSync()
+                                        VodSettingsRow.RECORD,
+                                        VodSettingsRow.STOP_RECORDING,
+                                        VodSettingsRow.SCHEDULE_RECORDING,
+                                        VodSettingsRow.SCHEDULE_DAILY,
+                                        VodSettingsRow.SCHEDULE_WEEKLY,
+                                        VodSettingsRow.SCHEDULE_BY_TIME -> onRecordingRow(row)
                                         else -> Unit
                                     }
                                 }
@@ -263,6 +271,12 @@ private fun settingsLabelRes(row: VodSettingsRow): Int = when (row) {
     VodSettingsRow.SPLIT_SCREEN -> R.string.multiview_nav
     VodSettingsRow.CAST -> R.string.player_cast
     VodSettingsRow.AV_SYNC -> R.string.player_av_sync_short
+    VodSettingsRow.RECORD -> R.string.player_record
+    VodSettingsRow.STOP_RECORDING -> R.string.player_stop_recording
+    VodSettingsRow.SCHEDULE_RECORDING -> R.string.player_schedule_recording
+    VodSettingsRow.SCHEDULE_DAILY -> R.string.player_schedule_daily_recording
+    VodSettingsRow.SCHEDULE_WEEKLY -> R.string.player_schedule_weekly_recording
+    VodSettingsRow.SCHEDULE_BY_TIME -> R.string.player_schedule_by_time
 }
 
 private fun vodSettingsIcon(row: VodSettingsRow, isMuted: Boolean): ImageVector = when (row) {
@@ -277,4 +291,9 @@ private fun vodSettingsIcon(row: VodSettingsRow, isMuted: Boolean): ImageVector 
     VodSettingsRow.SPLIT_SCREEN -> Icons.Default.ViewWeek
     VodSettingsRow.CAST -> Icons.Default.Cast
     VodSettingsRow.AV_SYNC -> Icons.Default.Sync
+    VodSettingsRow.RECORD -> Icons.Default.FiberManualRecord
+    VodSettingsRow.STOP_RECORDING -> Icons.Default.Stop
+    VodSettingsRow.SCHEDULE_RECORDING -> Icons.Default.Schedule
+    VodSettingsRow.SCHEDULE_DAILY, VodSettingsRow.SCHEDULE_WEEKLY -> Icons.Default.Event
+    VodSettingsRow.SCHEDULE_BY_TIME -> Icons.Default.Schedule
 }

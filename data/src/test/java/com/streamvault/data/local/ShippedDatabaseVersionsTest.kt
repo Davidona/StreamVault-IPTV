@@ -43,8 +43,8 @@ class ShippedDatabaseVersionsTest {
          * v1.0.3 v30, v1.0.5 v38, v1.0.7 v39, v1.0.8 v40, v1.0.9 v44, v1.0.10 v52, v1.0.12 v57,
          * v1.0.13 v60, v1.0.15 v61, v1.0.16 v62, v1.0.16-beta.000036.01 v76, v1.0.17 v77,
          * v1.0.18 v78, v1.2.0 v87, v1.2.2-beta.000090.01 v88, v1.2.3 v90, v1.2.4 v91,
-         * v1.2.5 and v1.2.6 v93. A changed export for a shipped version means devices in the
-         * field no longer match what the migrations are tested against.
+         * v1.2.5 and v1.2.6 v93, v1.2.7 and v1.2.8 v97, v1.3.0 betas v106.
+         * A changed export for a shipped version means devices in the field no longer match what the migrations are tested against.
          */
         val SHIPPED_IDENTITY_HASHES: Map<Int, String> = mapOf(
             26 to "4276e357fccac0838db903507806b989",
@@ -67,7 +67,9 @@ class ShippedDatabaseVersionsTest {
             88 to "614e8780e2c85edbe8495bdc9fc1d347",
             90 to "784a23e07a41e42401481f91f71ac763",
             91 to "fa34cdb475a53bd1a49cce953fa2a351",
-            93 to "176d6b012032e697a4d828bf5276fde9"
+            93 to "176d6b012032e697a4d828bf5276fde9",
+            97 to "cdf42e304fb1370955c62f8defded8a9",
+            106 to "e9374a786535f8b82c713bd1a88007c4"
         )
     }
 }

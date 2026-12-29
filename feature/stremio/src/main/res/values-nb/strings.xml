@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Bla gjennom Stremio-kataloger</string>
     <string name="stremio_browse_hint">Filmer, serier og direktesendt TV fra tilleggene dine</string>
     <string name="stremio_media_movies">Filmer</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serier</string>
     <string name="stremio_media_tv">Direktesendt TV</string>
     <string name="stremio_continue_watching">Fortsett å se</string>
     <string name="stremio_cancel">Avbryt</string>
   <string name="extensions_tab_plugins">Programtillegg</string>
   <string name="extensions_tab_stremio_addons">Stremio-tillegg</string>
   <string name="stremio_add">Legg til Stremio-tillegg</string>
-  <string name="stremio_installed_count">Stremio-tillegg · %1$d installert</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-tillegg · %1$d installert</item>
+      <item quantity="other">Stremio-tillegg · %1$d installert</item>
+  </plurals>
     <string name="stremio_item_find_streams">Finn avspillingskilder</string>
     <string name="pin_dialog_title">Skriv inn PIN</string>
     <string name="pin_dialog_cancel">Avbryt</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Last ned</string>
     <string name="stremio_item_download_unavailable">Nedlasting er ikke tilgjengelig</string>
     <string name="stremio_download_queued">Lagt til i nedlastinger.</string>
+    <string name="stremio_download_already_listed">Dette ligger allerede i nedlastingene dine.</string>
     <string name="stremio_download_failed">Kunne ikke legge til denne nedlastingen.</string>
     <string name="stremio_title">Stremio-tillegg</string>
     <string name="stremio_install_title">Legg til Stremio-tillegg</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Episodestrømmer er utilgjengelige til metadataene oppgir en nøyaktig video-ID.</string>
     <string name="stremio_item_streams_for">Strømmer for %1$s</string>
     <string name="stremio_item_season_number">Sesong %1$d</string>
+    <string name="stremio_item_season_other">Annet</string>
     <string name="stremio_item_change_episode">Endre episode</string>
     <string name="stremio_item_sources_loading">Sjekker kilder…</string>
-    <string name="stremio_item_sources_remaining">Sjekker kilder · %1$d leverandører gjenstår</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Sjekker kilder · %1$d leverandør gjenstår</item>
+        <item quantity="other">Sjekker kilder · %1$d leverandører gjenstår</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Ingen aktiverte tillegg støtter strømmer for denne element-ID-en.</string>
     <string name="stremio_item_no_streams">Fant ingen strømmer.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Ekstern lenke</string>
     <string name="stremio_stream_kind_unknown">Ukjent</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Krever et filter «%1$s» som ikke støttes.</string>
     <string name="stremio_catalog_type_unsupported">%1$s-kataloger støttes ikke ennå.</string>
     <string name="stremio_catalog_repeated_page">Tillegget gjentok en side; innlastingen ble stoppet.</string>
     <string name="stremio_catalog_page_limit">Grensen for katalogsider er nådd.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
     <string name="stremio_more_actions">Flere handlinger</string>
     <string name="stremio_open_link">Åpne i nettleser</string>
+    <string name="stremio_sync_addons_failed">Synkronisert, men disse tilleggene fra kontoen din kunne ikke legges til: %1$s</string>
 </resources>

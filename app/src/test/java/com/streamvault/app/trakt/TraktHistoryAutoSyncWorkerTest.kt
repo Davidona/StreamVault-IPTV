@@ -58,6 +58,19 @@ class TraktHistoryAutoSyncWorkerTest {
     }
 
     @Test
+    fun `a backlog larger than one upload is sent in further rounds, but not forever`(): Unit = runBlocking {
+        state.value = signedIn()
+        val more = TraktHistorySyncResult.Success(0, 0, 0, 0, uploaded = 100, moreUploads = true)
+        whenever(sync.sync()).thenReturn(more, more, more.copy(moreUploads = false))
+        assertThat(worker().doWork()).isEqualTo(ListenableWorker.Result.success())
+        verify(sync, org.mockito.kotlin.times(3)).sync()
+
+        whenever(sync.sync()).thenReturn(more)
+        worker().doWork()
+        verify(sync, org.mockito.kotlin.times(3 + 5)).sync()
+    }
+
+    @Test
     fun `switched off history sync does not read Trakt`(): Unit = runBlocking {
         whenever(preferences.historySyncEnabled).thenReturn(flowOf(false))
         state.value = signedIn()

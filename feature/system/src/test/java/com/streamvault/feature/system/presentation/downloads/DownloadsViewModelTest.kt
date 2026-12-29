@@ -39,6 +39,14 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doAnswer
+import com.streamvault.domain.settings.SettingsPreferences
+import com.streamvault.domain.repository.MovieRepository
+import com.streamvault.domain.manager.ParentalPinVerifier
+import com.streamvault.domain.manager.ParentalControlSessionState
+import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.usecase.LocalMediaParentalAccess
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -56,6 +64,46 @@ class DownloadsViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private var level = 0
+    private val movies = mock<MovieRepository>()
+    private val preferences = mock<SettingsPreferences> {
+        on { parentalControlLevel } doAnswer { flowOf(level) }
+        on { hasParentalPin } doReturn flowOf(true)
+        on { protectedRecordingIds } doReturn flowOf(emptySet())
+        on { protectedDownloadIds } doReturn flowOf(emptySet())
+    }
+    private val pinVerifier = mock<ParentalPinVerifier> {
+        onBlocking { verifyParentalPin("1234") } doReturn true
+    }
+    private val parentalAccess by lazy {
+        LocalMediaParentalAccess(
+            preferences = preferences,
+            pinVerifier = pinVerifier,
+            parentalControlManager = ParentalControlManager(mock { on { readSessionState() } doReturn ParentalControlSessionState() }),
+            movieRepository = movies,
+            seriesRepository = mock(),
+            channelRepository = mock(),
+            categoryRepository = mock { on { getCategories(any()) } doReturn flowOf(emptyList()) }
+        )
+    }
+
+    @Test
+    fun protectedDownloadPlaysOnlyAfterThePin() = runTest {
+        level = 1
+        val item = downloadFixture("download-7").copy(outputUri = "file:///movie.mp4", contentName = "XXX night")
+        val viewModel = createViewModel(RecordingDownloadManager())
+
+        viewModel.open(item)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.pinItem).isEqualTo(item)
+        assertThat(viewModel.uiState.value.playbackToStart).isNull()
+
+        viewModel.submitPin("1234")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.pinItem).isNull()
+        assertThat(viewModel.uiState.value.playbackToStart).isNotNull()
     }
 
     @Test
@@ -170,6 +218,30 @@ class DownloadsViewModelTest {
     }
 
     @Test
+    fun aMissingFileIsReportedInsteadOfPlayed() = runTest {
+        val manager = RecordingDownloadManager().apply { missingIds = setOf("gone") }
+        val viewModel = createViewModel(manager)
+
+        viewModel.open(downloadFixture("gone").copy(outputUri = "content://downloads/gone"))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.playbackToStart).isNull()
+        assertThat(viewModel.uiState.value.missingFileIds).containsExactly("gone")
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("File missing")
+    }
+
+    @Test
+    fun deletingAMissingFileSaysItMayStillBeOnTheDrive() = runTest {
+        val manager = RecordingDownloadManager().apply { missingIds = setOf("gone") }
+        val viewModel = createViewModel(manager)
+
+        viewModel.deleteDownload(downloadFixture("gone"))
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("Could not reach the file")
+    }
+
+    @Test
     fun folderIsNotSavedWhenPermissionCannotBePersisted() = runTest {
         val manager = RecordingDownloadManager()
         val application = mock<Context>()
@@ -229,6 +301,9 @@ class DownloadsViewModelTest {
         whenever(application.getString(R.string.downloads_resume_failed)).thenReturn("Could not resume")
         whenever(application.getString(R.string.downloads_delete_failed)).thenReturn("Could not delete")
         whenever(application.getString(R.string.download_folder_permission_failed)).thenReturn("Folder access failed")
+        whenever(application.getString(R.string.downloads_file_missing)).thenReturn("File missing")
+        whenever(application.getString(R.string.downloads_delete_file_unreachable))
+            .thenReturn("Could not reach the file")
         return DownloadsViewModel(
             downloadManager = manager,
             torrentCacheManager = object : TorrentCacheManager {
@@ -242,7 +317,8 @@ class DownloadsViewModelTest {
                 override suspend fun clearCache() = TorrentCacheClearResult.CLEARED
             },
             application = application,
-            downloadServiceStarter = serviceStarter
+            downloadServiceStarter = serviceStarter,
+            parentalAccess = parentalAccess
         )
     }
 
@@ -273,6 +349,9 @@ class DownloadsViewModelTest {
         val storageUpdates = mutableListOf<Pair<String?, String?>>()
         var resumeResult: Result<Unit> = Result.Success(Unit)
         var deleteResult: Result<Unit> = Result.Success(Unit)
+        var missingIds: Set<String> = emptySet()
+
+        override suspend fun findMissingFiles(): Set<String> = missingIds
 
         override fun observeAllDownloads(): Flow<List<DownloadItem>> = downloads
 
@@ -308,6 +387,14 @@ class DownloadsViewModelTest {
             storageUpdates += treeUri to displayName
             return Result.Success(storage.value)
         }
+    }
+
+    @Test
+    fun progressIsUnknownWithoutASize() {
+        val item = downloadFixture("chunked").copy(bytesWritten = 50L)
+
+        assertThat(downloadProgressFraction(item)).isNull()
+        assertThat(downloadProgressFraction(item.copy(totalBytes = 100L))).isEqualTo(0.5f)
     }
 
     @Test

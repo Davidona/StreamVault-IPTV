@@ -77,6 +77,8 @@ interface PlayerEngine {
     val videoFormat: StateFlow<VideoFormat>
     val error: Flow<PlayerError?>
     val retryStatus: StateFlow<PlayerRetryStatus?>
+    /** Paused by a call or another short audio interruption, after which playback resumes by itself. */
+    val isResumePendingAfterFocusLoss: StateFlow<Boolean> get() = NoResumePending
     val playerStats: StateFlow<PlayerStats>
 
     // Tracks
@@ -97,6 +99,12 @@ interface PlayerEngine {
 
     fun prepare(streamInfo: StreamInfo)
     fun renewStreamUrl(streamInfo: StreamInfo)
+
+    /**
+     * Asked before the engine retries a failed source by itself, for a new link to the same item.
+     * A null answer retries the link the engine already has.
+     */
+    fun setStreamLinkRefresher(refresher: (suspend (StreamInfo) -> StreamInfo?)?) = Unit
     fun play()
     fun pause()
 
@@ -122,6 +130,12 @@ interface PlayerEngine {
     fun setAudioVideoOffsetMs(offsetMs: Int)
     fun setSubtitleOffsetMs(offsetMs: Int)
     fun setAudioOutputPreference(preference: AudioOutputPreference)
+    /** Every sound plays as stereo: no passthrough, and more channels are mixed down. */
+    fun setForceStereoAudio(enabled: Boolean)
+    /** What the audio menu can offer when a track of [mimeType] plays silently, or null for nothing. */
+    fun soundFallback(mimeType: String?): SoundFallback?
+    /** Saves or removes the choice on this device and restarts the current item where it was. */
+    fun setSoundFallback(format: AppDecodedAudioFormat, enabled: Boolean)
     fun setCompatibilityMemoryEnabled(enabled: Boolean)
     fun clearLearnedPlaybackCompatibility()
     fun startLiveTimeshift(streamInfo: StreamInfo, channelKey: String, config: TimeshiftConfig)
@@ -166,6 +180,9 @@ interface PlayerEngine {
 
     /** The added subtitle file now on the player (device, online or add-on), or null. Call on the main thread. */
     fun currentExternalSubtitle(): PlayerExternalSubtitle? = null
+
+    /** Emits when an added subtitle could not be downloaded or read. */
+    val externalSubtitleFailures: Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
     fun setLiveAudioTap(tap: LiveAudioTap?)
     fun clearLiveAudioTap() = setLiveAudioTap(null)
     fun release()
@@ -204,7 +221,21 @@ interface PlayerEngine {
     fun clearRenderBinding()
     fun releaseRenderView(renderView: View)
     fun resetLiveHandoffGrace() {}
+
+    /**
+     * Whether this player is what the viewer watches full screen, as opposed to a preview or a tile.
+     * Changing it moves the player's provider connection over, so it stays counted exactly once.
+     */
+    fun setForegroundPlayback(foreground: Boolean) {}
+
+    /**
+     * Makes this player a preview that may be stopped for a recording: [onYield] is called, possibly
+     * off the main thread, when its connection is needed. Null takes that back.
+     */
+    fun setConnectionYield(onYield: (() -> Unit)?) {}
 }
+
+private val NoResumePending: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
 data class PlayerRetryStatus(
     val attempt: Int,

@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.pow
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
@@ -67,6 +69,7 @@ import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.core.ui.interaction.claimTaps
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.theme.FocusBorder
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -103,6 +106,7 @@ fun SearchInput(
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
     val focusManager = LocalFocusManager.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keyboardController = LocalSoftwareKeyboardController.current
     val inputFocusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -216,12 +220,9 @@ fun SearchInput(
             .focusProperties {
                 canFocus = enabled && shellFocusable
             }
-            // Until editing starts the read-only field inside would swallow the tap. Once it accepts input the
-            // field keeps its own gestures (cursor placement, the paste toolbar).
             .mouseClickable(
                 enabled = enabled,
                 focusRequester = focusRequester,
-                claimTapsFromChildren = !acceptsInput,
             ) {
                 activateInput()
             }
@@ -237,7 +238,17 @@ fun SearchInput(
         contentAlignment = Alignment.CenterStart
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.weight(1f)) {
+            // Until editing starts the read-only field inside would swallow the tap. Once it accepts input the
+            // field keeps its own gestures (cursor placement, the paste toolbar). Not on the whole shell, or the
+            // clear button would only start editing.
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (isTelevisionDevice || acceptsInput || !enabled) Modifier
+                        else Modifier.claimTaps(::activateInput)
+                    )
+            ) {
                 if (value.isEmpty()) {
                     Text(
                         text = placeholder,
@@ -273,7 +284,7 @@ fun SearchInput(
                             if (!isTelevisionDevice || !acceptsInput) {
                                 return@onPreviewKeyEvent false
                             }
-                            handleTvSearchKey(event, textFieldValue, { textFieldValue = it },
+                            handleTvSearchKey(event, textFieldValue, isRtl, { textFieldValue = it },
                                 focusManager::moveFocus) {
                                 pendingInputActivation = false
                                 acceptsInput = false

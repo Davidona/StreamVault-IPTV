@@ -157,6 +157,7 @@ internal fun SettingsSearchSurface(
 private fun ResolvedSettingsCatalogEntry.isTelevisionOnlySetting(): Boolean =
     id == "playback.refresh_rate_matching" ||
         id == "live.remote_layout" ||
+        id == "live.auto_hide_categories" ||
         id == "appearance.close_button" ||
         id == "about.close_app" ||
         id == "page.${SettingsPage.REMOTE.name.lowercase()}" ||
@@ -250,7 +251,9 @@ private fun resolvedSettingsCatalog(
         setting("playback.av_offset", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_video_sync_default, "audio offset", "lip sync"),
         setting("playback.audio_decoder", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_decoder_mode, "decoder"),
         setting("playback.audio_output", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_audio_output_mode, "passthrough"),
+        setting("playback.force_stereo", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_force_stereo, "surround", "downmix", "no sound"),
         setting("playback.cast_audio_conversion", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_audio_conversion, "cast", "chromecast", "dolby", "mp2", "dts"),
+        setting("playback.cast_open_behavior", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_cast_open_behavior, "cast", "chromecast", "tv"),
         setting("playback.audio_language", SettingsCategory.PLAYBACK, SettingsPage.AUDIO, R.string.settings_preferred_audio_language, "language"),
         setting("playback.live_translation", SettingsCategory.PLAYBACK, SettingsPage.SUBTITLES, R.string.settings_live_translation_enabled, "translate subtitles"),
         setting("playback.translation_endpoint", SettingsCategory.PLAYBACK, SettingsPage.SUBTITLES, R.string.settings_live_translation_endpoint, "translation server"),
@@ -289,6 +292,7 @@ private fun resolvedSettingsCatalog(
         setting("live.all_category", SettingsCategory.LIVE_TV, SettingsPage.LIVE_LAYOUT, R.string.settings_show_all_channels_category),
         setting("live.recent_category", SettingsCategory.LIVE_TV, SettingsPage.LIVE_LAYOUT, R.string.settings_show_recent_channels_category),
         setting("live.hide_decorative_rows", SettingsCategory.LIVE_TV, SettingsPage.LIVE_CHANNELS, R.string.settings_hide_decorative_live_rows),
+        setting("live.stream_check_colors", SettingsCategory.LIVE_TV, SettingsPage.LIVE_CHANNELS, R.string.settings_stream_check_colors, "check channels", "quality", "bitrate", "resolution"),
         setting("live.numbering", SettingsCategory.LIVE_TV, SettingsPage.LIVE_CHANNELS, R.string.settings_live_channel_numbering_mode),
         setting("live.grouping", SettingsCategory.LIVE_TV, SettingsPage.LIVE_CHANNELS, R.string.settings_live_channel_grouping_mode),
         setting("live.group_label", SettingsCategory.LIVE_TV, SettingsPage.LIVE_CHANNELS, R.string.settings_grouped_channel_label_mode),
@@ -323,7 +327,6 @@ private fun resolvedSettingsCatalog(
         setting("vod.trakt_trending_series", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_trakt_discovery_trending_series, "trakt"),
         setting("vod.trakt_popular_series", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_trakt_discovery_popular_series, "trakt"),
         setting("vod.type_badge_icon", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_type_badge_icons),
-        setting("vod.complete_on_open", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_complete_on_open, "loading"),
         setting("vod.infinite_scroll", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_infinite_scroll),
         setting("vod.portal_search", SettingsCategory.MOVIES, SettingsPage.VOD_LIBRARY, R.string.settings_vod_portal_search),
         setting("vod.duplicate_handling", SettingsCategory.MOVIES, SettingsPage.VOD_ORGANIZATION, R.string.settings_vod_duplicate_handling_mode),
@@ -357,7 +360,7 @@ private fun resolvedSettingsCatalog(
         setting("privacy.incognito", SettingsCategory.PRIVACY, null, R.string.settings_incognito_mode, "private viewing", "history"),
         setting("privacy.clear_history", SettingsCategory.PRIVACY, null, R.string.settings_clear_history, "watch progress", "recents"),
         setting("privacy.protection_level", SettingsCategory.PRIVACY, null, R.string.settings_protection_level, "parental controls", "lock"),
-        setting("privacy.pin", SettingsCategory.PRIVACY, null, R.string.settings_parental_pin, "password", "change pin"),
+        setting("privacy.pin", SettingsCategory.PRIVACY, null, R.string.settings_parental_pin, "password", "change pin", "recovery code", "forgot pin"),
         setting("privacy.category_protection", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "protected categories"),
         setting("privacy.category_visibility", SettingsCategory.PRIVACY, null, R.string.settings_provider_category_controls_action, "hidden categories"),
         setting("recording.browser", SettingsCategory.RECORDING, SettingsPage.RECORDING_STATUS, R.string.settings_recording_open_browser, "files"),

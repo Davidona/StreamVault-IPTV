@@ -10,6 +10,8 @@ sealed interface ExternalNavigationRequest : Serializable {
     data class Destination(val destination: AppDestination) : ExternalNavigationRequest
     data class ImportM3u(val uri: String) : ExternalNavigationRequest
     data class ImportBackup(val uri: String) : ExternalNavigationRequest
+    /** An opened or shared file that is neither a playlist nor a backup. */
+    data object UnsupportedFile : ExternalNavigationRequest
 }
 
 data class NavigationOptions(
@@ -19,7 +21,9 @@ data class NavigationOptions(
     val popUpTo: AppDestination? = null,
     val inclusive: Boolean = false,
     /** Pops up to the current root (first real) back stack entry; used for top-level tab switches. */
-    val popUpToRoot: Boolean = false
+    val popUpToRoot: Boolean = false,
+    /** Does nothing unless [popUpTo] is the screen showing when the command runs. */
+    val onlyFromPopUpTo: Boolean = false
 ) : Serializable
 
 sealed interface NavigationCommand : Serializable {

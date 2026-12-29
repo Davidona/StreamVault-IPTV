@@ -6,7 +6,9 @@
   <string name="sync_section_live">라이브</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">시리즈</string>
-  <string name="sync_items_indexed_format">%1$d개 항목 준비됨</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d개 항목 준비됨</item>
+  </plurals>
   <string name="welcome_tagline">거실을 위한 프리미엄 IPTV</string>
   <string name="welcome_subtitle">라이브 채널, 다시보기, 영화, 시리즈를 Android TV에 최적화된 환경으로 편하게 즐기세요.</string>
   <string name="settings_cancel">취소</string>
@@ -23,6 +25,17 @@
   <string name="downloads_status_pending">대기 중</string>
   <string name="downloads_status_paused">일시중지됨</string>
   <string name="downloads_status_cancelled">취소됨</string>
+  <string name="downloads_reason_storage_full">저장 공간이 부족합니다</string>
+  <string name="downloads_reason_storage">파일을 쓸 수 없습니다</string>
+  <string name="downloads_reason_access_refused">서버가 접근을 거부했습니다</string>
+  <string name="downloads_reason_not_found">서버에서 파일을 찾을 수 없습니다</string>
+  <string name="downloads_reason_server">서버에서 오류를 반환했습니다</string>
+  <string name="downloads_reason_network">네트워크 연결에 문제가 있습니다</string>
+  <string name="downloads_reason_not_video">서버가 동영상을 보내지 않았습니다</string>
+  <string name="downloads_reason_stream_only">이 작품은 스트리밍만 가능합니다</string>
+  <string name="downloads_reason_drm">이 동영상은 DRM으로 보호되어 있어 다운로드할 수 없습니다</string>
+  <string name="downloads_reason_waiting_playback">재생이 멈추기를 기다리는 중</string>
+  <string name="downloads_reason_interrupted">다운로드가 중단되었습니다</string>
   <string name="downloads_item_title">제목 없는 다운로드</string>
   <string name="downloads_delete_confirm_title">다운로드 삭제</string>
   <string name="downloads_delete_confirm_msg">다운로드에서 %1$s을(를) 삭제하시겠습니까?</string>
@@ -38,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Stremio 애드온</string>
   <string name="plugins_add">플러그인 추가</string>
   <string name="plugins_refresh">설치된 플러그인 확인</string>
-  <string name="plugins_installed_count">플러그인 · %1$d개 설치됨</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">플러그인 · %1$d개 설치됨</item>
+  </plurals>
   <string name="plugins_configure">설정</string>
     <string name="torrent_cache_title">임시 토렌트 캐시</string>
     <string name="torrent_cache_description">토렌트 스트리밍용 임시 데이터입니다(최대 8GB). 저장된 다운로드와는 별개입니다.</string>
@@ -49,13 +64,14 @@
     <string name="torrent_cache_clear_failed">임시 캐시를 지우지 못했습니다.</string>
     <string name="torrent_cache_cleared">임시 캐시를 지웠습니다.</string>
     <string name="extensions_title">확장 기능</string>
-    <string name="plugins_section_description">동반 Android 앱으로 StreamVault에 기능을 추가하세요.</string>
     <string name="plugins_install_url">URL에서 플러그인 설치</string>
     <string name="plugins_install_file">플러그인 APK 설치</string>
     <string name="plugins_install_hint">APK 파일 또는 직접 APK 다운로드 링크를 사용하세요. Stremio 애드온 매니페스트 URL은 Stremio 애드온 탭을 사용하세요.</string>
     <string name="plugins_empty_title">설치된 플러그인 없음</string>
     <string name="plugins_empty_description">호환되는 설치된 플러그인을 찾을 수 없습니다.</string>
-    <string name="plugins_provider_sources_count">사용 가능한 공급자 소스 %1$d개</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">사용 가능한 공급자 소스 %1$d개</item>
+    </plurals>
     <string name="plugins_details">세부 정보</string>
     <string name="plugins_hide_details">세부 정보 숨기기</string>
     <string name="plugins_back_to_plugins">플러그인으로 돌아가기</string>
@@ -77,11 +93,25 @@
     <string name="plugins_installer_opened">플러그인 설치 프로그램이 열렸습니다</string>
     <string name="plugins_activating">%1$s 활성화하는 중...</string>
     <string name="plugins_deactivating">%1$s 비활성화하는 중...</string>
+    <string name="plugins_deactivate_title">%1$s을(를) 비활성화할까요?</string>
+    <string name="plugins_deactivate_message">이 플러그인이 추가한 제공업체가 즐겨찾기 및 시청 기록과 함께 삭제됩니다.</string>
+    <string name="plugins_deactivate_confirm">비활성화</string>
     <string name="plugins_review_settings">강조 표시된 플러그인 설정을 확인하세요</string>
     <string name="plugins_operation_running">플러그인 작업이 아직 실행 중입니다</string>
+    <string name="plugins_load_failed">설치된 플러그인을 확인할 수 없습니다. 다시 시도하세요.</string>
     <string name="downloads_section_movies">영화</string>
     <string name="downloads_section_other_episodes">기타 에피소드</string>
   <string name="welcome_phone_title">어디서나 즐기는 프리미엄 IPTV</string>
   <string name="welcome_phone_subtitle">내 제공업체의 실시간 채널, 영화, 시리즈를 시청하세요. 시작하려면 제공업체를 추가하세요.</string>
   <string name="welcome_loading_subtitle_slow">라이브러리를 새로 고치는 중입니다. 준비되는 즉시 열립니다.</string>
+    <string name="downloads_file_missing">파일 없음</string>
+    <string name="downloads_delete_file_unreachable">목록에서 삭제했습니다. 파일에 접근할 수 없어 드라이브에 남아 있을 수 있습니다.</string>
+    <string name="downloads_free_space">여유 공간: %1$s</string>
+    <string name="plugins_field_required">%1$s 항목은 필수입니다</string>
+    <string name="plugins_field_out_of_range">허용 범위: %1$s</string>
+    <string name="downloads_pin_title">PIN 입력</string>
+    <string name="downloads_pin_cancel">취소</string>
+    <string name="downloads_pin_incorrect">PIN이 올바르지 않습니다</string>
+    <string name="downloads_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
+    <string name="downloads_pin_locked_out">잘못된 PIN을 너무 많이 입력했습니다. %1$d분 후에 다시 시도하세요.</string>
 </resources>

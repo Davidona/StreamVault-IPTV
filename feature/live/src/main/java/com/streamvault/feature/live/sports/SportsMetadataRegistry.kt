@@ -18,9 +18,19 @@ internal object SportsTextNormalizer {
 }
 
 internal object SportsAliasRegistry {
-    private val clubPrefixPattern = Regex("\\b(?:fc|cf|sc|ac|club)\\b")
+    private val clubPrefixPattern = Regex("\\b(?:fc|cf|sc|ac|afc|ssc|fk|club)\\b|^as ")
     private val nonNameWordPattern = Regex("\\b(?:football|basketball|the)\\b")
     private val whitespacePattern = Regex("\\s+")
+    // A women's, youth or reserve side is another team than the senior one, however the guide or a
+    // provider writes the marker: "(W)", "Women", "Femenino", "U-21", "Under 21".
+    private const val WOMEN_WORDS = "w|f|women s|womens|women|ladies|femmes|feminin|feminines|femenino|femenina|" +
+        "feminino|feminina|femminile|frauen|damen|سيدات"
+    private const val SQUAD_WORDS = "$WOMEN_WORDS|u\\d{2}|youth|reserves|ii"
+    private val ageWordsPattern = Regex("\\b(?:u|under) ?(\\d{2})\\b")
+    private val squadMarkerPattern = Regex("(?:$SQUAD_WORDS)")
+    private val squadSuffixPattern = Regex("(?: (?:$SQUAD_WORDS))+$")
+    private val womenPattern = Regex("(?<= )(?:$WOMEN_WORDS)(?= |$)")
+    private val followingSquadPattern = Regex("(?:$SQUAD_WORDS)(?= |$)")
     private val aliases = mapOf(
         "barca" to "barcelona",
         "barca fc" to "barcelona",
@@ -46,6 +56,11 @@ internal object SportsAliasRegistry {
         "juve" to "juventus",
         "juventus" to "juventus",
         "inter milan" to "inter milan",
+        "internazionale" to "inter milan",
+        "internazionale milano" to "inter milan",
+        "inter milano" to "inter milan",
+        "wolves" to "wolverhampton wanderers",
+        "tottenham" to "tottenham hotspur",
         "la lakers" to "los angeles lakers",
         "los angeles lakers" to "los angeles lakers",
         "gs warriors" to "golden state warriors",
@@ -59,15 +74,59 @@ internal object SportsAliasRegistry {
             .replace(nonNameWordPattern, " ")
             .replace(whitespacePattern, " ")
             .trim()
-        return aliases[normalized] ?: normalized
+            .replace(ageWordsPattern, "u$1")
+        val squad = squadSuffixPattern.find(normalized)?.value.orEmpty()
+        val name = normalized.removeSuffix(squad)
+        return (aliases[name] ?: name) + squad.replace(womenPattern, "women")
     }
+
+    /**
+     * True when the normalized [text] names [team] itself. "arsenal" followed by "w" or "u21" names another side of
+     * the club.
+     */
+    fun namesTeam(text: String, team: String): Boolean {
+        if (team.isBlank()) return false
+        val padded = " ${text.replace(ageWordsPattern, "u$1")} "
+        val phrase = " $team "
+        var found = false
+        var start = padded.indexOf(phrase)
+        while (start >= 0) {
+            if (followingSquadPattern.matchesAt(padded, start + phrase.length)) return false
+            found = true
+            start = padded.indexOf(phrase, start + 1)
+        }
+        return found
+    }
+
+    /**
+     * True when one name is the other with words left out ("Inter" and "Inter Milan") and both are the same side of
+     * the club. On its own this is not proof: callers need another reason to think it is the same fixture.
+     */
+    fun isShortForm(first: String, second: String): Boolean {
+        val firstSquad = squadSuffixPattern.find(first)?.value.orEmpty()
+        val secondSquad = squadSuffixPattern.find(second)?.value.orEmpty()
+        if (firstSquad != secondSquad) return false
+        val firstWords = first.removeSuffix(firstSquad).split(' ').toSet()
+        val secondWords = second.removeSuffix(secondSquad).split(' ').toSet()
+        return firstWords != secondWords && (firstWords.containsAll(secondWords) || secondWords.containsAll(firstWords))
+    }
+
+    /** The item of a matched fixture that stands for [canonicalName]: the same name, or else the only short form. */
+    fun <T> findTeam(items: List<T>, canonicalName: String, name: (T) -> String): T? =
+        items.firstOrNull { normalizeTeamName(name(it)) == canonicalName }
+            ?: items.singleOrNull { isShortForm(normalizeTeamName(name(it)), canonicalName) }
+
+    /** True when bracketed text such as "W" or "U-21" says which side of a club plays. */
+    fun isSquadMarker(value: String): Boolean = squadMarkerPattern.matches(
+        SportsTextNormalizer.normalize(value).replace(ageWordsPattern, "u$1"),
+    )
 
     /**
      * True when [value] resolves to a team or nation the registry knows. Used to accept ambiguous
      * fixture separators ("at", "x") that are also ordinary words in programme titles.
      */
     fun isKnownTeam(value: String): Boolean {
-        val canonical = normalizeTeamName(value)
+        val canonical = normalizeTeamName(value).replace(squadSuffixPattern, "")
         return canonical.isNotEmpty() && (canonical in knownTeams || aliases.containsValue(canonical))
     }
 
@@ -105,10 +164,19 @@ internal object SportsAliasRegistry {
 
     fun aliasesForCanonical(value: String): Set<String> {
         val canonical = normalizeTeamName(value)
-        return buildSet {
-            add(canonical)
-            aliases.forEach { (alias, target) -> if (target == canonical) add(alias) }
+        val squad = squadSuffixPattern.find(canonical)?.value.orEmpty()
+        val name = canonical.removeSuffix(squad)
+        val names = buildSet {
+            add(name)
+            aliases.forEach { (alias, target) -> if (target == name) add(alias) }
         }
+        // Channel names usually shorten "Women" to "W".
+        val squads = if (squad.endsWith(" women")) {
+            listOf(squad, squad.removeSuffix("women") + "w", squad.removeSuffix("women") + "ladies")
+        } else {
+            listOf(squad)
+        }
+        return names.flatMapTo(mutableSetOf()) { alias -> squads.map { alias + it } }
     }
 }
 

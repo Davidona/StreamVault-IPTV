@@ -11,7 +11,7 @@ enum class PreferenceBackupClassification {
 internal object PreferenceBackupRegistry {
     private val portableStorageKeys = setOf(
         "last_active_provider_id", "active_live_source_type", "active_live_source_id",
-        "default_view_mode", "parental_control_level", "parental_pin_hash", "parental_pin_salt",
+        "parental_control_level", "parental_pin_hash", "parental_pin_salt",
         "default_category_id", "app_language", "app_landing_destination", "dont_ask_provider_setup_again",
         "app_top_level_destinations",
         "sports_event_source_mode", "sports_event_source_instance_id",
@@ -22,24 +22,24 @@ internal object PreferenceBackupRegistry {
         "app_text_size", "app_home_dashboard_shelves", "app_time_format", "app_theme", "live_tv_channel_mode", "live_tv_auto_hide_categories",
         "show_live_source_switcher", "show_favorites_category", "show_all_channels_category",
         "show_recent_channels_category", "live_tv_category_filters", "live_tv_quick_filter_visibility",
-        "default_live_channel_order", "hide_decorative_live_rows", "live_channel_numbering_mode", "live_channel_grouping_mode",
+        "default_live_channel_order", "hide_decorative_live_rows", "stream_check_colors", "live_channel_numbering_mode", "live_channel_grouping_mode",
         "grouped_channel_label_mode", "live_variant_preference_mode", "live_variant_selections",
         "vod_view_mode", "vod_type_badge_as_icon", "vod_infinite_scroll", "vod_portal_search",
         "movie_featured_mode", "series_featured_mode",
         "show_trakt_trending_movies", "show_trakt_popular_movies", "show_trakt_trending_series",
-        "show_trakt_popular_series", "trakt_scrobbling_enabled", "trakt_history_sync_enabled",
-        "vod_category_load_mode", "vod_duplicate_handling_mode",
+        "show_trakt_popular_series", "trakt_scrobbling_enabled", "trakt_history_sync_enabled", "trakt_remove_unmarked_enabled",
+        "vod_duplicate_handling_mode",
         "vod_variant_preference_mode", "vod_variant_selections", "guide_density", "guide_channel_mode",
         "guide_default_category_id", "guide_favorites_only", "guide_anchor_time",
         "epg_time_shift_by_provider", "epg_timezone_by_provider", "promoted_live_group_ids", "multiview_preset_1",
         "multiview_preset_2", "multiview_preset_3", "multiview_performance_mode",
         "multiview_center_two_slot_layout", "multiview_respect_provider_connection_limit",
         "is_incognito_mode", "hide_stremio_addons", "player_muted", "player_media_session_enabled", "player_back_button_visibility",
-        "player_confirm_close_playback", "show_close_button",
+        "player_confirm_close_playback", "show_close_button", "search_include_guide", "search_guide_upcoming",
         "player_refresh_rate_matching_enabled",
         "player_fast_retry_on_transient_failures", "player_audio_decoder_mode", "player_video_decoder_mode",
         "player_playback_buffer_mode", "player_live_stream_format_mode", "player_vod_http_protocol_mode",
-        "cast_audio_conversion_preference", "player_audio_output_preference", "player_compatibility_memory_enabled", "player_surface_mode",
+        "cast_audio_conversion_preference", "cast_open_behavior", "player_audio_output_preference", "player_compatibility_memory_enabled", "player_force_stereo_audio", "player_surface_mode",
         "player_playback_speed", "player_external_playback_mode", "player_av_sync_enabled",
         "player_av_offset_ms", "preferred_audio_language", "player_vod_track_global_preferences",
         "player_vod_track_preferences", "player_subtitle_text_scale",
@@ -62,20 +62,22 @@ internal object PreferenceBackupRegistry {
         "prevent_standby_during_playback",
         "auto_play_next_episode", "auto_check_app_updates", "auto_download_app_updates",
         "recording_wifi_only", "recording_padding_before_minutes", "recording_padding_after_minutes",
-        "max_concurrent_streams", "automatic_sync_defaults", "pause_downloads_during_playback",
+        "automatic_sync_defaults", "pause_downloads_during_playback",
         "phone_rotate_on_playback_start", "continue_playback_in_background", "phone_player_level_gestures",
         "phone_double_tap_seek_seconds"
     )
     private val deviceBoundStorageKeys = setOf(
-        "download_tree_uri",
+        "download_tree_uri", "history_cleared_at", "protected_recording_ids", "protected_download_ids",
         "watch_progress_sync_enabled", "watch_progress_sync_last_at",
         "watch_progress_sync_device_id", "watch_progress_sync_upload_hash", "watch_progress_sync_applied_markers",
+        "watch_progress_sync_clock_offset_ms",
+        "parental_recovery_code_hash", "parental_recovery_code_salt",
     )
     private val runtimeStorageKeys = setOf(
         "parental_v2_migrated", "parental_pin", "live_variant_observations", "vod_variant_observations",
         "player_decoder_mode", "player_movie_http_protocol_mode", "last_speed_test_megabits",
         "last_speed_test_timestamp", "last_speed_test_transport", "last_speed_test_recommended_height",
-        "last_speed_test_estimated", "recent_search_queries", "xtream_text_import_generation",
+        "last_speed_test_estimated", "last_trakt_account", "recent_search_queries", "xtream_text_import_generation",
         "last_app_update_check_timestamp", "last_app_update_attempt_timestamp",
         "last_app_update_failure_timestamp", "last_app_update_outcome", "app_update_download_id",
         "app_update_download_version_name", "app_update_downloaded_version_name",
@@ -97,7 +99,9 @@ internal object PreferenceBackupRegistry {
     private val runtimeStoragePrefixes = setOf(
         "xtream_text_import_applied_generation_", "last_live_category_id_",
         "last_split_catalog_type_", "aspect_ratio_", "guide_empty_keys_v1_", "automatic_sync_status_",
-        "sports_event_channel_pick_", "catalog_sync_engine_", "catalog_sync_upgrade_started_"
+        "sports_event_channel_pick_", "catalog_sync_engine_", "catalog_sync_upgrade_started_",
+        "trakt_upload_mark_", "trakt_unknown_uploads_", "trakt_unresolved_", "trakt_pending_unmarks_",
+        "unlocked_series_categories_"
     )
 
     private val providerKeys = setOf(
@@ -117,7 +121,7 @@ internal object PreferenceBackupRegistry {
     )
     private val globalKeys = setOf(
         "automaticSyncDefaults", "parentalControlLevel", "parentalPinHash", "parentalPinSalt", "appLanguage", "appTimeFormat", "appTheme",
-        "defaultViewMode", "appLandingDestination", "dontAskProviderSetupAgain", "appTopLevelDestinations",
+        "appLandingDestination", "dontAskProviderSetupAgain", "appTopLevelDestinations",
         "appHomeDashboardShelves",
         "sportsEventSourceMode", "sportsEventSourceInstanceId",
         "sportsScoreSourceMode", "sportsScoreSourceInstanceId",
@@ -127,16 +131,15 @@ internal object PreferenceBackupRegistry {
         "remoteShortcutPreferences", "liveTvCategoryFilters", "liveTvQuickFilterVisibility", "liveTvChannelMode",
         "liveTvAutoHideCategories",
         "showLiveSourceSwitcher", "showFavoritesCategory", "showAllChannelsCategory", "showRecentChannelsCategory",
-        "defaultLiveChannelOrder", "hideDecorativeLiveRows", "liveChannelNumberingMode", "liveChannelGroupingMode", "groupedChannelLabelMode",
+        "defaultLiveChannelOrder", "hideDecorativeLiveRows", "streamCheckColors", "liveChannelNumberingMode", "liveChannelGroupingMode", "groupedChannelLabelMode",
         "liveVariantPreferenceMode", "vodViewMode", "vodTypeBadgeAsIcon", "vodInfiniteScroll", "vodPortalSearch",
         "movieFeaturedMode", "seriesFeaturedMode",
         "showTraktTrendingMovies", "showTraktPopularMovies", "showTraktTrendingSeries", "showTraktPopularSeries",
-        "traktScrobblingEnabled", "traktHistorySyncEnabled",
-        "vodCategoryLoadMode",
+        "traktScrobblingEnabled", "traktHistorySyncEnabled", "traktRemoveUnmarkedEnabled",
         "vodDuplicateHandlingMode", "vodVariantPreferenceMode", "playerMediaSessionEnabled", "playerBackButtonVisibility",
-        "playerConfirmClosePlayback", "showCloseButton",
+        "playerConfirmClosePlayback", "showCloseButton", "searchIncludeGuide", "searchGuideUpcoming",
         "playerFastRetryOnTransientFailures", "playerAudioDecoderMode", "playerVideoDecoderMode",
-        "playerPlaybackBufferMode", "castAudioConversionPreference", "playerAudioOutputPreference", "playerCompatibilityMemoryEnabled",
+        "playerPlaybackBufferMode", "castAudioConversionPreference", "castOpenBehavior", "playerAudioOutputPreference", "playerForceStereoAudio", "playerCompatibilityMemoryEnabled",
         "playerSurfaceMode", "playerLiveStreamFormatMode", "playerVodHttpProtocolMode", "playerPlaybackSpeed",
         "playerExternalPlaybackMode", "playerAudioVideoSyncEnabled", "playerAudioVideoOffsetMs", "playerMuted",
         "multiViewPerformanceMode", "multiViewCenterTwoSlotLayout", "multiViewRespectProviderConnectionLimit",
@@ -157,7 +160,7 @@ internal object PreferenceBackupRegistry {
         "autoPlayNextEpisode", "autoCheckAppUpdates", "autoDownloadAppUpdates",
         "recordingWifiOnly", "pauseDownloadsDuringPlayback", "recordingPaddingBeforeMinutes", "recordingPaddingAfterMinutes",
         "phoneRotateOnPlaybackStart", "continuePlaybackInBackground", "phonePlayerLevelGestures", "phoneDoubleTapSeekSeconds",
-        "maxConcurrentStreams", "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
+        "isIncognitoMode", "hideStremioAddons", "useXtreamTextClassification",
         "xtreamBase64TextCompatibility", "guideDensity", "guideChannelMode", "guideFavoritesOnly",
         "guideScheduledOnly", "guideAnchorTime",
         // Secure DNS lives in its own DataStore (UniversalPrivateDnsResolver) but travels in the

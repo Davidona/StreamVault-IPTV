@@ -53,6 +53,7 @@ class DownloadLeftoverCleanupTest {
         manager = DownloadManagerImpl(
             context = context,
             downloadDao = database.downloadDao(),
+            movieDao = org.mockito.kotlin.mock(),
             preferencesRepository = preferences,
             okHttpClient = OkHttpClient(),
             xtreamStreamUrlResolver = mock<XtreamStreamUrlResolver>(),
@@ -101,6 +102,38 @@ class DownloadLeftoverCleanupTest {
         assertThat(otherDownloadsFile.exists()).isTrue()
         assertThat(otherTitle.exists()).isTrue()
         assertThat(unrelated.exists()).isTrue()
+    }
+
+    @Test
+    fun `a finished download without its file is reported missing and kept`() = runBlocking {
+        val present = appStorageFile("Here.mp4")
+        val done = download(DOWNLOAD_ID, "Gone").copy(
+            status = DownloadStatus.COMPLETED,
+            outputDisplayPath = File(downloadDir, "Gone.mp4").absolutePath
+        )
+        database.downloadDao().insert(done)
+        database.downloadDao().insert(done.copy(id = OTHER_ID, outputDisplayPath = present.absolutePath))
+
+        assertThat(manager.findMissingFiles()).containsExactly(DOWNLOAD_ID)
+        assertThat(database.downloadDao().getByIdOnce(DOWNLOAD_ID)).isEqualTo(done)
+    }
+
+    @Test
+    fun `a file that cannot be deleted keeps its row and is reported`() = runBlocking {
+        // A folder with something in it refuses File.delete.
+        val stuck = File(downloadDir, "Stuck.mp4").apply { mkdirs() }
+        File(stuck, "inside").writeBytes(ByteArray(1))
+        database.downloadDao().insert(
+            download(DOWNLOAD_ID, "Stuck").copy(
+                status = DownloadStatus.COMPLETED,
+                outputDisplayPath = stuck.absolutePath
+            )
+        )
+
+        val result = manager.deleteDownload(DOWNLOAD_ID)
+
+        assertThat(result).isInstanceOf(com.streamvault.domain.model.Result.Error::class.java)
+        assertThat(database.downloadDao().getByIdOnce(DOWNLOAD_ID)).isNotNull()
     }
 
     private fun appStorageFile(name: String): File =

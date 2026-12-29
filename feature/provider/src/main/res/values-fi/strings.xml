@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Lisää palveluntarjoaja</string>
     <string name="setup_edit_provider">Muokkaa toimittajaa</string>
-    <string name="setup_update_desc">Päivitä IPTV-palveluntarjoajan tiedot</string>
-    <string name="setup_add_desc">Lisää IPTV-palveluntarjoajasi</string>
-    <string name="setup_shell_eyebrow">Palveluntarjoajan perehdytys</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U tai Jellyfin. Muokkaa myöhemmin Asetuksissa.</string>
     <string name="setup_form_subtitle">Valitse lähde, syötä tiedot ja jatka. Voit hallita sitä myöhemmin Asetuksista.</string>
     <string name="setup_source_type_label">Lähteen tyyppi</string>
-    <string name="setup_info_xtream_title">Käytä Xtreamia, kun tunnistetiedot ovat saatavilla</string>
     <string name="setup_info_xtream_body">Parasta: palvelin, käyttäjä ja salasana.</string>
-    <string name="setup_info_m3u_title">Käytä M3U:ta URL- tai tiedostopohjaisiin soittolistoihin</string>
     <string name="setup_info_m3u_body">Käytä soittolistalinkkiä tai tuo paikallinen tiedosto.</string>
     <string name="setup_xtream">Xtream koodit</string>
     <string name="setup_m3u">M3U soittolista</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL-osoite</string>
     <string name="setup_tab_file">Tiedosto</string>
-    <string name="setup_choose_file">Valitse M3U-tiedosto</string>
     <string name="setup_file_replace_hint">Paina vaihtaaksesi tiedoston</string>
     <string name="setup_file_select_title">Valitse M3U-tiedosto</string>
     <string name="setup_file_browse_hint">Selaa paikallista tallennustilaa tai USB:tä</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Tallennustila on täynnä. Vapauta tilaa ja yritä tuontia uudelleen.</string>
     <string name="setup_validating">Vahvistetaan...</string>
     <string name="setup_add">Lisää soittolista</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Valitse varmuuskopiotiedosto tai avaa varmuuskopio StreamVaultilla tiedostohallinnasta.</string>
     <string name="setup_discard_draft_body">Tämän palveluntarjoajan asennus on kesken. Palaa takaisin ja hylkää nykyinen luonnos?</string>
     <string name="setup_discard_draft_cancel">Jatka muokkaamista</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Tuo varmuuskopio</string>
     <string name="setup_info_stalker_body">Portaalin URL ja palveluntarjoajan hyväksymä MAC-osoite.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Tuo Drivesta</string>
+    <string name="settings_drive_signin">Kirjaudu Google Driveen</string>
+    <string name="settings_drive_pull">Palauta Drivesta</string>
+    <string name="setup_backup_none_found">Varmuuskopioita ei löytynyt. Ennen uudelleenasennusta tallennetut kopiot eivät välttämättä näy. Selaa tiedostoon, palauta Google Drivesta tai avaa varmuuskopiotiedosto StreamVaultilla tiedostonhallinnasta.</string>
+    <string name="setup_backup_browse">Selaa tiedostoja</string>
     <string name="setup_phone_pairing_title">Lisää puhelimesta</string>
     <string name="setup_phone_pairing_body">Skannaa QR-koodi ja syötä palveluntarjoajan tunnistetiedot samassa Wi-Fi-verkossa olevasta puhelimesta.</string>
     <string name="setup_phone_pairing_start">Näytä QR-koodi</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Nimi</string>
     <string name="setup_phone_pairing_security_warning">Tietoturva: Pariliitos lähettää kirjautumistiedot salaamattomina lähiverkkosi kautta. Käytä vain luotettua yksityistä Wi-Fi-verkkoa.</string>
     <string name="setup_phone_pairing_error_help">Pariliitosta ei voitu viimeistellä. Tarkista palveluntarjoajan tiedot ja yritä uudelleen. Jos QR-istunto on vanhentunut, aloita televisiossa uusi.</string>
+    <string name="setup_phone_pairing_no_network">Ei yhteyttä lähiverkkoon. Yhdistä Wi-Fi- tai Ethernet-verkkoon ja yritä uudelleen.</string>
+    <string name="setup_phone_pairing_expired">QR-koodi on vanhentunut. Näytä uusi koodi televisiossa.</string>
+    <string name="setup_phone_pairing_time_left">Aikaa jäljellä: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-osoite</string>
     <string name="setup_phone_pairing_continue_on_tv">Jatka televisiossa tarkistaaksesi ja suorittaaksesi tämän vaiheen loppuun.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Varmennetta ei voitu tarkistaa turvallisesti. Tarkista tämä yhteys televisiossa.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Suoraa TV-lähetystä ei voitu vahvistaa</string>
     <string name="stalker_verification_inconclusive_body">Palveluntarjoaja hyväksyi kirjautumisesi, mutta suoran TV-lähetyksen tarkistus ei valmistunut. Voit tallentaa sen odottavalla vahvistuksella; se pysyy passiivisena, kunnes synkronointi vahvistaa suoran TV-lähetyksen toistettavaksi.</string>
     <string name="stalker_transport_go_back">Takaisin</string>
-    <string name="stalker_transport_connect_anyway">Yhdistä silti</string>
     <string name="stalker_save_without_verification">Tallenna vahvistamatta</string>
 
     <string name="setup_stalker_catalog_title">Elokuva- ja sarjaluettelo</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Kirjautuminen onnistui, mutta ensimmäinen synkronointi epäonnistui kanavaluettelon latauksessa</string>
     <string name="setup_error_login_sync_jellyfin">Kirjautuminen onnistui, mutta ensimmäinen synkronointi epäonnistui Jellyfin-kirjaston latauksessa</string>
     <string name="setup_error_playlist_sync_content">Soittolista tallennettiin, mutta ensimmäinen synkronointi epäonnistui sisällön latauksessa</string>
+    <string name="setup_error_m3u_link_is_stream">Tämä linkki on yksittäinen videostriimi, ei soittolista. Lisää se toiminnolla ”Yksittäinen striimi”.</string>
     <string name="setup_error_tls_untrusted">Suojattu yhteys epäonnistui - palvelimen TLS-varmenteeseen ei luoteta tällä laitteella</string>
     <string name="setup_error_login_failed">Kirjautuminen epäonnistui - tarkista tunnistetiedot ja palvelimen URL-osoite</string>
     <string name="setup_error_server_busy">Palvelin on tilapäisesti kiireinen - yritä synkronoida uudelleen hetken kuluttua</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Väärä PIN-koodi</string>
     <string name="setup_import_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
     <string name="setup_input_server_url_required">Anna palvelimen URL-osoite</string>
+    <string name="setup_input_account_expired">Tämä tili on vanhentunut. Uusi se palveluntarjoajaltasi ja yritä uudelleen.</string>
+    <string name="setup_input_account_disabled">Palveluntarjoajasi on poistanut tämän tilin käytöstä tai estänyt sen. Ota yhteyttä palveluntarjoajaan.</string>
     <string name="setup_input_portal_url_required">Anna portaalin URL-osoite</string>
     <string name="setup_input_url_whitespace">URL-osoitteet eivät saa sisältää välilyöntejä tai rivinvaihtoja.</string>
     <string name="setup_input_url_scheme_http">URL-osoitteen on käytettävä HTTP- tai HTTPS-protokollaa.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker-URL-osoitteen on sisällettävä kelvollinen MAC-osoite.</string>
     <string name="setup_input_username_required">Anna käyttäjänimi</string>
     <string name="setup_input_password_required">Anna salasana</string>
+    <string name="setup_input_jellyfin_password_again">Palvelin tai käyttäjänimi on muuttunut. Anna salasana uudelleen.</string>
     <string name="setup_input_password_too_long">Salasana on liian pitkä</string>
     <string name="setup_input_password_control">Salasana ei saa sisältää ohjausmerkkejä.</string>
     <string name="setup_input_mac_required">Anna MAC-osoite</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Tämä portaali vaatii lisensoidun Ministra API-v3 -kulun. API-v3-aktivointi on erillinen perinteisestä MAGista ja vaatii palveluntarjoajan antaman OAuth- tai lisenssimäärityksen.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s on kokeellinen, eikä sillä ole varmennettua laitteisto-ID-algoritmia. Anna tallennetut sarjanumero- ja laiteidentiteettikentät tai käytä Automaattista.</string>
     <string name="setup_error_generic">Palveluntarjoajan lisäämisessä tapahtui virhe. Tarkista tiedot ja yritä uudelleen.</string>
+    <string name="setup_error_server_refused">Palvelin hylkäsi pyynnön (HTTP %1$d). Tarkista osoite ja tilisi.</string>
+    <string name="setup_error_edit_refresh_failed">Muutokset tallennettiin, mutta päivitys epäonnistui, joten ne eivät ehkä ole vielä käytössä: %1$s</string>
     <string name="setup_progress_authenticating">Todennetaan...</string>
     <string name="setup_progress_profile_accepted">Profiili hyväksytty</string>
     <string name="setup_progress_profile_accepted_checking">Profiili hyväksytty; tarkistetaan katalogia</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Valmistellaan: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Ladataan suoria kanavia...</string>
     <string name="setup_sync_loading_live_channels_count">Ladataan suoria kanavia... %1$s tuotu</string>
+    <string name="setup_sync_loading_live_tv">Ladataan suoran TV:n kanavia...</string>
+    <string name="setup_sync_loading_live_tv_count">Ladataan suoran TV:n kanavia...\nKäsitellyt kanavat: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Tallennetaan suoran TV:n kanavia...</string>
+    <string name="setup_sync_live_tv_ready">Suora TV on valmis.</string>
     <string name="setup_sync_bulk_live_slow">Suorien kanavien joukkohaku on hidas; ladataan sen sijaan luokkia...</string>
     <string name="setup_sync_restoring_backup">Palautetaan varmuuskopion valintoja...</string>
     <string name="setup_sync_marking_index_stale">Merkitään olemassa olevat hakemistorivit vanhentuneiksi...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Valmistellaan hakemiston uudelleenrakennusta...</string>
     <string name="setup_sync_loading_category">Ladataan: %1$s...</string>
     <string name="setup_sync_indexing_section">Indeksoidaan: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indeksoidaan: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Palveluntarjoajat</string>
     <string name="setup_backup_section_combined_m3u">Yhdistetyt lähteet</string>
     <string name="setup_backup_section_epg_sources">EPG-lähteet</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Piilota lisäasetukset</string>
     <string name="single_stream_user_agent_label">User-Agent (valinnainen)</string>
     <string name="single_stream_referer_label">Referer (valinnainen)</string>
-    <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit.</string>
+    <string name="single_stream_header_error">Poista tästä arvosta rivinvaihdot ja ohjausmerkit. Se saa olla enintään 8192 merkkiä pitkä.</string>
     <string name="single_stream_cookie_label">Cookie (valinnainen)</string>
     <string name="single_stream_origin_label">Origin (valinnainen)</string>
     <string name="single_stream_other_headers_label">Muut otsakkeet (valinnainen)</string>

@@ -2,6 +2,7 @@ package com.streamvault.feature.playback.player.phone
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -21,6 +22,14 @@ internal class PlayerPhoneState {
 
     /** Touch is locked: only the unlock button answers. */
     var locked by mutableStateOf(false)
+
+    /** Counts the taps and Back presses that asked for the unlock button while locked. */
+    var unlockRequests by mutableIntStateOf(0)
+        private set
+
+    fun showUnlockButton() {
+        unlockRequests += 1
+    }
 
     /** A finger is dragging on the video (scrub, brightness, volume), so the controls must not hide. */
     var gestureActive by mutableStateOf(false)

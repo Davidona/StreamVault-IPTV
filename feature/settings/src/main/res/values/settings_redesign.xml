@@ -27,7 +27,7 @@
     <string name="settings_database_health">Database health</string>
     <string name="settings_database_last_maintenance">Last maintenance: %1$s</string>
     <string name="settings_database_maintenance_unknown">Not available</string>
-    <string name="settings_database_pruned_summary">Pruned %1$d internal programs, %2$d external programs, %3$d orphan episodes, and %4$d stale favorites.</string>
+    <string name="settings_database_pruned_summary">Cleanup removed — internal programs: %1$d, external programs: %2$d, orphan episodes: %3$d, stale favorites: %4$d.</string>
     <string name="settings_database_size_summary">Main DB %1$s • WAL %2$s • Reclaimable %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Ran</string>
     <string name="settings_database_vacuum_skipped">Not needed or skipped</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Reset</string>
     <string name="settings_epg_move_up">Move up</string>
     <string name="settings_epg_move_down">Move down</string>
-    <string name="settings_epg_timezone_hint">IANA timezone, UTC, or blank to use XMLTV offsets</string>
     <string name="settings_epg_source_name_hint">Source name</string>
     <string name="settings_epg_source_url_hint">XMLTV URL or local file</string>
-    <string name="settings_epg_source_timezone_hint">Timezone for dates without offsets; blank uses XMLTV offsets</string>
-    <string name="settings_epg_timezone_xmltv">Timezone: XMLTV offset required</string>
     <string name="settings_epg_timezone_value">Timezone: %1$s</string>
     <string name="settings_epg_timezone_saving">Saving…</string>
     <string name="settings_epg_timezone_save">Save timezone</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Add source</string>
     <string name="settings_epg_local_source">Local: %1$s</string>
     <string name="settings_epg_local_file">Local file</string>
-    <string name="settings_epg_matches_summary">Matched %1$d/%2$d channels</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matched %1$d/%2$d channel</item>
+        <item quantity="other">Matched %1$d/%2$d channels</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exact</item>
+        <item quantity="other">%1$d exact</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d by name</string>
     <string name="settings_epg_matches_provider">%1$d from provider</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manual</item>
+        <item quantity="other">%1$d manual</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d without EPG</string>
-    <string name="settings_epg_matches_weak">%1$d weak matches</string>
-    <string name="settings_epg_matches_review">%1$d need review</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d weak match</item>
+        <item quantity="other">%1$d weak matches</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d needs review</item>
+        <item quantity="other">%1$d need review</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">No EPG sources assigned</string>
     <string name="settings_epg_assignment_priority">%1$s · Priority %2$d</string>
     <string name="settings_epg_remove_assignment">Remove</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Add</string>
     <string name="settings_combined_section_title">Combined sources</string>
     <string name="settings_combined_section_description">Watch several providers as one source.</string>
-    <string name="settings_combined_none">No combined sources yet.</string>
     <string name="settings_combined_playlist_fallback">Provider %1$d</string>
     <string name="settings_combined_options">Options</string>
     <string name="settings_combined_options_title">Options for %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Include Series</string>
     <string name="settings_combined_include_series_on">Series shows the series of every provider in this source.</string>
     <string name="settings_combined_include_series_off">Series shows only the first provider\'s series.</string>
-    <string name="settings_recording_items_count">%1$d of %2$d recordings</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d of %2$d recording</item>
+        <item quantity="other">%1$d of %2$d recordings</item>
+    </plurals>
     <string name="settings_recording_filter_all">All</string>
     <string name="settings_recording_search_hint">Search recordings</string>
     <string name="settings_recording_play">Play</string>
     <string name="settings_provider_delete_title">Delete provider</string>
-    <string name="settings_provider_delete_description">Delete “%1$s”? This permanently removes its channels, programs, and sync data.</string>
+    <string name="settings_provider_delete_description">Delete “%1$s”? This permanently removes its channels, programs, and sync data. Finished recordings are kept; scheduled recordings are removed.</string>
     <string name="settings_restore_job_status">Restore %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d applied, %3$d waiting, %4$d failed</string>
     <string name="settings_restore_retry">Retry</string>

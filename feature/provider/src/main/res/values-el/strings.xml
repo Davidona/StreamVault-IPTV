@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Προσθήκη παρόχου</string>
     <string name="setup_edit_provider">Επεξεργασία παρόχου</string>
-    <string name="setup_update_desc">Ενημερώστε τα στοιχεία του παρόχου IPTV</string>
-    <string name="setup_add_desc">Προσθέστε τον πάροχο IPTV σας</string>
-    <string name="setup_shell_eyebrow">Εγγραφή παρόχου</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U ή Jellyfin. Αλλάξτε το αργότερα στις Ρυθμίσεις.</string>
     <string name="setup_form_subtitle">Επιλέξτε πηγή, εισαγάγετε τα στοιχεία και συνεχίστε. Μπορείτε να το διαχειριστείτε αργότερα από τις Ρυθμίσεις.</string>
     <string name="setup_source_type_label">Τύπος πηγής</string>
-    <string name="setup_info_xtream_title">Χρησιμοποιήστε Xtream όταν υπάρχουν διαθέσιμα διαπιστευτήρια</string>
     <string name="setup_info_xtream_body">Ιδανικό για διακομιστή, χρήστη και κωδικό.</string>
-    <string name="setup_info_m3u_title">Χρησιμοποιήστε M3U για λίστες αναπαραγωγής με URL ή αρχείο</string>
     <string name="setup_info_m3u_body">Χρησιμοποιήστε σύνδεσμο λίστας αναπαραγωγής ή εισαγάγετε τοπικό αρχείο.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Λίστα αναπαραγωγής M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Αρχείο</string>
-    <string name="setup_choose_file">Επιλογή αρχείου M3U</string>
     <string name="setup_file_replace_hint">Πατήστε για αντικατάσταση αρχείου</string>
     <string name="setup_file_select_title">Επιλογή αρχείου M3U</string>
     <string name="setup_file_browse_hint">Περιηγηθείτε στον τοπικό χώρο αποθήκευσης ή σε USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Ο χώρος αποθήκευσης είναι πλήρης. Ελευθερώστε χώρο και δοκιμάστε ξανά την εισαγωγή.</string>
     <string name="setup_validating">Επαλήθευση...</string>
     <string name="setup_add">Προσθήκη playlist</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Επιλέξτε αρχείο αντιγράφου ή ανοίξτε ένα αντίγραφο με StreamVault από διαχειριστή αρχείων.</string>
     <string name="setup_discard_draft_body">Η ρύθμιση αυτού του παρόχου είναι ημιτελής. Επιστρέψτε και χάστε το τρέχον προσχέδιο;</string>
     <string name="setup_discard_draft_cancel">Συνέχεια επεξεργασίας</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Εισαγωγή Αντιγράφου</string>
     <string name="setup_info_stalker_body">URL πύλης και MAC διεύθυνση εγκεκριμένη από πάροχο.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Εισαγωγή από το Drive</string>
+    <string name="settings_drive_signin">Σύνδεση στο Google Drive</string>
+    <string name="settings_drive_pull">Επαναφορά από το Drive</string>
+    <string name="setup_backup_none_found">Δεν βρέθηκαν αντίγραφα ασφαλείας εδώ. Τα αντίγραφα που αποθηκεύτηκαν πριν από επανεγκατάσταση ενδέχεται να μην εμφανίζονται. Αναζητήστε το αρχείο, κάντε επαναφορά από το Google Drive ή ανοίξτε το αρχείο με το StreamVault από μια διαχείριση αρχείων.</string>
+    <string name="setup_backup_browse">Αναζήτηση αρχείων</string>
     <string name="setup_phone_pairing_title">Προσθήκη από το τηλέφωνο</string>
     <string name="setup_phone_pairing_body">Σαρώστε έναν κωδικό QR και εισαγάγετε τα διαπιστευτήρια παρόχου από ένα τηλέφωνο στο ίδιο Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Εμφάνιση κωδικού QR</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Όνομα</string>
     <string name="setup_phone_pairing_security_warning">Ασφάλεια: Η σύζευξη στέλνει στοιχεία σύνδεσης χωρίς κρυπτογράφηση μέσω του τοπικού δικτύου σας. Χρησιμοποιήστε μόνο ιδιωτικό δίκτυο Wi-Fi που εμπιστεύεστε.</string>
     <string name="setup_phone_pairing_error_help">Δεν ήταν δυνατή η ολοκλήρωση της σύζευξης. Ελέγξτε τα στοιχεία του παρόχου και δοκιμάστε ξανά. Αν έληξε η συνεδρία QR, ξεκινήστε νέα από την τηλεόραση.</string>
+    <string name="setup_phone_pairing_no_network">Δεν υπάρχει σύνδεση στο τοπικό δίκτυο. Συνδεθείτε μέσω Wi-Fi ή Ethernet και δοκιμάστε ξανά.</string>
+    <string name="setup_phone_pairing_expired">Ο κωδικός QR έληξε. Εμφανίστε νέο στην τηλεόραση.</string>
+    <string name="setup_phone_pairing_time_left">Χρόνος που απομένει: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Διεύθυνση MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Συνεχίστε στην τηλεόραση για να ελέγξετε και να ολοκληρώσετε αυτό το βήμα.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Δεν ήταν δυνατός ο ασφαλής έλεγχος του πιστοποιητικού. Ελέγξτε αυτήν τη σύνδεση στην τηλεόραση.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Δεν ήταν δυνατή η επαλήθευση της ζωντανής τηλεόρασης</string>
     <string name="stalker_verification_inconclusive_body">Ο πάροχος αποδέχτηκε τη σύνδεσή σας, αλλά ο έλεγχος ζωντανής τηλεόρασης δεν ολοκληρώθηκε. Μπορείτε να το αποθηκεύσετε με την επαλήθευση σε εκκρεμότητα· θα παραμείνει ανενεργό μέχρι να επιβεβαιώσει ένας συγχρονισμός ότι η ζωντανή τηλεόραση αναπαράγεται.</string>
     <string name="stalker_transport_go_back">Επιστροφή</string>
-    <string name="stalker_transport_connect_anyway">Σύνδεση ούτως ή άλλως</string>
     <string name="stalker_save_without_verification">Αποθήκευση χωρίς επαλήθευση</string>
 
     <string name="setup_stalker_catalog_title">Κατάλογος ταινιών και σειρών</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Η σύνδεση πέτυχε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση της λίστας καναλιών</string>
     <string name="setup_error_login_sync_jellyfin">Η σύνδεση πέτυχε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση της βιβλιοθήκης Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Η λίστα αναπαραγωγής αποθηκεύτηκε, αλλά ο αρχικός συγχρονισμός απέτυχε κατά τη φόρτωση του περιεχομένου</string>
+    <string name="setup_error_m3u_link_is_stream">Αυτός ο σύνδεσμος είναι μια μεμονωμένη ροή βίντεο και όχι λίστα αναπαραγωγής. Προσθέστε τον με τη «Μεμονωμένη ροή».</string>
     <string name="setup_error_tls_untrusted">Η ασφαλής σύνδεση απέτυχε - το πιστοποιητικό TLS του διακομιστή δεν είναι αξιόπιστο σε αυτήν τη συσκευή</string>
     <string name="setup_error_login_failed">Η σύνδεση απέτυχε - ελέγξτε τα διαπιστευτήρια και τη διεύθυνση URL του διακομιστή</string>
     <string name="setup_error_server_busy">Ο διακομιστής είναι προσωρινά απασχολημένος - δοκιμάστε ξανά τον συγχρονισμό σε λίγο</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Λάθος PIN</string>
     <string name="setup_import_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
     <string name="setup_input_server_url_required">Εισαγάγετε το URL του διακομιστή</string>
+    <string name="setup_input_account_expired">Αυτός ο λογαριασμός έχει λήξει. Ανανεώστε τον στον πάροχό σας και δοκιμάστε ξανά.</string>
+    <string name="setup_input_account_disabled">Ο πάροχός σας έχει απενεργοποιήσει ή αποκλείσει αυτόν τον λογαριασμό. Επικοινωνήστε με τον πάροχο.</string>
     <string name="setup_input_portal_url_required">Εισαγάγετε το URL της πύλης</string>
     <string name="setup_input_url_whitespace">Τα URL δεν μπορούν να περιέχουν κενά ή αλλαγές γραμμής.</string>
     <string name="setup_input_url_scheme_http">Το URL πρέπει να χρησιμοποιεί HTTP ή HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Το URL του Stalker πρέπει να περιλαμβάνει έγκυρη διεύθυνση MAC.</string>
     <string name="setup_input_username_required">Εισαγάγετε όνομα χρήστη</string>
     <string name="setup_input_password_required">Εισαγάγετε κωδικό πρόσβασης</string>
+    <string name="setup_input_jellyfin_password_again">Ο διακομιστής ή το όνομα χρήστη άλλαξε. Εισαγάγετε ξανά τον κωδικό πρόσβασης.</string>
     <string name="setup_input_password_too_long">Ο κωδικός πρόσβασης είναι πολύ μεγάλος</string>
     <string name="setup_input_password_control">Ο κωδικός πρόσβασης δεν μπορεί να περιέχει χαρακτήρες ελέγχου.</string>
     <string name="setup_input_mac_required">Εισαγάγετε διεύθυνση MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Αυτή η πύλη απαιτεί την αδειοδοτημένη ροή Ministra API-v3. Η ενεργοποίηση API-v3 είναι ξεχωριστή από το κλασικό MAG και απαιτεί διαμόρφωση OAuth ή άδειας που εκδίδεται από τον πάροχο.</string>
     <string name="setup_input_stalker_profile_needs_identity">Το %1$s είναι πειραματικό και δεν έχει επαληθευμένο αλγόριθμο αναγνωριστικού υλικού. Εισαγάγετε τα καταγεγραμμένα πεδία σειριακού αριθμού και ταυτότητας συσκευής ή χρησιμοποιήστε Αυτόματο.</string>
     <string name="setup_error_generic">Κάτι πήγε στραβά κατά την προσθήκη αυτού του παρόχου. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.</string>
+    <string name="setup_error_server_refused">Ο διακομιστής απέρριψε το αίτημα (HTTP %1$d). Ελέγξτε τη διεύθυνση και τον λογαριασμό σας.</string>
+    <string name="setup_error_edit_refresh_failed">Οι αλλαγές σας αποθηκεύτηκαν, αλλά η ανανέωση απέτυχε, επομένως ίσως δεν χρησιμοποιούνται ακόμη: %1$s</string>
     <string name="setup_progress_authenticating">Έλεγχος ταυτότητας...</string>
     <string name="setup_progress_profile_accepted">Το προφίλ έγινε αποδεκτό</string>
     <string name="setup_progress_profile_accepted_checking">Το προφίλ έγινε αποδεκτό· έλεγχος καταλόγου</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Προετοιμασία %1$s...</string>
     <string name="setup_sync_loading_live_channels">Φόρτωση ζωντανών καναλιών...</string>
     <string name="setup_sync_loading_live_channels_count">Φόρτωση ζωντανών καναλιών... Εισήχθησαν %1$s</string>
+    <string name="setup_sync_loading_live_tv">Φόρτωση καναλιών ζωντανής τηλεόρασης...</string>
+    <string name="setup_sync_loading_live_tv_count">Φόρτωση καναλιών ζωντανής τηλεόρασης...\nΚανάλια που επεξεργάστηκαν: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Αποθήκευση καναλιών ζωντανής τηλεόρασης...</string>
+    <string name="setup_sync_live_tv_ready">Η ζωντανή τηλεόραση είναι έτοιμη.</string>
     <string name="setup_sync_bulk_live_slow">Το μαζικό αίτημα ζωντανών καναλιών είναι αργό· φόρτωση κατηγοριών αντί αυτού...</string>
     <string name="setup_sync_restoring_backup">Επαναφορά επιλογών αντιγράφου ασφαλείας...</string>
     <string name="setup_sync_marking_index_stale">Επισήμανση υπαρχουσών γραμμών ευρετηρίου ως παλιών...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Προετοιμασία αναδόμησης ευρετηρίου...</string>
     <string name="setup_sync_loading_category">Φόρτωση %1$s...</string>
     <string name="setup_sync_indexing_section">Δημιουργία ευρετηρίου %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Δημιουργία ευρετηρίου %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Πάροχοι</string>
     <string name="setup_backup_section_combined_m3u">Συνδυασμένες πηγές</string>
     <string name="setup_backup_section_epg_sources">Πηγές EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Απόκρυψη σύνθετων επιλογών</string>
     <string name="single_stream_user_agent_label">User-Agent (προαιρετικό)</string>
     <string name="single_stream_referer_label">Referer (προαιρετικό)</string>
-    <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή.</string>
+    <string name="single_stream_header_error">Αφαιρέστε τις αλλαγές γραμμής και τους χαρακτήρες ελέγχου από αυτήν την τιμή. Μπορεί να έχει έως 8192 χαρακτήρες.</string>
     <string name="single_stream_cookie_label">Cookie (προαιρετικό)</string>
     <string name="single_stream_origin_label">Origin (προαιρετικό)</string>
     <string name="single_stream_other_headers_label">Άλλες κεφαλίδες (προαιρετικό)</string>

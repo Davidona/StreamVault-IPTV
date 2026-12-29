@@ -40,6 +40,12 @@ interface PlaybackPlatformHost {
 
     fun enterPictureInPicture(): Boolean
 
+    /**
+     * Receives a Stop key sent to the app's window that no focused view took. Without a handler
+     * Android passes it to the media session. Pass null to stop listening.
+     */
+    fun setStopKeyHandler(handler: (() -> Unit)?) {}
+
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
@@ -57,6 +63,20 @@ interface PlaybackPlatformHost {
     /**
      * Opens [url] in an external player app. When [chooserTitle] is non-null the Android app
      * chooser is shown with that title instead of launching the default handler directly.
+     * [headers] and [title] are passed on for players that read them. Headers can hold
+     * credentials, so they must not be logged.
+     *
+     * With a [playback] subject the player is asked to report where the viewer stopped, and that
+     * position is saved. Pass null when no position is kept for the item.
      */
-    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
+    fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String> = emptyMap(),
+        title: String? = null,
+        playback: ExternalPlaybackSubject? = null
+    ): ExternalPlayerLaunchOutcome
+
+    /** The position the last external player reported, handed out once. */
+    fun takeExternalPlaybackReturn(): ExternalPlaybackReturn? = null
 }

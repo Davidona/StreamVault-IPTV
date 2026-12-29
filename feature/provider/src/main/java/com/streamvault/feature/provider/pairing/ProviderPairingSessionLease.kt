@@ -1,5 +1,8 @@
 package com.streamvault.feature.provider.pairing
 
+internal fun pairingSecondsLeft(expiresAtMs: Long, nowMs: Long): Long =
+    (expiresAtMs - nowMs + 999L).coerceAtLeast(0L) / 1_000L
+
 internal class ProviderPairingSessionLease(
     private val token: String,
     private val expiresAtMs: Long,
@@ -12,6 +15,11 @@ internal class ProviderPairingSessionLease(
     fun isValid(candidate: String?, nowMs: Long): Boolean = synchronized(lock) {
         isValidLocked(candidate, nowMs)
     }
+
+    fun isExpired(nowMs: Long): Boolean = nowMs >= expiresAtMs
+
+    /** Whole seconds until the session expires, rounded up, for the countdown. */
+    fun secondsLeft(nowMs: Long): Long = pairingSecondsLeft(expiresAtMs, nowMs)
 
     fun tryBeginSubmission(candidate: String?, nowMs: Long): Boolean = synchronized(lock) {
         if (!isValidLocked(candidate, nowMs) || submissionInProgress) {

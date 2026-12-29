@@ -2,6 +2,7 @@ package com.streamvault.domain.util
 
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.LivePlaybackIdentity
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class LivePlaybackByteTapTest {
@@ -35,6 +36,66 @@ class LivePlaybackByteTapTest {
             assertThat(capture.resource("https://fixture.invalid/live/init")?.bytes).isEqualTo(init)
             assertThat(tap.attachHls(identity, "different")).isNull()
         }
+    }
+
+    private fun publishRedirected(requested: String, resolved: String, body: String) {
+        tap.beginHlsResource(identity, "fingerprint", requested, resolved, isPlaylist = true).use { resource ->
+            resource.publish(body.toByteArray(), 0, body.length)
+            resource.complete()
+        }
+    }
+
+    private fun LivePlaybackByteTap.HlsCapture.text(url: String): String? = resource(url)?.bytes?.decodeToString()
+
+    @Test fun `playlist refreshed at its redirected address stays readable at the first one`() {
+        val redirected = "https://edge.invalid/live/index.m3u8?token=1"
+        publishRedirected(playlistUrl, redirected, "#EXTM3U\n#one")
+        openCapture().use { capture ->
+            // The player only asks for the redirected address from here on.
+            publishRedirected(redirected, redirected, "#EXTM3U\n#two")
+            publishRedirected(redirected, redirected, "#EXTM3U\n#three")
+
+            assertThat(capture.text(playlistUrl)).isEqualTo("#EXTM3U\n#three")
+            assertThat(capture.resource(playlistUrl)?.url).isEqualTo(redirected)
+            assertThat(capture.text(redirected)).isEqualTo("#EXTM3U\n#three")
+
+            // A reconnect asks for the first address again and is sent somewhere else.
+            val next = "https://edge.invalid/live/index.m3u8?token=2"
+            publishRedirected(playlistUrl, next, "#EXTM3U\n#four")
+            publishRedirected(next, next, "#EXTM3U\n#five")
+
+            assertThat(capture.text(playlistUrl)).isEqualTo("#EXTM3U\n#five")
+            assertThat(capture.resource(redirected)).isNull()
+        }
+    }
+
+    @Test fun `playlist that moves on every refresh keeps its first address and drops old ones`() {
+        fun address(n: Int) = if (n == 0) playlistUrl else "https://edge.invalid/live/index.m3u8?token=$n"
+        openCaptureAfterPlaylist().use { capture ->
+            repeat(100) { n -> publishRedirected(address(n), address(n + 1), "#EXTM3U\n#$n") }
+
+            assertThat(capture.text(playlistUrl)).isEqualTo("#EXTM3U\n#99")
+            assertThat(capture.text(address(100))).isEqualTo("#EXTM3U\n#99")
+            assertThat(capture.resource(address(50))).isNull()
+        }
+    }
+
+    @Test fun `playlist of another variant is not found under a redirected one`() {
+        val low = "https://fixture.invalid/live/low.m3u8"
+        val high = "https://fixture.invalid/live/high.m3u8"
+        publishRedirected(low, "https://edge.invalid/low?token=1", "#EXTM3U\n#low")
+        openCapture().use { capture ->
+            publishRedirected(high, "https://edge.invalid/high?token=1", "#EXTM3U\n#high")
+            publishRedirected(high, "https://edge.invalid/high?token=2", "#EXTM3U\n#high2")
+
+            assertThat(capture.text(low)).isEqualTo("#EXTM3U\n#low")
+            assertThat(capture.text(high)).isEqualTo("#EXTM3U\n#high2")
+        }
+    }
+
+    private fun openCaptureAfterPlaylist(): LivePlaybackByteTap.HlsCapture {
+        publish(playlistUrl, "#EXTM3U".toByteArray(), playlist = true)
+        return openCapture()
     }
 
     @Test fun `consumed map and warm playlist dependencies survive for the next recording`() {
@@ -203,6 +264,38 @@ class LivePlaybackByteTapTest {
         }
     }
 
+    @Test fun `a recording survives the burst of small reads after a pause`() = runBlocking {
+        tap.begin(identity, "fingerprint").use { player ->
+            requireNotNull(tap.attach(identity, "fingerprint")).use { recording ->
+                // The player catches up on eight megabytes before the recording gets to read any of it.
+                val read = ByteArray(8 * 1024)
+                repeat(1_024) { player.publish(read, 0, read.size) }
+
+                var received = 0
+                while (received < 1_024 * read.size) received += requireNotNull(recording.readChunk()).size
+                assertThat(received).isEqualTo(1_024 * read.size)
+
+                player.publish(byteArrayOf(7), 0, 1)
+                assertThat(recording.readChunk()).isEqualTo(byteArrayOf(7))
+            }
+        }
+    }
+
+    @Test fun `a recording that cannot keep up is ended before it fills the memory`() {
+        tap.begin(identity, "fingerprint").use { player ->
+            requireNotNull(tap.attach(identity, "fingerprint")).use { recording ->
+                val read = ByteArray(1024 * 1024)
+                repeat(40) { player.publish(read, 0, read.size) }
+
+                var received = 0
+                org.junit.Assert.assertThrows(LivePlaybackCaptureBackpressureException::class.java) {
+                    runBlocking { repeat(40) { received += requireNotNull(recording.readChunk()).size } }
+                }
+                assertThat(received).isAtMost(16 * read.size)
+            }
+        }
+    }
+
     @Test fun `removed media does not keep an unbounded recording consumption history`() {
         val url = "https://fixture.invalid/live/media.ts"
         publish(playlistUrl, "#EXTM3U\n#EXTINF:2,\nmedia.ts\n".toByteArray(), true)
@@ -338,6 +431,45 @@ class LivePlaybackByteTapTest {
             assertThat(capture.resource(base + "key")?.bytes).isEqualTo(key)
             assertThat(capture.resource(base + "init")?.bytes).isEqualTo(init)
         }
+    }
+
+    @Test fun `a segment counts as loading until the player has it or gives up`() {
+        val base = "https://fixture.invalid/live/"
+        publish(playlistUrl, "#EXTM3U\n#EXTINF:2,\na.ts\n".toByteArray(), true)
+        openCapture().use { capture ->
+            assertThat(capture.isLoading(base + "a.ts")).isFalse()
+
+            val first = publisher(base + "a.ts")
+            first.publish(byteArrayOf(1), 0, 1)
+            assertThat(capture.isLoading(base + "a.ts")).isTrue()
+            assertThat(capture.isLoading(base + "b.ts")).isFalse()
+            first.complete()
+            assertThat(capture.isLoading(base + "a.ts")).isFalse()
+
+            // Another part of the same file is another segment.
+            val part = publisher(base + "all.ts", start = 100, length = 50)
+            assertThat(capture.isLoading(base + "all.ts", 100, 50)).isTrue()
+            assertThat(capture.isLoading(base + "all.ts", 150, 50)).isFalse()
+            part.close()
+            assertThat(capture.isLoading(base + "all.ts", 100, 50)).isFalse()
+        }
+    }
+
+    @Test fun `a request counts as published while the player has it open`() {
+        val ts = LivePlaybackStreamKind.MPEG_TS
+        val hls = LivePlaybackStreamKind.HLS
+        assertThat(tap.isPublishing(identity, "fingerprint", ts)).isFalse()
+        assertThat(tap.isPublishing(identity, "fingerprint", hls)).isFalse()
+
+        tap.begin(identity, "fingerprint").use {
+            assertThat(tap.isPublishing(identity, "fingerprint", ts)).isTrue()
+            assertThat(tap.isPublishing(identity, "different", ts)).isFalse()
+            assertThat(tap.isPublishing(identity, "fingerprint", hls)).isFalse()
+        }
+        assertThat(tap.isPublishing(identity, "fingerprint", ts)).isFalse()
+
+        publish(playlistUrl, "#EXTM3U\n".toByteArray(), true)
+        assertThat(tap.isPublishing(identity, "fingerprint", hls)).isTrue()
     }
 
     @Test fun `cache pressure cannot evict segments still owed to another recording`() {

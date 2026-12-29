@@ -15,6 +15,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.domain.repository.M3uClassificationTarget
@@ -40,7 +41,7 @@ fun LiveM3uCategoryOrganizerDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(0.55f),
+            modifier = Modifier.fillMaxWidth(0.55f).dialogPanel(),
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
         ) {
             Column(

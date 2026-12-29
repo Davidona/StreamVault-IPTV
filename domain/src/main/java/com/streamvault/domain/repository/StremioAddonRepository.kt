@@ -55,6 +55,12 @@ interface StremioAddonRepository {
 
     suspend fun installAddon(installUrl: String): Result<StremioAddon>
 
+    /**
+     * Like [installAddon], but an installed add-on with the same manifest id is left as it is (its
+     * configured URL is kept) and returned.
+     */
+    suspend fun installAddonIfNew(installUrl: String): Result<StremioAddon>
+
     suspend fun refreshAddon(id: Long): Result<StremioAddon> =
         Result.error("Addon refresh is not supported")
 

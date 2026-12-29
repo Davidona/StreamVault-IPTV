@@ -3,6 +3,8 @@ package com.streamvault.domain.util
 import com.streamvault.domain.model.LiveChannelVariantAttributes
 import java.text.Normalizer
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 data class ChannelClassification(
     val logicalGroupId: String,
@@ -27,7 +29,6 @@ object ChannelNormalizer {
         "mar", "dza", "tun", "irn", "afg", "qat", "kwt", "lby", "jor", "lbn", "irq", "syr", "chn", "jpn", "kor"
     )
     private val separatorRegex = Regex("""[\s_\-./]+""")
-    private val collapseWhitespaceRegex = Regex("""\s+""")
     private val frameRateRegex = Regex("""(?<!\d)(24|25|30|50|60)\s*fps(?!\d)""", RegexOption.IGNORE_CASE)
     // Heights written with a "p" suffix ("720p", "1080 p").
     private val heightRegex = Regex("""(?<!\d)(4320|2160|1440|1080|720|576|540|480|360|240)\s?p(?![a-z])""", RegexOption.IGNORE_CASE)
@@ -157,49 +158,126 @@ object ChannelNormalizer {
         streamUrl: String = ""
     ): ChannelClassification {
         val originalName = channelName.trim().ifBlank { "Channel" }
-        val lowerName = originalName.lowercase(Locale.ROOT)
+        val name = nameTraits(originalName)
         val lowerUrl = streamUrl.lowercase(Locale.ROOT)
 
-        val extractedTags = buildList {
-            bracketRegex.findAll(originalName).forEach { match ->
-                match.groupValues.drop(1).firstOrNull { it.isNotBlank() }?.trim()?.let(::add)
-            }
-        }
-        val regionHint = resolveRegionHint(originalName, extractedTags)
-        val languageHint = resolveLanguageHint(lowerName, extractedTags)
-        val declaredHeight = resolveDeclaredHeight(lowerName, lowerUrl)
-        val frameRate = frameRateRegex.find(lowerName)?.groupValues?.get(1)?.toIntOrNull()
-        val codecLabel = resolveCodecLabel(lowerName, lowerUrl)
-        val transportLabel = resolveTransportLabel(lowerName, lowerUrl)
-        val sourceHint = resolveSourceHint(lowerName)
-        val rawTags = buildRawTags(
-            declaredHeight = declaredHeight,
-            frameRate = frameRate,
-            codecLabel = codecLabel,
-            transportLabel = transportLabel,
-            sourceHint = sourceHint,
-            regionHint = regionHint,
-            languageHint = languageHint,
-            lowerName = lowerName
-        )
+        // Only the stream URL part is worked out per call; it is cheap next to the name part.
+        val declaredHeight = name.declaredHeight
+            ?: if (hasDigit(lowerUrl)) urlHeightRegex.find(lowerUrl)?.groupValues?.get(1)?.toIntOrNull() else null
+        val codecLabel = resolveCodecLabel(name.codecRank, lowerUrl)
+        val transportLabel = resolveTransportLabel(name, lowerUrl)
 
-        val canonicalName = buildCanonicalName(originalName)
         return ChannelClassification(
-            logicalGroupId = buildLogicalGroupId(originalName, canonicalName, providerId),
-            canonicalName = canonicalName,
+            logicalGroupId = "${providerId}_${name.logicalKey.ifBlank { "channel$providerId" }}",
+            canonicalName = name.canonicalName,
             attributes = LiveChannelVariantAttributes(
                 resolutionLabel = declaredHeight?.let(::heightToResolutionLabel),
                 declaredHeight = declaredHeight,
                 qualityTier = declaredHeight?.let(::heightToQualityTier) ?: 0,
                 codecLabel = codecLabel,
                 transportLabel = transportLabel,
-                frameRate = frameRate,
-                isHdr = lowerName.contains("hdr") || lowerName.contains("dolby vision") || dvRegex.containsMatchIn(lowerName),
-                sourceHint = sourceHint,
-                regionHint = regionHint,
-                languageHint = languageHint,
-                rawTags = rawTags
+                frameRate = name.frameRate,
+                isHdr = name.mentionsHdr || name.mentionsDolbyVision,
+                sourceHint = name.sourceHint,
+                regionHint = name.regionHint,
+                languageHint = name.languageHint,
+                rawTags = buildRawTags(name, declaredHeight, codecLabel, transportLabel)
             )
+        )
+    }
+
+    /** Everything [classify] reads from the channel name alone. */
+    private class NameTraits(
+        val canonicalName: String,
+        val logicalKey: String,
+        val declaredHeight: Int?,
+        val frameRate: Int?,
+        val codecRank: Int,
+        val namesHls: Boolean,
+        val namesTs: Boolean,
+        val sourceHint: String?,
+        val regionHint: String?,
+        val languageHint: String?,
+        val mentionsHdr: Boolean,
+        val mentionsDolbyVision: Boolean
+    )
+
+    // Channel lists are rebuilt often and the name regexes cost far more than a lookup. Keyed by
+    // name only, so stream URLs are not retained. Sized by the heap: about 300 bytes per name.
+    private val maxCachedNames = (Runtime.getRuntime().maxMemory() / 4096).coerceIn(10_000L, 100_000L).toInt()
+    private val cachedNames = ConcurrentHashMap<String, NameTraits>()
+    private val uncachedSinceFull = AtomicInteger()
+
+    private fun nameTraits(originalName: String): NameTraits {
+        cachedNames[originalName]?.let { return it }
+        val traits = readNameTraits(originalName)
+        // A full cache is kept while it still serves: a catalog larger than the cache, read from
+        // start to end, would otherwise never hit. It is dropped after many misses (other provider).
+        if (cachedNames.size < maxCachedNames) {
+            cachedNames[originalName] = traits
+        } else if (uncachedSinceFull.incrementAndGet() > maxCachedNames * 4) {
+            cachedNames.clear()
+            uncachedSinceFull.set(0)
+        }
+        return traits
+    }
+
+    // A regex search costs far more than looking for a character it needs, and a catalog has tens of
+    // thousands of names that mostly lack it. So each search below runs only when it could match.
+    private fun hasDigit(text: String): Boolean = text.any { it in '0'..'9' }
+
+    private fun hasBracket(text: String): Boolean = text.any { it == '[' || it == '(' || it == '|' }
+
+    private fun mayHaveRegionPrefix(text: String): Boolean = text.any { it == ':' || it == '-' }
+
+    private fun mayNameHeight(lowerText: String): Boolean = 'p' in lowerText && hasDigit(lowerText)
+
+    /** False only when [separatorRegex] would replace each match, a single space, with itself. */
+    private fun hasSeparatorsToCollapse(text: String): Boolean {
+        var previous = 'x'
+        for (char in text) {
+            when {
+                char == ' ' -> if (previous == ' ') return true
+                char == '_' || char == '-' || char == '.' || char == '/' || char < ' ' -> return true
+                char.code > 127 && !char.isLetterOrDigit() -> return true
+            }
+            previous = char
+        }
+        return false
+    }
+
+    private fun readNameTraits(originalName: String): NameTraits {
+        val lowerName = originalName.lowercase(Locale.ROOT)
+        val extractedTags = if (!hasBracket(originalName)) {
+            emptyList()
+        } else {
+            buildList {
+                bracketRegex.findAll(originalName).forEach { match ->
+                    match.groupValues.drop(1).firstOrNull { it.isNotBlank() }?.trim()?.let(::add)
+                }
+            }
+        }
+        val canonicalName = buildCanonicalName(originalName)
+        return NameTraits(
+            // Undecorated names share one string with the cache key.
+            canonicalName = if (canonicalName == originalName) originalName else canonicalName,
+            logicalKey = canonicalName.toLogicalKey().ifEmpty { originalName.toLogicalKey() },
+            declaredHeight = resolveNameHeight(lowerName),
+            frameRate = if ("fps" in lowerName) {
+                frameRateRegex.find(lowerName)?.groupValues?.get(1)?.toIntOrNull()
+            } else {
+                null
+            },
+            codecRank = codecTags.keys.indexOfFirst { containsStandalone(lowerName, it) },
+            namesHls = containsStandalone(lowerName, "m3u8") || containsStandalone(lowerName, "hls"),
+            namesTs = containsStandalone(lowerName, "ts") || containsStandalone(lowerName, "mpeg ts") ||
+                containsStandalone(lowerName, "mpeg-ts"),
+            sourceHint = resolveSourceHint(lowerName),
+            regionHint = resolveRegionHint(originalName, extractedTags),
+            languageHint = resolveLanguageHint(lowerName, extractedTags),
+            mentionsHdr = lowerName.contains("hdr"),
+            mentionsDolbyVision = lowerName.contains("dolby vision") ||
+                ("dv" in lowerName && dvRegex.containsMatchIn(lowerName))
         )
     }
 
@@ -216,7 +294,7 @@ object ChannelNormalizer {
      * non-Latin scripts (Arabic, Hebrew, Cyrillic, CJK, ...) so those names stay distinct.
      */
     private fun String.toLogicalKey(): String {
-        val decomposed = Normalizer.normalize(this, Normalizer.Form.NFD)
+        val decomposed = if (all { it.code < 128 }) this else Normalizer.normalize(this, Normalizer.Form.NFD)
         val out = StringBuilder(decomposed.length)
         // True only when the previous base was a kept non-Latin letter/digit, the only place marks matter.
         var previousBaseKeepsMarks = false
@@ -224,6 +302,12 @@ object ChannelNormalizer {
         while (index < decomposed.length) {
             val cp = decomposed.codePointAt(index)
             index += Character.charCount(cp)
+            if (cp < 128) {
+                previousBaseKeepsMarks = false
+                val lower = Character.toLowerCase(cp)
+                if ((lower in 'a'.code..'z'.code) || (lower in '0'.code..'9'.code)) out.appendCodePoint(lower)
+                continue
+            }
             val type = Character.getType(cp)
             val isMark = type == Character.NON_SPACING_MARK.toInt() ||
                 type == Character.COMBINING_SPACING_MARK.toInt() ||
@@ -237,10 +321,7 @@ object ChannelNormalizer {
             }
             val isLatin = Character.UnicodeScript.of(cp) == Character.UnicodeScript.LATIN
             previousBaseKeepsMarks = false
-            if (cp < 128) {
-                val lower = Character.toLowerCase(cp)
-                if ((lower in 'a'.code..'z'.code) || (lower in '0'.code..'9'.code)) out.appendCodePoint(lower)
-            } else if (!isLatin && (Character.isLetter(cp) || type == Character.DECIMAL_DIGIT_NUMBER.toInt())) {
+            if (!isLatin && (Character.isLetter(cp) || type == Character.DECIMAL_DIGIT_NUMBER.toInt())) {
                 out.appendCodePoint(Character.toLowerCase(cp))
                 previousBaseKeepsMarks = true
             }
@@ -250,32 +331,38 @@ object ChannelNormalizer {
 
     private fun buildCanonicalName(originalName: String): String {
         var cleaned = originalName
-            .replace(bracketRegex, " ")
-            .replace(leadingRegionRegex, " ")
+        if (hasBracket(cleaned)) cleaned = cleaned.replace(bracketRegex, " ")
+        if (mayHaveRegionPrefix(cleaned)) cleaned = cleaned.replace(leadingRegionRegex, " ")
 
+        var lower = cleaned.lowercase(Locale.ROOT)
         removableCanonicalPhrases.forEach { (phrase, regex) ->
-            // Most catalog names contain none of these decorations. Avoid allocating a
-            // regex matcher for absent literals; retain the existing boundary rules.
-            if (cleaned.contains(phrase, ignoreCase = true)) {
+            if (phrase in lower) {
                 cleaned = cleaned.replace(regex, " ")
+                lower = cleaned.lowercase(Locale.ROOT)
             }
         }
-        cleaned = heightRegex.replace(cleaned, " ")
-        cleaned = bareHeightRegex.replace(cleaned, " ")
-        cleaned = frameRateRegex.replace(cleaned, " ")
+        if (hasDigit(lower)) {
+            if (mayNameHeight(lower)) cleaned = heightRegex.replace(cleaned, " ")
+            cleaned = bareHeightRegex.replace(cleaned, " ")
+            if ("fps" in lower) cleaned = frameRateRegex.replace(cleaned, " ")
+        }
 
-        cleaned = cleaned
-            .replace(plusRegex, " + ")
-            .replace(colonOrPipeRegex, " ")
-            .replace(separatorRegex, " ")
-            .replace(collapseWhitespaceRegex, " ")
-            .trim()
+        if ('+' in cleaned) cleaned = cleaned.replace(plusRegex, " + ")
+        if (':' in cleaned || '|' in cleaned) cleaned = cleaned.replace(colonOrPipeRegex, " ")
+        // Whitespace is a separator too, so no run of spaces is left after this.
+        if (hasSeparatorsToCollapse(cleaned)) cleaned = cleaned.replace(separatorRegex, " ")
+        cleaned = cleaned.trim()
 
         return cleaned.ifBlank { originalName.trim() }
     }
 
-    private fun resolveDeclaredHeight(lowerName: String, lowerUrl: String): Int? {
-        val directHeight = (heightRegex.find(lowerName) ?: bareHeightRegex.find(lowerName))?.groupValues?.get(1)?.toIntOrNull()
+    private fun resolveNameHeight(lowerName: String): Int? {
+        val directHeight = if (hasDigit(lowerName)) {
+            (heightRegex.takeIf { mayNameHeight(lowerName) }?.find(lowerName) ?: bareHeightRegex.find(lowerName))
+                ?.groupValues?.get(1)?.toIntOrNull()
+        } else {
+            null
+        }
         if (directHeight != null) {
             return directHeight
         }
@@ -284,27 +371,29 @@ object ChannelNormalizer {
                 return height
             }
         }
-        return urlHeightRegex.find(lowerUrl)?.groupValues?.get(1)?.toIntOrNull()
+        return null
     }
 
-    private fun resolveCodecLabel(lowerName: String, lowerUrl: String): String? =
-        codecTags.entries.firstOrNull { (token, _) ->
-            containsStandalone(lowerName, token) || containsStandalone(lowerUrl, token)
-        }?.value
+    /** The first tag of [codecTags] wins, whether the name ([nameRank], -1 if none) or the URL has it. */
+    private fun resolveCodecLabel(nameRank: Int, lowerUrl: String): String? {
+        codecTags.entries.forEachIndexed { index, (token, label) ->
+            if (index == nameRank || containsStandalone(lowerUrl, token)) return label
+        }
+        return null
+    }
 
-    private fun resolveTransportLabel(lowerName: String, lowerUrl: String): String? = when {
-        lowerUrl.endsWith(".m3u8") || containsStandalone(lowerName, "m3u8") || containsStandalone(lowerName, "hls") -> "HLS"
-        lowerUrl.endsWith(".ts") || containsStandalone(lowerName, "ts") || containsStandalone(lowerName, "mpeg ts") || containsStandalone(lowerName, "mpeg-ts") -> "MPEG-TS"
-        else -> transportTags.entries.firstOrNull { (token, _) ->
-            containsStandalone(lowerName, token) || containsStandalone(lowerUrl, token)
-        }?.value
+    private fun resolveTransportLabel(name: NameTraits, lowerUrl: String): String? = when {
+        lowerUrl.endsWith(".m3u8") || name.namesHls -> "HLS"
+        lowerUrl.endsWith(".ts") || name.namesTs -> "MPEG-TS"
+        // The name carries no transport tag here, so only the URL can.
+        else -> transportTags.entries.firstOrNull { (token, _) -> containsStandalone(lowerUrl, token) }?.value
     }
 
     private fun resolveSourceHint(lowerName: String): String? =
         sourceHintTags.entries.firstOrNull { (token, _) -> containsStandalone(lowerName, token) }?.value
 
     private fun resolveRegionHint(originalName: String, extractedTags: List<String>): String? {
-        val prefixMatch = leadingRegionRegex.find(originalName)
+        val prefixMatch = if (mayHaveRegionPrefix(originalName)) leadingRegionRegex.find(originalName) else null
         val prefixCode = prefixMatch?.groupValues?.getOrNull(1)
             ?.uppercase(Locale.ROOT)
             ?.takeIf { it.length in 2..3 }
@@ -328,33 +417,27 @@ object ChannelNormalizer {
     }
 
     private fun buildRawTags(
+        name: NameTraits,
         declaredHeight: Int?,
-        frameRate: Int?,
         codecLabel: String?,
-        transportLabel: String?,
-        sourceHint: String?,
-        regionHint: String?,
-        languageHint: String?,
-        lowerName: String
+        transportLabel: String?
     ): List<String> = buildList {
         declaredHeight?.let { add(heightToResolutionLabel(it)) }
-        frameRate?.let { add("${it}fps") }
+        name.frameRate?.let { add("${it}fps") }
         codecLabel?.let { add(it) }
         transportLabel?.let { add(it) }
-        sourceHint?.let { add(it) }
-        regionHint?.let { add(it) }
-        languageHint?.let { if (it != regionHint) add(it) }
-        if (lowerName.contains("hdr")) add("HDR")
-        if (lowerName.contains("dolby vision") || dvRegex.containsMatchIn(lowerName)) {
-            add("Dolby Vision")
-        }
+        name.sourceHint?.let { add(it) }
+        name.regionHint?.let { add(it) }
+        name.languageHint?.let { if (it != name.regionHint) add(it) }
+        if (name.mentionsHdr) add("HDR")
+        if (name.mentionsDolbyVision) add("Dolby Vision")
     }.distinct()
 
-    private fun containsStandalone(text: String, token: String): Boolean {
-        if (!text.contains(token, ignoreCase = true)) return false
-        return standaloneTagRegexes[token]?.containsMatchIn(text)
+    private fun containsStandalone(lowerText: String, token: String): Boolean {
+        if (token !in lowerText) return false
+        return standaloneTagRegexes[token]?.containsMatchIn(lowerText)
             ?: Regex("""(?<![a-z0-9])${Regex.escape(token)}(?![a-z0-9])""", RegexOption.IGNORE_CASE)
-                .containsMatchIn(text)
+                .containsMatchIn(lowerText)
     }
 
     private fun heightToResolutionLabel(height: Int): String = when {

@@ -1,5 +1,6 @@
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -28,8 +29,6 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.domain.model.stremio.*
 import com.streamvault.feature.stremio.R
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 // Padding around the home shelf; the shelf row grows into it plus the shell inset so cards slide off the screen edge.
 private val HomeShelfPadding = 14.dp
@@ -86,7 +85,7 @@ internal fun StremioViewingContent(onBack: () -> Unit, onOpen: (Long, StremioPla
                             Text(row.meta.name)
                             Text(row.video.title ?: row.video.id)
                             row.video.releaseInstant()?.atZone(ZoneId.systemDefault())?.let {
-                                Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(it))
+                                Text(currentFullDateTimeFormatter().format(it))
                             }
                         }
                     }
@@ -126,7 +125,7 @@ private fun ViewingCardContent(row: ViewingCard, viewModel: StremioViewingViewMo
             AsyncImage(row.preview.poster ?: row.history.posterUrl, contentDescription = null,
                 modifier = Modifier.fillMaxWidth().height(100.dp).background(BrowseColors.Surface), contentScale = ContentScale.Crop)
             Text(row.history.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+            Text(currentFullDateTimeFormatter()
                 .format(java.time.Instant.ofEpochMilli(row.history.lastWatchedAt).atZone(ZoneId.systemDefault())))
             if (row.upNext) Text(stringResource(R.string.stremio_up_next))
             if (row.history.watched) Text(stringResource(R.string.stremio_status_watched))

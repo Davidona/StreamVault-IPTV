@@ -118,6 +118,7 @@ internal fun NavGraphBuilder.registerLiveGraph(
             initialCategoryId,
             initialAnchorTime,
             initialFavoritesOnly,
+            initialChannelId,
             onChannelPlaybackRequested,
             onArchivePlaybackRequested,
             onNavigate,
@@ -127,6 +128,7 @@ internal fun NavGraphBuilder.registerLiveGraph(
                 initialCategoryId = initialCategoryId,
                 initialAnchorTime = initialAnchorTime,
                 initialFavoritesOnly = initialFavoritesOnly,
+                initialChannelId = initialChannelId,
                 onPlayChannel = { channel, categoryId, isVirtual, combinedProfileId, returnRoute ->
                     onChannelPlaybackRequested(
                         LiveChannelPlaybackRequest(

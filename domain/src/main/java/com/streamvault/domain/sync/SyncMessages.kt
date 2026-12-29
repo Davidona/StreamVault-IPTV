@@ -50,8 +50,14 @@ enum class SyncMessageCode(val english: String) {
     PROGRESS_PREPARING_INDEX_REBUILD("Preparing index rebuild..."),
     PROGRESS_LOADING_CATEGORY("Loading %1\$s..."),
     PROGRESS_INDEXING_SECTION("Indexing %1\$s..."),
+    PROGRESS_INDEXING_CATEGORY("Indexing %1\$s: %2\$s"),
+    PROGRESS_LOADING_LIVE_TV("Loading Live TV channels..."),
+    PROGRESS_LOADING_LIVE_TV_COUNT("Loading Live TV channels...\nChannels processed: %1\$s"),
+    PROGRESS_SAVING_LIVE_TV("Saving Live TV channels..."),
+    PROGRESS_LIVE_TV_READY("Live TV ready."),
 
     // Warnings.
+    WARN_SERVER_RETRY_LATER("The server asked the app to wait before loading more. Minutes left: %1\$s."),
     WARN_M3U_EPG_URL_TOO_LONG("Ignored over-long EPG URL from playlist header."),
     WARN_M3U_EPG_URL_UNSUPPORTED("Ignored unsupported EPG URL from playlist header."),
     WARN_M3U_INSECURE_STREAMS("Ignored %1\$s insecure playlist stream URL(s)."),
@@ -65,6 +71,7 @@ enum class SyncMessageCode(val english: String) {
     WARN_EPG_ZERO_PROGRAMS("EPG imported zero programs; live guide may require provider fallback."),
     WARN_EPG_XMLTV_FAILED("EPG XMLTV sync failed: %1\$s"),
     WARN_EPG_SYNC_FAILED("EPG sync failed"),
+    WARN_EPG_NO_MATCHING_IDS("No guide channel IDs matched your channels. Programmes skipped: %1\$s"),
     WARN_PORTAL_XMLTV_INVALID("Portal XMLTV URL is invalid; using the Stalker portal guide instead."),
     WARN_PORTAL_XMLTV_ZERO("Portal XMLTV imported zero programs; using the Stalker portal guide instead."),
     WARN_PORTAL_XMLTV_FAILED("Portal XMLTV sync failed (%1\$s); using the Stalker portal guide instead."),
@@ -82,6 +89,7 @@ enum class SyncMessageCode(val english: String) {
     WARN_EXTERNAL_EPG_RESOLUTION_FAILED("External EPG resolution failed."),
     WARN_INDEX_REBUILD_NOT_QUEUED("%1\$s index rebuild could not be queued."),
     WARN_INDEXING_FAILED("%1\$s indexing failed: %2\$s"),
+    WARN_INDEXING_PARTIAL("%1\$s indexing completed partially."),
     WARN_LIVE_CATEGORIES_RECOVERED_BULK("Live categories failed; recovered using bulk live channels."),
     WARN_LIVE_BULK_RECOVERED_PER_CATEGORY("Bulk live request failed; recovered using per-category live fetches."),
     WARN_LIVE_CATEGORY_BULK_UNAVAILABLE("Live category-bulk strategy was unavailable because no categories were returned."),
@@ -138,6 +146,10 @@ object SyncMessages {
     val NOTICE_CODES: Set<SyncMessageCode> = setOf(
         SyncMessageCode.WARN_M3U_INSECURE_STREAMS,
         SyncMessageCode.WARN_M3U_SKIPPED_SERIES_EPISODES,
+        // These say how the channels were loaded. A category that failed or was cut short has a
+        // warning of its own.
+        SyncMessageCode.WARN_LIVE_BULK_RECOVERED_PER_CATEGORY,
+        SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE,
     )
 
     /** True when [raw] is an informational notice rather than a sign of an incomplete refresh. */

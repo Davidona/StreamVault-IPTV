@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -162,7 +163,7 @@ public fun RecordingInfoCard(
                 RecordingMetaPill(
                     label = stringResource(R.string.settings_recording_retention_title),
                     value = retentionDays?.let {
-                        stringResource(R.string.settings_recording_retention_days, it)
+                        pluralStringResource(R.plurals.settings_recording_retention_days, it, it)
                     } ?: stringResource(R.string.settings_recording_retention_keep_all)
                 )
                 RecordingMetaPill(

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Database helse</string>
     <string name="settings_database_last_maintenance">Siste vedlikehold: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ikke tilgjengelig</string>
-    <string name="settings_database_pruned_summary">Beskjærte %1$d interne programmer, %2$d eksterne programmer, %3$d foreldreløse episoder og %4$d gamle favoritter.</string>
+    <string name="settings_database_pruned_summary">Oppryddingen fjernet — interne programmer: %1$d, eksterne programmer: %2$d, foreldreløse episoder: %3$d, gamle favoritter: %4$d.</string>
     <string name="settings_database_size_summary">Hoved-DB %1$s • WAL %2$s • Gjenvinnbar %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Løp</string>
     <string name="settings_database_vacuum_skipped">Ikke nødvendig eller hoppet over</string>
@@ -48,17 +48,17 @@
     <string name="settings_search_no_results">Ingen innstillinger samsvarer med søket ditt.</string>
     <string name="settings_epg_sources_title">EPG-kilder</string>
     <string name="settings_epg_sources_description">Legg til XMLTV-guidekilder og tilordne dem til leverandører. Eksterne kilder matcher kanaler etter ID eller navn.</string>
-    <string name="settings_epg_sources_empty">Ingen eksterne veiledningskilder ennå. Legg til en kilde for å komme i gang.</string>
+    <string name="settings_epg_sources_empty">Ingen eksterne programguidekilder ennå. Legg til en kilde for å komme i gang.</string>
     <string name="settings_epg_assignments_title">Leverandøroppdrag</string>
-    <string name="settings_epg_assignments_description">Velg hvilke veiledningskilder hver leverandør bruker.</string>
+    <string name="settings_epg_assignments_description">Velg hvilke programguidekilder hver leverandør bruker.</string>
     <string name="settings_epg_time_shift_title">Veilede tidsforskyvning</string>
-    <string name="settings_epg_time_shift_description">Korriger veiledningstider som konsekvent er tidlige eller sene.</string>
+    <string name="settings_epg_time_shift_description">Korriger tider i programguiden som konsekvent er for tidlige eller for sene.</string>
     <string name="settings_epg_provider_controls">%1$s guidekontroller</string>
-    <string name="settings_epg_provider_controls_search">Kildepolicy for veiledning</string>
+    <string name="settings_epg_provider_controls_search">Kildepolicy for programguiden</string>
     <string name="settings_epg_provider_controls_description">Velg guidedata og kanallogokilder.</string>
     <string name="settings_epg_policy_auto">Auto</string>
-    <string name="settings_epg_policy_external_only">Kun ekstern veiledning</string>
-    <string name="settings_epg_policy_provider_only">Kun leverandørveiledning</string>
+    <string name="settings_epg_policy_external_only">Kun ekstern programguide</string>
+    <string name="settings_epg_policy_provider_only">Kun leverandørens programguide</string>
     <string name="settings_epg_policy_disabled">Guide deaktivert</string>
     <string name="settings_epg_logo_supplier_preferred">Leverandørlogoer først</string>
     <string name="settings_epg_logo_epg_preferred">Guide logoer først</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Tilbakestill</string>
     <string name="settings_epg_move_up">Flytt opp</string>
     <string name="settings_epg_move_down">Flytt ned</string>
-    <string name="settings_epg_timezone_hint">IANA-tidssone, UTC eller tom for å bruke XMLTV-forskyvninger</string>
     <string name="settings_epg_source_name_hint">Kildenavn</string>
     <string name="settings_epg_source_url_hint">XMLTV URL eller lokal fil</string>
-    <string name="settings_epg_source_timezone_hint">Tidssone for datoer uten forskyvninger; blank bruker XMLTV-forskyvninger</string>
-    <string name="settings_epg_timezone_xmltv">Tidssone: XMLTV-forskyvning kreves</string>
     <string name="settings_epg_timezone_value">Tidssone: %1$s</string>
     <string name="settings_epg_timezone_saving">Lagrer …</string>
     <string name="settings_epg_timezone_save">Lagre tidssone</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Legg til kilde</string>
     <string name="settings_epg_local_source">Lokalt: %1$s</string>
     <string name="settings_epg_local_file">Lokal fil</string>
-    <string name="settings_epg_matches_summary">Matchende %1$d/%2$d-kanaler</string>
-    <string name="settings_epg_matches_exact">%1$d nøyaktig</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Matchet %1$d/%2$d kanal</item>
+        <item quantity="other">Matchet %1$d/%2$d kanaler</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d nøyaktig treff</item>
+        <item quantity="other">%1$d nøyaktige treff</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d etter navn</string>
     <string name="settings_epg_matches_provider">%1$d fra leverandøren</string>
-    <string name="settings_epg_matches_manual">%1$d manuell</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuelt treff</item>
+        <item quantity="other">%1$d manuelle treff</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d uten EPG</string>
-    <string name="settings_epg_matches_weak">%1$d svake kamper</string>
-    <string name="settings_epg_matches_review">%1$d trenger gjennomgang</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d svakt treff</item>
+        <item quantity="other">%1$d svake treff</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d trenger gjennomgang</item>
+        <item quantity="other">%1$d trenger gjennomgang</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Ingen EPG-kilder tildelt</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioritet %2$d</string>
     <string name="settings_epg_remove_assignment">Fjern</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Legg til</string>
     <string name="settings_combined_section_title">Kombinerte kilder</string>
     <string name="settings_combined_section_description">Se flere leverandører som én kilde.</string>
-    <string name="settings_combined_none">Ingen kombinerte kilder ennå.</string>
     <string name="settings_combined_playlist_fallback">Leverandør %1$d</string>
     <string name="settings_combined_options">Alternativer</string>
     <string name="settings_combined_options_title">Alternativer for %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Inkluder serier</string>
     <string name="settings_combined_include_series_on">Serier viser serier fra alle leverandørene i denne kilden.</string>
     <string name="settings_combined_include_series_off">Serier viser bare serier fra den første leverandøren.</string>
-    <string name="settings_recording_items_count">%1$d av %2$d-opptak</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d av %2$d opptak</item>
+        <item quantity="other">%1$d av %2$d opptak</item>
+    </plurals>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Søk i opptak</string>
-    <string name="settings_recording_play">Spill</string>
+    <string name="settings_recording_play">Spill av</string>
     <string name="settings_provider_delete_title">Slett leverandør</string>
-    <string name="settings_provider_delete_description">Vil du slette %1$s? Dette fjerner kanalene, programmene og synkroniseringsdataene permanent.</string>
+    <string name="settings_provider_delete_description">Vil du slette %1$s? Dette fjerner kanalene, programmene og synkroniseringsdataene permanent. Ferdige opptak beholdes; planlagte opptak fjernes.</string>
     <string name="settings_restore_job_status">Gjenopprett %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d brukt, %3$d venter, %4$d mislyktes</string>
     <string name="settings_restore_retry">Prøv på nytt</string>

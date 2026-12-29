@@ -15,7 +15,9 @@
   <string name="extensions_tab_plugins">外掛程式</string>
   <string name="extensions_tab_stremio_addons">Stremio 擴充套件</string>
   <string name="stremio_add">新增 Stremio 擴充套件</string>
-  <string name="stremio_installed_count">Stremio 擴充套件 · 已安裝 %1$d 個</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Stremio 擴充套件 · 已安裝 %1$d 個</item>
+  </plurals>
     <string name="stremio_item_find_streams">尋找播放來源</string>
     <string name="pin_dialog_title">輸入 PIN 碼</string>
     <string name="pin_dialog_cancel">取消</string>
@@ -25,6 +27,7 @@
     <string name="stremio_item_download">下載</string>
     <string name="stremio_item_download_unavailable">無法下載</string>
     <string name="stremio_download_queued">已加入下載項目。</string>
+    <string name="stremio_download_already_listed">此項目已在下載清單中。</string>
     <string name="stremio_download_failed">無法加入此下載。</string>
     <string name="stremio_title">Stremio 擴充套件</string>
     <string name="stremio_install_title">新增 Stremio 擴充套件</string>
@@ -78,9 +81,12 @@
     <string name="stremio_item_no_episode_ids">在中繼資料提供確切的影片 ID 之前，無法使用劇集串流。</string>
     <string name="stremio_item_streams_for">%1$s 的串流</string>
     <string name="stremio_item_season_number">第 %1$d 季</string>
+    <string name="stremio_item_season_other">其他</string>
     <string name="stremio_item_change_episode">變更集數</string>
     <string name="stremio_item_sources_loading">正在檢查來源…</string>
-    <string name="stremio_item_sources_remaining">正在檢查來源 · 剩餘 %1$d 個供應商</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">正在檢查來源 · 剩餘 %1$d 個供應商</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">沒有已啟用的擴充套件支援此項目 ID 的串流。</string>
     <string name="stremio_item_no_streams">找不到任何串流。</string>
     <string name="stremio_item_stream_failed">%1$s：%2$s</string>
@@ -91,7 +97,6 @@
     <string name="stremio_stream_kind_external">外部連結</string>
     <string name="stremio_stream_kind_unknown">未知</string>
     <string name="stremio_item_episode_id_fallback">第 %1$s 集</string>
-    <string name="stremio_catalog_filter_unsupported">需要不受支援的「%1$s」篩選條件。</string>
     <string name="stremio_catalog_type_unsupported">目前尚不支援 %1$s 目錄。</string>
     <string name="stremio_catalog_repeated_page">擴充套件重複傳回同一頁；已停止載入。</string>
     <string name="stremio_catalog_page_limit">已達到目錄頁面上限。</string>
@@ -162,4 +167,5 @@
     <string name="stremio_parental_pin_locked_out">PIN 錯誤次數過多。請在 %1$d 分鐘後再試一次。</string>
     <string name="stremio_more_actions">更多動作</string>
     <string name="stremio_open_link">在瀏覽器中開啟</string>
+    <string name="stremio_sync_addons_failed">已同步，但無法新增帳戶中的下列外掛：%1$s</string>
 </resources>

@@ -49,16 +49,6 @@ data class VodCategoryHydration(
     val isAppending: Boolean get() = isLoading && itemCount > 0
 }
 
-enum class VodCategoryLoadMode(val storageValue: String) {
-    PAGED("paged"),
-    COMPLETE_ON_OPEN("complete_on_open");
-
-    companion object {
-        fun fromStorage(value: String?): VodCategoryLoadMode =
-            entries.firstOrNull { it.storageValue.equals(value, ignoreCase = true) } ?: PAGED
-    }
-}
-
 enum class VodCategoryHydrationRequest {
     OPEN,
     NEXT_PAGE,

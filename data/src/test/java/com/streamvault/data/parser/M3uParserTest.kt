@@ -141,6 +141,40 @@ class M3uParserTest {
     }
 
     @Test
+    fun `parseStreaming_refusesHlsMediaAndMasterPlaylists`() {
+        val manifests = listOf(
+            "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.0,\nseg1.ts\n",
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nlow/index.m3u8\n"
+        )
+
+        manifests.forEach { manifest ->
+            var entries = 0
+            val failure = runCatching {
+                runBlocking {
+                    M3uParser().parseStreaming(manifest.byteInputStream(), onEntry = { entries++ })
+                }
+            }.exceptionOrNull()
+
+            assertThat(failure).isInstanceOf(M3uLinkIsStreamException::class.java)
+            assertThat(entries).isEqualTo(0)
+        }
+    }
+
+    @Test
+    fun `parse_pipeHeadersOnStreamUrl_skipsAnEmptyOption`() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1,News
+            https://stream.example.com/news.m3u8|User-Agent=VLC&Referer=
+        """.trimIndent()
+
+        val entry = parseEntries(m3u).single()
+
+        assertThat(entry.url).isEqualTo("https://stream.example.com/news.m3u8")
+        assertThat(entry.userAgent).isEqualTo("VLC")
+    }
+
+    @Test
     fun `parse_pipeHeadersOnStreamUrl_keepsAdditionalHeaders`() {
         val m3u = """
             #EXTM3U
@@ -355,6 +389,32 @@ class M3uParserTest {
             "https://epg.example.com/guide.xml.gz",
             "https://backup.example.com/guide.xml"
         ).inOrder()
+    }
+
+    @Test
+    fun `later EXTM3U lines keep the guide URLs of earlier ones`() = runBlocking {
+        val playlist = """
+            #EXTM3U
+            #EXTM3U x-tvg-url="https://epg.example.com/one.xml.gz"
+            #EXTM3U x-tvg-url="https://epg.example.com/two.xml.gz"
+            #EXTINF:-1,One
+            http://stream.example.com/one.m3u8
+            #EXTM3U
+            #EXTINF:-1,Two
+            http://stream.example.com/two.m3u8
+        """.trimIndent()
+        val expected = arrayOf("https://epg.example.com/one.xml.gz", "https://epg.example.com/two.xml.gz")
+
+        val parsed = parser.parse(playlist.byteInputStream())
+        var streamed = emptyList<String>()
+        parser.parseStreaming(
+            inputStream = playlist.byteInputStream(),
+            onHeader = { streamed = it.tvgUrls },
+            onEntry = {}
+        )
+
+        assertThat(parsed.header.tvgUrls).containsExactly(*expected).inOrder()
+        assertThat(streamed).containsExactly(*expected).inOrder()
     }
 
     @Test
@@ -619,6 +679,58 @@ class M3uParserTest {
         assertThat(channels.map { it.catchUpType }).containsExactly("shift", "shift").inOrder()
         assertThat(channels.map { it.catchUpDays }).containsExactly(7, 3).inOrder()
         assertThat(channels.map { it.catchUpCorrectionSeconds }).containsExactly(-9_000, -9_000).inOrder()
+    }
+
+    @Test
+    fun `header catch-up defaults apply unless the entry has its own or turns it off`() {
+        val entries = parser.parse(
+            """
+                #EXTM3U catchup="shift" catchup-days="7"
+                #EXTINF:-1,Default
+                https://stream.example.com/default.ts
+                #EXTINF:-1 catchup="xc" catchup-days="2",Own
+                https://stream.example.com/own.ts
+                #EXTINF:-1 catchup="disabled",Off
+                https://stream.example.com/off.ts
+                #EXTINF:-1 tvg-rec="0",Not Recorded
+                https://stream.example.com/none.ts
+                #EXTINF:-1 tvg-rec="3",Recorded
+                https://stream.example.com/rec.ts
+            """.trimIndent().byteInputStream()
+        ).entries
+
+        assertThat(entries.map { it.catchUpType }).containsExactly("shift", "xc", null, null, "shift").inOrder()
+        assertThat(entries.map { it.catchUpDays }).containsExactly(7, 2, null, null, 3).inOrder()
+    }
+
+    @Test
+    fun `a channel's own catch-up wins over tvg-rec zero`() {
+        val entry = parser.parse(
+            """
+                #EXTM3U
+                #EXTINF:-1 catchup="shift" catchup-days="5" tvg-rec="0",Own
+                http://example.com/own.ts
+            """.trimIndent().byteInputStream()
+        ).entries.single()
+
+        assertThat(entry.catchUpType).isEqualTo("shift")
+        assertThat(entry.catchUpDays).isEqualTo(5)
+    }
+
+    @Test
+    fun `tvg-rec alone marks a channel as having an archive`() {
+        val channel = parser.parseToChannels(
+            """
+                #EXTM3U
+                #EXTINF:-1 tvg-rec="4",Recorded
+                https://stream.example.com/rec.ts
+            """.trimIndent().byteInputStream(),
+            providerId = 9L
+        ).single()
+
+        assertThat(channel.catchUpSupported).isTrue()
+        assertThat(channel.catchUpDays).isEqualTo(4)
+        assertThat(channel.catchUpType).isEqualTo("default")
     }
 
     @Test

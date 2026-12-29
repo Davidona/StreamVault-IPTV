@@ -220,4 +220,20 @@ class ChannelNormalizerTest {
         assertThat(ChannelNormalizer.getLogicalGroupId("SAT: Movies", 1L)).isEqualTo("1_satmovies")
         assertThat(ChannelNormalizer.getLogicalGroupId("UK - Movies", 1L)).isEqualTo("1_movies")
     }
+
+    @Test
+    fun `a name seen before still takes URL and provider traits from the call`() {
+        val hd = ChannelNormalizer.classify("Cached Sports", 1L, "https://example.test/1080/a.m3u8")
+        val ts = ChannelNormalizer.classify("Cached Sports", 2L, "https://example.test/hevc/720/a.ts")
+
+        assertThat(hd.logicalGroupId).isEqualTo("1_cachedsports")
+        assertThat(hd.attributes.declaredHeight).isEqualTo(1080)
+        assertThat(hd.attributes.transportLabel).isEqualTo("HLS")
+        assertThat(hd.attributes.codecLabel).isNull()
+        assertThat(ts.logicalGroupId).isEqualTo("2_cachedsports")
+        assertThat(ts.attributes.declaredHeight).isEqualTo(720)
+        assertThat(ts.attributes.transportLabel).isEqualTo("MPEG-TS")
+        assertThat(ts.attributes.codecLabel).isEqualTo("HEVC")
+        assertThat(ts.attributes.rawTags).containsExactly("720p", "HEVC", "MPEG-TS").inOrder()
+    }
 }

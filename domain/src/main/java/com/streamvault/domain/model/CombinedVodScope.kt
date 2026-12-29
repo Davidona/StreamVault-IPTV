@@ -39,6 +39,11 @@ object CombinedVodScope {
     fun isCategory(id: Long): Boolean = id <= CATEGORY_BASE && id > CATEGORY_BASE - CATEGORY_SPAN
 }
 
+/** Whether [hiddenCombinedIds], a combined source's hidden categories, include [categoryId] of member [providerId]. */
+fun isHiddenInCombined(providerId: Long, categoryId: Long?, hiddenCombinedIds: Set<Long>): Boolean =
+    categoryId != null && hiddenCombinedIds.isNotEmpty() &&
+        CombinedVodScope.categoryId(providerId, categoryId) in hiddenCombinedIds
+
 /** One enabled member of the combined source behind a [VodSectionSource], highest priority first. */
 data class VodSectionMember(
     val providerId: Long,

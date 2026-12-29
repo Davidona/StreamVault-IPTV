@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -11,6 +12,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.rememberCoroutineScope
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.domain.util.SearchableList
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.core.ui.design.LocalAppTypeTokens
@@ -85,7 +88,6 @@ import com.streamvault.core.ui.design.BrowseColors.TextPrimary as TextPrimary
 import com.streamvault.core.ui.design.BrowseColors.TextTertiary as OnSurfaceDim
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.components.SearchInput
-import com.streamvault.domain.util.SearchTextNormalizer
 import com.streamvault.feature.catalog.presentation.components.SelectionChip
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
@@ -276,11 +278,16 @@ internal fun isVodTitleLocked(
     isUserProtected: Boolean,
     categoryId: Long?,
     parentalControlLevel: Int,
-    unlockedCategoryIds: Set<Long>
+    unlockedCategoryIds: Set<Long>,
+    providerId: Long = 0L
 ): Boolean =
     (isAdult || isUserProtected) &&
         parentalControlLevel in 1..2 &&
-        (categoryId == null || kotlin.math.abs(categoryId) !in unlockedCategoryIds)
+        (categoryId == null || (
+            kotlin.math.abs(categoryId) !in unlockedCategoryIds &&
+                // A combined source unlocks its own id for the category; titles keep the provider's.
+                kotlin.math.abs(CombinedVodScope.categoryId(providerId, categoryId)) !in unlockedCategoryIds
+            ))
 
 /** The eyebrow label for what the configured featured mode picked, as develop's featured card showed it. */
 internal fun featuredModeLabelRes(mode: com.streamvault.domain.model.VodFeaturedMode, series: Boolean): Int = when (mode) {
@@ -357,13 +364,8 @@ fun VodCategoryPickerDialog(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
-    val filteredCategories = remember(categories, query) {
-        val normalized = query.trim()
-        if (normalized.isBlank()) categories
-        else {
-            val foldedQuery = SearchTextNormalizer.normalize(normalized)
-            categories.filter { SearchTextNormalizer.normalize(it.name).contains(foldedQuery) }
-        }
+    val filteredCategories = rememberSearchResults(categories, query.trim()) {
+        SearchableList(it, VodCategoryOption::name)::filter
     }
 
     PremiumDialog(

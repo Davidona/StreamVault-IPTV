@@ -35,7 +35,7 @@ data class StremioCatalogRowState(
     val key: StremioCatalogRowKey,
     val addonName: String,
     val addonFingerprint: String,
-    val addonUpdatedAt: Long,
+    val addonRefreshedAt: Long,
     val catalog: StremioCatalogRef,
     val metas: List<StremioMetaPreview> = emptyList(),
     /** Items withheld because their own id/name/genres are parentally locked; shown again once unlocked. */
@@ -158,11 +158,12 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                         context.getString(R.string.stremio_catalog_type_unsupported, catalog.type.typeName) else null
                     val old = oldRows[key]?.takeIf { it.addonFingerprint == addonFingerprint }
                     var row = old?.let { previous ->
-                            if (previous.addonUpdatedAt == addon.updatedAt) {
+                            // Only a manifest refresh counts. updatedAt also moves on a library add or watched mark.
+                            if (previous.addonRefreshedAt == addon.manifestRefreshedAt) {
                                 previous.copy(
                                     addonName = addon.name,
                                     addonFingerprint = addonFingerprint,
-                                    addonUpdatedAt = addon.updatedAt,
+                                    addonRefreshedAt = addon.manifestRefreshedAt,
                                     catalog = catalog,
                                     blockedReason = blockedReason
                                 )
@@ -170,7 +171,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                                 previous.copy(
                                     addonName = addon.name,
                                     addonFingerprint = addonFingerprint,
-                                    addonUpdatedAt = addon.updatedAt,
+                                    addonRefreshedAt = addon.manifestRefreshedAt,
                                     catalog = catalog,
                                     metas = emptyList(),
                                     withheldMetas = emptyList(),
@@ -192,7 +193,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
                             key = key,
                             addonName = addon.name,
                             addonFingerprint = addonFingerprint,
-                            addonUpdatedAt = addon.updatedAt,
+                            addonRefreshedAt = addon.manifestRefreshedAt,
                             catalog = catalog,
                             blockedReason = blockedReason
                         )
@@ -263,7 +264,7 @@ class StremioCatalogBrowseViewModel @Inject constructor(
         val refreshedKeys = rows.mapNotNull { row ->
             row.key.takeIf {
                 oldRows[it]?.let { old ->
-                    old.addonFingerprint != row.addonFingerprint || old.addonUpdatedAt != row.addonUpdatedAt
+                    old.addonFingerprint != row.addonFingerprint || old.addonRefreshedAt != row.addonRefreshedAt
                 } == true
             }
         }.toSet()

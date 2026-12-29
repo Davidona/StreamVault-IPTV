@@ -18,7 +18,10 @@
     <string name="trakt_custom_lists_failed">Kan deze Trakt-lijst niet laden of bijwerken. Probeer het opnieuw.</string>
     <string name="trakt_custom_lists_incognito">Trakt-lijsten zijn niet beschikbaar als de incognitomodus is ingeschakeld.</string>
     <string name="trakt_custom_lists_too_large">Deze lijst is te groot om volledig in StreamVault te laden.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d-artikelen</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d item</item>
+        <item quantity="other">%1$s · %2$d items</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s staat in deze lijst.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s staat niet in deze lijst.</string>
     <string name="trakt_custom_list_add_item">Toevoegen aan lijst</string>
@@ -32,7 +35,7 @@
     <string name="trakt_custom_lists_back">Terug naar lijsten</string>
     <string name="trakt_custom_lists_choose_item">Kies wat u wilt toevoegen of verwijderen</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Serie</string>
+    <string name="trakt_custom_lists_series">Series</string>
     <string name="trakt_custom_lists_seasons_count">Seizoenen (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Afleveringen (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Titel wijzigen</string>

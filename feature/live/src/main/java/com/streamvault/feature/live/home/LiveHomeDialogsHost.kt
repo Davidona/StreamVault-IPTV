@@ -53,6 +53,7 @@ fun LiveHomeDialogsHost(
     pinError: String?,
     pendingUnlockCategory: Category?,
     pendingUnlockChannel: Channel?,
+    pendingUnlockSplitChannel: Channel?,
     pendingLockToggleCategory: Category?,
     showAddQuickFilterDialog: Boolean,
     showSplitManagerDialog: Boolean,
@@ -61,6 +62,8 @@ fun LiveHomeDialogsHost(
     onPinErrorChange: (String?) -> Unit,
     onPendingUnlockCategoryChange: (Category?) -> Unit,
     onPendingUnlockChannelChange: (Channel?) -> Unit,
+    onPendingUnlockSplitChannelChange: (Channel?) -> Unit,
+    onRequestSplitScreen: (Channel) -> Unit,
     onPendingLockToggleCategoryChange: (Category?) -> Unit,
     onShowAddQuickFilterDialogChange: (Boolean) -> Unit,
     onShowSplitManagerDialogChange: (Boolean) -> Unit,
@@ -74,7 +77,9 @@ fun LiveHomeDialogsHost(
     scope: CoroutineScope,
     onReorderProviderCategory: ((Category) -> Unit)? = null,
     onReorderCategories: (() -> Unit)? = null,
-    onManageOnPhone: ((Category) -> Unit)? = null
+    onManageOnPhone: ((Category) -> Unit)? = null,
+    hiddenChannelCount: Int = 0,
+    onShowHiddenChannels: () -> Unit = {}
 ) {
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
     val context = LocalContext.current
@@ -92,6 +97,8 @@ fun LiveHomeDialogsHost(
                 onPinErrorChange(null)
                 onPendingUnlockCategoryChange(null)
                 onPendingUnlockChannelChange(null)
+                onPendingUnlockSplitChannelChange(null)
+                onPendingLockToggleCategoryChange(null)
             },
             onPinEntered = { pin ->
                 scope.launch {
@@ -134,6 +141,12 @@ fun LiveHomeDialogsHost(
                             onPendingUnlockChannelChange(null)
                         }
 
+                        pendingUnlockSplitChannel?.let { channel ->
+                            viewModel.unlockForSplitScreen(channel)
+                            onPendingSplitPlannerChannelChange(channel)
+                            onPendingUnlockSplitChannelChange(null)
+                        }
+
                         pendingLockToggleCategory?.let { category ->
                             viewModel.toggleCategoryLock(category)
                             onPendingLockToggleCategoryChange(null)
@@ -173,6 +186,7 @@ fun LiveHomeDialogsHost(
                 hide = stringResource(R.string.category_options_hide),
                 hideFromLiveTv = stringResource(R.string.category_options_hide_from_live_tv),
                 clearRecent = stringResource(R.string.category_options_clear_recent),
+                hiddenChannels = stringResource(R.string.live_quick_filter_hidden_channels, hiddenChannelCount),
                 reorder = stringResource(R.string.home_reorder_channels),
                 useDefaultChannelOrder = stringResource(R.string.live_order_use_default),
                 reorderCategories = stringResource(R.string.live_category_order_title),
@@ -216,11 +230,13 @@ fun LiveHomeDialogsHost(
             onRename = if (!isCategoryLocked && category.isVirtual && category.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) {
                 { viewModel.requestRenameGroup(category) }
             } else null,
-            onToggleLock = {
-                viewModel.dismissCategoryOptions()
-                onPendingLockToggleCategoryChange(category)
-                onShowPinDialogChange(true)
-            },
+            onToggleLock = if (viewModel.canToggleCategoryLock(category)) {
+                {
+                    viewModel.dismissCategoryOptions()
+                    onPendingLockToggleCategoryChange(category)
+                    onShowPinDialogChange(true)
+                }
+            } else null,
             onDelete = if (!isCategoryLocked && category.isVirtual && category.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)) {
                 { viewModel.requestDeleteGroup(category) }
             } else null,
@@ -231,6 +247,8 @@ fun LiveHomeDialogsHost(
                 }
             } else null,
             onReorderCategories = onReorderCategories,
+            // Also reachable from here because the Quick filters button can be turned off.
+            onShowHiddenChannels = onShowHiddenChannels.takeIf { hiddenChannelCount > 0 },
             onManageOnPhone = if (!isCategoryLocked && category.id != VirtualCategoryIds.RECENT &&
                 !uiState.isCombinedLiveSource && uiState.provider != null && onManageOnPhone != null &&
                 // Ordering from a second device makes no sense on the phone itself.
@@ -291,7 +309,8 @@ fun LiveHomeDialogsHost(
                 contentTitle = channel.name,
                 channel = channel,
                 groups = uiState.categories.filter {
-                    it.isVirtual && it.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT)
+                    it.isVirtual && it.id !in setOf(VirtualCategoryIds.FAVORITES, VirtualCategoryIds.RECENT) &&
+                        it.id !in uiState.dialogForeignGroupIds
                 },
                 isFavorite = channel.isFavorite,
                 memberOfGroups = uiState.dialogGroupMemberships,
@@ -307,7 +326,7 @@ fun LiveHomeDialogsHost(
                     uiState.currentCombinedProfileMembers.count { it.enabled } > 1
                 ) null else { name -> viewModel.createCustomGroup(name) },
                 isQueuedForSplitScreen = isChannelQueuedForMultiView(channel.id),
-                onOpenSplitScreenPlanner = { onPendingSplitPlannerChannelChange(channel) },
+                onOpenSplitScreenPlanner = { onRequestSplitScreen(channel) },
                 onRemoveFromRecent = if (uiState.selectedCategory?.id == VirtualCategoryIds.RECENT) {
                     {
                         viewModel.removeChannelFromRecent(channel)

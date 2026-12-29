@@ -1,6 +1,7 @@
 package com.streamvault.player
 
 import android.content.Context
+import android.os.Looper
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.LivePlaybackIdentity
 import com.streamvault.domain.model.PlaybackCompatibilityKey
@@ -17,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** The foreground engine publishes its live request so recordings can share its connection. */
 @RunWith(RobolectricTestRunner::class)
@@ -93,7 +95,66 @@ class Media3PlayerEngineSessionRegistryTest {
     }
 
     @Test
-    fun `an engine without a registry such as multiview never registers`() {
+    fun `a preview counts once while it becomes the player and goes back`() {
+        engine.isSidePlayer = true
+        engine.prepare(live(101L))
+        assertThat(registry.current.value).isNull()
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+
+        engine.setForegroundPlayback(true)
+        assertThat(registry.current.value?.identity?.channelId).isEqualTo(101L)
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+
+        engine.setForegroundPlayback(false)
+        assertThat(registry.current.value).isNull()
+        assertThat(registry.playerConnections(1L)).isEqualTo(1)
+
+        engine.stop()
+        assertThat(registry.playerConnections(1L)).isEqualTo(0)
+
+        engine.prepare(live(101L))
+        engine.release()
+        assertThat(registry.playerConnections(1L)).isEqualTo(0)
+    }
+
+    @Test
+    fun `a preview opened full screen leaves a running recording on its own connection`() {
+        var released = false
+        registry.registerDirectConnection(LivePlaybackIdentity(1L, 101L), LivePlaybackStreamKind.MPEG_TS) { released = true }
+        engine.isSidePlayer = true
+        engine.prepare(live(101L))
+
+        engine.setForegroundPlayback(true)
+        assertThat(released).isFalse()
+
+        // A player that is about to open the channel does take the recording over.
+        engine.prepare(live(101L))
+        assertThat(released).isTrue()
+    }
+
+    @Test
+    fun `a recording can see that the player is paused`() {
+        val channel = LivePlaybackIdentity(1L, 101L)
+        engine.prepare(live(101L))
+        engine.play()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertThat(registry.isPaused(channel)).isFalse()
+
+        engine.pause()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertThat(registry.isPaused(channel)).isTrue()
+
+        engine.play()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertThat(registry.isPaused(channel)).isFalse()
+
+        engine.prepare(live(102L))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertThat(registry.isPaused(channel)).isFalse()
+    }
+
+    @Test
+    fun `an engine without a registry never registers`() {
         val auxiliary = Media3PlayerEngine(
             context = context,
             okHttpClient = OkHttpClient(),

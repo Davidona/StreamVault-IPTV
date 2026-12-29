@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">プロバイダーを追加</string>
     <string name="setup_edit_provider">プロバイダーを編集</string>
-    <string name="setup_update_desc">IPTVプロバイダーの詳細を更新します</string>
-    <string name="setup_add_desc">IPTVプロバイダーを追加します</string>
-    <string name="setup_shell_eyebrow">プロバイダーのセットアップ</string>
     <string name="setup_shell_subtitle">Xtream、Stalker、M3U、またはJellyfin。後で設定から編集または置き換えできます。</string>
     <string name="setup_form_subtitle">ソースを選び、詳細を入力して続行してください。後で設定から管理できます。</string>
     <string name="setup_source_type_label">ソースタイプ</string>
-    <string name="setup_info_xtream_title">認証情報がある場合はXtreamを使用</string>
     <string name="setup_info_xtream_body">サーバー、ユーザー名、パスワード向け。</string>
-    <string name="setup_info_m3u_title">URLまたはファイルベースのプレイリストにはM3Uを使用</string>
     <string name="setup_info_m3u_body">プレイリストのリンクを使用するか、ローカルファイルをインポートします。</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">M3Uプレイリスト</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">ファイル</string>
-    <string name="setup_choose_file">M3Uファイルを選択</string>
     <string name="setup_file_replace_hint">押してファイルを置き換え</string>
     <string name="setup_file_select_title">M3Uファイルを選択</string>
     <string name="setup_file_browse_hint">ローカルストレージまたはUSBを参照</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">ストレージがいっぱいです。空き容量を確保してから再度インポートしてください。</string>
     <string name="setup_validating">検証中...</string>
     <string name="setup_add">プレイリストを追加</string>
-    <string name="badge_beta">ベータ</string>
     <string name="settings_restore_subtitle">バックアップファイルを選択するか、ファイルマネージャーからStreamVaultでバックアップを開いてください。</string>
     <string name="setup_discard_draft_body">このプロバイダー設定は未完了です。戻って現在の下書きを破棄しますか？</string>
     <string name="setup_discard_draft_cancel">編集を続ける</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">バックアップをインポート</string>
     <string name="setup_info_stalker_body">ポータルURLとプロバイダー承認済みMACアドレス。</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Drive からインポート</string>
+    <string name="settings_drive_signin">Google Drive にサインイン</string>
+    <string name="settings_drive_pull">Drive から復元</string>
+    <string name="setup_backup_none_found">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
+    <string name="setup_backup_browse">ファイルを参照</string>
     <string name="setup_phone_pairing_title">スマートフォンから追加</string>
     <string name="setup_phone_pairing_body">同じ Wi-Fi 上のスマートフォンで QR コードを読み取り、プロバイダーの認証情報を入力してください。</string>
     <string name="setup_phone_pairing_start">QR コードを表示</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">名前</string>
     <string name="setup_phone_pairing_security_warning">セキュリティ: ペアリングではログイン情報が暗号化されずにローカルネットワーク経由で送信されます。信頼できるプライベート Wi-Fi のみ使用してください。</string>
     <string name="setup_phone_pairing_error_help">ペアリングを完了できませんでした。プロバイダー情報を確認して再試行してください。QR セッションの有効期限が切れた場合は、テレビで新しいセッションを開始してください。</string>
+    <string name="setup_phone_pairing_no_network">ローカルネットワークに接続されていません。Wi-FiまたはEthernetに接続して、もう一度お試しください。</string>
+    <string name="setup_phone_pairing_expired">QRコードの有効期限が切れました。テレビで新しいコードを表示してください。</string>
+    <string name="setup_phone_pairing_time_left">残り時間: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC アドレス</string>
     <string name="setup_phone_pairing_continue_on_tv">この手順を確認して完了するには、テレビで続行してください。</string>
     <string name="setup_phone_pairing_stalker_certificate_error">証明書を安全に確認できませんでした。この接続はテレビで確認してください。</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">ライブ TV を確認できませんでした</string>
     <string name="stalker_verification_inconclusive_body">プロバイダーはログインを受け付けましたが、ライブ TV の確認が完了しませんでした。確認保留の状態で保存できますが、同期でライブ TV の再生が確認されるまで無効のままです。</string>
     <string name="stalker_transport_go_back">戻る</string>
-    <string name="stalker_transport_connect_anyway">接続する</string>
     <string name="stalker_save_without_verification">確認せずに保存</string>
 
     <string name="setup_stalker_catalog_title">映画・シリーズのカタログ</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">ログインに成功しましたが、チャンネル一覧の読み込み中に初回同期に失敗しました</string>
     <string name="setup_error_login_sync_jellyfin">ログインに成功しましたが、Jellyfinライブラリの読み込み中に初回同期に失敗しました</string>
     <string name="setup_error_playlist_sync_content">プレイリストは保存されましたが、コンテンツの読み込み中に初回同期に失敗しました</string>
+    <string name="setup_error_m3u_link_is_stream">このリンクはプレイリストではなく単一の動画ストリームです。「単一ストリーム」から追加してください。</string>
     <string name="setup_error_tls_untrusted">セキュア接続に失敗しました - サーバーのTLS証明書はこのデバイスで信頼されていません</string>
     <string name="setup_error_login_failed">ログインに失敗しました - 認証情報とサーバーURLを確認してください</string>
     <string name="setup_error_server_busy">サーバーが一時的に混み合っています - しばらくしてからもう一度同期してください</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PINが違います</string>
     <string name="setup_import_pin_locked_out">PINの誤入力が多すぎます。%1$d分後にもう一度お試しください。</string>
     <string name="setup_input_server_url_required">サーバーURLを入力してください</string>
+    <string name="setup_input_account_expired">このアカウントは期限切れです。プロバイダーで更新してから、もう一度お試しください。</string>
+    <string name="setup_input_account_disabled">プロバイダーがこのアカウントを無効化または停止しました。プロバイダーにお問い合わせください。</string>
     <string name="setup_input_portal_url_required">ポータルURLを入力してください</string>
     <string name="setup_input_url_whitespace">URLにスペースや改行を含めることはできません。</string>
     <string name="setup_input_url_scheme_http">URLはHTTPまたはHTTPSを使用する必要があります。</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URLには有効なMACアドレスを含める必要があります。</string>
     <string name="setup_input_username_required">ユーザー名を入力してください</string>
     <string name="setup_input_password_required">パスワードを入力してください</string>
+    <string name="setup_input_jellyfin_password_again">サーバーまたはユーザー名が変更されました。パスワードをもう一度入力してください。</string>
     <string name="setup_input_password_too_long">パスワードが長すぎます</string>
     <string name="setup_input_password_control">パスワードに制御文字を含めることはできません。</string>
     <string name="setup_input_mac_required">MACアドレスを入力してください</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">このポータルにはライセンス版のMinistra API-v3フローが必要です。API-v3のアクティベーションは従来のMAGとは別で、プロバイダーが発行するOAuthまたはライセンス設定が必要です。</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$sは試験的な機能で、検証済みのハードウェアID生成方式がありません。取得したシリアル番号とデバイスIDのフィールドを入力するか、自動を使用してください。</string>
     <string name="setup_error_generic">このプロバイダーの追加中に問題が発生しました。詳細を確認してもう一度お試しください。</string>
+    <string name="setup_error_server_refused">サーバーがリクエストを拒否しました（HTTP %1$d）。アドレスとアカウントを確認してください。</string>
+    <string name="setup_error_edit_refresh_failed">変更は保存されましたが、更新に失敗したため、まだ反映されていない可能性があります: %1$s</string>
     <string name="setup_progress_authenticating">認証中...</string>
     <string name="setup_progress_profile_accepted">プロファイルが承認されました</string>
     <string name="setup_progress_profile_accepted_checking">プロファイルが承認されました。カタログを確認中</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">%1$sを準備しています...</string>
     <string name="setup_sync_loading_live_channels">ライブチャンネルを読み込んでいます...</string>
     <string name="setup_sync_loading_live_channels_count">ライブチャンネルを読み込んでいます... %1$s件インポート済み</string>
+    <string name="setup_sync_loading_live_tv">ライブTVのチャンネルを読み込んでいます...</string>
+    <string name="setup_sync_loading_live_tv_count">ライブTVのチャンネルを読み込んでいます...\n処理済みチャンネル: %1$s</string>
+    <string name="setup_sync_saving_live_tv">ライブTVのチャンネルを保存しています...</string>
+    <string name="setup_sync_live_tv_ready">ライブTVの準備ができました。</string>
     <string name="setup_sync_bulk_live_slow">一括ライブリクエストが遅いため、代わりにカテゴリを読み込んでいます...</string>
     <string name="setup_sync_restoring_backup">バックアップの選択内容を復元しています...</string>
     <string name="setup_sync_marking_index_stale">既存のインデックス行を古いものとしてマークしています...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">インデックスの再構築を準備しています...</string>
     <string name="setup_sync_loading_category">%1$sを読み込んでいます...</string>
     <string name="setup_sync_indexing_section">%1$sをインデックス化しています...</string>
+    <string name="setup_sync_indexing_section_category">%1$sをインデックス化しています: %2$s</string>
     <string name="setup_backup_section_providers">プロバイダー</string>
     <string name="setup_backup_section_combined_m3u">結合ソース</string>
     <string name="setup_backup_section_epg_sources">EPGソース</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">詳細オプションを非表示</string>
     <string name="single_stream_user_agent_label">User-Agent（任意）</string>
     <string name="single_stream_referer_label">Referer（任意）</string>
-    <string name="single_stream_header_error">この値から改行と制御文字を削除してください。</string>
+    <string name="single_stream_header_error">この値から改行と制御文字を削除してください。長さは8192文字までです。</string>
     <string name="single_stream_cookie_label">Cookie（任意）</string>
     <string name="single_stream_origin_label">Origin（任意）</string>
     <string name="single_stream_other_headers_label">その他のヘッダー（任意）</string>

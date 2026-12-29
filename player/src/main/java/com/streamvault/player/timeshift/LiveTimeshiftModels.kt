@@ -1,6 +1,7 @@
 package com.streamvault.player.timeshift
 
 import com.streamvault.domain.model.TimeshiftBackendPreference
+import java.io.IOException
 
 data class TimeshiftConfig(
     val enabled: Boolean = false,
@@ -65,7 +66,9 @@ data class LiveTimeshiftState(
     val liveEdgePositionMs: Long = 0L,
     val currentOffsetFromLiveMs: Long = 0L,
     val bufferedDurationMs: Long = 0L,
-    val message: String? = null
+    val message: String? = null,
+    /** The buffer was dropped to free memory; a snapshot still loaded has lost its files. */
+    val bufferReleased: Boolean = false
 ) {
     val canSeekToLive: Boolean = supported && currentOffsetFromLiveMs > 1_000L
     val isActive: Boolean = enabled && supported && status != LiveTimeshiftStatus.DISABLED && status != LiveTimeshiftStatus.UNSUPPORTED
@@ -74,6 +77,21 @@ data class LiveTimeshiftState(
     fun isMemoryTimeshiftHoldingMedia(): Boolean =
         isActive && backend == LiveTimeshiftBackend.MEMORY && status != LiveTimeshiftStatus.FAILED
 }
+
+/** When rewind capture that failed is started again. The limits keep it from reconnecting for ever. */
+internal data class TimeshiftCaptureRetryPolicy(
+    /** The wait before each new start; after the last one rewind stays off. */
+    val delaysMs: List<Long> = listOf(30_000L, 60_000L, 120_000L),
+    /** A run that captured this much media earns all the retries again. */
+    val healthyCaptureMs: Long = 5 * 60_000L,
+    /** Failed polls or connections in a row before one run gives up. */
+    val maxConsecutiveErrors: Int = 10,
+    /** How often a waiting retry checks whether it may connect again. */
+    val blockedRecheckMs: Long = 5_000L
+)
+
+/** The stream has a layout rewind cannot capture; trying again would not help. */
+internal class TimeshiftUnsupportedFormatException(message: String) : IOException(message)
 
 internal data class LiveTimeshiftSnapshot(
     val url: String,
@@ -97,19 +115,26 @@ internal sealed interface TimeshiftSnapshotEndAction {
     /** More media was captured since the snapshot was cut: continue from [capturedPositionMs] in a fresh one. */
     data class ContinueInFreshSnapshot(val capturedPositionMs: Long) : TimeshiftSnapshotEndAction
 
-    /** Nothing new was captured (or the snapshot is unknown): hand playback back to the live source. */
+    /** Little or nothing new was captured (or the snapshot is unknown): back to the live source. */
     data object ReturnToLive : TimeshiftSnapshotEndAction
 }
 
-internal const val MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS = 1_000L
+/**
+ * With less than this waiting at a snapshot's end, playback goes back to live. A short fresh
+ * snapshot would end as soon as it had played, and the player would be prepared again and again.
+ */
+internal const val MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS = 30_000L
 
+/** [overshootMs] is how far past the snapshot end a fast-forward aimed. */
 internal fun resolveTimeshiftSnapshotEnd(
     snapshot: LiveTimeshiftSnapshot?,
-    capturedTotalMs: Long
+    capturedTotalMs: Long,
+    overshootMs: Long = 0L
 ): TimeshiftSnapshotEndAction {
     if (snapshot == null) return TimeshiftSnapshotEndAction.ReturnToLive
-    return if (capturedTotalMs - snapshot.capturedEndMs >= MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS) {
-        TimeshiftSnapshotEndAction.ContinueInFreshSnapshot(snapshot.capturedEndMs)
+    val targetMs = snapshot.capturedEndMs + overshootMs
+    return if (capturedTotalMs - targetMs >= MIN_TIMESHIFT_SNAPSHOT_GROWTH_MS) {
+        TimeshiftSnapshotEndAction.ContinueInFreshSnapshot(targetMs)
     } else {
         TimeshiftSnapshotEndAction.ReturnToLive
     }

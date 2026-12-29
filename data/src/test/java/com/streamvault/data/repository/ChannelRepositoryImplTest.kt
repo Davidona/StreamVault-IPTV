@@ -15,14 +15,26 @@ import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
+import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.LiveChannelObservedQuality
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.searchNames
+import com.streamvault.domain.repository.ChannelPickerEntry
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.StalkerConfig
 import com.streamvault.domain.model.StalkerDeviceIdentity
+import com.streamvault.data.local.entity.ChannelPickerRow
+import com.streamvault.domain.repository.ChannelRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -31,6 +43,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -67,6 +80,7 @@ class ChannelRepositoryImplTest {
         whenever(preferencesRepository.m3uCatchUpQueryFormat).thenReturn(flowOf("?utc={utc}"))
         whenever(preferencesRepository.hideDecorativeLiveRows).thenReturn(flowOf(true))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(providerSnapshotDao.getConfigSync(any())).thenReturn(null)
     }
 
@@ -327,7 +341,64 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `preferring healthy reads one query and falls back to every channel when all fail`() = runTest {
+        fun row(id: Long, name: String, errors: Int) = ChannelBrowseEntity(
+            id = id, streamId = 100L + id, name = name, categoryId = 10L, streamUrl = "https://stream/$id",
+            number = id.toInt(), providerId = 7L, errorCount = errors
+        )
+        val rows = MutableStateFlow(listOf(row(1L, "Good", 0), row(2L, "Bad", 3)))
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(rows)
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val result = createRepository().getChannelsPreferringHealthy(7L, 10L)
+
+        assertThat(result.first().map { it.name }).containsExactly("Good")
+
+        rows.value = listOf(row(2L, "Bad", 3))
+        assertThat(result.first().map { it.name }).containsExactly("Bad")
+        verify(channelDao, never()).getByCategoryWithoutErrors(any(), any())
+    }
+
+    @Test
+    fun `unnumbered channels keep their playlist position instead of sorting by name`() = runTest {
+        whenever(channelDao.getByCategoryWithoutErrors(7L, 10L)).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(id = 2L, streamId = 102L, name = "Zulu", categoryId = 10L, streamUrl = "https://stream/2", sortOrder = 1, providerId = 7L),
+                    ChannelBrowseEntity(id = 1L, streamId = 101L, name = "Alpha", categoryId = 10L, streamUrl = "https://stream/1", sortOrder = 2, providerId = 7L)
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+
+        val result = createRepository().getChannelsWithoutErrors(7L, 10L).first()
+
+        assertThat(result.map { it.name }).containsExactly("Zulu", "Alpha").inOrder()
+    }
+
+    @Test
+    fun `the player order is the list order when only some channels have numbers`() = runTest {
+        fun row(id: Long, name: String, number: Int) = ChannelBrowseEntity(
+            id = id, streamId = 100L + id, name = name, categoryId = 10L, streamUrl = "https://stream/$id",
+            number = number, sortOrder = id.toInt(), providerId = 7L
+        )
+        // As the query returns them: unnumbered first, in playlist order.
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(
+            flowOf(listOf(row(1L, "Charlie", 0), row(2L, "Alpha", 0), row(3L, "Bravo", 5)))
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.PROVIDER))
+        val repository = createRepository()
+
+        val listed = repository.getChannelsByCategory(7L, 10L).first().map { it.name }
+
+        assertThat(listed).containsExactly("Charlie", "Alpha", "Bravo").inOrder()
+        assertThat(repository.getChannelsByNumber(7L, 10L).first().map { it.name })
+            .containsExactlyElementsIn(listed).inOrder()
+    }
+
+    @Test
     fun `unlocked presentation retains original category protection on variants`() = runTest {
+
         whenever(channelDao.getByCategory(7L, 10L)).thenReturn(flowOf(listOf(
             ChannelBrowseEntity(id = 1L, streamId = 101L, name = "News", categoryId = 10L,
                 streamUrl = "https://stream", providerId = 7L, isAdult = true, isUserProtected = true)
@@ -540,6 +611,27 @@ class ChannelRepositoryImplTest {
         val result = repository.getChannel(99L)
 
         assertThat(result?.logoUrl).isEqualTo("https://epg.example/icon.png")
+    }
+
+    @Test
+    fun `getChannel leaves out the guide icon when the guide setting ignores added sources`() = runTest {
+        whenever(channelDao.getBrowseById(99L)).thenReturn(
+            ChannelBrowseEntity(
+                id = 99L,
+                streamId = 199L,
+                name = "News One",
+                logoUrl = "https://supplier.example/logo.png",
+                streamUrl = "https://stream/news",
+                providerId = 7L,
+                guideSourcePolicy = GuideSourcePolicy.PROVIDER_ONLY,
+                channelLogoSourcePolicy = ChannelLogoSourcePolicy.EPG_PREFERRED,
+                epgIconUrl = "https://epg.example/icon.png"
+            )
+        )
+
+        val result = createRepository().getChannel(99L)
+
+        assertThat(result?.logoUrl).isEqualTo("https://supplier.example/logo.png")
     }
 
     @Test
@@ -758,6 +850,34 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `getChannelsByIds leaves hidden channels out unless they are asked for`() = runTest {
+        whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(
+            flowOf(LiveChannelGroupingMode.RAW_VARIANTS)
+        )
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(2L)))
+        whenever(channelDao.getByIds(listOf(1L, 2L))).thenReturn(
+            flowOf(
+                listOf(1L, 2L).map { id ->
+                    ChannelBrowseEntity(
+                        id = id,
+                        streamId = id,
+                        name = "Channel $id",
+                        streamUrl = "https://stream/$id",
+                        number = id.toInt(),
+                        providerId = 7L
+                    )
+                }
+            )
+        )
+
+        val listed = createRepository().getChannelsByIds(listOf(1L, 2L)).first()
+        val managed = createRepository().getChannelsByIds(listOf(1L, 2L), includeHidden = true).first()
+
+        assertThat(listed.map { it.id }).containsExactly(1L)
+        assertThat(managed.map { it.id }).containsExactly(1L, 2L).inOrder()
+    }
+
+    @Test
     fun `getChannelsByIds with empty ids does not query`() = runTest {
         val result = createRepository().getChannelsByIds(emptyList()).first()
 
@@ -883,6 +1003,33 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun `searchChannels matches a name FTS cannot express as written`() = runTest {
+        whenever(channelDao.searchByName(eq(7L), anyOrNull(), eq("C+"), eq("C+%"), eq("%C+%"), any())).thenReturn(
+            flowOf(
+                listOf(
+                    ChannelBrowseEntity(
+                        id = 101L,
+                        streamId = 201L,
+                        name = "C+ Action",
+                        streamUrl = "https://stream/c-action",
+                        number = 11,
+                        providerId = 7L
+                    )
+                )
+            )
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(favoriteDao.getAllByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+
+        val result = createRepository().searchChannels(7L, "C+").first()
+
+        assertThat(result.map { it.id }).containsExactly(101L)
+        // The list shows "C + Action"; filtering it again by the typed text must keep it.
+        assertThat(SearchableList.ofNames(result, Channel::searchNames).filter("C+")).isEqualTo(result)
+    }
+
+    @Test
     fun `searchChannels does not run like fallback when fts returns rows`() = runTest {
         whenever(channelDao.search(eq(7L), any(), any())).thenReturn(
             flowOf(
@@ -910,6 +1057,306 @@ class ChannelRepositoryImplTest {
         verify(channelDao, never()).searchFallback(eq(7L), any(), any())
     }
 
+    @Test
+    fun `observed quality rebuilds a grouped list only when it can change the result`() = runBlocking<Unit> {
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(MutableStateFlow(twoVariantsOfOneChannel()))
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val observations = MutableStateFlow(mapOf(1L to observed(2, 100L), 2L to observed(1, 50L)))
+        whenever(preferencesRepository.liveVariantObservations).thenReturn(observations)
+        val repository = createRepository()
+        val lists = repository.getChannelsByCategory(7L, 10L).produceIn(this)
+        val before = withTimeout(5_000) { lists.receive() }
+        assertThat(before.single().selectedVariantId).isEqualTo(1L)
+
+        // Only a newer time: nothing to rebuild, and a fresh build agrees with the list held.
+        observations.value = mapOf(1L to observed(2, 200L), 2L to observed(1, 50L))
+        delay(300)
+        assertThat(repository.getChannelsByCategory(7L, 10L).first().map(::withoutObservations))
+            .isEqualTo(before.map(::withoutObservations))
+
+        observations.value = mapOf(1L to observed(2, 200L), 2L to observed(5, 300L))
+        val after = withTimeout(5_000) { lists.receive() }
+        assertThat(after.single().selectedVariantId).isEqualTo(2L)
+        lists.cancel()
+    }
+
+    @Test
+    fun `observed quality never rebuilds an ungrouped list`() = runBlocking<Unit> {
+        whenever(preferencesRepository.liveChannelGroupingMode)
+            .thenReturn(flowOf(LiveChannelGroupingMode.RAW_VARIANTS))
+        whenever(channelDao.getByCategory(7L, 10L)).thenReturn(MutableStateFlow(twoVariantsOfOneChannel()))
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val observations = MutableStateFlow(emptyMap<Long, LiveChannelObservedQuality>())
+        val hidden = MutableStateFlow(emptySet<Long>())
+        whenever(preferencesRepository.liveVariantObservations).thenReturn(observations)
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(hidden)
+        val lists = createRepository().getChannelsByCategory(7L, 10L).produceIn(this)
+        assertThat(withTimeout(5_000) { lists.receive() }).hasSize(2)
+
+        observations.value = mapOf(1L to observed(1, 100L))
+        delay(300)
+        hidden.value = setOf(2L)
+
+        assertThat(withTimeout(5_000) { lists.receive() }).hasSize(1)
+        lists.cancel()
+    }
+
+    @Test
+    fun `picker entries and picked channels match the full list`() = runTest {
+        // A two-variant group, a locked and an adult row, a hidden row, a heading row and a lone row.
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "Action 4K", group = "7_action"),
+            pickerChannel(3L, "Kids [FHD]", categoryId = 11L, isUserProtected = true),
+            pickerChannel(4L, "Late Night", isAdult = true),
+            pickerChannel(5L, "Hidden"),
+            pickerChannel(6L, "##### NEWS #####"),
+            pickerChannel(7L, "UK: News HEVC")
+        )
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+        whenever(channelDao.getByProvider(7L)).thenReturn(flowOf(rows))
+        whenever(channelDao.getPickerRows(7L)).thenReturn(rows.map(::pickerRow))
+        whenever(channelDao.observePickerRows(7L)).thenReturn(flowOf(rows.map(::pickerRow)))
+        whenever(channelDao.getBrowseByIds(eq(7L), any())).thenAnswer { invocation ->
+            val ids = invocation.getArgument<List<Long>>(1)
+            rows.filter { it.id in ids }.reversed()
+        }
+
+        for (level in listOf(1, 3)) {
+            for (grouping in LiveChannelGroupingMode.entries) {
+                for (label in GroupedChannelLabelMode.entries) {
+                    for (numbering in ChannelNumberingMode.entries) {
+                        for (unlocked in listOf(emptySet(), setOf(11L))) {
+                            whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(level))
+                            whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(flowOf(grouping))
+                            whenever(preferencesRepository.groupedChannelLabelMode).thenReturn(flowOf(label))
+                            whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(numbering))
+                            whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(unlocked))
+                            val repository = createRepository()
+
+                            val full = repository.getChannels(7L).first()
+                            val entries = repository.getChannelPickerEntries(7L, ChannelRepository.ALL_CHANNELS_ID)
+                            val picked = entries.map { repository.getPickedChannel(it) }
+
+                            assertThat(picked).containsExactlyElementsIn(full).inOrder()
+                            assertThat(repository.observeChannelPickerEntries(7L).first())
+                                .containsExactlyElementsIn(entries).inOrder()
+                            assertThat(repository.getPickedChannels(entries).values)
+                                .containsExactlyElementsIn(full)
+                            // Sports matches guide programmes and names on these.
+                            assertThat(entries.map { listOf(it.canonicalName, it.groupTitle, it.streamUrl, it.epgChannelId, it.streamId, it.number) })
+                                .containsExactlyElementsIn(
+                                    full.map { listOf(it.canonicalName, it.groupTitle, it.streamUrl, it.epgChannelId, it.streamId, it.number) }
+                                ).inOrder()
+                            assertThat(entries.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) })
+                                .containsExactlyElementsIn(
+                                    full.map { listOf(it.id, it.name, it.categoryId, it.isAdult, it.isUserProtected) }
+                                ).inOrder()
+                            for (query in listOf("action", "4k", "uk:", "kids", "hidden")) {
+                                assertThat(SearchableList.ofNames(entries, ChannelPickerEntry::searchNames).filter(query).map { it.id })
+                                    .isEqualTo(SearchableList.ofNames(full, Channel::searchNames).filter(query).map { it.id })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `picker entries follow the table and the hidden channels`() = runBlocking<Unit> {
+        val rows = MutableStateFlow(listOf(pickerRow(pickerChannel(1L, "News")), pickerRow(pickerChannel(2L, "Sport"))))
+        val hidden = MutableStateFlow(emptySet<Long>())
+        whenever(channelDao.observePickerRows(7L)).thenReturn(rows)
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(hidden)
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val lists = createRepository().observeChannelPickerEntries(7L).produceIn(this)
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 2L).inOrder()
+
+        rows.value = rows.value + pickerRow(pickerChannel(3L, "Movies"))
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+
+        hidden.value = setOf(2L)
+        assertThat(withTimeout(5_000) { lists.receive() }.map { it.id }).containsExactly(1L, 3L).inOrder()
+        lists.cancel()
+    }
+
+    @Test
+    fun `a larger page reuses unchanged rows and matches a fresh build`() = runTest {
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "News"),
+            pickerChannel(3L, "Sport"),
+            pickerChannel(4L, "Action 4K", group = "7_action")
+        )
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        val repository = createRepository()
+        suspend fun page(source: ChannelRepositoryImpl, table: List<ChannelBrowseEntity>, limit: Int): List<Channel> {
+            whenever(channelDao.getByProviderBrowsePage(7L, limit)).thenReturn(flowOf(table.take(limit)))
+            return source.getChannelsByCategoryPage(7L, ChannelRepository.ALL_CHANNELS_ID, limit).first().channels
+        }
+
+        val first = page(repository, rows, 3)
+        val second = page(repository, rows, 4)
+
+        assertThat(second).isEqualTo(page(createRepository(), rows, 4))
+        assertThat(second[1]).isSameInstanceAs(first[1])
+        assertThat(second[2]).isSameInstanceAs(first[2])
+        // The group gained a variant from the new page, so its row was built again.
+        assertThat(second[0].variants).hasSize(2)
+
+        // A sync renamed and locked one row, removed one and added one at the top.
+        val changed = listOf(
+            pickerChannel(5L, "New"),
+            rows[0],
+            rows[1].copy(name = "World News", isUserProtected = true),
+            rows[3]
+        )
+        val third = page(repository, changed, 4)
+        assertThat(third).isEqualTo(page(createRepository(), changed, 4))
+        assertThat(third.map { it.name }).containsExactly("New", second[0].name, "World News").inOrder()
+
+        // Hiding, then a preferred variant and another label mode.
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+        whenever(preferencesRepository.liveVariantSelections).thenReturn(flowOf(mapOf("7|7_action" to 1L)))
+        assertThat(page(repository, changed, 4)).isEqualTo(page(createRepository(), changed, 4))
+        whenever(preferencesRepository.groupedChannelLabelMode)
+            .thenReturn(flowOf(GroupedChannelLabelMode.ORIGINAL_PROVIDER_LABEL))
+        val relabelled = page(repository, changed, 4)
+        assertThat(relabelled).isEqualTo(page(createRepository(), changed, 4))
+        assertThat(relabelled.first().name).isEqualTo("Action HD")
+    }
+
+    @Test
+    fun `adjacent channel query steps through the same list as the full one`() = runTest {
+        // Grouped rows far apart, equal numbers, a locked, an adult, a hidden and a heading row.
+        val rows = listOf(
+            pickerChannel(1L, "Action HD", group = "7_action"),
+            pickerChannel(2L, "News").copy(number = 20),
+            pickerChannel(3L, "Kids", categoryId = 11L, isUserProtected = true).copy(number = 20),
+            pickerChannel(4L, "Late Night", isAdult = true),
+            pickerChannel(5L, "Hidden"),
+            pickerChannel(6L, "##### NEWS #####"),
+            pickerChannel(7L, "Sport"),
+            pickerChannel(8L, "Action 4K", group = "7_action")
+        )
+        val order = compareBy<ChannelBrowseEntity>({ it.number }, { it.sortOrder }, { it.id })
+        fun keyset(arguments: Array<Any?>, after: Boolean): List<ChannelBrowseEntity> {
+            val key = pickerChannel(arguments[3] as Long, "").copy(number = arguments[1] as Int, sortOrder = arguments[2] as Int)
+            val found = rows.filter { if (after) order.compare(it, key) > 0 else order.compare(it, key) < 0 }
+            // A page of two, so that stepping also crosses pages.
+            return found.sortedWith(if (after) order else order.reversed()).take(2)
+        }
+        whenever(channelDao.getByProvider(7L)).thenReturn(flowOf(rows))
+        whenever(channelDao.getByProviderBrowseAfter(any(), any(), any(), any(), any()))
+            .thenAnswer { keyset(it.arguments, after = true) }
+        whenever(channelDao.getByProviderBrowseBefore(any(), any(), any(), any(), any()))
+            .thenAnswer { keyset(it.arguments, after = false) }
+        whenever(channelDao.getBrowseById(any())).thenAnswer { invocation ->
+            rows.firstOrNull { it.id == invocation.getArgument<Long>(0) }
+        }
+        whenever(channelDao.getByLogicalGroupId(7L, "7_action")).thenReturn(rows.filter { it.logicalGroupId == "7_action" })
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(5L)))
+
+        for (level in listOf(1, 3)) {
+            for (grouping in LiveChannelGroupingMode.entries) {
+                for (numbering in ChannelNumberingMode.entries) {
+                    for (unlocked in listOf(emptySet(), setOf(11L))) {
+                        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(level))
+                        whenever(preferencesRepository.liveChannelGroupingMode).thenReturn(flowOf(grouping))
+                        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(numbering))
+                        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(unlocked))
+                        val repository = createRepository()
+                        val full = repository.getChannelsByNumber(7L, ChannelRepository.ALL_CHANNELS_ID).first()
+                            .map { if (numbering == ChannelNumberingMode.GROUP) it.copy(number = 0) else it }
+                        // What CH+/CH- pass over in the player, and every other channel locked.
+                        val skips = listOf<(Channel) -> Boolean>(
+                            { false },
+                            { it.isAdult || it.isUserProtected },
+                            { true }
+                        )
+                        full.forEachIndexed { index, channel ->
+                            for (skip in skips) {
+                                for (direction in listOf(1, -1)) {
+                                    val expected = (1..full.size)
+                                        .map { full[Math.floorMod(index + direction * it, full.size)] }
+                                        .firstOrNull { it.id == channel.id || !skip(it) }
+                                    assertThat(repository.getAdjacentChannel(7L, channel.id, direction, skip))
+                                        .isEqualTo(expected)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun pickerChannel(
+        id: Long,
+        name: String,
+        group: String = "",
+        categoryId: Long = 10L,
+        isAdult: Boolean = false,
+        isUserProtected: Boolean = false
+    ) = ChannelBrowseEntity(
+        id = id,
+        name = name,
+        providerId = 7L,
+        categoryId = categoryId,
+        number = id.toInt() * 10,
+        streamUrl = "https://example.test/$id.m3u8",
+        logicalGroupId = group,
+        isAdult = isAdult,
+        isUserProtected = isUserProtected,
+        groupTitle = "Group $id",
+        epgChannelId = "epg.$id",
+        streamId = 100L + id
+    )
+
+    private fun pickerRow(channel: ChannelBrowseEntity) = ChannelPickerRow(
+        id = channel.id,
+        name = channel.name,
+        streamUrl = channel.streamUrl,
+        categoryId = channel.categoryId,
+        number = channel.number,
+        sortOrder = channel.sortOrder,
+        providerId = channel.providerId,
+        isAdult = channel.isAdult,
+        isUserProtected = channel.isUserProtected,
+        logicalGroupId = channel.logicalGroupId,
+        errorCount = channel.errorCount,
+        groupTitle = channel.groupTitle,
+        epgChannelId = channel.epgChannelId,
+        streamId = channel.streamId
+    )
+
+    private fun twoVariantsOfOneChannel() = listOf(1L, 2L).map { id ->
+        ChannelBrowseEntity(id = id, streamId = 100L + id, name = "News", categoryId = 10L,
+            streamUrl = "https://stream/$id", number = id.toInt(), providerId = 7L, logicalGroupId = "7_news")
+    }
+
+    private fun observed(successCount: Int, at: Long) =
+        LiveChannelObservedQuality(lastObservedHeight = 720, successCount = successCount, lastSuccessfulAt = at)
+
+    private fun withoutObservations(channel: Channel) =
+        channel.copy(variants = channel.variants.map { it.copy(observedQuality = LiveChannelObservedQuality()) })
+
+    @Test
+    fun `searchChannels reads further only when something is hidden`() = runTest {
+        whenever(channelDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(channelDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(emptyList())
+        whenever(parentalControlManager.unlockedCategoriesForProvider(7L)).thenReturn(flowOf(emptySet()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.LIVE.name)).thenReturn(flowOf(emptyList()))
+
+        createRepository().searchChannels(7L, "news").first()
+        verify(channelDao).search(eq(7L), any(), eq(500))
+
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(setOf(10L)))
+        createRepository().searchChannels(7L, "news").first()
+        verify(channelDao).search(eq(7L), any(), eq(5_000))
+    }
+
     private fun createRepository() = ChannelRepositoryImpl(
         channelDao = channelDao,
         categoryDao = categoryDao,
@@ -919,7 +1366,8 @@ class ChannelRepositoryImplTest {
         parentalControlManager = parentalControlManager,
         xtreamStreamUrlResolver = xtreamStreamUrlResolver,
         providerSnapshotDao = providerSnapshotDao,
-        providerConfigurationCodec = providerConfigurationCodec
+        providerConfigurationCodec = providerConfigurationCodec,
+        foldedSearch = foldedSearchStillFilling()
     )
 
     private fun categoryEntity(

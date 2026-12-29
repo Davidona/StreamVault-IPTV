@@ -28,6 +28,7 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.core.ui.theme.TextSecondary
+import com.streamvault.core.ui.design.TvInitialFocus
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 
@@ -45,8 +46,11 @@ public fun BackupSelectionDialog(
     emptyMessage: String,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
+    onBrowse: (() -> Unit)? = null,
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
+    val browseFocusRequester = remember { FocusRequester() }
+    TvInitialFocus(browseFocusRequester, enabled = items.isEmpty() && onBrowse != null)
 
     PremiumDialog(
         title = title,
@@ -82,6 +86,14 @@ public fun BackupSelectionDialog(
                 label = stringResource(R.string.settings_cancel),
                 onClick = onDismiss,
             )
+            if (onBrowse != null) {
+                PremiumDialogFooterButton(
+                    label = stringResource(R.string.settings_backup_browse),
+                    onClick = onBrowse,
+                    modifier = Modifier.focusRequester(browseFocusRequester),
+                    emphasized = true,
+                )
+            }
         },
     )
 }

@@ -79,7 +79,7 @@ private class StreamVaultPluginPlaybackManager(
     private val pluginManager: StreamVaultPluginManager
 ) : StreamVaultPluginPlaybackOperations {
     override suspend fun preparePlaybackStreamInfo(streamInfo: StreamInfo): Result<StreamInfo> =
-        pluginManager.preparePlaybackStreamInfo(streamInfo)
+        pluginManager.preparePlayerStreamInfo(streamInfo)
 
     override fun stopPlayback(streamInfo: StreamInfo) =
         pluginManager.stopPreparedPlayback(streamInfo)

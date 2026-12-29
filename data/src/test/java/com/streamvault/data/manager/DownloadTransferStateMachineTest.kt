@@ -1,6 +1,7 @@
 package com.streamvault.data.manager
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadStatus
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -23,12 +24,12 @@ class DownloadTransferStateMachineTest {
 
         assertThat(scheduled.status).isEqualTo(DownloadStatus.PAUSED)
         assertThat(scheduled.retryCount).isEqualTo(5)
-        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, scheduled.retryCount)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.PENDING, scheduled.retryCount)).isTrue()
+        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, scheduled.retryCount, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.PENDING, scheduled.retryCount, null)).isTrue()
         assertThat(machine.failure(scheduled.retryCount, DownloadFailureKind.TRANSIENT, "network error").status)
             .isEqualTo(DownloadStatus.FAILED)
-        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 6)).isFalse()
-        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 0)).isTrue()
+        assertThat(machine.canStartQueued(DownloadStatus.PENDING, 6, null)).isFalse()
+        assertThat(machine.canStartQueued(DownloadStatus.PAUSED, 0, DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK)).isTrue()
     }
 
     @Test

@@ -230,7 +230,7 @@ internal fun PlayerNoticeBannerPhone(
                     pressedContainerColor = BrowseColors.ControlContainer,
                     pressedContentColor = AppColors.TextPrimary,
                 ),
-                border = selectableFocusBorder(BrowseShapes.Control),
+                border = selectableFocusBorder(CircleShape),
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             ) {
                 Box(modifier = Modifier.size(PlayerPhoneTouchTarget), contentAlignment = Alignment.Center) {

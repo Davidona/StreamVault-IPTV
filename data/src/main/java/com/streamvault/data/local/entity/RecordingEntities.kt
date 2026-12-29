@@ -11,16 +11,9 @@ import com.streamvault.domain.model.RecordingSourceType
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.model.ProgramReminderDeliveryState
 
+// No foreign key to providers: finished recordings outlive their provider (provider_id 0).
 @Entity(
     tableName = "recording_schedules",
-    foreignKeys = [
-        ForeignKey(
-            entity = ProviderEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["provider_id"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
     indices = [
         Index(value = ["provider_id"]),
         Index(value = ["enabled", "requested_start_ms"]),
@@ -53,12 +46,6 @@ data class RecordingScheduleEntity(
             entity = RecordingScheduleEntity::class,
             parentColumns = ["id"],
             childColumns = ["schedule_id"],
-            onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(
-            entity = ProviderEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["provider_id"],
             onDelete = ForeignKey.CASCADE
         )
     ],

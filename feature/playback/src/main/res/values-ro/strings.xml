@@ -18,6 +18,12 @@
     </plurals>
     <string name="player_conn_record_switch">Treci la %1$s și înregistrează</string>
     <string name="player_conn_cancel">Anulează</string>
+    <string name="player_cast_open_title">Unde să fie redat?</string>
+    <string name="player_cast_open_body_named">%1$s redă deja altceva.</string>
+    <string name="player_cast_open_body">Televizorul redă deja altceva.</string>
+    <string name="player_cast_open_settings_hint">Poți schimba asta în Setări.</string>
+    <string name="player_cast_open_tv">Redă pe televizor</string>
+    <string name="player_cast_open_phone">Redă pe acest telefon</string>
     <string name="player_conn_sched_title">Începe înregistrarea canalului %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Contul tău permite %1$d conexiune și te uiți la %2$s. Treci la %3$s pentru a-l înregistra sau continuă să te uiți și sari peste această înregistrare.</item>
@@ -42,4 +48,6 @@
     <string name="player_phone_rotate">Rotește ecranul</string>
     <string name="player_phone_fullscreen">Ecran complet</string>
     <string name="player_phone_channels">Canale</string>
+    <string name="player_live_translation_passthrough">Passthrough audio este activat. Alegeți „Dezactivați passthrough” în Setări > Redare.</string>
+    <string name="player_recording_wifi_only">Opțiunea „Înregistrează doar pe Wi-Fi” este activată, iar acest dispozitiv nu este conectat la Wi-Fi.</string>
 </resources>

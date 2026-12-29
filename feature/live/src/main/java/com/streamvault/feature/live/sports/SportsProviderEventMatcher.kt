@@ -16,6 +16,7 @@ internal data class SportsProviderEventMatch(
     internal enum class Signal {
         SPORT,
         COMPETITORS,
+        SHORT_FORM_COMPETITORS,
         TITLE,
         LEAGUE,
         TIME,
@@ -30,6 +31,8 @@ internal object SportsProviderEventMatcher {
     internal data class CandidateKey(
         val canonicalTitle: String? = null,
         val canonicalCompetitors: Set<String>? = null,
+        /** One side only, to find the fixtures whose other side is written differently. */
+        val canonicalCompetitor: String? = null,
     )
 
     private val nonCompetitiveTypes = setOf(
@@ -48,6 +51,7 @@ internal object SportsProviderEventMatcher {
             .filter(String::isNotBlank)
             .toSet()
         if (competitors.isNotEmpty()) add(CandidateKey(canonicalCompetitors = competitors))
+        competitors.forEach { add(CandidateKey(canonicalCompetitor = it)) }
         providerEvent.title?.let(SportsProgrammeClassifier::canonicalEventTitle)
             ?.takeIf(String::isNotBlank)
             ?.let { add(CandidateKey(canonicalTitle = it)) }
@@ -58,6 +62,7 @@ internal object SportsProviderEventMatcher {
             .filter(String::isNotBlank)
             .toSet()
         if (competitors.isNotEmpty()) add(CandidateKey(canonicalCompetitors = competitors))
+        competitors.forEach { add(CandidateKey(canonicalCompetitor = it)) }
         SportsProgrammeClassifier.canonicalEventTitle(localEvent.title)
             .takeIf(String::isNotBlank)
             ?.let { add(CandidateKey(canonicalTitle = it)) }
@@ -78,21 +83,25 @@ internal object SportsProviderEventMatcher {
         val localCompetitors = localEvent.competitors.map(SportsCompetitor::canonicalName)
             .filter(String::isNotBlank).toSet()
         val competitorsPresentOnBothSides = providerCompetitors.isNotEmpty() && localCompetitors.isNotEmpty()
-        if (competitorsPresentOnBothSides && providerCompetitors != localCompetitors) return null
+        val exactCompetitors = competitorsPresentOnBothSides && providerCompetitors == localCompetitors
+        val shortFormCompetitors = !exactCompetitors &&
+            oneExactAndOneShortForm(providerCompetitors.toList(), localCompetitors.toList())
+        if (competitorsPresentOnBothSides && !exactCompetitors && !shortFormCompetitors) return null
 
         val providerTitle = providerEvent.title?.let(SportsProgrammeClassifier::canonicalEventTitle).orEmpty()
         val localTitle = SportsProgrammeClassifier.canonicalEventTitle(localEvent.title)
         val exactTitle = providerTitle.isNotBlank() && providerTitle == localTitle &&
             !SportsProgrammeClassifier.isGenericEventTitle(providerTitle) &&
             !SportsProgrammeClassifier.isGenericEventTitle(localTitle)
-        val exactCompetitors = competitorsPresentOnBothSides && providerCompetitors == localCompetitors
-        if (!exactCompetitors && !exactTitle) return null
+        if (!exactCompetitors && !shortFormCompetitors && !exactTitle) return null
 
         val providerLeagueIdentity = leagueIdentity(providerEvent.league)
         val localLeagueIdentity = localEvent.leagueInfo?.id ?: leagueIdentityFromName(localEvent.league)
         if (providerLeagueIdentity != null && localLeagueIdentity != null &&
             providerLeagueIdentity != localLeagueIdentity
         ) return null
+        // A shortened name is only trusted within one known competition.
+        if (shortFormCompetitors && (providerLeagueIdentity == null || localLeagueIdentity == null)) return null
 
         val providerSession = providerEvent.session?.let(SportsTextNormalizer::normalize)
             ?.takeIf(String::isNotBlank)
@@ -104,7 +113,7 @@ internal object SportsProviderEventMatcher {
         val timeSignal = providerEvent.eventStart?.let { kickoffAgreement(it, localEvent) }
         if (timeSignal == TimeAgreement.OUTSIDE_WINDOW) return null
         // Team aliases alone are insufficient when a club has more than one fixture in the feed.
-        if (exactCompetitors && timeSignal != TimeAgreement.INSIDE_WINDOW) return null
+        if ((exactCompetitors || shortFormCompetitors) && timeSignal != TimeAgreement.INSIDE_WINDOW) return null
 
         val broadcasterSignal = providerEvent.broadcasters.any { providerBroadcaster ->
             localEvent.broadcasts.any { localBroadcast -> sameBroadcaster(providerBroadcaster, localBroadcast.channel) }
@@ -112,6 +121,7 @@ internal object SportsProviderEventMatcher {
         val signals = buildSet {
             if (providerSport != SportType.UNKNOWN && providerSport == localEvent.sport) add(SportsProviderEventMatch.Signal.SPORT)
             if (exactCompetitors) add(SportsProviderEventMatch.Signal.COMPETITORS)
+            if (shortFormCompetitors) add(SportsProviderEventMatch.Signal.SHORT_FORM_COMPETITORS)
             if (exactTitle) add(SportsProviderEventMatch.Signal.TITLE)
             if (providerLeagueIdentity != null && providerLeagueIdentity == localLeagueIdentity) {
                 add(SportsProviderEventMatch.Signal.LEAGUE)
@@ -123,6 +133,17 @@ internal object SportsProviderEventMatcher {
         }
         val confidence = signals.sumOf { signal -> signal.weight.toDouble() }.toFloat().coerceAtMost(1f)
         return SportsProviderEventMatch(confidence, signals)
+    }
+
+    /** A team plays one match at a time, so one exact side lets the other be a shortened name. */
+    private fun oneExactAndOneShortForm(provider: List<String>, local: List<String>): Boolean {
+        if (provider.size != 2 || local.size != 2) return false
+        return provider.any { exact ->
+            exact in local && SportsAliasRegistry.isShortForm(
+                provider.first { it != exact },
+                local.first { it != exact },
+            )
+        }
     }
 
     private fun canonicalCompetitor(competitor: ProviderCompetitor): String =
@@ -166,6 +187,7 @@ internal object SportsProviderEventMatcher {
         get() = when (this) {
             SportsProviderEventMatch.Signal.SPORT -> 0.08f
             SportsProviderEventMatch.Signal.COMPETITORS -> 0.54f
+            SportsProviderEventMatch.Signal.SHORT_FORM_COMPETITORS -> 0.41f
             SportsProviderEventMatch.Signal.TITLE -> 0.48f
             SportsProviderEventMatch.Signal.LEAGUE -> 0.16f
             SportsProviderEventMatch.Signal.TIME -> 0.24f

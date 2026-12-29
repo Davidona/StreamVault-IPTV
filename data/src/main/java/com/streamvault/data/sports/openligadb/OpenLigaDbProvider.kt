@@ -161,7 +161,7 @@ internal class OpenLigaDbProvider(
 
     override suspend fun testConnection(credentials: SportsProviderCredentials?): SportsProviderResult<Unit> {
         val scope = configuredScopes().firstOrNull() ?: return invalidConfiguration()
-        val result = rawJson(path("getavailablegroups", scope.shortcut, scope.season.toString()), GROUPS_TTL)
+        val result = rawJson(path("getavailablegroups", scope.shortcut, scope.season.toString())) { GROUPS_TTL }
         return when (result) {
             is SportsProviderResult.Failure -> result
             is SportsProviderResult.Success -> if (parseArray(result.value) != null) {
@@ -177,7 +177,7 @@ internal class OpenLigaDbProvider(
             return SportsProviderResult.Success(ProviderBatch(emptyList()))
         }
         if (Duration.between(request.from, request.until) > MAX_EVENT_RANGE) return responseTooLarge()
-        val raw = rawJson(path("getmatchdata", scope.shortcut, scope.season.toString()), FIXTURE_TTL)
+        val raw = rawJson(path("getmatchdata", scope.shortcut, scope.season.toString()), ::seasonTtl)
         return when (raw) {
             is SportsProviderResult.Failure -> raw
             is SportsProviderResult.Success -> {
@@ -210,7 +210,7 @@ internal class OpenLigaDbProvider(
 
     override suspend fun standings(request: ProviderStandingsRequest): SportsProviderResult<ProviderStandings> {
         val scope = resolveScope(request.leagueId, request.season) ?: return invalidConfiguration()
-        val raw = rawJson(path("getbltable", scope.shortcut, scope.season.toString()), TABLE_TTL)
+        val raw = rawJson(path("getbltable", scope.shortcut, scope.season.toString())) { TABLE_TTL }
         return when (raw) {
             is SportsProviderResult.Failure -> raw
             is SportsProviderResult.Success -> mapStandings(raw.value, scope)
@@ -225,15 +225,19 @@ internal class OpenLigaDbProvider(
         if (scopes.isEmpty()) return invalidConfiguration()
         val matchesById = linkedMapOf<String, OpenLigaDbMatch>()
         for (scope in scopes) {
-            val path = path("getmatchdata", scope.shortcut, scope.season.toString())
-            val raw = cache.get(cacheKey(path), clock.instant()) ?: continue
-            val array = parseArray(raw) ?: continue
+            if (matchesById.keys.containsAll(ids)) break
+            // One season list answers every match of its league, also after its cache time has run out.
+            val season = rawJson(path("getmatchdata", scope.shortcut, scope.season.toString()), ::seasonTtl)
+            val array = when (season) {
+                is SportsProviderResult.Failure -> return season
+                is SportsProviderResult.Success -> parseArray(season.value) ?: continue
+            }
             mapMatches(array, scope).items.forEach { matchesById[it.event.providerEventId] = it }
         }
         var rejected = 0
         for (id in ids.sorted()) {
             if (matchesById.containsKey(id)) continue
-            val raw = rawJson(path("getmatchdata", id), DETAIL_TTL)
+            val raw = rawJson(path("getmatchdata", id)) { DETAIL_TTL }
             when (raw) {
                 is SportsProviderResult.Failure -> return raw
                 is SportsProviderResult.Success -> {
@@ -247,7 +251,7 @@ internal class OpenLigaDbProvider(
         return SportsProviderResult.Success(ProviderBatch(requested, rejected.coerceAtLeast(0)))
     }
 
-    private suspend fun rawJson(endpointPath: String, ttl: Duration): SportsProviderResult<String> {
+    private suspend fun rawJson(endpointPath: String, ttl: (String) -> Duration): SportsProviderResult<String> {
         val key = cacheKey(endpointPath)
         cache.get(key, clock.instant())?.let { return SportsProviderResult.Success(it) }
         return limiter.execute(minimumRequestIntervalMillis) {
@@ -261,12 +265,32 @@ internal class OpenLigaDbProvider(
             ) { it }) {
                 is SportsProviderResult.Failure -> response
                 is SportsProviderResult.Success -> {
-                    cache.put(key, response.value, ttl, clock.instant())
+                    cache.put(key, response.value, ttl(response.value), clock.instant())
                     response
                 }
             }
         }
     }
+
+    /** Short only while a match of this list is being played, and never past the next kick-off. */
+    private fun seasonTtl(raw: String): Duration {
+        val now = clock.instant()
+        var ttl = FIXTURE_TTL
+        parseArray(raw)?.forEach { element ->
+            val match = element.asObjectOrNull() ?: return@forEach
+            if (match.booleanOrNull("matchIsFinished") == true) return@forEach
+            val start = match.matchStart() ?: return@forEach
+            if (start.isAfter(now)) {
+                ttl = minOf(ttl, maxOf(Duration.between(now, start), LIVE_FIXTURE_TTL))
+            } else if (!now.isAfter(start.plus(LIVE_MATCH_WINDOW))) {
+                return LIVE_FIXTURE_TTL
+            }
+        }
+        return ttl
+    }
+
+    private fun JsonObject.matchStart(): Instant? =
+        (stringOrNull("matchDateTimeUTC") ?: stringOrNull("matchDateTime"))?.toInstantOrNull()
 
     private fun mapStandings(raw: String, scope: OpenLigaDbScope): SportsProviderResult<ProviderStandings> {
         val array = parseArray(raw) ?: return invalidResponse()
@@ -322,17 +346,18 @@ internal class OpenLigaDbProvider(
         val leagueShortcut = value.stringOrNull("leagueShortcut") ?: return null
         val season = value.intOrNull("leagueSeason") ?: return null
         val leagueName = value.stringOrNull("leagueName") ?: leagueShortcut
-        val start = (value.stringOrNull("matchDateTimeUTC") ?: value.stringOrNull("matchDateTime"))
-            ?.toInstantOrNull() ?: return null
+        val start = value.matchStart() ?: return null
         val updatedAt = value.stringOrNull("lastUpdateDateTime")?.toInstantOrNull()
         val finished = value.booleanOrNull("matchIsFinished") ?: false
-        val status = when {
-            finished -> ProviderGameStatus(ProviderGameState.FINAL, updatedAt = updatedAt)
-            start.isAfter(clock.instant()) -> ProviderGameStatus(ProviderGameState.SCHEDULED, updatedAt = updatedAt)
-            !clock.instant().isAfter(start.plus(LIVE_MATCH_WINDOW)) ->
-                ProviderGameStatus(ProviderGameState.LIVE, updatedAt = updatedAt)
-            else -> ProviderGameStatus(ProviderGameState.UNKNOWN, updatedAt = updatedAt)
+        // The clock alone does not show that a match is on: it may be postponed or delayed.
+        val hasPlayData = listOf("matchResults", "goals").any { (value.arrayOrNull(it)?.size() ?: 0) > 0 }
+        val state = when {
+            finished -> ProviderGameState.FINAL
+            start.isAfter(clock.instant()) -> ProviderGameState.SCHEDULED
+            hasPlayData && !clock.instant().isAfter(start.plus(LIVE_MATCH_WINDOW)) -> ProviderGameState.LIVE
+            else -> ProviderGameState.STARTED_UNCONFIRMED
         }
+        val status = ProviderGameStatus(state, updatedAt = updatedAt)
         return OpenLigaDbMatch(
             raw = value,
             event = ProviderEvent(
@@ -449,6 +474,7 @@ internal class OpenLigaDbProvider(
     private companion object {
         val FIXTURE_TTL: Duration = Duration.ofMinutes(5)
         val DETAIL_TTL: Duration = Duration.ofMinutes(2)
+        val LIVE_FIXTURE_TTL: Duration = Duration.ofMinutes(2)
         val TABLE_TTL: Duration = Duration.ofMinutes(15)
         val GROUPS_TTL: Duration = Duration.ofMinutes(15)
         val MAX_EVENT_RANGE: Duration = Duration.ofDays(31)

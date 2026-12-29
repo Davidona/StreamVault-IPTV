@@ -34,18 +34,19 @@ class DataSyncQuotaOwnerInstrumentationTest {
         firstProcess.acquire(DataSyncServiceOwner.DOWNLOAD, nowMs = 1_000L)
             .requireGranted()
 
-        assertThat(firstProcess.snapshot(nowMs = 4_000L).consumedMs).isEqualTo(6_000L)
+        // Android counts parallel services once.
+        assertThat(firstProcess.snapshot(nowMs = 4_000L).consumedMs).isEqualTo(3_000L)
 
         val restartedProcess = DataSyncQuotaOwner(context)
         val recovered = restartedProcess.snapshot(nowMs = 5_000L)
 
-        assertThat(recovered.consumedMs).isEqualTo(8_000L)
+        assertThat(recovered.consumedMs).isEqualTo(4_000L)
         assertThat(recovered.activeOwners).isEmpty()
 
         // The old lease is intentionally no longer active after restart; releasing it must be
         // harmless and must not debit the next process's ledger a second time.
         val afterLateRelease = restartedProcess.release(recording, nowMs = 6_000L)
-        assertThat(afterLateRelease.consumedMs).isEqualTo(8_000L)
+        assertThat(afterLateRelease.consumedMs).isEqualTo(4_000L)
     }
 
     private fun clearLedger() {

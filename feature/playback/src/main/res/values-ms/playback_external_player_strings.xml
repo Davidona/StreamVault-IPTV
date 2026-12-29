@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Pemain luaran tidak ditemui. Memainkan dalam pemain dalaman.</string>
     <string name="player_external_player_failed_internal">Pemain luaran tidak dapat dibuka. Memainkan dalam pemain dalaman.</string>
+    <string name="player_external_player_drm_internal">Strim dilindungi ini hanya boleh dimainkan dalam apl.</string>
+    <string name="player_external_player_connection_internal">Strim ini memerlukan tetapan sambungan aplikasi, jadi ia hanya boleh dimainkan di dalam aplikasi.</string>
     <string name="player_external_player_not_found">Pemain luaran tidak ditemui.</string>
     <string name="player_external_player_failed">Pemain luaran tidak dapat dibuka.</string>
 </resources>

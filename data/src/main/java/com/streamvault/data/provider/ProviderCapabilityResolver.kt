@@ -15,6 +15,8 @@ class ProviderCapabilityResolver @Inject constructor(
 ) {
     suspend fun snapshot(providerId: Long) = snapshots.getSnapshot(providerId)
 
+    suspend fun snapshotWithoutCredentials(providerId: Long) = snapshots.getSnapshotWithoutCredentials(providerId)
+
     suspend fun resolve(providerId: Long): CapabilityResolution<ProviderCapabilitySet> {
         val snapshot = snapshots.getSnapshot(providerId)
             ?: return CapabilityResolution.ConfigurationError("Provider $providerId has no typed configuration")

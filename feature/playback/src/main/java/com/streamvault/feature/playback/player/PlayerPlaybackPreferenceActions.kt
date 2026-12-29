@@ -2,7 +2,9 @@ package com.streamvault.feature.playback.player
 
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.settings.VideoQualityIssue
+import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.LiveChannelObservedQuality
 import com.streamvault.domain.model.VodVariantObservation
 import com.streamvault.domain.model.VideoFormat
@@ -11,6 +13,8 @@ import com.streamvault.domain.settings.VodTrackPreferences
 import com.streamvault.domain.settings.PlaybackQualityPreferenceScope
 import com.streamvault.domain.settings.QualityLimitOverride
 import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
+import com.streamvault.feature.playback.cast.CastPlaybackReportMode
+import com.streamvault.feature.playback.cast.castAudioMenuTracks
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MAX_MS
 import com.streamvault.player.AUDIO_VIDEO_OFFSET_MIN_MS
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
@@ -18,7 +22,12 @@ import com.streamvault.player.SUBTITLE_OFFSET_MAX_MS
 import com.streamvault.player.SUBTITLE_OFFSET_MIN_MS
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerError
+import com.streamvault.player.PlayerTrack
+import com.streamvault.feature.playback.cast.CastConnectionState
+import com.streamvault.player.SoundFallback
+import com.streamvault.player.castbridge.CastBridgeAudioTrack
 import com.streamvault.player.SubtitleTrackSource
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -27,6 +36,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
 fun PlayerViewModel.selectAudioTrack(trackId: String) {
+    // During a converted cast the menu lists the conversion's tracks, and the phone's player is stopped.
+    if (castingFromThisPlayer && playerCastCoordinator.audioTracks.value.isNotEmpty()) {
+        selectCastAudioTrack(trackId)
+        return
+    }
     val selectedTrack = playerEngine.availableAudioTracks.value.firstOrNull { it.id == trackId }
     playerEngine.selectAudioTrack(trackId)
     selectedTrack?.let { track ->
@@ -37,6 +51,44 @@ fun PlayerViewModel.selectAudioTrack(trackId: String) {
         )
     }
 }
+
+/** The "No sound?" choice for the selected one of [tracks]; none while the sound plays on a cast device. */
+internal fun PlayerViewModel.soundFallback(tracks: List<PlayerTrack>): SoundFallback? =
+    if (castControlsState.value == CastConnectionState.CONNECTED) {
+        null
+    } else {
+        playerEngine.soundFallback(tracks.firstOrNull { it.isSelected }?.mimeType)
+    }
+
+internal fun PlayerViewModel.toggleSoundFallback(fallback: SoundFallback) {
+    playerEngine.setSoundFallback(fallback.format, enabled = !fallback.isSaved)
+}
+
+/** Restarts the conversion with [trackId] and remembers it as a choice on the phone is remembered. */
+private fun PlayerViewModel.selectCastAudioTrack(trackId: String) {
+    val tracks = playerCastCoordinator.audioTracks.value
+    val index = tracks.indexOfFirst { it.id == trackId }
+    if (index < 0) return
+    if (!playerCastCoordinator.selectAudioTrack(trackId, currentCastItemKey(), ::releaseLocalPlaybackForCast)) return
+    // Its load is reported like the first one, and a failure brings playback back here.
+    castPlaybackReportMode = CastPlaybackReportMode.SUCCESS_AND_FAILURE
+    val track = tracks[index]
+    persistVodTrackPreferences(
+        updated = (activeVodTrackPreferences ?: VodTrackPreferences()).copy(
+            audio = VodTrackPreference(
+                trackId = track.formatId ?: track.id,
+                language = track.language,
+                label = castAudioMenu(tracks)[index].name
+            )
+        )
+    )
+}
+
+/** [tracks] of a converted cast as the audio menu shows them. */
+internal fun PlayerViewModel.castAudioMenu(tracks: List<CastBridgeAudioTrack>): List<PlayerTrack> =
+    castAudioMenuTracks(tracks, Locale.getDefault()) { number ->
+        appContext.getString(com.streamvault.player.R.string.player_track_audio_numbered, number)
+    }
 
 fun PlayerViewModel.selectSubtitleTrack(trackId: String?) {
     // Capture the track before changing the engine selection. Some engines emit a
@@ -205,10 +257,31 @@ private fun PlayerViewModel.updateQualityLimit(
 }
 
 fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
+    // A later choice replaces one that is still being resolved.
+    liveStreamSwitchJob?.cancel()
     val currentChannel = currentChannelFlow.value?.sanitizedForPlayer() ?: return
     val updatedChannel = currentChannel.withSelectedVariant(rawChannelId)?.sanitizedForPlayer() ?: return
     if (updatedChannel.selectedVariantId == currentChannel.selectedVariantId) return
 
+    // Nothing changes until the new link is known: if it fails, what plays stays as it is shown.
+    val versionAtChoice = prepareRequestVersion
+    liveStreamSwitchJob = viewModelScope.launch {
+        val streamInfo = resolvePlaybackStreamInfo(
+            logicalUrl = updatedChannel.streamUrl,
+            internalContentId = updatedChannel.id,
+            providerId = updatedChannel.providerId,
+            contentType = ContentType.LIVE
+        )
+        if (prepareRequestVersion != versionAtChoice) return@launch
+        if (streamInfo == null) {
+            reportLiveZapResolutionFailure(updatedChannel)
+            return@launch
+        }
+        switchToLiveVariant(updatedChannel, rawChannelId, streamInfo)
+    }
+}
+
+private fun PlayerViewModel.switchToLiveVariant(updatedChannel: Channel, rawChannelId: Long, streamInfo: StreamInfo) {
     val requestVersion = beginPlaybackSession()
     playerRecoveryCoordinator.clearStreamAttempts()
     currentContentId = updatedChannel.id
@@ -233,28 +306,24 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
     updateChannelDiagnostics(updatedChannel)
     updateStreamClass("Variant")
     playbackSessionScope(requestVersion)?.launch {
+        requestEpg(
+            providerId = updatedChannel.providerId,
+            epgChannelId = updatedChannel.epgChannelId,
+            streamId = updatedChannel.streamId,
+            internalChannelId = updatedChannel.id
+        )
+        if (receiverHasPlayback) {
+            // Another stream of the channel: the receiver switches to it.
+            castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+        } else {
+            if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            playIfForeground()
+        }
         playerPreferencesCoordinator.setPreferredLiveVariant(
             providerId = updatedChannel.providerId,
             logicalGroupId = updatedChannel.logicalGroupId,
             rawChannelId = rawChannelId
         )
-        val streamInfo = resolvePlaybackStreamInfo(
-            logicalUrl = updatedChannel.streamUrl,
-            internalContentId = updatedChannel.id,
-            providerId = updatedChannel.providerId,
-            contentType = ContentType.LIVE
-        ) ?: return@launch
-        if (!isActivePlaybackSession(requestVersion, updatedChannel.streamUrl)) return@launch
-        if (currentContentType == ContentType.LIVE) {
-            requestEpg(
-                providerId = updatedChannel.providerId,
-                epgChannelId = updatedChannel.epgChannelId,
-                streamId = updatedChannel.streamId,
-                internalChannelId = updatedChannel.id
-            )
-        }
-        if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-        playerEngine.play()
     }
 }
 
@@ -264,23 +333,36 @@ fun PlayerViewModel.selectLiveVariant(rawChannelId: Long) {
  * from the channel's [com.streamvault.domain.model.Channel.qualityOptions].
  */
 fun PlayerViewModel.selectStreamFormat(formatUrl: String) {
+    liveStreamSwitchJob?.cancel()
     val channel = currentChannelFlow.value?.sanitizedForPlayer() ?: return
     if (formatUrl == currentStreamUrl) return
 
-    val requestVersion = beginPlaybackSession()
-    playerRecoveryCoordinator.markStreamAttempt(formatUrl)
-    currentStreamUrl = formatUrl
-    updateStreamClass("Format")
-    playbackSessionScope(requestVersion)?.launch {
+    val versionAtChoice = prepareRequestVersion
+    liveStreamSwitchJob = viewModelScope.launch {
         val streamInfo = resolvePlaybackStreamInfo(
             logicalUrl = formatUrl,
             internalContentId = channel.id,
             providerId = channel.providerId,
             contentType = ContentType.LIVE
-        ) ?: return@launch
-        if (!isActivePlaybackSession(requestVersion, formatUrl)) return@launch
-        if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
-        playerEngine.play()
+        )
+        if (prepareRequestVersion != versionAtChoice) return@launch
+        if (streamInfo == null) {
+            reportLiveZapResolutionFailure(channel.copy(streamUrl = formatUrl))
+            return@launch
+        }
+        val requestVersion = beginPlaybackSession()
+        playerRecoveryCoordinator.markStreamAttempt(formatUrl)
+        currentStreamUrl = formatUrl
+        updateStreamClass("Format")
+        playbackSessionScope(requestVersion)?.launch {
+            if (receiverHasPlayback) {
+                // Another stream of the channel: the receiver switches to it.
+                castInsteadOfPlaying(streamInfo, com.streamvault.core.navigation.PlaybackStartMode.START_OVER, requestVersion)
+                return@launch
+            }
+            if (!preparePlayer(streamInfo.copy(title = streamInfo.title ?: currentTitle), requestVersion)) return@launch
+            playIfForeground()
+        }
     }
 }
 
@@ -375,8 +457,8 @@ fun PlayerViewModel.recordMovieVariantFailureObservation(error: PlayerError) {
 fun PlayerViewModel.setPlaybackSpeed(speed: Float) {
     val normalizedSpeed = speed.coerceIn(0.5f, 2f)
     playerEngine.setPlaybackSpeed(normalizedSpeed)
-    viewModelScope.launch {
-        playerPreferencesCoordinator.setPlayerPlaybackSpeed(normalizedSpeed)
+    if (currentContentType != ContentType.LIVE) {
+        playerPreparationCoordinator.sessionPlaybackSpeed = normalizedSpeed
     }
 }
 
@@ -444,16 +526,26 @@ fun PlayerViewModel.useGlobalAudioVideoOffset() {
 }
 
 fun PlayerViewModel.seekTo(positionMs: Long) {
+    if (positionMs < transportPositionMs) cancelAutoPlay()
     webhookState.discontinuity = true
     notifyUserActivity()
-    playerEngine.seekTo(positionMs)
+    when {
+        !castingFromThisPlayer -> playerEngine.seekTo(positionMs)
+        // A live bar counts in the phone's rewind buffer, which means nothing to the receiver.
+        transportDurationMs > 0L -> playerCastCoordinator.seekTo(positionMs)
+    }
     clearSeekPreview()
 }
 
 fun PlayerViewModel.setScrubbingMode(enabled: Boolean) {
     playerEngine.setScrubbingMode(enabled)
-    if (!enabled) {
+    // The controls must not leave from under a finger that is still dragging the timeline.
+    controlsHeldForScrub = enabled
+    if (enabled) {
+        cancelControlsAutoHide()
+    } else {
         clearSeekPreview()
+        refreshControlsAutoHide()
     }
 }
 

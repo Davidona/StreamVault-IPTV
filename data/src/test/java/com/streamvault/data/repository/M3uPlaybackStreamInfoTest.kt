@@ -29,6 +29,24 @@ class M3uPlaybackStreamInfoTest {
     }
 
     @Test
+    fun `a replay gets the channel headers but keeps its own recognised format`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.manifest_type=mpd")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=PlaylistAgent/1.0")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://origin.example/")
+        val metadata = M3uPlaybackMetadataCodec.encode(builder.build()!!)
+
+        val archive = StreamInfo(url = "https://stream.example/archive.ts", streamType = StreamType.MPEG_TS)
+            .withM3uReplayMetadata(metadata)
+
+        assertThat(archive.streamType).isEqualTo(StreamType.MPEG_TS)
+        assertThat(archive.userAgent).isEqualTo("PlaylistAgent/1.0")
+        assertThat(archive.headers["Referer"]).isEqualTo("https://origin.example/")
+        assertThat(StreamInfo(url = "https://stream.example/live?utc=1").withM3uReplayMetadata(metadata).streamType)
+            .isEqualTo(StreamType.DASH)
+    }
+
+    @Test
     fun `remote license metadata enriches resolved stream`() {
         val builder = M3uPlaybackMetadataBuilder()
         builder.applyDirective("#KODIPROP:inputstream.adaptive.manifest_type=mpd")
@@ -49,6 +67,40 @@ class M3uPlaybackStreamInfoTest {
         assertThat(result.drmInfo?.licenseUrl).isEqualTo("https://license.example/key")
         assertThat(result.drmInfo?.headers?.get("Authorization")).isEqualTo("Bearer token")
         assertThat(result.headers["Referer"]).isEqualTo("https://origin.example/")
+    }
+
+    @Test
+    fun `license request carries the channel identity but not its cookie`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_type=clearkey")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=https://license.example/key")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=ChannelAgent/1.0")
+        builder.applyDirective("#EXTVLCOPT:http-referrer=https://origin.example/")
+        builder.applyDirective("#EXTHTTP:{\"Origin\":\"https://origin.example\",\"Cookie\":\"session=1\"}")
+
+        val result = StreamInfo(url = "https://stream.example/channel.mpd", userAgent = "ProviderAgent/1.0")
+            .withM3uPlaybackMetadata(M3uPlaybackMetadataCodec.encode(builder.build()!!))
+
+        assertThat(result.drmInfo?.headers).containsExactly(
+            "User-Agent", "ChannelAgent/1.0",
+            "Referer", "https://origin.example/",
+            "Origin", "https://origin.example"
+        )
+        assertThat(result.headers["Cookie"]).isEqualTo("session=1")
+    }
+
+    @Test
+    fun `license headers from the playlist win over the channel identity`() {
+        val builder = M3uPlaybackMetadataBuilder()
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_type=widevine")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_key=https://license.example/key")
+        builder.applyDirective("#KODIPROP:inputstream.adaptive.license_headers=user-agent=LicenseAgent")
+        builder.applyDirective("#EXTVLCOPT:http-user-agent=ChannelAgent/1.0")
+
+        val result = StreamInfo(url = "https://stream.example/channel.mpd")
+            .withM3uPlaybackMetadata(M3uPlaybackMetadataCodec.encode(builder.build()!!))
+
+        assertThat(result.drmInfo?.headers).containsExactly("user-agent", "LicenseAgent")
     }
 
     @Test

@@ -41,6 +41,7 @@ internal object SportsEventParser {
         "(?i)^\\s*(?:football|soccer|basketball|nba|nfl|laliga|premier league)\\s*[:–—-]\\s*",
     )
     private val competitorDecorationPattern = Regex("\\s*[\\[(].*?[\\])](?=\\s*$)")
+    private val trailingNotePattern = Regex("[\\[(]([^\\[\\]()]*)[\\])]$")
     private val displayQualitySuffixPattern = Regex(
         "(?i)\\s+\\b(?:hd|fhd|uhd|4k|8k|hevc|h\\.?265|backup|vip|raw)\\b.*$",
     )
@@ -166,6 +167,7 @@ internal object SportsEventParser {
         return when {
             signals.any(replayPattern::containsMatchIn) ||
                 signals.any { hasNormalizedPhrase(it, "reprise", "reapresentacao") } ||
+                signals.any(SportsReplayTerms::matches) ||
                 replayTitlePrefixPattern.containsMatchIn(title) || hasAiringNote(title, "vt") -> SportsEventType.REPLAY
             signals.any(highlightsPattern::containsMatchIn) ||
                 signals.any { hasNormalizedPhrase(it, "melhores momentos", "compacto") } -> SportsEventType.HIGHLIGHTS
@@ -360,12 +362,28 @@ internal object SportsEventParser {
         return index
     }
 
-    private fun cleanCompetitorName(value: String): String = value
-        .let(::stripCompetitionHeader)
-        .replace(competitorPrefixPattern, "")
-        .replace(competitorDecorationPattern, "")
-        .replace(qualitySuffixPattern, "")
-        .trim()
+    private fun cleanCompetitorName(value: String): String {
+        val squadMarkers = mutableListOf<String>()
+        val name = value
+            .let(::stripCompetitionHeader)
+            .replace(competitorPrefixPattern, "")
+            .let { stripDecorations(it, squadMarkers) }
+            .replace(qualitySuffixPattern, "")
+            .let { stripDecorations(it, squadMarkers) }
+            .trim()
+        return if (name.isBlank()) name else (listOf(name) + squadMarkers).joinToString(" ")
+    }
+
+    /** Removes trailing bracketed notes, collecting those that name a women's or youth side. */
+    private fun stripDecorations(value: String, squadMarkers: MutableList<String>): String {
+        var remaining = value.trimEnd()
+        while (true) {
+            val note = trailingNotePattern.find(remaining) ?: break
+            if (SportsAliasRegistry.isSquadMarker(note.groupValues[1])) squadMarkers.add(0, note.value.trim())
+            remaining = remaining.substring(0, note.range.first).trimEnd()
+        }
+        return remaining.replace(competitorDecorationPattern, "")
+    }
 
     private fun stripCompetitionHeader(value: String): String {
         val separators = competitorHeaderSeparatorPattern.findAll(value).toList()

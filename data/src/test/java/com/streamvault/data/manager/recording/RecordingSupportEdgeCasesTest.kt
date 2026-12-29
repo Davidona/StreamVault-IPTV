@@ -262,4 +262,24 @@ class RecordingSupportEdgeCasesTest {
         assertThat(recordingFailureNotificationTextRes(RecordingFailureCategory.NETWORK, nearMiss))
             .isEqualTo(R.string.recording_failure_network)
     }
+
+    // ---- deleting ----
+
+    @Test
+    fun `a file on an unplugged drive is not taken for deleted`() {
+        val mounted = setOf("/storage/emulated/0")
+
+        assertThat(isStorageVolumeMissing("/storage/1A2B-3C4D/rec/a.ts") { it in mounted }).isTrue()
+        assertThat(isStorageVolumeMissing("/storage/emulated/0/Movies/a.ts") { it in mounted }).isFalse()
+        assertThat(isStorageVolumeMissing("/data/user/0/app/files/a.ts") { false }).isFalse()
+    }
+
+    @Test
+    fun `a write past the file size limit is a storage failure`() {
+        val error = java.io.IOException("write failed", java.io.IOException("write failed: EFBIG (File too large)"))
+
+        assertThat(isFileSizeLimitFailure(error)).isTrue()
+        assertThat(isFileSizeLimitFailure(java.io.IOException("Connection reset"))).isFalse()
+        assertThat(inferFailureCategory(error)).isEqualTo(com.streamvault.domain.model.RecordingFailureCategory.STORAGE)
+    }
 }

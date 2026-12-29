@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.catalog.presentation.search
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
@@ -13,6 +14,8 @@ import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlock
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvMaterialButton
+import com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
 import com.streamvault.feature.catalog.presentation.components.DetailCloseButton
 
 import androidx.compose.foundation.layout.FlowRow
@@ -46,6 +49,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -90,10 +94,18 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckSession
+import com.streamvault.domain.streamcheck.ChannelCheckKey
+import com.streamvault.domain.streamcheck.ChannelCheckState
+import com.streamvault.domain.streamcheck.ChannelStreamChecker
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.LiveChannelRowSurface
 import com.streamvault.feature.catalog.presentation.components.MovieCard
+import com.streamvault.feature.catalog.presentation.components.SearchIndexNotice
+import com.streamvault.feature.catalog.presentation.components.shownWhile
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
@@ -123,22 +135,25 @@ import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.GuideSearchRepository
+import com.streamvault.domain.repository.GuideSearchResult
 import com.streamvault.domain.repository.ProviderRepository
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexStatus
 import com.streamvault.domain.usecase.SearchContent
 import com.streamvault.domain.usecase.SearchContentResult
 import com.streamvault.domain.usecase.SearchContentScope
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingStatus
 import com.streamvault.domain.trakt.TraktFavorites
-import com.streamvault.domain.trakt.TraktFavoriteActionResult
-import com.streamvault.domain.trakt.TraktFavoriteFailure
-import com.streamvault.domain.trakt.TraktFavoriteIdentity
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.feature.catalog.presentation.vod.pushTraktFavorite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import com.streamvault.domain.model.isHiddenInCombined
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -157,6 +172,9 @@ class SearchViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
     private val epgRepository: EpgRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
+    private val guideSearchRepository: GuideSearchRepository,
+    private val streamChecker: ChannelStreamChecker,
+    searchIndexStatus: SearchIndexStatus,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
@@ -173,6 +191,8 @@ class SearchViewModel @Inject constructor(
 
     // Last search parameters, to tell a new search from the same search re-run with a different result limit.
     private var lastSearchParams: SearchFilterParams? = null
+    // The results of that search as listed, so that later answers to it do not move them.
+    private var listedResults: MergedSearchResults? = null
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -185,6 +205,16 @@ class SearchViewModel @Inject constructor(
     val refinements: StateFlow<SearchRefinements> = combine(_selectedTab, _refinementsByTab) { tab, byTab ->
         byTab[tab] ?: SearchRefinements()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchRefinements())
+
+    private val savedGuideOptions: Flow<SearchGuideOptions> = combine(
+        preferencesRepository.searchIncludeGuide,
+        preferencesRepository.searchGuideUpcoming,
+        ::SearchGuideOptions
+    )
+
+    /** Whether and how the search also uses the TV guide. Remembered between visits. */
+    val guideOptions: StateFlow<SearchGuideOptions> = savedGuideOptions
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SearchGuideOptions())
 
     private val _parentalControlLevel = MutableStateFlow(0)
     private val _activeProviderId = MutableStateFlow<Long?>(null)
@@ -241,7 +271,16 @@ class SearchViewModel @Inject constructor(
         ProviderVisibility(providerId, movieIds, seriesIds, liveIds, channelIds, unlockedIds)
     }
 
+    val channelChecks = streamChecker.states
+    val channelCheckProgress = streamChecker.progress
+    val channelCheckRanking = streamChecker.ranking
+
+    fun checkChannels(channels: List<Channel>) = streamChecker.start(viewModelScope, channels)
+
+    fun stopChannelCheck() = streamChecker.stop()
+
     init {
+        streamChecker.dropStaleResults()
         viewModelScope.launch {
             preferencesRepository.parentalControlLevel.collect { level ->
                 _parentalControlLevel.value = level
@@ -280,13 +319,15 @@ class SearchViewModel @Inject constructor(
         searchSources,
         _query.debounce(300),
         _parentalControlLevel,
-        refinementsActive
-    ) { sources, query, level, refined ->
+        refinementsActive,
+        savedGuideOptions
+    ) { sources, query, level, refined, guide ->
         SearchFilterParams(
             resultLimit = if (refined) REFINED_SEARCH_RESULT_LIMIT else MAX_SEARCH_RESULTS_PER_SECTION,
             sources = sources,
             query = query,
-            level = level
+            level = level,
+            guide = guide
         )
     }
 
@@ -298,11 +339,17 @@ class SearchViewModel @Inject constructor(
         val level = params.level
         val unlockedIds = params.sources.unlockedCategoryIds
         val unlockedByProvider = params.sources.unlockedByProvider
-        // Same search with a deeper limit: keep showing the current results instead of a loading flash.
+        // Same search with a deeper limit or other guide options, or run again because the user came back to the
+        // screen: keep showing the current results instead of a loading flash, which would also lose their place.
         val previous = lastSearchParams
-        val deeperOnly = previous != null && previous != params &&
-            previous.copy(resultLimit = params.resultLimit) == params
+        // Unlocking a category, to open a title in it, updates the results where they are.
+        val sameQuery = previous != null &&
+            previous.copy(resultLimit = params.resultLimit, guide = params.guide).withoutUnlocks() ==
+            params.withoutUnlocks()
+        // The guide's channels are on screen already: do not take them away until its new answer is complete.
+        val awaitGuide = sameQuery && previous?.guide?.enabled == true && params.guide.enabled
         lastSearchParams = params
+        if (!sameQuery) listedResults = null
 
         val trimmedQueryLength = params.query.trim().length
         val hasSearchSource = plan.providerIds.isNotEmpty()
@@ -320,12 +367,27 @@ class SearchViewModel @Inject constructor(
             )
         } else {
             combine(plan.providerIds.map { providerId -> searchProvider(providerId, params) }) { outcomes ->
-                val merged = mergeSearchOutcomes(plan, outcomes.toList(), params.resultLimit)
+                mergeSearchOutcomes(plan, outcomes.toList(), params.resultLimit)
+            }.filterNot { merged ->
+                // Do not take away what a provider's server found while it is being asked again.
+                (awaitGuide && merged.guidePending) || (sameQuery && merged.stillSearching)
+            }.map { found ->
+                val merged = found.keepingOrderOf(listedResults)
+                listedResults = merged
                 SearchUiState(
                     channels = merged.channels,
                     movies = merged.movies,
                     series = merged.series,
-                    isLoading = false,
+                    onNowPrograms = merged.onNowPrograms,
+                    laterPrograms = merged.laterPrograms,
+                    channelIdsByName = merged.channelIdsByName,
+                    guideSearched = params.guide.enabled && plan.liveProviderIds.isNotEmpty(),
+                    offersLaterProgrammes = params.guide.enabled && !params.guide.includeUpcoming &&
+                        plan.liveProviderIds.isNotEmpty() && !merged.guidePending && merged.onNowPrograms.isEmpty(),
+                    // "No matches" would be premature while the guide is still being searched.
+                    isLoading = merged.isEmpty && (merged.guidePending || merged.stillSearching),
+                    guidePending = merged.guidePending,
+                    stillSearching = merged.stillSearching,
                     hasSearched = true,
                     hasSearchError = merged.searchFailed,
                     catalogCompleteness = merged.catalogCompleteness,
@@ -342,7 +404,7 @@ class SearchViewModel @Inject constructor(
                     seriesSpanProviders = merged.series.spansProviders { it.providerId }
                 )
             }.onStart {
-                if (deeperOnly) return@onStart
+                if (sameQuery) return@onStart
                 emit(
                     SearchUiState(
                         isLoading = true,
@@ -372,34 +434,49 @@ class SearchViewModel @Inject constructor(
         val contributesSeries = providerId in plan.seriesProviderIds
         val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(params.level)
         val categoryNames = if (contributesLive) liveCategoryNames(providerId) else flowOf(emptyMap())
+        val guideMatches = if (contributesLive && params.guide.enabled) {
+            searchGuide(providerId, params)
+        } else {
+            flowOf(GuideSearchResult(isComplete = true))
+        }
+        fun isVisible(channel: Channel): Boolean =
+            // Hidden channels and channels in hidden live categories stay hidden in search,
+            // as they are in Live TV browse.
+            channel.id !in visibility.hiddenChannelIds &&
+                channel.categoryId?.let(visibility.hiddenLiveCategoryIds::contains) != true &&
+                (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
         return searchContent(
             providerId = providerId,
             query = params.query,
             scope = plan.scopeFor(providerId),
-            maxResultsPerSection = params.resultLimit
-        ).map { results ->
-            // Hidden channels and channels in hidden live categories stay hidden in search,
-            // as they are in Live TV browse.
-            val visibleChannels = if (!contributesLive) emptyList() else results.channels.filter { channel ->
-                channel.id !in visibility.hiddenChannelIds &&
-                    channel.categoryId?.let(visibility.hiddenLiveCategoryIds::contains) != true &&
-                    (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
-            }
+            maxResultsPerSection = params.resultLimit,
+            hiddenCombinedMovieCategoryIds = params.sources.scopeHiddenMovieCategoryIds,
+            hiddenCombinedSeriesCategoryIds = params.sources.scopeHiddenSeriesCategoryIds
+        ).combine(guideMatches) { results, guide -> results to guide }.map { (results, guide) ->
+            val onNow = guide.onNow.filter { isVisible(it.channel) }
+            val later = guide.later.filter { isVisible(it.channel) }
+            val foundByName = if (!contributesLive) emptyList() else results.channels.filter(::isVisible)
+            val visibleChannels = (onNow.map { it.channel } + later.map { it.channel } + foundByName).distinctBy { it.id }
             // Looked up here, before the category names join, which emits twice (placeholder, then names).
             ProviderSearchOutcome(
                 providerId = providerId,
                 channels = visibleChannels,
                 movies = if (!contributesMovies) emptyList() else results.movies.filter { movie ->
                     movie.categoryId?.let(visibility.hiddenMovieCategoryIds::contains) != true &&
-                        !hiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
+                        !isHiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
                         (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
                 },
                 series = if (!contributesSeries) emptyList() else results.series.filter { series ->
                     series.categoryId?.let(visibility.hiddenSeriesCategoryIds::contains) != true &&
-                        !hiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
+                        !isHiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
                         (!filterAdult || (!series.isAdult && !series.isUserProtected))
                 },
                 programs = currentProgramsFor(providerId, visibleChannels),
+                onNowPrograms = onNow.associate { it.channel.id to it.program },
+                laterPrograms = later.associate { it.channel.id to it.program },
+                channelIdsByName = foundByName.mapTo(mutableSetOf()) { it.id },
+                guidePending = !guide.isComplete,
+                stillSearching = results.isSearching,
                 searchFailed = results.searchFailed,
                 catalogCompleteness = results.catalogCompleteness
             )
@@ -441,6 +518,12 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /** Starts empty so the results found by name never wait for the guide. A failed guide search only adds nothing. */
+    private fun searchGuide(providerId: Long, params: SearchFilterParams): Flow<GuideSearchResult> =
+        guideSearchRepository.searchChannels(providerId, params.query, params.resultLimit, params.guide.includeUpcoming)
+            .onStart { emit(GuideSearchResult()) }
+            .catch { emit(GuideSearchResult(isComplete = true)) }
+
     private fun liveCategoryNames(providerId: Long): Flow<Map<Long, String>> =
         categoryRepository.getCategories(providerId)
             .map { categories -> categories.filter { it.type == ContentType.LIVE }.associate { it.id to it.name } }
@@ -460,11 +543,17 @@ class SearchViewModel @Inject constructor(
         // No counts before a search finishes: zeros would read as "nothing found".
         val counts = if (state.hasSearched && !state.isLoading && state.isQuerySearchable) {
             SearchResultSet(state.channels, state.movies, state.series).tabCounts(::refinementsFor)
+                .filterNot { (countedTab, count) -> count == 0 && state.isPending(countedTab) }
         } else {
             emptyMap()
         }
         state.scopedTo(tab).withRefinements(refinementsFor(tab)).copy(tabCounts = counts)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
+
+    /** The search upgrade while a search is open, else Ready. Not in [uiState], so a percent does not touch the results. */
+    val searchIndexProgress: StateFlow<SearchIndexProgress> = searchIndexStatus.progress
+        .shownWhile(uiState.map { it.hasActiveProvider && it.isQuerySearchable })
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchIndexProgress.Ready)
 
     fun setSort(sort: SearchSort) = updateRefinements { it.copy(sort = sort) }
 
@@ -476,7 +565,20 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onQueryChange(newQuery: String) {
+        // The running check is about results that are going away.
+        if (newQuery.trim() != _query.value.trim()) stopChannelCheck()
         _query.value = newQuery
+    }
+
+    fun setIncludeGuide(include: Boolean) {
+        // As with a new query: the running check is about another list of channels.
+        if (include != guideOptions.value.enabled) stopChannelCheck()
+        viewModelScope.launch { preferencesRepository.setSearchIncludeGuide(include) }
+    }
+
+    fun setGuideUpcoming(includeUpcoming: Boolean) {
+        if (includeUpcoming != guideOptions.value.includeUpcoming) stopChannelCheck()
+        viewModelScope.launch { preferencesRepository.setSearchGuideUpcoming(includeUpcoming) }
     }
 
     fun onSearchSubmitted() {
@@ -494,7 +596,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onRecentQuerySelected(query: String) {
-        _query.value = query
+        onQueryChange(query)
         onSearchSubmitted()
     }
 
@@ -550,31 +652,29 @@ class SearchViewModel @Inject constructor(
         contentType: ContentType,
         currentlyFavorite: Boolean,
         tmdbId: Long? = null,
+        versionIds: Collection<Long> = emptyList(),
     ) {
         viewModelScope.launch {
             val favorited = !currentlyFavorite
             if (!favorited) {
-                favoriteRepository.removeFavorite(providerId, contentId, contentType)
+                // The favorite may be on another version than the one shown.
+                (versionIds + contentId).distinct().forEach { id ->
+                    favoriteRepository.removeFavorite(providerId, id, contentType)
+                }
             } else {
-                favoriteRepository.addFavorite(providerId, contentId, contentType)
+                val added = favoriteRepository.addFavorite(providerId, contentId, contentType)
+                if (added is com.streamvault.domain.model.Result.Error) {
+                    _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.FavoriteAddFailed))
+                    return@launch
+                }
             }
             val traktType = when (contentType) {
                 ContentType.MOVIE -> TraktFavoriteType.MOVIE
                 ContentType.SERIES -> TraktFavoriteType.SHOW
                 else -> null
             }
-            tmdbId?.takeIf { it > 0L }?.let { id ->
-                traktType?.let { type ->
-                    when (val result = traktFavorites.setFavorited(TraktFavoriteIdentity(type, id), favorited)) {
-                        TraktFavoriteActionResult.Success -> Unit
-                        is TraktFavoriteActionResult.Failure -> if (
-                            result.reason != TraktFavoriteFailure.DISCONNECTED &&
-                            result.reason != TraktFavoriteFailure.INCOGNITO
-                        ) {
-                            _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktFavoriteSyncFailed))
-                        }
-                    }
-                }
+            if (traktType != null && !pushTraktFavorite(traktFavorites, traktType, tmdbId, favorited)) {
+                _uiEvents.emit(CatalogUiEvent.ShowMessage(CatalogMessage.TraktFavoriteSyncFailed))
             }
         }
     }
@@ -603,6 +703,8 @@ class SearchViewModel @Inject constructor(
                 type = contentType,
                 isProtected = !currentlyProtected
             )
+            // A new lock applies at once, so PIN unlocks given earlier are dropped.
+            if (!currentlyProtected) parentalControlManager.clearUnlockedCategories(providerId)
         }
     }
 }
@@ -611,8 +713,18 @@ private data class SearchFilterParams(
     val resultLimit: Int,
     val sources: SearchSources,
     val query: String,
-    val level: Int
-)
+    val level: Int,
+    val guide: SearchGuideOptions
+) {
+    fun withoutUnlocks(): SearchFilterParams = copy(
+        sources = sources.copy(
+            visibility = sources.visibility.mapValues { (_, provider) -> provider.copy(unlockedCategoryIds = emptySet()) }
+        )
+    )
+}
+
+/** How the search uses the TV guide: not at all, for what is on now, or for the next 24 hours as well. */
+data class SearchGuideOptions(val enabled: Boolean = false, val includeUpcoming: Boolean = false)
 
 /** Which providers feed each section, in result order, and the names to label them with. */
 private data class SearchSourcePlan(
@@ -666,6 +778,12 @@ private data class ProviderSearchOutcome(
     val movies: List<Movie>,
     val series: List<Series>,
     val programs: Map<String, Program>,
+    /** The programme that matched, by the id of each channel the guide search found. */
+    val onNowPrograms: Map<Long, Program>,
+    val laterPrograms: Map<Long, Program>,
+    val channelIdsByName: Set<Long>,
+    val guidePending: Boolean,
+    val stillSearching: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
 )
@@ -674,9 +792,16 @@ private data class MergedSearchResults(
     val channels: List<Channel>,
     val movies: List<Movie>,
     val series: List<Series>,
+    val onNowPrograms: Map<Long, Program>,
+    val laterPrograms: Map<Long, Program>,
+    val channelIdsByName: Set<Long>,
+    val guidePending: Boolean,
+    val stillSearching: Boolean,
     val searchFailed: Boolean,
     val catalogCompleteness: CatalogCompleteness
-)
+) {
+    val isEmpty: Boolean get() = channels.isEmpty() && movies.isEmpty() && series.isEmpty()
+}
 
 /**
  * Live comes from every enabled member of the active combined source; Movies and Series only when the profile
@@ -727,26 +852,72 @@ private fun planAllSearchSources(provider: LegacyProvider?, profile: CombinedM3u
     )
 }
 
-/** Whether a member's category is hidden in the combined source's own Movies or Series list. */
-private fun hiddenInCombined(providerId: Long, categoryId: Long?, hiddenCombinedIds: Set<Long>): Boolean =
-    categoryId != null && hiddenCombinedIds.isNotEmpty() &&
-        CombinedVodScope.categoryId(providerId, categoryId) in hiddenCombinedIds
-
-/** Concatenates each section in the plan's provider order, then caps it. Failed only if every provider failed. */
+/**
+ * Concatenates each section in the plan's provider order, then caps it. The channels showing a match now, those showing
+ * one later and those found by name are capped apart. Failed only if every provider failed.
+ */
 private fun mergeSearchOutcomes(
     plan: SearchSourcePlan,
     outcomes: List<ProviderSearchOutcome>,
     limit: Int
 ): MergedSearchResults {
     val byProvider = outcomes.associateBy { it.providerId }
+    fun channelsIn(ids: (ProviderSearchOutcome) -> Set<Long>): List<Channel> = interleaveByRank(
+        plan.liveProviderIds.map { id ->
+            val outcome = byProvider[id] ?: return@map emptyList()
+            val wanted = ids(outcome)
+            outcome.channels.filter { it.id in wanted }
+        },
+        limit
+    )
+    // Channel ids are unique across providers.
+    fun programsOf(channels: List<Channel>, programs: (ProviderSearchOutcome) -> Map<Long, Program>): Map<Long, Program> {
+        val all = outcomes.fold(emptyMap<Long, Program>()) { merged, outcome -> merged + programs(outcome) }
+        return channels.associate { it.id to all.getValue(it.id) }
+    }
+    val onNow = channelsIn { it.onNowPrograms.keys }
+    val later = channelsIn { it.laterPrograms.keys }
+    val byName = channelsIn { it.channelIdsByName }
     return MergedSearchResults(
-        channels = interleaveByRank(plan.liveProviderIds.map { byProvider[it]?.channels.orEmpty() }, limit),
+        channels = (onNow + later + byName).distinctBy { it.id },
         movies = interleaveByRank(plan.movieProviderIds.map { byProvider[it]?.movies.orEmpty() }, limit),
         series = interleaveByRank(plan.seriesProviderIds.map { byProvider[it]?.series.orEmpty() }, limit),
+        onNowPrograms = programsOf(onNow) { it.onNowPrograms },
+        laterPrograms = programsOf(later) { it.laterPrograms },
+        channelIdsByName = byName.mapTo(mutableSetOf()) { it.id },
+        guidePending = outcomes.any { it.guidePending },
+        stillSearching = outcomes.any { it.stillSearching },
         searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
         // The least complete catalog decides what the notice says.
         catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE
     )
+}
+
+/**
+ * Puts results that were already listed back in their order; new ones follow. A guide that was still answering had
+ * not ordered the channels yet, so those are then taken as they come.
+ */
+private fun MergedSearchResults.keepingOrderOf(listed: MergedSearchResults?): MergedSearchResults {
+    if (listed == null) return this
+    return copy(
+        channels = if (listed.guidePending) channels else {
+            keepListedOrder(listed.channels, channels) { it.allVariantRawIds() }
+        },
+        movies = keepListedOrder(listed.movies, movies) { movie ->
+            listOf(movie.id) + movie.variants.map { it.rawMovieId }
+        },
+        series = keepListedOrder(listed.series, series) { series ->
+            listOf(series.id) + series.variants.map { it.rawSeriesId }
+        }
+    )
+}
+
+/** An item is the same as a listed one when they share an id: grouped items can change which id stands for them. */
+private fun <T> keepListedOrder(listed: List<T>, items: List<T>, ids: (T) -> Iterable<Long>): List<T> {
+    if (listed.isEmpty()) return items
+    val positions = HashMap<Long, Int>()
+    listed.forEachIndexed { index, item -> ids(item).forEach { positions.getOrPut(it) { index } } }
+    return items.sortedBy { item -> ids(item).firstNotNullOfOrNull(positions::get) ?: Int.MAX_VALUE }
 }
 
 /**
@@ -777,17 +948,24 @@ private fun <T> List<T>.spansProviders(providerId: (T) -> Long): Boolean =
 
 private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
     val scoped = SearchResultSet(channels, movies, series).scopedTo(tab)
-    return copy(channels = scoped.channels, movies = scoped.movies, series = scoped.series)
+    return copy(
+        channels = scoped.channels,
+        movies = scoped.movies,
+        series = scoped.series,
+        // Other tabs may have results already while this one is still being searched.
+        isLoading = isLoading || (scoped.total == 0 && isPending(tab))
+    )
 }
 
 private fun SearchUiState.withRefinements(refinements: SearchRefinements): SearchUiState {
-    val refined = SearchResultSet(channels, movies, series).refined(refinements, MAX_SEARCH_RESULTS_PER_SECTION)
+    val refined = SearchResultSet(movies = movies, series = series).refined(refinements, MAX_SEARCH_RESULTS_PER_SECTION)
     return copy(
-        channels = refined.channels,
+        channels = SearchResultSet(channels = channels).refined(refinements).channels,
+        channelsSortedByName = refinements.sort == SearchSort.NAME_ASC,
         movies = refined.movies,
         series = refined.series,
         unfilteredTotal = totalResults
-    )
+    ).withGroupsCappedAt(MAX_SEARCH_RESULTS_PER_SECTION)
 }
 
 enum class SearchTab(@get:StringRes val titleRes: Int) {
@@ -803,7 +981,23 @@ data class SearchUiState(
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
+    /** The programme that matched, by channel id, for channels that show one now. */
+    val onNowPrograms: Map<Long, Program> = emptyMap(),
+    /** The next programme that matches, by channel id, for channels that show one later. */
+    val laterPrograms: Map<Long, Program> = emptyMap(),
+    val channelIdsByName: Set<Long> = emptySet(),
+    val channelsSortedByName: Boolean = false,
+    /** Channels a finished check found broken; they end their group. */
+    val problemChannelIds: Set<Long> = emptySet(),
+    /** Whether the search included the TV guide, so the channels are listed in groups. */
+    val guideSearched: Boolean = false,
+    /** Nothing that matches is on now and only that was searched: offer to look at the next 24 hours. */
+    val offersLaterProgrammes: Boolean = false,
     val isLoading: Boolean = false,
+    /** The guide has not answered yet; it can only add channels. */
+    val guidePending: Boolean = false,
+    /** More results of any kind may still arrive for this search. */
+    val stillSearching: Boolean = false,
     val hasSearched: Boolean = false,
     val hasSearchError: Boolean = false,
     val parentalControlLevel: Int = 0,
@@ -821,13 +1015,19 @@ data class SearchUiState(
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
     // Result count before the user's filters. Above zero while isEmpty means the filters hid everything.
     val unfilteredTotal: Int = 0,
-    // Results each tab would list, by tab. Empty until a search has finished.
+    // Results each tab would list, by tab. Empty while nothing is found yet; a tab still being searched has no zero.
     val tabCounts: Map<SearchTab, Int> = emptyMap()
 ) {
+    val channelGroups: List<SearchChannelGroup> by lazy(LazyThreadSafetyMode.NONE) { groupChannels() }
     val isEmpty: Boolean get() = hasSearched && channels.isEmpty() && movies.isEmpty() && series.isEmpty()
     val totalResults: Int get() = channels.size + movies.size + series.size
+    val canSearchGuide: Boolean get() = hasActiveProvider && SearchTab.LIVE !in hiddenTabs
     // True even when the search also failed: partial results the filters hide still need an undo path.
     val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
+
+    /** Whether [tab] may still get results, so that finding none in it so far means nothing. */
+    fun isPending(tab: SearchTab): Boolean =
+        stillSearching || (guidePending && (tab == SearchTab.ALL || tab == SearchTab.LIVE))
 
     /** The provider name to show on a result, or null when its section has one provider or the name is unknown. */
     fun providerLabel(providerId: Long, sectionSpansProviders: Boolean): String? =
@@ -839,6 +1039,8 @@ data class SearchUiState(
 fun SearchScreen(
     initialQuery: String = "",
     onChannelClick: (Channel) -> Unit,
+    /** Opens the TV guide on a channel, at one of its later programmes. */
+    onOpenGuide: (Channel, Program) -> Unit,
     onMovieClick: (Movie) -> Unit,
     onSeriesClick: (Series) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -848,19 +1050,40 @@ fun SearchScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val guideOptions by viewModel.guideOptions.collectAsStateWithLifecycle()
+    val searchState by viewModel.uiState.collectAsStateWithLifecycle()
+    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
+    val lastCheckRanking by viewModel.channelCheckRanking.collectAsStateWithLifecycle()
+    val channelRanking = if (refinements.sort == SearchSort.NAME_ASC) emptyMap() else lastCheckRanking
+    val uiState = remember(searchState, channelRanking) { searchState.withChannelsRanked(channelRanking) }
     // A tab the active provider no longer has content for falls back to All.
     LaunchedEffect(selectedTab, uiState.hiddenTabs) {
         if (selectedTab in uiState.hiddenTabs) viewModel.onTabSelected(SearchTab.ALL)
     }
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
+    val channelCheckStates by viewModel.channelChecks.collectAsStateWithLifecycle()
+    val channelCheckProgress by viewModel.channelCheckProgress.collectAsStateWithLifecycle()
+    val channelChecks = ChannelChecksUi(
+        states = channelCheckStates,
+        progress = channelCheckProgress,
+        ranking = channelRanking,
+        onStart = viewModel::checkChannels,
+        onStop = viewModel::stopChannelCheck
+    )
+    StreamCheckSession(running = channelCheckProgress != null, onStop = viewModel::stopChannelCheck)
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val searchFocusRequester = remember { FocusRequester() }
     var showPinDialog by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
     var pendingChannel by remember { mutableStateOf<Channel?>(null) }
+    var pendingGuideProgram by remember { mutableStateOf<Program?>(null) }
+    // The result the user opened, to put them back on it when they return.
+    var openedResult by rememberSaveable { mutableStateOf<String?>(null) }
+    val openedResultFocus = remember { FocusRequester() }
+    fun Modifier.returnTarget(key: String): Modifier =
+        if (key == openedResult) focusRequester(openedResultFocus) else this
     var pendingMovie by remember { mutableStateOf<Movie?>(null) }
     var pendingSeries by remember { mutableStateOf<Series?>(null) }
     val scope = rememberCoroutineScope()
@@ -888,6 +1111,29 @@ fun SearchScreen(
     var pendingProtectionContentType by remember { mutableStateOf<ContentType?>(null) }
     var pendingProtectionCurrentlyProtected by remember { mutableStateOf(false) }
 
+    fun openChannel(channel: Channel) {
+        // The player needs the provider connection the check may be using.
+        viewModel.stopChannelCheck()
+        onChannelClick(channel)
+    }
+    fun openChannelAt(channel: Channel, program: Program?) {
+        if (program == null) {
+            openChannel(channel)
+        } else {
+            viewModel.stopChannelCheck()
+            onOpenGuide(channel, program)
+        }
+    }
+    /** [program] opens the guide at it; without one the channel plays. */
+    fun activateChannel(channel: Channel, program: Program?, locked: Boolean) {
+        if (locked) {
+            pendingChannel = channel
+            pendingGuideProgram = program
+            showPinDialog = true
+        } else {
+            openChannelAt(channel, program)
+        }
+    }
     fun showChannelActions(channel: Channel) {
         actionsChannel = channel; actionsMovie = null; actionsSeries = null
         actionsIsFavorite = channel.isFavorite
@@ -908,7 +1154,7 @@ fun SearchScreen(
     val availableWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 64 - inputPaneWidth
     val channelColumns = if (availableWidth >= SearchTwoColumnMinWidthDp) 2 else 1
     val posterColumns = (availableWidth / SearchPosterMinWidthDp).coerceIn(1, 5)
-    val channelRows = remember(uiState.channels, channelColumns) { uiState.channels.chunked(channelColumns) }
+    val channelGroups = uiState.channelGroups
     val movieRows = remember(uiState.movies, posterColumns) { uiState.movies.chunked(posterColumns) }
     val seriesRows = remember(uiState.series, posterColumns) { uiState.series.chunked(posterColumns) }
 
@@ -923,10 +1169,7 @@ fun SearchScreen(
         return categoryId == null || categoryId !in (uiState.unlockedCategoryIdsByProvider[providerId] ?: emptySet())
     }
 
-    LaunchedEffect(Unit) {
-        searchFocusRequester.requestFocusSafely(tag = "SearchScreen", target = "Search field")
-    }
-
+    // The caller passes the query once per navigation, so coming back from a result keeps what was typed since.
     LaunchedEffect(initialQuery) {
         if (initialQuery.isNotBlank()) {
             viewModel.submitExternalQuery(initialQuery)
@@ -934,8 +1177,11 @@ fun SearchScreen(
         }
     }
 
+    var pinDialogShown by remember { mutableStateOf(false) }
     LaunchedEffect(showPinDialog) {
-        if (!showPinDialog) {
+        if (showPinDialog) {
+            pinDialogShown = true
+        } else if (pinDialogShown) {
             searchFocusRequester.requestFocusSafely(tag = "SearchScreen", target = "Search field")
         }
     }
@@ -948,6 +1194,7 @@ fun SearchScreen(
                 showPinDialog = false
                 pinError = null
                 pendingChannel = null
+                pendingGuideProgram = null
                 pendingMovie = null
                 pendingSeries = null
                 pinIsForProtectionToggle = false
@@ -979,10 +1226,11 @@ fun SearchScreen(
                             pendingSeries?.let { viewModel.unlockCategory(it.providerId, it.categoryId) }
                             showPinDialog = false
                             pinError = null
-                            pendingChannel?.let { onChannelClick(it) }
+                            pendingChannel?.let { openChannelAt(it, pendingGuideProgram) }
                             pendingMovie?.let { onMovieClick(it) }
                             pendingSeries?.let { onSeriesClick(it) }
                             pendingChannel = null
+                            pendingGuideProgram = null
                             pendingMovie = null
                             pendingSeries = null
                         }
@@ -1006,12 +1254,34 @@ fun SearchScreen(
     val selectedTabTarget = ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, tabsListState)
     val resultsEndDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
     // A tab is a different page of the same search, so it opens at its top, title included, whatever the last tab was scrolled to.
-    LaunchedEffect(selectedTab) { resultsListState.scrollToItem(0) }
+    // Not when the screen comes back from a result: the tab did not change then.
+    var placedTab by rememberSaveable { mutableStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (placedTab == selectedTab) return@LaunchedEffect
+        placedTab = selectedTab
+        resultsListState.scrollToItem(0)
+    }
     val hasResults = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading && !uiState.isEmpty
+    LaunchedEffect(Unit) {
+        val returned = openedResult != null && hasResults && run {
+            withFrameNanos { }
+            openedResultFocus.requestFocusSafely(tag = "SearchScreen", target = "Opened result")
+        }
+        openedResult = null
+        if (!returned) searchFocusRequester.requestFocusSafely(tag = "SearchScreen", target = "Search field")
+    }
     var searchFieldFocused by remember { mutableStateOf(true) }
     var resultsFocused by remember { mutableStateOf(false) }
     var focusedResultRow by remember { mutableIntStateOf(0) }
     fun onResultRowFocused(row: Int) { focusedResultRow = row }
+    val firstChannelFocusRequester = remember { FocusRequester() }
+    val showsChannelGrid = selectedTab == SearchTab.LIVE
+    ShowBestChannelAfterCheck(
+        ranking = channelRanking,
+        channelFocused = { showsChannelGrid && resultsFocused },
+        scrollToStart = { if (showsChannelGrid) resultsListState.requestScrollToItem(0) },
+        firstChannel = firstChannelFocusRequester
+    )
     // Left leaves for the input pane only from the first card of a row; the legend says so.
     var resultAtRowStart by remember { mutableStateOf(true) }
     fun onResultColumnFocused(atStart: Boolean) { resultAtRowStart = atStart }
@@ -1035,12 +1305,27 @@ fun SearchScreen(
     var leftPaneFocused by remember { mutableStateOf(true) }
     var tabsFocused by remember { mutableStateOf(false) }
     var refineFocused by remember { mutableStateOf(false) }
+    var checkFocused by remember { mutableStateOf(false) }
+    val checkFocusRequester = remember { FocusRequester() }
+    // A locked channel is not opened behind the user's back, not even to test it.
+    val checkableChannels = uiState.channels.filterNot { channel ->
+        isLocked(channel.providerId, channel.categoryId, channel.isAdult, channel.isUserProtected)
+    }
+    val showCheckBar = hasResults && checkableChannels.isNotEmpty() &&
+        (selectedTab == SearchTab.ALL || selectedTab == SearchTab.LIVE)
+    val showsLaterOffer = uiState.offersLaterProgrammes && (selectedTab == SearchTab.ALL || selectedTab == SearchTab.LIVE)
+    fun lookLater() {
+        // The button goes away with the offer, so hand focus to the tab, which stays.
+        if (selectedTabTarget.isComposed()) selectedTabFocus.requestFocusSafely(tag = "SearchScreen", target = "Selected tab")
+        viewModel.setGuideUpcoming(true)
+    }
     val hintContext = when {
         searchFieldFocused -> SearchHintContext.FIELD
         leftPaneFocused -> SearchHintContext.LEFT_PANE
         resultsFocused -> if (focusedResultRow <= 0) SearchHintContext.TOP_RESULT else SearchHintContext.RESULTS
         refineFocused -> SearchHintContext.REFINE
-        tabsFocused -> SearchHintContext.TABS
+        // Same keys as on the tabs: OK selects, Down leads to the results.
+        tabsFocused || checkFocused -> SearchHintContext.TABS
         else -> null
     }
     val filteredEmpty = uiState.filteredEmpty
@@ -1048,7 +1333,6 @@ fun SearchScreen(
     val showRefinementBar = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading &&
         (hasResults || filteredEmpty)
 
-    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
     var refinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var lastRefinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var focusRemoveFiltersOnClose by remember { mutableStateOf(false) }
@@ -1126,8 +1410,11 @@ fun SearchScreen(
         // The item's own provider: in a combined source the result can belong to any member.
         val actionsProviderId = actionsChannel?.providerId ?: actionsMovie?.providerId ?: actionsSeries?.providerId ?: 0L
         val actionsItemId = actionsChannel?.id ?: actionsMovie?.id ?: actionsSeries?.id ?: 0L
+        val watchedTitles = LocalWatchedTitles.current
         SearchItemActionsDialog(
             title = actionsTitle,
+            isWatched = actionsMovie?.let { it in watchedTitles.titles } == true,
+            onToggleWatched = actionsMovie?.let { movie -> watchedTitles.onToggleMovie?.let { toggle -> { toggle(movie) } } },
             isFavorite = actionsIsFavorite,
             isProtected = actionsIsProtected,
             hasCategoryId = actionsCategoryId != null,
@@ -1139,6 +1426,10 @@ fun SearchScreen(
                     actionsContentType,
                     actionsIsFavorite,
                     actionsMovie?.tmdbId ?: actionsSeries?.tmdbId,
+                    versionIds = actionsChannel?.allVariantRawIds()
+                        ?: actionsMovie?.variants?.map { it.rawMovieId }
+                        ?: actionsSeries?.variants?.map { it.rawSeriesId }
+                        ?: emptyList(),
                 )
                 actionsIsFavorite = !actionsIsFavorite
             },
@@ -1179,16 +1470,10 @@ fun SearchScreen(
                 selectedTab = selectedTab,
                 recentQueries = recentQueries,
                 uiState = uiState,
+                channelChecks = channelChecks,
                 nowMs = nowMs,
                 isLocked = { providerId, categoryId, isAdult, isUserProtected -> isLocked(providerId, categoryId, isAdult, isUserProtected) },
-                onChannelActivate = { channel, locked ->
-                    if (locked) {
-                        pendingChannel = channel
-                        showPinDialog = true
-                    } else {
-                        onChannelClick(channel)
-                    }
-                },
+                onChannelActivate = ::activateChannel,
                 onMovieActivate = { movie, locked ->
                     if (locked) {
                         pendingMovie = movie
@@ -1224,6 +1509,9 @@ fun SearchScreen(
                             onSearch = viewModel::onSearchSubmitted,
                             onRecentQuerySelected = viewModel::onRecentQuerySelected,
                             onClearRecentQueries = viewModel::clearRecentQueries,
+                            guideOptions = guideOptions.takeIf { uiState.canSearchGuide },
+                            onIncludeGuideChange = viewModel::setIncludeGuide,
+                            onGuideUpcomingChange = viewModel::setGuideUpcoming,
                             focusRequester = searchFocusRequester,
                             resultsFocusRequester = resultsFocusRequester,
                             selectedStateLabel = selectedStateLabel,
@@ -1261,6 +1549,27 @@ fun SearchScreen(
                             )
                         }
                     }
+                    if (showCheckBar) {
+                        StreamCheckBar(
+                            state = channelChecks.barStateFor(checkableChannels),
+                            onStart = { channelChecks.onStart(checkableChannels) },
+                            onStop = channelChecks.onStop,
+                            // Room for the focus ring under the tab pills.
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = LocalAppSpacing.current.xs)
+                                .onFocusChanged { checkFocused = it.hasFocus },
+                            buttonModifier = Modifier
+                                .focusRequester(checkFocusRequester)
+                                .focusProperties {
+                                    up = if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                }
+                        )
+                    }
+                    SearchStatusNotice(
+                        indexProgress = viewModel.searchIndexProgress,
+                        catalogIndexing = hasResults && uiState.catalogCompleteness == CatalogCompleteness.INDEXING
+                    )
                     // Fades the rows at the edges they scroll under with backdrop-coloured strips, not an offscreen mask
                     // over the whole results pane (about 7 ms of TV GPU time on the Movies list in PR 5).
                     val fadeBackdropAt = rememberBrowseFadeBackdrop()
@@ -1274,9 +1583,13 @@ fun SearchScreen(
                             .focusProperties {
                                 exit = { direction ->
                                     when (direction) {
-                                        // Up from the top row goes to the selected tab, not to whatever is nearest.
-                                        FocusDirection.Up ->
-                                            if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                        // Up from the top row goes to the channel check, or without one to the
+                                        // selected tab, not to whatever is nearest.
+                                        FocusDirection.Up -> when {
+                                            showCheckBar -> checkFocusRequester
+                                            selectedTabTarget.isComposed() -> selectedTabFocus
+                                            else -> FocusRequester.Default
+                                        }
                                         // The results are the last row and the last column of the page: Down and the
                                         // end side stay put instead of jumping to the recents or to Sort.
                                         FocusDirection.Down -> FocusRequester.Cancel
@@ -1354,15 +1667,25 @@ fun SearchScreen(
 
                             uiState.isEmpty -> {
                                 item {
-                                    SearchMessageState(
-                                        title = stringResource(R.string.search_no_results_title),
-                                        subtitle = stringResource(R.string.search_no_results, query)
-                                    )
+                                    Column {
+                                        SearchMessageState(
+                                            title = stringResource(R.string.search_no_results_title),
+                                            subtitle = stringResource(R.string.search_no_results, query)
+                                        )
+                                        if (uiState.offersLaterProgrammes) {
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().padding(top = LocalAppSpacing.current.md),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                SearchLookLaterButton(onClick = ::lookLater)
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
                             else -> {
-                                if (uiState.catalogCompleteness != CatalogCompleteness.COMPLETE) {
+                                if (uiState.catalogCompleteness.canBuildCompleteIndex) {
                                     item {
                                         SearchCatalogNotice(
                                             completeness = uiState.catalogCompleteness,
@@ -1372,16 +1695,27 @@ fun SearchScreen(
                                     }
                                 }
 
+                                val offerRows = if (showsLaterOffer) 1 else 0
+                                if (showsLaterOffer) {
+                                    item {
+                                        SearchNothingOnNow(
+                                            onLookLater = ::lookLater,
+                                            modifier = Modifier.trackResultRow(0, ::onResultRowFocused)
+                                        )
+                                    }
+                                }
+
                                 if (selectedTab == SearchTab.ALL) {
-                                    if (uiState.channels.isNotEmpty()) {
+                                    channelGroups.forEachIndexed { groupIndex, group ->
                                         item {
                                             SearchResultRail(
-                                                title = stringResource(R.string.search_live_tv),
-                                                items = uiState.channels.subList(0, minOf(uiState.channels.size, SearchRailLimit)),
+                                                title = stringResource(uiState.titleOf(group)),
+                                                items = group.channels.take(SearchRailLimit),
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
-                                                onSeeAll = seeAllFor(uiState.channels.size, SearchTab.LIVE),
-                                                modifier = Modifier.trackResultRow(0, ::onResultRowFocused)
+                                                onSeeAll = seeAllFor(group.channels.size, SearchTab.LIVE),
+                                                ranking = channelRanking,
+                                                modifier = Modifier.trackResultRow(offerRows + groupIndex, ::onResultRowFocused)
                                             ) { channel ->
                                                 val channelLocked = isLocked(
                                                     providerId = channel.providerId,
@@ -1390,7 +1724,8 @@ fun SearchScreen(
                                                     isUserProtected = channel.isUserProtected
                                                 )
                                                 ProviderLabeled(
-                                                    label = uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
+                                                    label = uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders),
+                                                    modifier = Modifier.returnTarget(group.keyOf(channel))
                                                 ) {
                                                     ChannelCard(
                                                         channel = channel,
@@ -1398,13 +1733,11 @@ fun SearchScreen(
                                                         isLocked = channelLocked,
                                                         isRecording = channel.id in recordingChannelIds,
                                                         isScheduledRecording = channel.id in scheduledChannelIds,
+                                                        guideMatch = group.programs[channel.id],
+                                                        checkBadge = channelChecks.badgeFor(channel),
                                                         onClick = {
-                                                            if (channelLocked) {
-                                                                pendingChannel = channel
-                                                                showPinDialog = true
-                                                            } else {
-                                                                onChannelClick(channel)
-                                                            }
+                                                            openedResult = group.keyOf(channel)
+                                                            activateChannel(channel, group.guideTarget(channel), channelLocked)
                                                         },
                                                         onLongClick = { showChannelActions(channel) }
                                                     )
@@ -1422,7 +1755,7 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 onSeeAll = seeAllFor(uiState.movies.size, SearchTab.MOVIES),
                                                 modifier = Modifier.trackResultRow(
-                                                    if (uiState.channels.isNotEmpty()) 1 else 0,
+                                                    offerRows + channelGroups.size,
                                                     ::onResultRowFocused
                                                 )
                                             ) { movie ->
@@ -1433,12 +1766,14 @@ fun SearchScreen(
                                                     isUserProtected = movie.isUserProtected
                                                 )
                                                 ProviderLabeled(
-                                                    label = uiState.providerLabel(movie.providerId, uiState.moviesSpanProviders)
+                                                    label = uiState.providerLabel(movie.providerId, uiState.moviesSpanProviders),
+                                                    modifier = Modifier.returnTarget(movieResultKey(movie.id))
                                                 ) {
                                                     MovieCard(
                                                         movie = movie,
                                                         isLocked = movieLocked,
                                                         onClick = {
+                                                            openedResult = movieResultKey(movie.id)
                                                             if (movieLocked) {
                                                                 pendingMovie = movie
                                                                 showPinDialog = true
@@ -1462,7 +1797,7 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 onSeeAll = seeAllFor(uiState.series.size, SearchTab.SERIES),
                                                 modifier = Modifier.trackResultRow(
-                                                    (if (uiState.channels.isNotEmpty()) 1 else 0) +
+                                                    offerRows + channelGroups.size +
                                                         (if (uiState.movies.isNotEmpty()) 1 else 0),
                                                     ::onResultRowFocused
                                                 )
@@ -1474,12 +1809,14 @@ fun SearchScreen(
                                                     isUserProtected = seriesItem.isUserProtected
                                                 )
                                                 ProviderLabeled(
-                                                    label = uiState.providerLabel(seriesItem.providerId, uiState.seriesSpanProviders)
+                                                    label = uiState.providerLabel(seriesItem.providerId, uiState.seriesSpanProviders),
+                                                    modifier = Modifier.returnTarget(seriesResultKey(seriesItem.id))
                                                 ) {
                                                     SeriesCard(
                                                         series = seriesItem,
                                                         isLocked = seriesLocked,
                                                         onClick = {
+                                                            openedResult = seriesResultKey(seriesItem.id)
                                                             if (seriesLocked) {
                                                                 pendingSeries = seriesItem
                                                                 showPinDialog = true
@@ -1494,7 +1831,8 @@ fun SearchScreen(
                                         }
                                     }
                                 } else {
-                                    item {
+                                    // The groups of the Live TV tab have headings of their own.
+                                    if (selectedTab != SearchTab.LIVE) item {
                                         SectionHeader(
                                             title = when (selectedTab) {
                                                 SearchTab.ALL -> stringResource(R.string.search_all)
@@ -1507,38 +1845,43 @@ fun SearchScreen(
 
                                     when (selectedTab) {
                                         SearchTab.ALL -> Unit
-                                        SearchTab.LIVE -> itemsIndexed(
-                                            items = channelRows,
-                                            key = { _, row -> row.joinToString("-") { it.id.toString() } },
-                                            contentType = { _, _ -> "search_live_row" }
-                                        ) { rowIndex, row ->
-                                            SearchChannelGridRow(
-                                                modifier = Modifier.trackResultRow(rowIndex, ::onResultRowFocused),
-                                                onColumnFocused = ::onResultColumnFocused,
-                                                channels = row,
-                                                columns = channelColumns,
-                                                nowMs = nowMs,
-                                                providerLabel = { channel ->
-                                                    uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
-                                                },
-                                                isLocked = { channel ->
-                                                    isLocked(
-                                                        providerId = channel.providerId,
-                                                        categoryId = channel.categoryId,
-                                                        isAdult = channel.isAdult,
-                                                        isUserProtected = channel.isUserProtected
-                                                    )
-                                                },
-                                                onChannelClick = { channel, locked ->
-                                                    if (locked) {
-                                                        pendingChannel = channel
-                                                        showPinDialog = true
-                                                    } else {
-                                                        onChannelClick(channel)
-                                                    }
-                                                },
-                                                onChannelLongClick = { channel -> showChannelActions(channel) }
-                                            )
+                                        SearchTab.LIVE -> channelGroups.forEachIndexed { groupIndex, group ->
+                                            item(contentType = "search_live_header") {
+                                                SectionHeader(title = stringResource(uiState.titleOf(group)))
+                                            }
+                                            itemsIndexed(
+                                                items = group.channels.chunked(channelColumns),
+                                                key = { _, row -> group.kind.name + row.joinToString("-") { it.id.toString() } },
+                                                contentType = { _, _ -> "search_live_row" }
+                                            ) { rowIndex, row ->
+                                                SearchChannelGridRow(
+                                                    modifier = Modifier.trackResultRow(offerRows + groupIndex + rowIndex, ::onResultRowFocused),
+                                                    onColumnFocused = ::onResultColumnFocused,
+                                                    channels = row,
+                                                    columns = channelColumns,
+                                                    firstFocusRequester = firstChannelFocusRequester.takeIf { groupIndex == 0 && rowIndex == 0 },
+                                                    itemModifier = { channel -> Modifier.returnTarget(group.keyOf(channel)) },
+                                                    nowMs = nowMs,
+                                                    guidePrograms = group.programs,
+                                                    checkBadge = channelChecks::badgeFor,
+                                                    providerLabel = { channel ->
+                                                        uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
+                                                    },
+                                                    isLocked = { channel ->
+                                                        isLocked(
+                                                            providerId = channel.providerId,
+                                                            categoryId = channel.categoryId,
+                                                            isAdult = channel.isAdult,
+                                                            isUserProtected = channel.isUserProtected
+                                                        )
+                                                    },
+                                                    onChannelClick = { channel, locked ->
+                                                        openedResult = group.keyOf(channel)
+                                                        activateChannel(channel, group.guideTarget(channel), locked)
+                                                    },
+                                                    onChannelLongClick = { channel -> showChannelActions(channel) }
+                                                )
+                                            }
                                         }
 
                                         SearchTab.MOVIES -> itemsIndexed(
@@ -1562,7 +1905,9 @@ fun SearchScreen(
                                                         isUserProtected = movie.isUserProtected
                                                     )
                                                 },
+                                                itemModifier = { movie -> Modifier.returnTarget(movieResultKey(movie.id)) },
                                                 onMovieClick = { movie, locked ->
+                                                    openedResult = movieResultKey(movie.id)
                                                     if (locked) {
                                                         pendingMovie = movie
                                                         showPinDialog = true
@@ -1595,7 +1940,9 @@ fun SearchScreen(
                                                         isUserProtected = seriesItem.isUserProtected
                                                     )
                                                 },
+                                                itemModifier = { seriesItem -> Modifier.returnTarget(seriesResultKey(seriesItem.id)) },
                                                 onSeriesClick = { seriesItem, locked ->
+                                                    openedResult = seriesResultKey(seriesItem.id)
                                                     if (locked) {
                                                         pendingSeries = seriesItem
                                                         showPinDialog = true
@@ -1627,6 +1974,7 @@ fun SearchScreen(
                 if (relevant && hintContext != null) {
                     SearchRemoteHints(
                         context = hintContext,
+                        upLeadsToCheck = showCheckBar,
                         atRowStart = resultAtRowStart,
                         hasResults = hasResults,
                         keyboardVisible = WindowInsets.isImeVisible
@@ -1636,6 +1984,14 @@ fun SearchScreen(
         }
     }
 }
+
+private fun movieResultKey(id: Long) = "MOVIE-$id"
+private fun seriesResultKey(id: Long) = "SERIES-$id"
+
+/** Without the guide there is one group, which is simply the Live TV results. */
+@StringRes
+internal fun SearchUiState.titleOf(group: SearchChannelGroup): Int =
+    if (guideSearched) group.kind.titleRes else R.string.search_live_tv
 
 private enum class SearchHintContext { FIELD, LEFT_PANE, TABS, REFINE, TOP_RESULT, RESULTS }
 
@@ -1668,6 +2024,7 @@ private fun Modifier.trackResultRow(row: Int, onFocused: (Int) -> Unit): Modifie
 @Composable
 private fun SearchRemoteHints(
     context: SearchHintContext,
+    upLeadsToCheck: Boolean,
     hasResults: Boolean,
     keyboardVisible: Boolean,
     atRowStart: Boolean,
@@ -1695,7 +2052,10 @@ private fun SearchRemoteHints(
         when (context) {
             SearchHintContext.TOP_RESULT -> {
                 SearchRemoteHint(listOf(ok), R.string.search_hint_action_open)
-                SearchRemoteHint(listOf(up), R.string.search_hint_action_up)
+                SearchRemoteHint(
+                    listOf(up),
+                    if (upLeadsToCheck) com.streamvault.core.ui.R.string.stream_check_start else R.string.search_hint_action_up
+                )
                 SearchRemoteHint(listOf(down), R.string.search_hint_action_more)
                 SearchRowHints(side, toResults, atRowStart)
             }
@@ -1845,6 +2205,10 @@ private fun SearchInputPane(
     onSearch: () -> Unit,
     onRecentQuerySelected: (String) -> Unit,
     onClearRecentQueries: () -> Unit,
+    /** Null when there is no live source, and so no guide to search. */
+    guideOptions: SearchGuideOptions?,
+    onIncludeGuideChange: (Boolean) -> Unit,
+    onGuideUpcomingChange: (Boolean) -> Unit,
     focusRequester: FocusRequester,
     resultsFocusRequester: FocusRequester,
     selectedStateLabel: String,
@@ -1872,6 +2236,13 @@ private fun SearchInputPane(
                     jumpToResults
                 }
         )
+        if (guideOptions != null) {
+            SearchGuideControls(
+                options = guideOptions,
+                onEnabledChange = onIncludeGuideChange,
+                onUpcomingChange = onGuideUpcomingChange
+            )
+        }
         if (recentQueries.isNotEmpty()) {
             Row(
                 modifier = Modifier
@@ -2028,9 +2399,19 @@ private fun <T : Any> SearchResultRail(
     onColumnFocused: (atStart: Boolean) -> Unit,
     onSeeAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict> = emptyMap(),
     itemContent: @Composable (T) -> Unit
 ) {
-    Box(modifier = modifier) {
+    val rowState = rememberLazyListState()
+    val firstItemFocusRequester = remember { FocusRequester() }
+    var railFocused by remember { mutableStateOf(false) }
+    ShowBestChannelAfterCheck(
+        ranking = ranking,
+        channelFocused = { railFocused },
+        scrollToStart = { rowState.requestScrollToItem(0) },
+        firstChannel = firstItemFocusRequester
+    )
+    Box(modifier = modifier.onFocusChanged { railFocused = it.hasFocus }) {
         // No inset, so the rail starts under the scope pills; the pane gap above is kept small for the same reason.
         CategoryRow(
             title = title,
@@ -2039,6 +2420,8 @@ private fun <T : Any> SearchResultRail(
             onSeeAll = onSeeAll,
             contentInset = 0.dp,
             headerTopPadding = LocalAppSpacing.current.xs,
+            rowState = rowState,
+            firstItemFocusRequester = firstItemFocusRequester,
             onItemFocused = { item -> onColumnFocused(item == items.firstOrNull()) }
         ) { item ->
             itemContent(item)
@@ -2047,16 +2430,40 @@ private fun <T : Any> SearchResultRail(
 }
 
 /**
+ * A finished check sorts the channels by quality ([ranking] changes): the list then shows its start, where the best
+ * ones are. If focus was on a channel it moves to the best one, because its own card may be gone from view.
+ */
+@Composable
+private fun ShowBestChannelAfterCheck(
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>,
+    channelFocused: () -> Boolean,
+    scrollToStart: () -> Unit,
+    firstChannel: FocusRequester
+) {
+    var shownRanking by remember { mutableStateOf(ranking) }
+    // Read before the new order is laid out: a card that leaves the list takes the focus with it.
+    val hadFocus = remember(ranking) { channelFocused() }
+    LaunchedEffect(ranking) {
+        if (ranking == shownRanking) return@LaunchedEffect
+        shownRanking = ranking
+        scrollToStart()
+        if (!hadFocus) return@LaunchedEffect
+        withFrameNanos { }
+        firstChannel.requestFocusSafely(tag = "SearchScreen", target = "Best channel")
+    }
+}
+
+/**
  * A result card with its provider's name under it (text, not colour, tells the sources apart). The column is as
  * wide as the card, and the name is cut with an ellipsis rather than widening it.
  */
 @Composable
-private fun ProviderLabeled(label: String?, content: @Composable () -> Unit) {
+private fun ProviderLabeled(label: String?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     if (label == null) {
-        content()
+        Box(modifier = modifier) { content() }
         return
     }
-    Column(modifier = Modifier.width(IntrinsicSize.Min)) {
+    Column(modifier = modifier.width(IntrinsicSize.Min)) {
         content()
         ProviderLabelText(label, Modifier.fillMaxWidth())
     }
@@ -2080,12 +2487,16 @@ private fun SearchChannelGridRow(
     channels: List<Channel>,
     columns: Int,
     nowMs: Long,
+    guidePrograms: Map<Long, Program>,
+    checkBadge: (Channel) -> StreamCheckBadge?,
     providerLabel: (Channel) -> String?,
     isLocked: (Channel) -> Boolean,
     onChannelClick: (Channel, Boolean) -> Unit,
     onChannelLongClick: (Channel) -> Unit,
     onColumnFocused: (atStart: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    itemModifier: (Channel) -> Modifier = { Modifier },
+    firstFocusRequester: FocusRequester? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -2093,14 +2504,17 @@ private fun SearchChannelGridRow(
     ) {
         channels.forEachIndexed { column, channel ->
             val locked = isLocked(channel)
-            Box(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+            val focusTarget = if (column == 0 && firstFocusRequester != null) Modifier.focusRequester(firstFocusRequester) else Modifier
+            Box(modifier = Modifier.weight(1f).then(focusTarget).then(itemModifier(channel)).trackResultColumn(column, onColumnFocused)) {
                 LiveChannelRowSurface(
                     channel = channel,
                     nowMs = nowMs,
                     sourceBadgeLabel = providerLabel(channel),
                     isLocked = locked,
+                    checkBadge = checkBadge(channel).takeUnless { locked },
                     onClick = { onChannelClick(channel, locked) },
-                    onLongClick = { onChannelLongClick(channel) }
+                    onLongClick = { onChannelLongClick(channel) },
+                    guideMatch = guidePrograms[channel.id]
                 )
             }
         }
@@ -2118,7 +2532,8 @@ private fun SearchMovieGridRow(
     onMovieClick: (Movie, Boolean) -> Unit,
     onMovieLongClick: (Movie) -> Unit,
     onColumnFocused: (atStart: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    itemModifier: (Movie) -> Modifier = { Modifier }
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -2126,7 +2541,7 @@ private fun SearchMovieGridRow(
     ) {
         movies.forEachIndexed { column, movie ->
             val locked = isLocked(movie)
-            Column(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+            Column(modifier = Modifier.weight(1f).then(itemModifier(movie)).trackResultColumn(column, onColumnFocused)) {
                 Box(modifier = Modifier.fillMaxWidth().aspectRatio(PosterAspectRatio)) {
                     MovieCard(
                         movie = movie,
@@ -2151,7 +2566,8 @@ private fun SearchSeriesGridRow(
     onSeriesClick: (Series, Boolean) -> Unit,
     onSeriesLongClick: (Series) -> Unit,
     onColumnFocused: (atStart: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    itemModifier: (Series) -> Modifier = { Modifier }
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -2159,7 +2575,7 @@ private fun SearchSeriesGridRow(
     ) {
         seriesItems.forEachIndexed { column, seriesItem ->
             val locked = isLocked(seriesItem)
-            Column(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+            Column(modifier = Modifier.weight(1f).then(itemModifier(seriesItem)).trackResultColumn(column, onColumnFocused)) {
                 Box(modifier = Modifier.fillMaxWidth().aspectRatio(PosterAspectRatio)) {
                     SeriesCard(
                         series = seriesItem,
@@ -2188,6 +2604,29 @@ fun SectionHeader(title: String) {
     )
 }
 
+/** The catalog itself is incomplete and the user can do something about it. */
+private val CatalogCompleteness.canBuildCompleteIndex: Boolean
+    get() = this == CatalogCompleteness.PARTIAL || this == CatalogCompleteness.TRUNCATED
+
+/**
+ * The one line of background work shown above the results. The search upgrade comes first: "catalog is being
+ * indexed" says nearly the same, and a sync shows up as the reason the upgrade is paused.
+ *
+ * It sits outside the results list, so it stays through loading, results and "no matches", and coming or going
+ * neither re-creates a row nor moves focus.
+ */
+@Composable
+private fun SearchStatusNotice(indexProgress: StateFlow<SearchIndexProgress>, catalogIndexing: Boolean) {
+    val progress = indexProgress.collectAsStateWithLifecycle()
+    // Derived, so this recomposes only when the upgrade starts or ends and not on every progress step.
+    val upgrading by remember(progress) { derivedStateOf { progress.value !is SearchIndexProgress.Ready } }
+    val modifier = LocalAppSpacing.current.let { Modifier.padding(top = it.sm, bottom = it.xs) }
+    when {
+        upgrading -> SearchIndexNotice(indexProgress, modifier)
+        catalogIndexing -> SearchCatalogNoticeText(CatalogCompleteness.INDEXING, modifier)
+    }
+}
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SearchCatalogNotice(
@@ -2197,38 +2636,42 @@ private fun SearchCatalogNotice(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
     ) {
-        Text(
-            text = stringResource(
-                when (completeness) {
-                    CatalogCompleteness.INDEXING -> R.string.search_catalog_indexing
-                    CatalogCompleteness.TRUNCATED -> R.string.search_catalog_truncated
-                    CatalogCompleteness.PARTIAL -> R.string.search_catalog_downloaded_only
-                    CatalogCompleteness.COMPLETE -> R.string.search_catalog_complete
-                }
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = AppColors.Warning
-        )
-        if (completeness == CatalogCompleteness.PARTIAL || completeness == CatalogCompleteness.TRUNCATED) {
-            // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
-            TvMaterialButton(
-                onClick = onBuildCompleteIndex,
-                colors = secondaryButtonColors(),
-                shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
-                border = focusRingButtonBorder(BrowseShapes.Control),
-                scale = ButtonDefaults.scale(focusedScale = 1.03f)
-            ) {
-                Text(
-                    text = stringResource(R.string.search_build_complete_index),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        SearchCatalogNoticeText(completeness)
+        // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
+        TvMaterialButton(
+            onClick = onBuildCompleteIndex,
+            colors = secondaryButtonColors(),
+            shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
+            border = focusRingButtonBorder(BrowseShapes.Control),
+            scale = ButtonDefaults.scale(focusedScale = 1.03f)
+        ) {
+            Text(
+                text = stringResource(R.string.search_build_complete_index),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
+}
+
+@Composable
+private fun SearchCatalogNoticeText(completeness: CatalogCompleteness, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(
+            when (completeness) {
+                CatalogCompleteness.INDEXING -> R.string.search_catalog_indexing
+                CatalogCompleteness.TRUNCATED -> R.string.search_catalog_truncated
+                CatalogCompleteness.PARTIAL -> R.string.search_catalog_downloaded_only
+                CatalogCompleteness.COMPLETE -> R.string.search_catalog_complete
+            }
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = AppColors.Warning,
+        modifier = modifier
+    )
 }
 
 @Composable
@@ -2252,6 +2695,8 @@ private fun SearchItemActionsDialog(
     isFavorite: Boolean,
     isProtected: Boolean,
     hasCategoryId: Boolean,
+    isWatched: Boolean,
+    onToggleWatched: (() -> Unit)?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onHide: (() -> Unit)?,
@@ -2262,6 +2707,8 @@ private fun SearchItemActionsDialog(
             title = title,
             isFavorite = isFavorite,
             isProtected = isProtected,
+            isWatched = isWatched,
+            onToggleWatched = onToggleWatched,
             onDismiss = onDismiss,
             onToggleFavorite = onToggleFavorite,
             onHide = onHide,
@@ -2292,6 +2739,7 @@ private fun SearchItemActionsDialog(
                 .width(360.dp)
                 .padding(16.dp)
                 .onPreviewKeyEvent(blockOpenGesture)
+                .dialogPanel()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 // Header
@@ -2326,6 +2774,14 @@ private fun SearchItemActionsDialog(
                         focusRequester = firstFocusRequester,
                         onClick = { if (canInteract) onToggleFavorite() }
                     )
+
+                    if (onToggleWatched != null) {
+                        SearchActionButton(
+                            icon = watchedActionIcon(isWatched),
+                            label = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark),
+                            onClick = { if (canInteract) onToggleWatched() }
+                        )
+                    }
 
                     // ג”€ג”€ Hide category ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€
                     if (onHide != null) {

@@ -6,7 +6,12 @@
   <string name="sync_section_live">Živé</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Seriály</string>
-  <string name="sync_items_indexed_format">%1$d položek připraveno</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d položka připravena</item>
+      <item quantity="few">%1$d položky připraveny</item>
+      <item quantity="many">%1$d položek připraveno</item>
+      <item quantity="other">%1$d položek připraveno</item>
+  </plurals>
   <string name="welcome_tagline">Prémiové IPTV do obýváku</string>
   <string name="welcome_subtitle">Pohodlně si užijte živé kanály, zpětné sledování, filmy a seriály v nativním prostředí Android TV.</string>
   <string name="settings_cancel">Zrušit</string>
@@ -23,6 +28,17 @@
   <string name="downloads_status_pending">Čeká</string>
   <string name="downloads_status_paused">Pozastaveno</string>
   <string name="downloads_status_cancelled">Zrušeno</string>
+  <string name="downloads_reason_storage_full">Nedostatek místa v úložišti</string>
+  <string name="downloads_reason_storage">Soubor se nepodařilo zapsat</string>
+  <string name="downloads_reason_access_refused">Server odmítl přístup</string>
+  <string name="downloads_reason_not_found">Soubor na serveru nebyl nalezen</string>
+  <string name="downloads_reason_server">Server vrátil chybu</string>
+  <string name="downloads_reason_network">Problém se síťovým připojením</string>
+  <string name="downloads_reason_not_video">Server neposlal video</string>
+  <string name="downloads_reason_stream_only">Tento titul lze pouze streamovat</string>
+  <string name="downloads_reason_drm">Toto video je chráněno DRM, a proto ho nelze stáhnout</string>
+  <string name="downloads_reason_waiting_playback">Čeká se na ukončení přehrávání</string>
+  <string name="downloads_reason_interrupted">Stahování bylo přerušeno</string>
   <string name="downloads_item_title">Stahování bez názvu</string>
   <string name="downloads_delete_confirm_title">Smazat stahování</string>
   <string name="downloads_delete_confirm_msg">Smazat %1$s ze stahování?</string>
@@ -38,7 +54,12 @@
   <string name="extensions_tab_stremio_addons">Doplňky Stremio</string>
   <string name="plugins_add">Přidat plugin</string>
   <string name="plugins_refresh">Zkontrolovat nainstalované pluginy</string>
-  <string name="plugins_installed_count">Pluginy · nainstalováno: %1$d</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Pluginy · %1$d nainstalovaný</item>
+      <item quantity="few">Pluginy · %1$d nainstalované</item>
+      <item quantity="many">Pluginy · %1$d nainstalovaných</item>
+      <item quantity="other">Pluginy · %1$d nainstalovaných</item>
+  </plurals>
   <string name="plugins_configure">Nastavit</string>
     <string name="torrent_cache_title">Dočasná mezipaměť torrentů</string>
     <string name="torrent_cache_description">Dočasná data pro streamování torrentů s limitem 8 GB. Uložená stažení jsou oddělená.</string>
@@ -49,13 +70,17 @@
     <string name="torrent_cache_clear_failed">Dočasnou mezipaměť se nepodařilo vymazat.</string>
     <string name="torrent_cache_cleared">Dočasná mezipaměť byla vymazána.</string>
     <string name="extensions_title">Rozšíření</string>
-    <string name="plugins_section_description">Přidejte StreamVaultu funkce pomocí doprovodných aplikací pro Android.</string>
     <string name="plugins_install_url">Nainstalovat plugin z URL</string>
     <string name="plugins_install_file">Nainstalovat plugin APK</string>
     <string name="plugins_install_hint">Použijte soubor APK nebo přímý odkaz ke stažení APK. Pro adresy URL manifestů doplňků kompatibilních se Stremio použijte kartu Doplňky Stremio.</string>
     <string name="plugins_empty_title">Nejsou nainstalovány žádné pluginy</string>
     <string name="plugins_empty_description">Nebyly nalezeny žádné kompatibilní nainstalované doplňky.</string>
-    <string name="plugins_provider_sources_count">K dispozici %1$d zdrojů poskytovatele</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">K dispozici je %1$d zdroj poskytovatele</item>
+        <item quantity="few">K dispozici jsou %1$d zdroje poskytovatele</item>
+        <item quantity="many">K dispozici je %1$d zdrojů poskytovatele</item>
+        <item quantity="other">K dispozici je %1$d zdrojů poskytovatele</item>
+    </plurals>
     <string name="plugins_details">Podrobnosti</string>
     <string name="plugins_hide_details">Skrýt podrobnosti</string>
     <string name="plugins_back_to_plugins">Zpět na pluginy</string>
@@ -77,11 +102,25 @@
     <string name="plugins_installer_opened">Instalátor doplňku byl otevřen</string>
     <string name="plugins_activating">Aktivace: %1$s...</string>
     <string name="plugins_deactivating">Deaktivace: %1$s...</string>
+    <string name="plugins_deactivate_title">Deaktivovat %1$s?</string>
+    <string name="plugins_deactivate_message">Tím se odebere poskytovatel přidaný tímto pluginem včetně oblíbených položek a historie sledování.</string>
+    <string name="plugins_deactivate_confirm">Deaktivovat</string>
     <string name="plugins_review_settings">Zkontrolujte zvýrazněná nastavení doplňku</string>
     <string name="plugins_operation_running">Operace doplňku stále probíhá</string>
+    <string name="plugins_load_failed">Nainstalované pluginy se nepodařilo zkontrolovat. Zkuste to znovu.</string>
     <string name="downloads_section_movies">Filmy</string>
     <string name="downloads_section_other_episodes">Další epizody</string>
   <string name="welcome_phone_title">Prémiové IPTV, kdekoli jste</string>
   <string name="welcome_phone_subtitle">Sledujte živé kanály, filmy a seriály od svého poskytovatele. Pro začátek přidejte poskytovatele.</string>
   <string name="welcome_loading_subtitle_slow">Vaše knihovna se obnovuje. Otevře se, jakmile bude připravená.</string>
+    <string name="downloads_file_missing">Soubor chybí</string>
+    <string name="downloads_delete_file_unreachable">Odstraněno ze seznamu. K souboru se nepodařilo získat přístup, takže na úložišti možná stále je.</string>
+    <string name="downloads_free_space">Volné: %1$s</string>
+    <string name="plugins_field_required">Pole %1$s je povinné</string>
+    <string name="plugins_field_out_of_range">Povolený rozsah: %1$s</string>
+    <string name="downloads_pin_title">Zadejte PIN</string>
+    <string name="downloads_pin_cancel">Zrušit</string>
+    <string name="downloads_pin_incorrect">Nesprávný PIN</string>
+    <string name="downloads_pin_not_set">Rodičovský PIN není nastaven. Vytvořte ho v Nastavení &gt; Soukromí, abyste mohli otevřít chráněný obsah.</string>
+    <string name="downloads_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
 </resources>

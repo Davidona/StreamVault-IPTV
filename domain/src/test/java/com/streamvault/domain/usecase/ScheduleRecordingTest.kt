@@ -86,6 +86,29 @@ class ScheduleRecordingTest {
     }
 
     @Test
+    fun repeating_recording_of_a_program_on_air_keeps_the_program_start() = runTest {
+        listOf(RecordingRecurrence.DAILY, RecordingRecurrence.WEEKLY).forEach { recurrence ->
+            val manager = FakeRecordingManager()
+
+            ScheduleRecording(manager)(
+                ScheduleRecordingCommand(
+                    contentType = ContentType.LIVE,
+                    providerId = 7L,
+                    channel = channel(),
+                    streamUrl = "https://example.com/live.ts",
+                    currentProgram = program(title = "Current", startTime = 1_000L, endTime = 4_000L),
+                    nextProgram = null,
+                    recurrence = recurrence,
+                    nowMs = 2_500L
+                )
+            )
+
+            assertThat(manager.lastScheduledRequest?.scheduledStartMs).isEqualTo(1_000L)
+            assertThat(manager.lastScheduledRequest?.scheduledEndMs).isEqualTo(4_000L)
+        }
+    }
+
+    @Test
     fun returns_error_when_program_has_already_ended() = runTest {
         val manager = FakeRecordingManager()
         val useCase = ScheduleRecording(manager)

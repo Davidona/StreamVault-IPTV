@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +63,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.components.shell.LocalPhoneContentGutter
 import com.streamvault.core.ui.components.sheets.AppActionSheet
 import com.streamvault.core.ui.components.sheets.AppSheetAction
@@ -196,6 +199,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
     onOpenGuide: () -> Unit,
     onRequestExitReorder: () -> Unit,
     onOpenMoveTools: () -> Unit,
+    onSingleStream: (() -> Unit)? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val resources = LocalContext.current.resources
@@ -224,10 +228,8 @@ internal fun ColumnScope.LiveHomePhoneContent(
         }
     }
     // Same list, in the same order, as the TV sidebar.
-    val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
-        uiState.categories.filter {
-            categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
-        }
+    val visibleCategories = rememberSearchResults(uiState.categories, uiState.categorySearchQuery, resources) {
+        categorySearch(it, resources)
     }
     val unlockedVisibleCategories = remember(visibleCategories, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
         visibleCategories.filterNot(isCategoryLocked)
@@ -241,7 +243,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
     } else {
         stringResource(R.string.home_all_channels)
     }
-    val countLabel = stringResource(R.string.live_channel_count, uiState.channelResultCount)
+    val countLabel = pluralStringResource(R.plurals.epg_picker_channels_count, uiState.channelResultCount, uiState.channelResultCount)
     val appTimeFormat = LocalLiveTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createLiveTimeFormat() }
 
@@ -427,6 +429,14 @@ internal fun ColumnScope.LiveHomePhoneContent(
             if (showSourceSheet && showSourcePill) {
                 val selectedLabel = stringResource(R.string.label_selected)
                 val unavailableLabel = stringResource(R.string.live_source_unavailable_short)
+                // Same last row as the TV source switcher.
+                val singleStreamAction = onSingleStream?.let {
+                    AppSheetAction(
+                        label = stringResource(R.string.live_source_single_stream),
+                        icon = Icons.Default.Add,
+                        onClick = it,
+                    )
+                }
                 AppActionSheet(
                     title = stringResource(R.string.live_phone_sources_title),
                     actions = uiState.liveSourceOptions.map { option ->
@@ -454,7 +464,7 @@ internal fun ColumnScope.LiveHomePhoneContent(
                             ).joinToString(" · ").ifBlank { null },
                             onClick = { viewModel.switchLiveSource(option.source) },
                         )
-                    },
+                    } + listOfNotNull(singleStreamAction),
                     onDismissRequest = { showSourceSheet = false },
                 )
             }

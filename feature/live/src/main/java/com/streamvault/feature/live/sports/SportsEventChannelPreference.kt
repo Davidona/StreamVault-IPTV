@@ -2,8 +2,25 @@ package com.streamvault.feature.live.sports
 
 import com.streamvault.data.preferences.SportsEventChannelPick
 import com.streamvault.domain.model.Channel
+import java.time.Instant
+import java.time.ZoneId
 
 internal const val SPORTS_EVENT_CHANNEL_PICK_TTL_MILLIS = 7L * 24L * 60L * 60L * 1_000L
+
+/**
+ * What a manual channel pick is saved under: the teams and the local date, so it survives the guide
+ * moving the start by a few minutes. Other events use their title identity and the local date.
+ */
+internal fun SportsEvent.channelPickKey(zone: ZoneId = ZoneId.systemDefault()): String {
+    val teams = competitors.map(SportsCompetitor::canonicalName).filter(String::isNotBlank).sorted()
+    val startSuffix = ":$startTime"
+    val name = when {
+        teams.size >= 2 -> "${sport.name}|${teams.joinToString("|")}|${session?.identityCode.orEmpty()}"
+        id.endsWith(startSuffix) -> id.removeSuffix(startSuffix)
+        else -> return id
+    }
+    return "pick|$name|${Instant.ofEpochMilli(startTime).atZone(zone).toLocalDate()}"
+}
 
 internal fun SportsBroadcast.channelIdentityKey(): String =
     "${channel.providerId}:${channel.id}"

@@ -162,7 +162,8 @@ internal fun PlayerViewModel.buildProcessRestoreSnapshot(): PlayerProcessRestore
         episodeId = currentStableEpisodeId,
         remoteContentId = currentRemoteContentId,
         remoteSeriesId = currentRemoteSeriesId,
-        positionMs = if (live) 0L else playerEngine.currentPosition.value.coerceAtLeast(0L)
+        // 0 restores from watch history, which is right while the resume choice is open.
+        positionMs = if (live || isResumeChoiceOpen) 0L else playerEngine.currentPosition.value.coerceAtLeast(0L)
     )
 }
 

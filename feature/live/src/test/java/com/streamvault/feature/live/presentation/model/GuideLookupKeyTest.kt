@@ -26,4 +26,13 @@ class GuideLookupKeyTest {
     fun returnsNullWhenBothIdentifiersAreMissing() {
         assertThat(Channel(1L, "One").guideLookupKey()).isNull()
     }
+
+    @Test
+    fun `providers that reuse a stream id get different row keys`() {
+        val first = Channel(1L, "One", streamId = 101L, providerId = 1L)
+        val second = Channel(2L, "Two", streamId = 101L, providerId = 2L)
+
+        assertThat(first.guideRowKey()).isNotEqualTo(second.guideRowKey())
+        assertThat(Channel(3L, "None", providerId = 1L).guideRowKey()).isNull()
+    }
 }

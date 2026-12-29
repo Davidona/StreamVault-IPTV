@@ -27,7 +27,7 @@
     <string name="settings_database_health">Adatbázis állapota</string>
     <string name="settings_database_last_maintenance">Utolsó karbantartás: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nem elérhető</string>
-    <string name="settings_database_pruned_summary">Megnyírt %1$d belső programok, %2$d külső programok, %3$d árva epizódok és %4$d elavult kedvencek.</string>
+    <string name="settings_database_pruned_summary">A tisztítás eltávolította — belső műsorok: %1$d, külső műsorok: %2$d, árva epizódok: %3$d, elavult kedvencek: %4$d.</string>
     <string name="settings_database_size_summary">Fő DB %1$s • WAL %2$s • Újrahasznosítható %3$s • VÁKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Futott</string>
     <string name="settings_database_vacuum_skipped">Nem szükséges vagy kimaradt</string>
@@ -65,13 +65,10 @@
     <string name="settings_epg_logo_supplier_only">Csak a szolgáltató logói</string>
     <string name="settings_epg_logo_epg_only">Csak útmutató logók</string>
     <string name="settings_epg_reset_shift">Visszaállítás</string>
-    <string name="settings_epg_move_up">Lépj felfelé</string>
-    <string name="settings_epg_move_down">Mozgás lefelé</string>
-    <string name="settings_epg_timezone_hint">IANA időzóna, UTC vagy üres az XMLTV eltolások használatához</string>
+    <string name="settings_epg_move_up">Mozgatás felfelé</string>
+    <string name="settings_epg_move_down">Mozgatás lefelé</string>
     <string name="settings_epg_source_name_hint">Forrás neve</string>
     <string name="settings_epg_source_url_hint">XMLTV URL vagy helyi fájl</string>
-    <string name="settings_epg_source_timezone_hint">Időzóna a dátumokhoz eltolások nélkül; blank XMLTV eltolásokat használ</string>
-    <string name="settings_epg_timezone_xmltv">Időzóna: XMLTV eltolás szükséges</string>
     <string name="settings_epg_timezone_value">Időzóna: %1$s</string>
     <string name="settings_epg_timezone_saving">Mentés…</string>
     <string name="settings_epg_timezone_save">Időzóna mentése</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Forrás hozzáadása</string>
     <string name="settings_epg_local_source">Helyi: %1$s</string>
     <string name="settings_epg_local_file">Helyi fájl</string>
-    <string name="settings_epg_matches_summary">Egyező %1$d/%2$d csatornák</string>
-    <string name="settings_epg_matches_exact">%1$d pontos</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d csatorna párosítva</item>
+        <item quantity="other">%1$d/%2$d csatorna párosítva</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d pontos egyezés</item>
+        <item quantity="other">%1$d pontos egyezés</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d név szerint</string>
     <string name="settings_epg_matches_provider">%1$d a szolgáltatótól</string>
-    <string name="settings_epg_matches_manual">%1$d kézikönyv</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d kézi egyezés</item>
+        <item quantity="other">%1$d kézi egyezés</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d EPG nélkül</string>
-    <string name="settings_epg_matches_weak">%1$d gyenge mérkőzések</string>
-    <string name="settings_epg_matches_review">A %1$d felülvizsgálatra szorul</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d gyenge egyezés</item>
+        <item quantity="other">%1$d gyenge egyezés</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d felülvizsgálatra szorul</item>
+        <item quantity="other">%1$d felülvizsgálatra szorul</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Nincs EPG-forrás hozzárendelve</string>
     <string name="settings_epg_assignment_priority">%1$s · Elsőbbségi %2$d</string>
     <string name="settings_epg_remove_assignment">Távolítsa el</string>
@@ -109,8 +121,8 @@
     <string name="settings_combined_delete">Törölje</string>
     <string name="settings_combined_empty">Ennek az összevont forrásnak nincs szolgáltatója. Használat előtt adjon hozzá legalább egy szolgáltatót.</string>
     <string name="settings_combined_all_disabled">Ebben az összevont forrásban minden szolgáltató le van tiltva. Engedélyezzen legalább egyet, hogy használhassa az Élő TV-ben.</string>
-    <string name="settings_combined_move_up">Lépj felfelé</string>
-    <string name="settings_combined_move_down">Mozgás lefelé</string>
+    <string name="settings_combined_move_up">Mozgatás felfelé</string>
+    <string name="settings_combined_move_down">Mozgatás lefelé</string>
     <string name="settings_combined_remove">Távolítsa el</string>
     <string name="settings_combined_rename_title">Kombinált forrás átnevezése</string>
     <string name="settings_combined_rename_description">Frissítse az Élő TV és a szolgáltató beállításaiban megjelenő nevet.</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Hozzáadás</string>
     <string name="settings_combined_section_title">Összevont források</string>
     <string name="settings_combined_section_description">Nézzen több szolgáltatót egyetlen forrásként.</string>
-    <string name="settings_combined_none">Még nincsenek kombinált források.</string>
     <string name="settings_combined_playlist_fallback">Szolgáltató %1$d</string>
     <string name="settings_combined_options">Beállítások</string>
     <string name="settings_combined_options_title">%1$s beállításai</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Sorozatok felvétele</string>
     <string name="settings_combined_include_series_on">A Sorozatok rész ebben a forrásban az összes szolgáltató sorozatait mutatja.</string>
     <string name="settings_combined_include_series_off">A Sorozatok rész csak az első szolgáltató sorozatait mutatja.</string>
-    <string name="settings_recording_items_count">%2$d felvételek %1$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d / %2$d felvétel</item>
+        <item quantity="other">%1$d / %2$d felvétel</item>
+    </plurals>
     <string name="settings_recording_filter_all">Mind</string>
     <string name="settings_recording_search_hint">Felvételek keresése</string>
-    <string name="settings_recording_play">Játssz</string>
+    <string name="settings_recording_play">Lejátszás</string>
     <string name="settings_provider_delete_title">Szolgáltató törlése</string>
-    <string name="settings_provider_delete_description">Törli a %1$s-et? Ezzel véglegesen eltávolítja a csatornáit, programjait és szinkronizálási adatait.</string>
+    <string name="settings_provider_delete_description">Törli a %1$s-et? Ezzel véglegesen eltávolítja a csatornáit, programjait és szinkronizálási adatait. A kész felvételek megmaradnak, az ütemezett felvételek törlődnek.</string>
     <string name="settings_restore_job_status">%1$s · %2$s visszaállítása</string>
     <string name="settings_restore_provider_status">%1$s — %2$d alkalmazva, %3$d várakozás, %4$d sikertelen</string>
     <string name="settings_restore_retry">Próbálja újra</string>

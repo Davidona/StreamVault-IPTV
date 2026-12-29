@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">לא ניתן היה לשחזר חלק מהגדרות הסידור של הטלוויזיה בשידור חי.</string>
+    <string name="opensubtitles_download_quota_used">מכסת ההורדות שלך מ-OpenSubtitles להיום נוצלה.</string>
     <string name="recording_failure_channel_name">הקלטות שנכשלו</string>
     <string name="recording_failure_channel_description">התראות כשהקלטה מתוזמנת נכשלת</string>
     <string name="recording_failure_title">ההקלטה נכשלה: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">אין מספיק שטח אחסון פנוי או שאי אפשר לכתוב למיקום ההקלטה.</string>
     <string name="recording_failure_access">הספק דחה את הגישה לשידור או שתוקף הקישור לשידור פג.</string>
     <string name="recording_failure_unsupported">השידור הזה מוגן או בפורמט שאי אפשר להקליט.</string>
+    <string name="recording_failure_separate_audio">הערוץ הזה משדר את הקול בנפרד מהתמונה, ולכן אי אפשר להקליט אותו.</string>
     <string name="recording_failure_conflict">הקלטה אחרת חופפת להקלטה הזו.</string>
     <string name="recording_failure_provider_limit">הגעת למגבלת החיבורים של הספק.</string>
+    <string name="recording_error_setup">לא ניתן היה להגדיר את ההקלטה.</string>
+    <string name="recording_error_smb_connect">לא ניתן להתחבר לתיקיית ה-SMB. בדקו את הכתובת, שם המשתמש והסיסמה.</string>
+    <string name="recording_error_not_found">ההקלטה הזו כבר לא קיימת.</string>
+    <string name="recording_error_alarm">Android לא הצליח להגדיר התראה להקלטה הזו.</string>
+    <string name="recording_error_program_ended">התוכנית הזו כבר הסתיימה. רעננו את מדריך השידורים ונסו שוב.</string>
+    <string name="recording_reason_skipped_by_user">דילגת על ההקלטה הזו.</string>
+    <string name="recording_reason_replaced">הוחלפה על ידי %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">דולגה כי בחרת להמשיך לצפות בערוץ אחר.</string>
+    <string name="recording_reason_window_ended">המועד המתוזמן כבר עבר.</string>
+    <string name="recording_reason_resumed">ההקלטה נקטעה וממשיכה בחלק חדש.</string>
+    <string name="recording_reason_interrupted">ההקלטה נקטעה. רק החלק שלפני ההפסקה נשמר.</string>
+    <string name="recording_reason_stopped_before_data">נעצרה לפני שהתקבל משהו.</string>
     <string name="recording_failure_unknown">ההקלטה נעצרה עקב שגיאה בלתי צפויה.</string>
     <string name="recording_failure_background_start">Android חסמה את התחלת ההקלטה הזו ברקע. אפשרו התראות מדויקות עבור StreamVault בהגדרות המערכת.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">ההקלטה נעצרה מוקדם: %1$s</string>
     <string name="recording_time_limit_body_kept">הושגה המגבלה היומית של Android של 6 שעות להקלטה ברקע. החלק שהוקלט עד כה נשמר.</string>
     <string name="recording_time_limit_body_empty">המגבלה היומית של Android של 6 שעות להקלטה ברקע הושגה לפני שהוקלט משהו.</string>
+    <string name="recording_file_size_limit_body">הקובץ הגיע לגודל המרבי שהכונן הזה מאפשר (4GB ב-FAT32). החלק שהוקלט עד כה נשמר. להקלטות ארוכות יותר יש להשתמש בכונן exFAT.</string>
     <string name="sync_notification_channel_name">סנכרון ברקע</string>
     <string name="sync_notification_catalog_title">מעדכן ערוצים ורשימות השמעה</string>
     <string name="sync_notification_guide_title">מעדכן את מדריך הטלוויזיה</string>
+    <string name="recording_error_wifi_only">האפשרות „הקלט על Wi-Fi בלבד” מופעלת והמכשיר הזה אינו מחובר ל-Wi-Fi.</string>
 </resources>

@@ -24,6 +24,7 @@ enum class TraktWatchlistFailure {
     ACCOUNT_CHANGED,
     READ_LIMIT,
     REQUEST_FAILED,
+    LIMIT_REACHED,
 }
 
 sealed interface TraktWatchlistPageResult {
@@ -35,6 +36,8 @@ sealed interface TraktWatchlistPageResult {
 sealed interface TraktWatchlistWriteResult {
     data object Success : TraktWatchlistWriteResult
     data object Disconnected : TraktWatchlistWriteResult
+    /** The account is full (HTTP 420), so trying again cannot help. */
+    data object LimitReached : TraktWatchlistWriteResult
     data object Failed : TraktWatchlistWriteResult
 }
 

@@ -8,14 +8,16 @@
     <string name="stremio_browse_title">Jelajahi katalog Stremio</string>
     <string name="stremio_browse_hint">Film, serial, dan TV langsung dari add-on Anda</string>
     <string name="stremio_media_movies">Film</string>
-    <string name="stremio_media_series">Seri</string>
+    <string name="stremio_media_series">Serial</string>
     <string name="stremio_media_tv">TV langsung</string>
     <string name="stremio_continue_watching">Lanjutkan Menonton</string>
     <string name="stremio_cancel">Batalkan</string>
   <string name="extensions_tab_plugins">Plugin</string>
   <string name="extensions_tab_stremio_addons">Add-on Stremio</string>
   <string name="stremio_add">Tambah add-on Stremio</string>
-  <string name="stremio_installed_count">Add-on Stremio · %1$d terpasang</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="other">Add-on Stremio · %1$d terpasang</item>
+  </plurals>
     <string name="stremio_item_find_streams">Cari sumber pemutaran</string>
     <string name="pin_dialog_title">Masukkan PIN</string>
     <string name="pin_dialog_cancel">Batalkan</string>
@@ -25,6 +27,7 @@
     <string name="stremio_item_download">Unduh</string>
     <string name="stremio_item_download_unavailable">Unduhan tidak tersedia</string>
     <string name="stremio_download_queued">Ditambahkan ke Unduhan.</string>
+    <string name="stremio_download_already_listed">Ini sudah ada di unduhan Anda.</string>
     <string name="stremio_download_failed">Unduhan ini tidak dapat ditambahkan.</string>
     <string name="stremio_title">Add-on Stremio</string>
     <string name="stremio_install_title">Tambah add-on Stremio</string>
@@ -78,9 +81,12 @@
     <string name="stremio_item_no_episode_ids">Streaming episode tidak tersedia hingga metadata menyediakan ID video yang tepat.</string>
     <string name="stremio_item_streams_for">Streaming untuk %1$s</string>
     <string name="stremio_item_season_number">Musim %1$d</string>
+    <string name="stremio_item_season_other">Lainnya</string>
     <string name="stremio_item_change_episode">Ganti episode</string>
     <string name="stremio_item_sources_loading">Memeriksa sumber…</string>
-    <string name="stremio_item_sources_remaining">Memeriksa sumber · %1$d penyedia tersisa</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="other">Memeriksa sumber · %1$d penyedia tersisa</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Tidak ada add-on aktif yang mendukung streaming untuk ID item ini.</string>
     <string name="stremio_item_no_streams">Tidak ada streaming yang ditemukan.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +97,6 @@
     <string name="stremio_stream_kind_external">Tautan eksternal</string>
     <string name="stremio_stream_kind_unknown">Tidak diketahui</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Memerlukan filter "%1$s" yang tidak didukung.</string>
     <string name="stremio_catalog_type_unsupported">Katalog %1$s belum didukung.</string>
     <string name="stremio_catalog_repeated_page">Add-on mengulang satu halaman; pemuatan dihentikan.</string>
     <string name="stremio_catalog_page_limit">Batas halaman katalog tercapai.</string>
@@ -162,4 +167,5 @@
     <string name="stremio_parental_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
     <string name="stremio_more_actions">Tindakan lainnya</string>
     <string name="stremio_open_link">Buka di browser</string>
+    <string name="stremio_sync_addons_failed">Sudah disinkronkan, tetapi add-on berikut dari akun Anda tidak dapat ditambahkan: %1$s</string>
 </resources>

@@ -110,7 +110,7 @@ internal fun PlayerPhoneVodLowerArea(
     val audioTracks by viewModel.availableAudioTracks.collectAsStateWithLifecycle()
     val subtitleTracks by viewModel.availableSubtitleTracks.collectAsStateWithLifecycle()
     val stremioSubtitlePickerState by viewModel.stremioSubtitlePickerState.collectAsStateWithLifecycle()
-    val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+    val castConnectionState by viewModel.castControlsState.collectAsStateWithLifecycle()
     val chapters by viewModel.playerEngine.chapters.collectAsStateWithLifecycle()
 
     val spacing = LocalAppSpacing.current

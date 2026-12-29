@@ -16,6 +16,12 @@ internal enum class VodSettingsRow(val key: String) {
     SPLIT_SCREEN("split_screen"),
     CAST("cast"),
     AV_SYNC("av_sync"),
+    RECORD("record"),
+    STOP_RECORDING("stop_recording"),
+    SCHEDULE_RECORDING("schedule_recording"),
+    SCHEDULE_DAILY("schedule_daily"),
+    SCHEDULE_WEEKLY("schedule_weekly"),
+    SCHEDULE_BY_TIME("schedule_by_time"),
 }
 
 /** The rows that open an in-frame page instead of an action or a separate dialog. */
@@ -32,7 +38,8 @@ internal fun vodSettingsPageFor(row: VodSettingsRow): VodSettingsPage? =
 /**
  * Same order as the old drawer, without audio, subtitles and episodes: those have their own buttons on the overlay.
  * Rows the title cannot use are left out, so there are no disabled rows. Picture in picture is left out on devices
- * without the system feature, and Cast on devices where Google Cast cannot start.
+ * without the system feature, and Cast on devices where Google Cast cannot start. A replay also gets the recording
+ * actions of its channel, at the end.
  */
 internal fun buildVodSettingsRows(
     state: VodOverlayState,
@@ -50,6 +57,17 @@ internal fun buildVodSettingsRows(
     add(VodSettingsRow.SPLIT_SCREEN)
     if (castAvailable) add(VodSettingsRow.CAST)
     if (state.showAudioVideoSyncAction) add(VodSettingsRow.AV_SYNC)
+    if (state.showRecordingActions) {
+        if (state.isRecording) {
+            add(VodSettingsRow.STOP_RECORDING)
+        } else {
+            add(VodSettingsRow.RECORD)
+            add(VodSettingsRow.SCHEDULE_RECORDING)
+            add(VodSettingsRow.SCHEDULE_DAILY)
+            add(VodSettingsRow.SCHEDULE_WEEKLY)
+            add(VodSettingsRow.SCHEDULE_BY_TIME)
+        }
+    }
 }
 
 /** Row to focus when the main page opens: the row that opened the page just closed, else the first one. */

@@ -44,6 +44,19 @@ class SportsChannelFallbackMatcherTest {
     }
 
     @Test
+    fun womensAndYouthChannelsAreNotOfferedForTheSeniorMatch() {
+        val senior = channel(1, "EPL | Man Utd vs Barcelona")
+        val women = channel(2, "EPL | Man Utd W vs Barcelona W")
+        val womenInBrackets = channel(3, "EPL | Man Utd vs Barcelona (Women)")
+        val youth = channel(4, "EPL | Man Utd U-21 vs Barcelona U-21")
+        val index = SportsChannelIndex.build(listOf(senior, women, womenInBrackets, youth).map(::entry))
+
+        val matches = SportsChannelFallbackMatcher.findMatches(teamEvent(), index, zoneId = utc)
+
+        assertEquals(listOf(senior.channel.id), matches.map { it.entry.channel.id })
+    }
+
+    @Test
     fun explicitWrongDatesAreRejectedAndUnambiguousDatesScore() {
         val event = teamEvent(start = LocalDateTime.of(2026, 10, 18, 20, 0))
         val matching = channel(1, "EPL | 18/10 | Man Utd vs Barcelona")
@@ -359,4 +372,19 @@ class SportsChannelFallbackMatcherTest {
         val channel: Channel,
         val combinedProfileId: Long?,
     )
+
+    @Test
+    fun manualSearchFindsSpellingVariantsNextToExactNames() {
+        val exact = channel(1, "اهلي مصر")
+        val variant = channel(2, "الأهلي TV")
+        val other = channel(3, "الزمالك TV")
+        val latin = channel(4, "Local Sports")
+        val index = SportsChannelIndex.build(listOf(exact, variant, other, latin).map(::entry))
+        fun found(query: String) =
+            SportsChannelFallbackMatcher.searchChannels(teamEvent(), index, query).map { it.entry.channel.id }.toSet()
+
+        assertEquals(setOf(1L, 2L), found("اهلي"))
+        assertEquals(setOf(1L, 2L), found("الاهلي"))
+        assertEquals(setOf(4L), found("local"))
+    }
 }

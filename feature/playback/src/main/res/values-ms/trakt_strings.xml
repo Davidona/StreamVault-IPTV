@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="player_trakt_connect_required">Sambungkan Trakt dalam Tetapan</string>
     <string name="player_trakt_not_supported">Trakt menjejaki filem dan episod sahaja.</string>
     <string name="player_trakt_no_match">Tiada padanan tepat Trakt untuk tajuk ini.</string>
     <string name="player_trakt_starting">Memulakan penjejakan Trakt…</string>

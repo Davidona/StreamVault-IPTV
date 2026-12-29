@@ -777,10 +777,11 @@ class GoogleDriveBackupSyncManager private constructor(
     }
 
     private fun driveHttpError(exception: IOException): Result.Error {
-        val code = if ((exception as? DriveHttpException)?.isAuthFailure == true) {
-            DriveSyncError.AUTH_FAILED
-        } else {
-            DriveSyncError.NETWORK
+        val http = exception as? DriveHttpException
+        val code = when {
+            http?.isAuthFailure == true -> DriveSyncError.AUTH_FAILED
+            http?.reason == "storageQuotaExceeded" -> DriveSyncError.STORAGE_FULL
+            else -> DriveSyncError.NETWORK
         }
         return driveError(code, exception)
     }

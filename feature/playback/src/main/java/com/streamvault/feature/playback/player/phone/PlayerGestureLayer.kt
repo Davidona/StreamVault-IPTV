@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Speed
@@ -36,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -81,6 +79,7 @@ import com.streamvault.feature.playback.player.seekTo
 import com.streamvault.feature.playback.player.setAspectRatio
 import com.streamvault.feature.playback.player.setScrubbingMode
 import com.streamvault.feature.playback.player.toggleControls
+import com.streamvault.feature.playback.player.toggleMute
 import com.streamvault.feature.playback.player.updateSeekPreview
 import com.streamvault.player.PlayerEngine
 import kotlin.math.abs
@@ -92,9 +91,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** A drag starting this close to an edge belongs to the system back and home gestures. */
 private val GestureEdgeGuard = 24.dp
-
-/** How long the unlock button stays after a tap on a locked player. */
-private const val UnlockButtonVisibleMs = 3_000L
 
 /** How long the heads-up pill lingers after the finger lifts. */
 private const val HudLingerMs = 800L
@@ -140,6 +136,7 @@ internal fun PlayerGestureLayer(
     playerEngine: PlayerEngine,
     contentType: String,
     isCatchUpPlayback: Boolean,
+    isSingleStream: Boolean,
     isPlaying: Boolean,
     showControls: Boolean,
     anyOverlayVisible: Boolean,
@@ -165,6 +162,7 @@ internal fun PlayerGestureLayer(
     val doubleTapSeekMs by viewModel.phoneDoubleTapSeekMs.collectAsStateWithLifecycle()
     SideEffect {
         controller.live = live
+        controller.singleStream = isSingleStream
         controller.playing = isPlaying
         controller.overlayVisible = anyOverlayVisible
         controller.rtl = rtl
@@ -183,13 +181,6 @@ internal fun PlayerGestureLayer(
         if (!controller.hudHeld && controller.hud != null) {
             delay(HudLingerMs)
             controller.hud = null
-        }
-    }
-    LaunchedEffect(controller.unlockToken) {
-        if (controller.unlockToken > 0) {
-            controller.unlockVisible = true
-            delay(UnlockButtonVisibleMs)
-            controller.unlockVisible = false
         }
     }
 
@@ -220,24 +211,6 @@ internal fun PlayerGestureLayer(
                 GestureHudPill(hud)
             }
         }
-        if (state.locked && controller.unlockVisible) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .playerPhoneSafeArea()
-                    .padding(bottom = spacing.md),
-            ) {
-                PlayerPhoneIconButton(
-                    icon = Icons.Filled.LockOpen,
-                    contentDescription = stringResource(R.string.player_phone_unlock),
-                    onClick = {
-                        state.locked = false
-                        controller.unlockVisible = false
-                        viewModel.notifyUserActivity()
-                    },
-                )
-            }
-        }
     }
 }
 
@@ -250,6 +223,9 @@ private class PlayerGestureController(
     private val activity: Activity?,
 ) {
     var live = false
+
+    /** One stream opened by address: there is no other channel to swipe to. */
+    var singleStream = false
     var playing = false
     var overlayVisible = false
     var rtl = false
@@ -262,8 +238,6 @@ private class PlayerGestureController(
 
     var hud by mutableStateOf<GestureHud?>(null)
     var hudHeld by mutableStateOf(false)
-    var unlockToken by mutableIntStateOf(0)
-    var unlockVisible by mutableStateOf(false)
 
     private var holdActive = false
 
@@ -287,7 +261,8 @@ private class PlayerGestureController(
     fun onTap() {
         viewModel.notifyUserActivity()
         when {
-            state.locked -> unlockToken += 1
+            // The lock layer above takes the touches; while an error suspends the lock a tap does nothing.
+            state.locked -> Unit
             overlayVisible -> viewModel.closeOverlays()
             else -> viewModel.toggleControls()
         }
@@ -295,9 +270,9 @@ private class PlayerGestureController(
 
     fun onDoubleTap(xFraction: Float) {
         if (state.locked) return
+        val seek = doubleTapSeekDirection(xFraction, rtl)
         when {
-            xFraction < 1f / 3f -> if (!live) viewModel.seekBy(SeekDirection.BACKWARD, doubleTapSeekMs)
-            xFraction > 2f / 3f -> if (!live) viewModel.seekBy(SeekDirection.FORWARD, doubleTapSeekMs)
+            seek != null -> if (!live) viewModel.seekBy(seek, doubleTapSeekMs)
             else -> if (playing) viewModel.pause() else viewModel.play()
         }
     }
@@ -375,6 +350,9 @@ private class PlayerGestureController(
                     finished = true
                     break@loop
                 }
+                // The hold for 2x took this touch: a finger that drifts afterwards must not also scrub, swipe or
+                // change a level. Left unconsumed, or the hold would end.
+                if (holdActive) mode = GestureMode.Ignored
                 if (pressed.size >= 2) {
                     if (mode != GestureMode.Pinch && mode != GestureMode.Ignored) {
                         abort(mode)
@@ -382,6 +360,8 @@ private class PlayerGestureController(
                             mode = GestureMode.Ignored
                         } else {
                             mode = GestureMode.Pinch
+                            // Two fingers resting on the picture are not a hold either.
+                            dragMoved = true
                             state.gestureActive = true
                             pinchStart = (pressed[0].position - pressed[1].position).getDistance()
                             pinchDone = false
@@ -409,10 +389,12 @@ private class PlayerGestureController(
                     dragMoved = true
                     val horizontal = abs(total.x) > abs(total.y)
                     mode = when {
-                        horizontal && live -> GestureMode.Channel
+                        horizontal && live -> if (singleStream) GestureMode.Ignored else GestureMode.Channel
                         horizontal -> {
-                            startPosition = engine.currentPosition.value
-                            duration = engine.duration.value
+                            // While casting, the drag seeks the receiver from where it is.
+                            val remote = viewModel.castPlayback.value
+                            startPosition = remote?.positionMs ?: engine.currentPosition.value
+                            duration = remote?.durationMs ?: engine.duration.value
                             if (duration > 0L) {
                                 viewModel.setScrubbingMode(true)
                                 GestureMode.Scrub
@@ -437,7 +419,7 @@ private class PlayerGestureController(
                 when (mode) {
                     GestureMode.Scrub -> {
                         val span = min(duration, max(ScrubMinSpanMs, duration / ScrubDurationDivisor))
-                        scrubTarget = (startPosition + (total.x / width * span).toLong()).coerceIn(0L, duration)
+                        scrubTarget = scrubTargetMs(startPosition, total.x / width, span, duration, rtl)
                         viewModel.updateSeekPreview(scrubTarget)
                         hud = GestureHud.Scrub(scrubTarget, scrubTarget - startPosition)
                     }
@@ -457,6 +439,8 @@ private class PlayerGestureController(
                     GestureMode.Volume -> {
                         val level = (startLevel - total.y / height).coerceIn(0f, 1f)
                         applyVolume(level)
+                        // The player's own mute is separate and remembered: turning the volume up must be heard.
+                        if (total.y < 0f && engine.isMuted.value) viewModel.toggleMute()
                         hud = GestureHud.Level(brightness = false, fraction = level)
                     }
                     else -> Unit
@@ -511,6 +495,25 @@ private class PlayerGestureController(
         // Flags 0: no system volume panel, the pill is the feedback.
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (level * maxVolume).roundToInt(), 0)
     }
+}
+
+/**
+ * The side of the picture that was double tapped, as a seek. Null for the middle third. Right-to-left layouts
+ * mirror the seek bar, the skip buttons and the remote's Left and Right, so the sides swap here too.
+ */
+internal fun doubleTapSeekDirection(xFraction: Float, rtl: Boolean): SeekDirection? {
+    val fromStart = if (rtl) 1f - xFraction else xFraction
+    return when {
+        fromStart < 1f / 3f -> SeekDirection.BACKWARD
+        fromStart > 2f / 3f -> SeekDirection.FORWARD
+        else -> null
+    }
+}
+
+/** Where a horizontal drag of [dragFraction] of the width lands. It runs the same way as the seek bar. */
+internal fun scrubTargetMs(startMs: Long, dragFraction: Float, spanMs: Long, durationMs: Long, rtl: Boolean): Long {
+    val forward = if (rtl) -dragFraction else dragFraction
+    return (startMs + (forward * spanMs).toLong()).coerceIn(0L, durationMs)
 }
 
 private tailrec fun Context.gestureHostActivity(): Activity? = when (this) {

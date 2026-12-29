@@ -137,6 +137,100 @@ class BallDontLieProviderTest {
     }
 
     @Test
+    fun `scores for listed games need no further requests`() = runTest {
+        val row = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().toString()
+        val rows = (1..6).joinToString(",") { row.replace("15907925", "$it") }
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.requestUrl?.encodedPath.orEmpty()
+                paths += request.requestUrl.toString()
+                return when (path) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games" -> MockResponse().setBody("""{"data":[$rows],"meta":{"next_cursor":null}}""")
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+        provider.events(
+            ProviderEventRequest(Instant.parse("2026-10-17T00:00:00Z"), Instant.parse("2026-10-18T00:00:00Z")),
+        )
+
+        val scores = provider.liveScores(ProviderScoreRequest((1..6).map { "nba:$it" }.toSet()))
+
+        assertThat((scores as SportsProviderResult.Success).value.items).hasSize(6)
+        assertThat(paths.count { "/v1/games/" in it }).isEqualTo(0)
+    }
+
+    @Test
+    fun `a single-game lookup accepts a game that has only a date`() = runTest {
+        val game = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().asJsonObject
+        game.remove("datetime")
+        game.addProperty("date", "2026-10-17")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.requestUrl?.encodedPath) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games/15907925" -> MockResponse().setBody("""{"data":$game}""")
+                    else -> MockResponse().setResponseCode(404)
+                }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+
+        val scores = provider.liveScores(ProviderScoreRequest(setOf("nba:15907925")))
+
+        assertThat((scores as SportsProviderResult.Success).value.items).hasSize(1)
+    }
+
+    @Test
+    fun `games already read are kept when the list has more pages than are asked for`() = runTest {
+        val row = JsonParser.parseString(readFixture("balldontlie_nba_games.json"))
+            .asJsonObject.getAsJsonArray("data").single().toString()
+        var pages = 0
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                when (request.requestUrl?.encodedPath) {
+                    "/account/v1/subscriptions" -> fixture("balldontlie_subscriptions.json")
+                    "/v1/games" -> {
+                        pages++
+                        MockResponse().setBody(
+                            """{"data":[${row.replace("15907925", "$pages")}],"meta":{"next_cursor":"$pages"}}""",
+                        )
+                    }
+                    else -> MockResponse().setResponseCode(404)
+                }
+        }
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+
+        val result = provider.events(
+            ProviderEventRequest(Instant.parse("2026-10-17T00:00:00Z"), Instant.parse("2026-10-18T00:00:00Z")),
+        )
+
+        assertThat((result as SportsProviderResult.Success).value.items.map { it.providerEventId })
+            .containsExactly("nba:1", "nba:2", "nba:3")
+        assertThat(pages).isEqualTo(3)
+    }
+
+    @Test
+    fun `a sport with only later games gives an empty list, and a wider request still sees them`() = runTest {
+        val provider = adapter(FakeStore(config("nba"), credentials()))
+        val from = Instant.parse("2026-10-17T00:00:00Z")
+
+        // "On now" ends before the 23:00 game, "Today" on the same dates includes it.
+        val onNow = provider.events(ProviderEventRequest(from, Instant.parse("2026-10-17T18:20:00Z")))
+        val today = provider.events(ProviderEventRequest(from, Instant.parse("2026-10-18T00:00:00Z")))
+
+        val early = (onNow as SportsProviderResult.Success).value
+        assertThat(early.items).isEmpty()
+        assertThat(early.rejectedItemCount).isEqualTo(0)
+        assertThat((today as SportsProviderResult.Success).value.items.map { it.providerEventId })
+            .containsExactly("nba:15907925")
+        assertThat(paths.count { "/v1/games?" in it }).isEqualTo(1)
+    }
+
+    @Test
     fun `standings maps league columns and gates NBA standings by its own subscription tier`() = runTest {
         val epl = adapter(FakeStore(config("epl"), credentials()))
         val result = epl.standings(ProviderStandingsRequest("epl", "2026"))

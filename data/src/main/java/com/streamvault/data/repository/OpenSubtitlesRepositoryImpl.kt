@@ -1,6 +1,7 @@
 package com.streamvault.data.repository
 
 import android.content.Context
+import com.streamvault.data.R
 import com.streamvault.data.remote.subtitle.OpenSubtitlesApi
 import com.streamvault.data.remote.subtitle.OpenSubtitlesApiException
 import com.streamvault.data.remote.subtitle.OpenSubtitlesCredentials
@@ -152,7 +153,7 @@ class OpenSubtitlesRepositoryImpl @Inject constructor(
 
             requestWithOptionalSession { session ->
                 if (session?.remainingDownloads == 0) {
-                    return@requestWithOptionalSession Result.error("Your OpenSubtitles download allowance is used for today.")
+                    return@requestWithOptionalSession Result.error(context.getString(R.string.opensubtitles_download_quota_used))
                 }
                 when (val link = api.downloadLink(
                     fileId = fileId,
@@ -167,7 +168,12 @@ class OpenSubtitlesRepositoryImpl @Inject constructor(
                         }
                         api.downloadSubtitleFile(link.data, destination)
                     }
-                    is Result.Error -> Result.error(link.message, link.exception)
+                    // The service answers a download past the daily allowance with 406.
+                    is Result.Error -> if ((link.exception as? OpenSubtitlesApiException)?.statusCode == 406) {
+                        Result.error(context.getString(R.string.opensubtitles_download_quota_used), link.exception)
+                    } else {
+                        Result.error(link.message, link.exception)
+                    }
                     is Result.Loading -> Result.Loading
                 }
             }

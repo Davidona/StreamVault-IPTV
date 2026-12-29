@@ -2,6 +2,8 @@ package com.streamvault.player
 
 enum class PlayerPcmEncoding {
     PCM_16_BIT,
+    /** Encoded audio passed through to the output device: no samples to read. */
+    PASSTHROUGH,
     UNSUPPORTED
 }
 

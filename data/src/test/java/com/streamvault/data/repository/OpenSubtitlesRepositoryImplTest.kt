@@ -2,7 +2,11 @@ package com.streamvault.data.repository
 
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.R
 import com.streamvault.data.remote.subtitle.OpenSubtitlesApi
+import com.streamvault.data.remote.subtitle.OpenSubtitlesApiException
+import com.streamvault.domain.model.ExternalSubtitle
+import com.streamvault.domain.model.ExternalSubtitleSource
 import com.streamvault.data.remote.subtitle.OpenSubtitlesSessionStore
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -72,6 +76,23 @@ class OpenSubtitlesRepositoryImplTest {
 
         assertThat(durable.exists()).isFalse()
         assertThat(legacy.exists()).isFalse()
+    }
+
+    @Test
+    fun `a used up download allowance is explained`() = runBlocking {
+        whenever(api.downloadLink(any(), anyOrNull(), any(), any())).thenReturn(
+            Result.error("HTTP 406", OpenSubtitlesApiException("HTTP 406", statusCode = 406))
+        )
+
+        val result = repository.downloadToCache(
+            ExternalSubtitle(
+                id = "789", language = "en", displayLanguage = "English", releaseName = "",
+                source = ExternalSubtitleSource.OPENSUBTITLES,
+            )
+        )
+
+        assertThat((result as Result.Error).message)
+            .isEqualTo(context.getString(R.string.opensubtitles_download_quota_used))
     }
 
     private fun subtitleDto() = OpenSubtitlesSubtitleDto(

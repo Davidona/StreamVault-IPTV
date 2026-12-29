@@ -50,6 +50,7 @@ internal fun MoviesScreenPhone(
                 isAdult = movie.isAdult,
                 isUserProtected = movie.isUserProtected,
                 categoryId = movie.categoryId,
+                providerId = movie.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds,
             )

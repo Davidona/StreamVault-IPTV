@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Stremio kataloglarına göz at</string>
     <string name="stremio_browse_hint">Eklentilerinizden filmler, diziler ve canlı TV</string>
     <string name="stremio_media_movies">Filmler</string>
-    <string name="stremio_media_series">Serisi</string>
+    <string name="stremio_media_series">Diziler</string>
     <string name="stremio_media_tv">Canlı TV</string>
     <string name="stremio_continue_watching">İzlemeye Devam Et</string>
     <string name="stremio_cancel">İptal</string>
   <string name="extensions_tab_plugins">Eklentiler</string>
   <string name="extensions_tab_stremio_addons">Stremio eklentileri</string>
   <string name="stremio_add">Stremio eklentisi ekle</string>
-  <string name="stremio_installed_count">Stremio eklentileri · %1$d yüklü</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio eklentileri · %1$d yüklü</item>
+      <item quantity="other">Stremio eklentileri · %1$d yüklü</item>
+  </plurals>
     <string name="stremio_item_find_streams">Oynatma kaynaklarını bul</string>
     <string name="pin_dialog_title">PIN\'i girin</string>
     <string name="pin_dialog_cancel">İptal</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">İndir</string>
     <string name="stremio_item_download_unavailable">İndirme kullanılamıyor</string>
     <string name="stremio_download_queued">İndirmelere eklendi.</string>
+    <string name="stremio_download_already_listed">Bu zaten indirmelerinizde.</string>
     <string name="stremio_download_failed">Bu indirme eklenemedi.</string>
     <string name="stremio_title">Stremio eklentileri</string>
     <string name="stremio_install_title">Stremio eklentisi ekle</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Meta veriler tam bir video kimliği sağlayana kadar bölüm yayınları kullanılamaz.</string>
     <string name="stremio_item_streams_for">%1$s için yayınlar</string>
     <string name="stremio_item_season_number">Sezon %1$d</string>
+    <string name="stremio_item_season_other">Diğer</string>
     <string name="stremio_item_change_episode">Bölümü değiştir</string>
     <string name="stremio_item_sources_loading">Kaynaklar kontrol ediliyor…</string>
-    <string name="stremio_item_sources_remaining">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</item>
+        <item quantity="other">Kaynaklar kontrol ediliyor · %1$d sağlayıcı kaldı</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Etkin hiçbir eklenti bu öğe kimliği için yayınları desteklemiyor.</string>
     <string name="stremio_item_no_streams">Yayın bulunamadı.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Harici bağlantı</string>
     <string name="stremio_stream_kind_unknown">Bilinmiyor</string>
     <string name="stremio_item_episode_id_fallback">Bölüm %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Desteklenmeyen “%1$s” filtresi gerekiyor.</string>
     <string name="stremio_catalog_type_unsupported">%1$s katalogları henüz desteklenmiyor.</string>
     <string name="stremio_catalog_repeated_page">Eklenti bir sayfayı tekrarladı; yükleme durduruldu.</string>
     <string name="stremio_catalog_page_limit">Katalog sayfa sınırına ulaşıldı.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
     <string name="stremio_more_actions">Diğer eylemler</string>
     <string name="stremio_open_link">Tarayıcıda aç</string>
+    <string name="stremio_sync_addons_failed">Eşitlendi, ancak hesabınızdaki şu eklentiler eklenemedi: %1$s</string>
 </resources>

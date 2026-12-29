@@ -87,11 +87,6 @@ class CombinedVodGroupIndexTest {
             val rest = index.page(ContentType.MOVIE, request(sort, offset = 1, limit = 100))!!
             val all = first.slots + rest.slots
             val temple = all.filter { slot -> slot.memberIds.any(copies::contains) }
-            if (sort == "RATING") {
-                // Nothing in the fixture is rated.
-                assertThat(all).isEmpty()
-                continue
-            }
             assertThat(temple).hasSize(1)
             assertThat(temple.single().memberIds).containsExactlyElementsIn(copies)
             assertThat(temple.single().confidence).isEqualTo(VodDuplicateConfidence.EXACT)

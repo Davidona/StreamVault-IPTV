@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Внешний плеер не найден. Воспроизведение во встроенном плеере.</string>
     <string name="player_external_player_failed_internal">Не удалось открыть внешний плеер. Воспроизведение во встроенном плеере.</string>
+    <string name="player_external_player_drm_internal">Этот защищённый поток можно воспроизвести только в приложении.</string>
+    <string name="player_external_player_connection_internal">Этому потоку нужны настройки подключения приложения, поэтому он воспроизводится только внутри приложения.</string>
     <string name="player_external_player_not_found">Внешний плеер не найден.</string>
     <string name="player_external_player_failed">Не удалось открыть внешний плеер.</string>
 </resources>

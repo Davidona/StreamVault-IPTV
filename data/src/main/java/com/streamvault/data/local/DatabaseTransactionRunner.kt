@@ -13,6 +13,12 @@ interface DatabaseTransactionRunner {
 
     /** Truncates the WAL after a bulk delete so it does not stay at its peak size. Best effort. */
     suspend fun checkpointWal() {}
+
+    /**
+     * Runs [block], an update of `channels` that leaves `name` alone, without Room's search index
+     * triggers, which would otherwise re-index every updated row. Runs in a transaction.
+     */
+    suspend fun keepingChannelSearchIndex(block: suspend () -> Unit) = block()
 }
 
 @Singleton
@@ -29,6 +35,22 @@ class RoomDatabaseTransactionRunner @Inject constructor(
         }
         logIfSlow(SystemClock.elapsedRealtime() - lockedAt, caller)
         return result
+    }
+
+    override suspend fun keepingChannelSearchIndex(block: suspend () -> Unit) {
+        // In one transaction, so a failure also restores the triggers.
+        database.withTransaction {
+            val db = database.openHelper.writableDatabase
+            val triggers = db.query(
+                "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' " +
+                    "AND name GLOB 'room_fts_content_sync_channels_fts_*_UPDATE'"
+            ).use { cursor ->
+                buildList { while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getString(1)) }
+            }
+            triggers.forEach { (name, _) -> db.execSQL("DROP TRIGGER `$name`") }
+            block()
+            triggers.forEach { (_, sql) -> db.execSQL(sql) }
+        }
     }
 
     override suspend fun checkpointWal() {

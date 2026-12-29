@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Не е пронајден надворешен плеер. Се репродуцира во вградениот плеер.</string>
     <string name="player_external_player_failed_internal">Надворешниот плеер не може да се отвори. Се репродуцира во вградениот плеер.</string>
+    <string name="player_external_player_drm_internal">Овој заштитен поток може да се репродуцира само во апликацијата.</string>
+    <string name="player_external_player_connection_internal">Овој стрим ги бара поставките за поврзување на апликацијата, па може да се пушти само во неа.</string>
     <string name="player_external_player_not_found">Не е пронајден надворешен плеер.</string>
     <string name="player_external_player_failed">Надворешниот плеер не може да се отвори.</string>
 </resources>

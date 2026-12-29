@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Byt till %1$s och spela in</string>
     <string name="player_conn_cancel">Avbryt</string>
+    <string name="player_cast_open_title">Var ska det spelas upp?</string>
+    <string name="player_cast_open_body_named">%1$s spelar redan något annat.</string>
+    <string name="player_cast_open_body">Tv:n spelar redan något annat.</string>
+    <string name="player_cast_open_settings_hint">Du kan ändra detta i Inställningar.</string>
+    <string name="player_cast_open_tv">Spela upp på tv:n</string>
+    <string name="player_cast_open_phone">Spela upp på den här telefonen</string>
     <string name="player_conn_sched_title">Inspelningen av %1$s startar</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ditt konto tillåter %1$d anslutning och du tittar på %2$s. Byt till %3$s för att spela in, eller fortsätt titta och hoppa över den här inspelningen.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Rotera skärmen</string>
     <string name="player_phone_fullscreen">Helskärm</string>
     <string name="player_phone_channels">Kanaler</string>
+    <string name="player_live_translation_passthrough">Ljud-passthrough är på. Välj ”Inaktivera passthrough” under Inställningar > Uppspelning.</string>
+    <string name="player_recording_wifi_only">”Spela in enbart på Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
 </resources>

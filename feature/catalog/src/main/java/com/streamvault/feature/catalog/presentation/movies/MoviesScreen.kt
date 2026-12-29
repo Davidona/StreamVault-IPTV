@@ -1,6 +1,11 @@
 ﻿package com.streamvault.feature.catalog.presentation.movies
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
+import com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
@@ -11,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.text.BasicTextField
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,7 +43,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.streamvault.core.ui.components.SearchInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -48,6 +53,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.SearchIndexNotice
 import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
@@ -64,13 +70,15 @@ import com.streamvault.feature.catalog.presentation.components.SavedCategoryCont
 import com.streamvault.feature.catalog.presentation.components.SavedCategoryShortcut
 import com.streamvault.feature.catalog.presentation.components.SavedCategoryShortcutsRow
 import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.repository.SearchIndexProgress
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PlaybackHistory
-import com.streamvault.domain.util.SearchTextNormalizer
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -88,6 +96,8 @@ import com.streamvault.feature.catalog.presentation.components.InfiniteScrollEff
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
 import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.core.ui.components.shell.AppMessageState
+import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.VodEmptyLibrary
 import androidx.tv.material3.Border
 import com.streamvault.feature.catalog.presentation.components.dialogs.RenameGroupDialog
 import com.streamvault.feature.catalog.presentation.components.VodActionChip
@@ -107,6 +117,7 @@ import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.focusDownTo
+import com.streamvault.core.ui.design.focusMemoryItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.rememberGridToTopScroller
 import com.streamvault.core.ui.design.scrollGridToTopOnFirstRowFocus
@@ -136,17 +147,24 @@ fun MoviesScreen(
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: MoviesViewModel = hiltViewModel()
 ) {
     // A combined source: tiles name the provider each title comes from.
     val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
+    // Stopped or left for another screen, such as the player: the library queries pause until it is back.
+    LifecycleStartEffect(viewModel) {
+        viewModel.setScreenVisible(true)
+        onStopOrDispose { viewModel.setScreenVisible(false) }
+    }
     CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
         MoviesScreenBody(
-            onMovieClick = onMovieClick,
-            onPlayMovie = onPlayMovie,
-            onContinueWatchingPlay = onContinueWatchingPlay,
-            onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+            onMovieClick = { movie -> viewModel.onTitleOpened(); onMovieClick(movie) },
+            onPlayMovie = { movie -> viewModel.onTitleOpened(); onPlayMovie(movie) },
+            onContinueWatchingPlay = { history -> viewModel.onTitleOpened(); onContinueWatchingPlay(history) },
+            onContinueWatchingOpenDetails = { history -> viewModel.onTitleOpened(); onContinueWatchingOpenDetails(history) },
             scaffold = scaffold,
+            onAddProvider = onAddProvider,
             viewModel = viewModel
         )
     }
@@ -160,6 +178,7 @@ private fun MoviesScreenBody(
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: MoviesViewModel
 ) {
     LaunchedEffect(viewModel) {
@@ -179,6 +198,26 @@ private fun MoviesScreenBody(
     var pendingMovie by remember { mutableStateOf<Movie?>(null) }
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
     var pendingContinueWatchingRemoval by remember { mutableStateOf<PlaybackHistory?>(null) }
+    var pendingContinueWatchingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pinScope = rememberCoroutineScope()
+    // Continue Watching plays without passing a title card, so it asks for the PIN here.
+    val runWithPin: (PlaybackHistory, () -> Unit) -> Unit = { history, action ->
+        pinScope.launch {
+            if (viewModel.requiresPin(history)) {
+                pinError = null
+                pendingContinueWatchingAction = action
+                showPinDialog = true
+            } else {
+                action()
+            }
+        }
+    }
+    val playContinueWatching: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingPlay(history) }
+    }
+    val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingOpenDetails(history) }
+    }
 
     HandleVodUserMessage(
         userMessage = uiState.userMessage,
@@ -199,14 +238,17 @@ private fun MoviesScreenBody(
             pinError = null
             pendingMovie = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onVerified = {
             showPinDialog = false
             pinError = null
             pendingMovie?.let(onMovieClick)
             pendingCategory?.let(viewModel::unlockCategory)
+            pendingContinueWatchingAction?.invoke()
             pendingMovie = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onErrorChange = { pinError = it },
         verifyPin = viewModel::verifyPin,
@@ -235,8 +277,8 @@ private fun MoviesScreenBody(
                 isIncognito = isIncognito,
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
-                onContinueWatchingPlay = onContinueWatchingPlay,
-                onContinueWatchingOpenDetails = onContinueWatchingOpenDetails,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onProtectedMovieClick = { movie ->
                     pendingCategory = null
@@ -284,22 +326,41 @@ private fun MoviesScreenBody(
         } else if (uiState.errorMessage != null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
-                    title = stringResource(R.string.home_error_load_failed),
-                    subtitle = uiState.errorMessage ?: ""
+                    title = uiState.errorMessage.orEmpty(),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.catalog_retry),
+                            onClick = viewModel::retry,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasProviders) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.home_add_first_provider),
-                    subtitle = stringResource(R.string.home_add_first_provider_subtitle)
+                    subtitle = stringResource(R.string.home_add_first_provider_subtitle),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.settings_add_provider),
+                            onClick = onAddProvider,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.moviesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && !uiState.isLoadingPreviewRows)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                AppMessageState(
-                    title = stringResource(R.string.vod_sync_needed_title),
-                    subtitle = stringResource(R.string.vod_sync_needed_subtitle)
+                VodEmptyLibrary(
+                    sync = uiState.librarySync,
+                    noTitlesTitle = stringResource(R.string.vod_no_movies_from_provider),
+                    onRefresh = viewModel::refreshLibrary.takeIf { uiState.hasActiveProvider },
+                    actionModifier = Modifier.focusRequester(initialContentFocusRequester)
                 )
             }
         } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.moviesByCategory.isEmpty() && !uiState.isLoadingPreviewRows) {
@@ -312,6 +373,7 @@ private fun MoviesScreenBody(
         } else {
             MoviesVodContent(
                 uiState = uiState,
+                searchIndexProgress = viewModel.searchIndexProgress,
                 selectedFilterType = uiState.selectedLibraryFilterType,
                 onSelectedFilterTypeChange = viewModel::setSelectedLibraryFilterType,
                 selectedSortBy = uiState.selectedLibrarySortBy,
@@ -321,12 +383,12 @@ private fun MoviesScreenBody(
                 onMovieClick = onMovieClick,
                 onPlayMovie = onPlayMovie,
                 topInset = topInset,
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingMenu = ContinueWatchingMenuActions(
-                    onResume = onContinueWatchingPlay,
+                    onResume = playContinueWatching,
                     onRemove = viewModel::onRemoveContinueWatching,
-                    onOpenDetails = onContinueWatchingOpenDetails,
+                    onOpenDetails = openContinueWatchingDetails,
                     onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
                 ),
                 onProtectedMovieClick = { movie ->
@@ -391,9 +453,14 @@ private fun MoviesScreenBody(
 
     if (uiState.showDialog && uiState.selectedMovieForDialog != null) {
         val movie = uiState.selectedMovieForDialog!!
+        val watchedTitles = LocalWatchedTitles.current
         com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
             contentTitle = movie.name,
-            groups = uiState.categories.filter { it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID },
+            isWatched = movie in watchedTitles.titles,
+            onToggleWatched = watchedTitles.onToggleMovie?.let { toggle -> { toggle(movie) } },
+            groups = uiState.categories.filter {
+                it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID && it.id !in uiState.dialogForeignGroupIds
+            },
             isFavorite = movie.isFavorite,
             memberOfGroups = uiState.dialogGroupMemberships,
             onDismiss = { viewModel.onDismissDialog() },
@@ -456,6 +523,7 @@ private fun MoviesScreenBody(
 @Composable
 private fun MoviesVodContent(
     uiState: MoviesUiState,
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
     selectedSortBy: LibrarySortBy,
@@ -544,6 +612,7 @@ private fun MoviesVodContent(
                 isAdult = movie.isAdult,
                 isUserProtected = movie.isUserProtected,
                 categoryId = movie.categoryId,
+                providerId = movie.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -682,6 +751,7 @@ private fun MoviesVodContent(
     if (uiState.vodViewMode == VodViewMode.CLASSIC) {
         Box(Modifier.fillMaxSize().padding(top = topInset)) {
         MoviesVodClassicContent(
+            searchIndexProgress = searchIndexProgress,
             uiState = uiState,
             selectedFilterType = selectedFilterType,
             onSelectedFilterTypeChange = onSelectedFilterTypeChange,
@@ -769,7 +839,7 @@ private fun MoviesVodContent(
                             VodActionChip(
                                 key = "browse_all",
                                 label = stringResource(R.string.library_full_browse_title_movies),
-                                detail = stringResource(R.string.library_full_browse_subtitle, uiState.libraryCount),
+                                detail = pluralStringResource(R.plurals.library_full_browse_subtitle, uiState.libraryCount, uiState.libraryCount),
                                 onClick = onSelectFullLibraryBrowse
                             )
                         )
@@ -1030,6 +1100,10 @@ private fun MoviesVodContent(
         if (uiState.isReorderMode) uiState.filteredMovies else baseMovies
     }
     var draggingMovie by remember { mutableStateOf<Movie?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingMovie = null
+        onDismissReorder()
+    }
     var showBrowseOptions by rememberSaveable(uiState.selectedCategory) { mutableStateOf(false) }
     var showSearchBar by rememberSaveable(uiState.selectedCategory) { mutableStateOf(searchQuery.isNotBlank()) }
     val initialGridMovieId = filteredGridMovies.firstOrNull()?.id
@@ -1076,16 +1150,7 @@ private fun MoviesVodContent(
         columns = GridCells.Adaptive(minSize = 136.dp),
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topInset)
-            .onPreviewKeyEvent { event ->
-                if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                    if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                        draggingMovie = null
-                        onDismissReorder()
-                        true
-                    } else false
-                } else false
-            },
+            .padding(top = topInset),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -1152,14 +1217,20 @@ private fun MoviesVodContent(
 
             if (showSearchBar) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    SearchInput(
-                        value = searchQuery,
-                        onValueChange = onSearchQueryChange,
-                        placeholder = stringResource(R.string.movies_search_placeholder),
-                        onSearch = {},
-                        focusRequester = initialFocusRequester,
-                        modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
+                    Column {
+                        SearchInput(
+                            value = searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            placeholder = stringResource(R.string.movies_search_placeholder),
+                            onSearch = {},
+                            focusRequester = initialFocusRequester,
+                            modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                        SearchIndexNotice(
+                            progress = searchIndexProgress,
+                            modifier = Modifier.padding(horizontal = LocalAppSpacing.current.xxs, vertical = LocalAppSpacing.current.xs)
+                        )
+                    }
                 }
             }
         }
@@ -1212,6 +1283,7 @@ private fun MoviesVodContent(
             gridItemsIndexed(filteredGridMovies, key = { _, item -> item.id }) { position, movie ->
                 val isLocked = isMovieLocked(movie)
                 val isDraggingThis = draggingMovie == movie
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 MovieCard(
                     movie = movie,
                     isLocked = isLocked,
@@ -1226,7 +1298,7 @@ private fun MoviesVodContent(
                                     if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                         false
                                     } else {
-                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                             VodReorderMoveDirection.EARLIER -> {
                                                 onMoveReorderItemUp(movie)
                                                 true
@@ -1242,7 +1314,8 @@ private fun MoviesVodContent(
                             } else Modifier
                         )
                         .scrollGridToTopOnFirstRowFocus(gridToTop, movie.id, position)
-                        .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                        .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                        .focusMemoryItem("grid:${movie.id}"),
                     onClick = {
                         if (uiState.isReorderMode) {
                             draggingMovie = if (isDraggingThis) null else movie
@@ -1278,6 +1351,7 @@ private fun MoviesVodContent(
 
 @Composable
 private fun MoviesVodClassicContent(
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     uiState: MoviesUiState,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
@@ -1344,6 +1418,7 @@ private fun MoviesVodClassicContent(
                 isAdult = movie.isAdult,
                 isUserProtected = movie.isUserProtected,
                 categoryId = movie.categoryId,
+                providerId = movie.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -1374,6 +1449,10 @@ private fun MoviesVodClassicContent(
         if (uiState.isReorderMode) uiState.filteredMovies else baseMovies
     }
     var draggingMovie by remember { mutableStateOf<Movie?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingMovie = null
+        onDismissReorder()
+    }
     val initialGridMovieId = filteredGridMovies.firstOrNull()?.id
 
     LaunchedEffect(uiState.vodViewMode, uiState.selectedCategory, uiState.isReorderMode) {
@@ -1438,7 +1517,6 @@ private fun MoviesVodClassicContent(
             uiState.favoriteCategoryKey,
             uiState.selectedCategory,
             selectedFilterType,
-            categoryQuery,
             continueCount,
             recentCount,
             uiState.libraryCount,
@@ -1455,7 +1533,6 @@ private fun MoviesVodClassicContent(
             traktPopularLabel,
             traktWatchlistLabel
         ) {
-            val normalizedCategoryQuery = SearchTextNormalizer.normalize(categoryQuery.trim())
             buildList {
                 add(
                     VodClassicCategoryOption(
@@ -1556,18 +1633,18 @@ private fun MoviesVodClassicContent(
                             )
                         )
                     }
-            }.filter { option ->
-                normalizedCategoryQuery.isBlank() ||
-                    SearchTextNormalizer.normalize(option.label).contains(normalizedCategoryQuery)
             }
         }
+    val visibleRailOptions = rememberSearchResults(railOptions, categoryQuery.trim()) {
+        SearchableList(it, VodClassicCategoryOption::label)::filter
+    }
 
     VodClassicSplitLayout(
         railTitle = stringResource(R.string.nav_movies),
         railSearchValue = categoryQuery,
         onRailSearchValueChange = { categoryQuery = it },
         railSearchPlaceholder = stringResource(R.string.vod_classic_category_search),
-        categories = railOptions
+        categories = visibleRailOptions
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -1585,8 +1662,9 @@ private fun MoviesVodClassicContent(
                     selectedKey == "trakt_popular" -> traktPopularLabel
                     else -> uiState.selectedCategory?.let { vodCategoryDisplayName(it, uiState.categoryLabel(it)) } ?: allLabel
                 },
-                subtitle = stringResource(
-                    R.string.vod_classic_results_count,
+                subtitle = pluralStringResource(
+                    R.plurals.vod_chip_items_count,
+                    filteredGridMovies.size,
                     filteredGridMovies.size
                 ),
                 actions = buildList {
@@ -1627,6 +1705,7 @@ private fun MoviesVodClassicContent(
                     focusRequester = initialFocusRequester,
                     modifier = Modifier.fillMaxWidth()
                 )
+                SearchIndexNotice(progress = searchIndexProgress)
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -1644,16 +1723,7 @@ private fun MoviesVodClassicContent(
                 columns = GridCells.Adaptive(minSize = 100.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .onPreviewKeyEvent { event ->
-                        if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                            if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                                draggingMovie = null
-                                onDismissReorder()
-                                true
-                            } else false
-                        } else false
-                    },
+                    .weight(1f),
                 // The grid adds no ring room of its own, so the padding leaves it.
                 contentPadding = PaddingValues(start = FocusOverflowPadding, top = FocusOverflowPadding, end = FocusOverflowPadding, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1691,6 +1761,7 @@ private fun MoviesVodClassicContent(
                     gridItems(filteredGridMovies, key = { it.id }) { movie ->
                         val isLocked = isMovieLocked(movie)
                         val isDraggingThis = draggingMovie == movie
+                        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         MovieCard(
                             movie = movie,
                             isLocked = isLocked,
@@ -1705,7 +1776,7 @@ private fun MoviesVodClassicContent(
                                         if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                             false
                                         } else {
-                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                                 VodReorderMoveDirection.EARLIER -> {
                                                     onMoveReorderItemUp(movie)
                                                     true
@@ -1720,7 +1791,8 @@ private fun MoviesVodClassicContent(
                                     }
                                 } else Modifier
                             )
-                            .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                            .then(if (!showSearchBar && movie.id == initialGridMovieId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                            .focusMemoryItem("grid:${movie.id}"),
                             onClick = {
                                 if (uiState.isReorderMode) {
                                     draggingMovie = if (isDraggingThis) null else movie

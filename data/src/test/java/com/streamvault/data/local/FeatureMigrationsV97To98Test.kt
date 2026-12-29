@@ -41,8 +41,9 @@ class FeatureMigrationsV97To98Test {
                 "index_programs_provider_id_end_time_channel_id",
                 "index_epg_programmes_epg_source_id_xmltv_channel_id_start_time_end_time",
                 "index_epg_programmes_epg_source_id_end_time",
-                "index_channels_provider_id_number_id",
-                "index_channels_provider_id_category_id_number_id",
+                // Replaced at 107 by the same indexes with sort_order.
+                "index_channels_provider_id_number_sort_order_id",
+                "index_channels_provider_id_category_id_number_sort_order_id",
                 "index_channels_provider_id_stream_id"
             )
             assertThat(db.longQuery("SELECT COUNT(*) FROM channels")).isEqualTo(1L)

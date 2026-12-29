@@ -68,6 +68,12 @@ object ProviderWorkFailureClassifier {
 class ProviderWorkflowRunner @Inject constructor(
     private val workflowDao: ProviderWorkflowDao
 ) {
+    /** Drops what an edit recovery that no longer applies left unfinished. */
+    suspend fun closeObsoletePreparation(providerId: Long) {
+        val now = System.currentTimeMillis()
+        workflowDao.closeObsoletePreparation(providerId, now, now - STALE_HEARTBEAT_MILLIS)
+    }
+
     suspend fun execute(
         providerId: Long,
         phase: ProviderWorkflowPhase,
@@ -78,24 +84,19 @@ class ProviderWorkflowRunner @Inject constructor(
         block: suspend () -> ProviderWorkflowOutcome
     ): ProviderWorkflowDisposition {
         val requestedAt = System.currentTimeMillis()
-        val ticket = workflowDao.request(
+        val lease = workflowDao.acquire(
             providerId = providerId,
             phase = phase,
             reason = reason,
-            now = requestedAt,
-            supersede = supersede,
-            priority = priority,
-            force = force,
-            // Same threshold as claim(): a heartbeat queued behind a long finalize must not be
-            // recovered here as stale while claim() still treats the lease as live.
-            staleHeartbeatBefore = requestedAt - STALE_HEARTBEAT_MILLIS
-        )
-        val lease = workflowDao.claim(
-            ticket = ticket,
             token = UUID.randomUUID().toString(),
             now = requestedAt,
             leaseDurationMs = LEASE_DURATION_MILLIS,
-            staleHeartbeatBefore = requestedAt - STALE_HEARTBEAT_MILLIS
+            // request and claim share one threshold: a heartbeat queued behind a long finalize
+            // must not be recovered as stale while the lease still counts as live.
+            staleHeartbeatBefore = requestedAt - STALE_HEARTBEAT_MILLIS,
+            supersede = supersede,
+            priority = priority,
+            force = force
         ) ?: return ProviderWorkflowDisposition.BUSY
 
         return try {

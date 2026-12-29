@@ -38,6 +38,8 @@ data class HomeUiState(
     val showDialog: Boolean = false,
     val selectedChannelForDialog: Channel? = null,
     val dialogGroupMemberships: List<Long> = emptyList(),
+    /** Groups of other providers than the dialog channel's; they are not offered. */
+    val dialogForeignGroupIds: Set<Long> = emptySet(),
     val showHiddenChannelsDialog: Boolean = false,
     val userMessage: String? = null,
     val showRenameGroupDialog: Boolean = false,
@@ -66,13 +68,18 @@ data class HomeUiState(
     val visibleLiveSourceName: String?
         get() = activeLiveSourceTitle.takeIf { it.isNotBlank() && liveSourceOptions.size > 1 }
 
-    /** Browse totals come from category metadata, independently of the loaded page. */
+    /**
+     * Browse totals come from category metadata while pages are still to load. Once all are loaded the list is
+     * counted: the metadata includes hidden channels.
+     */
     val channelResultCount: Int
         get() {
             val category = selectedCategory ?: return filteredChannels.size
             if (channelSearchQuery.isNotBlank() || category.isVirtual ||
                 selectedCombinedSourceProviderId != null || isChannelReorderMode
             ) return filteredChannels.size
+            val allLoaded = !isLoading && !hasMoreChannels && (filteredChannels.isNotEmpty() || !hasChannels)
+            if (allLoaded) return filteredChannels.size
             val total = categories.firstOrNull { it.id == category.id }?.count ?: category.count
             return maxOf(total, filteredChannels.size)
         }

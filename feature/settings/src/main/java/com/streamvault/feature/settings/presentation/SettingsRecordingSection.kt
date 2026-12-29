@@ -3,6 +3,7 @@ package com.streamvault.feature.settings.presentation
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.streamvault.feature.settings.R
@@ -74,7 +75,7 @@ public fun LazyListScope.settingsRecordingSection(
                 modifier = if (targetItemId == "recording.filename") targetFocusModifier else androidx.compose.ui.Modifier)
             ClickableSettingsRow(stringResource(R.string.settings_recording_retention_title),
                 uiState.recordingStorageState.retentionDays?.let {
-                    stringResource(R.string.settings_recording_retention_days, it)
+                    pluralStringResource(R.plurals.settings_recording_retention_days, it, it)
                 } ?: stringResource(R.string.settings_recording_retention_keep_all), { onShowRecordingRetentionDialogChange(true) },
                 modifier = if (targetItemId == "recording.retention") targetFocusModifier else androidx.compose.ui.Modifier)
             ClickableSettingsRow(stringResource(R.string.settings_recording_concurrency_title),

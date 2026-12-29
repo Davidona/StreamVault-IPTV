@@ -27,4 +27,10 @@ class MediaMemoryBudgetTest {
     fun `without memory timeshift the buffer keeps half the heap`() {
         assertThat(MediaMemoryBudget.loadControlBytes(256L * mib, memoryTimeshiftActive = false)).isEqualTo(128L * mib)
     }
+
+    @Test
+    fun `the cast converter keeps a quarter of a small heap and never more than 96 MB`() {
+        assertThat(MediaMemoryBudget.castBridgeBytes(128L * mib)).isEqualTo(32L * mib)
+        assertThat(MediaMemoryBudget.castBridgeBytes(512L * mib)).isEqualTo(96L * mib)
+    }
 }

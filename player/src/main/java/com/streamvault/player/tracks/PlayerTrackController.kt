@@ -73,6 +73,9 @@ class PlayerTrackController(
     private var pendingExternalSubtitleAutoSelect: SubtitleTrackSource? = null
     /** The user chose "Off" this session; survives the per-stream reset of [vodTrackPreferences] (live channel zaps). */
     private var sessionSubtitleOff: Boolean = false
+    /** Audio track the user picked for the media that is playing; kept across its re-prepares, live TV too. */
+    private var sessionAudioChoice: VodTrackPreference? = null
+    private var sessionAudioMediaId: String? = null
     private var pinnedSubtitleLanguages: List<String> = emptyList()
 
     fun resetSelections(preserveVideoSelection: Boolean = false) {
@@ -83,6 +86,15 @@ class PlayerTrackController(
             selectedVideoTrackId = PLAYER_TRACK_AUTO_ID
         }
         pendingExternalSubtitleAutoSelect = null
+    }
+
+    /**
+     * Call before each prepare. [sameContent] covers re-prepares that change the address: retries with
+     * a fresh link and switches to and from a timeshift snapshot.
+     */
+    fun onMediaPrepared(mediaId: String, sameContent: Boolean) {
+        if (!sameContent && mediaId != sessionAudioMediaId) sessionAudioChoice = null
+        sessionAudioMediaId = mediaId
     }
 
     fun applyInitialParameters(
@@ -134,15 +146,18 @@ class PlayerTrackController(
     }
 
     fun applyVodTrackPreferences(player: ExoPlayer) {
-        val preferences = vodTrackPreferences ?: return
-        val builder = player.trackSelectionParameters
-            .buildUpon()
-            .applyPreferredTextTrackPolicy(
+        val preferences = vodTrackPreferences
+        val audioPreference = sessionAudioChoice ?: preferences?.audio
+        if (preferences == null && audioPreference == null) return
+        val builder = player.trackSelectionParameters.buildUpon()
+        if (preferences != null) {
+            builder.applyPreferredTextTrackPolicy(
                 resolvePreferredTextTrackPolicy(preferences, context.areSystemCaptionsEnabled()),
                 context
             )
+        }
 
-        preferences.audio?.let { preference ->
+        audioPreference?.let { preference ->
             val selected = resolvePreferredPlayerTrack(preference, _availableAudioTracks.value)
             if (selected != null) {
                 findOverride(player.currentTracks, C.TRACK_TYPE_AUDIO, selected.id)?.let { override ->
@@ -157,14 +172,21 @@ class PlayerTrackController(
             }
         }
 
-        preferences.subtitle?.let { preference ->
+        preferences?.subtitle?.let { preference ->
             val selected = resolvePreferredPlayerTrack(preference, _availableSubtitleTracks.value)
             val waitingForExternal = preference.externalSubtitleDownloadId != null &&
                 preference.trackId.isNullOrBlank()
             builder.clearOverridesOfType(C.TRACK_TYPE_TEXT)
-            if (preference.disabled || waitingForExternal || selected == null) {
+            if (preference.disabled || waitingForExternal) {
                 builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                 _availableSubtitleTracks.update { tracks -> tracks.map { it.copy(isSelected = false) } }
+            } else if (selected == null) {
+                // The saved subtitle is not in this video. Choose as without a preference, so forced lines show.
+                builder.setPreferredTextLanguage(null)
+                builder.applyPreferredTextTrackPolicy(
+                    resolvePreferredTextTrackPolicy(null, context.areSystemCaptionsEnabled()),
+                    context
+                )
             } else {
                 findOverride(player.currentTracks, C.TRACK_TYPE_TEXT, selected.id)?.let { override ->
                     builder
@@ -352,10 +374,12 @@ class PlayerTrackController(
                             ?: SubtitleTrackSource.PROVIDER,
                         videoHeight = format.height.takeIf { isVideo && it > 0 },
                         videoBitrateBps = format.bitrate.takeIf { isVideo && it > 0 }?.toLong(),
+                        mimeType = format.sampleMimeType.takeIf { isAudio },
                     )
                     if (isText && isSidecarSubtitleFormatId(format.id)) sidecarSubtitleTrackIds += id
                     when {
-                        isAudio && group.isTrackSupported(index, false) -> audioTracks += track
+                        // Media3 also plays audio that only exceeds the advertised capabilities.
+                        isAudio && group.isTrackSupported(index, true) -> audioTracks += track
                         isText && group.isTrackSupported(index, false) -> subtitleTracks += track
                         isVideo && group.isTrackSupported(index, false) -> videoTracks += track
                     }
@@ -419,16 +443,13 @@ class PlayerTrackController(
 
     fun selectAudioTrack(player: ExoPlayer, trackId: String) {
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_AUDIO, trackId) ?: return
+        val choice = _availableAudioTracks.value.firstOrNull { it.id == trackId }
+            ?.let { track -> VodTrackPreference(trackId = track.id, language = track.language, label = track.name) }
+            ?: VodTrackPreference(trackId = trackId)
+        sessionAudioChoice = choice
         // Keep the active VOD preference in step with a manual choice; otherwise the next
         // onTracksChanged pass re-applies the stale preferred audio track over the user's pick.
-        vodTrackPreferences?.let { currentPreferences ->
-            val selectedTrack = _availableAudioTracks.value.firstOrNull { it.id == trackId }
-            vodTrackPreferences = currentPreferences.copy(
-                audio = selectedTrack?.let { track ->
-                    VodTrackPreference(trackId = track.id, language = track.language, label = track.name)
-                } ?: VodTrackPreference(trackId = trackId)
-            )
-        }
+        vodTrackPreferences = vodTrackPreferences?.copy(audio = choice)
         player.trackSelectionParameters = player.trackSelectionParameters
             .buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Tietokannan kunto</string>
     <string name="settings_database_last_maintenance">Viimeisin huolto: %1$s</string>
     <string name="settings_database_maintenance_unknown">Ei saatavilla</string>
-    <string name="settings_database_pruned_summary">Leikatut sisäiset %1$d ohjelmat, %2$d ulkoiset ohjelmat, %3$d orpojaksot ja %4$d vanhentuneet suosikit.</string>
+    <string name="settings_database_pruned_summary">Siivouksessa poistettu — sisäiset ohjelmat: %1$d, ulkoiset ohjelmat: %2$d, orvot jaksot: %3$d, vanhentuneet suosikit: %4$d.</string>
     <string name="settings_database_size_summary">Pää DB %1$s • WAL %2$s • Kierrätettävä %3$s • Tyhjiö %4$s</string>
     <string name="settings_database_vacuum_ran">Juoksi</string>
     <string name="settings_database_vacuum_skipped">Ei tarvittu tai ohitettu</string>
@@ -66,12 +66,9 @@
     <string name="settings_epg_logo_epg_only">Vain opaslogot</string>
     <string name="settings_epg_reset_shift">Nollaa</string>
     <string name="settings_epg_move_up">Siirrä ylös</string>
-    <string name="settings_epg_move_down">Siirry alas</string>
-    <string name="settings_epg_timezone_hint">IANA-aikavyöhyke, UTC tai tyhjä, jos haluat käyttää XMLTV-siirtymiä</string>
+    <string name="settings_epg_move_down">Siirrä alas</string>
     <string name="settings_epg_source_name_hint">Lähteen nimi</string>
     <string name="settings_epg_source_url_hint">XMLTV URL tai paikallinen tiedosto</string>
-    <string name="settings_epg_source_timezone_hint">Aikavyöhyke päivämäärille ilman siirtymiä; blank käyttää XMLTV-siirtymiä</string>
-    <string name="settings_epg_timezone_xmltv">Aikavyöhyke: XMLTV-offset vaaditaan</string>
     <string name="settings_epg_timezone_value">Aikavyöhyke: %1$s</string>
     <string name="settings_epg_timezone_saving">Tallennetaan…</string>
     <string name="settings_epg_timezone_save">Tallenna aikavyöhyke</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Lisää lähde</string>
     <string name="settings_epg_local_source">Paikallinen: %1$s</string>
     <string name="settings_epg_local_file">Paikallinen tiedosto</string>
-    <string name="settings_epg_matches_summary">Vastaavat %1$d/%2$d-kanavat</string>
-    <string name="settings_epg_matches_exact">%1$d tarkka</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Yhdistetty %1$d/%2$d kanava</item>
+        <item quantity="other">Yhdistetty %1$d/%2$d kanavaa</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d tarkka osuma</item>
+        <item quantity="other">%1$d tarkkaa osumaa</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d nimellä</string>
     <string name="settings_epg_matches_provider">%1$d toimittajalta</string>
-    <string name="settings_epg_matches_manual">%1$d manuaali</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuaalinen osuma</item>
+        <item quantity="other">%1$d manuaalista osumaa</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ilman EPG:tä</string>
-    <string name="settings_epg_matches_weak">%1$d heikot ottelut</string>
-    <string name="settings_epg_matches_review">%1$d tarvitsee tarkistuksen</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d heikko osuma</item>
+        <item quantity="other">%1$d heikkoa osumaa</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d tarvitsee tarkistuksen</item>
+        <item quantity="other">%1$d tarvitsee tarkistusta</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">EPG-lähteitä ei ole määritetty</string>
     <string name="settings_epg_assignment_priority">%1$s · Prioriteetti %2$d</string>
     <string name="settings_epg_remove_assignment">Poista</string>
@@ -110,7 +122,7 @@
     <string name="settings_combined_empty">Tällä yhdistetyllä lähteellä ei ole palveluntarjoajia. Lisää vähintään yksi palveluntarjoaja ennen sen käyttöä.</string>
     <string name="settings_combined_all_disabled">Kaikki tämän yhdistetyn lähteen palveluntarjoajat on poistettu käytöstä. Ota vähintään yksi käyttöön, jotta voit käyttää lähdettä Live TV:ssä.</string>
     <string name="settings_combined_move_up">Siirrä ylös</string>
-    <string name="settings_combined_move_down">Siirry alas</string>
+    <string name="settings_combined_move_down">Siirrä alas</string>
     <string name="settings_combined_remove">Poista</string>
     <string name="settings_combined_rename_title">Nimeä yhdistetty lähde uudelleen</string>
     <string name="settings_combined_rename_description">Päivitä Live TV:n ja palveluntarjoajan asetuksissa näkyvä nimi.</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Lisää</string>
     <string name="settings_combined_section_title">Yhdistetyt lähteet</string>
     <string name="settings_combined_section_description">Katso useita palveluntarjoajia yhtenä lähteenä.</string>
-    <string name="settings_combined_none">Ei vielä yhdistettyjä lähteitä.</string>
     <string name="settings_combined_playlist_fallback">Palveluntarjoaja %1$d</string>
     <string name="settings_combined_options">Asetukset</string>
     <string name="settings_combined_options_title">Asetukset: %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Sisällytä sarjat</string>
     <string name="settings_combined_include_series_on">Sarjat-osio näyttää kaikkien tämän lähteen palveluntarjoajien sarjat.</string>
     <string name="settings_combined_include_series_off">Sarjat-osio näyttää vain ensimmäisen palveluntarjoajan sarjat.</string>
-    <string name="settings_recording_items_count">%1$d/%2$d-tallenteet</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d/%2$d tallenne</item>
+        <item quantity="other">%1$d/%2$d tallennetta</item>
+    </plurals>
     <string name="settings_recording_filter_all">Kaikki</string>
     <string name="settings_recording_search_hint">Hae tallenteita</string>
-    <string name="settings_recording_play">Pelaa</string>
+    <string name="settings_recording_play">Toista</string>
     <string name="settings_provider_delete_title">Poista palveluntarjoaja</string>
-    <string name="settings_provider_delete_description">Poistetaanko %1$s? Tämä poistaa pysyvästi sen kanavat, ohjelmat ja synkronointitiedot.</string>
+    <string name="settings_provider_delete_description">Poistetaanko %1$s? Tämä poistaa pysyvästi sen kanavat, ohjelmat ja synkronointitiedot. Valmiit tallennukset säilytetään; ajastetut tallennukset poistetaan.</string>
     <string name="settings_restore_job_status">Palauta %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d käytössä, %3$d odottaa, %4$d epäonnistui</string>
     <string name="settings_restore_retry">Yritä uudelleen</string>

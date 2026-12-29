@@ -1,5 +1,11 @@
 package com.streamvault.feature.live.sports
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchTextMatcher
+import com.streamvault.domain.util.SearchableList
+import com.streamvault.domain.util.SearchableText
 import java.time.Duration
 import java.time.Instant
 
@@ -14,21 +20,50 @@ internal fun sportsDescriptionForPresentation(description: String): String = des
     .replace("\r\n", "\n")
     .trim()
 
-internal fun SportsEvent.matchesDiscovery(state: SportsHubUiState): Boolean {
+/** The events the hub shows. */
+internal fun visibleSportsEvents(state: SportsHubUiState): List<SportsEvent> {
+    val query = sportsSearchMatchers(state.searchQuery)
+    return state.events.filter { it.matchesDiscovery(state, query) }
+}
+
+/** One matcher per word, built once per search. */
+private fun sportsSearchMatchers(query: String): List<SearchTextMatcher> =
+    SportsTextNormalizer.normalize(query).split(' ').filter(String::isNotBlank).map(::SearchTextMatcher)
+
+private fun SportsEvent.matchesDiscovery(state: SportsHubUiState, query: List<SearchTextMatcher>): Boolean {
     if (sport.discoveryKey in state.excludedSports || leagueFilterKey in state.excludedLeagues) return false
     if (!matches(state.selectedSportFilter)) return false
     if (state.selectedLeagueFilter != null && leagueFilterKey != state.selectedLeagueFilter) return false
-    val query = SportsTextNormalizer.normalize(state.searchQuery).split(' ').filter(String::isNotBlank)
     if (query.isEmpty()) return true
-    val text = SportsTextNormalizer.normalize(buildList {
+    val text = SearchableText(SportsTextNormalizer.normalize(buildList {
         add(title)
         league?.let(::add)
         competitors.forEach { add(it.displayName); add(it.canonicalName) }
         provenance.score?.value?.scores?.forEach { add(it.competitor.name) }
         provenance.teamMetadata?.value?.forEach { add(it.team.name) }
-    }.joinToString(" "))
-    return query.all(text::contains)
+    }.joinToString(" ")))
+    return query.all { it.matches(text) }
 }
+
+/** The leagues of the inclusions dialog by shown name, narrowed by its search box. */
+@Composable
+internal fun rememberInclusionLeagues(state: SportsHubUiState, query: String): List<Map.Entry<String, String>> {
+    val localizedNames = sportsLeagueLabels()
+    val leagues = remember(state.excludedLeagues, state.knownLeagues, localizedNames) {
+        (state.excludedLeagues.associateWith { it } + state.knownLeagues)
+            .mapValues { (id, name) -> localizedNames[id] ?: name }.entries
+            .sortedBy { it.value }
+    }
+    return rememberSearchResults(leagues, SportsTextNormalizer.normalize(query)) {
+        SearchableList(it, { league -> SportsTextNormalizer.normalize(league.value) })::filter
+    }
+}
+
+/** The large card: a match still to be watched comes before one that is already over. */
+internal fun sportsFeaturedEvent(events: List<SportsEvent>): SportsEvent =
+    events.firstOrNull { it.competitors.size == 2 && !it.isGameOver }
+        ?: events.firstOrNull { !it.isGameOver }
+        ?: events.first()
 
 /** Keep recent enrichment when a refresh has only partial data, without keeping old fixtures. */
 internal fun retainSportsPresentation(event: SportsEvent, previous: SportsEvent?, now: Instant): SportsEvent {

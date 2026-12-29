@@ -20,7 +20,8 @@ fun canRecoverLiveMpegTsEnd(
 
 /**
  * One refresh per incident; a source that repeatedly ends must not reopen forever. The budget is
- * re-armed via [rearm] only after sustained healthy playback (see [LiveRecoveryBudgetRefill]).
+ * re-armed via [rearm] only after sustained healthy playback (see [LiveRecoveryBudgetRefill]) or
+ * when the viewer pauses.
  */
 class LiveMpegTsEndRecovery {
     private val drain = StartupRefreshGate()

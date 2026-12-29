@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Unele setări privind ordinea canalelor TV în direct nu au putut fi restaurate.</string>
+    <string name="opensubtitles_download_quota_used">Ați folosit toată cota de descărcări OpenSubtitles pentru azi.</string>
     <string name="recording_failure_channel_name">Înregistrări eșuate</string>
     <string name="recording_failure_channel_description">Alerte când o înregistrare programată eșuează</string>
     <string name="recording_failure_title">Înregistrarea a eșuat: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nu era suficient spațiu liber sau nu s-a putut scrie în locația înregistrării.</string>
     <string name="recording_failure_access">Furnizorul a refuzat accesul la flux sau linkul fluxului a expirat.</string>
     <string name="recording_failure_unsupported">Acest flux este protejat sau într-un format care nu poate fi înregistrat.</string>
+    <string name="recording_failure_separate_audio">Acest canal trimite sunetul separat de imagine, așa că nu poate fi înregistrat.</string>
     <string name="recording_failure_conflict">O altă înregistrare se suprapune cu aceasta.</string>
     <string name="recording_failure_provider_limit">S-a atins limita de conexiuni a furnizorului.</string>
+    <string name="recording_error_setup">Înregistrarea nu a putut fi configurată.</string>
+    <string name="recording_error_smb_connect">Nu s-a putut face conectarea la dosarul SMB. Verificați adresa, numele de utilizator și parola.</string>
+    <string name="recording_error_not_found">Această înregistrare nu mai există.</string>
+    <string name="recording_error_alarm">Android nu a putut seta alarma pentru această înregistrare.</string>
+    <string name="recording_error_program_ended">Această emisiune s-a încheiat deja. Reîmprospătați ghidul și încercați din nou.</string>
+    <string name="recording_reason_skipped_by_user">Ați omis această înregistrare.</string>
+    <string name="recording_reason_replaced">Înlocuită de %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Omisă deoarece ați ales să urmăriți în continuare alt post.</string>
+    <string name="recording_reason_window_ended">Ora programată trecuse deja.</string>
+    <string name="recording_reason_resumed">Înregistrarea a fost întreruptă și continuă într-o parte nouă.</string>
+    <string name="recording_reason_interrupted">Înregistrarea a fost întreruptă. S-a salvat doar partea de dinaintea întreruperii.</string>
+    <string name="recording_reason_stopped_before_data">Oprită înainte de a se primi ceva.</string>
     <string name="recording_failure_unknown">Înregistrarea s-a oprit din cauza unei erori neașteptate.</string>
     <string name="recording_failure_background_start">Android a blocat pornirea acestei înregistrări în fundal. Permiteți alarmele exacte pentru StreamVault în setările sistemului.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Înregistrarea s-a oprit prematur: %1$s</string>
     <string name="recording_time_limit_body_kept">A fost atinsă limita zilnică Android de 6 ore pentru înregistrarea în fundal. Partea înregistrată până acum a fost păstrată.</string>
     <string name="recording_time_limit_body_empty">Limita zilnică Android de 6 ore pentru înregistrarea în fundal a fost atinsă înainte să se înregistreze ceva.</string>
+    <string name="recording_file_size_limit_body">Fișierul a atins dimensiunea maximă permisă de această unitate (4 GB pe FAT32). Partea înregistrată până acum a fost păstrată. Folosiți o unitate exFAT pentru înregistrări mai lungi.</string>
     <string name="sync_notification_channel_name">Sincronizare în fundal</string>
     <string name="sync_notification_catalog_title">Se actualizează canalele și listele de redare</string>
     <string name="sync_notification_guide_title">Se actualizează ghidul TV</string>
+    <string name="recording_error_wifi_only">Opțiunea „Înregistrează doar pe Wi-Fi” este activată, iar acest dispozitiv nu este conectat la Wi-Fi.</string>
 </resources>

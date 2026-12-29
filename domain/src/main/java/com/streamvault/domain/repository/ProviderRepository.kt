@@ -22,7 +22,8 @@ sealed interface ProviderSetupRequest {
         val configuration: com.streamvault.domain.model.ProviderConfiguration,
         val existingProviderId: Long? = null,
         val saveWithoutVerification: Boolean = false,
-        val repairConnection: Boolean = false
+        val repairConnection: Boolean = false,
+        val serverUrlSchemeAdded: Boolean = false
     ) : ProviderSetupRequest
 
     data class JellyfinQuickConnect(

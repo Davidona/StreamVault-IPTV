@@ -35,6 +35,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import com.streamvault.feature.playback.player.phone.LocalPlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerPhoneState
+import com.streamvault.feature.playback.player.phone.PlayerTouchLockLayer
+import com.streamvault.feature.playback.player.phone.restartAutoHideOnTouch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -78,11 +82,16 @@ import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.cast.CastConnectionState
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
+import com.streamvault.feature.playback.api.ExternalPlaybackSubject
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPlatformHost
 import com.streamvault.feature.playback.api.PlaybackSingleStreamSaveContent
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.platform.ExactAlarmPromptDialog
+import com.streamvault.core.ui.platform.RecordingConfirmDialog
+import com.streamvault.core.ui.platform.rememberRecordingConfirmGate
+import com.streamvault.core.ui.platform.rememberExactAlarmGate
 import com.streamvault.core.ui.platform.rememberNotificationPermissionGate
 import com.streamvault.feature.playback.player.overlay.ChannelInfoOverlay
 import com.streamvault.feature.playback.player.overlay.CategoryListOverlay
@@ -116,6 +125,7 @@ import com.streamvault.feature.playback.player.phone.runPictureInPictureAction
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.StremioPlaybackReference
 import com.streamvault.core.navigation.StremioSubtitlePlaybackSource
+import com.streamvault.core.ui.platform.launchPicker
 
 
 
@@ -193,6 +203,15 @@ fun PlayerScreen(
         reminderBlockedMessage = stringResource(R.string.notification_permission_reminder_required),
         recordingBlockedMessage = stringResource(R.string.notification_permission_recording_alert_required)
     )
+    // Scheduled recordings only: "record now" needs no exact alarm.
+    val exactAlarmGate = rememberExactAlarmGate()
+    ExactAlarmPromptDialog(exactAlarmGate)
+    val recordingConfirmGate = rememberRecordingConfirmGate()
+    RecordingConfirmDialog(recordingConfirmGate)
+    val stopRecording: () -> Unit = { viewModel.stopCurrentRecording(recordingConfirmGate) }
+    val runScheduleAction: (() -> Unit) -> Unit = { action ->
+        exactAlarmGate.runScheduleAction { notificationPermissionGate.runRecordingAction(action) }
+    }
     val isInPictureInPictureMode = playbackPlatformHost
         ?.pictureInPictureMode
         ?.collectAsState(initial = false)
@@ -201,11 +220,18 @@ fun PlayerScreen(
     val playerEngine by viewModel.activePlayerEngine.collectAsStateWithLifecycle()
     val playbackState by playerEngine.playbackState.collectAsStateWithLifecycle()
     val isPlaying by playerEngine.isPlaying.collectAsStateWithLifecycle()
+    val castPlayback by viewModel.castPlayback.collectAsStateWithLifecycle()
+    // What the transport controls act on. Picture-in-picture and the like stay with the phone's engine.
+    val controlsIsPlaying = castPlayback?.isPlaying ?: isPlaying
     val renderSurfaceType by playerEngine.renderSurfaceType.collectAsStateWithLifecycle()
     val showControls by viewModel.showControls.collectAsStateWithLifecycle()
     val videoFormat by viewModel.videoFormat.collectAsStateWithLifecycle()
     val playerError by viewModel.playerError.collectAsStateWithLifecycle()
     val playbackResolutionUiState by viewModel.playbackResolutionUiState.collectAsStateWithLifecycle()
+    val recoveringFromError by viewModel.recoveringFromError.collectAsStateWithLifecycle()
+    // Not while another source is being tried: the panel would flash up and take the focus.
+    val engineErrorVisible = playbackResolutionUiState == PlaybackResolutionUiState.Idle &&
+        playbackState == PlaybackState.ERROR && !recoveringFromError
     val traktTrackingStatus by viewModel.playerTraktCoordinator.status.collectAsStateWithLifecycle()
     val currentChannel by viewModel.currentChannel.collectAsStateWithLifecycle()
     val autoPlayCountdown by viewModel.autoPlayCountdown.collectAsStateWithLifecycle()
@@ -233,13 +259,20 @@ fun PlayerScreen(
     val sleepTimerExitEvent by viewModel.sleepTimerExitEvent.collectAsStateWithLifecycle()
     val playbackCompleted by viewModel.playbackCompleted.collectAsStateWithLifecycle()
     val playerPreferences by viewModel.playerPreferencesUiState.collectAsStateWithLifecycle()
+    val pickerContext = androidx.compose.ui.platform.LocalContext.current
     val localSubtitlePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let(viewModel::loadLocalSrtSubtitle)
     }
     val pickLocalSubtitle: () -> Unit = {
-        localSubtitlePicker.launch(arrayOf("application/x-subrip", "text/plain", "application/octet-stream"))
+        localSubtitlePicker.launchPicker(
+            pickerContext,
+            arrayOf(
+                "application/x-subrip", "text/vtt", "text/x-ssa", "text/x-ass", "application/x-ass",
+                "text/plain", "application/octet-stream"
+            )
+        )
     }
 
     DisposableEffect(viewModel) {
@@ -248,15 +281,17 @@ fun PlayerScreen(
 
     var modalState by remember { mutableStateOf(PlayerModalState()) }
     var channelInfoSubPanelOpen by remember { mutableStateOf(false) }
-    // Remote Back is consumed here before the overlay's BackHandler sees it, so panel closes are signalled down.
+    // Back is answered by this screen, not by the overlay, so panel closes are signalled down.
     var channelInfoPanelCloseRequests by remember { mutableIntStateOf(0) }
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
     val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
+    val castOpenPrompt by viewModel.castOpenPrompt.collectAsStateWithLifecycle()
     var showScheduleByTimeDialog by remember { mutableStateOf(false) }
     var showSaveDialog by rememberSaveable { mutableStateOf(false) }
     val canSaveSingleStream = isSingleStream && singleStreamSaveContent != null
     val openSaveDialog: (() -> Unit)? = if (canSaveSingleStream) ({ showSaveDialog = true }) else null
     var closePlaybackConfirmationOpenedAtMs by remember { mutableStateOf(0L) }
+    var closeRequestedByStopKey by rememberSaveable { mutableStateOf(false) }
     var showTransientTraktStatus by remember { mutableStateOf(false) }
 
     LaunchedEffect(isInPictureInPictureMode) {
@@ -271,7 +306,6 @@ fun PlayerScreen(
     val categoryListFocusRequester = remember { FocusRequester() }
     val playButtonFocusRequester = remember { FocusRequester() }
     val vodPanelOpenerFocus = remember { VodPanelOpenerFocus() }
-    val quickActionsFocusRequester = remember { FocusRequester() }
     val channelInfoFocusRequester = remember { FocusRequester() }
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
@@ -284,14 +318,30 @@ fun PlayerScreen(
 
     val externalLaunchContext = androidx.compose.ui.platform.LocalContext.current
     val externalPlayerChooserTitle = stringResource(R.string.player_open_in_external_player)
+    val leaveAfterExternalHandoff by androidx.compose.runtime.rememberUpdatedState(onBack)
+    val externalLaunchScope = androidx.compose.runtime.rememberCoroutineScope()
     val launchExternalPlayer = remember(playbackPlatformHost, viewModel, externalLaunchContext) {
-        { url: String, showChooser: Boolean, fallbackToInternal: Boolean ->
+        var pendingLaunch: kotlinx.coroutines.Job? = null
+        fun launchNow(
+            request: ExternalPlayerLaunchRequest,
+            fallbackToInternal: Boolean,
+            playback: ExternalPlaybackSubject?
+        ) {
             val outcome = playbackPlatformHost?.launchExternalPlayer(
-                url = url,
-                chooserTitle = externalPlayerChooserTitle.takeIf { showChooser }
+                url = request.url,
+                chooserTitle = externalPlayerChooserTitle.takeIf { request.showChooser },
+                headers = request.headers,
+                title = request.title,
+                playback = playback
             ) ?: ExternalPlayerLaunchOutcome.NO_HANDLER
             when (outcome) {
-                ExternalPlayerLaunchOutcome.LAUNCHED -> if (!fallbackToInternal) viewModel.pause()
+                ExternalPlayerLaunchOutcome.LAUNCHED ->
+                    if (leavesPlayerAfterExternalLaunch(outcome, fallbackToInternal)) {
+                        viewModel.onAutomaticExternalHandoff()
+                        leaveAfterExternalHandoff()
+                    } else {
+                        viewModel.handOffPlaybackToExternalPlayer()
+                    }
                 ExternalPlayerLaunchOutcome.NO_HANDLER -> {
                     viewModel.showPlayerNotice(
                         message = externalLaunchContext.getString(
@@ -312,6 +362,18 @@ fun PlayerScreen(
                     if (fallbackToInternal) viewModel.playResolvedStreamInternally()
                 }
             }
+        }
+        { request: ExternalPlayerLaunchRequest, fallbackToInternal: Boolean ->
+            // A second press while the history is read must not start a second player.
+            if (pendingLaunch?.isActive != true) {
+                pendingLaunch = externalLaunchScope.launch {
+                    val playback = viewModel.externalPlaybackSubject(automaticHandoff = fallbackToInternal)
+                    // The viewer may have moved to another item meanwhile.
+                    if (request.requestVersion == viewModel.prepareRequestVersion) {
+                        launchNow(request, fallbackToInternal, playback)
+                    }
+                }
+            }
             Unit
         }
     }
@@ -319,18 +381,16 @@ fun PlayerScreen(
     LaunchedEffect(externalLaunchRequest) {
         val request = externalLaunchRequest ?: return@LaunchedEffect
         viewModel.consumeExternalLaunchRequest(request)
-        launchExternalPlayer(request.url, request.showChooser, true)
+        launchExternalPlayer(request, true)
     }
     val openExternalPlayerFromOverlay: (() -> Unit)? = playbackPlatformHost?.let {
         {
-            val url = viewModel.externalPlaybackUrl.value
-            if (isExternalPlayerLaunchableUrl(url)) {
-                // An explicit request from the overlay always lets the user pick the app unless
-                // the setting says to use the default one.
-                val showChooser = playerPreferences.externalPlaybackMode !=
-                    com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER
-                launchExternalPlayer(url, showChooser, false)
-            }
+            // An explicit request from the overlay always lets the user pick the app unless
+            // the setting says to use the default one.
+            val showChooser = playerPreferences.externalPlaybackMode !=
+                com.streamvault.domain.model.ExternalPlaybackMode.EXTERNAL_PLAYER
+            viewModel.externalLaunchRequestFromOverlay(showChooser)?.let { launchExternalPlayer(it, false) }
+            Unit
         }
     }
 
@@ -349,7 +409,9 @@ fun PlayerScreen(
     }
 
     // Buttons of the picture-in-picture window. A television has no such window and drops them.
-    val pictureInPictureControls = rememberPlayerPictureInPictureControls(contentType, isCatchUpPlayback, isPlaying)
+    val pictureInPictureControls = rememberPlayerPictureInPictureControls(
+        contentType, isCatchUpPlayback, isSingleStream, isPlaying
+    )
     DisposableEffect(playbackPlatformHost, viewModel) {
         playbackPlatformHost?.setPictureInPictureActionHandler(viewModel::runPictureInPictureAction)
         onDispose { playbackPlatformHost?.setPictureInPictureActionHandler(null) }
@@ -386,7 +448,7 @@ fun PlayerScreen(
 
     val refreshRateMatchingEnabled by viewModel.refreshRateMatchingEnabled.collectAsStateWithLifecycle()
     val refreshRatePlaybackSpeed by playerEngine.playbackSpeed.collectAsStateWithLifecycle()
-    val refreshRateCastState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+    val refreshRateCastState by viewModel.castControlsState.collectAsStateWithLifecycle()
     PlayerRefreshRateHost(
         engine = playerEngine,
         enabled = refreshRateMatchingEnabled,
@@ -404,7 +466,8 @@ fun PlayerScreen(
         isInPictureInPictureMode = isInPictureInPictureMode,
         showControls = showControls,
         preventStandbyDuringPlayback = preventStandbyDuringPlayback,
-        viewModel = viewModel
+        viewModel = viewModel,
+        onFinishedInExternalPlayer = onBack
     )
 
     // Consolidated focus management for all overlays
@@ -417,14 +480,20 @@ fun PlayerScreen(
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
     // The error panel owns focus (its Retry button), so the root must not take it back.
     val errorOverlayVisible = playbackResolutionUiState is PlaybackResolutionUiState.Failure ||
-        (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR)
-    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
+        engineErrorVisible
+    // Held here so that Back and the lock layer see the phone player's touch lock. A playback error suspends the
+    // lock, so its buttons and Back can be used to get out.
+    val playerPhoneState = remember { PlayerPhoneState() }
+    val touchLockActive = playerPhoneState.locked && !errorOverlayVisible
+    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || castOpenPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
             nextEpisodeCountdownVisible ||
-            modalState.hasVisibleModal ||
+            // A replay's panels open over its controls, so the button stays and the title does not jump.
+            (modalState.hasVisibleModal && !(showControls && isCatchUpPlayback && !phonePlayerLayout)) ||
             showDiagnostics ||
             resumePrompt.show ||
+            castOpenPrompt != null ||
             playbackResolutionUiState != PlaybackResolutionUiState.Idle ||
             playbackState == PlaybackState.ERROR
     val backButtonPlacement = playerBackButtonPlacement(
@@ -508,7 +577,28 @@ fun PlayerScreen(
     LaunchedEffect(prepareIdentity, startMode, externalLaunchId) {
         // Re-entering composition for the same route resumes what is on screen (a zapped channel,
         // an auto-advanced episode) instead of restarting the route's original item.
-        viewModel.prepareFromRoute(Triple(prepareIdentity, startMode, externalLaunchId)) {
+        viewModel.prepareFromRoute(
+            routeKey = Triple(prepareIdentity, startMode, externalLaunchId),
+            contentType = contentType,
+            channelId = internalChannelId,
+            providerId = providerId ?: -1,
+            categoryId = categoryId ?: -1,
+            castTarget = buildCastOpenTarget(
+                streamUrl = streamUrl,
+                contentType = contentType,
+                internalChannelId = internalChannelId,
+                seriesId = seriesId,
+                seasonNumber = seasonNumber,
+                episodeNumber = episodeNumber,
+                archiveStartMs = archiveStartMs,
+                archiveEndMs = archiveEndMs,
+                startMode = startMode,
+                stremioPlaybackReference = stremioPlaybackReference,
+                isSingleStream = isSingleStream,
+                hasScopedHeaders = requestHeaders.isNotEmpty() || stremioMediaRequestHeaders.isNotEmpty(),
+                hasDrm = isSingleStream && singleStreamDrm != null
+            )
+        ) {
             viewModel.prepare(
                 streamUrl = streamUrl,
                 epgChannelId = epgChannelId,
@@ -560,11 +650,7 @@ fun PlayerScreen(
     LaunchedEffect(showControls) {
         if (showControls) {
             delay(100)
-            if (contentType == "LIVE") {
-                quickActionsFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player quick actions")
-            } else {
-                playButtonFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player transport")
-            }
+            playButtonFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player transport")
         } else {
             viewModel.cancelControlsAutoHide()
             focusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Player root")
@@ -574,12 +660,7 @@ fun PlayerScreen(
     LaunchedEffect(modalState.active, showControls, contentType) {
         if (modalState.active == null && showControls) {
             delay(100)
-            if (contentType == "LIVE") {
-                quickActionsFocusRequester.requestFocusSafely(
-                    tag = "PlayerScreen",
-                    target = "Player quick actions after modal"
-                )
-            } else if (!vodPanelOpenerFocus.restore()) {
+            if (!vodPanelOpenerFocus.restore()) {
                 playButtonFocusRequester.requestFocusSafely(
                     tag = "PlayerScreen",
                     target = "Player transport after modal"
@@ -612,9 +693,40 @@ fun PlayerScreen(
         }
     }
 
+    RetryOnNetworkReturn(active = engineErrorVisible && isCuredByNetworkReturn(playerError)) {
+        handlePlayerNoticeAction(PlayerNoticeAction.RETRY)
+    }
+
     fun openClosePlaybackConfirmation() {
         closePlaybackConfirmationOpenedAtMs = System.currentTimeMillis()
+        closeRequestedByStopKey = false
         showClosePlaybackConfirmation = true
+    }
+
+    fun closePlayback() {
+        if (closeRequestedByStopKey) viewModel.stopPlaybackByViewer()
+        onBack()
+    }
+
+    // Stop still asks first when the viewer wants that; a second Stop confirms.
+    fun handleStopKey() {
+        // Nothing plays behind the cast question: there is nothing to confirm.
+        if (castOpenPrompt != null) {
+            onBack()
+        } else if (playerPreferences.confirmClosePlayback && !showClosePlaybackConfirmation) {
+            openClosePlaybackConfirmation()
+            closeRequestedByStopKey = true
+        } else {
+            closeRequestedByStopKey = true
+            showClosePlaybackConfirmation = false
+            closePlayback()
+        }
+    }
+
+    // With nothing focused the Stop key never reaches the key handlers below.
+    androidx.compose.runtime.SideEffect { playbackPlatformHost?.setStopKeyHandler { handleStopKey() } }
+    androidx.compose.runtime.DisposableEffect(playbackPlatformHost) {
+        onDispose { playbackPlatformHost?.setStopKeyHandler(null) }
     }
 
     // The BACK press that opens the confirmation can still deliver a tail event
@@ -631,8 +743,10 @@ fun PlayerScreen(
     val handleBackPress: () -> Unit = {
             when (playerBackActionAtEvent {
                 PlayerBackNavigationState(
+                    hasCastOpenPrompt = castOpenPrompt != null,
                     hasConnectionPrompt = connectionPrompt != null,
                     showClosePlaybackConfirmation = showClosePlaybackConfirmation,
+                    touchLocked = playerPhoneState.locked && !errorOverlayVisible,
                     hasPendingNumericChannelInput = viewModel.hasPendingNumericChannelInput(),
                     hasAutoPlayCountdown = autoPlayCountdown != null,
                     hasPlayerNotice = playerNotice != null,
@@ -658,7 +772,9 @@ fun PlayerScreen(
                     showControls = showControls
                 )
             }) {
+                PlayerBackAction.LEAVE_CAST_QUESTION -> onBack()
                 PlayerBackAction.ANSWER_CONNECTION_PROMPT -> viewModel.connectionPromptController.onBack()
+                PlayerBackAction.SHOW_UNLOCK_BUTTON -> playerPhoneState.showUnlockButton()
                 PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT -> viewModel.clearNumericChannelInput()
                 PlayerBackAction.CANCEL_AUTO_PLAY -> viewModel.cancelAutoPlay()
                 PlayerBackAction.DISMISS_PLAYER_NOTICE -> viewModel.dismissPlayerNotice()
@@ -697,7 +813,9 @@ fun PlayerScreen(
             }
     }
 
-    BackHandler(enabled = !resumePrompt.show) {
+    // Always on, and the only place that answers Back: the overlays have no handler of their own and the key
+    // handlers leave the Back key alone, so one press is one step on every Android version.
+    BackHandler {
         handleBackPress()
     }
 
@@ -729,11 +847,12 @@ fun PlayerScreen(
                 viewModel.currentSeries.value?.seasons.sanitizedForPlayer()
                     ?.any { it.episodes.isNotEmpty() } == true,
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
-            showConnectionPrompt = connectionPrompt != null,
+            showConnectionPrompt = connectionPrompt != null || castOpenPrompt != null,
             showResumePrompt = resumePrompt.show,
             showErrorOverlay = errorOverlayVisible,
             channelInfoPassive = channelInfoPassive,
-            liveRemoteLayout = playerPreferences.liveRemoteLayout
+            liveRemoteLayout = playerPreferences.liveRemoteLayout,
+            phoneControls = phonePlayerLayout
         )
     }
 
@@ -788,6 +907,7 @@ fun PlayerScreen(
     PlayerPhoneFrame(
         isInPictureInPictureMode = isInPictureInPictureMode,
         rotateOnStart = viewModel.phoneRotateOnPlaybackStart,
+        state = playerPhoneState,
         lowerContent = {
             if (contentType == "LIVE") {
                 PlayerPhoneLiveLowerArea(
@@ -810,9 +930,32 @@ fun PlayerScreen(
             }
         }
     ) {
+    // The phone controls let touches on their empty areas through to the gesture layer, so the auto-hide countdown
+    // is restarted here, on the parent of both.
+    val phoneState = LocalPlayerPhoneState.current
+    val tapAction = playerTapAction(
+        isLiveTv = contentType == "LIVE" && !isCatchUpPlayback,
+        channelInfoOnTop = channelInfoOverlayVisible && channelInfoActive && !phonePlayerLayout &&
+            !modalState.hasVisibleModal && !showClosePlaybackConfirmation &&
+            connectionPrompt == null && castOpenPrompt == null,
+        anyOverlayVisible = anyOverlayVisible,
+        showControls = showControls
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (phoneState != null) {
+                    Modifier.restartAutoHideOnTouch {
+                        if (!phoneState.sheetOpen && !phoneState.gestureActive && !modalState.hasVisibleModal) {
+                            viewModel.notifyUserActivity()
+                            viewModel.refreshControlsAutoHide()
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .background(Color.Black)
             .focusRequester(focusRequester)
             .focusProperties {
@@ -820,15 +963,15 @@ fun PlayerScreen(
                 canFocus = !anyOverlayVisible && !showControls
             }
             .focusable()
-            .pointerInput(contentType, anyOverlayVisible, showControls) {
+            .pointerInput(tapAction) {
                 detectTapGestures {
                     viewModel.notifyUserActivity()
-                    when {
-                        anyOverlayVisible -> return@detectTapGestures
-                        showControls -> viewModel.toggleControls()
-                        contentType == "LIVE" && !isCatchUpPlayback ->
+                    when (tapAction) {
+                        PlayerTapAction.CLOSE_CHANNEL_INFO -> viewModel.closeChannelInfoOverlay()
+                        PlayerTapAction.OPEN_CHANNEL_INFO ->
                             viewModel.openChannelInfoOverlay(ChannelInfoOverlayMode.ACTIVE)
-                        else -> viewModel.toggleControls()
+                        PlayerTapAction.TOGGLE_CONTROLS -> viewModel.toggleControls()
+                        PlayerTapAction.NONE -> Unit
                     }
                 }
             }
@@ -837,7 +980,7 @@ fun PlayerScreen(
             //   for live-TV channel zapping when no overlay/dialog is open. Fires BEFORE
             //   child composables see the event, so overlays that consume DPAD_UP/DOWN
             //   internally get priority (early returns above).
-            // onKeyEvent (bottom-up): all other keys ג€” DPAD_CENTER, BACK, MEDIA_*,
+            // onKeyEvent (bottom-up): all other keys ג€” DPAD_CENTER, MEDIA_*,
             //   numeric digits, MUTE, GUIDE, INFO, MENU, and the CHANNEL_UP/DOWN
             //   fallback for non-LIVE content types or when channelInfoSubPanelOpen.
             // CHANNEL_UP/DOWN appear in BOTH handlers. onPreviewKeyEvent intercepts them
@@ -899,31 +1042,6 @@ fun PlayerScreen(
                 when (val action = decision.action) {
                     PlayerInputAction.Pass -> false
                     PlayerInputAction.Consume -> true
-                    PlayerInputAction.CancelAutoPlay -> {
-                        viewModel.cancelAutoPlay()
-                        true
-                    }
-                    PlayerInputAction.DismissAudioVideoOffset -> {
-                        modalState = modalState.dismiss()
-                        viewModel.dismissAudioVideoOffsetPreview()
-                        true
-                    }
-                    PlayerInputAction.DismissSubtitleOffset -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseSpeedSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseVariantSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
-                    PlayerInputAction.CloseStopIdleTimersAndTrackSelection -> {
-                        modalState = modalState.dismiss()
-                        true
-                    }
                     PlayerInputAction.CommitNumericChannelInput -> {
                         viewModel.commitNumericChannelInput()
                         true
@@ -953,8 +1071,6 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.SeekBackward -> {
-                        // Rewinding out of the credits window abandons the next-episode countdown.
-                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.seekBackward()
                         true
                     }
@@ -967,9 +1083,7 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.TogglePlayback -> {
-                        // Pausing must not let the countdown start the next episode underneath.
-                        if (isPlaying && viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
-                        if (isPlaying) viewModel.pause() else viewModel.play()
+                        if (controlsIsPlaying) viewModel.pause() else viewModel.play()
                         true
                     }
                     PlayerInputAction.Play -> {
@@ -977,7 +1091,6 @@ fun PlayerScreen(
                         true
                     }
                     PlayerInputAction.Pause -> {
-                        if (viewModel.autoPlayCountdown.value != null) viewModel.cancelAutoPlay()
                         viewModel.pause()
                         true
                     }
@@ -1021,12 +1134,9 @@ fun PlayerScreen(
                         viewModel.inputNumericChannelDigit(action.digit)
                         true
                     }
-                    PlayerInputAction.DelegateBack -> {
-                        handleBackPress()
-                        true
-                    }
-                    PlayerInputAction.CancelClosePlayback -> {
-                        dismissClosePlaybackConfirmation()
+                    PlayerInputAction.StopPlayback -> {
+                        // A held key must not answer the question it has just opened.
+                        if (event.nativeKeyEvent.repeatCount == 0) handleStopKey()
                         true
                     }
                 }
@@ -1046,7 +1156,8 @@ fun PlayerScreen(
             playerEngine = playerEngine,
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
-            isPlaying = isPlaying,
+            isSingleStream = isSingleStream,
+            isPlaying = controlsIsPlaying,
             showControls = showControls,
             // The channel banner is not a reason to swallow a tap: the tap opens the controls over it.
             anyOverlayVisible = anyOverlayVisible && !(channelInfoOverlayVisible &&
@@ -1108,12 +1219,15 @@ fun PlayerScreen(
             )
         }
 
-        PlayerRecordingIndicatorHost(
-            viewModel = viewModel,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 18.dp, top = 18.dp)
-        )
+        // A replay's overlay has its title here; its settings say "Stop recording" meanwhile.
+        if (!(showControls && isCatchUpPlayback && !phonePlayerLayout)) {
+            PlayerRecordingIndicatorHost(
+                viewModel = viewModel,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 18.dp, top = 18.dp)
+            )
+        }
 
         AnimatedVisibility(
             visible = traktTrackingStatus != PlayerTraktTrackingStatus.HIDDEN &&
@@ -1155,7 +1269,7 @@ fun PlayerScreen(
         }
 
         // Engine error overlay
-        if (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR) {
+        if (engineErrorVisible) {
             PlayerErrorOverlay(
                 playerError = playerError,
                 contentType = contentType,
@@ -1184,6 +1298,7 @@ fun PlayerScreen(
             )
         }
 
+        val vodOverlay = usesVodOverlay(contentType, isCatchUpPlayback, phonePlayerLayout)
         PlayerControlsOverlayHost(
             playerEngine = playerEngine,
             viewModel = viewModel,
@@ -1192,14 +1307,13 @@ fun PlayerScreen(
             contentType = contentType,
             isCatchUpPlayback = isCatchUpPlayback,
             onlineSubtitleSearchAvailable = onlineSubtitleSearchAvailable,
-            isPlaying = isPlaying,
+            isPlaying = controlsIsPlaying,
             currentChannel = currentChannel,
             currentChannelName = currentChannel?.name,
             displayChannelNumber = displayChannelNumber,
             aspectRatioLabel = aspectRatioName,
             playButtonFocusRequester = playButtonFocusRequester,
             vodPanelOpenerFocus = vodPanelOpenerFocus,
-            quickActionsFocusRequester = quickActionsFocusRequester,
             modifier = Modifier.fillMaxSize(),
             onOpenArchive = { modalState = modalState.open(PlayerModal.ProgramHistory) },
             onOpenSubtitleTracks = { modalState = modalState.open(PlayerModal.TrackSelection(TrackType.TEXT)) },
@@ -1219,6 +1333,8 @@ fun PlayerScreen(
             onOpenSplitScreen = { modalState = modalState.open(PlayerModal.Split) },
             onEnterPictureInPicture = enterPictureInPicture,
             onRunRecordingAction = notificationPermissionGate::runRecordingAction,
+            onRunScheduleAction = runScheduleAction,
+            onStopRecording = stopRecording,
             onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
             onOpenExternalPlayer = openExternalPlayerFromOverlay,
             onScheduleByTime = { showScheduleByTimeDialog = true },
@@ -1237,7 +1353,7 @@ fun PlayerScreen(
 
         PlayerAspectRatioToast(
             aspectRatioChanges = aspectRatioChangeLabels,
-            allowVisible = !showControls || isVodPlayback(contentType, isCatchUpPlayback),
+            allowVisible = !showControls || vodOverlay,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 32.dp)
@@ -1250,7 +1366,7 @@ fun PlayerScreen(
 
         // VOD shows the same decoded-format chips as its overlay (flashed at start, then faded), so a
         // second badge with a different label would contradict them. Live keeps its resolution badge.
-        if (isVodPlayback(contentType, isCatchUpPlayback)) {
+        if (vodOverlay) {
             val startBadges = remember(videoFormat) { vodStreamBadges(videoFormat) }
             VodStartBadges(
                 badges = startBadges,
@@ -1322,6 +1438,14 @@ fun PlayerScreen(
 
         if (!isInPictureInPictureMode) {
             PlayerParentalPinDialogHost(viewModel = viewModel)
+            castOpenPrompt?.let { prompt ->
+                PlayerCastOpenDialog(
+                    prompt = prompt,
+                    onPlayOnTv = viewModel::sendOpenedTitleToTv,
+                    onPlayHere = viewModel::playBesideReceiver,
+                    onBack = onBack,
+                )
+            }
             connectionPrompt?.let { prompt ->
                 PlayerConnectionPromptDialog(
                     prompt = prompt,
@@ -1336,7 +1460,7 @@ fun PlayerScreen(
             PlayerClosePlaybackConfirmation(
                 onConfirm = {
                     showClosePlaybackConfirmation = false
-                    onBack()
+                    closePlayback()
                 },
                 onCancel = { showClosePlaybackConfirmation = false }
             )
@@ -1382,7 +1506,7 @@ fun PlayerScreen(
                 onDismiss = { showScheduleByTimeDialog = false },
                 onConfirm = { startMs, endMs, recurrence ->
                     showScheduleByTimeDialog = false
-                    notificationPermissionGate.runRecordingAction {
+                    runScheduleAction {
                         viewModel.scheduleRecordingByTime(startMs, endMs, recurrence)
                     }
                 }
@@ -1441,7 +1565,7 @@ fun PlayerScreen(
                 channelListFocusRequester = channelListFocusRequester,
                 categoryListFocusRequester = categoryListFocusRequester,
                 channelInfoFocusRequester = channelInfoFocusRequester,
-                isPlaying = isPlaying,
+                isPlaying = controlsIsPlaying,
                 aspectRatioLabel = aspectRatioName,
                 showDiagnostics = showDiagnostics,
                 videoFormat = videoFormat,
@@ -1449,12 +1573,19 @@ fun PlayerScreen(
                 onPickLocalSubtitle = pickLocalSubtitle,
                 onEnterPictureInPicture = enterPictureInPicture,
                 onRunRecordingAction = notificationPermissionGate::runRecordingAction,
+                onRunScheduleAction = runScheduleAction,
+                onStopRecording = stopRecording,
                 onOpenCastRouteChooser = { playbackPlatformHost?.openCastRouteChooser() },
                 onScheduleByTime = { showScheduleByTimeDialog = true },
                 onAddToPlaylist = openSaveDialog,
                 onTransientPanelVisibilityChanged = { channelInfoSubPanelOpen = it },
                 channelInfoPanelCloseRequests = channelInfoPanelCloseRequests
             )
+        }
+
+        // Last, so it covers every overlay above.
+        if (touchLockActive && !isInPictureInPictureMode) {
+            PlayerTouchLockLayer(state = playerPhoneState, onUnlock = viewModel::notifyUserActivity)
         }
     }
     }

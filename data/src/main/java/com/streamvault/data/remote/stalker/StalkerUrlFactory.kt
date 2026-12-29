@@ -22,7 +22,11 @@ data class StalkerStreamToken(
     val seriesNumber: Int? = null,
     val archiveStartSeconds: Long? = null,
     val archiveEndSeconds: Long? = null,
-    val playbackDescriptor: StalkerPlaybackDescriptor? = null
+    val playbackDescriptor: StalkerPlaybackDescriptor? = null,
+    /** Catch-up through the portal's own recording rather than the rewritten live link. */
+    val portalArchive: Boolean = false,
+    /** Start in the portal's own guide, when the shown time was moved by a guide time shift. */
+    val portalGuideStartSeconds: Long? = null
 )
 
 object StalkerUrlFactory {
@@ -102,7 +106,9 @@ object StalkerUrlFactory {
         seriesNumber: Int? = null,
         archiveStartSeconds: Long? = null,
         archiveEndSeconds: Long? = null,
-        playbackDescriptor: StalkerPlaybackDescriptor? = null
+        playbackDescriptor: StalkerPlaybackDescriptor? = null,
+        portalArchive: Boolean = false,
+        portalGuideStartSeconds: Long? = null
     ): String {
         val resolvedDescriptor = playbackDescriptor?.copy(
             candidates = orderStalkerCommandVariants(playbackDescriptor.candidates)
@@ -120,6 +126,8 @@ object StalkerUrlFactory {
                 ?.let { start -> add("utc=${encode(start.toString())}") }
             archiveEndSeconds?.takeIf { it > 0L }
                 ?.let { end -> add("lutc=${encode(end.toString())}") }
+            if (portalArchive) add("pa=1")
+            portalGuideStartSeconds?.let { start -> add("pgs=${encode(start.toString())}") }
             resolvedDescriptor?.let { descriptor ->
                 add("mode=${encode(descriptor.candidates.firstOrNull()?.playbackMode?.name ?: descriptor.primaryMode.name)}")
                 add("pm=${encode(descriptor.primaryMode.name)}")
@@ -174,7 +182,9 @@ object StalkerUrlFactory {
             seriesNumber = seriesNumber,
             archiveStartSeconds = archiveStartSeconds,
             archiveEndSeconds = archiveEndSeconds,
-            playbackDescriptor = playbackDescriptor
+            playbackDescriptor = playbackDescriptor,
+            portalArchive = query["pa"] == "1",
+            portalGuideStartSeconds = query["pgs"]?.toLongOrNull()?.takeIf { it > 0L }
         )
     }
 

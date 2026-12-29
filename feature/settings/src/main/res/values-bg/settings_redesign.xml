@@ -27,7 +27,7 @@
     <string name="settings_database_health">Състояние на базата данни</string>
     <string name="settings_database_last_maintenance">Последна поддръжка: %1$s</string>
     <string name="settings_database_maintenance_unknown">Недостъпно</string>
-    <string name="settings_database_pruned_summary">Изчистени %1$d вътрешни предавания, %2$d външни предавания, %3$d осиротели епизоди и %4$d остарели любими.</string>
+    <string name="settings_database_pruned_summary">Изчистено — вътрешни предавания: %1$d, външни предавания: %2$d, осиротели епизоди: %3$d, остарели любими: %4$d.</string>
     <string name="settings_database_size_summary">Основна БД %1$s • WAL %2$s • Освобождаемо %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Изпълнено</string>
     <string name="settings_database_vacuum_skipped">Не е необходимо или е пропуснато</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Нулиране</string>
     <string name="settings_epg_move_up">Преместване нагоре</string>
     <string name="settings_epg_move_down">Преместване надолу</string>
-    <string name="settings_epg_timezone_hint">IANA часова зона, UTC или празно за отместванията от XMLTV</string>
     <string name="settings_epg_source_name_hint">Име на източника</string>
     <string name="settings_epg_source_url_hint">XMLTV URL или локален файл</string>
-    <string name="settings_epg_source_timezone_hint">Часова зона за дати без отмествания; празно използва отместванията от XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Часова зона: необходимо е отместване от XMLTV</string>
     <string name="settings_epg_timezone_value">Часова зона: %1$s</string>
     <string name="settings_epg_timezone_saving">Запазване…</string>
     <string name="settings_epg_timezone_save">Запазване на часовата зона</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Добавяне на източник</string>
     <string name="settings_epg_local_source">Локален: %1$s</string>
     <string name="settings_epg_local_file">Локален файл</string>
-    <string name="settings_epg_matches_summary">Съпоставени %1$d/%2$d канала</string>
-    <string name="settings_epg_matches_exact">%1$d точни</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Съпоставени %1$d/%2$d канал</item>
+        <item quantity="other">Съпоставени %1$d/%2$d канала</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d точно</item>
+        <item quantity="other">%1$d точни</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d по име</string>
     <string name="settings_epg_matches_provider">%1$d от доставчика</string>
-    <string name="settings_epg_matches_manual">%1$d ръчни</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ръчно</item>
+        <item quantity="other">%1$d ръчни</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
-    <string name="settings_epg_matches_weak">%1$d слаби съвпадения</string>
-    <string name="settings_epg_matches_review">%1$d за преглед</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d слабо съвпадение</item>
+        <item quantity="other">%1$d слаби съвпадения</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d за преглед</item>
+        <item quantity="other">%1$d за преглед</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Няма зададени EPG източници</string>
     <string name="settings_epg_assignment_priority">%1$s · Приоритет %2$d</string>
     <string name="settings_epg_remove_assignment">Премахване</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Добавяне</string>
     <string name="settings_combined_section_title">Комбинирани източници</string>
     <string name="settings_combined_section_description">Гледайте няколко доставчика като един източник.</string>
-    <string name="settings_combined_none">Още няма комбинирани източници.</string>
     <string name="settings_combined_playlist_fallback">Доставчик %1$d</string>
     <string name="settings_combined_options">Опции</string>
     <string name="settings_combined_options_title">Опции за %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Включване на сериалите</string>
     <string name="settings_combined_include_series_on">Сериали показва сериалите на всички доставчици в този източник.</string>
     <string name="settings_combined_include_series_off">Сериали показва само сериалите на първия доставчик.</string>
-    <string name="settings_recording_items_count">%1$d от %2$d записа</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d от %2$d запис</item>
+        <item quantity="other">%1$d от %2$d записа</item>
+    </plurals>
     <string name="settings_recording_filter_all">Всички</string>
     <string name="settings_recording_search_hint">Търсене в записите</string>
     <string name="settings_recording_play">Възпроизвеждане</string>
     <string name="settings_provider_delete_title">Изтриване на доставчик</string>
-    <string name="settings_provider_delete_description">Да се изтрие ли „%1$s“? Това окончателно премахва каналите, предаванията и данните за синхронизация.</string>
+    <string name="settings_provider_delete_description">Да се изтрие ли „%1$s“? Това окончателно премахва каналите, предаванията и данните за синхронизация. Завършените записи се запазват, а насрочените се премахват.</string>
     <string name="settings_restore_job_status">Възстановяване %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d приложени, %3$d чакащи, %4$d неуспешни</string>
     <string name="settings_restore_retry">Повторен опит</string>

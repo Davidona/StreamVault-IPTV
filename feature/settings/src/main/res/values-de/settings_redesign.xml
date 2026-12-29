@@ -27,7 +27,7 @@
     <string name="settings_database_health">Datenbankzustand</string>
     <string name="settings_database_last_maintenance">Letzte Wartung: %1$s</string>
     <string name="settings_database_maintenance_unknown">Nicht verfügbar</string>
-    <string name="settings_database_pruned_summary">Beschnittene interne %1$d-Programme, externe %2$d-Programme, verwaiste %3$d-Episoden und veraltete %4$d-Favoriten.</string>
+    <string name="settings_database_pruned_summary">Bei der Bereinigung entfernt — interne Sendungen: %1$d, externe Sendungen: %2$d, verwaiste Episoden: %3$d, veraltete Favoriten: %4$d.</string>
     <string name="settings_database_size_summary">Haupt-DB %1$s • WAL %2$s • Rückgewinnbar %3$s • VAKUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Ausgeführt</string>
     <string name="settings_database_vacuum_skipped">Nicht erforderlich oder übersprungen</string>
@@ -48,30 +48,27 @@
     <string name="settings_search_no_results">Keine Einstellungen entsprechen Ihrer Suche.</string>
     <string name="settings_epg_sources_title">EPG-Quellen</string>
     <string name="settings_epg_sources_description">Fügen Sie XMLTV-Guide-Quellen hinzu und weisen Sie sie Anbietern zu. Externe Quellen ordnen Kanäle anhand ihrer ID oder ihres Namens zu.</string>
-    <string name="settings_epg_sources_empty">Noch keine externen Leitfadenquellen. Fügen Sie eine Quelle hinzu, um zu beginnen.</string>
+    <string name="settings_epg_sources_empty">Noch keine externen Programmführer-Quellen. Füge eine Quelle hinzu, um loszulegen.</string>
     <string name="settings_epg_assignments_title">Anbieterzuweisungen</string>
-    <string name="settings_epg_assignments_description">Wählen Sie aus, welche Leitfadenquellen jeder Anbieter verwendet.</string>
-    <string name="settings_epg_time_shift_title">Anleitung zur Zeitverschiebung</string>
+    <string name="settings_epg_assignments_description">Lege fest, welche Programmführer-Quellen jeder Anbieter verwendet.</string>
+    <string name="settings_epg_time_shift_title">Zeitverschiebung des Programmführers</string>
     <string name="settings_epg_time_shift_description">Korrigieren Sie Führungszeiten, die durchgehend früh oder spät sind.</string>
     <string name="settings_epg_provider_controls">%1$s-Führungssteuerungen</string>
-    <string name="settings_epg_provider_controls_search">Leitfaden-Quellenrichtlinie</string>
+    <string name="settings_epg_provider_controls_search">Richtlinie für Programmführer-Quellen</string>
     <string name="settings_epg_provider_controls_description">Wählen Sie die Quellen für Guide-Daten und Kanallogos aus.</string>
     <string name="settings_epg_policy_auto">Automatisch</string>
     <string name="settings_epg_policy_external_only">Nur externer Führer</string>
-    <string name="settings_epg_policy_provider_only">Nur Leitfaden für Anbieter</string>
+    <string name="settings_epg_policy_provider_only">Nur Programmführer des Anbieters</string>
     <string name="settings_epg_policy_disabled">Guide deaktiviert</string>
     <string name="settings_epg_logo_supplier_preferred">Anbieterlogos zuerst</string>
     <string name="settings_epg_logo_epg_preferred">Führen Sie zuerst die Logos durch</string>
     <string name="settings_epg_logo_supplier_only">Nur Anbieterlogos</string>
     <string name="settings_epg_logo_epg_only">Nur Guide-Logos</string>
     <string name="settings_epg_reset_shift">Zurücksetzen</string>
-    <string name="settings_epg_move_up">Bewegen Sie sich nach oben</string>
-    <string name="settings_epg_move_down">Bewegen Sie sich nach unten</string>
-    <string name="settings_epg_timezone_hint">IANA-Zeitzone, UTC oder leer, um XMLTV-Offsets zu verwenden</string>
+    <string name="settings_epg_move_up">Nach oben</string>
+    <string name="settings_epg_move_down">Nach unten</string>
     <string name="settings_epg_source_name_hint">Quellenname</string>
     <string name="settings_epg_source_url_hint">XMLTV-URL oder lokale Datei</string>
-    <string name="settings_epg_source_timezone_hint">Zeitzone für Daten ohne Zeitversatz; blank verwendet XMLTV-Offsets</string>
-    <string name="settings_epg_timezone_xmltv">Zeitzone: XMLTV-Offset erforderlich</string>
     <string name="settings_epg_timezone_value">Zeitzone: %1$s</string>
     <string name="settings_epg_timezone_saving">Sparen…</string>
     <string name="settings_epg_timezone_save">Zeitzone speichern</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Quelle hinzufügen</string>
     <string name="settings_epg_local_source">Lokal: %1$s</string>
     <string name="settings_epg_local_file">Lokale Datei</string>
-    <string name="settings_epg_matches_summary">Passende %1$d/%2$d-Kanäle</string>
-    <string name="settings_epg_matches_exact">%1$d genau</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d Sender zugeordnet</item>
+        <item quantity="other">%1$d/%2$d Sendern zugeordnet</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d exakter Treffer</item>
+        <item quantity="other">%1$d exakte Treffer</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d mit Namen</string>
     <string name="settings_epg_matches_provider">%1$d vom Anbieter</string>
-    <string name="settings_epg_matches_manual">%1$d-Handbuch</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuelle Zuordnung</item>
+        <item quantity="other">%1$d manuelle Zuordnungen</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d ohne EPG</string>
-    <string name="settings_epg_matches_weak">%1$d schwache Übereinstimmungen</string>
-    <string name="settings_epg_matches_review">%1$d muss überprüft werden</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d schwache Übereinstimmung</item>
+        <item quantity="other">%1$d schwache Übereinstimmungen</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d muss überprüft werden</item>
+        <item quantity="other">%1$d müssen überprüft werden</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Keine EPG-Quellen zugewiesen</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorität %2$d</string>
     <string name="settings_epg_remove_assignment">Entfernen</string>
@@ -109,8 +121,8 @@
     <string name="settings_combined_delete">Löschen</string>
     <string name="settings_combined_empty">Diese kombinierte Quelle enthält keine Anbieter. Fügen Sie mindestens einen Anbieter hinzu, bevor Sie sie verwenden.</string>
     <string name="settings_combined_all_disabled">Alle Anbieter in dieser kombinierten Quelle sind deaktiviert. Aktivieren Sie mindestens einen, um sie im Live-TV zu verwenden.</string>
-    <string name="settings_combined_move_up">Bewegen Sie sich nach oben</string>
-    <string name="settings_combined_move_down">Bewegen Sie sich nach unten</string>
+    <string name="settings_combined_move_up">Nach oben</string>
+    <string name="settings_combined_move_down">Nach unten</string>
     <string name="settings_combined_remove">Entfernen</string>
     <string name="settings_combined_rename_title">Benennen Sie die kombinierte Quelle um</string>
     <string name="settings_combined_rename_description">Aktualisieren Sie den in den Live-TV- und Anbietereinstellungen angezeigten Namen.</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Hinzufügen</string>
     <string name="settings_combined_section_title">Kombinierte Quellen</string>
     <string name="settings_combined_section_description">Mehrere Anbieter als eine Quelle ansehen.</string>
-    <string name="settings_combined_none">Noch keine kombinierten Quellen.</string>
     <string name="settings_combined_playlist_fallback">Anbieter %1$d</string>
     <string name="settings_combined_options">Optionen</string>
     <string name="settings_combined_options_title">Optionen für %1$s</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Serien einbeziehen</string>
     <string name="settings_combined_include_series_on">Serien zeigt die Serien aller Anbieter in dieser Quelle.</string>
     <string name="settings_combined_include_series_off">Serien zeigt nur die Serien des ersten Anbieters.</string>
-    <string name="settings_recording_items_count">%1$d von %2$d-Aufnahmen</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d von %2$d Aufnahme</item>
+        <item quantity="other">%1$d von %2$d Aufnahmen</item>
+    </plurals>
     <string name="settings_recording_filter_all">Alle</string>
     <string name="settings_recording_search_hint">Aufnahmen suchen</string>
-    <string name="settings_recording_play">Spielen</string>
+    <string name="settings_recording_play">Abspielen</string>
     <string name="settings_provider_delete_title">Anbieter löschen</string>
-    <string name="settings_provider_delete_description">%1$s löschen? Dadurch werden die Kanäle, Programme und Synchronisierungsdaten dauerhaft entfernt.</string>
+    <string name="settings_provider_delete_description">%1$s löschen? Dadurch werden die Kanäle, Programme und Synchronisierungsdaten dauerhaft entfernt. Fertige Aufnahmen bleiben erhalten, geplante Aufnahmen werden entfernt.</string>
     <string name="settings_restore_job_status">Stellen Sie %1$s · %2$s wieder her</string>
     <string name="settings_restore_provider_status">%1$s – %2$d angewendet, %3$d wartet, %4$d fehlgeschlagen</string>
     <string name="settings_restore_retry">Versuchen Sie es noch einmal</string>

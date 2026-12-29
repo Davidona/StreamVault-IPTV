@@ -72,7 +72,7 @@ class LiveChannelMoveDialogTest {
         )
         var dismissed = false
         compose.setContent { StreamVaultTheme { ProviderCategoryOrderEditor(7, onDismiss = { dismissed = true }, viewModel = model) } }
-        val button = { text: String -> compose.onNode(hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)) }
+        val button = { text: String -> compose.onNode(hasText(text) and hasClickAction()) }
         compose.waitUntil(10_000) { model.uiState.value.drafts.isNotEmpty() }
         button(context.getString(R.string.live_category_order_pinned)).activateWithRemote()
         compose.onNodeWithText("Sports").assertIsDisplayed()
@@ -167,8 +167,8 @@ class LiveChannelMoveDialogTest {
         var dismissed = false
         compose.setContent { StreamVaultTheme { ProviderChannelOrderEditor(7, category, onDismiss = { dismissed = true }, viewModel = model) } }
         compose.waitUntil(10_000) { model.uiState.value.draft != null }
-        val buttons = { text: String -> compose.onAllNodes(hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)) }
-        buttons(context.getString(R.string.live_order_mode)).onFirst().activateWithRemote()
+        val buttons = { text: String -> compose.onAllNodes(hasText(text) and hasClickAction()) }
+        buttons(context.getString(R.string.live_category_order_manual)).onFirst().activateWithRemote()
         buttons(context.getString(R.string.live_order_title_asc)).onLast().activateWithRemote()
         compose.runOnIdle {
             assertThat(model.uiState.value.channels.first().id).isEqualTo(1L)

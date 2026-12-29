@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Ajouter un fournisseur</string>
     <string name="setup_edit_provider">Modifier le fournisseur</string>
-    <string name="setup_update_desc">Mettez à jour les détails de votre fournisseur IPTV</string>
-    <string name="setup_add_desc">Ajoutez votre fournisseur IPTV</string>
-    <string name="setup_shell_eyebrow">Intégration des fournisseurs</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U ou Jellyfin. Modifiez-le plus tard dans Paramètres.</string>
     <string name="setup_form_subtitle">Choisissez une source, saisissez les détails, puis continuez. Vous pourrez la gérer plus tard dans les Paramètres.</string>
     <string name="setup_source_type_label">Type de source</string>
-    <string name="setup_info_xtream_title">Utilisez Xtream lorsque les informations d’identification sont disponibles</string>
     <string name="setup_info_xtream_body">Pour serveur, utilisateur et mot de passe.</string>
-    <string name="setup_info_m3u_title">Utiliser M3U pour les listes de lecture basées sur des URL ou des fichiers</string>
     <string name="setup_info_m3u_body">Utilisez un lien de playlist ou importez un fichier local.</string>
     <string name="setup_xtream">Codes Xtream</string>
     <string name="setup_m3u">Liste de lecture M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fichier</string>
-    <string name="setup_choose_file">Choisissez le fichier M3U</string>
     <string name="setup_file_replace_hint">Appuyez pour remplacer le fichier</string>
     <string name="setup_file_select_title">Sélectionnez le fichier M3U</string>
     <string name="setup_file_browse_hint">Parcourir le stockage local ou USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Le stockage est plein. Libérez de l’espace et réessayez d’importer.</string>
     <string name="setup_validating">Validation...</string>
     <string name="setup_add">Ajouter une liste de lecture</string>
-    <string name="badge_beta">Bêta</string>
     <string name="settings_restore_subtitle">Choisissez un fichier de sauvegarde ou ouvrez une sauvegarde avec StreamVault depuis un gestionnaire de fichiers.</string>
     <string name="setup_discard_draft_body">Cette configuration de fournisseur est incomplète. Revenir en arrière et perdre le brouillon actuel ?</string>
     <string name="setup_discard_draft_cancel">Continuer l’édition</string>
@@ -77,7 +70,8 @@
     <string name="setup_xtream_live_sync_mode_stream_all_description">Essaie le point de terminaison Live global du fournisseur via l’analyseur en flux continu. Retourne à la synchronisation par catégorie si non sûr ou en cas d’échec.</string>
     <string name="settings_drive_signin">Se connecter à Google Drive</string>
     <string name="settings_drive_pull">Récupérer depuis Drive</string>
-    <string name="setup_import_from_drive">Importer depuis Drive</string>
+    <string name="setup_backup_none_found">Aucune sauvegarde trouvée ici. Les sauvegardes créées avant une réinstallation peuvent ne pas apparaître. Parcourez les fichiers, restaurez depuis Google Drive ou ouvrez le fichier de sauvegarde avec StreamVault depuis un gestionnaire de fichiers.</string>
+    <string name="setup_backup_browse">Parcourir les fichiers</string>
     <string name="setup_phone_pairing_title">Ajouter depuis un téléphone</string>
     <string name="setup_phone_pairing_body">Scannez un code QR et saisissez les identifiants du fournisseur depuis un téléphone sur le même Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Afficher le code QR</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Nom</string>
     <string name="setup_phone_pairing_security_warning">Sécurité : l’association envoie les identifiants sans chiffrement sur votre réseau local. Utilisez uniquement un réseau Wi-Fi privé de confiance.</string>
     <string name="setup_phone_pairing_error_help">Impossible de terminer l’association. Vérifiez les informations du fournisseur et réessayez. Si la session QR a expiré, démarrez-en une nouvelle sur le téléviseur.</string>
+    <string name="setup_phone_pairing_no_network">Aucune connexion au réseau local. Connectez-vous en Wi-Fi ou Ethernet, puis réessayez.</string>
+    <string name="setup_phone_pairing_expired">Le code QR a expiré. Affichez-en un nouveau sur le téléviseur.</string>
+    <string name="setup_phone_pairing_time_left">Temps restant : %1$s</string>
     <string name="setup_phone_pairing_mac_label">Adresse MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Continuez sur le téléviseur pour vérifier et terminer cette étape.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Le certificat n’a pas pu être vérifié en toute sécurité. Examinez cette connexion sur le téléviseur.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">La télévision en direct n’a pas pu être vérifiée</string>
     <string name="stalker_verification_inconclusive_body">Le fournisseur a accepté votre connexion, mais la vérification de la télévision en direct n’a pas abouti. Vous pouvez l’enregistrer avec une vérification en attente ; elle restera inactive jusqu’à ce qu’une synchronisation confirme que la télévision en direct peut être lue.</string>
     <string name="stalker_transport_go_back">Retour</string>
-    <string name="stalker_transport_connect_anyway">Se connecter quand même</string>
     <string name="stalker_save_without_verification">Enregistrer sans vérification</string>
 
     <string name="setup_stalker_catalog_title">Catalogue de films et de séries</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Connexion réussie, mais la synchronisation initiale a échoué lors du chargement de la liste des chaînes</string>
     <string name="setup_error_login_sync_jellyfin">Connexion réussie, mais la synchronisation initiale a échoué lors du chargement de la bibliothèque Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Playlist enregistrée, mais la synchronisation initiale a échoué lors du chargement du contenu</string>
+    <string name="setup_error_m3u_link_is_stream">Ce lien est un flux vidéo unique, pas une playlist. Ajoutez-le avec « Flux unique ».</string>
     <string name="setup_error_tls_untrusted">Échec de la connexion sécurisée : le certificat TLS du serveur n\'est pas approuvé sur cet appareil</string>
     <string name="setup_error_login_failed">Échec de la connexion : vérifiez vos identifiants et l\'URL du serveur</string>
     <string name="setup_error_server_busy">Le serveur est temporairement occupé : réessayez la synchronisation dans un instant</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Code PIN incorrect</string>
     <string name="setup_import_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
     <string name="setup_input_server_url_required">Veuillez saisir l\'URL du serveur</string>
+    <string name="setup_input_account_expired">Ce compte a expiré. Renouvelez-le auprès de votre fournisseur, puis réessayez.</string>
+    <string name="setup_input_account_disabled">Votre fournisseur a désactivé ou banni ce compte. Contactez-le.</string>
     <string name="setup_input_portal_url_required">Veuillez saisir l\'URL du portail</string>
     <string name="setup_input_url_whitespace">Les URL ne peuvent pas contenir d\'espaces ni de sauts de ligne.</string>
     <string name="setup_input_url_scheme_http">L\'URL doit utiliser HTTP ou HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">L\'URL Stalker doit inclure une adresse MAC valide.</string>
     <string name="setup_input_username_required">Veuillez saisir le nom d\'utilisateur</string>
     <string name="setup_input_password_required">Veuillez saisir le mot de passe</string>
+    <string name="setup_input_jellyfin_password_again">Le serveur ou le nom d\'utilisateur a changé. Saisissez de nouveau le mot de passe.</string>
     <string name="setup_input_password_too_long">Le mot de passe est trop long</string>
     <string name="setup_input_password_control">Le mot de passe ne peut pas contenir de caractères de contrôle.</string>
     <string name="setup_input_mac_required">Veuillez saisir l\'adresse MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Ce portail nécessite le flux Ministra API-v3 sous licence. L\'activation API-v3 est distincte du MAG classique et nécessite une configuration OAuth ou de licence fournie par le fournisseur.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s est expérimental et n\'a pas d\'algorithme d\'ID matériel vérifié. Saisissez les champs de numéro de série et d\'identité de l\'appareil capturés, ou utilisez Automatique.</string>
     <string name="setup_error_generic">Une erreur s\'est produite lors de l\'ajout de ce fournisseur. Vérifiez les détails et réessayez.</string>
+    <string name="setup_error_server_refused">Le serveur a refusé la requête (HTTP %1$d). Vérifiez l\'adresse et votre compte.</string>
+    <string name="setup_error_edit_refresh_failed">Vos modifications ont été enregistrées, mais l\'actualisation a échoué : elles ne sont peut-être pas encore appliquées : %1$s</string>
     <string name="setup_progress_authenticating">Authentification...</string>
     <string name="setup_progress_profile_accepted">Profil accepté</string>
     <string name="setup_progress_profile_accepted_checking">Profil accepté ; vérification du catalogue</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Préparation de %1$s...</string>
     <string name="setup_sync_loading_live_channels">Chargement des chaînes en direct...</string>
     <string name="setup_sync_loading_live_channels_count">Chargement des chaînes en direct... %1$s importées</string>
+    <string name="setup_sync_loading_live_tv">Chargement des chaînes de la TV en direct...</string>
+    <string name="setup_sync_loading_live_tv_count">Chargement des chaînes de la TV en direct...\nChaînes traitées : %1$s</string>
+    <string name="setup_sync_saving_live_tv">Enregistrement des chaînes de la TV en direct...</string>
+    <string name="setup_sync_live_tv_ready">La TV en direct est prête.</string>
     <string name="setup_sync_bulk_live_slow">La requête groupée en direct est lente ; chargement par catégories à la place...</string>
     <string name="setup_sync_restoring_backup">Restauration des choix de la sauvegarde...</string>
     <string name="setup_sync_marking_index_stale">Marquage des lignes d\'index existantes comme obsolètes...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Préparation de la reconstruction de l\'index...</string>
     <string name="setup_sync_loading_category">Chargement de %1$s...</string>
     <string name="setup_sync_indexing_section">Indexation de %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indexation de %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Fournisseurs</string>
     <string name="setup_backup_section_combined_m3u">Sources combinées</string>
     <string name="setup_backup_section_epg_sources">Sources de guide TV</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Masquer les options avancées</string>
     <string name="single_stream_user_agent_label">User-Agent (facultatif)</string>
     <string name="single_stream_referer_label">Referer (facultatif)</string>
-    <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur.</string>
+    <string name="single_stream_header_error">Supprimez les sauts de ligne et les caractères de contrôle de cette valeur. Elle ne doit pas dépasser 8192 caractères.</string>
     <string name="single_stream_cookie_label">Cookie (facultatif)</string>
     <string name="single_stream_origin_label">Origin (facultatif)</string>
     <string name="single_stream_other_headers_label">Autres en-têtes (facultatif)</string>

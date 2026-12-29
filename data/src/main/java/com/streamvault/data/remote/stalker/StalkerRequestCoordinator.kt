@@ -13,6 +13,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -104,15 +105,20 @@ class StalkerRequestCoordinator internal constructor(
     /** Isolated constructor for pure unit tests; production uses the injected state store. */
     constructor() : this(null, false, System::currentTimeMillis, 1)
 
-    private data class Waiter(
+    /** [priority] and [admitted] are only touched while the provider mutex is held. */
+    private class Waiter(
         val ticket: Long,
-        val priority: StalkerRequestPriority
-    )
+        var priority: StalkerRequestPriority
+    ) {
+        var admitted = false
+    }
+
+    private class SharedRequest(val result: CompletableDeferred<Any?>, val waiter: Waiter)
 
     private class ProviderState(now: Long) {
         val mutex = Mutex()
         val waiters = mutableListOf<Waiter>()
-        val inFlight = mutableMapOf<String, CompletableDeferred<Any?>>()
+        val inFlight = mutableMapOf<String, SharedRequest>()
         var active = 0
         var activeBackground = 0
         var activeBackgroundMetadata = 0
@@ -153,19 +159,29 @@ class StalkerRequestCoordinator internal constructor(
         hydratePersistedState(providerId, state)
         val requestKey = descriptor.dedupeKey()
         val deferred = CompletableDeferred<Any?>()
-        var owner = false
-        val shared = state.mutex.withLock {
-            state.inFlight[requestKey]?.also { return@withLock it }
-            state.inFlight[requestKey] = deferred
-            owner = true
-            deferred
-        }
-        if (!owner) {
-            @Suppress("UNCHECKED_CAST")
-            return shared.await() as T
+        val waiter = Waiter(tickets.incrementAndGet(), priority)
+        while (true) {
+            val shared = state.mutex.withLock {
+                val running = state.inFlight[requestKey]?.takeUnless { it.result.isCancelled }
+                if (running == null) {
+                    state.inFlight[requestKey] = SharedRequest(deferred, waiter)
+                } else if (!running.waiter.admitted && priority.ordinal < running.waiter.priority.ordinal) {
+                    // A request still in the queue moves up to its most urgent caller.
+                    running.waiter.priority = priority
+                }
+                running?.result
+            } ?: break
+            try {
+                @Suppress("UNCHECKED_CAST")
+                return shared.await() as T
+            } catch (cancelled: CancellationException) {
+                // Rethrows when this caller was cancelled. Otherwise only the caller running the
+                // shared request was, so one of the waiters runs it instead.
+                currentCoroutineContext().ensureActive()
+            }
         }
 
-        val waiter = Waiter(tickets.incrementAndGet(), priority)
+        var runPriority = priority
         var acquired = false
         var operationStarted = false
         var responseMetrics = StalkerResponseMetrics()
@@ -179,13 +195,15 @@ class StalkerRequestCoordinator internal constructor(
                     val first = state.waiters.minWithOrNull(
                         compareBy<Waiter>({ it.priority.ordinal }, { it.ticket })
                     )
-                    val backgroundAllowed = priority != StalkerRequestPriority.BACKGROUND_INDEX ||
+                    val backgroundAllowed = waiter.priority != StalkerRequestPriority.BACKGROUND_INDEX ||
                         state.activeBackground < indexExecutionConcurrency
-                    if (first == waiter && state.canAcquireMetadata(priority, now) && backgroundAllowed) {
+                    if (first == waiter && state.canAcquireMetadata(waiter.priority, now) && backgroundAllowed) {
                         state.waiters.remove(waiter)
                         state.active += 1
                         operationStarted = true
-                        if (priority == StalkerRequestPriority.BACKGROUND_INDEX) {
+                        waiter.admitted = true
+                        runPriority = waiter.priority
+                        if (runPriority == StalkerRequestPriority.BACKGROUND_INDEX) {
                             state.activeBackground += 1
                             state.activeBackgroundMetadata += 1
                         }
@@ -196,9 +214,9 @@ class StalkerRequestCoordinator internal constructor(
                 }
                 if (!acquired) delay(ADMISSION_POLL_MILLIS)
             }
-            val canYieldMetadata = adaptiveIndexingEnabled && priority == StalkerRequestPriority.BACKGROUND_INDEX
+            val canYieldMetadata = adaptiveIndexingEnabled && runPriority == StalkerRequestPriority.BACKGROUND_INDEX
             val result = withContext(StalkerRequestPriorityContext(
-                priority,
+                runPriority,
                 yieldMetadata = if (canYieldMetadata) ({
                     if (acquired) {
                         state.active -= 1
@@ -210,7 +228,7 @@ class StalkerRequestCoordinator internal constructor(
                 resumeMetadata = if (canYieldMetadata) ({
                     if (acquired) true else {
                         val first = state.waiters.minWithOrNull(compareBy<Waiter>({ it.priority.ordinal }, { it.ticket }))
-                        if (first == waiter && state.canAcquireMetadata(priority, nowMillis())) {
+                        if (first == waiter && state.canAcquireMetadata(runPriority, nowMillis())) {
                             state.waiters.remove(waiter)
                             state.active += 1
                             state.activeBackgroundMetadata += 1
@@ -264,20 +282,20 @@ class StalkerRequestCoordinator internal constructor(
                 state.waiters.remove(waiter)
                 if (acquired) {
                     state.active = (state.active - 1).coerceAtLeast(0)
-                    if (priority == StalkerRequestPriority.BACKGROUND_INDEX) {
+                    if (runPriority == StalkerRequestPriority.BACKGROUND_INDEX) {
                         state.activeBackgroundMetadata = (state.activeBackgroundMetadata - 1).coerceAtLeast(0)
                     }
                 }
-                if (operationStarted && priority == StalkerRequestPriority.BACKGROUND_INDEX) {
+                if (operationStarted && runPriority == StalkerRequestPriority.BACKGROUND_INDEX) {
                     state.activeBackground = (state.activeBackground - 1).coerceAtLeast(0)
                 }
-                if (state.inFlight[requestKey] === deferred) state.inFlight.remove(requestKey)
+                if (state.inFlight[requestKey]?.result === deferred) state.inFlight.remove(requestKey)
                 val limit = state.currentLimit(nowMillis())
                 StalkerRequestSnapshot(state.active, state.waiters.size, limit, state.stressCooldownUntil)
             } }
             StalkerTelemetry.requestCompleted(
                 providerId = providerId,
-                priority = priority,
+                priority = runPriority,
                 descriptor = descriptor,
                 responseMetrics = responseMetrics,
                 durationMillis = nowMillis() - startedAt,

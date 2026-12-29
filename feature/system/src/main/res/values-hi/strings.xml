@@ -8,7 +8,10 @@
   <string name="sync_section_live">लाइव</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">सीरीज़</string>
-  <string name="sync_items_indexed_format">%1$d आइटम तैयार</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d आइटम तैयार</item>
+      <item quantity="other">%1$d आइटम तैयार</item>
+  </plurals>
   <string name="welcome_tagline">लिविंग रूम के लिए प्रीमियम IPTV</string>
   <string name="welcome_subtitle">फर्स्ट-पार्टी Android TV अनुभव के साथ लाइव चैनल, कैच-अप, फ़िल्में और सीरीज़ आराम से देखें।</string>
   <string name="settings_cancel">रद्द करें</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">लंबित</string>
   <string name="downloads_status_paused">रुका हुआ</string>
   <string name="downloads_status_cancelled">रद्द</string>
+  <string name="downloads_reason_storage_full">पर्याप्त स्टोरेज नहीं है</string>
+  <string name="downloads_reason_storage">फ़ाइल लिखी नहीं जा सकी</string>
+  <string name="downloads_reason_access_refused">सर्वर ने एक्सेस अस्वीकार किया</string>
+  <string name="downloads_reason_not_found">सर्वर पर फ़ाइल नहीं मिली</string>
+  <string name="downloads_reason_server">सर्वर ने त्रुटि लौटाई</string>
+  <string name="downloads_reason_network">नेटवर्क कनेक्शन में समस्या</string>
+  <string name="downloads_reason_not_video">सर्वर ने वीडियो नहीं भेजा</string>
+  <string name="downloads_reason_stream_only">यह शीर्षक सिर्फ़ स्ट्रीम किया जा सकता है</string>
+  <string name="downloads_reason_drm">यह वीडियो DRM से सुरक्षित है, इसलिए इसे डाउनलोड नहीं किया जा सकता</string>
+  <string name="downloads_reason_waiting_playback">प्लेबैक रुकने का इंतज़ार है</string>
+  <string name="downloads_reason_interrupted">डाउनलोड बाधित हुआ</string>
   <string name="downloads_item_title">बिना शीर्षक डाउनलोड</string>
   <string name="downloads_delete_confirm_title">डाउनलोड हटाएँ</string>
   <string name="downloads_delete_confirm_msg">%1$s को डाउनलोड से हटाएँ?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio ऐड-ऑन</string>
   <string name="plugins_add">प्लगइन जोड़ें</string>
   <string name="plugins_refresh">इंस्टॉल किए गए प्लगइन जाँचें</string>
-  <string name="plugins_installed_count">प्लगइन · %1$d इंस्टॉल किए गए</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">प्लगइन · %1$d इंस्टॉल किया गया</item>
+      <item quantity="other">प्लगइन · %1$d इंस्टॉल किए गए</item>
+  </plurals>
   <string name="plugins_configure">कॉन्फ़िगर करें</string>
     <string name="torrent_cache_title">अस्थायी टोरेंट कैश</string>
     <string name="torrent_cache_description">टोरेंट स्ट्रीमिंग के लिए अस्थायी डेटा, 8 GB सीमा तक। सेव किए गए डाउनलोड अलग हैं।</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">अस्थायी कैश साफ़ नहीं किया जा सका।</string>
     <string name="torrent_cache_cleared">अस्थायी कैश साफ़ किया गया।</string>
     <string name="extensions_title">एक्सटेंशन</string>
-    <string name="plugins_section_description">कंपैनियन Android ऐप्स के साथ StreamVault में सुविधाएँ जोड़ें।</string>
     <string name="plugins_install_url">URL से प्लगइन इंस्टॉल करें</string>
     <string name="plugins_install_file">प्लगइन APK इंस्टॉल करें</string>
     <string name="plugins_install_hint">APK फ़ाइल या सीधा APK डाउनलोड लिंक इस्तेमाल करें। Stremio ऐड-ऑन मैनिफ़ेस्ट URL के लिए Stremio ऐड-ऑन टैब का उपयोग करें।</string>
     <string name="plugins_empty_title">कोई प्लगइन इंस्टॉल नहीं है</string>
     <string name="plugins_empty_description">कोई संगत इंस्टॉल किया गया प्लगइन नहीं मिला।</string>
-    <string name="plugins_provider_sources_count">%1$d प्रोवाइडर स्रोत उपलब्ध</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d प्रोवाइडर स्रोत उपलब्ध</item>
+        <item quantity="other">%1$d प्रोवाइडर स्रोत उपलब्ध</item>
+    </plurals>
     <string name="plugins_details">विवरण</string>
     <string name="plugins_hide_details">विवरण छिपाएँ</string>
     <string name="plugins_back_to_plugins">प्लगइन पर वापस जाएँ</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">प्लगइन इंस्टॉलर खुल गया</string>
     <string name="plugins_activating">%1$s सक्रिय किया जा रहा है...</string>
     <string name="plugins_deactivating">%1$s निष्क्रिय किया जा रहा है...</string>
+    <string name="plugins_deactivate_title">%1$s को निष्क्रिय करें?</string>
+    <string name="plugins_deactivate_message">इससे इस प्लगइन का जोड़ा हुआ प्रोवाइडर, उसके पसंदीदा और देखने का इतिहास हट जाएँगे।</string>
+    <string name="plugins_deactivate_confirm">निष्क्रिय करें</string>
     <string name="plugins_review_settings">हाइलाइट की गई प्लगइन सेटिंग की समीक्षा करें</string>
     <string name="plugins_operation_running">प्लगइन ऑपरेशन अभी चल रहा है</string>
+    <string name="plugins_load_failed">इंस्टॉल किए गए प्लगइन जाँचे नहीं जा सके। फिर कोशिश करें।</string>
     <string name="downloads_section_movies">फ़िल्में</string>
     <string name="downloads_section_other_episodes">अन्य एपिसोड</string>
   <string name="welcome_phone_title">प्रीमियम IPTV, जहाँ भी आप हों</string>
   <string name="welcome_phone_subtitle">अपने प्रोवाइडर से लाइव चैनल, फ़िल्में और सीरीज़ देखें। शुरू करने के लिए एक प्रोवाइडर जोड़ें।</string>
   <string name="welcome_loading_subtitle_slow">आपकी लाइब्रेरी रीफ़्रेश हो रही है। तैयार होते ही यह खुल जाएगी।</string>
+    <string name="downloads_file_missing">फ़ाइल नहीं मिली</string>
+    <string name="downloads_delete_file_unreachable">सूची से हटा दिया गया। फ़ाइल तक नहीं पहुँचा जा सका, इसलिए वह अब भी ड्राइव पर हो सकती है।</string>
+    <string name="downloads_free_space">खाली: %1$s</string>
+    <string name="plugins_field_required">%1$s आवश्यक है</string>
+    <string name="plugins_field_out_of_range">मान्य सीमा: %1$s</string>
+    <string name="downloads_pin_title">PIN दर्ज करें</string>
+    <string name="downloads_pin_cancel">रद्द करें</string>
+    <string name="downloads_pin_incorrect">गलत PIN</string>
+    <string name="downloads_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
+    <string name="downloads_pin_locked_out">बहुत अधिक गलत PIN दर्ज किए गए। %1$d मिनट बाद फिर से कोशिश करें।</string>
 </resources>

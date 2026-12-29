@@ -1,11 +1,13 @@
 package com.streamvault.data.repository.combined
 
 import com.streamvault.data.local.dao.FavoriteDao
+import com.streamvault.data.local.dao.PlaybackHistoryDao
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.repository.SeriesRepositoryImpl
 import com.streamvault.data.util.presentSeriesGroup
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
@@ -42,6 +44,7 @@ class CombinedAwareSeriesRepository @Inject constructor(
     groupIndex: CombinedVodGroupIndex,
     private val preferences: PreferencesRepository,
     favoriteDao: FavoriteDao,
+    private val playbackHistoryDao: PlaybackHistoryDao,
 ) : SeriesRepository by base {
 
     private val fanOut = CombinedVodFanOut(
@@ -155,7 +158,14 @@ class CombinedAwareSeriesRepository @Inject constructor(
     override fun browseSeries(query: LibraryBrowseQuery): Flow<PagedResult<Series>> =
         if (isScope(query.providerId)) flow {
             val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
-            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseSeries))
+            emit(grouped.page(query, memberIds) ?: run {
+                val watched = if (query.sortBy == LibrarySortBy.WATCH_COUNT) lastWatchedAt(memberIds) else emptyMap()
+                fanOut.browse(
+                    query, base::getCategories, base::browseSeries,
+                    preferences.getHiddenCategoryIds(query.providerId, ContentType.SERIES).first(),
+                    lastWatchedAt = { watched[it.id] ?: 0L }
+                )
+            })
         }
         else base.browseSeries(query)
 
@@ -174,8 +184,11 @@ class CombinedAwareSeriesRepository @Inject constructor(
     }
 
     override fun searchSeries(providerId: Long, query: String): Flow<List<Series>> =
-        if (isScope(providerId)) fanOut.concat(providerId) { base.searchSeries(it, query) }
-        else base.searchSeries(providerId, query)
+        if (isScope(providerId)) {
+            preferences.getHiddenCategoryIds(providerId, ContentType.SERIES).flatMapLatest { hidden ->
+                fanOut.concat(providerId) { base.searchSeriesExcludingCombined(it, query, hidden) }
+            }
+        } else base.searchSeries(providerId, query)
 
     override suspend fun refreshSeries(providerId: Long): Result<Unit> {
         if (!isScope(providerId)) return base.refreshSeries(providerId)
@@ -194,6 +207,13 @@ class CombinedAwareSeriesRepository @Inject constructor(
         return base.getSeriesDetails(owner, seriesId, knownPresentation)
     }
 
+    /** Series rows carry no watch time, so "Recent activity" takes it from the members' history. */
+    private suspend fun lastWatchedAt(memberIds: List<Long>): Map<Long, Long> =
+        memberIds.flatMap { playbackHistoryDao.getByProvider(it).first() }
+            .filter { it.contentType == ContentType.SERIES || it.contentType == ContentType.SERIES_EPISODE }
+            .groupBy { it.seriesId ?: it.contentId }
+            .mapValues { (_, entries) -> entries.maxOf { it.lastWatchedAt } }
+
     private fun <R> inMemberCategory(
         providerId: Long,
         categoryId: Long,
@@ -209,16 +229,14 @@ class CombinedAwareSeriesRepository @Inject constructor(
     private fun <R> withBindings(providerId: Long, block: () -> Flow<R>): Flow<R> =
         flow { emit(fanOut.categories(providerId, base::getCategories).first()) }.flatMapLatest { block() }
 
-    private companion object {
+    internal companion object {
         val SERIES_FIELDS = VodItemFields<Series>(
             id = Series::id,
             name = Series::name,
             rating = Series::rating,
             freshness = { it.lastModified.coerceAtLeast(0L) },
-            releaseScore = { series ->
-                series.releaseDate?.filter { it.isDigit() }?.take(8)?.toLongOrNull() ?: series.lastModified.coerceAtLeast(0L)
-            },
-            // Series rows carry no watch time; "Recent activity" then falls back to name order across members.
+            releaseOrder = releaseOrder(Series::releaseDate, { null }, Series::lastModified),
+            // Not on the row: browseSeries supplies it from the history.
             lastWatchedAt = { 0L },
             categoryId = Series::categoryId,
         )

@@ -49,6 +49,21 @@ class LiveGuideLockPolicyTest {
     }
 
     @Test
+    fun `guide channel opens once its category is unlocked`() {
+        val protectedCategory = Category(id = 4L, name = "Protected", isAdult = true)
+        val channel = Channel(id = 9L, name = "Channel", categoryId = 4L, isAdult = true)
+
+        assertThat(
+            isLiveGuideChannelLocked(
+                channel = channel,
+                categoriesById = mapOf(protectedCategory.id to protectedCategory),
+                parentalControlLevel = 1,
+                unlockedCategoryIds = setOf(protectedCategory.id)
+            )
+        ).isFalse()
+    }
+
+    @Test
     fun `guide channel is unlocked when parental controls are inactive`() {
         val protectedChannel = Channel(id = 9L, name = "Channel", isUserProtected = true)
 

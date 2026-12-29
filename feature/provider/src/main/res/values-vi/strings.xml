@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Thêm nhà cung cấp</string>
     <string name="setup_edit_provider">Chỉnh sửa nhà cung cấp</string>
-    <string name="setup_update_desc">Cập nhật thông tin nhà cung cấp IPTV của bạn</string>
-    <string name="setup_add_desc">Thêm nhà cung cấp IPTV của bạn</string>
-    <string name="setup_shell_eyebrow">Thiết lập nhà cung cấp</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U hoặc Jellyfin. Bạn có thể sửa sau trong Cài đặt.</string>
     <string name="setup_form_subtitle">Chọn nguồn, nhập thông tin và tiếp tục. Bạn có thể quản lý sau trong Cài đặt.</string>
     <string name="setup_source_type_label">Loại nguồn</string>
-    <string name="setup_info_xtream_title">Dùng Xtream khi có thông tin đăng nhập</string>
     <string name="setup_info_xtream_body">Hợp với máy chủ, tên người dùng, mật khẩu.</string>
-    <string name="setup_info_m3u_title">Dùng M3U cho danh sách phát từ URL hoặc tệp</string>
     <string name="setup_info_m3u_body">Dùng liên kết danh sách phát hoặc nhập tệp cục bộ.</string>
     <string name="setup_xtream">Mã Xtream</string>
     <string name="setup_m3u">Danh sách phát M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">tập tin</string>
-    <string name="setup_choose_file">Chọn tệp M3U</string>
     <string name="setup_file_replace_hint">Nhấn để thay tệp</string>
     <string name="setup_file_select_title">Chọn tệp M3U</string>
     <string name="setup_file_browse_hint">Duyệt bộ nhớ trong hoặc USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Bộ nhớ đã đầy. Hãy giải phóng dung lượng rồi thử nhập lại.</string>
     <string name="setup_validating">Đang xác thực...</string>
     <string name="setup_add">Thêm danh sách phát</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Chọn tệp sao lưu, hoặc mở sao lưu bằng StreamVault từ trình quản lý tệp.</string>
     <string name="setup_discard_draft_body">Thiết lập nhà cung cấp này chưa hoàn chỉnh. Quay lại và mất bản nháp hiện tại?</string>
     <string name="setup_discard_draft_cancel">Tiếp tục chỉnh sửa</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Nhập Sao Lưu</string>
     <string name="setup_info_stalker_body">URL cổng cộng với địa chỉ MAC được nhà cung cấp chấp thuận.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Nhập từ Drive</string>
+    <string name="settings_drive_signin">Đăng nhập vào Google Drive</string>
+    <string name="settings_drive_pull">Khôi phục từ Drive</string>
+    <string name="setup_backup_none_found">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
+    <string name="setup_backup_browse">Duyệt tệp</string>
     <string name="setup_phone_pairing_title">Thêm từ điện thoại</string>
     <string name="setup_phone_pairing_body">Quét mã QR và nhập thông tin đăng nhập nhà cung cấp từ điện thoại kết nối cùng Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Hiện mã QR</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Tên</string>
     <string name="setup_phone_pairing_security_warning">Bảo mật: Quá trình ghép nối gửi thông tin đăng nhập qua mạng cục bộ mà không mã hóa. Chỉ sử dụng mạng Wi-Fi riêng tư đáng tin cậy.</string>
     <string name="setup_phone_pairing_error_help">Không thể hoàn tất ghép nối. Hãy kiểm tra thông tin nhà cung cấp rồi thử lại. Nếu phiên QR đã hết hạn, hãy bắt đầu phiên mới trên TV.</string>
+    <string name="setup_phone_pairing_no_network">Không có kết nối mạng nội bộ. Hãy kết nối Wi-Fi hoặc Ethernet rồi thử lại.</string>
+    <string name="setup_phone_pairing_expired">Mã QR đã hết hạn. Hãy hiển thị mã mới trên TV.</string>
+    <string name="setup_phone_pairing_time_left">Thời gian còn lại: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Địa chỉ MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Tiếp tục trên TV để xem lại và hoàn tất bước này.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Không thể kiểm tra chứng chỉ một cách an toàn. Hãy xem lại kết nối này trên TV.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Không thể xác minh TV trực tiếp</string>
     <string name="stalker_verification_inconclusive_body">Nhà cung cấp đã chấp nhận thông tin đăng nhập nhưng chưa hoàn tất kiểm tra TV trực tiếp. Bạn có thể lưu khi đang chờ xác minh; nguồn sẽ không hoạt động cho đến khi quá trình đồng bộ xác nhận có thể phát TV trực tiếp.</string>
     <string name="stalker_transport_go_back">Quay lại</string>
-    <string name="stalker_transport_connect_anyway">Vẫn kết nối</string>
     <string name="stalker_save_without_verification">Lưu mà không xác minh</string>
 
     <string name="setup_stalker_catalog_title">Danh mục phim và bộ phim</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Đăng nhập thành công nhưng quá trình đồng bộ ban đầu thất bại khi tải danh sách kênh</string>
     <string name="setup_error_login_sync_jellyfin">Đăng nhập thành công nhưng quá trình đồng bộ ban đầu thất bại khi tải thư viện Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Đã lưu danh sách phát nhưng quá trình đồng bộ ban đầu thất bại khi tải nội dung</string>
+    <string name="setup_error_m3u_link_is_stream">Liên kết này là một luồng video đơn, không phải danh sách phát. Hãy thêm bằng “Luồng đơn”.</string>
     <string name="setup_error_tls_untrusted">Kết nối bảo mật thất bại - chứng chỉ TLS của máy chủ không được tin cậy trên thiết bị này</string>
     <string name="setup_error_login_failed">Đăng nhập thất bại - vui lòng kiểm tra thông tin đăng nhập và URL máy chủ</string>
     <string name="setup_error_server_busy">Máy chủ tạm thời bận - hãy thử đồng bộ lại sau giây lát</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN không đúng</string>
     <string name="setup_import_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
     <string name="setup_input_server_url_required">Vui lòng nhập URL máy chủ</string>
+    <string name="setup_input_account_expired">Tài khoản này đã hết hạn. Hãy gia hạn với nhà cung cấp rồi thử lại.</string>
+    <string name="setup_input_account_disabled">Nhà cung cấp đã vô hiệu hóa hoặc cấm tài khoản này. Hãy liên hệ nhà cung cấp.</string>
     <string name="setup_input_portal_url_required">Vui lòng nhập URL cổng</string>
     <string name="setup_input_url_whitespace">URL không được chứa dấu cách hoặc ngắt dòng.</string>
     <string name="setup_input_url_scheme_http">URL phải dùng HTTP hoặc HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL Stalker phải chứa địa chỉ MAC hợp lệ.</string>
     <string name="setup_input_username_required">Vui lòng nhập tên người dùng</string>
     <string name="setup_input_password_required">Vui lòng nhập mật khẩu</string>
+    <string name="setup_input_jellyfin_password_again">Máy chủ hoặc tên người dùng đã thay đổi. Vui lòng nhập lại mật khẩu.</string>
     <string name="setup_input_password_too_long">Mật khẩu quá dài</string>
     <string name="setup_input_password_control">Mật khẩu không được chứa ký tự điều khiển.</string>
     <string name="setup_input_mac_required">Vui lòng nhập địa chỉ MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Cổng này yêu cầu luồng Ministra API-v3 có bản quyền. Kích hoạt API-v3 tách biệt với MAG cổ điển và cần cấu hình OAuth hoặc giấy phép do nhà cung cấp cấp.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s là thử nghiệm và chưa có thuật toán ID phần cứng được xác minh. Hãy nhập các trường số sê-ri và danh tính thiết bị đã thu thập, hoặc dùng Tự động.</string>
     <string name="setup_error_generic">Đã xảy ra lỗi khi thêm nhà cung cấp này. Hãy kiểm tra thông tin và thử lại.</string>
+    <string name="setup_error_server_refused">Máy chủ đã từ chối yêu cầu (HTTP %1$d). Hãy kiểm tra địa chỉ và tài khoản của bạn.</string>
+    <string name="setup_error_edit_refresh_failed">Đã lưu thay đổi, nhưng làm mới không thành công nên thay đổi có thể chưa được áp dụng: %1$s</string>
     <string name="setup_progress_authenticating">Đang xác thực...</string>
     <string name="setup_progress_profile_accepted">Đã chấp nhận hồ sơ</string>
     <string name="setup_progress_profile_accepted_checking">Đã chấp nhận hồ sơ; đang kiểm tra danh mục</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Đang chuẩn bị %1$s...</string>
     <string name="setup_sync_loading_live_channels">Đang tải kênh trực tiếp...</string>
     <string name="setup_sync_loading_live_channels_count">Đang tải kênh trực tiếp... đã nhập %1$s</string>
+    <string name="setup_sync_loading_live_tv">Đang tải các kênh truyền hình trực tiếp...</string>
+    <string name="setup_sync_loading_live_tv_count">Đang tải các kênh truyền hình trực tiếp...\nSố kênh đã xử lý: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Đang lưu các kênh truyền hình trực tiếp...</string>
+    <string name="setup_sync_live_tv_ready">Truyền hình trực tiếp đã sẵn sàng.</string>
     <string name="setup_sync_bulk_live_slow">Yêu cầu hàng loạt cho kênh trực tiếp chậm; đang tải theo danh mục thay thế...</string>
     <string name="setup_sync_restoring_backup">Đang khôi phục lựa chọn sao lưu...</string>
     <string name="setup_sync_marking_index_stale">Đang đánh dấu các dòng chỉ mục hiện có là cũ...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Đang chuẩn bị xây dựng lại chỉ mục...</string>
     <string name="setup_sync_loading_category">Đang tải %1$s...</string>
     <string name="setup_sync_indexing_section">Đang lập chỉ mục %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Đang lập chỉ mục %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Nhà cung cấp</string>
     <string name="setup_backup_section_combined_m3u">Nguồn kết hợp</string>
     <string name="setup_backup_section_epg_sources">Nguồn EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Ẩn tùy chọn nâng cao</string>
     <string name="single_stream_user_agent_label">User-Agent (không bắt buộc)</string>
     <string name="single_stream_referer_label">Referer (không bắt buộc)</string>
-    <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này.</string>
+    <string name="single_stream_header_error">Hãy xóa ngắt dòng và ký tự điều khiển khỏi giá trị này. Giá trị này dài tối đa 8192 ký tự.</string>
     <string name="single_stream_cookie_label">Cookie (không bắt buộc)</string>
     <string name="single_stream_origin_label">Origin (không bắt buộc)</string>
     <string name="single_stream_other_headers_label">Tiêu đề khác (không bắt buộc)</string>

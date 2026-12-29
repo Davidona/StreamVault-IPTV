@@ -2,6 +2,7 @@ package com.streamvault.data.local
 
 import androidx.room.Room
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.data.local.entity.CategoryEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.ProviderEntity
@@ -50,6 +51,40 @@ class XtreamSnapshotReconciliationTest {
             assertThat(db.movieDao().getByStreamId(1, 10)).isNull()
             assertThat(db.movieDao().getByStreamId(1, 20)).isNotNull()
             assertThat(db.movieDao().getByStreamId(2, 10)).isNotNull()
+        } finally { db.close() }
+    }
+
+    @Test fun `category sweep prunes only items of listed categories`() = runTest {
+        val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), StreamVaultDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            db.providerDao().insert(ProviderEntity(id = 1, name = "Fixture", type = ProviderType.XTREAM_CODES))
+            db.categoryDao().insertAll(listOf(
+                CategoryEntity(providerId = 1, categoryId = 5, name = "Listed", type = ContentType.MOVIE),
+                CategoryEntity(providerId = 1, categoryId = 6, name = "Listed", type = ContentType.SERIES)))
+            db.movieDao().insertAll(listOf(
+                MovieEntity(providerId = 1, streamId = 10, name = "Gone", categoryId = 5),
+                MovieEntity(providerId = 1, streamId = 11, name = "No category"),
+                MovieEntity(providerId = 1, streamId = 12, name = "Unlisted", categoryId = 99)))
+            db.seriesDao().insertAll(listOf(
+                SeriesEntity(providerId = 1, seriesId = 10, name = "Gone", categoryId = 6),
+                SeriesEntity(providerId = 1, seriesId = 11, name = "No category")))
+            val index = db.xtreamContentIndexDao()
+            index.upsertAll(listOf("10", "11", "12").map { XtreamContentIndexEntity(1, ContentType.MOVIE, it, name = it) } +
+                listOf("10", "11").map { XtreamContentIndexEntity(1, ContentType.SERIES, it, name = it) })
+            val batcher = com.streamvault.data.sync.XtreamIndexBatcher(
+                index, RoomDatabaseTransactionRunner(db), com.streamvault.data.sync.ProviderWorkflowCommitFence()
+            )
+            for (type in listOf(ContentType.MOVIE, ContentType.SERIES)) {
+                batcher.beginSnapshot(1, type.name)
+                batcher.keepUnlistedRows(1, type.name)
+                assertThat(batcher.finishSnapshot(1, type.name)).isEqualTo(1)
+            }
+            assertThat(db.movieDao().getByStreamId(1, 10)).isNull()
+            assertThat(db.movieDao().getByStreamId(1, 11)).isNotNull()
+            assertThat(db.movieDao().getByStreamId(1, 12)).isNotNull()
+            assertThat(index.getByRemoteId(1, "SERIES", "10")).isNull()
+            assertThat(index.getByRemoteId(1, "SERIES", "11")).isNotNull()
         } finally { db.close() }
     }
 }

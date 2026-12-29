@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
@@ -7,9 +8,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -83,15 +81,10 @@ fun ProviderChannelOrderEditor(
         return
     }
     AppDialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false,
-        dismissOnBackPress = false, dismissOnClickOutside = false)) {
+        dismissOnClickOutside = false)) {
         Surface(modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.92f), shape = BrowseShapes.Panel,
             colors = SurfaceDefaults.colors(containerColor = AppColors.SurfaceElevated)) {
-            Column(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
-                if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                    if (event.type == KeyEventType.KeyUp) dismiss()
-                    true
-                } else false
-            }.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Column(Modifier.fillMaxSize().padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 OrderEditorHeader(title = stringResource(R.string.label_reordering, (state.category ?: category).localizedName()),
                     enabled = !state.saving, saveEnabled = state.draft != null && !state.loading,
                     onSave = { viewModel.save() }, onCancel = dismiss)
@@ -133,7 +126,7 @@ fun ProviderChannelOrderEditor(
                     LiveChannelListHost(channels = state.channels, hasMoreChannels = false, isReorderMode = true,
                         draggingChannel = dragging, focusedChannelId = focused, channelFocusRequesters = requesters,
                         contentPaddingBottom = spacing.sm, channelListSpacing = spacing.xs,
-                        onDraggingChannelChange = { dragging = it }, onExitReorderMode = dismiss,
+                        onDraggingChannelChange = { dragging = it },
                         onMoveChannelUp = { channel -> viewModel.move(channel, state.channels.indexOfFirst { it.id == channel.id }) },
                         onMoveChannelDown = { channel -> viewModel.move(channel, state.channels.indexOfFirst { it.id == channel.id } + 2) },
                         onCancelMove = viewModel::cancelMove, onVisibleChannelWindowChanged = { _, _ -> }, onLoadMore = {},
@@ -160,7 +153,8 @@ fun ProviderChannelOrderEditor(
         }
     }
     if (showModes && !state.saving) AppDialog(onDismissRequest = { showModes = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_order_mode), color = OnSurface)
                 Text(stringResource(R.string.live_order_usage_help), color = com.streamvault.core.ui.design.browse.OnSurfaceDim)
@@ -182,7 +176,8 @@ fun ProviderChannelOrderEditor(
         }
     }
     if (showResetConfirmation && !state.saving) AppDialog(onDismissRequest = { showResetConfirmation = false }) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             Column(Modifier.widthIn(max = 520.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_order_reset_manual_prompt), color = OnSurface)
                 TvButton(onClick = {

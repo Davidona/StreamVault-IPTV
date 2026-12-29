@@ -6,7 +6,11 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serie</string>
-  <string name="sync_items_indexed_format">%1$d elementi preparati</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d elemento preparato</item>
+      <item quantity="many">%1$d elementi preparati</item>
+      <item quantity="other">%1$d elementi preparati</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium per il soggiorno</string>
   <string name="welcome_subtitle">Rilassati sui canali live, sulla visione di recupero, sui film e sulle serie con un\'esperienza Android TV proprietaria.</string>
   <string name="settings_cancel">Annulla</string>
@@ -23,6 +27,17 @@
   <string name="downloads_status_pending">In attesa</string>
   <string name="downloads_status_paused">In pausa</string>
   <string name="downloads_status_cancelled">Annullato</string>
+  <string name="downloads_reason_storage_full">Spazio di archiviazione insufficiente</string>
+  <string name="downloads_reason_storage">Impossibile scrivere il file</string>
+  <string name="downloads_reason_access_refused">Il server ha negato l\'accesso</string>
+  <string name="downloads_reason_not_found">File non trovato sul server</string>
+  <string name="downloads_reason_server">Il server ha restituito un errore</string>
+  <string name="downloads_reason_network">Problema di connessione di rete</string>
+  <string name="downloads_reason_not_video">Il server non ha inviato un video</string>
+  <string name="downloads_reason_stream_only">Questo titolo è disponibile solo in streaming</string>
+  <string name="downloads_reason_drm">Questo video è protetto da DRM e non può essere scaricato</string>
+  <string name="downloads_reason_waiting_playback">In attesa che termini la riproduzione</string>
+  <string name="downloads_reason_interrupted">Il download è stato interrotto</string>
   <string name="downloads_item_title">Download senza titolo</string>
   <string name="downloads_delete_confirm_title">Elimina download</string>
   <string name="downloads_delete_confirm_msg">Eliminare %1$s dai download?</string>
@@ -38,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Componenti aggiuntivi Stremio</string>
   <string name="plugins_add">Aggiungi plugin</string>
   <string name="plugins_refresh">Controlla plugin installati</string>
-  <string name="plugins_installed_count">Plugin · %1$d installati</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugin · %1$d installato</item>
+      <item quantity="many">Plugin · %1$d installati</item>
+      <item quantity="other">Plugin · %1$d installati</item>
+  </plurals>
   <string name="plugins_configure">Configura</string>
     <string name="torrent_cache_title">Cache temporanea torrent</string>
     <string name="torrent_cache_description">Dati temporanei per lo streaming dei torrent, con limite di 8 GB. I download salvati sono separati.</string>
@@ -49,13 +68,16 @@
     <string name="torrent_cache_clear_failed">Impossibile svuotare la cache temporanea.</string>
     <string name="torrent_cache_cleared">Cache temporanea svuotata.</string>
     <string name="extensions_title">Estensioni</string>
-    <string name="plugins_section_description">Aggiungi funzionalità a StreamVault con app Android complementari.</string>
     <string name="plugins_install_url">Installa plugin da URL</string>
     <string name="plugins_install_file">Installa APK del plugin</string>
     <string name="plugins_install_hint">Usa un file APK o un link diretto per scaricare l\'APK. Per gli URL del manifest dei componenti aggiuntivi Stremio, usa la scheda Componenti aggiuntivi Stremio.</string>
     <string name="plugins_empty_title">Nessun plugin installato</string>
     <string name="plugins_empty_description">Nessun plugin installato compatibile trovato.</string>
-    <string name="plugins_provider_sources_count">%1$d sorgenti provider disponibili</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d sorgente provider disponibile</item>
+        <item quantity="many">%1$d sorgenti provider disponibili</item>
+        <item quantity="other">%1$d sorgenti provider disponibili</item>
+    </plurals>
     <string name="plugins_details">Dettagli</string>
     <string name="plugins_hide_details">Nascondi dettagli</string>
     <string name="plugins_back_to_plugins">Torna ai plugin</string>
@@ -77,11 +99,25 @@
     <string name="plugins_installer_opened">Programma di installazione del plugin aperto</string>
     <string name="plugins_activating">Attivazione di %1$s...</string>
     <string name="plugins_deactivating">Disattivazione di %1$s...</string>
+    <string name="plugins_deactivate_title">Disattivare %1$s?</string>
+    <string name="plugins_deactivate_message">Verrà rimosso il provider aggiunto da questo plugin, insieme a preferiti e cronologia di visione.</string>
+    <string name="plugins_deactivate_confirm">Disattiva</string>
     <string name="plugins_review_settings">Controlla le impostazioni del plugin evidenziate</string>
     <string name="plugins_operation_running">L\'operazione del plugin è ancora in corso</string>
+    <string name="plugins_load_failed">Impossibile controllare i plugin installati. Riprova.</string>
     <string name="downloads_section_movies">Film</string>
     <string name="downloads_section_other_episodes">Altri episodi</string>
   <string name="welcome_phone_title">IPTV premium, ovunque tu sia</string>
   <string name="welcome_phone_subtitle">Guarda canali in diretta, film e serie dal tuo provider. Aggiungine uno per iniziare.</string>
   <string name="welcome_loading_subtitle_slow">La tua libreria è in aggiornamento. Si aprirà non appena sarà pronta.</string>
+    <string name="downloads_file_missing">File mancante</string>
+    <string name="downloads_delete_file_unreachable">Rimosso dall\'elenco. Il file non era raggiungibile, quindi potrebbe essere ancora sull\'unità.</string>
+    <string name="downloads_free_space">Libero: %1$s</string>
+    <string name="plugins_field_required">Il campo %1$s è obbligatorio</string>
+    <string name="plugins_field_out_of_range">Intervallo consentito: %1$s</string>
+    <string name="downloads_pin_title">Inserisci il PIN</string>
+    <string name="downloads_pin_cancel">Annulla</string>
+    <string name="downloads_pin_incorrect">PIN errato</string>
+    <string name="downloads_pin_not_set">Nessun PIN parentale impostato. Creane uno in Impostazioni &gt; Privacy per aprire i contenuti protetti.</string>
+    <string name="downloads_pin_locked_out">Troppi PIN errati. Riprova tra %1$d min.</string>
 </resources>

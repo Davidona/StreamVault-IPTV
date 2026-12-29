@@ -1,7 +1,10 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.platform.LocalContext
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.feature.live.home.categorySearch
 import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
@@ -96,13 +99,9 @@ fun LiveGuideCategoryPickerDialog(
     var shouldFocusFirstCategory by rememberSaveable { mutableStateOf(true) }
     val searchFocusRequester = remember { FocusRequester() }
     val firstCategoryFocusRequester = remember { FocusRequester() }
-    val filteredCategories = remember(categories, query) {
-        val trimmed = query.trim()
-        val baseCategories = if (trimmed.isBlank()) {
-            categories
-        } else {
-            categories.filter { it.name.contains(trimmed, ignoreCase = true) }
-        }
+    val resources = LocalContext.current.resources
+    val baseCategories = rememberSearchResults(categories, query.trim(), resources) { categorySearch(it, resources) }
+    val filteredCategories = remember(baseCategories, selectedCategoryId) {
         val selectedCategory = baseCategories.firstOrNull { it.id == selectedCategoryId }
         buildList {
             if (selectedCategory != null) add(selectedCategory)
@@ -191,7 +190,8 @@ fun LiveGuideCategoryPickerDialog(
                                 contentColor = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
                                 focusedContentColor = if (isSelected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
                             ),
-                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+                            // No focus scale: on a row this wide it pushes the ring past the list, which clips it.
+                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
                             shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
                             // Outside ring: a selected row keeps its pale fill when focused.
                             border = selectableFocusBorder(BrowseShapes.Control)

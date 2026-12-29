@@ -95,6 +95,43 @@ class GetContinueWatchingTest {
     }
 
     @Test
+    fun marking_an_earlier_season_leaves_the_half_watched_episode_on_the_shelf() = runTest {
+        val marks = (1L..3L).map {
+            episode(id = 100L + it, season = 1, number = it.toInt(), at = 500L, status = PlaybackWatchedStatus.COMPLETED_MANUAL)
+        }
+        val halfWatched = episode(id = 305L, season = 3, number = 5, at = 100L, positionMs = 30_000L)
+        val useCase = GetContinueWatching(FakePlaybackHistoryRepository(history = marks + halfWatched))
+
+        assertThat(useCase(providerId = 1L, limit = 5).collectOnce().map { it.contentId }).containsExactly(305L)
+    }
+
+    @Test
+    fun marking_past_the_half_watched_episode_takes_the_series_off_the_shelf() = runTest {
+        val useCase = GetContinueWatching(
+            FakePlaybackHistoryRepository(
+                history = listOf(
+                    episode(id = 106L, season = 1, number = 6, at = 500L, status = PlaybackWatchedStatus.COMPLETED_MANUAL),
+                    episode(id = 105L, season = 1, number = 5, at = 100L, positionMs = 30_000L)
+                )
+            )
+        )
+
+        assertThat(useCase(providerId = 1L, limit = 5).collectOnce()).isEmpty()
+    }
+
+    @Test
+    fun a_marked_special_does_not_replace_the_half_watched_episode() = runTest {
+        val special = episode(id = 9L, season = 0, number = 9, at = 500L, status = PlaybackWatchedStatus.COMPLETED_MANUAL)
+        val halfWatched = episode(id = 101L, season = 1, number = 1, at = 100L, positionMs = 30_000L)
+
+        assertThat(listOf(special, halfWatched).decidingSeriesRow()).isEqualTo(halfWatched)
+        // The other way round the regular episode comes first, so the special stays.
+        val halfSpecial = special.copy(watchedStatus = PlaybackWatchedStatus.IN_PROGRESS, resumePositionMs = 30_000L, lastWatchedAt = 100L)
+        val markedRegular = halfWatched.copy(watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL, lastWatchedAt = 500L)
+        assertThat(listOf(markedRegular, halfSpecial).decidingSeriesRow()).isEqualTo(halfSpecial)
+    }
+
+    @Test
     fun movie_scope_keeps_only_movies() = runTest {
         val useCase = GetContinueWatching(
             playbackHistoryRepository = FakePlaybackHistoryRepository(
@@ -237,6 +274,14 @@ class GetContinueWatchingTest {
             check(result is ContinueWatchingResult.Items) { "Expected Items but got $result" }
             result.items
         }
+
+    private fun episode(
+        id: Long, season: Int, number: Int, at: Long, positionMs: Long = 120_000L,
+        status: PlaybackWatchedStatus = PlaybackWatchedStatus.IN_PROGRESS
+    ) = history(
+        contentId = id, type = ContentType.SERIES_EPISODE, seriesId = 7L, lastWatchedAt = at,
+        resumePositionMs = positionMs, status = status
+    ).copy(seasonNumber = season, episodeNumber = number)
 
     private fun history(
         contentId: Long,

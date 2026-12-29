@@ -6,7 +6,11 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Seriale</string>
-  <string name="sync_items_indexed_format">%1$d elemente pregătite</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d element pregătit</item>
+      <item quantity="few">%1$d elemente pregătite</item>
+      <item quantity="other">%1$d de elemente pregătite</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium pentru camera de zi</string>
   <string name="welcome_subtitle">Retrăiește-te la canalele live, la vizionarea de recăpătare, la filme și la seriale cu o experiență Android TV originală.</string>
   <string name="settings_cancel">Anulează</string>
@@ -23,6 +27,17 @@
   <string name="downloads_status_pending">În așteptare</string>
   <string name="downloads_status_paused">În pauză</string>
   <string name="downloads_status_cancelled">Anulat</string>
+  <string name="downloads_reason_storage_full">Spațiu de stocare insuficient</string>
+  <string name="downloads_reason_storage">Fișierul nu a putut fi scris</string>
+  <string name="downloads_reason_access_refused">Serverul a refuzat accesul</string>
+  <string name="downloads_reason_not_found">Fișierul nu a fost găsit pe server</string>
+  <string name="downloads_reason_server">Serverul a returnat o eroare</string>
+  <string name="downloads_reason_network">Problemă de conexiune la rețea</string>
+  <string name="downloads_reason_not_video">Serverul nu a trimis un videoclip</string>
+  <string name="downloads_reason_stream_only">Acest titlu poate fi doar redat online</string>
+  <string name="downloads_reason_drm">Acest videoclip este protejat prin DRM și nu poate fi descărcat</string>
+  <string name="downloads_reason_waiting_playback">Se așteaptă oprirea redării</string>
+  <string name="downloads_reason_interrupted">Descărcarea a fost întreruptă</string>
   <string name="downloads_item_title">Descărcare fără titlu</string>
   <string name="downloads_delete_confirm_title">Ștergeți descărcarea</string>
   <string name="downloads_delete_confirm_msg">Ștergeți %1$s din descărcări?</string>
@@ -38,7 +53,11 @@
   <string name="extensions_tab_stremio_addons">Extensii Stremio</string>
   <string name="plugins_add">Adaugă plugin</string>
   <string name="plugins_refresh">Verifică pluginurile instalate</string>
-  <string name="plugins_installed_count">Pluginuri · %1$d instalate</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Pluginuri · %1$d instalat</item>
+      <item quantity="few">Pluginuri · %1$d instalate</item>
+      <item quantity="other">Pluginuri · %1$d instalate</item>
+  </plurals>
   <string name="plugins_configure">Configurează</string>
     <string name="torrent_cache_title">Cache temporar pentru torrente</string>
     <string name="torrent_cache_description">Date temporare pentru redarea torrentelor, cu limită de 8 GB. Descărcările salvate sunt separate.</string>
@@ -49,13 +68,16 @@
     <string name="torrent_cache_clear_failed">Cache-ul temporar nu a putut fi șters.</string>
     <string name="torrent_cache_cleared">Cache-ul temporar a fost șters.</string>
     <string name="extensions_title">Extensii</string>
-    <string name="plugins_section_description">Adaugă funcționalități la StreamVault cu aplicații companion Android.</string>
     <string name="plugins_install_url">Instalează plugin de la URL</string>
     <string name="plugins_install_file">Instalează plugin din APK</string>
     <string name="plugins_install_hint">Folosește un fișier APK sau un link direct de descărcare APK. Pentru URL-urile de manifest ale extensiilor Stremio, folosește fila Extensii Stremio.</string>
     <string name="plugins_empty_title">Niciun plugin instalat</string>
     <string name="plugins_empty_description">Nu au fost găsite pluginuri instalate compatibile.</string>
-    <string name="plugins_provider_sources_count">%1$d surse de furnizori disponibile</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d sursă de furnizori disponibilă</item>
+        <item quantity="few">%1$d surse de furnizori disponibile</item>
+        <item quantity="other">%1$d de surse de furnizori disponibile</item>
+    </plurals>
     <string name="plugins_details">Detalii</string>
     <string name="plugins_hide_details">Ascunde detaliile</string>
     <string name="plugins_back_to_plugins">Înapoi la Pluginuri</string>
@@ -77,11 +99,25 @@
     <string name="plugins_installer_opened">Programul de instalare a pluginului a fost deschis</string>
     <string name="plugins_activating">Se activează %1$s...</string>
     <string name="plugins_deactivating">Se dezactivează %1$s...</string>
+    <string name="plugins_deactivate_title">Dezactivezi %1$s?</string>
+    <string name="plugins_deactivate_message">Se va elimina furnizorul adăugat de acest plugin, împreună cu favoritele și istoricul de vizionare.</string>
+    <string name="plugins_deactivate_confirm">Dezactivează</string>
     <string name="plugins_review_settings">Verificați setările evidențiate ale pluginului</string>
     <string name="plugins_operation_running">Operațiunea pluginului este încă în desfășurare</string>
+    <string name="plugins_load_failed">Pluginurile instalate nu au putut fi verificate. Încercați din nou.</string>
     <string name="downloads_section_movies">Filme</string>
     <string name="downloads_section_other_episodes">Alte episoade</string>
   <string name="welcome_phone_title">IPTV premium, oriunde ai fi</string>
   <string name="welcome_phone_subtitle">Urmărește canale live, filme și seriale de la furnizorul tău. Adaugă un furnizor pentru a începe.</string>
   <string name="welcome_loading_subtitle_slow">Biblioteca ta se reîmprospătează. Se va deschide imediat ce este gata.</string>
+    <string name="downloads_file_missing">Fișier lipsă</string>
+    <string name="downloads_delete_file_unreachable">Eliminat din listă. Fișierul nu a putut fi accesat, deci poate fi încă pe unitate.</string>
+    <string name="downloads_free_space">Liber: %1$s</string>
+    <string name="plugins_field_required">Câmpul %1$s este obligatoriu</string>
+    <string name="plugins_field_out_of_range">Interval permis: %1$s</string>
+    <string name="downloads_pin_title">Introduceți codul PIN</string>
+    <string name="downloads_pin_cancel">Anulează</string>
+    <string name="downloads_pin_incorrect">PIN incorect</string>
+    <string name="downloads_pin_not_set">Nu este setat niciun PIN parental. Creează unul în Setări &gt; Confidențialitate pentru a deschide conținutul protejat.</string>
+    <string name="downloads_pin_locked_out">Prea multe PIN-uri incorecte. Încearcă din nou peste %1$d min.</string>
 </resources>

@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">افزودن ارائه‌دهنده</string>
     <string name="setup_edit_provider">ویرایش ارائه‌دهنده</string>
-    <string name="setup_update_desc">جزئیات ارائه‌دهنده IPTV خود را به‌روزرسانی کنید</string>
-    <string name="setup_add_desc">ارائه‌دهنده IPTV خود را اضافه کنید</string>
-    <string name="setup_shell_eyebrow">شروع کار با ارائه‌دهنده</string>
     <string name="setup_shell_subtitle">Xtream، Stalker، M3U یا Jellyfin. بعداً در تنظیمات ویرایش یا جایگزین کنید.</string>
     <string name="setup_form_subtitle">یک منبع انتخاب کنید، جزئیات را وارد کنید و ادامه دهید. بعداً می‌توانید آن را از تنظیمات مدیریت کنید.</string>
     <string name="setup_source_type_label">نوع منبع</string>
-    <string name="setup_info_xtream_title">وقتی اطلاعات ورود موجود است از Xtream استفاده کنید</string>
     <string name="setup_info_xtream_body">مناسب سرور، نام کاربری و رمز عبور.</string>
     <string name="setup_info_stalker_body">نشانی پورتال به‌همراه یک نشانی MAC تأییدشده توسط ارائه‌دهنده.</string>
-    <string name="setup_info_m3u_title">برای لیست‌های پخش مبتنی بر URL یا فایل از M3U استفاده کنید</string>
     <string name="setup_info_m3u_body">از یک پیوند لیست پخش استفاده کنید یا یک فایل محلی وارد کنید.</string>
     <string name="setup_import_backup">وارد کردن پشتیبان</string>
-    <string name="badge_beta">بتا</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">لیست پخش M3U</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">نشانی M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">فایل</string>
-    <string name="setup_choose_file">انتخاب فایل M3U</string>
     <string name="setup_file_replace_hint">برای جایگزینی فایل فشار دهید</string>
     <string name="setup_file_select_title">انتخاب فایل M3U</string>
     <string name="setup_file_browse_hint">مرور حافظه داخلی یا USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">نام کاربری</string>
     <string name="setup_password">رمز عبور</string>
     <string name="setup_name">نام</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">وارد کردن از Drive</string>
+    <string name="settings_drive_signin">ورود به Google Drive</string>
+    <string name="settings_drive_pull">بازیابی از Drive</string>
+    <string name="setup_backup_none_found">هیچ نسخهٔ پشتیبانی اینجا پیدا نشد. ممکن است نسخه‌هایی که پیش از نصب دوباره ذخیره شده‌اند نمایش داده نشوند. فایل را مرور کنید، از Google Drive بازیابی کنید یا فایل پشتیبان را از یک مدیر فایل با StreamVault باز کنید.</string>
+    <string name="setup_backup_browse">مرور فایل‌ها</string>
     <string name="stalker_transport_invalid_tls_title">گواهی امنیتی این ارائه‌دهنده قابل تأیید نیست</string>
     <string name="stalker_transport_invalid_tls_body">ممکن است اتصال به %1$s همچنان رمزگذاری شده باشد، اما برنامه نمی‌تواند تأیید کند که واقعاً متعلق به همین ارائه‌دهنده است. ممکن است فردی در شبکه اطلاعات ورود یا جزئیات پخش شما را بخواند.</string>
     <string name="stalker_transport_http_title">این ارائه‌دهنده از اتصال رمزگذاری‌نشده استفاده می‌کند</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">این ارائه‌دهنده می‌خواهد از نشانی دیگری استفاده کند</string>
     <string name="stalker_transport_origin_changed_body">ارائه‌دهنده اتصال را به %1$s هدایت کرد. فقط در صورتی ادامه دهید که این نشانی را می‌شناسید.</string>
     <string name="stalker_transport_go_back">بازگشت</string>
-    <string name="stalker_transport_connect_anyway">با این حال متصل شو</string>
     <string name="stalker_verification_inconclusive_title">تأیید تلویزیون زنده ممکن نشد</string>
     <string name="stalker_verification_inconclusive_body">ارائه‌دهنده ورود شما را پذیرفت، اما بررسی تلویزیون زنده کامل نشد. می‌توانید آن را درحالی‌که تأیید در انتظار است ذخیره کنید؛ تا زمانی که همگام‌سازی قابل پخش بودن تلویزیون زنده را تأیید نکند، غیرفعال می‌ماند.</string>
     <string name="stalker_save_without_verification">ذخیره بدون تأیید</string>
     <string name="setup_phone_pairing_security_warning">امنیت: اطلاعات ورود هنگام جفت‌سازی بدون رمزگذاری از شبکه محلی شما فرستاده می‌شود. فقط از شبکه خصوصی Wi-Fi مطمئن استفاده کنید.</string>
     <string name="setup_phone_pairing_error_help">جفت‌سازی کامل نشد. اطلاعات ارائه‌دهنده را بررسی و دوباره امتحان کنید. اگر نشست QR منقضی شده است، نشست تازه‌ای در تلویزیون شروع کنید.</string>
+    <string name="setup_phone_pairing_no_network">اتصال به شبکه محلی برقرار نیست. از طریق Wi-Fi یا Ethernet متصل شوید و دوباره تلاش کنید.</string>
+    <string name="setup_phone_pairing_expired">کد QR منقضی شده است. کد تازه‌ای روی تلویزیون نمایش دهید.</string>
+    <string name="setup_phone_pairing_time_left">زمان باقی‌مانده: %1$s</string>
     <string name="setup_phone_pairing_mac_label">نشانی MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">برای بررسی و تکمیل این مرحله، روی تلویزیون ادامه دهید.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">گواهی را نمی‌توان با اطمینان بررسی کرد. این اتصال را روی تلویزیون بررسی کنید.</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">ورود موفق بود، اما همگام‌سازی اولیه هنگام بارگذاری فهرست کانال‌ها ناموفق بود</string>
     <string name="setup_error_login_sync_jellyfin">ورود موفق بود، اما همگام‌سازی اولیه هنگام بارگذاری کتابخانه Jellyfin ناموفق بود</string>
     <string name="setup_error_playlist_sync_content">فهرست پخش ذخیره شد، اما همگام‌سازی اولیه هنگام بارگذاری محتوا ناموفق بود</string>
+    <string name="setup_error_m3u_link_is_stream">این پیوند یک پخش ویدئوی تکی است، نه فهرست پخش. آن را از «پخش تکی» اضافه کنید.</string>
     <string name="setup_error_tls_untrusted">اتصال امن ناموفق بود - گواهی TLS سرور در این دستگاه قابل اعتماد نیست</string>
     <string name="setup_error_login_failed">ورود ناموفق بود - لطفاً اطلاعات ورود و نشانی سرور را بررسی کنید</string>
     <string name="setup_error_server_busy">سرور موقتاً مشغول است - کمی بعد دوباره همگام‌سازی را امتحان کنید</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN نادرست</string>
     <string name="setup_import_pin_locked_out">تعداد پین‌های نادرست بیش از حد است. %1$d دقیقه دیگر دوباره امتحان کنید.</string>
     <string name="setup_input_server_url_required">لطفاً نشانی URL سرور را وارد کنید</string>
+    <string name="setup_input_account_expired">این حساب منقضی شده است. آن را از ارائه‌دهنده خود تمدید کنید و دوباره تلاش کنید.</string>
+    <string name="setup_input_account_disabled">ارائه‌دهنده شما این حساب را غیرفعال یا مسدود کرده است. با ارائه‌دهنده خود تماس بگیرید.</string>
     <string name="setup_input_portal_url_required">لطفاً نشانی URL پورتال را وارد کنید</string>
     <string name="setup_input_url_whitespace">نشانی‌های URL نمی‌توانند شامل فاصله یا خط جدید باشند.</string>
     <string name="setup_input_url_scheme_http">نشانی URL باید از HTTP یا HTTPS استفاده کند.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">نشانی URL استالکر باید شامل یک آدرس MAC معتبر باشد.</string>
     <string name="setup_input_username_required">لطفاً نام کاربری را وارد کنید</string>
     <string name="setup_input_password_required">لطفاً گذرواژه را وارد کنید</string>
+    <string name="setup_input_jellyfin_password_again">سرور یا نام کاربری تغییر کرده است. گذرواژه را دوباره وارد کنید.</string>
     <string name="setup_input_password_too_long">گذرواژه بیش از حد طولانی است</string>
     <string name="setup_input_password_control">گذرواژه نمی‌تواند شامل نویسه‌های کنترلی باشد.</string>
     <string name="setup_input_mac_required">لطفاً آدرس MAC را وارد کنید</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">این پورتال به جریان دارای مجوز Ministra API-v3 نیاز دارد. فعال‌سازی API-v3 جدا از MAG کلاسیک است و به پیکربندی OAuth یا مجوز صادرشده توسط ارائه‌دهنده نیاز دارد.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s آزمایشی است و الگوریتم تأییدشده‌ای برای شناسه سخت‌افزار ندارد. فیلدهای شماره سریال و هویت دستگاه ثبت‌شده را وارد کنید یا از خودکار استفاده کنید.</string>
     <string name="setup_error_generic">هنگام افزودن این ارائه‌دهنده مشکلی پیش آمد. جزئیات را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="setup_error_server_refused">سرور درخواست را رد کرد (HTTP %1$d). نشانی و حساب خود را بررسی کنید.</string>
+    <string name="setup_error_edit_refresh_failed">تغییرات شما ذخیره شد، اما تازه‌سازی ناموفق بود، بنابراین ممکن است هنوز اعمال نشده باشند: %1$s</string>
     <string name="setup_progress_authenticating">در حال احراز هویت...</string>
     <string name="setup_progress_profile_accepted">نمایه پذیرفته شد</string>
     <string name="setup_progress_profile_accepted_checking">نمایه پذیرفته شد؛ در حال بررسی کاتالوگ</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">در حال آماده‌سازی %1$s...</string>
     <string name="setup_sync_loading_live_channels">در حال بارگذاری کانال‌های زنده...</string>
     <string name="setup_sync_loading_live_channels_count">در حال بارگذاری کانال‌های زنده... %1$s وارد شد</string>
+    <string name="setup_sync_loading_live_tv">در حال بارگیری کانال‌های تلویزیون زنده...</string>
+    <string name="setup_sync_loading_live_tv_count">در حال بارگیری کانال‌های تلویزیون زنده...\nکانال‌های پردازش‌شده: %1$s</string>
+    <string name="setup_sync_saving_live_tv">در حال ذخیره کانال‌های تلویزیون زنده...</string>
+    <string name="setup_sync_live_tv_ready">تلویزیون زنده آماده است.</string>
     <string name="setup_sync_bulk_live_slow">درخواست گروهی کانال‌های زنده کند است؛ به‌جای آن دسته‌ها بارگذاری می‌شوند...</string>
     <string name="setup_sync_restoring_backup">در حال بازیابی انتخاب‌های پشتیبان...</string>
     <string name="setup_sync_marking_index_stale">در حال علامت‌گذاری ردیف‌های نمایه موجود به‌عنوان قدیمی...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">در حال آماده‌سازی بازسازی نمایه...</string>
     <string name="setup_sync_loading_category">در حال بارگذاری %1$s...</string>
     <string name="setup_sync_indexing_section">در حال نمایه‌سازی %1$s...</string>
+    <string name="setup_sync_indexing_section_category">در حال نمایه‌سازی %1$s: %2$s</string>
     <string name="setup_backup_section_providers">ارائه‌دهندگان</string>
     <string name="setup_backup_section_combined_m3u">منابع ترکیبی</string>
     <string name="setup_backup_section_epg_sources">منابع EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">پنهان کردن گزینه‌های پیشرفته</string>
     <string name="single_stream_user_agent_label">User-Agent (اختیاری)</string>
     <string name="single_stream_referer_label">Referer (اختیاری)</string>
-    <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید.</string>
+    <string name="single_stream_header_error">شکست خط و نویسه‌های کنترلی را از این مقدار حذف کنید. طول آن حداکثر می‌تواند ۸۱۹۲ نویسه باشد.</string>
     <string name="single_stream_cookie_label">Cookie (اختیاری)</string>
     <string name="single_stream_origin_label">Origin (اختیاری)</string>
     <string name="single_stream_other_headers_label">سرآیندهای دیگر (اختیاری)</string>

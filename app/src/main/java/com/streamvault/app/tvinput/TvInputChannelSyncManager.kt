@@ -155,7 +155,8 @@ class TvInputChannelSyncManager @Inject constructor(
         if (!visibilityObserverStarted.compareAndSet(false, true)) return
         val changes = tvInputTargetProviderIds(
             active = providerRepository.getActiveProvider().map { it?.id },
-            picked = tvInputProviderIdFlow()
+            picked = tvInputProviderIdFlow(),
+            existing = providerRepository.getProviders().map { providers -> providers.map { it.id } }
         ).flatMapLatest { providerId ->
             if (providerId == null) emptyFlow() else parentalGate.channelVisibility(providerId)
         }
@@ -281,15 +282,15 @@ class TvInputChannelSyncManager @Inject constructor(
     /**
      * Loads the guide one channel chunk at a time and applies inserts as they are produced, so
      * only one chunk's programmes are held in memory. Existing rows are read once (one cursor,
-     * fingerprint strings only) and stale rows of replaced channels are deleted at the end.
+     * fingerprint hashes only) and stale rows of replaced channels are deleted at the end.
      */
     private suspend fun publishPrograms(
         provider: Provider,
         channelIds: Map<String, Long>
     ) {
         val existing = loadExistingPrograms(channelIds.values.toSet())
-        val kept = HashSet<String>()
-        val replaceableChannelKeys = HashSet<String>()
+        val kept = HashSet<Long>()
+        val replaceableChannelIds = HashSet<Long>()
         val operations = OperationBatcher("programs")
         // Second paged walk of the catalogue: programmes need the TvProvider row ids that the
         // channel pass just created.
@@ -307,10 +308,11 @@ class TvInputChannelSyncManager @Inject constructor(
                     if (!shouldReplaceTvPrograms(channel, programs)) return@forEach
                     val channelKey = stableTvChannelKey(provider, channel)
                     val tvChannelId = channelIds[channelKey] ?: return@forEach
-                    replaceableChannelKeys += channelKey
-                    programs.sortedBy { it.startTime }.take(MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
+                    replaceableChannelIds += tvChannelId
+                    selectTvPrograms(programs, System.currentTimeMillis(), MAX_PROGRAMS_PER_CHANNEL).forEach { program ->
                         val fingerprint = stableTvProgramKey(provider, channel, program)
-                        if (!kept.add(fingerprint) || fingerprint in existing) return@forEach
+                        val hash = tvProgramKeyHash(fingerprint)
+                        if (!kept.add(hash) || hash in existing) return@forEach
                         val values = buildProgramValues(tvChannelId, provider.id, channel, program)
                         values.put(PROGRAM_COLUMN_INTERNAL_PROVIDER_DATA, fingerprint)
                         operations += ContentProviderOperation.newInsert(TvContract.Programs.CONTENT_URI)
@@ -320,10 +322,10 @@ class TvInputChannelSyncManager @Inject constructor(
                 }
             }
         }
-        existing.forEach { (fingerprint, programId) ->
-            if (fingerprint in kept || tvProgramChannelKey(fingerprint) !in replaceableChannelKeys) return@forEach
+        existing.forEach { (hash, row) ->
+            if (hash in kept || row.channelRowId !in replaceableChannelIds) return@forEach
             operations += ContentProviderOperation.newDelete(
-                ContentUris.withAppendedId(TvContract.Programs.CONTENT_URI, programId)
+                ContentUris.withAppendedId(TvContract.Programs.CONTENT_URI, row.id)
             ).build()
         }
         operations.finish()
@@ -384,9 +386,10 @@ class TvInputChannelSyncManager @Inject constructor(
         }.orEmpty()
     }
 
-    private fun loadExistingPrograms(channelIds: Set<Long>): Map<String, Long> {
+    private fun loadExistingPrograms(channelIds: Set<Long>): Map<Long, ExistingTvProgram> {
         if (channelIds.isEmpty()) return emptyMap()
-        val result = linkedMapOf<String, Long>()
+        // Keyed by hash: a large guide has hundreds of thousands of rows.
+        val result = HashMap<Long, ExistingTvProgram>()
         // TvProvider rejects SQL selection for ordinary TV inputs. It already scopes
         // this query to our package; filter the replaceable channels in one cursor
         // instead of sending an unsupported IN clause (or one Binder call/channel).
@@ -401,8 +404,11 @@ class TvInputChannelSyncManager @Inject constructor(
             val channelIdIndex = cursor.getColumnIndexOrThrow(PROGRAM_COLUMN_CHANNEL_ID)
             val dataIndex = cursor.getColumnIndexOrThrow(PROGRAM_COLUMN_INTERNAL_PROVIDER_DATA)
             while (cursor.moveToNext()) {
-                if (cursor.getLong(channelIdIndex) !in channelIds) continue
-                cursor.getString(dataIndex)?.let { result[it] = cursor.getLong(idIndex) }
+                val channelRowId = cursor.getLong(channelIdIndex)
+                if (channelRowId !in channelIds) continue
+                cursor.getString(dataIndex)?.let {
+                    result[tvProgramKeyHash(it)] = ExistingTvProgram(cursor.getLong(idIndex), channelRowId)
+                }
             }
         }
         return result
@@ -586,9 +592,11 @@ internal fun stableTvChannelKey(provider: Provider, channel: Channel): String {
     return "$providerHash:$remoteStreamId"
 }
 
-/** A programme fingerprint starts with its channel key (`providerHash:streamId`). */
-internal fun tvProgramChannelKey(programFingerprint: String): String =
-    programFingerprint.split(':', limit = 3).take(2).joinToString(":")
+/** A program fingerprint in 8 bytes. */
+internal fun tvProgramKeyHash(fingerprint: String): Long =
+    java.nio.ByteBuffer.wrap(
+        MessageDigest.getInstance("SHA-256").digest(fingerprint.toByteArray(Charsets.UTF_8))
+    ).long
 
 private fun stableTvProgramKey(provider: Provider, channel: Channel, program: Program): String {
     val channelKey = stableTvChannelKey(provider, channel)
@@ -613,8 +621,15 @@ internal fun shouldReplaceTvPrograms(channel: Channel, programs: List<Program>):
 private const val VISIBILITY_REPUBLISH_DEBOUNCE_MS = 1_500L
 
 /** The provider whose channels are published: the one picked for the TV input, else the active one. */
-internal fun tvInputTargetProviderIds(active: Flow<Long?>, picked: Flow<Long?>): Flow<Long?> =
-    combine(active, picked) { activeId, pickedId -> pickedId ?: activeId }.distinctUntilChanged()
+internal fun tvInputTargetProviderIds(
+    active: Flow<Long?>,
+    picked: Flow<Long?>,
+    existing: Flow<List<Long>>
+): Flow<Long?> =
+    // The same order as selectTvInputProvider, so the watched provider is the published one.
+    combine(active, picked, existing) { activeId, pickedId, ids ->
+        pickedId?.takeIf { it in ids } ?: activeId ?: ids.firstOrNull()
+    }.distinctUntilChanged()
 
 private const val VISIBILITY_OBSERVER_MAX_RESTARTS = 5
 private const val VISIBILITY_OBSERVER_RESTART_DELAY_MS = 5_000L

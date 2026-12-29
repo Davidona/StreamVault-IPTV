@@ -8,14 +8,19 @@
     <string name="stremio_browse_title">Procházet katalogy Stremio</string>
     <string name="stremio_browse_hint">Filmy, seriály a živé vysílání z vašich doplňků</string>
     <string name="stremio_media_movies">Filmy</string>
-    <string name="stremio_media_series">série</string>
+    <string name="stremio_media_series">Seriály</string>
     <string name="stremio_media_tv">Živá televize</string>
     <string name="stremio_continue_watching">Pokračovat ve sledování</string>
     <string name="stremio_cancel">Zrušit</string>
   <string name="extensions_tab_plugins">Pluginy</string>
   <string name="extensions_tab_stremio_addons">Doplňky Stremio</string>
   <string name="stremio_add">Přidat doplněk Stremio</string>
-  <string name="stremio_installed_count">Doplňky Stremio · nainstalováno: %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Doplňky Stremio · %1$d nainstalovaný</item>
+      <item quantity="few">Doplňky Stremio · %1$d nainstalované</item>
+      <item quantity="many">Doplňky Stremio · %1$d nainstalovaných</item>
+      <item quantity="other">Doplňky Stremio · %1$d nainstalovaných</item>
+  </plurals>
     <string name="stremio_item_find_streams">Najít zdroje</string>
     <string name="pin_dialog_title">Zadejte PIN</string>
     <string name="pin_dialog_cancel">Zrušit</string>
@@ -25,6 +30,7 @@
     <string name="stremio_item_download">Stáhnout</string>
     <string name="stremio_item_download_unavailable">Stažení není dostupné</string>
     <string name="stremio_download_queued">Přidáno do stahování.</string>
+    <string name="stremio_download_already_listed">Tato položka už je ve stahování.</string>
     <string name="stremio_download_failed">Toto stahování se nepodařilo přidat.</string>
     <string name="stremio_title">Doplňky kompatibilní se Stremio</string>
     <string name="stremio_install_title">Přidat doplněk kompatibilní se Stremio</string>
@@ -78,20 +84,25 @@
     <string name="stremio_item_no_episode_ids">Streamy epizod nejsou k dispozici, dokud metadata neposkytnou přesné ID videa.</string>
     <string name="stremio_item_streams_for">Streamy pro %1$s</string>
     <string name="stremio_item_season_number">Sezóna %1$d</string>
+    <string name="stremio_item_season_other">Ostatní</string>
     <string name="stremio_item_change_episode">Změnit epizodu</string>
     <string name="stremio_item_sources_loading">Kontrola zdrojů…</string>
-    <string name="stremio_item_sources_remaining">Probíhá kontrola zdrojů · zbývá %1$d poskytovatelů</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Probíhá kontrola zdrojů · zbývá %1$d poskytovatel</item>
+        <item quantity="few">Probíhá kontrola zdrojů · zbývají %1$d poskytovatelé</item>
+        <item quantity="many">Probíhá kontrola zdrojů · zbývá %1$d poskytovatelů</item>
+        <item quantity="other">Probíhá kontrola zdrojů · zbývá %1$d poskytovatelů</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Žádný povolený doplněk nepodporuje streamy pro toto ID položky.</string>
     <string name="stremio_item_no_streams">Nebyly nalezeny žádné streamy.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
-    <string name="stremio_item_play">Hrát</string>
+    <string name="stremio_item_play">Přehrát</string>
     <string name="stremio_stream_kind_direct">Přímý</string>
     <string name="stremio_stream_kind_torrent">Torrent</string>
     <string name="stremio_stream_kind_youtube">YouTube</string>
     <string name="stremio_stream_kind_external">Externí odkaz</string>
     <string name="stremio_stream_kind_unknown">Neznámý</string>
     <string name="stremio_item_episode_id_fallback">Epizoda %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Vyžaduje nepodporovaný filtr „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">%1$s katalogy zatím nejsou podporovány.</string>
     <string name="stremio_catalog_repeated_page">Doplněk opakoval stránku; načítání zastaveno.</string>
     <string name="stremio_catalog_page_limit">Byl dosažen limit stránky katalogu.</string>
@@ -162,4 +173,5 @@
     <string name="stremio_parental_pin_locked_out">Příliš mnoho chybných PINů. Zkuste to znovu za %1$d min.</string>
     <string name="stremio_more_actions">Další akce</string>
     <string name="stremio_open_link">Otevřít v prohlížeči</string>
+    <string name="stremio_sync_addons_failed">Synchronizováno, ale tyto doplňky z vašeho účtu se nepodařilo přidat: %1$s</string>
 </resources>

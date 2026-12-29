@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">پخش‌کننده خارجی پیدا نشد. پخش در پخش‌کننده داخلی.</string>
     <string name="player_external_player_failed_internal">باز کردن پخش‌کننده خارجی ممکن نشد. پخش در پخش‌کننده داخلی.</string>
+    <string name="player_external_player_drm_internal">این استریم محافظت‌شده فقط داخل برنامه پخش می‌شود.</string>
+    <string name="player_external_player_connection_internal">این پخش به تنظیمات اتصال خود برنامه نیاز دارد، بنابراین فقط داخل برنامه پخش می‌شود.</string>
     <string name="player_external_player_not_found">پخش‌کننده خارجی پیدا نشد.</string>
     <string name="player_external_player_failed">باز کردن پخش‌کننده خارجی ممکن نشد.</string>
 </resources>

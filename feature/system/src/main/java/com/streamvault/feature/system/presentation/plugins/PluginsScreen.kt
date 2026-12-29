@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.system.presentation.plugins
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -79,10 +80,13 @@ import com.streamvault.feature.system.api.InstalledStreamVaultPlugin
 import com.streamvault.feature.system.api.PluginConfigurationAction
 import com.streamvault.feature.system.api.PluginConfigurationField
 import com.streamvault.feature.system.api.PluginConfigurationSection
+import com.streamvault.feature.system.api.StreamVaultPluginContract
 import com.streamvault.feature.system.api.owner
 import com.streamvault.feature.system.api.toBundleSafeKey
 import com.streamvault.feature.system.api.SystemScaffoldContent
 import com.streamvault.feature.system.R
+import com.streamvault.core.ui.components.dialogs.PremiumDialog
+import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.ExtensionsSectionTabs
@@ -104,11 +108,18 @@ fun PluginsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    var pendingDeactivation by remember { mutableStateOf<InstalledStreamVaultPlugin?>(null) }
     // Google Play build: plugins are discovered among already installed apps; the host never
     // downloads or installs plugin APKs (see docs/PLAY-STORE-RELEASE.md).
     val actions = PluginsActions(
         onRefreshPlugins = viewModel::refreshPlugins,
-        onSetPluginEnabled = viewModel::setPluginEnabled,
+        onSetPluginEnabled = { plugin, enabled ->
+            if (!enabled && deactivationDeletesData(plugin)) {
+                pendingDeactivation = plugin
+            } else {
+                viewModel.setPluginEnabled(plugin, enabled)
+            }
+        },
         onOpenPluginConfiguration = viewModel::openPluginConfiguration,
         onClosePluginConfiguration = viewModel::closePluginConfiguration,
         onRefreshPluginConfiguration = viewModel::refreshPluginConfiguration,
@@ -131,6 +142,54 @@ fun PluginsScreen(
         actions = actions,
         modifier = modifier,
         snackbarHostState = snackbarHostState
+    )
+
+    pendingDeactivation?.let { plugin ->
+        PluginDeactivateDialog(
+            pluginName = plugin.displayName,
+            onConfirm = {
+                pendingDeactivation = null
+                viewModel.setPluginEnabled(plugin, false)
+            },
+            onDismiss = { pendingDeactivation = null }
+        )
+    }
+}
+
+/** Deactivating a plugin that supplies a provider deletes that provider and everything saved under it. */
+internal fun deactivationDeletesData(plugin: InstalledStreamVaultPlugin): Boolean =
+    plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)
+
+@Composable
+private fun PluginDeactivateDialog(
+    pluginName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    PremiumDialog(
+        title = stringResource(R.string.plugins_deactivate_title, pluginName),
+        onDismissRequest = onDismiss,
+        widthFraction = 0.44f,
+        bodyHeightFraction = 0.22f,
+        content = {
+            Text(
+                text = stringResource(R.string.plugins_deactivate_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppColors.TextSecondary
+            )
+        },
+        footer = {
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.settings_cancel),
+                onClick = onDismiss
+            )
+            PremiumDialogFooterButton(
+                label = stringResource(R.string.plugins_deactivate_confirm),
+                onClick = onConfirm,
+                destructive = true,
+                emphasized = true
+            )
+        }
     )
 }
 
@@ -220,12 +279,12 @@ internal fun PluginsContent(
                     }
                     else -> {
                         Text(
-                            stringResource(R.string.plugins_installed_count, uiState.plugins.size),
+                            pluralStringResource(R.plurals.plugins_installed_count, uiState.plugins.size, uiState.plugins.size),
                             style = MaterialTheme.typography.titleSmall, color = AppColors.TextSecondary
                         )
                         uiState.providerSources.takeIf { it.isNotEmpty() }?.let { sources ->
                             Text(
-                                text = stringResource(R.string.plugins_provider_sources_count, sources.size),
+                                text = pluralStringResource(R.plurals.plugins_provider_sources_count, sources.size, sources.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppColors.TextTertiary
                             )

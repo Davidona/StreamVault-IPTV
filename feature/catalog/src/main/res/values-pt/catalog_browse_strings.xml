@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Atividade recente</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d item salvo</item>
-    <item quantity="other">%d itens salvos</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">Falha ao carregar os detalhes da série</string>

@@ -288,7 +288,7 @@ class XmltvParserTest {
     }
 
     @Test
-    fun `parseStreamingWithChannels_unparseableStop_stillDropsProgramme`() = runTest {
+    fun `parseStreamingWithChannels_unparseableStop_infersEndLikeAMissingOne`() = runTest {
         val xml = """
             <tv>
               <programme start="20250101120000 +0000" stop="garbage" channel="a"><title>Bad</title></programme>
@@ -298,7 +298,7 @@ class XmltvParserTest {
         val result = mutableListOf<XmltvProgramme>()
         parser.parseStreamingWithChannels(xml.byteInputStream(), onChannel = {}, onProgramme = { result += it })
 
-        assertThat(result).isEmpty()
+        assertThat(result.single().endTime).isEqualTo(result.single().startTime + 60L * 60L * 1000L)
     }
 
     @Test
@@ -993,5 +993,42 @@ class XmltvParserTest {
         parser.parseStreaming(feed.byteInputStream(), timezoneId = "Europe/Paris") { starts[it.channelId] = it.startTime }
         assertThat(starts["w"]).isEqualTo(java.time.Instant.parse("2026-01-15T11:00:00Z").toEpochMilli())
         assertThat(starts["s"]).isEqualTo(java.time.Instant.parse("2026-07-15T10:00:00Z").toEpochMilli())
+    }
+
+    @Test
+    fun `nested rating and actor icons do not replace the programme image`() = runTest {
+        val xml = """
+            <tv>
+              <programme start="20250101120000 +0000" stop="20250101130000 +0000" channel="a">
+                <title>Film</title>
+                <icon src="poster.png"/>
+                <credits><actor>A<icon src="actor.png"/></actor></credits>
+                <rating><value>12</value><icon src="rating.png"/></rating>
+                <star-rating><value>4/5</value><icon src="stars.png"/></star-rating>
+              </programme>
+            </tv>
+        """.trimIndent()
+
+        val external = mutableListOf<XmltvProgramme>()
+        parser.parseStreamingWithChannels(xml.byteInputStream(), onChannel = {}, onProgramme = { external += it })
+        val native = mutableListOf<String?>()
+        parser.parseStreaming(xml.byteInputStream()) { native += it.imageUrl }
+
+        assertThat(external.single().imageUrl).isEqualTo("poster.png")
+        assertThat(native).containsExactly("poster.png")
+    }
+
+    @Test
+    fun `old and new codes of Hebrew and Indonesian are the same language`() {
+        val original = java.util.Locale.getDefault()
+        try {
+            listOf("he" to "iw", "iw" to "he-IL", "id" to "in", "in" to "id").forEach { (device, feed) ->
+                java.util.Locale.setDefault(java.util.Locale(device))
+                assertThat(isPreferredXmltvLang(feed)).isTrue()
+                assertThat(isPreferredXmltvLang("en")).isFalse()
+            }
+        } finally {
+            java.util.Locale.setDefault(original)
+        }
     }
 }

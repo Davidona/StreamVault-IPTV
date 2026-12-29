@@ -7,6 +7,7 @@ import com.streamvault.domain.trakt.TraktScrobbler
 import com.streamvault.domain.trakt.TraktScrobbleEvent
 import com.streamvault.domain.trakt.TraktScrobbleAction
 import com.streamvault.domain.trakt.TraktScrobbleOutcome
+import com.streamvault.domain.trakt.TraktHistoryPage
 import com.streamvault.domain.trakt.TraktHistorySource
 import com.streamvault.domain.trakt.TraktHistoryResult
 import com.streamvault.domain.trakt.TraktHistoryUpload
@@ -82,7 +83,10 @@ class TraktAuthService(
                 }
                 val device = deviceAttempt?.takeIf { now() < deviceExpiresAt }
                 if (device == null) deviceAttempt = null
+                // A reload of the same session keeps the known profile: other work compares the username.
+                val previous = mutableState.value.takeIf { session.tokens != null && it.connected }
                 mutableState.value = TraktAccountState(config.configured, session.tokens != null,
+                    username = previous?.username, profile = previous?.profile,
                     connecting = device != null || session.pending?.let { now() - it.createdAt in 0..600 } == true,
                     deviceAuthorization = device?.let { com.streamvault.domain.trakt.TraktDeviceAuthorization(
                         it.userCode, it.verificationUrl, devicePollInterval) })
@@ -158,6 +162,10 @@ class TraktAuthService(
                     saveDeviceAttempt(attempt)
                     return@withLock false
                 }
+                // A dropped connection or a server error says nothing about the code: ask again until it expires.
+                if (now() < deviceExpiresAt && (failure is java.io.IOException ||
+                        failure is TraktApiException && (failure.status == 408 || failure.status >= 500))
+                ) return@withLock false
                 deviceAttempt = null
                 store.write(TraktStoredSession())
                 mutableState.value = TraktAccountState(config.configured,
@@ -229,7 +237,15 @@ class TraktAuthService(
         mutex.withLock { updateProfile() }
     }
 
-    override suspend fun history(page: Int): TraktHistoryResult = withContext(Dispatchers.IO) {
+    override suspend fun history(page: Int): TraktHistoryResult = readHistory(page) { token -> history(token, page) }
+
+    override suspend fun showHistory(showTmdbId: Long, page: Int): TraktHistoryResult =
+        readHistory(page) { token -> showHistory(token, showTmdbId, page) }
+
+    private suspend fun readHistory(
+        page: Int,
+        read: suspend TraktHistoryApi.(accessToken: String) -> TraktHistoryPage,
+    ): TraktHistoryResult = withContext(Dispatchers.IO) {
         require(page in 1..10000)
         mutex.withLock {
             try {
@@ -242,11 +258,11 @@ class TraktAuthService(
                     refreshed = true
                 }
                 val result = try {
-                    historyApi.history(tokens.accessToken, page)
+                    historyApi.read(tokens.accessToken)
                 } catch (failure: TraktApiException) {
                     if (failure.status != 401 || refreshed) throw failure
                     tokens = refresh(tokens)
-                    historyApi.history(tokens.accessToken, page)
+                    historyApi.read(tokens.accessToken)
                 }
                 TraktHistoryResult.Success(result)
             } catch (failure: Exception) {
@@ -261,8 +277,19 @@ class TraktAuthService(
         }
     }
 
-    override suspend fun upload(accountUsername: String,
-        events: List<TraktHistoryUpload>): TraktHistoryUploadResult = withContext(Dispatchers.IO) {
+    override suspend fun upload(accountUsername: String, events: List<TraktHistoryUpload>): TraktHistoryUploadResult =
+        writeHistory(accountUsername) { token -> upload(token, events) }
+
+    override suspend fun removePlays(accountUsername: String, historyIds: List<Long>): Boolean =
+        writeHistory(accountUsername) { token ->
+            removePlays(token, historyIds)
+            TraktHistoryUploadResult.Success(uploaded = 0)
+        } is TraktHistoryUploadResult.Success
+
+    private suspend fun writeHistory(
+        accountUsername: String,
+        write: suspend TraktHistoryApi.(accessToken: String) -> TraktHistoryUploadResult,
+    ): TraktHistoryUploadResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             try {
                 val accountState = mutableState.value
@@ -277,11 +304,11 @@ class TraktAuthService(
                     refreshed = true
                 }
                 try {
-                    historyApi.upload(tokens.accessToken, events)
+                    historyApi.write(tokens.accessToken)
                 } catch (failure: TraktApiException) {
                     if (failure.status != 401 || refreshed) throw failure
                     tokens = refresh(tokens)
-                    historyApi.upload(tokens.accessToken, events)
+                    historyApi.write(tokens.accessToken)
                 }
             } catch (failure: Exception) {
                 if (failure is CancellationException) throw failure
@@ -364,6 +391,7 @@ class TraktAuthService(
                         message = TraktMessage.RECONNECT_REQUIRED)
                     return@withLock TraktWatchlistWriteResult.Disconnected
                 }
+                if (failure.isAccountLimit()) return@withLock TraktWatchlistWriteResult.LimitReached
                 // A write can succeed before a timeout. Do not retry it automatically.
                 TraktWatchlistWriteResult.Failed
             }
@@ -636,6 +664,7 @@ class TraktAuthService(
                             message = TraktMessage.RECONNECT_REQUIRED)
                         return@withLock TraktCustomListWriteResult.Disconnected
                     }
+                    if (failure.isAccountLimit()) return@withLock TraktCustomListWriteResult.LimitReached
                     // Creation is a write and is not retried after an ambiguous transport failure.
                     TraktCustomListWriteResult.Failed
                 }
@@ -773,6 +802,7 @@ class TraktAuthService(
                         message = TraktMessage.RECONNECT_REQUIRED)
                     return@withLock TraktCustomListWriteResult.Disconnected
                 }
+                if (failure.isAccountLimit()) return@withLock TraktCustomListWriteResult.LimitReached
                 // A write can succeed before a timeout. Never retry it automatically.
                 TraktCustomListWriteResult.Failed
             }
@@ -818,14 +848,14 @@ class TraktAuthService(
     }
 
     /**
-     * True when Trakt definitively rejected the refresh (400/401 invalid_grant and other client
-     * errors), or answered successfully with a token we could not read, so the old refresh token
-     * is spent either way.
+     * True when Trakt refused the refresh (400/401 invalid_grant), or answered successfully with a
+     * token we could not read, so the old refresh token is spent either way. Other statuses, such
+     * as a 403 from a proxy or bot filter, can pass and keep the session.
      */
     private fun isDefinitiveRefreshRejection(failure: Exception): Boolean = when (failure) {
         is CancellationException -> false
         is java.io.IOException -> false
-        is TraktApiException -> failure.status in 400..499 && failure.status != 408 && failure.status != 429
+        is TraktApiException -> failure.status == 400 || failure.status == 401
         else -> true
     }
 
@@ -857,6 +887,8 @@ class TraktAuthService(
             }
         }
     }
+
+    private fun Exception.isAccountLimit() = this is TraktApiException && status == 420
 
     private fun message(failure: Exception, fallback: TraktMessage) =
         if (failure is TraktApiException && failure.status == 429) TraktMessage.RATE_LIMITED else fallback

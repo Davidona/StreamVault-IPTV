@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -40,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -171,6 +173,8 @@ internal fun MultiViewScreenPhone(
             onUpdateSearch = viewModel::updatePickerSearch,
             onVerifyPin = viewModel::verifyPin,
             onUnlockCategory = viewModel::unlockPickerCategory,
+            isChannelLocked = viewModel::isPickerChannelLocked,
+            onUnlockChannel = viewModel::unlockPickerChannel,
             onReplace = { channel ->
                 viewModel.replaceFocusedSlot(channel)
                 showPicker = false
@@ -183,7 +187,16 @@ internal fun MultiViewScreenPhone(
     val moreSlot = moreIndex?.let { uiState.slots.getOrNull(it) }
     if (moreIndex != null && moreSlot != null) {
         val isPinned = uiState.pinnedAudioSlotIndex == moreIndex
-        val actions = listOf(
+        val actions = listOfNotNull(
+            if (moreSlot.hasError) {
+                AppSheetAction(
+                    label = stringResource(R.string.player_retry),
+                    icon = Icons.Filled.Refresh,
+                    onClick = viewModel::retryFocusedSlot,
+                )
+            } else {
+                null
+            },
             AppSheetAction(
                 label = stringResource(R.string.multiview_replace_slot),
                 icon = Icons.Filled.SwapHoriz,
@@ -246,8 +259,9 @@ internal fun MultiViewScreenPhone(
                 onClick = {},
             )
         }
-        val policyLine = stringResource(
-            R.string.multiview_policy_summary,
+        val policyLine = pluralStringResource(
+            R.plurals.multiview_policy_summary,
+            uiState.telemetry.activeSlotLimit,
             stringResource(uiState.performancePolicy.tier.labelRes()),
             uiState.telemetry.activeSlotLimit
         )

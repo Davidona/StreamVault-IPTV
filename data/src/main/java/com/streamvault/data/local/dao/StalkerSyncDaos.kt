@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.streamvault.data.local.entity.StalkerIndexJobEntity
 import com.streamvault.data.local.entity.StalkerLiveCategoryRetryEntity
 import com.streamvault.data.local.entity.StalkerPortalStateEntity
@@ -76,21 +77,8 @@ interface StalkerLiveCategoryRetryDao {
     @Query("DELETE FROM stalker_live_category_retries WHERE provider_id = :providerId")
     suspend fun deleteForProvider(providerId: Long): Int
 
-    @Query("""
-        INSERT INTO stalker_live_category_retries (
-            provider_id, category_id, category_name, configuration_generation,
-            attempt_count, last_attempt_at, last_error
-        ) VALUES (
-            :providerId, :categoryId, :categoryName, :configurationGeneration,
-            1, :attemptedAt, :errorMessage
-        )
-        ON CONFLICT(provider_id, category_id) DO UPDATE SET
-            category_name = excluded.category_name,
-            configuration_generation = excluded.configuration_generation,
-            attempt_count = stalker_live_category_retries.attempt_count + 1,
-            last_attempt_at = excluded.last_attempt_at,
-            last_error = excluded.last_error
-    """)
+    // UPDATE then INSERT: the system SQLite before Android 11 has no UPSERT.
+    @Transaction
     suspend fun recordFailure(
         providerId: Long,
         categoryId: Long,
@@ -98,7 +86,45 @@ interface StalkerLiveCategoryRetryDao {
         configurationGeneration: Long,
         attemptedAt: Long,
         errorMessage: String?
-    )
+    ) {
+        val updated = updateFailure(
+            providerId, categoryId, categoryName, configurationGeneration, attemptedAt, errorMessage
+        )
+        if (updated == 0) {
+            insert(
+                StalkerLiveCategoryRetryEntity(
+                    providerId = providerId,
+                    categoryId = categoryId,
+                    categoryName = categoryName,
+                    configurationGeneration = configurationGeneration,
+                    attemptCount = 1,
+                    lastAttemptAt = attemptedAt,
+                    lastError = errorMessage
+                )
+            )
+        }
+    }
+
+    @Query("""
+        UPDATE stalker_live_category_retries SET
+            category_name = :categoryName,
+            configuration_generation = :configurationGeneration,
+            attempt_count = attempt_count + 1,
+            last_attempt_at = :attemptedAt,
+            last_error = :errorMessage
+        WHERE provider_id = :providerId AND category_id = :categoryId
+    """)
+    suspend fun updateFailure(
+        providerId: Long,
+        categoryId: Long,
+        categoryName: String,
+        configurationGeneration: Long,
+        attemptedAt: Long,
+        errorMessage: String?
+    ): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(entity: StalkerLiveCategoryRetryEntity)
 }
 
 @Dao

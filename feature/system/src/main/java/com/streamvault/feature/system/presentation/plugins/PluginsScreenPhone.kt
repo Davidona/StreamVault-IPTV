@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.system.presentation.plugins
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.components.phone.PhoneScrollColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -150,7 +151,7 @@ internal fun PluginsPhoneContent(
                         item(key = "summary") {
                             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                                 Text(
-                                    text = stringResource(R.string.plugins_installed_count, uiState.plugins.size),
+                                    text = pluralStringResource(R.plurals.plugins_installed_count, uiState.plugins.size, uiState.plugins.size),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = BrowseColors.TextSecondary,
                                     maxLines = 2,
@@ -158,7 +159,7 @@ internal fun PluginsPhoneContent(
                                 )
                                 uiState.providerSources.takeIf { it.isNotEmpty() }?.let { sources ->
                                     Text(
-                                        text = stringResource(R.string.plugins_provider_sources_count, sources.size),
+                                        text = pluralStringResource(R.plurals.plugins_provider_sources_count, sources.size, sources.size),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = BrowseColors.TextSecondary,
                                         maxLines = 2,

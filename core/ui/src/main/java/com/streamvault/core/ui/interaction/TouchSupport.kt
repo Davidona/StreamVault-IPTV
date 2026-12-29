@@ -75,15 +75,13 @@ internal fun pressOutcome(shown: Boolean, released: Boolean): PressOutcome = whe
  *   keyboard, D-pad or game controller attached the item is focusable again as soon as a key is pressed.
  *
  * Taps go to the innermost item first, as everywhere in Compose, so a button inside a tappable row wins over the row.
- * [claimTapsFromChildren] reverses that for a container whose child would swallow the tap, such as a shell around a
- * text field that must be tapped to start editing. It has no press feedback and no long-press.
+ * [claimTaps] reverses that.
  */
 @Composable
 internal fun Modifier.touchClickable(
     enabled: Boolean,
     onLongClick: (() -> Unit)?,
     interactionSource: MutableInteractionSource?,
-    claimTapsFromChildren: Boolean,
     onClick: () -> Unit,
 ): Modifier {
     val inputModeManager = LocalInputModeManager.current
@@ -108,24 +106,6 @@ internal fun Modifier.touchClickable(
         // `this.` on purpose: the parameters of this function are also called onClick and onLongClick.
         this.onClick(label = null) { currentOnClick(); true }
         if (hasLongClick) this.onLongClick(label = null) { currentOnLongClick?.invoke(); true }
-    }
-
-    if (claimTapsFromChildren) {
-        return this
-            .then(focusGate)
-            .then(screenReaderActions)
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    // The initial pass runs before the children's, so a child that consumes taps cannot keep this one.
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    down.consume()
-                    val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                    if (up != null) {
-                        up.consume()
-                        currentOnClick()
-                    }
-                }
-            }
     }
 
     return this
@@ -200,5 +180,27 @@ fun ClearFocusWhenTouchModeStarts() {
     val inputMode = inputModeManager.inputMode
     LaunchedEffect(inputMode) {
         if (inputMode == InputMode.Touch) focusManager.clearFocus(force = true)
+    }
+}
+
+/**
+ * Takes the taps on this element before its children can, for a child that would swallow them, such as a text field that
+ * is not being edited yet. Only the gesture: no press feedback, focus or screen reader action, which belong to the
+ * clickable around it.
+ */
+@Composable
+internal fun Modifier.claimTaps(onTap: () -> Unit): Modifier {
+    val currentOnTap by rememberUpdatedState(onTap)
+    return pointerInput(Unit) {
+        awaitEachGesture {
+            // The initial pass runs before the children's, so a child that consumes taps cannot keep this one.
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            down.consume()
+            val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+            if (up != null) {
+                up.consume()
+                currentOnTap()
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.system.presentation.welcome
 
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.layout.AdaptiveRow
 import com.streamvault.core.ui.layout.currentAppLayout
 
@@ -39,7 +40,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.tv.material3.ButtonDefaults
@@ -190,11 +194,15 @@ fun WelcomeScreen(
     val dontAskAgainAtStartup by viewModel.dontAskAgainAtStartup.collectAsStateWithLifecycle()
     val dontAskProviderSetupAgain by viewModel.dontAskProviderSetupAgain.collectAsStateWithLifecycle()
 
-    LaunchedEffect(hasProviders, startupReady, dontAskAgainAtStartup) {
-        when (hasProviders) {
-            true -> if (startupReady) onNavigateToHome()
-            false -> if (startupReady && dontAskAgainAtStartup == true) onNavigateToHome()
-            null -> Unit
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(hasProviders, startupReady, dontAskAgainAtStartup, lifecycle) {
+        // Coming back from setup, the answer can arrive during the transition, when navigation is ignored.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            when (hasProviders) {
+                true -> if (startupReady) onNavigateToHome()
+                false -> if (startupReady && dontAskAgainAtStartup == true) onNavigateToHome()
+                null -> Unit
+            }
         }
     }
 
@@ -334,8 +342,9 @@ private fun WelcomeLoadingCard(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = stringResource(
-                        R.string.sync_items_indexed_format,
+                    text = pluralStringResource(
+                        R.plurals.sync_items_indexed_format,
+                        representativeProgress.itemsIndexed,
                         representativeProgress.itemsIndexed
                     ),
                     style = MaterialTheme.typography.labelLarge,

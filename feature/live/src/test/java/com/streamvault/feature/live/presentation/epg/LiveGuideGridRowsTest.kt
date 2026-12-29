@@ -24,7 +24,23 @@ class LiveGuideGridRowsTest {
     }
 
     @Test
+    fun `focus moves to the programme covering the time of the removed one`() {
+        fun program(title: String, start: Long, end: Long) =
+            Program(channelId = "news", title = title, startTime = start, endTime = end)
+        val cells = prepareLiveGuideRowCells(
+            listOf(program("A", 0L, 100L), program("B", 100L, 200L), program("C", 200L, 300L)), 0L, 300L
+        )
+
+        assertThat(liveGuideRefocusCell(cells, 150L)?.program?.title).isEqualTo("B")
+        // The time has left the window: the first cell that is still to come.
+        assertThat(liveGuideRefocusCell(cells.drop(1), 0L)?.program?.title).isEqualTo("B")
+        assertThat(liveGuideRefocusCell(cells, 900L)?.program?.title).isEqualTo("C")
+        assertThat(liveGuideRefocusCell(emptyList(), 0L)).isNull()
+    }
+
+    @Test
     fun `short cell is widened but clipped at the next programme start`() {
+
         assertThat(liveGuideCellWidthDp(10f, 48f, 100f, 130f)).isEqualTo(30f)
         assertThat(liveGuideCellWidthDp(10f, 48f, 100f, 200f)).isEqualTo(48f)
         assertThat(liveGuideCellWidthDp(10f, 48f, 100f, null)).isEqualTo(48f)

@@ -196,6 +196,9 @@ private class FixedProviderCapabilitySet(
     override fun catchUp() = catchUp
 }
 
+// A long-running show on a slow panel is a large reply; the detail screen shows loading meanwhile.
+private const val XTREAM_SERIES_HYDRATION_TIMEOUT_MILLIS = 30_000L
+
 private class XtreamCapabilityAdapter(
     private val snapshot: ProviderSnapshot,
     private val clients: TypedProviderClientFactory
@@ -219,7 +222,7 @@ private class XtreamCapabilityAdapter(
     override suspend fun getSeriesList(categoryId: Long?): Result<List<Series>> = execute { it.getSeriesList(categoryId) }
     override suspend fun getSeriesInfo(seriesId: Long): Result<Series> = execute { it.getSeriesInfo(seriesId) }
     override suspend fun hydrateSeries(reference: ProviderContentReference, current: Series): Result<Series> =
-        withTimeoutOrNull(8_000L) { execute { it.hydrateSeries(reference, current) } }
+        withTimeoutOrNull(XTREAM_SERIES_HYDRATION_TIMEOUT_MILLIS) { execute { it.hydrateSeries(reference, current) } }
             ?: Result.error(
                 "Xtream series detail hydration timed out",
                 ProviderCapabilityTimeoutException("Xtream series detail hydration timed out")
@@ -263,10 +266,11 @@ private class XtreamCapabilityAdapter(
             containerExtension = resolvedExtension
         )
         val sourceIsInternal = token != null
+        val isCatchUp = kind == XtreamStreamKind.LIVE && XtreamUrlFactory.isGeneratedCatchUpUrl(
+            request.sourceUrl, config.serverUrl, config.username, config.password, streamId
+        )
         val resolvedUrl = when {
-            kind == XtreamStreamKind.LIVE && XtreamUrlFactory.isGeneratedCatchUpUrl(
-                request.sourceUrl, config.serverUrl, config.username, config.password, streamId
-            ) -> request.sourceUrl
+            isCatchUp -> request.sourceUrl
             request.preferStableUrl -> stableUrl
             directSource != null -> directSource
             sourceIsInternal -> stableUrl
@@ -283,7 +287,12 @@ private class XtreamCapabilityAdapter(
             ResolvedPlayback(
                 url = resolvedUrl,
                 expirationTime = extractStreamExpirationTime(resolvedUrl),
-                containerExtension = resolvedExtension,
+                // Archive URLs come in both formats, whatever the live format setting says.
+                containerExtension = if (isCatchUp) {
+                    XtreamUrlFactory.catchUpUrlExtension(resolvedUrl)
+                } else {
+                    resolvedExtension
+                },
                 headers = profile.headers,
                 userAgent = profile.userAgent
             )

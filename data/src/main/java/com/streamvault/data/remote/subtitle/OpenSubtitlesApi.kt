@@ -60,7 +60,7 @@ class OpenSubtitlesApi @Inject constructor(
             imdbId?.takeIf { it > 0 }?.let { put("imdb_id", it.toString()) }
             parentTmdbId?.takeIf { it > 0 }?.let { put("parent_tmdb_id", it.toString()) }
             parentImdbId?.takeIf { it > 0 }?.let { put("parent_imdb_id", it.toString()) }
-            seasonNumber?.takeIf { it > 0 }?.let { put("season_number", it.toString()) }
+            seasonNumber?.takeIf { it >= 0 }?.let { put("season_number", it.toString()) }
             episodeNumber?.takeIf { it > 0 }?.let { put("episode_number", it.toString()) }
             year?.takeIf { it > 0 }?.let { put("year", it.toString()) }
             type?.takeIf { it.isNotBlank() }?.let { put("type", it) }

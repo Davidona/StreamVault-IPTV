@@ -1,5 +1,7 @@
 package com.streamvault.data.repository
 
+import com.streamvault.data.provider.metadataSnapshot
+import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.data.local.dao.CategoryDao
 import com.streamvault.data.local.dao.SQL_IN_CHUNK_SIZE
@@ -21,7 +23,6 @@ import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryHydration
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.contentPolicy
 import com.streamvault.domain.provider.CapabilityResolution
@@ -160,7 +161,7 @@ class VodRepositoryImpl @Inject constructor(
 
     /** True unless the provider is known and has switched off its VOD catalogue (read per call: it can change at runtime). */
     private suspend fun vodEnabled(providerId: Long): Boolean =
-        capabilityResolver.snapshot(providerId)?.contentPolicy()?.vodEnabled != false
+        capabilityResolver.metadataSnapshot(providerId)?.contentPolicy()?.vodEnabled != false
 
     override suspend fun hydrateCompletely(providerId: Long, categoryId: Long): Result<Unit> =
         requestCategoryHydration(providerId, categoryId, VodCategoryHydrationRequest.OPEN)
@@ -180,7 +181,11 @@ class VodRepositoryImpl @Inject constructor(
             VodSearchResult(emptyList(), totalCount = 0, page = page, pageSize = 0, hasMore = false)
         )
 
-        val snapshot = capabilityResolver.snapshot(providerId)
+        val snapshot = try {
+            capabilityResolver.snapshot(providerId)
+        } catch (error: CredentialDecryptionException) {
+            return Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        }
             ?: return Result.error("Provider $providerId has no typed configuration")
         if (snapshot.provider.type != com.streamvault.domain.model.ProviderType.STALKER_PORTAL) {
             return Result.error("Portal search is only available for Stalker providers")
@@ -297,10 +302,14 @@ class VodRepositoryImpl @Inject constructor(
             val seriesIds = entries.filter { it.itemType == ContentType.SERIES }.map { it.targetId }.distinct()
             combine(
                 observeInChunks(movieIds) { chunk -> movieDao.observeByStreamIds(providerId, chunk) },
-                observeInChunks(seriesIds) { chunk -> seriesDao.observeBySeriesIds(providerId, chunk) }
-            ) { movies, series ->
-                val moviesById = movies.associateBy { it.streamId }
-                val seriesById = series.associateBy { it.seriesId }
+                observeInChunks(seriesIds) { chunk -> seriesDao.observeBySeriesIds(providerId, chunk) },
+                preferencesRepository.parentalControlLevel
+            ) { movies, series, level ->
+                // At the hidden level, left out before the row limit, as in search results.
+                val moviesById = movies.filter { level < 3 || (!it.isAdult && !it.isUserProtected) }
+                    .associateBy { it.streamId }
+                val seriesById = series.filter { level < 3 || (!it.isAdult && !it.isUserProtected) }
+                    .associateBy { it.seriesId }
                 entries.asSequence().mapNotNull { entry ->
                     when (entry.itemType) {
                         ContentType.MOVIE -> moviesById[entry.targetId]?.toDomain()?.let(VodCatalogItem::MovieItem)

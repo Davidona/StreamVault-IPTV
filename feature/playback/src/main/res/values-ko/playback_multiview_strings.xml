@@ -28,20 +28,15 @@
     <string name="multiview_replace_title">포커스된 슬롯 교체</string>
     <string name="multiview_replace_empty">교체할 항목이 보이도록 Live TV 즐겨찾기 또는 최근 채널을 먼저 사용하세요.</string>
     <string name="multiview_slot_label">슬롯 %1$d</string>
-    <string name="multiview_policy_summary">%1$s 등급 • 활성 슬롯 %2$d개</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="other">%1$s 등급 • 활성 슬롯 %2$d개</item>
+    </plurals>
     <string name="multiview_policy_auto">자동</string>
     <string name="multiview_policy_conservative">보수적</string>
     <string name="multiview_policy_balanced">균형</string>
     <string name="multiview_policy_maximum">최대</string>
     <string name="multiview_policy_blocked">대기 슬롯</string>
     <string name="multiview_telemetry_snapshot">활성 %1$d • 대기 %2$d • 버퍼링 %3$d • 오류 %4$d</string>
-    <string name="multiview_telemetry_detail">총 중단 %1$d • 최근 +%2$d • 부하 %3$d • 열 상태 %4$s</string>
-    <string name="multiview_thermal_unknown">알 수 없음</string>
-    <string name="multiview_thermal_normal">정상</string>
-    <string name="multiview_thermal_light">낮음</string>
-    <string name="multiview_thermal_moderate">보통</string>
-    <string name="multiview_thermal_severe">심각</string>
-    <string name="multiview_thermal_critical">위험</string>
     <string name="multiview_low_memory_warning">메모리 압박이 높습니다. 재생이 안정될 때까지 추가 슬롯은 대기 상태로 유지됩니다.</string>
     <string name="multiview_controls_title">분할 화면 컨트롤</string>
     <string name="multiview_standby_active">대기 모드 활성</string>
@@ -54,10 +49,13 @@
     <string name="multiview_no_channels">채널을 찾을 수 없습니다</string>
     <string name="multiview_replace_back">뒤로</string>
     <string name="multiview_held_provider_limit">제공업체 연결 한도 때문에 보류되었습니다(최대 스트림 수: %1$d).</string>
+    <string name="multiview_held_recording">녹화가 제공업체 연결을 사용 중이어서 보류되었습니다(최대 스트림 수: %1$d).</string>
     <string name="multiview_held_device_policy">이 기기 등급의 “%1$s” 정책 때문에 보류되었습니다.</string>
     <string name="multiview_throttled_thermal">온도 상승으로 인해 분할 화면이 추가 슬롯을 대기 상태로 유지합니다.</string>
     <string name="multiview_throttled_load">지속적인 부하로 인해 분할 화면이 이 기기의 활성 디코더 수를 줄였습니다.</string>
-    <string name="multiview_reco_thermal">기기 온도가 높습니다. 분할 화면을 “%1$s” 모드로 유지하고 활성 재생을 %2$d개 슬롯으로 제한하세요.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="other">기기 온도가 높습니다. 분할 화면을 “%1$s” 모드로 유지하고 활성 재생을 %2$d개 슬롯으로 제한하세요.</item>
+    </plurals>
     <string name="multiview_reco_load">지속적인 디코딩 부하가 높습니다. 대기 슬롯이 사양이 낮은 Android TV 기기의 끊김을 방지합니다.</string>
     <string name="multiview_reco_stabilizing">재생이 안정화되고 있습니다. 프레임 드롭과 버퍼링이 줄어들면 분할 화면이 활성 슬롯을 더 복원합니다.</string>
     <string name="multiview_reco_healthy">런타임 상태가 양호합니다. 이 기기는 현재 분할 화면 부하를 감당할 수 있습니다.</string>

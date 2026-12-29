@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Voeg een aanbieder toe</string>
     <string name="setup_edit_provider">Aanbieder bewerken</string>
-    <string name="setup_update_desc">Update de gegevens van uw IPTV-provider</string>
-    <string name="setup_add_desc">Voeg uw IPTV-provider toe</string>
-    <string name="setup_shell_eyebrow">Aanbieder onboarding</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U of Jellyfin. Bewerk later in Instellingen.</string>
     <string name="setup_form_subtitle">Kies een bron, voer de details in en ga verder. Je kunt het later beheren via Instellingen.</string>
     <string name="setup_source_type_label">Brontype</string>
-    <string name="setup_info_xtream_title">Gebruik Xtream als er inloggegevens beschikbaar zijn</string>
     <string name="setup_info_xtream_body">Ideaal voor server, gebruiker, wachtwoord.</string>
-    <string name="setup_info_m3u_title">Gebruik M3U voor URL- of op bestanden gebaseerde afspeellijsten</string>
     <string name="setup_info_m3u_body">Gebruik een afspeellijstlink of importeer een lokaal bestand.</string>
     <string name="setup_xtream">Xstream-codes</string>
     <string name="setup_m3u">M3U-afspeellijst</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Bestand</string>
-    <string name="setup_choose_file">Kies M3U-bestand</string>
     <string name="setup_file_replace_hint">Druk op om het bestand te vervangen</string>
     <string name="setup_file_select_title">Selecteer M3U-bestand</string>
     <string name="setup_file_browse_hint">Blader door lokale opslag of USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Opslag is vol. Maak ruimte vrij en probeer opnieuw te importeren.</string>
     <string name="setup_validating">Valideren...</string>
     <string name="setup_add">Voeg afspeellijst toe</string>
-    <string name="badge_beta">Bèta</string>
     <string name="settings_restore_subtitle">Kies een back-upbestand of open een back-up met StreamVault via een bestandsbeheerder.</string>
     <string name="setup_discard_draft_body">Deze providerinstallatie is niet voltooid. Teruggaan en het huidige concept verliezen?</string>
     <string name="setup_discard_draft_cancel">Doorgaan met bewerken</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Back-up importeren</string>
     <string name="setup_info_stalker_body">Portal-URL plus een door de provider goedgekeurd MAC-adres.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Importeren vanaf Drive</string>
+    <string name="settings_drive_signin">Aanmelden bij Google Drive</string>
+    <string name="settings_drive_pull">Herstellen vanaf Drive</string>
+    <string name="setup_backup_none_found">Hier zijn geen back-ups gevonden. Back-ups van vóór een herinstallatie worden mogelijk niet getoond. Blader naar het bestand, herstel vanaf Google Drive of open het back-upbestand met StreamVault vanuit een bestandsbeheerder.</string>
+    <string name="setup_backup_browse">Bestanden zoeken</string>
     <string name="setup_phone_pairing_title">Toevoegen vanaf telefoon</string>
     <string name="setup_phone_pairing_body">Scan een QR-code en voer de providergegevens in vanaf een telefoon op hetzelfde Wi-Fi-netwerk.</string>
     <string name="setup_phone_pairing_start">QR-code tonen</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Naam</string>
     <string name="setup_phone_pairing_security_warning">Beveiliging: Koppelen verstuurt inloggegevens onversleuteld via je lokale netwerk. Gebruik alleen een vertrouwd privé-Wi-Fi-netwerk.</string>
     <string name="setup_phone_pairing_error_help">Koppelen is niet voltooid. Controleer de providergegevens en probeer het opnieuw. Als de QR-sessie is verlopen, start je een nieuwe op de tv.</string>
+    <string name="setup_phone_pairing_no_network">Geen verbinding met het lokale netwerk. Maak verbinding via wifi of ethernet en probeer het opnieuw.</string>
+    <string name="setup_phone_pairing_expired">De QR-code is verlopen. Toon een nieuwe op de tv.</string>
+    <string name="setup_phone_pairing_time_left">Resterende tijd: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-adres</string>
     <string name="setup_phone_pairing_continue_on_tv">Ga verder op de tv om deze stap te controleren en af te ronden.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Het certificaat kon niet veilig worden gecontroleerd. Controleer deze verbinding op de tv.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Live-tv kon niet worden gecontroleerd</string>
     <string name="stalker_verification_inconclusive_body">De provider heeft je aanmelding geaccepteerd, maar de controle van live-tv is niet afgerond. Je kunt de provider opslaan terwijl de controle nog loopt; deze blijft inactief totdat een synchronisatie bevestigt dat live-tv kan worden afgespeeld.</string>
     <string name="stalker_transport_go_back">Terug</string>
-    <string name="stalker_transport_connect_anyway">Toch verbinden</string>
     <string name="stalker_save_without_verification">Opslaan zonder verificatie</string>
 
     <string name="setup_stalker_catalog_title">Film- en seriecatalogus</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Inloggen gelukt, maar de eerste synchronisatie is mislukt bij het laden van de zenderlijst</string>
     <string name="setup_error_login_sync_jellyfin">Inloggen gelukt, maar de eerste synchronisatie is mislukt bij het laden van de Jellyfin-bibliotheek</string>
     <string name="setup_error_playlist_sync_content">Afspeellijst opgeslagen, maar de eerste synchronisatie is mislukt bij het laden van de inhoud</string>
+    <string name="setup_error_m3u_link_is_stream">Deze link is één videostream, geen afspeellijst. Voeg hem toe via ‘Enkele stream’.</string>
     <string name="setup_error_tls_untrusted">Beveiligde verbinding mislukt - het TLS-certificaat van de server wordt op dit apparaat niet vertrouwd</string>
     <string name="setup_error_login_failed">Inloggen mislukt - controleer je inloggegevens en de server-URL</string>
     <string name="setup_error_server_busy">De server is tijdelijk bezet - probeer het zo meteen opnieuw te synchroniseren</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Onjuiste pincode</string>
     <string name="setup_import_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
     <string name="setup_input_server_url_required">Voer de server-URL in</string>
+    <string name="setup_input_account_expired">Dit account is verlopen. Verleng het bij je provider en probeer het opnieuw.</string>
+    <string name="setup_input_account_disabled">Je provider heeft dit account uitgeschakeld of geblokkeerd. Neem contact op met je provider.</string>
     <string name="setup_input_portal_url_required">Voer de portal-URL in</string>
     <string name="setup_input_url_whitespace">URL\'s mogen geen spaties of regeleinden bevatten.</string>
     <string name="setup_input_url_scheme_http">De URL moet HTTP of HTTPS gebruiken.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">De Stalker-URL moet een geldig MAC-adres bevatten.</string>
     <string name="setup_input_username_required">Voer de gebruikersnaam in</string>
     <string name="setup_input_password_required">Voer het wachtwoord in</string>
+    <string name="setup_input_jellyfin_password_again">De server of gebruikersnaam is gewijzigd. Voer het wachtwoord opnieuw in.</string>
     <string name="setup_input_password_too_long">Wachtwoord is te lang</string>
     <string name="setup_input_password_control">Het wachtwoord mag geen besturingstekens bevatten.</string>
     <string name="setup_input_mac_required">Voer het MAC-adres in</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Deze portal vereist de gelicentieerde Ministra API-v3-flow. API-v3-activering staat los van klassiek MAG en vereist door de provider uitgegeven OAuth- of licentieconfiguratie.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s is experimenteel en heeft geen geverifieerd algoritme voor hardware-ID. Voer de vastgelegde velden voor serienummer en apparaatidentiteit in, of gebruik Automatisch.</string>
     <string name="setup_error_generic">Er is iets misgegaan bij het toevoegen van deze provider. Controleer de gegevens en probeer het opnieuw.</string>
+    <string name="setup_error_server_refused">De server heeft het verzoek geweigerd (HTTP %1$d). Controleer het adres en je account.</string>
+    <string name="setup_error_edit_refresh_failed">Je wijzigingen zijn opgeslagen, maar vernieuwen is mislukt, dus ze worden mogelijk nog niet gebruikt: %1$s</string>
     <string name="setup_progress_authenticating">Verifiëren...</string>
     <string name="setup_progress_profile_accepted">Profiel geaccepteerd</string>
     <string name="setup_progress_profile_accepted_checking">Profiel geaccepteerd; catalogus controleren</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">%1$s voorbereiden...</string>
     <string name="setup_sync_loading_live_channels">Live-zenders laden...</string>
     <string name="setup_sync_loading_live_channels_count">Live-zenders laden... %1$s geïmporteerd</string>
+    <string name="setup_sync_loading_live_tv">Live-tv-zenders laden...</string>
+    <string name="setup_sync_loading_live_tv_count">Live-tv-zenders laden...\nVerwerkte zenders: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Live-tv-zenders opslaan...</string>
+    <string name="setup_sync_live_tv_ready">Live-tv is klaar.</string>
     <string name="setup_sync_bulk_live_slow">Bulkverzoek voor live is traag; in plaats daarvan worden categorieën geladen...</string>
     <string name="setup_sync_restoring_backup">Back-upkeuzes herstellen...</string>
     <string name="setup_sync_marking_index_stale">Bestaande indexrijen als verouderd markeren...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Heropbouw van index voorbereiden...</string>
     <string name="setup_sync_loading_category">%1$s laden...</string>
     <string name="setup_sync_indexing_section">%1$s indexeren...</string>
+    <string name="setup_sync_indexing_section_category">%1$s indexeren: %2$s</string>
     <string name="setup_backup_section_providers">Providers</string>
     <string name="setup_backup_section_combined_m3u">Gecombineerde bronnen</string>
     <string name="setup_backup_section_epg_sources">EPG-bronnen</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Geavanceerde opties verbergen</string>
     <string name="single_stream_user_agent_label">User-Agent (optioneel)</string>
     <string name="single_stream_referer_label">Referer (optioneel)</string>
-    <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde.</string>
+    <string name="single_stream_header_error">Verwijder regeleinden en besturingstekens uit deze waarde. De waarde mag maximaal 8192 tekens lang zijn.</string>
     <string name="single_stream_cookie_label">Cookie (optioneel)</string>
     <string name="single_stream_origin_label">Origin (optioneel)</string>
     <string name="single_stream_other_headers_label">Andere headers (optioneel)</string>

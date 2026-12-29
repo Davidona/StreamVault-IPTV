@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synkroniserer data...</string>
     <string name="settings_providers">Udbydere</string>
     <string name="settings_playback">Afspilning</string>
-    <string name="settings_browsing">Gennemse</string>
     <string name="settings_privacy">Privatliv</string>
     <string name="settings_recording_title">Optagelse</string>
     <string name="settings_backup_restore">Sikkerhedskopiering og gendannelse</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Vis en 10-sekunders nedtælling og gå automatisk til næste afsnit når et slutter.</string>
     <string name="settings_default_playback_speed">Standard afspilningshastighed</string>
     <string name="settings_ethernet_quality_cap">Præference for Ethernet-kvalitet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Hurtigt nyt forsøg ved midlertidige fejl</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Prøv igen efter 500 ms ved fejl i direkte afspilning i stedet for stadig længere pauser.</string>
     <string name="settings_ffmpeg_compatibility_clear">Ryd indlært kompatibilitetsdata</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Nulstil</string>
     <string name="settings_ffmpeg_compatibility_memory">Husk kompatibilitetsrettelser</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Guide standardkategori</string>
     <string name="settings_hide_decorative_live_rows">Skjul dekorative udbyderrækker</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Skjul ikke-afspilbare sektionsoverskrifter som `#### GENERAL HD/4K ####` i Live TV-lister og -antal.</string>
+    <string name="settings_stream_check_colors">Farvede resultater af kanaltjek</string>
+    <string name="settings_stream_check_colors_subtitle">Efter »Tjek kanaler« er gode værdier grønne og svage gule. Når det er slået fra, viser kun de små bjælker, hvor gode de er.</string>
     <string name="settings_live_tv_quick_filters">Hurtige Live TV-filtre</string>
     <string name="settings_remote_shortcuts_subtitle">Virker på fjernbetjeninger, der sender Androids røde, grønne, gule og blå farveknapkoder.</string>
     <string name="settings_remote_shortcuts_title">Farvede fjernbetjeningsknapper</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Vis senest sete kanaler i Live TV-browsing og på startskærmen.</string>
     <string name="settings_time_format">Tidsformat</string>
     <string name="settings_top_navigation">Topnavigation</string>
-    <string name="settings_vod_complete_on_open">Indlæs hele VOD-kategorien ved åbning</string>
-    <string name="settings_vod_complete_on_open_off">Vis den første Stalker-side med det samme, og indlæs derefter mere efter behov.</string>
-    <string name="settings_vod_complete_on_open_on">Hent hver Stalker-side, før den første indlæsning afsluttes.</string>
     <string name="settings_vod_infinite_scroll">Uendelig rulning</string>
     <string name="settings_vod_infinite_scroll_off">Vis en knap Indlæs mere for at hente næste batch af kategorirækker.</string>
     <string name="settings_vod_infinite_scroll_on">Indlæs automatisk flere kategorirækker når du ruller mod bunden.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Lydoutput</string>
+    <string name="settings_force_stereo">Gennemtving stereo</string>
+    <string name="settings_force_stereo_subtitle">Afspil al lyd i stereo uden passthrough.</string>
     <string name="settings_audio_video_sync_default">A/V Sync standard</string>
     <string name="settings_audio_video_sync_default_subtitle">Positive værdier forsinker lyden i forhold til videoen.</string>
     <string name="settings_default_idle_standby_timer">Standard inaktiv standbytimer</string>
@@ -375,6 +375,9 @@
     <string name="settings_change">Skift</string>
     <string name="settings_parental_pin">Forældrepin</string>
     <string name="settings_change_pin">Skift pinkode</string>
+    <string name="settings_remove_pin">Fjern PIN-kode</string>
+    <string name="settings_remove_pin_title">Indtast PIN-koden for at slå forældrekontrol fra</string>
+    <string name="settings_msg_pin_removed">PIN-koden er fjernet. Forældrekontrol er slået fra.</string>
     <string name="settings_set_pin">Indstil pinkode</string>
     <string name="settings_live_tv_channel_mode">Live tv-kanaltilstand</string>
     <string name="settings_live_tv_channel_mode_subtitle">Vælg, hvordan Live TV-browseren skal vise kanaler, og om den skal forhåndsvise før afspilning.</string>
@@ -409,9 +412,15 @@
     <string name="settings_backup_section_multiview">Opdelte skærm-forudindstillinger</string>
     <string name="settings_backup_section_recordings">Optagelsesplaner</string>
     <string name="settings_backup_section_stremio_addons">Stremio-tilføjelser</string>
-    <string name="settings_backup_conflict_count">%1$d konflikter</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="other">%1$d konflikter</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Ingen konflikter</string>
-    <string name="settings_backup_item_count">%1$d varer</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="other">%1$d elementer</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategorikontrol</string>
     <string name="settings_provider_category_controls_subtitle">Lås, oplås, skjul og gendan kategorier for den aktuelle playliste ét sted.</string>
     <string name="settings_provider_category_controls_search">Søg kategorier...</string>
@@ -422,7 +431,7 @@
     <string name="nav_live_tv">Live tv</string>
     <string name="nav_movies">Film</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serier</string>
     <string name="settings_category_mode_protection">Lås / Lås op</string>
     <string name="settings_category_mode_visibility">Skjul / Vis</string>
     <string name="settings_category_protection_summary_title">Låseændringer gennemgås, før de træder i kraft</string>
@@ -432,16 +441,18 @@
     <string name="settings_category_protection_save_idle">Gem låse</string>
     <string name="settings_category_protection_reset">Nulstil</string>
     <string name="settings_category_visibility_summary_title">Ændringer i synlighed træder i kraft med det samme</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorier er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategori er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</item>
+        <item quantity="other">%1$d kategorier er i øjeblikket skjult for denne playliste. Skjul og gendan kræver ikke en PIN-kode.</item>
+    </plurals>
     <string name="settings_category_status_locked">Låst</string>
     <string name="settings_category_status_unlocked">Ulåst</string>
     <string name="settings_category_status_auto_locked">Automatisk låst</string>
-    <string name="settings_category_status_hidden">Skjult</string>
     <string name="settings_unhide_category">Vis</string>
+    <string name="settings_category_hidden_in">Skjult i %1$s</string>
     <string name="settings_hide_category">Skjul</string>
     <string name="settings_hide_all_categories">Skjul alle</string>
     <string name="settings_unhide_all_categories">Vis alle</string>
-    <string name="parental_group_auto_protected">Voksenkategori (automatisk beskyttet)</string>
     <string name="parental_group_back">Tilbage</string>
     <string name="settings_category_controls_empty">Ingen kategorier matcher denne søgning.</string>
     <string name="settings_update_auto_check">Søg automatisk efter opdateringer</string>
@@ -474,9 +485,9 @@
     <string name="settings_update_current_message">Du har allerede den nyeste StreamVault-version.</string>
     <string name="settings_sync_option_sync_now">Synkronisér nu</string>
     <string name="settings_sync_option_rebuild_index">Genopbyg indeks</string>
-    <string name="settings_sync_option_tv">Synkroniser tv</string>
+    <string name="settings_sync_option_tv">Live tv</string>
     <string name="settings_sync_option_movies">Synkroniser film</string>
-    <string name="settings_sync_option_series">Sync-serien</string>
+    <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkroniser EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream-kilde med XMLTV-guide og fallback til on-demand-guide. Catch-up er tilgængelig, når udbyderen tilbyder replay-streams.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-kilde med fallback til on-demand-guide. Catch-up afhænger af udbyderens replay-understøttelse.</string>
@@ -530,16 +541,10 @@
     <string name="nav_home">Hjem</string>
     <string name="settings_startup_first_favorite_live">Afspil første favoritkanal</string>
     <string name="settings_startup_last_watched_live">Afspil senest sete livekanal</string>
-    <string name="nav_epg">Vejledning</string>
+    <string name="nav_epg">Guide</string>
     <string name="nav_downloads">Downloads</string>
     <string name="nav_plugins">Plugins</string>
     <string name="nav_settings">Indstillinger</string>
-    <string name="settings_overview_title">Kontrolcenter</string>
-    <string name="settings_overview_subtitle">Gennemgå din udbyder, beskyttelse og afspilningsopsætning på et øjeblik.</string>
-    <string name="settings_overview_provider_label">Udbyder</string>
-    <string name="settings_overview_count_label">Kilder</string>
-    <string name="settings_overview_protection_label">Beskyttelse</string>
-    <string name="settings_overview_language_label">Sprog</string>
     <string name="settings_top_navigation_dialog_title">Tilpas topnavigation</string>
     <string name="settings_top_navigation_dialog_subtitle">Vælg, hvilke faner der vises, og arrangér dem i den ønskede rækkefølge. Indstillinger er altid tilgængelige.</string>
     <string name="settings_top_navigation_landing_note">Kun synlige faner kan bruges som startskærm.</string>
@@ -552,7 +557,7 @@
     <string name="settings_provider_diagnostics_title">Udbyderdiagnostik</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Film</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serier</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indekserer</string>
     <string name="settings_diagnostic_status">Sidste synkroniseringsstatus: %1$s</string>
@@ -578,14 +583,17 @@
     </plurals>
     <string name="settings_recording_storage_title">Optagelsesopbevaring</string>
     <string name="settings_recording_storage_unknown">Lager ikke tilgængeligt</string>
-    <string name="settings_recording_storage_ready">Lager klar til lokal liveoptagelse</string>
+    <string name="settings_recording_storage_ready">Lager klar til optagelse</string>
     <string name="settings_recording_storage_unavailable">Lagring kan ikke skrives til optagelse</string>
     <string name="settings_recording_active_label">Aktiv</string>
     <string name="settings_recording_scheduled_label">Planlagt</string>
     <string name="settings_recording_space_label">Fri plads</string>
     <string name="settings_recording_pattern_title">Filnavnsmønster</string>
     <string name="settings_recording_retention_title">Opbevaringspolitik</string>
-    <string name="settings_recording_retention_days">%1$d dage</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Behold indtil slettet</string>
     <string name="settings_recording_concurrency_title">Maks. samtidige optagelser</string>
     <string name="settings_recording_padding_before">Start tidligt</string>
@@ -621,7 +629,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Fejl</string>
     <string name="settings_recording_retry_count_label">Forsøg</string>
-    <string name="settings_recording_item_count">%1$d elementer</string>
     <string name="settings_recording_empty_title">Ingen aktive optagelser</string>
     <string name="settings_recording_empty_subtitle">Start en manuel optagelse fra liveafspilning, eller planlæg en fra afspilleren.</string>
     <string name="settings_recording_pattern_hint">Brug tokens som ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -637,8 +644,6 @@
     <string name="settings_backup_usb_subtitle">Gem en sikkerhedskopi på det tilsluttede USB-drev.</string>
     <string name="settings_restore_usb_data">Importér fra USB</string>
     <string name="settings_restore_usb_subtitle">Gendan en sikkerhedskopi fra det tilsluttede USB-drev.</string>
-    <string name="settings_drive_section_title">Google Drev-sikkerhedskopi</string>
-    <string name="settings_drive_section_subtitle">Send og hent din StreamVault-konfiguration til en privat Drev-mappe.</string>
     <string name="settings_drive_signin">Log ind på Google Drev</string>
     <string name="settings_drive_signin_description">Tilslut en Google-konto for at aktivere sikkerhedskopiering i skyen.</string>
     <string name="settings_drive_push">Send til Drev</string>
@@ -699,7 +704,8 @@
     <string name="settings_backup_folder_picker_unavailable">Der er ingen mappevælger tilgængelig på denne enhed.</string>
     <string name="settings_backup_folder_read_failed">Kunne ikke læse den mappe.</string>
     <string name="settings_backup_no_files_in_folder">Ingen sikkerhedskopifiler (.json) fundet i den mappe.</string>
-    <string name="settings_backup_no_local_files">Ingen lokale StreamVault-sikkerhedskopier fundet. Eksportér en først, eller åbn en sikkerhedskopifil med StreamVault.</string>
+    <string name="settings_backup_no_local_files">Der blev ikke fundet nogen sikkerhedskopier her. Kopier gemt før en geninstallation vises måske ikke. Find filen, gendan fra Google Drev, eller åbn sikkerhedskopien med StreamVault fra en filhåndtering.</string>
+    <string name="settings_backup_browse">Gennemse filer</string>
     <string name="settings_backup_no_managed_files">Ingen lokale sikkerhedskopier oprettet af StreamVault fundet.</string>
     <string name="settings_backup_picker_free_failed">Kunne ikke gemme sikkerhedskopien uden en filvælger.</string>
     <string name="settings_backup_picker_free_saved">Sikkerhedskopien er gemt lokalt. På understøttede TV\'er ligger den i Downloads/StreamVault; åbn den med en filhåndtering.</string>
@@ -713,7 +719,6 @@
     <string name="settings_drive_choose_backup_title">Vælg en Drev-sikkerhedskopi</string>
     <string name="settings_drive_manage_subtitle">Slet kun snapshots, du ikke længere har brug for.</string>
     <string name="settings_drive_manage_title">Gemte Drev-sikkerhedskopier</string>
-    <string name="settings_providers_subtitle">Skift, synkroniser, rediger og fejlfind dine IPTV-kilder.</string>
     <string name="settings_title">Indstillinger</string>
     <string name="settings_auto_sync_history">Opdateringshistorik</string>
     <string name="settings_auto_sync_title">Automatisk synkronisering</string>
@@ -739,7 +744,10 @@
     <string name="settings_live_clock_font">Urskrifttype</string>
     <string name="settings_auto_sync_status_window">Venter på det foretrukne tidsvindue</string>
     <string name="settings_auto_sync_start">Vinduet starter kl.</string>
-    <string name="settings_opensubtitles_remaining">%1$d downloads tilbage i dag</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download tilbage i dag</item>
+        <item quantity="other">%1$d downloads tilbage i dag</item>
+    </plurals>
     <string name="settings_opensubtitles_username">Brugernavn</string>
     <string name="settings_confirm_close_playback">Bekræft lukning af afspilning</string>
     <string name="settings_auto_sync_overdue">Forfalden nu; kører, når betingelserne tillader det</string>
@@ -774,7 +782,6 @@
     <string name="settings_opensubtitles_sign_out">Log ud</string>
     <string name="settings_player_back_button_with_controls">Vis med betjeningselementer</string>
     <string name="settings_live_tv_auto_hide_categories_on">Til</string>
-    <string name="settings_auto_sync_last_check">Seneste automatiske tjek</string>
     <string name="settings_auto_sync_last_live">Live TV\'s seneste vellykkede opdatering</string>
     <string name="settings_live_clock_position_top_left">Øverst til venstre</string>
     <string name="settings_provider_inventory_title">Dine udbydere</string>
@@ -837,12 +844,17 @@
     <string name="settings_recording_use_smb_storage">Brug SMB-deling</string>
     <string name="settings_auto_sync_status_charging">Venter på opladning</string>
     <string name="settings_sync_incomplete">Opdateringen er ufuldstændig; cachelagret indhold blev bevaret.</string>
+    <string name="settings_sync_credentials_unreadable">De gemte loginoplysninger kan ikke længere læses. Indtast udbyderens loginoplysninger igen.</string>
+    <string name="settings_sync_server_retry_later">Serveren har bedt appen om at vente, før den henter mere. Minutter tilbage: %1$s.</string>
     <string name="settings_vod_portal_search_off">Brug det lokalt indekserede VOD-katalog til søgning.</string>
     <string name="settings_player_back_button_always">Altid synlig</string>
     <string name="settings_live_clock_font_classic_serif">Classic Serif</string>
     <string name="settings_auto_sync_sections_heading">Indhold, der skal opdateres</string>
     <string name="settings_select_live_clock_size">Vælg urstørrelse</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d downloads pr. dag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download pr. dag</item>
+        <item quantity="other">%1$d downloads pr. dag</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">Sikkerhedskopier indeholder udbyderadgangskoder og konfigurerede Stremio-tilføjelseswebadresser i læsbar form. Disse adresser kan indeholde adgangstokens. Hold sikkerhedskopier private, og del dem kun med personer, du har tillid til.</string>
     <string name="settings_theme_m3_purple">M3-lilla</string>
     <string name="settings_auto_sync_status_network">Venter på et egnet netværk</string>
@@ -888,6 +900,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maksimal videobithastighed via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maksimal videobithastighed via Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Optagelsesdestinationen kunne ikke følge med liveafspilningen.</string>
+    <string name="settings_recording_failure_file_size_limit">Filen nåede den største størrelse, som dette drev tillader (4 GB på FAT32). Den del, der er optaget indtil nu, er gemt. Brug et exFAT-drev til længere optagelser.</string>
+    <string name="settings_recording_failure_separate_audio">Denne kanal sender lyden adskilt fra billedet, så den kan ikke optages.</string>
     <string name="settings_hide_stremio_addons">Skjul Stremio-kompatible tilføjelser</string>
     <string name="settings_hide_stremio_addons_subtitle">Skjul gennemsyn, installation og historik for tilføjelser. Installerede tilføjelser bevares.</string>
     <string name="settings_theme_forest">Skov</string>
@@ -935,7 +949,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Abonnement: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Resterende anmodninger: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Resterende anmodninger: %1$d</item>
+        <item quantity="other">Resterende anmodninger: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium API-nøgle</string>
     <string name="settings_sports_provider_secret">API-nøgle, token eller adgangskode</string>
     <string name="settings_sports_provider_keep_credentials">Lad feltet være tomt for at beholde de gemte loginoplysninger.</string>
@@ -1019,7 +1036,10 @@
     <string name="webhook_realtime">Realtid (30 sekunders udløb)</string>
     <string name="webhook_history">Historik (24-timers genforsøgsvindue)</string>
     <string name="webhook_interval">Fremskridtsinterval</string>
-    <string name="webhook_seconds">%1$d sekunder</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekund</item>
+        <item quantity="other">%1$d sekunder</item>
+    </plurals>
     <string name="webhook_threshold">Overvåget positionstærskel</string>
     <string name="webhook_movies">Film</string>
     <string name="webhook_episodes">Episoder</string>
@@ -1062,6 +1082,13 @@
     <string name="settings_confirm_new_pin">Bekræft ny pinkode</string>
     <string name="settings_pin_mismatch">Pinkoderne matchede ikke. Indtast den nye pinkode igen.</string>
     <string name="settings_pin_forgot_hint">Har du glemt din pinkode? Hvis du rydder StreamVaults appdata i Android-indstillinger, nulstilles den, men dine udbydere og indstillinger fjernes også.</string>
+    <string name="settings_recovery_code">Gendannelseskode</string>
+    <string name="settings_recovery_code_explanation">Dette er den eneste vej ind, hvis du glemmer pinkoden. Skriv den ned, og opbevar den utilgængeligt for børn. Ældre koder virker ikke længere.</string>
+    <string name="settings_recovery_code_saved">Jeg har gemt den</string>
+    <string name="settings_recovery_code_enter">Indtast gendannelseskode</string>
+    <string name="settings_recovery_code_wrong">Forkert gendannelseskode</string>
+    <string name="settings_forgot_pin">Glemt pinkode?</string>
+    <string name="settings_recovery_code_missing">Der er ikke oprettet en gendannelseskode til denne pinkode, så den kan kun fjernes ved at rydde StreamVaults appdata i Android-indstillingerne. Det fjerner også dine udbydere og indstillinger.</string>
     <string name="settings_msg_activate_provider_not_found">Udbyderen kunne ikke aktiveres: udbyderen blev ikke fundet</string>
     <string name="settings_msg_activate_provider_failed">Udbyderen kunne ikke aktiveres: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Den kombinerede kilde kunne ikke aktiveres: profilen blev ikke fundet</string>
@@ -1180,7 +1207,10 @@
     <string name="settings_speedtest_http_error">Serveren svarede med HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testserveren returnerede ingen data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream-tekstafkodningen er ændret. Opdater hver Xtream-udbyder én gang for at importere titlerne igen.</string>
+    <string name="settings_msg_adult_detection_changed">Registreringen af voksenindhold er ændret. Opdater hver Xtream-udbyder én gang for at importere titlerne igen.</string>
     <string name="settings_recording_failure_time_limit">Stoppet for tidligt af Androids daglige grænse på 6 timer for optagelse i baggrunden.</string>
+    <string name="settings_recording_failure_interrupted">Optagelsen blev afbrudt. Kun delen før afbrydelsen blev gemt.</string>
+    <string name="settings_recording_failure_stopped_before_data">Stoppet, før noget blev modtaget.</string>
     <string name="settings_category_lock_unsaved_title">Gem ændringer af kategorilåse?</string>
     <string name="settings_category_lock_unsaved_body">Du har ændret kategorilåse, men har ikke gemt dem endnu.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Fortsæt redigering</string>
@@ -1188,10 +1218,22 @@
     <string name="settings_pause_downloads_during_playback">Sæt downloads på pause under afspilning</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Igangværende downloads sættes på pause, mens en video afspilles, og genoptages, når du forlader afspilleren.</string>
     <string name="settings_epg_playlist_source_name">Playlistguide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Fjerner %1$d guideposter...</string>
-    <string name="settings_msg_delete_removing_channels">Fjerner %1$d kanaler...</string>
-    <string name="settings_msg_delete_removing_movies">Fjerner %1$d film...</string>
-    <string name="settings_msg_delete_removing_series">Fjerner %1$d serier...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Fjerner %1$d guidepost...</item>
+        <item quantity="other">Fjerner %1$d guideposter...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Fjerner %1$d kanal...</item>
+        <item quantity="other">Fjerner %1$d kanaler...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Fjerner %1$d film...</item>
+        <item quantity="other">Fjerner %1$d film...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Fjerner %1$d serie...</item>
+        <item quantity="other">Fjerner %1$d serier...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Fjerner udbyderpost...</string>
     <string name="settings_msg_delete_library_removed">Udbyderbibliotek fjernet.</string>
     <string name="settings_msg_delete_finalizing">Afslutter oprydning af udbyder...</string>
@@ -1250,6 +1292,11 @@
     <string name="settings_cast_audio_conversion_convert">Konvertér lyd, der ikke understøttes</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Behold Dolby-lyd</string>
     <string name="settings_cast_audio_conversion_off">Fra</string>
+    <string name="settings_cast_open_behavior">Når der castes, åbn nye titler</string>
+    <string name="settings_cast_open_behavior_description">Bruges, når tv\'et allerede afspiller noget, du har castet.</string>
+    <string name="settings_cast_open_behavior_ask">Spørg hver gang</string>
+    <string name="settings_cast_open_behavior_tv">På tv\'et</string>
+    <string name="settings_cast_open_behavior_phone">På denne telefon</string>
     <string name="settings_cast_audio_conversion_description">Når du caster, konverterer telefonen lyd, som tv\'et ikke kan afspille (f.eks. MP2, DTS eller Dolby), så den afspilles med lyd. Bruger mere batteri. Vælg Behold Dolby-lyd, hvis dit tv sender Dolby til en soundbar eller AV-receiver.</string>
     <string name="settings_quality_saved_limits_title">Gemte kvalitetsgrænser</string>
     <string name="settings_quality_saved_limits_none">Ingen</string>
@@ -1258,4 +1305,25 @@
     <string name="settings_quality_saved_limit_provider">Hele udbyderen</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alle versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Elementet findes ikke længere på listen</string>
+    <string name="settings_live_timeshift_dash_note">På DASH-kanaler henter live-tilbagespoling streamen en ekstra gang. Det bruger ekstra data og endnu en forbindelse til udbyderen.</string>
+    <string name="settings_pin_not_set">Der er ikke angivet en forældre-PIN. Opret en under Indstillinger &gt; Privatliv for at åbne beskyttet indhold.</string>
+    <string name="settings_guide_error_epg_url_invalid">Guide-URL\'en blev ikke accepteret: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Guideimporten returnerede ingen programmer; live-guiden har muligvis brug for udbyderens reserveløsning.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synkronisering af guide (XMLTV) mislykkedes: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Ingen kanal-id’er i guiden passede til dine kanaler. Oversprungne programmer: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synkronisering af guiden mislykkedes.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portalens XMLTV-URL er ugyldig; portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portalens XMLTV-import returnerede ingen programmer; portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synkronisering af portalens XMLTV mislykkedes (%1$s); portalens guide bruges i stedet.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synkronisering af portalguiden blev sprunget over, fordi der ikke var nogen gyldige kanal-id\'er til guiden.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portalens anmodningsgrænse blev nået; de resterende guideanmodninger blev annulleret.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Importen af portalguiden returnerede ingen programmer.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portalguiden blev importeret med huller. Importerede programmer: %1$s. Kanaler, der mislykkedes: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portalguidens reserveløsning blev begrænset til %1$d kanal i denne kørsel; senere baggrundskørsler gennemgår de resterende kanaler på skift.</item>
+    <item quantity="other">Portalguidens reserveløsning blev begrænset til %1$d kanaler i denne kørsel; senere baggrundskørsler gennemgår de resterende kanaler på skift.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Importen af portalguiden så ufuldstændig ud. Programmer: %1$s. Kanaler: %2$s. Eksisterende guidedata blev beholdt for resten.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Opdatering af den eksterne guidekilde mislykkedes.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Matchning af eksterne guidedata mislykkedes.</string>
 </resources>

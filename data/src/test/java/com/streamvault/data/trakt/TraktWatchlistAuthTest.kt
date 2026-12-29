@@ -76,6 +76,11 @@ class TraktWatchlistAuthTest {
         assertEquals(3, api.writes.size)
         assertEquals(1, api.refreshes)
         assertTrue(store.read().tokens != null)
+
+        api.writeFailure = TraktApiException(420)
+        assertEquals(TraktWatchlistWriteResult.LimitReached, source.setWatchlisted(identity, true))
+        assertEquals(4, api.writes.size)
+        assertTrue(store.read().tokens != null)
     }
 
     @Test fun `second unauthorized watchlist read clears credentials and requires reconnect`() = runBlocking {

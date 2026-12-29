@@ -24,8 +24,8 @@ internal object LocalPlaylistBackup {
     const val MAX_TOTAL_BYTES = 4 * 1024 * 1024
 
     /**
-     * The importer rejects any JSON string longer than 8192 characters, counted after escaping
-     * (Gson may write one character as 6). Short chunks stay far below that in the worst case.
+     * Versions up to 1.3.0 reject any JSON string longer than 8192 characters, counted after
+     * escaping (Gson may write one character as 6). Short chunks stay far below that.
      */
     const val CHUNK_CHARS = 1024
 

@@ -19,10 +19,6 @@
   <string name="library_chip_sort_recent_activity">Viimeisin toiminta</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d tallennettu kohde</item>
-    <item quantity="other">%d tallennettua kohdetta</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">Sarjan tietojen lataus epäonnistui</string>

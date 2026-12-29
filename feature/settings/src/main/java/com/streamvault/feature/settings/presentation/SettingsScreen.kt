@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
@@ -27,6 +28,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.streamvault.core.ui.components.shell.UiDestination
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.isTelevisionDevice
+import com.streamvault.core.ui.platform.launchPicker
 import java.io.File
 import com.streamvault.core.ui.theme.*
 import com.streamvault.feature.settings.R
@@ -177,8 +179,6 @@ public fun SettingsScreen(
         requestedDestination = null
         searchVisible = true
     }
-    var handledInitialBackupImportUri by remember { mutableStateOf<String?>(null) }
-
     var selectedExportPlan by rememberSaveable(stateSaver = BackupExportPlanSaver) {
         mutableStateOf(com.streamvault.domain.manager.BackupExportPlan())
     }
@@ -216,6 +216,11 @@ public fun SettingsScreen(
 
     var pendingImportCandidates by remember { mutableStateOf<List<BackupDialogItem>>(emptyList()) }
 
+    val backupDateFormat = currentFullDateTimeFormat()
+
+    // The app's own list only holds what this install can read, so it always offers the file picker too.
+    var showLocalRestore by remember { mutableStateOf(false) }
+
     fun restoreBackupFromLocalStorage() {
         val candidates = platformHost.backupFiles.listPickerFreeBackups()
             .map {
@@ -225,15 +230,12 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModifiedMs,
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
-        when {
-            candidates.isEmpty() ->
-                viewModel.showUserMessage(noLocalBackupsMessage)
-            candidates.size == 1 -> viewModel.inspectBackup(candidates.first().id)
-            else -> pendingImportCandidates = candidates
-        }
+        pendingImportCandidates = candidates
+        showLocalRestore = true
     }
 
     val exportTreeLauncher = rememberLauncherForActivityResult(
@@ -292,6 +294,7 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModified(),
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
@@ -440,6 +443,7 @@ public fun SettingsScreen(
                     subtitle = formatBackupTimestamp(
                         it.lastModifiedMs,
                         unknownBackupDate,
+                        backupDateFormat,
                     ),
                 )
             }
@@ -520,8 +524,6 @@ public fun SettingsScreen(
 
     LaunchedEffect(initialBackupImportUri) {
         val uri = initialBackupImportUri?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-        if (handledInitialBackupImportUri == uri) return@LaunchedEffect
-        handledInitialBackupImportUri = uri
         dialogState.selectedCategory = 5
         compactPane = SettingsCompactPane.CONTENT
         viewModel.inspectBackup(uri)
@@ -779,7 +781,7 @@ public fun SettingsScreen(
         )
     }
 
-    if (pendingImportCandidates.isNotEmpty()) {
+    if (showLocalRestore || pendingImportCandidates.isNotEmpty()) {
         BackupSelectionDialog(
             title = stringResource(R.string.settings_backup_choose_file_title),
             subtitle = stringResource(R.string.settings_restore_subtitle),
@@ -787,9 +789,25 @@ public fun SettingsScreen(
             emptyMessage = noLocalBackupsMessage,
             onSelect = { uri ->
                 pendingImportCandidates = emptyList()
+                showLocalRestore = false
                 viewModel.inspectBackup(uri)
             },
-            onDismiss = { pendingImportCandidates = emptyList() },
+            onDismiss = {
+                pendingImportCandidates = emptyList()
+                showLocalRestore = false
+            },
+            onBrowse = if (showLocalRestore) {
+                {
+                    pendingImportCandidates = emptyList()
+                    showLocalRestore = false
+                    openDocumentLauncher.launchPicker(
+                        context,
+                        arrayOf("application/json", "text/json", "application/x-json", "application/octet-stream", "*/*"),
+                    )
+                }
+            } else {
+                null
+            },
         )
     }
 
@@ -857,6 +875,7 @@ internal fun formatLocalBackupDetails(candidate: SettingsBackupFileCandidate): S
     return formatBackupTimestamp(
         candidate.lastModifiedMs,
         stringResource(R.string.settings_drive_unknown_backup_date),
+        currentFullDateTimeFormat(),
     )
 }
 

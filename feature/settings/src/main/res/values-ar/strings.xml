@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">جارٍ مزامنة البيانات...</string>
     <string name="settings_providers">المزوّدون</string>
     <string name="settings_playback">التشغيل</string>
-    <string name="settings_browsing">التصفح</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_recording_title">التسجيل</string>
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
@@ -38,7 +37,7 @@
     <string name="settings_vod_view_mode_modern">عصري</string>
     <string name="settings_vod_view_mode_modern_desc">تصفح قائم على الرفوف مع صفوف مميزة ومعاينات للفئات.</string>
     <string name="settings_vod_view_mode_classic">كلاسيكي</string>
-    <string name="settings_vod_view_mode_classic_desc">قائمة الفئات على اليسار مع شبكة ملصقات متراصة على اليمين.</string>
+    <string name="settings_vod_view_mode_classic_desc">قائمة الفئات على اليمين مع شبكة ملصقات متراصة على اليسار.</string>
     <string name="settings_live_channel_numbering_mode">ترقيم قنوات البث المباشر</string>
     <string name="settings_live_channel_numbering_mode_subtitle">اختر ما إذا كانت القنوات المباشرة تستخدم ترتيبها في المجموعة الحالية أو تحتفظ بالأرقام الأصلية من المزوّد.</string>
     <string name="settings_live_channel_numbering_group">حسب المجموعة</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">عرض عداد تنازلي لمدة 10 ثوانٍ والانتقال تلقائياً إلى الحلقة التالية عند انتهاء الحالية.</string>
     <string name="settings_default_playback_speed">سرعة التشغيل الافتراضية</string>
     <string name="settings_ethernet_quality_cap">تفضيل جودة Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">إعادة محاولة سريعة عند الأخطاء المؤقتة</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">إعادة المحاولة كل 500 مللي ثانية عند فشل البث المباشر بدلاً من زيادة المهلة تدريجياً.</string>
     <string name="settings_ffmpeg_compatibility_clear">مسح بيانات التوافق المُكتسبة</string>
     <string name="settings_ffmpeg_compatibility_clear_value">إعادة تعيين</string>
     <string name="settings_ffmpeg_compatibility_memory">تذكّر إصلاحات التوافق</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">الفئة الافتراضية للدليل</string>
     <string name="settings_hide_decorative_live_rows">إخفاء صفوف المزوّد الزخرفية</string>
     <string name="settings_hide_decorative_live_rows_subtitle">إخفاء عناوين الأقسام غير القابلة للتشغيل مثل `#### GENERAL HD/4K ####` من قوائم البث المباشر وأعدادها.</string>
+    <string name="settings_stream_check_colors">تلوين نتائج فحص القنوات</string>
+    <string name="settings_stream_check_colors_subtitle">بعد «فحص القنوات»، تظهر القيم الجيدة بالأخضر والضعيفة بالكهرماني. عند الإيقاف، تبيّن الأشرطة الصغيرة وحدها مدى الجودة.</string>
     <string name="settings_live_tv_quick_filters">فلاتر البث المباشر السريعة</string>
     <string name="settings_remote_shortcuts_subtitle">يعمل مع أجهزة التحكم التي ترسل رموز الأزرار الملوّنة في Android (الأحمر والأخضر والأصفر والأزرق).</string>
     <string name="settings_remote_shortcuts_title">أزرار التحكم الملوّنة</string>
@@ -219,7 +220,7 @@
     <string name="settings_time_format">تنسيق الوقت</string>
     <string name="settings_top_navigation">شريط التنقل العلوي</string>
     <string name="settings_vod_infinite_scroll">التمرير اللانهائي</string>
-    <string name="settings_vod_infinite_scroll_off">عرض زر "تحميل المزيد" لجلب الدفعة التالية من صفوف الفئات.</string>
+    <string name="settings_vod_infinite_scroll_off">عرض زر \"تحميل المزيد\" لجلب الدفعة التالية من صفوف الفئات.</string>
     <string name="settings_vod_infinite_scroll_on">تحميل المزيد من صفوف الفئات تلقائياً عند الاقتراب من النهاية.</string>
     <string name="settings_retry_epg">إعادة محاولة EPG</string>
     <string name="settings_retry_movies">إعادة محاولة الأفلام</string>
@@ -250,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">خرج الصوت</string>
+    <string name="settings_force_stereo">فرض ستيريو</string>
+    <string name="settings_force_stereo_subtitle">تشغيل كل الأصوات بصيغة ستيريو مع إيقاف التمرير المباشر.</string>
     <string name="settings_audio_video_sync_default">الإعداد الافتراضي لمزامنة A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">القيم الموجبة تؤخر الصوت نسبةً إلى الفيديو.</string>
     <string name="settings_default_idle_standby_timer">مؤقت الاستعداد الافتراضي عند الخمول</string>
@@ -365,6 +368,9 @@
     <string name="settings_change">تغيير</string>
     <string name="settings_parental_pin">رقم PIN للرقابة الأبوية</string>
     <string name="settings_change_pin">تغيير رقم PIN</string>
+    <string name="settings_remove_pin">إزالة رقم PIN</string>
+    <string name="settings_remove_pin_title">أدخل رقم PIN لإيقاف الرقابة الأبوية</string>
+    <string name="settings_msg_pin_removed">تمت إزالة رقم PIN. الرقابة الأبوية متوقفة.</string>
     <string name="settings_set_pin">تعيين رقم PIN</string>
     <string name="settings_live_tv_channel_mode">وضع قنوات البث المباشر</string>
     <string name="settings_live_tv_channel_mode_subtitle">اختر كيف يعرض متصفح البث المباشر القنوات وما إذا كان يعرض معاينة قبل التشغيل.</string>
@@ -399,9 +405,23 @@
     <string name="settings_backup_section_multiview">إعدادات تقسيم الشاشة</string>
     <string name="settings_backup_section_recordings">جداول التسجيل</string>
     <string name="settings_backup_section_stremio_addons">إضافات Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d تعارضات</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="zero">%1$d تعارضًا</item>
+        <item quantity="one">%1$d تعارض</item>
+        <item quantity="two">%1$d تعارضان</item>
+        <item quantity="few">%1$d تعارضات</item>
+        <item quantity="many">%1$d تعارضًا</item>
+        <item quantity="other">%1$d تعارضًا</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">لا توجد تعارضات</string>
-    <string name="settings_backup_item_count">%1$d عناصر</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="zero">%1$d عنصرًا</item>
+        <item quantity="one">%1$d عنصر</item>
+        <item quantity="two">%1$d عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصرًا</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">التحكم بالفئات</string>
     <string name="settings_provider_category_controls_subtitle">اقفل الفئات وافتحها وأخفها واستعدها لقائمة التشغيل الحالية من مكان واحد.</string>
     <string name="settings_provider_category_controls_search">ابحث في الفئات...</string>
@@ -422,16 +442,22 @@
     <string name="settings_category_protection_save_idle">حفظ الأقفال</string>
     <string name="settings_category_protection_reset">إعادة تعيين</string>
     <string name="settings_category_visibility_summary_title">تُطبَّق تغييرات الظهور فورًا</string>
-    <string name="settings_category_visibility_summary_body">تم إخفاء %1$d فئات حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="zero">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="one">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="two">تم إخفاء %1$d فئتين حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="few">تم إخفاء %1$d فئات حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="many">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+        <item quantity="other">تم إخفاء %1$d فئة حاليًا لهذه القائمة. لا يتطلب الإخفاء والاستعادة إدخال PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">مقفل</string>
     <string name="settings_category_status_unlocked">غير مقفل</string>
     <string name="settings_category_status_auto_locked">مقفل تلقائيًا</string>
-    <string name="settings_category_status_hidden">مخفي</string>
     <string name="settings_unhide_category">إظهار</string>
+    <string name="settings_category_hidden_in">مخفية في %1$s</string>
     <string name="settings_hide_category">إخفاء</string>
     <string name="settings_hide_all_categories">إخفاء الكل</string>
     <string name="settings_unhide_all_categories">إظهار الكل</string>
-    <string name="parental_group_auto_protected">فئة البالغين (محمي تلقائيًا)</string>
     <string name="parental_group_back">رجوع</string>
     <string name="settings_category_controls_empty">لا توجد فئات تطابق هذا البحث.</string>
     <string name="settings_update_auto_check">التحقق من التحديثات تلقائيًا</string>
@@ -462,9 +488,9 @@
     <string name="settings_update_current_message">لديك بالفعل أحدث إصدار من StreamVault.</string>
     <string name="settings_sync_option_sync_now">مزامنة الآن</string>
     <string name="settings_sync_option_rebuild_index">إعادة بناء الفهرس</string>
-    <string name="settings_sync_option_tv">مزامنة القنوات</string>
+    <string name="settings_sync_option_tv">البث المباشر</string>
     <string name="settings_sync_option_movies">مزامنة الأفلام</string>
-    <string name="settings_sync_option_series">مزامنة المسلسلات</string>
+    <string name="settings_sync_option_series">المسلسلات</string>
     <string name="settings_sync_option_epg">مزامنة EPG</string>
     <string name="settings_capability_xtream_with_epg">مصدر Xtream مع دعم دليل XMLTV وبديل دليل عند الطلب. يتوفر Catch-up عندما يوفّر المزود بثوث الإعادة.</string>
     <string name="settings_capability_xtream_without_epg">مصدر Xtream مع بديل دليل عند الطلب. يعتمد Catch-up على دعم المزود للإعادة.</string>
@@ -519,12 +545,6 @@
     <string name="nav_downloads">التنزيلات</string>
     <string name="nav_plugins">الإضافات</string>
     <string name="nav_settings">الإعدادات</string>
-    <string name="settings_overview_title">مركز التحكم</string>
-    <string name="settings_overview_subtitle">راجع المزود والحماية والإعدادات التشغيلية بسرعة.</string>
-    <string name="settings_overview_provider_label">المزود</string>
-    <string name="settings_overview_count_label">المصادر</string>
-    <string name="settings_overview_protection_label">الحماية</string>
-    <string name="settings_overview_language_label">اللغة</string>
     <string name="settings_top_navigation_dialog_title">تخصيص شريط التنقل العلوي</string>
     <string name="settings_top_navigation_dialog_subtitle">اختر التبويبات التي تظهر ورتّبها بالترتيب الذي يناسبك. يبقى تبويب «الإعدادات» متاحًا دائمًا.</string>
     <string name="settings_top_navigation_landing_note">يمكن استخدام التبويبات الظاهرة فقط كشاشة بدء التشغيل.</string>
@@ -559,14 +579,21 @@
     <string name="settings_no_providers_subtitle">أضف مزودًا لتمكين التشغيل وبيانات الدليل وبقية تجربة التلفزيون.</string>
     <string name="settings_recording_storage_title">تخزين التسجيل</string>
     <string name="settings_recording_storage_unknown">التخزين غير متاح</string>
-    <string name="settings_recording_storage_ready">التخزين جاهز للتسجيل المباشر المحلي</string>
+    <string name="settings_recording_storage_ready">التخزين جاهز للتسجيل</string>
     <string name="settings_recording_storage_unavailable">التخزين غير قابل للكتابة للتسجيل</string>
     <string name="settings_recording_active_label">نشط</string>
     <string name="settings_recording_scheduled_label">مجدول</string>
     <string name="settings_recording_space_label">المساحة الحرة</string>
     <string name="settings_recording_pattern_title">نمط اسم الملف</string>
     <string name="settings_recording_retention_title">سياسة الاحتفاظ</string>
-    <string name="settings_recording_retention_days">%1$d يومًا</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="zero">%1$d يومًا</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يومًا</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">الاحتفاظ حتى الحذف</string>
     <string name="settings_recording_concurrency_title">الحد الأقصى للتسجيلات المتزامنة</string>
     <string name="settings_recording_padding_before">البدء مبكراً</string>
@@ -603,7 +630,6 @@
     <string name="settings_recording_output_label">الإخراج</string>
     <string name="settings_recording_failure_label">فشل</string>
     <string name="settings_recording_retry_count_label">إعادات المحاولة</string>
-    <string name="settings_recording_item_count">%1$d عنصر</string>
     <string name="settings_recording_empty_title">لا توجد تسجيلات نشطة</string>
     <string name="settings_recording_empty_subtitle">ابدأ تسجيلًا يدويًا من التشغيل المباشر أو جدوله من المشغل.</string>
     <string name="settings_recording_pattern_hint">استخدم رموزًا مثل ChannelName وProgramTitle وyyyy-MM-dd_HH-mm</string>
@@ -613,8 +639,6 @@
     <string name="settings_backup_share_subtitle">إرسال ملف نسخ احتياطي إلى مدير ملفات التلفزيون أو تطبيق آخر.</string>
     <string name="settings_restore_data">استيراد البيانات</string>
     <string name="settings_restore_subtitle">اختر ملف نسخ احتياطي، أو افتح نسخة احتياطية مع StreamVault من مدير الملفات.</string>
-    <string name="settings_drive_section_title">النسخ الاحتياطي على Google Drive</string>
-    <string name="settings_drive_section_subtitle">ارفع إعدادات StreamVault واستعدها من مجلد خاص في Drive.</string>
     <string name="settings_drive_signin">تسجيل الدخول إلى Google Drive</string>
     <string name="settings_drive_signin_description">اربط حساب Google لتفعيل النسخ الاحتياطي السحابي.</string>
     <string name="settings_drive_push">الإرسال إلى Drive</string>
@@ -669,7 +693,6 @@
     <string name="settings_close_app">إغلاق التطبيق</string>
     <string name="settings_crash_report_missing">لا يتوفر تقرير عطل.</string>
     <string name="settings_crash_report_share_failed">لا يوجد تطبيق يمكنه استلام تقرير العطل.</string>
-    <string name="settings_providers_subtitle">بدّل مصادر IPTV الخاصة بك، وزامنها، وعدّلها، واستكشف أخطاءها.</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_auto_sync_title">المزامنة التلقائية</string>
     <string name="settings_auto_sync_provider_title">جدول المزوّد المحدد</string>
@@ -719,7 +742,6 @@
     <string name="settings_auto_sync_last_epg">آخر تحديث ناجح للدليل</string>
     <string name="settings_auto_sync_next_due">التحديث التالي المستحق (تقريبي)</string>
     <string name="settings_auto_sync_overdue">مستحقة الآن؛ ستعمل عندما تسمح الظروف</string>
-    <string name="settings_auto_sync_last_check">آخر فحص تلقائي</string>
     <string name="settings_auto_sync_save_failed">تعذّر حفظ إعدادات المزامنة التلقائية. حاول مرة أخرى.</string>
     <string name="settings_auto_sync_configure">إعداد المزامنة التلقائية</string>
     <string name="settings_auto_sync_frequency_heading">تكرار التحديث</string>
@@ -745,9 +767,23 @@
     <string name="settings_opensubtitles_sign_out">تسجيل الخروج</string>
     <string name="settings_opensubtitles_sign_out_title">تسجيل الخروج من OpenSubtitles؟</string>
     <string name="settings_opensubtitles_sign_out_subtitle">ستُزال بيانات اعتماد OpenSubtitles المحفوظة من هذا الجهاز.</string>
-    <string name="settings_opensubtitles_remaining">تبقّى %1$d تنزيل اليوم</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="zero">تبقّى %1$d تنزيلًا اليوم</item>
+        <item quantity="one">تبقّى %1$d تنزيل اليوم</item>
+        <item quantity="two">تبقّى %1$d تنزيلان اليوم</item>
+        <item quantity="few">تبقّى %1$d تنزيلات اليوم</item>
+        <item quantity="many">تبقّى %1$d تنزيلًا اليوم</item>
+        <item quantity="other">تبقّى %1$d تنزيلًا اليوم</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">تبقّى تنزيل واحد اليوم</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d تنزيلات يوميًا</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="zero">%1$d تنزيلًا يوميًا</item>
+        <item quantity="one">%1$d تنزيل يوميًا</item>
+        <item quantity="two">%1$d تنزيلان يوميًا</item>
+        <item quantity="few">%1$d تنزيلات يوميًا</item>
+        <item quantity="many">%1$d تنزيلًا يوميًا</item>
+        <item quantity="other">%1$d تنزيلًا يوميًا</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">تُدار الحصة اليومية بواسطة OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">جارٍ تسجيل الخروج…</string>
     <string name="settings_pinned_subtitle_languages">لغات الترجمة المثبتة</string>
@@ -817,6 +853,8 @@
     <string name="settings_sync_no_result">لم يتم استلام نتيجة مزامنة.</string>
     <string name="settings_sync_provider_missing">لم يعد المزوّد متاحًا.</string>
     <string name="settings_sync_incomplete">التحديث غير مكتمل؛ تم الحفاظ على المحتوى المخزّن مؤقتًا.</string>
+    <string name="settings_sync_credentials_unreadable">لم تعد بيانات الاعتماد المخزنة قابلة للقراءة. يرجى إعادة إدخال بيانات اعتماد المزوّد.</string>
+    <string name="settings_sync_server_retry_later">طلب الخادم من التطبيق الانتظار قبل تحميل المزيد. الدقائق المتبقية: %1$s.</string>
     <string name="settings_sync_failed">فشلت المزامنة: %1$s</string>
     <string name="settings_sync_stop_refresh">إيقاف التحديث</string>
     <string name="settings_sync_background_note">إيقاف هذا التحديث يترك أعمال المكتبة والدليل المصفوفة بالفعل قيد التشغيل.</string>
@@ -830,9 +868,6 @@
     <string name="settings_epg_guide_off_edit">تعديل المزوّد</string>
     <string name="settings_update_install_permission_action">اسمح بالتثبيتات، ثم أعد المحاولة</string>
     <string name="settings_update_status_permission_required">يلزم إذن التثبيت</string>
-    <string name="settings_vod_complete_on_open">تحميل فئة VOD بالكامل عند الفتح</string>
-    <string name="settings_vod_complete_on_open_off">إظهار أول صفحة Stalker فورًا، ثم تحميل المزيد حسب الحاجة.</string>
-    <string name="settings_vod_complete_on_open_on">جلب كل صفحة Stalker قبل إنهاء التحميل الأولي.</string>
     <string name="settings_vod_portal_search">بحث VOD عبر البوابة</string>
     <string name="settings_vod_portal_search_off">استخدام كتالوج VOD المفهرس محليًا للبحث.</string>
     <string name="settings_vod_portal_search_on">اطلب من بوابات Stalker البحث في VOD قبل فهرسة الكتالوج الكامل.</string>
@@ -856,7 +891,8 @@
     <string name="settings_backup_folder_picker_unavailable">لا يتوفر منتقي مجلدات على هذا الجهاز.</string>
     <string name="settings_backup_folder_read_failed">تعذّرت قراءة ذلك المجلد.</string>
     <string name="settings_backup_no_files_in_folder">لم يتم العثور على ملفات نسخ احتياطي (.json) في ذلك المجلد.</string>
-    <string name="settings_backup_no_local_files">لم يتم العثور على نسخ احتياطية محلية لـ StreamVault. صدّر واحدة أولًا أو افتح ملف نسخة احتياطية باستخدام StreamVault.</string>
+    <string name="settings_backup_no_local_files">لم يُعثر على نسخ احتياطية هنا. قد لا تظهر النسخ المحفوظة قبل إعادة التثبيت. تصفّح للوصول إلى الملف، أو استعد من Google Drive، أو افتح ملف النسخة الاحتياطية باستخدام StreamVault من مدير الملفات.</string>
+    <string name="settings_backup_browse">تصفّح الملفات</string>
     <string name="settings_backup_no_managed_files">لم يتم العثور على نسخ احتياطية محلية أنشأها StreamVault.</string>
     <string name="settings_backup_picker_free_failed">تعذّر حفظ النسخة الاحتياطية بدون منتقي ملفات.</string>
     <string name="settings_backup_picker_free_saved">تم حفظ النسخة الاحتياطية محليًا. على أجهزة التلفاز المدعومة تكون في Downloads/StreamVault؛ افتحها بمدير ملفات.</string>
@@ -900,6 +936,8 @@
     <string name="settings_wifi_quality_bitrate_cap">أقصى معدل بت للفيديو عبر Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">أقصى معدل بت للفيديو عبر Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">لم يتمكن موقع حفظ التسجيل من مواكبة البث المباشر.</string>
+    <string name="settings_recording_failure_file_size_limit">وصل الملف إلى أكبر حجم يسمح به محرك الأقراص هذا (4 غيغابايت في FAT32). تم الاحتفاظ بالجزء المسجل حتى الآن. استخدم محرك أقراص بنظام exFAT للتسجيلات الأطول.</string>
+    <string name="settings_recording_failure_separate_audio">ترسل هذه القناة الصوت منفصلاً عن الصورة، لذلك لا يمكن تسجيلها.</string>
     <string name="settings_hide_stremio_addons">إخفاء الوظائف الإضافية المتوافقة مع Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">إخفاء تصفح الوظائف الإضافية وتثبيتها وسجلها. يتم الاحتفاظ بالوظائف الإضافية المثبتة.</string>
     <string name="settings_theme_forest">غابة</string>
@@ -947,7 +985,14 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">الخطة: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">الطلبات المتبقية: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="zero">الطلبات المتبقية: %1$d</item>
+        <item quantity="one">الطلبات المتبقية: %1$d</item>
+        <item quantity="two">الطلبات المتبقية: %1$d</item>
+        <item quantity="few">الطلبات المتبقية: %1$d</item>
+        <item quantity="many">الطلبات المتبقية: %1$d</item>
+        <item quantity="other">الطلبات المتبقية: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">مفتاح API المميز</string>
     <string name="settings_sports_provider_secret">مفتاح API أو رمز وصول أو كلمة مرور</string>
     <string name="settings_sports_provider_keep_credentials">اتركه فارغًا للاحتفاظ ببيانات الاعتماد المحفوظة.</string>
@@ -1031,7 +1076,14 @@
     <string name="webhook_realtime">الوقت الحقيقي (انتهاء الصلاحية 30 ثانية)</string>
     <string name="webhook_history">السجل (نافذة إعادة المحاولة لمدة 24 ساعة)</string>
     <string name="webhook_interval">الفاصل الزمني للتقدم</string>
-    <string name="webhook_seconds">%1$d ثانية</string>
+    <plurals name="webhook_seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">%1$d ثانية</item>
+        <item quantity="two">%1$d ثانيتان</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
     <string name="webhook_threshold">شاهدت عتبة الموقف</string>
     <string name="webhook_movies">أفلام</string>
     <string name="webhook_episodes">الحلقات</string>
@@ -1074,6 +1126,13 @@
     <string name="settings_confirm_new_pin">تأكيد رمز PIN الجديد</string>
     <string name="settings_pin_mismatch">رمزا PIN غير متطابقين. أدخل رمز PIN الجديد مرة أخرى.</string>
     <string name="settings_pin_forgot_hint">هل نسيت رمز PIN؟ يؤدي مسح بيانات تطبيق StreamVault من إعدادات Android إلى إعادة تعيينه، لكنه يزيل أيضًا مزوّديك وإعداداتك.</string>
+    <string name="settings_recovery_code">رمز الاسترداد</string>
+    <string name="settings_recovery_code_explanation">هذه هي الطريقة الوحيدة للدخول إذا نسيت رمز PIN. دوّنه واحفظه بعيدًا عن الأطفال. لم تعد الرموز السابقة تعمل.</string>
+    <string name="settings_recovery_code_saved">لقد حفظته</string>
+    <string name="settings_recovery_code_enter">أدخل رمز الاسترداد</string>
+    <string name="settings_recovery_code_wrong">رمز الاسترداد غير صحيح</string>
+    <string name="settings_forgot_pin">هل نسيت رمز PIN؟</string>
+    <string name="settings_recovery_code_missing">لم يُنشأ رمز استرداد لرمز PIN هذا، لذا لا يمكن إزالته إلا بمسح بيانات تطبيق StreamVault من إعدادات Android. يؤدي ذلك أيضًا إلى إزالة مزوّديك وإعداداتك.</string>
     <string name="settings_msg_activate_provider_not_found">تعذر تفعيل المزوّد: لم يتم العثور على المزوّد</string>
     <string name="settings_msg_activate_provider_failed">تعذر تفعيل المزوّد: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">تعذر تفعيل المصدر المدمج: لم يتم العثور على الملف الشخصي</string>
@@ -1192,7 +1251,10 @@
     <string name="settings_speedtest_http_error">ردّ الخادم برمز HTTP %1$d</string>
     <string name="settings_speedtest_no_data">لم يُرجع خادم الاختبار أي بيانات</string>
     <string name="settings_msg_xtream_text_decoding_changed">تغيّر فك ترميز نصوص Xtream. حدّث كل مزوّد Xtream مرة واحدة لإعادة استيراد العناوين.</string>
+    <string name="settings_msg_adult_detection_changed">تغيّر اكتشاف محتوى البالغين. حدّث كل مزوّد Xtream مرة واحدة لإعادة استيراد العناوين.</string>
     <string name="settings_recording_failure_time_limit">توقف مبكرًا بسبب حد Android اليومي البالغ 6 ساعات للتسجيل في الخلفية.</string>
+    <string name="settings_recording_failure_interrupted">انقطع التسجيل. حُفظ الجزء السابق للانقطاع فقط.</string>
+    <string name="settings_recording_failure_stopped_before_data">أُوقف قبل استلام أي بيانات.</string>
     <string name="settings_category_lock_unsaved_title">حفظ تغييرات قفل الفئات؟</string>
     <string name="settings_category_lock_unsaved_body">لقد غيّرت أقفال الفئات لكنك لم تحفظها بعد.</string>
     <string name="settings_category_lock_unsaved_keep_editing">متابعة التعديل</string>
@@ -1200,10 +1262,38 @@
     <string name="settings_pause_downloads_during_playback">إيقاف التنزيلات مؤقتًا أثناء التشغيل</string>
     <string name="settings_pause_downloads_during_playback_subtitle">تتوقف التنزيلات الجارية مؤقتًا أثناء تشغيل فيديو وتُستأنف عند مغادرة المشغّل.</string>
     <string name="settings_epg_playlist_source_name">دليل قائمة التشغيل %1$d</string>
-    <string name="settings_msg_delete_removing_guide">جارٍ إزالة %1$d من إدخالات الدليل...</string>
-    <string name="settings_msg_delete_removing_channels">جارٍ إزالة %1$d من القنوات...</string>
-    <string name="settings_msg_delete_removing_movies">جارٍ إزالة %1$d من الأفلام...</string>
-    <string name="settings_msg_delete_removing_series">جارٍ إزالة %1$d من المسلسلات...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="zero">جارٍ إزالة %1$d إدخال من الدليل...</item>
+        <item quantity="one">جارٍ إزالة %1$d إدخال من الدليل...</item>
+        <item quantity="two">جارٍ إزالة %1$d إدخالان من الدليل...</item>
+        <item quantity="few">جارٍ إزالة %1$d إدخالات من الدليل...</item>
+        <item quantity="many">جارٍ إزالة %1$d إدخالًا من الدليل...</item>
+        <item quantity="other">جارٍ إزالة %1$d إدخال من الدليل...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="zero">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="one">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="two">جارٍ إزالة %1$d قناتين...</item>
+        <item quantity="few">جارٍ إزالة %1$d قنوات...</item>
+        <item quantity="many">جارٍ إزالة %1$d قناة...</item>
+        <item quantity="other">جارٍ إزالة %1$d قناة...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="zero">جارٍ إزالة %1$d فيلم...</item>
+        <item quantity="one">جارٍ إزالة %1$d فيلم...</item>
+        <item quantity="two">جارٍ إزالة %1$d فيلمين...</item>
+        <item quantity="few">جارٍ إزالة %1$d أفلام...</item>
+        <item quantity="many">جارٍ إزالة %1$d فيلمًا...</item>
+        <item quantity="other">جارٍ إزالة %1$d فيلم...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="zero">جارٍ إزالة %1$d مسلسل...</item>
+        <item quantity="one">جارٍ إزالة %1$d مسلسل...</item>
+        <item quantity="two">جارٍ إزالة %1$d مسلسلين...</item>
+        <item quantity="few">جارٍ إزالة %1$d مسلسلات...</item>
+        <item quantity="many">جارٍ إزالة %1$d مسلسلًا...</item>
+        <item quantity="other">جارٍ إزالة %1$d مسلسل...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">جارٍ إزالة سجل المزوّد...</string>
     <string name="settings_msg_delete_library_removed">تمت إزالة مكتبة المزوّد.</string>
     <string name="settings_msg_delete_finalizing">جارٍ إنهاء تنظيف المزوّد...</string>
@@ -1262,6 +1352,11 @@
     <string name="settings_cast_audio_conversion_convert">تحويل الصوت غير المدعوم</string>
     <string name="settings_cast_audio_conversion_keep_dolby">الإبقاء على صوت Dolby</string>
     <string name="settings_cast_audio_conversion_off">إيقاف</string>
+    <string name="settings_cast_open_behavior">عند البث، فتح العناوين الجديدة</string>
+    <string name="settings_cast_open_behavior_description">يُستخدم عندما يعرض التلفزيون بالفعل شيئًا بثثته.</string>
+    <string name="settings_cast_open_behavior_ask">اسأل في كل مرة</string>
+    <string name="settings_cast_open_behavior_tv">على التلفزيون</string>
+    <string name="settings_cast_open_behavior_phone">على هذا الهاتف</string>
     <string name="settings_cast_audio_conversion_description">عند البث، يحوّل الهاتف الصوت الذي لا يستطيع التلفزيون تشغيله (مثل MP2 أو DTS أو Dolby) ليُشغَّل مع الصوت. يستهلك مزيدًا من البطارية. اختر الإبقاء على صوت Dolby إذا كان تلفزيونك يرسل Dolby إلى مكبر صوت شريطي أو جهاز استقبال AV.</string>
     <string name="settings_quality_saved_limits_title">حدود الجودة المحفوظة</string>
     <string name="settings_quality_saved_limits_none">لا شيء</string>
@@ -1270,4 +1365,29 @@
     <string name="settings_quality_saved_limit_provider">المزوّد بالكامل</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (كل النسخ)</string>
     <string name="settings_quality_saved_limit_unknown">العنصر لم يعد في القائمة</string>
+    <string name="settings_live_timeshift_dash_note">في قنوات DASH، يقوم الترجيع المباشر بتنزيل البث مرة ثانية. وهذا يستهلك بيانات إضافية واتصالًا إضافيًا بالمزوّد.</string>
+    <string name="settings_pin_not_set">لم يتم تعيين رمز PIN للرقابة الأبوية. أنشئ رمزًا من الإعدادات &gt; الخصوصية لفتح المحتوى المحمي.</string>
+    <string name="settings_guide_error_epg_url_invalid">لم يتم قبول رابط الدليل: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">لم يُرجع استيراد الدليل أي برامج؛ قد يحتاج دليل البث المباشر إلى البديل من المزوّد.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">فشلت مزامنة الدليل (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">لم يتطابق أي معرّف قناة في الدليل مع قنواتك. البرامج التي تم تخطيها: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">فشلت مزامنة الدليل.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">رابط XMLTV الخاص بالبوابة غير صالح؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">لم يُرجع استيراد XMLTV من البوابة أي برامج؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">فشلت مزامنة XMLTV من البوابة (%1$s)؛ سيتم استخدام دليل البوابة بدلًا منه.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">تم تخطي مزامنة دليل البوابة لعدم توفر معرّفات قنوات صالحة للدليل.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">تم بلوغ حد الطلبات في البوابة؛ وأُلغيت طلبات الدليل المتبقية.</string>
+    <string name="settings_guide_error_stalker_guide_zero">لم يُرجع استيراد دليل البوابة أي برامج.</string>
+    <string name="settings_guide_error_stalker_guide_partial">تم استيراد دليل البوابة مع وجود نقص. البرامج المستوردة: %1$s. القنوات التي فشلت: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="zero">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="one">اقتصر البديل من دليل البوابة على قناة واحدة (%1$d) في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="two">اقتصر البديل من دليل البوابة على قناتين (%1$d) في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="few">اقتصر البديل من دليل البوابة على %1$d قنوات في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="many">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+    <item quantity="other">اقتصر البديل من دليل البوابة على %1$d قناة في هذه الدورة؛ وستتناوب عمليات الخلفية اللاحقة على القنوات المتبقية.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">بدا استيراد دليل البوابة غير مكتمل. البرامج: %1$s. القنوات: %2$s. تم الاحتفاظ ببيانات الدليل الحالية لبقية العناصر.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">فشل تحديث مصدر الدليل الخارجي.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">فشلت مطابقة بيانات الدليل الخارجي.</string>
 </resources>

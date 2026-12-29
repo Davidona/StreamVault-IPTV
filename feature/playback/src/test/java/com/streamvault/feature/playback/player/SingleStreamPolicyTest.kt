@@ -31,6 +31,20 @@ class SingleStreamPolicyTest {
     }
 
     @Test
+    fun `links with a login, an underscore host or unescaped characters keep their headers`() {
+        val expected = mapOf(
+            "http://user:pass@example.com/s.ts" to "http://example.com:80",
+            "http://my_box.lan:8000/s.ts" to "http://my_box.lan:8000",
+            "https://example.com/live/{id}|[1].ts" to "https://example.com:443"
+        )
+
+        expected.forEach { (url, origin) ->
+            val result = resolveRequestHeaderPolicy(url, null, emptyMap(), headers)
+            assertThat((result as RequestHeaderResolution.Scoped).value.origin).isEqualTo(origin)
+        }
+    }
+
+    @Test
     fun `non http streams carry no headers`() {
         val result = resolveRequestHeaderPolicy("rtsp://example.com/stream", null, emptyMap(), headers)
         assertThat(result).isEqualTo(RequestHeaderResolution.None)
@@ -60,6 +74,7 @@ class SingleStreamPolicyTest {
     fun `host label is the stream host or null`() {
         assertThat(singleStreamHostLabel("https://cdn.example.com:8080/a/b.m3u8")).isEqualTo("cdn.example.com")
         assertThat(singleStreamHostLabel("rtsp://192.168.1.5/stream")).isEqualTo("192.168.1.5")
+        assertThat(singleStreamHostLabel("http://user:pw@my_nas:8000/live.ts")).isEqualTo("my_nas")
         assertThat(singleStreamHostLabel("not a url")).isNull()
     }
 }

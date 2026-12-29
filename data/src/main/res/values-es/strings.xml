@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">No se pudieron restaurar algunos ajustes de orden de la TV en directo.</string>
+    <string name="opensubtitles_download_quota_used">Has agotado tu cupo de descargas de OpenSubtitles por hoy.</string>
     <string name="recording_failure_channel_name">Grabaciones fallidas</string>
     <string name="recording_failure_channel_description">Avisos cuando falla una grabación programada</string>
     <string name="recording_failure_title">Error de grabación: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">No había suficiente espacio libre o no se pudo escribir en la ubicación de la grabación.</string>
     <string name="recording_failure_access">El proveedor rechazó el acceso a la transmisión o el enlace caducó.</string>
     <string name="recording_failure_unsupported">Esta transmisión está protegida o tiene un formato que no se puede grabar.</string>
+    <string name="recording_failure_separate_audio">Este canal envía el sonido separado de la imagen, por lo que no se puede grabar.</string>
     <string name="recording_failure_conflict">Otra grabación se solapa con esta.</string>
     <string name="recording_failure_provider_limit">Se alcanzó el límite de conexiones del proveedor.</string>
+    <string name="recording_error_setup">No se pudo preparar la grabación.</string>
+    <string name="recording_error_smb_connect">No se pudo conectar con la carpeta SMB. Comprueba la dirección, el usuario y la contraseña.</string>
+    <string name="recording_error_not_found">Esta grabación ya no existe.</string>
+    <string name="recording_error_alarm">Android no pudo programar la alarma de esta grabación.</string>
+    <string name="recording_error_program_ended">Este programa ya ha terminado. Actualiza la guía e inténtalo de nuevo.</string>
+    <string name="recording_reason_skipped_by_user">Has omitido esta grabación.</string>
+    <string name="recording_reason_replaced">Sustituida por %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Omitida porque elegiste seguir viendo otro canal.</string>
+    <string name="recording_reason_window_ended">La hora programada ya había pasado.</string>
+    <string name="recording_reason_resumed">La grabación se interrumpió y continúa en una parte nueva.</string>
+    <string name="recording_reason_interrupted">La grabación se interrumpió. Solo se guardó la parte anterior a la interrupción.</string>
+    <string name="recording_reason_stopped_before_data">Detenida antes de recibir ningún dato.</string>
     <string name="recording_failure_unknown">La grabación se detuvo por un error inesperado.</string>
     <string name="recording_failure_background_start">Android bloqueó el inicio de esta grabación en segundo plano. Permite las alarmas exactas para StreamVault en los ajustes del sistema.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">La grabación se detuvo antes de tiempo: %1$s</string>
     <string name="recording_time_limit_body_kept">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano. Se conservó la parte grabada hasta ahora.</string>
     <string name="recording_time_limit_body_empty">Se alcanzó el límite diario de Android de 6 horas para grabar en segundo plano antes de grabar nada.</string>
+    <string name="recording_file_size_limit_body">El archivo alcanzó el tamaño máximo que permite esta unidad (4 GB en FAT32). Se ha conservado la parte grabada hasta ahora. Usa una unidad exFAT para grabaciones más largas.</string>
     <string name="sync_notification_channel_name">Sincronización en segundo plano</string>
     <string name="sync_notification_catalog_title">Actualizando canales y listas de reproducción</string>
     <string name="sync_notification_guide_title">Actualizando la guía de TV</string>
+    <string name="recording_error_wifi_only">La opción «Grabar solo con Wi-Fi» está activada y este dispositivo no está conectado a una red Wi-Fi.</string>
 </resources>

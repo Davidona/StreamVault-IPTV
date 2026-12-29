@@ -90,6 +90,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     onPickLocalSubtitle: () -> Unit,
     onEnterPictureInPicture: () -> Unit,
     onRunRecordingAction: (() -> Unit) -> Unit,
+    onRunScheduleAction: (() -> Unit) -> Unit,
+    onStopRecording: () -> Unit,
     onOpenCastRouteChooser: () -> Unit,
     onTransientPanelVisibilityChanged: (Boolean) -> Unit,
     onScheduleByTime: () -> Unit = {},
@@ -232,7 +234,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
             val currentChannelRecording by viewModel.currentChannelRecording.collectAsStateWithLifecycle()
             val isMuted by viewModel.isMuted.collectAsStateWithLifecycle()
             val audioVideoSyncEnabled by viewModel.audioVideoSyncEnabled.collectAsStateWithLifecycle()
-            val castConnectionState by viewModel.castConnectionState.collectAsStateWithLifecycle()
+            val castConnectionState by viewModel.castControlsState.collectAsStateWithLifecycle()
             val timeshiftUiState by viewModel.timeshiftUiState.collectAsStateWithLifecycle()
             val isSingleStream by viewModel.isSingleStream.collectAsStateWithLifecycle()
             val singleStreamLabel by viewModel.singleStreamLabel.collectAsStateWithLifecycle()
@@ -256,10 +258,10 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 },
                 currentRecordingStatus = currentChannelRecording?.status,
                 onStartRecording = { onRunRecordingAction(viewModel::startManualRecording) },
-                onStopRecording = viewModel::stopCurrentRecording,
-                onScheduleRecording = { onRunRecordingAction(viewModel::scheduleRecording) },
-                onScheduleDailyRecording = { onRunRecordingAction(viewModel::scheduleDailyRecording) },
-                onScheduleWeeklyRecording = { onRunRecordingAction(viewModel::scheduleWeeklyRecording) },
+                onStopRecording = onStopRecording,
+                onScheduleRecording = { onRunScheduleAction(viewModel::scheduleRecording) },
+                onScheduleDailyRecording = { onRunScheduleAction(viewModel::scheduleDailyRecording) },
+                onScheduleWeeklyRecording = { onRunScheduleAction(viewModel::scheduleWeeklyRecording) },
                 onScheduleByTime = onScheduleByTime,
                 onRestartProgram = viewModel::restartCurrentProgram,
                 onOpenArchive = { onOpenModal(PlayerModal.ProgramHistory) },
@@ -280,8 +282,6 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                 channelVariantCount = currentChannel?.variants?.size ?: 0,
                 isMuted = isMuted,
                 onToggleMute = viewModel::toggleMute,
-                onOpenSubtitleTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.TEXT)) },
-                onOpenAudioTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.AUDIO)) },
                 onOpenVideoTracks = { onOpenModal(PlayerModal.TrackSelection(TrackType.VIDEO)) },
                 trackSheetInputs = TvTrackSheetInputs(
                     subtitleTracks = availableSubtitleTracks,
@@ -294,6 +294,8 @@ internal fun BoxScope.PlayerLiveOverlayHost(
                         viewModel.selectSubtitleTrack(trackId)
                     },
                     onSelectAudio = viewModel::selectAudioTrack,
+                    soundFallback = viewModel.soundFallback(availableAudioTracks),
+                    onToggleSoundFallback = viewModel::toggleSoundFallback,
                     onSelectLiveTranslation = {
                         viewModel.selectSubtitleTrack(null)
                         viewModel.activateLiveTranslation()

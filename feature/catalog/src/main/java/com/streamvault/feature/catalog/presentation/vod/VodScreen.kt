@@ -95,6 +95,24 @@ fun VodScreen(
     BackHandler(enabled = state.selectedCategory != null || state.portalSearchActive) {
         viewModel.selectCategory(null)
     }
+    // Everything this screen opens or plays goes through here.
+    val runWithPin = rememberVodPinGate(
+        incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
+    val openMovie: (Movie) -> Unit = { movie ->
+        runWithPin({ viewModel.requiresPin(movie) }) { onMovieClick(movie) }
+    }
+    val openSeries: (Series) -> Unit = { series ->
+        runWithPin({ viewModel.requiresPin(series) }) { onSeriesClick(series) }
+    }
+    val resumeHistory: (PlaybackHistory) -> Unit = { history ->
+        runWithPin({ viewModel.requiresPin(history) }) { onContinueWatchingPlay(history) }
+    }
+    val openCategory: (com.streamvault.domain.model.Category) -> Unit = { category ->
+        runWithPin({ viewModel.requiresPin(category) }) { viewModel.openCategory(category) }
+    }
 
     scaffold(
         com.streamvault.core.navigation.AppDestination.Vod,
@@ -119,8 +137,8 @@ fun VodScreen(
                 state.portalSearchActive -> SelectedVodCategory(
                     title = state.selectedCategory?.name ?: stringResource(R.string.search_title),
                     items = state.portalSearchItems,
-                    onMovieClick = onMovieClick,
-                    onSeriesClick = onSeriesClick,
+                    onMovieClick = openMovie,
+                    onSeriesClick = openSeries,
                     onItemLongClick = viewModel::showItemActions,
                     canLoadMore = state.canLoadMorePortalSearch,
                     isInitialLoading = state.isLoadingPortalSearch,
@@ -144,11 +162,12 @@ fun VodScreen(
                 state.selectedCategory != null -> SelectedVodCategory(
                     title = state.selectedCategory!!.name,
                     items = state.selectedItems,
-                    onMovieClick = onMovieClick,
-                    onSeriesClick = onSeriesClick,
+                    onMovieClick = openMovie,
+                    onSeriesClick = openSeries,
                     onItemLongClick = viewModel::showItemActions,
                     canLoadMore = state.canLoadMoreSelectedCategory,
                     isInitialLoading = state.isLoadingSelectedCategory,
+                    isIncomplete = state.isSelectedCategoryIncomplete,
                     isAppending = state.isLoadingMoreSelectedCategory,
                     infiniteScroll = state.vodInfiniteScroll,
                     useTypeBadgeIcon = state.vodTypeBadgeAsIcon,
@@ -173,21 +192,21 @@ fun VodScreen(
                 }
                 state.viewMode == VodViewMode.CLASSIC -> VodClassicCategories(
                     state.rows,
-                    viewModel::selectCategory,
+                    openCategory,
                     viewModel::loadMoreCategories,
                     state.canLoadMoreCategories,
                     state.provider?.type == ProviderType.STALKER_PORTAL && state.vodPortalSearch,
                     state.searchQuery,
                     viewModel::setSearchQuery,
                     continueWatching,
-                    onContinueWatchingPlay,
+                    resumeHistory,
                     viewModel::removeFromContinueWatching
                 )
                 else -> VodModernShelves(
                     state.rows,
-                    viewModel::selectCategory,
-                    onMovieClick,
-                    onSeriesClick,
+                    openCategory,
+                    openMovie,
+                    openSeries,
                     viewModel::showItemActions,
                     viewModel::loadMoreCategories,
                     state.canLoadMoreCategories,
@@ -196,7 +215,7 @@ fun VodScreen(
                     state.searchQuery,
                     viewModel::setSearchQuery,
                     continueWatching,
-                    onContinueWatchingPlay,
+                    resumeHistory,
                     viewModel::removeFromContinueWatching
                 )
             }
@@ -212,8 +231,12 @@ fun VodScreen(
             }
         }
         actionDialog?.let { dialog ->
+            val watchedTitles = com.streamvault.feature.catalog.presentation.components.LocalWatchedTitles.current
+            val movie = (dialog.item as? VodCatalogItem.MovieItem)?.movie
             com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
                 contentTitle = dialog.item.title,
+                isWatched = movie != null && movie in watchedTitles.titles,
+                onToggleWatched = movie?.let { target -> watchedTitles.onToggleMovie?.let { toggle -> { toggle(target) } } },
                 groups = dialog.groups,
                 isFavorite = dialog.isFavorite,
                 memberOfGroups = dialog.memberOfGroups,
@@ -420,6 +443,7 @@ private fun SelectedVodCategory(
     canLoadMore: Boolean,
     isInitialLoading: Boolean,
     isAppending: Boolean,
+    isIncomplete: Boolean = false,
     infiniteScroll: Boolean,
     useTypeBadgeIcon: Boolean,
     loadedCount: Int,
@@ -515,11 +539,20 @@ private fun SelectedVodCategory(
                     }
                 }
             } else {
+                if (isIncomplete) {
+                    item(key = "vod_category_incomplete", span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.vod_category_still_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.TextSecondary
+                        )
+                    }
+                }
                 if (error != null) {
                     item(key = "vod_search_error", span = { GridItemSpan(maxLineSpan) }) {
                         AppMessageState(
                             title = stringResource(R.string.search_title),
-                            subtitle = error
+                            subtitle = stringResource(R.string.search_error_subtitle)
                         )
                     }
                 }

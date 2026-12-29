@@ -18,6 +18,12 @@
     </plurals>
     <string name="player_conn_record_switch">Пређи на %1$s и сними</string>
     <string name="player_conn_cancel">Откажи</string>
+    <string name="player_cast_open_title">Где да се пусти ово?</string>
+    <string name="player_cast_open_body_named">%1$s већ пушта нешто друго.</string>
+    <string name="player_cast_open_body">Телевизор већ пушта нешто друго.</string>
+    <string name="player_cast_open_settings_hint">Ово можете променити у Подешавањима.</string>
+    <string name="player_cast_open_tv">Пусти на телевизору</string>
+    <string name="player_cast_open_phone">Пусти на овом телефону</string>
     <string name="player_conn_sched_title">Почиње снимање канала %1$s</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ваш налог дозвољава %1$d везу, а гледате %2$s. Пређите на %3$s да бисте га снимили или наставите да гледате и прескочите ово снимање.</item>
@@ -42,4 +48,6 @@
     <string name="player_phone_rotate">Ротирај екран</string>
     <string name="player_phone_fullscreen">Цео екран</string>
     <string name="player_phone_channels">Канали</string>
+    <string name="player_live_translation_passthrough">Пропуштање звука је укључено. Изаберите „Онемогући пропуштање“ у Подешавања > Репродукција.</string>
+    <string name="player_recording_wifi_only">Укључена је опција „Снимај само на Wi-Fi“, а овај уређај није на Wi-Fi мрежи.</string>
 </resources>

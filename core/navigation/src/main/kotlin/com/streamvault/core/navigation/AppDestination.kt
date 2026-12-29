@@ -14,7 +14,9 @@ sealed interface AppDestination : Serializable {
     data class Guide(
         val categoryId: Long? = null,
         val anchorTimeMs: Long? = null,
-        val favoritesOnly: Boolean = false
+        val favoritesOnly: Boolean = false,
+        /** Opens the guide on this channel, with the details of its programme at [anchorTimeMs]. */
+        val channelId: Long? = null
     ) : AppDestination
     data class Settings(
         val backupUri: String? = null,

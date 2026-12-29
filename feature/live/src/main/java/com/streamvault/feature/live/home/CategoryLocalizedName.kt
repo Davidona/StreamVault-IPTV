@@ -9,6 +9,8 @@ import com.streamvault.core.ui.localization.recentCategoryName
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.VirtualCategoryIds
 import com.streamvault.domain.repository.ChannelRepository
+import com.streamvault.domain.util.SearchTextMatcher
+import com.streamvault.domain.util.SearchableList
 
 // Virtual names are matched by id, never by text: a user group may legitimately be called "Favorites".
 @Composable
@@ -29,6 +31,12 @@ fun Category.localizedName(resources: Resources): String = when (id) {
 
 /** Matches the stored name and the shown one, so a user can type either "Favorites" or its translation. */
 fun categoryMatchesSearch(query: String, storedName: String, displayName: String): Boolean =
-    query.isEmpty() ||
-        storedName.contains(query, ignoreCase = true) ||
-        displayName.contains(query, ignoreCase = true)
+    query.isEmpty() || SearchTextMatcher(query).let { it.matches(storedName) || it.matches(displayName) }
+
+/** [categoryMatchesSearch] against the name the category is shown with. */
+fun Category.matchesSearch(query: String, resources: Resources): Boolean =
+    categoryMatchesSearch(query, name, localizedName(resources))
+
+/** The [categoryMatchesSearch] rule for a whole list. */
+fun categorySearch(categories: List<Category>, resources: Resources): suspend (String) -> List<Category> =
+    SearchableList(categories, { it.name }, { it.localizedName(resources) })::filter

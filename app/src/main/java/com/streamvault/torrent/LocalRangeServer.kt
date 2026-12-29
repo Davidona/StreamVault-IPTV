@@ -3,10 +3,12 @@ package com.streamvault.torrent
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
@@ -17,15 +19,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class LocalRangeServer(private val engine: TorrentFileStreamer) : Closeable {
     private val closed = AtomicBoolean(false)
     private val socket = ServerSocket(0, 32, InetAddress.getByName("127.0.0.1"))
+    // A request can wait minutes for torrent data, and ThreadPoolExecutor only grows past the core
+    // size once the queue is full, so every worker has to be a core worker.
     private val workers = ThreadPoolExecutor(
-        2,
-        8,
+        WORKER_COUNT,
+        WORKER_COUNT,
         30L,
         TimeUnit.SECONDS,
         ArrayBlockingQueue(64),
         { runnable -> Thread(runnable, "torrent-http").apply { isDaemon = true } },
         ThreadPoolExecutor.AbortPolicy()
-    )
+    ).apply { allowCoreThreadTimeOut(true) }
     private val acceptThread = Thread(::acceptLoop, "torrent-http-accept").apply {
         isDaemon = true
         start()
@@ -94,8 +98,9 @@ internal class LocalRangeServer(private val engine: TorrentFileStreamer) : Close
                     return
                 }
                 val token = segments[1]
+                val isClientConnected = { isPeerConnected(connection) }
                 val fileInfo = try {
-                    engine.fileInfo(token)
+                    engine.fileInfo(token, isClientConnected)
                 } catch (error: StreamHttpException) {
                     writeError(connection, error.statusCode, error.message, includeBody = method == "GET")
                     return
@@ -132,13 +137,25 @@ internal class LocalRangeServer(private val engine: TorrentFileStreamer) : Close
                 }
                 writeHeaders(connection, status, fileInfo.contentType, responseLength, extraHeaders)
                 if (method == "GET") {
-                    connection.soTimeout = 0
-                    engine.stream(token, start, end, BufferedOutputStream(connection.getOutputStream()))
+                    engine.stream(token, start, end, BufferedOutputStream(connection.getOutputStream()), isClientConnected)
                 }
             }.onFailure {
                 // Playback owns retry/cancellation; closing this socket releases a blocked read.
             }
         }
+    }
+
+    /**
+     * False once the client closed its end. The request is already fully read, so the only thing
+     * left to arrive is the end of the stream; a read that times out means it is still waiting.
+     */
+    private fun isPeerConnected(connection: Socket): Boolean = try {
+        connection.soTimeout = PEER_PROBE_TIMEOUT_MILLIS
+        connection.getInputStream().read() >= 0
+    } catch (_: SocketTimeoutException) {
+        true
+    } catch (_: IOException) {
+        false
     }
 
     private fun readHeaders(reader: InputStreamReader): Map<String, String>? {
@@ -217,6 +234,8 @@ internal class LocalRangeServer(private val engine: TorrentFileStreamer) : Close
     }
 
     companion object {
+        private const val WORKER_COUNT = 8
+        private const val PEER_PROBE_TIMEOUT_MILLIS = 1
         private const val MAX_HEADER_BYTES = 16 * 1024
         private const val HEADER_TIMEOUT_MILLIS = 15_000
         private const val CRLF_BYTES = 2

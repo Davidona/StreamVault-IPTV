@@ -75,7 +75,7 @@ fun LiveChannelCard(
     recordingLabel: String = stringResource(R.string.badge_recording),
     scheduledLabel: String = stringResource(R.string.badge_scheduled)
 ) {
-    val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasArchive = channel.archivePlaybackCapability().offersCatchUp
     val description = buildString {
         append(channel.displayNumber?.let { "$it  ${channel.name}" } ?: channel.name)
         if (!isLocked) {

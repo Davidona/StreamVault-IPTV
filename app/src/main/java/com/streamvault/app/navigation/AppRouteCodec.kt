@@ -56,7 +56,8 @@ internal object AppRouteCodec {
             val categoryId = destination.categoryId ?: -1L
             val anchorTime = destination.anchorTimeMs ?: -1L
             "${AppRoutePatterns.EPG}?categoryId=$categoryId" +
-                "&anchorTime=$anchorTime&favoritesOnly=${destination.favoritesOnly}"
+                "&anchorTime=$anchorTime&favoritesOnly=${destination.favoritesOnly}" +
+                destination.channelId?.let { "&channelId=$it" }.orEmpty()
         }
         is AppDestination.Settings -> buildList {
             destination.backupUri?.takeIf(String::isNotBlank)?.let { uri ->
@@ -179,7 +180,13 @@ internal object AppRouteCodec {
         }
         val favoritesOnly = query["favoritesOnly"]?.toBooleanStrictOrNull()
             ?: if (query.containsKey("favoritesOnly")) return null else false
-        return AppDestination.Guide(categoryId, anchorTime, favoritesOnly)
+        val channelId = if (query.containsKey("channelId")) {
+            val rawChannelId = query["channelId"]?.toLongOrNull() ?: return null
+            normalizeSentinel(rawChannelId)
+        } else {
+            null
+        }
+        return AppDestination.Guide(categoryId, anchorTime, favoritesOnly, channelId)
     }
 
     private fun decodeMovieDetail(path: String, query: Map<String, String>): AppDestination? {

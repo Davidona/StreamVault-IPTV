@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Show subtitles %1$d ms later</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Reset delay</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s loaded. The player is loading the subtitle.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Choose a valid .srt subtitle file.</string>
+    <string name="player_subtitle_unsupported_format">Choose a subtitle file: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Subtitle files must be 20 MB or smaller.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Could not load this subtitle file.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Find subtitles</string>
@@ -26,19 +26,19 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Loading languages…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Language: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Change language</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Could not load the language list.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s downloads</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">General release</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Downloading subtitle…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s added. The player is loading the subtitle.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Close</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minute</item>
             <item quantity="other">%1$d minutes</item>
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Cast session disconnected.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Catch-up available (%1$d days)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Catch-up available (%1$d day)</item>
+        <item quantity="other">Catch-up available (%1$d days)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Catch-up available</string>
     <string name="epg_no_info">No EPG information</string>
     <string name="epg_now_playing">Now Playing</string>
@@ -52,37 +52,22 @@
     <string name="nav_live_tv">Live TV</string>
     <string name="notification_permission_recording_alert_required">Enable notifications for StreamVault to receive recording failure alerts.</string>
     <string name="notification_permission_reminder_required">Enable notifications for StreamVault to receive program reminders.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Diagnostics</string>
-    <string name="player_action_format">Format</string>
-    <string name="player_action_group">Group</string>
     <string name="player_action_guide">Guide</string>
     <string name="player_action_add_to_playlist">Add to playlist</string>
-    <string name="player_action_mute">Mute</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Playback</string>
-    <string name="player_action_quality">Quality</string>
-    <string name="player_action_split">Split</string>
-    <string name="player_action_variants">Variants</string>
-    <string name="player_action_view">View</string>
     <string name="player_archive">Archive</string>
     <string name="player_aspect_ratio_label">Aspect %1$s</string>
     <string name="player_audio">Audio</string>
     <string name="player_chapters">Chapters</string>
-    <string name="player_chapter_count">%1$d chapters</string>
     <string name="player_chapter_label">Chapter %1$d</string>
     <string name="player_chapter_selected">Chapter %1$d, selected</string>
     <string name="player_chapter_title">Chapter %1$d · %2$s</string>
-    <string name="player_close_chapters">Close chapters</string>
     <string name="player_previous_chapter">Previous chapter</string>
     <string name="player_next_chapter">Next chapter</string>
     <string name="player_rewind_10_seconds">Rewind 10s</string>
     <string name="player_forward_10_seconds">Forward 10s</string>
     <string name="player_vod_timeline">VOD timeline</string>
-    <string name="player_close_controls">Close controls</string>
     <string name="player_back_to_menu">Back to menu</string>
     <string name="player_playback_settings">Playback settings</string>
-    <string name="player_close_playback_settings">Close playback settings</string>
     <string name="player_vod_controls">VOD playback controls</string>
     <string name="player_aspect_ratio">Aspect ratio</string>
     <string name="player_auto_play_cancel">Cancel</string>
@@ -107,7 +92,6 @@
     <string name="player_cast">Cast</string>
     <string name="player_catchup_badge">Catch-up</string>
     <string name="player_catchup_options">Catch-up</string>
-    <string name="player_channel_list_hint">Select a channel to tune instantly. Back closes the list.</string>
     <string name="player_channel_list_title">Channels (%1$d)</string>
     <string name="player_channel_not_found">Channel not found</string>
     <string name="player_channel_selected">Now</string>
@@ -155,7 +139,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Video Decoder Mode</string>
     <string name="player_diagnostics_video_stalls">Video Stalls</string>
     <string name="player_epg_overlay_hint">Browse guide details here. Select the catch-up pill to open archive history.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Episodes</string>
     <string name="player_previous_episode">Previous episode</string>
     <string name="player_next_episode">Next episode</string>
@@ -175,21 +158,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Last Channel</string>
     <string name="player_no_last_channel">No previous channel yet</string>
-    <string name="player_last_group_hint">Jump back to the last live group you were browsing.</string>
     <string name="player_last_group_label">Last: %1$s</string>
     <string name="player_live_buffer_depth">Buffer %1$s</string>
-    <string name="player_live_buffer_end">Live edge</string>
-    <string name="player_live_buffer_start">Buffer start</string>
-    <string name="player_live_channel">Channel %1$d</string>
     <string name="player_live_dvr_controls">Player</string>
-    <string name="player_live_now">Now Playing</string>
     <string name="player_live_offset">%1$s behind live</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Live rewind timeline. Use left and right to seek.</string>
     <string name="player_live_timeshift_buffering">Local live rewind is still buffering.</string>
     <string name="player_minutes_remaining">%1$d min remaining</string>
-    <string name="player_more_controls">More controls</string>
     <string name="player_multiview_short">Multiview</string>
     <string name="player_mute">Mute</string>
     <string name="player_more">More</string>
@@ -202,7 +178,6 @@
     <string name="player_picture_in_picture">Picture in picture</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Play</string>
-    <string name="player_playback_label">Playback</string>
     <string name="player_playback_speed_title">Playback Speed</string>
     <string name="player_playback_speed_value">Speed %1$s</string>
     <string name="player_quality_short">Quality</string>
@@ -248,6 +223,8 @@
     <string name="player_timer_warning_idle">Standby allowed in %1$s</string>
     <string name="player_timer_warning_stop">Playback stops in %1$s</string>
     <string name="player_track_audio">Select Audio Track</string>
+    <string name="player_sound_fallback_try">No sound? Try another way (%1$s)</string>
+    <string name="player_sound_fallback_undo">Back to normal sound (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Real-time translation</string>
     <string name="player_track_off">Off</string>
     <string name="player_track_subs">Select Subtitles</string>
@@ -257,8 +234,6 @@
     <string name="player_stremio_subtitles_retry">Retry add-on subtitles</string>
     <string name="player_try_alternate_stream">Try another path</string>
     <string name="player_type_channel_number">Type channel number</string>
-    <string name="player_type_movie">Movie</string>
-    <string name="player_type_series">Series</string>
 
 
 
@@ -271,7 +246,6 @@
     <string name="player_up_next">Up Next</string>
     <string name="player_variants_short">Variants</string>
     <string name="player_video_quality">Video Quality</string>
-    <string name="series_seasons">Seasons</string>
     <string name="settings_recording_status_recording">Recording</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -294,6 +268,7 @@
     <string name="player_quality_mode_fixed">Fixed track</string>
     <string name="player_diagnostics_quality_cast_unavailable">Cast receiver selects quality; these limits are not enforced.</string>
     <string name="player_recording_failure_output_too_slow">The recording destination could not keep up with live playback.</string>
+    <string name="player_recording_failure_separate_audio">This channel sends its sound separately from the picture, so it cannot be recorded.</string>
     <string name="player_schedule_by_time">Schedule by time</string>     <string name="player_schedule_by_time_title">Schedule recording</string>     <string name="player_schedule_by_time_start">Start</string>     <string name="player_schedule_by_time_duration">Duration</string>     <string name="player_schedule_by_time_repeat">Repeat</string>     <string name="player_schedule_by_time_once">Once</string>     <string name="player_schedule_by_time_daily">Daily</string>     <string name="player_schedule_by_time_weekly">Weekly</string>     <string name="player_schedule_by_time_confirm">Schedule</string>     <string name="player_schedule_by_time_cancel">Cancel</string>     <string name="player_schedule_by_time_duration_hm">%1$d h %2$d min</string>     <string name="player_schedule_by_time_duration_h">%1$d h</string>     <string name="player_schedule_by_time_duration_m">%1$d min</string>     <string name="player_recording_needs_live_channel">Recording needs a live channel.</string>     <string name="player_recording_started_notice">Recording started for %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s scheduled.</string>     <string name="player_recording_scheduled_daily_notice">%1$s scheduled daily.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s scheduled weekly.</string>     <string name="player_recording_failed_notice">Couldn\'t schedule the recording.</string>     <string name="player_recording_stopped_notice">Recording stopped.</string>
     <string name="player_track_no_audio_tracks">No audio tracks</string>
     <string name="player_parental_pin_not_set">No parental PIN is set. Create one in Settings &gt; Privacy to open protected content.</string>
@@ -365,12 +340,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Live translation unavailable: %1$s</string>
     <string name="player_live_translation_service_error">service error</string>
-    <string name="player_seasons_count">Seasons: %1$d</string>
-    <string name="player_episodes_count">Episodes: %1$d</string>
-    <string name="player_now_on_episode">Now on %1$s</string>
-    <string name="player_season_picker_hint">Choose a season, then move right for episodes.</string>
-    <string name="player_season_episodes_ready">Episodes ready to play: %1$d</string>
-    <string name="player_episode_number">Episode %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Available</string>
     <string name="player_diagnostics_ffmpeg_available_version">Available (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Unavailable</string>
@@ -381,19 +350,25 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Xtream catch-up supported (%1$s)</string>
     <string name="player_diag_archive_portal">Portal archive supported (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d day(s)</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">window unknown</string>
     <string name="player_diag_archive_m3u">M3U catch-up template present (best effort)</string>
     <string name="player_diag_archive_incomplete">Provider advertises catch-up, but replay metadata is incomplete.</string>
     <string name="player_diag_archive_none">No archive support advertised</string>
-    <string name="player_diag_hint_errors">This channel has failed %1$d time(s) recently.</string>
-    <string name="player_diag_hint_alternates">%1$d alternate stream path(s) available.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">This channel has failed %1$d time recently.</item>
+        <item quantity="other">This channel has failed %1$d times recently.</item>
+    </plurals>
+    <string name="player_diag_hint_alternates">Alternate stream paths available: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Replay may fail because this provider did not expose enough archive metadata.</string>
     <string name="player_diag_hint_window_unknown">Replay window depth is unknown; provider-marked programs are more reliable than arbitrary history.</string>
     <string name="player_recording_failure_time_limit">Android\'s 6-hour daily limit for background recording was reached.</string>
     <string name="player_recording_scheduled_time_limit_notice">Recording scheduled: %1$s. Android limits background recording to 6 hours a day, so it may stop early. Opening the app resets the limit.</string>
     <string name="player_recording_started_time_limit_notice">Recording started for %1$s. Android limits background recording to 6 hours a day, so it may stop early. Opening the app resets the limit.</string>
-    <string name="player_recording_scheduled_inexact_notice">%1$s is scheduled, but Android may start it a few minutes late. Allow alarms and reminders for exact timing.</string>
+    <string name="player_recording_scheduled_inexact_notice">%1$s is scheduled, but it only starts if the app is open at that time. Allow alarms and reminders to change this.</string>
     <string name="player_allow_exact_alarms_action">Allow exact timing</string>
     <string name="player_quality_value_height">%1$d p</string>
     <string name="player_quality_value_bitrate">%1$s Mbps</string>

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -382,7 +383,7 @@ private const val RESTORE_MAX_ATTEMPTS = 30 // about 1.5 s
 /**
  * Remembers which item of a screen was opened (selected) so returning to the screen focuses that item again, not the
  * screen's default target. Items register a requester while composed ([Modifier.focusMemoryItem]); the screen's
- * [FocusRestoreHost] consumes the committed key once on return. The key survives the screen leaving composition.
+ * [FocusRestoreHost] focuses the committed item on return. The key survives the screen leaving composition.
  */
 @Stable
 class FocusMemory internal constructor(committed: String?) {
@@ -401,7 +402,15 @@ class FocusMemory internal constructor(committed: String?) {
         committedKey = id
     }
 
-    /** Focuses the committed item once it attaches; the key is consumed either way. False means use the default. */
+    internal fun forget() {
+        committedKey = null
+    }
+
+    /**
+     * Focuses the committed item once it attaches. False means use the default, and the key is dropped. A key that
+     * landed stays until the user presses one: a return restores twice, when the screen composes and again when the
+     * transition ends, and the second must not move on to the default.
+     */
     internal suspend fun restoreCommitted(aborted: () -> Boolean): Boolean {
         val key = committedKey ?: return false
         val landed = retryUntilFocused(RESTORE_MAX_ATTEMPTS, RESTORE_RETRY_INTERVAL_MS, aborted) {
@@ -413,7 +422,7 @@ class FocusMemory internal constructor(committed: String?) {
             kotlinx.coroutines.delay(RESTORE_RETRY_INTERVAL_MS)
             if (!aborted()) requesters[key]?.requestFocusSafely(target = "Remembered item")
         }
-        if (landed || !aborted()) committedKey = null
+        if (!landed && !aborted()) committedKey = null
         return landed
     }
 
@@ -514,7 +523,10 @@ fun FocusRestoreHost(
     CompositionLocalProvider(LocalFocusMemory provides memory) {
         Box(
             modifier = Modifier.onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown) userMoved[0] = true
+                if (event.type == KeyEventType.KeyDown) {
+                    userMoved[0] = true
+                    memory.forget()
+                }
                 false
             }
         ) {
@@ -584,7 +596,8 @@ fun FocusSafeLazyRow(
                 .then(
                     if (fadeWidth > 0.dp) Modifier.fadeWhenMoreContent(state, edgeInset = FocusOverflowPadding, fadeWidth = fadeWidth)
                     else Modifier
-                ),
+                )
+                .holdFocusUntilScrolled(state, Orientation.Horizontal),
             state = state,
             contentPadding = PaddingValues(
                 start = startPadding,
@@ -640,16 +653,19 @@ fun FocusSafeLazyColumn(
     val bringIntoViewSpec = remember(fadePx, topClearancePx) {
         ClearOfFadeBringIntoViewSpec(startInsetPx = maxOf(fadePx, topClearancePx), endInsetPx = fadePx)
     }
+    // The ring room beside the rows lies over whatever is next to the list (in Live TV, the category panel), so the
+    // painted strips stop at the rows. With an edgeBleed the items themselves reach into that room and must fade there.
+    val fadeSideInset = if (edgeBleed > 0.dp) 0.dp else FocusOverflowPadding
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
             // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
             modifier = modifier.bleed(start = FocusOverflowPadding + edgeBleed, end = FocusOverflowPadding + edgeBleed, vertical = 0.dp).then(
                 when {
                     fadeHeight <= 0.dp -> Modifier
-                    fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt)
+                    fadeBackdropAt != null -> Modifier.fadeToBackdropVertically(state, fadeHeight, fadeBackdropAt, fadeSideInset)
                     else -> Modifier.fadeWhenMoreContentVertically(state, fadeHeight)
                 }
-            ),
+            ).holdFocusUntilScrolled(state, Orientation.Vertical),
             state = state,
             contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding + edgeBleed),
             verticalArrangement = verticalArrangement,
@@ -682,7 +698,7 @@ fun FocusSafeLazyVerticalGrid(
             columns = columns,
             modifier = modifier.then(
                 if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
-            ),
+            ).holdFocusUntilScrolled(state),
             state = state,
             contentPadding = contentPadding,
             horizontalArrangement = horizontalArrangement,
@@ -729,7 +745,8 @@ fun ProvideClearOfFadeBringIntoView(fadeHeight: Dp, content: @Composable () -> U
 /**
  * Edge fade for a scroller that sits on a known backdrop: paints [fadeHeight] strips from the backdrop colour to
  * transparent over the scrolled content, on the edges that have more content behind them. [backdropAt] gets the
- * strip's outer edge as a y offset inside this node and returns the colour behind it.
+ * strip's outer edge as a y offset inside this node and returns the colour behind it. [sideInset] keeps the strips
+ * that far from the node's left and right edges, for a node that is wider than the backdrop it scrolls on.
  *
  * [fadeWhenMoreContentVertically] masks the content in an offscreen layer instead, which re-renders the whole
  * scroller each frame; in a dialog list that cost about 2 to 5 ms of GPU p50 on the TV (13.2 ms before the redesign,
@@ -739,22 +756,26 @@ fun Modifier.fadeToBackdropVertically(
     state: ScrollableState,
     fadeHeight: Dp,
     backdropAt: (edgeY: Float) -> Color,
+    sideInset: Dp = 0.dp,
 ): Modifier = drawWithContent {
     drawContent()
+    val inset = sideInset.toPx()
+    val stripWidth = (size.width - inset * 2f).coerceAtLeast(0f)
     val fade = fadeHeight.toPx().coerceAtMost(size.height / 2f)
     if (state.canScrollBackward) {
         val color = backdropAt(0f)
         drawRect(
             brush = Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), startY = 0f, endY = fade),
-            size = Size(size.width, fade),
+            topLeft = Offset(inset, 0f),
+            size = Size(stripWidth, fade),
         )
     }
     if (state.canScrollForward) {
         val color = backdropAt(size.height)
         drawRect(
             brush = Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - fade, endY = size.height),
-            topLeft = Offset(0f, size.height - fade),
-            size = Size(size.width, fade),
+            topLeft = Offset(inset, size.height - fade),
+            size = Size(stripWidth, fade),
         )
     }
 }

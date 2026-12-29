@@ -59,6 +59,33 @@ class StreamVaultDatabaseMigrationTest {
     }
 
     @Test
+    fun migrate107To108_keepsRecordings() {
+        val databaseName = "streamvault-migrate-107-108-recordings"
+        val schedule = "INSERT INTO recording_schedules (id, provider_id, channel_id, channel_name, stream_url, " +
+            "requested_start_ms, requested_end_ms, recurrence, enabled, is_manual, priority, created_at, updated_at) " +
+            "VALUES (4, 0, 7, 'One', 'http://example.org/1', 1, 2, 'NONE', 1, 0, 0, 1, 1)"
+        val run = "INSERT INTO recording_runs (id, schedule_id, provider_id, channel_id, channel_name, stream_url, " +
+            "scheduled_start_ms, scheduled_end_ms, recurrence, status, source_type, headers_json, " +
+            "network_profile_json, bytes_written, average_throughput_bps, retry_count, failure_category, " +
+            "schedule_enabled, priority, exact_alarm_armed, created_at, updated_at) VALUES ('run', 4, 0, 7, 'One', " +
+            "'http://example.org/1', 1, 2, 'NONE', 'COMPLETED', 'TS', '{}', '{}', 99, 0, 0, 'NONE', 1, 0, 0, 1, 1)"
+        val database = migrationTestHelper.createDatabase(databaseName, 107)
+        // No provider row on purpose: only the kept rows matter here.
+        database.execSQL("PRAGMA foreign_keys = OFF")
+        database.execSQL(schedule)
+        database.execSQL(run)
+        database.close()
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            databaseName, 108, true, FeatureMigrationsV107To108.MIGRATION_107_108
+        )
+        assertEquals(99L, firstLong(migrated, "SELECT bytes_written FROM recording_runs WHERE id = 'run'"))
+        assertEquals(1L, firstLong(migrated, "SELECT COUNT(*) FROM recording_schedules"))
+        assertFalse(exists(migrated, "PRAGMA foreign_key_check"))
+        migrated.close()
+    }
+
+    @Test
     fun migrate91To92_assignsStableCombinedProfileIdentities() {
         val databaseName = "streamvault-migrate-91-92-profile-identity"
         val database = migrationTestHelper.createDatabase(databaseName, 91)
@@ -2880,6 +2907,69 @@ class StreamVaultDatabaseMigrationTest {
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM movies WHERE id = 20 AND watch_progress = 321000"))
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE id = 61 AND origin = 'PLAYLIST'"))
         assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM epg_sources WHERE id = 62 AND origin = 'USER'"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+        migrated.close()
+    }
+
+    /**
+     * 1.2.7 and 1.2.8 (v97) on a real device's SQLite: one filled row in every table keeps every value, and history
+     * and configuration rows are converted.
+     */
+    @Test
+    fun migrate97ToCurrent_release128UpgradeKeepsEveryTableAndConvertsLegacyRows() {
+        val name = "streamvault-97-current-release-128"
+        fun columns(db: SupportSQLiteDatabase, table: String): List<Pair<String, String>> =
+            db.query("PRAGMA table_info(`$table`)").use { cursor ->
+                buildList { while (cursor.moveToNext()) add(cursor.getString(1) to cursor.getString(2)) }
+            }
+        fun rowWithOnes(db: SupportSQLiteDatabase, table: String, columns: List<Pair<String, String>>): List<String?> =
+            db.query("SELECT ${columns.joinToString { "`${it.first}`" }} FROM `$table` WHERE rowid = 1").use { cursor ->
+                assertTrue(table, cursor.moveToFirst())
+                List(cursor.columnCount, cursor::getString)
+            }
+
+        val before = LinkedHashMap<String, Pair<List<Pair<String, String>>, List<String?>>>()
+        migrationTestHelper.createDatabase(name, 97).apply {
+            val tables = query("SELECT name FROM sqlite_master WHERE type = 'table'").use { cursor ->
+                buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+            }.filterNot { it.contains("_fts") || it.startsWith("sqlite_") || it in setOf("room_master_table", "android_metadata") }
+            tables.forEach { table ->
+                val columns = columns(this, table)
+                // The value 1 everywhere also satisfies every foreign key.
+                execSQL(
+                    "INSERT INTO `$table` (${columns.joinToString { "`${it.first}`" }}) VALUES " +
+                        columns.joinToString(prefix = "(", postfix = ")") { (_, type) -> if (type == "TEXT") "'1'" else "1" }
+                )
+                before[table] = columns to rowWithOnes(this, table, columns)
+            }
+            execSQL("INSERT INTO providers (id, name, type, is_active, status, last_synced_at, created_at) VALUES (2, 'X', 'XTREAM_CODES', 0, 'ACTIVE', 1, 1)")
+            execSQL(
+                "INSERT INTO provider_configs VALUES (2, 'XTREAM_CODES', 1, 7, 'key-2', " +
+                    "'{\"password\":\"enc:a/b\",\"epgSyncMode\":\"SKIP\"}', 'AUTO', 'SUPPLIER_PREFERRED', 1)"
+            )
+            execSQL(
+                "INSERT INTO playback_history (id, content_id, content_type, provider_id, title, stream_url, " +
+                    "resume_position_ms, total_duration_ms, last_watched_at, watch_count, watched_status) VALUES " +
+                    "(12, 26, 'SERIES_EPISODE', 2, 'E', '', 2, 9, 100, 1, 'IN_PROGRESS'), " +
+                    "(13, 26, 'EPISODE', 2, 'E', '', 3, 9, 200, 1, 'IN_PROGRESS'), " +
+                    "(14, 26, 'MOVIE', 2, 'M', '', 4, 9, 50, 1, 'IN_PROGRESS')"
+            )
+            close()
+        }
+
+        val migrated = migrationTestHelper.runMigrationsAndValidate(
+            name,
+            StreamVaultDatabaseMigrationRegistry.CURRENT_VERSION,
+            true,
+            *StreamVaultDatabaseMigrationRegistry.all.filter { it.startVersion >= 97 }.toTypedArray()
+        )
+
+        assertTrue(before.size > 50)
+        before.forEach { (table, saved) -> assertEquals(table, saved.second, rowWithOnes(migrated, table, saved.first)) }
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM playback_history WHERE id = 13 AND content_type = 'SERIES_EPISODE' AND resume_position_ms = 3"))
+        assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM playback_history WHERE id = 12"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM playback_history WHERE id = 14 AND content_type = 'MOVIE'"))
+        assertEquals(1, countRows(migrated, "SELECT COUNT(*) FROM provider_configs WHERE provider_id = 2 AND guide_source_policy = 'EXTERNAL_ONLY' AND configuration_generation = 7 AND encrypted_config_json LIKE '%BACKGROUND%'"))
         assertEquals(0, countRows(migrated, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
         migrated.close()
     }

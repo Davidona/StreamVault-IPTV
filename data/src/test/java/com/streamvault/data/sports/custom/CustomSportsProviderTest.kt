@@ -47,6 +47,22 @@ class CustomSportsProviderTest {
     }
 
     @Test
+    fun `an endpoint with only a date is asked for every touched date without the flag`() = runTest {
+        val definition = eventOnlyDefinition("\"mode\":\"none\"")
+            .replace("/events?from={fromDate}&to={toDate}&leagueId={leagueId}", "/events?date={date}")
+        repeat(2) { server.enqueue(MockResponse().setBody(eventPayload())) }
+        val provider = CustomSportsProviderFactory(httpClient, store).create(config(definition)) as EventProvider
+
+        provider.events(ProviderEventRequest(
+            Instant.parse("2026-10-16T18:00:00Z"), Instant.parse("2026-10-17T12:00:00Z"),
+        ))
+
+        assertThat(server.requestCount).isEqualTo(2)
+        val dates = List(2) { server.takeRequest(5, TimeUnit.SECONDS)!!.requestUrl!!.queryParameter("date") }
+        assertThat(dates).containsExactly("2026-10-16", "2026-10-17")
+    }
+
+    @Test
     fun `successful scope survives another stalled scope`() = runBlocking {
         val definition = eventOnlyDefinition("\"mode\":\"none\"")
             .replace("\"events\":{", "\"scopes\":[{\"leagueId\":\"fast\"},{\"leagueId\":\"slow\"}],\"events\":{")

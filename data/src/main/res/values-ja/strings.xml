@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ライブTVの並び順設定の一部を復元できませんでした。</string>
+    <string name="opensubtitles_download_quota_used">本日の OpenSubtitles のダウンロード上限に達しました。</string>
     <string name="recording_failure_channel_name">録画の失敗</string>
     <string name="recording_failure_channel_description">予約録画が失敗したときの通知</string>
     <string name="recording_failure_title">録画に失敗しました: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">空き容量が不足しているか、録画先に書き込めませんでした。</string>
     <string name="recording_failure_access">プロバイダーがストリームへのアクセスを拒否したか、ストリームのリンクが期限切れです。</string>
     <string name="recording_failure_unsupported">このストリームは保護されているか、録画できない形式です。</string>
+    <string name="recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
     <string name="recording_failure_conflict">別の録画とこの録画が重複しています。</string>
     <string name="recording_failure_provider_limit">プロバイダーの接続数の上限に達しました。</string>
+    <string name="recording_error_setup">録画を設定できませんでした。</string>
+    <string name="recording_error_smb_connect">SMBフォルダに接続できませんでした。アドレス、ユーザー名、パスワードを確認してください。</string>
+    <string name="recording_error_not_found">この録画はもうありません。</string>
+    <string name="recording_error_alarm">Androidがこの録画のアラームを設定できませんでした。</string>
+    <string name="recording_error_program_ended">この番組はすでに終了しています。番組表を更新してもう一度お試しください。</string>
+    <string name="recording_reason_skipped_by_user">この録画はスキップされました。</string>
+    <string name="recording_reason_replaced">%1$sに置き換えられました。</string>
+    <string name="recording_reason_skipped_for_playback">別のチャンネルの視聴を続けることを選んだため、スキップされました。</string>
+    <string name="recording_reason_window_ended">予約した時間はすでに過ぎていました。</string>
+    <string name="recording_reason_resumed">録画が中断されたため、新しいパートで続けています。</string>
+    <string name="recording_reason_interrupted">録画が中断されました。中断前の部分のみ保存されました。</string>
+    <string name="recording_reason_stopped_before_data">何も受信しないうちに停止しました。</string>
     <string name="recording_failure_unknown">予期しないエラーのため録画が停止しました。</string>
     <string name="recording_failure_background_start">Android がこの録画のバックグラウンドでの開始をブロックしました。システム設定で StreamVault の正確なアラームを許可してください。</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">録画が途中で停止しました: %1$s</string>
     <string name="recording_time_limit_body_kept">バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。ここまでに録画された部分は保存されています。</string>
     <string name="recording_time_limit_body_empty">何も録画される前に、バックグラウンド録画に対する Android の 1 日 6 時間の上限に達しました。</string>
+    <string name="recording_file_size_limit_body">ファイルがこのドライブで扱える最大サイズ（FAT32では4GB）に達しました。ここまで録画した部分は保存されています。長時間の録画にはexFATのドライブを使用してください。</string>
     <string name="sync_notification_channel_name">バックグラウンド同期</string>
     <string name="sync_notification_catalog_title">チャンネルとプレイリストを更新しています</string>
     <string name="sync_notification_guide_title">テレビ番組表を更新しています</string>
+    <string name="recording_error_wifi_only">「Wi-Fi のみで録画」がオンですが、この端末はWi-Fiに接続されていません。</string>
 </resources>

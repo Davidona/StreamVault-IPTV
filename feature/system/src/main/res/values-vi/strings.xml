@@ -5,8 +5,10 @@
   <string name="welcome_loading_title">Đang chuẩn bị thư viện của bạn</string>
   <string name="sync_section_live">Trực tiếp</string>
   <string name="sync_section_vod">VOD</string>
-  <string name="sync_section_series">Series</string>
-  <string name="sync_items_indexed_format">Đã chuẩn bị %1$d mục</string>
+  <string name="sync_section_series">Phim bộ</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">Đã chuẩn bị %1$d mục</item>
+  </plurals>
   <string name="welcome_tagline">IPTV cao cấp cho phòng khách</string>
   <string name="welcome_subtitle">Thư giãn với kênh trực tiếp, xem lại, phim và series với trải nghiệm Android TV chính chủ.</string>
   <string name="settings_cancel">Hủy</string>
@@ -23,6 +25,17 @@
   <string name="downloads_status_pending">Đang chờ</string>
   <string name="downloads_status_paused">Tạm dừng</string>
   <string name="downloads_status_cancelled">Đã hủy</string>
+  <string name="downloads_reason_storage_full">Không đủ dung lượng lưu trữ</string>
+  <string name="downloads_reason_storage">Không thể ghi tệp</string>
+  <string name="downloads_reason_access_refused">Máy chủ từ chối truy cập</string>
+  <string name="downloads_reason_not_found">Không tìm thấy tệp trên máy chủ</string>
+  <string name="downloads_reason_server">Máy chủ trả về lỗi</string>
+  <string name="downloads_reason_network">Sự cố kết nối mạng</string>
+  <string name="downloads_reason_not_video">Máy chủ không gửi video</string>
+  <string name="downloads_reason_stream_only">Nội dung này chỉ có thể xem trực tuyến</string>
+  <string name="downloads_reason_drm">Video này được bảo vệ bằng DRM nên không thể tải xuống</string>
+  <string name="downloads_reason_waiting_playback">Đang chờ dừng phát</string>
+  <string name="downloads_reason_interrupted">Quá trình tải xuống bị gián đoạn</string>
   <string name="downloads_item_title">Bản tải xuống không tên</string>
   <string name="downloads_delete_confirm_title">Xóa bản tải xuống</string>
   <string name="downloads_delete_confirm_msg">Xóa %1$s khỏi bản tải xuống?</string>
@@ -38,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Tiện ích Stremio</string>
   <string name="plugins_add">Thêm trình cắm</string>
   <string name="plugins_refresh">Kiểm tra trình cắm đã cài</string>
-  <string name="plugins_installed_count">Trình cắm · %1$d đã cài</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">Trình cắm · %1$d đã cài</item>
+  </plurals>
   <string name="plugins_configure">Cấu hình</string>
     <string name="torrent_cache_title">Bộ nhớ đệm torrent tạm thời</string>
     <string name="torrent_cache_description">Dữ liệu tạm thời để phát torrent, giới hạn 8 GB. Nội dung đã tải xuống được lưu riêng.</string>
@@ -49,13 +64,14 @@
     <string name="torrent_cache_clear_failed">Không thể xóa bộ nhớ đệm tạm thời.</string>
     <string name="torrent_cache_cleared">Đã xóa bộ nhớ đệm tạm thời.</string>
     <string name="extensions_title">Tiện ích mở rộng</string>
-    <string name="plugins_section_description">Thêm tính năng cho StreamVault bằng các ứng dụng Android đồng hành.</string>
     <string name="plugins_install_url">Cài trình cắm từ URL</string>
     <string name="plugins_install_file">Cài trình cắm từ tệp APK</string>
     <string name="plugins_install_hint">Dùng tệp APK hoặc liên kết tải APK trực tiếp. Với URL manifest của tiện ích Stremio, hãy dùng tab Tiện ích Stremio.</string>
     <string name="plugins_empty_title">Chưa cài trình cắm nào</string>
     <string name="plugins_empty_description">Không tìm thấy plugin đã cài đặt tương thích.</string>
-    <string name="plugins_provider_sources_count">Có %1$d nguồn nhà cung cấp khả dụng</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">Có %1$d nguồn nhà cung cấp khả dụng</item>
+    </plurals>
     <string name="plugins_details">Chi tiết</string>
     <string name="plugins_hide_details">Ẩn chi tiết</string>
     <string name="plugins_back_to_plugins">Quay lại Trình cắm</string>
@@ -77,11 +93,25 @@
     <string name="plugins_installer_opened">Đã mở trình cài đặt plugin</string>
     <string name="plugins_activating">Đang kích hoạt %1$s...</string>
     <string name="plugins_deactivating">Đang hủy kích hoạt %1$s...</string>
+    <string name="plugins_deactivate_title">Tắt %1$s?</string>
+    <string name="plugins_deactivate_message">Thao tác này sẽ xóa nhà cung cấp mà plugin này đã thêm, cùng mục yêu thích và lịch sử xem.</string>
+    <string name="plugins_deactivate_confirm">Tắt</string>
     <string name="plugins_review_settings">Hãy xem lại các cài đặt plugin được đánh dấu</string>
     <string name="plugins_operation_running">Thao tác plugin vẫn đang chạy</string>
+    <string name="plugins_load_failed">Không thể kiểm tra các plugin đã cài đặt. Hãy thử lại.</string>
     <string name="downloads_section_movies">Phim</string>
     <string name="downloads_section_other_episodes">Các tập khác</string>
   <string name="welcome_phone_title">IPTV cao cấp, dù bạn ở đâu</string>
   <string name="welcome_phone_subtitle">Xem kênh trực tiếp, phim và series từ nhà cung cấp của bạn. Thêm nhà cung cấp để bắt đầu.</string>
   <string name="welcome_loading_subtitle_slow">Thư viện của bạn đang được làm mới. Thư viện sẽ mở ngay khi sẵn sàng.</string>
+    <string name="downloads_file_missing">Thiếu tệp</string>
+    <string name="downloads_delete_file_unreachable">Đã xóa khỏi danh sách. Không truy cập được tệp nên tệp có thể vẫn còn trên ổ.</string>
+    <string name="downloads_free_space">Trống: %1$s</string>
+    <string name="plugins_field_required">%1$s là bắt buộc</string>
+    <string name="plugins_field_out_of_range">Phạm vi cho phép: %1$s</string>
+    <string name="downloads_pin_title">Nhập mã PIN</string>
+    <string name="downloads_pin_cancel">Hủy</string>
+    <string name="downloads_pin_incorrect">PIN không đúng</string>
+    <string name="downloads_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
+    <string name="downloads_pin_locked_out">Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau %1$d phút.</string>
 </resources>

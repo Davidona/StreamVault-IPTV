@@ -6,7 +6,10 @@
   <string name="sync_section_live">Canlı</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Diziler</string>
-  <string name="sync_items_indexed_format">%1$d öğe hazırlandı</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d öğe hazırlandı</item>
+      <item quantity="other">%1$d öğe hazırlandı</item>
+  </plurals>
   <string name="welcome_tagline">Oturma odası için premium IPTV</string>
   <string name="welcome_subtitle">Canlı kanallar, geri sarma izleme, filmler ve dizilerle Android TV\'ye özel bir deneyimde rahatlayın.</string>
   <string name="settings_cancel">İptal</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Bekliyor</string>
   <string name="downloads_status_paused">Duraklatıldı</string>
   <string name="downloads_status_cancelled">İptal edildi</string>
+  <string name="downloads_reason_storage_full">Yeterli depolama alanı yok</string>
+  <string name="downloads_reason_storage">Dosya yazılamadı</string>
+  <string name="downloads_reason_access_refused">Sunucu erişimi reddetti</string>
+  <string name="downloads_reason_not_found">Dosya sunucuda bulunamadı</string>
+  <string name="downloads_reason_server">Sunucu bir hata döndürdü</string>
+  <string name="downloads_reason_network">Ağ bağlantısı sorunu</string>
+  <string name="downloads_reason_not_video">Sunucu bir video göndermedi</string>
+  <string name="downloads_reason_stream_only">Bu içerik yalnızca akışla izlenebilir</string>
+  <string name="downloads_reason_drm">Bu video DRM korumalı olduğu için indirilemiyor</string>
+  <string name="downloads_reason_waiting_playback">Oynatmanın durması bekleniyor</string>
+  <string name="downloads_reason_interrupted">İndirme kesintiye uğradı</string>
   <string name="downloads_item_title">Adsız indirme</string>
   <string name="downloads_delete_confirm_title">İndirmeyi sil</string>
   <string name="downloads_delete_confirm_msg">%1$s indirmelerden silinsin mi?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio eklentileri</string>
   <string name="plugins_add">Eklenti ekle</string>
   <string name="plugins_refresh">Yüklü eklentileri denetle</string>
-  <string name="plugins_installed_count">Eklentiler · %1$d yüklü</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Eklentiler · %1$d yüklü</item>
+      <item quantity="other">Eklentiler · %1$d yüklü</item>
+  </plurals>
   <string name="plugins_configure">Yapılandır</string>
     <string name="torrent_cache_title">Geçici torrent önbelleği</string>
     <string name="torrent_cache_description">8 GB sınırı olan torrent akışı geçici verileri. Kaydedilen indirmeler ayrıdır.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Geçici önbellek temizlenemedi.</string>
     <string name="torrent_cache_cleared">Geçici önbellek temizlendi.</string>
     <string name="extensions_title">Eklentiler</string>
-    <string name="plugins_section_description">Android yardımcı uygulamalarıyla StreamVault\'a özellik ekleyin.</string>
     <string name="plugins_install_url">URL\'den eklenti yükle</string>
     <string name="plugins_install_file">Eklenti APK\'sı yükle</string>
     <string name="plugins_install_hint">Bir APK dosyası veya doğrudan APK indirme bağlantısı kullanın. Stremio eklenti manifest URL\'leri için Stremio eklentileri sekmesini kullanın.</string>
     <string name="plugins_empty_title">Yüklü eklenti yok</string>
     <string name="plugins_empty_description">Uyumlu yüklü eklenti bulunamadı.</string>
-    <string name="plugins_provider_sources_count">%1$d sağlayıcı kaynağı kullanılabilir</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d sağlayıcı kaynağı kullanılabilir</item>
+        <item quantity="other">%1$d sağlayıcı kaynağı kullanılabilir</item>
+    </plurals>
     <string name="plugins_details">Ayrıntılar</string>
     <string name="plugins_hide_details">Ayrıntıları gizle</string>
     <string name="plugins_back_to_plugins">Eklentilere geri dön</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Eklenti yükleyicisi açıldı</string>
     <string name="plugins_activating">%1$s etkinleştiriliyor...</string>
     <string name="plugins_deactivating">%1$s devre dışı bırakılıyor...</string>
+    <string name="plugins_deactivate_title">%1$s devre dışı bırakılsın mı?</string>
+    <string name="plugins_deactivate_message">Bu işlem, eklentinin eklediği sağlayıcıyı favorileri ve izleme geçmişiyle birlikte kaldırır.</string>
+    <string name="plugins_deactivate_confirm">Devre dışı bırak</string>
     <string name="plugins_review_settings">Vurgulanan eklenti ayarlarını gözden geçirin</string>
     <string name="plugins_operation_running">Eklenti işlemi hâlâ çalışıyor</string>
+    <string name="plugins_load_failed">Yüklü eklentiler denetlenemedi. Tekrar deneyin.</string>
     <string name="downloads_section_movies">Filmler</string>
     <string name="downloads_section_other_episodes">Diğer bölümler</string>
   <string name="welcome_phone_title">Premium IPTV, nerede olursanız olun</string>
   <string name="welcome_phone_subtitle">Canlı kanalları, filmleri ve dizileri kendi sağlayıcınızdan izleyin. Başlamak için bir sağlayıcı ekleyin.</string>
   <string name="welcome_loading_subtitle_slow">Kitaplığınız yenileniyor. Hazır olur olmaz açılacak.</string>
+    <string name="downloads_file_missing">Dosya eksik</string>
+    <string name="downloads_delete_file_unreachable">Listeden kaldırıldı. Dosyaya erişilemedi, bu yüzden hâlâ sürücüde olabilir.</string>
+    <string name="downloads_free_space">Boş: %1$s</string>
+    <string name="plugins_field_required">%1$s alanı zorunludur</string>
+    <string name="plugins_field_out_of_range">İzin verilen aralık: %1$s</string>
+    <string name="downloads_pin_title">PIN\'i girin</string>
+    <string name="downloads_pin_cancel">İptal</string>
+    <string name="downloads_pin_incorrect">PIN yanlış</string>
+    <string name="downloads_pin_not_set">Ebeveyn PIN\'i ayarlanmamış. Korumalı içeriği açmak için Ayarlar &gt; Gizlilik bölümünden bir PIN oluşturun.</string>
+    <string name="downloads_pin_locked_out">Çok fazla hatalı PIN girildi. %1$d dk sonra tekrar deneyin.</string>
 </resources>

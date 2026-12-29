@@ -9,7 +9,7 @@
     <string name="player_subtitle_delay_later" tools:ignore="MissingTranslation">Zobraziť titulky o %1$d ms neskôr</string>
     <string name="player_subtitle_delay_reset" tools:ignore="MissingTranslation">Obnoviť oneskorenie</string>
     <string name="player_subtitle_loaded" tools:ignore="MissingTranslation">%1$s načítané. Prehrávač načítava titulky.</string>
-    <string name="player_subtitle_invalid_file" tools:ignore="MissingTranslation">Vyberte platný súbor titulkov .srt.</string>
+    <string name="player_subtitle_unsupported_format">Vyberte súbor s titulkami: .srt, .vtt, .ass, .ssa.</string>
     <string name="player_subtitle_file_too_large" tools:ignore="MissingTranslation">Súbory titulkov môžu mať najviac 20 MB.</string>
     <string name="player_subtitle_load_failed" tools:ignore="MissingTranslation">Tento súbor titulkov sa nepodarilo načítať.</string>
     <string name="player_subtitle_search_title" tools:ignore="MissingTranslation">Nájsť titulky</string>
@@ -26,12 +26,9 @@
     <string name="player_subtitle_search_loading_languages" tools:ignore="MissingTranslation">Načítavajú sa jazyky…</string>
     <string name="player_subtitle_search_back_to_languages" tools:ignore="MissingTranslation">Jazyk: %1$s</string>
     <string name="player_subtitle_search_change_language" tools:ignore="MissingTranslation">Zmeniť jazyk</string>
-    <string name="player_subtitle_search_languages_unavailable" tools:ignore="MissingTranslation">Zoznam jazykov sa nepodarilo načítať.</string>
     <string name="player_subtitle_search_download_count" tools:ignore="MissingTranslation">%1$s stiahnutí</string>
     <string name="player_subtitle_search_release_unknown" tools:ignore="MissingTranslation">Všeobecné vydanie</string>
-    <string name="player_subtitle_search_downloading" tools:ignore="MissingTranslation">Sťahujú sa titulky…</string>
     <string name="player_subtitle_search_applied" tools:ignore="MissingTranslation">%1$s pridané. Prehrávač načítava titulky.</string>
-    <string name="player_subtitle_search_close" tools:ignore="MissingTranslation">Zavrieť</string>
     <plurals name="settings_timer_minutes">
             <item quantity="one">%1$d minúta</item>
             <item quantity="few">%1$d minúty</item>
@@ -40,7 +37,12 @@
         </plurals>
     <string name="cast_disconnected" tools:ignore="MissingTranslation">Relácia Cast bola odpojená.</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
-    <string name="epg_catchup_available">Archív dostupný (%1$d dní)</string>
+    <plurals name="epg_catchup_available">
+        <item quantity="one">Archív dostupný (%1$d deň)</item>
+        <item quantity="few">Archív dostupný (%1$d dni)</item>
+        <item quantity="many">Archív dostupný (%1$d dní)</item>
+        <item quantity="other">Archív dostupný (%1$d dní)</item>
+    </plurals>
     <string name="epg_catchup_available_unknown" tools:ignore="MissingTranslation">Archív dostupný</string>
     <string name="epg_no_info">Žiadne informácie EPG</string>
     <string name="epg_now_playing">Práve sa prehráva</string>
@@ -54,37 +56,22 @@
     <string name="nav_live_tv">Živé TV</string>
     <string name="notification_permission_recording_alert_required">Povoľte oznámenia pre StreamVault, aby ste dostávali upozornenia na zlyhanie nahrávania.</string>
     <string name="notification_permission_reminder_required">Povoľte oznámenia pre StreamVault, aby ste dostávali pripomienky programov.</string>
-    <string name="player_action_cast">Cast</string>
-    <string name="player_action_diagnostics">Diagnostika</string>
-    <string name="player_action_format">Formát</string>
-    <string name="player_action_group">Skupina</string>
     <string name="player_action_guide">Program</string>
     <string name="player_action_add_to_playlist">Pridať do playlistu</string>
-    <string name="player_action_mute">Stlmiť</string>
-    <string name="player_action_pip">PiP</string>
-    <string name="player_action_playback">Prehrávanie</string>
-    <string name="player_action_quality">Kvalita</string>
-    <string name="player_action_split">Rozdeliť</string>
-    <string name="player_action_variants">Varianty</string>
-    <string name="player_action_view">Zobrazenie</string>
     <string name="player_archive">Archív</string>
     <string name="player_aspect_ratio_label">Pomer strán %1$s</string>
     <string name="player_audio">Zvuk</string>
     <string name="player_chapters">Kapitoly</string>
-    <string name="player_chapter_count">%1$d kapitol</string>
     <string name="player_chapter_label">Kapitola %1$d</string>
     <string name="player_chapter_selected">Kapitola %1$d, vybraná</string>
     <string name="player_chapter_title">Kapitola %1$d · %2$s</string>
-    <string name="player_close_chapters">Zavrieť kapitoly</string>
     <string name="player_previous_chapter">Predchádzajúca kapitola</string>
     <string name="player_next_chapter">Ďalšia kapitola</string>
     <string name="player_rewind_10_seconds">Späť o 10 s</string>
     <string name="player_forward_10_seconds">Vpred o 10 s</string>
     <string name="player_vod_timeline">Časová os VOD</string>
-    <string name="player_close_controls">Zavrieť ovládacie prvky</string>
     <string name="player_back_to_menu">Späť do ponuky</string>
     <string name="player_playback_settings">Nastavenia prehrávania</string>
-    <string name="player_close_playback_settings">Zavrieť nastavenia prehrávania</string>
     <string name="player_vod_controls">Ovládacie prvky prehrávania VOD</string>
     <string name="player_aspect_ratio">Pomer strán</string>
     <string name="player_auto_play_cancel">Zrušiť</string>
@@ -106,10 +93,9 @@
     <string name="player_browse_guide_catchup">Prehľadávať program</string>
     <string name="player_buffering">Načítavanie...</string>
     <string name="player_cancel_scheduled_recording">Zrušiť naplánované</string>
-    <string name="player_cast">Cast</string>
+    <string name="player_cast">Vysielať</string>
     <string name="player_catchup_badge">Archív</string>
     <string name="player_catchup_options">Archív</string>
-    <string name="player_channel_list_hint">Vyberte kanál a okamžite ho naladíte. Späť zavrie zoznam.</string>
     <string name="player_channel_list_title">Kanály (%1$d)</string>
     <string name="player_channel_not_found">Kanál sa nenašiel</string>
     <string name="player_channel_selected">Teraz</string>
@@ -157,7 +143,6 @@
     <string name="player_diagnostics_video_decoder_mode" tools:ignore="MissingTranslation">Režim video dekodéra</string>
     <string name="player_diagnostics_video_stalls">Zaseknutia videa</string>
     <string name="player_epg_overlay_hint">Tu si prezrite podrobnosti programu. Výberom tlačidla archívu otvoríte históriu archívu.</string>
-    <string name="player_epg_short">EPG</string>
     <string name="player_episodes">Epizódy</string>
     <string name="player_previous_episode">Predchádzajúca epizóda</string>
     <string name="player_next_episode">Ďalšia epizóda</string>
@@ -177,21 +162,14 @@
     <string name="player_jump_to_live_short">LIVE</string>
     <string name="player_last_channel_action">Posledný kanál</string>
     <string name="player_no_last_channel">Zatiaľ žiadny predchádzajúci kanál</string>
-    <string name="player_last_group_hint">Vráťte sa do poslednej skupiny živého vysielania, ktorú ste prezerali.</string>
     <string name="player_last_group_label">Posledná: %1$s</string>
     <string name="player_live_buffer_depth">Vyrovnávacia pamäť %1$s</string>
-    <string name="player_live_buffer_end">Živý okraj</string>
-    <string name="player_live_buffer_start">Začiatok vyrovnávacej pamäte</string>
-    <string name="player_live_channel">Kanál %1$d</string>
     <string name="player_live_dvr_controls">Prehrávač</string>
-    <string name="player_live_now">Práve sa prehráva</string>
     <string name="player_live_offset">%1$s za živým vysielaním</string>
     <string name="player_live_ready">LIVE</string>
     <string name="player_live_rewind_badge">LOCAL DVR</string>
-    <string name="player_live_scrubber_cd">Časová os živého posunu. Na posun použite šípky vľavo a vpravo.</string>
     <string name="player_live_timeshift_buffering">Miestny posun živého vysielania sa stále ukladá do vyrovnávacej pamäte.</string>
     <string name="player_minutes_remaining">Zostáva %1$d min</string>
-    <string name="player_more_controls">Ďalšie ovládacie prvky</string>
     <string name="player_multiview_short">Multiview</string>
     <string name="player_mute">Stlmiť</string>
     <string name="player_more">Viac</string>
@@ -204,7 +182,6 @@
     <string name="player_picture_in_picture">Obraz v obraze</string>
     <string name="player_pip_short">PiP</string>
     <string name="player_play">Prehrať</string>
-    <string name="player_playback_label">Prehrávanie</string>
     <string name="player_playback_speed_title">Rýchlosť prehrávania</string>
     <string name="player_playback_speed_value">Rýchlosť %1$s</string>
     <string name="player_quality_short">Kvalita</string>
@@ -237,7 +214,7 @@
     <string name="player_skip_outro">Preskočiť záver</string>
     <string name="player_selected">Vybrané</string>
     <string name="player_stats">Štatistiky</string>
-    <string name="player_stop_casting">Zastaviť Cast</string>
+    <string name="player_stop_casting">Zastaviť vysielanie</string>
     <string name="player_stop_playback_after">Zastaviť prehrávanie po</string>
     <string name="player_stop_recording">Zastaviť nahrávanie</string>
     <string name="player_stop_timer_status">Zastaví sa o %1$s</string>
@@ -250,18 +227,17 @@
     <string name="player_timer_warning_idle">Pohotovostný režim povolený o %1$s</string>
     <string name="player_timer_warning_stop">Prehrávanie sa zastaví o %1$s</string>
     <string name="player_track_audio">Vyberte zvukovú stopu</string>
+    <string name="player_sound_fallback_try">Žiadny zvuk? Skúste iný spôsob (%1$s)</string>
+    <string name="player_sound_fallback_undo">Späť na normálny zvuk (%1$s)</string>
     <string name="player_track_live_translation" tools:ignore="MissingTranslation">Preklad v reálnom čase</string>
     <string name="player_track_off">Vypnuté</string>
     <string name="player_track_subs">Vyberte titulky</string>
     <string name="player_try_alternate_stream">Skúsiť inú cestu</string>
     <string name="player_type_channel_number">Zadajte číslo kanála</string>
-    <string name="player_type_movie">Film</string>
-    <string name="player_type_series">Seriál</string>
     <string name="player_unmute">Zrušiť stlmenie</string>
     <string name="player_up_next">Nasleduje</string>
     <string name="player_variants_short">Varianty</string>
     <string name="player_video_quality">Kvalita videa</string>
-    <string name="series_seasons">Série</string>
     <string name="settings_recording_status_recording">Nahrávanie</string>
     <string name="time_range_format">%1$s – %2$s</string>
 
@@ -284,6 +260,7 @@
     <string name="player_diagnostics_quality_height_summary">Rozlíšenie: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Dátový tok: %1$s Mb/s</string>
     <string name="player_recording_failure_output_too_slow">Cieľové úložisko záznamu nedokázalo držať krok so živým prehrávaním.</string>
+    <string name="player_recording_failure_separate_audio">Tento kanál vysiela zvuk oddelene od obrazu, preto ho nemožno nahrať.</string>
     <string name="player_schedule_by_time">Naplánovať podľa času</string>     <string name="player_schedule_by_time_title">Naplánovať nahrávanie</string>     <string name="player_schedule_by_time_start">Začiatok</string>     <string name="player_schedule_by_time_duration">Trvanie</string>     <string name="player_schedule_by_time_repeat">Opakovať</string>     <string name="player_schedule_by_time_once">Raz</string>     <string name="player_schedule_by_time_daily">Denne</string>     <string name="player_schedule_by_time_weekly">Týždenne</string>     <string name="player_schedule_by_time_confirm">Naplánovať</string>     <string name="player_schedule_by_time_cancel">Zrušiť</string>     <string name="player_schedule_by_time_duration_hm">%1$d h %2$d min</string>     <string name="player_schedule_by_time_duration_h">%1$d h</string>     <string name="player_schedule_by_time_duration_m">%1$d min</string>     <string name="player_recording_needs_live_channel">Nahrávanie vyžaduje živý kanál.</string>     <string name="player_recording_started_notice">Nahrávanie spustené pre %1$s.</string>     <string name="player_recording_scheduled_notice">%1$s naplánované.</string>     <string name="player_recording_scheduled_daily_notice">%1$s naplánované denne.</string>     <string name="player_recording_scheduled_weekly_notice">%1$s naplánované týždenne.</string>     <string name="player_recording_failed_notice">Nahrávanie sa nepodarilo naplánovať.</string>     <string name="player_recording_stopped_notice">Nahrávanie zastavené.</string>
     <string name="player_track_no_audio_tracks">Žiadne zvukové stopy</string>
     <string name="player_stremio_subtitles_heading">Titulky Stremio</string>
@@ -358,12 +335,6 @@
     <string name="player_subtitle_source_stream">Stream</string>
     <string name="player_live_translation_unavailable">Preklad naživo nie je dostupný: %1$s</string>
     <string name="player_live_translation_service_error">chyba služby</string>
-    <string name="player_seasons_count">Série: %1$d</string>
-    <string name="player_episodes_count">Epizódy: %1$d</string>
-    <string name="player_now_on_episode">Teraz: %1$s</string>
-    <string name="player_season_picker_hint">Vyberte sériu a potom prejdite doprava na epizódy.</string>
-    <string name="player_season_episodes_ready">Epizódy pripravené na prehranie: %1$d</string>
-    <string name="player_episode_number">Epizóda %1$d</string>
     <string name="player_diagnostics_ffmpeg_available">Dostupné</string>
     <string name="player_diagnostics_ffmpeg_available_version">Dostupné (%1$s)</string>
     <string name="player_diagnostics_ffmpeg_unavailable">Nedostupné</string>
@@ -374,12 +345,22 @@
     <string name="player_diagnostics_seconds_value">%1$s s</string>
     <string name="player_diag_archive_xtream">Catch-up Xtream je podporovaný (%1$s)</string>
     <string name="player_diag_archive_portal">Archív portálu je podporovaný (%1$s)</string>
-    <string name="player_diag_archive_window_days">%1$d dní</string>
+    <plurals name="player_diag_archive_window_days">
+        <item quantity="one">%1$d deň</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dní</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
     <string name="player_diag_archive_window_unknown">okno neznáme</string>
     <string name="player_diag_archive_m3u">Šablóna catch-up M3U je k dispozícii (podľa možností)</string>
     <string name="player_diag_archive_incomplete">Poskytovateľ uvádza catch-up, ale metadáta prehrania sú neúplné.</string>
     <string name="player_diag_archive_none">Podpora archívu nie je uvedená</string>
-    <string name="player_diag_hint_errors">Tento kanál nedávno zlyhal %1$d-krát.</string>
+    <plurals name="player_diag_hint_errors">
+        <item quantity="one">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="few">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="many">Tento kanál nedávno zlyhal %1$d-krát.</item>
+        <item quantity="other">Tento kanál nedávno zlyhal %1$d-krát.</item>
+    </plurals>
     <string name="player_diag_hint_alternates">Dostupné alternatívne cesty streamu: %1$d.</string>
     <string name="player_diag_hint_replay_metadata">Spätné prehranie môže zlyhať, pretože poskytovateľ neposkytol dostatok metadát archívu.</string>
     <string name="player_diag_hint_window_unknown">Hĺbka okna spätného prehrania je neznáma; relácie označené poskytovateľom sú spoľahlivejšie než ľubovoľná história.</string>
@@ -389,7 +370,7 @@
     <string name="player_season_label">Séria %1$d</string>
     <string name="player_episode_label">Epizóda %1$d</string>
     <string name="player_vod_ends_at">Skončí o %1$s</string>
-    <string name="player_recording_scheduled_inexact_notice">Nahrávanie %1$s je naplánované, ale Android ho môže spustiť o niekoľko minút neskôr. Povoľte budíky a pripomenutia pre presné načasovanie.</string>
+    <string name="player_recording_scheduled_inexact_notice">Nahrávanie %1$s je naplánované, ale spustí sa len vtedy, keď bude aplikácia v tom čase otvorená. Ak to chcete zmeniť, povoľte budíky a pripomenutia.</string>
     <string name="player_allow_exact_alarms_action">Povoliť presné načasovanie</string>
     <string name="player_single_stream_invalid_headers">Hlavičky požiadavky pre tento stream sú neplatné.</string>
     <string name="player_quality_value_height">%1$d p</string>

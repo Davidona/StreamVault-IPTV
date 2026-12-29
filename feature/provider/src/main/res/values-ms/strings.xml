@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Tambah penyedia</string>
     <string name="setup_edit_provider">Edit Penyedia</string>
-    <string name="setup_update_desc">Kemas kini butiran penyedia IPTV anda</string>
-    <string name="setup_add_desc">Tambah penyedia IPTV anda</string>
-    <string name="setup_shell_eyebrow">Pendaftaran Penyedia</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U atau Jellyfin. Edit kemudian dalam Tetapan.</string>
     <string name="setup_form_subtitle">Pilih sumber, masukkan butiran dan teruskan. Anda boleh menguruskannya kemudian dari Tetapan.</string>
     <string name="setup_source_type_label">Jenis Sumber</string>
-    <string name="setup_info_xtream_title">Guna Xtream apabila butiran log masuk tersedia</string>
     <string name="setup_info_xtream_body">Sesuai bagi pelayan, pengguna, kata laluan.</string>
     <string name="setup_info_stalker_body">URL portal serta alamat MAC yang diluluskan penyedia.</string>
-    <string name="setup_info_m3u_title">Guna M3U untuk senarai main berasaskan URL atau fail</string>
     <string name="setup_info_m3u_body">Guna pautan senarai main atau import fail setempat.</string>
     <string name="setup_import_backup">Import Sandaran</string>
-    <string name="badge_beta">Beta</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">Senarai Main M3U</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fail</string>
-    <string name="setup_choose_file">Pilih Fail M3U</string>
     <string name="setup_file_replace_hint">Tekan untuk ganti fail</string>
     <string name="setup_file_select_title">Pilih Fail M3U</string>
     <string name="setup_file_browse_hint">Layari storan setempat atau USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">Nama Pengguna</string>
     <string name="setup_password">Kata Laluan</string>
     <string name="setup_name">Nama</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">Import dari Drive</string>
+    <string name="settings_drive_signin">Log masuk ke Google Drive</string>
+    <string name="settings_drive_pull">Pulihkan dari Drive</string>
+    <string name="setup_backup_none_found">Tiada sandaran ditemui di sini. Sandaran yang disimpan sebelum pemasangan semula mungkin tidak disenaraikan. Semak imbas fail, pulihkan daripada Google Drive atau buka fail sandaran dengan StreamVault daripada pengurus fail.</string>
+    <string name="setup_backup_browse">Semak imbas fail</string>
     <string name="stalker_transport_invalid_tls_title">Sijil keselamatan penyedia ini tidak dapat disahkan</string>
     <string name="stalker_transport_invalid_tls_body">Sambungan ke %1$s mungkin masih disulitkan, tetapi aplikasi tidak dapat mengesahkan bahawa sambungan itu benar-benar milik penyedia ini. Seseorang pada rangkaian mungkin membaca maklumat log masuk atau strim anda.</string>
     <string name="stalker_transport_http_title">Penyedia ini menggunakan sambungan yang tidak disulitkan</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">Penyedia ini mahu menggunakan alamat yang berbeza</string>
     <string name="stalker_transport_origin_changed_body">Penyedia mengubah hala sambungan ke %1$s. Teruskan hanya jika anda mengenali alamat ini.</string>
     <string name="stalker_transport_go_back">Kembali</string>
-    <string name="stalker_transport_connect_anyway">Sambung juga</string>
     <string name="stalker_verification_inconclusive_title">TV langsung tidak dapat disahkan</string>
     <string name="stalker_verification_inconclusive_body">Penyedia menerima log masuk anda, tetapi pemeriksaan TV langsung tidak selesai. Anda boleh menyimpannya sementara pengesahan masih tertunda; sumber akan kekal tidak aktif sehingga penyegerakan mengesahkan TV langsung boleh dimainkan.</string>
     <string name="stalker_save_without_verification">Simpan tanpa pengesahan</string>
     <string name="setup_phone_pairing_security_warning">Keselamatan: Proses gandingan menghantar kelayakan tanpa penyulitan melalui rangkaian setempat anda. Gunakan rangkaian Wi-Fi peribadi yang dipercayai sahaja.</string>
     <string name="setup_phone_pairing_error_help">Gandingan tidak dapat diselesaikan. Semak butiran penyedia dan cuba lagi. Jika sesi QR telah tamat tempoh, mulakan sesi baharu pada TV.</string>
+    <string name="setup_phone_pairing_no_network">Tiada sambungan rangkaian setempat. Sambung melalui Wi-Fi atau Ethernet dan cuba lagi.</string>
+    <string name="setup_phone_pairing_expired">Kod QR telah tamat tempoh. Paparkan yang baharu pada TV.</string>
+    <string name="setup_phone_pairing_time_left">Masa berbaki: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Alamat MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Teruskan pada TV untuk menyemak dan melengkapkan langkah ini.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sijil tidak dapat diperiksa dengan selamat. Semak sambungan ini pada TV.</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Log masuk berjaya, tetapi penyegerakan awal gagal semasa memuatkan senarai saluran</string>
     <string name="setup_error_login_sync_jellyfin">Log masuk berjaya, tetapi penyegerakan awal gagal semasa memuatkan pustaka Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Senarai main disimpan, tetapi penyegerakan awal gagal semasa memuatkan kandungan</string>
+    <string name="setup_error_m3u_link_is_stream">Pautan ini ialah satu strim video, bukan senarai main. Tambahkannya melalui “Strim tunggal”.</string>
     <string name="setup_error_tls_untrusted">Sambungan selamat gagal - sijil TLS pelayan tidak dipercayai pada peranti ini</string>
     <string name="setup_error_login_failed">Log masuk gagal - sila semak bukti kelayakan dan URL pelayan anda</string>
     <string name="setup_error_server_busy">Pelayan sibuk buat sementara waktu - cuba segerakkan semula sebentar lagi</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN salah</string>
     <string name="setup_import_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
     <string name="setup_input_server_url_required">Sila masukkan URL pelayan</string>
+    <string name="setup_input_account_expired">Akaun ini telah tamat tempoh. Perbaharuinya melalui penyedia anda, kemudian cuba lagi.</string>
+    <string name="setup_input_account_disabled">Penyedia anda telah melumpuhkan atau menyekat akaun ini. Hubungi penyedia anda.</string>
     <string name="setup_input_portal_url_required">Sila masukkan URL portal</string>
     <string name="setup_input_url_whitespace">URL tidak boleh mengandungi ruang atau baris baharu.</string>
     <string name="setup_input_url_scheme_http">URL mesti menggunakan HTTP atau HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL Stalker mesti menyertakan alamat MAC yang sah.</string>
     <string name="setup_input_username_required">Sila masukkan nama pengguna</string>
     <string name="setup_input_password_required">Sila masukkan kata laluan</string>
+    <string name="setup_input_jellyfin_password_again">Pelayan atau nama pengguna telah berubah. Masukkan kata laluan sekali lagi.</string>
     <string name="setup_input_password_too_long">Kata laluan terlalu panjang</string>
     <string name="setup_input_password_control">Kata laluan tidak boleh mengandungi aksara kawalan.</string>
     <string name="setup_input_mac_required">Sila masukkan alamat MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan aliran Ministra API-v3 berlesen. Pengaktifan API-v3 berasingan daripada MAG klasik dan memerlukan konfigurasi OAuth atau lesen yang dikeluarkan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s adalah eksperimen dan tiada algoritma ID perkakasan yang disahkan. Masukkan medan nombor siri dan identiti peranti yang ditangkap, atau gunakan Automatik.</string>
     <string name="setup_error_generic">Sesuatu tidak kena semasa menambah penyedia ini. Semak butiran dan cuba lagi.</string>
+    <string name="setup_error_server_refused">Pelayan menolak permintaan (HTTP %1$d). Semak alamat dan akaun anda.</string>
+    <string name="setup_error_edit_refresh_failed">Perubahan anda telah disimpan, tetapi muat semula gagal, jadi mungkin belum digunakan: %1$s</string>
     <string name="setup_progress_authenticating">Mengesahkan...</string>
     <string name="setup_progress_profile_accepted">Profil diterima</string>
     <string name="setup_progress_profile_accepted_checking">Profil diterima; menyemak katalog</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Menyediakan %1$s...</string>
     <string name="setup_sync_loading_live_channels">Memuatkan saluran langsung...</string>
     <string name="setup_sync_loading_live_channels_count">Memuatkan saluran langsung... %1$s diimport</string>
+    <string name="setup_sync_loading_live_tv">Memuatkan saluran TV Langsung...</string>
+    <string name="setup_sync_loading_live_tv_count">Memuatkan saluran TV Langsung...\nSaluran diproses: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Menyimpan saluran TV Langsung...</string>
+    <string name="setup_sync_live_tv_ready">TV Langsung sedia.</string>
     <string name="setup_sync_bulk_live_slow">Permintaan langsung pukal perlahan; memuatkan kategori sebagai ganti...</string>
     <string name="setup_sync_restoring_backup">Memulihkan pilihan sandaran...</string>
     <string name="setup_sync_marking_index_stale">Menandakan baris indeks sedia ada sebagai lapuk...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Menyediakan pembinaan semula indeks...</string>
     <string name="setup_sync_loading_category">Memuatkan %1$s...</string>
     <string name="setup_sync_indexing_section">Mengindeks %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Mengindeks %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Penyedia</string>
     <string name="setup_backup_section_combined_m3u">Sumber gabungan</string>
     <string name="setup_backup_section_epg_sources">Sumber EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Sembunyikan pilihan lanjutan</string>
     <string name="single_stream_user_agent_label">User-Agent (pilihan)</string>
     <string name="single_stream_referer_label">Referer (pilihan)</string>
-    <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini.</string>
+    <string name="single_stream_header_error">Alih keluar pemisah baris dan aksara kawalan daripada nilai ini. Panjangnya paling banyak 8192 aksara.</string>
     <string name="single_stream_cookie_label">Cookie (pilihan)</string>
     <string name="single_stream_origin_label">Origin (pilihan)</string>
     <string name="single_stream_other_headers_label">Pengepala lain (pilihan)</string>

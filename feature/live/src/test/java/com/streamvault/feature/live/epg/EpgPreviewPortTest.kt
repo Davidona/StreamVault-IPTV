@@ -89,6 +89,7 @@ class EpgPreviewPortTest {
         whenever(playerEngine.error).thenReturn(flowOf(null))
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
+        whenever(epgSourceRepository.observePinnedProgrammeFetches()).thenReturn(kotlinx.coroutines.flow.emptyFlow())
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(preferencesRepository.showAllChannelsCategory).thenReturn(flowOf(true))
         whenever(preferencesRepository.guideDensity).thenReturn(flowOf(null))
@@ -103,6 +104,7 @@ class EpgPreviewPortTest {
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(flowOf(PlaybackBufferMode.AUTO))
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(flowOf(PlayerSurfaceMode.AUTO))
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(programReminderManager.observeUpcomingReminders()).thenReturn(flowOf(emptyList()))
         whenever(handoffPort.reverseHandoffOrigin).thenReturn(flowOf(null))
         whenever(favoriteRepository.getFavorites(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
@@ -134,6 +136,7 @@ class EpgPreviewPortTest {
 
         verify(playerEngine).setPlaybackQualityPreferences(any())
         verify(playerEngine).setScopedPlaybackQualityPreferences(null, null, null)
+        verify(playerEngine).setForceStereoAudio(true)
         verify(playerEngine).prepare(streamInfo)
         verify(playerEngine).play()
         verify(handoffPort).registerPreviewSession(
@@ -165,6 +168,28 @@ class EpgPreviewPortTest {
     }
 
     @Test
+    fun `guide preview error goes away once the player plays again`() = runTest {
+        val channel = Channel(id = 15L, name = "Guide Five", providerId = 7L, streamUrl = "https://example.test/live")
+        val streamInfo = StreamInfo(url = channel.streamUrl)
+        whenever(channelRepository.getStreamInfo(channel)).thenReturn(Result.Success(streamInfo))
+        whenever(streamPreparer.prepare(streamInfo)).thenReturn(Result.Success(streamInfo))
+        whenever(application.getString(any())).thenReturn("preview failed")
+        val playbackState = MutableStateFlow(PlaybackState.IDLE)
+        whenever(playerEngine.playbackState).thenReturn(playbackState)
+        val viewModel = createViewModel()
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+        playbackState.value = PlaybackState.ERROR
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.previewErrorMessage).isEqualTo("preview failed")
+
+        playbackState.value = PlaybackState.READY
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.previewErrorMessage).isNull()
+    }
+
+    @Test
     fun `guide fullscreen handoff clears local preview only after port accepts`() = runTest {
         val channel = Channel(id = 13L, name = "Guide Three", providerId = 7L, streamUrl = "https://example.test/live")
         val streamInfo = StreamInfo(url = channel.streamUrl)
@@ -180,6 +205,29 @@ class EpgPreviewPortTest {
         assertThat(viewModel.uiState.value.previewChannelId).isNull()
         assertThat(viewModel.uiState.value.previewPlayerEngine).isNull()
         verify(handoffPort).beginFullscreenHandoff(channel.id, playerEngine)
+    }
+
+    @Test
+    fun `guide preview cleared while it is still starting never plays`() = runTest {
+        val channel = Channel(id = 14L, name = "Guide Four", providerId = 7L, streamUrl = "https://example.test/live")
+        val streamInfo = StreamInfo(url = channel.streamUrl)
+        whenever(channelRepository.getStreamInfo(channel)).thenReturn(Result.Success(streamInfo))
+        whenever(streamPreparer.prepare(streamInfo)).thenReturn(Result.Success(streamInfo))
+        // The last setting read before the player is prepared has not answered yet.
+        val bufferMode = kotlinx.coroutines.CompletableDeferred<PlaybackBufferMode>()
+        whenever(preferencesRepository.playerPlaybackBufferMode)
+            .thenReturn(kotlinx.coroutines.flow.flow { emit(bufferMode.await()) })
+        val viewModel = createViewModel()
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+        viewModel.clearPreview()
+        bufferMode.complete(PlaybackBufferMode.AUTO)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        verify(playerEngine, never()).play()
+        verify(handoffPort, never()).registerPreviewSession(any(), any(), any(), any(), any())
     }
 
     private fun createViewModel(): EpgViewModel = EpgViewModel(

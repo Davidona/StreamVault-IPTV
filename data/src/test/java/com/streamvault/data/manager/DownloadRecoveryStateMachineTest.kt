@@ -205,6 +205,21 @@ class DownloadRecoveryStateMachineTest {
     }
 
     @Test
+    fun `another success code on a range request keeps the partial file`() {
+        for (code in listOf(201, 202, 204)) {
+            assertThat(
+                resolveResumeResponse(
+                    resumeFrom = 512L,
+                    responseCode = code,
+                    contentLength = 0L,
+                    acceptRanges = null,
+                    contentRange = null
+                )
+            ).isEqualTo(DownloadResumeResponse.FAIL)
+        }
+    }
+
+    @Test
     fun `416 at exact remote length completes existing output`() {
         assertThat(
             resolveResumeResponse(

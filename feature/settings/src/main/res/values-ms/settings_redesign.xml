@@ -26,7 +26,7 @@
     <string name="settings_database_health">Kesihatan pangkalan data</string>
     <string name="settings_database_last_maintenance">Penyelenggaraan terakhir: %1$s</string>
     <string name="settings_database_maintenance_unknown">Tidak tersedia</string>
-    <string name="settings_database_pruned_summary">Memangkas %1$d rancangan dalaman, %2$d rancangan luaran, %3$d episod yatim dan %4$d kegemaran luput.</string>
+    <string name="settings_database_pruned_summary">Pembersihan membuang — rancangan dalaman: %1$d, rancangan luaran: %2$d, episod yatim: %3$d, kegemaran lapuk: %4$d.</string>
     <string name="settings_database_size_summary">DB utama %1$s • WAL %2$s • Boleh diklaim semula %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">Dijalankan</string>
     <string name="settings_database_vacuum_skipped">Tidak diperlukan atau dilangkau</string>
@@ -64,13 +64,10 @@
     <string name="settings_epg_logo_supplier_only">Logo penyedia sahaja</string>
     <string name="settings_epg_logo_epg_only">Logo panduan sahaja</string>
     <string name="settings_epg_reset_shift">Set semula</string>
-    <string name="settings_epg_move_up">Naik</string>
-    <string name="settings_epg_move_down">Turun</string>
-    <string name="settings_epg_timezone_hint">Zon waktu IANA, UTC atau kosong untuk guna offset XMLTV</string>
+    <string name="settings_epg_move_up">Alih ke atas</string>
+    <string name="settings_epg_move_down">Alih ke bawah</string>
     <string name="settings_epg_source_name_hint">Nama sumber</string>
     <string name="settings_epg_source_url_hint">URL XMLTV atau fail tempatan</string>
-    <string name="settings_epg_source_timezone_hint">Zon waktu untuk tarikh tanpa offset; kosong menggunakan offset XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Zon waktu: offset XMLTV diperlukan</string>
     <string name="settings_epg_timezone_value">Zon waktu: %1$s</string>
     <string name="settings_epg_timezone_saving">Menyimpan…</string>
     <string name="settings_epg_timezone_save">Simpan zon waktu</string>
@@ -85,14 +82,24 @@
     <string name="settings_epg_add_source_action">Tambah sumber</string>
     <string name="settings_epg_local_source">Tempatan: %1$s</string>
     <string name="settings_epg_local_file">Fail tempatan</string>
-    <string name="settings_epg_matches_summary">Dipadankan %1$d/%2$d saluran</string>
-    <string name="settings_epg_matches_exact">%1$d tepat</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">%1$d/%2$d saluran dipadankan</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d padanan tepat</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d mengikut nama</string>
     <string name="settings_epg_matches_provider">%1$d daripada penyedia</string>
-    <string name="settings_epg_matches_manual">%1$d manual</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d padanan manual</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d tanpa EPG</string>
-    <string name="settings_epg_matches_weak">%1$d padanan lemah</string>
-    <string name="settings_epg_matches_review">%1$d perlu semakan</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">%1$d padanan lemah</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">%1$d perlu semakan</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Tiada sumber EPG ditetapkan</string>
     <string name="settings_epg_assignment_priority">%1$s · Keutamaan %2$d</string>
     <string name="settings_epg_remove_assignment">Buang</string>
@@ -108,8 +115,8 @@
     <string name="settings_combined_delete">Padam</string>
     <string name="settings_combined_empty">Sumber gabungan ini tiada penyedia. Tambah sekurang-kurangnya satu penyedia sebelum menggunakannya.</string>
     <string name="settings_combined_all_disabled">Semua penyedia dalam sumber gabungan ini dinyahdayakan. Dayakan sekurang-kurangnya satu untuk menggunakannya dalam TV Langsung.</string>
-    <string name="settings_combined_move_up">Naik</string>
-    <string name="settings_combined_move_down">Turun</string>
+    <string name="settings_combined_move_up">Alih ke atas</string>
+    <string name="settings_combined_move_down">Alih ke bawah</string>
     <string name="settings_combined_remove">Buang</string>
     <string name="settings_combined_rename_title">Namakan semula sumber gabungan</string>
     <string name="settings_combined_rename_description">Kemas kini nama yang dipaparkan dalam TV langsung dan tetapan penyedia.</string>
@@ -124,7 +131,6 @@
     <string name="settings_combined_add">Tambah</string>
     <string name="settings_combined_section_title">Sumber gabungan</string>
     <string name="settings_combined_section_description">Tonton beberapa penyedia sebagai satu sumber.</string>
-    <string name="settings_combined_none">Belum ada sumber gabungan.</string>
     <string name="settings_combined_playlist_fallback">Penyedia %1$d</string>
     <string name="settings_combined_options">Pilihan</string>
     <string name="settings_combined_options_title">Pilihan untuk %1$s</string>
@@ -138,12 +144,14 @@
     <string name="settings_combined_include_series_title">Sertakan Siri</string>
     <string name="settings_combined_include_series_on">Siri memaparkan siri semua penyedia dalam sumber ini.</string>
     <string name="settings_combined_include_series_off">Siri hanya memaparkan siri penyedia pertama.</string>
-    <string name="settings_recording_items_count">%1$d daripada %2$d rakaman</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d daripada %2$d rakaman</item>
+    </plurals>
     <string name="settings_recording_filter_all">Semua</string>
     <string name="settings_recording_search_hint">Cari rakaman</string>
     <string name="settings_recording_play">Main</string>
     <string name="settings_provider_delete_title">Padam penyedia</string>
-    <string name="settings_provider_delete_description">Padam “%1$s”? Ini akan membuang saluran, rancangan dan data penyegerakannya secara kekal.</string>
+    <string name="settings_provider_delete_description">Padam “%1$s”? Ini akan membuang saluran, rancangan dan data penyegerakannya secara kekal. Rakaman yang selesai disimpan; rakaman berjadual dibuang.</string>
     <string name="settings_restore_job_status">Pulihkan %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d digunakan, %3$d menunggu, %4$d gagal</string>
     <string name="settings_restore_retry">Cuba lagi</string>

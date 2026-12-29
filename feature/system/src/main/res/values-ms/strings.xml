@@ -8,7 +8,9 @@
   <string name="sync_section_live">Langsung</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Siri</string>
-  <string name="sync_items_indexed_format">%1$d item disediakan</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">%1$d item disediakan</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium untuk ruang tamu</string>
   <string name="welcome_subtitle">Bersantai menikmati saluran langsung, tontonan semula, filem dan siri dengan pengalaman Android TV pihak pertama.</string>
   <string name="settings_cancel">Batal</string>
@@ -23,6 +25,17 @@
   <string name="downloads_status_pending">Belum selesai</string>
   <string name="downloads_status_paused">Dijeda</string>
   <string name="downloads_status_cancelled">Dibatalkan</string>
+  <string name="downloads_reason_storage_full">Ruang storan tidak mencukupi</string>
+  <string name="downloads_reason_storage">Fail tidak dapat ditulis</string>
+  <string name="downloads_reason_access_refused">Pelayan menolak akses</string>
+  <string name="downloads_reason_not_found">Fail tidak ditemui pada pelayan</string>
+  <string name="downloads_reason_server">Pelayan mengembalikan ralat</string>
+  <string name="downloads_reason_network">Masalah sambungan rangkaian</string>
+  <string name="downloads_reason_not_video">Pelayan tidak menghantar video</string>
+  <string name="downloads_reason_stream_only">Tajuk ini hanya boleh distrim</string>
+  <string name="downloads_reason_drm">Video ini dilindungi DRM, jadi ia tidak boleh dimuat turun</string>
+  <string name="downloads_reason_waiting_playback">Menunggu main balik berhenti</string>
+  <string name="downloads_reason_interrupted">Muat turun terganggu</string>
   <string name="downloads_item_title">Muat turun tanpa tajuk</string>
   <string name="downloads_delete_confirm_title">Padam muat turun</string>
   <string name="downloads_delete_confirm_msg">Padam %1$s daripada muat turun?</string>
@@ -38,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">Alat tambah Stremio</string>
   <string name="plugins_add">Tambah pemalam</string>
   <string name="plugins_refresh">Semak pemalam dipasang</string>
-  <string name="plugins_installed_count">Pemalam · %1$d dipasang</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">Pemalam · %1$d dipasang</item>
+  </plurals>
   <string name="plugins_configure">Konfigurasi</string>
     <string name="torrent_cache_title">Cache torrent sementara</string>
     <string name="torrent_cache_description">Data sementara untuk penstriman torrent dengan had 8 GB. Muat turun tersimpan adalah berasingan.</string>
@@ -50,13 +65,14 @@
     <string name="torrent_cache_cleared">Cache sementara dikosongkan.</string>
 
     <string name="extensions_title">Sambungan</string>
-    <string name="plugins_section_description">Tambah ciri pada StreamVault dengan aplikasi pendamping Android.</string>
     <string name="plugins_install_url">Pasang pemalam daripada URL</string>
     <string name="plugins_install_file">Pasang APK pemalam</string>
     <string name="plugins_install_hint">Gunakan fail APK atau pautan muat turun APK terus. Untuk URL manifes alat tambah Stremio, gunakan tab Alat tambah Stremio.</string>
     <string name="plugins_empty_title">Tiada pemalam dipasang</string>
     <string name="plugins_empty_description">Tiada pemalam terpasang yang serasi ditemukan.</string>
-    <string name="plugins_provider_sources_count">%1$d sumber penyedia tersedia</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">%1$d sumber penyedia tersedia</item>
+    </plurals>
     <string name="plugins_details">Butiran</string>
     <string name="plugins_hide_details">Sembunyikan butiran</string>
     <string name="plugins_back_to_plugins">Kembali ke Pemalam</string>
@@ -78,11 +94,25 @@
     <string name="plugins_installer_opened">Pemasang pemalam dibuka</string>
     <string name="plugins_activating">Mengaktifkan %1$s...</string>
     <string name="plugins_deactivating">Menyahaktifkan %1$s...</string>
+    <string name="plugins_deactivate_title">Nyahaktifkan %1$s?</string>
+    <string name="plugins_deactivate_message">Tindakan ini mengalih keluar penyedia yang ditambah oleh pemalam ini, bersama kegemaran dan sejarah tontonan.</string>
+    <string name="plugins_deactivate_confirm">Nyahaktifkan</string>
     <string name="plugins_review_settings">Semak tetapan pemalam yang diserlahkan</string>
     <string name="plugins_operation_running">Operasi pemalam masih berjalan</string>
+    <string name="plugins_load_failed">Tidak dapat menyemak pemalam yang dipasang. Cuba lagi.</string>
     <string name="downloads_section_movies">Filem</string>
     <string name="downloads_section_other_episodes">Episod lain</string>
   <string name="welcome_phone_title">IPTV premium, di mana sahaja anda berada</string>
   <string name="welcome_phone_subtitle">Tonton saluran langsung, filem dan siri daripada penyedia anda sendiri. Tambah penyedia untuk bermula.</string>
   <string name="welcome_loading_subtitle_slow">Pustaka anda sedang disegarkan. Ia akan dibuka sebaik sahaja sedia.</string>
+    <string name="downloads_file_missing">Fail tiada</string>
+    <string name="downloads_delete_file_unreachable">Dialih keluar daripada senarai. Fail tidak dapat dicapai, jadi ia mungkin masih ada pada pemacu.</string>
+    <string name="downloads_free_space">Kosong: %1$s</string>
+    <string name="plugins_field_required">%1$s diperlukan</string>
+    <string name="plugins_field_out_of_range">Julat yang dibenarkan: %1$s</string>
+    <string name="downloads_pin_title">Masukkan PIN</string>
+    <string name="downloads_pin_cancel">Batal</string>
+    <string name="downloads_pin_incorrect">PIN salah</string>
+    <string name="downloads_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
+    <string name="downloads_pin_locked_out">Terlalu banyak PIN yang salah. Cuba lagi dalam %1$d min.</string>
 </resources>

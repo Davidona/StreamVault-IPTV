@@ -1,5 +1,6 @@
 package com.streamvault.feature.provider.setup
 
+import com.streamvault.core.ui.design.focusRingShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -109,8 +110,8 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, mo
             // Outside the tab, so on a selected tab it stands against the panel, not the pale selected fill.
             focusedBorder = Border(
                 border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
-                inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+                inset = BrowseFocusSpec.SelectableRingInset,
+                shape = focusRingShape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
             )
         )
     ) {

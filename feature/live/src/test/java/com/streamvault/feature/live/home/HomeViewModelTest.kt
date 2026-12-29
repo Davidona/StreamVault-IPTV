@@ -19,10 +19,12 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
+import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
+import com.streamvault.feature.live.R
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.model.VirtualCategoryIds
@@ -31,8 +33,10 @@ import com.streamvault.domain.usecase.GetCustomCategories
 import com.streamvault.domain.usecase.UnlockParentalCategory
 import com.streamvault.player.PlayerEngine
 import com.streamvault.player.PlaybackState
+import com.streamvault.player.PlayerError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
@@ -99,6 +103,9 @@ class HomeViewModelTest {
             }
         }
         whenever(application.getString(any())).thenReturn("test-message")
+        val resources: android.content.res.Resources = mock()
+        whenever(resources.getString(any())).thenReturn("test-message")
+        whenever(application.resources).thenReturn(resources)
 
         // Mock default flows to prevent exceptions during init
         whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(com.streamvault.domain.model.LiveChannelOrder()))
@@ -131,7 +138,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getCategorySortMode(any(), any())).thenReturn(flowOf(CategorySortMode.DEFAULT))
         whenever(preferencesRepository.getPinnedCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(any(), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(any(), any())).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(any<Long>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavoritesByGroup(any())).thenReturn(flowOf(emptyList()))
@@ -159,7 +166,10 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(usage: com.streamvault.domain.repository.LiveWatchUsageRepository? = null): HomeViewModel =
+    private fun createViewModel(
+        usage: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
+        previewGate: com.streamvault.domain.manager.LivePreviewConnectionGate? = null
+    ): HomeViewModel =
         HomeViewModel(
             application = application,
             providerRepository = providerRepository,
@@ -181,7 +191,8 @@ class HomeViewModelTest {
             livePreviewHandoffManager = livePreviewHandoffManager,
             pluginManager = pluginManager,
             playerEngineProvider = playerEngineProvider,
-            liveWatchUsageRepository = usage
+            liveWatchUsageRepository = usage,
+            previewGate = previewGate
         ).also {
             it.computeDispatcher = testDispatcher
             it.epgRolloverEnabled = useVirtualClock
@@ -216,6 +227,20 @@ class HomeViewModelTest {
         runCurrent()
 
         assertThat(viewModel.uiState.value.liveSourceOptions).isEqualTo(options)
+    }
+
+    @Test
+    fun `split screen needs the PIN for a locked channel until it is unlocked`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(1))
+        viewModel = createViewModel()
+        runCurrent()
+        val locked = Channel(id = 7L, name = "Locked", streamUrl = "", providerId = 1L, isAdult = true)
+
+        assertThat(viewModel.admitToSplitScreen(locked)).isFalse()
+        verify(parentalControlManager, never()).unlockChannel(any(), any())
+
+        whenever(parentalControlManager.isChannelUnlocked(1L, 7L)).thenReturn(true)
+        assertThat(viewModel.admitToSplitScreen(locked)).isTrue()
     }
 
     @Test
@@ -292,6 +317,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
@@ -335,6 +361,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
@@ -363,6 +390,31 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a preview over the connection limit stays without video and opens on the next press`() = runTest {
+        configurePreviewDependencies()
+        val recordingManager: com.streamvault.domain.manager.RecordingManager = mock()
+        whenever(recordingManager.getProviderConnectionLimit(7L)).thenReturn(1)
+        whenever(recordingManager.getActiveRecordingConnections(7L)).thenReturn(
+            listOf(com.streamvault.domain.manager.ActiveRecordingConnection("rec", 7L, 9L, "Nine"))
+        )
+        val viewModel = createViewModel(
+            previewGate = com.streamvault.domain.manager.LivePreviewConnectionGate(
+                com.streamvault.domain.util.LivePlaybackSessionRegistry(), recordingManager, mock()
+            )
+        )
+        advanceUntilIdle()
+        val channel = Channel(id = 42L, name = "Preview Channel", providerId = 7L)
+
+        viewModel.previewChannel(channel)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        assertThat(viewModel.previewUiState.value.previewPlayerEngine).isNull()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("test-message")
+        assertThat(viewModel.isPreviewing(channel.id)).isTrue()
+    }
+
+    @Test
     fun `preview preparation registers HOME session through the handoff port`() = runTest {
         configurePreviewDependencies()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
@@ -375,6 +427,7 @@ class HomeViewModelTest {
         viewModel.previewChannel(channel)
         advanceUntilIdle()
 
+        verify(playerEngine).setForceStereoAudio(true)
         verify(livePreviewHandoffManager).registerPreviewSession(
             eq(channel),
             eq(streamInfo),
@@ -402,6 +455,79 @@ class HomeViewModelTest {
         verify(pluginManager).prepare(any())
         assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("renewal failed")
         verify(livePreviewHandoffManager, never()).registerPreviewSession(any<Channel>(), any(), any(), any())
+    }
+
+    @Test
+    fun `a channel that cannot be resolved does not leave the previous one playing`() = runTest {
+        configurePreviewDependencies()
+        val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+        val first = Channel(id = 110L, name = "First", providerId = 7L)
+        val broken = Channel(id = 111L, name = "Broken", providerId = 7L)
+        whenever(channelRepository.getStreamInfo(eq(first), any())).thenReturn(Result.Success(streamInfo))
+        whenever(channelRepository.getStreamInfo(eq(broken), any())).thenReturn(Result.error("no stream"))
+        whenever(pluginManager.prepare(any())).thenReturn(Result.Success(streamInfo))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.previewChannel(first)
+        advanceUntilIdle()
+        clearInvocations(livePreviewHandoffManager, playerEngine)
+
+        viewModel.previewChannel(broken)
+        advanceUntilIdle()
+
+        verify(playerEngine).stop()
+        verify(livePreviewHandoffManager).clear(same(playerEngine))
+        verify(playerEngine, never()).play()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("no stream")
+    }
+
+    @Test
+    fun `a preview left while its settings are read does not start playing`() = runTest {
+        configurePreviewDependencies()
+        val settings = kotlinx.coroutines.CompletableDeferred<Unit>()
+        whenever(preferencesRepository.playerFastRetryOnTransientFailures).thenReturn(
+            kotlinx.coroutines.flow.flow { settings.await(); emit(false) }
+        )
+        val first = Channel(id = 113L, name = "First", providerId = 7L)
+        val broken = Channel(id = 114L, name = "Broken", providerId = 7L)
+        whenever(channelRepository.getStreamInfo(eq(first), any()))
+            .thenReturn(Result.Success(StreamInfo(url = "https://example.com/live.m3u8")))
+        whenever(channelRepository.getStreamInfo(eq(broken), any())).thenReturn(Result.error("no stream"))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.previewChannel(first)
+        advanceUntilIdle()
+
+        viewModel.previewChannel(broken)
+        advanceUntilIdle()
+        settings.complete(Unit)
+        advanceUntilIdle()
+
+        verify(playerEngine, never()).prepare(any())
+        verify(playerEngine, never()).play()
+        verify(livePreviewHandoffManager, never()).registerPreviewSession(any<Channel>(), any(), any(), any())
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("no stream")
+    }
+
+    @Test
+    fun `the error of the previous channel does not stay on the next preview`() = runTest {
+        configurePreviewDependencies()
+        val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+        val errors = MutableSharedFlow<PlayerError?>(replay = 1)
+        errors.emit(PlayerError.SourceError("Stream not found (HTTP 404)."))
+        whenever(playerEngine.error).thenReturn(errors)
+        whenever(channelRepository.getStreamInfo(any(), any())).thenReturn(Result.Success(streamInfo))
+        whenever(pluginManager.prepare(any())).thenReturn(Result.Success(streamInfo))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.previewChannel(Channel(id = 112L, name = "Works", providerId = 7L))
+        advanceUntilIdle()
+
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNull()
+        errors.emit(PlayerError.SourceError("its own error"))
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isEqualTo("its own error")
     }
 
     @Test
@@ -496,6 +622,41 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a handed back preview outside the loaded list keeps playing and reports its state`() = runTest {
+        configurePreviewDependencies()
+        val playbackState = MutableStateFlow(PlaybackState.READY)
+        whenever(playerEngine.playbackState).thenReturn(playbackState)
+        whenever(livePreviewHandoffManager.consumeReverseHandoff(LivePreviewOrigin.HOME)).thenReturn(
+            LivePreviewSession(
+                engine = playerEngine,
+                channelId = 999L,
+                providerId = 71L,
+                streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
+            )
+        )
+        clearViewModel(viewModel)
+        createdViewModels.clear()
+        prepareProviderReorder(20)
+        reverseHandoffOrigin.value = LivePreviewOrigin.HOME
+        advanceUntilIdle()
+
+        // A new list arrives that does not hold the previewed channel.
+        viewModel.updateChannelSearchQuery("x")
+        advanceUntilIdle()
+        playbackState.value = PlaybackState.BUFFERING
+        advanceUntilIdle()
+
+        assertThat(viewModel.previewUiState.value.previewChannelId).isEqualTo(999L)
+        assertThat(viewModel.previewUiState.value.isPreviewLoading).isTrue()
+        playbackState.value = PlaybackState.ERROR
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNotNull()
+        playbackState.value = PlaybackState.READY
+        advanceUntilIdle()
+        assertThat(viewModel.previewUiState.value.previewErrorMessage).isNull()
+    }
+
+    @Test
     fun `clearing preview delegates release and clears local ownership`() = runTest {
         configurePreviewDependencies()
         val streamInfo = StreamInfo(url = "https://example.com/live.m3u8")
@@ -528,6 +689,7 @@ class HomeViewModelTest {
         whenever(preferencesRepository.playerSurfaceMode).thenReturn(
             flowOf(com.streamvault.domain.model.PlayerSurfaceMode.AUTO)
         )
+        whenever(preferencesRepository.playerForceStereoAudio).thenReturn(flowOf(true))
         whenever(preferencesRepository.playbackQualityPreferences).thenReturn(flowOf(com.streamvault.domain.settings.PlaybackQualityPreferences()))
         whenever(preferencesRepository.getPlaybackQualityPreference(any())).thenReturn(flowOf(null))
         whenever(preferencesRepository.playerPlaybackBufferMode).thenReturn(
@@ -592,7 +754,47 @@ class HomeViewModelTest {
         return category to channels
     }
 
+    @Test fun `a new navigation with the same category selects it again`() = runTest {
+        val (category, _) = prepareProviderReorder(20)
+
+        viewModel.setPreferredInitialCategory(category.id)
+        advanceUntilIdle()
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == VirtualCategoryIds.RECENT }
+        )
+        advanceUntilIdle()
+        // The screen passes each navigation's category once, so a second call is a new navigation.
+        viewModel.setPreferredInitialCategory(category.id)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+    }
+
+    @Test fun `leaving reorder mode keeps the favorite stars`() = runTest {
+
+        whenever(favoriteRepository.getFavorites(71L, ContentType.LIVE)).thenReturn(flowOf(listOf(
+            Favorite(id = 1L, providerId = 71L, contentId = 1L, contentType = ContentType.LIVE)
+        )))
+        val (category, _) = prepareProviderReorder(20)
+        fun firstIsFavorite() = viewModel.uiState.value.filteredChannels.first { it.id == 1L }.isFavorite
+        assertThat(firstIsFavorite()).isTrue()
+
+        viewModel.enterChannelReorderMode(category)
+        advanceUntilIdle()
+        viewModel.exitChannelReorderMode()
+        advanceUntilIdle()
+        assertThat(firstIsFavorite()).isTrue()
+
+        viewModel.enterChannelReorderMode(category)
+        advanceUntilIdle()
+        viewModel.saveChannelReorder()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isChannelReorderMode).isFalse()
+        assertThat(firstIsFavorite()).isTrue()
+    }
+
     @Test fun `clearing a category filter that hid the selected category reloads its channels`() = runTest {
+
         val (category, channels) = prepareProviderReorder(20)
         assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
@@ -616,6 +818,37 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
     }
 
+    @Test fun `searching the shown name of the selected category keeps its channels`() = runTest {
+        val shown = Category(id = 12L, name = "Sports", displayName = "Deportes", count = 20)
+        val (category, channels) = prepareProviderReorder(20) {
+            whenever(channelRepository.getCategories(71L)).thenReturn(flowOf(listOf(shown)))
+        }
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+
+        viewModel.updateCategorySearchQuery("depor")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
+    @Test fun `retry after a failed category load loads the categories again`() = runTest {
+        val (category, channels) = prepareProviderReorder(20) {
+            whenever(channelRepository.getCategories(71L)).thenReturn(
+                kotlinx.coroutines.flow.flow { throw IllegalStateException("boom") },
+                flowOf(listOf(Category(id = 12L, name = "Sports", count = 20)))
+            )
+        }
+        assertThat(viewModel.uiState.value.errorMessage).isNotNull()
+        assertThat(viewModel.uiState.value.selectedCategory).isNull()
+
+        viewModel.retryChannels()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.errorMessage).isNull()
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(category.id)
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
     @Test fun `re-selecting the category after a channel load error retries the load`() = runTest {
         val (category, channels) = prepareProviderReorder(20)
         whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(category.id), any()))
@@ -631,6 +864,61 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.errorMessage).isNull()
         assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+    }
+
+    @Test fun `a one-character CJK channel search is run`() = runTest {
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), eq("新"), any()))
+            .thenReturn(flowOf(ChannelPage(channels.take(1), 1)))
+
+        viewModel.updateChannelSearchQuery("新")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels.take(1))
+    }
+
+    @Test fun `a database search keeps the group numbers the player uses`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), eq("Channel 17"), any()))
+            .thenReturn(flowOf(ChannelPage(listOf(channels[16]), 1)))
+
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(17)
+    }
+
+    @Test fun `further searches do not load the whole category again for its numbers`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        val (category, channels) = prepareProviderReorder(20)
+        whenever(channelRepository.searchChannelsByCategoryPaged(eq(71L), eq(category.id), any(), any()))
+            .thenReturn(flowOf(ChannelPage(listOf(channels[16]), 1)))
+        clearInvocations(channelRepository)
+
+        viewModel.updateChannelSearchQuery("Channel 1")
+        advanceUntilIdle()
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+        viewModel.loadMoreChannels()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(17)
+        verify(channelRepository, times(1)).getChannelsByCategory(71L, category.id)
+    }
+
+    @Test fun `a custom order search keeps the group numbers the player uses`() = runTest {
+        whenever(preferencesRepository.liveChannelNumberingMode).thenReturn(flowOf(ChannelNumberingMode.GROUP))
+        whenever(liveChannelOrderRepository.observe(any())).thenReturn(flowOf(
+            com.streamvault.domain.model.LiveChannelOrder(com.streamvault.domain.model.LiveChannelOrderMode.MANUAL,
+                listOf("stream:20"), revision = 1)))
+        prepareProviderReorder(20)
+
+        viewModel.updateChannelSearchQuery("Channel 17")
+        advanceUntilIdle()
+
+        // Channel 20 was moved to the top, so the seventeenth channel is now the eighteenth.
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.number }).containsExactly(18)
     }
 
     @Test fun `browse advances past 200 and 400 to the last channel and resets on category change`() = runTest {
@@ -698,6 +986,79 @@ class HomeViewModelTest {
         viewModel = createViewModel()
         testDispatcher.scheduler.advanceUntilIdle()
         return channels.filter(isVisible)
+    }
+
+    @Test fun `search of a sorted category finds spelling variants and leaves plain names as they were`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val category = Category(id = 12L, name = "Sports", count = 5)
+        val names = listOf("الأهلي TV", "أهلي سبورت", "الزمالك", "CNN HD", "CNN ٢")
+        val channels = names.mapIndexed { index, name ->
+            Channel(id = index + 1L, providerId = provider.id, streamId = index + 1L, name = name, number = index + 1)
+        }
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
+        whenever(preferencesRepository.defaultLiveChannelOrder)
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveChannelOrderMode.TITLE_ASC))
+        whenever(channelRepository.getChannelsByCategory(provider.id, category.id)).thenReturn(flowOf(channels))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        suspend fun found(query: String): List<String> {
+            viewModel.updateChannelSearchQuery(query)
+            testDispatcher.scheduler.advanceUntilIdle()
+            return viewModel.uiState.value.filteredChannels.map { it.name }
+        }
+        assertThat(found("الاهلي")).containsExactly("الأهلي TV", "أهلي سبورت")
+        assertThat(found("cnn")).containsExactly("CNN HD", "CNN ٢")
+        assertThat(found("cnn 2")).containsExactly("CNN ٢")
+        assertThat(found("ـــ")).isEmpty()
+    }
+
+    @Test fun `favourites search finds spelling variants`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val channels = listOf("مدرسة", "الجزيرة").mapIndexed { index, name ->
+            Channel(id = index + 1L, providerId = provider.id, streamId = index + 1L, name = name)
+        }
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(providerRepository.getProvider(provider.id)).thenReturn(provider)
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(
+            flowOf(channels.mapIndexed { index, it -> Favorite(providerId = provider.id, contentId = it.id, contentType = ContentType.LIVE, position = index) })
+        )
+        whenever(liveChannelOrderRepository.hasSavedOrder(any())).thenReturn(true)
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(channels))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.selectCategory(Category(id = VirtualCategoryIds.FAVORITES, name = "Favorites", isVirtual = true))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).hasSize(2)
+
+        viewModel.updateChannelSearchQuery("مدرسه")
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.name }).containsExactly("مدرسة")
+    }
+
+    @Test fun `a category filter in another spelling keeps the selected category's channels`() = runTest {
+        val provider = Provider(id = 71L, name = "Provider", type = ProviderType.M3U, serverUrl = "https://test", createdAt = 123)
+        val category = Category(id = 12L, name = "قنوات الأهلي", count = 1)
+        val channels = listOf(Channel(id = 1L, providerId = provider.id, streamId = 1L, name = "One"))
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(category.id))
+        whenever(channelRepository.getChannelsByCategoryPage(eq(71L), eq(12L), any())).thenReturn(flowOf(ChannelPage(channels, 1)))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.updateCategorySearchQuery("الاهلي")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEqualTo(channels)
+
+        viewModel.updateCategorySearchQuery("الزمالك")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels).isEmpty()
     }
 
     @Test fun `browse keeps paging when the repository filtered rows out of a full page`() = runTest {
@@ -792,6 +1153,300 @@ class HomeViewModelTest {
         assertThat(viewModel.uiState.value.activeLiveSourceTitle).isEqualTo("Everyone")
         assertThat(viewModel.uiState.value.currentCombinedProfileMembers.map { it.providerId }).containsExactly(7L, 8L).inOrder()
         verify(combinedM3uRepository, org.mockito.kotlin.times(2)).getCombinedCategories(profile.id)
+    }
+
+    @Test fun `search filters combined all channels and recent`() = runTest {
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 102L)
+        prepareCombinedSource(listOf(news, sports))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(7L), any())).thenReturn(flowOf(
+            listOf(news, sports).map {
+                PlaybackHistory(
+                    contentId = it.id, contentType = ContentType.LIVE, providerId = 7L,
+                    title = it.name, streamUrl = "http://stream/${it.id}"
+                )
+            }
+        ))
+        whenever(channelRepository.getChannelsByIds(any(), any())).thenReturn(flowOf(listOf(news, sports)))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        listOf(ChannelRepository.ALL_CHANNELS_ID, VirtualCategoryIds.RECENT).forEach { categoryId ->
+
+            viewModel.updateChannelSearchQuery("")
+            viewModel.selectCategory(viewModel.uiState.value.categories.first { it.id == categoryId })
+            advanceUntilIdle()
+            viewModel.updateChannelSearchQuery("spor")
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.filteredChannels.map { it.name }).containsExactly("Sports")
+        }
+    }
+
+    @Test fun `channel menu actions in combined mode use the channel provider`() = runTest {
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 102L)
+        prepareCombinedSource(listOf(news, sports))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.hideChannel(sports)
+        viewModel.removeChannelFromRecent(sports)
+        viewModel.clearRecentChannels()
+        advanceUntilIdle()
+
+        verify(preferencesRepository).setChannelHidden(8L, sports.id, true)
+        verify(playbackHistoryRepository).removeFromHistory(sports.id, ContentType.LIVE, 8L)
+        verify(playbackHistoryRepository).clearLiveHistoryForProvider(7L)
+        verify(playbackHistoryRepository).clearLiveHistoryForProvider(8L)
+    }
+
+    @Test fun `category actions in combined mode reach every member category`() = runTest {
+        val merged = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE),
+            bindings = listOf(7L to 11L, 8L to 22L).map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(merged)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, merged)).thenReturn(flowOf(emptyList()))
+        whenever(categoryRepository.setCategoryProtection(any(), any(), any(), any())).thenReturn(Result.success(Unit))
+        whenever(application.getString(any(), any())).thenReturn("test-message")
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        val category = viewModel.uiState.value.categories.first { it.id == -900L }
+
+        assertThat(viewModel.canToggleCategoryLock(category)).isTrue()
+        assertThat(viewModel.canToggleCategoryLock(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )).isFalse()
+        viewModel.toggleCategoryLock(category)
+        viewModel.hideCategory(category)
+        viewModel.setDefaultCategory(category)
+        advanceUntilIdle()
+
+        verify(categoryRepository).setCategoryProtection(7L, 11L, ContentType.LIVE, true)
+        verify(categoryRepository).setCategoryProtection(8L, 22L, ContentType.LIVE, true)
+        verify(preferencesRepository).setCategoryHidden(7L, ContentType.LIVE, 11L, true)
+        verify(preferencesRepository).setCategoryHidden(8L, ContentType.LIVE, 22L, true)
+        verify(preferencesRepository).setDefaultCategory(-900L)
+    }
+
+    @Test fun `a PIN unlocks every member of a combined category`() = runTest {
+        val merged = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE, isUserProtected = true),
+            bindings = listOf(7L to 11L, 8L to 22L).map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(merged)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, merged)).thenReturn(flowOf(emptyList()))
+        whenever(unlockParentalCategory(any())).thenReturn(Result.success(Unit))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.unlockCategoryWithPin(viewModel.uiState.value.categories.first { it.id == -900L }, "1234")
+        advanceUntilIdle()
+
+        verify(unlockParentalCategory).invoke(
+            com.streamvault.domain.usecase.UnlockParentalCategoryCommand(providerId = 7L, categoryId = 11L, pin = "1234")
+        )
+        verify(parentalControlManager).unlockCategories(7L, setOf(11L, 900L))
+        verify(parentalControlManager).unlockCategories(8L, setOf(22L, 900L))
+    }
+
+    @Test fun `a combined category asked for before the categories load is opened`() = runTest {
+        val sports = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE),
+            bindings = listOf(com.streamvault.domain.model.CombinedCategoryBinding(7L, "P7", 11L))
+        )
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(listOf(sports)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, sports)).thenReturn(flowOf(emptyList()))
+        viewModel = createViewModel()
+
+        viewModel.setPreferredInitialCategory(-900L)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(-900L)
+    }
+
+    @Test fun `only a provider category can be locked`() = runTest {
+        prepareProviderReorder(20)
+        val allChannels = Category(id = ChannelRepository.ALL_CHANNELS_ID, name = "All Channels", type = ContentType.LIVE)
+        val favorites = Category(id = VirtualCategoryIds.FAVORITES, name = "Favorites", type = ContentType.LIVE, isVirtual = true)
+        val group = Category(id = -5L, name = "Mine", type = ContentType.LIVE, isVirtual = true)
+
+        listOf(allChannels, favorites, group).forEach { category ->
+            assertThat(viewModel.canToggleCategoryLock(category)).isFalse()
+            viewModel.toggleCategoryLock(category)
+        }
+        advanceUntilIdle()
+
+        verify(categoryRepository, never()).setCategoryProtection(any(), any(), any(), any())
+        assertThat(viewModel.canToggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))).isTrue()
+    }
+
+    @Test fun `locking a category ends the unlocks given earlier`() = runTest {
+        prepareProviderReorder(20)
+        whenever(categoryRepository.setCategoryProtection(any(), any(), any(), any())).thenReturn(Result.success(Unit))
+        whenever(application.getString(any(), any())).thenReturn("test-message")
+        clearInvocations(parentalControlManager)
+
+        viewModel.toggleCategoryLock(Category(id = 4L, name = "News", type = ContentType.LIVE))
+        advanceUntilIdle()
+
+        verify(parentalControlManager).clearUnlockedCategories(71L)
+    }
+
+    @Test fun `an open combined category picks up a newly added member`() = runTest {
+        fun sports(vararg members: Pair<Long, Long>) = com.streamvault.domain.model.CombinedCategory(
+            category = Category(id = -900L, name = "Sports", type = ContentType.LIVE, count = members.size),
+            bindings = members.map { (providerId, categoryId) ->
+                com.streamvault.domain.model.CombinedCategoryBinding(providerId, "P$providerId", categoryId)
+            }
+        )
+        val one = sports(7L to 11L)
+        val two = sports(7L to 11L, 8L to 22L)
+        val first = Channel(id = 1L, name = "One", providerId = 7L)
+        val second = Channel(id = 2L, name = "Two", providerId = 8L)
+        val categories = MutableStateFlow(listOf(one))
+        val profile = prepareCombinedSource(emptyList())
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(categories)
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, one)).thenReturn(flowOf(listOf(first)))
+        whenever(combinedM3uRepository.getCombinedChannels(profile.id, two)).thenReturn(flowOf(listOf(first, second)))
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(-900L))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(1L)
+
+        categories.value = listOf(two)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.filteredChannels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(viewModel.uiState.value.selectedCategory?.count).isEqualTo(2)
+    }
+
+    @Test fun `a failed group delete is not reported as deleted`() = runTest {
+        whenever(application.getString(eq(R.string.home_group_delete_failed), any())).thenReturn("delete failed")
+        whenever(application.getString(eq(R.string.home_group_rename_failed), any())).thenReturn("rename failed")
+        whenever(favoriteRepository.deleteGroup(5L)).thenReturn(Result.error("disk full"))
+        whenever(favoriteRepository.renameGroup(5L, "Other")).thenReturn(Result.error("disk full"))
+        val group = Category(id = -5L, name = "Mine", type = ContentType.LIVE, isVirtual = true)
+        advanceUntilIdle()
+
+        viewModel.requestRenameGroup(group)
+        viewModel.confirmRenameGroup("Other")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.renameGroupError).isEqualTo("rename failed")
+        assertThat(viewModel.uiState.value.showRenameGroupDialog).isTrue()
+
+        viewModel.requestDeleteGroup(group)
+        viewModel.confirmDeleteGroup()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("delete failed")
+    }
+
+    @Test fun `combined source opens on the default category`() = runTest {
+        prepareCombinedSource(emptyList())
+        whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(ChannelRepository.ALL_CHANNELS_ID))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.selectedCategory?.id).isEqualTo(ChannelRepository.ALL_CHANNELS_ID)
+    }
+
+    @Test fun `a favorite saved on another quality variant is marked and removed`() = runTest {
+        val shown = Channel(
+            id = 77L, name = "News", providerId = 7L,
+            variants = listOf(77L, 78L).map { rawId ->
+                LiveChannelVariant(
+                    rawChannelId = rawId, logicalGroupId = "news", providerId = 7L, originalName = "News $rawId",
+                    canonicalName = "News", streamUrl = "http://stream/$rawId"
+                )
+            },
+            selectedVariantId = 77L
+        )
+        prepareCombinedSource(listOf(shown))
+        whenever(favoriteRepository.getFavorites(any<List<Long>>(), eq(ContentType.LIVE))).thenReturn(flowOf(listOf(
+            Favorite(id = 1L, providerId = 7L, contentId = 78L, contentType = ContentType.LIVE)
+        )))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )
+        advanceUntilIdle()
+
+        val listed = viewModel.uiState.value.filteredChannels.single()
+        assertThat(listed.isFavorite).isTrue()
+
+        viewModel.removeFavorite(listed)
+        viewModel.removeChannelFromRecent(listed)
+        advanceUntilIdle()
+        verify(favoriteRepository).removeFavorite(7L, 78L, ContentType.LIVE, null)
+        verify(playbackHistoryRepository).removeFromHistory(78L, ContentType.LIVE, 7L)
+    }
+
+    private suspend fun prepareCombinedSource(
+
+
+        channels: List<Channel>
+    ): com.streamvault.domain.model.CombinedM3uProfile {
+        val profile = com.streamvault.domain.model.CombinedM3uProfile(
+            id = 31L, identityKey = "combined-home-profile", name = "Family",
+            members = listOf(7L, 8L).map {
+                com.streamvault.domain.model.CombinedM3uProfileMember(profileId = 31L, providerId = it, priority = 0)
+            }
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
+            flowOf(ActiveLiveSource.CombinedM3uSource(profile.id))
+        )
+        whenever(combinedM3uRepository.getProfile(profile.id)).thenReturn(profile)
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(profile)))
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(emptyList()))
+        whenever(combinedM3uRepository.getCombinedAllChannels(profile.id)).thenReturn(flowOf(channels))
+        whenever(preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey))
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveCategoryOrder()))
+        return profile
+    }
+
+    @Test fun `combined list shows each provider its own programme for a shared stream id`() = runTest {
+
+        val profile = com.streamvault.domain.model.CombinedM3uProfile(
+            id = 31L, identityKey = "combined-home-profile", name = "Family",
+            members = listOf(7L, 8L).map {
+                com.streamvault.domain.model.CombinedM3uProfileMember(profileId = 31L, providerId = it, priority = 0)
+            }
+        )
+        val news = Channel(id = 1L, name = "News", providerId = 7L, streamId = 101L)
+        val sports = Channel(id = 2L, name = "Sports", providerId = 8L, streamId = 101L)
+        val now = System.currentTimeMillis()
+        fun onAir(title: String) = mapOf(
+            "101" to listOf(program("101", now - 60 * minute, now + 60 * minute, title))
+        )
+        whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
+            flowOf(ActiveLiveSource.CombinedM3uSource(profile.id))
+        )
+        whenever(combinedM3uRepository.getProfile(profile.id)).thenReturn(profile)
+        whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(profile)))
+        whenever(combinedM3uRepository.getCombinedCategories(profile.id)).thenReturn(flowOf(emptyList()))
+        whenever(combinedM3uRepository.getCombinedAllChannels(profile.id)).thenReturn(flowOf(listOf(news, sports)))
+        whenever(preferencesRepository.getCombinedLiveCategoryOrder(profile.identityKey))
+            .thenReturn(flowOf(com.streamvault.domain.model.LiveCategoryOrder()))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(7L), any(), any(), any())).thenReturn(onAir("Bulletin"))
+        whenever(epgRepository.getResolvedProgramsForChannels(eq(8L), any(), any(), any())).thenReturn(onAir("Match"))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectCategory(
+            viewModel.uiState.value.categories.first { it.id == ChannelRepository.ALL_CHANNELS_ID }
+        )
+        advanceUntilIdle()
+
+        assertThat(programOf(news.id)).isEqualTo("Bulletin")
+        assertThat(programOf(sports.id)).isEqualTo("Match")
     }
 
     @Test fun `provider reorder loads the entire category not the first browse page`() = runTest {
@@ -1007,7 +1662,7 @@ class HomeViewModelTest {
                 )
             )
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(
             flowOf(
                 listOf(
                     PlaybackHistory(
@@ -1251,7 +1906,7 @@ class HomeViewModelTest {
                 )
             )
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1289,7 +1944,7 @@ class HomeViewModelTest {
                 )
             )
         )
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getLastLiveCategoryId(provider.id)).thenReturn(flowOf(sportsCategory.id))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
@@ -1314,7 +1969,7 @@ class HomeViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
         whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(ChannelPage(emptyList(), 0)))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1343,7 +1998,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1373,7 +2028,7 @@ class HomeViewModelTest {
             flowOf(ChannelPage(listOf(Channel(id = 1L, name = "BBC News", providerId = provider.id, streamUrl = "https://stream")), 1))
         )
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1408,7 +2063,7 @@ class HomeViewModelTest {
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(category)))
         whenever(channelRepository.getChannelsByCategoryPage(eq(provider.id), eq(category.id), any())).thenReturn(flowOf(ChannelPage(listOf(channel), 1)))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1428,7 +2083,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1447,12 +2102,75 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `hiding and unhiding a grouped channel covers every quality variant`() = runTest {
+        val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val channel = Channel(
+            id = 77L,
+            name = "BBC",
+            streamUrl = "http://stream",
+            providerId = provider.id,
+            variants = listOf(77L, 78L).map { rawId ->
+                LiveChannelVariant(
+                    rawChannelId = rawId,
+                    logicalGroupId = "bbc",
+                    providerId = provider.id,
+                    originalName = "BBC",
+                    canonicalName = "BBC",
+                    streamUrl = "http://stream/$rawId"
+                )
+            }
+        )
+        viewModel.hideChannel(channel)
+        advanceUntilIdle()
+        viewModel.unhideChannel(channel)
+        advanceUntilIdle()
+
+        for (rawId in listOf(77L, 78L)) {
+            verify(preferencesRepository).setChannelHidden(provider.id, rawId, true)
+            verify(preferencesRepository).setChannelHidden(provider.id, rawId, false)
+        }
+    }
+
+    @Test
+    fun `a refused add to a group is not reported as added`() = runTest {
+        val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
+        whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
+        whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
+        whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteRepository.addFavorite(provider.id, 77L, ContentType.LIVE, 4L))
+            .thenReturn(Result.error("wrong provider"))
+        whenever(application.getString(eq(R.string.home_msg_group_add_failed), any(), any())).thenReturn("add failed")
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.addToGroup(
+            Channel(id = 77L, name = "BBC", streamUrl = "http://stream", providerId = provider.id),
+            Category(id = -4L, name = "News", type = ContentType.LIVE, isVirtual = true)
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.userMessage).isEqualTo("add failed")
+    }
+
+    @Test
     fun `unhideCategory delegates to repository with hidden=false`() = runTest {
         val provider = Provider(id = 9L, name = "Acme", type = ProviderType.XTREAM_CODES, serverUrl = "url")
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1476,7 +2194,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1499,7 +2217,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1521,7 +2239,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
 
         viewModel = createViewModel()
@@ -1554,7 +2272,7 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(listOf(visible, hidden, alsoHidden)))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE))
             .thenReturn(flowOf(setOf(2L, 3L)))
@@ -1575,11 +2293,11 @@ class HomeViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
         whenever(channelRepository.getCategories(provider.id)).thenReturn(flowOf(emptyList()))
         whenever(getCustomCategories.invoke(eq(provider.id), eq(ContentType.LIVE))).thenReturn(flowOf(emptyList()))
-        whenever(playbackHistoryRepository.getRecentlyWatchedByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
+        whenever(playbackHistoryRepository.getRecentlyWatchedLiveByProvider(eq(provider.id), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteRepository.getFavorites(provider.id, ContentType.LIVE)).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getHiddenChannelIds(provider.id))
             .thenReturn(flowOf(setOf(2L, 3L)))
-        whenever(channelRepository.getChannelsByIds(any<List<Long>>()))
+        whenever(channelRepository.getChannelsByIds(any<List<Long>>(), eq(true)))
             .thenReturn(flowOf(listOf(hiddenZ, hiddenA)))
 
         viewModel = createViewModel()
@@ -1632,9 +2350,68 @@ class HomeViewModelTest {
         assertThat(programOf(2L)).isNull()
     }
 
+    @Test fun `an empty guide window is asked for again within minutes`() = virtualEpgTest {
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(
+            emptyMap(),
+            mapOf("1" to listOf(program("1", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "A")))
+        )
+        prepareProviderReorder(20)
+        assertThat(programOf(1L)).isNull()
+
+        testDispatcher.scheduler.advanceTimeBy(minute)
+        testDispatcher.scheduler.runCurrent()
+
+        assertThat(programOf(1L)).isEqualTo("A")
+    }
+
+    @Test fun `a provider request that keeps failing is repeated less and less often`() = virtualEpgTest {
+        whenever(preferencesRepository.getEmptyGuideKeys(any())).thenReturn(emptyMap())
+        var requests = 0
+        whenever(providerRepository.getProgramsForLiveStreams(eq(71L), any(), any())).thenAnswer { call ->
+            requests++
+            call.getArgument<List<LiveStreamProgramRequest>>(1).associateWith { Result.error("refused") }
+        }
+        prepareProviderReorder(1)
+        whenever(providerRepository.getProvider(71L)).thenReturn(
+            Provider(id = 71L, name = "Provider", type = ProviderType.XTREAM_CODES, serverUrl = "https://test")
+        )
+        viewModel.setEpgScreenActive(false)
+        viewModel.setEpgScreenActive(true)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(1)
+        // The first retries stay quick: after one minute, then after two more.
+        testDispatcher.scheduler.advanceTimeBy(minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(2)
+        testDispatcher.scheduler.advanceTimeBy(2 * minute)
+        testDispatcher.scheduler.runCurrent()
+        assertThat(requests).isEqualTo(3)
+
+        testDispatcher.scheduler.advanceTimeBy(3 * 60 * minute)
+        testDispatcher.scheduler.runCurrent()
+
+        // Retried every five minutes it would be asked about forty times here.
+        assertThat(requests).isAtMost(10)
+    }
+
+    @Test fun `a guide that has only half arrived is asked for again`() = virtualEpgTest {
+        val first = "1" to listOf(program("1", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "A"))
+        val second = "2" to listOf(program("2", EPG_T0 - 30 * minute, EPG_T0 + 40 * minute, "C"))
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any()))
+            .thenReturn(mapOf(first), mapOf(first, second))
+        prepareProviderReorder(2)
+        assertThat(programOf(2L)).isNull()
+
+        testDispatcher.scheduler.advanceTimeBy(5 * minute)
+        testDispatcher.scheduler.runCurrent()
+
+        assertThat(programOf(2L)).isEqualTo("C")
+    }
+
     @Test fun `current programme rolls over when it ends without a refetch`() = virtualEpgTest {
         stubEpg()
-        prepareProviderReorder(20)
+        // Every channel has a guide, so nothing is asked for again.
+        prepareProviderReorder(2)
         assertThat(programOf(1L)).isEqualTo("A")
         testDispatcher.scheduler.advanceTimeBy(11 * minute)
         testDispatcher.scheduler.runCurrent()

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Santé de la base de données</string>
     <string name="settings_database_last_maintenance">Dernier entretien : %1$s</string>
     <string name="settings_database_maintenance_unknown">Non disponible</string>
-    <string name="settings_database_pruned_summary">Programmes internes %1$d élagués, programmes externes %2$d, épisodes orphelins %3$d et favoris obsolètes %4$d.</string>
+    <string name="settings_database_pruned_summary">Nettoyage effectué — programmes internes : %1$d, programmes externes : %2$d, épisodes orphelins : %3$d, favoris obsolètes : %4$d.</string>
     <string name="settings_database_size_summary">Base de données principale %1$s • WAL %2$s • Récupérable %3$s • VIDE %4$s</string>
     <string name="settings_database_vacuum_ran">Couru</string>
     <string name="settings_database_vacuum_skipped">Pas nécessaire ou ignoré</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Réinitialiser</string>
     <string name="settings_epg_move_up">Monter</string>
     <string name="settings_epg_move_down">Descendre</string>
-    <string name="settings_epg_timezone_hint">Fuseau horaire IANA, UTC ou vide pour utiliser les décalages XMLTV</string>
     <string name="settings_epg_source_name_hint">Nom de la source</string>
     <string name="settings_epg_source_url_hint">URL XMLTV ou fichier local</string>
-    <string name="settings_epg_source_timezone_hint">Fuseau horaire pour les dates sans décalage ; le blanc utilise les décalages XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Fuseau horaire : décalage XMLTV requis</string>
     <string name="settings_epg_timezone_value">Fuseau horaire : %1$s</string>
     <string name="settings_epg_timezone_saving">Sauvegarde…</string>
     <string name="settings_epg_timezone_save">Enregistrer le fuseau horaire</string>
@@ -86,14 +83,34 @@
     <string name="settings_epg_add_source_action">Ajouter une source</string>
     <string name="settings_epg_local_source">Local : %1$s</string>
     <string name="settings_epg_local_file">Fichier local</string>
-    <string name="settings_epg_matches_summary">Canaux %1$d/%2$d correspondants</string>
-    <string name="settings_epg_matches_exact">%1$d exact</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d chaîne associée</item>
+        <item quantity="many">%1$d/%2$d chaînes associées</item>
+        <item quantity="other">%1$d/%2$d chaînes associées</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d correspondance exacte</item>
+        <item quantity="many">%1$d correspondances exactes</item>
+        <item quantity="other">%1$d correspondances exactes</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d par nom</string>
     <string name="settings_epg_matches_provider">%1$d du fournisseur</string>
-    <string name="settings_epg_matches_manual">Manuel %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d correspondance manuelle</item>
+        <item quantity="many">%1$d correspondances manuelles</item>
+        <item quantity="other">%1$d correspondances manuelles</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d sans EPG</string>
-    <string name="settings_epg_matches_weak">Correspondances faibles %1$d</string>
-    <string name="settings_epg_matches_review">%1$d doit être révisé</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d correspondance faible</item>
+        <item quantity="many">%1$d correspondances faibles</item>
+        <item quantity="other">%1$d correspondances faibles</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d doit être révisé</item>
+        <item quantity="many">%1$d doivent être révisés</item>
+        <item quantity="other">%1$d doivent être révisés</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Aucune source EPG attribuée</string>
     <string name="settings_epg_assignment_priority">%1$s · Priorité %2$d</string>
     <string name="settings_epg_remove_assignment">Supprimer</string>
@@ -125,7 +142,6 @@
     <string name="settings_combined_add">Ajouter</string>
     <string name="settings_combined_section_title">Sources combinées</string>
     <string name="settings_combined_section_description">Regardez plusieurs fournisseurs comme une seule source.</string>
-    <string name="settings_combined_none">Pas encore de sources combinées.</string>
     <string name="settings_combined_playlist_fallback">Fournisseur %1$d</string>
     <string name="settings_combined_options">Options</string>
     <string name="settings_combined_options_title">Options de %1$s</string>
@@ -139,12 +155,16 @@
     <string name="settings_combined_include_series_title">Inclure les séries</string>
     <string name="settings_combined_include_series_on">Séries affiche les séries de tous les fournisseurs de cette source.</string>
     <string name="settings_combined_include_series_off">Séries n\'affiche que les séries du premier fournisseur.</string>
-    <string name="settings_recording_items_count">Enregistrements %1$d sur %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d sur %2$d enregistrement</item>
+        <item quantity="many">%1$d sur %2$d enregistrements</item>
+        <item quantity="other">%1$d sur %2$d enregistrements</item>
+    </plurals>
     <string name="settings_recording_filter_all">Tout</string>
     <string name="settings_recording_search_hint">Rechercher des enregistrements</string>
-    <string name="settings_recording_play">Jouer</string>
+    <string name="settings_recording_play">Lire</string>
     <string name="settings_provider_delete_title">Supprimer le fournisseur</string>
-    <string name="settings_provider_delete_description">Supprimer %1$s ? Cela supprime définitivement ses chaînes, programmes et données de synchronisation.</string>
+    <string name="settings_provider_delete_description">Supprimer %1$s ? Cela supprime définitivement ses chaînes, programmes et données de synchronisation. Les enregistrements terminés sont conservés ; les enregistrements programmés sont supprimés.</string>
     <string name="settings_restore_job_status">Restaurer %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d appliqué, %3$d en attente, %4$d a échoué</string>
     <string name="settings_restore_retry">Réessayer</string>

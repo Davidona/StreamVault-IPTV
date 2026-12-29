@@ -207,6 +207,9 @@ internal fun PlayerViewModel.loadPlaylist(
     initialChannelId: Long
 ) {
     playlistJob?.cancel()
+    playlistJob = null
+    // Movie and episode category ids can equal live ones; only live playback has a channel list.
+    if (currentContentType != ContentType.LIVE) return
     // Outlives zaps so favourites, hidden channels and numbering changes keep updating the list.
     playlistJob = viewModelScope.launch {
         observePlaylistChannels(categoryId, providerId, isVirtual).collect { (numberingMode, displayedChannels) ->

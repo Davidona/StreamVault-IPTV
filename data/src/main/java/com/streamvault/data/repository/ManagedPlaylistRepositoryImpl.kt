@@ -1,6 +1,7 @@
 package com.streamvault.data.repository
 
 import android.content.Context
+import com.streamvault.data.parser.M3uSourceIdentity
 import com.streamvault.data.playlist.ManagedPlaylistCodec
 import com.streamvault.data.playlist.ManagedPlaylistFileStore
 import com.streamvault.domain.model.LegacyProvider
@@ -10,6 +11,7 @@ import com.streamvault.domain.model.ManagedPlaylistEntry
 import com.streamvault.domain.model.ManagedPlaylistException
 import com.streamvault.domain.model.ManagedPlaylistIssue
 import com.streamvault.domain.model.ManagedPlaylists
+import com.streamvault.domain.model.ProviderSavedWithSyncErrorException
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.repository.ManagedPlaylistRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -77,7 +79,12 @@ class ManagedPlaylistRepositoryImpl internal constructor(
             when (result) {
                 is Result.Success -> result.data.id
                 is Result.Error -> {
-                    withContext(Dispatchers.IO) { fileStore.delete(file) }
+                    // A failed first sync leaves the provider saved. It must not stay behind
+                    // without its file, and it keeps the file if it cannot be removed.
+                    val saved = (result.exception as? ProviderSavedWithSyncErrorException)?.provider
+                    if (saved == null || providerRepository.deleteProvider(saved.id) is Result.Success) {
+                        withContext(Dispatchers.IO) { fileStore.delete(file) }
+                    }
                     throw ManagedPlaylistException(ManagedPlaylistIssue.STORAGE_FAILED, result.message, result.exception)
                 }
                 Result.Loading -> {
@@ -109,7 +116,7 @@ class ManagedPlaylistRepositoryImpl internal constructor(
                 i != index && ManagedPlaylistCodec.sameStream(existing.url, clean.url)
             }
             if (duplicate) throw ManagedPlaylistException(ManagedPlaylistIssue.DUPLICATE_URL)
-            entries.toMutableList().also { it[index] = clean }
+            entries.toMutableList().also { it[index] = keepingIdentity(entries[index], clean) }
         }
 
     override suspend fun removeEntry(providerId: Long, index: Int): Result<Unit> =
@@ -186,6 +193,16 @@ class ManagedPlaylistRepositoryImpl internal constructor(
                 )
             }
         }
+    }
+
+    /**
+     * [edited] with the identity name of [old] while the URL still names the same stream, so the
+     * next sync updates the channel instead of replacing it.
+     */
+    private fun keepingIdentity(old: ManagedPlaylistEntry, edited: ManagedPlaylistEntry): ManagedPlaylistEntry {
+        val sameChannel = M3uSourceIdentity.urlKey(old.url) == M3uSourceIdentity.urlKey(edited.url)
+        val identityName = if (sameChannel) old.identityName.ifEmpty { old.name } else ""
+        return edited.copy(identityName = ManagedPlaylistCodec.identityNameFor(identityName, edited.name))
     }
 
     private suspend fun playlistFile(providerId: Long): File {

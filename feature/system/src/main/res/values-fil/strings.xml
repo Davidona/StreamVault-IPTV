@@ -8,7 +8,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serye</string>
-  <string name="sync_items_indexed_format">%1$d item ang inihanda</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d item ang inihanda</item>
+      <item quantity="other">%1$d item ang inihanda</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV para sa living room</string>
   <string name="welcome_subtitle">Mag-relax at manood ng mga live channel, catch-up, pelikula, at serye sa first-party na Android TV experience.</string>
   <string name="settings_cancel">Kanselahin</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Nakabinbin</string>
   <string name="downloads_status_paused">Naka-pause</string>
   <string name="downloads_status_cancelled">Kinansela</string>
+  <string name="downloads_reason_storage_full">Hindi sapat ang storage</string>
+  <string name="downloads_reason_storage">Hindi naisulat ang file</string>
+  <string name="downloads_reason_access_refused">Tinanggihan ng server ang access</string>
+  <string name="downloads_reason_not_found">Hindi nakita ang file sa server</string>
+  <string name="downloads_reason_server">Nagbalik ng error ang server</string>
+  <string name="downloads_reason_network">May problema sa koneksyon sa network</string>
+  <string name="downloads_reason_not_video">Hindi nagpadala ng video ang server</string>
+  <string name="downloads_reason_stream_only">Mai-stream lang ang pamagat na ito</string>
+  <string name="downloads_reason_drm">Protektado ng DRM ang video na ito kaya hindi ito mada-download</string>
+  <string name="downloads_reason_waiting_playback">Hinihintay na huminto ang playback</string>
+  <string name="downloads_reason_interrupted">Naantala ang pag-download</string>
   <string name="downloads_item_title">Walang pamagat na download</string>
   <string name="downloads_delete_confirm_title">Burahin ang download</string>
   <string name="downloads_delete_confirm_msg">Burahin ang %1$s sa mga download?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Mga add-on ng Stremio</string>
   <string name="plugins_add">Magdagdag ng plugin</string>
   <string name="plugins_refresh">Suriin ang mga naka-install na plugin</string>
-  <string name="plugins_installed_count">Mga plugin · %1$d ang naka-install</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Mga plugin · %1$d ang naka-install</item>
+      <item quantity="other">Mga plugin · %1$d ang naka-install</item>
+  </plurals>
   <string name="plugins_configure">I-configure</string>
     <string name="torrent_cache_title">Pansamantalang cache ng torrent</string>
     <string name="torrent_cache_description">Pansamantalang data para sa pag-stream ng torrent na may 8 GB na limit. Hiwalay ang mga naka-save na download.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Hindi na-clear ang pansamantalang cache.</string>
     <string name="torrent_cache_cleared">Na-clear ang pansamantalang cache.</string>
     <string name="extensions_title">Mga extension</string>
-    <string name="plugins_section_description">Magdagdag ng feature sa StreamVault gamit ang mga kasamang Android app.</string>
     <string name="plugins_install_url">I-install ang plugin mula sa URL</string>
     <string name="plugins_install_file">I-install ang plugin APK</string>
     <string name="plugins_install_hint">Gumamit ng APK file o direktang download link ng APK. Para sa manifest URL ng add-on na compatible sa Stremio, gamitin ang tab na Mga add-on ng Stremio.</string>
     <string name="plugins_empty_title">Walang naka-install na plugin</string>
     <string name="plugins_empty_description">Walang nakitang naka-install na katugmang plugin.</string>
-    <string name="plugins_provider_sources_count">%1$d pinagmumulan ng provider ang available</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d pinagmumulan ng provider ang available</item>
+        <item quantity="other">%1$d pinagmumulan ng provider ang available</item>
+    </plurals>
     <string name="plugins_details">Detalye</string>
     <string name="plugins_hide_details">Itago ang detalye</string>
     <string name="plugins_back_to_plugins">Bumalik sa Mga plugin</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Nabuksan ang plugin installer</string>
     <string name="plugins_activating">Ina-activate ang %1$s...</string>
     <string name="plugins_deactivating">Dini-deactivate ang %1$s...</string>
+    <string name="plugins_deactivate_title">I-deactivate ang %1$s?</string>
+    <string name="plugins_deactivate_message">Aalisin nito ang provider na idinagdag ng plugin na ito, kasama ang mga paborito at history ng panonood.</string>
+    <string name="plugins_deactivate_confirm">I-deactivate</string>
     <string name="plugins_review_settings">Suriin ang mga naka-highlight na setting ng plugin</string>
     <string name="plugins_operation_running">Tumatakbo pa ang operasyon ng plugin</string>
+    <string name="plugins_load_failed">Hindi masuri ang mga naka-install na plugin. Subukan ulit.</string>
     <string name="downloads_section_movies">Mga Pelikula</string>
     <string name="downloads_section_other_episodes">Iba pang episode</string>
   <string name="welcome_phone_title">Premium IPTV, saan ka man naroroon</string>
   <string name="welcome_phone_subtitle">Manood ng mga live na channel, pelikula, at serye mula sa sarili mong provider. Magdagdag ng provider para magsimula.</string>
   <string name="welcome_loading_subtitle_slow">Nire-refresh ang iyong library. Magbubukas ito sa sandaling handa na.</string>
+    <string name="downloads_file_missing">Nawawala ang file</string>
+    <string name="downloads_delete_file_unreachable">Inalis sa listahan. Hindi maabot ang file, kaya maaaring nasa drive pa ito.</string>
+    <string name="downloads_free_space">Libre: %1$s</string>
+    <string name="plugins_field_required">Kailangan ang %1$s</string>
+    <string name="plugins_field_out_of_range">Pinapayagang saklaw: %1$s</string>
+    <string name="downloads_pin_title">Ilagay ang PIN</string>
+    <string name="downloads_pin_cancel">Kanselahin</string>
+    <string name="downloads_pin_incorrect">Maling PIN</string>
+    <string name="downloads_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
+    <string name="downloads_pin_locked_out">Masyadong maraming maling PIN. Subukang muli pagkalipas ng %1$d min.</string>
 </resources>

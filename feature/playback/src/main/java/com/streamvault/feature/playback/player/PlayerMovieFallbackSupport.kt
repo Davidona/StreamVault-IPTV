@@ -122,7 +122,7 @@ internal suspend fun PlayerViewModel.tryFallbackToAvcMovieVariant(
         recoveryType = PlayerRecoveryType.DECODER,
         actions = buildRecoveryActions(PlayerRecoveryType.DECODER)
     )
-    playerEngine.play()
+    playIfForeground()
     return true
 }
 

@@ -15,7 +15,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,6 +31,9 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonBorder
@@ -119,15 +125,59 @@ fun focusRingButtonBorder(shape: RoundedCornerShape): ButtonBorder {
  * The only stroke an interactive item gets: the focus ring. It is drawn outside the item with a gap (tv-material's
  * Border inset draws outward), so on a selected chip it stands against the surface around the chip, not on the pale
  * selected fill, where the ring cannot reach 3:1 in every theme.
+ *
+ * [shape] is the item's own shape. The ring's corners are widened by the gap ([focusRingShape]) so they run parallel to
+ * the item's corners.
  */
 @Composable
-fun selectableFocusBorder(shape: RoundedCornerShape): ClickableSurfaceBorder {
+fun selectableFocusBorder(shape: Shape): ClickableSurfaceBorder {
     val focusRing = Border(
         border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus),
-        inset = BrowseFocusSpec.SelectableRingWidth + BrowseFocusSpec.SelectableRingGap,
-        shape = shape,
+        inset = BrowseFocusSpec.SelectableRingInset,
+        shape = focusRingShape(shape),
     )
     return ClickableSurfaceDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
+}
+
+/**
+ * The default ring of `TvClickableSurface`, for cards and plain controls. It sits on the item's edge and names no shape,
+ * so it takes the item's own corners whatever they are. It also fits the room `FocusSafeLazyRow` leaves around a tall
+ * card, which the gap of [selectableFocusBorder] does not: there the row cut the ring off at the top and bottom.
+ */
+@Composable
+fun cardFocusBorder(): ClickableSurfaceBorder {
+    val focusRing = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, BrowseColors.Focus))
+    return ClickableSurfaceDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
+}
+
+/** Shape for a ring drawn [BrowseFocusSpec.SelectableRingInset] outside an item of this [shape]. */
+fun focusRingShape(shape: Shape): Shape = OutsetShape(shape, BrowseFocusSpec.SelectableRingInset)
+
+/**
+ * The outline of [base] grown by [outset] on every side. The size it is asked for already includes the growth, as
+ * tv-material's Border passes it. Drawing [base] itself at that size would keep its corner radius, which leaves the
+ * ring's corners tighter than the item's and the gap uneven.
+ */
+internal data class OutsetShape(val base: Shape, val outset: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val growth = with(density) { outset.toPx() }
+        val itemSize = Size(
+            (size.width - growth * 2f).coerceAtLeast(0f),
+            (size.height - growth * 2f).coerceAtLeast(0f),
+        )
+        val item = (base.createOutline(itemSize, layoutDirection, density) as? Outline.Rounded)?.roundRect
+            ?: return base.createOutline(size, layoutDirection, density)
+        fun CornerRadius.grown() = if (x > 0f && y > 0f) CornerRadius(x + growth, y + growth) else this
+        return Outline.Rounded(
+            RoundRect(
+                rect = Rect(0f, 0f, size.width, size.height),
+                topLeft = item.topLeftCornerRadius.grown(),
+                topRight = item.topRightCornerRadius.grown(),
+                bottomRight = item.bottomRightCornerRadius.grown(),
+                bottomLeft = item.bottomLeftCornerRadius.grown(),
+            )
+        )
+    }
 }
 
 /**
@@ -214,6 +264,8 @@ object BrowseFocusSpec {
     val SelectableRingWidth = 3.dp
     // Space between a selectable item's edge and its outside focus ring.
     val SelectableRingGap = 2.dp
+    // How far outside the item's edge the ring is drawn.
+    val SelectableRingInset = SelectableRingWidth + SelectableRingGap
     // Nav pills are small, so they scale further than cards to stay identifiable at TV distance (rule 15).
     const val NavFocusedScale = 1.06f
     val NavRingWidth = 2.dp

@@ -19,6 +19,7 @@ import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import com.streamvault.domain.model.CastOpenBehavior
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -53,7 +54,7 @@ class ProviderlessBackupExportTest {
             object : DatabaseTransactionRunner {
                 override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
             }, Gson(), channelDao = database.channelDao(), seriesDao = database.seriesDao(),
-            stremioAddonDao = database.stremioAddonDao()
+            stremioAddonDao = database.stremioAddonDao(), searchHistoryDao = database.searchHistoryDao()
         )
         output = File.createTempFile("providerless-export-", ".json", context.cacheDir)
     }
@@ -67,6 +68,24 @@ class ProviderlessBackupExportTest {
         assertThat(preferences.lastActiveProviderId.first()).isNull()
         assertExportSucceeds()
         Unit
+    }
+
+    @Test
+    fun `where a title opened during a cast goes is asked until set, and the choice is exported`() = runBlocking {
+        assertThat(preferences.castOpenBehavior.first()).isEqualTo(CastOpenBehavior.ASK)
+        preferences.setCastOpenBehavior(CastOpenBehavior.ON_PHONE)
+        assertThat(preferences.castOpenBehavior.first()).isEqualTo(CastOpenBehavior.ON_PHONE)
+        assertThat(assertExportSucceeds().preferences?.get("castOpenBehavior")).isEqualTo("ON_PHONE")
+        preferences.setCastOpenBehavior(CastOpenBehavior.ASK)
+    }
+
+    @Test
+    fun `channel check colors are on until turned off and the choice is exported`() = runBlocking {
+        assertThat(preferences.streamCheckColors.first()).isTrue()
+        preferences.setStreamCheckColors(false)
+        assertThat(preferences.streamCheckColors.first()).isFalse()
+        assertThat(assertExportSucceeds().preferences?.get("streamCheckColors")).isEqualTo("false")
+        preferences.setStreamCheckColors(true)
     }
 
     @Test
@@ -98,6 +117,17 @@ class ProviderlessBackupExportTest {
         assertThat(backup.portableMultiViewPresets?.values?.flatten()).isEmpty()
         // Export is read-only; it sanitizes the snapshot, not the user's preferences.
         assertThat(preferences.lastActiveProviderId.first()).isEqualTo(18)
+    }
+
+    @Test
+    fun `searches of a deleted provider are skipped and searches without a provider are exported`() = runBlocking {
+        database.searchHistoryDao().record("of deleted provider", "ALL", 18, 1_000)
+        database.searchHistoryDao().record("without provider", "ALL", 0, 2_000)
+
+        val backup = assertExportSucceeds()
+
+        assertThat(backup.portableSearchHistory?.map { it.query }).containsExactly("without provider")
+        Unit
     }
 
     @Test

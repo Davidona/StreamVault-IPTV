@@ -6,8 +6,14 @@ import com.streamvault.domain.repository.StremioAddonRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 
-/** Drains the final stop event after the screen scope has been disposed. */
-internal class StremioPlaybackEventDispatcher(repository: StremioAddonRepository) {
+/**
+ * Drains the final stop event after the screen scope has been disposed. In incognito mode nothing
+ * is sent, also not to an add-on whose activity switch is on.
+ */
+internal class StremioPlaybackEventDispatcher(
+    repository: StremioAddonRepository,
+    private val isIncognito: suspend () -> Boolean
+) {
     private val tracker = StremioPlaybackEventTracker()
     private val queue = Channel<StremioPlaybackEvent>(64)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -16,6 +22,7 @@ internal class StremioPlaybackEventDispatcher(repository: StremioAddonRepository
             try {
                 for (event in queue) {
                     try {
+                        if (isIncognito()) continue
                         withTimeout(10_000) {
                             repository.reportActivity("player", event.identity.type, event.identity.id, event.extras())
                         }

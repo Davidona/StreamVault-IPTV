@@ -2,12 +2,17 @@ package com.streamvault.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.streamvault.data.local.entity.StremioAddonEntity
+import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.repository.StremioCatalogSettingsCodec
+import com.streamvault.domain.model.stremio.isStremioWatchedKey
 import kotlinx.coroutines.flow.Flow
+
+private fun historyUsedAt(row: StremioPlaybackHistoryEntity) = maxOf(row.lastWatchedAt, row.dismissedAtMs)
 
 @Dao
 interface StremioAddonDao {
@@ -67,6 +72,55 @@ interface StremioAddonDao {
         manifestRefreshedAt: Long
     )
 
+    @Query(
+        "SELECT * FROM stremio_playback_history " +
+            "WHERE catalog_origin_key = :originKey OR stream_origin_key_hint = :originKey"
+    )
+    suspend fun historyOfOrigin(originKey: String): List<StremioPlaybackHistoryEntity>
+
+    @Query("SELECT * FROM stremio_playback_history WHERE content_key = :contentKey LIMIT 1")
+    suspend fun historyByKey(contentKey: String): StremioPlaybackHistoryEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertHistory(entity: StremioPlaybackHistoryEntity)
+
+    @Query("DELETE FROM stremio_playback_history WHERE content_key = :contentKey")
+    suspend fun deleteHistory(contentKey: String)
+
+    /**
+     * [replaceInstall] for a new URL of the same add-on. History is keyed by a fingerprint of the
+     * install URL, so it moves to the new fingerprint in the same transaction. If an entry already
+     * exists there, the one used last is kept.
+     */
+    @Transaction
+    suspend fun replaceInstallKeepingHistory(
+        id: Long,
+        installUrl: String,
+        manifestId: String,
+        name: String,
+        version: String,
+        manifestJson: String,
+        updatedAt: Long,
+        manifestRefreshedAt: Long,
+        oldOriginKey: String,
+        newOriginKey: String
+    ) {
+        replaceInstall(id, installUrl, manifestId, name, version, manifestJson, updatedAt, manifestRefreshedAt)
+        historyOfOrigin(oldOriginKey).forEach { row ->
+            val moved = row.copy(
+                contentKey = row.contentKey.replace("stremio:addon:$oldOriginKey:", "stremio:addon:$newOriginKey:"),
+                catalogOriginKey = if (row.catalogOriginKey == oldOriginKey) newOriginKey else row.catalogOriginKey,
+                streamOriginKeyHint = if (row.streamOriginKeyHint == oldOriginKey) newOriginKey else row.streamOriginKeyHint
+            )
+            if (moved.contentKey != row.contentKey) {
+                val existing = historyByKey(moved.contentKey)
+                deleteHistory(row.contentKey)
+                if (existing != null && historyUsedAt(existing) > historyUsedAt(moved)) return@forEach
+            }
+            upsertHistory(moved)
+        }
+    }
+
     @Query("UPDATE stremio_addons SET enabled = :enabled, updated_at = :updatedAt WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean, updatedAt: Long)
 
@@ -77,6 +131,22 @@ interface StremioAddonDao {
         "UPDATE stremio_addons SET catalog_settings_json = :catalogSettingsJson, updated_at = :updatedAt WHERE id = :id"
     )
     suspend fun setCatalogSettings(id: Long, catalogSettingsJson: String, updatedAt: Long)
+
+    @Query("DELETE FROM stremio_playback_history")
+    suspend fun deleteAllHistory()
+
+    /** Forgets what was watched, also the ticks an add-on row keeps. The library and its add-ons stay. */
+    @Transaction
+    suspend fun clearWatchHistory() {
+        deleteAllHistory()
+        getAll().forEach { addon ->
+            val settings = StremioCatalogSettingsCodec.decode(addon.catalogSettingsJson)
+            val kept = settings.filterKeys { !isStremioWatchedKey(it) }
+            if (kept.size != settings.size) {
+                setCatalogSettings(addon.id, StremioCatalogSettingsCodec.encode(kept), addon.updatedAt)
+            }
+        }
+    }
 
     @Query("DELETE FROM stremio_addons WHERE id = :id")
     suspend fun delete(id: Long)

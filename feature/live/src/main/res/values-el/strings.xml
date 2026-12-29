@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">Επαναφορά όλων</string>
     <string name="live_quick_filter_hidden_categories">Κρυφές κατηγορίες (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Κρυφά κανάλια (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Η επανάληψη μπορεί να αποτύχει επειδή ο πάροχος διαφημίζει catch-up χωρίς αρκετά μεταδεδομένα αναπαραγωγής.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">Η επανάληψη M3U γίνεται με βάση τις δυνατότητες και εξαρτάται από το πρότυπο catch-up της λίστας αναπαραγωγής.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Τα μεταδεδομένα αρχείου του portal υπάρχουν· η αναπαραγωγή θα ζητήσει σύνδεσμο αρχείου για το επιλεγμένο παράθυρο.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Τα μεταδεδομένα επανάληψης Xtream υπάρχουν· η αναπαραγωγή θα χρησιμοποιήσει το αναγνωριστικό ροής του καναλιού και το επιλεγμένο παράθυρο αρχείου.</string>
     <string name="home_error_load_failed">Αποτυχία φόρτωσης καναλιών. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="settings_live_tv_quick_filter_blank">Εισαγάγετε ένα φίλτρο πριν το αποθηκεύσετε.</string>
     <string name="settings_live_tv_quick_filter_duplicate">Το %1$s είναι ήδη αποθηκευμένο.</string>
@@ -38,12 +34,14 @@
     <string name="home_group_name_duplicate">Η ομάδα \'%1$s\' υπάρχει ήδη</string>
     <string name="home_group_requires_provider_scope">Επιλέξτε έναν πάροχο για δημιουργία ομάδων</string>
     <string name="home_group_created">Η ομάδα \'%1$s\' δημιουργήθηκε</string>
+    <string name="home_group_create_failed">Δεν ήταν δυνατή η δημιουργία της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="home_group_renamed">Η ομάδα μετονομάστηκε σε %1$s</string>
+    <string name="home_group_rename_failed">Δεν ήταν δυνατή η μετονομασία της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="home_group_deleted">Η ομάδα \'%1$s\' διαγράφηκε</string>
+    <string name="home_group_delete_failed">Δεν ήταν δυνατή η διαγραφή της ομάδας %1$s. Δοκιμάστε ξανά.</string>
     <string name="category_pinned">Καρφιτσωμένο %1$s.</string>
     <string name="category_unpinned">Ξεκαρφιτσωμένο %1$s.</string>
     <string name="action_cancel">Ακύρωση</string>
-    <string name="action_move">ΜΕΤΑΚΙΝΗΣΗ</string>
     <string name="action_save">Αποθήκευση</string>
     <string name="action_split">ΣΠΙΤ</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -54,6 +52,7 @@
     <string name="live_preview_open_hint">Πατήστε ξανά OK για να ανοίξετε αυτό το κανάλι</string>
     <string name="live_preview_placeholder_subtitle">Στη λειτουργία Pro, το πρώτο κλικ κάνει προεπισκόπηση της ροής και το δεύτερο ανοίγει την πλήρη αναπαραγωγή.</string>
     <string name="live_preview_placeholder_title">Επιλέξτε ένα κανάλι για προεπισκόπηση</string>
+    <string name="live_preview_recording_uses_connection">Η εγγραφή χρησιμοποιεί το όριο συνδέσεών σας</string>
     <string name="live_preview_title">Προεπισκόπηση καναλιού</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Ακύρωση</string>
@@ -108,9 +107,7 @@
     <string name="home_quick_filters_all">Όλα</string>
     <string name="home_quick_filters_button">Γρήγορα φίλτρα</string>
     <string name="home_quick_filters_empty">Δεν υπάρχουν ακόμη αποθηκευμένα γρήγορα φίλτρα. Προσθέστε ένα για να έχετε τις αναζητήσεις κατηγοριών εύκολα διαθέσιμες.</string>
-    <string name="home_quick_filters_hide">Απόκρυψη</string>
     <string name="home_quick_filters_manual_search">Χειροκίνητη αναζήτηση: %1$s</string>
-    <string name="home_quick_filters_show">Εμφάνιση</string>
     <string name="home_quick_filters_showing_all">Εμφάνιση όλων των κατηγοριών</string>
     <string name="home_quick_filters_title">Γρήγορα φίλτρα</string>
     <string name="home_recent_channels_hint">Παρακολουθήστε μερικά ζωντανά κανάλια για να δημιουργηθεί εδώ μια λίστα πρόσφατων</string>
@@ -120,16 +117,12 @@
     <string name="label_no_schedule">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="label_reordering">Αλλαγή σειράς %1$s</string>
     <string name="label_selected">Επιλεγμένα</string>
-    <string name="live_channel_results">%1$d κανάλια στην προβολή</string>
+    <string name="live_channel_results">Κανάλια στην προβολή: %1$d</string>
     <string name="live_reorder_subtitle">Το D-pad μετακινεί το επιλεγμένο κανάλι. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
     <string name="live_shell_last_group">Τελευταία ομάδα</string>
     <string name="live_source_unavailable_short">Μη διαθέσιμο</string>
     <string name="nav_live_tv">Ζωντανή TV</string>
     <string name="playlist_no_provider">Χωρίς πάροχο</string>
-    <string name="epg_archive_provider_hint">Αυτός ο πάροχος υποστηρίζει catch-up για το κανάλι, αλλά αυτό το πρόγραμμα δεν έχει επισημανθεί ως έτοιμο για αρχείο στο τρέχον εύρος οδηγού.</string>
-    <string name="epg_archive_ready_hint">Θα πρέπει να είναι διαθέσιμη αναπαραγωγή αρχείου ή catch-up για αυτό το πρόγραμμα.</string>
-    <string name="epg_archive_stale_hint">Τα δεδομένα οδηγού φαίνονται παλιά, οπότε η διαθεσιμότητα επανάληψης μπορεί να είναι ελλιπής μέχρι να ανανεωθεί ο οδηγός.</string>
-    <string name="epg_archive_unavailable_hint">Η αναπαραγωγή αρχείου δεν είναι διαθέσιμη για αυτό το κανάλι.</string>
     <string name="epg_clear_search">Εκκαθάριση αναζήτησης</string>
     <string name="epg_clear_search_close">Εκκαθάριση &amp; Κλείσιμο</string>
     <string name="epg_day_selector_label">Περιήγηση ανά ημέρα</string>
@@ -156,7 +149,6 @@
     <string name="epg_filter_label">Φίλτρο οδηγού</string>
     <string name="epg_filter_short">Κατηγορίες</string>
     <string name="epg_hero_no_program_description">Οι λεπτομέρειες του προγράμματος είναι περιορισμένες για αυτή την καταχώρηση.</string>
-    <string name="epg_hero_no_schedule_hint">Αυτό το κανάλι δεν έχει καταχωρήσεις οδηγού στο τρέχον εύρος.</string>
     <string name="epg_jump_back">-3ω</string>
     <string name="epg_jump_back_half_hour">-30λ</string>
     <string name="epg_jump_forward">+3ω</string>
@@ -192,6 +184,7 @@
     <string name="epg_override_manage">Προσαρμογή αντιστοίχισης EPG</string>
     <string name="epg_override_no_candidates">Δεν υπάρχουν διαθέσιμα αντιστοιχισμένα εξωτερικά κανάλια EPG. Ανανέωση ή αντιστοίχιση πηγής στις Ρυθμίσεις.</string>
     <string name="epg_override_no_search_results">Δεν βρέθηκαν αντιστοιχίες XMLTV για αυτή την αναζήτηση.</string>
+    <string name="epg_override_more_results">Εμφανίζονται μόνο ορισμένα αποτελέσματα. Πληκτρολογήστε περισσότερα για να περιορίσετε την αναζήτηση.</string>
     <string name="epg_override_search_placeholder">Αναζήτηση αντιστοιχισμένων καναλιών XMLTV...</string>
     <string name="epg_override_selected_badge">Τρέχον</string>
     <string name="epg_override_title">Αντιστοίχιση EPG</string>
@@ -203,15 +196,8 @@
     <string name="epg_program_reminder_cancel">Ακύρωση Υπενθύμισης</string>
     <string name="epg_program_reminder_loading">Ενημέρωση Υπενθύμισης...</string>
     <string name="epg_program_reminder_set">Υπενθύμιση</string>
-    <string name="epg_program_replay_partial">Μόνο catch-up του παρόχου</string>
-    <string name="epg_program_replay_ready">Έτοιμο για αρχείο</string>
-    <string name="epg_program_status_title">Κατάσταση επανάληψης</string>
     <string name="epg_program_unknown_value">Άγνωστο</string>
-    <string name="epg_provider_troubleshooting_no_archive">Αυτό το κανάλι δεν έχει επισημανθεί από τον πάροχο ως έτοιμο για αρχείο.</string>
-    <string name="epg_provider_troubleshooting_ready">Τα μεταδεδομένα επανάληψης υπάρχουν, αλλά ο πάροχος μπορεί να απορρίψει αυτό το συγκεκριμένο χρονικό παράθυρο προγράμματος.</string>
-    <string name="epg_provider_troubleshooting_stale">Η ενημέρωση του οδηγού είναι χαμηλή, οπότε η αντιστοίχιση επανάληψης μπορεί να παραμένει ελλιπής μέχρι να ανανεωθεί ο οδηγός.</string>
-    <string name="epg_provider_troubleshooting_title">Αντιμετώπιση προβλημάτων παρόχου</string>
-    <string name="epg_recording_conflict_body">"%1$s" συγκρούεται με: %2$s. Αντικατάσταση συγκρουόμενων εγγραφών;</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" συγκρούεται με: %2$s. Αντικατάσταση συγκρουόμενων εγγραφών;</string>
     <string name="epg_recording_conflict_cancel">Ακύρωση</string>
     <string name="epg_recording_conflict_replace">Αντικατάσταση</string>
     <string name="epg_recording_conflict_title">Σύγκρουση Εγγραφής</string>
@@ -220,7 +206,6 @@
     <string name="epg_retry_hint">Δοκιμάστε ξανά ή αλλάξτε σε άλλη κατηγορία.</string>
     <string name="epg_schedule_daily_recording">Καθημερινή Εγγραφή</string>
     <string name="epg_schedule_recording">Εγγραφή</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d με οδηγό</string>
     <string name="epg_schedule_weekly_recording">Εβδομαδιαία Εγγραφή</string>
     <string name="epg_scheduled_only_hint">Απενεργοποιήστε το Μόνο προγραμματισμένα ή αλλάξτε σε άλλη κατηγορία.</string>
     <string name="epg_search_apply">Ερευνα</string>
@@ -228,7 +213,6 @@
     <string name="epg_search_label">Αναζήτηση προγράμματος</string>
     <string name="epg_search_placeholder">Αναζήτηση τίτλων στο τρέχον εύρος οδηγού...</string>
     <string name="epg_show_app_navigation">Εμφάνιση πλοήγησης εφαρμογής</string>
-    <string name="epg_stale_short">Ο οδηγός ίσως είναι παλιός</string>
     <string name="epg_stale_warning">Τα δεδομένα οδηγού φαίνονται ελλιπή ή παλιά για αυτή την επιλογή.</string>
     <string name="epg_time_controls">Εύρος οδηγού</string>
     <string name="epg_title">Οδηγός TV</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">Αθλητικά</string>
     <string name="live_sports_on_now">Τώρα</string>
     <string name="live_sports_live_badge">ΖΩΝΤΑΝΑ</string>
+    <string name="live_sports_status_unconfirmed">Ξεκίνησε, χωρίς επιβεβαίωση</string>
+    <string name="live_sports_status_suspended">Διακόπηκε</string>
+    <string name="live_sports_status_delayed">Καθυστέρηση</string>
+    <string name="live_sports_status_postponed">Αναβλήθηκε</string>
+    <string name="live_sports_status_cancelled">Ακυρώθηκε</string>
+    <string name="live_sports_status_finished">Έληξε</string>
     <string name="live_sports_empty_title">Δεν υπάρχουν αθλητικά γεγονότα σε αυτόν τον οδηγό</string>
     <string name="live_sports_empty_message">Τα αθλητικά γεγονότα που ταιριάζουν με αυτή την προβολή θα εμφανίζονται εδώ.</string>
     <string name="live_sports_loading">Αναζήτηση αθλητικών γεγονότων…</string>
     <string name="live_sports_error">Δεν ήταν δυνατή η φόρτωση των αθλητικών.</string>
+    <string name="live_sports_provider_key_error">Ο πάροχος αθλητικών δεδομένων απέρριψε τη σύνδεση. Ελέγξτε το κλειδί API στις Ρυθμίσεις.</string>
+    <string name="live_sports_provider_limit_reached">Το όριο αιτημάτων του παρόχου αθλητικών δεδομένων εξαντλήθηκε. Τα σκορ ίσως λείπουν προς το παρόν.</string>
+    <string name="live_sports_provider_unreachable">Δεν ήταν δυνατή η σύνδεση με τον πάροχο αθλητικών δεδομένων. Τα σκορ ίσως λείπουν.</string>
     <string name="live_sports_retry">Δοκιμάστε ξανά</string>
     <string name="live_sports_play_channel_content_description">Παρακολούθηση στο %1$s</string>
     <string name="live_sports_upcoming">Προσεχώς</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">Σνούκερ</string>
     <string name="live_sports_darts">Βελάκια</string>
     <string name="live_sports_cycling">Ποδηλασία</string>
-    <string name="epg_recording_scheduled_notice">Î— ÎµÎ³Î³ÏÎ±Ï†Î® Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¯ÏƒÏ„Î·ÎºÎµ: %1$s</string>     <string name="epg_recording_failed_notice">Î”ÎµÎ½ Î®Ï„Î±Î½ Î´Ï…Î½Î±Ï„ÏŒÏ‚ Î¿ Ï€ÏÎ¿Î³ÏÎ±Î¼Î¼Î±Ï„Î¹ÏƒÎ¼ÏŒÏ‚ Ï„Î·Ï‚ ÎµÎ³Î³ÏÎ±Ï†Î®Ï‚</string>
+    <string name="epg_recording_scheduled_notice">Η εγγραφή προγραμματίστηκε: %1$s</string>     <string name="epg_recording_failed_notice">Δεν ήταν δυνατός ο προγραμματισμός της εγγραφής</string>
     <string name="live_order_saved">Η σειρά καναλιών αποθηκεύτηκε</string>
     <string name="live_order_save_failed">Δεν ήταν δυνατή η αποθήκευση της σειράς καναλιών. Δοκιμάστε ξανά.</string>
     <string name="live_order_conflict">Η σειρά άλλαξε αλλού. Ακυρώστε και ανοίξτε ξανά για επαναφόρτωση.</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">Προσωπικές κατηγορίες</string>
     <string name="live_category_order_pinned">Καρφιτσωμένες κατηγορίες</string>
     <string name="live_category_order_other">Κατηγορίες παρόχου</string>
-    <string name="live_category_order_saved">Η σειρά κατηγοριών αποθηκεύτηκε</string>
     <string name="live_category_order_save_failed">Δεν ήταν δυνατή η αποθήκευση της σειράς κατηγοριών. Δοκιμάστε ξανά.</string>
     <string name="live_category_order_favorites">Αγαπημένα</string>
     <string name="live_category_order_recent">Πρόσφατα</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">Να αντικατασταθεί η αποθηκευμένη χειροκίνητη σειρά με τη σειρά του παρόχου;</string>
     <string name="live_order_jump_to_position">Μετάβαση σε αυτήν τη θέση</string>
     <string name="home_recent_ordering_hint">Τα κανάλια ταξινομούνται με βάση την τελευταία προβολή, με το πιο πρόσφατο πρώτο. Όταν παρακολουθείτε ένα κανάλι, μετακινείται στην κορυφή.</string>
-    <string name="live_channel_count">%1$d κανάλια</string>
     <string name="live_parental_pin_not_set">Δεν έχει οριστεί γονικό PIN. Δημιουργήστε ένα στις Ρυθμίσεις &gt; Απόρρητο για να ανοίξετε το προστατευμένο περιεχόμενο.</string>
     <string name="live_parental_pin_locked_out">Πάρα πολλά λανθασμένα PIN. Δοκιμάστε ξανά σε %1$d λεπ.</string>
-    <string name="epg_updated_just_now">Ενημερώθηκε μόλις τώρα</string>
-    <string name="epg_updated_minutes_ago">πριν από %1$d λεπτά</string>
     <string name="epg_source_combined_m3u">Συνδυασμένη πηγή</string>
     <string name="epg_source_m3u_playlist">Λίστα αναπαραγωγής M3U</string>
     <string name="live_source_playlist">Λίστα αναπαραγωγής</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">Η υπενθύμιση για το %1$s δεν παραδόθηκε: %2$s</string>
     <string name="epg_reminder_reason_default">Η ειδοποίηση δεν έγινε δεκτή.</string>
     <string name="home_msg_added_to_group">Το %1$s προστέθηκε στο %2$s</string>
+    <string name="home_msg_group_add_failed">Δεν ήταν δυνατή η προσθήκη του %1$s στην ομάδα %2$s</string>
     <string name="home_msg_removed_from_group">Το %1$s αφαιρέθηκε από το %2$s</string>
     <string name="home_msg_moved_to_movies">Το «%1$s» μετακινήθηκε στις Ταινίες</string>
     <string name="home_msg_moved_to_series">Το «%1$s» μετακινήθηκε στις Σειρές</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">Το «%1$s» ξεκλειδώθηκε</string>
     <string name="home_msg_lock_failed">Αποτυχία ενημέρωσης κλειδώματος κατηγορίας</string>
     <string name="home_msg_category_hidden">Η κατηγορία «%1$s» αποκρύφθηκε</string>
-    <string name="home_reorder_hint_dragging">ΠΑΝΩ/ΚΑΤΩ για μετακίνηση.\nOK για απόθεση.</string>
-    <string name="home_reorder_hint_idle">OK για να πιάσετε το κανάλι.</string>
     <string name="category_row_see_all">Προβολή όλων</string>
     <string name="badge_recording">Εγγραφή</string>
     <string name="badge_scheduled">Προγραμματισμένο</string>
-    <string name="category_rename_title">Μετονομασία κατηγορίας</string>
-    <string name="category_name_hint">Όνομα κατηγορίας</string>
-    <string name="category_delete_title">Διαγραφή κατηγορίας</string>
-    <string name="category_delete_message">Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -444,4 +428,11 @@
     <string name="live_order_editor_hint_phone">Πατήστε μια γραμμή και μετακινήστε τη με τα βέλη. Αποθηκεύστε τη σειρά όταν τελειώσετε.</string>
     <string name="live_source_single_stream">Μεμονωμένη ροή</string>
     <string name="live_source_no_content_yet">Αυτός ο πάροχος δεν έχει ακόμη περιεχόμενο. Ο συγχρονισμός συνεχίζεται στο παρασκήνιο.</string>
+    <string name="epg_load_more">Φόρτωση περισσότερων</string>
+    <string name="epg_reminder_reason_notifications_off">Οι ειδοποιήσεις για υπενθυμίσεις προγραμμάτων είναι απενεργοποιημένες.</string>
+    <string name="epg_reminder_reason_category_off">Η κατηγορία ειδοποιήσεων «Υπενθυμίσεις προγραμμάτων» είναι απενεργοποιημένη.</string>
+    <string name="epg_reminder_set_failed">Δεν ήταν δυνατή η ρύθμιση της υπενθύμισης.</string>
+    <string name="epg_reminder_remove_failed">Δεν ήταν δυνατή η κατάργηση της υπενθύμισης.</string>
+    <string name="epg_reminder_program_started">Αυτό το πρόγραμμα έχει ήδη ξεκινήσει.</string>
+    <string name="favorite_add_failed">Δεν ήταν δυνατή η προσθήκη στα αγαπημένα. Δοκιμάστε ξανά.</string>
 </resources>

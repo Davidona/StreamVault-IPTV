@@ -322,6 +322,16 @@ object XtreamUrlFactory {
         url in buildCatchUpUrls(serverUrl, username, password, duration, start, streamId, listOf(extension))
     }.getOrDefault(false)
 
+    /** The format a generated archive URL names itself, or null when it names none. */
+    fun catchUpUrlExtension(url: String): String? = runCatching {
+        val uri = URI(url)
+        if (uri.rawPath.endsWith(".php")) {
+            parseQuery(uri.rawQuery)["extension"]
+        } else {
+            XtreamUrlCodec.decode(uri.rawPath.substringAfterLast('/')).substringAfterLast('.', "")
+        }
+    }.getOrNull()?.let(::normalizeContainerExtension)
+
     fun buildInternalStreamUrl(
         providerId: Long,
         kind: XtreamStreamKind,

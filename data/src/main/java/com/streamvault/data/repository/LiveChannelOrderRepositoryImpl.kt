@@ -62,7 +62,12 @@ class LiveChannelOrderRepositoryImpl(
             preferences.asMap().keys.filter { it.name.startsWith(indexPrefix) }.forEach { indexKey ->
                 val source = String(Base64.getUrlDecoder().decode(indexKey.name.removePrefix(indexPrefix)), Charsets.UTF_8)
                 if (!source.startsWith("combined:")) return@forEach
-                readList(preferences[stringPreferencesKey(indexKey.name)]).forEach { category ->
+                readList(preferences[stringPreferencesKey(indexKey.name)]).forEach { savedCategory ->
+                    // The member keys of same-named categories carry the provider identity too.
+                    val category = savedCategory.replace("\u0000$oldIdentity:", "\u0000$newIdentity:")
+                    if (category != savedCategory) {
+                        moveScope(preferences, LiveChannelOrderScope(source, savedCategory), LiveChannelOrderScope(source, category))
+                    }
                     val orderKey = key(LiveChannelOrderScope(source, category))
                     val stored = preferences[orderKey] ?: return@forEach
                     val order = decode(stored)
@@ -76,6 +81,77 @@ class LiveChannelOrderRepositoryImpl(
             }
         }
     }
+    override suspend fun settleCategoryScopes(sourceKey: String, memberKeysByName: Map<String, Collection<String>>) {
+        require(sourceKey.isNotBlank())
+        if (memberKeysByName.isEmpty()) return
+        store.edit { preferences ->
+            val source = preferences[sourceRedirectKey(sourceKey)] ?: sourceKey
+            memberKeysByName.forEach { (nameKey, memberKeys) ->
+                val shared = LiveChannelOrderScope(source, nameKey)
+                val sole = memberKeys.singleOrNull()
+                if (sole != null) {
+                    val own = LiveChannelOrderScope(source, sole)
+                    if (preferences[key(own)] != null) moveScope(preferences, own, shared)
+                } else {
+                    memberKeys.forEach { memberKey ->
+                        val own = LiveChannelOrderScope(source, memberKey)
+                        if (preferences[key(own)] == null) {
+                            // An empty record too: a later choice under the name must not be copied here.
+                            preferences[key(own)] = preferences[key(shared)] ?: encode(LiveChannelOrder())
+                            preferences[catalogRevisionKey(shared)]?.let { preferences[catalogRevisionKey(own)] = it }
+                            registerScope(preferences, own)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override suspend fun removeSource(sourceKey: String) {
+        require(sourceKey.isNotBlank())
+        store.edit { preferences ->
+            val redirect = sourceRedirectKey(sourceKey)
+            listOfNotNull(sourceKey, preferences[redirect]).forEach { source ->
+                removeScopes(preferences, source) { true }
+            }
+            preferences.remove(redirect)
+        }
+    }
+
+    override suspend fun removeProvider(providerIdentity: String) {
+        require(providerIdentity.isNotBlank())
+        removeSource(providerIdentity)
+        store.edit { preferences ->
+            val indexPrefix = "liveChannelOrderScopes_"
+            preferences.asMap().keys.map { it.name }.filter { it.startsWith(indexPrefix) }.forEach { indexName ->
+                val source = String(Base64.getUrlDecoder().decode(indexName.removePrefix(indexPrefix)), Charsets.UTF_8)
+                removeScopes(preferences, source) { "\u0000$providerIdentity:" in it }
+            }
+        }
+    }
+
+    private fun removeScopes(preferences: MutablePreferences, source: String, matches: (String) -> Boolean) {
+        val indexKey = sourceScopesKey(source)
+        val (removed, kept) = readList(preferences[indexKey]).partition(matches)
+        removed.forEach { category ->
+            val scope = LiveChannelOrderScope(source, category)
+            preferences.remove(key(scope))
+            preferences.remove(catalogRevisionKey(scope))
+        }
+        if (kept.isEmpty()) preferences.remove(indexKey) else preferences[indexKey] = encodeList(kept)
+    }
+
+    /** Replaces the order at [to] with the one at [from], both of one source. */
+    private fun moveScope(preferences: MutablePreferences, from: LiveChannelOrderScope, to: LiveChannelOrderScope) {
+        val order = preferences[key(from)]
+        val catalog = preferences[catalogRevisionKey(from)]
+        removeScopes(preferences, from.sourceKey) { it == from.categoryKey }
+        if (order == null) return
+        preferences[key(to)] = order
+        if (catalog != null) preferences[catalogRevisionKey(to)] = catalog
+        registerScope(preferences, to)
+    }
+
     override suspend fun migrateCombinedProviderName(oldName: String, newName: String) {
         val oldPrefix = combinedCategoryPrefix(oldName)
         val newPrefix = combinedCategoryPrefix(newName)

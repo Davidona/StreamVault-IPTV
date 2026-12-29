@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="dashboard_favorite_channels">ערוצים אהובים</string>
     <string name="dashboard_recent_channels">ערוצים אחרונים</string>
-    <string name="dashboard_live_shortcuts">קיצורי דרך חיים</string>
+    <string name="dashboard_live_shortcuts">קיצורי דרך לשידור חי</string>
     <string name="dashboard_continue_watching">המשך לצפות</string>
     <string name="dashboard_recent_movies">סרטים שנוספו לאחרונה</string>
     <string name="dashboard_recent_series">סדרה שעודכנה לאחרונה</string>
@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">מסנכרן נתונים...</string>
     <string name="settings_providers">ספקים</string>
     <string name="settings_playback">השמעה</string>
-    <string name="settings_browsing">עיון</string>
     <string name="settings_privacy">פרטיות</string>
     <string name="settings_recording_title">הקלטה</string>
     <string name="settings_backup_restore">גיבוי ושחזור</string>
@@ -38,9 +37,9 @@
     <string name="settings_vod_view_mode_modern">מודרני</string>
     <string name="settings_vod_view_mode_modern_desc">גלישה מבוססת מדפים עם שורות מומלצות ותצוגות מקדימות של קטגוריות.</string>
     <string name="settings_vod_view_mode_classic">קלאסי</string>
-    <string name="settings_vod_view_mode_classic_desc">רשימת קטגוריות משמאל וגריד פוסטרים מוערם מימין.</string>
+    <string name="settings_vod_view_mode_classic_desc">רשימת קטגוריות מימין וגריד פוסטרים מוערם משמאל.</string>
     <string name="settings_live_channel_numbering_mode">מספור ערוצי Live TV</string>
-    <string name="settings_live_channel_numbering_mode_subtitle">בחר אם ערוצים חיים ישתמשו במיקומם בקבוצה הנוכחית או ישמרו על המספרים המקוריים מהספק.</string>
+    <string name="settings_live_channel_numbering_mode_subtitle">בחר אם ערוצי השידור החי ישתמשו במיקומם בקבוצה הנוכחית או ישמרו על המספרים המקוריים מהספק.</string>
     <string name="settings_live_channel_numbering_group">לפי קבוצה</string>
     <string name="settings_live_channel_numbering_group_desc">התנהגות ברירת המחדל. מספור הערוצים מחדש לפי המיקום שלהם בתוך הקטגוריה הנוכחית או הקבוצה המותאמת אישית.</string>
     <string name="settings_live_channel_numbering_provider">מספר הספק</string>
@@ -54,7 +53,7 @@
     <string name="settings_live_channel_grouping_raw_variants">גרסאות גולמיות</string>
     <string name="settings_live_channel_grouping_raw_variants_desc">הצג כל שידור חי מיובא כערך ערוץ נפרד.</string>
     <string name="settings_grouped_channel_label_mode">סגנון תווית ערוץ מקובץ</string>
-    <string name="settings_grouped_channel_label_mode_subtitle">שלוט כיצד ערוצים חיים מקובצים מקבלים שם בממשקי הגלישה והשכבות.</string>
+    <string name="settings_grouped_channel_label_mode_subtitle">שלוט באופן שבו ערוצי שידור חי מקובצים מקבלים שם בממשקי הגלישה והשכבות.</string>
     <string name="settings_grouped_channel_label_canonical">קנוני</string>
     <string name="settings_grouped_channel_label_canonical_desc">השתמש בשם ערוץ נקי ללא תגיות גרסת ספק.</string>
     <string name="settings_grouped_channel_label_original">תווית ספק מקורית</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">הצג ספירה לאחור של 10 שניות ועבור אוטומטית לפרק הבא כשפרק מסתיים.</string>
     <string name="settings_default_playback_speed">מהירות השמעה ברירת מחדל</string>
     <string name="settings_ethernet_quality_cap">העדפת איכות Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">ניסיון חוזר מהיר בתקלות זמניות</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">בכשל בניגון שידור חי, לנסות שוב כל 500 אלפיות שנייה במקום להמתין יותר ויותר.</string>
     <string name="settings_ffmpeg_compatibility_clear">נקה נתוני תאימות שנלמדו</string>
     <string name="settings_ffmpeg_compatibility_clear_value">איפוס</string>
     <string name="settings_ffmpeg_compatibility_memory">זכור תיקוני תאימות</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">קטגוריית ברירת מחדל של מדריך</string>
     <string name="settings_hide_decorative_live_rows">הסתר שורות ספק דקורטיביות</string>
     <string name="settings_hide_decorative_live_rows_subtitle">הסתר כותרות מקטע לא ניתנות להפעלה כגון `#### GENERAL HD/4K ####` מרשימות וספירות Live TV.</string>
+    <string name="settings_stream_check_colors">צביעת תוצאות בדיקת הערוצים</string>
+    <string name="settings_stream_check_colors_subtitle">אחרי ”בדיקת ערוצים“, ערכים טובים מוצגים בירוק וחלשים בענבר. כשהאפשרות כבויה, רק הפסים הקטנים מראים עד כמה הם טובים.</string>
     <string name="settings_live_tv_quick_filters">מסננים מהירים ל-Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">פועל בשלטים ששולחים את קודי המקשים הצבעוניים אדום, ירוק, צהוב וכחול של Android.</string>
     <string name="settings_remote_shortcuts_title">לחצני שלט צבעוניים</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">הצג ערוצים שנצפו לאחרונה בגלישת Live TV ובמסך הבית.</string>
     <string name="settings_time_format">פורמט שעה</string>
     <string name="settings_top_navigation">ניווט עליון</string>
-    <string name="settings_vod_complete_on_open">טען קטגוריית VOD שלמה בעת הפתיחה</string>
-    <string name="settings_vod_complete_on_open_off">הצג את עמוד Stalker הראשון מיד, ואז טען עוד לפי הצורך.</string>
-    <string name="settings_vod_complete_on_open_on">שלוף כל עמוד Stalker לפני סיום הטעינה הראשונית.</string>
     <string name="settings_vod_infinite_scroll">גלילה אינסופית</string>
     <string name="settings_vod_infinite_scroll_off">הצג כפתור \'טען עוד\' לאחזור האצווה הבאה של שורות קטגוריה.</string>
     <string name="settings_vod_infinite_scroll_on">טען אוטומטית שורות קטגוריה נוספות כשגוללים לקראת הסוף.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">פלט אודיו</string>
+    <string name="settings_force_stereo">אילוץ סטריאו</string>
+    <string name="settings_force_stereo_subtitle">השמעת כל הקול בסטריאו, ללא העברה ישירה.</string>
     <string name="settings_audio_video_sync_default">ברירת מחדל של A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">ערכים חיוביים מעכבים אודיו ביחס לווידאו.</string>
     <string name="settings_default_idle_standby_timer">טיימר המתנה בחוסר פעילות ברירת מחדל</string>
@@ -304,6 +304,7 @@
     <plurals name="settings_live_tv_quick_filters_count">
         <item quantity="one">%1$d שמור</item>
         <item quantity="two">%1$d שמורים</item>
+        <item quantity="many">%1$d שמורים</item>
         <item quantity="other">%1$d שמורים</item>
     </plurals>
     <string name="settings_live_tv_quick_filters_dialog_title">ניהול מסננים מהירים ל-Live TV</string>
@@ -376,6 +377,9 @@
     <string name="settings_change">שנה</string>
     <string name="settings_parental_pin">PIN של הורה</string>
     <string name="settings_change_pin">שנה PIN</string>
+    <string name="settings_remove_pin">הסרת ה-PIN</string>
+    <string name="settings_remove_pin_title">הזינו PIN כדי לכבות את בקרת ההורים</string>
+    <string name="settings_msg_pin_removed">ה-PIN הוסר. בקרת ההורים כבויה.</string>
     <string name="settings_set_pin">הגדר PIN</string>
     <string name="settings_live_tv_channel_mode">מצב ערוץ טלוויזיה בשידור חי</string>
     <string name="settings_live_tv_channel_mode_subtitle">בחר כיצד דפדפן הטלוויזיה בשידור חי יציג ערוצים והאם עליו להציג תצוגה מקדימה לפני ההשמעה.</string>
@@ -410,9 +414,19 @@
     <string name="settings_backup_section_multiview">הגדרות מראש של מסך מפוצל</string>
     <string name="settings_backup_section_recordings">לוחות זמנים להקלטה</string>
     <string name="settings_backup_section_stremio_addons">תוספים של Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d קונפליקטים</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d קונפליקט</item>
+        <item quantity="two">%1$d קונפליקטים</item>
+        <item quantity="many">%1$d קונפליקטים</item>
+        <item quantity="other">%1$d קונפליקטים</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">אין קונפליקטים</string>
-    <string name="settings_backup_item_count">%1$d פריטים</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d פריט</item>
+        <item quantity="two">%1$d פריטים</item>
+        <item quantity="many">%1$d פריטים</item>
+        <item quantity="other">%1$d פריטים</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">בקרות קטגוריות</string>
     <string name="settings_provider_category_controls_subtitle">נעל, בטל נעילה, הסתר ושחזר קטגוריות עבור הפלייליסט הנוכחי במקום אחד.</string>
     <string name="settings_provider_category_controls_search">חיפוש קטגוריות...</string>
@@ -423,7 +437,7 @@
     <string name="nav_live_tv">טלוויזיה בשידור חי</string>
     <string name="nav_movies">סרטים</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">סדרה</string>
+    <string name="nav_series">סדרות</string>
     <string name="settings_category_mode_protection">נעילה / ביטול נעילה</string>
     <string name="settings_category_mode_visibility">הסתרה / הצגה</string>
     <string name="settings_category_protection_summary_title">שינויי נעילה נבדקים לפני שהם נכנסים לתוקף</string>
@@ -433,16 +447,20 @@
     <string name="settings_category_protection_save_idle">שמור נעילות</string>
     <string name="settings_category_protection_reset">איפוס</string>
     <string name="settings_category_visibility_summary_title">שינויי הנראות חלים מיד</string>
-    <string name="settings_category_visibility_summary_body">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d קטגוריה מוסתרת כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="two">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="many">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+        <item quantity="other">%1$d קטגוריות מוסתרות כרגע עבור פלייליסט זה. הסתרה ושחזור אינם דורשים PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">נעול</string>
     <string name="settings_category_status_unlocked">לא נעול</string>
     <string name="settings_category_status_auto_locked">נעול אוטומטית</string>
-    <string name="settings_category_status_hidden">מוסתר</string>
     <string name="settings_unhide_category">הצג</string>
+    <string name="settings_category_hidden_in">מוסתרת ב-%1$s</string>
     <string name="settings_hide_category">הסתר</string>
     <string name="settings_hide_all_categories">הסתר הכול</string>
     <string name="settings_unhide_all_categories">הצג הכול</string>
-    <string name="parental_group_auto_protected">קטגוריית מבוגרים (מוגנת אוטומטית)</string>
     <string name="parental_group_back">חזרה</string>
     <string name="settings_category_controls_empty">אין קטגוריות שתואמות לחיפוש זה.</string>
     <string name="settings_update_auto_check">בדיקה אוטומטית לעדכונים</string>
@@ -475,9 +493,9 @@
     <string name="settings_update_current_message">כבר מותקנת אצלכם הגרסה האחרונה של StreamVault.</string>
     <string name="settings_sync_option_sync_now">סנכרן עכשיו</string>
     <string name="settings_sync_option_rebuild_index">בנה מחדש את האינדקס</string>
-    <string name="settings_sync_option_tv">סנכרן טלוויזיה</string>
+    <string name="settings_sync_option_tv">טלוויזיה בשידור חי</string>
     <string name="settings_sync_option_movies">סנכרן סרטים</string>
-    <string name="settings_sync_option_series">סנכרן סדרות</string>
+    <string name="settings_sync_option_series">סדרות</string>
     <string name="settings_sync_option_epg">סנכרן מדריך</string>
     <string name="settings_capability_xtream_with_epg">מקור Xtream עם תמיכה במדריך XMLTV וגיבוי מדריך לפי דרישה. Catch-up זמין כאשר הספק חושף זרמי Replay.</string>
     <string name="settings_capability_xtream_without_epg">מקור Xtream עם גיבוי מדריך לפי דרישה. התמיכה ב-Catch-up תלויה ב-Replay של הספק.</string>
@@ -535,12 +553,6 @@
     <string name="nav_downloads">הורדות</string>
     <string name="nav_plugins">תוספים</string>
     <string name="nav_settings">הגדרות</string>
-    <string name="settings_overview_title">מרכז בקרה</string>
-    <string name="settings_overview_subtitle">בדוק את הספק, ההגנה וההשמעה שלך במבט חטוף.</string>
-    <string name="settings_overview_provider_label">ספק</string>
-    <string name="settings_overview_count_label">מקורות</string>
-    <string name="settings_overview_protection_label">הגנה</string>
-    <string name="settings_overview_language_label">שפה</string>
     <string name="settings_top_navigation_dialog_title">התאם אישית את הניווט העליון</string>
     <string name="settings_top_navigation_dialog_subtitle">בחר אילו כרטיסיות יופיעו וסדר אותן לפי הסדר הרצוי. מסך ההגדרות נשאר תמיד זמין.</string>
     <string name="settings_top_navigation_landing_note">רק כרטיסיות גלויות יכולות לשמש כמסך הנחיתה בעת ההפעלה.</string>
@@ -553,7 +565,7 @@
     <string name="settings_provider_diagnostics_title">אבחון ספק</string>
     <string name="settings_diagnostic_live">חי</string>
     <string name="settings_diagnostic_movies">סרטים</string>
-    <string name="settings_diagnostic_series">סדרה</string>
+    <string name="settings_diagnostic_series">סדרות</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">בונה אינדקס</string>
     <string name="settings_diagnostic_status">סטטוס סנכרון אחרון: %1$s</string>
@@ -576,18 +588,24 @@
     <plurals name="settings_provider_inventory_count">
         <item quantity="one">%d ספק שמור</item>
         <item quantity="two">%d ספקים שמורים</item>
+        <item quantity="many">%d ספקים שמורים</item>
         <item quantity="other">%d ספקים שמורים</item>
     </plurals>
     <string name="settings_recording_storage_title">אחסון הקלטות</string>
     <string name="settings_recording_storage_unknown">אחסון לא זמין</string>
-    <string name="settings_recording_storage_ready">אחסון מוכן להקלטה חיה מקומית</string>
+    <string name="settings_recording_storage_ready">האחסון מוכן להקלטה</string>
     <string name="settings_recording_storage_unavailable">האחסון אינו ניתן לכתיבה להקלטה</string>
     <string name="settings_recording_active_label">פעיל</string>
     <string name="settings_recording_scheduled_label">מתוזמן</string>
     <string name="settings_recording_space_label">מקום פנוי</string>
     <string name="settings_recording_pattern_title">תבנית שם קובץ</string>
     <string name="settings_recording_retention_title">מדיניות שמירה</string>
-    <string name="settings_recording_retention_days">%1$d ימים</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d יום</item>
+        <item quantity="two">%1$d ימים</item>
+        <item quantity="many">%1$d ימים</item>
+        <item quantity="other">%1$d ימים</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">שמור עד למחיקה</string>
     <string name="settings_recording_concurrency_title">מקסימום הקלטות בו-זמנית</string>
     <string name="settings_recording_padding_before">התחל מוקדם</string>
@@ -623,7 +641,6 @@
     <string name="settings_recording_output_label">פלט</string>
     <string name="settings_recording_failure_label">כשל</string>
     <string name="settings_recording_retry_count_label">ניסיונות חוזרים</string>
-    <string name="settings_recording_item_count">%1$d פריטים</string>
     <string name="settings_recording_empty_title">אין הקלטות פעילות</string>
     <string name="settings_recording_empty_subtitle">התחל הקלטה ידנית מהשמעה חיה או תזמן הקלטה מהנגן.</string>
     <string name="settings_recording_pattern_hint">השתמשו בטוקנים כמו ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -639,8 +656,6 @@
     <string name="settings_backup_usb_subtitle">שמור גיבוי לכונן ה-USB המחובר.</string>
     <string name="settings_restore_usb_data">ייבוא מ-USB</string>
     <string name="settings_restore_usb_subtitle">שחזר גיבוי מכונן ה-USB המחובר.</string>
-    <string name="settings_drive_section_title">גיבוי Google Drive</string>
-    <string name="settings_drive_section_subtitle">דחוף ומשוך את תצורת StreamVault שלך לתיקיית Drive פרטית.</string>
     <string name="settings_drive_signin">התחבר ל-Google Drive</string>
     <string name="settings_drive_signin_description">חבר חשבון Google כדי לאפשר גיבוי בענן.</string>
     <string name="settings_drive_push">שלח ל-Drive</string>
@@ -701,7 +716,8 @@
     <string name="settings_backup_folder_picker_unavailable">אין בורר תיקיות זמין במכשיר זה.</string>
     <string name="settings_backup_folder_read_failed">לא ניתן לקרוא את התיקייה הזו.</string>
     <string name="settings_backup_no_files_in_folder">לא נמצאו קובצי גיבוי (.json) בתיקייה הזו.</string>
-    <string name="settings_backup_no_local_files">לא נמצאו גיבויים מקומיים של StreamVault. ייצא גיבוי קודם או פתח קובץ גיבוי עם StreamVault.</string>
+    <string name="settings_backup_no_local_files">לא נמצאו כאן גיבויים. ייתכן שגיבויים שנשמרו לפני התקנה מחדש לא יופיעו. אפשר לאתר את הקובץ, לשחזר מ-Google Drive או לפתוח את קובץ הגיבוי באמצעות StreamVault ממנהל קבצים.</string>
+    <string name="settings_backup_browse">עיון בקבצים</string>
     <string name="settings_backup_no_managed_files">לא נמצאו גיבויים מקומיים שנוצרו על ידי StreamVault.</string>
     <string name="settings_backup_picker_free_failed">לא ניתן לשמור את הגיבוי ללא בורר קבצים.</string>
     <string name="settings_backup_picker_free_saved">הגיבוי נשמר מקומית. בטלוויזיות נתמכות הוא נמצא ב-Downloads/StreamVault; פתח אותו עם מנהל קבצים.</string>
@@ -715,12 +731,12 @@
     <string name="settings_drive_choose_backup_title">בחר גיבוי Drive</string>
     <string name="settings_drive_manage_subtitle">מחק רק תמונות מצב שאינך זקוק להן עוד.</string>
     <string name="settings_drive_manage_title">גיבויי Drive שמורים</string>
-    <string name="settings_providers_subtitle">החלף, סנכרן, ערוך ופתור בעיות במקורות ה-IPTV שלך.</string>
     <string name="settings_auto_sync_history">היסטוריית רענונים</string>
     <string name="settings_auto_sync_hours">כל %1$d שעות</string>
     <plurals name="settings_auto_sync_hours">
         <item quantity="one">כל %d שעה</item>
         <item quantity="two">כל %d שעות</item>
+        <item quantity="many">כל %d שעות</item>
         <item quantity="other">כל %d שעות</item>
     </plurals>
     <string name="settings_auto_sync_title">סנכרון אוטומטי</string>
@@ -746,7 +762,12 @@
     <string name="settings_live_clock_font">גופן שעון</string>
     <string name="settings_auto_sync_status_window">ממתין לחלון הזמן המועדף</string>
     <string name="settings_auto_sync_start">החלון מתחיל ב-</string>
-    <string name="settings_opensubtitles_remaining">נותרו %1$d הורדות היום</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">נותרה %1$d הורדה היום</item>
+        <item quantity="two">נותרו %1$d הורדות היום</item>
+        <item quantity="many">נותרו %1$d הורדות היום</item>
+        <item quantity="other">נותרו %1$d הורדות היום</item>
+    </plurals>
     <string name="settings_opensubtitles_username">שם משתמש</string>
     <string name="settings_confirm_close_playback">אשר סגירת הפעלה</string>
     <string name="settings_auto_sync_overdue">מגיע כעת; יפעל כשהתנאים יאפשרו</string>
@@ -776,7 +797,6 @@
     <string name="settings_opensubtitles_sign_out">התנתק</string>
     <string name="settings_player_back_button_with_controls">הצג עם הפקדים</string>
     <string name="settings_live_tv_auto_hide_categories_on">פועל</string>
-    <string name="settings_auto_sync_last_check">הבדיקה האוטומטית האחרונה</string>
     <string name="settings_auto_sync_last_live">הרענון המוצלח האחרון של Live TV</string>
     <string name="settings_live_clock_position_top_left">למעלה משמאל</string>
     <string name="settings_provider_inventory_title">הספקים שלך</string>
@@ -839,12 +859,19 @@
     <string name="settings_recording_use_smb_storage">השתמש בשיתוף SMB</string>
     <string name="settings_auto_sync_status_charging">ממתין לחיבור למטען</string>
     <string name="settings_sync_incomplete">הרענון אינו שלם; התוכן השמור במטמון נשמר.</string>
+    <string name="settings_sync_credentials_unreadable">פרטי הכניסה השמורים אינם קריאים עוד. הזינו מחדש את פרטי הכניסה של הספק.</string>
+    <string name="settings_sync_server_retry_later">השרת ביקש מהאפליקציה להמתין לפני טעינה נוספת. דקות שנותרו: %1$s.</string>
     <string name="settings_vod_portal_search_off">השתמש בקטלוג ה-VOD שנכנס לאינדקס מקומית לחיפוש.</string>
     <string name="settings_player_back_button_always">גלוי תמיד</string>
     <string name="settings_live_clock_font_classic_serif">קלאסי סריף</string>
     <string name="settings_auto_sync_sections_heading">תוכן לרענון</string>
     <string name="settings_select_live_clock_size">בחר גודל שעון</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d הורדות ביום</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d הורדה ביום</item>
+        <item quantity="two">%1$d הורדות ביום</item>
+        <item quantity="many">%1$d הורדות ביום</item>
+        <item quantity="other">%1$d הורדות ביום</item>
+    </plurals>
     <string name="settings_backup_credentials_notice">קובצי גיבוי כוללים סיסמאות של ספקים וכתובות URL מוגדרות של תוספי Stremio בצורה קריאה. כתובות אלה עשויות להכיל אסימוני גישה. שמור את הגיבויים פרטיים ושתף אותם רק עם אנשים שאתה סומך עליהם.</string>
     <string name="settings_theme_m3_purple">סגול M3</string>
     <string name="settings_auto_sync_status_network">ממתין לרשת מתאימה</string>
@@ -891,6 +918,8 @@
     <string name="settings_wifi_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">קצב סיביות מרבי של וידאו ב-Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">יעד ההקלטה לא הצליח לעמוד בקצב השידור החי.</string>
+    <string name="settings_recording_failure_file_size_limit">הקובץ הגיע לגודל המרבי שהכונן הזה מאפשר (4GB ב-FAT32). החלק שהוקלט עד כה נשמר. להקלטות ארוכות יותר יש להשתמש בכונן exFAT.</string>
+    <string name="settings_recording_failure_separate_audio">הערוץ הזה משדר את הקול בנפרד מהתמונה, ולכן אי אפשר להקליט אותו.</string>
     <string name="settings_hide_stremio_addons">הסתרת תוספי Stremio תואמים</string>
     <string name="settings_hide_stremio_addons_subtitle">הסתרת עיון, התקנה והיסטוריית תוספים. תוספים מותקנים נשמרים.</string>
     <string name="settings_theme_forest">יער</string>
@@ -938,7 +967,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">תוכנית: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">בקשות שנותרו: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">בקשות שנותרו: %1$d</item>
+        <item quantity="two">בקשות שנותרו: %1$d</item>
+        <item quantity="many">בקשות שנותרו: %1$d</item>
+        <item quantity="other">בקשות שנותרו: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">מפתח API פרימיום</string>
     <string name="settings_sports_provider_secret">מפתח API, אסימון או סיסמה</string>
     <string name="settings_sports_provider_keep_credentials">יש להשאיר ריק כדי לשמור את פרטי הגישה הקיימים.</string>
@@ -1022,7 +1056,12 @@
     <string name="webhook_realtime">זמן אמת (תפוגה של 30 שניות)</string>
     <string name="webhook_history">היסטוריה (חלון ניסיון חוזר של 24 שעות)</string>
     <string name="webhook_interval">מרווח התקדמות</string>
-    <string name="webhook_seconds">%1$d שניות</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d שנייה</item>
+        <item quantity="two">%1$d שניות</item>
+        <item quantity="many">%1$d שניות</item>
+        <item quantity="other">%1$d שניות</item>
+    </plurals>
     <string name="webhook_threshold">סף מיקום נצפה</string>
     <string name="webhook_movies">סרטים</string>
     <string name="webhook_episodes">פרקים</string>
@@ -1065,6 +1104,13 @@
     <string name="settings_confirm_new_pin">אישור קוד PIN חדש</string>
     <string name="settings_pin_mismatch">קודי ה-PIN אינם תואמים. הזן שוב את קוד ה-PIN החדש.</string>
     <string name="settings_pin_forgot_hint">שכחת את קוד ה-PIN? ניקוי נתוני האפליקציה של StreamVault בהגדרות Android מאפס אותו, אבל גם מסיר את הספקים וההגדרות שלך.</string>
+    <string name="settings_recovery_code">קוד שחזור</string>
+    <string name="settings_recovery_code_explanation">זו הדרך היחידה לחזור אם שוכחים את ה-PIN. כדאי לרשום אותו ולשמור אותו הרחק מילדים. קודים קודמים כבר לא פועלים.</string>
+    <string name="settings_recovery_code_saved">שמרתי אותו</string>
+    <string name="settings_recovery_code_enter">הזנת קוד שחזור</string>
+    <string name="settings_recovery_code_wrong">קוד שחזור שגוי</string>
+    <string name="settings_forgot_pin">שכחת את ה-PIN?</string>
+    <string name="settings_recovery_code_missing">לא נוצר קוד שחזור ל-PIN הזה, ולכן אפשר להסיר אותו רק על ידי ניקוי נתוני האפליקציה של StreamVault בהגדרות Android. הפעולה מסירה גם את הספקים וההגדרות שלך.</string>
     <string name="settings_msg_activate_provider_not_found">לא ניתן להפעיל את הספק: הספק לא נמצא</string>
     <string name="settings_msg_activate_provider_failed">לא ניתן להפעיל את הספק: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">לא ניתן להפעיל את המקור המשולב: הפרופיל לא נמצא</string>
@@ -1183,7 +1229,10 @@
     <string name="settings_speedtest_http_error">השרת השיב עם HTTP %1$d</string>
     <string name="settings_speedtest_no_data">שרת הבדיקה לא החזיר נתונים</string>
     <string name="settings_msg_xtream_text_decoding_changed">פענוח הטקסט של Xtream השתנה. רענן כל ספק Xtream פעם אחת כדי לייבא מחדש את הכותרים.</string>
+    <string name="settings_msg_adult_detection_changed">זיהוי התוכן למבוגרים השתנה. רענן פעם אחת כל ספק Xtream כדי לייבא מחדש את הכותרים.</string>
     <string name="settings_recording_failure_time_limit">נעצרה מוקדם בגלל המגבלה היומית של Android של 6 שעות להקלטה ברקע.</string>
+    <string name="settings_recording_failure_interrupted">ההקלטה נקטעה. רק החלק שלפני ההפסקה נשמר.</string>
+    <string name="settings_recording_failure_stopped_before_data">נעצרה לפני שהתקבל משהו.</string>
     <string name="settings_category_lock_unsaved_title">לשמור את השינויים בנעילת הקטגוריות?</string>
     <string name="settings_category_lock_unsaved_body">שינית נעילות של קטגוריות אבל עדיין לא שמרת אותן.</string>
     <string name="settings_category_lock_unsaved_keep_editing">להמשיך לערוך</string>
@@ -1191,10 +1240,30 @@
     <string name="settings_pause_downloads_during_playback">השהיית הורדות בזמן ניגון</string>
     <string name="settings_pause_downloads_during_playback_subtitle">הורדות פעילות מושהות בזמן ניגון וידאו וממשיכות כשיוצאים מהנגן.</string>
     <string name="settings_epg_playlist_source_name">מדריך רשימת ההשמעה %1$d</string>
-    <string name="settings_msg_delete_removing_guide">מסיר %1$d רשומות מדריך...</string>
-    <string name="settings_msg_delete_removing_channels">מסיר %1$d ערוצים...</string>
-    <string name="settings_msg_delete_removing_movies">מסיר %1$d סרטים...</string>
-    <string name="settings_msg_delete_removing_series">מסיר %1$d סדרות...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">מסיר %1$d רשומת מדריך...</item>
+        <item quantity="two">מסיר %1$d רשומות מדריך...</item>
+        <item quantity="many">מסיר %1$d רשומות מדריך...</item>
+        <item quantity="other">מסיר %1$d רשומות מדריך...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">מסיר %1$d ערוץ...</item>
+        <item quantity="two">מסיר %1$d ערוצים...</item>
+        <item quantity="many">מסיר %1$d ערוצים...</item>
+        <item quantity="other">מסיר %1$d ערוצים...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">מסיר %1$d סרט...</item>
+        <item quantity="two">מסיר %1$d סרטים...</item>
+        <item quantity="many">מסיר %1$d סרטים...</item>
+        <item quantity="other">מסיר %1$d סרטים...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">מסיר %1$d סדרה...</item>
+        <item quantity="two">מסיר %1$d סדרות...</item>
+        <item quantity="many">מסיר %1$d סדרות...</item>
+        <item quantity="other">מסיר %1$d סדרות...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">מסיר את רשומת הספק...</string>
     <string name="settings_msg_delete_library_removed">ספריית הספק הוסרה.</string>
     <string name="settings_msg_delete_finalizing">מסיים את ניקוי הספק...</string>
@@ -1253,6 +1322,11 @@
     <string name="settings_cast_audio_conversion_convert">המרת אודיו שאינו נתמך</string>
     <string name="settings_cast_audio_conversion_keep_dolby">שמירת אודיו Dolby</string>
     <string name="settings_cast_audio_conversion_off">כבוי</string>
+    <string name="settings_cast_open_behavior">בזמן הפעלת Cast, פתיחת תוכן חדש</string>
+    <string name="settings_cast_open_behavior_description">בשימוש כשהטלוויזיה כבר מנגנת משהו ששידרת אליה.</string>
+    <string name="settings_cast_open_behavior_ask">לשאול בכל פעם</string>
+    <string name="settings_cast_open_behavior_tv">בטלוויזיה</string>
+    <string name="settings_cast_open_behavior_phone">בטלפון הזה</string>
     <string name="settings_cast_audio_conversion_description">בעת העברה, הטלפון ממיר אודיו שהטלוויזיה לא יכולה להפעיל (כמו MP2, DTS או Dolby) כדי שיושמע עם קול. צורך יותר סוללה. בחרו בשמירת אודיו Dolby אם הטלוויזיה שולחת Dolby למקרן קול או לרסיבר AV.</string>
     <string name="settings_quality_saved_limits_title">מגבלות איכות שמורות</string>
     <string name="settings_quality_saved_limits_none">אין</string>
@@ -1261,4 +1335,27 @@
     <string name="settings_quality_saved_limit_provider">הספק כולו</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (כל הגרסאות)</string>
     <string name="settings_quality_saved_limit_unknown">הפריט כבר לא ברשימה</string>
+    <string name="settings_live_timeshift_dash_note">בערוצי DASH, ההרצה לאחור בשידור חי מורידה את השידור פעם נוספת. זה צורך נתונים נוספים וחיבור נוסף לספק.</string>
+    <string name="settings_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
+    <string name="settings_guide_error_epg_url_invalid">כתובת המדריך לא התקבלה: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">ייבוא המדריך לא החזיר תוכניות; ייתכן שיש צורך במדריך החלופי של הספק.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">סנכרון המדריך (XMLTV) נכשל: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">אף מזהה ערוץ במדריך לא תואם לערוצים שלך. תוכניות שדולגו: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">סנכרון המדריך נכשל.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">כתובת ה-XMLTV של הפורטל אינה תקינה; נעשה שימוש במדריך הפורטל במקומה.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">ייבוא ה-XMLTV של הפורטל לא החזיר תוכניות; נעשה שימוש במדריך הפורטל במקומו.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">סנכרון ה-XMLTV של הפורטל נכשל (%1$s); נעשה שימוש במדריך הפורטל במקומו.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">סנכרון מדריך הפורטל דולג כי לא היו זמינים מזהי ערוצים תקינים.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">הגעת למגבלת הבקשות של הפורטל; שאר בקשות המדריך בוטלו.</string>
+    <string name="settings_guide_error_stalker_guide_zero">ייבוא מדריך הפורטל לא החזיר תוכניות.</string>
+    <string name="settings_guide_error_stalker_guide_partial">מדריך הפורטל יובא עם פערים. תוכניות שיובאו: %1$s. ערוצים שנכשלו: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">המדריך החלופי של הפורטל הוגבל לערוץ %1$d אחד בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="two">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="many">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+    <item quantity="other">המדריך החלופי של הפורטל הוגבל ל-%1$d ערוצים בהרצה זו; הרצות עתידיות ברקע יעברו על שאר הערוצים בסבב.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">ייבוא מדריך הפורטל נראה חלקי. תוכניות: %1$s. ערוצים: %2$s. נתוני המדריך הקיימים נשמרו עבור היתר.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">רענון מקור המדריך החיצוני נכשל.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">התאמת נתוני המדריך החיצוני נכשלה.</string>
 </resources>

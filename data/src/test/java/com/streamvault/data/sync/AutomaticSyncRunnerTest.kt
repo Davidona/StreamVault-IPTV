@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.security.CredentialDecryptionException
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -255,5 +256,13 @@ class AutomaticSyncRunnerTest {
         runner.check(7L)
         verify(commands, never()).refreshScheduledSection(7L, SyncRepairSection.MOVIES)
         verify(preferences).recordAutomaticSyncStatus(eq(7L), argThat { outcome == AutomaticSyncOutcome.PARTIAL })
+    }
+
+    @Test fun `unreadable credentials are reported as a failed check`() = runTest {
+        whenever(snapshots.getSnapshot(7L)).thenThrow(CredentialDecryptionException())
+        val result = runner.check(7L)
+        assertThat((result as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verify(preferences).recordAutomaticSyncStatus(eq(7L), argThat { outcome == AutomaticSyncOutcome.FAILED })
+        verify(commands, never()).refreshScheduledSection(any(), any())
     }
 }

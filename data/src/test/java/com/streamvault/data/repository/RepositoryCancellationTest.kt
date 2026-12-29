@@ -68,7 +68,8 @@ class RepositoryCancellationTest {
             playbackHistoryDao = mock(),
             categoryDao = mock(),
             classificationDao = mock(),
-            transactionRunner = runner
+            transactionRunner = runner,
+            episodeMetadata = mock()
         )
         assertThrows(CancellationException::class.java) {
             kotlinx.coroutines.runBlocking { repository.getCategoryItems(1L, 2L) }
@@ -88,7 +89,8 @@ class RepositoryCancellationTest {
             parentalControlManager = mock(),
             xtreamStreamUrlResolver = mock(),
             providerSnapshotDao = mock(),
-            providerConfigurationCodec = mock()
+            providerConfigurationCodec = mock(),
+            foldedSearch = foldedSearchStillFilling()
         )
         assertThrows(CancellationException::class.java) {
             kotlinx.coroutines.runBlocking { repository.incrementChannelErrorCount(1L) }

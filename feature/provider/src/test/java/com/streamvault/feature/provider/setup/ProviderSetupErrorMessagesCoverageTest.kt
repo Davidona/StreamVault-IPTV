@@ -1,6 +1,7 @@
 package com.streamvault.feature.provider.setup
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.provider.ProviderInputError
 import com.streamvault.domain.provider.ProviderInputField
 import com.streamvault.domain.provider.ProviderInputIssue
@@ -33,6 +34,20 @@ class ProviderSetupErrorMessagesCoverageTest {
 
         assertThat(ProviderSetupErrorMessages.xtream(context, result))
             .isEqualTo(fakeString(R.string.setup_error_login_sync_playlist))
+    }
+
+    @Test
+    fun `an M3U link that is a stream is named even behind the saved provider wrapper`() {
+        val cause = ProviderSetupDetailException(
+            ProviderSetupDetail.INITIAL_SYNC_FAILED,
+            "sync failed",
+            ProviderSetupDetailException(ProviderSetupDetail.M3U_LINK_IS_STREAM, "stream")
+        )
+
+        assertThat(ProviderSetupErrorMessages.m3u(context, error("sync failed", cause)))
+            .isEqualTo(fakeString(R.string.setup_error_m3u_link_is_stream))
+        assertThat(ProviderSetupErrorMessages.syncFailure(context, cause, ProviderType.M3U))
+            .isEqualTo(fakeString(R.string.setup_error_m3u_link_is_stream))
     }
 
     @Test
@@ -252,6 +267,25 @@ class ProviderSetupErrorMessagesCoverageTest {
         )
         assertThat(SyncMessageFormatter.format(context, warning))
             .isEqualTo("EPG imported zero programs; live guide may require provider fallback.")
+    }
+
+    @Test
+    fun `xtream live and index progress is localized`() {
+        val count = com.streamvault.domain.sync.SyncMessages.encode(
+            com.streamvault.domain.sync.SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT, 7,
+        )
+        assertThat(SyncMessageFormatter.format(context, count))
+            .isEqualTo(fakeString(R.string.setup_sync_loading_live_tv_count, "7"))
+        val indexing = com.streamvault.domain.sync.SyncMessages.encode(
+            com.streamvault.domain.sync.SyncMessageCode.PROGRESS_INDEXING_CATEGORY,
+            com.streamvault.domain.sync.SyncMessages.SECTION_MOVIES, "Drama",
+        )
+        assertThat(SyncMessageFormatter.format(context, indexing)).isEqualTo(
+            fakeString(
+                R.string.setup_sync_indexing_section_category,
+                fakeString(R.string.setup_sync_section_movies), "Drama",
+            )
+        )
     }
 
     @Test

@@ -24,6 +24,8 @@ data class M3uChannelStageCursor(
     @ColumnInfo(name = "category_id") val categoryId: Long?
 )
 
+data class StagedNameRow(@ColumnInfo(name = "row_id") val rowId: Long, val name: String)
+
 /** Category already staged for an M3U stream id; used to keep group copies of one stream. */
 data class StagedStreamCategory(
     @ColumnInfo(name = "stream_id") val streamId: Long,
@@ -193,6 +195,26 @@ interface CatalogSyncDao {
     @Query("SELECT COUNT(*) FROM movie_import_stage WHERE provider_id = :providerId AND session_id = :sessionId")
     suspend fun countMovieStages(providerId: Long, sessionId: Long): Int
 
+    // Rows staged before the upgrade to database 109 have no search_name. See SyncCatalogStore.fillSearchNames.
+
+    @Query("SELECT rowid AS row_id, name FROM channel_import_stage WHERE session_id = :sessionId AND provider_id = :providerId AND search_name = '' AND rowid > :after ORDER BY rowid LIMIT :limit")
+    suspend fun getChannelStagesWithoutSearchName(providerId: Long, sessionId: Long, after: Long, limit: Int): List<StagedNameRow>
+
+    @Query("UPDATE channel_import_stage SET search_name = :searchName WHERE rowid = :rowId")
+    suspend fun setChannelStageSearchName(rowId: Long, searchName: String)
+
+    @Query("SELECT rowid AS row_id, name FROM movie_import_stage WHERE session_id = :sessionId AND provider_id = :providerId AND search_name = '' AND rowid > :after ORDER BY rowid LIMIT :limit")
+    suspend fun getMovieStagesWithoutSearchName(providerId: Long, sessionId: Long, after: Long, limit: Int): List<StagedNameRow>
+
+    @Query("UPDATE movie_import_stage SET search_name = :searchName WHERE rowid = :rowId")
+    suspend fun setMovieStageSearchName(rowId: Long, searchName: String)
+
+    @Query("SELECT rowid AS row_id, name FROM series_import_stage WHERE session_id = :sessionId AND provider_id = :providerId AND search_name = '' AND rowid > :after ORDER BY rowid LIMIT :limit")
+    suspend fun getSeriesStagesWithoutSearchName(providerId: Long, sessionId: Long, after: Long, limit: Int): List<StagedNameRow>
+
+    @Query("UPDATE series_import_stage SET search_name = :searchName WHERE rowid = :rowId")
+    suspend fun setSeriesStageSearchName(rowId: Long, searchName: String)
+
     @Query("SELECT stream_id, category_id FROM channel_import_stage WHERE provider_id = :providerId AND session_id = :sessionId AND stream_id IN (:streamIds)")
     suspend fun getStagedChannelCategories(providerId: Long, sessionId: Long, streamIds: List<Long>): List<StagedStreamCategory>
 
@@ -322,11 +344,13 @@ interface CatalogSyncDao {
     )
     suspend fun insertMissingCategoriesFromStage(providerId: Long, sessionId: Long, type: String)
 
+    /** A locked category stays when the list leaves it out: deleting it would drop the lock. */
     @Query(
         """
         DELETE FROM categories
         WHERE provider_id = :providerId
           AND type = :type
+          AND is_user_protected = 0
           AND NOT EXISTS (
               SELECT 1
               FROM category_import_stage AS stage
@@ -344,6 +368,13 @@ interface CatalogSyncDao {
         UPDATE channels
         SET name = (
                 SELECT stage.name
+                FROM channel_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = channels.stream_id
+            ),
+            search_name = (
+                SELECT stage.search_name
                 FROM channel_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -494,9 +525,61 @@ interface CatalogSyncDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM channels AS c
+        JOIN channel_import_stage AS stage
+          ON stage.session_id = :sessionId AND stage.provider_id = c.provider_id AND stage.stream_id = c.stream_id
+        WHERE c.provider_id = :providerId
+          AND c.stream_id BETWEEN :fromKey AND :toKey
+          AND c.sort_order != stage.sort_order
+        """
+    )
+    suspend fun countMovedChannelsInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long): Int
+
+    @Query(
+        """
+        UPDATE channels
+        SET sort_order = (
+                SELECT stage.sort_order
+                FROM channel_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = channels.stream_id
+            )
+        WHERE provider_id = :providerId
+          AND channels.stream_id BETWEEN :fromKey AND :toKey
+          AND EXISTS (
+              SELECT 1
+              FROM channel_import_stage AS stage
+              WHERE stage.session_id = :sessionId
+                AND stage.provider_id = :providerId
+                AND stage.stream_id = channels.stream_id
+                AND channels.sort_order != stage.sort_order
+          )
+        """
+    )
+    suspend fun updateChannelSortOrderFromStageInRange(providerId: Long, sessionId: Long, fromKey: Long, toKey: Long)
+
+    /**
+     * The position is not part of the sync fingerprint: a moved channel gets only its `sort_order`
+     * rewritten. [keepingSearchIndex] stops that write from re-indexing the names for search.
+     */
+    suspend fun updateChannelPositionsFromStage(
+        providerId: Long,
+        sessionId: Long,
+        fromKey: Long,
+        toKey: Long,
+        keepingSearchIndex: suspend (suspend () -> Unit) -> Unit
+    ) {
+        if (countMovedChannelsInRange(providerId, sessionId, fromKey, toKey) == 0) return
+        keepingSearchIndex { updateChannelSortOrderFromStageInRange(providerId, sessionId, fromKey, toKey) }
+    }
+
+    @Query(
+        """
         INSERT INTO channels (
             stream_id,
             name,
+            search_name,
             logo_url,
             group_title,
             category_id,
@@ -504,6 +587,7 @@ interface CatalogSyncDao {
             stream_url,
             epg_channel_id,
             number,
+            sort_order,
             catch_up_supported,
             catch_up_days,
             catchUpSource,
@@ -521,6 +605,7 @@ interface CatalogSyncDao {
         SELECT
             stage.stream_id,
             stage.name,
+            stage.search_name,
             stage.logo_url,
             stage.group_title,
             stage.category_id,
@@ -528,6 +613,7 @@ interface CatalogSyncDao {
             stage.stream_url,
             stage.epg_channel_id,
             stage.number,
+            stage.sort_order,
             stage.catch_up_supported,
             stage.catch_up_days,
             stage.catchUpSource,
@@ -618,6 +704,13 @@ interface CatalogSyncDao {
         UPDATE movies
         SET name = (
                 SELECT stage.name
+                FROM movie_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.stream_id = movies.stream_id
+            ),
+            search_name = (
+                SELECT stage.search_name
                 FROM movie_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -792,6 +885,7 @@ interface CatalogSyncDao {
         INSERT INTO movies (
             stream_id,
             name,
+            search_name,
             sort_name,
             poster_url,
             backdrop_url,
@@ -826,6 +920,7 @@ interface CatalogSyncDao {
         SELECT
             stage.stream_id,
             stage.name,
+            stage.search_name,
             stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
@@ -903,6 +998,13 @@ interface CatalogSyncDao {
         UPDATE series
         SET name = (
                 SELECT stage.name
+                FROM series_import_stage AS stage
+                WHERE stage.session_id = :sessionId
+                  AND stage.provider_id = :providerId
+                  AND stage.provider_series_key = COALESCE(NULLIF(series.provider_series_id, ''), CAST(series.series_id AS TEXT))
+            ),
+            search_name = (
+                SELECT stage.search_name
                 FROM series_import_stage AS stage
                 WHERE stage.session_id = :sessionId
                   AND stage.provider_id = :providerId
@@ -1058,6 +1160,7 @@ interface CatalogSyncDao {
             series_id,
             provider_series_id,
             name,
+            search_name,
             sort_name,
             poster_url,
             backdrop_url,
@@ -1086,6 +1189,7 @@ interface CatalogSyncDao {
             stage.series_id,
             stage.provider_series_id,
             stage.name,
+            stage.search_name,
             stage.sort_name,
             stage.poster_url,
             stage.backdrop_url,
@@ -1119,11 +1223,11 @@ interface CatalogSyncDao {
         WHERE stage.session_id = :sessionId
           AND stage.provider_id = :providerId
           AND stage.rowid BETWEEN :fromKey AND :toKey
-          AND NOT EXISTS (
-              SELECT 1
+          -- Not NOT EXISTS: no index matches the key expression, so it would scan the series per staged row.
+          AND stage.provider_series_key NOT IN (
+              SELECT COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT))
               FROM series AS existing
-              WHERE existing.provider_id = stage.provider_id
-                AND COALESCE(NULLIF(existing.provider_series_id, ''), CAST(existing.series_id AS TEXT)) = stage.provider_series_key
+              WHERE existing.provider_id = :providerId
           )
         """
     )

@@ -27,7 +27,7 @@
     <string name="settings_database_health">Veritabanı sağlığı</string>
     <string name="settings_database_last_maintenance">Son bakım: %1$s</string>
     <string name="settings_database_maintenance_unknown">Mevcut değil</string>
-    <string name="settings_database_pruned_summary">%1$d dahili programları, %2$d harici programları, %3$d yetim bölümleri ve %4$d eski favorileri budandı.</string>
+    <string name="settings_database_pruned_summary">Temizlikte kaldırılanlar — dahili programlar: %1$d, harici programlar: %2$d, yetim bölümler: %3$d, eski favoriler: %4$d.</string>
     <string name="settings_database_size_summary">Ana DB %1$s • WAL %2$s • Geri Kazanılabilir %3$s • VAKUM %4$s</string>
     <string name="settings_database_vacuum_ran">Koştu</string>
     <string name="settings_database_vacuum_skipped">Gerekmiyor veya atlanmıyor</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Sıfırla</string>
     <string name="settings_epg_move_up">Yukarı taşı</string>
     <string name="settings_epg_move_down">Aşağı taşı</string>
-    <string name="settings_epg_timezone_hint">XMLTV farklarını kullanmak için IANA saat dilimi, UTC veya boş</string>
     <string name="settings_epg_source_name_hint">Kaynak adı</string>
     <string name="settings_epg_source_url_hint">XMLTV URL\'si veya yerel dosya</string>
-    <string name="settings_epg_source_timezone_hint">Farkların olmadığı tarihler için saat dilimi; boş, XMLTV ofsetlerini kullanır</string>
-    <string name="settings_epg_timezone_xmltv">Saat dilimi: XMLTV farkı gerekli</string>
     <string name="settings_epg_timezone_value">Saat dilimi: %1$s</string>
     <string name="settings_epg_timezone_saving">Kaydediliyor…</string>
     <string name="settings_epg_timezone_save">Saat dilimini kaydet</string>
@@ -86,14 +83,29 @@
     <string name="settings_epg_add_source_action">Kaynak ekle</string>
     <string name="settings_epg_local_source">Yerel: %1$s</string>
     <string name="settings_epg_local_file">Yerel dosya</string>
-    <string name="settings_epg_matches_summary">Eşleşen %1$d/%2$d kanalları</string>
-    <string name="settings_epg_matches_exact">%1$d tam</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">%1$d/%2$d kanal eşleşti</item>
+        <item quantity="other">%1$d/%2$d kanal eşleşti</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d tam eşleşme</item>
+        <item quantity="other">%1$d tam eşleşme</item>
+    </plurals>
     <string name="settings_epg_matches_name">İsme göre %1$d</string>
     <string name="settings_epg_matches_provider">Sağlayıcıdan %1$d</string>
-    <string name="settings_epg_matches_manual">%1$d kılavuzu</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d manuel eşleşme</item>
+        <item quantity="other">%1$d manuel eşleşme</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">EPG\'siz %1$d</string>
-    <string name="settings_epg_matches_weak">%1$d zayıf eşleşmeler</string>
-    <string name="settings_epg_matches_review">%1$d\'in incelenmesi gerekiyor</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d zayıf eşleşme</item>
+        <item quantity="other">%1$d zayıf eşleşme</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d tanesi incelenmeli</item>
+        <item quantity="other">%1$d tanesi incelenmeli</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Atanan EPG kaynağı yok</string>
     <string name="settings_epg_assignment_priority">%1$s · Öncelik %2$d</string>
     <string name="settings_epg_remove_assignment">Kaldır</string>
@@ -125,7 +137,6 @@
     <string name="settings_combined_add">Ekle</string>
     <string name="settings_combined_section_title">Birleşik kaynaklar</string>
     <string name="settings_combined_section_description">Birden fazla sağlayıcıyı tek kaynak olarak izleyin.</string>
-    <string name="settings_combined_none">Henüz birleşik kaynak yok.</string>
     <string name="settings_combined_playlist_fallback">Sağlayıcı %1$d</string>
     <string name="settings_combined_options">Seçenekler</string>
     <string name="settings_combined_options_title">%1$s için seçenekler</string>
@@ -139,12 +150,15 @@
     <string name="settings_combined_include_series_title">Dizileri dahil et</string>
     <string name="settings_combined_include_series_on">Diziler, bu kaynaktaki tüm sağlayıcıların dizilerini gösterir.</string>
     <string name="settings_combined_include_series_off">Diziler yalnızca ilk sağlayıcının dizilerini gösterir.</string>
-    <string name="settings_recording_items_count">%2$d kayıtlarının %1$d\'i</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%2$d kayıttan %1$d</item>
+        <item quantity="other">%2$d kayıttan %1$d</item>
+    </plurals>
     <string name="settings_recording_filter_all">Hepsi</string>
     <string name="settings_recording_search_hint">Kayıtları ara</string>
-    <string name="settings_recording_play">Oyna</string>
+    <string name="settings_recording_play">Oynat</string>
     <string name="settings_provider_delete_title">Sağlayıcıyı sil</string>
-    <string name="settings_provider_delete_description">%1$s silinsin mi? Bu, kanallarını, programlarını ve senkronizasyon verilerini kalıcı olarak kaldırır.</string>
+    <string name="settings_provider_delete_description">%1$s silinsin mi? Bu, kanallarını, programlarını ve senkronizasyon verilerini kalıcı olarak kaldırır. Tamamlanan kayıtlar saklanır; zamanlanan kayıtlar kaldırılır.</string>
     <string name="settings_restore_job_status">%1$s · %2$s\'i geri yükle</string>
     <string name="settings_restore_provider_status">%1$s — %2$d uygulandı, %3$d bekleniyor, %4$d başarısız oldu</string>
     <string name="settings_restore_retry">Yeniden dene</string>

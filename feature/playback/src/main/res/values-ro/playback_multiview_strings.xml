@@ -28,20 +28,17 @@
     <string name="multiview_replace_title">Înlocuiește slotul focalizat</string>
     <string name="multiview_replace_empty">Utilizați mai întâi favoritele TV în direct sau canalele recente, astfel încât opțiunile de înlocuire să apară aici.</string>
     <string name="multiview_slot_label">Slotul %1$d</string>
-    <string name="multiview_policy_summary">%1$s nivel • %2$d slot(uri) activ(e)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Nivel %1$s • %2$d slot activ</item>
+        <item quantity="few">Nivel %1$s • %2$d sloturi active</item>
+        <item quantity="other">Nivel %1$s • %2$d de sloturi active</item>
+    </plurals>
     <string name="multiview_policy_auto">Automat</string>
     <string name="multiview_policy_conservative">conservator</string>
     <string name="multiview_policy_balanced">Echilibrat</string>
     <string name="multiview_policy_maximum">Maxim</string>
     <string name="multiview_policy_blocked">Slot de așteptare</string>
     <string name="multiview_telemetry_snapshot">%1$d activ • %2$d standby • %3$d tamponare • %4$d erori</string>
-    <string name="multiview_telemetry_detail">%1$d total scăzut • +%2$d recent • încărcare %3$d • %4$s termic</string>
-    <string name="multiview_thermal_unknown">Necunoscut</string>
-    <string name="multiview_thermal_normal">Normal</string>
-    <string name="multiview_thermal_light">Lumină</string>
-    <string name="multiview_thermal_moderate">Moderat</string>
-    <string name="multiview_thermal_severe">Severă</string>
-    <string name="multiview_thermal_critical">Critic</string>
     <string name="multiview_low_memory_warning">Presiunea memoriei este mare. Sloturile suplimentare rămân în standby până când redarea se stabilizează.</string>
     <string name="multiview_controls_title">Comenzi pentru ecran divizat</string>
     <string name="multiview_standby_active">Standby activ</string>
@@ -54,10 +51,15 @@
     <string name="multiview_no_channels">Nu s-a găsit niciun canal</string>
     <string name="multiview_replace_back">Înapoi</string>
     <string name="multiview_held_provider_limit">Reținut din cauza limitei de conexiuni a furnizorului (fluxuri max.: %1$d).</string>
+    <string name="multiview_held_recording">Reținut: o înregistrare folosește o conexiune a furnizorului (fluxuri max.: %1$d).</string>
     <string name="multiview_held_device_policy">Reținut de politica „%1$s” pentru acest nivel de dispozitiv.</string>
     <string name="multiview_throttled_thermal">Încălzirea excesivă a forțat ecranul divizat să țină sloturile suplimentare în standby.</string>
     <string name="multiview_throttled_load">Încărcarea susținută a forțat ecranul divizat să reducă decodoarele active de pe acest dispozitiv.</string>
-    <string name="multiview_reco_thermal">Dispozitivul este supraîncălzit. Păstrați ecranul divizat în modul „%1$s” și limitați redarea activă la %2$d sloturi.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Dispozitivul este supraîncălzit. Păstrați ecranul divizat în modul „%1$s” și limitați redarea activă la %2$d slot.</item>
+        <item quantity="few">Dispozitivul este supraîncălzit. Păstrați ecranul divizat în modul „%1$s” și limitați redarea activă la %2$d sloturi.</item>
+        <item quantity="other">Dispozitivul este supraîncălzit. Păstrați ecranul divizat în modul „%1$s” și limitați redarea activă la %2$d de sloturi.</item>
+    </plurals>
     <string name="multiview_reco_load">Încărcarea susținută de decodare este mare. Sloturile în standby protejează dispozitivele Android TV mai slabe de sacadări.</string>
     <string name="multiview_reco_stabilizing">Redarea se stabilizează. Ecranul divizat va restabili mai multe sloturi active când cadrele pierdute și încărcarea în memoria tampon se vor calma.</string>
     <string name="multiview_reco_healthy">Telemetria este în regulă. Acest dispozitiv poate face față încărcării actuale a ecranului divizat.</string>

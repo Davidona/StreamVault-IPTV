@@ -1,6 +1,7 @@
 package com.streamvault.feature.playback.player.overlay
 
 import android.view.KeyEvent
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -97,6 +98,8 @@ import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.LiveChannelVariant
 import com.streamvault.player.PlayerError
 import com.streamvault.player.PlayerTrack
+import com.streamvault.player.SoundFallback
+import com.streamvault.feature.playback.player.soundFallbackLabel
 import com.streamvault.player.PLAYER_TRACK_AUTO_ID
 import com.streamvault.player.TrackType
 import com.streamvault.feature.playback.player.StremioPlayerSubtitleOption
@@ -332,6 +335,8 @@ fun PlayerTrackSelectionDialog(
     onLoadLocalSubtitle: () -> Unit = {},
     qualityLimitItems: List<PlayerQualityLimitItem> = emptyList(),
     onQualityLimitAction: (PlayerQualityLimitAction) -> Unit = {},
+    soundFallback: SoundFallback? = null,
+    onToggleSoundFallback: (SoundFallback) -> Unit = {},
 ) {
     if (trackType == null) return
 
@@ -390,6 +395,7 @@ fun PlayerTrackSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 400.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -472,6 +478,19 @@ fun PlayerTrackSelectionDialog(
                                     Modifier.focusRequester(activeItemFocusRequester)
                                 } else {
                                     Modifier
+                                }
+                            )
+                        }
+                    }
+
+                    if (trackType == TrackType.AUDIO && soundFallback != null) {
+                        item {
+                            TrackSelectionItem(
+                                name = soundFallbackLabel(soundFallback),
+                                isSelected = false,
+                                onClick = {
+                                    onDismiss()
+                                    onToggleSoundFallback(soundFallback)
                                 }
                             )
                         }
@@ -624,6 +643,7 @@ fun ChannelVariantSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 360.dp, max = 520.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -721,6 +741,7 @@ fun StreamFormatSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 360.dp, max = 520.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -809,6 +830,7 @@ fun PlayerSpeedSelectionDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 400.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -893,6 +915,7 @@ fun PlayerSleepTimerDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 300.dp, max = 420.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -1031,6 +1054,7 @@ fun PlayerAudioVideoOffsetDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 340.dp, max = 460.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -1159,6 +1183,7 @@ fun PlayerSubtitleOffsetDialog(
             Column(
                 modifier = Modifier
                     .widthIn(min = 340.dp, max = 460.dp)
+                    .dialogPanel()
                     .background(SurfaceElevated, RoundedCornerShape(12.dp))
                     .padding(24.dp)
                     .onPreviewKeyEvent { event ->
@@ -1418,7 +1443,7 @@ fun PlayerResumePrompt(
                         .weight(1f)
                         .focusRequester(startOverFocusRequester)
                         .focusProperties {
-                            right = resumeFocusRequester
+                            end = resumeFocusRequester
                         }
                 ) {
                     Text(
@@ -1441,7 +1466,7 @@ fun PlayerResumePrompt(
                         .weight(1f)
                         .focusRequester(resumeFocusRequester)
                         .focusProperties {
-                            left = startOverFocusRequester
+                            start = startOverFocusRequester
                         }
                 ) {
                     Text(
@@ -1525,7 +1550,7 @@ fun PlayerClosePlaybackConfirmation(
                         .weight(1f)
                         .focusRequester(cancelFocusRequester)
                         .focusProperties {
-                            right = confirmFocusRequester
+                            end = confirmFocusRequester
                         }
                 ) {
                     Text(
@@ -1550,7 +1575,7 @@ fun PlayerClosePlaybackConfirmation(
                         .weight(1f)
                         .focusRequester(confirmFocusRequester)
                         .focusProperties {
-                            left = cancelFocusRequester
+                            start = cancelFocusRequester
                         }
                 ) {
                     Text(
@@ -1705,7 +1730,7 @@ fun NextEpisodeCountdownOverlay(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(playNowFocusRequester)
-                        .focusProperties { right = cancelFocusRequester }
+                        .focusProperties { end = cancelFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_play_now),
@@ -1726,7 +1751,7 @@ fun NextEpisodeCountdownOverlay(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(cancelFocusRequester)
-                        .focusProperties { left = playNowFocusRequester }
+                        .focusProperties { start = playNowFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_cancel),

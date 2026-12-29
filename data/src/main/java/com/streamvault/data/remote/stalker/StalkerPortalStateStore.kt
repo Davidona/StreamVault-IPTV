@@ -236,7 +236,7 @@ class StalkerPortalStateStore @Inject constructor(
         configurationGeneration: Long? = null
     ) {
         if (providerId <= 0L) return
-        val existing = dao.get(providerId)
+        val existing = dao.get(providerId)?.forgetBulkLiveOfOtherConfiguration(configurationGeneration)
         persist(
             (existing ?: StalkerPortalStateEntity(providerId)).copy(
                 workingEndpoint = session.loadUrl,
@@ -486,13 +486,20 @@ class StalkerPortalStateStore @Inject constructor(
         }
     }
 
+    /** An edit can change the portal or account, so its bulk loading answer no longer applies. */
+    private fun StalkerPortalStateEntity.forgetBulkLiveOfOtherConfiguration(
+        generation: Long?
+    ): StalkerPortalStateEntity =
+        if (generation == null || configurationGeneration <= 0L || configurationGeneration == generation) this
+        else copy(bulkLiveSupported = null, bulkLiveCategoryFidelity = null)
+
     private suspend fun update(
         providerId: Long,
         configurationGeneration: Long? = null,
         transform: (StalkerPortalStateEntity) -> StalkerPortalStateEntity
     ) {
         if (providerId <= 0L) return
-        val existing = dao.get(providerId)
+        val existing = dao.get(providerId)?.forgetBulkLiveOfOtherConfiguration(configurationGeneration)
         persist(
             transform(existing ?: StalkerPortalStateEntity(providerId)),
             configurationGeneration ?: existing?.configurationGeneration?.takeIf { it > 0L }

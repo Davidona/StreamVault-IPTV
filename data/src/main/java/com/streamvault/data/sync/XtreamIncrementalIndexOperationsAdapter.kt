@@ -12,6 +12,9 @@ import com.streamvault.domain.model.Series
 internal data class XtreamIncrementalIndexCallbacks(
     val beginSnapshot: suspend (Long, ContentType) -> Unit,
     val finishSnapshot: suspend (Long, ContentType) -> Unit,
+    val keepUnlistedItems: suspend (Long, ContentType) -> Unit,
+    val countStoredItems: suspend (Long, ContentType) -> Int,
+    val protectLockedCategoryItems: suspend (Long, ContentType) -> Unit,
     val getCategories: suspend (Long, ContentType) -> List<CategoryEntity>,
     val ensureCategoryShell: suspend (Provider, XtreamProvider, ContentType, Long, ((String) -> Unit)?) -> Unit,
     val getJob: suspend (Long, ContentType) -> XtreamIndexJobEntity?,
@@ -20,8 +23,8 @@ internal data class XtreamIncrementalIndexCallbacks(
     val fetchSeriesCategory: suspend (Provider, XtreamProvider, CategoryEntity) -> TimedCategoryOutcome<Series>,
     val upsertMovieSummaryBatch: suspend (Long, List<Movie>, Long) -> Int,
     val upsertSeriesSummaryBatch: suspend (Long, List<Series>, Long) -> Int,
-    val streamMovies: suspend (Provider, XtreamProvider, Set<Long>, suspend (List<Movie>) -> Unit) -> Result<Int>,
-    val streamSeries: suspend (Provider, XtreamProvider, Set<Long>, suspend (List<Series>) -> Unit) -> Result<Int>,
+    val streamMovies: suspend (Provider, XtreamProvider, Set<Long>, (Int) -> Unit, suspend (List<Movie>) -> Unit) -> Result<Int>,
+    val streamSeries: suspend (Provider, XtreamProvider, Set<Long>, (Int) -> Unit, suspend (List<Series>) -> Unit) -> Result<Int>,
     val upsertJob: suspend (CatalogIndexJobUpdate) -> Unit,
     val updateSummaryMetadata: suspend (Long, ContentType, Int, String, Long) -> Unit,
     val scheduleIndex: (Long, ContentType) -> Unit,
@@ -36,6 +39,12 @@ internal class CallbackXtreamIncrementalIndexOperations(
 ) : XtreamIncrementalIndexOperations {
     override suspend fun beginSnapshot(providerId: Long, contentType: ContentType) = callbacks.beginSnapshot(providerId, contentType)
     override suspend fun finishSnapshot(providerId: Long, contentType: ContentType) = callbacks.finishSnapshot(providerId, contentType)
+    override suspend fun keepUnlistedItems(providerId: Long, contentType: ContentType) =
+        callbacks.keepUnlistedItems(providerId, contentType)
+    override suspend fun countStoredItems(providerId: Long, contentType: ContentType): Int =
+        callbacks.countStoredItems(providerId, contentType)
+    override suspend fun protectLockedCategoryItems(providerId: Long, contentType: ContentType) =
+        callbacks.protectLockedCategoryItems(providerId, contentType)
 
     override suspend fun getCategories(providerId: Long, contentType: ContentType): List<CategoryEntity> =
         callbacks.getCategories(providerId, contentType)
@@ -81,15 +90,17 @@ internal class CallbackXtreamIncrementalIndexOperations(
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Movie>) -> Unit
-    ): Result<Int> = callbacks.streamMovies(provider, api, adultCategoryIds, onBatch)
+    ): Result<Int> = callbacks.streamMovies(provider, api, adultCategoryIds, onSkippedRows, onBatch)
 
     override suspend fun streamSeries(
         provider: Provider,
         api: XtreamProvider,
         adultCategoryIds: Set<Long>,
+        onSkippedRows: (Int) -> Unit,
         onBatch: suspend (List<Series>) -> Unit
-    ): Result<Int> = callbacks.streamSeries(provider, api, adultCategoryIds, onBatch)
+    ): Result<Int> = callbacks.streamSeries(provider, api, adultCategoryIds, onSkippedRows, onBatch)
 
     override suspend fun upsertJob(update: CatalogIndexJobUpdate) = callbacks.upsertJob(update)
 

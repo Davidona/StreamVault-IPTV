@@ -6,7 +6,6 @@ import com.streamvault.domain.settings.SettingsOperations
 import com.streamvault.domain.settings.SettingsPreferences
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingItem
-import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
 import com.streamvault.domain.repository.EpgSourceRepository
@@ -197,7 +196,6 @@ internal fun registerDerivedStateObservers(
     application: Context,
     preferencesRepository: SettingsPreferences,
     activeProviderIdFlow: Flow<Long?>,
-    categoryRepository: CategoryRepository,
     combinedM3uRepository: CombinedM3uRepository,
     channelRepository: ChannelRepository,
     getCustomCategories: GetCustomCategories,
@@ -225,13 +223,11 @@ internal fun registerDerivedStateObservers(
     scope.launch {
         observeCategoryManagement(
             activeProviderIdFlow = activeProviderIdFlow,
-            preferencesRepository = preferencesRepository,
-            categoryRepository = categoryRepository
+            preferencesRepository = preferencesRepository
         ).collect { snapshot ->
             uiState.update {
                 it.copy(
-                    categorySortModes = snapshot.categorySortModes,
-                    hiddenCategories = snapshot.hiddenCategories
+                    categorySortModes = snapshot.categorySortModes
                 )
             }
         }

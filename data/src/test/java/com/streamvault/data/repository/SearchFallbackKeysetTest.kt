@@ -194,7 +194,7 @@ class SearchFallbackKeysetTest {
             rowId = { it },
             onFtsError = {}
         ).toList()
-        assertThat(emissions).containsExactly(listOf(1L, 2L), listOf(1L, 2L, 3L)).inOrder()
+        assertThat(emissions).containsExactly(listOf(1L, 2L, 3L))
     }
 
     @Test

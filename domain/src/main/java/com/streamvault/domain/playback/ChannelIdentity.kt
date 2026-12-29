@@ -2,6 +2,10 @@ package com.streamvault.domain.playback
 
 import com.streamvault.domain.model.Channel
 
+/** Whether any quality variant of this channel is in [ids]; saved items keep the variant that was shown then. */
+fun Channel.hasAnyRawId(ids: Set<Long>): Boolean =
+    id in ids || variants.any { it.rawChannelId in ids }
+
 fun List<Channel>.associateByAnyRawId(): Map<Long, Channel> = buildMap {
     this@associateByAnyRawId.forEach { channel ->
         channel.allVariantRawIds().forEach { rawId ->

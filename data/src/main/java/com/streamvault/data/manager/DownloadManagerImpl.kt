@@ -1,5 +1,6 @@
 package com.streamvault.data.manager
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -7,24 +8,31 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.data.local.dao.DownloadDao
+import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.entity.DownloadEntity
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.remote.http.useCancellableResponse
 import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
+import com.streamvault.data.repository.withM3uPlaybackMetadata
 import com.streamvault.data.util.runSuspendCatching
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.DownloadContentType
+import com.streamvault.domain.model.DownloadFailureReasonCodes
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadRequest
 import com.streamvault.domain.model.DownloadStatus
+import com.streamvault.domain.util.StreamEntryUrlPolicy
 import com.streamvault.domain.model.DownloadSourceType
 import com.streamvault.domain.model.DownloadStorageConfig
+import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.manager.TorrentDownloadStreamResolver
 import com.streamvault.domain.repository.DownloadManager
@@ -37,8 +45,6 @@ import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.ProtocolException
-import java.net.SocketException
-import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
 import javax.inject.Inject
@@ -54,6 +60,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -66,6 +73,7 @@ import okhttp3.Request
 class DownloadManagerImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val downloadDao: DownloadDao,
+    private val movieDao: MovieDao,
     private val preferencesRepository: PreferencesRepository,
     private val okHttpClient: OkHttpClient,
     private val xtreamStreamUrlResolver: XtreamStreamUrlResolver,
@@ -78,6 +86,10 @@ class DownloadManagerImpl @Inject constructor(
      * cache-less derivative of the app client, built once. Torrent downloads resolve to a local
      * stream URL and go through this same client.
      */
+    private val episodeMetadata by lazy { M3uEpisodeMetadataStore(context.filesDir) }
+
+    private val validators by lazy { DownloadValidatorStore(context.filesDir) }
+
     private val downloadHttpClient: OkHttpClient by lazy { okHttpClient.uncachedForDownloads() }
 
     private val activeJobs = ConcurrentHashMap<String, Job>()
@@ -87,6 +99,7 @@ class DownloadManagerImpl @Inject constructor(
     private val pendingRetryIds = ConcurrentHashMap.newKeySet<String>()
     private val pendingLeftoverOutputBasenames = ConcurrentHashMap.newKeySet<String>()
     private val schedulerMutex = Mutex()
+    private val enqueueMutex = Mutex()
     private val recoveryMutex = Mutex()
     private val transferStateMachine = DownloadTransferStateMachine(maxRetries = MAX_RETRIES)
     private val transferCopier = DownloadTransferCopier()
@@ -96,6 +109,12 @@ class DownloadManagerImpl @Inject constructor(
     @Volatile private var playbackActive = false
     /** The in-app player reported playback (see [onPlaybackStarted]). */
     @Volatile private var playerPlaying = false
+    /** The phone streams for a converted cast (see [setCastStreaming]). */
+    @Volatile private var castStreaming = false
+    /** Multiview tiles are streaming (see [setMultiViewStreaming]). */
+    @Volatile private var multiViewStreaming = false
+    /** Screens whose live preview uses the account's only connection (see [setPreviewStreaming]). */
+    private val previewScreens = ConcurrentHashMap.newKeySet<Any>()
     /** "Pause downloads while playing" setting (default off). */
     @Volatile private var pauseDuringPlaybackEnabled = false
     private val playbackGateLock = Any()
@@ -117,12 +136,7 @@ class DownloadManagerImpl @Inject constructor(
         connectivityManager.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 applicationScope.launch(Dispatchers.IO) {
-                    runSuspendCatching {
-                        downloadDao.getRetryablePausedOnce(MAX_RETRIES)
-                            .filter { it.retryCount == 0 }
-                            .forEach { scheduleExisting(it.id, keepPaused = true) }
-                        startNextQueued()
-                    }.onFailure { error ->
+                    runSuspendCatching { startNextQueued() }.onFailure { error ->
                         Log.w("DownloadManager", "Network-available download resume failed (${error.javaClass.simpleName})")
                     }
                 }
@@ -139,33 +153,88 @@ class DownloadManagerImpl @Inject constructor(
     }
 
     override fun observeStorageState(): Flow<DownloadStorageConfig> {
+        // Recomputed as the queue changes, so the free space follows the downloads.
         return preferencesRepository.downloadTreeUri.combine(observeAllDownloads()) { treeUri, _ ->
             DownloadStorageConfig(
                 treeUri = treeUri,
                 displayName = treeUri?.let(::downloadTreeDisplayName),
                 outputDirectory = null,
-                availableBytes = null,
+                availableBytes = availableDownloadBytes(treeUri),
                 isWritable = !treeUri.isNullOrBlank()
             )
+        }.flowOn(Dispatchers.IO)
+    }
+
+    /** Free space where new downloads go; null when the folder's volume cannot be told. */
+    @SuppressLint("UsableSpace") // Only shown; clearable cache of other apps is not promised.
+    private fun availableDownloadBytes(treeUri: String?): Long? = runCatching {
+        val directory = if (treeUri.isNullOrBlank()) {
+            context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+        } else {
+            val uri = treeUri.toUri()
+            if (uri.authority != EXTERNAL_STORAGE_AUTHORITY) return null
+            val volume = DocumentsContract.getTreeDocumentId(uri).substringBefore(':')
+            if (volume == "primary") Environment.getExternalStorageDirectory() else File("/storage/$volume")
         }
+        // Zero is also what a volume that is not there reports.
+        directory.usableSpace.takeIf { it > 0L }
+    }.getOrNull()
+
+    override suspend fun findMissingFiles(): Set<String> = withContext(Dispatchers.IO) {
+        downloadDao.getAll().first()
+            .filter { it.status == DownloadStatus.COMPLETED && !outputExists(it) }
+            .mapTo(mutableSetOf()) { it.id }
+    }
+
+    /** Whether the download's file can be found now. */
+    private fun outputExists(entity: DownloadEntity): Boolean {
+        entity.outputDisplayPath
+            ?.takeIf { it.isNotBlank() }
+            ?.let(::File)
+            ?.takeIf { it.isAbsolute }
+            ?.let { return it.exists() }
+        val outputUri = entity.outputUri?.takeIf { it.isNotBlank() } ?: return false
+        return runCatching {
+            DocumentFile.fromSingleUri(context, outputUri.toUri())?.exists() == true
+        }.getOrDefault(false)
     }
 
     override suspend fun enqueueDownload(request: DownloadRequest): Result<DownloadItem> {
         return runSuspendCatching {
-            val entity = DownloadEntity.fromRequest(
-                request = request,
-                outputUri = null,
-                outputDisplayPath = null
-            )
-            downloadDao.insert(entity)
+            // Locked so that two quick presses cannot both find nothing and both add a row.
+            val (entity, alreadyListed) = enqueueMutex.withLock {
+                findListedDownload(request)?.let { it to true }
+                    ?: (DownloadEntity.fromRequest(
+                        request = request,
+                        outputUri = null,
+                        outputDisplayPath = null
+                    ).also { downloadDao.insert(it) } to false)
+            }
             hostSuspended = false
             startNextQueued()
-            entity.toDomain()
+            entity.toDomain().copy(alreadyListed = alreadyListed)
         }.fold(
             onSuccess = { Result.success(it) },
             onFailure = { Result.error("Failed to enqueue download", it) }
         )
     }
+
+    /**
+     * The row that already covers [request]: queued, running, paused, or completed with its file
+     * still there. A failed or cancelled one does not count.
+     */
+    private suspend fun findListedDownload(request: DownloadRequest): DownloadEntity? =
+        downloadDao.getByContentOnce(request.providerId, request.contentType, request.contentId)
+            .firstOrNull { entity ->
+                // Add-on ids and provider ids are counted apart, so they can be equal.
+                val sameKind = (entity.sourceType == DownloadSourceType.PROVIDER.name) ==
+                    (request.sourceType == DownloadSourceType.PROVIDER)
+                sameKind && when (entity.status) {
+                    DownloadStatus.FAILED, DownloadStatus.CANCELLED -> false
+                    DownloadStatus.COMPLETED -> (outputLength(entity) ?: 0L) > 0L
+                    else -> true
+                }
+            }
 
     override suspend fun resumeDownload(id: String): Result<Unit> {
         return runSuspendCatching {
@@ -245,8 +314,31 @@ class DownloadManagerImpl @Inject constructor(
         applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
     }
 
+    override fun setCastStreaming(active: Boolean) {
+        castStreaming = active
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
+    override fun setMultiViewStreaming(active: Boolean) {
+        multiViewStreaming = active
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
+    override fun setPreviewStreaming(screen: Any, active: Boolean) {
+        val changed = if (active) previewScreens.add(screen) else previewScreens.remove(screen)
+        if (!changed) return
+        if (!active) updatePlaybackHold()
+        applicationScope.launch(Dispatchers.IO) { runSuspendCatching { applyPlaybackGate() } }
+    }
+
     private fun updatePlaybackHold(): Boolean = synchronized(playbackGateLock) {
-        shouldHoldDownloadsForPlayback(playerPlaying, pauseDuringPlaybackEnabled).also { playbackActive = it }
+        shouldHoldDownloadsForPlayback(
+            playerPlaying || castStreaming || multiViewStreaming || previewScreens.isNotEmpty(),
+            pauseDuringPlaybackEnabled
+        )
+            .also { playbackActive = it }
     }
 
     /**
@@ -263,7 +355,14 @@ class DownloadManagerImpl @Inject constructor(
             activeJobs.remove(id)?.cancelAndJoin()
             val entity = downloadDao.getByIdOnce(id)
             entity?.let { deleteOutput(it) }
+            // A file that is still there keeps its row, so it can be deleted again.
+            if (entity != null && outputExists(entity)) {
+                startNextQueued()
+                throw IOException("Download file could not be deleted")
+            }
             downloadDao.deleteById(id)
+            preferencesRepository.removeProtectedDownloadId(id)
+            validators.put(id, null)
             entity?.let { deleteLeftoverOutputs(it) }
             startNextQueued()
         }.fold(
@@ -291,22 +390,6 @@ class DownloadManagerImpl @Inject constructor(
         )
     }
 
-    private suspend fun scheduleExisting(id: String, keepPaused: Boolean = false) {
-        ensureInterruptedDownloadsRecovered()
-        schedulerMutex.withLock {
-            if (activeJobs.containsKey(id)) return
-            val entity = downloadDao.getByIdOnce(id) ?: return
-            if (entity.status == DownloadStatus.COMPLETED || entity.status == DownloadStatus.CANCELLED) return
-            if (hostSuspended || playbackActive || activeJobs.isNotEmpty()) {
-                if (!keepPaused && entity.status != DownloadStatus.PAUSED) {
-                    downloadDao.update(entity.copy(status = DownloadStatus.PENDING, failureReason = null))
-                }
-                return
-            }
-            startDownloadJob(entity)
-        }
-    }
-
     private suspend fun startDownloadJob(entity: DownloadEntity) {
         if (downloadDao.claimForDownload(entity.id, ownerId, System.currentTimeMillis()) != 1) return
         val claimed = downloadDao.getByIdOnce(entity.id)
@@ -316,6 +399,13 @@ class DownloadManagerImpl @Inject constructor(
             captureDownload(claimed)
         }
         activeJobs[entity.id] = job
+        // A job cancelled before it starts, or one that finds its row changed, never reaches the
+        // cleanup of captureDownload and would block the queue for good.
+        job.invokeOnCompletion {
+            if (activeJobs.remove(entity.id, job)) {
+                applicationScope.launch(Dispatchers.IO) { runSuspendCatching { startNextQueued() } }
+            }
+        }
         job.start()
     }
 
@@ -327,7 +417,7 @@ class DownloadManagerImpl @Inject constructor(
             val next = downloadDao.getQueuedOnce()
                 .firstOrNull {
                     !activeJobs.containsKey(it.id) &&
-                        transferStateMachine.canStartQueued(it.status, it.retryCount)
+                        transferStateMachine.canStartQueued(it.status, it.retryCount, it.failureReason)
                 }
                 ?: return
             startDownloadJob(next)
@@ -440,10 +530,19 @@ class DownloadManagerImpl @Inject constructor(
             activeCalls.remove(id)?.cancel()
             job.cancel(PlaybackStartedCancellation())
             job.join()
+            // A job that never started recorded nothing.
+            playbackPausedIds.remove(id)
+            downloadDao.getByIdOnce(id)
+                ?.takeIf { it.ownerId == ownerId && it.status == DownloadStatus.DOWNLOADING }
+                ?.let {
+                    keepPartialDownload(it, DownloadStatus.PAUSED, DownloadFailureReasonCodes.WAITING_FOR_PLAYBACK)
+                }
         }
     }
 
     override suspend fun pauseDownloadForForegroundServiceTimeout(id: String): Result<Unit> = runSuspendCatching {
+        // No host any more, so the cancelled job must not start the next queued download.
+        hostSuspended = true
         activeCalls.remove(id)?.cancel()
         activeJobs.remove(id)?.let { job ->
             job.cancel(ForegroundServiceTimeoutCancellation())
@@ -493,10 +592,25 @@ class DownloadManagerImpl @Inject constructor(
         onFailure = { Result.error("Failed to pause downloads after the download host stopped", it) }
     )
 
+    /** Runs one queued download, and starts the next one only when all of its attempt is over. */
     private suspend fun captureDownload(initial: DownloadEntity) {
+        try {
+            transferDownload(initial, initial.bytesWritten)
+        } finally {
+            activeCalls.remove(initial.id)
+            playbackPausedIds.remove(initial.id)
+            activeJobs.remove(initial.id)
+            runSuspendCatching { startNextQueued() }.onFailure { secondary ->
+                Log.w("DownloadManager", "Unable to start next queued download (${secondary.javaClass.simpleName})")
+            }
+        }
+    }
+
+    private suspend fun transferDownload(initial: DownloadEntity, savedBytes: Long) {
         var current = downloadDao.getByIdOnce(initial.id)
             ?.takeIf { it.ownerId == ownerId && it.ownerEpoch == initial.ownerEpoch }
             ?: return
+        var torrentOutputUrl: String? = null
 
         try {
             val existingLength = outputLength(current)
@@ -529,21 +643,41 @@ class DownloadManagerImpl @Inject constructor(
                 downloadDao.update(current)
             }
             val resolvedStream = resolveFreshDownloadStream(current)
+            if (current.sourceType == DownloadSourceType.TORRENT_MAGNET.name) {
+                torrentOutputUrl = resolvedStream?.url
+            }
             val requestUrl = resolvedStream?.url?.takeIf { it.isNotBlank() } ?: current.streamUrl
             if (current.sourceType == DownloadSourceType.PROVIDER.name && requestUrl != current.streamUrl) {
                 current = current.copy(streamUrl = requestUrl)
                 downloadDao.update(current)
             }
+            if (current.sourceType != DownloadSourceType.TORRENT_MAGNET.name &&
+                StreamEntryUrlPolicy.isPlaylistManifestUrl(requestUrl)
+            ) {
+                throw DownloadStreamOnlyException()
+            }
             val request = buildDownloadHttpRequest(
                 url = requestUrl,
                 headers = resolvedStream?.headers.orEmpty(),
                 userAgent = resolvedStream?.userAgent,
-                resumeFrom = resumeFrom
+                resumeFrom = resumeFrom,
+                ifRange = validators.get(current.id)
             )
             val call = downloadHttpClient.newCall(request)
             activeCalls[initial.id] = call
             call.useCancellableResponse { response ->
                 val body = response.body ?: error("Empty response body")
+                // Checked before anything is deleted: an error page must not cost a good partial file. A 206
+                // that continues one starts mid-file, so there is nothing to recognise there.
+                val continuesPartial = resumeFrom > 0L && response.code == HttpURLConnection.HTTP_PARTIAL
+                if (response.isSuccessful && !continuesPartial) {
+                    val contentType = response.header("Content-Type")
+                    val head = response.peekBody(DOWNLOAD_SNIFF_BYTES.toLong()).bytes()
+                    if (!isVideoReply(contentType, head)) {
+                        if (isPlaylistReply(contentType, head)) throw DownloadStreamOnlyException()
+                        throw DownloadRejectedReplyException(DownloadFailureReasonCodes.NOT_A_VIDEO)
+                    }
+                }
                 val resumeDecision = resolveResumeResponse(
                     resumeFrom = resumeFrom,
                     responseCode = response.code,
@@ -555,6 +689,9 @@ class DownloadManagerImpl @Inject constructor(
                     throw RestartFromZeroException()
                 }
                 if (resumeDecision == DownloadResumeResponse.COMPLETE) {
+                    // A file that now ends exactly where the partial one does has been replaced.
+                    if (isChangedDownloadSize(current.totalBytes, resumeFrom)) throw RestartFromZeroException()
+                    validators.put(current.id, null)
                     downloadDao.update(
                         current.copy(
                             status = DownloadStatus.COMPLETED,
@@ -579,6 +716,10 @@ class DownloadManagerImpl @Inject constructor(
                     current = current.copy(bytesWritten = 0L, outputUri = null, outputDisplayPath = null, supportsResume = false)
                 }
                 val append = transfer.append
+                if (!append) validators.put(current.id, response.header("ETag"))
+                if (append && isChangedDownloadSize(current.totalBytes, transfer.totalBytes)) {
+                    throw RestartFromZeroException()
+                }
                 val totalBytes = transfer.totalBytes
                 val supportsResume = transfer.supportsResume
                 val target = runSuspendCatching { createOutputTarget(current, response.header("Content-Type"), append) }
@@ -629,6 +770,12 @@ class DownloadManagerImpl @Inject constructor(
                             }
                         }
                     }
+                    // Closing would report a full disk as a plain IOException, which is retried.
+                    try {
+                        output.flush()
+                    } catch (error: IOException) {
+                        throw DownloadStorageException(error)
+                    }
                 }
 
                 if (totalBytes == null) {
@@ -640,6 +787,7 @@ class DownloadManagerImpl @Inject constructor(
                     }
                 }
 
+                validators.put(current.id, null)
                 downloadDao.update(
                     current.copy(
                         outputUri = target.uri.toString(),
@@ -694,7 +842,7 @@ class DownloadManagerImpl @Inject constructor(
             )
             deleteOutput(current)
             downloadDao.update(reset)
-            captureDownload(reset)
+            transferDownload(reset, savedBytes)
         } catch (error: Throwable) {
             if (downloadDao.getByIdOnce(initial.id) != null) {
                 if (playbackPausedIds.contains(initial.id)) {
@@ -707,17 +855,18 @@ class DownloadManagerImpl @Inject constructor(
                         keepPartialDownload(current, transition.status, transition.reason.orEmpty())
                     }
                 } else {
-                    runSuspendCatching { handleDownloadFailure(current, error) }.onFailure { secondary ->
+                    runSuspendCatching { handleDownloadFailure(current, error, savedBytes) }.onFailure { secondary ->
                         Log.e("DownloadManager", "Unable to record download failure (${secondary.javaClass.simpleName})")
                     }
                 }
             }
         } finally {
-            activeCalls.remove(initial.id)
-            playbackPausedIds.remove(initial.id)
-            activeJobs.remove(initial.id)
-            runSuspendCatching { startNextQueued() }.onFailure { secondary ->
-                Log.w("DownloadManager", "Unable to start next queued download (${secondary.javaClass.simpleName})")
+            // Complete, failed, cancelled, paused and deleted transfers all end here; the next
+            // queued episode must not find this torrent still running.
+            torrentOutputUrl?.let { url ->
+                runCatching { torrentDownloadStreamResolver.release(url) }.onFailure { error ->
+                    Log.w("DownloadManager", "Unable to release torrent (${error.javaClass.simpleName})")
+                }
             }
         }
     }
@@ -744,14 +893,17 @@ class DownloadManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable) {
-        val reason = error.message ?: error::class.java.simpleName
+    private suspend fun handleDownloadFailure(entity: DownloadEntity, error: Throwable, savedBytes: Long) {
+        val reason = storedDownloadFailureReason(error, isNetworkAvailable())
+        // `entity` carries the in-memory byte count, which matches the closed output exactly.
+        val outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
         val transition = transferStateMachine.failure(
-            currentRetryCount = entity.retryCount,
-            kind = if (isTransient(error)) DownloadFailureKind.TRANSIENT else DownloadFailureKind.PERMANENT,
+            currentRetryCount = retryCountAfterAttempt(
+                entity.retryCount, outputResumable, savedBytes, entity.bytesWritten
+            ),
+            kind = classifyDownloadFailure(error, isNetworkAvailable()),
             reason = reason,
-            // `entity` carries the in-memory byte count, which matches the closed output exactly.
-            outputResumable = entity.supportsResume && entity.bytesWritten > 0L && !entity.outputUri.isNullOrBlank()
+            outputResumable = outputResumable
         )
         if (transition.status == DownloadStatus.FAILED) {
             if (transition.resetOutput) {
@@ -815,7 +967,7 @@ class DownloadManagerImpl @Inject constructor(
 
     /**
      * Ends this attempt but keeps the partial output and its byte count, so the next attempt sends
-     * `Range: bytes=<bytesWritten>-`. [captureDownload] re-validates the file length first and
+     * `Range: bytes=<bytesWritten>-`. [transferDownload] re-validates the file length first and
      * [resolveResumeResponse] restarts from zero if the server ignores the range.
      */
     private suspend fun keepPartialDownload(
@@ -884,16 +1036,6 @@ class DownloadManagerImpl @Inject constructor(
         return truncated && outputLength(entity) == length
     }
 
-    private fun isTransient(error: Throwable): Boolean {
-        if (isPermanentDownloadStorageFailure(error)) return false
-        val httpCode = (error as? HttpDownloadException)?.code
-        return error is SocketException ||
-            error is SocketTimeoutException ||
-            error is ProtocolException ||
-            httpCode != null && httpCode >= 500 ||
-            !isNetworkAvailable()
-    }
-
     private fun isNetworkAvailable(): Boolean {
         val network = connectivityManager.activeNetwork ?: return false
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
@@ -906,7 +1048,7 @@ class DownloadManagerImpl @Inject constructor(
         ) {
             DownloadSourceType.PROVIDER -> {
                 val logicalUrl = entity.sourceStreamUrl?.takeIf { it.isNotBlank() } ?: entity.streamUrl
-                runSuspendCatching {
+                val resolved = runSuspendCatching {
                     xtreamStreamUrlResolver.resolveAndCommitMetadata(
                         url = logicalUrl,
                         fallbackProviderId = entity.providerId,
@@ -916,6 +1058,7 @@ class DownloadManagerImpl @Inject constructor(
                         preferStableUrl = true
                     )
                 }.getOrNull()
+                withPlaylistHeaders(entity, resolved)
             }
             DownloadSourceType.DIRECT_URL -> ResolvedStreamUrl(
                 url = entity.streamUrl,
@@ -925,6 +1068,30 @@ class DownloadManagerImpl @Inject constructor(
                 url = torrentDownloadStreamResolver.resolve(entity.streamUrl)
             )
         }
+    }
+
+    /** [resolved] with the headers the playlist entry carries, as playback sends them. */
+    private suspend fun withPlaylistHeaders(
+        entity: DownloadEntity,
+        resolved: ResolvedStreamUrl?
+    ): ResolvedStreamUrl? {
+        val metadata = playlistMetadata(entity) ?: return resolved
+        val base = resolved ?: ResolvedStreamUrl(url = entity.streamUrl)
+        val stream = StreamInfo(url = base.url, headers = base.headers, userAgent = base.userAgent)
+            .withM3uPlaybackMetadata(metadata)
+        // The saved file would still be encrypted and could not be played.
+        if (stream.drmInfo != null) throw DownloadDrmProtectedException()
+        return base.copy(headers = stream.headers, userAgent = stream.userAgent)
+    }
+
+    private suspend fun playlistMetadata(entity: DownloadEntity): String? {
+        if (entity.contentType == DownloadContentType.SERIES_EPISODE) {
+            return entity.sourceStreamId?.let { episodeMetadata.get(entity.providerId, it) }
+        }
+        // A refresh can give the movie a new row, so the stream id is the second way to find it.
+        val movie = movieDao.getById(entity.contentId)?.takeIf { it.providerId == entity.providerId }
+            ?: entity.sourceStreamId?.let { movieDao.getByStreamId(entity.providerId, it) }
+        return movie?.playbackMetadataJson
     }
 
     private fun DownloadContentType.toPlaybackContentType(): ContentType = when (this) {
@@ -1118,16 +1285,12 @@ class DownloadManagerImpl @Inject constructor(
 
     private companion object {
         const val MAX_RETRIES = 5
-        const val INTERRUPTED_RESUME_REASON =
-            "Interrupted after app process stopped; validated output queued to resume."
-        const val INTERRUPTED_RESTART_REASON =
-            "Interrupted output could not be validated; queued to restart safely."
-        const val HOST_LOST_REASON = "Download paused because the download service was stopped."
-        const val FOREGROUND_SERVICE_TIMEOUT_REASON =
-            "Download paused because Android exhausted the foreground-service time allowance."
+        const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+        const val INTERRUPTED_RESUME_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESUME
+        const val INTERRUPTED_RESTART_REASON = DownloadFailureReasonCodes.INTERRUPTED_RESTART
+        const val HOST_LOST_REASON = DownloadFailureReasonCodes.HOST_LOST
+        const val FOREGROUND_SERVICE_TIMEOUT_REASON = DownloadFailureReasonCodes.SERVICE_TIMEOUT
     }
-
-    private class HttpDownloadException(val code: Int) : Exception("HTTP $code")
 
     private class RestartFromZeroException(cause: Throwable? = null) : Exception(cause)
 
@@ -1246,15 +1409,17 @@ internal fun resolveResumeResponse(
                 supportsResume = true
             )
         }
-        if (responseCode == HttpURLConnection.HTTP_OK) {
+        // 203 is a 200 that a proxy rewrote: it carries the whole file too.
+        if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_NOT_AUTHORITATIVE) {
             return DownloadResumeResponse.TRANSFER(
                 append = false,
                 totalBytes = contentLength?.takeIf { it >= 0L },
                 supportsResume = acceptRanges.hasByteRangeSupport()
             )
         }
+        // Any other success answer is not the file, so the partial one is kept for the next try.
         return if (responseCode in 200..299) {
-            DownloadResumeResponse.RESTART
+            DownloadResumeResponse.FAIL
         } else {
             DownloadResumeResponse.TRANSFER(
                 append = false,
@@ -1284,7 +1449,8 @@ internal fun buildDownloadHttpRequest(
     url: String,
     headers: Map<String, String>,
     userAgent: String?,
-    resumeFrom: Long
+    resumeFrom: Long,
+    ifRange: String? = null
 ): Request = Request.Builder()
     .url(url)
     .get()
@@ -1292,7 +1458,11 @@ internal fun buildDownloadHttpRequest(
     .apply {
         headers.forEach { (name, value) -> header(name, value) }
         userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
-        if (resumeFrom > 0L) header("Range", "bytes=$resumeFrom-")
+        if (resumeFrom > 0L) {
+            header("Range", "bytes=$resumeFrom-")
+            // A server holding a different file then answers 200 with the whole new one.
+            if (ifRange != null) header("If-Range", ifRange)
+        }
     }
     .build()
 

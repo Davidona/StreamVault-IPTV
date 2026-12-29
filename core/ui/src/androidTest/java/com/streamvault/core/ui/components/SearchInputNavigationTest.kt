@@ -21,7 +21,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
@@ -56,12 +59,31 @@ class SearchInputNavigationTest {
         rule.onNodeWithTag("result").assertIsFocused()
     }
 
+    @Test fun tappingTheTextStartsEditing() {
+        assumeTrue(!InstrumentationRegistry.getInstrumentation().targetContext.isTelevisionDevice())
+        rule.setContent { SearchInput("news", {}, "Search") }
+        rule.onNodeWithContentDescription("Search").performTouchInput { click(center) }
+        rule.onNode(hasSetTextAction(), useUnmergedTree = true).assertIsFocused()
+    }
+
+    @Test fun clearButtonClearsAFieldThatIsNotFocused() {
+        assumeTrue(!InstrumentationRegistry.getInstrumentation().targetContext.isTelevisionDevice())
+        var query by mutableStateOf("news")
+        lateinit var clear: String
+        rule.setContent {
+            clear = androidx.compose.ui.res.stringResource(com.streamvault.core.ui.R.string.search_input_clear)
+            SearchInput(query, { query = it }, "Search")
+        }
+        rule.onNodeWithContentDescription(clear, useUnmergedTree = true).performTouchInput { click(center) }
+        rule.runOnIdle { assertThat(query).isEmpty() }
+    }
+
     @Test fun horizontalKeysMoveCursorThenNavigateAtBoundaries() {
         var value = TextFieldValue("abc", selection = TextRange(2))
         var direction: FocusDirection? = null
         var exited = false
         fun key(code: Int, canMove: Boolean = true) = handleTvSearchKey(
-            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value,
+            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value, false,
             { value = it }, { direction = it; canMove }, { exited = true }
         )
         assertThat(key(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)).isTrue()
@@ -73,6 +95,23 @@ class SearchInputNavigationTest {
         key(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
         assertThat(exited).isTrue()
         value = value.copy(selection = TextRange(0, 2))
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(value.selection).isEqualTo(TextRange(0))
+    }
+
+    @Test fun arrowsFollowTheTextInRightToLeftLanguages() {
+        var value = TextFieldValue("خبر", selection = TextRange(2))
+        var direction: FocusDirection? = null
+        fun key(code: Int) = handleTvSearchKey(
+            KeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)), value, true,
+            { value = it }, { direction = it; true }, {}
+        )
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(value.selection).isEqualTo(TextRange(3))
+        assertThat(direction).isNull()
+        key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        assertThat(direction).isEqualTo(FocusDirection.Left)
+        value = TextFieldValue("news", selection = TextRange(1))
         key(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
         assertThat(value.selection).isEqualTo(TextRange(0))
     }

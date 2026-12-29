@@ -167,7 +167,9 @@ internal data class StreamedPlaylist(
     val contentEncoding: String? = null,
     val contentLength: Long? = null,
     val sourceName: String? = null,
-    val declaredCharset: Charset? = null
+    val declaredCharset: Charset? = null,
+    // Where the playlist was really read from, after redirects. Relative entries resolve here.
+    val baseUrl: String? = sourceName
 )
 
 internal class FallbackCategoryCollector(

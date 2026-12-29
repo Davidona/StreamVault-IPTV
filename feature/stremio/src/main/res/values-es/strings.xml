@@ -8,14 +8,18 @@
     <string name="stremio_browse_title">Explorar catálogos de Stremio</string>
     <string name="stremio_browse_hint">Películas, series y televisión en directo de tus complementos</string>
     <string name="stremio_media_movies">Películas</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Series</string>
     <string name="stremio_media_tv">Televisión en directo</string>
     <string name="stremio_continue_watching">Continuar viendo</string>
     <string name="stremio_cancel">Cancelar</string>
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Complementos de Stremio</string>
   <string name="stremio_add">Añadir complemento de Stremio</string>
-  <string name="stremio_installed_count">Complementos de Stremio · %1$d instalados</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Complementos de Stremio · %1$d instalado</item>
+      <item quantity="many">Complementos de Stremio · %1$d instalados</item>
+      <item quantity="other">Complementos de Stremio · %1$d instalados</item>
+  </plurals>
     <string name="stremio_item_find_streams">Buscar fuentes de reproducción</string>
     <string name="pin_dialog_title">Introducir PIN</string>
     <string name="pin_dialog_cancel">Cancelar</string>
@@ -25,6 +29,7 @@
     <string name="stremio_item_download">Descargar</string>
     <string name="stremio_item_download_unavailable">Descarga no disponible</string>
     <string name="stremio_download_queued">Añadido a Descargas.</string>
+    <string name="stremio_download_already_listed">Ya está en tus descargas.</string>
     <string name="stremio_download_failed">No se pudo añadir esta descarga.</string>
     <string name="stremio_title">Complementos compatibles con Stremio</string>
     <string name="stremio_install_title">Añadir un complemento compatible con Stremio</string>
@@ -78,9 +83,14 @@
     <string name="stremio_item_no_episode_ids">Las fuentes del episodio estarán disponibles cuando los metadatos proporcionen un ID de vídeo exacto.</string>
     <string name="stremio_item_streams_for">Fuentes de %1$s</string>
     <string name="stremio_item_season_number">Temporada %1$d</string>
+    <string name="stremio_item_season_other">Otros</string>
     <string name="stremio_item_change_episode">Cambiar episodio</string>
     <string name="stremio_item_sources_loading">Buscando fuentes…</string>
-    <string name="stremio_item_sources_remaining">Buscando fuentes · quedan %1$d proveedores</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Buscando fuentes · queda %1$d proveedor</item>
+        <item quantity="many">Buscando fuentes · quedan %1$d proveedores</item>
+        <item quantity="other">Buscando fuentes · quedan %1$d proveedores</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Ningún complemento habilitado ofrece fuentes para este ID.</string>
     <string name="stremio_item_no_streams">No se encontraron fuentes.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +101,6 @@
     <string name="stremio_stream_kind_external">Enlace externo</string>
     <string name="stremio_stream_kind_unknown">Desconocido</string>
     <string name="stremio_item_episode_id_fallback">Episodio %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Requiere un filtro «%1$s» no compatible.</string>
     <string name="stremio_catalog_type_unsupported">Los catálogos de tipo %1$s aún no son compatibles.</string>
     <string name="stremio_catalog_repeated_page">El complemento repitió una página; se detuvo la carga.</string>
     <string name="stremio_catalog_page_limit">Se alcanzó el límite de páginas del catálogo.</string>
@@ -162,4 +171,5 @@
     <string name="stremio_parental_pin_locked_out">Demasiados PIN incorrectos. Inténtalo de nuevo en %1$d min.</string>
     <string name="stremio_more_actions">Más acciones</string>
     <string name="stremio_open_link">Abrir en el navegador</string>
+    <string name="stremio_sync_addons_failed">Sincronizado, pero no se pudieron añadir estos complementos de tu cuenta: %1$s</string>
 </resources>

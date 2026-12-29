@@ -9,11 +9,44 @@ import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.catalog.R
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class CatalogVodHelpersTest {
+    @Test
+    fun changingFilterOrSort_clearsTheListBeforeTheNewLoadCanAnswer() {
+        val filter = MutableStateFlow(LibraryFilterType.ALL)
+        val sort = MutableStateFlow(LibrarySortBy.LIBRARY)
+        val limit = MutableStateFlow(500)
+        val state = MutableStateFlow("A")
+        val seen = mutableListOf<String>()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        // Stands for a load that answers at once, such as an empty group.
+        fun load(value: Any) {
+            seen += "${state.value} at $value"
+            if (value != LibraryFilterType.ALL && value != LibrarySortBy.LIBRARY) state.value = "loaded $value"
+        }
+        scope.launch { filter.collect { load(it) } }
+        scope.launch { sort.collect { load(it) } }
+        fun setFilter(type: LibraryFilterType) =
+            setVodLibraryFilterType(type, filter, limit, state, { true }) { _, loading -> "loading $loading" }
+
+        setFilter(LibraryFilterType.UNWATCHED)
+        assertThat(state.value).isEqualTo("loaded UNWATCHED")
+        assertThat(limit.value).isEqualTo(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
+
+        setFilter(LibraryFilterType.UNWATCHED)
+        assertThat(state.value).isEqualTo("loaded UNWATCHED")
+
+        setVodLibrarySortBy(LibrarySortBy.TITLE, sort, limit, state, { true }) { _, loading -> "loading $loading" }
+        assertThat(state.value).isEqualTo("loaded TITLE")
+        assertThat(seen).containsAtLeast("loading true at UNWATCHED", "loading true at TITLE")
+        scope.cancel()
+    }
+
     @Test
     fun modernPreview_isHiddenWhileReorderingWithoutSelectedCategory() {
         assertThat(shouldShowVodPreview(selectedCategory = null, isReorderMode = false)).isEqualTo(true)
@@ -23,15 +56,15 @@ class CatalogVodHelpersTest {
 
     @Test
     fun reorderMoveDirection_treatsGridArrowsAsEarlierOrLater() {
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP, rtl = false))
             .isEqualTo(VodReorderMoveDirection.EARLIER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT, rtl = false))
             .isEqualTo(VodReorderMoveDirection.EARLIER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_DOWN))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_DOWN, rtl = false))
             .isEqualTo(VodReorderMoveDirection.LATER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT, rtl = false))
             .isEqualTo(VodReorderMoveDirection.LATER)
-        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_BACK)).isNull()
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_BACK, rtl = false)).isNull()
     }
 
     @Test
@@ -166,6 +199,34 @@ class CatalogVodHelpersTest {
         assertThat(result.grouped[VodBrowseDefaults.FAVORITES_CATEGORY].orEmpty().map(Movie::id))
             .containsExactly(2L, 1L)
             .inOrder()
+    }
+
+    @Test
+    fun `left and right swap in a right to left layout`() {
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_LEFT, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.LATER)
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_RIGHT, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.EARLIER)
+        assertThat(vodReorderMoveDirection(KeyEvent.KEYCODE_DPAD_UP, rtl = true))
+            .isEqualTo(VodReorderMoveDirection.EARLIER)
+    }
+
+    @Test
+    fun `in-memory library search finds spelling variants in the name, plot or genre`() {
+        val movies = listOf(
+            Movie(id = 1L, name = "أحمد حلمي"),
+            Movie(id = 2L, name = "Movie", plot = "قصة الأهلي"),
+            Movie(id = 3L, name = "Café", genre = "دراما ٢"),
+            Movie(id = 4L, name = "محمد"),
+        )
+        fun found(query: String) = movies.matchingLibrarySearch(query, Movie::name, Movie::plot, Movie::genre).map { it.id }
+
+        assertThat(found("احمد")).containsExactly(1L)
+        assertThat(found("اهلي")).containsExactly(2L)
+        assertThat(found("دراما 2")).containsExactly(3L)
+        assertThat(found("cafe")).containsExactly(3L)
+        assertThat(found(" ")).hasSize(4)
+        assertThat(found("\u0640")).isEmpty()
     }
 }
 

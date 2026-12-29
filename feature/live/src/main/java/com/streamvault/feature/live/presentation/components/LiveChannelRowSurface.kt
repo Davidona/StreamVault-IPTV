@@ -83,7 +83,7 @@ fun LiveChannelRowSurface(
     var isFocused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
     val focusRequester = remember { FocusRequester() }
-    val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasArchive = channel.archivePlaybackCapability().offersCatchUp
     val resolvedAccessibilityDescription = accessibilityDescription ?: buildString {
         append(
             channel.displayNumber
@@ -178,7 +178,7 @@ fun LiveChannelRowCard(
     val dense = rowHeight <= 56.dp
     val ultraCompact = rowHeight <= 60.dp
     val logoWidth = if (dense) 42.dp else if (ultraCompact) 46.dp else 52.dp
-    val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasArchive = channel.archivePlaybackCapability().offersCatchUp
     Box(modifier = modifier.clip(BrowseShapes.Panel).background(if (highlighted) AppColors.SurfaceEmphasis else AppColors.SurfaceElevated).fillMaxWidth().height(rowHeight)) {
         Row(modifier = Modifier.fillMaxSize().padding(horizontal = if (ultraCompact) 8.dp else 10.dp, vertical = if (ultraCompact) 5.dp else 6.dp), horizontalArrangement = Arrangement.spacedBy(if (ultraCompact) 8.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.width(logoWidth).fillMaxHeight().clip(BrowseShapes.Artwork)) {
