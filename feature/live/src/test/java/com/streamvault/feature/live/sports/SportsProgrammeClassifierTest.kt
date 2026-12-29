@@ -488,6 +488,36 @@ class SportsProgrammeClassifierTest {
         assertThat(sportsClassics.isCompetitiveEvent).isFalse()
     }
 
+    @Test
+    fun `sports radio talk show with matchup is a programme show not a live event`() {
+        val talksport = classify(
+            title = "Kick Off - Tottenham v Brighton",
+            description = "Adrian Durham presents live Premier League commentary.",
+            genre = "Music & Radio / Analysis",
+            category = "Music & Radio",
+            channel = channel("talkSPORT (1080p)", groupTitle = "Sport"),
+        )
+        val plainRadio = classify(
+            title = "Kick Off - Everton v Man City",
+            description = "Adrian Durham presents live Premier League second-half commentary.",
+            category = "Music & Radio",
+            channel = channel("talkSPORT (1080p)", groupTitle = "Sport"),
+        )
+        val talkRadioChannel = classify(
+            title = "Kick Off - Tottenham v Brighton",
+            description = "Adrian Durham presents live Premier League commentary.",
+            channel = channel("talkSPORT (1080p)", groupTitle = "Sport"),
+        )
+
+        assertThat(talksport.isSports).isTrue()
+        assertThat(talksport.eventType).isEqualTo(SportsEventType.SPORTS_SHOW)
+        assertThat(talksport.isCompetitiveEvent).isFalse()
+        assertThat(plainRadio.eventType).isEqualTo(SportsEventType.SPORTS_SHOW)
+        assertThat(plainRadio.isCompetitiveEvent).isFalse()
+        assertThat(talkRadioChannel.eventType).isEqualTo(SportsEventType.SPORTS_SHOW)
+        assertThat(talkRadioChannel.isCompetitiveEvent).isFalse()
+    }
+
     private fun classify(
         title: String,
         description: String = "",
@@ -507,10 +537,11 @@ class SportsProgrammeClassifierTest {
         channel = channel,
     )
 
-    private fun channel(name: String): Channel = Channel(
+    private fun channel(name: String, groupTitle: String? = null): Channel = Channel(
         id = name.hashCode().toLong(),
         name = name,
         streamUrl = "test://sports/$name",
         providerId = 1L,
+        groupTitle = groupTitle,
     )
 }

@@ -79,7 +79,8 @@ internal object SportsEventParser {
             """home\s+of|studio|roundup|wrap\s*up|intermission|break|prestavka|morning\s+edition|""" +
             """evening\s+edition|sur\s+canal|talk\s*show|documentary|""" +
             """watch\s*[-–—]?\s*(?:party|along)|reaction|press\s+conference|presser|fan\s+debate|debate|""" +
-            """podcast|matchday\s+live|build[ -]?up|discussion|phone[ -]?in|call[ -]?in|fan\s+forum)\b""",
+            """podcast|matchday\s+live|build[ -]?up|discussion|phone[ -]?in|call[ -]?in|fan\s+forum|""" +
+            """music\s*&\s*radio|music\s+and\s+radio|radio\s+show|radio\s+commentary|talk\s*sport|talksport)\b""",
         RegexOption.IGNORE_CASE,
     )
     // Unambiguous talk/reaction phrases that can identify a programme show from its description

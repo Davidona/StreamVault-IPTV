@@ -62,6 +62,9 @@ internal object SportsProgrammeClassifier {
         terms.map { " " + normalizeText(it) + " " }
     }
     private val normalizedSportsChannelTerms = sportsChannelTerms.map { " " + normalizeText(it) + " " }
+    private val sportsTalkRadioTerms = listOf(
+        "talk sport", "talksport", "sports radio", "sport radio", "radio sport", "sport talk radio",
+    ).map { " " + normalizeText(it) + " " }
     private val normalizedGenericSportsTerms = listOf(
         "sport", "sports", "رياضة", "спорт", "deportes", "desporto",
     ).map { " " + normalizeText(it) + " " }
@@ -70,6 +73,7 @@ internal object SportsProgrammeClassifier {
         val channel: Channel,
         val detectedSport: SportType,
         val isSportsChannel: Boolean,
+        val isSportsTalkRadioChannel: Boolean,
     )
 
     fun prepareChannel(channel: Channel): ChannelContext {
@@ -79,10 +83,14 @@ internal object SportsProgrammeClassifier {
             containsNormalizedTerm(paddedChannelText, term)
         } || containsNormalizedTerm(paddedChannelText, " sport ") ||
             containsNormalizedTerm(paddedChannelText, " sports ")
+        val isSportsTalkRadioChannel = sportsTalkRadioTerms.any { term ->
+            containsNormalizedTerm(paddedChannelText, term)
+        }
         return ChannelContext(
             channel = channel,
             detectedSport = detectNormalizedSport(normalizedText),
             isSportsChannel = isSportsChannel,
+            isSportsTalkRadioChannel = isSportsTalkRadioChannel,
         )
     }
 
@@ -123,11 +131,25 @@ internal object SportsProgrammeClassifier {
             )
         val hasCompetitiveEventSignal = !isGenericTitle &&
             (matchup != null || eventActionPattern.containsMatchIn(titleText))
-        val eventType = SportsEventParser.classifyEventType(
+        val rawEventType = SportsEventParser.classifyEventType(
             program = program,
             hasCompetitiveSignal = hasCompetitiveEventSignal,
             includeDescriptionSignals = !hasSportsChannel,
         )
+        // Sports talk/radio channels (e.g. talkSPORT) air studio/commentary shows, not live
+        // match broadcasts; a fixture-shaped show title must not become a live game event.
+        val eventType = if (
+            channelContext.isSportsTalkRadioChannel &&
+            rawEventType in setOf(
+                SportsEventType.LIVE_EVENT,
+                SportsEventType.SCHEDULED_EVENT,
+                SportsEventType.UNKNOWN,
+            )
+        ) {
+            SportsEventType.SPORTS_SHOW
+        } else {
+            rawEventType
+        }
         val isProgrammeShow = eventType in setOf(
             SportsEventType.REPLAY,
             SportsEventType.HIGHLIGHTS,
