@@ -5,6 +5,7 @@ import com.streamvault.data.local.entity.ChannelEntity
 import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.dao.M3uClassificationDao
 import com.streamvault.data.parser.M3uGroupTitles
+import com.streamvault.data.parser.M3uLiveChannelClassifier
 import com.streamvault.data.parser.M3uParser
 import com.streamvault.data.parser.M3uPlaybackMetadataCodec
 import com.streamvault.data.parser.M3uMediaKind
@@ -420,16 +421,52 @@ internal class SyncManagerM3uImporter(
                         } else {
                             if (!includeLive) return@parseStreaming
                             identityCollisions.claim(entry, asMovie = false)
-                            val groupTitle = groups.first()
                             val stableStreamId = override?.streamId
                                 ?: sourceStableId
-                            val categoryId = liveCategories.idFor(groupTitle)
+                            val isAdult = groups.any(AdultContentClassifier::isAdultCategoryName)
+                            // A playlist with no group-title or only a generic quality/status
+                            // bucket ("Live", "Uncategorized", "FHD"...) gets its visible Live
+                            // categories from the classifier; a meaningful provider group (brand,
+                            // language, country...) stays primary and only receives additional
+                            // auto genre categories.
+                            val categoryLess = groups.all { M3uLiveChannelClassifier.isGenericGroupTitle(it) }
+                            val allowAuto = !isAdult && !AdultContentClassifier.isAdultCategoryName(entry.name)
+                            val autoClassification = if (allowAuto) {
+                                // `genre` on #EXTINF is the playlist's EPG category hint
+                                // (often "News", "Sports", "Movies"...), used when the channel
+                                // name itself is not decisive.
+                                M3uLiveChannelClassifier.classify(
+                                    channelName = entry.name,
+                                    groupTitles = groups,
+                                    tvgId = entry.tvgId,
+                                    tvgName = entry.tvgName,
+                                    epgCategories = listOfNotNull(entry.genre)
+                                )
+                            } else {
+                                null
+                            }
+                            val autoPrimary = autoClassification?.primaryGenre
+                            val useAutoPrimary = categoryLess && autoPrimary != null
+                            val requestedGroupTitle = if (useAutoPrimary) autoPrimary!!.categoryName else groups.first()
+                            val categoryId = liveCategories.idFor(requestedGroupTitle)
+                            val groupTitle = liveCategories.canonicalName(requestedGroupTitle)
                             // Every group gets a category, so one that only has secondary members
                             // is created and survives the stale-category cleanup at commit.
-                            val secondaryIds = groups.drop(1).map(liveCategories::idFor).filter { it != categoryId }.distinct()
+                            val autoSecondaryGenres = when {
+                                autoClassification == null -> emptyList()
+                                categoryLess -> autoClassification.secondaryGenres
+                                else -> autoClassification.genres
+                            }
+                            val secondaryIds = buildList {
+                                // Drop generic buckets when an auto genre becomes primary; keep
+                                // existing explicit secondary groups for unclassified fallbacks.
+                                if (!categoryLess || !useAutoPrimary) {
+                                    addAll(groups.drop(1).map(liveCategories::idFor))
+                                }
+                                addAll(autoSecondaryGenres.map { liveCategories.idFor(it.categoryName) })
+                            }.filter { it != categoryId }.distinct()
                             if (liveCategories.count > sizeLimits.maxM3uCategoriesPerType) throw CatalogAdmissionExceeded("M3U live category limit exceeded")
                             if (secondaryIds.isNotEmpty()) secondaryCategories[stableStreamId to categoryId] = secondaryIds
-                            val isAdult = groups.any(AdultContentClassifier::isAdultCategoryName)
                             channelBatch.add(
                                 ChannelEntity(
                                     streamId = stableStreamId,

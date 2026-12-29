@@ -247,15 +247,33 @@ internal class CategoryAccumulator(
     private val hasher: StableLongHasher
 ) {
     private val categoryIds = LinkedHashMap<String, Long>()
+    private val categoryIdsByLowerName = HashMap<String, Long>()
+    private val categoryNamesByLowerName = HashMap<String, String>()
     val count: Int
         get() = categoryIds.size
 
+    /**
+     * Category ids are de-duplicated case-insensitively (the first spelling wins) so an
+     * auto-classified "News" reuses a playlist's "news" category and vice versa.
+     */
     fun idFor(name: String): Long {
-        return categoryIds.getOrPut(name) { stableId(providerId, type, name, hasher) }
+        val lower = name.lowercase(java.util.Locale.ROOT)
+        categoryIdsByLowerName[lower]?.let { return it }
+        val id = categoryIds.getOrPut(name) { stableId(providerId, type, name, hasher) }
+        categoryIdsByLowerName.putIfAbsent(lower, id)
+        categoryNamesByLowerName.putIfAbsent(lower, name)
+        return id
     }
+
+    /** First spelling registered for a case-insensitive category name, for consistent row labels. */
+    fun canonicalName(name: String): String =
+        categoryNamesByLowerName[name.lowercase(java.util.Locale.ROOT)] ?: name
 
     fun register(name: String, categoryId: Long) {
         categoryIds.putIfAbsent(name, categoryId)
+        val lower = name.lowercase(java.util.Locale.ROOT)
+        categoryIdsByLowerName.putIfAbsent(lower, categoryId)
+        categoryNamesByLowerName.putIfAbsent(lower, name)
     }
 
     fun entities(): List<CategoryEntity> {

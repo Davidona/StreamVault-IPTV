@@ -84,13 +84,18 @@ class SyncManagerM3uMultiGroupTest {
         val movie = channels.single { it.name == "Movie Channel" }
         assertThat(movie.categoryName).isEqualTo("Entertainment")
         assertThat(movie.groupTitle).isEqualTo("Entertainment")
-        assertThat(categoryNames()).containsExactly("Entertainment", "HD Channels", "News")
+        // The explicit multi-group memberships are preserved; the classifier adds "Movies"
+        // as an extra secondary category without changing the provider primary group.
+        assertThat(categoryNames()).containsExactly("Entertainment", "HD Channels", "News", "Movies")
 
         val hd = categoryId("HD Channels")
+        val movies = categoryId("Movies")
         val memberships = db.channelDao().getSecondaryMembershipsSync(P)
-        assertThat(memberships.map { it.channelId to it.categoryId }).containsExactly(movie.id to hd)
+        assertThat(memberships.map { it.channelId to it.categoryId })
+            .containsExactly(movie.id to hd, movie.id to movies)
 
         assertThat(db.channelDao().getByCategory(P, hd).first().map { it.name }).containsExactly("Movie Channel")
+        assertThat(db.channelDao().getByCategory(P, movies).first().map { it.name }).containsExactly("Movie Channel")
         assertThat(db.channelDao().getByCategory(P, categoryId("Entertainment")).first().map { it.name })
             .containsExactly("Movie Channel")
         assertThat(db.channelDao().getByProvider(P).first()).hasSize(2)
