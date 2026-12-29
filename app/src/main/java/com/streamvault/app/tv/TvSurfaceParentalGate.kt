@@ -1,6 +1,7 @@
 package com.streamvault.app.tv
 
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
@@ -10,6 +11,7 @@ import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.domain.util.AdultContentNameClassifier
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +19,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+/**
+ * Whether the names around an item say it is adult although the provider did not flag it. The TV's home screen is
+ * seen by everyone in the room, so this applies there at every parental level and is not used inside the app.
+ */
+internal fun looksAdult(title: String?, categoryName: String?, genre: String? = null): Boolean =
+    AdultContentNameClassifier.isAdultTitle(title) ||
+        AdultContentClassifier.isAdultCategoryName(categoryName) ||
+        AdultContentNameClassifier.isAdultGenre(genre)
 
 /**
  * Parental filter for the system TV surfaces (Live Channels / TV input, Watch Next and the
@@ -31,11 +42,14 @@ open class TvSurfaceParentalGate @Inject constructor(
     private val movies: MovieRepository,
     private val series: SeriesRepository
 ) {
-    /** Channels that may be published to, or tuned by, the TV input. */
+    /**
+     * Channels that may be published to the TV input. Adult channels never are, not even with protection off:
+     * launchers show published channels and their programmes on the home screen.
+     */
     open suspend fun filterChannels(providerId: Long, channels: List<Channel>): List<Channel> {
         if (channels.isEmpty()) return channels
         val rules = loadRules(providerId)
-        return channels.filter { rules.allowsChannel(it) }
+        return channels.filter { rules.publishesChannel(it) }
     }
 
     /** Movies that may appear on the home screen; the same rules as [filterHistory]. */
@@ -104,6 +118,7 @@ open class TvSurfaceParentalGate @Inject constructor(
         val protectedChannelIds: Set<Long>
     )
 
+    /** Whether a channel may be played from outside the app, or at startup. */
     open suspend fun allowsChannel(channel: Channel): Boolean =
         loadRules(channel.providerId).allowsChannel(channel)
 
@@ -149,13 +164,21 @@ open class TvSurfaceParentalGate @Inject constructor(
             return categoryAllows(ContentType.LIVE, channel.categoryId, allowMissing = true)
         }
 
+        fun publishesChannel(channel: Channel): Boolean =
+            allowsChannel(channel) && !channel.isAdult && !looksAdult(channel.name, channel.categoryName) &&
+                categories.none {
+                    it.id == channel.categoryId && it.type == ContentType.LIVE && isAdultCategory(it)
+                }
+
         fun allowsMovie(movie: Movie): Boolean =
             movie.providerId == providerId && !movie.isAdult && !movie.isUserProtected &&
-                catalogueItemAllows(ContentType.MOVIE, movie.categoryId)
+                catalogueItemAllows(ContentType.MOVIE, movie.categoryId) &&
+                !looksAdult(movie.name, movie.categoryName, movie.genre)
 
         fun allowsShow(show: Series): Boolean =
             show.providerId == providerId && !show.isAdult && !show.isUserProtected &&
-                catalogueItemAllows(ContentType.SERIES, show.categoryId)
+                catalogueItemAllows(ContentType.SERIES, show.categoryId) &&
+                !looksAdult(show.name, show.categoryName, show.genre)
 
         suspend fun allowsHistory(history: PlaybackHistory): Boolean = when (history.contentType) {
             ContentType.MOVIE -> {
@@ -177,8 +200,12 @@ open class TvSurfaceParentalGate @Inject constructor(
 
         private fun catalogueItemAllows(type: ContentType, categoryId: Long?): Boolean {
             if (categoryId in hiddenCategoryIds[type].orEmpty()) return false
-            return categoryAllows(type, categoryId)
+            return categoryAllows(type, categoryId) &&
+                categories.none { it.id == categoryId && it.type != ContentType.LIVE && isAdultCategory(it) }
         }
+
+        private fun isAdultCategory(category: Category): Boolean =
+            category.isAdult || AdultContentClassifier.isAdultCategoryName(category.name)
 
         private fun categoryAllows(type: ContentType, categoryId: Long?, allowMissing: Boolean = false): Boolean {
             if (categoryId == null) return true

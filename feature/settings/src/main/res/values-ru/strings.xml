@@ -1354,4 +1354,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Импорт телегида портала выглядит неполным. Передач: %1$s. Каналов: %2$s. Для остальных сохранены существующие данные телегида.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Не удалось обновить внешний источник телегида.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Не удалось сопоставить данные внешнего телегида.</string>
+    <string name="settings_tv_home_recommendations">Рекомендации на главном экране телевизора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Добавляет на главный экран телевизора ряды с рекомендуемыми фильмами и новыми сериалами. Контент для взрослых там никогда не показывается.</string>
 </resources>

@@ -1322,4 +1322,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Importen av portalguiden verkade ofullständig. Program: %1$s. Kanaler: %2$s. Befintliga guidedata behölls för resten.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Det gick inte att uppdatera den externa guidekällan.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Det gick inte att matcha externa guidedata.</string>
+    <string name="settings_tv_home_recommendations">Förslag på tv:ns startskärm</string>
+    <string name="settings_tv_home_recommendations_subtitle">Lägger till rader med rekommenderade filmer och nya serier på tv:ns startskärm. Titlar för vuxna visas aldrig där.</string>
 </resources>

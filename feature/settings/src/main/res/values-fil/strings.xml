@@ -1320,4 +1320,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Mukhang hindi kumpleto ang pag-import ng gabay ng portal. Mga program: %1$s. Mga channel: %2$s. Pinanatili ang kasalukuyang data ng gabay para sa iba pa.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Nabigo ang pag-refresh ng panlabas na source ng gabay.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Nabigo ang pagtutugma ng panlabas na data ng gabay.</string>
+    <string name="settings_tv_home_recommendations">Mga suhestiyon sa home screen ng TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Nagdaragdag ng mga hanay ng inirerekomendang pelikula at bagong serye sa home screen ng iyong TV. Hindi kailanman ipinapakita roon ang mga pamagat na pang-adulto.</string>
 </resources>

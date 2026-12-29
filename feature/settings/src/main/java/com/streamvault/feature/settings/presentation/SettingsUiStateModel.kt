@@ -190,6 +190,7 @@ data class SettingsUiState(
     val recordingPaddingBeforeMinutes: Int = 0,
     val recordingPaddingAfterMinutes: Int = 0,
     val hideStremioAddons: Boolean = false,
+    val tvHomeRecommendations: Boolean = false,
     val isIncognitoMode: Boolean = false,
     val useXtreamTextClassification: Boolean = true,
     val xtreamBase64TextCompatibility: Boolean = false,

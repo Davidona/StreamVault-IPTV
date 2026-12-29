@@ -1322,4 +1322,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Η εισαγωγή του οδηγού της πύλης φαίνεται ελλιπής. Προγράμματα: %1$s. Κανάλια: %2$s. Για τα υπόλοιπα διατηρήθηκαν τα υπάρχοντα δεδομένα οδηγού.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Η ανανέωση της εξωτερικής πηγής οδηγού απέτυχε.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Η αντιστοίχιση των εξωτερικών δεδομένων οδηγού απέτυχε.</string>
+    <string name="settings_tv_home_recommendations">Προτάσεις στην αρχική οθόνη της τηλεόρασης</string>
+    <string name="settings_tv_home_recommendations_subtitle">Προσθέτει σειρές με προτεινόμενες ταινίες και νέες σειρές στην αρχική οθόνη της τηλεόρασης. Οι τίτλοι για ενηλίκους δεν εμφανίζονται ποτέ εκεί.</string>
 </resources>

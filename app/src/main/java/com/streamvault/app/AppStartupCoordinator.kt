@@ -70,7 +70,9 @@ internal class AppStartupCoordinator internal constructor(
         watchNextManager: Provider<WatchNextManager>,
         launcherRecommendationsManager: Provider<LauncherRecommendationsManager>,
         tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>,
-        tvSurfaceRefreshObserver: Provider<com.streamvault.app.tv.TvSurfaceRefreshObserver>
+        tvSurfaceRefreshObserver: Provider<com.streamvault.app.tv.TvSurfaceRefreshObserver>,
+        tvSurfaceCleanup: Provider<com.streamvault.app.tv.TvSurfaceCleanup>,
+        adultCategoryRecheck: Provider<com.streamvault.data.sync.AdultCategoryRecheck>
     ) : this(
         processTasks = listOf(
             providerTask("work-registration", startupWorkRegistry) { it.register() },
@@ -98,6 +100,14 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("automatic-provider-names", providerRepository) { it.replaceOutdatedAutomaticNames() },
             providerTask("pending-backup-restoration", pendingBackupRestoreCoordinator) {
                 it.applyAllAvailable()
+            },
+            AppStartupTask("adult-content-recheck") {
+                try {
+                    adultCategoryRecheck.get().runIfNeeded()
+                } finally {
+                    // After the library, because the home screen rows are filled from it.
+                    tvSurfaceCleanup.get().runIfFilterChanged()
+                }
             }
         ),
         tvTasks = listOf(

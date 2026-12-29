@@ -49,6 +49,11 @@ interface SettingsPreferences {
 
     suspend fun setHideStremioAddons(hidden: Boolean)
 
+    /** Whether the rows with recommended movies and new series are put on the television's own home screen. */
+    val tvHomeRecommendations: Flow<Boolean>
+
+    suspend fun setTvHomeRecommendations(enabled: Boolean)
+
     val automaticSyncConfiguration: Flow<com.streamvault.domain.sync.AutomaticSyncConfiguration>
         get() = kotlinx.coroutines.flow.flowOf(com.streamvault.domain.sync.AutomaticSyncConfiguration())
     val automaticSyncStatuses: Flow<Map<Long, com.streamvault.domain.sync.AutomaticSyncStatus>>

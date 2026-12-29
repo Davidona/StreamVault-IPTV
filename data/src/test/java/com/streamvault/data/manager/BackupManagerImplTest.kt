@@ -6667,6 +6667,7 @@ class BackupManagerImplTest {
     ): BackupManagerImpl {
         whenever(preferencesRepository.defaultCategoryId).thenReturn(flowOf(null))
         whenever(preferencesRepository.hideStremioAddons).thenReturn(flowOf(false))
+        whenever(preferencesRepository.tvHomeRecommendations).thenReturn(flowOf(false))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(recordingManager.observeStorageState()).thenReturn(flowOf(RecordingStorageState()))
         return BackupManagerImpl(

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
@@ -16,6 +17,7 @@ import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.CatalogMainDispatcherRule
 import com.streamvault.feature.catalog.presentation.FakeTraktCustomLists
 import com.streamvault.feature.catalog.presentation.NoopTraktWatchlist
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +60,9 @@ class DashboardViewModelAccountNoticeTest {
         val preferences: PreferencesRepository = mock(defaultAnswer = flowDefaults)
         whenever(preferences.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferences.getPinnedCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(1))
+        val parentalControlManager: ParentalControlManager = mock()
+        whenever(parentalControlManager.unlockedCategoriesByProvider).thenReturn(MutableStateFlow(emptyMap()))
         val account: TraktAccount = mock()
         whenever(account.state).thenReturn(MutableStateFlow(TraktAccountState()))
         val context: Context = mock()
@@ -84,7 +89,7 @@ class DashboardViewModelAccountNoticeTest {
             traktAccount = account,
             traktWatchlist = NoopTraktWatchlist(),
             traktCustomLists = FakeTraktCustomLists(),
-            vodParentalAccess = mock(defaultAnswer = flowDefaults)
+            vodParentalAccess = VodParentalAccess(preferences, mock(), parentalControlManager, mock(), mock())
         )
         val expired = "en-${R.string.dashboard_account_expired}"
         assertThat(viewModel.uiState.value.providerWarnings).isEmpty()

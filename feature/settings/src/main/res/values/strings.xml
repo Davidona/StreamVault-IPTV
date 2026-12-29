@@ -2,6 +2,8 @@
 <resources>
     <string name="settings_hide_stremio_addons">Hide Stremio-compatible add-ons</string>
     <string name="settings_hide_stremio_addons_subtitle">Hide add-on browsing, installation, and history. Installed add-ons are kept.</string>
+    <string name="settings_tv_home_recommendations">Suggestions on the TV home screen</string>
+    <string name="settings_tv_home_recommendations_subtitle">Adds rows of recommended movies and new series to your TV\'s home screen. Adult titles are never shown there.</string>
     <string name="dashboard_favorite_channels">Favorite Channels</string>
     <string name="dashboard_recent_channels">Recent Channels</string>
     <string name="dashboard_live_shortcuts">Live Shortcuts</string>

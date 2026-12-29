@@ -1331,4 +1331,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">L\'importazione della guida del portale sembra incompleta. Programmi: %1$s. Canali: %2$s. Per il resto sono stati mantenuti i dati esistenti della guida.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Aggiornamento della fonte guida esterna non riuscito.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Associazione dei dati della guida esterna non riuscita.</string>
+    <string name="settings_tv_home_recommendations">Suggerimenti nella schermata Home della TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Aggiunge righe di film consigliati e nuove serie alla schermata Home della TV. I titoli per adulti non vengono mai mostrati lì.</string>
 </resources>

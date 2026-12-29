@@ -1307,4 +1307,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">ポータル番組表のインポートは不完全のようです。番組: %1$s。チャンネル: %2$s。残りは既存の番組表データを保持しました。</string>
     <string name="settings_guide_error_external_epg_refresh_failed">外部番組表ソースの更新に失敗しました。</string>
     <string name="settings_guide_error_external_epg_resolution_failed">外部番組表データの照合に失敗しました。</string>
+    <string name="settings_tv_home_recommendations">テレビのホーム画面におすすめを表示</string>
+    <string name="settings_tv_home_recommendations_subtitle">テレビのホーム画面に、おすすめ映画と新着シリーズの列を追加します。成人向け作品がそこに表示されることはありません。</string>
 </resources>

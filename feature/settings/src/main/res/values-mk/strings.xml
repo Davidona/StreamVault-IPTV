@@ -1320,4 +1320,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Увозот на водичот од порталот изгледа нецелосен. Програми: %1$s. Канали: %2$s. Постојните податоци од водичот се задржани за остатокот.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Освежувањето на надворешниот извор на водич не успеа.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Совпаѓањето на податоците од надворешниот водич не успеа.</string>
+    <string name="settings_tv_home_recommendations">Предлози на почетниот екран на телевизорот</string>
+    <string name="settings_tv_home_recommendations_subtitle">Додава редови со препорачани филмови и нови серии на почетниот екран на телевизорот. Насловите за возрасни никогаш не се прикажуваат таму.</string>
 </resources>

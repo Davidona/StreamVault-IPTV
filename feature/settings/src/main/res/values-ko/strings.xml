@@ -1305,4 +1305,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">포털 편성표 가져오기가 불완전해 보입니다. 프로그램: %1$s. 채널: %2$s. 나머지는 기존 편성표 데이터를 유지했습니다.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">외부 편성표 소스를 새로 고치지 못했습니다.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">외부 편성표 데이터를 매칭하지 못했습니다.</string>
+    <string name="settings_tv_home_recommendations">TV 홈 화면에 추천 표시</string>
+    <string name="settings_tv_home_recommendations_subtitle">TV 홈 화면에 추천 영화와 새 시리즈 행을 추가합니다. 성인용 콘텐츠는 그곳에 표시되지 않습니다.</string>
 </resources>

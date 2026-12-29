@@ -1337,4 +1337,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Увоз водича портала изгледа непотпуно. Програми: %1$s. Канали: %2$s. Постојећи подаци водича су задржани за остало.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Освежавање спољног извора водича није успело.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Упаривање спољних података водича није успело.</string>
+    <string name="settings_tv_home_recommendations">Предлози на почетном екрану телевизора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Додаје редове са препорученим филмовима и новим серијама на почетни екран телевизора. Наслови за одрасле се тамо никада не приказују.</string>
 </resources>

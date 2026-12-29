@@ -1322,4 +1322,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Importen av portalguiden så ufullstendig ut. Programmer: %1$s. Kanaler: %2$s. Eksisterende guidedata ble beholdt for resten.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Oppdatering av den eksterne guidekilden mislyktes.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Samsvar med eksterne guidedata mislyktes.</string>
+    <string name="settings_tv_home_recommendations">Forslag på TV-ens startskjerm</string>
+    <string name="settings_tv_home_recommendations_subtitle">Legger til rader med anbefalte filmer og nye serier på TV-ens startskjerm. Titler for voksne vises aldri der.</string>
 </resources>

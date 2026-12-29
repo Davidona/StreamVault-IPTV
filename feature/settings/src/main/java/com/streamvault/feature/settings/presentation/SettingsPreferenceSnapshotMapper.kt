@@ -73,6 +73,7 @@ fun SettingsUiState.applyPreferenceSnapshot(
             )
         },
         hideStremioAddons = snapshot.hideStremioAddons,
+        tvHomeRecommendations = snapshot.tvHomeRecommendations,
         isIncognitoMode = snapshot.isIncognitoMode,
         useXtreamTextClassification = snapshot.useXtreamTextClassification,
         xtreamBase64TextCompatibility = snapshot.xtreamBase64TextCompatibility,

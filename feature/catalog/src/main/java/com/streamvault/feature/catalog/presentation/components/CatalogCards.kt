@@ -363,6 +363,20 @@ fun ChannelCard(
     }
 }
 
+/** What a protected title or channel shows where its artwork would be. */
+@Composable
+internal fun LockedTile(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.background(SurfaceElevated), contentAlignment = Alignment.Center) {
+        StatusPill(
+            label = stringResource(R.string.home_locked_short),
+            containerColor = SurfaceHighlight,
+            cornerRadius = 4.dp,
+            horizontalPadding = 6.dp,
+            verticalPadding = 2.dp
+        )
+    }
+}
+
 @Composable
 private fun BoxScope.VodTypeBadge(
     label: String,

@@ -252,6 +252,7 @@ class BackupLegacy126ImportTest {
     private fun stubbedPreferences(): PreferencesRepository = mock<PreferencesRepository>().also { preferences ->
         whenever(preferences.defaultCategoryId).thenReturn(flowOf(null))
         whenever(preferences.hideStremioAddons).thenReturn(flowOf(false))
+        whenever(preferences.tvHomeRecommendations).thenReturn(flowOf(false))
     }
 
     private fun manager(

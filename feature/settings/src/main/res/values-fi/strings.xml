@@ -1322,4 +1322,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Portaalin oppaan tuonti vaikutti puutteelliselta. Ohjelmat: %1$s. Kanavat: %2$s. Olemassa olevat oppaan tiedot säilytettiin muilta osin.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Ulkoisen opaslähteen päivitys epäonnistui.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Ulkoisten oppaan tietojen täsmäytys epäonnistui.</string>
+    <string name="settings_tv_home_recommendations">Ehdotukset television aloitusnäytöllä</string>
+    <string name="settings_tv_home_recommendations_subtitle">Lisää television aloitusnäytölle rivit suositelluista elokuvista ja uusista sarjoista. Aikuisviihdettä ei koskaan näytetä siellä.</string>
 </resources>

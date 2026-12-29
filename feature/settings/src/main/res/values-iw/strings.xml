@@ -1354,4 +1354,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">ייבוא מדריך הפורטל נראה חלקי. תוכניות: %1$s. ערוצים: %2$s. נתוני המדריך הקיימים נשמרו עבור היתר.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">רענון מקור המדריך החיצוני נכשל.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">התאמת נתוני המדריך החיצוני נכשלה.</string>
+    <string name="settings_tv_home_recommendations">הצעות במסך הבית של הטלוויזיה</string>
+    <string name="settings_tv_home_recommendations_subtitle">מוסיף למסך הבית של הטלוויזיה שורות של סרטים מומלצים וסדרות חדשות. תכנים למבוגרים לעולם לא מוצגים שם.</string>
 </resources>

@@ -1305,4 +1305,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">门户节目指南导入似乎不完整。节目：%1$s。频道：%2$s。其余部分保留了现有节目指南数据。</string>
     <string name="settings_guide_error_external_epg_refresh_failed">刷新外部节目指南来源失败。</string>
     <string name="settings_guide_error_external_epg_resolution_failed">匹配外部节目指南数据失败。</string>
+    <string name="settings_tv_home_recommendations">电视主屏幕上的推荐</string>
+    <string name="settings_tv_home_recommendations_subtitle">在电视主屏幕上添加推荐电影和新剧集的栏目。成人内容绝不会显示在那里。</string>
 </resources>

@@ -67,6 +67,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.streamvault.feature.catalog.presentation.vod.CardLocks
+import com.streamvault.feature.catalog.presentation.components.LockedTile
 import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Border
@@ -403,6 +405,7 @@ fun DashboardScreen(
                 }
                 return@scaffold
             }
+            val locks = uiState.cardLocks
             val presentedSeriesFor: (PlaybackHistory) -> Series? = { history -> uiState.continueWatchingSeries.presentedFor(history) }
             val onContinueWatchingItemClick: (PlaybackHistory) -> Unit = { history ->
                 presentedSeriesFor(history)?.let(openSeries) ?: playHistory(history)
@@ -515,6 +518,7 @@ fun DashboardScreen(
                     AppHomeDashboardShelf.FAVORITE_CHANNELS -> FavoriteChannelsRow(
                         title = stringResource(R.string.dashboard_favorite_channels),
                         channels = uiState.favoriteChannels,
+                        isLocked = locks::isLocked,
                         onSeeAll = { onDestinationRequested(AppDestination.LiveTv(com.streamvault.domain.model.VirtualCategoryIds.FAVORITES)) },
                         onChannelClick = { channel ->
                             requestChannelPlay(channel, true)
@@ -530,6 +534,7 @@ fun DashboardScreen(
                         ChannelCard(
                             channel = channel,
                             nowMs = nowMs,
+                            isLocked = locks.isLocked(channel),
                             isRecording = channel.id in recordingChannelIds,
                             isScheduledRecording = channel.id in scheduledChannelIds,
                             onClick = { requestChannelPlay(channel, false) },
@@ -548,12 +553,14 @@ fun DashboardScreen(
                         items = uiState.continueWatching,
                         onItemClick = onContinueWatchingItemClick,
                         menu = continueWatchingMenu,
+                        isLocked = locks::isLocked,
                         initialFocusModifier = initialFocusModifier.takeIf { initialFocusShelf == section } ?: Modifier
                     )
 
                     AppHomeDashboardShelf.PINNED_CATEGORIES -> PinnedCategoriesSection(
                         pinnedMovieCategories = uiState.pinnedMovieCategories,
                         pinnedSeriesCategories = uiState.pinnedSeriesCategories,
+                        locks = locks,
                         onMovieClick = openMovie,
                         onSeriesClick = openSeries
                     )
@@ -566,6 +573,7 @@ fun DashboardScreen(
                     ) { movie ->
                         MovieCard(
                             movie = movie,
+                            isLocked = locks.isLocked(movie),
                             onClick = { openMovie(movie) }
                         )
                     }
@@ -578,6 +586,7 @@ fun DashboardScreen(
                     ) { series ->
                         SeriesCard(
                             series = series,
+                            isLocked = locks.isLocked(series),
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
                             onClick = { openSeries(series) }
                         )
@@ -589,7 +598,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { openMovie(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) }, isLocked = locks.isLocked(movie))
                     }
 
                     AppHomeDashboardShelf.FAVORITE_SERIES -> CategoryRow(
@@ -600,6 +609,7 @@ fun DashboardScreen(
                     ) { series ->
                         SeriesCard(
                             series = series,
+                            isLocked = locks.isLocked(series),
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
                             onClick = { openSeries(series) }
                         )
@@ -611,7 +621,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { openMovie(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) }, isLocked = locks.isLocked(movie))
                     }
 
                     AppHomeDashboardShelf.TRAKT_WATCHLIST_SERIES -> CategoryRow(
@@ -622,6 +632,7 @@ fun DashboardScreen(
                     ) { series ->
                         SeriesCard(
                             series = series,
+                            isLocked = locks.isLocked(series),
                             subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
                             onClick = { openSeries(series) }
                         )
@@ -632,6 +643,7 @@ fun DashboardScreen(
                         items = uiState.continueWatchingMovies,
                         onItemClick = playHistory,
                         menu = continueWatchingMenu,
+                        isLocked = locks::isLocked,
                         initialFocusModifier = initialFocusModifier.takeIf { initialFocusShelf == section } ?: Modifier
                     )
 
@@ -640,6 +652,7 @@ fun DashboardScreen(
                         items = uiState.continueWatchingSeriesItems,
                         onItemClick = onContinueWatchingItemClick,
                         menu = continueWatchingMenu,
+                        isLocked = locks::isLocked,
                         initialFocusModifier = initialFocusModifier.takeIf { initialFocusShelf == section } ?: Modifier
                     )
 
@@ -649,7 +662,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { openMovie(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) }, isLocked = locks.isLocked(movie))
                     }
 
                     AppHomeDashboardShelf.RECOMMENDED_MOVIES -> CategoryRow(
@@ -658,7 +671,7 @@ fun DashboardScreen(
                         keySelector = { it.id },
                         onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                     ) { movie ->
-                        MovieCard(movie = movie, onClick = { openMovie(movie) })
+                        MovieCard(movie = movie, onClick = { openMovie(movie) }, isLocked = locks.isLocked(movie))
                     }
                 }
             }
@@ -674,7 +687,7 @@ fun DashboardScreen(
                             keySelector = { it.id },
                             onSeeAll = { onDestinationRequested(AppDestination.Movies) }
                         ) { movie ->
-                            MovieCard(movie = movie, onClick = { openMovie(movie) })
+                            MovieCard(movie = movie, onClick = { openMovie(movie) }, isLocked = locks.isLocked(movie))
                         }
 
                         TraktListMedia.SERIES -> CategoryRow(
@@ -685,6 +698,7 @@ fun DashboardScreen(
                         ) { series ->
                             SeriesCard(
                                 series = series,
+                                isLocked = locks.isLocked(series),
                                 subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
                                 onClick = { openSeries(series) }
                             )
@@ -712,7 +726,7 @@ fun DashboardScreen(
         )
         val removeLabel = stringResource(R.string.channel_options_remove_from_recent)
         ActionMenuDialog(
-            title = channel.name,
+            title = if (uiState.cardLocks.isLocked(channel)) stringResource(R.string.card_locked_channel) else channel.name,
             entries = listOf(
                 ActionMenuEntry(openLabel) { requestChannelPlay(channel, false) },
                 ActionMenuEntry(favoriteLabel) { viewModel.onToggleChannelFavorite(channel, favoriteIds) },
@@ -1065,6 +1079,7 @@ internal fun AppDestination.emptyHomeLabel(): Int = when (this) {
 private fun PinnedCategoriesSection(
     pinnedMovieCategories: List<DashboardPinnedShelf<Movie>>,
     pinnedSeriesCategories: List<DashboardPinnedShelf<Series>>,
+    locks: CardLocks,
     onMovieClick: (Movie) -> Unit,
     onSeriesClick: (Series) -> Unit
 ) {
@@ -1078,7 +1093,7 @@ private fun PinnedCategoriesSection(
                 ) { movie ->
                     MovieCard(
                         movie = movie,
-                        isLocked = false,
+                        isLocked = locks.isLocked(movie),
                         onClick = { onMovieClick(movie) },
                         onLongClick = {}
                     )
@@ -1094,7 +1109,7 @@ private fun PinnedCategoriesSection(
                 ) { series ->
                     SeriesCard(
                         series = series,
-                        isLocked = false,
+                        isLocked = locks.isLocked(series),
                         onClick = { onSeriesClick(series) },
                         onLongClick = {}
                     )
@@ -1135,6 +1150,7 @@ private fun rememberDashboardSections(
 private fun FavoriteChannelsRow(
     title: String,
     channels: List<Channel>,
+    isLocked: (Channel) -> Boolean,
     onSeeAll: () -> Unit,
     onChannelClick: (Channel) -> Unit
 ) {
@@ -1160,6 +1176,7 @@ private fun FavoriteChannelsRow(
             itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
                 FavoriteChannelLogoCard(
                     channel = channel,
+                    isLocked = isLocked(channel),
                     onClick = { onChannelClick(channel) },
                     modifier = if (index == 0) Modifier.onSizeChanged { firstCardSize = it } else Modifier
                 )
@@ -1174,6 +1191,7 @@ private fun FavoriteChannelsRow(
 @Composable
 private fun FavoriteChannelLogoCard(
     channel: Channel,
+    isLocked: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1204,7 +1222,7 @@ private fun FavoriteChannelLogoCard(
                     .size(54.dp)
                     .clip(BrowseShapes.Control)
             ) {
-                ChannelLogoBadge(
+                if (isLocked) LockedTile(Modifier.fillMaxSize()) else ChannelLogoBadge(
                     channelName = channel.name,
                     logoUrl = channel.logoUrl,
                     shape = BrowseShapes.Control,
@@ -1217,7 +1235,7 @@ private fun FavoriteChannelLogoCard(
             }
 
             Text(
-                text = channel.name,
+                text = if (isLocked) stringResource(R.string.card_locked_channel) else channel.name,
                 style = MaterialTheme.typography.bodySmall,
                 color = TextPrimary,
                 maxLines = 2,

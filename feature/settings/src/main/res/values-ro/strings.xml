@@ -1338,4 +1338,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Importul ghidului portalului a părut incomplet. Emisiuni: %1$s. Canale: %2$s. Datele existente ale ghidului au fost păstrate pentru restul.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Reîmprospătarea sursei externe de ghid a eșuat.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Potrivirea datelor externe ale ghidului a eșuat.</string>
+    <string name="settings_tv_home_recommendations">Sugestii pe ecranul principal al televizorului</string>
+    <string name="settings_tv_home_recommendations_subtitle">Adaugă pe ecranul principal al televizorului rânduri cu filme recomandate și seriale noi. Titlurile pentru adulți nu apar niciodată acolo.</string>
 </resources>

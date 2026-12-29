@@ -1320,4 +1320,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Importimi i guidës së portalit duket i paplotë. Programe: %1$s. Kanale: %2$s. Të dhënat ekzistuese të guidës u ruajtën për pjesën tjetër.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Rifreskimi i burimit të jashtëm të guidës dështoi.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Përputhja e të dhënave të jashtme të guidës dështoi.</string>
+    <string name="settings_tv_home_recommendations">Sugjerime në ekranin bazë të televizorit</string>
+    <string name="settings_tv_home_recommendations_subtitle">Shton rreshta me filma të rekomanduar dhe seriale të reja në ekranin bazë të televizorit. Titujt për të rritur nuk shfaqen kurrë atje.</string>
 </resources>

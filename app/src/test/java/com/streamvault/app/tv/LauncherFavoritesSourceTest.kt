@@ -105,6 +105,15 @@ class LauncherFavoritesSourceTest {
         assertThat(source.observe().first().items.map { it.link.id }).containsExactly(1L)
     }
 
+    @Test fun `favorites that only their names give away are excluded`() = runTest {
+        saved.value = (1L..4L).map { favorite(it) } + favorite(5, ContentType.LIVE)
+        movieRows.value = listOf(movie(1), movie(2).copy(name = "Brazzers Clip"), movie(3).copy(genre = "Adult"),
+            movie(4).copy(categoryId = 40))
+        channelRows.value = listOf(ChannelBrowseEntity(5, name = "Night", providerId = 7, categoryName = "XXX"))
+        categoryRows.value = listOf(Category(40, name = "OnlyFans", type = ContentType.MOVIE))
+        assertThat(source.observe().first().items.map { it.link.id }).containsExactly(1L)
+    }
+
     @Test fun `hidden live channels and both native and generic VOD category preferences apply`() = runTest {
         saved.value = listOf(favorite(1), favorite(2), favorite(3, ContentType.LIVE), favorite(4))
         movieRows.value = listOf(movie(1).copy(categoryId = 10), movie(2).copy(categoryId = 20), movie(4).copy(categoryId = 30))

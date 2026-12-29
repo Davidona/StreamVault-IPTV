@@ -1352,4 +1352,6 @@
     <string name="settings_guide_error_stalker_guide_incomplete">Import programu portálu sa javil ako neúplný. Relácie: %1$s. Kanály: %2$s. Pre zvyšok boli zachované existujúce údaje programu.</string>
     <string name="settings_guide_error_external_epg_refresh_failed">Obnovenie externého zdroja programu zlyhalo.</string>
     <string name="settings_guide_error_external_epg_resolution_failed">Priradenie externých údajov programu zlyhalo.</string>
+    <string name="settings_tv_home_recommendations">Návrhy na domovskej obrazovke televízora</string>
+    <string name="settings_tv_home_recommendations_subtitle">Pridá na domovskú obrazovku televízora rady s odporúčanými filmami a novými seriálmi. Tituly pre dospelých sa tam nikdy nezobrazujú.</string>
 </resources>
