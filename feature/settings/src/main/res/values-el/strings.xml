@@ -669,10 +669,6 @@
     <string name="settings_crash_report_none">Δεν έχει αποθηκευτεί αναφορά σφάλματος</string>
     <string name="settings_build">Έκδοση</string>
     <string name="settings_build_desc">StreamVault για Android TV</string>
-    <string name="settings_build_verification">Επαλήθευση Έκδοσης</string>
-    <string name="settings_build_verification_official">Επίσημη έκδοση</string>
-    <string name="settings_build_verification_unofficial">Ανεπίσημη έκδοση</string>
-    <string name="settings_build_verification_unavailable">Επαλήθευση μη διαθέσιμη</string>
     <string name="settings_developed_by">Αναπτύχθηκε από</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

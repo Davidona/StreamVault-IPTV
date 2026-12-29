@@ -758,10 +758,6 @@
     <string name="settings_crash_report_none">Walang naka-save na crash report</string>
     <string name="settings_build">Build</string>
     <string name="settings_build_desc">StreamVault para sa Android TV</string>
-    <string name="settings_build_verification">Beripikasyon ng Build</string>
-    <string name="settings_build_verification_official">Opisyal na build</string>
-    <string name="settings_build_verification_unofficial">Hindi opisyal na build</string>
-    <string name="settings_build_verification_unavailable">Hindi available ang beripikasyon</string>
     <string name="settings_developed_by">Ginawa ni</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

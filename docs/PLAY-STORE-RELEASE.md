@@ -14,6 +14,10 @@ according to the user's settings.
 - `REQUEST_INSTALL_PACKAGES` and the unknown-source installation prompt.
 - Cached GitHub update notices on the dashboard.
 
+The Build Verification row in Settings > About is also removed. It compared the
+installed signature with the local upload key, but Google Play signs the
+installed app with a different key.
+
 Discovery, configuration, and activation of already installed compatible plugin
 applications remain available. This uses IPC to a separate installed app; the
 host no longer downloads or installs plugin APKs.
@@ -37,10 +41,8 @@ availability: review, tracks, and staged rollouts can differ by account/device.
   use this exact application ID. The Kotlin namespace remains `com.streamvault.app`.
 - Configure Play App Signing and protect the upload key. Plan signing
   compatibility with existing direct APK installations before selecting a key.
-- Before production, configure official-build verification with the Play app
-  signing certificate rather than assuming the upload certificate is the
-  installed signing certificate. Register the new package and Play app signing
-  SHA-1 with the Android OAuth client used for Google Drive sign-in.
+- Register the new package and Play app signing SHA-1 with the Android OAuth
+  client used for Google Drive sign-in.
 - Build signed AABs, fail CI when signing credentials are missing, and allocate
   an increasing version code for every upload.
 - The shared native compatibility fix from `develop` is included: libtorrent4j

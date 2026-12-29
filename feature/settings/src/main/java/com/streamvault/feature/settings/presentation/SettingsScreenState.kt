@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.streamvault.feature.settings.R
-import com.streamvault.feature.settings.api.SettingsOfficialBuildStatus
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTopLevelDestination
@@ -15,7 +14,6 @@ import com.streamvault.domain.model.TimeshiftBackendPreference
 import com.streamvault.domain.model.VodHttpProtocolMode
 
 public data class SettingsScreenLabels(
-    val buildVerificationLabel: String,
     val appLanguageLabel: String,
     val appLandingDestinationLabel: String,
     val topNavigationSummaryLabel: String,
@@ -58,12 +56,8 @@ public data class SettingsScreenLabels(
 @Composable
 public fun rememberSettingsScreenLabels(
     uiState: SettingsUiState,
-    context: Context,
-    officialBuildStatus: SettingsOfficialBuildStatus
+    context: Context
 ): SettingsScreenLabels {
-    val buildVerificationLabel = remember(officialBuildStatus, context) {
-        formatOfficialBuildStatusLabel(officialBuildStatus, context)
-    }
     val appLanguageLabel = remember(uiState.appLanguage, context) {
         displayLanguageLabel(uiState.appLanguage, context.getString(R.string.settings_system_default))
     }
@@ -202,7 +196,6 @@ public fun rememberSettingsScreenLabels(
     }
 
     return SettingsScreenLabels(
-        buildVerificationLabel = buildVerificationLabel,
         appLanguageLabel = appLanguageLabel,
         appLandingDestinationLabel = appLandingDestinationLabel,
         topNavigationSummaryLabel = topNavigationSummaryLabel,
@@ -280,15 +273,6 @@ private fun formatHomeDashboardSummaryLabel(
     shelves.size,
     shelves.size
 )
-
-private fun formatOfficialBuildStatusLabel(
-    status: SettingsOfficialBuildStatus,
-    context: Context
-): String = when (status) {
-    SettingsOfficialBuildStatus.OFFICIAL -> context.getString(R.string.settings_build_verification_official)
-    SettingsOfficialBuildStatus.UNOFFICIAL -> context.getString(R.string.settings_build_verification_unofficial)
-    SettingsOfficialBuildStatus.VERIFICATION_UNAVAILABLE -> context.getString(R.string.settings_build_verification_unavailable)
-}
 
 private fun formatAppTimeFormatLabel(
     format: AppTimeFormat,

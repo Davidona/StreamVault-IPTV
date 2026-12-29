@@ -758,10 +758,6 @@
     <string name="settings_crash_report_none">कोई क्रैश रिपोर्ट सहेजी नहीं गई</string>
     <string name="settings_build">बिल्ड</string>
     <string name="settings_build_desc">Android TV के लिए StreamVault</string>
-    <string name="settings_build_verification">बिल्ड सत्यापन</string>
-    <string name="settings_build_verification_official">आधिकारिक बिल्ड</string>
-    <string name="settings_build_verification_unofficial">अनधिकृत बिल्ड</string>
-    <string name="settings_build_verification_unavailable">सत्यापन उपलब्ध नहीं</string>
     <string name="settings_developed_by">डेवलपर</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

@@ -740,10 +740,6 @@
     <string name="settings_crash_report_none">未保存崩溃报告</string>
     <string name="settings_build">构建</string>
     <string name="settings_build_desc">适用于 Android TV 的 StreamVault</string>
-    <string name="settings_build_verification">版本验证</string>
-    <string name="settings_build_verification_official">官方版本</string>
-    <string name="settings_build_verification_unofficial">非官方版本</string>
-    <string name="settings_build_verification_unavailable">无法验证</string>
     <string name="settings_developed_by">开发者</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

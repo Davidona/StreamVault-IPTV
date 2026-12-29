@@ -665,10 +665,6 @@
     <string name="settings_crash_report_none">Chưa lưu báo cáo sự cố</string>
     <string name="settings_build">Bản dựng</string>
     <string name="settings_build_desc">StreamVault cho Android TV</string>
-    <string name="settings_build_verification">Xác Minh Bản Dựng</string>
-    <string name="settings_build_verification_official">Bản dựng chính thức</string>
-    <string name="settings_build_verification_unofficial">Bản dựng không chính thức</string>
-    <string name="settings_build_verification_unavailable">Không thể xác minh</string>
     <string name="settings_developed_by">Phát triển bởi</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

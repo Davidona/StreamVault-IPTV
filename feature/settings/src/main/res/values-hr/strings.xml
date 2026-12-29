@@ -764,10 +764,6 @@
     <string name="settings_crash_report_none">Nema spremljenog izvješća o padu</string>
     <string name="settings_build">Build</string>
     <string name="settings_build_desc">StreamVault za Android TV</string>
-    <string name="settings_build_verification">Provjera builda</string>
-    <string name="settings_build_verification_official">Službeni build</string>
-    <string name="settings_build_verification_unofficial">Neslužbeni build</string>
-    <string name="settings_build_verification_unavailable">Provjera nedostupna</string>
     <string name="settings_developed_by">Razvio</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

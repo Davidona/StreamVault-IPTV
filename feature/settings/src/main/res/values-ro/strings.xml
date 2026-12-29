@@ -683,10 +683,6 @@
     <string name="settings_crash_report_none">Niciun raport de eroare salvat</string>
     <string name="settings_build">Construiește</string>
     <string name="settings_build_desc">StreamVault pentru Android TV</string>
-    <string name="settings_build_verification">Verificare Build</string>
-    <string name="settings_build_verification_official">Build oficial</string>
-    <string name="settings_build_verification_unofficial">Build neoficial</string>
-    <string name="settings_build_verification_unavailable">Verificare indisponibilă</string>
     <string name="settings_developed_by">Dezvoltat de</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

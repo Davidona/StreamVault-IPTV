@@ -758,10 +758,6 @@
     <string name="settings_crash_report_none">هیچ گزارش خرابی ذخیره نشده است</string>
     <string name="settings_build">ساخت</string>
     <string name="settings_build_desc">StreamVault برای Android TV</string>
-    <string name="settings_build_verification">تأیید ساخت</string>
-    <string name="settings_build_verification_official">ساخت رسمی</string>
-    <string name="settings_build_verification_unofficial">ساخت غیررسمی</string>
-    <string name="settings_build_verification_unavailable">تأیید در دسترس نیست</string>
     <string name="settings_developed_by">توسعه‌دهنده</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

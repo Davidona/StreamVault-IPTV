@@ -669,10 +669,6 @@
     <string name="settings_crash_report_none">Kaydedilmiş çökme raporu yok</string>
     <string name="settings_build">Yapı</string>
     <string name="settings_build_desc">Android TV için StreamVault</string>
-    <string name="settings_build_verification">Yapı Doğrulama</string>
-    <string name="settings_build_verification_official">Resmi yapı</string>
-    <string name="settings_build_verification_unofficial">Resmi olmayan yapı</string>
-    <string name="settings_build_verification_unavailable">Doğrulama kullanılamıyor</string>
     <string name="settings_developed_by">Geliştiren</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

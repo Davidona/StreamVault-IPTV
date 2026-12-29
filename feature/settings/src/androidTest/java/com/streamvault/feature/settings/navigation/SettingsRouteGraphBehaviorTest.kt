@@ -30,7 +30,6 @@ import com.streamvault.domain.model.Result
 import com.streamvault.feature.settings.api.SettingsBackupFileCandidate
 import com.streamvault.feature.settings.api.SettingsBackupFileHost
 import com.streamvault.feature.settings.api.SettingsBuildInfo
-import com.streamvault.feature.settings.api.SettingsOfficialBuildStatus
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 import com.streamvault.feature.settings.api.SettingsRecordingPlaybackRequest
 import java.io.File
@@ -235,7 +234,6 @@ private object EmptySettingsPlatformHost : SettingsPlatformHost {
         buildType = "debug"
     )
     override val backupFiles: SettingsBackupFileHost = EmptyBackupFileHost
-    override fun officialBuildStatus() = SettingsOfficialBuildStatus.VERIFICATION_UNAVAILABLE
     override fun playRecording(request: SettingsRecordingPlaybackRequest) = Unit
     override fun shareBackup(uri: Uri): Result<Unit> = error("not used")
     override fun shareCrashReport(): Result<Unit> = error("not used")

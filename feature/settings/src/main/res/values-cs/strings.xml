@@ -695,10 +695,6 @@
     <string name="settings_crash_report_none">Není uložena žádná zpráva o selhání</string>
     <string name="settings_build">Stavět</string>
     <string name="settings_build_desc">StreamVault pro Android TV</string>
-    <string name="settings_build_verification">Ověření sestavení</string>
-    <string name="settings_build_verification_official">Oficiální sestavení</string>
-    <string name="settings_build_verification_unofficial">Neoficiální sestavení</string>
-    <string name="settings_build_verification_unavailable">Ověření není k dispozici</string>
     <string name="settings_developed_by">Vyvinuto</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

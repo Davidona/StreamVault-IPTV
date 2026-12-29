@@ -758,10 +758,6 @@
     <string name="settings_crash_report_none">Nuk ka raport rrëzimi të ruajtur</string>
     <string name="settings_build">Ndërtimi</string>
     <string name="settings_build_desc">StreamVault për Android TV</string>
-    <string name="settings_build_verification">Verifikimi i ndërtimit</string>
-    <string name="settings_build_verification_official">Ndërtim zyrtar</string>
-    <string name="settings_build_verification_unofficial">Ndërtim jozyrtar</string>
-    <string name="settings_build_verification_unavailable">Verifikimi nuk ofrohet</string>
     <string name="settings_developed_by">Zhvilluar nga</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

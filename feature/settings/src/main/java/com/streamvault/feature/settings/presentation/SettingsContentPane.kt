@@ -526,7 +526,6 @@ public fun SettingsContentPane(
                             context = context,
                             appVersionLabel = appVersionLabel,
                             onCloseApp = onCloseApp,
-                            buildVerificationLabel = screenLabels.buildVerificationLabel,
                             onOpenUri = onOpenUri,
                             onCheckForUpdates = viewModel::checkForAppUpdates,
                             onInstallDownloadedUpdate = viewModel::installDownloadedUpdate,

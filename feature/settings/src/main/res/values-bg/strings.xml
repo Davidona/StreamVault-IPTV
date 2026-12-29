@@ -758,10 +758,6 @@
     <string name="settings_crash_report_none">Няма запазен доклад за срив</string>
     <string name="settings_build">Компилация</string>
     <string name="settings_build_desc">StreamVault за Android TV</string>
-    <string name="settings_build_verification">Проверка на компилацията</string>
-    <string name="settings_build_verification_official">Официална компилация</string>
-    <string name="settings_build_verification_unofficial">Неофициална компилация</string>
-    <string name="settings_build_verification_unavailable">Проверката е недостъпна</string>
     <string name="settings_developed_by">Разработено от</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

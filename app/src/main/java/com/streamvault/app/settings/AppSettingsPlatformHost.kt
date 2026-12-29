@@ -5,12 +5,9 @@ import android.content.Context
 import android.net.Uri
 import com.streamvault.app.BuildConfig
 import com.streamvault.app.device.removableBackupDirectory
-import com.streamvault.app.util.OfficialBuildStatus
-import com.streamvault.app.util.OfficialBuildVerifier
 import com.streamvault.domain.model.Result
 import com.streamvault.feature.settings.api.SettingsBackupFileHost
 import com.streamvault.feature.settings.api.SettingsBuildInfo
-import com.streamvault.feature.settings.api.SettingsOfficialBuildStatus
 import com.streamvault.feature.settings.api.SettingsPlatformHost
 import com.streamvault.feature.settings.api.SettingsRecordingPlaybackRequest
 import java.io.File
@@ -39,14 +36,6 @@ class AppSettingsPlatformHost(
         buildTimestampUtc = BuildConfig.BUILD_TIMESTAMP_UTC,
         updateChannel = BuildConfig.APP_UPDATE_CHANNEL,
     )
-
-    override fun officialBuildStatus(): SettingsOfficialBuildStatus =
-        when (OfficialBuildVerifier.verify(context).status) {
-            OfficialBuildStatus.OFFICIAL -> SettingsOfficialBuildStatus.OFFICIAL
-            OfficialBuildStatus.UNOFFICIAL -> SettingsOfficialBuildStatus.UNOFFICIAL
-            OfficialBuildStatus.VERIFICATION_UNAVAILABLE ->
-                SettingsOfficialBuildStatus.VERIFICATION_UNAVAILABLE
-        }
 
     override fun playRecording(request: SettingsRecordingPlaybackRequest) {
         playRecordingOperation(request)

@@ -669,10 +669,6 @@
     <string name="settings_crash_report_none">Nincs mentett hibajelentés</string>
     <string name="settings_build">Építsd meg</string>
     <string name="settings_build_desc">StreamVault Android TV-hez</string>
-    <string name="settings_build_verification">Build ellenőrzés</string>
-    <string name="settings_build_verification_official">Hivatalos build</string>
-    <string name="settings_build_verification_unofficial">Nem hivatalos build</string>
-    <string name="settings_build_verification_unavailable">Ellenőrzés nem elérhető</string>
     <string name="settings_developed_by">által kifejlesztett</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

@@ -677,10 +677,6 @@
     <string name="settings_crash_report_none">Ingen krasjrapport lagret</string>
     <string name="settings_build">Bygg</string>
     <string name="settings_build_desc">StreamVault for Android TV</string>
-    <string name="settings_build_verification">Byggverifisering</string>
-    <string name="settings_build_verification_official">Offisiell bygg</string>
-    <string name="settings_build_verification_unofficial">Uoffisiell bygg</string>
-    <string name="settings_build_verification_unavailable">Verifisering utilgjengelig</string>
     <string name="settings_developed_by">Utviklet av</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

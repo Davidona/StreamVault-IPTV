@@ -689,10 +689,6 @@
     <string name="settings_crash_report_none">לא נשמר דוח קריסה</string>
     <string name="settings_build">בנה</string>
     <string name="settings_build_desc">StreamVault עבור Android TV</string>
-    <string name="settings_build_verification">אימות גרסת אפליקציה</string>
-    <string name="settings_build_verification_official">גרסה רשמית</string>
-    <string name="settings_build_verification_unofficial">גרסה לא רשמית</string>
-    <string name="settings_build_verification_unavailable">אימות לא זמין</string>
     <string name="settings_developed_by">פותח על ידי</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

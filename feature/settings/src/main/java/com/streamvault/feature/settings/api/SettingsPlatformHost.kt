@@ -13,12 +13,6 @@ data class SettingsBuildInfo(
     val updateChannel: String = "stable",
 )
 
-enum class SettingsOfficialBuildStatus {
-    OFFICIAL,
-    UNOFFICIAL,
-    VERIFICATION_UNAVAILABLE,
-}
-
 data class SettingsRecordingPlaybackRequest(
     val streamUrl: String,
     val title: String,
@@ -31,7 +25,6 @@ interface SettingsPlatformHost {
     val buildInfo: SettingsBuildInfo
     val backupFiles: SettingsBackupFileHost
 
-    fun officialBuildStatus(): SettingsOfficialBuildStatus
     fun playRecording(request: SettingsRecordingPlaybackRequest)
     fun shareBackup(uri: Uri): Result<Unit>
     fun shareCrashReport(): Result<Unit>

@@ -665,10 +665,6 @@
     <string name="settings_crash_report_none">저장된 충돌 보고서 없음</string>
     <string name="settings_build">빌드</string>
     <string name="settings_build_desc">Android TV용 StreamVault</string>
-    <string name="settings_build_verification">빌드 검증</string>
-    <string name="settings_build_verification_official">공식 빌드</string>
-    <string name="settings_build_verification_unofficial">비공식 빌드</string>
-    <string name="settings_build_verification_unavailable">검증 불가</string>
     <string name="settings_developed_by">개발</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

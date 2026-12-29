@@ -666,10 +666,6 @@
     <string name="settings_crash_report_none">Tidak ada laporan kerusakan yang disimpan</string>
     <string name="settings_build">Membangun</string>
     <string name="settings_build_desc">StreamVault untuk Android TV</string>
-    <string name="settings_build_verification">Verifikasi Build</string>
-    <string name="settings_build_verification_official">Build resmi</string>
-    <string name="settings_build_verification_unofficial">Build tidak resmi</string>
-    <string name="settings_build_verification_unavailable">Verifikasi tidak tersedia</string>
     <string name="settings_developed_by">Dikembangkan oleh</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

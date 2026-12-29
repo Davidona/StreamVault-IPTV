@@ -673,10 +673,6 @@
     <string name="settings_crash_report_none">Kaatumisraporttia ei ole tallennettu</string>
     <string name="settings_build">Rakenna</string>
     <string name="settings_build_desc">StreamVault Android TV:lle</string>
-    <string name="settings_build_verification">Koontitarkistus</string>
-    <string name="settings_build_verification_official">Virallinen koonti</string>
-    <string name="settings_build_verification_unofficial">Epävirallinen koonti</string>
-    <string name="settings_build_verification_unavailable">Tarkistus ei saatavilla</string>
     <string name="settings_developed_by">Kehittäjä</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

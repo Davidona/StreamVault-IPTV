@@ -752,10 +752,6 @@
     <string name="settings_crash_report_none">Tiada laporan ranap disimpan</string>
     <string name="settings_build">Binaan</string>
     <string name="settings_build_desc">StreamVault untuk Android TV</string>
-    <string name="settings_build_verification">Pengesahan Binaan</string>
-    <string name="settings_build_verification_official">Binaan rasmi</string>
-    <string name="settings_build_verification_unofficial">Binaan tidak rasmi</string>
-    <string name="settings_build_verification_unavailable">Pengesahan tidak tersedia</string>
     <string name="settings_developed_by">Dibangunkan oleh</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

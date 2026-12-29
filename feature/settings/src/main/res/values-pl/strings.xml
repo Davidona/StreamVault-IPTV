@@ -678,10 +678,6 @@
     <string name="settings_crash_report_none">Nie zapisano raportu o awarii</string>
     <string name="settings_build">Buduj</string>
     <string name="settings_build_desc">StreamVault dla Android TV</string>
-    <string name="settings_build_verification">Weryfikacja kompilacji</string>
-    <string name="settings_build_verification_official">Oficjalna kompilacja</string>
-    <string name="settings_build_verification_unofficial">Nieoficjalna kompilacja</string>
-    <string name="settings_build_verification_unavailable">Weryfikacja niedostępna</string>
     <string name="settings_developed_by">Opracowany przez</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

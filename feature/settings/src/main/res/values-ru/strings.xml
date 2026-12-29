@@ -689,10 +689,6 @@
     <string name="settings_crash_report_none">Отчёт о сбое не сохранён</string>
     <string name="settings_build">Сборка</string>
     <string name="settings_build_desc">StreamVault для Android TV</string>
-    <string name="settings_build_verification">Верификация сборки</string>
-    <string name="settings_build_verification_official">Официальная сборка</string>
-    <string name="settings_build_verification_unofficial">Неофициальная сборка</string>
-    <string name="settings_build_verification_unavailable">Верификация недоступна</string>
     <string name="settings_developed_by">Разработано</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

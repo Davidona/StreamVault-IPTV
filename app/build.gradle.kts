@@ -3,8 +3,6 @@ import java.net.URI
 import java.io.File
 import java.io.FileInputStream
 import java.io.Serializable
-import java.security.KeyStore
-import java.security.MessageDigest
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.file.DirectoryProperty
@@ -51,28 +49,6 @@ val opensubtitlesApiKey = providers.environmentVariable("OPENSUBTITLES_API_KEY")
 val traktCallback = runCatching { URI(traktRedirectUri) }.getOrNull()
 fun buildStringLiteral(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
-fun computeOfficialSigningCertSha256(): String {
-    if (!keystorePropertiesFile.exists()) return ""
-
-    val storePath = keystoreProperties.getProperty("storeFile") ?: return ""
-    val storePassword = keystoreProperties.getProperty("storePassword") ?: return ""
-    val keyAlias = keystoreProperties.getProperty("keyAlias") ?: return ""
-    val storeFile = rootProject.file(storePath)
-    if (!storeFile.exists()) return ""
-
-    val keyStore = KeyStore.getInstance("JKS")
-    storeFile.inputStream().use { input ->
-        keyStore.load(input, storePassword.toCharArray())
-    }
-
-    val certificate = keyStore.getCertificate(keyAlias) ?: return ""
-    return MessageDigest.getInstance("SHA-256")
-        .digest(certificate.encoded)
-        .joinToString(":") { byte -> "%02X".format(byte) }
-}
-
-val officialSigningCertSha256 = computeOfficialSigningCertSha256()
-
 android {
     namespace = "com.streamvault.app"
     compileSdk = 36
@@ -98,8 +74,6 @@ android {
         providers.gradleProperty("compatApi").orNull?.let { expectedApi ->
             testInstrumentationRunnerArguments["expected_api"] = expectedApi
         }
-        buildConfigField("String", "OFFICIAL_APPLICATION_ID", "\"com.streamvaultiptv.app\"")
-        buildConfigField("String", "OFFICIAL_SIGNING_CERT_SHA256", "\"$officialSigningCertSha256\"")
         buildConfigField("String", "OPENSUBTITLES_API_KEY", buildStringLiteral(opensubtitlesApiKey.orEmpty()))
         buildConfigField("String", "APP_UPDATE_CHANNEL", "\"stable\"")
         buildConfigField("long", "BUILD_TIMESTAMP_UTC", "0L")

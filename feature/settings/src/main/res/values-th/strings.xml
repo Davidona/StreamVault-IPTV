@@ -752,10 +752,6 @@
     <string name="settings_crash_report_none">ไม่มีรายงานข้อขัดข้องที่บันทึกไว้</string>
     <string name="settings_build">บิลด์</string>
     <string name="settings_build_desc">StreamVault สำหรับ Android TV</string>
-    <string name="settings_build_verification">การตรวจสอบบิลด์</string>
-    <string name="settings_build_verification_official">บิลด์อย่างเป็นทางการ</string>
-    <string name="settings_build_verification_unofficial">บิลด์ไม่เป็นทางการ</string>
-    <string name="settings_build_verification_unavailable">ไม่สามารถตรวจสอบได้</string>
     <string name="settings_developed_by">พัฒนาโดย</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

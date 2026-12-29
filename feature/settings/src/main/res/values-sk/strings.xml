@@ -770,10 +770,6 @@
     <string name="settings_crash_report_none">Nie je uložené žiadne hlásenie o zlyhaní</string>
     <string name="settings_build">Zostava</string>
     <string name="settings_build_desc">StreamVault pre Android TV</string>
-    <string name="settings_build_verification">Overenie zostavy</string>
-    <string name="settings_build_verification_official">Oficiálna zostava</string>
-    <string name="settings_build_verification_unofficial">Neoficiálna zostava</string>
-    <string name="settings_build_verification_unavailable">Overenie nie je k dispozícii</string>
     <string name="settings_developed_by">Vyvinul</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

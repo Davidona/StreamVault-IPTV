@@ -464,7 +464,6 @@ public fun LazyListScope.settingsAboutSection(
     page: SettingsPage? = null,
     context: Context,
     appVersionLabel: String,
-    buildVerificationLabel: String,
     onOpenUri: (String) -> Unit,
     onCheckForUpdates: () -> Unit,
     onInstallDownloadedUpdate: () -> Unit,
@@ -528,7 +527,6 @@ public fun LazyListScope.settingsAboutSection(
                     if (currentAppLayout().isPhone) R.string.settings_build_desc_phone else R.string.settings_build_desc
                 ),
             )
-            SettingsRow(label = stringResource(R.string.settings_build_verification), value = buildVerificationLabel)
             SettingsRow(label = stringResource(R.string.settings_developed_by), value = stringResource(R.string.settings_developer_name))
             ClickableSettingsRow(
                 label = stringResource(R.string.settings_privacy_policy),

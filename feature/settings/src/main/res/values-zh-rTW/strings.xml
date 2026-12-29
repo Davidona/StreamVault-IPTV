@@ -752,10 +752,6 @@
     <string name="settings_crash_report_none">未儲存當機報告</string>
     <string name="settings_build">組建</string>
     <string name="settings_build_desc">適用於 Android TV 的 StreamVault</string>
-    <string name="settings_build_verification">組建驗證</string>
-    <string name="settings_build_verification_official">官方組建</string>
-    <string name="settings_build_verification_unofficial">非官方組建</string>
-    <string name="settings_build_verification_unavailable">無法驗證</string>
     <string name="settings_developed_by">開發者</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>

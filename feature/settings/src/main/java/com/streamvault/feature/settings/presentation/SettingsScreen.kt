@@ -102,8 +102,7 @@ public fun SettingsScreen(
     val folderPickerUnavailableMessage = stringResource(R.string.settings_backup_folder_picker_unavailable)
     val screenLabels = rememberSettingsScreenLabels(
         uiState = uiState,
-        context = context,
-        officialBuildStatus = platformHost.officialBuildStatus()
+        context = context
     )
     val initialCategory = when {
         openOpenSubtitlesSignIn -> SettingsCategory.PLAYBACK.legacyId

@@ -665,10 +665,6 @@
     <string name="settings_crash_report_none">保存されたクラッシュレポートはありません</string>
     <string name="settings_build">ビルド</string>
     <string name="settings_build_desc">Android TV向けStreamVault</string>
-    <string name="settings_build_verification">ビルド検証</string>
-    <string name="settings_build_verification_official">公式ビルド</string>
-    <string name="settings_build_verification_unofficial">非公式ビルド</string>
-    <string name="settings_build_verification_unavailable">検証不可</string>
     <string name="settings_developed_by">開発者</string>
     <string name="settings_developer_name">David Nashash</string>
     <string name="settings_github">GitHub</string>
