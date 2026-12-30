@@ -15,7 +15,6 @@ import com.streamvault.domain.manager.DriveSyncStatus
 import com.streamvault.domain.manager.OpenSubtitlesAccount
 import com.streamvault.domain.manager.ProviderCredentials
 import com.streamvault.domain.model.ActiveLiveSource
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTopLevelDestination
@@ -23,6 +22,7 @@ import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ChannelNumberingMode
@@ -109,7 +109,9 @@ data class SettingsUiState(
     val playerVideoDecoderMode: DecoderMode = DecoderMode.AUTO,
     val playerPlaybackBufferMode: PlaybackBufferMode = PlaybackBufferMode.AUTO,
     val playerAudioOutputPreference: AudioOutputPreference = AudioOutputPreference.AUTO,
+    val playerForceStereoAudio: Boolean = false,
     val castAudioConversionPreference: CastAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
+    val castOpenBehavior: CastOpenBehavior = CastOpenBehavior.ASK,
     val playerCompatibilityMemoryEnabled: Boolean = true,
     val playerSurfaceMode: PlayerSurfaceMode = PlayerSurfaceMode.AUTO,
     val playerVodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -176,6 +178,8 @@ data class SettingsUiState(
     // to providers once the import confirm completes.
     val pendingDriveCredentials: List<ProviderCredentials>? = null,
     val recordingItems: List<RecordingItem> = emptyList(),
+    /** Set when a delete could not reach the file, until the user has been asked what to do. */
+    val unreachableRecordingId: String? = null,
     val recordingStorageState: RecordingStorageState = RecordingStorageState(),
     val wifiOnlyRecording: Boolean = false,
     val pauseDownloadsDuringPlayback: Boolean = false,
@@ -186,6 +190,7 @@ data class SettingsUiState(
     val recordingPaddingBeforeMinutes: Int = 0,
     val recordingPaddingAfterMinutes: Int = 0,
     val hideStremioAddons: Boolean = false,
+    val tvHomeRecommendations: Boolean = false,
     val isIncognitoMode: Boolean = false,
     val useXtreamTextClassification: Boolean = true,
     val xtreamBase64TextCompatibility: Boolean = false,
@@ -199,6 +204,7 @@ data class SettingsUiState(
     val liveTvCategoryFilters: List<String> = emptyList(),
     val liveTvQuickFilterVisibilityMode: LiveTvQuickFilterVisibilityMode = LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE,
     val hideDecorativeLiveRows: Boolean = true,
+    val streamCheckColors: Boolean = true,
     val liveChannelNumberingMode: ChannelNumberingMode = ChannelNumberingMode.GROUP,
     val liveChannelGroupingMode: LiveChannelGroupingMode = LiveChannelGroupingMode.RAW_VARIANTS,
     val groupedChannelLabelMode: GroupedChannelLabelMode = GroupedChannelLabelMode.HYBRID,
@@ -211,7 +217,6 @@ data class SettingsUiState(
     val showTraktTrendingSeries: Boolean = true,
     val showTraktPopularSeries: Boolean = true,
     val vodTypeBadgeAsIcon: Boolean = false,
-    val vodCategoryLoadMode: VodCategoryLoadMode = VodCategoryLoadMode.PAGED,
     val vodInfiniteScroll: Boolean = true,
     val vodPortalSearch: Boolean = true,
     val vodDuplicateHandlingMode: VodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
@@ -224,7 +229,6 @@ data class SettingsUiState(
     val liveRemoteLayout: LiveRemoteLayout = LiveRemoteLayout.DEFAULT,
     val autoPlayNextEpisode: Boolean = true,
     val categorySortModes: Map<ContentType, CategorySortMode> = emptyMap(),
-    val hiddenCategories: List<Category> = emptyList(),
     val epgSources: List<com.streamvault.domain.model.EpgSource> = emptyList(),
     val epgSourceAssignments: Map<Long, List<com.streamvault.domain.model.ProviderEpgSourceAssignment>> = emptyMap(),
     val epgResolutionSummaries: Map<Long, EpgResolutionSummary> = emptyMap(),

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">डेटा सिंक हो रहा है...</string>
     <string name="settings_providers">प्रोवाइडर</string>
     <string name="settings_playback">प्लेबैक</string>
-    <string name="settings_browsing">ब्राउज़िंग</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_recording_title">रिकॉर्डिंग</string>
     <string name="settings_backup_restore">बैकअप और पुनर्स्थापना</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10-सेकंड की उलटी गिनती दिखाएँ और एपिसोड खत्म होने पर स्वतः अगले पर जाएँ।</string>
     <string name="settings_default_playback_speed">डिफ़ॉल्ट प्लेबैक गति</string>
     <string name="settings_ethernet_quality_cap">ईथरनेट गुणवत्ता प्राथमिकता</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">अस्थायी गड़बड़ी पर तुरंत दोबारा कोशिश</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">लाइव प्लेबैक रुकने पर इंतज़ार बढ़ाने के बजाय हर 500 ms पर दोबारा कोशिश करें।</string>
     <string name="settings_ffmpeg_compatibility_clear">सीखा गया अनुकूलता डेटा साफ़ करें</string>
     <string name="settings_ffmpeg_compatibility_clear_value">रीसेट</string>
     <string name="settings_ffmpeg_compatibility_memory">अनुकूलता सुधार याद रखें</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">गाइड डिफ़ॉल्ट श्रेणी</string>
     <string name="settings_hide_decorative_live_rows">सजावटी प्रोवाइडर पंक्तियाँ छिपाएँ</string>
     <string name="settings_hide_decorative_live_rows_subtitle">लाइव टीवी सूचियों और गिनतियों से `#### GENERAL HD/4K ####` जैसे गैर-चलने योग्य अनुभाग शीर्षक छिपाएँ।</string>
+    <string name="settings_stream_check_colors">चैनल जाँच के नतीजे रंगीन दिखाएँ</string>
+    <string name="settings_stream_check_colors_subtitle">“चैनल जाँचें” के बाद अच्छे मान हरे और कमज़ोर मान एम्बर रंग में दिखते हैं। बंद होने पर केवल छोटी पट्टियाँ बताती हैं कि वे कितने अच्छे हैं।</string>
     <string name="settings_live_tv_quick_filters">लाइव टीवी त्वरित फ़िल्टर</string>
     <string name="settings_remote_shortcuts_subtitle">उन रिमोट पर काम करता है जो Android लाल, हरा, पीला और नीला रंग कुंजी कोड भेजते हैं।</string>
     <string name="settings_remote_shortcuts_title">रंगीन रिमोट बटन</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">लाइव टीवी ब्राउज़िंग और होम स्क्रीन पर हाल में देखे गए चैनल दिखाएँ।</string>
     <string name="settings_time_format">समय प्रारूप</string>
     <string name="settings_top_navigation">शीर्ष नेविगेशन</string>
-    <string name="settings_vod_complete_on_open">खोलने पर पूरी VOD श्रेणी लोड करें</string>
-    <string name="settings_vod_complete_on_open_off">पहला Stalker पेज तुरंत दिखाएँ, फिर आवश्यकतानुसार और लोड करें।</string>
-    <string name="settings_vod_complete_on_open_on">प्रारंभिक लोड पूरा करने से पहले हर Stalker पेज प्राप्त करें।</string>
     <string name="settings_vod_infinite_scroll">अनंत स्क्रॉल</string>
     <string name="settings_vod_infinite_scroll_off">अगले पेज के लिए और लोड करें बटन दिखाएँ।</string>
     <string name="settings_vod_infinite_scroll_on">अंत के पास स्क्रॉल करने पर अगला पेज लोड करें।</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">ऑडियो आउटपुट</string>
+    <string name="settings_force_stereo">स्टीरियो लागू करें</string>
+    <string name="settings_force_stereo_subtitle">सारी आवाज़ स्टीरियो में चलाएँ, पासथ्रू बंद रहेगा।</string>
     <string name="settings_audio_video_sync_default">A/V सिंक डिफ़ॉल्ट</string>
     <string name="settings_audio_video_sync_default_subtitle">धनात्मक मान वीडियो की तुलना में ऑडियो में देरी करते हैं।</string>
     <string name="settings_default_idle_standby_timer">डिफ़ॉल्ट आइडल स्टैंडबाय टाइमर</string>
@@ -415,6 +415,9 @@
     <string name="settings_change">बदलें</string>
     <string name="settings_parental_pin">पैरेंटल PIN</string>
     <string name="settings_change_pin">PIN बदलें</string>
+    <string name="settings_remove_pin">PIN हटाएँ</string>
+    <string name="settings_remove_pin_title">अभिभावक नियंत्रण बंद करने के लिए PIN डालें</string>
+    <string name="settings_msg_pin_removed">PIN हटा दिया गया। अभिभावक नियंत्रण बंद है।</string>
     <string name="settings_set_pin">PIN सेट करें</string>
     <string name="settings_live_tv_channel_mode">लाइव टीवी चैनल मोड</string>
     <string name="settings_live_tv_channel_mode_subtitle">चुनें कि लाइव टीवी ब्राउज़र चैनल कैसे प्रस्तुत करे और प्लेबैक से पहले प्रीव्यू दिखाना है या नहीं।</string>
@@ -452,9 +455,15 @@
     <string name="settings_backup_section_multiview">स्प्लिट स्क्रीन प्रीसेट</string>
     <string name="settings_backup_section_recordings">रिकॉर्डिंग शेड्यूल</string>
     <string name="settings_backup_section_stremio_addons">Stremio ऐड-ऑन</string>
-    <string name="settings_backup_conflict_count">%1$d टकराव</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d टकराव</item>
+        <item quantity="other">%1$d टकराव</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">कोई टकराव नहीं</string>
-    <string name="settings_backup_item_count">%1$d आइटम</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d आइटम</item>
+        <item quantity="other">%1$d आइटम</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">श्रेणी नियंत्रण</string>
     <string name="settings_provider_category_controls_subtitle">वर्तमान प्लेलिस्ट की श्रेणियाँ एक ही जगह से लॉक, अनलॉक, छिपाएँ और पुनर्स्थापित करें।</string>
     <string name="settings_provider_category_controls_search">श्रेणियाँ खोजें...</string>
@@ -475,16 +484,18 @@
     <string name="settings_category_protection_save_idle">लॉक सहेजें</string>
     <string name="settings_category_protection_reset">रीसेट</string>
     <string name="settings_category_visibility_summary_title">दृश्यता बदलाव तुरंत लागू होते हैं</string>
-    <string name="settings_category_visibility_summary_body">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</item>
+        <item quantity="other">इस प्लेलिस्ट के लिए अभी %1$d श्रेणियाँ छिपी हुई हैं। छिपाने और पुनर्स्थापित करने के लिए PIN आवश्यक नहीं है।</item>
+    </plurals>
     <string name="settings_category_status_locked">लॉक</string>
     <string name="settings_category_status_unlocked">अनलॉक</string>
     <string name="settings_category_status_auto_locked">स्वतः लॉक</string>
-    <string name="settings_category_status_hidden">छिपी</string>
     <string name="settings_unhide_category">दिखाएँ</string>
+    <string name="settings_category_hidden_in">%1$s में छिपी हुई</string>
     <string name="settings_hide_category">छिपाएँ</string>
     <string name="settings_hide_all_categories">सभी छिपाएँ</string>
     <string name="settings_unhide_all_categories">सभी दिखाएँ</string>
-    <string name="parental_group_auto_protected">वयस्क श्रेणी (स्वतः सुरक्षित)</string>
     <string name="parental_group_back">वापस</string>
     <string name="settings_category_controls_empty">इस खोज से कोई श्रेणी मेल नहीं खाती।</string>
     <string name="settings_update_auto_check">स्वचालित रूप से अपडेट जाँचें</string>
@@ -564,6 +575,8 @@
     <string name="settings_sync_no_result">कोई सिंक परिणाम प्राप्त नहीं हुआ।</string>
     <string name="settings_sync_provider_missing">प्रोवाइडर अब उपलब्ध नहीं है।</string>
     <string name="settings_sync_incomplete">रीफ़्रेश अधूरा है; कैश की गई सामग्री सुरक्षित रखी गई।</string>
+    <string name="settings_sync_credentials_unreadable">सहेजे गए क्रेडेंशियल अब पढ़े नहीं जा सकते। कृपया प्रदाता के क्रेडेंशियल फिर से दर्ज करें।</string>
+    <string name="settings_sync_server_retry_later">सर्वर ने ऐप से और लोड करने से पहले रुकने को कहा है। बचे हुए मिनट: %1$s.</string>
     <string name="settings_sync_failed">सिंक विफल: %1$s</string>
     <string name="settings_sync_stop_refresh">रीफ़्रेश रोकें</string>
     <string name="settings_sync_background_note">यह रीफ़्रेश रोकने पर पहले से कतार में मौजूद लाइब्रेरी और गाइड कार्य चलते रहेंगे।</string>
@@ -595,12 +608,6 @@
     <string name="nav_downloads">डाउनलोड</string>
     <string name="nav_plugins">प्लगइन</string>
     <string name="nav_settings">सेटिंग्स</string>
-    <string name="settings_overview_title">नियंत्रण केंद्र</string>
-    <string name="settings_overview_subtitle">एक नज़र में अपने प्रोवाइडर, सुरक्षा और प्लेबैक सेटअप की समीक्षा करें।</string>
-    <string name="settings_overview_provider_label">प्रोवाइडर</string>
-    <string name="settings_overview_count_label">स्रोत</string>
-    <string name="settings_overview_protection_label">सुरक्षा</string>
-    <string name="settings_overview_language_label">भाषा</string>
     <string name="settings_top_navigation_dialog_title">शीर्ष नेविगेशन अनुकूलित करें</string>
     <string name="settings_top_navigation_dialog_subtitle">चुनें कि कौन-से टैब दिखें और उन्हें अपनी इच्छानुसार क्रम में लगाएँ। सेटिंग्स हमेशा उपलब्ध रहती हैं।</string>
     <string name="settings_top_navigation_landing_note">केवल दिखने वाले टैब ही शुरुआती लैंडिंग स्क्रीन के रूप में उपयोग किए जा सकते हैं।</string>
@@ -662,7 +669,10 @@
     <string name="settings_recording_space_label">खाली जगह</string>
     <string name="settings_recording_pattern_title">फ़ाइल नाम प्रारूप</string>
     <string name="settings_recording_retention_title">रिटेंशन नीति</string>
-    <string name="settings_recording_retention_days">%1$d दिन</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">हटाने तक रखें</string>
     <string name="settings_recording_concurrency_title">एक साथ अधिकतम रिकॉर्डिंग</string>
     <string name="settings_recording_padding_before">जल्दी शुरू करें</string>
@@ -699,7 +709,6 @@
     <string name="settings_recording_output_label">आउटपुट</string>
     <string name="settings_recording_failure_label">विफलता</string>
     <string name="settings_recording_retry_count_label">पुनः प्रयास</string>
-    <string name="settings_recording_item_count">%1$d आइटम</string>
     <string name="settings_recording_empty_title">कोई सक्रिय रिकॉर्डिंग नहीं</string>
     <string name="settings_recording_empty_subtitle">लाइव प्लेबैक से मैन्युअल रिकॉर्डिंग शुरू करें या प्लेयर से इसका शेड्यूल बनाएँ।</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm जैसे टोकन इस्तेमाल करें</string>
@@ -716,8 +725,6 @@
     <string name="settings_backup_usb_subtitle">कनेक्टेड USB ड्राइव पर बैकअप सहेजें।</string>
     <string name="settings_restore_usb_data">USB से इंपोर्ट करें</string>
     <string name="settings_restore_usb_subtitle">कनेक्टेड USB ड्राइव से बैकअप पुनर्स्थापित करें।</string>
-    <string name="settings_drive_section_title">Google Drive बैकअप</string>
-    <string name="settings_drive_section_subtitle">अपना StreamVault कॉन्फ़िगरेशन निजी Drive फ़ोल्डर में भेजें और वहाँ से लाएँ।</string>
     <string name="settings_drive_signin">Google Drive में साइन इन करें</string>
     <string name="settings_drive_signin_description">क्लाउड बैकअप चालू करने के लिए Google खाता कनेक्ट करें।</string>
     <string name="settings_drive_push">Drive पर भेजें</string>
@@ -780,7 +787,8 @@
     <string name="settings_backup_folder_picker_unavailable">इस डिवाइस पर कोई फ़ोल्डर पिकर उपलब्ध नहीं है।</string>
     <string name="settings_backup_folder_read_failed">वह फ़ोल्डर पढ़ा नहीं जा सका।</string>
     <string name="settings_backup_no_files_in_folder">उस फ़ोल्डर में कोई बैकअप फ़ाइल (.json) नहीं मिली।</string>
-    <string name="settings_backup_no_local_files">कोई लोकल StreamVault बैकअप नहीं मिला। पहले एक एक्सपोर्ट करें या StreamVault के साथ बैकअप फ़ाइल खोलें।</string>
+    <string name="settings_backup_no_local_files">यहाँ कोई बैकअप नहीं मिला। दोबारा इंस्टॉल करने से पहले सहेजे गए बैकअप शायद सूची में न दिखें। फ़ाइल ब्राउज़ करें, Google Drive से रीस्टोर करें, या किसी फ़ाइल मैनेजर से बैकअप फ़ाइल को StreamVault से खोलें।</string>
+    <string name="settings_backup_browse">फ़ाइलें ब्राउज़ करें</string>
     <string name="settings_backup_no_managed_files">StreamVault द्वारा बनाए गए कोई लोकल बैकअप नहीं मिले।</string>
     <string name="settings_backup_picker_free_failed">फ़ाइल पिकर के बिना बैकअप सहेजा नहीं जा सका।</string>
     <string name="settings_backup_picker_free_saved">बैकअप लोकल में सहेजा गया। समर्थित टीवी पर यह Downloads/StreamVault में मिलता है; इसे फ़ाइल मैनेजर से खोलें।</string>
@@ -794,7 +802,6 @@
     <string name="settings_drive_choose_backup_title">Drive बैकअप चुनें</string>
     <string name="settings_drive_manage_subtitle">केवल वे स्नैपशॉट हटाएँ जिनकी अब ज़रूरत नहीं है।</string>
     <string name="settings_drive_manage_title">सहेजे गए Drive बैकअप</string>
-    <string name="settings_providers_subtitle">अपने IPTV स्रोत बदलें, सिंक करें, संपादित करें और उनकी समस्याएँ हल करें।</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">एनोनिमस एक्सेस इस ऐप की OpenSubtitles सेटिंग्स पर निर्भर करता है। अपने खाते की डाउनलोड सीमा उपयोग करने के लिए वैकल्पिक रूप से साइन इन करें।</string>
     <string name="settings_opensubtitles_connect">खाता कनेक्ट करें (वैकल्पिक)</string>
@@ -808,9 +815,15 @@
     <string name="settings_opensubtitles_sign_out">साइन आउट करें</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles से साइन आउट करें?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">सहेजे गए OpenSubtitles क्रेडेंशियल इस डिवाइस से हटा दिए जाएँगे।</string>
-    <string name="settings_opensubtitles_remaining">आज %1$d डाउनलोड शेष</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">आज %1$d डाउनलोड शेष</item>
+        <item quantity="other">आज %1$d डाउनलोड शेष</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">आज 1 डाउनलोड शेष</string>
-    <string name="settings_opensubtitles_daily_allowance">प्रति दिन %1$d डाउनलोड</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">प्रति दिन %1$d डाउनलोड</item>
+        <item quantity="other">प्रति दिन %1$d डाउनलोड</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">दैनिक सीमा OpenSubtitles द्वारा प्रबंधित होती है।</string>
     <string name="settings_opensubtitles_signing_out">साइन आउट हो रहा है…</string>
     <string name="settings_title">सेटिंग्स</string>
@@ -862,7 +875,6 @@
     <string name="settings_auto_sync_last_epg">गाइड का अंतिम सफल रीफ़्रेश</string>
     <string name="settings_auto_sync_next_due">अगला रीफ़्रेश कब होगा (अनुमानित)</string>
     <string name="settings_auto_sync_overdue">अभी देय है; स्थितियाँ अनुकूल होने पर चलेगा</string>
-    <string name="settings_auto_sync_last_check">अंतिम स्वचालित जाँच</string>
     <string name="settings_auto_sync_save_failed">स्वचालित सिंक सेटिंग्स सहेजी नहीं जा सकीं। फिर कोशिश करें।</string>
     <string name="settings_auto_sync_configure">स्वचालित सिंक कॉन्फ़िगर करें</string>
     <string name="settings_auto_sync_frequency_heading">रीफ़्रेश आवृत्ति</string>
@@ -890,6 +902,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi पर अधिकतम वीडियो बिटरेट</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet पर अधिकतम वीडियो बिटरेट</string>
     <string name="settings_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
+    <string name="settings_recording_failure_file_size_limit">फ़ाइल उस सबसे बड़े आकार तक पहुँच गई जिसकी यह ड्राइव अनुमति देती है (FAT32 पर 4 GB)। अब तक रिकॉर्ड हुआ हिस्सा रख लिया गया है। लंबी रिकॉर्डिंग के लिए exFAT ड्राइव इस्तेमाल करें।</string>
+    <string name="settings_recording_failure_separate_audio">यह चैनल आवाज़ को तस्वीर से अलग भेजता है, इसलिए इसे रिकॉर्ड नहीं किया जा सकता।</string>
     <string name="settings_hide_stremio_addons">Stremio ऐड-ऑन छिपाएँ</string>
     <string name="settings_hide_stremio_addons_subtitle">ऐड-ऑन ब्राउज़िंग, इंस्टॉलेशन और इतिहास छिपाएँ। इंस्टॉल किए गए ऐड-ऑन सुरक्षित रहते हैं।</string>
     <string name="settings_theme_forest">वन</string>
@@ -935,7 +949,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">योजना: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">शेष अनुरोध: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">शेष अनुरोध: %1$d</item>
+        <item quantity="other">शेष अनुरोध: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">प्रीमियम API कुंजी</string>
     <string name="settings_sports_provider_secret">API कुंजी, टोकन या पासवर्ड</string>
     <string name="settings_sports_provider_keep_credentials">सहेजे गए लॉगिन विवरण रखने के लिए खाली छोड़ें।</string>
@@ -1019,7 +1036,10 @@
     <string name="webhook_realtime">वास्तविक समय (30 सेकंड की समाप्ति)</string>
     <string name="webhook_history">इतिहास (24 घंटे पुनः प्रयास विंडो)</string>
     <string name="webhook_interval">प्रगति अंतराल</string>
-    <string name="webhook_seconds">%1$d सेकंड</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d सेकंड</item>
+        <item quantity="other">%1$d सेकंड</item>
+    </plurals>
     <string name="webhook_threshold">देखी गई स्थिति सीमा</string>
     <string name="webhook_movies">चलचित्र</string>
     <string name="webhook_episodes">एपिसोड</string>
@@ -1062,6 +1082,13 @@
     <string name="settings_confirm_new_pin">नया PIN पुष्टि करें</string>
     <string name="settings_pin_mismatch">PIN मेल नहीं खाए। नया PIN फिर से दर्ज करें।</string>
     <string name="settings_pin_forgot_hint">PIN भूल गए? Android सेटिंग में StreamVault का ऐप डेटा साफ़ करने से यह रीसेट हो जाता है, लेकिन आपके प्रोवाइडर और सेटिंग भी हट जाती हैं।</string>
+    <string name="settings_recovery_code">रिकवरी कोड</string>
+    <string name="settings_recovery_code_explanation">PIN भूल जाने पर वापस आने का यही एक तरीका है। इसे लिख लें और बच्चों से दूर रखें। पुराने कोड अब काम नहीं करते।</string>
+    <string name="settings_recovery_code_saved">मैंने इसे सहेज लिया है</string>
+    <string name="settings_recovery_code_enter">रिकवरी कोड डालें</string>
+    <string name="settings_recovery_code_wrong">गलत रिकवरी कोड</string>
+    <string name="settings_forgot_pin">PIN भूल गए?</string>
+    <string name="settings_recovery_code_missing">इस PIN के लिए कोई रिकवरी कोड नहीं बनाया गया था, इसलिए इसे केवल Android सेटिंग में StreamVault का ऐप डेटा साफ़ करके हटाया जा सकता है। इससे आपके प्रोवाइडर और सेटिंग भी हट जाती हैं।</string>
     <string name="settings_msg_activate_provider_not_found">प्रदाता सक्रिय नहीं किया जा सका: प्रदाता नहीं मिला</string>
     <string name="settings_msg_activate_provider_failed">प्रदाता सक्रिय नहीं किया जा सका: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">संयुक्त स्रोत सक्रिय नहीं किया जा सका: प्रोफ़ाइल नहीं मिली</string>
@@ -1180,7 +1207,10 @@
     <string name="settings_speedtest_http_error">सर्वर ने HTTP %1$d के साथ उत्तर दिया</string>
     <string name="settings_speedtest_no_data">परीक्षण सर्वर ने कोई डेटा नहीं लौटाया</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream टेक्स्ट डिकोडिंग बदल गई है। शीर्षक दोबारा आयात करने के लिए हर Xtream प्रदाता को एक बार रीफ़्रेश करें।</string>
+    <string name="settings_msg_adult_detection_changed">वयस्क सामग्री की पहचान बदल गई है। शीर्षक फिर से आयात करने के लिए हर Xtream प्रदाता को एक बार रीफ़्रेश करें।</string>
     <string name="settings_recording_failure_time_limit">बैकग्राउंड रिकॉर्डिंग के लिए Android की 6 घंटे की दैनिक सीमा के कारण समय से पहले रोकी गई।</string>
+    <string name="settings_recording_failure_interrupted">रिकॉर्डिंग बाधित हो गई। रुकावट से पहले का हिस्सा ही सहेजा गया।</string>
+    <string name="settings_recording_failure_stopped_before_data">कुछ भी प्राप्त होने से पहले रोकी गई।</string>
     <string name="settings_category_lock_unsaved_title">श्रेणी लॉक के बदलाव सहेजें?</string>
     <string name="settings_category_lock_unsaved_body">आपने श्रेणी लॉक बदले हैं, लेकिन अभी तक उन्हें सहेजा नहीं है।</string>
     <string name="settings_category_lock_unsaved_keep_editing">संपादन जारी रखें</string>
@@ -1188,10 +1218,22 @@
     <string name="settings_pause_downloads_during_playback">चलाते समय डाउनलोड रोकें</string>
     <string name="settings_pause_downloads_during_playback_subtitle">वीडियो चलने के दौरान जारी डाउनलोड रुक जाते हैं और प्लेयर छोड़ने पर फिर से शुरू हो जाते हैं।</string>
     <string name="settings_epg_playlist_source_name">प्लेलिस्ट गाइड %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d गाइड प्रविष्टियाँ हटाई जा रही हैं...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d चैनल हटाए जा रहे हैं...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d फ़िल्में हटाई जा रही हैं...</string>
-    <string name="settings_msg_delete_removing_series">%1$d सीरीज़ हटाई जा रही हैं...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">%1$d गाइड प्रविष्टि हटाई जा रही है...</item>
+        <item quantity="other">%1$d गाइड प्रविष्टियाँ हटाई जा रही हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">%1$d चैनल हटाया जा रहा है...</item>
+        <item quantity="other">%1$d चैनल हटाए जा रहे हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">%1$d फ़िल्म हटाई जा रही है...</item>
+        <item quantity="other">%1$d फ़िल्में हटाई जा रही हैं...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">%1$d सीरीज़ हटाई जा रही है...</item>
+        <item quantity="other">%1$d सीरीज़ हटाई जा रही हैं...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">प्रदाता रिकॉर्ड हटाया जा रहा है...</string>
     <string name="settings_msg_delete_library_removed">प्रदाता लाइब्रेरी हटा दी गई।</string>
     <string name="settings_msg_delete_finalizing">प्रदाता की सफ़ाई पूरी की जा रही है...</string>
@@ -1250,6 +1292,11 @@
     <string name="settings_cast_audio_conversion_convert">असमर्थित ऑडियो बदलें</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby ऑडियो रखें</string>
     <string name="settings_cast_audio_conversion_off">बंद</string>
+    <string name="settings_cast_open_behavior">कास्ट करते समय नए टाइटल खोलें</string>
+    <string name="settings_cast_open_behavior_description">तब लागू होता है जब टीवी पर आपका कास्ट किया हुआ कुछ पहले से चल रहा हो।</string>
+    <string name="settings_cast_open_behavior_ask">हर बार पूछें</string>
+    <string name="settings_cast_open_behavior_tv">टीवी पर</string>
+    <string name="settings_cast_open_behavior_phone">इस फ़ोन पर</string>
     <string name="settings_cast_audio_conversion_description">कास्ट करते समय फ़ोन वह ऑडियो बदल देता है जिसे टीवी नहीं चला सकता (जैसे MP2, DTS या Dolby), ताकि वह आवाज़ के साथ चले। इसमें ज़्यादा बैटरी लगती है। अगर आपका टीवी Dolby को साउंडबार या AV रिसीवर को भेजता है, तो Dolby ऑडियो रखें चुनें।</string>
     <string name="settings_quality_saved_limits_title">सहेजी गई क्वालिटी सीमाएँ</string>
     <string name="settings_quality_saved_limits_none">कोई नहीं</string>
@@ -1258,4 +1305,27 @@
     <string name="settings_quality_saved_limit_provider">पूरा प्रदाता</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (सभी वर्शन)</string>
     <string name="settings_quality_saved_limit_unknown">आइटम अब सूची में नहीं है</string>
+    <string name="settings_live_timeshift_dash_note">DASH चैनलों पर लाइव रिवाइंड स्ट्रीम को दूसरी बार डाउनलोड करता है। इसमें अतिरिक्त डेटा और प्रदाता का एक और कनेक्शन लगता है।</string>
+    <string name="settings_pin_not_set">कोई पैरेंटल PIN सेट नहीं है। सुरक्षित सामग्री खोलने के लिए सेटिंग्स &gt; गोपनीयता में एक PIN बनाएं।</string>
+    <string name="settings_guide_error_epg_url_invalid">गाइड URL स्वीकार नहीं किया गया: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">गाइड आयात में कोई कार्यक्रम नहीं मिला; लाइव गाइड के लिए प्रदाता के फ़ॉलबैक की ज़रूरत पड़ सकती है।</string>
+    <string name="settings_guide_error_epg_xmltv_failed">गाइड (XMLTV) सिंक विफल रहा: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">गाइड की कोई भी चैनल आईडी आपके चैनलों से मेल नहीं खाई। छोड़े गए कार्यक्रम: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">गाइड सिंक विफल रहा।</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">पोर्टल का XMLTV URL अमान्य है; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_portal_xmltv_zero">पोर्टल XMLTV आयात में कोई कार्यक्रम नहीं मिला; इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_portal_xmltv_failed">पोर्टल XMLTV सिंक विफल रहा (%1$s); इसके बजाय पोर्टल गाइड का उपयोग किया जा रहा है।</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">पोर्टल गाइड सिंक छोड़ दिया गया क्योंकि कोई मान्य गाइड चैनल ID उपलब्ध नहीं थी।</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">पोर्टल की अनुरोध सीमा पूरी हो गई; शेष गाइड अनुरोध रद्द कर दिए गए।</string>
+    <string name="settings_guide_error_stalker_guide_zero">पोर्टल गाइड आयात में कोई कार्यक्रम नहीं मिला।</string>
+    <string name="settings_guide_error_stalker_guide_partial">पोर्टल गाइड कुछ कमियों के साथ आयात हुआ। आयात किए गए कार्यक्रम: %1$s. विफल चैनल: %2$s (%3$s)।</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">इस बार पोर्टल गाइड फ़ॉलबैक को %1$d चैनल तक सीमित रखा गया; आगे के बैकग्राउंड रन शेष चैनलों को बारी-बारी से लेंगे।</item>
+    <item quantity="other">इस बार पोर्टल गाइड फ़ॉलबैक को %1$d चैनलों तक सीमित रखा गया; आगे के बैकग्राउंड रन शेष चैनलों को बारी-बारी से लेंगे।</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">पोर्टल गाइड आयात अधूरा लगा। कार्यक्रम: %1$s. चैनल: %2$s. बाकी के लिए मौजूदा गाइड डेटा रखा गया।</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">बाहरी गाइड स्रोत को रीफ़्रेश करना विफल रहा।</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">बाहरी गाइड डेटा का मिलान विफल रहा।</string>
+    <string name="settings_tv_home_recommendations">टीवी की होम स्क्रीन पर सुझाव</string>
+    <string name="settings_tv_home_recommendations_subtitle">आपके टीवी की होम स्क्रीन पर सुझाई गई फ़िल्मों और नई सीरीज़ की पंक्तियाँ जोड़ता है। वयस्क शीर्षक वहाँ कभी नहीं दिखाए जाते।</string>
 </resources>

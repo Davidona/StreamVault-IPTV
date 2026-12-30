@@ -35,6 +35,7 @@ class SettingsScreenDialogState(
     private val showPlaybackBufferModeDialogState: MutableState<Boolean>,
     private val showAudioOutputPreferenceDialogState: MutableState<Boolean>,
     private val showCastAudioConversionDialogState: MutableState<Boolean>,
+    private val showCastOpenBehaviorDialogState: MutableState<Boolean>,
     private val showSurfaceModeDialogState: MutableState<Boolean>,
     private val showVodHttpProtocolDialogState: MutableState<Boolean>,
     private val showTimeshiftDepthDialogState: MutableState<Boolean>,
@@ -104,6 +105,7 @@ class SettingsScreenDialogState(
     var showPlaybackBufferModeDialog by showPlaybackBufferModeDialogState
     var showAudioOutputPreferenceDialog by showAudioOutputPreferenceDialogState
     var showCastAudioConversionDialog by showCastAudioConversionDialogState
+    var showCastOpenBehaviorDialog by showCastOpenBehaviorDialogState
     var showSurfaceModeDialog by showSurfaceModeDialogState
     var showVodHttpProtocolDialog by showVodHttpProtocolDialogState
     var showTimeshiftDepthDialog by showTimeshiftDepthDialogState
@@ -247,6 +249,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val showPlaybackBufferModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showAudioOutputPreferenceDialogState = rememberSaveable { mutableStateOf(false) }
     val showCastAudioConversionDialogState = rememberSaveable { mutableStateOf(false) }
+    val showCastOpenBehaviorDialogState = rememberSaveable { mutableStateOf(false) }
     val showSurfaceModeDialogState = rememberSaveable { mutableStateOf(false) }
     val showVodHttpProtocolDialogState = rememberSaveable { mutableStateOf(false) }
     val showTimeshiftDepthDialogState = rememberSaveable { mutableStateOf(false) }
@@ -294,7 +297,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
     val categorySortDialogTypeState = rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCategoryState = rememberSaveable { mutableStateOf(initialSelectedCategory) }
     val pinErrorState = rememberSaveable { mutableStateOf<String?>(null) }
-    val pendingActionState = remember { mutableStateOf<ParentalAction?>(null) }
+    val pendingActionState = rememberSaveable { mutableStateOf<ParentalAction?>(null) }
     val pendingProtectionLevelState = rememberSaveable { mutableStateOf<Int?>(null) }
     val pendingDeleteProviderIdState = rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -325,6 +328,7 @@ fun rememberSettingsScreenDialogState(initialSelectedCategory: Int = 0): Setting
         showPlaybackBufferModeDialogState = showPlaybackBufferModeDialogState,
         showAudioOutputPreferenceDialogState = showAudioOutputPreferenceDialogState,
         showCastAudioConversionDialogState = showCastAudioConversionDialogState,
+        showCastOpenBehaviorDialogState = showCastOpenBehaviorDialogState,
         showSurfaceModeDialogState = showSurfaceModeDialogState,
         showVodHttpProtocolDialogState = showVodHttpProtocolDialogState,
         showTimeshiftDepthDialogState = showTimeshiftDepthDialogState,

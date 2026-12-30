@@ -16,7 +16,8 @@ import kotlinx.coroutines.delay
 fun DeleteGroupDialog(
     groupName: String,
     onDismissRequest: () -> Unit,
-    onConfirmDelete: () -> Unit
+    onConfirmDelete: () -> Unit,
+    body: String = stringResource(R.string.home_delete_group_body, groupName)
 ) {
     var canInteract by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -30,7 +31,7 @@ fun DeleteGroupDialog(
     // Delete as the one destructive action.
     PremiumDialog(
         title = stringResource(R.string.home_delete_group_title),
-        subtitle = stringResource(R.string.home_delete_group_body, groupName),
+        subtitle = body,
         onDismissRequest = safeDismiss,
         widthFraction = 0.36f,
         content = {},

@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Nem található külső lejátszó. Lejátszás a beépített lejátszóban.</string>
     <string name="player_external_player_failed_internal">A külső lejátszót nem sikerült megnyitni. Lejátszás a beépített lejátszóban.</string>
+    <string name="player_external_player_drm_internal">Ez a védett adatfolyam csak az alkalmazásban játszható le.</string>
+    <string name="player_external_player_connection_internal">Ehhez a streamhez az alkalmazás saját kapcsolati beállításai kellenek, ezért csak az alkalmazásban játszható le.</string>
     <string name="player_external_player_not_found">Nem található külső lejátszó.</string>
     <string name="player_external_player_failed">A külső lejátszót nem sikerült megnyitni.</string>
 </resources>

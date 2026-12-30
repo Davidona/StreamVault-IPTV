@@ -18,15 +18,21 @@ import com.streamvault.data.local.entity.EpgProgrammeSearchRow
 import com.streamvault.data.local.entity.ProgramBrowseEntity
 import com.streamvault.data.local.entity.ProviderConfigEntity
 import com.streamvault.data.local.entity.ProviderEpgSourceEntity
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgSourceType
 import com.streamvault.domain.model.GuideSourcePolicy
+import com.streamvault.domain.model.M3uConfig
+import com.streamvault.domain.model.ProviderSnapshot
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.repository.ProviderSnapshotRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -42,6 +48,7 @@ class EpgResolutionEngineTest {
     private val epgProgrammeDao: EpgProgrammeDao = mock()
     private val programDao: ProgramDao = mock()
     private val providerSnapshotDao: ProviderSnapshotDao = mock()
+    private val providerSnapshotRepository: ProviderSnapshotRepository = mock()
 
     private lateinit var engine: EpgResolutionEngine
 
@@ -55,6 +62,7 @@ class EpgResolutionEngineTest {
     fun setup() {
         runTest {
             whenever(programDao.getChannelIdsWithPrograms(any(), any())).thenReturn(emptyList())
+            whenever(programDao.getForChannelsSync(any(), any(), any(), any())).thenReturn(emptyList())
             whenever(providerSnapshotDao.getConfig(any())).thenReturn(makeProviderConfig())
         }
         engine = EpgResolutionEngine(
@@ -64,7 +72,8 @@ class EpgResolutionEngineTest {
             epgChannelDao = epgChannelDao,
             epgProgrammeDao = epgProgrammeDao,
             programDao = programDao,
-            providerSnapshotDao = providerSnapshotDao
+            providerSnapshotDao = providerSnapshotDao,
+            providerSnapshotRepository = providerSnapshotRepository
         )
     }
 
@@ -236,9 +245,12 @@ class EpgResolutionEngineTest {
         val channel = makeChannel(id = 1, name = "BBC One", epgChannelId = "bbc1")
         whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(channel))
         whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
-            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+            listOf(
+                ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0),
+                ProviderEpgSourceEntity(id = 2, providerId = PROVIDER_ID, epgSourceId = SOURCE_2, priority = 1)
+            )
         )
-        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1, SOURCE_2))).thenReturn(
             listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "bbc1", displayName = "BBC One", normalizedName = "bbcone"))
         )
         // Existing manual override
@@ -365,9 +377,9 @@ class EpgResolutionEngineTest {
                     sourceType = EpgSourceType.EXTERNAL.name,
                     epgSourceId = SOURCE_1,
                     xmltvChannelId = "external.one",
-                    matchType = EpgMatchType.MANUAL.name,
+                    matchType = EpgMatchType.EXACT_ID.name,
                     confidence = 1.0f,
-                    isManualOverride = true,
+                    isManualOverride = false,
                     updatedAt = 1000L
                 )
             )
@@ -563,7 +575,7 @@ class EpgResolutionEngineTest {
             id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "euro",
             startTime = 10 * hour, endTime = 11 * hour, title = "Match"
         )
-        whenever(epgProgrammeDao.searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any()))
+        whenever(epgProgrammeDao.searchMappedProgrammes(eq(PROVIDER_ID), any(), anyOrNull(), eq(10 * hour), eq(12 * hour), any()))
             .thenReturn(listOf(
                 EpgProgrammeSearchRow(providerChannelId = 1, programme = stored),
                 EpgProgrammeSearchRow(providerChannelId = 2, programme = stored)
@@ -574,7 +586,23 @@ class EpgResolutionEngineTest {
 
         assertThat(result.keys).containsExactly(2L)
         assertThat(result[2L]!!.single().startTime).isEqualTo(11 * hour)
-        verify(epgProgrammeDao).searchMappedProgrammes(eq(PROVIDER_ID), any(), eq(10 * hour), eq(12 * hour), any())
+        verify(epgProgrammeDao).searchMappedProgrammes(eq(PROVIDER_ID), any(), anyOrNull(), eq(10 * hour), eq(12 * hour), any())
+    }
+
+    @Test
+    fun `searchResolvedProgrammes looks for the folded spelling too, in all channels and in some`() = runTest {
+        val patterns = guideTextPatterns("مُحمد")
+        whenever(epgProgrammeDao.searchMappedProgrammes(any(), any(), anyOrNull(), any(), any(), any())).thenReturn(emptyList())
+        whenever(epgProgrammeDao.searchMappedProgrammesForChannels(any(), any(), any(), anyOrNull(), any(), any(), any()))
+            .thenReturn(emptyList())
+
+        engine.searchResolvedProgrammes(PROVIDER_ID, " مُحمد ", 0L, 10L, null, 10)
+        engine.searchResolvedProgrammes(PROVIDER_ID, "مُحمد", 0L, 10L, listOf(1L), 10)
+
+        verify(epgProgrammeDao).searchMappedProgrammes(PROVIDER_ID, patterns.pattern, patterns.foldedPattern, 0L, 10L, 10)
+        verify(epgProgrammeDao).searchMappedProgrammesForChannels(
+            PROVIDER_ID, listOf(1L), patterns.pattern, patterns.foldedPattern, 0L, 10L, 10
+        )
     }
 
     @Test
@@ -752,6 +780,246 @@ class EpgResolutionEngineTest {
     }
 
     // ── Helpers ────────────────────────────────────────────────────
+
+    @Test
+    fun `resolveForProvider_matchesAnotherDisplayNameOnlyWhenNoFirstNameAndNoOtherChannelDoes`() = runTest {
+        val other = makeChannel(id = 1, name = "BBC One")
+        val first = makeChannel(id = 2, name = "ITV")
+        val shared = makeChannel(id = 3, name = "Regional")
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(other, first, shared))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        fun guideChannel(id: Long, xmltvId: String, vararg names: String) = EpgChannelEntity(
+            id = id, epgSourceId = SOURCE_1, xmltvChannelId = xmltvId, displayName = names.first(),
+            normalizedName = EpgNameNormalizer.storedKeys(names.first(), names.toList())
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(listOf(
+            guideChannel(1, "bbc.london", "BBC One London", "BBC One"),
+            guideChannel(2, "itv.alias", "ITV London", "ITV", "Regional"),
+            guideChannel(3, "itv", "ITV"),
+            guideChannel(4, "other.region", "Other", "Regional")
+        ))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        engine.resolveForProvider(PROVIDER_ID)
+
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        val byChannel = captor.firstValue.associateBy { it.providerChannelId }
+        assertThat(byChannel.getValue(1L).xmltvChannelId).isEqualTo("bbc.london")
+        assertThat(byChannel.getValue(2L).xmltvChannelId).isEqualTo("itv")
+        assertThat(byChannel.getValue(3L).sourceType).isEqualTo(EpgSourceType.NONE.name)
+    }
+
+    @Test
+    fun `resolveForProvider_hiddenCategoryIsMatchedButNotCounted`() = runTest {
+        val hidden = makeChannel(id = 2, name = "Sky Sports 1", epgChannelId = "sky1").copy(categoryId = 50L)
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(listOf(hidden))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+            listOf(EpgChannelEntity(id = 1, epgSourceId = SOURCE_1, xmltvChannelId = "sky1", displayName = "Sky"))
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+
+        val summary = engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(50L))
+
+        assertThat(summary.totalChannels).isEqualTo(0)
+        assertThat(summary.exactIdMatches).isEqualTo(0)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        assertThat(captor.firstValue.single().xmltvChannelId).isEqualTo("sky1")
+    }
+
+    @Test
+    fun `resolveForProvider_pinFollowsAChannelThatWasDroppedAndListedAgain`() = runTest {
+        val pin = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, source = "override:500", isManualOverride = true
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(pin))
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(emptyList())
+
+        // Gone: the pin is kept and remembers since when.
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        engine.resolveForProvider(PROVIDER_ID)
+        val kept = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), kept.capture())
+        assertThat(kept.firstValue.single().source).startsWith("override:500:")
+
+        // Back under a new row id.
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 9, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+        verify(channelEpgMappingDao).movePin(pin, 9L)
+        val written = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao, times(2)).replaceForProvider(any(), written.capture())
+        val rebound = written.allValues.last().single()
+        assertThat(rebound.providerChannelId).isEqualTo(9L)
+        assertThat(rebound.xmltvChannelId).isEqualTo("sky")
+        assertThat(rebound.source).isEqualTo("override:500")
+    }
+
+    @Test
+    fun `a set aside pin follows a channel that was dropped and listed again`() = runTest {
+        var rows = listOf(
+            ChannelEpgMappingEntity(
+                id = 7, providerChannelId = 2, providerId = PROVIDER_ID,
+                sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+                xmltvChannelId = "sky:hd", matchType = EpgMatchType.MANUAL.name,
+                confidence = 1.0f, source = "override", isManualOverride = true
+            )
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenAnswer { rows }
+        whenever(channelEpgMappingDao.replaceForProvider(eq(PROVIDER_ID), any())).thenAnswer {
+            rows = it.getArgument(1)
+            Unit
+        }
+        // Its source is off, and the pin is older than the stream id stored with pins.
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 2, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(emptyList())
+        engine.resolveForProvider(PROVIDER_ID)
+        val missing = rows.single()
+        assertThat(missing.storedPin()?.pinMissingSince()).isNotNull()
+
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 9, name = "Sky", streamId = 500)))
+        engine.resolveForProvider(PROVIDER_ID)
+
+        verify(channelEpgMappingDao).movePin(missing, 9L)
+        val pin = rows.single().storedPin()
+        assertThat(rows.single().providerChannelId).isEqualTo(9L)
+        assertThat(pin?.xmltvChannelId).isEqualTo("sky:hd")
+        assertThat(pin?.pinnedStreamId()).isEqualTo(500L)
+        assertThat(pin?.pinMissingSince()).isNull()
+    }
+
+    @Test
+    fun `an older pin of a hidden channel gets its stream id`() = runTest {
+        val pin = ChannelEpgMappingEntity(
+            id = 7, providerChannelId = 1, providerId = PROVIDER_ID,
+            sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1,
+            xmltvChannelId = "sky", matchType = EpgMatchType.MANUAL.name,
+            confidence = 1.0f, source = "override", isManualOverride = true
+        )
+        whenever(channelDao.getByProviderSync(PROVIDER_ID))
+            .thenReturn(listOf(makeChannel(id = 1, name = "Sky", streamId = 500).copy(categoryId = 3L)))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(listOf(pin))
+
+        engine.resolveForProvider(PROVIDER_ID, hiddenLiveCategoryIds = setOf(3L))
+
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        assertThat(captor.firstValue.single().source).isEqualTo("override:500")
+    }
+
+    // ── playlist header guide beside an entered EPG URL ────────────
+
+    @Test
+    fun `header guide gives way where the entered EPG URL has programmes and fills the rest`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk"))
+
+        val mappings = resolvedMappings()
+
+        assertThat(mappings.getValue(1L).sourceType).isEqualTo(EpgSourceType.PROVIDER.name)
+        assertThat(mappings.getValue(2L).sourceType).isEqualTo(EpgSourceType.EXTERNAL.name)
+        assertThat(mappings.getValue(2L).epgSourceId).isEqualTo(SOURCE_1)
+    }
+
+    @Test
+    fun `header guide covers every channel while the entered EPG URL has nothing to show`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = emptyList())
+        // Old programmes of a URL that stopped working are still stored.
+        whenever(programDao.getChannelIdsWithPrograms(PROVIDER_ID, listOf("one.uk", "two.uk")))
+            .thenReturn(listOf("one.uk", "two.uk"))
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `header guide is used again once the EPG URL is cleared`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"), epgUrl = "")
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `external only policy keeps the header guide beside an entered EPG URL`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"))
+        whenever(providerSnapshotDao.getConfig(PROVIDER_ID))
+            .thenReturn(makeProviderConfig(GuideSourcePolicy.EXTERNAL_ONLY))
+
+        assertThat(resolvedMappings().values.map { it.epgSourceId }).containsExactly(SOURCE_1, SOURCE_1)
+    }
+
+    @Test
+    fun `a match picked by hand in the header guide beats the entered EPG URL`() = runTest {
+        stubHeaderGuide(coveredByEnteredUrl = listOf("one.uk", "two.uk"))
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(
+            listOf(
+                ChannelEpgMappingEntity(
+                    id = 5, providerChannelId = 1, providerId = PROVIDER_ID,
+                    sourceType = EpgSourceType.EXTERNAL.name, epgSourceId = SOURCE_1, xmltvChannelId = "two.uk",
+                    matchType = EpgMatchType.MANUAL.name, confidence = 1.0f, isManualOverride = true
+                )
+            )
+        )
+
+        val picked = resolvedMappings().getValue(1L)
+
+        assertThat(picked.isManualOverride).isTrue()
+        assertThat(picked.xmltvChannelId).isEqualTo("two.uk")
+    }
+
+    /** Channels 1 and 2 are both in the header guide [SOURCE_1] and have EPG ids of their own. */
+    private suspend fun stubHeaderGuide(
+        coveredByEnteredUrl: List<String>,
+        epgUrl: String = "https://entered/epg.xml"
+    ) {
+        whenever(channelDao.getByProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(
+                makeChannel(id = 1, name = "One", epgChannelId = "one.uk", streamId = 101),
+                makeChannel(id = 2, name = "Two", epgChannelId = "two.uk", streamId = 102)
+            )
+        )
+        whenever(providerEpgSourceDao.getEnabledForProviderSync(PROVIDER_ID)).thenReturn(
+            listOf(ProviderEpgSourceEntity(id = 1, providerId = PROVIDER_ID, epgSourceId = SOURCE_1, priority = 0))
+        )
+        whenever(providerEpgSourceDao.getPlaylistSourceIdsExcept(PROVIDER_ID, epgUrl)).thenReturn(listOf(SOURCE_1))
+        whenever(epgChannelDao.getBySources(listOf(SOURCE_1))).thenReturn(
+            listOf("one.uk", "two.uk").mapIndexed { index, id ->
+                EpgChannelEntity(id = index + 1L, epgSourceId = SOURCE_1, xmltvChannelId = id, displayName = id, normalizedName = id)
+            }
+        )
+        whenever(channelEpgMappingDao.getForProvider(PROVIDER_ID)).thenReturn(emptyList())
+        whenever(programDao.getChannelIdsWithPrograms(PROVIDER_ID, listOf("one.uk", "two.uk")))
+            .thenReturn(coveredByEnteredUrl)
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(PROVIDER_ID), any(), any()))
+            .thenReturn(coveredByEnteredUrl)
+        val snapshot = mock<ProviderSnapshot> {
+            on { configuration } doReturn M3uConfig(playlistUrl = "https://list/a.m3u", epgUrl = epgUrl)
+        }
+        whenever(providerSnapshotRepository.getSnapshot(PROVIDER_ID)).thenReturn(snapshot)
+    }
+
+    private suspend fun resolvedMappings(): Map<Long, ChannelEpgMappingEntity> {
+        engine.resolveForProvider(PROVIDER_ID)
+        val captor = argumentCaptor<List<ChannelEpgMappingEntity>>()
+        verify(channelEpgMappingDao).replaceForProvider(any(), captor.capture())
+        return captor.firstValue.associateBy { it.providerChannelId }
+    }
 
     private fun makeChannel(
         id: Long,

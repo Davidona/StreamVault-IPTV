@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">ไม่สามารถคืนค่าการตั้งค่าลำดับทีวีสดบางรายการได้</string>
+    <string name="opensubtitles_download_quota_used">คุณใช้โควตาดาวน์โหลดของ OpenSubtitles สำหรับวันนี้หมดแล้ว</string>
     <string name="recording_failure_channel_name">การบันทึกที่ล้มเหลว</string>
     <string name="recording_failure_channel_description">แจ้งเตือนเมื่อการบันทึกตามกำหนดล้มเหลว</string>
     <string name="recording_failure_title">บันทึกไม่สำเร็จ: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">พื้นที่จัดเก็บว่างไม่เพียงพอหรือเขียนไปยังตำแหน่งบันทึกไม่ได้</string>
     <string name="recording_failure_access">ผู้ให้บริการปฏิเสธการเข้าถึงสตรีมหรือลิงก์สตรีมหมดอายุ</string>
     <string name="recording_failure_unsupported">สตรีมนี้ได้รับการป้องกันหรืออยู่ในรูปแบบที่บันทึกไม่ได้</string>
+    <string name="recording_failure_separate_audio">ช่องนี้ส่งเสียงแยกจากภาพ จึงบันทึกไม่ได้</string>
     <string name="recording_failure_conflict">มีการบันทึกอื่นที่ซ้อนทับกับรายการนี้</string>
     <string name="recording_failure_provider_limit">ถึงขีดจำกัดการเชื่อมต่อของผู้ให้บริการแล้ว</string>
+    <string name="recording_error_setup">ไม่สามารถตั้งค่าการบันทึกได้</string>
+    <string name="recording_error_smb_connect">เชื่อมต่อโฟลเดอร์ SMB ไม่ได้ ตรวจสอบที่อยู่ ชื่อผู้ใช้ และรหัสผ่าน</string>
+    <string name="recording_error_not_found">ไม่มีรายการบันทึกนี้แล้ว</string>
+    <string name="recording_error_alarm">Android ตั้งนาฬิกาปลุกสำหรับการบันทึกนี้ไม่ได้</string>
+    <string name="recording_error_program_ended">รายการนี้จบไปแล้ว รีเฟรชผังรายการแล้วลองอีกครั้ง</string>
+    <string name="recording_reason_skipped_by_user">คุณข้ามการบันทึกนี้</string>
+    <string name="recording_reason_replaced">ถูกแทนที่ด้วย %1$s</string>
+    <string name="recording_reason_skipped_for_playback">ข้ามเพราะคุณเลือกดูช่องอื่นต่อ</string>
+    <string name="recording_reason_window_ended">เวลาที่ตั้งไว้ผ่านไปแล้ว</string>
+    <string name="recording_reason_resumed">การบันทึกถูกขัดจังหวะและดำเนินต่อในส่วนใหม่</string>
+    <string name="recording_reason_interrupted">การบันทึกถูกขัดจังหวะ บันทึกไว้เฉพาะส่วนก่อนการขัดจังหวะ</string>
+    <string name="recording_reason_stopped_before_data">หยุดก่อนได้รับข้อมูลใด ๆ</string>
     <string name="recording_failure_unknown">การบันทึกหยุดเนื่องจากข้อผิดพลาดที่ไม่คาดคิด</string>
     <string name="recording_failure_background_start">Android บล็อกไม่ให้การบันทึกนี้เริ่มทำงานในเบื้องหลัง โปรดอนุญาตการปลุกที่ตรงเวลาสำหรับ StreamVault ในการตั้งค่าระบบ</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">การบันทึกหยุดก่อนกำหนด: %1$s</string>
     <string name="recording_time_limit_body_kept">ถึงขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลังแล้ว ส่วนที่บันทึกไว้แล้วยังคงถูกเก็บไว้</string>
     <string name="recording_time_limit_body_empty">ถึงขีดจำกัดรายวัน 6 ชั่วโมงของ Android สำหรับการบันทึกในเบื้องหลังก่อนที่จะบันทึกสิ่งใดได้</string>
+    <string name="recording_file_size_limit_body">ไฟล์ถึงขนาดสูงสุดที่ไดรฟ์นี้รองรับแล้ว (4 GB บน FAT32) ส่วนที่บันทึกไว้ถูกเก็บแล้ว ใช้ไดรฟ์ exFAT สำหรับการบันทึกที่ยาวกว่านี้</string>
     <string name="sync_notification_channel_name">การซิงค์เบื้องหลัง</string>
     <string name="sync_notification_catalog_title">กำลังอัปเดตช่องและเพลย์ลิสต์</string>
     <string name="sync_notification_guide_title">กำลังอัปเดตผังรายการทีวี</string>
+    <string name="recording_error_wifi_only">เปิดใช้ “บันทึกเฉพาะบน Wi-Fi” อยู่ และอุปกรณ์นี้ไม่ได้เชื่อมต่อ Wi-Fi</string>
 </resources>

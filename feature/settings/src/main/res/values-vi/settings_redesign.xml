@@ -27,7 +27,7 @@
     <string name="settings_database_health">Tình trạng cơ sở dữ liệu</string>
     <string name="settings_database_last_maintenance">Lần bảo trì cuối cùng: %1$s</string>
     <string name="settings_database_maintenance_unknown">Không có sẵn</string>
-    <string name="settings_database_pruned_summary">Đã cắt bớt các chương trình nội bộ %1$d, các chương trình bên ngoài %2$d, các tập mồ côi %3$d và các chương trình yêu thích cũ của %4$d.</string>
+    <string name="settings_database_pruned_summary">Đã dọn dẹp — chương trình nội bộ: %1$d, chương trình bên ngoài: %2$d, tập mồ côi: %3$d, mục yêu thích cũ: %4$d.</string>
     <string name="settings_database_size_summary">DB chính %1$s • WAL %2$s • %3$s có thể thu hồi được • %4$s chân không</string>
     <string name="settings_database_vacuum_ran">Chạy</string>
     <string name="settings_database_vacuum_skipped">Không cần thiết hoặc bị bỏ qua</string>
@@ -67,11 +67,8 @@
     <string name="settings_epg_reset_shift">Đặt lại</string>
     <string name="settings_epg_move_up">Di chuyển lên</string>
     <string name="settings_epg_move_down">Di chuyển xuống</string>
-    <string name="settings_epg_timezone_hint">Múi giờ IANA, UTC hoặc trống để sử dụng chênh lệch XMLTV</string>
     <string name="settings_epg_source_name_hint">Tên nguồn</string>
     <string name="settings_epg_source_url_hint">URL XMLTV hoặc tệp cục bộ</string>
-    <string name="settings_epg_source_timezone_hint">Múi giờ cho những ngày không có chênh lệch; trống sử dụng phần bù XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Múi giờ: Yêu cầu bù XMLTV</string>
     <string name="settings_epg_timezone_value">Múi giờ: %1$s</string>
     <string name="settings_epg_timezone_saving">Đang lưu…</string>
     <string name="settings_epg_timezone_save">Lưu múi giờ</string>
@@ -86,14 +83,24 @@
     <string name="settings_epg_add_source_action">Thêm nguồn</string>
     <string name="settings_epg_local_source">Địa phương: %1$s</string>
     <string name="settings_epg_local_file">Tệp cục bộ</string>
-    <string name="settings_epg_matches_summary">Các kênh %1$d/%2$d phù hợp</string>
-    <string name="settings_epg_matches_exact">%1$d chính xác</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">Đã khớp %1$d/%2$d kênh</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">%1$d khớp chính xác</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d theo tên</string>
     <string name="settings_epg_matches_provider">%1$d từ nhà cung cấp</string>
-    <string name="settings_epg_matches_manual">Hướng dẫn sử dụng %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">%1$d khớp thủ công</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d không có EPG</string>
-    <string name="settings_epg_matches_weak">Trận đấu yếu của %1$d</string>
-    <string name="settings_epg_matches_review">%1$d cần xem xét lại</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">%1$d kết quả khớp yếu</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">%1$d cần xem xét lại</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Không có nguồn EPG nào được chỉ định</string>
     <string name="settings_epg_assignment_priority">%1$s · Ưu tiên %2$d</string>
     <string name="settings_epg_remove_assignment">Xóa</string>
@@ -125,7 +132,6 @@
     <string name="settings_combined_add">Thêm</string>
     <string name="settings_combined_section_title">Nguồn kết hợp</string>
     <string name="settings_combined_section_description">Xem nhiều nhà cung cấp như một nguồn duy nhất.</string>
-    <string name="settings_combined_none">Chưa có nguồn kết hợp nào.</string>
     <string name="settings_combined_playlist_fallback">Nhà cung cấp %1$d</string>
     <string name="settings_combined_options">Tùy chọn</string>
     <string name="settings_combined_options_title">Tùy chọn cho %1$s</string>
@@ -139,12 +145,14 @@
     <string name="settings_combined_include_series_title">Bao gồm Phim bộ</string>
     <string name="settings_combined_include_series_on">Phim bộ hiển thị phim bộ của mọi nhà cung cấp trong nguồn này.</string>
     <string name="settings_combined_include_series_off">Phim bộ chỉ hiển thị phim bộ của nhà cung cấp đầu tiên.</string>
-    <string name="settings_recording_items_count">%1$d của bản ghi %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d trong số %2$d bản ghi</item>
+    </plurals>
     <string name="settings_recording_filter_all">Tất cả</string>
     <string name="settings_recording_search_hint">Tìm kiếm bản ghi</string>
-    <string name="settings_recording_play">Chơi</string>
+    <string name="settings_recording_play">Phát</string>
     <string name="settings_provider_delete_title">Xóa nhà cung cấp</string>
-    <string name="settings_provider_delete_description">Xóa %1$s? Thao tác này sẽ xóa vĩnh viễn các kênh, chương trình và dữ liệu đồng bộ hóa của nó.</string>
+    <string name="settings_provider_delete_description">Xóa %1$s? Thao tác này sẽ xóa vĩnh viễn các kênh, chương trình và dữ liệu đồng bộ hóa của nó. Bản ghi đã hoàn tất được giữ lại; bản ghi đã lên lịch sẽ bị xóa.</string>
     <string name="settings_restore_job_status">Khôi phục %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — Đã áp dụng %2$d, %3$d đang chờ, %4$d không thành công</string>
     <string name="settings_restore_retry">Thử lại</string>

@@ -53,4 +53,14 @@ class AdultContentClassifierTest {
     fun `boundary terms avoid obvious false positives`() {
         assertThat(AdultContentClassifier.isAdultCategoryName("Essex Sports")).isFalse()
     }
+
+    @Test
+    fun `one adult name does not lock other names written in the same script`() {
+        AdultContentClassifier.resetCacheForTesting()
+
+        assertThat(AdultContentClassifier.isAdultCategoryName("Для взрослых")).isTrue()
+        assertThat(AdultContentClassifier.isAdultCategoryName("Погода")).isFalse()
+        assertThat(AdultContentClassifier.isAdultCategoryName("الأخبار")).isFalse()
+        assertThat(AdultContentClassifier.isAdultCategoryName("للكبار")).isTrue()
+    }
 }

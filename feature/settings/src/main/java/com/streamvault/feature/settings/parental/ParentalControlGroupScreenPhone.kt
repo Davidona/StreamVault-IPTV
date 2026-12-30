@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -215,7 +216,7 @@ internal fun ParentalControlGroupBodyPhone(
                             }
                             CategoryControlsMode.VISIBILITY -> PhoneSummaryPanel(
                                 title = stringResource(R.string.settings_category_visibility_summary_title),
-                                body = stringResource(R.string.settings_category_visibility_summary_body, hiddenCount)
+                                body = pluralStringResource(R.plurals.settings_category_visibility_summary_body, hiddenCount, hiddenCount)
                             ) {
                                 TvSecondaryButton(
                                     onClick = { viewModel.hideAllCategories(selectedType) },
@@ -266,6 +267,7 @@ internal fun ParentalControlGroupBodyPhone(
                                         stringResource(R.string.settings_hide_category)
                                     },
                                     icon = if (item.isHidden) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    note = if (item.hiddenInSources.isNotEmpty()) hiddenInSourcesLabel(item) else null,
                                     enabled = true,
                                     onClick = { viewModel.toggleCategoryHidden(item) }
                                 )
@@ -393,6 +395,7 @@ private fun PhoneCategoryRow(
     icon: ImageVector,
     enabled: Boolean,
     onClick: () -> Unit,
+    note: String? = null,
 ) {
     val spacing = LocalAppSpacing.current
     val colors = SettingsDesignTokens.colors(AppColors.current)
@@ -422,14 +425,24 @@ private fun PhoneCategoryRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.primaryText,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.primaryText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (note != null) {
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.primaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             Icon(
                 imageVector = icon,
                 contentDescription = null,

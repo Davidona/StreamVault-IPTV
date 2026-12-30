@@ -58,9 +58,14 @@ internal class CombinedGroupedBrowse<T>(
 
         val hiddenIds = preferences.getHiddenCategoryIds(query.providerId, type).first()
         if (hiddenIds.any { fanOut.memberCategoryOf(it) == null }) listCategories(query.providerId)
+        // Hidden in the combined source, and hidden on the member provider itself.
         val hiddenKeys = hiddenIds
-            .mapNotNull { id -> fanOut.memberCategoryOf(id)?.let { (provider, category) -> "$provider:$category" } }
-            .toSet()
+            .mapNotNullTo(mutableSetOf()) { id ->
+                fanOut.memberCategoryOf(id)?.let { (provider, category) -> "$provider:$category" }
+            }
+        memberIds.forEach { memberId ->
+            preferences.getHiddenCategoryIds(memberId, type).first().forEach { hiddenKeys += "$memberId:$it" }
+        }
         val page = index.page(
             type,
             CombinedGroupPageRequest(

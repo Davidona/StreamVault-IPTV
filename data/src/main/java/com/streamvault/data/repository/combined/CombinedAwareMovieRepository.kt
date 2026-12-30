@@ -6,6 +6,7 @@ import com.streamvault.data.repository.MovieRepositoryImpl
 import com.streamvault.data.util.presentMovieGroup
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.VodDuplicateHandlingMode
+import com.streamvault.domain.util.releaseOrder
 import kotlinx.coroutines.flow.onStart
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CombinedVodScope
@@ -167,7 +168,10 @@ class CombinedAwareMovieRepository @Inject constructor(
     override fun browseMovies(query: LibraryBrowseQuery): Flow<PagedResult<Movie>> =
         if (isScope(query.providerId)) flow {
             val memberIds = fanOut.members(query.providerId).first().map { it.providerId }
-            emit(grouped.page(query, memberIds) ?: fanOut.browse(query, base::getCategories, base::browseMovies))
+            emit(grouped.page(query, memberIds) ?: fanOut.browse(
+                query, base::getCategories, base::browseMovies,
+                preferences.getHiddenCategoryIds(query.providerId, ContentType.MOVIE).first()
+            ))
         }
         else base.browseMovies(query)
 
@@ -186,8 +190,11 @@ class CombinedAwareMovieRepository @Inject constructor(
     }
 
     override fun searchMovies(providerId: Long, query: String): Flow<List<Movie>> =
-        if (isScope(providerId)) fanOut.concat(providerId) { base.searchMovies(it, query) }
-        else base.searchMovies(providerId, query)
+        if (isScope(providerId)) {
+            preferences.getHiddenCategoryIds(providerId, ContentType.MOVIE).flatMapLatest { hidden ->
+                fanOut.concat(providerId) { base.searchMoviesExcludingCombined(it, query, hidden) }
+            }
+        } else base.searchMovies(providerId, query)
 
     override suspend fun refreshMovies(providerId: Long): Result<Unit> {
         if (!isScope(providerId)) return base.refreshMovies(providerId)
@@ -221,18 +228,13 @@ class CombinedAwareMovieRepository @Inject constructor(
     private fun <R> withBindings(providerId: Long, block: () -> Flow<R>): Flow<R> =
         flow { emit(fanOut.categories(providerId, base::getCategories).first()) }.flatMapLatest { block() }
 
-    private companion object {
+    internal companion object {
         val MOVIE_FIELDS = VodItemFields<Movie>(
             id = Movie::id,
             name = Movie::name,
             rating = Movie::rating,
             freshness = Movie::addedAt,
-            releaseScore = { movie ->
-                movie.releaseDate?.filter { it.isDigit() }?.take(8)?.toLongOrNull()
-                    ?: movie.year?.toLongOrNull()
-                    ?: movie.addedAt.takeIf { it > 0L }
-                    ?: 0L
-            },
+            releaseOrder = releaseOrder(Movie::releaseDate, Movie::year, Movie::addedAt),
             lastWatchedAt = Movie::lastWatchedAt,
             categoryId = Movie::categoryId,
         )

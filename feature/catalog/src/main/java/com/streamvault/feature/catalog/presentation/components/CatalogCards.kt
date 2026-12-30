@@ -83,6 +83,7 @@ import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.core.ui.design.browse.TextTertiary
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.Series
 import com.streamvault.core.ui.design.BrowseFocusSpec as FocusSpec
 import com.streamvault.core.ui.interaction.mouseClickable
@@ -190,12 +191,14 @@ fun ChannelCard(
     isDragging: Boolean = false,
     isRecording: Boolean = false,
     isScheduledRecording: Boolean = false,
-    checkBadge: StreamCheckBadge? = null,
-    focusRequester: androidx.compose.ui.focus.FocusRequester? = null
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
+    guideMatch: Program? = null,
+    checkBadge: StreamCheckBadge? = null
 ) {
     val channelCardShape = LocalAppShapes.current.small
+    val cardProgram = channel.cardProgram(guideMatch, nowMs)
     val checkLabel = checkBadge?.let { streamCheckLabel(it) }
-    val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
+    val hasUsableArchive = channel.archivePlaybackCapability().offersCatchUp
     val channelDescription = buildString {
         append(
             channel.displayNumber?.let {
@@ -203,9 +206,9 @@ fun ChannelCard(
             } ?: channel.name
         )
         if (!isLocked) {
-            channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let {
+            cardProgram?.spokenLabel()?.let {
                 append(". ")
-                append(stringResource(R.string.a11y_now_playing, it))
+                append(it)
             }
             if (channel.isFavorite) {
                 append(". ")
@@ -272,16 +275,17 @@ fun ChannelCard(
             )
 
             if (!isLocked) {
-                channel.currentProgram?.let { program ->
+                cardProgram?.let { shown ->
+                    val program = shown.program
                     Text(
-                        text = program.title,
+                        text = shown.label(),
                         style = MaterialTheme.typography.labelMedium,
                         color = TextTertiary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
 
-                    LinearProgressIndicator(
+                    if (!shown.isUpcoming) LinearProgressIndicator(
                         progress = {
                             channelProgressFraction(
                                 nowMs = nowMs,
@@ -338,7 +342,7 @@ fun ChannelCard(
                 } else if (isScheduledRecording) {
                     StatusPill(label = stringResource(R.string.badge_scheduled), containerColor = AccentAmber, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
                 }
-                StatusPill(
+                if (cardProgram?.isUpcoming != true) StatusPill(
                     label = stringResource(R.string.card_live_badge),
                     containerColor = AccentRed,
                     contentColor = contentOnColor(AccentRed),
@@ -356,6 +360,20 @@ fun ChannelCard(
                 StatusPill(label = stringResource(R.string.home_locked_short), containerColor = SurfaceHighlight, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
             }
         }
+    }
+}
+
+/** What a protected title or channel shows where its artwork would be. */
+@Composable
+internal fun LockedTile(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.background(SurfaceElevated), contentAlignment = Alignment.Center) {
+        StatusPill(
+            label = stringResource(R.string.home_locked_short),
+            containerColor = SurfaceHighlight,
+            cornerRadius = 4.dp,
+            horizontalPadding = 6.dp,
+            verticalPadding = 2.dp
+        )
     }
 }
 
@@ -395,6 +413,33 @@ private fun BoxScope.VodTypeBadge(
     }
 }
 
+/** Watched tick beside the favourite star: below the star phones put the card's "more" button. */
+@Composable
+private fun BoxScope.PosterCornerBadges(isFavorite: Boolean, isWatched: Boolean) {
+    if (!isFavorite && !isWatched) return
+    Row(
+        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        // The card's description says it.
+        if (isWatched) WatchedTick(contentDescription = null)
+        if (isFavorite) {
+            Box(
+                modifier = Modifier
+                    .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
+                    .padding(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = null,
+                    tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
+                    modifier = Modifier.size(12.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun MovieCard(
     movie: Movie,
@@ -411,6 +456,7 @@ fun MovieCard(
     height: Dp = 204.dp
 ) {
     val movieProvider = LocalVodProviderLabels.current[movie.providerId]
+    val isWatched = !isLocked && movie in LocalWatchedTitles.current.titles
     val movieDescription = buildString {
         append(movie.name)
         movieProvider?.let {
@@ -424,6 +470,10 @@ fun MovieCard(
         if (movie.isFavorite && !isLocked) {
             append(". ")
             append(stringResource(R.string.a11y_favorite))
+        }
+        if (isWatched) {
+            append(". ")
+            append(stringResource(R.string.watched_status))
         }
     }
     FocusableCard(
@@ -496,22 +546,7 @@ fun MovieCard(
                 }
             }
 
-            if (movie.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
+            PosterCornerBadges(isFavorite = movie.isFavorite, isWatched = isWatched)
         }
     }
 }
@@ -533,6 +568,7 @@ fun SeriesCard(
     height: Dp = 204.dp
 ) {
     val seriesProvider = LocalVodProviderLabels.current[series.providerId]
+    val isWatched = !isLocked && series in LocalWatchedTitles.current.titles
     val seriesDescription = buildString {
         append(series.name)
         seriesProvider?.let {
@@ -549,6 +585,10 @@ fun SeriesCard(
         if (series.isFavorite && !isLocked) {
             append(". ")
             append(stringResource(R.string.a11y_favorite))
+        }
+        if (isWatched) {
+            append(". ")
+            append(stringResource(R.string.watched_status))
         }
     }
     FocusableCard(
@@ -621,22 +661,7 @@ fun SeriesCard(
                 }
             }
 
-            if (series.isFavorite) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp))
-                        .padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = com.streamvault.core.ui.design.BrowseColors.MediaWarning,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
+            PosterCornerBadges(isFavorite = series.isFavorite, isWatched = isWatched)
         }
     }
 }

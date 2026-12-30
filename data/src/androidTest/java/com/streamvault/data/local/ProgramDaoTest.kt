@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.streamvault.data.util.caseInsensitiveContainsGlob
 import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.local.entity.ProgramEntity
 import kotlinx.coroutines.flow.first
@@ -72,7 +73,7 @@ class ProgramDaoTest {
         programDao.insertAll(listOf(program))
 
         val byChannel = programDao.getForChannel(1L, "channel1", 0L, 3_000L).first().single()
-        val search = programDao.searchPrograms(1L, "%Sports%", 0L, 3_000L, null, 10).first().single()
+        val search = programDao.searchPrograms(1L, caseInsensitiveContainsGlob("Sports"), null, 0L, 3_000L, null, 10).first().single()
         val nowPlaying = programDao.getNowPlaying(1L, "channel1", 1_500L).first()
 
         assertThat(byChannel.rating).isEqualTo("PG")

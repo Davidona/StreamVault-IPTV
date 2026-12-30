@@ -35,6 +35,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.any
+import com.streamvault.app.tv.TvSurfaceParentalGate
 import org.mockito.kotlin.whenever
 import org.mockito.kotlin.doSuspendableAnswer
 
@@ -205,6 +208,30 @@ class AppNavigationCoordinatorTest {
     }
 
     @Test
+    fun nothingToPlayAtStartNeverOpensThePlayerLater() = runTest {
+        val ids = sequenceOf(10L, 11L).iterator()
+        val activeLiveSource = kotlinx.coroutines.flow.MutableStateFlow<ActiveLiveSource?>(null)
+        val activeProvider = kotlinx.coroutines.flow.MutableStateFlow<LegacyProvider?>(null)
+        val coordinator = coordinator(
+            ids = NavigationCommandIdSource { ids.next() },
+            startupLanding = AppLandingDestination.FIRST_FAVORITE_LIVE,
+            activeLiveSource = activeLiveSource,
+            activeProvider = activeProvider
+        )
+        runCurrent()
+        coordinator.requestStartupNavigation(AppDestination.Welcome)
+        coordinator.acknowledge(10L)
+        coordinator.onDestinationResumed(AppDestination.LiveTv())
+        assertThat(coordinator.pendingCommand.value).isNull()
+
+        activeLiveSource.value = ActiveLiveSource.ProviderSource(7L)
+        activeProvider.value = LegacyProvider(7L, "TV", ProviderType.XTREAM_CODES, "https://provider.example")
+        runCurrent()
+
+        assertThat(coordinator.pendingCommand.value).isNull()
+    }
+
+    @Test
     fun liveLandingResumedBeforeStartupAcknowledgementStillOpensPlayer() = runTest {
         val ids = sequenceOf(10L, 11L).iterator()
         val coordinator = coordinator(
@@ -310,7 +337,8 @@ class AppNavigationCoordinatorTest {
         com.streamvault.core.navigation.NavigationOptions(
             launchSingleTop = true,
             popUpTo = AppDestination.Welcome,
-            inclusive = true
+            inclusive = true,
+            onlyFromPopUpTo = true
         )
     )
 
@@ -332,6 +360,7 @@ class AppNavigationCoordinatorTest {
         whenever(preferencesRepository.getLastSplitCatalogType(7L)).thenReturn(flowOf(ContentType.MOVIE))
         val providerRepository = mock<ProviderRepository>()
         whenever(providerRepository.getActiveProvider()).thenReturn(activeProvider)
+        whenever(providerRepository.getProviders()).thenReturn(flowOf(emptyList()))
         val combinedM3uRepository = mock<CombinedM3uRepository>()
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(
             activeLiveSource
@@ -358,7 +387,8 @@ class AppNavigationCoordinatorTest {
             favoriteRepository = favoriteRepository,
             playbackHistoryRepository = mock<PlaybackHistoryRepository>(),
             channelRepository = channelRepository,
-            providerRepository = providerRepository
+            providerRepository = providerRepository,
+            parentalGate = mock<TvSurfaceParentalGate> { onBlocking { allowsChannel(any()) } doReturn true }
         )
         return AppNavigationCoordinator(
             commandIds = ids,

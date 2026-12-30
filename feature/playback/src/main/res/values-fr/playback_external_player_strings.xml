@@ -2,6 +2,8 @@
 <resources>
     <string name="player_external_player_not_found_internal">Aucun lecteur externe trouvé. Lecture dans le lecteur intégré.</string>
     <string name="player_external_player_failed_internal">Impossible d\'ouvrir le lecteur externe. Lecture dans le lecteur intégré.</string>
+    <string name="player_external_player_drm_internal">Ce flux protégé ne peut être lu que dans l\'application.</string>
+    <string name="player_external_player_connection_internal">Ce flux a besoin des réglages de connexion de l\'application et ne peut donc être lu que dans l\'application.</string>
     <string name="player_external_player_not_found">Aucun lecteur externe trouvé.</string>
     <string name="player_external_player_failed">Impossible d\'ouvrir le lecteur externe.</string>
 </resources>

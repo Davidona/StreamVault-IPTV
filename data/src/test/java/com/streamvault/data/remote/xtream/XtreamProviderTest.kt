@@ -47,6 +47,20 @@ class XtreamProviderTest {
         assertThat(provider.streamSeriesSummaries(adultCategoryIds = emptySet()) { }).isInstanceOf(Result.Error::class.java)
     }
 
+    @Test fun `a few malformed summaries are skipped and counted`() = runTest {
+        val provider = XtreamProvider(providerId = 42,
+            api = FakeXtreamApiService(
+                vodStreams = List(40) { vodStream("${it + 1}").copy(streamId = it + 1L) } +
+                    vodStream("1").copy(streamId = 0)),
+            serverUrl = "https://example.com", username = "user", password = "pass")
+        var skipped = 0
+
+        val result = provider.streamVodSummaries(adultCategoryIds = emptySet(), onSkippedRows = { skipped = it }) { }
+
+        assertThat((result as Result.Success).data).isEqualTo(40)
+        assertThat(skipped).isEqualTo(1)
+    }
+
     @Test
     fun `series compatibility fallback preserves cancellation and does not issue legacy request`() = runTest {
         val requestedEndpoints = mutableListOf<String>()

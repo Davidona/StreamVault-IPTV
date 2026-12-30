@@ -46,6 +46,19 @@ class PlayerRetrySeekPositionPolicyTest {
     }
 
     @Test
+    fun `a setting change keeps the position of on-demand media but not of live`() {
+        fun position(type: ResolvedStreamType, kind: PlaybackContentKind) =
+            resolveSettingChangeSeekPositionMs(90_000L, type, kind)
+
+        assertThat(position(ResolvedStreamType.HLS, PlaybackContentKind.LIVE)).isNull()
+        assertThat(position(ResolvedStreamType.MPEG_TS_LIVE, PlaybackContentKind.UNKNOWN)).isNull()
+        assertThat(position(ResolvedStreamType.HLS, PlaybackContentKind.ON_DEMAND)).isEqualTo(90_000L)
+        assertThat(position(ResolvedStreamType.HLS, PlaybackContentKind.CATCH_UP)).isEqualTo(90_000L)
+        assertThat(position(ResolvedStreamType.HLS, PlaybackContentKind.TIMESHIFT_LOCAL)).isEqualTo(90_000L)
+        assertThat(position(ResolvedStreamType.PROGRESSIVE, PlaybackContentKind.UNKNOWN)).isEqualTo(90_000L)
+    }
+
+    @Test
     fun `network retry for progressive movie preserves current position`() {
         val seekPosition = resolveRetrySeekPositionMs(
             category = PlaybackErrorCategory.NETWORK,

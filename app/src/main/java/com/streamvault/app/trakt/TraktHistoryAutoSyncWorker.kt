@@ -83,7 +83,14 @@ class TraktHistoryAutoSyncWorker(
             }
             if (!state.connected) return@withContext Result.success()
             val username = state.username ?: return@withContext retryResult()
-            when (val result = deps.sync.sync()) {
+            var result = deps.sync.sync()
+            // A marked season can be more than one upload takes.
+            var rounds = 1
+            while (result is TraktHistorySyncResult.Success && result.moreUploads && rounds < MAX_ROUNDS) {
+                result = deps.sync.sync()
+                rounds++
+            }
+            when (result) {
                 is TraktHistorySyncResult.Success -> {
                     markImported(applicationContext, username)
                     Result.success()
@@ -106,7 +113,10 @@ class TraktHistoryAutoSyncWorker(
         private const val PREFS = "trakt_history_auto_sync"
         private const val KEY_IMPORTED_ACCOUNT = "imported_account"
         private const val INTERVAL_HOURS = 12L
+        internal const val AFTER_MARK_WORK_NAME = "TraktHistoryAutoSyncAfterMark"
+        private const val AFTER_MARK_DELAY_SECONDS = 60L
         private const val MAX_RETRIES = 3
+        private const val MAX_ROUNDS = 5
 
         /** Network failures are worth retrying; a signed-out account, incognito or an oversized history are not. */
         internal fun isRetryable(reason: TraktSyncFailure): Boolean = when (reason) {
@@ -142,6 +152,18 @@ class TraktHistoryAutoSyncWorker(
                 ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<TraktHistoryAutoSyncWorker>(INTERVAL_HOURS, TimeUnit.HOURS)
                     .setConstraints(networkConstraints())
+                    .build()
+            )
+        }
+
+        /** After titles were marked by hand. Every further mark starts the wait again, so a series of them is one sync. */
+        fun enqueueAfterMark(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                AFTER_MARK_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<TraktHistoryAutoSyncWorker>()
+                    .setConstraints(networkConstraints())
+                    .setInitialDelay(AFTER_MARK_DELAY_SECONDS, TimeUnit.SECONDS)
                     .build()
             )
         }

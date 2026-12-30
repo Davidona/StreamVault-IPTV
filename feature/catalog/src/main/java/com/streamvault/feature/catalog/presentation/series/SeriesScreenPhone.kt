@@ -41,6 +41,7 @@ internal fun SeriesScreenPhone(
     onSeriesIdClick: (Long) -> Unit,
     onFeaturedPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
     onProtectedSeriesClick: (Series) -> Unit,
     onProtectedCategoryClick: (Category) -> Unit,
@@ -51,6 +52,7 @@ internal fun SeriesScreenPhone(
                 isAdult = series.isAdult,
                 isUserProtected = series.isUserProtected,
                 categoryId = series.categoryId,
+                providerId = series.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds,
             )
@@ -58,18 +60,6 @@ internal fun SeriesScreenPhone(
     }
     val continueCount = remember(uiState.continueWatching) {
         uiState.continueWatching.map { it.seriesId ?: it.contentId }.distinct().size
-    }
-    val continueSeries = uiState.libraryLensRows[SeriesLibraryLens.CONTINUE].orEmpty()
-    val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
-        val rawSeriesId = history.seriesId ?: history.contentId
-        val presentedSeries = continueSeries.firstOrNull { series ->
-            series.rawSeriesIdsForNavigation().contains(rawSeriesId)
-        }
-        if (presentedSeries != null) {
-            onSeriesClick(presentedSeries)
-        } else {
-            onSeriesIdClick(rawSeriesId)
-        }
     }
     val state = VodPhoneState(
         contentType = ContentType.SERIES,
@@ -127,11 +117,11 @@ internal fun SeriesScreenPhone(
         onProtectedItemClick = onProtectedSeriesClick,
         onProtectedCategoryClick = onProtectedCategoryClick,
         onShowItemMenu = viewModel::onShowDialog,
-        onContinueWatchingClick = openContinueWatchingDetails,
+        onContinueWatchingClick = onContinueWatchingOpenDetails,
         continueWatchingMenu = ContinueWatchingMenuActions(
             onResume = onContinueWatchingPlay,
             onRemove = viewModel::onRemoveContinueWatching,
-            onOpenDetails = openContinueWatchingDetails,
+            onOpenDetails = onContinueWatchingOpenDetails,
             onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito },
         ),
         onRequestContinueWatchingRemoval = onRequestContinueWatchingRemoval,

@@ -14,6 +14,12 @@
     </plurals>
     <string name="player_conn_record_switch">%1$s(으)로 전환하고 녹화</string>
     <string name="player_conn_cancel">취소</string>
+    <string name="player_cast_open_title">어디에서 재생할까요?</string>
+    <string name="player_cast_open_body_named">%1$s에서 이미 다른 콘텐츠를 재생 중입니다.</string>
+    <string name="player_cast_open_body">TV에서 이미 다른 콘텐츠를 재생 중입니다.</string>
+    <string name="player_cast_open_settings_hint">설정에서 변경할 수 있습니다.</string>
+    <string name="player_cast_open_tv">TV에서 재생</string>
+    <string name="player_cast_open_phone">이 휴대전화에서 재생</string>
     <string name="player_conn_sched_title">%1$s 녹화가 시작됩니다</string>
     <plurals name="player_conn_sched_body">
         <item quantity="other">계정에서 최대 %1$d개의 연결을 사용할 수 있으며 현재 %2$s을(를) 시청 중입니다. 녹화하려면 %3$s(으)로 전환하거나, 계속 시청하고 이 녹화를 건너뛰세요.</item>
@@ -36,4 +42,6 @@
     <string name="player_phone_rotate">화면 회전</string>
     <string name="player_phone_fullscreen">전체 화면</string>
     <string name="player_phone_channels">채널</string>
+    <string name="player_live_translation_passthrough">오디오 패스스루가 켜져 있습니다. 설정 > 재생에서 “패스스루 사용 안 함”을(를) 선택하세요.</string>
+    <string name="player_recording_wifi_only">‘Wi-Fi에서만 녹화’가 켜져 있으나 이 기기는 Wi-Fi에 연결되어 있지 않습니다.</string>
 </resources>

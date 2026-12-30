@@ -62,7 +62,7 @@
     <string name="settings_page_drive_backup_description">Kết nối tài khoản của bạn và đồng bộ hóa các bản sao lưu trên các thiết bị.</string>
     <string name="settings_page_app_info">Thông tin ứng dụng</string>
     <string name="settings_page_app_info_description">Chi tiết bản dựng, nhà phát triển và liên kết dự án.</string>
-    <string name="settings_page_recording_status">Ghi âm &amp; lịch trình</string>
+    <string name="settings_page_recording_status">Ghi hình &amp; lịch trình</string>
     <string name="settings_page_recording_status_description">Kiểm tra trạng thái ghi, duyệt tập tin và sửa lịch trình.</string>
     <string name="settings_page_recording_storage">Lưu trữ</string>
     <string name="settings_page_recording_storage_description">Chọn nơi lưu bản ghi.</string>

@@ -64,11 +64,15 @@ internal class AppStartupCoordinator internal constructor(
         streamVaultPluginManager: Provider<StreamVaultPluginManager>,
         programReminderManager: Provider<ProgramReminderManager>,
         providerSyncLifecycle: Provider<ProviderSyncLifecycle>,
+        searchIndexBuilder: Provider<com.streamvault.data.sync.SearchIndexBuilder>,
         pendingBackupRestoreCoordinator: Provider<PendingBackupRestoreCoordinator>,
         providerRepository: Provider<ProviderRepository>,
         watchNextManager: Provider<WatchNextManager>,
         launcherRecommendationsManager: Provider<LauncherRecommendationsManager>,
-        tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>
+        tvInputChannelSyncManager: Provider<com.streamvault.app.tvinput.TvInputChannelSyncManager>,
+        tvSurfaceRefreshObserver: Provider<com.streamvault.app.tv.TvSurfaceRefreshObserver>,
+        tvSurfaceCleanup: Provider<com.streamvault.app.tv.TvSurfaceCleanup>,
+        adultCategoryRecheck: Provider<com.streamvault.data.sync.AdultCategoryRecheck>
     ) : this(
         processTasks = listOf(
             providerTask("work-registration", startupWorkRegistry) { it.register() },
@@ -84,14 +88,26 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("reminder-restoration", programReminderManager) {
                 it.restoreScheduledReminders()
             },
+            providerTask("interrupted-index-job-requeue", providerSyncLifecycle) {
+                it.requeueInterruptedIndexJobs()
+            },
             providerTask("stalker-index-work-reconciliation", providerSyncLifecycle) {
                 it.reconcileStalkerIndexWorkAtStartup()
             },
+            providerTask("search-index-fill", searchIndexBuilder) { it.run() },
             // Older versions could leave Live TV on one provider and Movies, Series and Settings on another.
             providerTask("active-source-reconciliation", providerRepository) { it.reconcileActiveSelection() },
             providerTask("automatic-provider-names", providerRepository) { it.replaceOutdatedAutomaticNames() },
             providerTask("pending-backup-restoration", pendingBackupRestoreCoordinator) {
                 it.applyAllAvailable()
+            },
+            AppStartupTask("adult-content-recheck") {
+                try {
+                    adultCategoryRecheck.get().runIfNeeded()
+                } finally {
+                    // After the library, because the home screen rows are filled from it.
+                    tvSurfaceCleanup.get().runIfFilterChanged()
+                }
             }
         ),
         tvTasks = listOf(
@@ -102,7 +118,8 @@ internal class AppStartupCoordinator internal constructor(
             providerTask("tv-input-catalog-refresh", tvInputChannelSyncManager) {
                 it.refreshTvInputCatalog()
                 it.startObservingVisibilityChanges()
-            }
+            },
+            providerTask("tv-surface-observer", tvSurfaceRefreshObserver) { it.start() }
         ),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         traceSection = ::runWithAndroidTrace,

@@ -19,9 +19,6 @@
   <string name="library_chip_sort_recent_activity">最近のアクティビティ</string>
 
   <!-- Counts under landing tiles and saved sections -->
-  <plurals name="library_count_saved_items">
-    <item quantity="other">保存済み%d件</item>
-  </plurals>
 
   <!-- Movies, series and group management messages -->
   <string name="series_detail_error_load_failed">シリーズの詳細の読み込みに失敗しました</string>

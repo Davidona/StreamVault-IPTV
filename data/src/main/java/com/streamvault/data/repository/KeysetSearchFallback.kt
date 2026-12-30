@@ -20,8 +20,8 @@ internal fun normalizedFallbackScanBudget(query: String): Int =
 
 /**
  * Search for scripts whose spelling variants FTS cannot unify: the FTS rows (exact spelling, whole
- * catalog) come first and are emitted immediately, then the bounded normalized fallback adds the
- * variant matches that FTS missed. One-shot, like the fallback itself.
+ * catalog) come first, then the bounded normalized fallback adds the variant matches that FTS
+ * missed. Emits once, with both: several callers only read the first emission.
  */
 internal fun <R> ftsThenBoundedNormalizedSearch(
     source: Flow<List<R>>,
@@ -35,10 +35,7 @@ internal fun <R> ftsThenBoundedNormalizedSearch(
         onFtsError(error)
         emptyList()
     }
-    if (ftsRows.isNotEmpty()) emit(ftsRows)
-    val extra = fallback().first()
-    val merged = (ftsRows + extra).distinctBy(rowId)
-    if (merged.size != ftsRows.size || ftsRows.isEmpty()) emit(merged)
+    emit((ftsRows + fallback().first()).distinctBy(rowId))
 }
 
 /**

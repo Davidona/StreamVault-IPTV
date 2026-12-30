@@ -1,6 +1,7 @@
 package com.streamvault.feature.system.presentation.welcome
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.components.phone.PhoneScrollColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -161,7 +162,7 @@ private fun WelcomeLoadingCardPhone(syncProgress: WelcomeSyncProgress?, isLoadin
                     )
                 }
                 Text(
-                    text = stringResource(R.string.sync_items_indexed_format, syncProgress.itemsIndexed),
+                    text = pluralStringResource(R.plurals.sync_items_indexed_format, syncProgress.itemsIndexed, syncProgress.itemsIndexed),
                     style = MaterialTheme.typography.labelLarge,
                     color = BrowseColors.TextSecondary,
                     textAlign = TextAlign.Center,

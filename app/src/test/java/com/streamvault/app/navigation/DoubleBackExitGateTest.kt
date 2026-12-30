@@ -1,6 +1,7 @@
 package com.streamvault.app.navigation
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.AppLandingDestination
 import org.junit.Test
 
 class DoubleBackExitGateTest {
@@ -59,6 +60,14 @@ class DoubleBackExitGateTest {
             AppRoutePatterns.SEARCH_DESTINATION,
             AppRoutePatterns.PLUGINS
         ).forEach { route ->
+            assertThat(shouldArmExitPrompt(route, hasPreviousEntry = false)).isTrue()
+        }
+    }
+
+    @Test
+    fun exitPromptArmsOnEveryStartScreen() {
+        AppLandingDestination.entries.forEach { landing ->
+            val route = AppRouteCodec.encode(landing.toAppDestination())
             assertThat(shouldArmExitPrompt(route, hasPreviousEntry = false)).isTrue()
         }
     }

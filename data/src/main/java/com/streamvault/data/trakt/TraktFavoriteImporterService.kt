@@ -14,6 +14,7 @@ import com.streamvault.domain.trakt.TraktFavoriteImporter
 import com.streamvault.domain.trakt.TraktFavoritePageResult
 import com.streamvault.domain.trakt.TraktFavoriteType
 import com.streamvault.domain.trakt.TraktFavoritesSource
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -41,7 +42,7 @@ class TraktFavoriteImporterService @Inject constructor(
             var imported = 0
             try {
                 if (history.isIncognitoModeEnabled()) return@withLock fail(TraktFavoriteFailure.INCOGNITO)
-                if (!account.state.value.connected) account.load()
+                account.loadIfNeeded()
                 val owner = account.state.value.username?.takeIf { account.state.value.connected }
                     ?: return@withLock fail(TraktFavoriteFailure.DISCONNECTED)
                 val provider = providers.getActiveProvider().first()

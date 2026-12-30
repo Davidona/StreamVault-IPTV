@@ -18,7 +18,11 @@
     <string name="trakt_custom_lists_failed">Impossible de charger ou de mettre à jour cette liste Trakt. Essayer à nouveau.</string>
     <string name="trakt_custom_lists_incognito">Les listes Trakt ne sont pas disponibles lorsque le mode navigation privée est activé.</string>
     <string name="trakt_custom_lists_too_large">Cette liste est trop longue pour être chargée entièrement dans StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · Articles %2$d</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d élément</item>
+        <item quantity="many">%1$s · %2$d éléments</item>
+        <item quantity="other">%1$s · %2$d éléments</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s est dans cette liste.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s ne figure pas dans cette liste.</string>
     <string name="trakt_custom_list_add_item">Ajouter à la liste</string>
@@ -32,7 +36,7 @@
     <string name="trakt_custom_lists_back">Retour aux listes</string>
     <string name="trakt_custom_lists_choose_item">Choisissez ce qu\'il faut ajouter ou supprimer</string>
     <string name="trakt_custom_lists_movies">Film</string>
-    <string name="trakt_custom_lists_series">Série</string>
+    <string name="trakt_custom_lists_series">Séries</string>
     <string name="trakt_custom_lists_seasons_count">Saisons (%1$d)</string>
     <string name="trakt_custom_lists_episodes_count">Épisodes (%1$d)</string>
     <string name="trakt_custom_lists_change_item">Changer le titre</string>

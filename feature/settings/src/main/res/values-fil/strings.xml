@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Sini-sync ang data...</string>
     <string name="settings_providers">Mga Provider</string>
     <string name="settings_playback">Pag-playback</string>
-    <string name="settings_browsing">Pag-browse</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_recording_title">Pag-record</string>
     <string name="settings_backup_restore">Backup at Restore</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Magpakita ng 10-segundong countdown at awtomatikong lumipat sa susunod na episode kapag natapos ang isa.</string>
     <string name="settings_default_playback_speed">Default na Bilis ng Playback</string>
     <string name="settings_ethernet_quality_cap">Kagustuhan sa Kalidad ng Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Mabilis na pagsubok muli sa pansamantalang aberya</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Sumubok muli bawat 500 ms kapag pumalya ang live playback sa halip na pahaba nang pahabang paghihintay.</string>
     <string name="settings_ffmpeg_compatibility_clear">I-clear ang natutunang compatibility data</string>
     <string name="settings_ffmpeg_compatibility_clear_value">I-reset</string>
     <string name="settings_ffmpeg_compatibility_memory">Tandaan ang mga compatibility fix</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">Default na kategorya ng guide</string>
     <string name="settings_hide_decorative_live_rows">Itago ang mga decorative provider row</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Itago ang mga hindi ma-play na section header tulad ng `#### GENERAL HD/4K ####` sa mga listahan at bilang ng Live TV.</string>
+    <string name="settings_stream_check_colors">Kulayan ang mga resulta ng pagsuri sa channel</string>
+    <string name="settings_stream_check_colors_subtitle">Pagkatapos ng “Suriin ang mga channel”, berde ang magagandang value at amber ang mahihina. Kapag naka-off, ang maliliit na bar lang ang nagpapakita kung gaano kaganda ang mga ito.</string>
     <string name="settings_live_tv_quick_filters">Mga Quick Filter ng Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Gumagana sa mga remote na nagpapadala ng Android red, green, yellow, at blue color key code.</string>
     <string name="settings_remote_shortcuts_title">Mga Colored Button ng Remote</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Ipakita ang mga kamakailang napanood na channel sa Live TV browsing at sa Home screen.</string>
     <string name="settings_time_format">Format ng Oras</string>
     <string name="settings_top_navigation">Top navigation</string>
-    <string name="settings_vod_complete_on_open">I-load ang buong VOD category sa pagbukas</string>
-    <string name="settings_vod_complete_on_open_off">Ipakita agad ang unang Stalker page, pagkatapos ay mag-load ng higit pa kung kailangan.</string>
-    <string name="settings_vod_complete_on_open_on">Kunin ang bawat Stalker page bago tapusin ang paunang pag-load.</string>
     <string name="settings_vod_infinite_scroll">Walang hanggang scroll</string>
     <string name="settings_vod_infinite_scroll_off">Magpakita ng Load more button para sa susunod na page.</string>
     <string name="settings_vod_infinite_scroll_on">I-load ang susunod na page habang nag-i-scroll malapit sa dulo.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Audio Output</string>
+    <string name="settings_force_stereo">Ipilit ang stereo</string>
+    <string name="settings_force_stereo_subtitle">I-play ang lahat ng tunog sa stereo, nang walang passthrough.</string>
     <string name="settings_audio_video_sync_default">Default ng A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Ang mga positibong halaga ay nagpapadelay sa audio kumpara sa video.</string>
     <string name="settings_default_idle_standby_timer">Default na idle standby timer</string>
@@ -415,6 +415,9 @@
     <string name="settings_change">Palitan</string>
     <string name="settings_parental_pin">Parental PIN</string>
     <string name="settings_change_pin">Palitan ang PIN</string>
+    <string name="settings_remove_pin">Alisin ang PIN</string>
+    <string name="settings_remove_pin_title">Ilagay ang PIN para i-off ang parental control</string>
+    <string name="settings_msg_pin_removed">Inalis ang PIN. Naka-off ang parental control.</string>
     <string name="settings_set_pin">Itakda ang PIN</string>
     <string name="settings_live_tv_channel_mode">Mode ng Channel sa Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Piliin kung paano ipapakita ng Live TV browser ang mga channel at kung magpi-preview ito bago ang playback.</string>
@@ -452,9 +455,15 @@
     <string name="settings_backup_section_multiview">Mga Split Screen Preset</string>
     <string name="settings_backup_section_recordings">Mga Iskedyul ng Recording</string>
     <string name="settings_backup_section_stremio_addons">Mga add-on ng Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d conflict</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d conflict</item>
+        <item quantity="other">%1$d conflict</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Walang conflict</string>
-    <string name="settings_backup_item_count">%1$d item</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d item</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Mga Kontrol sa Kategorya</string>
     <string name="settings_provider_category_controls_subtitle">I-lock, i-unlock, itago, at ibalik ang mga kategorya ng kasalukuyang playlist sa isang lugar.</string>
     <string name="settings_provider_category_controls_search">Maghanap ng kategorya...</string>
@@ -475,16 +484,18 @@
     <string name="settings_category_protection_save_idle">I-save ang Locks</string>
     <string name="settings_category_protection_reset">I-reset</string>
     <string name="settings_category_visibility_summary_title">Agad na nalalapat ang mga pagbabago sa visibility</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</item>
+        <item quantity="other">%1$d kategorya ang kasalukuyang nakatago para sa playlist na ito. Hindi kailangan ng PIN ang pagtatago at pagbabalik.</item>
+    </plurals>
     <string name="settings_category_status_locked">Naka-lock</string>
     <string name="settings_category_status_unlocked">Naka-unlock</string>
     <string name="settings_category_status_auto_locked">Auto-Locked</string>
-    <string name="settings_category_status_hidden">Nakatago</string>
     <string name="settings_unhide_category">Ipakita</string>
+    <string name="settings_category_hidden_in">Nakatago sa %1$s</string>
     <string name="settings_hide_category">Itago</string>
     <string name="settings_hide_all_categories">Itago Lahat</string>
     <string name="settings_unhide_all_categories">Ipakita Lahat</string>
-    <string name="parental_group_auto_protected">Adult Category (Auto-Protektado)</string>
     <string name="parental_group_back">Bumalik</string>
     <string name="settings_category_controls_empty">Walang kategoryang tumutugma sa paghahanap na ito.</string>
     <string name="settings_update_auto_check">Awtomatikong maghanap ng update</string>
@@ -564,6 +575,8 @@
     <string name="settings_sync_no_result">Walang natanggap na resulta ng sync.</string>
     <string name="settings_sync_provider_missing">Hindi na available ang provider.</string>
     <string name="settings_sync_incomplete">Hindi kumpleto ang refresh; napanatili ang naka-cache na content.</string>
+    <string name="settings_sync_credentials_unreadable">Hindi na mabasa ang mga naka-store na kredensyal. Pakilagay muli ang mga kredensyal ng provider.</string>
+    <string name="settings_sync_server_retry_later">Hiniling ng server na maghintay ang app bago mag-load ng iba pa. Natitirang minuto: %1$s.</string>
     <string name="settings_sync_failed">Nabigo ang sync: %1$s</string>
     <string name="settings_sync_stop_refresh">Ihinto ang refresh</string>
     <string name="settings_sync_background_note">Kapag hininto ang refresh na ito, magpapatuloy ang naka-queue nang library at guide work.</string>
@@ -595,12 +608,6 @@
     <string name="nav_downloads">Mga Download</string>
     <string name="nav_plugins">Mga Plugin</string>
     <string name="nav_settings">Mga Setting</string>
-    <string name="settings_overview_title">Control Center</string>
-    <string name="settings_overview_subtitle">Suriin ang provider, proteksyon, at playback setup nang isang tingin.</string>
-    <string name="settings_overview_provider_label">Provider</string>
-    <string name="settings_overview_count_label">Mga Source</string>
-    <string name="settings_overview_protection_label">Proteksyon</string>
-    <string name="settings_overview_language_label">Wika</string>
     <string name="settings_top_navigation_dialog_title">I-customize ang top navigation</string>
     <string name="settings_top_navigation_dialog_subtitle">Piliin kung aling mga tab ang lalabas at ayusin ang mga ito sa gusto mong pagkakasunod-sunod. Laging available ang Settings.</string>
     <string name="settings_top_navigation_landing_note">Mga nakikitang tab lang ang puwedeng gamiting startup landing screen.</string>
@@ -662,7 +669,10 @@
     <string name="settings_recording_space_label">Libreng Espasyo</string>
     <string name="settings_recording_pattern_title">Filename Pattern</string>
     <string name="settings_recording_retention_title">Retention Policy</string>
-    <string name="settings_recording_retention_days">%1$d araw</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d araw</item>
+        <item quantity="other">%1$d araw</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Itago hanggang tanggalin</string>
     <string name="settings_recording_concurrency_title">Max na Sabay-sabay na Recording</string>
     <string name="settings_recording_padding_before">Magsimula Nang Maaga</string>
@@ -699,7 +709,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Pagkabigo</string>
     <string name="settings_recording_retry_count_label">Mga Retry</string>
-    <string name="settings_recording_item_count">%1$d item</string>
     <string name="settings_recording_empty_title">Walang aktibong recording</string>
     <string name="settings_recording_empty_subtitle">Magsimula ng manual na recording mula sa live playback o mag-iskedyul mula sa player.</string>
     <string name="settings_recording_pattern_hint">Gumamit ng mga token tulad ng ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -716,8 +725,6 @@
     <string name="settings_backup_usb_subtitle">I-save ang backup sa nakakonektang USB drive.</string>
     <string name="settings_restore_usb_data">I-import mula sa USB</string>
     <string name="settings_restore_usb_subtitle">I-restore ang backup mula sa nakakonektang USB drive.</string>
-    <string name="settings_drive_section_title">Backup sa Google Drive</string>
-    <string name="settings_drive_section_subtitle">I-push at i-pull ang configuration ng StreamVault sa isang private na Drive folder.</string>
     <string name="settings_drive_signin">Mag-sign in sa Google Drive</string>
     <string name="settings_drive_signin_description">Kumonekta ng Google account para ma-enable ang cloud backup.</string>
     <string name="settings_drive_push">Ipadala sa Drive</string>
@@ -780,7 +787,8 @@
     <string name="settings_backup_folder_picker_unavailable">Walang folder picker na available sa device na ito.</string>
     <string name="settings_backup_folder_read_failed">Hindi mabasa ang folder na iyon.</string>
     <string name="settings_backup_no_files_in_folder">Walang backup file (.json) na nakita sa folder na iyon.</string>
-    <string name="settings_backup_no_local_files">Walang nakitang lokal na backup ng StreamVault. Mag-export muna ng isa o buksan ang backup file gamit ang StreamVault.</string>
+    <string name="settings_backup_no_local_files">Walang nakitang backup dito. Maaaring hindi nakalista ang mga backup na na-save bago ang muling pag-install. I-browse ang file, i-restore mula sa Google Drive, o buksan ang backup file gamit ang StreamVault mula sa file manager.</string>
+    <string name="settings_backup_browse">I-browse ang mga file</string>
     <string name="settings_backup_no_managed_files">Walang nakitang lokal na backup na ginawa ng StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Hindi mai-save ang backup nang walang file picker.</string>
     <string name="settings_backup_picker_free_saved">Nai-save nang lokal ang backup. Sa mga sinusuportahang TV, nasa Downloads/StreamVault ito; buksan gamit ang file manager.</string>
@@ -794,7 +802,6 @@
     <string name="settings_drive_choose_backup_title">Pumili ng backup sa Drive</string>
     <string name="settings_drive_manage_subtitle">Tanggalin lamang ang mga snapshot na hindi mo na kailangan.</string>
     <string name="settings_drive_manage_title">Mga naka-save na backup sa Drive</string>
-    <string name="settings_providers_subtitle">Lumipat, mag-sync, mag-edit, at mag-troubleshoot ng mga IPTV source mo.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Depende ang anonymous access sa OpenSubtitles settings ng app na ito. Mag-sign in nang opsyonal para magamit ang download allowance na partikular sa account mo.</string>
     <string name="settings_opensubtitles_connect">Ikonekta ang account (opsyonal)</string>
@@ -808,9 +815,15 @@
     <string name="settings_opensubtitles_sign_out">Mag-sign out</string>
     <string name="settings_opensubtitles_sign_out_title">Mag-sign out sa OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Tatanggalin sa device na ito ang mga naka-save na kredensyal ng OpenSubtitles.</string>
-    <string name="settings_opensubtitles_remaining">%1$d download na natitira ngayong araw</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d download na natitira ngayong araw</item>
+        <item quantity="other">%1$d download na natitira ngayong araw</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 download na natitira ngayong araw</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d download bawat araw</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d download bawat araw</item>
+        <item quantity="other">%1$d download bawat araw</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Pinamamahalaan ng OpenSubtitles ang pang-araw-araw na allowance.</string>
     <string name="settings_opensubtitles_signing_out">Nag-sign out…</string>
     <string name="settings_title">Mga Setting</string>
@@ -862,7 +875,6 @@
     <string name="settings_auto_sync_last_epg">Huling matagumpay na refresh ng Guide</string>
     <string name="settings_auto_sync_next_due">Susunod na refresh (tinatayang)</string>
     <string name="settings_auto_sync_overdue">Dapat na ngayon; tatakbo kapag pinayagan ng mga kondisyon</string>
-    <string name="settings_auto_sync_last_check">Huling awtomatikong pagsusuri</string>
     <string name="settings_auto_sync_save_failed">Hindi mai-save ang mga setting ng awtomatikong sync. Subukan muli.</string>
     <string name="settings_auto_sync_configure">I-configure ang awtomatikong sync</string>
     <string name="settings_auto_sync_frequency_heading">Dalas ng pag-refresh</string>
@@ -890,6 +902,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Pinakamataas na bitrate ng video sa Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Pinakamataas na bitrate ng video sa Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Hindi nakasabay ang lokasyon ng recording sa live playback.</string>
+    <string name="settings_recording_failure_file_size_limit">Naabot ng file ang pinakamalaking laki na pinapayagan ng drive na ito (4 GB sa FAT32). Pinanatili ang bahaging na-record na. Gumamit ng exFAT drive para sa mas mahahabang recording.</string>
+    <string name="settings_recording_failure_separate_audio">Hiwalay sa larawan ang tunog na ipinapadala ng channel na ito, kaya hindi ito mai-record.</string>
     <string name="settings_hide_stremio_addons">Itago ang mga add-on ng Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Itago ang pag-browse, pag-install, at history ng add-on. Pinananatili ang mga naka-install na add-on.</string>
     <string name="settings_theme_forest">Gubat</string>
@@ -935,7 +949,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Plano: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Natitirang kahilingan: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Natitirang kahilingan: %1$d</item>
+        <item quantity="other">Natitirang kahilingan: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium na API key</string>
     <string name="settings_sports_provider_secret">API key, token, o password</string>
     <string name="settings_sports_provider_keep_credentials">Iwanang blangko upang panatilihin ang naka-save na kredensyal.</string>
@@ -950,7 +967,7 @@
     <string name="settings_sports_provider_remove_title">Alisin ang provider ng palakasan?</string>
     <string name="settings_sports_provider_remove_message">Alisin ang %1$s at ang naka-save nitong kredensyal?</string>
     <string name="settings_sports_score_source">Pinagmulan ng live na iskor</string>
-    <string name="settings_sports_score_source_off">Patay</string>
+    <string name="settings_sports_score_source_off">Naka-off</string>
     <string name="settings_sports_standings_source">Pinagmulan ng talaan</string>
     <string name="settings_sports_metadata_source">Pinagmulan ng datos ng koponan at liga</string>
     <string name="settings_sports_provider_custom_json">Pasadyang JSON provider</string>
@@ -1019,7 +1036,10 @@
     <string name="webhook_realtime">Real time (30 segundong pag-expire)</string>
     <string name="webhook_history">Kasaysayan (24-oras na retry window)</string>
     <string name="webhook_interval">Agwat ng pag-unlad</string>
-    <string name="webhook_seconds">%1$d segundo</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundo</item>
+    </plurals>
     <string name="webhook_threshold">Napanood na threshold ng posisyon</string>
     <string name="webhook_movies">Mga pelikula</string>
     <string name="webhook_episodes">Mga episode</string>
@@ -1062,6 +1082,13 @@
     <string name="settings_confirm_new_pin">Kumpirmahin ang bagong PIN</string>
     <string name="settings_pin_mismatch">Hindi tugma ang mga PIN. Ilagay muli ang bagong PIN.</string>
     <string name="settings_pin_forgot_hint">Nakalimutan ang PIN? Ang pag-clear ng app data ng StreamVault sa Android settings ay magre-reset nito, pero aalisin din ang iyong mga provider at setting.</string>
+    <string name="settings_recovery_code">Recovery code</string>
+    <string name="settings_recovery_code_explanation">Ito lang ang paraan para makapasok muli kapag nakalimutan mo ang PIN. Isulat ito at ilayo sa mga bata. Hindi na gumagana ang mga lumang code.</string>
+    <string name="settings_recovery_code_saved">Na-save ko na</string>
+    <string name="settings_recovery_code_enter">Ilagay ang recovery code</string>
+    <string name="settings_recovery_code_wrong">Maling recovery code</string>
+    <string name="settings_forgot_pin">Nakalimutan ang PIN?</string>
+    <string name="settings_recovery_code_missing">Walang ginawang recovery code para sa PIN na ito, kaya maaalis lang ito sa pag-clear ng app data ng StreamVault sa Android settings. Aalisin din nito ang iyong mga provider at setting.</string>
     <string name="settings_msg_activate_provider_not_found">Hindi ma-activate ang provider: hindi nahanap ang provider</string>
     <string name="settings_msg_activate_provider_failed">Hindi ma-activate ang provider: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Hindi ma-activate ang pinagsamang source: hindi nahanap ang profile</string>
@@ -1180,7 +1207,10 @@
     <string name="settings_speedtest_http_error">Tumugon ang server ng HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Walang ibinalik na data ang test server</string>
     <string name="settings_msg_xtream_text_decoding_changed">Nagbago ang pag-decode ng text ng Xtream. I-refresh nang isang beses ang bawat Xtream provider para ma-import muli ang mga pamagat.</string>
+    <string name="settings_msg_adult_detection_changed">Nagbago ang pagtukoy sa pang-adult na content. I-refresh nang isang beses ang bawat Xtream provider para ma-import muli ang mga title.</string>
     <string name="settings_recording_failure_time_limit">Maagang itinigil dahil sa 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background.</string>
+    <string name="settings_recording_failure_interrupted">Naantala ang recording. Ang bahagi lang bago ang pagkaantala ang na-save.</string>
+    <string name="settings_recording_failure_stopped_before_data">Itinigil bago pa may natanggap.</string>
     <string name="settings_category_lock_unsaved_title">I-save ang mga pagbabago sa lock ng kategorya?</string>
     <string name="settings_category_lock_unsaved_body">Binago mo ang mga lock ng kategorya pero hindi mo pa nase-save ang mga ito.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Ituloy ang pag-edit</string>
@@ -1188,10 +1218,22 @@
     <string name="settings_pause_downloads_during_playback">I-pause ang mga download habang nagpe-play</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Napo-pause ang mga kasalukuyang download habang nagpe-play ang video at magpapatuloy kapag umalis ka sa player.</string>
     <string name="settings_epg_playlist_source_name">Gabay ng playlist %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Inaalis ang %1$d guide entry...</string>
-    <string name="settings_msg_delete_removing_channels">Inaalis ang %1$d channel...</string>
-    <string name="settings_msg_delete_removing_movies">Inaalis ang %1$d pelikula...</string>
-    <string name="settings_msg_delete_removing_series">Inaalis ang %1$d serye...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Inaalis ang %1$d guide entry...</item>
+        <item quantity="other">Inaalis ang %1$d na guide entry...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Inaalis ang %1$d channel...</item>
+        <item quantity="other">Inaalis ang %1$d na channel...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Inaalis ang %1$d pelikula...</item>
+        <item quantity="other">Inaalis ang %1$d na pelikula...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Inaalis ang %1$d serye...</item>
+        <item quantity="other">Inaalis ang %1$d na serye...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Inaalis ang record ng provider...</string>
     <string name="settings_msg_delete_library_removed">Naalis na ang library ng provider.</string>
     <string name="settings_msg_delete_finalizing">Tinatapos ang paglilinis ng provider...</string>
@@ -1250,6 +1292,11 @@
     <string name="settings_cast_audio_conversion_convert">I-convert ang hindi suportadong audio</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Panatilihin ang Dolby audio</string>
     <string name="settings_cast_audio_conversion_off">Naka-off</string>
+    <string name="settings_cast_open_behavior">Habang nagka-cast, buksan ang mga bagong pamagat</string>
+    <string name="settings_cast_open_behavior_description">Ginagamit kapag may pinapatugtog na sa TV na na-cast mo.</string>
+    <string name="settings_cast_open_behavior_ask">Magtanong bawat beses</string>
+    <string name="settings_cast_open_behavior_tv">Sa TV</string>
+    <string name="settings_cast_open_behavior_phone">Sa teleponong ito</string>
     <string name="settings_cast_audio_conversion_description">Kapag nagka-cast, kino-convert ng telepono ang audio na hindi kayang i-play ng TV (gaya ng MP2, DTS o Dolby) para may tunog ito. Mas malakas gumamit ng baterya. Piliin ang Panatilihin ang Dolby audio kung ipinapadala ng TV mo ang Dolby sa soundbar o AV receiver.</string>
     <string name="settings_quality_saved_limits_title">Mga naka-save na limitasyon sa kalidad</string>
     <string name="settings_quality_saved_limits_none">Wala</string>
@@ -1258,4 +1305,27 @@
     <string name="settings_quality_saved_limit_provider">Buong provider</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (lahat ng bersyon)</string>
     <string name="settings_quality_saved_limit_unknown">Wala na ang item sa listahan</string>
+    <string name="settings_live_timeshift_dash_note">Sa mga DASH channel, dina-download ng live rewind ang stream sa ikalawang pagkakataon. Gumagamit ito ng dagdag na data at isa pang koneksyon sa provider.</string>
+    <string name="settings_pin_not_set">Walang nakatakdang parental PIN. Gumawa nito sa Mga Setting &gt; Privacy para mabuksan ang protektadong content.</string>
+    <string name="settings_guide_error_epg_url_invalid">Hindi tinanggap ang URL ng gabay: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Walang naibalik na program ang pag-import ng gabay; maaaring kailanganin ng live na gabay ang fallback ng provider.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Nabigo ang pag-sync ng gabay (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Walang channel ID sa gabay na tumugma sa iyong mga channel. Mga nilaktawang programa: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Nabigo ang pag-sync ng gabay.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Hindi valid ang XMLTV URL ng portal; gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Walang naibalik na program ang pag-import ng XMLTV ng portal; gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Nabigo ang pag-sync ng XMLTV ng portal (%1$s); gagamitin na lang ang gabay ng portal.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Nilaktawan ang pag-sync ng gabay ng portal dahil walang available na valid na channel ID ng gabay.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Naabot ang rate limit ng portal; kinansela ang natitirang mga kahilingan sa gabay.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Walang naibalik na program ang pag-import ng gabay ng portal.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Na-import ang gabay ng portal na may mga kulang. Mga program na na-import: %1$s. Mga channel na nabigo: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Nalimitahan sa %1$d channel ang fallback ng gabay ng portal sa pagtakbong ito; iikot ng mga susunod na background run ang natitirang mga channel.</item>
+    <item quantity="other">Nalimitahan sa %1$d channel ang fallback ng gabay ng portal sa pagtakbong ito; iikot ng mga susunod na background run ang natitirang mga channel.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Mukhang hindi kumpleto ang pag-import ng gabay ng portal. Mga program: %1$s. Mga channel: %2$s. Pinanatili ang kasalukuyang data ng gabay para sa iba pa.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Nabigo ang pag-refresh ng panlabas na source ng gabay.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Nabigo ang pagtutugma ng panlabas na data ng gabay.</string>
+    <string name="settings_tv_home_recommendations">Mga suhestiyon sa home screen ng TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Nagdaragdag ng mga hanay ng inirerekomendang pelikula at bagong serye sa home screen ng iyong TV. Hindi kailanman ipinapakita roon ang mga pamagat na pang-adulto.</string>
 </resources>

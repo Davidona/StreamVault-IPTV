@@ -5,6 +5,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import com.streamvault.app.BuildConfig
+import com.streamvault.data.local.DamagedDatabaseStore
+import com.streamvault.data.local.withSearchIndexTriggers
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.local.StreamVaultDatabaseMigrationRegistry
 import com.streamvault.data.local.dao.*
@@ -31,10 +33,11 @@ object DatabaseModule {
         Room.databaseBuilder(
             context,
             StreamVaultDatabase::class.java,
-            "streamvault.db"
+            DamagedDatabaseStore.DATABASE_NAME
         )
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-            .openHelperFactory(
+            // SQLite deletes a corrupt database; keep a copy and tell the user instead.
+            .openHelperFactory(DamagedDatabaseStore(context).keepingDamagedFiles(
                 if (BuildConfig.DEBUG) {
                     SlowQueryLoggingOpenHelperFactory(
                         delegate = FrameworkSQLiteOpenHelperFactory(),
@@ -43,8 +46,9 @@ object DatabaseModule {
                 } else {
                     FrameworkSQLiteOpenHelperFactory()
                 }
-            )
+            ))
             .addMigrations(*StreamVaultDatabaseMigrationRegistry.all.toTypedArray())
+            .withSearchIndexTriggers()
             // NOTE: fallbackToDestructiveMigration() intentionally removed.
             // All future schema changes MUST add a corresponding Migration in StreamVaultDatabase.
             .build()
@@ -78,7 +82,10 @@ object DatabaseModule {
     @Provides fun providePlaybackHistoryRemovalDao(db: StreamVaultDatabase): PlaybackHistoryRemovalDao = db.playbackHistoryRemovalDao()
     @Provides fun provideTmdbIdentityDao(db: StreamVaultDatabase): TmdbIdentityDao = db.tmdbIdentityDao()
     @Provides fun provideSearchHistoryDao(db: StreamVaultDatabase): SearchHistoryDao = db.searchHistoryDao()
+    @Provides fun provideFoldedSearchDao(db: StreamVaultDatabase): com.streamvault.data.local.dao.FoldedSearchDao = db.foldedSearchDao()
+    @Provides fun provideSearchIndexFillDao(db: StreamVaultDatabase): com.streamvault.data.local.dao.SearchIndexFillDao = db.searchIndexFillDao()
     @Provides fun provideSearchDao(db: StreamVaultDatabase): SearchDao = db.searchDao()
+    @Provides fun provideGuideSearchDao(db: StreamVaultDatabase): GuideSearchDao = db.guideSearchDao()
     @Provides fun provideSyncMetadataDao(db: StreamVaultDatabase): SyncMetadataDao = db.syncMetadataDao()
     @Provides fun provideMovieCategoryHydrationDao(db: StreamVaultDatabase): MovieCategoryHydrationDao = db.movieCategoryHydrationDao()
     @Provides fun provideSeriesCategoryHydrationDao(db: StreamVaultDatabase): SeriesCategoryHydrationDao = db.seriesCategoryHydrationDao()

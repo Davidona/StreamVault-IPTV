@@ -55,15 +55,37 @@ class ProviderGraphNavigationTest {
         assertThat(navigation?.second?.inclusive).isTrue()
     }
 
+    @Test
+    fun backFromSetupOpenedOverAnotherScreen_onlyGoesBack() {
+        val returnTargets = mutableListOf<AppDestination?>()
+
+        leaveProviderSetup(fakeNavigationActions(onBack = { true }, onReturnTo = returnTargets::add))
+
+        assertThat(returnTargets).isEmpty()
+    }
+
+    @Test
+    fun backFromSetupWithNoScreenBelow_returnsToWelcome() {
+        val returnTargets = mutableListOf<AppDestination?>()
+
+        leaveProviderSetup(fakeNavigationActions(onBack = { false }, onReturnTo = returnTargets::add))
+
+        assertThat(returnTargets).containsExactly(AppDestination.Welcome)
+    }
+
     private fun fakeNavigationActions(
         onBack: () -> Boolean,
-        onNavigate: (AppDestination, NavigationOptions) -> Unit = { _, _ -> }
+        onNavigate: (AppDestination, NavigationOptions) -> Unit = { _, _ -> },
+        onReturnTo: (AppDestination?) -> Unit = {}
     ): NavigationActions =
         object : NavigationActions {
             override fun navigate(destination: AppDestination, options: NavigationOptions) =
                 onNavigate(destination, options)
             override fun openPlayer(request: PlayerNavigationRequest) = Unit
             override fun back(): Boolean = onBack()
-            override fun returnTo(destination: AppDestination?): Boolean = false
+            override fun returnTo(destination: AppDestination?): Boolean {
+                onReturnTo(destination)
+                return false
+            }
         }
 }

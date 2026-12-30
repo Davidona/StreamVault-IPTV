@@ -1,7 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
 import android.view.KeyEvent
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -60,8 +59,6 @@ fun CategoryListOverlay(
         if (categories.isEmpty()) backFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
-    BackHandler(onBack = onDismiss)
-
     PlayerBrowsePanel {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -3,8 +3,14 @@ package com.streamvault.data.repository
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.streamvault.data.util.GuideTextPatterns
+import com.streamvault.data.util.guideTextPatterns
 import com.streamvault.data.epg.EpgNameNormalizer
 import com.streamvault.data.epg.EpgResolutionEngine
+import com.streamvault.data.epg.GuideImportFilter
+import com.streamvault.data.epg.pinSource
+import com.streamvault.data.epg.storedPin
+import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.DatabaseTransactionRunner
 import com.streamvault.data.local.dao.ChannelEpgMappingDao
 import com.streamvault.data.local.dao.EpgChannelDao
@@ -46,9 +52,13 @@ import com.streamvault.domain.model.XmltvTimezonePolicy
 import com.streamvault.domain.model.EpgSourceOrigin
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.util.PersistedTimestampPolicy
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.streamvault.domain.util.KeyedMutexRegistry
@@ -58,6 +68,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import com.streamvault.data.remote.NetworkTimeoutConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -126,7 +137,8 @@ class EpgSourceRepositoryImpl @Inject constructor(
     private val resolutionEngine: EpgResolutionEngine,
     private val preferencesRepository: PreferencesRepository,
     private val transactionRunner: DatabaseTransactionRunner,
-    private val programReminderManager: dagger.Lazy<ProgramReminderManager>? = null
+    private val programReminderManager: dagger.Lazy<ProgramReminderManager>? = null,
+    private val channelDao: ChannelDao? = null
 ) : EpgSourceRepository {
 
     companion object {
@@ -140,7 +152,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
         private const val SWAP_DELETE_CHUNK_ROWS = 5_000
         private const val ORPHAN_SOURCE_GRACE_MS = 10L * 60L * 1000L
         private const val MIN_REFRESH_INTERVAL_MS = 5L * 60L * 1000L // 5 minutes
+        private const val LIMIT_ERROR_SUFFIX = "exceeded safety limit"
         internal const val EMPTY_SOURCE_ERROR = "No programmes in guide; kept previous data"
+        internal const val PAST_SOURCE_ERROR = "Guide has only past programmes; kept previous data"
         internal const val INTERRUPTED_DOWNLOAD_ERROR = "Guide download was interrupted by the server"
 
         /** True when [error] or any cause is an HTTP/2 stream reset (e.g. "stream was reset: CANCEL"). */
@@ -151,6 +165,21 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     private val sourceRefreshMutexes = KeyedMutexRegistry<Long>()
+
+    /**
+     * Sources whose last import left programmes out, with the providers whose channels it kept.
+     * In memory only: it matters just while the refresh rate limit lasts.
+     */
+    private val cutImports = ConcurrentHashMap<Long, Set<Long>>()
+
+    internal var importUnwantedBudget = GuideImportFilter.UNWANTED_PROGRAMME_BUDGET
+
+    /** Outlives the guide picker: fetching the programmes of a pinned channel takes a while. */
+    internal var pinFetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val pinnedProgrammeFetches = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun observePinnedProgrammeFetches(): Flow<Unit> = pinnedProgrammeFetches
 
     // Dedicated client for EPG downloads: longer read timeout for large/slow feeds,
     // and no automatic Accept-Encoding: gzip (we inspect XMLTV compression magic manually).
@@ -308,6 +337,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
         while (epgChannelDao.deleteBySourceChunk(sourceId, SWAP_DELETE_CHUNK_ROWS) >= SWAP_DELETE_CHUNK_ROWS) {
             yield()
         }
+        if (sourceId > 0L) {
+            channelEpgMappingDao.deletePinsForSource(sourceId)
+            channelEpgMappingDao.forgetDormantPinsForSource(sourceId)
+        }
         epgSourceDao.delete(sourceId)
     }
 
@@ -319,8 +352,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
      * the unswapped channels keep their old guide, the swapped ones have the new one, and whatever
      * is left under [stagingId] is removed by [cleanupOrphanedSources]. Channels the new feed no
      * longer lists are removed last.
+     *
+     * A feed that is not [complete] may stop part way through a channel's schedule, so it only
+     * replaces the live programmes inside the time range it covers and removes no channel.
      */
-    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, removeMissing: Boolean = true) {
+    private suspend fun swapStagedSource(stagingId: Long, sourceId: Long, complete: Boolean = true) {
         val stagedIds = LinkedHashSet<String>().apply {
             addAll(epgProgrammeDao.getChannelIdsForSource(stagingId))
             addAll(epgChannelDao.getChannelIdsForSource(stagingId))
@@ -332,7 +368,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
         stagedIds.chunked(SWAP_CHANNEL_CHUNK).chunked(SWAP_CHUNKS_PER_TRANSACTION).forEach { group ->
             transactionRunner.inTransaction {
                 group.forEach { ids ->
-                    epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    if (complete) {
+                        epgProgrammeDao.deleteForChannels(sourceId, ids)
+                    } else {
+                        epgProgrammeDao.getChannelSpans(stagingId, ids).orEmpty().forEach { span ->
+                            epgProgrammeDao.deleteForChannelOverlapping(sourceId, span.channelId, span.startTime, span.endTime)
+                        }
+                    }
                     epgChannelDao.deleteForChannels(sourceId, ids)
                     epgProgrammeDao.moveChannelsToSource(stagingId, sourceId, ids)
                     epgChannelDao.moveChannelsToSource(stagingId, sourceId, ids)
@@ -341,7 +383,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
             yield()
         }
         // A truncated download must not delete the guide of channels it never reached.
-        if (removeMissing) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
+        if (complete) previousIds.filterNot(stagedIds::contains).chunked(SWAP_CHANNEL_CHUNK).forEach { ids ->
             transactionRunner.inTransaction {
                 epgProgrammeDao.deleteForChannels(sourceId, ids)
                 epgChannelDao.deleteForChannels(sourceId, ids)
@@ -418,12 +460,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
 
     private suspend fun refreshSourceInternal(
         sourceId: Long,
-        resolveAffectedProviders: Boolean
+        resolveAffectedProviders: Boolean,
+        missingChannelId: String? = null
     ): Result<Unit> {
-        val first = refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = false)
+        val first = refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = false, missingChannelId)
         if (first is Result.Error && isStreamReset(first.exception)) {
             Log.w(TAG, "Source $sourceId download was reset over HTTP/2; retrying once over HTTP/1.1")
-            return refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = true)
+            return refreshSourceOnce(sourceId, resolveAffectedProviders, forceHttp1 = true, missingChannelId)
         }
         return first
     }
@@ -431,7 +474,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
     private suspend fun refreshSourceOnce(
         sourceId: Long,
         resolveAffectedProviders: Boolean,
-        forceHttp1: Boolean
+        forceHttp1: Boolean,
+        /** A pinned guide channel with nothing stored: refresh for it, whatever the rate limit says. */
+        missingChannelId: String? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
         sourceRefreshMutexes.withLock(sourceId) {
             val source = epgSourceDao.getById(sourceId)
@@ -440,7 +485,14 @@ class EpgSourceRepositoryImpl @Inject constructor(
             val now = System.currentTimeMillis()
 
             // Rate-limit: skip if last successful refresh was less than 5 minutes ago
-            if (shouldRateLimitEpgRefresh(source.lastRefreshAt, now, MIN_REFRESH_INTERVAL_MS)) {
+            if (missingChannelId != null) {
+                // An earlier refresh may have stored it while this one waited for the lock.
+                if (epgProgrammeDao.countUpcomingForChannel(sourceId, missingChannelId, now) > 0) {
+                    return@withLock Result.success(Unit)
+                }
+            } else if (shouldRateLimitEpgRefresh(source.lastRefreshAt, now, MIN_REFRESH_INTERVAL_MS) &&
+                !lacksProviderOfCutImport(sourceId)
+            ) {
                 Log.d(TAG, "Skipping refresh for source $sourceId: last refresh was ${(now - source.lastRefreshAt) / 1000}s ago")
                 return@withLock Result.success(Unit)
             }
@@ -468,8 +520,11 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         // ceiling is enforced before our own gzip detection/decompression.
                         .header("Accept-Encoding", "identity")
                         .apply {
-                            source.etag?.let { header("If-None-Match", it) }
-                            source.lastModifiedHeader?.let { header("If-Modified-Since", it) }
+                            // An import cut off by a limit must be downloaded again, not answered with 304.
+                            if (source.lastError?.contains(LIMIT_ERROR_SUFFIX) != true) {
+                                source.etag?.let { header("If-None-Match", it) }
+                                source.lastModifiedHeader?.let { header("If-Modified-Since", it) }
+                            }
                         }
                         .build()
                         .withRequestProfile(requestProfile)
@@ -529,6 +584,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val programmeBatch = ArrayList<EpgProgrammeEntity>(PROGRAMME_BATCH_SIZE)
                 var channelCount = 0
                 var programmeCount = 0
+                var newestProgrammeEnd = 0L
                 // Programmes may reference ids without a <channel> element. Record them so the
                 // exact-ID matcher (which indexes epg_channels) can still map those channels.
                 val declaredChannelIds = HashSet<String>()
@@ -540,6 +596,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 val sourceTimezoneId = source.parserTimezoneId()
                 prepareStagingSource(source, stagingId)
 
+                val filteredProviderIds = HashSet<Long>()
+                val importFilter = buildImportFilter(sourceId, filteredProviderIds)
+                val parserLimits = XmltvIngestionLimits().let { limits ->
+                    // The programme limit stays what it was for the channels in use.
+                    if (importFilter == null) limits
+                    else limits.copy(maxProgrammes = limits.maxProgrammes + importFilter.unwantedBudget)
+                }
                 var programmeLimitHit: XmltvLimitExceeded? = null
                 var parseResult: XmltvParseResult? = null
                 var partialByLimit = false
@@ -549,7 +612,21 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         parseResult = xmltvParser.parseStreamingWithChannels(
                             inputStream = decompressed,
                             timezoneId = sourceTimezoneId,
+                            limits = parserLimits,
+                            keepProgramme = importFilter?.let { filter ->
+                                { channelId: String ->
+                                    // A channel without <channel> element stays pickable even if all
+                                    // its programmes are left out.
+                                    if (channelId !in declaredChannelIds &&
+                                        undeclaredProgrammeChannelIds.size < MAX_SYNTHESIZED_CHANNELS
+                                    ) {
+                                        undeclaredProgrammeChannelIds += channelId
+                                    }
+                                    filter.keep(channelId)
+                                }
+                            },
                             onChannel = { xmltvChannel ->
+                                importFilter?.onChannel(xmltvChannel.id, xmltvChannel.displayName, xmltvChannel.displayNames)
                                 declaredChannelIds += xmltvChannel.id
                                 undeclaredProgrammeChannelIds -= xmltvChannel.id
                                 channelBatch.add(
@@ -557,7 +634,10 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                         epgSourceId = stagingId,
                                         xmltvChannelId = xmltvChannel.id,
                                         displayName = xmltvChannel.displayName,
-                                        normalizedName = EpgNameNormalizer.normalize(xmltvChannel.displayName),
+                                        normalizedName = EpgNameNormalizer.storedKeys(
+                                            xmltvChannel.displayName,
+                                            xmltvChannel.displayNames
+                                        ),
                                         iconUrl = xmltvChannel.iconUrl
                                     )
                                 )
@@ -591,6 +671,7 @@ class EpgSourceRepositoryImpl @Inject constructor(
                                     )
                                 )
                                 programmeCount++
+                                newestProgrammeEnd = maxOf(newestProgrammeEnd, programme.endTime)
                                 if (programmeBatch.size >= PROGRAMME_BATCH_SIZE) {
                                     val rows = programmeBatch.toList()
                                     programmeBatch.clear()
@@ -636,25 +717,33 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     }
                 }
 
-                if (programmeCount == 0) {
+                // A stale cached file must not replace a guide that still reaches into the future.
+                val finishedAt = System.currentTimeMillis()
+                val rejection = when {
+                    programmeCount == 0 -> EMPTY_SOURCE_ERROR
+                    newestProgrammeEnd <= finishedAt &&
+                        epgProgrammeDao.hasProgrammesEndingAfter(sourceId, finishedAt) -> PAST_SOURCE_ERROR
+                    else -> null
+                }
+                if (rejection != null) {
                     // Keep the existing guide and do not store this response's ETag/Last-Modified:
                     // otherwise the next refresh would get a 304 and the empty state would stick.
-                    Log.w(TAG, "Source $sourceId contained no programmes ($channelCount channels); keeping the existing guide")
+                    Log.w(TAG, "Source $sourceId rejected ($programmeCount programmes, $channelCount channels): $rejection")
                     transactionRunner.inTransaction {
                         epgProgrammeDao.deleteBySource(stagingId)
                         epgChannelDao.deleteBySource(stagingId)
                         epgSourceDao.delete(stagingId)
                     }
-                    epgSourceDao.updateRefreshError(sourceId, EMPTY_SOURCE_ERROR)
-                    return@withLock Result.error("Failed to refresh EPG source: $EMPTY_SOURCE_ERROR")
+                    epgSourceDao.updateRefreshError(sourceId, rejection)
+                    return@withLock Result.error("Failed to refresh EPG source: $rejection")
                 }
 
                 // Publish the staged guide in short per-channel-chunk transactions (DB-07).
                 val rootClosed = !partialByLimit && parseResult?.rootClosed == true
                 if (!rootClosed) {
-                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; keeping guide for channels missing from this partial import")
+                    Log.w(TAG, "Source $sourceId ended before the closing </tv>; merging this partial import into the existing guide")
                 }
-                swapStagedSource(stagingId, sourceId, removeMissing = rootClosed)
+                swapStagedSource(stagingId, sourceId, complete = rootClosed)
 
                 epgSourceDao.updateRefreshSuccess(sourceId, System.currentTimeMillis())
                 programmeLimitHit?.let { limit ->
@@ -662,7 +751,19 @@ class EpgSourceRepositoryImpl @Inject constructor(
                     // truncation through the same status field used for refresh errors.
                     epgSourceDao.updateRefreshError(sourceId, xmltvLimitMessage(limit))
                 }
-                epgSourceDao.updateConditionalHeaders(sourceId, responseEtag, responseLastModified)
+                // Without validators the next refresh reads the file again: a cut-off download is
+                // completed, and channels added or picked since then get their programmes.
+                val partial = importFilter?.dropped == true || !rootClosed
+                if (importFilter?.dropped == true) {
+                    cutImports[sourceId] = filteredProviderIds
+                } else {
+                    cutImports.remove(sourceId)
+                }
+                epgSourceDao.updateConditionalHeaders(
+                    sourceId,
+                    responseEtag.takeUnless { partial },
+                    responseLastModified.takeUnless { partial }
+                )
                 if (resolveAffectedProviders) {
                     resolveAffectedProviders(providerEpgSourceDao.getProviderIdsForSourceSync(sourceId))
                 }
@@ -698,7 +799,36 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     private fun xmltvLimitMessage(error: XmltvLimitExceeded): String =
-        "EPG ${error.kind.label} exceeded safety limit"
+        "EPG ${error.kind.label} $LIMIT_ERROR_SUFFIX"
+
+    /** True when a provider now uses [sourceId] whose channels its cut-down import did not look for. */
+    private suspend fun lacksProviderOfCutImport(sourceId: Long): Boolean {
+        val covered = cutImports[sourceId] ?: return false
+        return providerEpgSourceDao.getProviderIdsForSourceSync(sourceId).any { it !in covered }
+    }
+
+    /**
+     * Null (keep everything) while no provider with channels uses the source. The providers whose
+     * channels the filter looks for are added to [filteredProviderIds].
+     */
+    private suspend fun buildImportFilter(sourceId: Long, filteredProviderIds: MutableSet<Long>): GuideImportFilter? {
+        val channels = channelDao ?: return null
+        val epgIds = HashSet<String>()
+        val names = HashSet<String>()
+        val pinnedIds = HashSet<String>()
+        providerEpgSourceDao.getProviderIdsForSourceSync(sourceId).forEach { providerId ->
+            channels.getGuideSyncEntriesByProvider(providerId).forEach { channel ->
+                filteredProviderIds += providerId
+                names += channel.name
+                channel.epgChannelId?.let(epgIds::add)
+            }
+            channelEpgMappingDao.getForProvider(providerId).forEach { row ->
+                row.storedPin()?.takeIf { it.epgSourceId == sourceId }?.xmltvChannelId?.let(pinnedIds::add)
+            }
+        }
+        if (names.isEmpty()) return null
+        return GuideImportFilter(epgIds, names, pinnedIds, importUnwantedBudget)
+    }
 
     override suspend fun refreshAllForProvider(providerId: Long): Result<Unit> {
         val assignments = providerEpgSourceDao.getEnabledForProviderSync(providerId)
@@ -767,20 +897,12 @@ class EpgSourceRepositoryImpl @Inject constructor(
         val sourceNamesById = epgSourceDao.getAllSync().associate { it.id to it.name }
         val trimmedQuery = query.trim()
 
-        // Build escaped LIKE pattern; blank query fetches all (up to limit per source)
-        val pattern = if (trimmedQuery.isBlank()) {
-            "%"
-        } else {
-            val escaped = trimmedQuery
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
-            "%$escaped%"
-        }
+        // Blank query fetches all (up to limit per source)
+        val patterns = if (trimmedQuery.isBlank()) GuideTextPatterns("*", null) else guideTextPatterns(trimmedQuery)
 
-        return assignments.flatMap { assignment ->
+        val candidatesBySource = assignments.map { assignment ->
             val sourceName = sourceNamesById[assignment.epgSourceId].orEmpty()
-            epgChannelDao.searchBySource(assignment.epgSourceId, pattern, limit)
+            epgChannelDao.searchBySource(assignment.epgSourceId, patterns.pattern, patterns.foldedPattern, limit)
                 .map { candidate ->
                     EpgOverrideCandidate(
                         epgSourceId = assignment.epgSourceId,
@@ -790,8 +912,13 @@ class EpgSourceRepositoryImpl @Inject constructor(
                         iconUrl = candidate.iconUrl
                     )
                 }
-        }.sortedWith(compareBy<EpgOverrideCandidate>({ it.epgSourceName.lowercase() }, { it.displayName.lowercase() }, { it.xmltvChannelId.lowercase() }))
+        }
+        // The sources take turns, so one large source cannot fill the whole list and hide the others.
+        return (0 until limit).asSequence()
+            .flatMap { index -> candidatesBySource.asSequence().mapNotNull { it.getOrNull(index) } }
             .take(limit)
+            .toList()
+            .sortedWith(compareBy<EpgOverrideCandidate>({ it.epgSourceName.lowercase() }, { it.displayName.lowercase() }, { it.xmltvChannelId.lowercase() }))
     }
 
     override suspend fun applyManualOverride(
@@ -818,10 +945,25 @@ class EpgSourceRepositoryImpl @Inject constructor(
                 xmltvChannelId = candidate.xmltvChannelId,
                 matchType = EpgMatchType.MANUAL.name,
                 confidence = 1.0f,
+                source = pinSource(channelDao?.getById(channelId)?.streamId ?: 0L),
                 isManualOverride = true,
                 updatedAt = System.currentTimeMillis()
             )
         )
+        // A large guide is stored only partly for channels nothing used so far: fetch this one now.
+        pinFetchScope.launch {
+            runSuspendCatching {
+                val now = System.currentTimeMillis()
+                if (epgProgrammeDao.countUpcomingForChannel(epgSourceId, candidate.xmltvChannelId, now) == 0) {
+                    val fetched = refreshSourceInternal(
+                        epgSourceId,
+                        resolveAffectedProviders = true,
+                        missingChannelId = candidate.xmltvChannelId
+                    )
+                    if (fetched is Result.Success) pinnedProgrammeFetches.tryEmit(Unit)
+                }
+            }
+        }
         return Result.success(Unit)
     }
 
@@ -897,7 +1039,9 @@ class EpgSourceRepositoryImpl @Inject constructor(
     }
 
     private fun EpgSourceEntity.parserTimezoneId(): String? = when (timezonePolicy) {
-        XmltvTimezonePolicy.REQUIRE_OFFSET -> null
+        // No zone chosen: times without an offset are read as UTC, as for provider and playlist
+        // guides. Dropping them left common feeds with no guide at all.
+        XmltvTimezonePolicy.REQUIRE_OFFSET,
         XmltvTimezonePolicy.UTC -> "UTC"
         XmltvTimezonePolicy.EXPLICIT_ZONE -> timezoneId
     }

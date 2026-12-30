@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -50,7 +51,7 @@ public fun SettingsRecordingDialogs(
                     text = if (days == null) {
                         stringResource(R.string.settings_recording_retention_keep_all)
                     } else {
-                        stringResource(R.string.settings_recording_retention_days, days)
+                        pluralStringResource(R.plurals.settings_recording_retention_days, days, days)
                     },
                     currentLevel = if (days == uiState.recordingStorageState.retentionDays) index else -1,
                     onSelect = {

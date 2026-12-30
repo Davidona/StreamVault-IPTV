@@ -12,11 +12,15 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.PlaybackWatchedStatus
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.SeriesWatchState
+import com.streamvault.domain.model.WatchedTitles
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.sync.progress.RemoteProgressChange
 import com.streamvault.domain.sync.progress.RemoteProgressApplyResult
 import com.streamvault.domain.sync.progress.SYNCABLE_PROGRESS_TYPES
 import com.streamvault.domain.sync.progress.WatchProgressMergePolicy
+import com.streamvault.domain.usecase.decidingSeriesRow
+import com.streamvault.domain.usecase.isPlaybackFinished
 import com.streamvault.domain.util.DEFAULT_PLAYBACK_COMPLETION_THRESHOLD
 import com.streamvault.domain.util.isPlaybackComplete
 import java.util.concurrent.ConcurrentHashMap
@@ -33,6 +37,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,7 +61,9 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     private val transactionRunner: DatabaseTransactionRunner,
     private val liveWatchUsageRepository: com.streamvault.domain.repository.LiveWatchUsageRepository? = null,
     /** Records removed rows for watch progress sync; without it removals are simply not recorded. */
-    private val removalDao: PlaybackHistoryRemovalDao? = null
+    private val removalDao: PlaybackHistoryRemovalDao? = null,
+    /** Holds the watched state of Stremio titles, which "clear watch history" deletes too. */
+    private val stremioAddonDao: com.streamvault.data.local.dao.StremioAddonDao? = null
 ) : PlaybackHistoryRepository {
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncableChanges = MutableSharedFlow<Unit>(
@@ -122,6 +129,14 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         ) { history -> history.providerId == providerId }
     }
 
+    override fun getRecentlyWatchedLiveByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistory>> {
+        return mergedRecentHistory(
+            persisted = dao.getRecentlyWatchedLiveByProvider(providerId, limit)
+                .map { list -> list.map { it.toDomain() } },
+            limit = limit
+        ) { history -> history.providerId == providerId && history.contentType == ContentType.LIVE }
+    }
+
     override fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int): Flow<List<PlaybackHistory>> {
         if (providerIds.isEmpty()) {
             return kotlinx.coroutines.flow.flowOf(emptyList())
@@ -150,14 +165,37 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? {
-        val persisted = dao.getLatestEpisodeHistoryForSeries(providerId, seriesId)?.toDomain()
-        val pending = pendingResumeUpdates.values.filter {
-            it.providerId == providerId && it.seriesId == seriesId && it.contentType == ContentType.SERIES_EPISODE
-        }
-        return (pending + listOfNotNull(persisted)).maxWithOrNull(
-            compareBy<PlaybackHistory> { it.lastWatchedAt }.thenBy { it.contentId }
+    override fun observeWatchedTitles(): Flow<WatchedTitles> =
+        combine(dao.observeWatchedMovieIds(), dao.observeFullyWatchedSeriesIds()) { movies, series ->
+            WatchedTitles(movieIds = movies.toSet(), seriesIds = series.toSet())
+        }.distinctUntilChanged()
+
+    override suspend fun getSeriesWatchState(seriesIds: List<Long>): SeriesWatchState {
+        // Chunks of 400: one statement binds the list twice, and old SQLite allows 999 values.
+        val chunks = seriesIds.distinct().chunked(400)
+        return SeriesWatchState(
+            inProgressIds = chunks.flatMapTo(mutableSetOf()) { dao.getInProgressSeriesIds(it) },
+            fullyWatchedIds = chunks.flatMapTo(mutableSetOf()) { dao.getFullyWatchedSeriesIds(it) }
         )
+    }
+
+    override suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistory? {
+        return getEpisodeHistoryForSeries(providerId, listOf(seriesId))
+            .filter { it.seriesId == seriesId }
+            .decidingSeriesRow()
+    }
+
+    override suspend fun getEpisodeHistoryForSeries(providerId: Long, seriesIds: List<Long>): List<PlaybackHistory> {
+        // Chunks of 900: old SQLite allows 999 values.
+        val persisted = seriesIds.distinct().chunked(900)
+            .flatMap { dao.getEpisodeHistoryForSeriesIds(providerId, it) }
+            .map { it.toDomain() }
+        val pending = pendingResumeUpdates.values.filter {
+            it.providerId == providerId && it.contentType == ContentType.SERIES_EPISODE &&
+                (it.seriesId == null || it.seriesId in seriesIds)
+        }
+        // A position not written yet replaces the stored row.
+        return (persisted.associateBy { it.contentId } + pending.associateBy { it.contentId }).values.toList()
     }
 
     override suspend fun getPlaybackHistory(
@@ -211,7 +249,8 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                     resumePositionMs = resolvedResumePosition,
                     totalDurationMs = resolvedTotalDuration,
                     watchCount = existing?.watchCount ?: history.watchCount,
-                    watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL,
+                    watchedStatus = history.watchedStatus.takeIf { it == PlaybackWatchedStatus.COMPLETED_AUTO }
+                        ?: PlaybackWatchedStatus.COMPLETED_MANUAL,
                     lastWatchedAt = System.currentTimeMillis()
                 )
                 transactionRunner.inTransaction {
@@ -229,6 +268,60 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun setWatched(items: List<PlaybackHistory>, watched: Boolean): Result<Unit> {
+        return try {
+            val titles = items.filter { it.contentType in SYNCABLE_PROGRESS_TYPES }.distinctBy { it.playbackKey() }
+            if (titles.isEmpty() || (watched && preferencesRepository.isIncognitoMode.first())) {
+                return Result.success(Unit)
+            }
+            pendingProgressMutex.withLock {
+                val now = System.currentTimeMillis()
+                val recordRemovals = !watched && shouldRecordRemovals()
+                val changed = mutableListOf<PlaybackKey>()
+                transactionRunner.inTransaction {
+                    for (title in titles) {
+                        val key = title.playbackKey()
+                        val stored = dao.get(title.contentId, title.contentType.name, title.providerId)?.toDomain()
+                        val existing = pendingResumeUpdates[key] ?: stored
+                        if (watched) {
+                            if (existing?.isPlaybackFinished() == true) continue
+                            dao.insertOrUpdate(title.markedByHand(existing, now).toEntity())
+                        } else {
+                            if (existing == null) continue
+                            // The stored row carries the catalog keys; a pending one may lack them.
+                            if (recordRemovals) recordRemovalFor(stored ?: existing, now)
+                            dao.delete(title.contentId, title.contentType.name, title.providerId)
+                        }
+                        syncDenormalizedProgress(title.contentId, title.contentType, title.providerId)
+                        changed += key
+                    }
+                }
+                changed.forEach { pendingResumeUpdates.remove(it) }
+                if (changed.isNotEmpty()) {
+                    publishPendingResumeUpdates()
+                    if (watched || recordRemovals) syncableChanges.tryEmit(Unit)
+                }
+            }
+            Result.success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            Result.error("Failed to change the watched state", e)
+        }
+    }
+
+    private fun PlaybackHistory.markedByHand(existing: PlaybackHistory?, now: Long): PlaybackHistory {
+        val duration = existing?.totalDurationMs?.takeIf { it > 0L } ?: totalDurationMs
+        return copy(
+            streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(streamUrl, providerId),
+            resumePositionMs = duration.takeIf { it > 0L } ?: existing?.resumePositionMs ?: 0L,
+            totalDurationMs = duration,
+            watchCount = existing?.watchCount ?: 1,
+            watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL,
+            lastWatchedAt = now
+        )
+    }
+
     override suspend fun importTraktHistory(history: PlaybackHistory,
         identity: com.streamvault.domain.trakt.TraktMediaIdentity,
         match: com.streamvault.domain.trakt.TraktHistoryMatch): Result<Boolean> {
@@ -241,8 +334,16 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                         ?: dao.get(history.contentId, history.contentType.name, history.providerId)?.toDomain()
                     val candidate = com.streamvault.domain.trakt.TraktHistoryMergePolicy.importCandidate(
                         existing ?: history, identity, match) ?: return@inTransaction false
+                    // A play from before the user cleared the history must not come back; a later one does.
+                    if (existing == null &&
+                        match.watchedAtMs <= (preferencesRepository.getHistoryClearedAtMs() ?: 0L)
+                    ) return@inTransaction false
                     val imported = candidate.copy(streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(candidate.streamUrl, candidate.providerId))
                     dao.insertOrUpdate(imported.toEntity())
+                    if (existing == null && wasRemovedSince(imported, match.watchedAtMs)) {
+                        dao.delete(imported.contentId, imported.contentType.name, imported.providerId)
+                        return@inTransaction false
+                    }
                     syncDenormalizedProgress(imported.contentId, imported.contentType, imported.providerId)
                     true
                 }
@@ -254,6 +355,28 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         } catch (failure: Exception) {
             Result.error("Failed to import Trakt history", failure)
         }
+    }
+
+    override suspend fun wasRemovedFromHistorySince(history: PlaybackHistory, watchedAtMs: Long): Result<Boolean> = try {
+        pendingProgressMutex.withLock {
+            Result.success(transactionRunner.inTransaction {
+                if (dao.get(history.contentId, history.contentType.name, history.providerId) != null) {
+                    return@inTransaction false
+                }
+                // The database fills in the catalog keys that removals are recorded under, so the row is
+                // written for the lookup and taken out again.
+                val probe = history.copy(
+                    streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(history.streamUrl, history.providerId))
+                dao.insertOrUpdate(probe.toEntity())
+                val removed = wasRemovedSince(probe, watchedAtMs)
+                dao.delete(probe.contentId, probe.contentType.name, probe.providerId)
+                removed
+            })
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.error("Failed to read history removals", failure)
     }
 
     override suspend fun recordPlayback(history: PlaybackHistory): Result<Unit> {
@@ -303,6 +426,7 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 val key = history.playbackKey()
                 val existing = pendingResumeUpdates[key]
                     ?: dao.get(history.contentId, history.contentType.name, history.providerId)?.toDomain()
+                if (existing != null && keepsWatchedMark(existing, history)) return@withLock
 
                 val updatedHistory = history.copy(
                     streamUrl = XtreamUrlFactory.sanitizePersistedStreamUrl(history.streamUrl, history.providerId),
@@ -369,7 +493,12 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 dao.deleteAll()
                 movieDao.resetAllWatchProgress()
                 episodeDao.resetAllWatchProgress()
+                stremioAddonDao?.clearWatchHistory()
             }
+            // Outlasts the removal records, which sync prunes, and covers catalog copies that had no row.
+            // Also kept in incognito mode: it says nothing about what was watched, and without it Trakt
+            // and Stremio would bring the cleared history back later.
+            preferencesRepository.setHistoryClearedAtMs(System.currentTimeMillis())
             publishPendingResumeUpdates()
             if (recordRemovals) syncableChanges.tryEmit(Unit)
         }
@@ -484,6 +613,23 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
     }
 
     /**
+     * Whether the title of the just inserted [history] row was removed from history at or after [watchedAtMs].
+     * The row is read back because the database fills in the catalog keys that removals are recorded under.
+     */
+    private suspend fun wasRemovedSince(history: PlaybackHistory, watchedAtMs: Long): Boolean {
+        val removals = removalDao ?: return false
+        val stored = dao.get(history.contentId, history.contentType.name, history.providerId) ?: return false
+        val remoteId = stored.remoteContentId?.takeIf { it.isNotBlank() } ?: return false
+        val removedAt = removals.removedAt(
+            providerId = history.providerId,
+            contentType = history.contentType.name,
+            remoteContentId = remoteId,
+            parentRemoteContentId = stored.parentRemoteContentId.orEmpty()
+        ) ?: return false
+        return watchedAtMs <= removedAt
+    }
+
+    /**
      * Stores a removal unless a newer one is already recorded for the title: an older removal received from another
      * device must not move the record back, or a viewing between the two removals would bring the title back.
      * Call inside a transaction.
@@ -501,7 +647,10 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 
     override suspend fun getSyncableHistory(limit: Int): List<PlaybackHistory> {
         if (limit <= 0) return emptyList()
-        val persisted = dao.getSyncable(limit).map { it.toDomain() }.associateBy { it.playbackKey() }
+        val newest = dao.getSyncable(limit)
+        val unfinishedPlaces = limit * UNFINISHED_SYNC_SHARE_PERCENT / 100
+        val unfinished = if (newest.size < limit) emptyList() else dao.getSyncableUnfinished(unfinishedPlaces)
+        val persisted = (newest + unfinished).map { it.toDomain() }.associateBy { it.playbackKey() }
         val merged = LinkedHashMap(persisted)
         pendingResumeUpdates.values
             .filter { it.contentType in SYNCABLE_PROGRESS_TYPES }
@@ -515,9 +664,11 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
                 )
                 if (!overlaid.remoteContentId.isNullOrBlank()) merged[key] = overlaid
             }
-        return merged.values
-            .sortedWith(compareByDescending<PlaybackHistory> { it.lastWatchedAt }.thenByDescending { it.contentId })
-            .take(limit)
+        val newestFirst = compareByDescending<PlaybackHistory> { it.lastWatchedAt }.thenByDescending { it.contentId }
+        val rows = merged.values.sortedWith(newestFirst)
+        if (rows.size <= limit) return rows
+        val kept = rows.filterNot { it.isPlaybackFinished() }.take(unfinishedPlaces)
+        return (kept + (rows - kept.toSet()).take(limit - kept.size)).sortedWith(newestFirst)
     }
 
     override suspend fun getHistoryRemovals(sinceMs: Long): List<com.streamvault.domain.sync.progress.PlaybackHistoryRemoval> =
@@ -662,6 +813,19 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
         movieDao.syncWatchProgressFromHistoryByProvider(providerId)
         episodeDao.syncWatchProgressFromHistoryByProvider(providerId)
     }
+    /**
+     * A watched title starts again from the beginning, so opening it and backing out saves a position near zero.
+     * Such a save is ignored (mark, position and last-watched time stay) until a real rewatch has got somewhere.
+     * Removing the title from history deletes the row, so it can be saved as unwatched again.
+     */
+    private fun keepsWatchedMark(existing: PlaybackHistory, update: PlaybackHistory): Boolean {
+        val watched = existing.watchedStatus == PlaybackWatchedStatus.COMPLETED_AUTO ||
+            existing.watchedStatus == PlaybackWatchedStatus.COMPLETED_MANUAL
+        return watched &&
+            update.resumePositionMs < MIN_REWATCH_POSITION_MS &&
+            !isPlaybackComplete(update.resumePositionMs, update.totalDurationMs, DEFAULT_PLAYBACK_COMPLETION_THRESHOLD)
+    }
+
     private fun resolveWatchedStatus(
         resumePositionMs: Long,
         totalDurationMs: Long,
@@ -683,6 +847,8 @@ class PlaybackHistoryRepositoryImpl @Inject constructor(
 }
 
 private const val RESUME_POSITION_FLUSH_INTERVAL_MS = 30_000L
+private const val MIN_REWATCH_POSITION_MS = 60_000L
+private const val UNFINISHED_SYNC_SHARE_PERCENT = 40
 
 private data class PlaybackKey(
     val contentId: Long,

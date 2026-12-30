@@ -1,5 +1,9 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.streamvault.core.ui.components.rememberSearchResults
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
 import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
@@ -38,7 +42,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.streamvault.core.ui.components.SearchInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -49,6 +52,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.SearchIndexNotice
 import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
@@ -64,14 +68,16 @@ import com.streamvault.feature.catalog.presentation.components.SelectionChip
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.titleOrCode
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.repository.SearchIndexProgress
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.Series
-import com.streamvault.domain.util.SearchTextNormalizer
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -91,6 +97,8 @@ import com.streamvault.feature.catalog.presentation.components.InfiniteScrollEff
 import com.streamvault.feature.catalog.api.CatalogNavigationChrome
 import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.core.ui.components.shell.AppMessageState
+import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.VodEmptyLibrary
 import com.streamvault.feature.catalog.presentation.components.VodActionChip
 import com.streamvault.feature.catalog.presentation.components.VodActionChipRow
 import com.streamvault.feature.catalog.presentation.components.VodCategoryOption
@@ -108,6 +116,7 @@ import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.focusDownTo
+import com.streamvault.core.ui.design.focusMemoryItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.rememberGridToTopScroller
 import com.streamvault.core.ui.design.scrollGridToTopOnFirstRowFocus
@@ -137,17 +146,19 @@ fun SeriesScreen(
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: SeriesViewModel = hiltViewModel()
 ) {
     // A combined source: tiles name the provider each title comes from.
     val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
         SeriesScreenBody(
-            onSeriesClick = onSeriesClick,
-            onSeriesIdClick = onSeriesIdClick,
-            onFeaturedPlay = onFeaturedPlay,
-            onContinueWatchingPlay = onContinueWatchingPlay,
+            onSeriesClick = { series -> viewModel.onTitleOpened(); onSeriesClick(series) },
+            onSeriesIdClick = { seriesId -> viewModel.onTitleOpened(); onSeriesIdClick(seriesId) },
+            onFeaturedPlay = { history -> viewModel.onTitleOpened(); onFeaturedPlay(history) },
+            onContinueWatchingPlay = { history -> viewModel.onTitleOpened(); onContinueWatchingPlay(history) },
             scaffold = scaffold,
+            onAddProvider = onAddProvider,
             viewModel = viewModel
         )
     }
@@ -161,6 +172,7 @@ private fun SeriesScreenBody(
     onFeaturedPlay: (PlaybackHistory) -> Unit = {},
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
+    onAddProvider: () -> Unit,
     viewModel: SeriesViewModel
 ) {
     LaunchedEffect(viewModel) {
@@ -180,6 +192,36 @@ private fun SeriesScreenBody(
     var pendingSeries by remember { mutableStateOf<Series?>(null) }
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
     var pendingContinueWatchingRemoval by remember { mutableStateOf<PlaybackHistory?>(null) }
+    var pendingContinueWatchingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pinScope = rememberCoroutineScope()
+    // Continue Watching plays without passing a title card, so it asks for the PIN here.
+    val runWithPin: (PlaybackHistory, () -> Unit) -> Unit = { history, action ->
+        pinScope.launch {
+            if (viewModel.requiresPin(history)) {
+                pinError = null
+                pendingContinueWatchingAction = action
+                showPinDialog = true
+            } else {
+                action()
+            }
+        }
+    }
+    val playContinueWatching: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) { onContinueWatchingPlay(history) }
+    }
+    val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
+        runWithPin(history) {
+            val rawSeriesId = history.seriesId ?: history.contentId
+            val presentedSeries = uiState.libraryLensRows[SeriesLibraryLens.CONTINUE].orEmpty().firstOrNull { series ->
+                series.rawSeriesIdsForNavigation().contains(rawSeriesId)
+            }
+            if (presentedSeries != null) {
+                onSeriesClick(presentedSeries)
+            } else {
+                onSeriesIdClick(rawSeriesId)
+            }
+        }
+    }
 
     HandleVodUserMessage(
         userMessage = uiState.userMessage,
@@ -200,14 +242,17 @@ private fun SeriesScreenBody(
             pinError = null
             pendingSeries = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onVerified = {
             showPinDialog = false
             pinError = null
             pendingSeries?.let(onSeriesClick)
             pendingCategory?.let(viewModel::unlockCategory)
+            pendingContinueWatchingAction?.invoke()
             pendingSeries = null
             pendingCategory = null
+            pendingContinueWatchingAction = null
         },
         onErrorChange = { pinError = it },
         verifyPin = viewModel::verifyPin,
@@ -237,7 +282,8 @@ private fun SeriesScreenBody(
                 onSeriesClick = onSeriesClick,
                 onSeriesIdClick = onSeriesIdClick,
                 onFeaturedPlay = onFeaturedPlay,
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
@@ -285,22 +331,41 @@ private fun SeriesScreenBody(
         } else if (uiState.errorMessage != null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
-                    title = stringResource(R.string.home_error_load_failed),
-                    subtitle = uiState.errorMessage ?: ""
+                    title = uiState.errorMessage.orEmpty(),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.catalog_retry),
+                            onClick = viewModel::retry,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasProviders) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 AppMessageState(
                     title = stringResource(R.string.home_add_first_provider),
-                    subtitle = stringResource(R.string.home_add_first_provider_subtitle)
+                    subtitle = stringResource(R.string.home_add_first_provider_subtitle),
+                    action = {
+                        DetailActionButton(
+                            label = stringResource(R.string.settings_add_provider),
+                            onClick = onAddProvider,
+                            modifier = Modifier.focusRequester(initialContentFocusRequester),
+                            primary = true,
+                            icon = null
+                        )
+                    }
                 )
             }
         } else if (!uiState.hasActiveProvider || (uiState.selectedCategory == null && uiState.seriesByCategory.isEmpty() && uiState.libraryCount == 0 && uiState.searchQuery.isBlank() && !uiState.isLoadingPreviewRows)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                AppMessageState(
-                    title = stringResource(R.string.vod_sync_needed_title),
-                    subtitle = stringResource(R.string.vod_sync_needed_subtitle)
+                VodEmptyLibrary(
+                    sync = uiState.librarySync,
+                    noTitlesTitle = stringResource(R.string.vod_no_series_from_provider),
+                    onRefresh = viewModel::refreshLibrary.takeIf { uiState.hasActiveProvider },
+                    actionModifier = Modifier.focusRequester(initialContentFocusRequester)
                 )
             }
         } else if (uiState.selectedCategory == null && uiState.searchQuery.isBlank() && uiState.seriesByCategory.isEmpty() && !uiState.isLoadingPreviewRows) {
@@ -313,6 +378,7 @@ private fun SeriesScreenBody(
         } else {
             SeriesVodContent(
                 uiState = uiState,
+                searchIndexProgress = viewModel.searchIndexProgress,
                 topInset = topInset,
                 selectedFilterType = uiState.selectedLibraryFilterType,
                 onSelectedFilterTypeChange = viewModel::setSelectedLibraryFilterType,
@@ -326,7 +392,8 @@ private fun SeriesScreenBody(
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingRemove = viewModel::onRemoveContinueWatching,
                 onContinueWatchingMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito },
-                onContinueWatchingPlay = onContinueWatchingPlay,
+                onContinueWatchingPlay = playContinueWatching,
+                onContinueWatchingOpenDetails = openContinueWatchingDetails,
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
                     pendingSeries = series
@@ -391,7 +458,9 @@ private fun SeriesScreenBody(
         val series = uiState.selectedSeriesForDialog!!
         com.streamvault.feature.catalog.presentation.components.dialogs.AddToGroupDialog(
             contentTitle = series.name,
-            groups = uiState.categories.filter { it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID },
+            groups = uiState.categories.filter {
+                it.isVirtual && it.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID && it.id !in uiState.dialogForeignGroupIds
+            },
             isFavorite = series.isFavorite,
             memberOfGroups = uiState.dialogGroupMemberships,
             onDismiss = { viewModel.onDismissDialog() },
@@ -452,10 +521,12 @@ private fun SeriesScreenBody(
 @Composable
 private fun SeriesVodContent(
     uiState: SeriesUiState,
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     topInset: Dp,
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
     onContinueWatchingMarkWatched: ((PlaybackHistory) -> Unit)?,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
     selectedSortBy: LibrarySortBy,
@@ -502,7 +573,6 @@ private fun SeriesVodContent(
     val traktTrendingLabel = stringResource(R.string.trakt_discovery_trending_series)
     val traktPopularLabel = stringResource(R.string.trakt_discovery_popular_series)
     val favoriteSeries = uiState.seriesByCategory[uiState.favoriteCategoryKey].orEmpty()
-    val continueSeries = uiState.libraryLensRows[SeriesLibraryLens.CONTINUE].orEmpty()
     val freshSeries = uiState.libraryLensRows[SeriesLibraryLens.FRESH].orEmpty()
     val topRatedSeries = uiState.libraryLensRows[SeriesLibraryLens.TOP_RATED].orEmpty()
     val continueWatching = uiState.continueWatching
@@ -543,6 +613,7 @@ private fun SeriesVodContent(
                 isAdult = series.isAdult,
                 isUserProtected = series.isUserProtected,
                 categoryId = series.categoryId,
+                providerId = series.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -680,6 +751,7 @@ private fun SeriesVodContent(
     if (uiState.vodViewMode == VodViewMode.CLASSIC) {
         Box(Modifier.fillMaxSize().padding(top = topInset)) {
         SeriesVodClassicContent(
+            searchIndexProgress = searchIndexProgress,
             uiState = uiState,
             selectedFilterType = selectedFilterType,
             onSelectedFilterTypeChange = onSelectedFilterTypeChange,
@@ -787,7 +859,7 @@ private fun SeriesVodContent(
                             VodActionChip(
                                 key = "browse_all",
                                 label = stringResource(R.string.library_full_browse_title_series),
-                                detail = stringResource(R.string.library_full_browse_subtitle, uiState.libraryCount),
+                                detail = pluralStringResource(R.plurals.library_full_browse_subtitle, uiState.libraryCount, uiState.libraryCount),
                                 onClick = onSelectFullLibraryBrowse
                             )
                         )
@@ -884,24 +956,13 @@ private fun SeriesVodContent(
             }
             if (continueWatching.isNotEmpty()) {
             item(key = "continue_watching") {
-                val openContinueWatchingDetails: (PlaybackHistory) -> Unit = { history ->
-                    val rawSeriesId = history.seriesId ?: history.contentId
-                    val presentedSeries = continueSeries.firstOrNull { series ->
-                        series.rawSeriesIdsForNavigation().contains(rawSeriesId)
-                    }
-                    if (presentedSeries != null) {
-                        onSeriesClick(presentedSeries)
-                    } else {
-                        onSeriesIdClick(rawSeriesId)
-                    }
-                }
                 ContinueWatchingRow(
                         items = continueWatching,
-                        onItemClick = openContinueWatchingDetails,
+                        onItemClick = onContinueWatchingOpenDetails,
                         menu = ContinueWatchingMenuActions(
                             onResume = onContinueWatchingPlay,
                             onRemove = onContinueWatchingRemove,
-                            onOpenDetails = openContinueWatchingDetails,
+                            onOpenDetails = onContinueWatchingOpenDetails,
                             onMarkWatched = onContinueWatchingMarkWatched
                         )
                     )
@@ -1062,6 +1123,10 @@ private fun SeriesVodContent(
         if (uiState.isReorderMode) uiState.filteredSeries else baseSeries
     }
     var draggingSeries by remember { mutableStateOf<Series?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingSeries = null
+        onDismissReorder()
+    }
     var showBrowseOptions by rememberSaveable(uiState.selectedCategory) { mutableStateOf(false) }
     var showSearchBar by rememberSaveable(uiState.selectedCategory) { mutableStateOf(searchQuery.isNotBlank()) }
     val initialGridSeriesId = filteredGridSeries.firstOrNull()?.id
@@ -1108,16 +1173,7 @@ private fun SeriesVodContent(
         columns = GridCells.Adaptive(minSize = 136.dp),
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topInset)
-            .onPreviewKeyEvent { event ->
-                if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                    if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                        draggingSeries = null
-                        onDismissReorder()
-                        true
-                    } else false
-                } else false
-            },
+            .padding(top = topInset),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -1184,14 +1240,20 @@ private fun SeriesVodContent(
 
             if (showSearchBar) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    SearchInput(
-                        value = searchQuery,
-                        onValueChange = onSearchQueryChange,
-                        placeholder = stringResource(R.string.series_search_placeholder),
-                        onSearch = {},
-                        focusRequester = initialFocusRequester,
-                        modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
+                    Column {
+                        SearchInput(
+                            value = searchQuery,
+                            onValueChange = onSearchQueryChange,
+                            placeholder = stringResource(R.string.series_search_placeholder),
+                            onSearch = {},
+                            focusRequester = initialFocusRequester,
+                            modifier = Modifier.scrollGridToTopOnFocus(modernGridState).padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                        SearchIndexNotice(
+                            progress = searchIndexProgress,
+                            modifier = Modifier.padding(horizontal = LocalAppSpacing.current.xxs, vertical = LocalAppSpacing.current.xs)
+                        )
+                    }
                 }
             }
         }
@@ -1244,6 +1306,7 @@ private fun SeriesVodContent(
             gridItemsIndexed(filteredGridSeries, key = { _, item -> item.id }) { position, series ->
                 val isLocked = isSeriesLocked(series)
                 val isDraggingThis = draggingSeries == series
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 SeriesCard(
                     series = series,
                     isLocked = isLocked,
@@ -1258,7 +1321,7 @@ private fun SeriesVodContent(
                                     if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                         false
                                     } else {
-                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                        when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                             VodReorderMoveDirection.EARLIER -> {
                                                 onMoveReorderItemUp(series)
                                                 true
@@ -1274,7 +1337,8 @@ private fun SeriesVodContent(
                             } else Modifier
                         )
                         .scrollGridToTopOnFirstRowFocus(gridToTop, series.id, position)
-                        .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                        .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                        .focusMemoryItem("grid:${series.id}"),
                     onClick = {
                         if (uiState.isReorderMode) {
                             draggingSeries = if (isDraggingThis) null else series
@@ -1310,6 +1374,7 @@ private fun SeriesVodContent(
 
 @Composable
 private fun SeriesVodClassicContent(
+    searchIndexProgress: StateFlow<SearchIndexProgress>,
     uiState: SeriesUiState,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
@@ -1377,6 +1442,7 @@ private fun SeriesVodClassicContent(
                 isAdult = series.isAdult,
                 isUserProtected = series.isUserProtected,
                 categoryId = series.categoryId,
+                providerId = series.providerId,
                 parentalControlLevel = uiState.parentalControlLevel,
                 unlockedCategoryIds = uiState.unlockedCategoryIds
             )
@@ -1407,6 +1473,10 @@ private fun SeriesVodClassicContent(
         if (uiState.isReorderMode) uiState.filteredSeries else baseSeries
     }
     var draggingSeries by remember { mutableStateOf<Series?>(null) }
+    BackHandler(enabled = uiState.isReorderMode) {
+        draggingSeries = null
+        onDismissReorder()
+    }
     val initialGridSeriesId = filteredGridSeries.firstOrNull()?.id
 
     LaunchedEffect(uiState.vodViewMode, uiState.selectedCategory, uiState.isReorderMode) {
@@ -1471,7 +1541,6 @@ private fun SeriesVodClassicContent(
             uiState.favoriteCategoryKey,
             uiState.selectedCategory,
             selectedFilterType,
-            categoryQuery,
             continueCount,
             recentCount,
             uiState.libraryCount,
@@ -1488,7 +1557,6 @@ private fun SeriesVodClassicContent(
             traktPopularLabel,
             traktWatchlistLabel
         ) {
-            val normalizedCategoryQuery = SearchTextNormalizer.normalize(categoryQuery.trim())
             buildList {
                 add(
                     VodClassicCategoryOption(
@@ -1589,18 +1657,18 @@ private fun SeriesVodClassicContent(
                             )
                         )
                     }
-            }.filter { option ->
-                normalizedCategoryQuery.isBlank() ||
-                    SearchTextNormalizer.normalize(option.label).contains(normalizedCategoryQuery)
             }
         }
+    val visibleRailOptions = rememberSearchResults(railOptions, categoryQuery.trim()) {
+        SearchableList(it, VodClassicCategoryOption::label)::filter
+    }
 
     VodClassicSplitLayout(
         railTitle = stringResource(R.string.nav_series),
         railSearchValue = categoryQuery,
         onRailSearchValueChange = { categoryQuery = it },
         railSearchPlaceholder = stringResource(R.string.vod_classic_category_search),
-        categories = railOptions
+        categories = visibleRailOptions
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -1618,8 +1686,9 @@ private fun SeriesVodClassicContent(
                     selectedKey == "trakt_popular" -> traktPopularLabel
                     else -> uiState.selectedCategory?.let { vodCategoryDisplayName(it, uiState.categoryLabel(it)) } ?: allLabel
                 },
-                subtitle = stringResource(
-                    R.string.vod_classic_results_count,
+                subtitle = pluralStringResource(
+                    R.plurals.vod_chip_items_count,
+                    filteredGridSeries.size,
                     filteredGridSeries.size
                 ),
                 actions = buildList {
@@ -1660,6 +1729,7 @@ private fun SeriesVodClassicContent(
                     focusRequester = initialFocusRequester,
                     modifier = Modifier.fillMaxWidth()
                 )
+                SearchIndexNotice(progress = searchIndexProgress)
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -1677,16 +1747,7 @@ private fun SeriesVodClassicContent(
                 columns = GridCells.Adaptive(minSize = 100.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .onPreviewKeyEvent { event ->
-                        if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                            if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-                                draggingSeries = null
-                                onDismissReorder()
-                                true
-                            } else false
-                        } else false
-                    },
+                    .weight(1f),
                 // The grid adds no ring room of its own, so the padding leaves it.
                 contentPadding = PaddingValues(start = FocusOverflowPadding, top = FocusOverflowPadding, end = FocusOverflowPadding, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1724,6 +1785,7 @@ private fun SeriesVodClassicContent(
                     gridItems(filteredGridSeries, key = { it.id }) { series ->
                         val isLocked = isSeriesLocked(series)
                         val isDraggingThis = draggingSeries == series
+                        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         SeriesCard(
                             series = series,
                             isLocked = isLocked,
@@ -1738,7 +1800,7 @@ private fun SeriesVodClassicContent(
                                         if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) {
                                             false
                                         } else {
-                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode)) {
+                                            when (vodReorderMoveDirection(event.nativeKeyEvent.keyCode, isRtl)) {
                                                 VodReorderMoveDirection.EARLIER -> {
                                                     onMoveReorderItemUp(series)
                                                     true
@@ -1753,7 +1815,8 @@ private fun SeriesVodClassicContent(
                                     }
                                 } else Modifier
                             )
-                            .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier),
+                            .then(if (!showSearchBar && series.id == initialGridSeriesId) Modifier.focusRequester(initialFocusRequester) else Modifier)
+                            .focusMemoryItem("grid:${series.id}"),
                             onClick = {
                                 if (uiState.isReorderMode) {
                                     draggingSeries = if (isDraggingThis) null else series

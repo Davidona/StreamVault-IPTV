@@ -33,10 +33,12 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.streamvault.app.plugins.StreamVaultPluginManager
 import com.streamvault.app.tv.TvSurfaceParentalGate
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.util.BoundedExpiringCache
+import com.streamvault.domain.util.runSuspendCatching
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.PlaybackContentKind
 import com.streamvault.domain.sync.AutomaticSyncActivity
@@ -47,6 +49,7 @@ import com.streamvault.player.playback.LiveMpegTsEndRecovery
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
+import com.streamvault.player.playback.applyPlaybackAccessUnitDetectionPolicy
 import com.streamvault.player.playback.applyPlaybackTimestampInitializationPolicy
 import com.streamvault.player.playback.applyPlaybackRenditionLoadingPolicy
 import dagger.hilt.android.AndroidEntryPoint
@@ -54,17 +57,33 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetSocketAddress
 import java.net.Proxy
 import okhttp3.OkHttpClient
 import javax.inject.Inject
 import java.io.IOException
+
+/**
+ * Buffering after the picture has appeared, or an audio-only channel has started, is not a new tune,
+ * so the TV app must not show one.
+ */
+internal fun tvInputBufferingReason(
+    firstVideoFrameRendered: Boolean,
+    audioOnlyStarted: Boolean = false
+): Int =
+    if (firstVideoFrameRendered || audioOnlyStarted) {
+        TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING
+    } else {
+        TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING
+    }
 
 @AndroidEntryPoint
 class StreamVaultTvInputService : TvInputService() {
@@ -78,6 +97,9 @@ class StreamVaultTvInputService : TvInputService() {
     @Inject
     lateinit var parentalGate: TvSurfaceParentalGate
 
+    @Inject
+    lateinit var pluginManager: StreamVaultPluginManager
+
     // TV input sessions can observe many proxy/transport combinations over the service
     // lifetime. Keep only a small, expiring set of derived clients; eviction drops the cache
     // reference and never closes a client that may still be serving an active tune.
@@ -90,6 +112,11 @@ class StreamVaultTvInputService : TvInputService() {
 
     private inner class StreamVaultSession(context: Context) : Session(context) {
         private val playbackOwner = Any()
+        // The same plugin and torrent preparation the app player does before playing a channel.
+        private val preparedStream = TvPreparedStream(
+            resolve = { pluginManager.preparePlayerStreamInfo(it) },
+            stop = { pluginManager.stopPreparedPlayback(it) }
+        )
         private var tunedProviderId: Long? = null
         // A TIF session runs inside the app process: an escaped exception here would kill it
         // (and any running recording or download), so surface it as an unavailable video instead.
@@ -105,11 +132,15 @@ class StreamVaultTvInputService : TvInputService() {
         private val startupRefreshGate = StartupRefreshGate()
         private val endRecovery = LiveMpegTsEndRecovery()
         private val surfaceRecovery = LiveMpegTsEndRecovery()
+        private val recoveryBudget = TvInputRecoveryBudget(endRecovery, surfaceRecovery)
+        private var networkRetryJob: Job? = null
+        private var tunedChannel: Channel? = null
         private var surfaceRecoveryGeneration: Long? = null
         private var endRecoveryGeneration: Long? = null
         private val pendingLoadRetries = mutableSetOf<Long>()
         private var startupStream: StreamInfo? = null
         private var firstVideoFrame = false
+        private var audioOnlyStarted = false
         private var outputSurface: Surface? = null
         private var startupTerminal = false
         private var tuneGeneration = 0L
@@ -143,7 +174,9 @@ class StreamVaultTvInputService : TvInputService() {
                     if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                         "lifecycle event=player-error code=${error.errorCode} surfaceValid=${outputSurface?.isValid} stream=${startupStream != null} terminal=$startupTerminal")
                     val info = startupStream ?: return
-                    if (startupTerminal || startupRefreshGate.isPending || endRecovery.isPending || surfaceRecovery.isPending) return
+                    if (startupTerminal || startupRefreshGate.isPending || endRecovery.isPending || surfaceRecovery.isPending ||
+                        networkRetryJob?.isActive == true
+                    ) return
                     val eligible = canRecoverTvInputSurfaceError(info, inferStreamType(info), firstVideoFrame,
                         player.playWhenReady, pendingLoadRetries.isNotEmpty(), outputSurface != null, error.errorCode)
                     if (surfaceRecovery.onEnded(android.os.SystemClock.elapsedRealtime(), eligible)) {
@@ -154,6 +187,7 @@ class StreamVaultTvInputService : TvInputService() {
                         player.stop()
                         return
                     }
+                    if (retryAfterNetworkError(info, error.errorCode)) return
                     startupTerminal = true
                     AutomaticSyncActivity.stopped(playbackOwner)
                     notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
@@ -162,10 +196,13 @@ class StreamVaultTvInputService : TvInputService() {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     when (playbackState) {
                         Player.STATE_READY -> {
+                            if (!currentTracks.isTypeSelected(C.TRACK_TYPE_VIDEO)) audioOnlyStarted = true
                             notifyVideoAvailable()
                             guarded { updateTimeShiftStatus() }
                         }
-                        Player.STATE_BUFFERING -> notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+                        Player.STATE_BUFFERING -> notifyVideoUnavailable(
+                            tvInputBufferingReason(firstVideoFrame, audioOnlyStarted)
+                        )
                         Player.STATE_ENDED -> handleStreamEnded()
                         Player.STATE_IDLE -> Unit
                     }
@@ -210,6 +247,11 @@ class StreamVaultTvInputService : TvInputService() {
                             " owned=${tunedProviderId?.let { AutomaticSyncActivity.isProviderPlaybackActive(it) } ?: false}" +
                             " globalOwned=${AutomaticSyncActivity.hasPlayback}")
                     }
+                    recoveryBudget.onTick(
+                        android.os.SystemClock.elapsedRealtime(),
+                        healthy = info != null && !startupTerminal && player.isPlaying &&
+                            player.playbackState == Player.STATE_READY
+                    )
                     if (surfaceRecovery.isPending) {
                         when (surfaceRecovery.evaluate(
                             android.os.SystemClock.elapsedRealtime(),
@@ -240,7 +282,7 @@ class StreamVaultTvInputService : TvInputService() {
                         )) {
                             StartupRefreshGate.Action.READY -> info?.let {
                                 Log.i(TAG, "live-ts-end transfers-drained refresh=1")
-                                safePrepareStream(it, preserveEpisode = true)
+                                prepareWithFreshLink(it, tuneGeneration)
                             }
                             StartupRefreshGate.Action.GIVE_UP -> {
                                 Log.w(TAG, "live-ts-end refresh-abandoned reason=transfers-not-drained")
@@ -287,8 +329,38 @@ class StreamVaultTvInputService : TvInputService() {
             }
         }
 
+        /** Links can be one-time or expire, so a recovery asks for the channel's address again. */
+        private suspend fun prepareWithFreshLink(previous: StreamInfo, generation: Long) {
+            val fresh = tunedChannel?.let { channel ->
+                withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
+                    runSuspendCatching { channelRepository.getStreamInfo(channel).getOrNull() }.getOrNull()
+                }
+            }
+            if (generation != tuneGeneration || startupTerminal) return
+            val playable = fresh?.let {
+                preparedStream.prepare(it) { generation == tuneGeneration && !startupTerminal }
+            }
+            if (generation != tuneGeneration || startupTerminal) return
+            safePrepareStream(playable ?: previous, preserveEpisode = true)
+        }
+
+        private fun retryAfterNetworkError(info: StreamInfo, errorCode: Int): Boolean {
+            val delayMs = recoveryBudget.networkRetryDelayMs(info, errorCode) ?: return false
+            val generation = tuneGeneration
+            Log.i(TAG, "network-retry code=$errorCode delayMs=$delayMs")
+            notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+            networkRetryJob = scope.launch {
+                delay(delayMs)
+                if (generation == tuneGeneration) prepareWithFreshLink(info, generation)
+            }
+            return true
+        }
+
         override fun onTune(channelUri: Uri): Boolean {
             val generation = ++tuneGeneration
+            networkRetryJob?.cancel()
+            tunedChannel = null
+            recoveryBudget.reset()
             guarded {
                 lastTimeShiftAvailable = false
                 notifyTimeShiftStatusChanged(TvInputManager.TIME_SHIFT_STATUS_UNAVAILABLE)
@@ -303,6 +375,13 @@ class StreamVaultTvInputService : TvInputService() {
             endRecovery.reset()
             endRecoveryGeneration = null
             notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING)
+            // The new channel may be locked, gone or unplayable, so the previous one ends here.
+            guarded {
+                pendingLoadRetries.clear()
+                subtitleView?.setCues(emptyList())
+                endPreviousTune(player, playbackOwner)
+            }
+            guarded { preparedStream.release() }
             scope.launch {
                 tune(channelUri, generation)
             }
@@ -439,6 +518,7 @@ class StreamVaultTvInputService : TvInputService() {
             scope.cancel()
             subtitleView = null
             player.release()
+            guarded { preparedStream.release() }
             if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG,
                 "lifecycle event=release-end owned=${tunedProviderId?.let { AutomaticSyncActivity.isProviderPlaybackActive(it) } ?: false} globalOwned=${AutomaticSyncActivity.hasPlayback}")
         }
@@ -508,10 +588,18 @@ class StreamVaultTvInputService : TvInputService() {
                 return
             }
 
+            val playable = preparedStream.prepare(streamInfo) { generation == tuneGeneration }
+            if (generation != tuneGeneration) return
+            if (playable == null) {
+                notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
+                return
+            }
+
             notifyContentAllowed()
             notifyChannelRetuned(channelUri)
             tunedProviderId = channel.providerId
-            prepareStream(streamInfo, preserveEpisode = false)
+            tunedChannel = channel
+            prepareStream(playable, preserveEpisode = false)
         }
 
         private fun prepareStream(streamInfo: StreamInfo, preserveEpisode: Boolean) {
@@ -523,6 +611,7 @@ class StreamVaultTvInputService : TvInputService() {
             startupStream = streamInfo
             startupTerminal = false
             firstVideoFrame = false
+            audioOnlyStarted = false
             pendingLoadRetries.clear()
             startupWatchdog.reset(preserveEpisode)
             // This player bypasses Media3PlayerEngine; own its background-sync signal
@@ -535,6 +624,7 @@ class StreamVaultTvInputService : TvInputService() {
         }
 
         private fun failStartup() {
+            networkRetryJob?.cancel()
             surfaceRecovery.reset(preserveAttempt = true)
             surfaceRecoveryGeneration = null
             startupRefreshGate.clear()
@@ -574,6 +664,7 @@ class StreamVaultTvInputService : TvInputService() {
                 StreamType.HLS -> HlsMediaSource.Factory(buildHttpDataSource(streamInfo))
                     .applyPlaybackTimestampInitializationPolicy(streamInfo.playbackContentKind)
                     .applyPlaybackRenditionLoadingPolicy(streamInfo.playbackContentKind)
+                    .applyPlaybackAccessUnitDetectionPolicy()
                     .applyTvInputStaticClearKey(streamInfo)
                     .createMediaSource(mediaItem)
                 StreamType.DASH -> DashMediaSource.Factory(buildHttpDataSource(streamInfo))
@@ -673,8 +764,16 @@ class StreamVaultTvInputService : TvInputService() {
 
     private companion object {
         const val TAG = "StreamVaultTvInput"
+        const val RESOLVE_TIMEOUT_MS = 10_000L
         const val DEFAULT_USER_AGENT = "StreamVaultTvInput"
         const val CHANNEL_COLUMN_INTERNAL_PROVIDER_DATA = "internal_provider_data"
         const val ENTRY_SEPARATOR = ":"
     }
+}
+
+/** Stops the picture and sound of the channel tuned before and gives up its hold on background sync. */
+internal fun endPreviousTune(player: Player, playbackOwner: Any) {
+    player.stop()
+    player.clearMediaItems()
+    AutomaticSyncActivity.stopped(playbackOwner)
 }

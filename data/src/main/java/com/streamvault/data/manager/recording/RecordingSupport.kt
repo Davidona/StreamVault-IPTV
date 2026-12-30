@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.os.StatFs
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import com.streamvault.data.local.entity.RecordingRunEntity
 import com.streamvault.data.local.entity.RecordingRunWithSchedule
@@ -17,9 +18,14 @@ import com.streamvault.domain.model.RecordingStorageState
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
 import java.io.File
 import java.io.FileOutputStream
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import jcifs.smb.SmbException
+import jcifs.util.transport.TransportException
 import org.json.JSONObject
 
 private const val DEFAULT_RECORDINGS_DIR_NAME = "recordings"
@@ -111,9 +117,18 @@ internal fun headersFromJson(raw: String?): Map<String, String> {
     }.getOrDefault(emptyMap())
 }
 
+/** A write refused because the drive cannot hold a larger file: FAT32 stops at 4 GB. */
+internal fun isFileSizeLimitFailure(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.take(5).any { cause ->
+        val message = cause.message.orEmpty()
+        "EFBIG" in message || "File too large" in message
+    }
+
 internal fun inferFailureCategory(error: Throwable?, fallback: RecordingFailureCategory = RecordingFailureCategory.UNKNOWN): RecordingFailureCategory {
     if (error is UnsupportedRecordingException) return error.category
     if (error is LivePlaybackCaptureBackpressureException) return RecordingFailureCategory.STORAGE
+    if (error != null && isFileSizeLimitFailure(error)) return RecordingFailureCategory.STORAGE
+    if (error is RecordingStalledException) return RecordingFailureCategory.NETWORK
     val rootCause = error?.cause ?: error
     when (rootCause) {
         is java.net.SocketTimeoutException,
@@ -286,39 +301,78 @@ internal fun createUniqueRecordingFile(baseDirectory: File, fileName: String): F
     }
 }
 
+/**
+ * Deletes a recording's file. False when it may still exist: the share is offline, the drive is
+ * unplugged, the folder permission is gone or the delete was refused.
+ */
 internal fun deleteOutputTarget(
     context: Context,
     outputUri: String?,
     outputPath: String?,
     outputCredentialsEncrypted: String?,
-    credentialCrypto: CredentialCrypto
-) {
+    credentialCrypto: CredentialCrypto,
+    onSmbFailure: (Throwable) -> Unit = {}
+): Boolean {
     if (outputUri?.startsWith("smb://", ignoreCase = true) == true) {
-        runCatching {
+        return runCatching {
             val credentials = decodeSmbCredentials(outputCredentialsEncrypted, credentialCrypto)
                 ?: throw IllegalStateException("SMB credentials are unavailable.")
             SmbRecordingStorage.deleteFile(outputUri, credentials)
-        }
-        return
+        }.onFailure(onSmbFailure).isSuccess
     }
 
-    outputUri?.let { rawUri ->
-        runCatching {
-            val document = DocumentFile.fromSingleUri(context, Uri.parse(rawUri))
-            if (document?.exists() == true) {
-                document.delete()
-            }
+    val documentGone = outputUri.isNullOrBlank() || runCatching {
+        val uri = Uri.parse(outputUri)
+        val document = DocumentFile.fromSingleUri(context, uri)
+        when {
+            document == null -> true
+            document.exists() -> document.delete()
+            // "Not there" is also the answer for a folder that cannot be reached.
+            else -> isDocumentFolderReachable(context, uri)
         }
-    }
-    outputPath?.takeIf { it.isNotBlank() }?.let { path ->
-        runCatching {
-            val file = File(path)
-            if (file.exists()) {
-                file.delete()
-            }
-        }
-    }
+    }.getOrDefault(false)
+    val fileGone = outputPath.isNullOrBlank() || runCatching {
+        val file = File(outputPath)
+        if (file.exists()) file.delete() else !isStorageVolumeMissing(outputPath)
+    }.getOrDefault(false)
+    return documentGone && fileGone
 }
+
+/** `server/share` of an SMB link, in lower case; null for any other output. */
+internal fun smbShareOf(outputUri: String?): String? =
+    outputUri?.takeIf { it.startsWith("smb://", ignoreCase = true) }
+        ?.substring("smb://".length)
+        ?.split('/')
+        ?.take(2)
+        ?.joinToString("/")
+        ?.lowercase(Locale.ROOT)
+
+private const val SMB_STATUS_BAD_NETWORK_NAME = 0xC00000CC.toInt()
+private const val SMB_STATUS_LOGON_FAILURE = 0xC000006D.toInt()
+
+/** True when [error] is about reaching the share at all, not about one file on it. */
+internal fun isShareUnreachable(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }.take(8).any { cause ->
+        cause is UnknownHostException || cause is SocketException || cause is SocketTimeoutException ||
+            cause is TransportException ||
+            cause is SmbException &&
+            (cause.ntStatus == SMB_STATUS_BAD_NETWORK_NAME || cause.ntStatus == SMB_STATUS_LOGON_FAILURE)
+    }
+
+private fun isDocumentFolderReachable(context: Context, documentUri: Uri): Boolean {
+    // Only a document inside a picked folder tells which folder that is.
+    val treeId = runCatching { DocumentsContract.getTreeDocumentId(documentUri) }.getOrNull() ?: return true
+    val folder = DocumentsContract.buildDocumentUriUsingTree(documentUri, treeId)
+    return DocumentFile.fromSingleUri(context, folder)?.exists() == true
+}
+
+private val STORAGE_VOLUME_ROOT = Regex("^/storage/(emulated/\\d+|[^/]+)")
+
+/** Whether [path] is on a drive under /storage that is not mounted now. */
+internal fun isStorageVolumeMissing(
+    path: String,
+    isDirectory: (String) -> Boolean = { File(it).isDirectory }
+): Boolean = STORAGE_VOLUME_ROOT.find(path)?.value?.let { !isDirectory(it) } ?: false
 
 internal fun RecordingOutputTarget.asPersistenceValues(): Pair<String?, String?> = when (this) {
     is RecordingOutputTarget.FileTarget -> null to file.absolutePath

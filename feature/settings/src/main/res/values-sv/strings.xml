@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Synkroniserar data...</string>
     <string name="settings_providers">Leverantörer</string>
     <string name="settings_playback">Uppspelning</string>
-    <string name="settings_browsing">Bläddring</string>
     <string name="settings_privacy">Sekretess</string>
     <string name="settings_recording_title">Inspelning</string>
     <string name="settings_backup_restore">Säkerhetskopiera och återställa</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Visa en 10-sekunders nedräkning och gå automatiskt vidare till nästa avsnitt.</string>
     <string name="settings_default_playback_speed">Standard uppspelningshastighet</string>
     <string name="settings_ethernet_quality_cap">Ethernet-kvalitetspreferens</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Snabbt nytt försök vid tillfälliga fel</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Försök igen var 500:e ms när direktuppspelningen misslyckas i stället för allt längre pauser.</string>
     <string name="settings_ffmpeg_compatibility_clear">Rensa inlärda kompatibilitetsdata</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Återställ</string>
     <string name="settings_ffmpeg_compatibility_memory">Kom ihåg kompatibilitetskorrigeringar</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Guidens standardkategori</string>
     <string name="settings_hide_decorative_live_rows">Dölj dekorativa leverantörsrader</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Dölj icke-spelbara sektionsrubriker som `#### GENERAL HD/4K ####` från Live TV-listor och antal.</string>
+    <string name="settings_stream_check_colors">Färglägg resultaten av kanalkontrollen</string>
+    <string name="settings_stream_check_colors_subtitle">Efter ”Kontrollera kanaler” är bra värden gröna och svaga gula. När det är avstängt visar bara de små staplarna hur bra de är.</string>
     <string name="settings_live_tv_quick_filters">Snabbfilter för Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Fungerar på fjärrkontroller som skickar Androids färgkoder för röd, grön, gul och blå.</string>
     <string name="settings_remote_shortcuts_title">Färgade fjärrknappar</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Visa nyligen tittade kanaler i Live TV och på startsidan.</string>
     <string name="settings_time_format">Tidsformat</string>
     <string name="settings_top_navigation">Toppnavigering</string>
-    <string name="settings_vod_complete_on_open">Ladda hela VOD-kategorin vid öppning</string>
-    <string name="settings_vod_complete_on_open_off">Visa första Stalker-sidan direkt och ladda sedan mer vid behov.</string>
-    <string name="settings_vod_complete_on_open_on">Hämta varje Stalker-sida innan den första inläsningen slutförs.</string>
     <string name="settings_vod_infinite_scroll">Oändlig scroll</string>
     <string name="settings_vod_infinite_scroll_off">Visa en knapp för att ladda fler kategorirader.</string>
     <string name="settings_vod_infinite_scroll_on">Ladda automatiskt fler kategorirader när du scrollar mot slutet.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Ljudutgång</string>
+    <string name="settings_force_stereo">Tvinga stereo</string>
+    <string name="settings_force_stereo_subtitle">Spela upp allt ljud i stereo, utan passthrough.</string>
     <string name="settings_audio_video_sync_default">Standard för A/V Sync</string>
     <string name="settings_audio_video_sync_default_subtitle">Positiva värden fördröjer ljudet relativt videon.</string>
     <string name="settings_default_idle_standby_timer">Standard vilotimer</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Ändra</string>
     <string name="settings_parental_pin">Föräldrakod</string>
     <string name="settings_change_pin">Ändra PIN-kod</string>
+    <string name="settings_remove_pin">Ta bort PIN-kod</string>
+    <string name="settings_remove_pin_title">Ange PIN-koden för att stänga av föräldrakontrollen</string>
+    <string name="settings_msg_pin_removed">PIN-koden har tagits bort. Föräldrakontrollen är avstängd.</string>
     <string name="settings_set_pin">Ställ in PIN-kod</string>
     <string name="settings_live_tv_channel_mode">Live TV-kanalläge</string>
     <string name="settings_live_tv_channel_mode_subtitle">Välj hur Live TV-bläddraren ska visa kanaler och om den ska förhandsvisa före uppspelning.</string>
@@ -405,9 +408,15 @@
     <string name="settings_backup_section_multiview">Förinställningar för delad skärm</string>
     <string name="settings_backup_section_recordings">Inspelningsscheman</string>
     <string name="settings_backup_section_stremio_addons">Stremio-tillägg</string>
-    <string name="settings_backup_conflict_count">%1$d konflikter</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d konflikt</item>
+        <item quantity="other">%1$d konflikter</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Inga konflikter</string>
-    <string name="settings_backup_item_count">%1$d objekt</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d objekt</item>
+        <item quantity="other">%1$d objekt</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kategorikontroller</string>
     <string name="settings_provider_category_controls_subtitle">Lås, lås upp, dölj och återställ kategorier för den aktuella spellistan på ett ställe.</string>
     <string name="settings_provider_category_controls_search">Sök kategorier...</string>
@@ -418,7 +427,7 @@
     <string name="nav_live_tv">Live-TV</string>
     <string name="nav_movies">Filmer</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">Serie</string>
+    <string name="nav_series">Serier</string>
     <string name="settings_category_mode_protection">Lås / Lås upp</string>
     <string name="settings_category_mode_visibility">Dölj / Visa</string>
     <string name="settings_category_protection_summary_title">Låsändringar granskas innan de aktiveras</string>
@@ -428,16 +437,18 @@
     <string name="settings_category_protection_save_idle">Spara låsningar</string>
     <string name="settings_category_protection_reset">Återställ</string>
     <string name="settings_category_visibility_summary_title">Synlighetsändringar tillämpas direkt</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategorier är för närvarande dolda för den här spellistan. Att dölja och återställa kräver ingen PIN-kod.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">%1$d kategori är för närvarande dold för den här spellistan. Att dölja och återställa kräver ingen PIN-kod.</item>
+        <item quantity="other">%1$d kategorier är för närvarande dolda för den här spellistan. Att dölja och återställa kräver ingen PIN-kod.</item>
+    </plurals>
     <string name="settings_category_status_locked">Låst</string>
     <string name="settings_category_status_unlocked">Olåst</string>
     <string name="settings_category_status_auto_locked">Automatiskt låst</string>
-    <string name="settings_category_status_hidden">Dold</string>
     <string name="settings_unhide_category">Visa</string>
+    <string name="settings_category_hidden_in">Dold i %1$s</string>
     <string name="settings_hide_category">Dölj</string>
     <string name="settings_hide_all_categories">Dölj alla</string>
     <string name="settings_unhide_all_categories">Visa alla</string>
-    <string name="parental_group_auto_protected">Vuxenkategori (automatiskt skyddad)</string>
     <string name="parental_group_back">Tillbaka</string>
     <string name="settings_category_controls_empty">Inga kategorier matchar den här sökningen.</string>
     <string name="settings_update_auto_check">Sök efter uppdateringar automatiskt</string>
@@ -470,9 +481,9 @@
     <string name="settings_update_current_message">Du har redan den senaste versionen av StreamVault.</string>
     <string name="settings_sync_option_sync_now">Synka nu</string>
     <string name="settings_sync_option_rebuild_index">Bygg om index</string>
-    <string name="settings_sync_option_tv">Synkronisera TV</string>
+    <string name="settings_sync_option_tv">Live-TV</string>
     <string name="settings_sync_option_movies">Synkronisera filmer</string>
-    <string name="settings_sync_option_series">Sync-serien</string>
+    <string name="settings_sync_option_series">Serier</string>
     <string name="settings_sync_option_epg">Synkronisera EPG</string>
     <string name="settings_capability_xtream_with_epg">Xtream-källa med stöd för XMLTV-guide och reservguide på begäran. Catch-up finns när leverantören erbjuder reprisströmmar.</string>
     <string name="settings_capability_xtream_without_epg">Xtream-källa med reservguide på begäran. Catch-up beror på leverantörens stöd för repris.</string>
@@ -530,12 +541,6 @@
     <string name="nav_downloads">Nedladdningar</string>
     <string name="nav_plugins">Tillägg</string>
     <string name="nav_settings">Inställningar</string>
-    <string name="settings_overview_title">Kontrollcenter</string>
-    <string name="settings_overview_subtitle">Granska din leverantör, skydd och uppspelningsinställningar i ett ögonkast.</string>
-    <string name="settings_overview_provider_label">Leverantör</string>
-    <string name="settings_overview_count_label">Källor</string>
-    <string name="settings_overview_protection_label">Skydd</string>
-    <string name="settings_overview_language_label">Språk</string>
     <string name="settings_top_navigation_dialog_title">Anpassa toppnavigering</string>
     <string name="settings_top_navigation_dialog_subtitle">Välj vilka flikar som visas och ordna dem i den ordning du vill. Inställningar finns alltid tillgängliga.</string>
     <string name="settings_top_navigation_landing_note">Endast synliga flikar kan användas som startsida.</string>
@@ -548,7 +553,7 @@
     <string name="settings_provider_diagnostics_title">Providerdiagnostik</string>
     <string name="settings_diagnostic_live">Live</string>
     <string name="settings_diagnostic_movies">Filmer</string>
-    <string name="settings_diagnostic_series">Serie</string>
+    <string name="settings_diagnostic_series">Serier</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Indexerar</string>
     <string name="settings_diagnostic_status">Senaste synkroniseringsstatus: %1$s</string>
@@ -570,14 +575,17 @@
     <string name="settings_no_providers_subtitle">Lägg till en leverantör för att låsa upp uppspelning, guide-data och resten av TV-upplevelsen.</string>
     <string name="settings_recording_storage_title">Inspelningslagring</string>
     <string name="settings_recording_storage_unknown">Lagringsutrymme är inte tillgängligt</string>
-    <string name="settings_recording_storage_ready">Lagring redo för lokal direktsänd inspelning</string>
+    <string name="settings_recording_storage_ready">Lagring redo för inspelning</string>
     <string name="settings_recording_storage_unavailable">Lagringen är inte skrivbar för inspelning</string>
     <string name="settings_recording_active_label">Aktiv</string>
     <string name="settings_recording_scheduled_label">Schemalagt</string>
     <string name="settings_recording_space_label">Ledigt utrymme</string>
     <string name="settings_recording_pattern_title">Filnamnsmönster</string>
     <string name="settings_recording_retention_title">Bevarandepolicy</string>
-    <string name="settings_recording_retention_days">%1$d dagar</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagar</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Behåll tills det tas bort</string>
     <string name="settings_recording_concurrency_title">Max antal samtidiga inspelningar</string>
     <string name="settings_recording_padding_before">Starta tidigt</string>
@@ -613,7 +621,6 @@
     <string name="settings_recording_output_label">Utdata</string>
     <string name="settings_recording_failure_label">Fel</string>
     <string name="settings_recording_retry_count_label">Försök igen</string>
-    <string name="settings_recording_item_count">%1$d objekt</string>
     <string name="settings_recording_empty_title">Inga aktiva inspelningar</string>
     <string name="settings_recording_empty_subtitle">Starta en manuell inspelning från liveuppspelning eller schemalägg en från spelaren.</string>
     <string name="settings_recording_pattern_hint">Använd token som ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +636,6 @@
     <string name="settings_backup_usb_subtitle">Spara en säkerhetskopia till den anslutna USB-enheten.</string>
     <string name="settings_restore_usb_data">Importera från USB</string>
     <string name="settings_restore_usb_subtitle">Återställ en säkerhetskopia från den anslutna USB-enheten.</string>
-    <string name="settings_drive_section_title">Google Drive-säkerhetskopiering</string>
-    <string name="settings_drive_section_subtitle">Skicka och hämta din StreamVault-konfiguration till en privat Drive-mapp.</string>
     <string name="settings_drive_signin">Logga in på Google Drive</string>
     <string name="settings_drive_signin_description">Anslut ett Google-konto för att aktivera molnsäkerhetskopiering.</string>
     <string name="settings_drive_push">Skicka till Drive</string>
@@ -693,7 +698,8 @@
     <string name="settings_backup_folder_picker_unavailable">Ingen mappväljare är tillgänglig på den här enheten.</string>
     <string name="settings_backup_folder_read_failed">Det gick inte att läsa den mappen.</string>
     <string name="settings_backup_no_files_in_folder">Inga säkerhetskopior (.json) hittades i den mappen.</string>
-    <string name="settings_backup_no_local_files">Inga lokala StreamVault-säkerhetskopior hittades. Exportera en först eller öppna en säkerhetskopia med StreamVault.</string>
+    <string name="settings_backup_no_local_files">Inga säkerhetskopior hittades här. Kopior som sparats före en ominstallation visas kanske inte. Bläddra till filen, återställ från Google Drive eller öppna säkerhetskopian med StreamVault från en filhanterare.</string>
+    <string name="settings_backup_browse">Bläddra bland filer</string>
     <string name="settings_backup_no_managed_files">Inga lokala säkerhetskopior skapade av StreamVault hittades.</string>
     <string name="settings_backup_picker_free_failed">Det gick inte att spara säkerhetskopian utan en filväljare.</string>
     <string name="settings_backup_picker_free_saved">Säkerhetskopian sparades lokalt. På TV-apparater som stöds finns den i Downloads/StreamVault; öppna den med en filhanterare.</string>
@@ -707,7 +713,6 @@
     <string name="settings_drive_choose_backup_title">Välj en Drive-säkerhetskopia</string>
     <string name="settings_drive_manage_subtitle">Ta bara bort ögonblicksbilder du inte längre behöver.</string>
     <string name="settings_drive_manage_title">Sparade Drive-säkerhetskopior</string>
-    <string name="settings_providers_subtitle">Växla, synka, redigera och felsök dina IPTV-källor.</string>
     <string name="settings_title">Inställningar</string>
     <string name="settings_vod_type_badge_icons">Använd ikoner för VOD-typmärken</string>
     <string name="settings_vod_type_badge_icons_off">Visa textmärkena MOVIE och SERIES på blandade VOD-kort.</string>
@@ -767,6 +772,8 @@
     <string name="settings_sync_no_result">Inget synkroniseringsresultat togs emot.</string>
     <string name="settings_sync_provider_missing">Leverantören är inte längre tillgänglig.</string>
     <string name="settings_sync_incomplete">Uppdateringen är ofullständig; cachelagrat innehåll bevarades.</string>
+    <string name="settings_sync_credentials_unreadable">De sparade inloggningsuppgifterna går inte längre att läsa. Ange leverantörens inloggningsuppgifter igen.</string>
+    <string name="settings_sync_server_retry_later">Servern har bett appen att vänta innan mer läses in. Minuter kvar: %1$s.</string>
     <string name="settings_sync_failed">Synkronisering misslyckades: %1$s</string>
     <string name="settings_sync_stop_refresh">Stoppa uppdatering</string>
     <string name="settings_sync_background_note">Om du stoppar den här uppdateringen fortsätter redan köat biblioteks- och guidearbete.</string>
@@ -801,9 +808,15 @@
     <string name="settings_opensubtitles_sign_out">Logga ut</string>
     <string name="settings_opensubtitles_sign_out_title">Logga ut från OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Sparade OpenSubtitles-uppgifter tas bort från den här enheten.</string>
-    <string name="settings_opensubtitles_remaining">%1$d nedladdningar kvar idag</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d nedladdning kvar idag</item>
+        <item quantity="other">%1$d nedladdningar kvar idag</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 nedladdning kvar idag</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d nedladdningar per dag</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d nedladdning per dag</item>
+        <item quantity="other">%1$d nedladdningar per dag</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Daglig kvot hanteras av OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Loggar ut…</string>
     <string name="settings_auto_sync_title">Automatisk synkronisering</string>
@@ -854,7 +867,6 @@
     <string name="settings_auto_sync_last_epg">Guide senast uppdaterad</string>
     <string name="settings_auto_sync_next_due">Nästa uppdatering beräknas (ungefärlig)</string>
     <string name="settings_auto_sync_overdue">Aktuell nu; körs när förhållandena tillåter</string>
-    <string name="settings_auto_sync_last_check">Senaste automatiska kontroll</string>
     <string name="settings_auto_sync_save_failed">Det gick inte att spara inställningarna för automatisk synkronisering. Försök igen.</string>
     <string name="settings_auto_sync_configure">Konfigurera automatisk synkronisering</string>
     <string name="settings_auto_sync_frequency_heading">Uppdateringsfrekvens</string>
@@ -890,6 +902,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Maximal videobithastighet via Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Maximal videobithastighet via Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Inspelningsmålet kunde inte hålla jämna steg med direktsändningen.</string>
+    <string name="settings_recording_failure_file_size_limit">Filen nådde den största storlek som enheten tillåter (4 GB med FAT32). Det som hittills spelats in har sparats. Använd en exFAT-enhet för längre inspelningar.</string>
+    <string name="settings_recording_failure_separate_audio">Den här kanalen skickar ljudet separat från bilden, så den kan inte spelas in.</string>
     <string name="settings_hide_stremio_addons">Dölj Stremio-tillägg</string>
     <string name="settings_hide_stremio_addons_subtitle">Dölj bläddring, installation och historik för tillägg. Installerade tillägg finns kvar.</string>
     <string name="settings_theme_forest">Skog</string>
@@ -937,7 +951,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Abonnemang: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Återstående förfrågningar: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Återstående förfrågningar: %1$d</item>
+        <item quantity="other">Återstående förfrågningar: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Premium-API-nyckel</string>
     <string name="settings_sports_provider_secret">API-nyckel, token eller lösenord</string>
     <string name="settings_sports_provider_keep_credentials">Lämna tomt för att behålla sparade inloggningsuppgifter.</string>
@@ -1021,7 +1038,10 @@
     <string name="webhook_realtime">Realtid (30 sekunders utgång)</string>
     <string name="webhook_history">Historik (24-timmars försöksperiod)</string>
     <string name="webhook_interval">Framstegsintervall</string>
-    <string name="webhook_seconds">%1$d sekunder</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d sekund</item>
+        <item quantity="other">%1$d sekunder</item>
+    </plurals>
     <string name="webhook_threshold">Bevakad positionströskel</string>
     <string name="webhook_movies">Filmer</string>
     <string name="webhook_episodes">Avsnitt</string>
@@ -1064,6 +1084,13 @@
     <string name="settings_confirm_new_pin">Bekräfta ny pinkod</string>
     <string name="settings_pin_mismatch">Pinkoderna matchade inte. Ange den nya pinkoden igen.</string>
     <string name="settings_pin_forgot_hint">Glömt pinkoden? Om du rensar StreamVaults appdata i Android-inställningarna återställs den, men dina leverantörer och inställningar tas också bort.</string>
+    <string name="settings_recovery_code">Återställningskod</string>
+    <string name="settings_recovery_code_explanation">Det här är enda vägen in igen om du glömmer pinkoden. Skriv ner den och förvara den utom räckhåll för barn. Äldre koder fungerar inte längre.</string>
+    <string name="settings_recovery_code_saved">Jag har sparat den</string>
+    <string name="settings_recovery_code_enter">Ange återställningskoden</string>
+    <string name="settings_recovery_code_wrong">Felaktig återställningskod</string>
+    <string name="settings_forgot_pin">Glömt pinkoden?</string>
+    <string name="settings_recovery_code_missing">Ingen återställningskod har skapats för den här pinkoden, så den kan bara tas bort genom att rensa StreamVaults appdata i Android-inställningarna. Då tas även dina leverantörer och inställningar bort.</string>
     <string name="settings_msg_activate_provider_not_found">Det gick inte att aktivera leverantören: leverantören hittades inte</string>
     <string name="settings_msg_activate_provider_failed">Det gick inte att aktivera leverantören: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Det gick inte att aktivera den kombinerade källan: profilen hittades inte</string>
@@ -1182,7 +1209,10 @@
     <string name="settings_speedtest_http_error">Servern svarade med HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Testservern returnerade inga data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream-textavkodningen har ändrats. Uppdatera varje Xtream-leverantör en gång för att importera titlarna igen.</string>
+    <string name="settings_msg_adult_detection_changed">Identifieringen av vuxeninnehåll har ändrats. Uppdatera varje Xtream-leverantör en gång för att importera titlarna igen.</string>
     <string name="settings_recording_failure_time_limit">Stoppades i förtid av Androids dagliga gräns på 6 timmar för inspelning i bakgrunden.</string>
+    <string name="settings_recording_failure_interrupted">Inspelningen avbröts. Endast delen före avbrottet sparades.</string>
+    <string name="settings_recording_failure_stopped_before_data">Stoppades innan något hade tagits emot.</string>
     <string name="settings_category_lock_unsaved_title">Spara ändringar av kategorilås?</string>
     <string name="settings_category_lock_unsaved_body">Du har ändrat kategorilås men inte sparat dem ännu.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Fortsätt redigera</string>
@@ -1190,10 +1220,22 @@
     <string name="settings_pause_downloads_during_playback">Pausa nedladdningar under uppspelning</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Pågående nedladdningar pausas medan en video spelas upp och återupptas när du lämnar spelaren.</string>
     <string name="settings_epg_playlist_source_name">Spellistguide %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Tar bort %1$d guideposter...</string>
-    <string name="settings_msg_delete_removing_channels">Tar bort %1$d kanaler...</string>
-    <string name="settings_msg_delete_removing_movies">Tar bort %1$d filmer...</string>
-    <string name="settings_msg_delete_removing_series">Tar bort %1$d serier...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Tar bort %1$d guidepost...</item>
+        <item quantity="other">Tar bort %1$d guideposter...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Tar bort %1$d kanal...</item>
+        <item quantity="other">Tar bort %1$d kanaler...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Tar bort %1$d film...</item>
+        <item quantity="other">Tar bort %1$d filmer...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Tar bort %1$d serie...</item>
+        <item quantity="other">Tar bort %1$d serier...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Tar bort leverantörsposten...</string>
     <string name="settings_msg_delete_library_removed">Leverantörens bibliotek har tagits bort.</string>
     <string name="settings_msg_delete_finalizing">Slutför leverantörsrensningen...</string>
@@ -1252,6 +1294,11 @@
     <string name="settings_cast_audio_conversion_convert">Konvertera ljud som inte stöds</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Behåll Dolby-ljud</string>
     <string name="settings_cast_audio_conversion_off">Av</string>
+    <string name="settings_cast_open_behavior">Öppna nya titlar under castning</string>
+    <string name="settings_cast_open_behavior_description">Används när tv:n redan spelar något som du har castat.</string>
+    <string name="settings_cast_open_behavior_ask">Fråga varje gång</string>
+    <string name="settings_cast_open_behavior_tv">På tv:n</string>
+    <string name="settings_cast_open_behavior_phone">På den här telefonen</string>
     <string name="settings_cast_audio_conversion_description">Vid cast konverterar telefonen ljud som tv:n inte kan spela upp (som MP2, DTS eller Dolby) så att det spelas upp med ljud. Använder mer batteri. Välj Behåll Dolby-ljud om din tv skickar Dolby till en soundbar eller AV-receiver.</string>
     <string name="settings_quality_saved_limits_title">Sparade kvalitetsgränser</string>
     <string name="settings_quality_saved_limits_none">Inga</string>
@@ -1260,4 +1307,27 @@
     <string name="settings_quality_saved_limit_provider">Hela leverantören</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (alla versioner)</string>
     <string name="settings_quality_saved_limit_unknown">Objektet finns inte kvar i listan</string>
+    <string name="settings_live_timeshift_dash_note">På DASH-kanaler hämtar livespolningen strömmen en gång till. Det använder extra data och ytterligare en anslutning hos leverantören.</string>
+    <string name="settings_pin_not_set">Ingen föräldra-PIN har angetts. Skapa en under Inställningar &gt; Sekretess för att öppna skyddat innehåll.</string>
+    <string name="settings_guide_error_epg_url_invalid">Guide-URL:en godkändes inte: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Guideimporten gav inga program; live-guiden kan behöva leverantörens reservkälla.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Synkroniseringen av guiden (XMLTV) misslyckades: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Inga kanal-id i guiden matchade dina kanaler. Överhoppade program: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Synkroniseringen av guiden misslyckades.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">Portalens XMLTV-URL är ogiltig; portalguiden används i stället.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Portalens XMLTV-import gav inga program; portalguiden används i stället.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Synkroniseringen av portalens XMLTV misslyckades (%1$s); portalguiden används i stället.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Synkroniseringen av portalguiden hoppades över eftersom inga giltiga kanal-ID:n för guiden fanns.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Portalens begränsning nåddes; de återstående guidebegärandena avbröts.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Importen av portalguiden gav inga program.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Portalguiden importerades med luckor. Importerade program: %1$s. Kanaler som misslyckades: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Portalguidens reservläge begränsades till %1$d kanal den här körningen; senare bakgrundskörningar går igenom de återstående kanalerna i tur och ordning.</item>
+    <item quantity="other">Portalguidens reservläge begränsades till %1$d kanaler den här körningen; senare bakgrundskörningar går igenom de återstående kanalerna i tur och ordning.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Importen av portalguiden verkade ofullständig. Program: %1$s. Kanaler: %2$s. Befintliga guidedata behölls för resten.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Det gick inte att uppdatera den externa guidekällan.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Det gick inte att matcha externa guidedata.</string>
+    <string name="settings_tv_home_recommendations">Förslag på tv:ns startskärm</string>
+    <string name="settings_tv_home_recommendations_subtitle">Lägger till rader med rekommenderade filmer och nya serier på tv:ns startskärm. Titlar för vuxna visas aldrig där.</string>
 </resources>

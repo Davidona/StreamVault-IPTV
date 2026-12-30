@@ -30,7 +30,6 @@ import com.streamvault.domain.model.StalkerDeviceIdentity
 import com.streamvault.domain.model.VodSearchResult
 import com.streamvault.domain.model.VodCatalogItem
 import com.streamvault.domain.model.VodCategoryHydrationRequest
-import com.streamvault.domain.model.VodCategoryLoadMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -217,6 +216,7 @@ class VodRepositoryImplTest {
 
     @Test
     fun categoryItems_followPersistedProviderOrderAcrossTypes() = runTest {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(0))
         whenever(entryDao.observeByCategory(3, 100)).thenReturn(
             flowOf(
                 listOf(
@@ -250,8 +250,34 @@ class VodRepositoryImplTest {
     }
 
     @Test
+    fun categoryPreview_leavesHiddenTitlesOutBeforeTheRowLimit() = runTest {
+        whenever(preferences.parentalControlLevel).thenReturn(flowOf(3))
+        whenever(entryDao.observeByCategory(3, 100)).thenReturn(
+            flowOf(
+                (1..4).map { VodCatalogEntryEntity(3, 100, "movie-$it", ContentType.MOVIE, it.toLong(), 1, it) }
+            )
+        )
+        whenever(movieDao.observeByStreamIds(3, listOf(1L, 2L, 3L, 4L))).thenReturn(
+            flowOf(
+                listOf(
+                    MovieEntity(streamId = 1, providerId = 3, name = "Adult", isAdult = true),
+                    MovieEntity(streamId = 2, providerId = 3, name = "Locked", isUserProtected = true),
+                    MovieEntity(streamId = 3, providerId = 3, name = "Third"),
+                    MovieEntity(streamId = 4, providerId = 3, name = "Fourth")
+                )
+            )
+        )
+        whenever(syncManager.hydrateUnifiedVodCategory(any(), any(), any()))
+            .thenReturn(Result.success(Unit))
+
+        val items = repository().getCategoryPreview(3, 100, 2).first()
+
+        assertThat(items.map { (it as VodCatalogItem.MovieItem).movie.name })
+            .containsExactly("Third", "Fourth").inOrder()
+    }
+
+    @Test
     fun openPrioritizesCategoryAndLeavesBackfillToSharedImporter() = runTest {
-        whenever(preferences.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.PAGED))
         whenever(syncManager.hydrateUnifiedVodCategory(8, 201, VodCategoryHydrationRequest.OPEN))
             .thenReturn(Result.success(Unit))
         whenever(syncManager.hydrateUnifiedVodCategory(8, 201, VodCategoryHydrationRequest.NEXT_PAGE))
@@ -284,17 +310,6 @@ class VodRepositoryImplTest {
         )
 
         assertThat(repository().observeHydration(8, 201).first()?.pageSize).isEqualTo(36)
-    }
-
-    @Test
-    fun completeOnOpenPreferenceDoesNotBlockStalkerBrowsing() = runTest {
-        whenever(preferences.vodCategoryLoadMode).thenReturn(flowOf(VodCategoryLoadMode.COMPLETE_ON_OPEN))
-        whenever(syncManager.hydrateUnifiedVodCategory(8, 202, VodCategoryHydrationRequest.OPEN))
-            .thenReturn(Result.success(Unit))
-
-        repository().requestCategoryHydration(8, 202, VodCategoryHydrationRequest.OPEN)
-
-        verify(syncManager).hydrateUnifiedVodCategory(8, 202, VodCategoryHydrationRequest.OPEN)
     }
 
     @Test

@@ -2,6 +2,7 @@
 
 package com.streamvault.feature.live.sports
 
+import androidx.annotation.StringRes
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.MoreContentFadeHeight
@@ -85,8 +86,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
-import com.streamvault.domain.sports.provider.ProviderGameState
 import com.streamvault.domain.sports.provider.ProviderAttributionFormat
+import com.streamvault.domain.sports.provider.SportsProviderError
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
@@ -199,7 +200,7 @@ internal fun SportsHubContent(
     var manualPickerEvent by remember { mutableStateOf<SportsEvent?>(null) }
     val actionScope = rememberCoroutineScope()
     var inclusionsOpen by remember { mutableStateOf(false) }
-    val visibleEvents = state.events.filter { it.matchesDiscovery(state) }
+    val visibleEvents = remember(state) { visibleSportsEvents(state) }
     val localizedLeagueNames = sportsLeagueLabels()
     val availableLeagues = state.events.asSequence()
         .filter { it.matches(state.selectedSportFilter) && it.sport.discoveryKey !in state.excludedSports &&
@@ -248,6 +249,15 @@ internal fun SportsHubContent(
                 }
             }
         }
+        state.providerIssue?.takeUnless { state.isLoading }?.let { issue ->
+            item(key = "sports-provider-issue") {
+                Text(
+                    text = stringResource(sportsProviderIssueMessage(issue)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BrowseColors.TextSecondary,
+                )
+            }
+        }
         when {
             state.isLoading -> item { SportsLoadingState() }
             state.hasError -> item { SportsErrorState(onRetry) }
@@ -266,7 +276,7 @@ internal fun SportsHubContent(
                     it.third.none { event -> event.leagueInfo != null || event.league != null }
                 }.thenByDescending { it.third.size })
                 val leadEvents = leagueGroups.first().third
-                val featured = leadEvents.firstOrNull { it.competitors.size == 2 } ?: leadEvents.first()
+                val featured = sportsFeaturedEvent(leadEvents)
                 item(key = "sports-featured") {
                     FeaturedSportsEvent(
                         event = featured,
@@ -553,11 +563,7 @@ private fun EventEyebrow(event: SportsEvent, isLive: Boolean) {
                 color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isLive) LiveBadge()
             sourcedStatus?.value?.let { status ->
-                val liveDetail = listOfNotNull(status.period, status.clock, status.detail)
-                    .map(String::trim)
-                    .filter(String::isNotEmpty)
-                    .distinct()
-                    .joinToString(" · ")
+                val liveDetail = sportsStatusText(status)
                 if (liveDetail.isNotEmpty()) {
                     Text(
                         liveDetail,
@@ -633,10 +639,6 @@ internal fun attributionText(attribution: SportsAttributionCredit): String = whe
     )
 }
 
-internal fun SportsEvent.isLiveAt(nowMillis: Long): Boolean =
-    provenance.status?.value?.state == ProviderGameState.LIVE ||
-        broadcastStatusAt(nowMillis) == SportsBroadcastStatus.ON_AIR
-
 @Composable
 internal fun sportsLeagueLabels(): Map<String, String> = mapOf(
     "efl-championship" to stringResource(R.string.live_sports_league_efl_championship),
@@ -652,9 +654,8 @@ internal fun SportsEvent.localizedLeagueName(localizedLeagueNames: Map<String, S
 
 internal fun SportsEvent.scoreFor(competitor: SportsCompetitor): String? {
     val scores = provenance.score?.value?.scores.orEmpty()
-    return scores.firstOrNull {
-        SportsAliasRegistry.normalizeTeamName(it.competitor.name) == competitor.canonicalName
-    }?.value?.takeIf(String::isNotBlank)
+    return SportsAliasRegistry.findTeam(scores, competitor.canonicalName) { it.competitor.name }
+        ?.value?.takeIf(String::isNotBlank)
 }
 
 @Composable
@@ -836,12 +837,13 @@ private fun SportsEventDetailsDialog(
     var extraDetails by remember(event.id) { mutableStateOf<LoadedSportsEventExtraDetails?>(null) }
     var extraDetailsLoading by remember(event.id) { mutableStateOf(false) }
     var extraDetailsRequested by remember(event.id) { mutableStateOf(false) }
-    LaunchedEffect(event.id) {
-        if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocusSafely()
-    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
         usePlatformDefaultWidth = false, dismissOnBackPress = true, dismissOnClickOutside = false,
     )) {
+        // Inside the dialog, once its content exists. Without it focus falls on "Check channels" above the list.
+        LaunchedEffect(event.id) {
+            if (displayBroadcasts.isNotEmpty()) firstChannelFocusRequester.requestFocusSafely()
+        }
         Surface(
             modifier = Modifier.padding(24.dp).widthIn(max = 720.dp).maxHeightFraction(0.92f),
             colors = SurfaceDefaults.colors(containerColor = BrowseColors.SurfaceElevated),
@@ -1437,6 +1439,13 @@ private fun SportsErrorState(onRetry: () -> Unit) {
     }
 }
 
+@StringRes
+internal fun sportsProviderIssueMessage(issue: SportsProviderError): Int = when (issue) {
+    SportsProviderError.AUTHENTICATION, SportsProviderError.INVALID_CONFIGURATION -> R.string.live_sports_provider_key_error
+    SportsProviderError.RATE_LIMITED -> R.string.live_sports_provider_limit_reached
+    else -> R.string.live_sports_provider_unreachable
+}
+
 @Composable
 internal fun formatEventTime(event: SportsEvent, showDate: Boolean): String {
     val flags = DateUtils.FORMAT_SHOW_TIME or if (showDate) {
@@ -1444,5 +1453,7 @@ internal fun formatEventTime(event: SportsEvent, showDate: Boolean): String {
     } else {
         0
     }
-    return DateUtils.formatDateRange(LocalContext.current, event.startTime, event.endTime, flags)
+    // An equal start and end shows the start alone, never an end the provider did not give.
+    val end = if (event.hasKnownEnd) event.endTime else event.startTime
+    return DateUtils.formatDateRange(LocalContext.current, event.startTime, end, flags)
 }

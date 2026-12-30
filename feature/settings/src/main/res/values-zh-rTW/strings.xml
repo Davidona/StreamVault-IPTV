@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">正在同步資料...</string>
     <string name="settings_providers">供應商</string>
     <string name="settings_playback">播放</string>
-    <string name="settings_browsing">瀏覽</string>
     <string name="settings_privacy">隱私</string>
     <string name="settings_recording_title">錄製</string>
     <string name="settings_backup_restore">備份與還原</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">顯示 10 秒倒數，並在一集結束時自動前往下一集。</string>
     <string name="settings_default_playback_speed">預設播放速度</string>
     <string name="settings_ethernet_quality_cap">乙太網路畫質偏好</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">遇到暫時性錯誤時快速重試</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">直播播放失敗時每 500 毫秒重試一次，而非逐漸拉長間隔。</string>
     <string name="settings_ffmpeg_compatibility_clear">清除已學習的相容性資料</string>
     <string name="settings_ffmpeg_compatibility_clear_value">重設</string>
     <string name="settings_ffmpeg_compatibility_memory">記住相容性修正</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">指南預設分類</string>
     <string name="settings_hide_decorative_live_rows">隱藏裝飾性供應商列</string>
     <string name="settings_hide_decorative_live_rows_subtitle">從直播電視清單和計數中隱藏不可播放的區段標題，例如 `#### GENERAL HD/4K ####`。</string>
+    <string name="settings_stream_check_colors">以顏色顯示頻道檢測結果</string>
+    <string name="settings_stream_check_colors_subtitle">「檢測頻道」後，良好的數值顯示為綠色，較差的顯示為琥珀色。關閉後，僅以小橫條表示好壞。</string>
     <string name="settings_live_tv_quick_filters">直播電視快速篩選</string>
     <string name="settings_remote_shortcuts_subtitle">適用於會傳送 Android 紅色、綠色、黃色和藍色鍵碼的遙控器。</string>
     <string name="settings_remote_shortcuts_title">遙控器彩色按鈕</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">在直播電視瀏覽和主畫面上顯示最近觀看的頻道。</string>
     <string name="settings_time_format">時間格式</string>
     <string name="settings_top_navigation">頂部導覽列</string>
-    <string name="settings_vod_complete_on_open">開啟時載入整個 VOD 分類</string>
-    <string name="settings_vod_complete_on_open_off">立即顯示第一個 Stalker 頁面，再視需要載入更多內容。</string>
-    <string name="settings_vod_complete_on_open_on">完成初始載入前先擷取每個 Stalker 頁面。</string>
     <string name="settings_vod_infinite_scroll">無限捲動</string>
     <string name="settings_vod_infinite_scroll_off">顯示「載入更多」按鈕以載入下一頁。</string>
     <string name="settings_vod_infinite_scroll_on">捲動到接近結尾時載入下一頁。</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">音訊輸出</string>
+    <string name="settings_force_stereo">強制立體聲</string>
+    <string name="settings_force_stereo_subtitle">所有聲音以立體聲播放，並關閉直通。</string>
     <string name="settings_audio_video_sync_default">A/V 同步預設值</string>
     <string name="settings_audio_video_sync_default_subtitle">正值會讓音訊相對於視訊延遲。</string>
     <string name="settings_default_idle_standby_timer">預設閒置待機計時器</string>
@@ -414,6 +414,9 @@
     <string name="settings_change">變更</string>
     <string name="settings_parental_pin">家長 PIN</string>
     <string name="settings_change_pin">變更 PIN</string>
+    <string name="settings_remove_pin">移除 PIN</string>
+    <string name="settings_remove_pin_title">輸入 PIN 以關閉家長控制</string>
+    <string name="settings_msg_pin_removed">PIN 已移除。家長控制已關閉。</string>
     <string name="settings_set_pin">設定 PIN</string>
     <string name="settings_live_tv_channel_mode">直播電視頻道模式</string>
     <string name="settings_live_tv_channel_mode_subtitle">選擇直播電視瀏覽器如何呈現頻道，以及是否在播放前預覽。</string>
@@ -451,9 +454,13 @@
     <string name="settings_backup_section_multiview">分割畫面預設集</string>
     <string name="settings_backup_section_recordings">錄影排程</string>
     <string name="settings_backup_section_stremio_addons">Stremio 外掛程式</string>
-    <string name="settings_backup_conflict_count">%1$d 個衝突</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">%1$d 個衝突</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">沒有衝突</string>
-    <string name="settings_backup_item_count">%1$d 個項目</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d 個項目</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">分類控制項</string>
     <string name="settings_provider_category_controls_subtitle">在同一處鎖定、解鎖、隱藏及還原目前播放清單的分類。</string>
     <string name="settings_provider_category_controls_search">搜尋分類...</string>
@@ -474,16 +481,17 @@
     <string name="settings_category_protection_save_idle">儲存鎖定</string>
     <string name="settings_category_protection_reset">重設</string>
     <string name="settings_category_visibility_summary_title">可見性變更會立即生效</string>
-    <string name="settings_category_visibility_summary_body">此播放清單目前有 %1$d 個分類被隱藏。隱藏與還原不需要 PIN。</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">此播放清單目前有 %1$d 個分類被隱藏。隱藏與還原不需要 PIN。</item>
+    </plurals>
     <string name="settings_category_status_locked">已鎖定</string>
     <string name="settings_category_status_unlocked">已解鎖</string>
     <string name="settings_category_status_auto_locked">自動鎖定</string>
-    <string name="settings_category_status_hidden">已隱藏</string>
     <string name="settings_unhide_category">取消隱藏</string>
+    <string name="settings_category_hidden_in">已在%1$s中隱藏</string>
     <string name="settings_hide_category">隱藏</string>
     <string name="settings_hide_all_categories">全部隱藏</string>
     <string name="settings_unhide_all_categories">全部取消隱藏</string>
-    <string name="parental_group_auto_protected">成人分類（自動保護）</string>
     <string name="parental_group_back">返回</string>
     <string name="settings_category_controls_empty">沒有符合此搜尋的分類。</string>
     <string name="settings_update_auto_check">自動檢查更新</string>
@@ -563,6 +571,8 @@
     <string name="settings_sync_no_result">未收到同步結果。</string>
     <string name="settings_sync_provider_missing">供應商已無法使用。</string>
     <string name="settings_sync_incomplete">重新整理未完成；已保留快取的內容。</string>
+    <string name="settings_sync_credentials_unreadable">已儲存的憑證無法再讀取。請重新輸入服務供應商的憑證。</string>
+    <string name="settings_sync_server_retry_later">伺服器要求應用程式稍候再繼續載入。剩餘分鐘數：%1$s</string>
     <string name="settings_sync_failed">同步失敗：%1$s</string>
     <string name="settings_sync_stop_refresh">停止重新整理</string>
     <string name="settings_sync_background_note">停止此重新整理後，已排入佇列的媒體庫與指南工作仍會繼續執行。</string>
@@ -594,12 +604,6 @@
     <string name="nav_downloads">下載</string>
     <string name="nav_plugins">外掛</string>
     <string name="nav_settings">設定</string>
-    <string name="settings_overview_title">控制中心</string>
-    <string name="settings_overview_subtitle">一目了然檢視您的供應商、保護與播放設定。</string>
-    <string name="settings_overview_provider_label">供應商</string>
-    <string name="settings_overview_count_label">來源</string>
-    <string name="settings_overview_protection_label">保護</string>
-    <string name="settings_overview_language_label">語言</string>
     <string name="settings_top_navigation_dialog_title">自訂頂部導覽</string>
     <string name="settings_top_navigation_dialog_subtitle">選擇要顯示的分頁，並依您想要的順序排列。設定一律保持可用。</string>
     <string name="settings_top_navigation_landing_note">只有可見的分頁可以做為啟動起始畫面。</string>
@@ -660,7 +664,9 @@
     <string name="settings_recording_space_label">可用空間</string>
     <string name="settings_recording_pattern_title">檔案名稱格式</string>
     <string name="settings_recording_retention_title">保留原則</string>
-    <string name="settings_recording_retention_days">%1$d 天</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">保留至刪除</string>
     <string name="settings_recording_concurrency_title">同時錄影數量上限</string>
     <string name="settings_recording_padding_before">提前開始</string>
@@ -697,7 +703,6 @@
     <string name="settings_recording_output_label">輸出</string>
     <string name="settings_recording_failure_label">失敗</string>
     <string name="settings_recording_retry_count_label">重試次數</string>
-    <string name="settings_recording_item_count">%1$d 個項目</string>
     <string name="settings_recording_empty_title">沒有進行中的錄影</string>
     <string name="settings_recording_empty_subtitle">從直播播放中開始手動錄影，或在播放器中排定錄影。</string>
     <string name="settings_recording_pattern_hint">使用 ChannelName、ProgramTitle、yyyy-MM-dd_HH-mm 等標記</string>
@@ -714,8 +719,6 @@
     <string name="settings_backup_usb_subtitle">將備份儲存到已連接的 USB 磁碟機。</string>
     <string name="settings_restore_usb_data">從 USB 匯入</string>
     <string name="settings_restore_usb_subtitle">從已連接的 USB 磁碟機還原備份。</string>
-    <string name="settings_drive_section_title">Google Drive 備份</string>
-    <string name="settings_drive_section_subtitle">將您的 StreamVault 設定推送到私人 Drive 資料夾並從中拉取。</string>
     <string name="settings_drive_signin">登入 Google Drive</string>
     <string name="settings_drive_signin_description">連接 Google 帳號以啟用雲端備份。</string>
     <string name="settings_drive_push">傳送到 Drive</string>
@@ -778,7 +781,8 @@
     <string name="settings_backup_folder_picker_unavailable">此裝置沒有可用的資料夾選擇器。</string>
     <string name="settings_backup_folder_read_failed">無法讀取該資料夾。</string>
     <string name="settings_backup_no_files_in_folder">在該資料夾中找不到備份檔案（.json）。</string>
-    <string name="settings_backup_no_local_files">找不到本機 StreamVault 備份。請先匯出一個，或以 StreamVault 開啟備份檔案。</string>
+    <string name="settings_backup_no_local_files">這裡找不到備份。重新安裝前儲存的備份可能不會列出。請瀏覽尋找檔案、從 Google 雲端硬碟還原，或在檔案管理員中用 StreamVault 開啟備份檔。</string>
+    <string name="settings_backup_browse">瀏覽檔案</string>
     <string name="settings_backup_no_managed_files">找不到由 StreamVault 建立的本機備份。</string>
     <string name="settings_backup_picker_free_failed">沒有檔案選擇器，無法儲存備份。</string>
     <string name="settings_backup_picker_free_saved">備份已儲存到本機。在支援的電視上，檔案位於 Downloads/StreamVault；請以檔案管理員開啟。</string>
@@ -792,7 +796,6 @@
     <string name="settings_drive_choose_backup_title">選擇 Drive 備份</string>
     <string name="settings_drive_manage_subtitle">只刪除您不再需要的快照。</string>
     <string name="settings_drive_manage_title">已儲存的 Drive 備份</string>
-    <string name="settings_providers_subtitle">切換、同步、編輯及疑難排解您的 IPTV 來源。</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">匿名存取取決於此應用程式的 OpenSubtitles 設定。您可以選擇登入，以使用帳號專屬的下載額度。</string>
     <string name="settings_opensubtitles_connect">連接帳號（選用）</string>
@@ -806,9 +809,13 @@
     <string name="settings_opensubtitles_sign_out">登出</string>
     <string name="settings_opensubtitles_sign_out_title">要登出 OpenSubtitles 嗎？</string>
     <string name="settings_opensubtitles_sign_out_subtitle">已儲存的 OpenSubtitles 憑證將從此裝置移除。</string>
-    <string name="settings_opensubtitles_remaining">今天還剩 %1$d 次下載</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">今天還剩 %1$d 次下載</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">今天還剩 1 次下載</string>
-    <string name="settings_opensubtitles_daily_allowance">每天 %1$d 次下載</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">每天 %1$d 次下載</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">每日額度由 OpenSubtitles 管理。</string>
     <string name="settings_opensubtitles_signing_out">正在登出…</string>
     <string name="settings_title">設定</string>
@@ -860,7 +867,6 @@
     <string name="settings_auto_sync_last_epg">指南上次成功重新整理</string>
     <string name="settings_auto_sync_next_due">下次重新整理到期時間（大約）</string>
     <string name="settings_auto_sync_overdue">現已到期；將在條件允許時執行</string>
-    <string name="settings_auto_sync_last_check">上次自動檢查</string>
     <string name="settings_auto_sync_save_failed">無法儲存自動同步設定。請再試一次。</string>
     <string name="settings_auto_sync_configure">設定自動同步</string>
     <string name="settings_auto_sync_frequency_heading">重新整理頻率</string>
@@ -887,6 +893,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 最高影片位元率</string>
     <string name="settings_ethernet_quality_bitrate_cap">乙太網路最高影片位元率</string>
     <string name="settings_recording_failure_output_too_slow">錄影目的地無法跟上直播播放。</string>
+    <string name="settings_recording_failure_file_size_limit">檔案已達到此磁碟機允許的大小上限（FAT32 為 4 GB）。目前錄製的部分已保留。如需錄製更長時間，請使用 exFAT 磁碟機。</string>
+    <string name="settings_recording_failure_separate_audio">此頻道的聲音與畫面分開傳送，因此無法錄製。</string>
     <string name="settings_hide_stremio_addons">隱藏 Stremio 擴充套件</string>
     <string name="settings_hide_stremio_addons_subtitle">隱藏擴充套件瀏覽、安裝與記錄。已安裝的擴充套件會保留。</string>
     <string name="settings_theme_forest">森林</string>
@@ -932,7 +940,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">方案：%1$s</string>
-    <string name="settings_sports_provider_usage_remaining">剩餘請求數：%1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">剩餘請求數：%1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">高級 API 金鑰</string>
     <string name="settings_sports_provider_secret">API 金鑰、權杖或密碼</string>
     <string name="settings_sports_provider_keep_credentials">留白即可保留已儲存的認證資料。</string>
@@ -1016,7 +1026,9 @@
     <string name="webhook_realtime">實時（30 秒到期）</string>
     <string name="webhook_history">歷史記錄（24 小時重試視窗）</string>
     <string name="webhook_interval">進度間隔</string>
-    <string name="webhook_seconds">%1$d 秒</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <string name="webhook_threshold">觀看位置閾值</string>
     <string name="webhook_movies">電影</string>
     <string name="webhook_episodes">劇集數</string>
@@ -1059,6 +1071,13 @@
     <string name="settings_confirm_new_pin">確認新 PIN 碼</string>
     <string name="settings_pin_mismatch">PIN 碼不一致。請重新輸入新 PIN 碼。</string>
     <string name="settings_pin_forgot_hint">忘記 PIN 碼？在 Android 設定中清除 StreamVault 的應用程式資料即可重設，但也會移除你的供應商和設定。</string>
+    <string name="settings_recovery_code">復原碼</string>
+    <string name="settings_recovery_code_explanation">忘記 PIN 碼時，這是重新進入的唯一方法。請抄下來，並放在兒童拿不到的地方。舊的復原碼已失效。</string>
+    <string name="settings_recovery_code_saved">我已儲存</string>
+    <string name="settings_recovery_code_enter">輸入復原碼</string>
+    <string name="settings_recovery_code_wrong">復原碼錯誤</string>
+    <string name="settings_forgot_pin">忘記 PIN 碼？</string>
+    <string name="settings_recovery_code_missing">此 PIN 碼未建立復原碼，因此只能在 Android 設定中清除 StreamVault 的應用程式資料來移除。這也會移除你的供應商和設定。</string>
     <string name="settings_msg_activate_provider_not_found">無法啟用服務供應商：找不到該服務供應商</string>
     <string name="settings_msg_activate_provider_failed">無法啟用服務供應商：%1$s</string>
     <string name="settings_msg_combined_profile_not_found">無法啟用組合來源：找不到設定檔</string>
@@ -1177,7 +1196,10 @@
     <string name="settings_speedtest_http_error">伺服器回應 HTTP %1$d</string>
     <string name="settings_speedtest_no_data">測試伺服器未傳回資料</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream 文字解碼方式已變更。請將每個 Xtream 供應商重新整理一次以重新匯入標題。</string>
+    <string name="settings_msg_adult_detection_changed">成人內容辨識方式已變更。請將每個 Xtream 供應商重新整理一次以重新匯入內容。</string>
     <string name="settings_recording_failure_time_limit">因 Android 背景錄影每天 6 小時的上限而提前停止。</string>
+    <string name="settings_recording_failure_interrupted">錄影曾中斷，只儲存了中斷前的部分。</string>
+    <string name="settings_recording_failure_stopped_before_data">尚未接收到任何資料就已停止。</string>
     <string name="settings_category_lock_unsaved_title">要儲存分類鎖定變更嗎？</string>
     <string name="settings_category_lock_unsaved_body">您已變更分類鎖定，但尚未儲存。</string>
     <string name="settings_category_lock_unsaved_keep_editing">繼續編輯</string>
@@ -1185,10 +1207,18 @@
     <string name="settings_pause_downloads_during_playback">播放時暫停下載</string>
     <string name="settings_pause_downloads_during_playback_subtitle">播放影片時暫停進行中的下載，離開播放器後繼續。</string>
     <string name="settings_epg_playlist_source_name">播放清單節目表 %1$d</string>
-    <string name="settings_msg_delete_removing_guide">正在移除 %1$d 筆節目表項目...</string>
-    <string name="settings_msg_delete_removing_channels">正在移除 %1$d 個頻道...</string>
-    <string name="settings_msg_delete_removing_movies">正在移除 %1$d 部電影...</string>
-    <string name="settings_msg_delete_removing_series">正在移除 %1$d 部影集...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">正在移除 %1$d 筆節目表項目...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">正在移除 %1$d 個頻道...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">正在移除 %1$d 部電影...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">正在移除 %1$d 部影集...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">正在移除提供者記錄...</string>
     <string name="settings_msg_delete_library_removed">提供者資料庫已移除。</string>
     <string name="settings_msg_delete_finalizing">正在完成提供者清理...</string>
@@ -1247,6 +1277,11 @@
     <string name="settings_cast_audio_conversion_convert">轉換不支援的音訊</string>
     <string name="settings_cast_audio_conversion_keep_dolby">保留 Dolby 音訊</string>
     <string name="settings_cast_audio_conversion_off">關閉</string>
+    <string name="settings_cast_open_behavior">投放時開啟新內容</string>
+    <string name="settings_cast_open_behavior_description">當電視正在播放您投放的內容時適用。</string>
+    <string name="settings_cast_open_behavior_ask">每次都詢問</string>
+    <string name="settings_cast_open_behavior_tv">在電視上</string>
+    <string name="settings_cast_open_behavior_phone">在這支手機上</string>
     <string name="settings_cast_audio_conversion_description">投放時，手機會轉換電視無法播放的音訊（例如 MP2、DTS 或 Dolby），讓影片能有聲音播放。會消耗較多電量。如果您的電視會將 Dolby 傳送到劇院音響或 AV 接收器，請選擇「保留 Dolby 音訊」。</string>
     <string name="settings_quality_saved_limits_title">已儲存的畫質上限</string>
     <string name="settings_quality_saved_limits_none">無</string>
@@ -1255,4 +1290,26 @@
     <string name="settings_quality_saved_limit_provider">整個供應商</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(所有版本)</string>
     <string name="settings_quality_saved_limit_unknown">該項目已不在清單中</string>
+    <string name="settings_live_timeshift_dash_note">在 DASH 頻道上，直播倒轉會再下載一次串流，因此會使用額外流量，並多占用一個供應商連線。</string>
+    <string name="settings_pin_not_set">尚未設定家長監護 PIN。請在 設定 &gt; 隱私 中建立 PIN，以開啟受保護的內容。</string>
+    <string name="settings_guide_error_epg_url_invalid">節目表網址未被接受：%1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">節目表匯入未傳回任何節目；直播節目表可能需要使用供應商備用來源。</string>
+    <string name="settings_guide_error_epg_xmltv_failed">節目表 (XMLTV) 同步失敗：%1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">節目表中沒有任何頻道 ID 與您的頻道相符。已略過的節目：%1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">節目表同步失敗。</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">入口網站 XMLTV 網址無效；改用入口網站節目表。</string>
+    <string name="settings_guide_error_portal_xmltv_zero">入口網站 XMLTV 匯入未傳回任何節目；改用入口網站節目表。</string>
+    <string name="settings_guide_error_portal_xmltv_failed">入口網站 XMLTV 同步失敗 (%1$s)；改用入口網站節目表。</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">由於沒有有效的節目表頻道 ID，已略過入口網站節目表同步。</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">已達到入口網站的速率限制；其餘節目表要求已取消。</string>
+    <string name="settings_guide_error_stalker_guide_zero">入口網站節目表匯入未傳回任何節目。</string>
+    <string name="settings_guide_error_stalker_guide_partial">入口網站節目表已匯入，但有缺漏。已匯入節目：%1$s。失敗的頻道：%2$s (%3$s)。</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">本次執行中，入口網站節目表備用來源限制為 %1$d 個頻道；之後的背景執行會輪流處理其餘頻道。</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">入口網站節目表匯入似乎不完整。節目：%1$s。頻道：%2$s。其餘部分保留了現有節目表資料。</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">重新整理外部節目表來源失敗。</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">比對外部節目表資料失敗。</string>
+    <string name="settings_tv_home_recommendations">電視主畫面上的推薦</string>
+    <string name="settings_tv_home_recommendations_subtitle">在電視主畫面上新增推薦電影和新影集的列。成人內容絕不會顯示在那裡。</string>
 </resources>

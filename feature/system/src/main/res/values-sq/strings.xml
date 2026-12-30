@@ -8,7 +8,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Serialet</string>
-  <string name="sync_items_indexed_format">%1$d elemente të përgatitura</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d element i përgatitur</item>
+      <item quantity="other">%1$d elemente të përgatitura</item>
+  </plurals>
   <string name="welcome_tagline">IPTV premium për dhomën e ndenjes</string>
   <string name="welcome_subtitle">Shijo kanale live, shikim me vonesë, filma dhe seriale me një përvojë origjinale Android TV.</string>
   <string name="settings_cancel">Anulo</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Në pritje</string>
   <string name="downloads_status_paused">Në pauzë</string>
   <string name="downloads_status_cancelled">Anuluar</string>
+  <string name="downloads_reason_storage_full">Nuk ka hapësirë të mjaftueshme</string>
+  <string name="downloads_reason_storage">Skedari nuk mund të shkruhej</string>
+  <string name="downloads_reason_access_refused">Serveri e refuzoi qasjen</string>
+  <string name="downloads_reason_not_found">Skedari nuk u gjet në server</string>
+  <string name="downloads_reason_server">Serveri ktheu një gabim</string>
+  <string name="downloads_reason_network">Problem me lidhjen e rrjetit</string>
+  <string name="downloads_reason_not_video">Serveri nuk dërgoi video</string>
+  <string name="downloads_reason_stream_only">Ky titull ofrohet vetëm si transmetim</string>
+  <string name="downloads_reason_drm">Kjo video mbrohet me DRM, prandaj nuk mund të shkarkohet</string>
+  <string name="downloads_reason_waiting_playback">Po pritet të ndalojë luajtja</string>
+  <string name="downloads_reason_interrupted">Shkarkimi u ndërpre</string>
   <string name="downloads_item_title">Shkarkim pa titull</string>
   <string name="downloads_delete_confirm_title">Fshi shkarkimin</string>
   <string name="downloads_delete_confirm_msg">Të fshihet %1$s nga shkarkimet?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Shtesa Stremio</string>
   <string name="plugins_add">Shto shtojcë</string>
   <string name="plugins_refresh">Kontrollo shtojcat e instaluara</string>
-  <string name="plugins_installed_count">Shtojcat · %1$d të instaluara</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Shtojcat · %1$d e instaluar</item>
+      <item quantity="other">Shtojcat · %1$d të instaluara</item>
+  </plurals>
   <string name="plugins_configure">Konfiguro</string>
     <string name="torrent_cache_title">Memoria e përkohshme e torrenteve</string>
     <string name="torrent_cache_description">Të dhëna të përkohshme për transmetimin e torrenteve me kufi 8 GB. Shkarkimet e ruajtura janë të ndara.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Memoria e përkohshme nuk mund të pastrohej.</string>
     <string name="torrent_cache_cleared">Memoria e përkohshme u pastrua.</string>
     <string name="extensions_title">Zgjerimet</string>
-    <string name="plugins_section_description">Shto funksione në StreamVault me aplikacione shoqëruese Android.</string>
     <string name="plugins_install_url">Instalo shtojcë nga URL</string>
     <string name="plugins_install_file">Instalo APK-në e shtojcës</string>
     <string name="plugins_install_hint">Përdor një skedar APK ose një lidhje të drejtpërdrejtë shkarkimi të APK-së. Për URL-të e manifesteve të shtesave Stremio, përdor skedën Shtesa Stremio.</string>
     <string name="plugins_empty_title">Nuk ka shtojca të instaluara</string>
     <string name="plugins_empty_description">Instalo një aplikacion shoqërues të përputhshëm të StreamVault, ose kontrollo përsëri për një shtojcë që e instaloje jashtë StreamVault.</string>
-    <string name="plugins_provider_sources_count">%1$d burime ofruesi në dispozicion</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d burim ofruesi në dispozicion</item>
+        <item quantity="other">%1$d burime ofruesi në dispozicion</item>
+    </plurals>
     <string name="plugins_details">Detajet</string>
     <string name="plugins_hide_details">Fshih detajet</string>
     <string name="plugins_back_to_plugins">Kthehu te shtojcat</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Instaluesi i shtesës u hap</string>
     <string name="plugins_activating">Po aktivizohet %1$s...</string>
     <string name="plugins_deactivating">Po çaktivizohet %1$s...</string>
+    <string name="plugins_deactivate_title">Të çaktivizohet %1$s?</string>
+    <string name="plugins_deactivate_message">Kjo heq ofruesin që shtoi kjo shtojcë, së bashku me të preferuarat dhe historikun e shikimit.</string>
+    <string name="plugins_deactivate_confirm">Çaktivizo</string>
     <string name="plugins_review_settings">Rishikoni cilësimet e theksuara të shtesës</string>
     <string name="plugins_operation_running">Veprimi i shtesës është ende në vazhdim</string>
+    <string name="plugins_load_failed">Shtojcat e instaluara nuk mund të kontrolloheshin. Provoni përsëri.</string>
     <string name="downloads_section_movies">Filmat</string>
     <string name="downloads_section_other_episodes">Episode të tjera</string>
   <string name="welcome_phone_title">IPTV premium, kudo që të jeni</string>
   <string name="welcome_phone_subtitle">Shikoni kanale live, filma dhe seriale nga ofruesi juaj. Shtoni një ofrues për të filluar.</string>
   <string name="welcome_loading_subtitle_slow">Biblioteka juaj po rifreskohet. Do të hapet sapo të jetë gati.</string>
+    <string name="downloads_file_missing">Skedari mungon</string>
+    <string name="downloads_delete_file_unreachable">U hoq nga lista. Skedari nuk mund të arrihej, prandaj mund të jetë ende në disk.</string>
+    <string name="downloads_free_space">Lirë: %1$s</string>
+    <string name="plugins_field_required">Fusha %1$s është e detyrueshme</string>
+    <string name="plugins_field_out_of_range">Intervali i lejuar: %1$s</string>
+    <string name="downloads_pin_title">Vendos PIN</string>
+    <string name="downloads_pin_cancel">Anulo</string>
+    <string name="downloads_pin_incorrect">PIN i pasaktë</string>
+    <string name="downloads_pin_not_set">Nuk është caktuar asnjë PIN prindëror. Krijoni një te Cilësimet &gt; Privatësia për të hapur përmbajtjen e mbrojtur.</string>
+    <string name="downloads_pin_locked_out">Shumë PIN të pasaktë. Provoni përsëri pas %1$d min.</string>
 </resources>

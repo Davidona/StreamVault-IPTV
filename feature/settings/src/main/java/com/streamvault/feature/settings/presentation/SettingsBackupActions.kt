@@ -35,7 +35,7 @@ class SettingsBackupActions(
     /** True when confirming the current import plan must first be authorised with the PIN. */
     fun importRequiresPin(): Boolean {
         val state = uiState.value
-        return state.backupImportPlan.importPreferences && state.hasParentalPin
+        return state.backupImportPlan.canLoosenParentalControls && state.hasParentalPin
     }
 
     fun exportConfig(
@@ -156,8 +156,8 @@ class SettingsBackupActions(
     }
 
     /**
-     * Confirms the pending import. When the device has a parental PIN and the plan includes
-     * Preferences, [pin] must verify first (this honours the PIN lockout); otherwise
+     * Confirms the pending import. When the device has a parental PIN and the plan could loosen
+     * parental controls, [pin] must verify first (this honours the PIN lockout); otherwise
      * [onPinRejected] is invoked and nothing is imported.
      */
     fun confirmBackupImport(
@@ -166,7 +166,7 @@ class SettingsBackupActions(
         onPinRejected: (() -> Unit)? = null,
         onSuccess: (suspend () -> Unit)? = null,
     ) {
-        if (!uiState.value.backupImportPlan.importPreferences) {
+        if (!uiState.value.backupImportPlan.canLoosenParentalControls) {
             startBackupImport(scope, parentalVerified = false, onSuccess = onSuccess)
             return
         }

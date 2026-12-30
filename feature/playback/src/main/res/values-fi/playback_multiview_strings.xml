@@ -28,20 +28,16 @@
     <string name="multiview_replace_title">Vaihda fokusoitu paikka</string>
     <string name="multiview_replace_empty">Käytä ensin suoria TV-suosikkeja tai uusimpia kanavia, jotta korvaavat vaihtoehdot näkyvät täällä.</string>
     <string name="multiview_slot_label">Paikka %1$d</string>
-    <string name="multiview_policy_summary">%1$s taso • %2$d aktiivinen paikka(t)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">%1$s taso • %2$d aktiivinen paikka</item>
+        <item quantity="other">%1$s taso • %2$d aktiivista paikkaa</item>
+    </plurals>
     <string name="multiview_policy_auto">Automaattinen</string>
     <string name="multiview_policy_conservative">konservatiivinen</string>
     <string name="multiview_policy_balanced">Tasapainoinen</string>
     <string name="multiview_policy_maximum">Maksimi</string>
     <string name="multiview_policy_blocked">Valmiustilan paikka</string>
     <string name="multiview_telemetry_snapshot">%1$d aktiivinen • %2$d valmiustila • %3$d puskurointi • %4$d virheet</string>
-    <string name="multiview_telemetry_detail">%1$d pudotusta yhteensä • +%2$d viimeaikaista • kuorma %3$d • %4$s lämpö</string>
-    <string name="multiview_thermal_unknown">Tuntematon</string>
-    <string name="multiview_thermal_normal">Normaali</string>
-    <string name="multiview_thermal_light">Kevyt</string>
-    <string name="multiview_thermal_moderate">Kohtalainen</string>
-    <string name="multiview_thermal_severe">Vakava</string>
-    <string name="multiview_thermal_critical">Kriittinen</string>
     <string name="multiview_low_memory_warning">Muistin paine on korkea. Ylimääräiset paikat pysyvät valmiustilassa, kunnes toisto vakiintuu.</string>
     <string name="multiview_controls_title">Jaetun näytön ohjaimet</string>
     <string name="multiview_standby_active">Valmiustila käytössä</string>
@@ -54,10 +50,14 @@
     <string name="multiview_no_channels">Kanavia ei löytynyt</string>
     <string name="multiview_replace_back">Takaisin</string>
     <string name="multiview_held_provider_limit">Pidätetty palveluntarjoajan yhteysrajan vuoksi (enintään %1$d suoratoistoa).</string>
+    <string name="multiview_held_recording">Pidätetty: tallennus käyttää palveluntarjoajan yhteyttä (enintään %1$d suoratoistoa).</string>
     <string name="multiview_held_device_policy">Pidätetty tämän laiteluokan käytännön (%1$s) vuoksi.</string>
     <string name="multiview_throttled_thermal">Lämpökuormitus pakotti jaetun näytön pitämään lisäpaikat valmiustilassa.</string>
     <string name="multiview_throttled_load">Jatkuva kuormitus pakotti jaetun näytön vähentämään aktiivisia dekoodereita tällä laitteella.</string>
-    <string name="multiview_reco_thermal">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</item>
+        <item quantity="other">Laite kuumenee. Pidä jaettu näyttö tilassa ”%1$s” ja rajoita aktiivinen toisto %2$d paikkaan.</item>
+    </plurals>
     <string name="multiview_reco_load">Jatkuva dekoodauskuormitus on suuri. Valmiustilan paikat suojaavat heikompia Android TV -laitteita pätkimiseltä.</string>
     <string name="multiview_reco_stabilizing">Toisto vakautuu. Jaettu näyttö palauttaa lisää aktiivisia paikkoja, kun pudonneet ruudut ja puskurointi rauhoittuvat.</string>
     <string name="multiview_reco_healthy">Käytönaikainen telemetria on kunnossa. Tämä laite selviää jaetun näytön nykyisestä kuormasta.</string>

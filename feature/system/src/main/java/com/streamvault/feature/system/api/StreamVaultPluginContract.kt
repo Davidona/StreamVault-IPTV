@@ -53,7 +53,6 @@ object StreamVaultPluginContract {
     const val KEY_CONFIGURATION_SCHEMA_JSON = "configuration_schema_json"
     const val KEY_CONFIGURATION_VALUES_JSON = "configuration_values_json"
     const val KEY_CONFIGURATION_ACTION_ID = "configuration_action_id"
-    const val KEY_CONFIGURATION_ERRORS_JSON = "configuration_errors_json"
 
     const val CAPABILITY_PROVIDER_M3U = "provider.m3u"
     const val CAPABILITY_PLAYBACK_PREPARE = "playback.prepare"

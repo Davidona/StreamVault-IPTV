@@ -66,12 +66,13 @@ class TvSurfaceParentalGateTest {
     }
 
     @Test
-    fun protectionOffStillHidesHiddenChannels() = runTest {
+    fun protectionOffStillKeepsHiddenAndAdultChannelsUnpublished() = runTest {
         givenProvider(level = 0, hiddenChannels = setOf(3L))
-        val locked = Channel(id = 2L, name = "Adult", providerId = PROVIDER, isAdult = true)
+        val locked = Channel(id = 1L, name = "Locked", providerId = PROVIDER, isUserProtected = true)
+        val adult = Channel(id = 2L, name = "Adult", providerId = PROVIDER, isAdult = true)
         val hidden = Channel(id = 3L, name = "Hidden", providerId = PROVIDER)
 
-        assertThat(gate.filterChannels(PROVIDER, listOf(locked, hidden))).containsExactly(locked)
+        assertThat(gate.filterChannels(PROVIDER, listOf(locked, adult, hidden))).containsExactly(locked)
     }
 
     @Test

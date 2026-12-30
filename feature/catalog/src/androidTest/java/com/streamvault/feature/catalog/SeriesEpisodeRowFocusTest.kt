@@ -33,6 +33,7 @@ import com.streamvault.domain.model.Series
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.exitToActiveRows
 import com.streamvault.feature.catalog.presentation.series.seasonAndEpisodeItems
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,7 +114,29 @@ class SeriesEpisodeRowFocusTest {
         card(3).assertIsFocused()
     }
 
-    private fun setContent() {
+    @Test
+    fun theWatchedIconSitsBesideDownloadAndMarksItsEpisode() {
+        val marks = mutableListOf<Pair<Long, Boolean>>()
+        setContent(watched = setOf(202L)) { episodes, watched -> marks += episodes.single().id to watched }
+        card(2).requestFocus()
+
+        pressKey(Key.DirectionDown)
+        downloadIcon(2).assertIsFocused()
+        pressKey(Key.DirectionLeft)
+        icon(R.string.watched_unmark, 2).assertIsFocused()
+        pressKey(Key.DirectionCenter)
+        pressKey(Key.DirectionUp)
+        card(2).assertIsFocused()
+
+        icon(R.string.watched_mark, 3).requestFocus()
+        pressKey(Key.DirectionCenter)
+        composeRule.runOnIdle { assertEquals(listOf(202L to false, 203L to true), marks) }
+    }
+
+    private fun setContent(
+        watched: Set<Long> = emptySet(),
+        onSetWatched: ((List<Episode>, Boolean) -> Unit)? = null,
+    ) {
         composeRule.setContent {
             val selectedChipFocus = remember { FocusRequester() }
             val chipsState = rememberLazyListState()
@@ -146,6 +169,8 @@ class SeriesEpisodeRowFocusTest {
                             onDownloadEpisode = {},
                             selectedChipFocus = selectedChipFocus,
                             seasonChipsState = chipsState,
+                            watchedEpisodeIds = watched,
+                            onSetWatched = onSetWatched,
                         )
                     }
                 }
@@ -160,6 +185,11 @@ class SeriesEpisodeRowFocusTest {
         val description = InstrumentationRegistry.getInstrumentation().targetContext
             .getString(R.string.series_episode_download_cd, "Second $number")
         return composeRule.onNode(hasContentDescription(description) and hasClickAction())
+    }
+
+    private fun icon(action: Int, number: Int): SemanticsNodeInteraction {
+        val label = InstrumentationRegistry.getInstrumentation().targetContext.getString(action)
+        return composeRule.onNode(hasContentDescription("Second $number. $label") and hasClickAction())
     }
 
     private fun seasonChip(number: Int): SemanticsNodeInteraction =

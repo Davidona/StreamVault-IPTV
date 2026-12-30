@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.streamvault.core.ui.platform.oneTimeArgument
 import com.streamvault.feature.live.api.LiveArchivePlaybackRequest
 import com.streamvault.feature.live.api.LiveChannelPlaybackRequest
 import com.streamvault.feature.live.api.LiveEpgContent
@@ -36,7 +37,7 @@ fun NavGraphBuilder.registerLiveGraph(
             ?.getLong("categoryId")
             ?.takeIf { it != -1L }
         liveTvContent(
-            initialCategoryId,
+            backStackEntry.savedStateHandle.oneTimeArgument(initialCategoryId),
             onPlaybackRequested,
             onNavigate,
         )
@@ -48,6 +49,7 @@ fun NavGraphBuilder.registerLiveGraph(
             navArgument("categoryId") { type = NavType.LongType; defaultValue = -1L },
             navArgument("anchorTime") { type = NavType.LongType; defaultValue = -1L },
             navArgument("favoritesOnly") { type = NavType.BoolType; defaultValue = false },
+            navArgument("channelId") { type = NavType.LongType; defaultValue = -1L },
         ),
     ) { backStackEntry ->
         val initialCategoryId = backStackEntry.arguments
@@ -59,10 +61,14 @@ fun NavGraphBuilder.registerLiveGraph(
         val initialFavoritesOnly = backStackEntry.arguments
             ?.getBoolean("favoritesOnly")
             ?: false
+        val initialChannelId = backStackEntry.arguments
+            ?.getLong("channelId")
+            ?.takeIf { it != -1L }
         epgContent(
             initialCategoryId,
             initialAnchorTime,
             initialFavoritesOnly,
+            initialChannelId,
             onPlaybackRequested,
             onArchivePlaybackRequested,
             onNavigate,

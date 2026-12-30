@@ -95,6 +95,16 @@ class SportsEventChannelPreferenceTest {
         isUserProtected = protected,
     )
 
+    @Test
+    fun pickKeySurvivesAShiftedKickOffButNotAnotherDay() {
+        val event = event()
+        val shifted = event.copy(id = "event-2", startTime = event.startTime + 5 * 60_000L)
+        val nextDay = event.copy(startTime = event.startTime + 24 * 60 * 60_000L)
+
+        assertEquals(event.channelPickKey(ZoneOffset.UTC), shifted.channelPickKey(ZoneOffset.UTC))
+        assertFalse(event.channelPickKey(ZoneOffset.UTC) == nextDay.channelPickKey(ZoneOffset.UTC))
+    }
+
     private fun event(broadcasts: List<SportsBroadcast> = emptyList()) = SportsEvent(
         id = "event-1",
         title = "Manchester United vs Barcelona",

@@ -1,5 +1,7 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.security.CredentialDecryptionException
+import com.streamvault.data.provider.getMetadataSnapshot
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.BatteryManager
@@ -74,7 +76,7 @@ class AutomaticSyncRunner @Inject constructor(
 
     suspend fun reportIndexProgress(providerId: Long, failed: Boolean) {
         val previous = preferences.automaticSyncStatuses.first()[providerId] ?: AutomaticSyncStatus()
-        val snapshot = snapshots.getSnapshot(providerId) ?: return
+        val snapshot = snapshots.getMetadataSnapshot(providerId) ?: return
         val policy = settings(providerId)
         val pending = listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES).filter {
             when (it) { ContentType.LIVE -> policy.live; ContentType.MOVIE -> policy.movies; else -> policy.series }
@@ -98,7 +100,12 @@ class AutomaticSyncRunner @Inject constructor(
     suspend fun check(providerId: Long): Result<Unit> = withContext(AutomaticSyncExecution.automatic.asContextElement(true)) {
         val now = System.currentTimeMillis()
         val policy = preferences.automaticSyncConfiguration.first().forProvider(providerId)
-        val snapshot = snapshots.getSnapshot(providerId) ?: return@withContext Result.error("Provider configuration is unavailable")
+        val snapshot = try {
+            snapshots.getSnapshot(providerId)
+        } catch (error: CredentialDecryptionException) {
+            preferences.recordAutomaticSyncStatus(providerId, AutomaticSyncStatus(now, AutomaticSyncOutcome.FAILED))
+            return@withContext Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        } ?: return@withContext Result.error("Provider configuration is unavailable")
         // The provider's content settings (sections turned off, guide policy) always win over the
         // automatic sync settings; the planner intersects the two.
         val contentPolicy = snapshot.contentPolicy()

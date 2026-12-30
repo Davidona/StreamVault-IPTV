@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Legg til en leverandør</string>
     <string name="setup_edit_provider">Rediger leverandør</string>
-    <string name="setup_update_desc">Oppdater IPTV-leverandørdetaljene dine</string>
-    <string name="setup_add_desc">Legg til IPTV-leverandøren din</string>
-    <string name="setup_shell_eyebrow">Leverandøroppsett</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U eller Jellyfin. Rediger senere i Innstillinger.</string>
     <string name="setup_form_subtitle">Velg en kilde, skriv inn detaljene og fortsett. Du kan administrere det senere fra Innstillinger.</string>
     <string name="setup_source_type_label">Kildetype</string>
-    <string name="setup_info_xtream_title">Bruk Xtream når legitimasjon er tilgjengelig</string>
     <string name="setup_info_xtream_body">Best for server, bruker og passord.</string>
-    <string name="setup_info_m3u_title">Bruk M3U for URL- eller filbaserte spillelister</string>
     <string name="setup_info_m3u_body">Bruk en spillelistekobling eller importer en lokal fil.</string>
     <string name="setup_xtream">Xtream-koder</string>
     <string name="setup_m3u">M3U spilleliste</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">M3U-URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Fil</string>
-    <string name="setup_choose_file">Velg M3U-fil</string>
     <string name="setup_file_replace_hint">Trykk for å erstatte fil</string>
     <string name="setup_file_select_title">Velg M3U-fil</string>
     <string name="setup_file_browse_hint">Bla gjennom lokal lagring eller USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Lagringsplassen er full. Frigjør plass og prøv å importere igjen.</string>
     <string name="setup_validating">Validerer...</string>
     <string name="setup_add">Legg til spilleliste</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Velg en sikkerhetskopifil, eller åpne en sikkerhetskopi med StreamVault fra en filbehandler.</string>
     <string name="setup_discard_draft_body">Dette leverandøroppsettet er ufullstendig. Gå tilbake og forkast gjeldende utkast?</string>
     <string name="setup_discard_draft_cancel">Fortsett redigering</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Importer sikkerhetskopi</string>
     <string name="setup_info_stalker_body">Portal-URL pluss en leverandørgodkjent MAC-adresse.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Importer fra Drive</string>
+    <string name="settings_drive_signin">Logg inn på Google Drive</string>
+    <string name="settings_drive_pull">Gjenopprett fra Drive</string>
+    <string name="setup_backup_none_found">Fant ingen sikkerhetskopier her. Kopier lagret før en ny installasjon vises kanskje ikke. Bla etter filen, gjenopprett fra Google Disk, eller åpne sikkerhetskopien med StreamVault fra en filbehandler.</string>
+    <string name="setup_backup_browse">Bla i filer</string>
     <string name="setup_phone_pairing_title">Legg til fra telefon</string>
     <string name="setup_phone_pairing_body">Skann en QR-kode og skriv inn leverandørlegitimasjon fra en telefon på samme Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Vis QR-kode</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Navn</string>
     <string name="setup_phone_pairing_security_warning">Sikkerhet: Paringen sender påloggingsinformasjon ukryptert over det lokale nettverket. Bruk bare et privat Wi-Fi-nettverk du stoler på.</string>
     <string name="setup_phone_pairing_error_help">Paringen kunne ikke fullføres. Kontroller leverandøropplysningene og prøv igjen. Hvis QR-økten er utløpt, starter du en ny på TV-en.</string>
+    <string name="setup_phone_pairing_no_network">Ingen tilkobling til lokalnettet. Koble til med Wi-Fi eller Ethernet og prøv igjen.</string>
+    <string name="setup_phone_pairing_expired">QR-koden er utløpt. Vis en ny på TV-en.</string>
+    <string name="setup_phone_pairing_time_left">Tid igjen: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-adresse</string>
     <string name="setup_phone_pairing_continue_on_tv">Fortsett på TV-en for å kontrollere og fullføre dette trinnet.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sertifikatet kunne ikke kontrolleres på en trygg måte. Kontroller denne tilkoblingen på TV-en.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Direkte-TV kunne ikke bekreftes</string>
     <string name="stalker_verification_inconclusive_body">Leverandøren godtok innloggingen din, men kontrollen av direkte-TV ble ikke fullført. Du kan lagre den mens bekreftelsen venter; den forblir inaktiv til en synkronisering bekrefter at direkte-TV kan spilles av.</string>
     <string name="stalker_transport_go_back">Gå tilbake</string>
-    <string name="stalker_transport_connect_anyway">Koble til likevel</string>
     <string name="stalker_save_without_verification">Lagre uten bekreftelse</string>
 
     <string name="setup_stalker_catalog_title">Film- og seriekatalog</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Innloggingen lyktes, men den første synkroniseringen mislyktes under lasting av kanallisten</string>
     <string name="setup_error_login_sync_jellyfin">Innloggingen lyktes, men den første synkroniseringen mislyktes under lasting av Jellyfin-biblioteket</string>
     <string name="setup_error_playlist_sync_content">Spillelisten er lagret, men den første synkroniseringen mislyktes under lasting av innholdet</string>
+    <string name="setup_error_m3u_link_is_stream">Denne lenken er én enkelt videostrøm, ikke en spilleliste. Legg den til med «Enkelt strøm» i stedet.</string>
     <string name="setup_error_tls_untrusted">Sikker tilkobling mislyktes - serverens TLS-sertifikat er ikke klarert på denne enheten</string>
     <string name="setup_error_login_failed">Innloggingen mislyktes - kontroller påloggingsinformasjonen og server-URL-en</string>
     <string name="setup_error_server_busy">Serveren er midlertidig opptatt - prøv å synkronisere igjen om litt</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Feil PIN-kode</string>
     <string name="setup_import_pin_locked_out">For mange feil PIN-koder. Prøv igjen om %1$d min.</string>
     <string name="setup_input_server_url_required">Skriv inn server-URL</string>
+    <string name="setup_input_account_expired">Denne kontoen er utløpt. Forny den hos leverandøren og prøv igjen.</string>
+    <string name="setup_input_account_disabled">Leverandøren din har deaktivert eller utestengt denne kontoen. Kontakt leverandøren.</string>
     <string name="setup_input_portal_url_required">Skriv inn portal-URL</string>
     <string name="setup_input_url_whitespace">URL-er kan ikke inneholde mellomrom eller linjeskift.</string>
     <string name="setup_input_url_scheme_http">URL-en må bruke HTTP eller HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker-URL-en må inneholde en gyldig MAC-adresse.</string>
     <string name="setup_input_username_required">Skriv inn brukernavn</string>
     <string name="setup_input_password_required">Skriv inn passord</string>
+    <string name="setup_input_jellyfin_password_again">Serveren eller brukernavnet er endret. Skriv inn passordet på nytt.</string>
     <string name="setup_input_password_too_long">Passordet er for langt</string>
     <string name="setup_input_password_control">Passordet kan ikke inneholde kontrolltegn.</string>
     <string name="setup_input_mac_required">Skriv inn MAC-adresse</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Denne portalen krever den lisensierte Ministra API-v3-flyten. API-v3-aktivering er atskilt fra klassisk MAG og krever OAuth- eller lisenskonfigurasjon utstedt av leverandøren.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s er eksperimentell og har ingen verifisert algoritme for maskinvare-ID. Skriv inn de innhentede feltene for serienummer og enhetsidentitet, eller bruk Automatisk.</string>
     <string name="setup_error_generic">Noe gikk galt under tillegging av denne leverandøren. Sjekk detaljene og prøv igjen.</string>
+    <string name="setup_error_server_refused">Serveren avviste forespørselen (HTTP %1$d). Sjekk adressen og kontoen din.</string>
+    <string name="setup_error_edit_refresh_failed">Endringene ble lagret, men oppdateringen mislyktes, så de er kanskje ikke i bruk ennå: %1$s</string>
     <string name="setup_progress_authenticating">Autentiserer...</string>
     <string name="setup_progress_profile_accepted">Profil godkjent</string>
     <string name="setup_progress_profile_accepted_checking">Profil godkjent; sjekker katalog</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Forbereder %1$s...</string>
     <string name="setup_sync_loading_live_channels">Laster inn direktekanaler...</string>
     <string name="setup_sync_loading_live_channels_count">Laster inn direktekanaler... %1$s importert</string>
+    <string name="setup_sync_loading_live_tv">Laster inn direkte-TV-kanaler...</string>
+    <string name="setup_sync_loading_live_tv_count">Laster inn direkte-TV-kanaler...\nBehandlede kanaler: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Lagrer direkte-TV-kanaler...</string>
+    <string name="setup_sync_live_tv_ready">Direkte-TV er klart.</string>
     <string name="setup_sync_bulk_live_slow">Masseforespørselen for direkte er treg. Laster inn kategorier i stedet...</string>
     <string name="setup_sync_restoring_backup">Gjenoppretter sikkerhetskopivalg...</string>
     <string name="setup_sync_marking_index_stale">Merker eksisterende indeksrader som utdaterte...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Forbereder gjenoppbygging av indeks...</string>
     <string name="setup_sync_loading_category">Laster inn %1$s...</string>
     <string name="setup_sync_indexing_section">Indekserer %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Indekserer %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Leverandører</string>
     <string name="setup_backup_section_combined_m3u">Kombinerte kilder</string>
     <string name="setup_backup_section_epg_sources">EPG-kilder</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Skjul avanserte alternativer</string>
     <string name="single_stream_user_agent_label">User-Agent (valgfritt)</string>
     <string name="single_stream_referer_label">Referer (valgfritt)</string>
-    <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien.</string>
+    <string name="single_stream_header_error">Fjern linjeskift og kontrolltegn fra denne verdien. Den kan være på høyst 8192 tegn.</string>
     <string name="single_stream_cookie_label">Cookie (valgfritt)</string>
     <string name="single_stream_origin_label">Origin (valgfritt)</string>
     <string name="single_stream_other_headers_label">Andre overskrifter (valgfritt)</string>

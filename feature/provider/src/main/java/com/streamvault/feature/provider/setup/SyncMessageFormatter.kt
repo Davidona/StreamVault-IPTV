@@ -5,6 +5,7 @@ import com.streamvault.domain.sync.SyncMessage
 import com.streamvault.domain.sync.SyncMessageCode
 import com.streamvault.domain.sync.SyncMessages
 import com.streamvault.feature.provider.R
+import java.text.NumberFormat
 
 /**
  * Maps the typed sync progress lines the setup flow receives from the sync pipeline to localized text.
@@ -19,6 +20,9 @@ internal object SyncMessageFormatter {
     }
 
     private fun localizeArg(context: Context, message: SyncMessage, index: Int, value: String): String {
+        if (message.code == SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT) {
+            return value.toLongOrNull()?.let(NumberFormat.getIntegerInstance()::format) ?: value
+        }
         val sectionArg = when (message.code) {
             SyncMessageCode.PROGRESS_LOADING_CATEGORIES,
             SyncMessageCode.PROGRESS_DOWNLOADING_SECTION,
@@ -28,7 +32,8 @@ internal object SyncMessageFormatter {
             SyncMessageCode.PROGRESS_RESUMING_INDEX,
             SyncMessageCode.PROGRESS_QUEUEING_INDEX,
             SyncMessageCode.PROGRESS_PREPARING_SECTION,
-            SyncMessageCode.PROGRESS_INDEXING_SECTION -> index == 0
+            SyncMessageCode.PROGRESS_INDEXING_SECTION,
+            SyncMessageCode.PROGRESS_INDEXING_CATEGORY -> index == 0
             else -> false
         }
         if (!sectionArg) return value
@@ -77,6 +82,11 @@ internal object SyncMessageFormatter {
         SyncMessageCode.PROGRESS_PREPARING_INDEX_REBUILD -> R.string.setup_sync_preparing_index_rebuild
         SyncMessageCode.PROGRESS_LOADING_CATEGORY -> R.string.setup_sync_loading_category
         SyncMessageCode.PROGRESS_INDEXING_SECTION -> R.string.setup_sync_indexing_section
+        SyncMessageCode.PROGRESS_INDEXING_CATEGORY -> R.string.setup_sync_indexing_section_category
+        SyncMessageCode.PROGRESS_LOADING_LIVE_TV -> R.string.setup_sync_loading_live_tv
+        SyncMessageCode.PROGRESS_LOADING_LIVE_TV_COUNT -> R.string.setup_sync_loading_live_tv_count
+        SyncMessageCode.PROGRESS_SAVING_LIVE_TV -> R.string.setup_sync_saving_live_tv
+        SyncMessageCode.PROGRESS_LIVE_TV_READY -> R.string.setup_sync_live_tv_ready
         else -> null
     }
 }

@@ -174,6 +174,7 @@ class PlayerMediaSourceFactory(
             resolvedStreamType == ResolvedStreamType.HLS -> HlsMediaSource.Factory(dataSourceFactory)
                 .applyPlaybackTimestampInitializationPolicy(streamInfo.playbackContentKind)
                 .applyPlaybackRenditionLoadingPolicy(streamInfo.playbackContentKind)
+                .applyPlaybackAccessUnitDetectionPolicy()
                 .setPlaylistParserFactory(LenientHlsPlaylistParserFactory(
                     stabilityTargetOffsetMs = liveTargetOffsetMsFor(streamInfo, resolvedStreamType)
                 ))
@@ -289,6 +290,15 @@ class PlayerMediaSourceFactory(
     /** Decoder history belongs to the media, independently of its live-start policy. */
     internal fun compatibilityMediaIdFor(streamInfo: StreamInfo): String =
         stableHash(mediaIdentityKeyFor(streamInfo))
+
+    /**
+     * Key for what is learned about a source and stored on disk. Live URLs can carry a new token on every
+     * open, so a known channel is keyed by its ids. Anything else uses [compatibilityMediaIdFor].
+     */
+    internal fun learnedMemoryIdFor(streamInfo: StreamInfo): String =
+        streamInfo.livePlaybackIdentity
+            ?.let { identity -> stableHash("live-channel|${identity.providerId}|${identity.channelId}") }
+            ?: compatibilityMediaIdFor(streamInfo)
 
     private fun mediaIdentityKeyFor(streamInfo: StreamInfo): String {
         val drmKey = streamInfo.drmInfo?.let { drmInfo ->

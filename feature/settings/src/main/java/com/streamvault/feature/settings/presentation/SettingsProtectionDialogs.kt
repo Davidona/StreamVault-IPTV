@@ -10,10 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PinDialog
 import com.streamvault.feature.settings.parental.NewPinEntryStep
 import com.streamvault.feature.settings.parental.ParentalPinLockoutViewModel
+import com.streamvault.feature.settings.parental.ParentalPinRecoveryDialogs
+import com.streamvault.feature.settings.parental.ParentalPinRecoveryViewModel
 import com.streamvault.feature.settings.parental.nextNewPinEntryStep
 import com.streamvault.feature.settings.parental.parentalPinRejectedMessage
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +40,9 @@ public fun SettingsProtectionDialogs(
     onPendingProtectionLevelChange: (Int?) -> Unit
 ) {
     val pinLockout: ParentalPinLockoutViewModel = hiltViewModel()
+    val recovery: ParentalPinRecoveryViewModel = hiltViewModel()
+    val hasRecoveryCode by recovery.hasRecoveryCode.collectAsStateWithLifecycle()
+    ParentalPinRecoveryDialogs(recovery)
     // First entry of a new PIN, held in memory only until it is confirmed by a second entry.
     var newPinAwaitingConfirmation by remember { mutableStateOf<String?>(null) }
     if (showPinDialog) {
@@ -66,7 +72,7 @@ public fun SettingsProtectionDialogs(
                             is NewPinEntryStep.Confirmed -> {
                                 newPinAwaitingConfirmation = null
                                 onPinErrorChange(null)
-                                viewModel.changePin(step.pin)
+                                recovery.savePinAndShowCode { viewModel.changePin(step.pin) }
                                 pendingProtectionLevel?.let(viewModel::setParentalControlLevel)
                                 onPendingProtectionLevelChange(null)
                                 onShowPinDialogChange(false)
@@ -79,14 +85,24 @@ public fun SettingsProtectionDialogs(
                             onPinErrorChange(null)
                             when (pendingAction) {
                                 ParentalAction.ChangeLevel -> onShowLevelDialogChange(true)
+                                ParentalAction.RemovePin -> {
+                                    viewModel.removePin()
+                                    onPendingActionChange(null)
+                                }
                                 ParentalAction.ChangePin -> {
                                     onPendingActionChange(ParentalAction.SetNewPin)
                                     onShowPinDialogChange(true)
                                 }
+                                ParentalAction.NewRecoveryCode -> {
+                                    recovery.createCode()
+                                    onPendingActionChange(null)
+                                }
                                 else -> onPendingActionChange(null)
                             }
                         } else {
-                            onPinErrorChange(parentalPinRejectedMessage(context, pinLockout.lockoutRemainingMs()))
+                            onPinErrorChange(
+                                parentalPinRejectedMessage(context, pinLockout.lockoutRemainingMs(), hasRecoveryCode)
+                            )
                         }
                     }
                 }
@@ -97,10 +113,25 @@ public fun SettingsProtectionDialogs(
                 } else {
                     stringResource(R.string.settings_enter_new_pin)
                 }
+            } else if (pendingAction == ParentalAction.RemovePin) {
+                stringResource(R.string.settings_remove_pin_title)
             } else {
                 stringResource(R.string.settings_enter_pin)
             },
-            error = pinError
+            error = pinError,
+            // Offered wherever the current PIN is asked for, not while a new one is being chosen.
+            secondaryLabel = if (pendingAction == ParentalAction.SetNewPin) {
+                null
+            } else {
+                stringResource(R.string.settings_forgot_pin)
+            },
+            onSecondaryAction = {
+                onShowPinDialogChange(false)
+                onPinErrorChange(null)
+                onPendingActionChange(null)
+                onPendingProtectionLevelChange(null)
+                recovery.forgotPin()
+            }
         )
     }
 

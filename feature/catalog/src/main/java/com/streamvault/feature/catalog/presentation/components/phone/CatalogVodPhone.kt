@@ -76,6 +76,7 @@ import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.phone.PhoneSectionHeader
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.components.shell.LoadMoreCard
@@ -107,7 +108,7 @@ import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.model.VodViewMode
-import com.streamvault.domain.util.SearchTextNormalizer
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingCard
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
@@ -142,8 +143,6 @@ private val RowIconSize = 24.dp
 private val OverflowDotSize = 28.dp
 private val OverflowIconSize = 18.dp
 
-/** Below the favourite star that `MovieCard` and `SeriesCard` draw in their top-end corner. */
-private val CardOverflowTopOffset = 24.dp
 private val ContinueOverflowInset = 4.dp
 private val PinIconSize = 18.dp
 private val ReorderThumbWidth = 40.dp
@@ -691,7 +690,7 @@ private fun <T : Any> VodPhoneShelves(
         add(
             PhoneChipSpec(
                 "browse_all", labels.browseAll, actions.onSelectFullLibraryBrowse,
-                detail = stringResource(R.string.library_full_browse_subtitle, state.libraryCount),
+                detail = pluralStringResource(R.plurals.library_full_browse_subtitle, state.libraryCount, state.libraryCount),
             ),
         )
         add(PhoneChipSpec("categories", labels.categories, onOpenCategorySheet, detail = groupsDetail))
@@ -1176,7 +1175,7 @@ private fun <T : Any> VodPhoneCard(
             PhoneOverflowButton(
                 onClick = onLongClick,
                 contentDescription = stringResource(R.string.vod_phone_item_menu, kind.itemName(item)),
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = CardOverflowTopOffset),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = CatalogPhoneMetrics.PosterMenuTopOffset),
             )
         }
     }
@@ -1317,7 +1316,7 @@ private fun <T : Any> VodPhoneGridPane(
                 modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )
             Text(
-                text = stringResource(R.string.vod_classic_results_count, shownCount),
+                text = pluralStringResource(R.plurals.vod_chip_items_count, shownCount, shownCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = BrowseColors.TextSecondary,
                 maxLines = 1,
@@ -1433,13 +1432,8 @@ private fun <T : Any> VodPhoneClassic(
 ) {
     val landscape = currentAppLayout() == AppLayout.PhoneLandscape
     var categoryQuery by rememberSaveable { mutableStateOf("") }
-    val options = remember(model.classicOptions, categoryQuery) {
-        val query = SearchTextNormalizer.normalize(categoryQuery.trim())
-        if (query.isBlank()) {
-            model.classicOptions
-        } else {
-            model.classicOptions.filter { SearchTextNormalizer.normalize(it.label).contains(query) }
-        }
+    val options = rememberSearchResults(model.classicOptions, categoryQuery.trim()) {
+        SearchableList(it, VodClassicCategoryOption::label)::filter
     }
     val selected = state.selectedCategory
     when {
@@ -1609,10 +1603,7 @@ private fun PhoneCategoryRow(
 private fun PhoneCategorySheet(options: List<VodCategoryOption>, onDismiss: () -> Unit) {
     val spacing = LocalAppSpacing.current
     var query by rememberSaveable { mutableStateOf("") }
-    val filtered = remember(options, query) {
-        val folded = SearchTextNormalizer.normalize(query.trim())
-        if (folded.isBlank()) options else options.filter { SearchTextNormalizer.normalize(it.name).contains(folded) }
-    }
+    val filtered = rememberSearchResults(options, query.trim()) { SearchableList(it, VodCategoryOption::name)::filter }
     val listHeight = (LocalConfiguration.current.screenHeightDp * CategorySheetListFraction).dp
     val roomy = isRoomyPhoneLayout()
     PremiumDialog(

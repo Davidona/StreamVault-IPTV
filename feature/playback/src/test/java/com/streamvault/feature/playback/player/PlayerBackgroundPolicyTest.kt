@@ -17,6 +17,12 @@ class PlayerBackgroundPolicyTest {
     }
 
     @Test
+    fun serviceStaysWhileAShortAudioInterruptionHoldsPlayback() {
+        assertThat(isBackgroundPlaybackStillNeeded(false, PlaybackState.READY, false, true)).isTrue()
+        assertThat(isBackgroundPlaybackStillNeeded(false, PlaybackState.READY, false, false)).isFalse()
+    }
+
+    @Test
     fun userPausedStreamStaysPaused() {
         assertThat(shouldResumeAfterBackground(false, false, PlaybackState.READY)).isFalse()
     }
@@ -36,6 +42,19 @@ class PlayerBackgroundPolicyTest {
     @Test
     fun backgroundPlaybackSettingDoesNotStartAPausedStream() {
         assertThat(shouldContinuePlaybackInBackground(true, false, false, PlaybackState.READY)).isFalse()
+    }
+
+    @Test
+    fun progressIsSavedWhilePlayingOnScreenOrInTheBackground() {
+        assertThat(shouldTrackPlaybackProgress(false, true, true)).isTrue()
+        assertThat(shouldTrackPlaybackProgress(true, false, true)).isTrue()
+    }
+
+    @Test
+    fun progressIsNotSavedWhenPausedOrHiddenWithoutBackgroundPlayback() {
+        assertThat(shouldTrackPlaybackProgress(false, true, false)).isFalse()
+        assertThat(shouldTrackPlaybackProgress(true, false, false)).isFalse()
+        assertThat(shouldTrackPlaybackProgress(false, false, true)).isFalse()
     }
 
     @Test

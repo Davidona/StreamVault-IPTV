@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Не вдалося відновити деякі налаштування порядку телеканалів.</string>
+    <string name="opensubtitles_download_quota_used">Денний ліміт завантажень OpenSubtitles вичерпано.</string>
     <string name="recording_failure_channel_name">Збої запису</string>
     <string name="recording_failure_channel_description">Сповіщення про збій запланованого запису</string>
     <string name="recording_failure_title">Не вдалося записати: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Недостатньо вільного місця або неможливо записати в обране місце.</string>
     <string name="recording_failure_access">Постачальник відхилив доступ до трансляції, або термін дії посилання минув.</string>
     <string name="recording_failure_unsupported">Ця трансляція захищена або має формат, який неможливо записати.</string>
+    <string name="recording_failure_separate_audio">Цей канал передає звук окремо від зображення, тому його не можна записати.</string>
     <string name="recording_failure_conflict">Інший запис перетинається з цим.</string>
     <string name="recording_failure_provider_limit">Досягнуто ліміту підключень постачальника.</string>
+    <string name="recording_error_setup">Не вдалося налаштувати запис.</string>
+    <string name="recording_error_smb_connect">Не вдалося підключитися до папки SMB. Перевірте адресу, ім’я користувача та пароль.</string>
+    <string name="recording_error_not_found">Цього запису більше немає.</string>
+    <string name="recording_error_alarm">Android не зміг установити будильник для цього запису.</string>
+    <string name="recording_error_program_ended">Ця передача вже закінчилася. Оновіть програму передач і спробуйте ще раз.</string>
+    <string name="recording_reason_skipped_by_user">Ви пропустили цей запис.</string>
+    <string name="recording_reason_replaced">Замінено записом %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Пропущено, бо ви вирішили далі дивитися інший канал.</string>
+    <string name="recording_reason_window_ended">Запланований час уже минув.</string>
+    <string name="recording_reason_resumed">Запис переривався й триває в новій частині.</string>
+    <string name="recording_reason_interrupted">Запис було перервано. Збережено лише частину до переривання.</string>
+    <string name="recording_reason_stopped_before_data">Зупинено до отримання будь-яких даних.</string>
     <string name="recording_failure_unknown">Запис зупинено через непередбачену помилку.</string>
     <string name="recording_failure_background_start">Android не дозволив почати цей запис у фоновому режимі. Дозвольте StreamVault точні будильники в налаштуваннях системи.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Запис зупинено достроково: %1$s</string>
     <string name="recording_time_limit_body_kept">Досягнуто добового ліміту Android у 6 годин на запис у фоновому режимі. Уже записану частину збережено.</string>
     <string name="recording_time_limit_body_empty">Добового ліміту Android у 6 годин на запис у фоновому режимі було досягнуто ще до того, як щось записалося.</string>
+    <string name="recording_file_size_limit_body">Файл досяг найбільшого розміру, дозволеного на цьому накопичувачі (4 ГБ у FAT32). Записану частину збережено. Для довших записів використовуйте накопичувач exFAT.</string>
     <string name="sync_notification_channel_name">Фонова синхронізація</string>
     <string name="sync_notification_catalog_title">Оновлення каналів і плейлистів</string>
     <string name="sync_notification_guide_title">Оновлення телепрограми</string>
+    <string name="recording_error_wifi_only">Увімкнено «Записувати лише через Wi-Fi», а цей пристрій не підключено до Wi-Fi.</string>
 </resources>

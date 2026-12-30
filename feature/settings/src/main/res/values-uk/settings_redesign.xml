@@ -29,7 +29,7 @@
     <string name="settings_database_health">Справність бази даних</string>
     <string name="settings_database_last_maintenance">Останнє технічне обслуговування: %1$s</string>
     <string name="settings_database_maintenance_unknown">Не доступний</string>
-    <string name="settings_database_pruned_summary">Видалено внутрішні програми %1$d, зовнішні програми %2$d, сірі епізоди %3$d і застарілі вибрані %4$d.</string>
+    <string name="settings_database_pruned_summary">Очищення виконано — внутрішні передачі: %1$d, зовнішні передачі: %2$d, епізоди без серіалу: %3$d, застаріле вибране: %4$d.</string>
     <string name="settings_database_size_summary">Основний БД %1$s • WAL %2$s • Відновлений %3$s • ВАКУУМ %4$s</string>
     <string name="settings_database_vacuum_ran">Побіг</string>
     <string name="settings_database_vacuum_skipped">Не потрібно або пропущено</string>
@@ -52,11 +52,11 @@
     <string name="settings_epg_sources_description">Додайте джерела довідників XMLTV і призначте їх постачальникам. Зовнішні джерела підбирають канали за ідентифікатором або назвою.</string>
     <string name="settings_epg_sources_empty">Зовнішніх джерел довідників ще немає. Додайте джерело, щоб почати.</string>
     <string name="settings_epg_assignments_title">Призначення провайдера</string>
-    <string name="settings_epg_assignments_description">Виберіть, які джерела посібників використовує кожен постачальник.</string>
+    <string name="settings_epg_assignments_description">Виберіть, які джерела телепрограми використовує кожен постачальник.</string>
     <string name="settings_epg_time_shift_title">Керівництво по зсуву часу</string>
     <string name="settings_epg_time_shift_description">Правильний час гіда, який завжди є раннім або пізнім.</string>
     <string name="settings_epg_provider_controls">Керівництво %1$s</string>
-    <string name="settings_epg_provider_controls_search">Політика джерела посібника</string>
+    <string name="settings_epg_provider_controls_search">Правила вибору джерела телепрограми</string>
     <string name="settings_epg_provider_controls_description">Виберіть джерела довідкових даних і логотипу каналу.</string>
     <string name="settings_epg_policy_auto">Авто</string>
     <string name="settings_epg_policy_external_only">Тільки зовнішнє керівництво</string>
@@ -67,13 +67,10 @@
     <string name="settings_epg_logo_supplier_only">Лише логотипи постачальників</string>
     <string name="settings_epg_logo_epg_only">Лише логотипи керівництва</string>
     <string name="settings_epg_reset_shift">Скинути</string>
-    <string name="settings_epg_move_up">Рухатися вгору</string>
-    <string name="settings_epg_move_down">Рухатися вниз</string>
-    <string name="settings_epg_timezone_hint">Часовий пояс IANA, UTC або пусте поле для використання зсувів XMLTV</string>
+    <string name="settings_epg_move_up">Перемістити вгору</string>
+    <string name="settings_epg_move_down">Перемістити вниз</string>
     <string name="settings_epg_source_name_hint">Назва джерела</string>
     <string name="settings_epg_source_url_hint">URL-адреса XMLTV або локальний файл</string>
-    <string name="settings_epg_source_timezone_hint">Часовий пояс для дат без зсувів; blank використовує зміщення XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">Часовий пояс: необхідне зміщення XMLTV</string>
     <string name="settings_epg_timezone_value">Часовий пояс: %1$s</string>
     <string name="settings_epg_timezone_saving">Збереження…</string>
     <string name="settings_epg_timezone_save">Зберегти часовий пояс</string>
@@ -88,14 +85,39 @@
     <string name="settings_epg_add_source_action">Додайте джерело</string>
     <string name="settings_epg_local_source">Місцевий: %1$s</string>
     <string name="settings_epg_local_file">Локальний файл</string>
-    <string name="settings_epg_matches_summary">Відповідні канали %1$d/%2$d</string>
-    <string name="settings_epg_matches_exact">%1$d точно</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="one">Зіставлено %1$d з %2$d каналу</item>
+        <item quantity="few">Зіставлено %1$d з %2$d каналів</item>
+        <item quantity="many">Зіставлено %1$d з %2$d каналів</item>
+        <item quantity="other">Зіставлено %1$d з %2$d каналів</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="one">%1$d точний збіг</item>
+        <item quantity="few">%1$d точні збіги</item>
+        <item quantity="many">%1$d точних збігів</item>
+        <item quantity="other">%1$d точних збігів</item>
+    </plurals>
     <string name="settings_epg_matches_name">%1$d за назвою</string>
     <string name="settings_epg_matches_provider">%1$d від провайдера</string>
-    <string name="settings_epg_matches_manual">%1$d посібник</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="one">%1$d ручне зіставлення</item>
+        <item quantity="few">%1$d ручні зіставлення</item>
+        <item quantity="many">%1$d ручних зіставлень</item>
+        <item quantity="other">%1$d ручних зіставлень</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">%1$d без EPG</string>
-    <string name="settings_epg_matches_weak">%1$d слабкі збіги</string>
-    <string name="settings_epg_matches_review">%1$d потребує перевірки</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="one">%1$d слабкий збіг</item>
+        <item quantity="few">%1$d слабкі збіги</item>
+        <item quantity="many">%1$d слабких збігів</item>
+        <item quantity="other">%1$d слабких збігів</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="one">%1$d потребує перевірки</item>
+        <item quantity="few">%1$d потребують перевірки</item>
+        <item quantity="many">%1$d потребують перевірки</item>
+        <item quantity="other">%1$d потребують перевірки</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">Джерела EPG не призначено</string>
     <string name="settings_epg_assignment_priority">%1$s · Пріоритет %2$d</string>
     <string name="settings_epg_remove_assignment">видалити</string>
@@ -111,8 +133,8 @@
     <string name="settings_combined_delete">Видалити</string>
     <string name="settings_combined_empty">У цьому комбінованому джерелі немає провайдерів. Перед використанням додайте принаймні одного провайдера.</string>
     <string name="settings_combined_all_disabled">Усіх провайдерів у цьому комбінованому джерелі вимкнено. Увімкніть принаймні одного, щоб використовувати його в Live TV.</string>
-    <string name="settings_combined_move_up">Рухатися вгору</string>
-    <string name="settings_combined_move_down">Рухатися вниз</string>
+    <string name="settings_combined_move_up">Перемістити вгору</string>
+    <string name="settings_combined_move_down">Перемістити вниз</string>
     <string name="settings_combined_remove">видалити</string>
     <string name="settings_combined_rename_title">Перейменувати комбіноване джерело</string>
     <string name="settings_combined_rename_description">Оновіть назву, яка відображається в Live TV і налаштуваннях постачальника.</string>
@@ -127,7 +149,6 @@
     <string name="settings_combined_add">додати</string>
     <string name="settings_combined_section_title">Комбіновані джерела</string>
     <string name="settings_combined_section_description">Дивіться кількох провайдерів як одне джерело.</string>
-    <string name="settings_combined_none">Комбінованих джерел ще немає.</string>
     <string name="settings_combined_playlist_fallback">Провайдер %1$d</string>
     <string name="settings_combined_options">Параметри</string>
     <string name="settings_combined_options_title">Параметри для %1$s</string>
@@ -141,12 +162,17 @@
     <string name="settings_combined_include_series_title">Включити серіали</string>
     <string name="settings_combined_include_series_on">Розділ «Серіали» показує серіали всіх провайдерів цього джерела.</string>
     <string name="settings_combined_include_series_off">Розділ «Серіали» показує лише серіали першого провайдера.</string>
-    <string name="settings_recording_items_count">%1$d із записів %2$d</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="one">%1$d із %2$d запису</item>
+        <item quantity="few">%1$d із %2$d записів</item>
+        <item quantity="many">%1$d із %2$d записів</item>
+        <item quantity="other">%1$d із %2$d записів</item>
+    </plurals>
     <string name="settings_recording_filter_all">все</string>
     <string name="settings_recording_search_hint">Пошук записів</string>
-    <string name="settings_recording_play">грати</string>
+    <string name="settings_recording_play">Відтворити</string>
     <string name="settings_provider_delete_title">Видалити провайдера</string>
-    <string name="settings_provider_delete_description">Видалити %1$s? Це назавжди видаляє його канали, програми та дані синхронізації.</string>
+    <string name="settings_provider_delete_description">Видалити %1$s? Це назавжди видаляє його канали, програми та дані синхронізації. Завершені записи зберігаються, заплановані видаляються.</string>
     <string name="settings_restore_job_status">Відновити %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — %2$d застосовано, %3$d очікує, %4$d не вдалося</string>
     <string name="settings_restore_retry">Повторіть спробу</string>

@@ -146,6 +146,28 @@ class VodCategoryHydrationCoordinatorTest {
     }
 
     @Test
+    fun `a derived series category keeps the user's lock and place`() {
+        val existing = CategoryEntity(
+            id = 5L,
+            providerId = 7L,
+            categoryId = 22L,
+            name = "Old",
+            type = ContentType.SERIES,
+            providerOrder = 9,
+            isUserProtected = true
+        )
+        val derived = CategoryEntity(providerId = 7L, categoryId = 22L, name = "New", type = ContentType.SERIES)
+
+        val row = keepingUserCategoryState(existing, derived)
+
+        assertThat(row.isUserProtected).isTrue()
+        assertThat(row.providerOrder).isEqualTo(9)
+        assertThat(row.id).isEqualTo(5L)
+        assertThat(row.name).isEqualTo("New")
+        assertThat(keepingUserCategoryState(null, derived)).isEqualTo(derived)
+    }
+
+    @Test
     fun `failed next page resumes from last commit and repeated page does not advance coverage`() = runTest {
         val hydrationDao = mock<VodCategoryHydrationDao>()
         var savedHydration: VodCategoryHydrationEntity? = null

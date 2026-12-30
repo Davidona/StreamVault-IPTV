@@ -28,20 +28,18 @@
     <string name="multiview_replace_title">Замінити активний слот</string>
     <string name="multiview_replace_empty">Спочатку використайте обране або нещодавні канали Live TV, щоб тут з’явилися варіанти заміни.</string>
     <string name="multiview_slot_label">Слот %1$d</string>
-    <string name="multiview_policy_summary">Рівень %1$s • %2$d активний слот(и)</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">Рівень %1$s • %2$d активний слот</item>
+        <item quantity="few">Рівень %1$s • %2$d активні слоти</item>
+        <item quantity="many">Рівень %1$s • %2$d активних слотів</item>
+        <item quantity="other">Рівень %1$s • %2$d активних слотів</item>
+    </plurals>
     <string name="multiview_policy_auto">Авто</string>
     <string name="multiview_policy_conservative">Консервативний</string>
     <string name="multiview_policy_balanced">Збалансований</string>
     <string name="multiview_policy_maximum">Максимальний</string>
     <string name="multiview_policy_blocked">Слот очікування</string>
     <string name="multiview_telemetry_snapshot">%1$d активних • %2$d в очікуванні • %3$d буферизація • %4$d помилок</string>
-    <string name="multiview_telemetry_detail">%1$d всього пропущено • +%2$d нещодавно • навантаження %3$d • термічний стан %4$s</string>
-    <string name="multiview_thermal_unknown">Невідомо</string>
-    <string name="multiview_thermal_normal">Нормальний</string>
-    <string name="multiview_thermal_light">Низький</string>
-    <string name="multiview_thermal_moderate">Помірний</string>
-    <string name="multiview_thermal_severe">Сильний</string>
-    <string name="multiview_thermal_critical">Критичний</string>
     <string name="multiview_low_memory_warning">Нестача пам’яті висока. Додаткові слоти залишаються в очікуванні, доки відтворення не стабілізується.</string>
     <string name="multiview_controls_title">Керування розділеним екраном</string>
     <string name="multiview_standby_active">Режим очікування активний</string>
@@ -54,10 +52,16 @@
     <string name="multiview_no_channels">Каналів не знайдено</string>
     <string name="multiview_replace_back">Назад</string>
     <string name="multiview_held_provider_limit">Призупинено через обмеження підключень постачальника (макс. потоків: %1$d).</string>
+    <string name="multiview_held_recording">Призупинено: запис займає одне з підключень постачальника (макс. потоків: %1$d).</string>
     <string name="multiview_held_device_policy">Призупинено політикою «%1$s» для цього рівня пристрою.</string>
     <string name="multiview_throttled_thermal">Перегрів змусив розділений екран тримати додаткові слоти в режимі очікування.</string>
     <string name="multiview_throttled_load">Тривале навантаження змусило розділений екран зменшити кількість активних декодерів на цьому пристрої.</string>
-    <string name="multiview_reco_thermal">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотами.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотом.</item>
+        <item quantity="few">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотами.</item>
+        <item quantity="many">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотами.</item>
+        <item quantity="other">Пристрій перегрівається. Залиште розділений екран у режимі «%1$s» і обмежте активне відтворення %2$d слотами.</item>
+    </plurals>
     <string name="multiview_reco_load">Навантаження на декодування тривалий час високе. Слоти в режимі очікування захищають слабші пристрої Android TV від підвисань.</string>
     <string name="multiview_reco_stabilizing">Відтворення стабілізується. Розділений екран поверне більше активних слотів, коли пропуски кадрів і буферизація вщухнуть.</string>
     <string name="multiview_reco_healthy">Телеметрія в нормі. Цей пристрій упорається з поточним навантаженням розділеного екрана.</string>

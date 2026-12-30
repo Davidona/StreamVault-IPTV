@@ -29,6 +29,11 @@ class SeriesDetailSeasonSelectionTest {
     }
 
     @Test
+    fun `default season is the one being watched`() {
+        assertThat(defaultSeason(listOf(specials, season1, season2), null, season2.episodes.first())).isEqualTo(season2)
+    }
+
+    @Test
     fun `default season keeps the season already selected`() {
         assertThat(defaultSeason(listOf(specials, season1, season2), 2, null)).isEqualTo(season2)
     }

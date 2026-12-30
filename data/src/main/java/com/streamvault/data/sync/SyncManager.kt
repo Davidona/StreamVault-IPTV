@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import com.streamvault.data.local.dao.chunkedQuery
 import com.streamvault.data.BuildConfig
 
@@ -73,8 +74,11 @@ import com.streamvault.data.remote.xtream.XtreamApiService
 import com.streamvault.data.remote.xtream.XtreamProvider
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.data.security.CredentialCrypto
+import com.streamvault.data.security.CredentialDecryptionException
 import com.streamvault.data.provider.TypedProviderClientFactory
 import com.streamvault.data.provider.XtreamClientOptions
+import com.streamvault.data.provider.syncStatusKeepingAccountState
+import com.streamvault.data.provider.toAccountRuntime
 import com.streamvault.data.provider.StalkerPlaybackCapabilityCache
 import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.data.util.runSuspendCatching
@@ -83,9 +87,11 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.LegacyProvider as Provider
+import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.Result
 import com.streamvault.domain.model.Series
@@ -121,6 +127,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.coroutineContext
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -139,6 +146,8 @@ import com.streamvault.domain.sync.SyncMessageCode
 private const val TAG = "SyncManager"
 private const val XTREAM_FALLBACK_STAGE_BATCH_SIZE = 500
 private const val STALKER_INDEX_CATEGORY_SLICE_SIZE = 32
+private const val ACCOUNT_REFRESH_TIMEOUT_MILLIS = 10_000L
+private const val ACCOUNT_REFRESH_MIN_INTERVAL_MILLIS = 5 * 60 * 1000L
 private val LIVE_CATEGORY_SEQUENTIAL_MODE_WARNING = syncMessage(SyncMessageCode.WARN_LIVE_SEQUENTIAL_MODE)
 private const val XTREAM_AVOID_FULL_CATALOG_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000L
 private const val XTREAM_MOVIE_REQUEST_TIMEOUT_MILLIS = 60_000L
@@ -241,6 +250,7 @@ class SyncManager @Inject constructor(
     )
     private val syncErrorSanitizer = SyncErrorSanitizer()
     private val xtreamAdaptiveSyncPolicy = XtreamAdaptiveSyncPolicy(xtreamRetryDeadlineStore)
+    private val accountCheckedAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
     private val syncCatalogStore = SyncCatalogStore(
         channelDao = channelDao,
         movieDao = movieDao,
@@ -250,7 +260,19 @@ class SyncManager @Inject constructor(
         tmdbIdentityDao = tmdbIdentityDao,
         transactionRunner = transactionRunner,
         workflowCommitFence = providerWorkflowCommitFence,
-        sectionPolicy = providerSectionGate::policy
+        sectionPolicy = providerSectionGate::policy,
+        hiddenVariants = HiddenVariantKeeper(
+            channelDao = channelDao,
+            hiddenIds = { providerId ->
+                // Nullable on purpose: mocked preferences in unit tests return null for this call.
+                val hidden: Flow<Set<Long>>? = preferencesRepository.getHiddenChannelIds(providerId)
+                hidden?.first().orEmpty()
+            },
+            groupsChannels = {
+                preferencesRepository.liveChannelGroupingMode.first() != LiveChannelGroupingMode.RAW_VARIANTS
+            },
+            hide = preferencesRepository::addHiddenChannelIds
+        )
     )
     private val catalogIndexJobStore = CatalogIndexJobStore(
         providerDao = providerDao,
@@ -273,7 +295,13 @@ class SyncManager @Inject constructor(
                     api
                 )
             },
-            loadProvider = ::loadCompatibilityProvider,
+            loadProvider = { providerId ->
+                try {
+                    loadCompatibilityProvider(providerId)
+                } catch (_: CredentialDecryptionException) {
+                    null
+                }
+            },
             loadStalkerProviders = {
                 providerDao.getAllSync()
                     .filter { provider -> provider.type == ProviderType.STALKER_PORTAL && !providerSyncWorkScheduler.isAutomaticStalkerIndex(provider.id) }
@@ -426,6 +454,17 @@ class SyncManager @Inject constructor(
                     finishSnapshot = { providerId, type ->
                         xtreamIndexBatcher.finishSnapshot(providerId, type.name)
                     },
+                    keepUnlistedItems = { providerId, type ->
+                        xtreamIndexBatcher.keepUnlistedRows(providerId, type.name)
+                    },
+                    countStoredItems = { providerId, type ->
+                        if (type == ContentType.MOVIE) movieDao.getCount(providerId).first()
+                        else seriesDao.getCount(providerId).first()
+                    },
+                    protectLockedCategoryItems = { providerId, type ->
+                        if (type == ContentType.MOVIE) movieDao.protectItemsInProtectedCategories(providerId)
+                        else seriesDao.protectItemsInProtectedCategories(providerId)
+                    },
                     getCategories = { providerId, contentType ->
                         categoryDao.getByProviderAndTypeSync(providerId, contentType.name)
                     },
@@ -458,11 +497,19 @@ class SyncManager @Inject constructor(
                         )
                     },
                     upsertSeriesSummaryBatch = ::upsertXtreamSeriesSummaryBatch,
-                    streamMovies = { _, api, adultCategoryIds, onBatch ->
-                        api.streamVodSummaries(adultCategoryIds = adultCategoryIds, onBatch = onBatch)
+                    streamMovies = { _, api, adultCategoryIds, onSkippedRows, onBatch ->
+                        api.streamVodSummaries(
+                            adultCategoryIds = adultCategoryIds,
+                            onSkippedRows = onSkippedRows,
+                            onBatch = onBatch
+                        )
                     },
-                    streamSeries = { _, api, adultCategoryIds, onBatch ->
-                        api.streamSeriesSummaries(adultCategoryIds = adultCategoryIds, onBatch = onBatch)
+                    streamSeries = { _, api, adultCategoryIds, onSkippedRows, onBatch ->
+                        api.streamSeriesSummaries(
+                            adultCategoryIds = adultCategoryIds,
+                            onSkippedRows = onSkippedRows,
+                            onBatch = onBatch
+                        )
                     },
                     upsertJob = catalogIndexJobStore::upsert,
                     updateSummaryMetadata = ::updateXtreamSummaryMetadata,
@@ -663,7 +710,12 @@ class SyncManager @Inject constructor(
             categoryDao = categoryDao,
             xtreamLiveOnboardingDao = xtreamLiveOnboardingDao,
             configurationGeneration = { provider ->
-                syncProviderSnapshotAdapter.getSnapshot(provider.id)
+                try {
+                    syncProviderSnapshotAdapter.getSnapshot(provider.id)
+                } catch (_: CredentialDecryptionException) {
+                    // An edit is replacing the unreadable password, so the saved settings differ.
+                    null
+                }
                     ?.takeIf { it.configuration == syncProviderSnapshotAdapter.toSnapshot(provider).configuration }
                     ?.configurationGeneration
             },
@@ -764,7 +816,22 @@ class SyncManager @Inject constructor(
 
     private suspend fun loadCompatibilityProvider(providerId: Long): Provider? =
         syncProviderSnapshotAdapter.getLegacyProvider(providerId)
-    val syncState: StateFlow<SyncState> = syncStatusPublicationCoordinator.syncState
+
+    /** An unreadable stored password is a failed sync with a message, never an exception for the caller. */
+    private suspend fun <T> reportingUnreadableCredentials(
+        providerId: Long,
+        block: suspend () -> Result<T>
+    ): Result<T> = try {
+        block()
+    } catch (error: CredentialDecryptionException) {
+        Log.w(TAG, "Provider $providerId cannot sync: its stored credentials are unreadable.")
+        Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+    }
+
+    /** [withProviderLock] for work that signs in to the provider. */
+    private suspend fun <T> withProviderSignInLock(providerId: Long, block: suspend () -> Result<T>): Result<T> =
+        reportingUnreadableCredentials(providerId) { withProviderLock(providerId, block) }
+
     val syncStatesByProvider: StateFlow<Map<Long, SyncState>> =
         syncStatusPublicationCoordinator.syncStatesByProvider
 
@@ -791,9 +858,9 @@ class SyncManager @Inject constructor(
     ): Result<Unit> {
         // VOD switched off for this provider: skipped, not an error, no request.
         if (providerSectionGate.policy(providerId)?.vodEnabled == false) return Result.success(Unit)
-        return vodCategoryHydrationCoordinator
-            .hydrateUnifiedVodCategory(providerId, categoryId, request)
-            .alsoApplyPendingRestore(providerId)
+        return reportingUnreadableCredentials(providerId) {
+            vodCategoryHydrationCoordinator.hydrateUnifiedVodCategory(providerId, categoryId, request)
+        }.alsoApplyPendingRestore(providerId)
     }
 
     override suspend fun hydrateSplitVodCategory(
@@ -803,9 +870,9 @@ class SyncManager @Inject constructor(
         requestedProjection: ContentType
     ): Result<Unit> {
         if (!providerSectionGate.allows(providerId, requestedProjection)) return Result.success(Unit)
-        return vodCategoryHydrationCoordinator
-            .hydrateSplitVodCategory(providerId, movieCategoryId, request, requestedProjection)
-            .alsoApplyPendingRestore(providerId)
+        return reportingUnreadableCredentials(providerId) {
+            vodCategoryHydrationCoordinator.hydrateSplitVodCategory(providerId, movieCategoryId, request, requestedProjection)
+        }.alsoApplyPendingRestore(providerId)
     }
 
     override suspend fun hydrateSplitVodSeriesCategory(
@@ -814,9 +881,9 @@ class SyncManager @Inject constructor(
         request: com.streamvault.domain.model.VodCategoryHydrationRequest
     ): Result<Unit> {
         if (!providerSectionGate.allows(providerId, ContentType.SERIES)) return Result.success(Unit)
-        return vodCategoryHydrationCoordinator
-            .hydrateSplitVodSeriesCategory(providerId, seriesCategoryId, request)
-            .alsoApplyPendingRestore(providerId)
+        return reportingUnreadableCredentials(providerId) {
+            vodCategoryHydrationCoordinator.hydrateSplitVodSeriesCategory(providerId, seriesCategoryId, request)
+        }.alsoApplyPendingRestore(providerId)
     }
 
     private suspend fun Result<Unit>.alsoApplyPendingRestore(providerId: Long): Result<Unit> {
@@ -958,6 +1025,7 @@ class SyncManager @Inject constructor(
                 resetState(providerId)
                 stalkerReadinessTracker.clear(providerId)
                 xtreamAdaptiveSyncPolicy.forgetProvider(providerId)
+                accountCheckedAt.remove(providerId)
                 syncCatalogStore.clearProviderStaging(providerId)
                 epgRepository.onProviderDeleted(providerId)
             }
@@ -1086,10 +1154,12 @@ class SyncManager @Inject constructor(
             if (freshProviderEntity == null) Result.error("Provider $providerId not found")
             else syncEpgLocked(freshProviderEntity, force, onProgress)
         }
-        return if (providerEntity.type == ProviderType.STALKER_PORTAL) {
-            providerWorkLocks.withStalkerGuideLock(providerId, sync)
-        } else {
-            withProviderLock(providerId, sync)
+        return reportingUnreadableCredentials(providerId) {
+            if (providerEntity.type == ProviderType.STALKER_PORTAL) {
+                providerWorkLocks.withStalkerGuideLock(providerId, sync)
+            } else {
+                withProviderLock(providerId, sync)
+            }
         }
     }
 
@@ -1111,7 +1181,7 @@ class SyncManager @Inject constructor(
             lastError = null
         )
         val stateSession = syncStatusPublicationCoordinator.beginStateSession(providerId, SyncStateLane.GUIDE)
-        publishSyncState(stateSession, SyncState.Syncing("Downloading EPG..."))
+        publishSyncState(stateSession, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_EPG)))
 
         return try {
             val snapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
@@ -1320,7 +1390,11 @@ class SyncManager @Inject constructor(
         syncProviderInternal(providerId, false, null, null, trackInitialLiveOnboarding, null, null, false, resumeOnly = true)
 
     override suspend fun resumeStalkerBootstrap(providerId: Long): Result<Unit> {
-        val provider = loadCompatibilityProvider(providerId)
+        val provider = try {
+            loadCompatibilityProvider(providerId)
+        } catch (error: CredentialDecryptionException) {
+            return Result.error(error.message ?: CredentialDecryptionException.MESSAGE, error)
+        }
             ?: return Result.error("Provider $providerId has no typed configuration")
         if (provider.type != ProviderType.STALKER_PORTAL) {
             return Result.error("Provider $providerId is not a Stalker portal")
@@ -1393,7 +1467,7 @@ class SyncManager @Inject constructor(
         afterCatalogApply: (suspend () -> Unit)?,
         bootstrap: Boolean,
         resumeOnly: Boolean = false
-    ): Result<Unit> = withProviderLock(providerId) lock@{
+    ): Result<Unit> = withProviderSignInLock(providerId) lock@{
         var progressSession: SyncProgressSession? = null
         try {
             val providerEntity = providerDao.getById(providerId)
@@ -1441,7 +1515,7 @@ class SyncManager @Inject constructor(
                 }
             val catalogCommitGate = CatalogCommitGate(afterCatalogApply ?: {})
             progressSession = beginProgressSession(providerId)
-            publishSyncState(providerId, SyncState.Syncing("Starting..."))
+            publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_STARTING)))
 
             val snapshot = if (providerOverride != null) {
                 syncProviderSnapshotAdapter.toSnapshot(provider)
@@ -1450,6 +1524,8 @@ class SyncManager @Inject constructor(
                     ?: syncProviderSnapshotAdapter.toSnapshot(provider)
             }
             try {
+                // Setup and edits pass a candidate which has just logged in.
+                if (providerOverride == null) refreshXtreamAccount(provider)
                 // An edit sync commits its candidate configuration inside the first catalog
                 // transaction, so catalog writes must judge sections by the candidate until then.
                 val candidatePolicy = providerOverride?.let { CandidatePolicyContext(providerId, it.contentPolicy()) }
@@ -1518,6 +1594,14 @@ class SyncManager @Inject constructor(
         syncStatusPublicationCoordinator.reset(providerId)
     }
 
+    override fun allowManualRequests(providerId: Long) {
+        xtreamAdaptiveSyncPolicy.allowRequestsNow(providerId)
+    }
+
+    override fun requestAccountCheck(providerId: Long) {
+        accountCheckedAt.remove(providerId)
+    }
+
     override suspend fun rebuildXtreamIndex(
         providerId: Long,
         onProgress: ((String) -> Unit)?
@@ -1526,7 +1610,7 @@ class SyncManager @Inject constructor(
     override suspend fun rebuildIndex(
         providerId: Long,
         onProgress: ((String) -> Unit)?
-    ): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderLock(providerId) lock@{
+    ): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderSignInLock(providerId) lock@{
         val providerEntity = providerDao.getById(providerId)
             ?: return@lock com.streamvault.domain.model.Result.error("Provider $providerId not found")
         if (providerEntity.type != ProviderType.XTREAM_CODES) {
@@ -1543,7 +1627,7 @@ class SyncManager @Inject constructor(
         }
 
         val progressSession = beginProgressSession(providerId)
-        publishSyncState(providerId, SyncState.Syncing("Preparing index rebuild..."))
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_PREPARING_INDEX_REBUILD)))
         val now = System.currentTimeMillis()
         val warnings = mutableListOf<String>()
 
@@ -1664,11 +1748,38 @@ class SyncManager @Inject constructor(
 
     private suspend fun refreshPlaylist(providerId: Long, live: Boolean, movies: Boolean, onProgress: ((String) -> Unit)?): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderLock(providerId) {
         val provider = loadCompatibilityProvider(providerId) ?: return@withProviderLock Result.error("Provider configuration is unavailable")
+        val progressSession = beginProgressSession(providerId)
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_DOWNLOADING_PLAYLIST)))
         try {
             val outcome = m3uCatalogExecutor.refreshCatalog(provider, live, movies, onProgress)
+            updateSyncStatusMetadata(
+                providerId = providerId,
+                status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
+            )
+            recordRefreshedProviderRow(providerId, outcome.partial)
+            // Favorites and history from a restored backup wait for the items to exist.
+            progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
+            pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
+            publishSyncState(
+                providerId,
+                if (outcome.requiresPartialActivation) {
+                    SyncState.Partial("Playlist refresh completed with warnings", outcome.warnings)
+                } else {
+                    SyncState.Success(notices = outcome.warnings)
+                }
+            )
             Result.success(com.streamvault.domain.sync.ProviderSectionSyncResult(partial = outcome.partial, warnings = outcome.warnings, catalogChanged = true))
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { Result.error(syncErrorSanitizer.userMessage(error, "Playlist refresh failed"), error) }
+        } catch (cancelled: CancellationException) {
+            syncStatusPublicationCoordinator.resetRun(progressSession)
+            throw cancelled
+        } catch (error: Exception) {
+            val safeMessage = syncErrorSanitizer.userMessage(error, "Playlist refresh failed")
+            updateSyncStatusMetadata(providerId = providerId, status = syncFailureStatus(provider, error))
+            publishSyncState(providerId, SyncState.Error(safeMessage, error))
+            Result.error(safeMessage, error)
+        } finally {
+            finishProgressSession(progressSession)
+        }
     }
 
     override suspend fun refreshScheduledSection(providerId: Long, section: SyncRepairSection): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = executeSection(
@@ -1681,7 +1792,7 @@ class SyncManager @Inject constructor(
         syncReason: XtreamLiveSyncReason,
         onProgress: ((String) -> Unit)?,
         retryFailedCategoriesOnly: Boolean
-    ): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderLock(providerId) lock@{
+    ): Result<com.streamvault.domain.sync.ProviderSectionSyncResult> = withProviderSignInLock(providerId) lock@{
         val providerEntity = providerDao.getById(providerId)
             ?: return@lock com.streamvault.domain.model.Result.error("Provider $providerId not found")
 
@@ -1695,7 +1806,7 @@ class SyncManager @Inject constructor(
         }
 
         val progressSession = beginProgressSession(providerId)
-        publishSyncState(providerId, SyncState.Syncing("Retrying ${section.name}..."))
+        publishSyncState(providerId, SyncState.Syncing(syncMessage(SyncMessageCode.PROGRESS_RETRYING_SECTION, syncSection(section.name))))
         var epgAttemptAt = 0L
         var epgHasRetryableFailure = false
 
@@ -1719,6 +1830,7 @@ class SyncManager @Inject constructor(
         }
 
         try {
+            if (section != SyncRepairSection.EPG) refreshXtreamAccount(provider)
             val persistedSnapshot = syncProviderSnapshotAdapter.getSnapshot(providerId)
                 ?: syncProviderSnapshotAdapter.toSnapshot(provider)
             val snapshot = persistedSnapshot
@@ -1794,6 +1906,14 @@ class SyncManager @Inject constructor(
                 providerId = providerId,
                 status = if (outcome.requiresPartialActivation) "PARTIAL" else "SUCCESS"
             )
+            // A guide refresh says nothing about the catalog the status badge describes.
+            if (section != SyncRepairSection.EPG) {
+                // Queued indexing is not a problem, so only a really incomplete refresh is partial.
+                recordRefreshedProviderRow(
+                    providerId,
+                    outcome.partial || outcome.activation == SyncActivation.PRESERVED_ACTIVE_CATALOG
+                )
+            }
             progress(providerId, onProgress, syncMessage(SyncMessageCode.PROGRESS_RESTORING_BACKUP))
             pendingBackupRestoreCoordinator?.applyForProvider(providerId, countAttempt = true)
             publishSyncState(
@@ -1845,7 +1965,7 @@ class SyncManager @Inject constructor(
         maxRowsPerSection: Int?,
         maxDurationMillis: Long?,
         onProgress: ((String) -> Unit)?
-    ): com.streamvault.domain.model.Result<Unit> = withProviderLock(providerId) lock@{
+    ): com.streamvault.domain.model.Result<Unit> = withProviderSignInLock(providerId) lock@{
         val providerEntity = providerDao.getById(providerId)
             ?: return@lock com.streamvault.domain.model.Result.error("Provider $providerId not found")
         if (providerEntity.type != ProviderType.XTREAM_CODES) {
@@ -1918,7 +2038,12 @@ class SyncManager @Inject constructor(
                 }
                 failures += failure
                 sawRetryableFailure = sawRetryableFailure || state != "FAILED_PERMANENT"
-                warnings += syncMessage(SyncMessageCode.WARN_INDEXING_FAILED, syncSection(contentType.name.lowercase().replaceFirstChar { it.titlecase() }), sanitizeThrowableMessage(failure))
+                val label = syncSection(contentType.name.lowercase().replaceFirstChar { it.titlecase() })
+                warnings += if (failure is XtreamIndexPartialException) {
+                    syncMessage(SyncMessageCode.WARN_INDEXING_PARTIAL, label)
+                } else {
+                    syncMessage(SyncMessageCode.WARN_INDEXING_FAILED, label, sanitizeThrowableMessage(failure))
+                }
             }
         }
 
@@ -1965,6 +2090,13 @@ class SyncManager @Inject constructor(
         }
     }
 
+    /** Every index job this process writes is newer than this. */
+    private val createdAt = System.currentTimeMillis()
+
+    override suspend fun requeueInterruptedIndexJobs() {
+        xtreamIndexJobDao.requeueInterrupted(createdAt)
+    }
+
     override suspend fun reconcileStalkerIndexWorkAtStartup() {
         stalkerIndexContinuationCoordinator.reconcileAtStartup()
     }
@@ -1979,7 +2111,8 @@ class SyncManager @Inject constructor(
         categoryHeadsOnly: Boolean,
         scheduleContinuation: Boolean
     ): com.streamvault.domain.model.Result<Unit> {
-        return withStalkerSummaryLock(providerId, section) lock@{
+        return reportingUnreadableCredentials(providerId) {
+        withStalkerSummaryLock(providerId, section) lock@{
         val playbackDelayMillis = if (StalkerTrafficCoordinator.shouldDeferIndexForPlayback(providerId)) 15 * 60_000L else 0L
         if (playbackDelayMillis > 0L) {
             Log.i(TAG, "Deferring Stalker catalog work for provider $providerId because playback is active.")
@@ -2038,6 +2171,7 @@ class SyncManager @Inject constructor(
             return@lock (failures.firstOrNull()?.let {
                 Result.error(sanitizeThrowableMessage(it), it)
             } ?: Result.success(Unit)).alsoApplyPendingRestore(providerId)
+        }
         }
     }
 
@@ -2226,7 +2360,7 @@ class SyncManager @Inject constructor(
         providerId: Long,
         section: ContentType
     ): List<CategoryEntity> {
-        val catalogLayout = providerSnapshotRepository?.getSnapshot(providerId)?.accountRuntime?.catalogLayout
+        val catalogLayout = providerSnapshotRepository?.getMetadataSnapshot(providerId)?.accountRuntime?.catalogLayout
             ?: loadCompatibilityProvider(providerId)?.catalogLayout
         val categoryType = if (
             section == ContentType.MOVIE &&
@@ -2341,7 +2475,13 @@ class SyncManager @Inject constructor(
                 providerWorkflowCommitFence.assertCanCommit(providerId)
                 val bindingFloor: UserContentBindingFloor? =
                     movieDao.captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
-                if (updatedMovies.isNotEmpty()) movieDao.insertAll(updatedMovies)
+                if (updatedMovies.isNotEmpty()) {
+                    // Read inside the transaction: a lock can change while the panel is answering.
+                    val locked = lockedCategoryIds(providerId, ContentType.MOVIE)
+                    movieDao.insertAll(updatedMovies.map {
+                        if (it.categoryId in locked) it.copy(isUserProtected = true) else it
+                    })
+                }
                 val newlyInsertedStreamIds = updatedMovies
                     .filter { existingByStreamId[it.streamId] == null }
                     .map { it.streamId }
@@ -2417,7 +2557,13 @@ class SyncManager @Inject constructor(
                 providerWorkflowCommitFence.assertCanCommit(providerId)
                 val bindingFloor: UserContentBindingFloor? =
                     seriesDao.captureUserContentBindingFloor(providerId, ContentTypeNames.SERIES_TYPES)
-                if (updatedSeries.isNotEmpty()) seriesDao.insertAll(updatedSeries)
+                if (updatedSeries.isNotEmpty()) {
+                    // Read inside the transaction: a lock can change while the panel is answering.
+                    val locked = lockedCategoryIds(providerId, ContentType.SERIES)
+                    seriesDao.insertAll(updatedSeries.map {
+                        if (it.categoryId in locked) it.copy(isUserProtected = true) else it
+                    })
+                }
                 val newlyInsertedSeriesIds = updatedSeries
                     .filter { existingBySeriesId[it.seriesId] == null }
                     .map { it.seriesId }
@@ -2462,6 +2608,7 @@ class SyncManager @Inject constructor(
             )
         }
         var accepted = emptyList<SeriesEntity>()
+        val unlockedByUser = unlockedSeriesCategoryIds(providerId)
         transactionRunner.inTransaction {
             providerWorkflowCommitFence.assertCanCommit(providerId)
             val existing = chunkedQuery(incoming.map { it.seriesId }) { seriesDao.getBySeriesIds(providerId, it) }
@@ -2474,15 +2621,25 @@ class SyncManager @Inject constructor(
                     mergeSeriesSummary(current, summary)
                 }
             }
+            val existingCategories = categoryDao.getByProviderAndTypeSync(providerId, ContentType.SERIES.name)
+                .associateBy { it.categoryId }
+            val locked = lockedCategoryIds(providerId, ContentType.SERIES)
+            accepted = lockVodDerivedSeries(categoryDao, providerId, accepted, locked, unlockedByUser)
             val projectedCategories = accepted.mapNotNull { item ->
                 val categoryId = item.categoryId ?: return@mapNotNull null
-                CategoryEntity(
-                    providerId = providerId,
-                    categoryId = categoryId,
-                    name = item.categoryName ?: "Category $categoryId",
-                    type = ContentType.SERIES,
-                    isAdult = item.isAdult,
-                    isUserProtected = item.isUserProtected
+                val current = existingCategories[categoryId]
+                keepingUserCategoryState(
+                    existing = current,
+                    derived = CategoryEntity(
+                        providerId = providerId,
+                        categoryId = categoryId,
+                        name = item.categoryName ?: current?.name ?: "Category $categoryId",
+                        type = ContentType.SERIES,
+                        parentId = current?.parentId,
+                        isAdult = item.isAdult || current?.isAdult == true,
+                        // An existing row decides its own lock; one locked series must not lock it.
+                        isUserProtected = current == null && item.isUserProtected
+                    )
                 )
             }.distinctBy { it.categoryId }
             if (projectedCategories.isNotEmpty()) categoryDao.insertAll(projectedCategories)
@@ -2504,6 +2661,19 @@ class SyncManager @Inject constructor(
         }
         return accepted.size
     }
+
+    /** Series categories the user unlocked although the films of the same name are locked. */
+    private suspend fun unlockedSeriesCategoryIds(providerId: Long): Set<Long> {
+        // Nullable on purpose: mocked preferences in unit tests return null for this call.
+        val ids: Flow<Set<Long>>? = preferencesRepository.getUnlockedSeriesCategoryIds(providerId)
+        return ids?.first().orEmpty()
+    }
+
+    private suspend fun lockedCategoryIds(providerId: Long, section: ContentType): Set<Long> =
+        listOf(section, ContentType.VOD)
+            .flatMap { type -> categoryDao.getByProviderAndTypeSync(providerId, type.name) }
+            .filter { it.isUserProtected }
+            .mapTo(mutableSetOf()) { it.categoryId }
 
     private suspend fun loadMoviesByStreamIds(
         providerId: Long,
@@ -2545,6 +2715,17 @@ class SyncManager @Inject constructor(
 
     private fun mergeMovieSummary(existing: MovieEntity?, summary: MovieEntity): MovieEntity {
         if (existing == null) return summary
+        // Another film under the same id: none of the stored details belong to it. The user's
+        // progress and lock stay, because a wrong guess could not bring them back.
+        if (isReusedRemoteId(existing.name, existing.tmdbId, summary.name, summary.tmdbId)) {
+            return summary.copy(
+                id = existing.id,
+                watchProgress = existing.watchProgress,
+                watchCount = existing.watchCount,
+                lastWatchedAt = existing.lastWatchedAt,
+                isUserProtected = existing.isUserProtected
+            )
+        }
         val preserveDetails = existing.cacheState == "DETAIL_HYDRATED" && existing.detailHydratedAt > 0L
         return summary.copy(
             id = existing.id,
@@ -2574,6 +2755,13 @@ class SyncManager @Inject constructor(
 
     private fun mergeSeriesSummary(existing: SeriesEntity?, summary: SeriesEntity): SeriesEntity {
         if (existing == null) return summary
+        if (isReusedRemoteId(existing.name, existing.tmdbId, summary.name, summary.tmdbId)) {
+            return summary.copy(
+                id = existing.id,
+                providerSeriesId = summary.providerSeriesId ?: existing.providerSeriesId,
+                isUserProtected = existing.isUserProtected
+            )
+        }
         val preserveDetails = existing.cacheState == "DETAIL_HYDRATED" && existing.detailHydratedAt > 0L
         return summary.copy(
             id = existing.id,
@@ -2774,6 +2962,60 @@ class SyncManager @Inject constructor(
             } == true
 
 
+
+    /**
+     * Xtream only reports expiry, connection limit and status at login, so ask at a catalog
+     * sync, unless it was asked a few minutes ago or the server asked the app to wait. Best
+     * effort: the sync itself reports what is wrong with the server.
+     */
+    private suspend fun refreshXtreamAccount(provider: Provider) {
+        if (provider.type != ProviderType.XTREAM_CODES) return
+        val snapshots = providerSnapshotRepository ?: return
+        if (xtreamAdaptiveSyncPolicy.isPausedByServer(provider.id)) return
+        val now = System.currentTimeMillis()
+        val checkedAt = accountCheckedAt[provider.id]
+        if (checkedAt != null && now - checkedAt in 0L until ACCOUNT_REFRESH_MIN_INTERVAL_MILLIS) return
+        accountCheckedAt[provider.id] = now
+        try {
+            // On IO so the limit is wall-clock time.
+            val result = withContext(Dispatchers.IO) {
+                withTimeoutOrNull(ACCOUNT_REFRESH_TIMEOUT_MILLIS) {
+                    createXtreamSyncProvider(provider).authenticate()
+                }
+            }
+            val account = (result as? com.streamvault.domain.model.Result.Success)?.data ?: return
+            snapshots.recordAccountObservation(
+                provider.id,
+                account.toAccountRuntime().copy(observedAt = System.currentTimeMillis()),
+                account.status
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "Account refresh failed for provider ${provider.id}: ${syncErrorSanitizer.throwableMessage(error)}")
+        }
+    }
+
+    /**
+     * Brings the provider row's badge and "last synced" time up to date after a refresh that did
+     * not run the full sync. Column-only writes, and it never changes which provider is active.
+     */
+    private suspend fun recordRefreshedProviderRow(providerId: Long, partial: Boolean) {
+        transactionRunner.inTransaction {
+            providerWorkflowCommitFence.assertCanCommit(providerId)
+            val current = providerDao.getById(providerId) ?: return@inTransaction
+            val refreshed = if (partial || !hasUsableLiveCatalogForActivation(
+                    providerId, current.type, channelDao, categoryDao, syncMetadataRepository
+                )
+            ) ProviderStatus.PARTIAL else ProviderStatus.ACTIVE
+            val status = syncStatusKeepingAccountState(current.type, current.status, refreshed)
+            if (partial) {
+                providerDao.updateStatus(providerId, status)
+            } else {
+                providerDao.updateStatusAndSyncTime(providerId, status, System.currentTimeMillis())
+            }
+        }
+    }
 
     private suspend fun updateSyncStatusMetadata(providerId: Long, status: String) {
         syncStatusPublicationCoordinator.updateStatus(providerId, status)

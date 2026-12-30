@@ -43,11 +43,15 @@ internal class XtreamCatalogSectionExecutor(
             ContentType.SERIES -> requireResult(api.getSeriesCategories(), "Failed to load series categories")
             else -> throw IllegalArgumentException("Unsupported Xtream category shell: $contentType")
         }
-        syncCatalogStore.replaceCategories(
-            providerId = provider.id,
-            type = contentType.name,
-            categories = categories.map { category -> category.toEntity(provider.id) }
-        )
+        // An empty list is more likely a panel problem than a real change: keep the stored
+        // categories (and their locks), as Live TV does.
+        if (categories.isNotEmpty()) {
+            syncCatalogStore.replaceCategories(
+                providerId = provider.id,
+                type = contentType.name,
+                categories = categories.map { category -> category.toEntity(provider.id) }
+            )
+        }
         markIndexQueued(provider.id, contentType, now, categories.size)
         categories.size
     }

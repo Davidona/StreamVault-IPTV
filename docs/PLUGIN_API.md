@@ -117,7 +117,8 @@ either list to explicitly opt into matching every scheme or every host.
 
 This is a separate, earlier filter than the `handled` field described below:
 StreamVault first narrows to plugins whose declared scheme/host own the URL,
-then sends `MSG_PREPARE_PLAYBACK` only to that narrowed set. A plugin that
+then sends `MSG_PREPARE_PLAYBACK` only to that narrowed set, one plugin at a
+time in priority order, until one answers `handled=true`. A plugin that
 advertises `playback.prepare` but never declares `playbackUrlSchemes` /
 `playbackUrlHosts` will never receive `MSG_PREPARE_PLAYBACK` for host-bearing
 URLs, even when it generated the URL itself (for example, its own `provider.m3u`
@@ -178,8 +179,15 @@ to plugins whose manifest already owns the URL (see `playbackUrlSchemes` /
 `playbackUrlHosts` above). Within that narrowed set, plugins should still set
 `handled=false` when the specific URL is not one they can actually prepare.
 StreamVault then continues with other matching enabled plugins or the original
-URL. For `magnet:` inputs, StreamVault fails closed when no enabled plugin
-handles the link; the unresolved magnet is never passed to the player.
+URL. `magnet:` inputs are not sent to plugins: StreamVault plays them with its
+built-in torrent engine.
+
+StreamVault sends `MSG_SET_ENABLED` when the user turns the plugin on or off, and
+again only to finish a change that was interrupted. It does not send it after a
+device or app restart, so a plugin must remember that it is enabled and restore
+itself when its service is next bound. `MSG_GET_PROVIDER_URL` is asked when the
+plugin's source is added, not at each start: the URL must stay valid across
+restarts.
 
 `MSG_REWRITE_CAST_URL` is Cast-specific. StreamVault sends the stream context that
 made direct receiver playback unsafe:
@@ -220,14 +228,15 @@ player. When `handled=true` and `success=true`, the plugin can return:
 }
 ```
 
-For magnet playback, the host accepts a successful plugin response only when
-`output_url` is an HTTP URL on `127.0.0.1` with an explicit port. The plugin
-should bind its streaming server to loopback only. Torrent companion plugins
-should honor a `so` file-selection parameter when present. When playback ends,
-StreamVault sends `MSG_STOP_PLAYBACK` with the exact `output_url` returned by
-that plugin; the plugin should stop the matching session and release its
+A plugin that serves media from the device should bind its streaming server to
+loopback only. When playback ends, StreamVault sends `MSG_STOP_PLAYBACK` with the
+exact `output_url` returned by that plugin; the plugin should stop the matching session and release its
 foreground-service resources. Stop delivery is best effort, so the plugin must
 also clean up expired or abandoned sessions itself.
+
+StreamVault may stop waiting for a `MSG_PREPARE_PLAYBACK` answer, for example when
+the user changes channel. It still reads an answer that comes within the request
+timeout, and then sends `MSG_STOP_PLAYBACK` for the unused `output_url`.
 
 `scheme` accepts `widevine`, `playready`, `clearkey`, or their platform UUID
 aliases (`com.widevine.alpha`, `com.microsoft.playready`, `org.w3.clearkey`).
@@ -357,6 +366,9 @@ Values response:
   "status": "Ready"
 }
 ```
+
+StreamVault checks only that `required` fields are not blank. It does not check
+number ranges or formats, so validate values in the plugin.
 
 For `MSG_SET_CONFIGURATION_VALUES`, StreamVault sends the same JSON object in
 `configuration_values_json`. Plugins should persist supported writable keys,

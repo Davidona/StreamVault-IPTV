@@ -37,7 +37,9 @@ data class Channel(
      * and provider order still work; only what is shown changes. Read numbers for display through
      * [displayNumber].
      */
-    val numberVisible: Boolean = true
+    val numberVisible: Boolean = true,
+    /** Position in an M3U playlist, from 1; 0 for other sources. Orders channels with the same [number]. */
+    val sortOrder: Int = 0
 ) {
     init {
         require(number >= 0) { "number must be non-negative" }
@@ -95,6 +97,13 @@ data class Channel(
         )
     }
 }
+
+/**
+ * The names a search finds this channel by: the shown name and the provider's own names. A grouped channel is shown
+ * with a cleaned one, for example "C + Action" for "C+ Action".
+ */
+val Channel.searchNames: List<String>
+    get() = if (variants.isEmpty()) listOf(name) else (listOf(name) + variants.map(LiveChannelVariant::originalName)).distinct()
 
 data class ChannelQualityOption(
     val label: String,

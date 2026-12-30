@@ -9,6 +9,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.streamvault.app.MainActivity
 import com.streamvault.app.player.external.ExternalPlayerLaunchResult
 import com.streamvault.app.player.external.ExternalPlayerLauncher
+import com.streamvault.app.player.external.ExternalResumeRequest
+import com.streamvault.feature.playback.api.ExternalPlaybackReturn
+import com.streamvault.feature.playback.api.ExternalPlaybackSubject
 import com.streamvault.feature.playback.api.ExternalPlayerLaunchOutcome
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureAction
 import com.streamvault.feature.playback.api.PlaybackPictureInPictureState
@@ -47,6 +50,10 @@ class MainActivityPlaybackPlatformHost internal constructor(
 
     override fun enterPictureInPicture(): Boolean = operations.enterPictureInPicture()
 
+    override fun setStopKeyHandler(handler: (() -> Unit)?) {
+        operations.setStopKeyHandler(handler)
+    }
+
     override fun openCastRouteChooser() {
         operations.openCastRouteChooser()
     }
@@ -62,8 +69,17 @@ class MainActivityPlaybackPlatformHost internal constructor(
     override val backgroundPlaybackStopRequests: Flow<Unit>
         get() = operations.backgroundPlaybackStopRequests
 
-    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
-        operations.launchExternalPlayer(url, chooserTitle)
+    override fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?,
+        playback: ExternalPlaybackSubject?
+    ): ExternalPlayerLaunchOutcome =
+        operations.launchExternalPlayer(url, chooserTitle, headers, title, playback)
+
+    override fun takeExternalPlaybackReturn(): ExternalPlaybackReturn? =
+        operations.takeExternalPlaybackReturn()
 }
 
 internal interface MainActivityPlaybackPlatformOperations {
@@ -77,6 +93,8 @@ internal interface MainActivityPlaybackPlatformOperations {
 
     fun enterPictureInPicture(): Boolean
 
+    fun setStopKeyHandler(handler: (() -> Unit)?) {}
+
     fun openCastRouteChooser()
 
     fun setKeepScreenOn(enabled: Boolean)
@@ -86,7 +104,15 @@ internal interface MainActivityPlaybackPlatformOperations {
     val backgroundPlaybackStopRequests: Flow<Unit>
         get() = emptyFlow()
 
-    fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome
+    fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?,
+        playback: ExternalPlaybackSubject?
+    ): ExternalPlayerLaunchOutcome
+
+    fun takeExternalPlaybackReturn(): ExternalPlaybackReturn? = null
 }
 
 private class MainActivityPlaybackPlatformActivity(
@@ -116,6 +142,10 @@ private class MainActivityPlaybackPlatformActivity(
 
     override fun enterPictureInPicture(): Boolean = activity.enterPlayerPictureInPictureModeFromPlayer()
 
+    override fun setStopKeyHandler(handler: (() -> Unit)?) {
+        activity.setPlayerStopKeyHandler(handler)
+    }
+
     override fun openCastRouteChooser() {
         activity.openCastRouteChooser()
     }
@@ -135,13 +165,37 @@ private class MainActivityPlaybackPlatformActivity(
     override val backgroundPlaybackStopRequests: Flow<Unit>
         get() = BackgroundPlaybackService.stopRequests
 
-    override fun launchExternalPlayer(url: String, chooserTitle: String?): ExternalPlayerLaunchOutcome =
-        when (ExternalPlayerLauncher.launch(activity, url, chooserTitle)) {
+    override fun launchExternalPlayer(
+        url: String,
+        chooserTitle: String?,
+        headers: Map<String, String>,
+        title: String?,
+        playback: ExternalPlaybackSubject?
+    ): ExternalPlayerLaunchOutcome {
+        val tracker = activity.externalPlaybackTracker
+        // Anything opened now replaces what was pending.
+        tracker.forget()
+        val result = ExternalPlayerLauncher.launch(
+            context = activity,
+            url = url,
+            chooserTitle = chooserTitle,
+            headers = headers,
+            title = title,
+            resume = playback?.let { ExternalResumeRequest(it.startPositionMs) },
+            start = { intent ->
+                if (playback != null) tracker.launch(intent, playback) else activity.startActivity(intent)
+            }
+        )
+        return when (result) {
             is ExternalPlayerLaunchResult.Success -> ExternalPlayerLaunchOutcome.LAUNCHED
             is ExternalPlayerLaunchResult.InvalidUrl -> ExternalPlayerLaunchOutcome.INVALID_URL
             is ExternalPlayerLaunchResult.NoHandler -> ExternalPlayerLaunchOutcome.NO_HANDLER
             is ExternalPlayerLaunchResult.Failed -> ExternalPlayerLaunchOutcome.FAILED
         }
+    }
+
+    override fun takeExternalPlaybackReturn(): ExternalPlaybackReturn? =
+        activity.externalPlaybackTracker.takeReturn()
 }
 
 private tailrec fun Context.findMainActivity(): MainActivity? = when (this) {

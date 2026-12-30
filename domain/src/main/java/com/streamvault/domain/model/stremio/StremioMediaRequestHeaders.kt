@@ -13,6 +13,14 @@ fun stremioMediaRequestHeaders(
     suppliedHeaders: Map<String, String>?
 ): StremioMediaRequestHeaders? {
     val origin = stremioHttpOrigin(mediaUrl) ?: return null
+    return originScopedRequestHeaders(origin, suppliedHeaders)
+}
+
+/** Validates request headers and binds them to [origin], written as `scheme://host:port`. */
+fun originScopedRequestHeaders(
+    origin: String,
+    suppliedHeaders: Map<String, String>?
+): StremioMediaRequestHeaders? {
     val headers = suppliedHeaders.orEmpty()
     if (headers.size > MAX_HEADER_COUNT) return null
     var totalBytes = 0

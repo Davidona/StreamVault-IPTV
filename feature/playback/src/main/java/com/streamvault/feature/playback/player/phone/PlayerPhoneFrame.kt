@@ -49,24 +49,27 @@ private const val PhoneSmallestWidthDp = 600
  * - upright (phone or tablet): the video takes a 16:9 band at the top and [lowerContent] fills the rest;
  * - on its side, or in picture-in-picture: the video takes the whole window, as before.
  *
- * It also provides [LocalPlayerPhoneState] to the phone layouts and owns the rotate button's orientation hold.
+ * It also provides [LocalPlayerPhoneState] to the phone layouts, and owns the orientation hold of the rotate button
+ * and of the touch lock.
  */
 @Composable
 internal fun PlayerPhoneFrame(
     isInPictureInPictureMode: Boolean,
     rotateOnStart: StateFlow<Boolean>,
     lowerContent: @Composable () -> Unit,
+    state: PlayerPhoneState = remember { PlayerPhoneState() },
     content: @Composable () -> Unit,
 ) {
     val layout = currentAppLayout()
     if (layout == AppLayout.Tv) {
+        // The television player has no lock, so one must not survive a window that grew into this layout.
+        SideEffect { state.locked = false }
         content()
         return
     }
 
     val configuration = LocalConfiguration.current
     val activity = LocalContext.current.findActivity()
-    val state = remember { PlayerPhoneState() }
     val phone = layout.isPhone
     val portraitPage = layout == AppLayout.PhonePortrait && !isInPictureInPictureMode
     val upright = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -115,6 +118,18 @@ internal fun PlayerPhoneFrame(
                 orientationHold.restoreTo(activity.requestedOrientation, largeScreen)
                     ?.let { activity.requestedOrientation = it }
             }
+        }
+    }
+
+    // Turning the device must not undo the touch lock, so the current orientation is held while it is on. Declared
+    // after the effect above, so it is undone first when the player closes.
+    DisposableEffect(activity, state.locked) {
+        if (activity == null || !state.locked) return@DisposableEffect onDispose {}
+        val before = activity.requestedOrientation
+        activity.requestedOrientation = orientationHold.request(ActivityInfo.SCREEN_ORIENTATION_LOCKED)
+        onDispose {
+            val largeScreen = activity.resources.configuration.smallestScreenWidthDp >= PhoneSmallestWidthDp
+            activity.requestedOrientation = orientationHold.requestThatRestores(before, largeScreen)
         }
     }
 

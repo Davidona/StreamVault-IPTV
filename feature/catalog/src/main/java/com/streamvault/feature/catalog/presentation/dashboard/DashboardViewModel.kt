@@ -1,10 +1,12 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
+import com.streamvault.core.ui.localization.AppliedAppLocale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.orderedByRequestedRawIds
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.sync.ProviderSyncStateSource
+import com.streamvault.feature.catalog.presentation.vod.filledShelf
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogAppUpdatePort
 import com.streamvault.feature.catalog.api.CatalogUpdateAction
@@ -12,6 +14,7 @@ import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.model.CombinedVodScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Favorite
 import com.streamvault.domain.model.Movie
@@ -31,6 +34,8 @@ import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
 import com.streamvault.feature.catalog.presentation.series.HeroSeriesResolver
 import com.streamvault.feature.catalog.presentation.movies.HeroMovieResolver
+import com.streamvault.feature.catalog.presentation.vod.CardLocks
+import com.streamvault.feature.catalog.presentation.vod.VodParentalAccess
 import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodHeroModel
 import com.streamvault.domain.usecase.ContinueWatchingResult
@@ -95,7 +100,8 @@ class DashboardViewModel @Inject constructor(
     private val recordingManager: RecordingManager,
     private val traktAccount: TraktAccount,
     private val traktWatchlist: TraktWatchlist,
-    private val traktCustomLists: TraktCustomLists
+    private val traktCustomLists: TraktCustomLists,
+    private val vodParentalAccess: VodParentalAccess
 ) : ViewModel() {
     private companion object {
         // Candidates loaded before the parental filter so protected favourites don't starve the shelf.
@@ -152,16 +158,12 @@ class DashboardViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            // Home keeps resolved strings, so a language change builds it again.
             combine(
-                combinedM3uRepository.getActiveLiveSource(),
-                providerRepository.getActiveProvider()
-            ) { activeSource, activeProvider ->
-                Pair(activeSource ?: activeProvider?.id?.let { ActiveLiveSource.ProviderSource(it) }, activeProvider)
-            }
-                .distinctUntilChanged { old, new ->
-                    old.first == new.first && old.second?.id == new.second?.id
-                }
-                .flatMapLatest { (activeSource, activeProvider) ->
+                observeDashboardSource(combinedM3uRepository, providerRepository),
+                AppliedAppLocale.languageTag
+            ) { source, _ -> source }
+                .flatMapLatest { (activeSource, activeProvider, combinedMemberIds) ->
                     flow {
                         if (activeSource == null && activeProvider == null) {
                             emit(DashboardUiState(isLoading = false))
@@ -180,12 +182,7 @@ class DashboardViewModel @Inject constructor(
                             }
 
                             is ActiveLiveSource.CombinedM3uSource -> {
-                                val liveProviderIds = combinedM3uRepository.getProfile(activeSource.profileId)
-                                    ?.members
-                                    .orEmpty()
-                                    .filter { it.enabled }
-                                    .map { it.providerId }
-                                    .distinct()
+                                val liveProviderIds = combinedMemberIds
                                 val provider = activeProvider?.takeIf { it.id in liveProviderIds }
                                     ?: liveProviderIds.firstOrNull()?.let { providerRepository.getProvider(it) }
                                     ?: run {
@@ -214,11 +211,11 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private fun observePinnedMovieCategories(providerId: Long): Flow<Map<String, List<Movie>>> =
+    private fun observePinnedMovieCategories(providerId: Long): Flow<List<DashboardPinnedShelf<Movie>>> =
         preferencesRepository.getPinnedCategoryIds(providerId, ContentType.MOVIE)
             .flatMapLatest { pinnedIds ->
                 if (pinnedIds.isEmpty()) {
-                    flowOf(emptyMap())
+                    flowOf(emptyList())
                 } else {
                     combine(
                         movieRepository.getCategories(providerId),
@@ -232,27 +229,26 @@ class DashboardViewModel @Inject constructor(
                         }
                     }.flatMapLatest { pinned ->
                         if (pinned.isEmpty()) {
-                            flowOf(emptyMap())
+                            flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
-                                movieRepository.getMoviesByCategoryPreview(providerId, category.id, MOVIE_SHELF_LIMIT)
-                                    .combine(preferencesRepository.parentalControlLevel) { movies, level ->
-                                        category.oneLineLabel to movies
-                                            .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(MOVIE_SHELF_LIMIT)
+                                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                                        movieRepository.getMoviesByCategoryPreview(providerId, category.id, limit)
                                     }
+                                }.map { DashboardPinnedShelf(category.id, category.oneLineLabel, it) }
                             }
-                            combine(flows) { results -> results.toMap() }
+                            combine(flows) { results -> results.toList() }
                         }
                     }
                 }
             }
 
-    private fun observePinnedSeriesCategories(providerId: Long): Flow<Map<String, List<Series>>> =
+    private fun observePinnedSeriesCategories(providerId: Long): Flow<List<DashboardPinnedShelf<Series>>> =
         preferencesRepository.getPinnedCategoryIds(providerId, ContentType.SERIES)
             .flatMapLatest { pinnedIds ->
                 if (pinnedIds.isEmpty()) {
-                    flowOf(emptyMap())
+                    flowOf(emptyList())
                 } else {
                     combine(
                         seriesRepository.getCategories(providerId),
@@ -266,17 +262,16 @@ class DashboardViewModel @Inject constructor(
                         }
                     }.flatMapLatest { pinned ->
                         if (pinned.isEmpty()) {
-                            flowOf(emptyMap())
+                            flowOf(emptyList())
                         } else {
                             val flows = pinned.map { category ->
-                                seriesRepository.getSeriesByCategoryPreview(providerId, category.id, SERIES_SHELF_LIMIT)
-                                    .combine(preferencesRepository.parentalControlLevel) { series, level ->
-                                        category.oneLineLabel to series
-                                            .filter { !shouldHideVodFromHome(it, level) }
-                                            .take(SERIES_SHELF_LIMIT)
+                                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                                    filledShelf<Series>(SERIES_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                                        seriesRepository.getSeriesByCategoryPreview(providerId, category.id, limit)
                                     }
+                                }.map { DashboardPinnedShelf(category.id, category.oneLineLabel, it) }
                             }
-                            combine(flows) { results -> results.toMap() }
+                            combine(flows) { results -> results.toList() }
                         }
                     }
                 }
@@ -287,57 +282,34 @@ class DashboardViewModel @Inject constructor(
         liveProviderIds: List<Long>,
         combinedProfileId: Long?
     ): Flow<DashboardUiState> {
+        val combinedScopeId = combinedProfileId?.let(CombinedVodScope::scopeId)
         val movieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    movieRepository.getFreshPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        MOVIE_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { movies, level ->
-                    movies
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(MOVIE_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        movieRepository.getFreshPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
         val topRatedMovieShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    movieRepository.getTopRatedPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        MOVIE_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { movies, level ->
-                    movies
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(MOVIE_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        movieRepository.getTopRatedPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
-        val recommendedMovieShelf = combine(
-            movieRepository.getRecommendations(provider.id, MOVIE_SHELF_LIMIT),
-            preferencesRepository.parentalControlLevel
-        ) { movies, level ->
-            movies
-                .filter { !shouldHideVodFromHome(it, level) }
-                .take(MOVIE_SHELF_LIMIT)
+        val recommendedMovieShelf = preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+            filledShelf<Movie>(MOVIE_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                movieRepository.getRecommendations(provider.id, limit)
+            }
         }
         val seriesShelf = preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES)
             .flatMapLatest { hiddenCategoryIds ->
-                combine(
-                    seriesRepository.getFreshPreviewExcludingHiddenCategories(
-                        provider.id,
-                        hiddenCategoryIds,
-                        SERIES_SHELF_LIMIT
-                    ),
-                    preferencesRepository.parentalControlLevel
-                ) { series, level ->
-                    series
-                        .filter { !shouldHideVodFromHome(it, level) }
-                        .take(SERIES_SHELF_LIMIT)
+                preferencesRepository.parentalControlLevel.flatMapLatest { level ->
+                    filledShelf<Series>(SERIES_SHELF_LIMIT, { !shouldHideVodFromHome(it, level) }) { limit ->
+                        seriesRepository.getFreshPreviewExcludingHiddenCategories(provider.id, hiddenCategoryIds, limit)
+                    }
                 }
             }
         val activeTraktWatchlistState = combine(traktAccount.state, traktWatchlist.state) { account, watchlist ->
@@ -427,12 +399,13 @@ class DashboardViewModel @Inject constructor(
                 }
             }
             .distinctUntilChanged()
+        val loads = DashboardShelfLoads()
         val baseContentShelves = combine(
-            observeFavoriteChannels(liveProviderIds).onStart { emit(emptyList()) },
-            observeRecentChannels(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatching(liveProviderIds.toSet()).onStart { emit(ContinueWatchingShelf()) },
-            movieShelf.onStart { emit(emptyList()) },
-            seriesShelf.onStart { emit(emptyList()) }
+            loads.track(observeFavoriteChannels(liveProviderIds), emptyList()),
+            loads.track(observeRecentChannels(liveProviderIds), emptyList()),
+            loads.track(observeContinueWatching(liveProviderIds.toSet(), combinedScopeId), ContinueWatchingShelf()),
+            loads.track(movieShelf, emptyList()),
+            loads.track(seriesShelf, emptyList())
         ) { favoriteChannels, recentChannels, continueWatchingShelf, recentMovies, recentSeries ->
             DashboardContentShelves(
                 favoriteChannels = favoriteChannels,
@@ -447,10 +420,16 @@ class DashboardViewModel @Inject constructor(
         }
         val contentShelvesWithFavorites = combine(
             baseContentShelves,
-            observeFavoriteMovies(liveProviderIds).onStart { emit(emptyList()) },
-            observeFavoriteSeries(liveProviderIds).onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES).onStart { emit(emptyList()) },
-            observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES).onStart { emit(emptyList()) }
+            loads.track(observeFavoriteMovies(liveProviderIds), emptyList()),
+            loads.track(observeFavoriteSeries(liveProviderIds), emptyList()),
+            loads.track(
+                observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.MOVIES, combinedScopeId),
+                emptyList()
+            ),
+            loads.track(
+                observeContinueWatchingByScope(liveProviderIds.toSet(), ContinueWatchingScope.SERIES, combinedScopeId),
+                emptyList()
+            )
         ) { shelves, favoriteMovies, favoriteSeries, continueWatchingMovies, continueWatchingSeriesItems ->
             shelves.copy(
                 favoriteMovies = favoriteMovies,
@@ -460,22 +439,22 @@ class DashboardViewModel @Inject constructor(
             )
         }
         val contentShelves = contentShelvesWithFavorites
-            .combine(topRatedMovieShelf.onStart { emit(emptyList()) }) { shelves, topRatedMovies ->
+            .combine(loads.track(topRatedMovieShelf, emptyList())) { shelves, topRatedMovies ->
                 shelves.copy(topRatedMovies = topRatedMovies)
             }
-            .combine(recommendedMovieShelf.onStart { emit(emptyList()) }) { shelves, recommendedMovies ->
+            .combine(loads.track(recommendedMovieShelf, emptyList())) { shelves, recommendedMovies ->
             shelves.copy(
                 recommendedMovies = recommendedMovies
             )
         }
-        val pinnedMovieCategoriesShelf = observePinnedMovieCategories(provider.id).onStart { emit(emptyMap()) }
-        val pinnedSeriesCategoriesShelf = observePinnedSeriesCategories(provider.id).onStart { emit(emptyMap()) }
+        val pinnedMovieCategoriesShelf = loads.track(observePinnedMovieCategories(provider.id), emptyList())
+        val pinnedSeriesCategoriesShelf = loads.track(observePinnedSeriesCategories(provider.id), emptyList())
         val contentShelvesWithPinned = combine(
             contentShelves,
             pinnedMovieCategoriesShelf,
             pinnedSeriesCategoriesShelf,
-            traktWatchlistMoviesShelf.onStart { emit(emptyList()) },
-            traktWatchlistSeriesShelf.onStart { emit(emptyList()) }
+            loads.track(traktWatchlistMoviesShelf, emptyList()),
+            loads.track(traktWatchlistSeriesShelf, emptyList())
         ) { shelves, pinnedMovies, pinnedSeries, watchlistMovies, watchlistSeries ->
             shelves.copy(
                 pinnedMovieCategories = pinnedMovies,
@@ -483,18 +462,19 @@ class DashboardViewModel @Inject constructor(
                 traktWatchlistMovies = watchlistMovies,
                 traktWatchlistSeries = watchlistSeries
             )
-        }.combine(traktListShelves.onStart { emit(emptyList()) }) { shelves, listShelves ->
+        }.combine(loads.track(traktListShelves, emptyList())) { shelves, listShelves ->
             shelves.copy(traktListShelves = listShelves)
         }
 
         val baseSnapshot = combine(
             contentShelvesWithPinned,
-            buildLiveContext(
-                providerIds = liveProviderIds,
-                lastVisitedProviderId = provider.id.takeIf { combinedProfileId == null }
-            ).onStart {
-                emit(DashboardLiveContext(lastVisitedCategory = null, shortcuts = emptyList()))
-            },
+            loads.track(
+                buildLiveContext(
+                    providerIds = liveProviderIds,
+                    lastVisitedProviderId = provider.id.takeIf { combinedProfileId == null }
+                ),
+                DashboardLiveContext(lastVisitedCategory = null, shortcuts = emptyList())
+            ),
             observeLiveChannelCount(liveProviderIds).onStart { emit(0) },
             movieRepository.getLibraryCount(provider.id).onStart { emit(0) },
             seriesRepository.getLibraryCount(provider.id).onStart { emit(0) }
@@ -512,17 +492,40 @@ class DashboardViewModel @Inject constructor(
             )
         }
 
-        return baseSnapshot.combine(
-            preferencesRepository.appHomeDashboardShelves.onStart { emit(AppHomeDashboardShelf.defaultOrder) }
+        // The account row changes with a sync, which must not rebuild all of Home.
+        val accountProvider = providerRepository.getProviders()
+            .map { providers -> providers.firstOrNull { it.id == provider.id } ?: provider }
+            .onStart { emit(provider) }
+            .distinctUntilChanged { old, new ->
+                old.status == new.status && old.expirationDate == new.expirationDate
+            }
+
+        val snapshotWithFavoriteKeys = baseSnapshot.combine(
+            loads.track(preferencesRepository.appHomeDashboardShelves, AppHomeDashboardShelf.defaultOrder)
         ) { snapshot, homeDashboardShelves ->
             snapshot.copy(homeDashboardShelves = homeDashboardShelves)
         }.combine(observeUpdateNotice().onStart { emit(null) }) { snapshot, updateNotice ->
             snapshot.copy(updateNotice = updateNotice)
-        }.combine(syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) }) { snapshot, syncState ->
+        }.combine(observeFavoriteChannelKeys(liveProviderIds).onStart { emit(emptySet()) }) { snapshot, favoriteKeys ->
+            snapshot.copy(favoriteChannelKeys = favoriteKeys)
+        }
+
+        // Read with the rows they belong to, so a protected card is never drawn open first.
+        val lockedSnapshot = vodParentalAccess.withCardLocks(snapshotWithFavoriteKeys) { snapshot ->
+            with(snapshot.shelves) { continueWatching + continueWatchingMovies + continueWatchingSeriesItems }
+        }.map { (snapshot, locks) -> snapshot.copy(cardLocks = locks) }
+
+        return combine(
+            lockedSnapshot,
+            syncManager.syncStateForProvider(provider.id).onStart { emit(SyncState.Idle) },
+            accountProvider
+        ) { snapshot, syncState, account ->
             DashboardUiState(
                 provider = provider,
+                cardLocks = snapshot.cardLocks,
                 homeDashboardShelves = snapshot.homeDashboardShelves,
                 favoriteChannels = snapshot.shelves.favoriteChannels,
+                favoriteChannelKeys = snapshot.favoriteChannelKeys,
                 recentChannels = snapshot.shelves.recentChannels,
                 continueWatching = snapshot.shelves.continueWatching,
                 continueWatchingSeries = snapshot.shelves.continueWatchingSeries,
@@ -561,14 +564,18 @@ class DashboardViewModel @Inject constructor(
                     recentSeries = snapshot.shelves.recentSeries
                 ),
                 providerHealth = DashboardProviderHealth(
-                    status = provider.status,
-                    type = provider.type,
-                    lastSyncedAt = provider.lastSyncedAt,
-                    expirationDate = provider.expirationDate,
-                    maxConnections = provider.maxConnections
+                    status = account.status,
+                    type = account.type,
+                    lastSyncedAt = account.lastSyncedAt,
+                    expirationDate = account.expirationDate,
+                    maxConnections = account.maxConnections
                 ),
-                providerWarnings = SyncWarningFormatter.formatState(appContext, syncState),
+                providerWarnings = listOfNotNull(
+                    dashboardAccountNotice(account.type, account.status, account.expirationDate, System.currentTimeMillis())
+                        ?.message(appContext)
+                ) + SyncWarningFormatter.formatState(appContext, syncState),
                 updateNotice = snapshot.updateNotice,
+                contentSettled = loads.isSettled,
                 isLoading = false
             )
         }
@@ -578,6 +585,12 @@ class DashboardViewModel @Inject constructor(
     suspend fun channelRequiresPin(channel: Channel): Boolean =
         (channel.isAdult || channel.isUserProtected) &&
             AdultContentVisibilityPolicy.requiresPin(preferencesRepository.parentalControlLevel.first())
+
+    suspend fun requiresPin(movie: Movie): Boolean = vodParentalAccess.requiresPin(movie)
+
+    suspend fun requiresPin(series: Series): Boolean = vodParentalAccess.requiresPin(series)
+
+    suspend fun requiresPin(history: PlaybackHistory): Boolean = vodParentalAccess.requiresPin(history)
 
     suspend fun verifyPin(pin: String): Boolean = preferencesRepository.verifyParentalPin(pin)
 
@@ -600,6 +613,12 @@ class DashboardViewModel @Inject constructor(
             .combine(preferencesRepository.parentalControlLevel) { channels, level ->
                 filterFavoriteChannelsForHome(channels, level)
             }
+
+    /** Every favorite channel, also the ones the shelf leaves out, as (provider id, channel row id). */
+    private fun observeFavoriteChannelKeys(providerIds: List<Long>): Flow<Set<Pair<Long, Long>>> =
+        observeLiveFavorites(providerIds).map { favorites ->
+            favorites.filter { it.groupId == null }.mapTo(HashSet()) { it.providerId to it.contentId }
+        }
 
     private fun observeFavoriteMovies(providerIds: List<Long>): Flow<List<Movie>> =
         observeFavorites(providerIds, ContentType.MOVIE)
@@ -647,11 +666,17 @@ class DashboardViewModel @Inject constructor(
             ) { isAdult || isUserProtected }
         }
 
-    private fun observeContinueWatching(providerIds: Set<Long>): Flow<ContinueWatchingShelf> =
-        getContinueWatching(
-            providerIds = providerIds,
-            limit = CONTINUE_WATCHING_LIMIT,
-            scope = ContinueWatchingScope.ALL_VOD
+    private fun observeContinueWatching(
+        providerIds: Set<Long>,
+        combinedScopeId: Long?
+    ): Flow<ContinueWatchingShelf> =
+        vodParentalAccess.filterContinueWatching(
+            getContinueWatching(
+                providerIds = providerIds,
+                limit = CONTINUE_WATCHING_LIMIT,
+                scope = ContinueWatchingScope.ALL_VOD
+            ),
+            combinedScopeId
         ).flatMapLatest { result ->
             when (result) {
                 is ContinueWatchingResult.Items -> {
@@ -690,12 +715,16 @@ class DashboardViewModel @Inject constructor(
 
     private fun observeContinueWatchingByScope(
         providerIds: Set<Long>,
-        scope: ContinueWatchingScope
+        scope: ContinueWatchingScope,
+        combinedScopeId: Long?
     ): Flow<List<PlaybackHistory>> =
-        getContinueWatching(
-            providerIds = providerIds,
-            limit = CONTINUE_WATCHING_LIMIT,
-            scope = scope
+        vodParentalAccess.filterContinueWatching(
+            getContinueWatching(
+                providerIds = providerIds,
+                limit = CONTINUE_WATCHING_LIMIT,
+                scope = scope
+            ),
+            combinedScopeId
         ).map { result ->
             when (result) {
                 is ContinueWatchingResult.Items -> result.items
@@ -746,9 +775,9 @@ class DashboardViewModel @Inject constructor(
                             DashboardLiveShortcut(
                                 label = category.name,
                                 detail = if (groupId in promotedGroupIds) {
-                                    appContext.getString(R.string.dashboard_pinned_channels_format, category.count)
+                                    appContext.resources.getQuantityString(R.plurals.dashboard_pinned_channels_format, category.count, category.count)
                                 } else {
-                                    appContext.getString(R.string.dashboard_channels_format, category.count)
+                                    appContext.resources.getQuantityString(R.plurals.dashboard_channels_format, category.count, category.count)
                                 },
                                 categoryId = category.id,
                                 type = DashboardShortcutType.CUSTOM_GROUP
@@ -790,7 +819,7 @@ class DashboardViewModel @Inject constructor(
 
     private fun observeRecentLiveIds(providerIds: List<Long>, limit: Int): Flow<List<Long>> = when (providerIds.size) {
         0 -> flowOf(emptyList())
-        1 -> playbackHistoryRepository.getRecentlyWatchedByProvider(providerIds.first(), limit)
+        1 -> playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerIds.first(), limit)
             .map { history ->
                 history
                     .filter { it.contentType == ContentType.LIVE }
@@ -800,7 +829,7 @@ class DashboardViewModel @Inject constructor(
                     .take(limit)
             }
         else -> combine(providerIds.map { providerId ->
-            playbackHistoryRepository.getRecentlyWatchedByProvider(providerId, limit)
+            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(providerId, limit)
         }) { histories ->
             histories.toList()
                 .flatMap { it }
@@ -990,12 +1019,6 @@ class DashboardViewModel @Inject constructor(
         !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level) &&
             (category.isAdult || category.isUserProtected)
 
-    private fun titleLooksExplicit(title: String): Boolean {
-        val normalized = title.lowercase()
-        val explicitTerms = listOf("porn", "porno", "xxx", "adult", "18+", "sex", "erotic", "hentai")
-        return explicitTerms.any { term -> normalized.contains(term) }
-    }
-
     private fun parseDateScore(raw: String?): Long? {
         if (raw.isNullOrBlank()) return null
 
@@ -1054,14 +1077,15 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    fun onToggleChannelFavorite(channel: Channel, isFavorite: Boolean) {
+    /** Removes [favoriteIds], the rows of [channel] that are favorites, or adds the channel when there are none. */
+    fun onToggleChannelFavorite(channel: Channel, favoriteIds: List<Long>) {
         viewModelScope.launch {
-            val result = if (isFavorite) {
-                favoriteRepository.removeFavorite(channel.providerId, channel.id, ContentType.LIVE)
+            val results = if (favoriteIds.isNotEmpty()) {
+                favoriteIds.map { favoriteRepository.removeFavorite(channel.providerId, it, ContentType.LIVE) }
             } else {
-                favoriteRepository.addFavorite(channel.providerId, channel.id, ContentType.LIVE)
+                listOf(favoriteRepository.addFavorite(channel.providerId, channel.id, ContentType.LIVE))
             }
-            if (result is com.streamvault.domain.model.Result.Error) {
+            if (results.any { it is com.streamvault.domain.model.Result.Error }) {
                 showUserMessage(R.string.channel_menu_action_failed)
             }
         }
@@ -1137,8 +1161,8 @@ private data class DashboardContentShelves(
     val recentSeries: List<Series>,
     val topRatedMovies: List<Movie> = emptyList(),
     val recommendedMovies: List<Movie> = emptyList(),
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap()
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList()
 )
 
 private data class DashboardSnapshot(
@@ -1149,14 +1173,18 @@ private data class DashboardSnapshot(
     val seriesCount: Int,
     val homeDashboardShelves: List<AppHomeDashboardShelf>,
     val updateNotice: DashboardUpdateNotice?,
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap()
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList(),
+    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet(),
+    val cardLocks: CardLocks = CardLocks()
 )
 
 data class DashboardUiState(
     val provider: Provider? = null,
+    val cardLocks: CardLocks = CardLocks(),
     val homeDashboardShelves: List<AppHomeDashboardShelf> = AppHomeDashboardShelf.defaultOrder,
     val favoriteChannels: List<Channel> = emptyList(),
+    val favoriteChannelKeys: Set<Pair<Long, Long>> = emptySet(),
     val recentChannels: List<Channel> = emptyList(),
     val continueWatching: List<PlaybackHistory> = emptyList(),
     val continueWatchingSeries: List<Series> = emptyList(),
@@ -1173,8 +1201,8 @@ data class DashboardUiState(
     val recentSeries: List<Series> = emptyList(),
     val topRatedMovies: List<Movie> = emptyList(),
     val recommendedMovies: List<Movie> = emptyList(),
-    val pinnedMovieCategories: Map<String, List<Movie>> = emptyMap(),
-    val pinnedSeriesCategories: Map<String, List<Series>> = emptyMap(),
+    val pinnedMovieCategories: List<DashboardPinnedShelf<Movie>> = emptyList(),
+    val pinnedSeriesCategories: List<DashboardPinnedShelf<Series>> = emptyList(),
     val lastLiveCategory: Category? = null,
     val liveShortcuts: List<DashboardLiveShortcut> = emptyList(),
     val feature: DashboardFeature = DashboardFeature(),
@@ -1184,7 +1212,16 @@ data class DashboardUiState(
     val updateNotice: DashboardUpdateNotice? = null,
     val stats: DashboardStats = DashboardStats(),
     val userMessage: String? = null,
+    /** Every shelf has delivered its data, so an empty shelf really is empty. */
+    val contentSettled: Boolean = false,
     val isLoading: Boolean = true
+)
+
+/** A pinned category's row on Home. Two categories can share a [label], so the id tells them apart. */
+data class DashboardPinnedShelf<T>(
+    val categoryId: Long,
+    val label: String,
+    val items: List<T>
 )
 
 data class DashboardUpdateNotice(
@@ -1256,3 +1293,14 @@ internal const val FAVORITE_CHANNEL_LIMIT = 12
 internal fun filterFavoriteChannelsForHome(channels: List<Channel>, level: Int): List<Channel> =
     AdultContentVisibilityPolicy.filterForAggregatedSurface(channels, level) { isAdult || isUserProtected }
         .take(FAVORITE_CHANNEL_LIMIT)
+
+/** The rows of [channel] (one per quality when channels are grouped) that are favorites. */
+internal fun favoriteRowIds(channel: Channel, favoriteKeys: Set<Pair<Long, Long>>): List<Long> =
+    channel.allVariantRawIds().filter { (channel.providerId to it) in favoriteKeys }
+
+// Only words that no innocent title uses: "Sex Education", "Young Adult" and "Adult Swim" are not
+// adult by their title. Adult categories are flagged separately.
+private val explicitTitleRegex = Regex("porn|xxx|hentai|\\berotic|\\badults only\\b|18\\+")
+
+internal fun titleLooksExplicit(title: String): Boolean =
+    explicitTitleRegex.containsMatchIn(title.lowercase())

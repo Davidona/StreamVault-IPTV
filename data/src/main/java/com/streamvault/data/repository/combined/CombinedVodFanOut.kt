@@ -32,7 +32,8 @@ internal class VodItemFields<T>(
     val rating: (T) -> Float,
     /** Movies: added_at; series: last_modified. The "Library" and "Updated" order. */
     val freshness: (T) -> Long,
-    val releaseScore: (T) -> Long,
+    /** "Release" order, the same as each member's own query. */
+    val releaseOrder: Comparator<T>,
     val lastWatchedAt: (T) -> Long,
     val categoryId: (T) -> Long?,
 )
@@ -188,6 +189,10 @@ internal class CombinedVodFanOut<T>(
         query: LibraryBrowseQuery,
         categories: (Long) -> Flow<List<Category>>,
         base: (LibraryBrowseQuery) -> Flow<PagedResult<T>>,
+        /** Combined category ids hidden in this source; each member's page and count leave its own out. */
+        hiddenCombinedIds: Set<Long> = emptySet(),
+        /** For items that do not carry their own watch time. */
+        lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
     ): PagedResult<T> {
         val scopeId = query.providerId
         val categoryId = query.categoryId
@@ -199,12 +204,20 @@ internal class CombinedVodFanOut<T>(
         val members = members(scopeId).first()
         if (members.isEmpty()) return PagedResult(emptyList(), 0, query.offset, query.limit)
         val window = query.offset + query.limit
+        // A hidden id is only known once its category was listed.
+        if (hiddenCombinedIds.any { memberCategoryOf(it) == null }) categories(scopeId, categories).first()
         val pages = coroutineScope {
             members.map { member ->
-                async { base(query.copy(providerId = member.providerId, offset = 0, limit = window)).first() }
+                val memberQuery = query.copy(
+                    providerId = member.providerId,
+                    offset = 0,
+                    limit = window,
+                    excludedCategoryIds = hiddenFor(scopeId, hiddenCombinedIds, member.providerId)
+                )
+                async { base(memberQuery).first() }
             }.awaitAll()
         }
-        val merged = merge(query, pages.flatMap { it.items })
+        val merged = merge(query, pages.flatMap { it.items }, lastWatchedAt)
         return PagedResult(
             items = merged.drop(query.offset).take(query.limit),
             totalCount = pages.sumOf { it.totalCount },
@@ -215,25 +228,35 @@ internal class CombinedVodFanOut<T>(
     }
 
     /** Merges member results in the order each member's query used. */
-    fun merge(query: LibraryBrowseQuery, items: List<T>): List<T> {
+    private fun merge(query: LibraryBrowseQuery, items: List<T>, lastWatchedAt: (T) -> Long): List<T> {
         if (query.searchQuery.isNotBlank() && query.sortBy == LibrarySortBy.LIBRARY) {
             return items.rankSearchResults(query.searchQuery, fields.name)
         }
-        return items.sortedWith(comparatorFor(query.sortBy, query.filterBy.type))
+        return items.sortedWith(comparatorFor(query.sortBy, query.filterBy.type, lastWatchedAt))
     }
 
-    fun comparatorFor(sortBy: LibrarySortBy, filter: LibraryFilterType = LibraryFilterType.ALL): Comparator<T> {
+    /** The order of a member's own query, see VodLibraryQuery: the chosen sort first, the filter only for "Library". */
+    fun comparatorFor(
+        sortBy: LibrarySortBy,
+        filter: LibraryFilterType = LibraryFilterType.ALL,
+        lastWatchedAt: (T) -> Long = fields.lastWatchedAt,
+    ): Comparator<T> {
         val tieBreak = compareBy(fields.name).thenBy(fields.id)
-        return when {
-            sortBy == LibrarySortBy.TITLE ->
-                compareBy<T> { catalogSortKey(fields.name(it)) }.thenBy(fields.id)
-            sortBy == LibrarySortBy.RATING || filter == LibraryFilterType.TOP_RATED ->
-                compareByDescending(fields.rating).then(tieBreak)
-            sortBy == LibrarySortBy.RELEASE ->
-                compareByDescending(fields.releaseScore).then(tieBreak)
-            sortBy == LibrarySortBy.WATCH_COUNT ->
-                compareByDescending(fields.lastWatchedAt).then(tieBreak)
-            else -> compareByDescending(fields.freshness).then(tieBreak)
+        // As the sort_name column.
+        val byTitle = compareBy<T> { catalogSortKey(fields.name(it)) }.thenBy(fields.id)
+        val byFreshness = compareByDescending(fields.freshness).then(tieBreak)
+        val byRating = compareByDescending(fields.rating).then(tieBreak)
+        return when (sortBy) {
+            LibrarySortBy.LIBRARY -> when (filter) {
+                LibraryFilterType.TOP_RATED -> byRating
+                LibraryFilterType.ALL, LibraryFilterType.RECENTLY_UPDATED -> byFreshness
+                else -> byTitle
+            }
+            LibrarySortBy.TITLE -> byTitle
+            LibrarySortBy.RELEASE -> fields.releaseOrder.then(tieBreak)
+            LibrarySortBy.UPDATED -> byFreshness
+            LibrarySortBy.RATING -> byRating
+            LibrarySortBy.WATCH_COUNT -> compareByDescending(lastWatchedAt).then(tieBreak)
         }
     }
 

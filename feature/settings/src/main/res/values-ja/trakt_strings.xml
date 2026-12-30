@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_trakt_discovery_title">Trakt 検出カテゴリ</string>
-    <string name="settings_trakt_discovery_description">映画とシリーズに表示されるトレンド カテゴリと人気カテゴリを選択します。</string>
-    <string name="settings_trakt_discovery_trending_movies">Trakt のトレンド映画</string>
+    <string name="settings_trakt_discovery_title">Trakt の発見カテゴリ</string>
+    <string name="settings_trakt_discovery_description">映画とシリーズに表示する「トレンド」と「人気」のカテゴリを選択します。</string>
+    <string name="settings_trakt_discovery_trending_movies">Trakt で話題の映画</string>
     <string name="settings_trakt_discovery_popular_movies">Trakt で人気の映画</string>
-    <string name="settings_trakt_discovery_trending_series">Trakt のトレンド シリーズ</string>
-    <string name="settings_trakt_discovery_popular_series">Trakt の人気シリーズ</string>
-    <string name="settings_trakt_discovery_visible">見える</string>
+    <string name="settings_trakt_discovery_trending_series">Trakt で話題のシリーズ</string>
+    <string name="settings_trakt_discovery_popular_series">Trakt で人気のシリーズ</string>
+    <string name="settings_trakt_discovery_visible">表示</string>
     <string name="settings_trakt_discovery_hidden">非表示</string>
     <string name="trakt_sync_now">今すぐ同期</string>
     <string name="trakt_sync_description">視聴した映画やエピソードを Trakt と同期します。新しいローカルの進行状況と手動による完了は保持されます。</string>
-    <string name="trakt_sync_complete">インポートされた %1$d · アップロードされた %2$d · 変更されていない %3$d · 一致しない %4$d · スキップされた %5$d</string>
+    <string name="trakt_sync_complete">インポート %1$d · アップロード %2$d · 変更なし %3$d · ライブラリに見つからない %4$d · スキップ %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">シリーズを開くと視聴済みになるエピソード: %1$d</string>
+    <string name="trakt_sync_not_sent">ここで視聴したが Trakt で見つからない: %1$d</string>
     <string name="trakt_sync_failed">同期を完了できませんでした。 Trakt 履歴は、別のアップロードの前にチェックされます。</string>
     <string name="trakt_sync_limit">履歴がこの同期の制限を超えています。アイテムはインポートされませんでした。</string>
     <string name="trakt_sync_incognito">視聴履歴を同期するには、シークレット モードをオフにしてください。</string>
     <string name="trakt_sync_more_uploads">アップロードできる地元の歴史がさらにあるかもしれません。続行するには、もう一度 [今すぐ同期] を選択します。</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Trakt アカウントに接続し、視聴履歴を同期します。</string>
-    <string name="trakt_connect">Trakt を接続します</string>
     <string name="trakt_disconnect">切断</string>
     <string name="trakt_connected">接続されました</string>
     <string name="trakt_disconnected">切断されました</string>
@@ -31,6 +32,7 @@
     <string name="trakt_profile_about">概要: %1$s</string>
     <string name="trakt_scrobbling_setting">Trakt で再生アクティビティを追跡</string>
     <string name="trakt_history_sync_setting">履歴のインポートとアップロード</string>
+    <string name="trakt_remove_unmarked_setting">未視聴にしたときにTraktの視聴記録を削除</string>
     <string name="trakt_setting_enabled">有効</string>
     <string name="trakt_setting_disabled">無効</string>
     <string name="trakt_import_favorites">Trakt のお気に入りをこのプロバイダーにインポートします</string>
@@ -57,11 +59,14 @@
     <string name="trakt_custom_lists_private_note">新しいリストは Trakt で非公開です。</string>
     <string name="trakt_custom_lists_not_loaded">更新してリストをロードします。</string>
     <string name="trakt_custom_lists_no_items">このリストには、サポートされている映画、番組、シーズン、またはエピソードの項目がありません。</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d アイテム · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · %2$d 件 · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">リスト情報を読み込み中…</string>
     <string name="trakt_custom_lists_empty">まだカスタム リストがありません。上に作成します。</string>
     <string name="trakt_custom_lists_connect_first">リストを使用するには、設定で Trakt を接続します。</string>
     <string name="trakt_custom_lists_failed">この Trakt リストをロードまたは更新できませんでした。もう一度やり直してください。</string>
+    <string name="trakt_limit_reached">Traktアカウントが上限に達しました。Traktで項目を削除するか、アカウントをアップグレードしてください。</string>
     <string name="trakt_custom_lists_incognito">Trakt リストは、シークレット モードがオンになっている間は使用できません。</string>
     <string name="trakt_custom_lists_too_large">このリストは大きすぎて StreamVault に完全にロードできません。</string>
     <string name="trakt_custom_list_remove_item">削除</string>

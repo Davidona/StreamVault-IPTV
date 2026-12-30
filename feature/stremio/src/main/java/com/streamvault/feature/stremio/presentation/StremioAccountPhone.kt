@@ -110,6 +110,12 @@ internal fun StremioAccountPhone(
                 color = BrowseColors.TextSecondary,
             )
         }
+        if (state.failedAddons.isNotEmpty()) {
+            StremioPhoneMessage(
+                message = stringResource(R.string.stremio_sync_addons_failed, state.failedAddons.joinToString()),
+                error = true,
+            )
+        }
         state.error?.let { error ->
             StremioPhoneMessage(
                 message = stringResource(

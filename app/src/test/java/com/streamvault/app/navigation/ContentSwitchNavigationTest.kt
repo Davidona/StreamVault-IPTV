@@ -42,6 +42,25 @@ class ContentSwitchNavigationTest {
     }
 
     @Test
+    fun combinedMembers_decideTheMoviesAndSeriesTabs() {
+        val active = policy(disabled = setOf(ProviderContentSection.MOVIES))
+        val other = policy(disabled = setOf(ProviderContentSection.SERIES))
+
+        assertThat(
+            hiddenTopLevelDestinations(
+                active, combinedLiveSource = true,
+                movieSources = listOf(active, other), seriesSources = listOf(active, other)
+            )
+        ).isEmpty()
+        assertThat(
+            hiddenTopLevelDestinations(
+                policy(), combinedLiveSource = true,
+                movieSources = listOf(active), seriesSources = listOf(other)
+            )
+        ).containsExactly(AppTopLevelDestination.MOVIES, AppTopLevelDestination.SERIES)
+    }
+
+    @Test
     fun guideOff_hidesOnlyTheGuide() {
         assertThat(hiddenTopLevelDestinations(policy(guide = GuideSourcePolicy.DISABLED), false))
             .containsExactly(AppTopLevelDestination.GUIDE)

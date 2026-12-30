@@ -218,6 +218,35 @@ class M3uSourceIdentityTest {
     }
 
     @Test
+    fun `collision resolver keeps streams apart that differ only in a stream selector parameter`() {
+        val first = entry(null, "One", "http://panel.example.com/play.php?key=101&token=aaa")
+        val second = entry(null, "Two", "http://panel.example.com/play.php?key=102&token=bbb")
+        val secondAgain = entry(null, "Two", "http://panel.example.com/play.php?key=102&token=ccc")
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+
+        for (asMovie in listOf(false, true)) {
+            val ids = listOf(first, second, secondAgain).map { resolver.claim(it, asMovie) }
+                .map { if (asMovie) it.movieStableId else it.sourceStableId }
+
+            // The first entry keeps the id it had before; a rotated login token stays the same stream.
+            assertThat(ids[0]).isEqualTo(
+                if (asMovie) M3uSourceIdentity.movieStableLongId(7L, first) else M3uSourceIdentity.stableLongId(7L, first)
+            )
+            assertThat(ids[1]).isNotEqualTo(ids[0])
+            assertThat(ids[2]).isEqualTo(ids[1])
+        }
+    }
+
+    @Test
+    fun `collision resolver ignores a differing timestamp`() {
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+        val a = resolver.claim(entry("n1", "News", "http://h.example.com/n.ts?ts=1700000000"), asMovie = false)
+        val b = resolver.claim(entry("n1", "News", "http://h.example.com/n.ts?ts=1700000099"), asMovie = false)
+
+        assertThat(b.sourceStableId).isEqualTo(a.sourceStableId)
+    }
+
+    @Test
     fun `collision resolver does not change non-colliding or truly duplicate entries`() {
         val rotatedA = entry("n1", "News", "https://cdn.example.com/n1.m3u8?token=aaa&exp=1")
         val rotatedB = entry("n1", "News", "https://cdn.example.com/n1.m3u8?token=bbb&exp=2")
@@ -262,6 +291,18 @@ class M3uSourceIdentityTest {
         assertThat(first.sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, a))
         assertThat(second.sourceStableId).isEqualTo(M3uSourceIdentity.stableLongId(7L, b))
         assertThat(second.sourceKey).isEqualTo(M3uSourceIdentity.fromEntry(7L, b))
+    }
+
+    @Test
+    fun `collision resolver does not take a signature for a stream selector`() {
+        val first = entry(null, "One", "http://h.example.com/play.php?st=AbCdEfGhIjKlMnOpQrStUv&e=1766480000")
+        val second = entry(null, "Two", "http://h.example.com/play.php?st=ZyXwVuTsRqPoNmLkJiHgFe&e=1766480000")
+        val resolver = M3uSourceIdentity.CollisionResolver(7L)
+
+        val ids = listOf(first, second).map { resolver.claim(it, asMovie = false).sourceStableId }
+
+        // A signature is new on every refresh, so an id built from it would be too.
+        assertThat(ids[1]).isEqualTo(ids[0])
     }
 
     @Test

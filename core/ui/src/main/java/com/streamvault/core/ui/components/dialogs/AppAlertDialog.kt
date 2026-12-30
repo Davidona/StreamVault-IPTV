@@ -59,7 +59,7 @@ fun AppAlertDialog(
                 } else {
                     Modifier.widthIn(min = AlertMinWidth, max = AlertMaxWidth).padding(horizontal = AlertScreenMargin)
                 }
-                ).onPreviewKeyEvent(blockOpenGesture),
+                ).onPreviewKeyEvent(blockOpenGesture).dialogPanel(),
             shape = AlertDialogDefaults.shape,
             color = containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,

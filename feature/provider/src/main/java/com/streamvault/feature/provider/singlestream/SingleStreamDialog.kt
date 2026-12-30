@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -66,6 +65,7 @@ import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.TextSecondary
+import com.streamvault.core.ui.design.focusDownTo
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
 import com.streamvault.core.ui.interaction.TvIconButton
@@ -498,9 +498,10 @@ private fun NamePage(
             label = stringResource(R.string.single_stream_stream_name_label),
             imeAction = ImeAction.Done,
             onIme = viewModel::onSave,
-            // Down from the last field goes to Save, the primary action, not to Back on its start side.
+            // Down from the last field goes to Save, the primary action, not to Back on its start side. Handled as a
+            // key, because a focusProperties redirect does not reach the inner field that has focus while typing.
             modifier = (if (state.isNewPlaylist) Modifier else Modifier.focusRequester(firstFieldFocus))
-                .focusProperties { down = saveFocus }
+                .focusDownTo(saveFocus)
         )
         Text(
             text = state.url.trim(),

@@ -32,6 +32,19 @@ class PlayerRecoveryExecutionCoordinatorTest {
     }
 
     @Test
+    fun `an error counts as recovering until the last attempt is over`() = runTest {
+        val port = RecordingRecoveryPort()
+        val coordinator = PlayerRecoveryExecutionCoordinator()
+
+        coordinator.handlePlaybackError(
+            request = request(PlayerError.SourceError("source failed")), sessionScope = this, port = port)
+        assertThat(coordinator.recovering.value).isTrue()
+
+        advanceUntilIdle()
+        assertThat(coordinator.recovering.value).isFalse()
+    }
+
+    @Test
     fun `stale playback errors are ignored`() = runTest {
         val port = RecordingRecoveryPort().apply { active = false }
         val coordinator = PlayerRecoveryExecutionCoordinator()
@@ -64,6 +77,21 @@ class PlayerRecoveryExecutionCoordinatorTest {
         assertThat(port.notices.single().message).isEqualTo("res:${R.string.player_recovery_software_decoding}")
         verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
         verify(port.playerEngine).play()
+    }
+
+    @Test
+    fun `decoder recovery leaves the start to the foreground guard`() = runTest {
+        val port = RecordingRecoveryPort().apply { hidden = true }
+
+        PlayerRecoveryExecutionCoordinator().handlePlaybackError(
+            request = request(PlayerError.DecoderError("decoder failed")),
+            sessionScope = this,
+            port = port
+        )
+        advanceUntilIdle()
+
+        verify(port.playerEngine).setDecoderModes(DecoderMode.SOFTWARE, DecoderMode.SOFTWARE)
+        verify(port.playerEngine, never()).play()
     }
 
     @Test
@@ -391,6 +419,8 @@ class PlayerRecoveryExecutionCoordinatorTest {
         override val playerEngine: PlayerEngine = mock()
         override val recoveryState = PlayerRecoveryCoordinator()
         var active = true
+        var hidden = false
+        override fun playIfForeground() { if (!hidden) playerEngine.play() }
         var exhaustedCalls = 0
         override fun onRecoveryExhausted() { exhaustedCalls++ }
         var alternateStreamResult = false

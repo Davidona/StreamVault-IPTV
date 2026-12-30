@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.SyncState
 import com.streamvault.domain.sync.SyncMessageCode
 import com.streamvault.domain.sync.SyncMessages
+import com.streamvault.feature.catalog.R
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Test
@@ -65,21 +66,25 @@ class SyncWarningFormatterTest {
     }
 
     @Test
-    fun `unknown codes and legacy text fall back without ever showing the token`() {
-        assertThat(SyncWarningFormatter.format(context, "[sm:NO_SUCH_CODE|a] Something odd"))
-            .isEqualTo("Something odd")
-        assertThat(SyncWarningFormatter.format(context, "Legacy plain warning")).isEqualTo("Legacy plain warning")
-        // A progress code has no dashboard string, so it renders as its stripped English text.
+    fun `unknown codes and untranslated text become a general message`() {
+        val warning = context.getString(R.string.sync_msg_sync_warning)
+        val failed = context.getString(R.string.sync_msg_sync_failed)
+        assertThat(SyncWarningFormatter.format(context, "[sm:NO_SUCH_CODE|a] Something odd")).isEqualTo(warning)
+        assertThat(SyncWarningFormatter.format(context, "Legacy plain warning")).isEqualTo(warning)
+        // A progress code has no dashboard string.
         val progress = SyncMessages.encode(SyncMessageCode.PROGRESS_STARTING)
-        assertThat(SyncWarningFormatter.format(context, progress)).isEqualTo("Starting...")
-        assertThat(SyncWarningFormatter.formatError(context, "[sm:NO_SUCH_CODE] Boom")).isEqualTo("Boom")
-        assertThat(SyncWarningFormatter.formatError(context, "plain error")).isEqualTo("plain error")
+        assertThat(SyncWarningFormatter.format(context, progress)).isEqualTo(warning)
+        assertThat(SyncWarningFormatter.formatError(context, "[sm:NO_SUCH_CODE] Boom")).isEqualTo(failed)
+        assertThat(
+            SyncWarningFormatter.formatError(context, "GET http://host/get.php?username=a&password=b failed")
+        ).isEqualTo(failed)
     }
 
     @Test
-    fun `a non numeric count for a plural code falls back to plain english`() {
+    fun `a non numeric count for a plural code becomes a general message`() {
         val raw = "[sm:WARN_M3U_INSECURE_STREAMS|many] Ignored many insecure playlist stream URL(s)."
-        assertThat(SyncWarningFormatter.format(context, raw)).isEqualTo("Ignored many insecure playlist stream URL(s).")
+        assertThat(SyncWarningFormatter.format(context, raw))
+            .isEqualTo(context.getString(R.string.sync_msg_sync_warning))
     }
 
     @Test

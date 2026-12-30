@@ -286,7 +286,7 @@ internal class PhoneOrderingBackend @Inject constructor(
         val allRows = when {
             isFavorites || group != null -> {
                 val ids = favoritesSnapshot.map { it.contentId }
-                if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids).first()
+                if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids, includeHidden = true).first()
                     .filter { it.providerId in providerIds && (group == null || it.providerId == group.providerId) }
                     .orderedByRequestedRawIds(ids)
             }
@@ -346,7 +346,7 @@ internal class PhoneOrderingBackend @Inject constructor(
             .filter { it.providerId == providerId && it.contentType == ContentType.LIVE && it.groupId == groupId }
             .sortedWith(compareBy(Favorite::position, Favorite::id))
         val ids = snapshot.map { it.contentId }
-        val allRaw = if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids).first()
+        val allRaw = if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids, includeHidden = true).first()
             .filter { it.providerId == providerId }.orderedByRequestedRawIds(ids)
         val raw = visibleChannels(providerId, allRaw, allowProtected)
         require(raw.map(::rowKey).distinct().size == raw.size)

@@ -26,7 +26,6 @@ import com.streamvault.domain.settings.ScopedPlaybackQualityPreference
 import com.streamvault.domain.settings.SettingsOperations
 import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.settings.SettingsXtreamIndexJob
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.manager.BackupConflictStrategy
 import com.streamvault.domain.sync.progress.WatchProgressSyncSettings
 import com.streamvault.domain.manager.BackupImportPlan
@@ -37,7 +36,6 @@ import com.streamvault.domain.manager.DriveBackupSyncManager
 import com.streamvault.domain.manager.ParentalControlManager
 import com.streamvault.domain.manager.OpenSubtitlesAccountManager
 import com.streamvault.domain.manager.RecordingManager
-import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.AppHomeDashboardShelf
 import com.streamvault.domain.model.AppLandingDestination
 import com.streamvault.domain.model.AppTimeFormat
@@ -53,6 +51,7 @@ import com.streamvault.domain.model.CombinedM3uProfile
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveStreamFormatMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -88,7 +87,6 @@ import com.streamvault.domain.usecase.InspectBackupResult
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.ProviderAvailabilityRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
-import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.SeriesRepository
@@ -115,7 +113,6 @@ class SettingsViewModel @Inject constructor(
     private val providerRepository: ProviderRepository,
     private val providerAvailabilityRepository: ProviderAvailabilityRepository,
     private val combinedM3uRepository: CombinedM3uRepository,
-    private val categoryRepository: CategoryRepository,
     private val channelRepository: ChannelRepository,
     private val movieRepository: MovieRepository,
     private val seriesRepository: SeriesRepository,
@@ -287,7 +284,6 @@ class SettingsViewModel @Inject constructor(
             application = appContext,
             preferencesRepository = preferencesRepository,
             activeProviderIdFlow = activeProviderIdFlow,
-            categoryRepository = categoryRepository,
             combinedM3uRepository = combinedM3uRepository,
             channelRepository = channelRepository,
             getCustomCategories = getCustomCategories,
@@ -794,6 +790,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setStreamCheckColors(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setStreamCheckColors(enabled)
+        }
+    }
+
     fun setLiveChannelGroupingMode(mode: LiveChannelGroupingMode) {
         viewModelScope.launch {
             preferencesRepository.setLiveChannelGroupingMode(mode)
@@ -857,14 +859,6 @@ class SettingsViewModel @Inject constructor(
     fun setVodPortalSearch(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setVodPortalSearch(enabled)
-        }
-    }
-
-    fun setVodCompleteOnOpen(enabled: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setVodCategoryLoadMode(
-                if (enabled) VodCategoryLoadMode.COMPLETE_ON_OPEN else VodCategoryLoadMode.PAGED
-            )
         }
     }
 
@@ -954,19 +948,6 @@ class SettingsViewModel @Inject constructor(
         val providerId = _uiState.value.activeProviderId ?: return
         viewModelScope.launch {
             preferencesRepository.setCategorySortMode(providerId, type, mode)
-        }
-    }
-
-    fun unhideCategory(category: Category) {
-        val providerId = _uiState.value.activeProviderId ?: return
-        viewModelScope.launch {
-            preferencesRepository.setCategoryHidden(
-                providerId = providerId,
-                type = category.type,
-                categoryId = category.id,
-                hidden = false
-            )
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_category_restored, category.name)) }
         }
     }
 
@@ -1203,9 +1184,21 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setCastOpenBehavior(behavior: CastOpenBehavior) {
+        viewModelScope.launch {
+            preferencesRepository.setCastOpenBehavior(behavior)
+        }
+    }
+
     fun setCastAudioConversionPreference(preference: CastAudioConversionPreference) {
         viewModelScope.launch {
             preferencesRepository.setCastAudioConversionPreference(preference)
+        }
+    }
+
+    fun setPlayerForceStereoAudio(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPlayerForceStereoAudio(enabled)
         }
     }
 
@@ -1455,6 +1448,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setHideStremioAddons(hidden) }
     }
 
+    fun setTvHomeRecommendations(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setTvHomeRecommendations(enabled)
+            surfaceRefreshPort.refreshRecommendations()
+        }
+    }
+
     fun toggleIncognitoMode() {
         viewModelScope.launch {
             val current = _uiState.value.isIncognitoMode
@@ -1466,6 +1466,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val current = _uiState.value.useXtreamTextClassification
             preferencesRepository.setUseXtreamTextClassification(!current)
+            preferencesRepository.bumpXtreamTextImportGeneration()
+            _uiState.update {
+                it.copy(userMessage = appContext.getString(R.string.settings_msg_adult_detection_changed))
+            }
         }
     }
 
@@ -1523,11 +1527,17 @@ class SettingsViewModel @Inject constructor(
         return preferencesRepository.verifyParentalPin(pin)
     }
 
-    fun changePin(newPin: String) {
+    suspend fun changePin(newPin: String) {
+        preferencesRepository.setParentalPin(newPin)
+        parentalControlManager.clearUnlockedCategories()
+        _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_pin_changed)) }
+    }
+
+    fun removePin() {
         viewModelScope.launch {
-            preferencesRepository.setParentalPin(newPin)
+            preferencesRepository.removeParentalPin()
             parentalControlManager.clearUnlockedCategories()
-            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_pin_changed)) }
+            _uiState.update { it.copy(userMessage = appContext.getString(R.string.settings_msg_pin_removed)) }
         }
     }
 
@@ -1761,6 +1771,14 @@ class SettingsViewModel @Inject constructor(
 
     fun deleteRecording(recordingId: String) {
         recordingActions.deleteRecording(viewModelScope, recordingId)
+    }
+
+    fun unreachableRecordingAsked() {
+        recordingActions.unreachableRecordingAsked()
+    }
+
+    fun removeRecordingFromList(recordingId: String) {
+        recordingActions.removeRecordingFromList(viewModelScope, recordingId)
     }
 
     fun retryRecording(recordingId: String) {

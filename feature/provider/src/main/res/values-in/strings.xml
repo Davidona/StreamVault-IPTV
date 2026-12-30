@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Tambahkan penyedia</string>
     <string name="setup_edit_provider">Sunting Penyedia</string>
-    <string name="setup_update_desc">Perbarui detail penyedia IPTV Anda</string>
-    <string name="setup_add_desc">Tambahkan penyedia IPTV Anda</string>
-    <string name="setup_shell_eyebrow">Orientasi Penyedia</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U atau Jellyfin. Edit atau ganti nanti di Pengaturan.</string>
     <string name="setup_form_subtitle">Pilih sumber, masukkan detailnya, dan lanjutkan. Anda dapat mengelolanya nanti dari Pengaturan.</string>
     <string name="setup_source_type_label">Jenis Sumber</string>
-    <string name="setup_info_xtream_title">Gunakan Xtream ketika kredensial tersedia</string>
     <string name="setup_info_xtream_body">Terbaik untuk server, pengguna, kata sandi.</string>
-    <string name="setup_info_m3u_title">Gunakan M3U untuk URL atau daftar putar berbasis file</string>
     <string name="setup_info_m3u_body">Gunakan tautan daftar putar atau impor file lokal.</string>
     <string name="setup_xtream">Kode Xtream</string>
     <string name="setup_m3u">Daftar Putar M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Mengajukan</string>
-    <string name="setup_choose_file">Pilih File M3U</string>
     <string name="setup_file_replace_hint">Tekan untuk mengganti file</string>
     <string name="setup_file_select_title">Pilih File M3U</string>
     <string name="setup_file_browse_hint">Telusuri penyimpanan lokal atau USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Penyimpanan penuh. Kosongkan ruang dan coba impor lagi.</string>
     <string name="setup_validating">Memvalidasi...</string>
     <string name="setup_add">Tambahkan Daftar Putar</string>
-    <string name="badge_beta">Beta</string>
     <string name="settings_restore_subtitle">Pilih file cadangan, atau buka cadangan dengan StreamVault dari manajer file.</string>
     <string name="setup_discard_draft_body">Pengaturan penyedia ini belum selesai. Kembali dan kehilangan draf saat ini?</string>
     <string name="setup_discard_draft_cancel">Lanjutkan mengedit</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Impor Cadangan</string>
     <string name="setup_info_stalker_body">URL portal beserta alamat MAC yang disetujui penyedia.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Impor dari Drive</string>
+    <string name="settings_drive_signin">Masuk ke Google Drive</string>
+    <string name="settings_drive_pull">Pulihkan dari Drive</string>
+    <string name="setup_backup_none_found">Tidak ada cadangan di sini. Cadangan yang disimpan sebelum instal ulang mungkin tidak tercantum. Telusuri file, pulihkan dari Google Drive, atau buka file cadangan dengan StreamVault dari pengelola file.</string>
+    <string name="setup_backup_browse">Telusuri file</string>
     <string name="setup_phone_pairing_title">Tambahkan dari ponsel</string>
     <string name="setup_phone_pairing_body">Pindai kode QR dan masukkan kredensial penyedia dari ponsel di Wi-Fi yang sama.</string>
     <string name="setup_phone_pairing_start">Tampilkan kode QR</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Nama</string>
     <string name="setup_phone_pairing_security_warning">Keamanan: Proses pemasangan mengirim kredensial tanpa enkripsi melalui jaringan lokal Anda. Gunakan hanya Wi-Fi pribadi yang tepercaya.</string>
     <string name="setup_phone_pairing_error_help">Pemasangan tidak dapat diselesaikan. Periksa detail penyedia lalu coba lagi. Jika sesi QR telah kedaluwarsa, mulai sesi baru di TV.</string>
+    <string name="setup_phone_pairing_no_network">Tidak ada koneksi jaringan lokal. Sambungkan ke Wi-Fi atau Ethernet, lalu coba lagi.</string>
+    <string name="setup_phone_pairing_expired">Kode QR sudah kedaluwarsa. Tampilkan yang baru di TV.</string>
+    <string name="setup_phone_pairing_time_left">Sisa waktu: %1$s</string>
     <string name="setup_phone_pairing_mac_label">Alamat MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">Lanjutkan di TV untuk meninjau dan menyelesaikan langkah ini.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Sertifikat tidak dapat diperiksa dengan aman. Tinjau koneksi ini di TV.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">TV langsung tidak dapat diverifikasi</string>
     <string name="stalker_verification_inconclusive_body">Penyedia menerima login Anda, tetapi pemeriksaan TV langsung tidak selesai. Anda dapat menyimpannya dengan verifikasi tertunda; sumber akan tetap nonaktif sampai sinkronisasi memastikan TV langsung dapat diputar.</string>
     <string name="stalker_transport_go_back">Kembali</string>
-    <string name="stalker_transport_connect_anyway">Tetap sambungkan</string>
     <string name="stalker_save_without_verification">Simpan tanpa verifikasi</string>
 
     <string name="setup_stalker_catalog_title">Katalog film dan serial</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Login berhasil, tetapi sinkronisasi awal gagal saat memuat daftar saluran</string>
     <string name="setup_error_login_sync_jellyfin">Login berhasil, tetapi sinkronisasi awal gagal saat memuat pustaka Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Daftar putar disimpan, tetapi sinkronisasi awal gagal saat memuat konten</string>
+    <string name="setup_error_m3u_link_is_stream">Tautan ini adalah satu stream video, bukan daftar putar. Tambahkan lewat “Stream tunggal”.</string>
     <string name="setup_error_tls_untrusted">Koneksi aman gagal - sertifikat TLS server tidak tepercaya di perangkat ini</string>
     <string name="setup_error_login_failed">Login gagal - periksa kredensial dan URL server Anda</string>
     <string name="setup_error_server_busy">Server sedang sibuk sementara - coba sinkronkan lagi sebentar lagi</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN salah</string>
     <string name="setup_import_pin_locked_out">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d mnt.</string>
     <string name="setup_input_server_url_required">Masukkan URL server</string>
+    <string name="setup_input_account_expired">Akun ini telah kedaluwarsa. Perpanjang melalui penyedia Anda, lalu coba lagi.</string>
+    <string name="setup_input_account_disabled">Penyedia Anda telah menonaktifkan atau memblokir akun ini. Hubungi penyedia Anda.</string>
     <string name="setup_input_portal_url_required">Masukkan URL portal</string>
     <string name="setup_input_url_whitespace">URL tidak boleh berisi spasi atau jeda baris.</string>
     <string name="setup_input_url_scheme_http">URL harus menggunakan HTTP atau HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL Stalker harus menyertakan alamat MAC yang valid.</string>
     <string name="setup_input_username_required">Masukkan nama pengguna</string>
     <string name="setup_input_password_required">Masukkan kata sandi</string>
+    <string name="setup_input_jellyfin_password_again">Server atau nama pengguna berubah. Masukkan kata sandi lagi.</string>
     <string name="setup_input_password_too_long">Kata sandi terlalu panjang</string>
     <string name="setup_input_password_control">Kata sandi tidak boleh berisi karakter kontrol.</string>
     <string name="setup_input_mac_required">Masukkan alamat MAC</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Portal ini memerlukan alur Ministra API-v3 berlisensi. Aktivasi API-v3 terpisah dari MAG klasik dan memerlukan konfigurasi OAuth atau lisensi yang diberikan penyedia.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s bersifat eksperimental dan tidak memiliki algoritma ID perangkat keras yang terverifikasi. Masukkan kolom nomor seri dan identitas perangkat yang telah diambil, atau gunakan Otomatis.</string>
     <string name="setup_error_generic">Terjadi kesalahan saat menambahkan penyedia ini. Periksa detailnya dan coba lagi.</string>
+    <string name="setup_error_server_refused">Server menolak permintaan (HTTP %1$d). Periksa alamat dan akun Anda.</string>
+    <string name="setup_error_edit_refresh_failed">Perubahan Anda disimpan, tetapi penyegaran gagal, jadi mungkin belum digunakan: %1$s</string>
     <string name="setup_progress_authenticating">Mengautentikasi...</string>
     <string name="setup_progress_profile_accepted">Profil diterima</string>
     <string name="setup_progress_profile_accepted_checking">Profil diterima; memeriksa katalog</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Menyiapkan %1$s...</string>
     <string name="setup_sync_loading_live_channels">Memuat saluran langsung...</string>
     <string name="setup_sync_loading_live_channels_count">Memuat saluran langsung... %1$s diimpor</string>
+    <string name="setup_sync_loading_live_tv">Memuat saluran TV Langsung...</string>
+    <string name="setup_sync_loading_live_tv_count">Memuat saluran TV Langsung...\nSaluran diproses: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Menyimpan saluran TV Langsung...</string>
+    <string name="setup_sync_live_tv_ready">TV Langsung siap.</string>
     <string name="setup_sync_bulk_live_slow">Permintaan langsung massal lambat; memuat kategori sebagai gantinya...</string>
     <string name="setup_sync_restoring_backup">Memulihkan pilihan cadangan...</string>
     <string name="setup_sync_marking_index_stale">Menandai baris indeks yang ada sebagai usang...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Menyiapkan pembangunan ulang indeks...</string>
     <string name="setup_sync_loading_category">Memuat %1$s...</string>
     <string name="setup_sync_indexing_section">Mengindeks %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Mengindeks %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Penyedia</string>
     <string name="setup_backup_section_combined_m3u">Sumber gabungan</string>
     <string name="setup_backup_section_epg_sources">Sumber EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Sembunyikan opsi lanjutan</string>
     <string name="single_stream_user_agent_label">User-Agent (opsional)</string>
     <string name="single_stream_referer_label">Referer (opsional)</string>
-    <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini.</string>
+    <string name="single_stream_header_error">Hapus jeda baris dan karakter kontrol dari nilai ini. Panjangnya maksimal 8192 karakter.</string>
     <string name="single_stream_cookie_label">Cookie (opsional)</string>
     <string name="single_stream_origin_label">Origin (opsional)</string>
     <string name="single_stream_other_headers_label">Header lainnya (opsional)</string>

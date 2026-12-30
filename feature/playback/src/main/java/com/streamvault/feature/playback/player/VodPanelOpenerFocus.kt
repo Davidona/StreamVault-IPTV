@@ -4,7 +4,7 @@ import androidx.compose.ui.focus.FocusRequester
 import com.streamvault.core.ui.design.requestFocusSafely
 
 /** Overlay buttons that open a panel, so closing the panel can hand focus back to the one that opened it. */
-internal enum class VodPanelOpener { AUDIO, SUBTITLES, CHAPTERS, EPISODES, SETTINGS }
+internal enum class VodPanelOpener { AUDIO, SUBTITLES, CHAPTERS, EPISODES, ARCHIVE, SETTINGS }
 
 /**
  * Remembers which overlay button opened the current panel. A panel opened from inside another one (audio from

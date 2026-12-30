@@ -21,6 +21,28 @@ class PlayerAudioFocusControllerTest {
     )
 
     @Test
+    fun `a transient focus loss reports a pending resume until a pause or regain`() {
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        assertThat(controller.requestAudioFocusIfNeeded()).isTrue()
+        val request = shadowOf(audioManager).lastAudioFocusRequest
+        val listener = request.javaClass.fields.first { it.name == "listener" }
+            .get(request) as AudioManager.OnAudioFocusChangeListener
+        fun change(focus: Int) = listener.onAudioFocusChange(focus)
+
+        change(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertThat(controller.resumePendingOnGain.value).isTrue()
+        change(AudioManager.AUDIOFOCUS_GAIN)
+        assertThat(controller.resumePendingOnGain.value).isFalse()
+
+        change(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        controller.onPauseOrStop()
+        assertThat(controller.resumePendingOnGain.value).isFalse()
+
+        change(AudioManager.AUDIOFOCUS_LOSS)
+        assertThat(controller.resumePendingOnGain.value).isFalse()
+    }
+
+    @Test
     fun `unmuting a paused player does not resume playback`() {
         assertThat(controller.requestAudioFocusIfNeeded()).isTrue()
         controller.onPauseOrStop()

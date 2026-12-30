@@ -28,9 +28,8 @@
     <string name="settings_syncing_title">Đang đồng bộ dữ liệu...</string>
     <string name="settings_providers">Nhà cung cấp</string>
     <string name="settings_playback">Phát lại</string>
-    <string name="settings_browsing">Duyệt</string>
     <string name="settings_privacy">Quyền riêng tư</string>
-    <string name="settings_recording_title">ghi âm</string>
+    <string name="settings_recording_title">Ghi hình</string>
     <string name="settings_backup_restore">Sao lưu &amp; Khôi phục</string>
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_vod_view_mode">Bố cục VOD</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Hiển thị đếm ngược 10 giây và tự động chuyển sang tập tiếp theo khi tập kết thúc.</string>
     <string name="settings_default_playback_speed">Tốc độ phát mặc định</string>
     <string name="settings_ethernet_quality_cap">Ưu tiên chất lượng Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Thử lại nhanh khi gặp lỗi tạm thời</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Khi phát trực tiếp bị lỗi, thử lại mỗi 500 ms thay vì chờ lâu dần.</string>
     <string name="settings_ffmpeg_compatibility_clear">Xóa dữ liệu tương thích đã học</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Đặt lại</string>
     <string name="settings_ffmpeg_compatibility_memory">Ghi nhớ các bản sửa tương thích</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Danh mục mặc định hướng dẫn</string>
     <string name="settings_hide_decorative_live_rows">Ẩn các hàng trang trí của nhà cung cấp</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Ẩn các tiêu đề mục không phát được như `#### GENERAL HD/4K ####` khỏi danh sách và số đếm TV trực tiếp.</string>
+    <string name="settings_stream_check_colors">Tô màu kết quả kiểm tra kênh</string>
+    <string name="settings_stream_check_colors_subtitle">Sau khi “Kiểm tra kênh”, giá trị tốt có màu xanh lá và giá trị yếu có màu hổ phách. Khi tắt, chỉ các thanh nhỏ cho biết chúng tốt đến mức nào.</string>
     <string name="settings_live_tv_quick_filters">Bộ lọc nhanh Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Hoạt động trên điều khiển gửi mã phím màu đỏ, xanh lá, vàng và xanh dương của Android.</string>
     <string name="settings_remote_shortcuts_title">Nút màu trên điều khiển</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Hiển thị kênh đã xem gần đây trong TV Trực Tiếp và Màn Hình Chính.</string>
     <string name="settings_time_format">Định Dạng Giờ</string>
     <string name="settings_top_navigation">Điều hướng trên cùng</string>
-    <string name="settings_vod_complete_on_open">Tải toàn bộ danh mục VOD khi mở</string>
-    <string name="settings_vod_complete_on_open_off">Hiển thị trang Stalker đầu tiên ngay, rồi tải thêm khi cần.</string>
-    <string name="settings_vod_complete_on_open_on">Tải mọi trang Stalker trước khi hoàn tất lần tải đầu tiên.</string>
     <string name="settings_vod_infinite_scroll">Cuộn vô hạn</string>
     <string name="settings_vod_infinite_scroll_off">Hiển thị nút Tải thêm để lấy loạt hàng danh mục tiếp theo.</string>
     <string name="settings_vod_infinite_scroll_on">Tự động tải thêm hàng danh mục khi cuộn gần cuối.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Đầu ra âm thanh</string>
+    <string name="settings_force_stereo">Buộc âm thanh nổi</string>
+    <string name="settings_force_stereo_subtitle">Phát mọi âm thanh ở dạng nổi, tắt truyền thẳng.</string>
     <string name="settings_audio_video_sync_default">Mặc Định Đồng Bộ A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Giá trị dương làm trễ âm thanh so với hình ảnh.</string>
     <string name="settings_default_idle_standby_timer">Hẹn giờ chờ mặc định</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">Đổi</string>
     <string name="settings_parental_pin">PIN phụ huynh</string>
     <string name="settings_change_pin">Đổi PIN</string>
+    <string name="settings_remove_pin">Xóa mã PIN</string>
+    <string name="settings_remove_pin_title">Nhập mã PIN để tắt kiểm soát của phụ huynh</string>
+    <string name="settings_msg_pin_removed">Đã xóa mã PIN. Kiểm soát của phụ huynh đang tắt.</string>
     <string name="settings_set_pin">Đặt PIN</string>
     <string name="settings_live_tv_channel_mode">Chế độ kênh Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Chọn cách trình duyệt Live TV hiển thị kênh và có xem trước trước khi phát hay không.</string>
@@ -405,9 +408,13 @@
     <string name="settings_backup_section_multiview">Cài đặt chia màn hình</string>
     <string name="settings_backup_section_recordings">Lịch ghi hình</string>
     <string name="settings_backup_section_stremio_addons">Tiện ích Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d xung đột</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">%1$d xung đột</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Không có xung đột</string>
-    <string name="settings_backup_item_count">%1$d mục</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d mục</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Điều khiển danh mục</string>
     <string name="settings_provider_category_controls_subtitle">Khóa, mở khóa, ẩn và khôi phục danh mục cho playlist hiện tại tại một nơi.</string>
     <string name="settings_provider_category_controls_search">Tìm danh mục...</string>
@@ -418,7 +425,7 @@
     <string name="nav_live_tv">TV trực tiếp</string>
     <string name="nav_movies">Phim</string>
     <string name="nav_vod">VOD</string>
-    <string name="nav_series">loạt</string>
+    <string name="nav_series">Phim bộ</string>
     <string name="settings_category_mode_protection">Khóa / Mở khóa</string>
     <string name="settings_category_mode_visibility">Ẩn / Hiện</string>
     <string name="settings_category_protection_summary_title">Các thay đổi khóa sẽ được xem xét trước khi áp dụng</string>
@@ -428,16 +435,17 @@
     <string name="settings_category_protection_save_idle">Lưu khóa</string>
     <string name="settings_category_protection_reset">Đặt lại</string>
     <string name="settings_category_visibility_summary_title">Thay đổi hiển thị có hiệu lực ngay</string>
-    <string name="settings_category_visibility_summary_body">Hiện có %1$d danh mục bị ẩn cho playlist này. Ẩn và khôi phục không cần PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">Hiện có %1$d danh mục bị ẩn cho playlist này. Ẩn và khôi phục không cần PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Đã khóa</string>
     <string name="settings_category_status_unlocked">Đã mở khóa</string>
     <string name="settings_category_status_auto_locked">Tự động khóa</string>
-    <string name="settings_category_status_hidden">Đã ẩn</string>
     <string name="settings_unhide_category">Hiện lại</string>
+    <string name="settings_category_hidden_in">Đã ẩn trong %1$s</string>
     <string name="settings_hide_category">Ẩn</string>
     <string name="settings_hide_all_categories">Ẩn tất cả</string>
     <string name="settings_unhide_all_categories">Hiện lại tất cả</string>
-    <string name="parental_group_auto_protected">Danh mục người lớn (Tự động bảo vệ)</string>
     <string name="parental_group_back">Quay lại</string>
     <string name="settings_category_controls_empty">Không có danh mục nào khớp với tìm kiếm này.</string>
     <string name="settings_update_auto_check">Tự động kiểm tra cập nhật</string>
@@ -470,9 +478,9 @@
     <string name="settings_update_current_message">Bạn đã có bản phát hành StreamVault mới nhất.</string>
     <string name="settings_sync_option_sync_now">Đồng Bộ Ngay</string>
     <string name="settings_sync_option_rebuild_index">Xây Dựng Lại Chỉ Mục</string>
-    <string name="settings_sync_option_tv">Đồng bộ hóa TV</string>
+    <string name="settings_sync_option_tv">TV trực tiếp</string>
     <string name="settings_sync_option_movies">Đồng bộ phim</string>
-    <string name="settings_sync_option_series">Dòng đồng bộ</string>
+    <string name="settings_sync_option_series">Phim bộ</string>
     <string name="settings_sync_option_epg">Đồng bộ hóa EPG</string>
     <string name="settings_capability_xtream_with_epg">Nguồn Xtream với hỗ trợ hướng dẫn XMLTV và dự phòng hướng dẫn theo yêu cầu. Catch-up khả dụng khi nhà cung cấp có luồng phát lại.</string>
     <string name="settings_capability_xtream_without_epg">Nguồn Xtream với dự phòng hướng dẫn theo yêu cầu. Catch-up phụ thuộc vào hỗ trợ phát lại của nhà cung cấp.</string>
@@ -526,16 +534,10 @@
     <string name="nav_home">Trang chủ</string>
     <string name="settings_startup_first_favorite_live">Phát kênh yêu thích đầu tiên</string>
     <string name="settings_startup_last_watched_live">Phát kênh trực tiếp xem gần nhất</string>
-    <string name="nav_epg">Hướng dẫn</string>
+    <string name="nav_epg">Lịch phát sóng</string>
     <string name="nav_downloads">Tải xuống</string>
     <string name="nav_plugins">Tiện ích</string>
     <string name="nav_settings">Cài đặt</string>
-    <string name="settings_overview_title">Trung tâm điều khiển</string>
-    <string name="settings_overview_subtitle">Xem nhanh nhà cung cấp, bảo vệ và thiết lập phát lại của bạn.</string>
-    <string name="settings_overview_provider_label">nhà cung cấp</string>
-    <string name="settings_overview_count_label">Nguồn</string>
-    <string name="settings_overview_protection_label">Bảo vệ</string>
-    <string name="settings_overview_language_label">Ngôn ngữ</string>
     <string name="settings_top_navigation_dialog_title">Tùy chỉnh điều hướng trên cùng</string>
     <string name="settings_top_navigation_dialog_subtitle">Chọn các tab hiển thị và sắp xếp theo thứ tự bạn muốn. Cài đặt luôn khả dụng.</string>
     <string name="settings_top_navigation_landing_note">Chỉ các tab hiển thị mới có thể dùng làm màn hình bắt đầu.</string>
@@ -548,7 +550,7 @@
     <string name="settings_provider_diagnostics_title">Chẩn đoán nhà cung cấp</string>
     <string name="settings_diagnostic_live">Trực tiếp</string>
     <string name="settings_diagnostic_movies">Phim</string>
-    <string name="settings_diagnostic_series">loạt</string>
+    <string name="settings_diagnostic_series">Phim bộ</string>
     <string name="settings_diagnostic_epg">EPG</string>
     <string name="settings_catalog_count_indexing">Đang lập chỉ mục</string>
     <string name="settings_diagnostic_status">Trạng thái đồng bộ lần cuối: %1$s</string>
@@ -570,14 +572,16 @@
     <string name="settings_no_providers_subtitle">Thêm nhà cung cấp để mở khóa phát lại, dữ liệu hướng dẫn và các tính năng TV còn lại.</string>
     <string name="settings_recording_storage_title">Bộ nhớ ghi</string>
     <string name="settings_recording_storage_unknown">Không có bộ nhớ</string>
-    <string name="settings_recording_storage_ready">Bộ nhớ sẵn sàng cho ghi trực tiếp cục bộ</string>
+    <string name="settings_recording_storage_ready">Bộ nhớ sẵn sàng để ghi</string>
     <string name="settings_recording_storage_unavailable">Bộ nhớ không thể ghi</string>
     <string name="settings_recording_active_label">Đang hoạt động</string>
     <string name="settings_recording_scheduled_label">Đã lên lịch</string>
     <string name="settings_recording_space_label">Dung lượng trống</string>
     <string name="settings_recording_pattern_title">Mẫu tên tệp</string>
     <string name="settings_recording_retention_title">Chính sách lưu giữ</string>
-    <string name="settings_recording_retention_days">%1$d ngày</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Giữ đến khi xóa</string>
     <string name="settings_recording_concurrency_title">Số bản ghi đồng thời tối đa</string>
     <string name="settings_recording_padding_before">Bắt Đầu Sớm</string>
@@ -592,7 +596,7 @@
     <string name="settings_recording_padding_title">Đệm Ghi</string>
     <string name="settings_recording_wifi_only">Chỉ ghi trên Wi-Fi</string>
     <string name="settings_recording_status_scheduled">Đã lên lịch</string>
-    <string name="settings_recording_status_recording">ghi âm</string>
+    <string name="settings_recording_status_recording">Ghi hình</string>
     <string name="settings_recording_status_completed">Đã hoàn tất</string>
     <string name="settings_recording_status_failed">thất bại</string>
     <string name="settings_recording_status_cancelled">Đã hủy</string>
@@ -613,7 +617,6 @@
     <string name="settings_recording_output_label">Đầu ra</string>
     <string name="settings_recording_failure_label">Lỗi</string>
     <string name="settings_recording_retry_count_label">Số lần thử lại</string>
-    <string name="settings_recording_item_count">%1$d mục</string>
     <string name="settings_recording_empty_title">Không có bản ghi đang hoạt động</string>
     <string name="settings_recording_empty_subtitle">Bắt đầu ghi thủ công từ phát trực tiếp hoặc lên lịch từ trình phát.</string>
     <string name="settings_recording_pattern_hint">Dùng các token như ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -629,8 +632,6 @@
     <string name="settings_backup_usb_subtitle">Lưu bản sao lưu vào ổ USB đã kết nối.</string>
     <string name="settings_restore_usb_data">Nhập từ USB</string>
     <string name="settings_restore_usb_subtitle">Khôi phục bản sao lưu từ ổ USB đã kết nối.</string>
-    <string name="settings_drive_section_title">Sao lưu Google Drive</string>
-    <string name="settings_drive_section_subtitle">Đẩy và kéo cấu hình StreamVault của bạn đến thư mục Drive riêng tư.</string>
     <string name="settings_drive_signin">Đăng nhập vào Google Drive</string>
     <string name="settings_drive_signin_description">Kết nối tài khoản Google để bật sao lưu đám mây.</string>
     <string name="settings_drive_push">Gửi đến Drive</string>
@@ -693,7 +694,8 @@
     <string name="settings_backup_folder_picker_unavailable">Không có trình chọn thư mục trên thiết bị này.</string>
     <string name="settings_backup_folder_read_failed">Không thể đọc thư mục đó.</string>
     <string name="settings_backup_no_files_in_folder">Không tìm thấy tệp sao lưu (.json) trong thư mục đó.</string>
-    <string name="settings_backup_no_local_files">Không tìm thấy bản sao lưu StreamVault cục bộ. Hãy xuất một bản trước hoặc mở tệp sao lưu bằng StreamVault.</string>
+    <string name="settings_backup_no_local_files">Không tìm thấy bản sao lưu nào ở đây. Bản sao lưu được lưu trước khi cài lại có thể không hiện. Hãy duyệt tìm tệp, khôi phục từ Google Drive hoặc mở tệp sao lưu bằng StreamVault từ trình quản lý tệp.</string>
+    <string name="settings_backup_browse">Duyệt tệp</string>
     <string name="settings_backup_no_managed_files">Không tìm thấy bản sao lưu cục bộ do StreamVault tạo.</string>
     <string name="settings_backup_picker_free_failed">Không thể lưu bản sao lưu mà không có trình chọn tệp.</string>
     <string name="settings_backup_picker_free_saved">Đã lưu bản sao lưu cục bộ. Trên các TV được hỗ trợ, tệp nằm trong Downloads/StreamVault; hãy mở bằng trình quản lý tệp.</string>
@@ -707,7 +709,6 @@
     <string name="settings_drive_choose_backup_title">Chọn bản sao lưu Drive</string>
     <string name="settings_drive_manage_subtitle">Chỉ xóa những ảnh chụp bạn không còn cần.</string>
     <string name="settings_drive_manage_title">Bản sao lưu Drive đã lưu</string>
-    <string name="settings_providers_subtitle">Chuyển đổi, đồng bộ, chỉnh sửa và khắc phục nguồn IPTV của bạn.</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_auto_sync_title">Đồng bộ tự động</string>
     <string name="settings_auto_sync_provider_title">Lịch nhà cung cấp đã chọn</string>
@@ -757,7 +758,6 @@
     <string name="settings_auto_sync_last_epg">Lần làm mới hướng dẫn thành công cuối</string>
     <string name="settings_auto_sync_next_due">Lần làm mới tiếp theo (ước tính)</string>
     <string name="settings_auto_sync_overdue">Đến hạn; sẽ chạy khi điều kiện cho phép</string>
-    <string name="settings_auto_sync_last_check">Lần kiểm tra tự động cuối</string>
     <string name="settings_auto_sync_save_failed">Không thể lưu cài đặt đồng bộ tự động. Thử lại.</string>
     <string name="settings_auto_sync_configure">Cấu hình đồng bộ tự động</string>
     <string name="settings_auto_sync_frequency_heading">Tần suất làm mới</string>
@@ -776,6 +776,8 @@
     <string name="settings_sync_no_result">Không nhận được kết quả đồng bộ.</string>
     <string name="settings_sync_provider_missing">Nhà cung cấp không còn khả dụng.</string>
     <string name="settings_sync_incomplete">Làm mới chưa hoàn tất; nội dung đã lưu đệm được giữ nguyên.</string>
+    <string name="settings_sync_credentials_unreadable">Không thể đọc thông tin đăng nhập đã lưu nữa. Vui lòng nhập lại thông tin đăng nhập của nhà cung cấp.</string>
+    <string name="settings_sync_server_retry_later">Máy chủ yêu cầu ứng dụng chờ trước khi tải thêm. Số phút còn lại: %1$s.</string>
     <string name="settings_sync_section_queued">Đã xếp hàng làm mới %1$s</string>
     <string name="settings_sync_stopped_queued">Đã dừng làm mới. Công việc thư viện và hướng dẫn đã xếp hàng sẽ tiếp tục.</string>
     <string name="settings_player_back_button">Nút quay lại của trình phát</string>
@@ -862,9 +864,13 @@
     <string name="settings_opensubtitles_sign_out">Đăng xuất</string>
     <string name="settings_opensubtitles_sign_out_title">Đăng xuất khỏi OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Thông tin đăng nhập OpenSubtitles đã lưu sẽ bị xóa khỏi thiết bị này.</string>
-    <string name="settings_opensubtitles_remaining">Còn %1$d lượt tải hôm nay</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">Còn %1$d lượt tải hôm nay</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Còn 1 lượt tải hôm nay</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d lượt tải mỗi ngày</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">%1$d lượt tải mỗi ngày</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Hạn mức hằng ngày do OpenSubtitles quản lý.</string>
     <string name="settings_opensubtitles_signing_out">Đang đăng xuất…</string>
     <plurals name="settings_live_tv_quick_filters_count">
@@ -887,6 +893,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Tốc độ bit video tối đa qua Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Tốc độ bit video tối đa qua Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Nơi lưu bản ghi không theo kịp phát trực tiếp.</string>
+    <string name="settings_recording_failure_file_size_limit">Tệp đã đạt kích thước tối đa mà ổ đĩa này cho phép (4 GB trên FAT32). Phần đã ghi được giữ lại. Hãy dùng ổ exFAT để ghi lâu hơn.</string>
+    <string name="settings_recording_failure_separate_audio">Kênh này truyền âm thanh tách riêng khỏi hình ảnh nên không thể ghi lại.</string>
     <string name="settings_hide_stremio_addons">Ẩn tiện ích Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Ẩn việc duyệt, cài đặt và lịch sử tiện ích. Các tiện ích đã cài vẫn được giữ lại.</string>
     <string name="settings_theme_forest">Rừng</string>
@@ -934,7 +942,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Gói: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Số yêu cầu còn lại: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">Số yêu cầu còn lại: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Khóa API cao cấp</string>
     <string name="settings_sports_provider_secret">Khóa API, mã thông báo hoặc mật khẩu</string>
     <string name="settings_sports_provider_keep_credentials">Để trống để giữ thông tin đăng nhập đã lưu.</string>
@@ -1018,7 +1028,9 @@
     <string name="webhook_realtime">Thời gian thực (hết hạn 30 giây)</string>
     <string name="webhook_history">Lịch sử (thời gian thử lại 24 giờ)</string>
     <string name="webhook_interval">Khoảng thời gian tiến bộ</string>
-    <string name="webhook_seconds">%1$d giây</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d giây</item>
+    </plurals>
     <string name="webhook_threshold">Ngưỡng vị trí đã xem</string>
     <string name="webhook_movies">Phim</string>
     <string name="webhook_episodes">tập phim</string>
@@ -1061,6 +1073,13 @@
     <string name="settings_confirm_new_pin">Xác nhận mã PIN mới</string>
     <string name="settings_pin_mismatch">Mã PIN không khớp. Hãy nhập lại mã PIN mới.</string>
     <string name="settings_pin_forgot_hint">Quên mã PIN? Xóa dữ liệu ứng dụng StreamVault trong cài đặt Android sẽ đặt lại mã, nhưng cũng xóa các nhà cung cấp và cài đặt của bạn.</string>
+    <string name="settings_recovery_code">Mã khôi phục</string>
+    <string name="settings_recovery_code_explanation">Đây là cách duy nhất để vào lại nếu bạn quên mã PIN. Hãy ghi lại và để xa trẻ em. Các mã cũ không còn dùng được.</string>
+    <string name="settings_recovery_code_saved">Tôi đã lưu mã</string>
+    <string name="settings_recovery_code_enter">Nhập mã khôi phục</string>
+    <string name="settings_recovery_code_wrong">Mã khôi phục không đúng</string>
+    <string name="settings_forgot_pin">Quên mã PIN?</string>
+    <string name="settings_recovery_code_missing">Mã PIN này chưa được tạo mã khôi phục, nên chỉ có thể gỡ bằng cách xóa dữ liệu ứng dụng StreamVault trong cài đặt Android. Thao tác này cũng xóa các nhà cung cấp và cài đặt của bạn.</string>
     <string name="settings_msg_activate_provider_not_found">Không thể kích hoạt nhà cung cấp: không tìm thấy nhà cung cấp</string>
     <string name="settings_msg_activate_provider_failed">Không thể kích hoạt nhà cung cấp: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Không thể kích hoạt nguồn kết hợp: không tìm thấy hồ sơ</string>
@@ -1179,7 +1198,10 @@
     <string name="settings_speedtest_http_error">Máy chủ phản hồi với HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Máy chủ kiểm tra không trả về dữ liệu</string>
     <string name="settings_msg_xtream_text_decoding_changed">Cách giải mã văn bản Xtream đã thay đổi. Hãy làm mới từng nhà cung cấp Xtream một lần để nhập lại tiêu đề.</string>
+    <string name="settings_msg_adult_detection_changed">Cách phát hiện nội dung người lớn đã thay đổi. Hãy làm mới mỗi nhà cung cấp Xtream một lần để nhập lại nội dung.</string>
     <string name="settings_recording_failure_time_limit">Đã dừng sớm do giới hạn 6 giờ mỗi ngày của Android cho việc ghi trong nền.</string>
+    <string name="settings_recording_failure_interrupted">Bản ghi bị gián đoạn. Chỉ phần trước khi gián đoạn được lưu.</string>
+    <string name="settings_recording_failure_stopped_before_data">Đã dừng trước khi nhận được dữ liệu nào.</string>
     <string name="settings_category_lock_unsaved_title">Lưu thay đổi khóa danh mục?</string>
     <string name="settings_category_lock_unsaved_body">Bạn đã thay đổi khóa danh mục nhưng chưa lưu.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Tiếp tục chỉnh sửa</string>
@@ -1187,10 +1209,18 @@
     <string name="settings_pause_downloads_during_playback">Tạm dừng tải xuống khi đang phát</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Các lượt tải xuống đang chạy sẽ tạm dừng khi video đang phát và tiếp tục khi bạn rời trình phát.</string>
     <string name="settings_epg_playlist_source_name">Hướng dẫn danh sách phát %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Đang xóa %1$d mục hướng dẫn...</string>
-    <string name="settings_msg_delete_removing_channels">Đang xóa %1$d kênh...</string>
-    <string name="settings_msg_delete_removing_movies">Đang xóa %1$d phim...</string>
-    <string name="settings_msg_delete_removing_series">Đang xóa %1$d phim bộ...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">Đang xóa %1$d mục hướng dẫn...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">Đang xóa %1$d kênh...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">Đang xóa %1$d phim...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">Đang xóa %1$d phim bộ...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Đang xóa bản ghi nhà cung cấp...</string>
     <string name="settings_msg_delete_library_removed">Đã xóa thư viện nhà cung cấp.</string>
     <string name="settings_msg_delete_finalizing">Đang hoàn tất dọn dẹp nhà cung cấp...</string>
@@ -1249,6 +1279,11 @@
     <string name="settings_cast_audio_conversion_convert">Chuyển đổi âm thanh không được hỗ trợ</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Giữ nguyên âm thanh Dolby</string>
     <string name="settings_cast_audio_conversion_off">Tắt</string>
+    <string name="settings_cast_open_behavior">Khi đang truyền, mở nội dung mới</string>
+    <string name="settings_cast_open_behavior_description">Áp dụng khi TV đang phát nội dung bạn đã truyền.</string>
+    <string name="settings_cast_open_behavior_ask">Luôn hỏi</string>
+    <string name="settings_cast_open_behavior_tv">Trên TV</string>
+    <string name="settings_cast_open_behavior_phone">Trên điện thoại này</string>
     <string name="settings_cast_audio_conversion_description">Khi truyền, điện thoại sẽ chuyển đổi âm thanh mà TV không phát được (như MP2, DTS hoặc Dolby) để phát có tiếng. Tốn pin hơn. Chọn Giữ nguyên âm thanh Dolby nếu TV của bạn gửi Dolby tới loa thanh hoặc bộ thu AV.</string>
     <string name="settings_quality_saved_limits_title">Giới hạn chất lượng đã lưu</string>
     <string name="settings_quality_saved_limits_none">Không có</string>
@@ -1257,4 +1292,26 @@
     <string name="settings_quality_saved_limit_provider">Toàn bộ nhà cung cấp</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (mọi phiên bản)</string>
     <string name="settings_quality_saved_limit_unknown">Mục không còn trong danh sách</string>
+    <string name="settings_live_timeshift_dash_note">Với kênh DASH, tua lại trực tiếp tải luồng thêm một lần nữa. Việc này tốn thêm dữ liệu và một kết nối nữa tới nhà cung cấp.</string>
+    <string name="settings_pin_not_set">Chưa đặt mã PIN kiểm soát của phụ huynh. Hãy tạo mã trong Cài đặt &gt; Quyền riêng tư để mở nội dung được bảo vệ.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL hướng dẫn chương trình không được chấp nhận: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Việc nhập hướng dẫn chương trình không trả về chương trình nào; hướng dẫn trực tiếp có thể cần nguồn dự phòng của nhà cung cấp.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Đồng bộ hướng dẫn chương trình (XMLTV) không thành công: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Không có ID kênh nào trong hướng dẫn khớp với kênh của bạn. Số chương trình bị bỏ qua: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Đồng bộ hướng dẫn chương trình không thành công.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV của cổng không hợp lệ; đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Việc nhập XMLTV của cổng không trả về chương trình nào; đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Đồng bộ XMLTV của cổng không thành công (%1$s); đang dùng hướng dẫn chương trình của cổng thay thế.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Đã bỏ qua đồng bộ hướng dẫn chương trình của cổng vì không có ID kênh hướng dẫn hợp lệ.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Đã đạt giới hạn tốc độ của cổng; các yêu cầu hướng dẫn chương trình còn lại đã bị hủy.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Việc nhập hướng dẫn chương trình của cổng không trả về chương trình nào.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Đã nhập hướng dẫn chương trình của cổng nhưng còn thiếu. Chương trình đã nhập: %1$s. Kênh không thành công: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">Hướng dẫn dự phòng của cổng bị giới hạn ở %1$d kênh trong lần chạy này; các lần chạy nền sau sẽ lần lượt xử lý các kênh còn lại.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Việc nhập hướng dẫn chương trình của cổng có vẻ chưa đầy đủ. Chương trình: %1$s. Kênh: %2$s. Dữ liệu hướng dẫn hiện có được giữ lại cho phần còn lại.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Làm mới nguồn hướng dẫn chương trình bên ngoài không thành công.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Đối chiếu dữ liệu hướng dẫn chương trình bên ngoài không thành công.</string>
+    <string name="settings_tv_home_recommendations">Gợi ý trên màn hình chính của TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Thêm các hàng phim đề xuất và phim bộ mới vào màn hình chính của TV. Nội dung người lớn không bao giờ hiển thị ở đó.</string>
 </resources>

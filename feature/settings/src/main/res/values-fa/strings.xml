@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">در حال همگام‌سازی داده‌ها...</string>
     <string name="settings_providers">ارائه‌دهندگان</string>
     <string name="settings_playback">پخش</string>
-    <string name="settings_browsing">مرور</string>
     <string name="settings_privacy">حریم خصوصی</string>
     <string name="settings_recording_title">ضبط</string>
     <string name="settings_backup_restore">پشتیبان‌گیری و بازیابی</string>
@@ -38,7 +37,7 @@
     <string name="settings_vod_view_mode_modern">مدرن</string>
     <string name="settings_vod_view_mode_modern_desc">مرور قفسه‌ای با ردیف‌های ویژه و پیش‌نمایش دسته‌ها.</string>
     <string name="settings_vod_view_mode_classic">کلاسیک</string>
-    <string name="settings_vod_view_mode_classic_desc">فهرست دسته‌ها در سمت چپ با شبکه پوسترهای روی‌هم در سمت راست.</string>
+    <string name="settings_vod_view_mode_classic_desc">فهرست دسته‌ها در سمت راست با شبکه پوسترهای روی‌هم در سمت چپ.</string>
     <string name="settings_vod_type_badge_icons">استفاده از نماد برای نشان‌های نوع VOD</string>
     <string name="settings_vod_type_badge_icons_off">نمایش نشان‌های متنی MOVIE و SERIES روی کارت‌های VOD ترکیبی.</string>
     <string name="settings_vod_type_badge_icons_on">نمایش نماد فیلم و تلویزیون روی کارت‌های VOD ترکیبی.</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">نمایش شمارش معکوس 10 ثانیه‌ای و رفتن خودکار به قسمت بعدی پس از پایان قسمت.</string>
     <string name="settings_default_playback_speed">سرعت پخش پیش‌فرض</string>
     <string name="settings_ethernet_quality_cap">ترجیح کیفیت اترنت</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">تلاش مجدد سریع هنگام خطاهای گذرا</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">در خطاهای پخش زنده، به‌جای فاصله‌های فزاینده، هر ۵۰۰ میلی‌ثانیه دوباره تلاش شود.</string>
     <string name="settings_ffmpeg_compatibility_clear">پاک کردن داده‌های سازگاری آموخته‌شده</string>
     <string name="settings_ffmpeg_compatibility_clear_value">بازنشانی</string>
     <string name="settings_ffmpeg_compatibility_memory">به خاطر سپردن اصلاحات سازگاری</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">دسته پیش‌فرض راهنما</string>
     <string name="settings_hide_decorative_live_rows">پنهان کردن ردیف‌های تزئینی ارائه‌دهنده</string>
     <string name="settings_hide_decorative_live_rows_subtitle">پنهان کردن سرصفحه‌های غیرقابل‌پخش مانند `#### GENERAL HD/4K ####` از فهرست‌ها و شمارش‌های پخش زنده.</string>
+    <string name="settings_stream_check_colors">رنگی کردن نتایج بررسی کانال‌ها</string>
+    <string name="settings_stream_check_colors_subtitle">پس از «بررسی کانال‌ها»، مقدارهای خوب سبز و مقدارهای ضعیف کهربایی هستند. وقتی خاموش باشد، فقط نوارهای کوچک کیفیت را نشان می‌دهند.</string>
     <string name="settings_live_tv_quick_filters">فیلترهای سریع پخش زنده</string>
     <string name="settings_remote_shortcuts_subtitle">روی کنترل‌هایی کار می‌کند که کدهای کلید رنگی قرمز، سبز، زرد و آبی اندروید را ارسال می‌کنند.</string>
     <string name="settings_remote_shortcuts_title">دکمه‌های رنگی کنترل</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">نمایش کانال‌های اخیراً تماشاشده در مرور پخش زنده و صفحه اصلی.</string>
     <string name="settings_time_format">قالب زمان</string>
     <string name="settings_top_navigation">ناوبری بالا</string>
-    <string name="settings_vod_complete_on_open">بارگذاری کل دسته VOD هنگام باز شدن</string>
-    <string name="settings_vod_complete_on_open_off">نمایش فوری اولین صفحه Stalker، سپس بارگذاری بیشتر در صورت نیاز.</string>
-    <string name="settings_vod_complete_on_open_on">دریافت همه صفحات Stalker پیش از پایان بارگذاری اولیه.</string>
     <string name="settings_vod_infinite_scroll">پیمایش بی‌پایان</string>
     <string name="settings_vod_infinite_scroll_off">نمایش دکمه «بارگذاری بیشتر» برای صفحه بعدی.</string>
     <string name="settings_vod_infinite_scroll_on">بارگذاری صفحه بعدی هنگام پیمایش نزدیک به پایان.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">خروجی صدا</string>
+    <string name="settings_force_stereo">اجبار به استریو</string>
+    <string name="settings_force_stereo_subtitle">همه صداها استریو پخش می‌شوند و عبور مستقیم خاموش می‌شود.</string>
     <string name="settings_audio_video_sync_default">پیش‌فرض همگام‌سازی صدا و تصویر</string>
     <string name="settings_audio_video_sync_default_subtitle">مقادیر مثبت صدا را نسبت به تصویر به تأخیر می‌اندازند.</string>
     <string name="settings_default_idle_standby_timer">تایمر پیش‌فرض آماده‌به‌کار بیکاری</string>
@@ -415,6 +415,9 @@
     <string name="settings_change">تغییر</string>
     <string name="settings_parental_pin">PIN والدین</string>
     <string name="settings_change_pin">تغییر PIN</string>
+    <string name="settings_remove_pin">حذف PIN</string>
+    <string name="settings_remove_pin_title">برای خاموش کردن کنترل والدین، PIN را وارد کنید</string>
+    <string name="settings_msg_pin_removed">PIN حذف شد. کنترل والدین خاموش است.</string>
     <string name="settings_set_pin">تنظیم PIN</string>
     <string name="settings_live_tv_channel_mode">حالت کانال پخش زنده</string>
     <string name="settings_live_tv_channel_mode_subtitle">انتخاب کنید مرورگر پخش زنده چگونه کانال‌ها را ارائه دهد و آیا پیش از پخش پیش‌نمایش بگیرد.</string>
@@ -452,9 +455,15 @@
     <string name="settings_backup_section_multiview">پیش‌تنظیم‌های صفحه تقسیم‌شده</string>
     <string name="settings_backup_section_recordings">زمان‌بندی‌های ضبط</string>
     <string name="settings_backup_section_stremio_addons">افزونه‌های Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d تعارض</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d تعارض</item>
+        <item quantity="other">%1$d تعارض</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">بدون تعارض</string>
-    <string name="settings_backup_item_count">%1$d مورد</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d مورد</item>
+        <item quantity="other">%1$d مورد</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">کنترل‌های دسته</string>
     <string name="settings_provider_category_controls_subtitle">قفل، باز کردن قفل، پنهان کردن و بازیابی دسته‌ها برای لیست پخش فعلی از یک مکان.</string>
     <string name="settings_provider_category_controls_search">جستجوی دسته‌ها...</string>
@@ -475,16 +484,18 @@
     <string name="settings_category_protection_save_idle">ذخیره قفل‌ها</string>
     <string name="settings_category_protection_reset">بازنشانی</string>
     <string name="settings_category_visibility_summary_title">تغییرات نمایش فوراً اعمال می‌شوند</string>
-    <string name="settings_category_visibility_summary_body">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</item>
+        <item quantity="other">در حال حاضر %1$d دسته برای این لیست پخش پنهان شده است. پنهان کردن و بازیابی به PIN نیازی ندارد.</item>
+    </plurals>
     <string name="settings_category_status_locked">قفل‌شده</string>
     <string name="settings_category_status_unlocked">باز</string>
     <string name="settings_category_status_auto_locked">قفل خودکار</string>
-    <string name="settings_category_status_hidden">پنهان</string>
     <string name="settings_unhide_category">نمایش</string>
+    <string name="settings_category_hidden_in">پنهان در %1$s</string>
     <string name="settings_hide_category">پنهان کردن</string>
     <string name="settings_hide_all_categories">پنهان کردن همه</string>
     <string name="settings_unhide_all_categories">نمایش همه</string>
-    <string name="parental_group_auto_protected">دسته بزرگسال (محافظت‌شده خودکار)</string>
     <string name="parental_group_back">بازگشت</string>
     <string name="settings_category_controls_empty">هیچ دسته‌ای با این جستجو مطابقت ندارد.</string>
     <string name="settings_update_auto_check">بررسی خودکار به‌روزرسانی‌ها</string>
@@ -564,6 +575,8 @@
     <string name="settings_sync_no_result">هیچ نتیجه همگام‌سازی دریافت نشد.</string>
     <string name="settings_sync_provider_missing">ارائه‌دهنده دیگر در دسترس نیست.</string>
     <string name="settings_sync_incomplete">تازه‌سازی ناقص است؛ محتوای ذخیره‌شده حفظ شد.</string>
+    <string name="settings_sync_credentials_unreadable">اطلاعات ورود ذخیره‌شده دیگر قابل خواندن نیست. لطفاً اطلاعات ورود ارائه‌دهنده را دوباره وارد کنید.</string>
+    <string name="settings_sync_server_retry_later">سرور از برنامه خواسته است پیش از بارگیری بیشتر صبر کند. دقیقه‌های باقی‌مانده: %1$s.</string>
     <string name="settings_sync_failed">همگام‌سازی ناموفق بود: %1$s</string>
     <string name="settings_sync_stop_refresh">توقف تازه‌سازی</string>
     <string name="settings_sync_background_note">توقف این تازه‌سازی، کارهای کتابخانه و راهنمای در صف را همچنان در حال اجرا رها می‌کند.</string>
@@ -595,12 +608,6 @@
     <string name="nav_downloads">دانلودها</string>
     <string name="nav_plugins">افزونه‌ها</string>
     <string name="nav_settings">تنظیمات</string>
-    <string name="settings_overview_title">مرکز کنترل</string>
-    <string name="settings_overview_subtitle">ارائه‌دهنده، محافظت و پیکربندی پخش خود را در یک نگاه مرور کنید.</string>
-    <string name="settings_overview_provider_label">ارائه‌دهنده</string>
-    <string name="settings_overview_count_label">منابع</string>
-    <string name="settings_overview_protection_label">محافظت</string>
-    <string name="settings_overview_language_label">زبان</string>
     <string name="settings_top_navigation_dialog_title">سفارشی‌سازی ناوبری بالا</string>
     <string name="settings_top_navigation_dialog_subtitle">انتخاب کنید کدام زبانه‌ها ظاهر شوند و آن‌ها را به ترتیب دلخواه بچینید. تنظیمات همیشه در دسترس است.</string>
     <string name="settings_top_navigation_landing_note">فقط زبانه‌های نمایان می‌توانند به عنوان صفحه فرود شروع استفاده شوند.</string>
@@ -662,7 +669,10 @@
     <string name="settings_recording_space_label">فضای آزاد</string>
     <string name="settings_recording_pattern_title">الگوی نام فایل</string>
     <string name="settings_recording_retention_title">سیاست نگهداری</string>
-    <string name="settings_recording_retention_days">%1$d روز</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d روز</item>
+        <item quantity="other">%1$d روز</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">نگهداری تا حذف</string>
     <string name="settings_recording_concurrency_title">حداکثر ضبط همزمان</string>
     <string name="settings_recording_padding_before">شروع زودتر</string>
@@ -699,7 +709,6 @@
     <string name="settings_recording_output_label">خروجی</string>
     <string name="settings_recording_failure_label">خرابی</string>
     <string name="settings_recording_retry_count_label">تلاش‌های دوباره</string>
-    <string name="settings_recording_item_count">%1$d مورد</string>
     <string name="settings_recording_empty_title">ضبط فعالی وجود ندارد</string>
     <string name="settings_recording_empty_subtitle">از پخش زنده یک ضبط دستی شروع کنید یا از پخش‌کننده یکی زمان‌بندی کنید.</string>
     <string name="settings_recording_pattern_hint">از نشانه‌هایی مانند ChannelName، ProgramTitle، yyyy-MM-dd_HH-mm استفاده کنید</string>
@@ -716,8 +725,6 @@
     <string name="settings_backup_usb_subtitle">ذخیره پشتیبان روی درایو USB متصل.</string>
     <string name="settings_restore_usb_data">وارد کردن از USB</string>
     <string name="settings_restore_usb_subtitle">بازیابی پشتیبان از درایو USB متصل.</string>
-    <string name="settings_drive_section_title">پشتیبان‌گیری Google Drive</string>
-    <string name="settings_drive_section_subtitle">ارسال و دریافت پیکربندی StreamVault شما به یک پوشه خصوصی Drive.</string>
     <string name="settings_drive_signin">ورود به Google Drive</string>
     <string name="settings_drive_signin_description">اتصال یک حساب Google برای فعال کردن پشتیبان‌گیری ابری.</string>
     <string name="settings_drive_push">ارسال به Drive</string>
@@ -780,7 +787,8 @@
     <string name="settings_backup_folder_picker_unavailable">انتخابگر پوشه‌ای روی این دستگاه در دسترس نیست.</string>
     <string name="settings_backup_folder_read_failed">خواندن آن پوشه ممکن نشد.</string>
     <string name="settings_backup_no_files_in_folder">هیچ فایل پشتیبانی (.json) در آن پوشه یافت نشد.</string>
-    <string name="settings_backup_no_local_files">هیچ پشتیبان محلی StreamVault یافت نشد. ابتدا یکی صادر کنید یا فایل پشتیبان را با StreamVault باز کنید.</string>
+    <string name="settings_backup_no_local_files">هیچ نسخهٔ پشتیبانی اینجا پیدا نشد. ممکن است نسخه‌هایی که پیش از نصب دوباره ذخیره شده‌اند نمایش داده نشوند. فایل را مرور کنید، از Google Drive بازیابی کنید یا فایل پشتیبان را از یک مدیر فایل با StreamVault باز کنید.</string>
+    <string name="settings_backup_browse">مرور فایل‌ها</string>
     <string name="settings_backup_no_managed_files">هیچ پشتیبان محلی ساخته‌شده توسط StreamVault یافت نشد.</string>
     <string name="settings_backup_picker_free_failed">ذخیره پشتیبان بدون انتخابگر فایل ممکن نشد.</string>
     <string name="settings_backup_picker_free_saved">پشتیبان به صورت محلی ذخیره شد. در تلویزیون‌های پشتیبانی‌شده در Downloads/StreamVault قرار دارد؛ آن را با مدیر فایل باز کنید.</string>
@@ -794,7 +802,6 @@
     <string name="settings_drive_choose_backup_title">انتخاب پشتیبان Drive</string>
     <string name="settings_drive_manage_subtitle">فقط عکس‌های فوری‌ای را حذف کنید که دیگر نیازی ندارید.</string>
     <string name="settings_drive_manage_title">پشتیبان‌های ذخیره‌شده Drive</string>
-    <string name="settings_providers_subtitle">جابه‌جایی، همگام‌سازی، ویرایش و عیب‌یابی منابع IPTV شما.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">دسترسی ناشناس به تنظیمات OpenSubtitles این برنامه بستگی دارد. برای استفاده از سهمیه دانلود حساب خود، به صورت اختیاری وارد شوید.</string>
     <string name="settings_opensubtitles_connect">اتصال حساب (اختیاری)</string>
@@ -808,9 +815,15 @@
     <string name="settings_opensubtitles_sign_out">خروج</string>
     <string name="settings_opensubtitles_sign_out_title">از OpenSubtitles خارج شوید؟</string>
     <string name="settings_opensubtitles_sign_out_subtitle">اطلاعات ورود ذخیره‌شده OpenSubtitles از این دستگاه حذف خواهد شد.</string>
-    <string name="settings_opensubtitles_remaining">%1$d دانلود باقی‌مانده امروز</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d دانلود باقی‌مانده امروز</item>
+        <item quantity="other">%1$d دانلود باقی‌مانده امروز</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 دانلود باقی‌مانده امروز</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d دانلود در روز</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d دانلود در روز</item>
+        <item quantity="other">%1$d دانلود در روز</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">سهمیه روزانه توسط OpenSubtitles مدیریت می‌شود.</string>
     <string name="settings_opensubtitles_signing_out">در حال خروج…</string>
     <string name="settings_title">تنظیمات</string>
@@ -862,7 +875,6 @@
     <string name="settings_auto_sync_last_epg">آخرین تازه‌سازی موفق راهنما</string>
     <string name="settings_auto_sync_next_due">تازه‌سازی بعدی (تقریبی)</string>
     <string name="settings_auto_sync_overdue">اکنون موعد آن است؛ در صورت فراهم بودن شرایط اجرا می‌شود</string>
-    <string name="settings_auto_sync_last_check">آخرین بررسی خودکار</string>
     <string name="settings_auto_sync_save_failed">ذخیره تنظیمات همگام‌سازی خودکار ممکن نشد. دوباره تلاش کنید.</string>
     <string name="settings_auto_sync_configure">پیکربندی همگام‌سازی خودکار</string>
     <string name="settings_auto_sync_frequency_heading">فرکانس تازه‌سازی</string>
@@ -890,6 +902,8 @@
     <string name="settings_wifi_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">بیشترین نرخ بیت ویدیو در Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">مقصد ضبط نتوانست با پخش زنده همگام بماند.</string>
+    <string name="settings_recording_failure_file_size_limit">فایل به بیشترین اندازه‌ای رسید که این درایو اجازه می‌دهد (۴ گیگابایت در FAT32). بخش ضبط‌شده تا اینجا نگه داشته شد. برای ضبط‌های طولانی‌تر از درایو exFAT استفاده کنید.</string>
+    <string name="settings_recording_failure_separate_audio">این کانال صدا را جدا از تصویر می‌فرستد، بنابراین قابل ضبط نیست.</string>
     <string name="settings_hide_stremio_addons">پنهان کردن افزونه‌های سازگار با Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">مرور، نصب و تاریخچهٔ افزونه‌ها را پنهان می‌کند. افزونه‌های نصب‌شده حفظ می‌شوند.</string>
     <string name="nav_addons">افزونه‌های Stremio</string>
@@ -935,7 +949,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">طرح: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">درخواست‌های باقی‌مانده: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">درخواست‌های باقی‌مانده: %1$d</item>
+        <item quantity="other">درخواست‌های باقی‌مانده: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">کلید API پریمیوم</string>
     <string name="settings_sports_provider_secret">کلید API، توکن یا گذرواژه</string>
     <string name="settings_sports_provider_keep_credentials">برای نگه‌داشتن اطلاعات ذخیره‌شده خالی بگذارید.</string>
@@ -1019,7 +1036,10 @@
     <string name="webhook_realtime">زمان واقعی (انقضای 30 ثانیه)</string>
     <string name="webhook_history">تاریخچه (پنجره تلاش مجدد 24 ساعته)</string>
     <string name="webhook_interval">فاصله پیشرفت</string>
-    <string name="webhook_seconds">%1$d ثانیه</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d ثانیه</item>
+        <item quantity="other">%1$d ثانیه</item>
+    </plurals>
     <string name="webhook_threshold">آستانه موقعیت تماشا شده</string>
     <string name="webhook_movies">فیلم ها</string>
     <string name="webhook_episodes">اپیزودها</string>
@@ -1062,6 +1082,13 @@
     <string name="settings_confirm_new_pin">تأیید PIN جدید</string>
     <string name="settings_pin_mismatch">PINها مطابقت نداشتند. PIN جدید را دوباره وارد کنید.</string>
     <string name="settings_pin_forgot_hint">PIN را فراموش کرده‌اید؟ پاک کردن داده‌های برنامه StreamVault در تنظیمات Android آن را بازنشانی می‌کند، اما ارائه‌دهندگان و تنظیمات شما را هم حذف می‌کند.</string>
+    <string name="settings_recovery_code">کد بازیابی</string>
+    <string name="settings_recovery_code_explanation">اگر PIN را فراموش کنید، این تنها راه ورود دوباره است. آن را یادداشت کنید و دور از دسترس کودکان نگه دارید. کدهای قبلی دیگر کار نمی‌کنند.</string>
+    <string name="settings_recovery_code_saved">آن را ذخیره کردم</string>
+    <string name="settings_recovery_code_enter">کد بازیابی را وارد کنید</string>
+    <string name="settings_recovery_code_wrong">کد بازیابی نادرست است</string>
+    <string name="settings_forgot_pin">PIN را فراموش کرده‌اید؟</string>
+    <string name="settings_recovery_code_missing">برای این PIN کد بازیابی ساخته نشده است، بنابراین فقط با پاک کردن داده‌های برنامه StreamVault در تنظیمات Android می‌توان آن را حذف کرد. این کار ارائه‌دهندگان و تنظیمات شما را هم حذف می‌کند.</string>
     <string name="settings_msg_activate_provider_not_found">فعال‌سازی ارائه‌دهنده ممکن نشد: ارائه‌دهنده یافت نشد</string>
     <string name="settings_msg_activate_provider_failed">فعال‌سازی ارائه‌دهنده ممکن نشد: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">فعال‌سازی منبع ترکیبی ممکن نشد: نمایه یافت نشد</string>
@@ -1180,7 +1207,10 @@
     <string name="settings_speedtest_http_error">سرور با HTTP %1$d پاسخ داد</string>
     <string name="settings_speedtest_no_data">سرور آزمایش هیچ داده‌ای برنگرداند</string>
     <string name="settings_msg_xtream_text_decoding_changed">رمزگشایی متن Xtream تغییر کرد. هر ارائه‌دهنده Xtream را یک بار بازخوانی کنید تا عنوان‌ها دوباره درون‌ریزی شوند.</string>
+    <string name="settings_msg_adult_detection_changed">تشخیص محتوای بزرگسالان تغییر کرد. هر ارائه‌دهنده Xtream را یک بار تازه‌سازی کنید تا عنوان‌ها دوباره وارد شوند.</string>
     <string name="settings_recording_failure_time_limit">به دلیل محدودیت روزانه ۶ ساعته Android برای ضبط در پس‌زمینه زودتر متوقف شد.</string>
+    <string name="settings_recording_failure_interrupted">ضبط قطع شد. فقط بخش پیش از قطع ذخیره شد.</string>
+    <string name="settings_recording_failure_stopped_before_data">پیش از دریافت هر داده‌ای متوقف شد.</string>
     <string name="settings_category_lock_unsaved_title">تغییرات قفل دسته‌ها ذخیره شود؟</string>
     <string name="settings_category_lock_unsaved_body">قفل دسته‌ها را تغییر داده‌اید اما هنوز ذخیره نکرده‌اید.</string>
     <string name="settings_category_lock_unsaved_keep_editing">ادامه ویرایش</string>
@@ -1188,10 +1218,22 @@
     <string name="settings_pause_downloads_during_playback">توقف موقت دانلودها هنگام پخش</string>
     <string name="settings_pause_downloads_during_playback_subtitle">دانلودهای در حال انجام هنگام پخش ویدیو موقتاً متوقف می‌شوند و پس از خروج از پخش‌کننده ادامه می‌یابند.</string>
     <string name="settings_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
-    <string name="settings_msg_delete_removing_guide">در حال حذف %1$d ورودی راهنما...</string>
-    <string name="settings_msg_delete_removing_channels">در حال حذف %1$d کانال...</string>
-    <string name="settings_msg_delete_removing_movies">در حال حذف %1$d فیلم...</string>
-    <string name="settings_msg_delete_removing_series">در حال حذف %1$d سریال...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">در حال حذف %1$d ورودی راهنما...</item>
+        <item quantity="other">در حال حذف %1$d ورودی راهنما...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">در حال حذف %1$d کانال...</item>
+        <item quantity="other">در حال حذف %1$d کانال...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">در حال حذف %1$d فیلم...</item>
+        <item quantity="other">در حال حذف %1$d فیلم...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">در حال حذف %1$d سریال...</item>
+        <item quantity="other">در حال حذف %1$d سریال...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">در حال حذف رکورد ارائه‌دهنده...</string>
     <string name="settings_msg_delete_library_removed">کتابخانه ارائه‌دهنده حذف شد.</string>
     <string name="settings_msg_delete_finalizing">در حال نهایی‌سازی پاک‌سازی ارائه‌دهنده...</string>
@@ -1250,6 +1292,11 @@
     <string name="settings_cast_audio_conversion_convert">تبدیل صدای پشتیبانی‌نشده</string>
     <string name="settings_cast_audio_conversion_keep_dolby">حفظ صدای Dolby</string>
     <string name="settings_cast_audio_conversion_off">خاموش</string>
+    <string name="settings_cast_open_behavior">هنگام ارسال به تلویزیون، عنوان‌های جدید باز شوند</string>
+    <string name="settings_cast_open_behavior_description">وقتی تلویزیون از قبل چیزی را که ارسال کرده‌اید پخش می‌کند استفاده می‌شود.</string>
+    <string name="settings_cast_open_behavior_ask">هر بار پرسیده شود</string>
+    <string name="settings_cast_open_behavior_tv">روی تلویزیون</string>
+    <string name="settings_cast_open_behavior_phone">روی این تلفن</string>
     <string name="settings_cast_audio_conversion_description">هنگام پخش، گوشی صدایی را که تلویزیون نمی‌تواند پخش کند (مانند MP2، DTS یا Dolby) تبدیل می‌کند تا با صدا پخش شود. باتری بیشتری مصرف می‌کند. اگر تلویزیون شما صدای Dolby را به ساندبار یا گیرنده AV می‌فرستد، «حفظ صدای Dolby» را انتخاب کنید.</string>
     <string name="settings_quality_saved_limits_title">محدودیت‌های کیفیت ذخیره‌شده</string>
     <string name="settings_quality_saved_limits_none">هیچ‌کدام</string>
@@ -1258,4 +1305,27 @@
     <string name="settings_quality_saved_limit_provider">کل ارائه‌دهنده</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (همه نسخه‌ها)</string>
     <string name="settings_quality_saved_limit_unknown">مورد دیگر در فهرست نیست</string>
+    <string name="settings_live_timeshift_dash_note">در کانال‌های DASH، بازگشت زنده پخش را بار دوم دانلود می‌کند. این کار داده بیشتر و یک اتصال دیگر به ارائه‌دهنده مصرف می‌کند.</string>
+    <string name="settings_pin_not_set">پین کنترل والدین تنظیم نشده است. برای باز کردن محتوای محافظت‌شده، از تنظیمات &gt; حریم خصوصی یک پین بسازید.</string>
+    <string name="settings_guide_error_epg_url_invalid">نشانی راهنما پذیرفته نشد: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">واردکردن راهنما هیچ برنامه‌ای برنگرداند؛ ممکن است راهنمای زنده به جایگزین ارائه‌دهنده نیاز داشته باشد.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">همگام‌سازی راهنما (XMLTV) ناموفق بود: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">هیچ‌یک از شناسه‌های کانال راهنما با کانال‌های شما مطابقت نداشت. برنامه‌های ردشده: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">همگام‌سازی راهنما ناموفق بود.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">نشانی XMLTV پورتال نامعتبر است؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">واردکردن XMLTV پورتال هیچ برنامه‌ای برنگرداند؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">همگام‌سازی XMLTV پورتال ناموفق بود (%1$s)؛ به‌جای آن از راهنمای پورتال استفاده می‌شود.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">همگام‌سازی راهنمای پورتال رد شد چون شناسه معتبری برای کانال‌های راهنما در دسترس نبود.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">به محدودیت نرخ درخواست پورتال رسیدید؛ درخواست‌های باقی‌مانده راهنما لغو شدند.</string>
+    <string name="settings_guide_error_stalker_guide_zero">واردکردن راهنمای پورتال هیچ برنامه‌ای برنگرداند.</string>
+    <string name="settings_guide_error_stalker_guide_partial">راهنمای پورتال با کمبودهایی وارد شد. برنامه‌های واردشده: %1$s. کانال‌های ناموفق: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">جایگزین راهنمای پورتال در این اجرا به %1$d کانال محدود شد؛ اجراهای بعدی در پس‌زمینه کانال‌های باقی‌مانده را به‌نوبت پوشش می‌دهند.</item>
+    <item quantity="other">جایگزین راهنمای پورتال در این اجرا به %1$d کانال محدود شد؛ اجراهای بعدی در پس‌زمینه کانال‌های باقی‌مانده را به‌نوبت پوشش می‌دهند.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">واردکردن راهنمای پورتال ناقص به نظر می‌رسید. برنامه‌ها: %1$s. کانال‌ها: %2$s. داده‌های موجود راهنما برای بقیه حفظ شد.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">به‌روزرسانی منبع راهنمای خارجی ناموفق بود.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">تطبیق داده‌های راهنمای خارجی ناموفق بود.</string>
+    <string name="settings_tv_home_recommendations">پیشنهادها در صفحهٔ اصلی تلویزیون</string>
+    <string name="settings_tv_home_recommendations_subtitle">ردیف‌هایی از فیلم‌های پیشنهادی و سریال‌های جدید به صفحهٔ اصلی تلویزیون اضافه می‌کند. عنوان‌های بزرگسالان هرگز آنجا نمایش داده نمی‌شوند.</string>
 </resources>

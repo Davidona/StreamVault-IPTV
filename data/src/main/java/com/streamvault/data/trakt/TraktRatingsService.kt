@@ -12,6 +12,7 @@ import com.streamvault.domain.trakt.TraktRatings
 import com.streamvault.domain.trakt.TraktRatingsSource
 import com.streamvault.domain.trakt.TraktRatingType
 import com.streamvault.domain.trakt.TraktRatingsState
+import com.streamvault.domain.trakt.loadIfNeeded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +39,7 @@ class TraktRatingsService @Inject constructor(
             mutex.withLock {
                 try {
                     if (history.isIncognitoModeEnabled()) return@withLock refreshFailure(TraktRatingFailure.INCOGNITO)
-                    if (!account.state.value.connected) account.load()
+                    account.loadIfNeeded()
                     val owner = account.state.value.username?.takeIf { account.state.value.connected }
                         ?: return@withLock refreshFailure(TraktRatingFailure.DISCONNECTED)
                     fun sameAccount() = account.state.value.connected && account.state.value.username == owner
@@ -121,7 +122,7 @@ class TraktRatingsService @Inject constructor(
         mutex.withLock {
             try {
                 if (history.isIncognitoModeEnabled()) return@withLock failure(TraktRatingFailure.INCOGNITO)
-                if (!account.state.value.connected) account.load()
+                account.loadIfNeeded()
                 val owner = account.state.value.username?.takeIf { account.state.value.connected }
                     ?: return@withLock failure(TraktRatingFailure.DISCONNECTED)
 

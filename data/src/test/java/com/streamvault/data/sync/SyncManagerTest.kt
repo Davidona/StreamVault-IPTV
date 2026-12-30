@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.security.CredentialDecryptionException
 import com.google.common.truth.Truth.assertThat
 import android.content.Context
 import android.content.pm.PackageManager
@@ -40,6 +41,7 @@ import com.streamvault.data.provider.toProviderSnapshot
 import com.streamvault.data.provider.TypedProviderClientFactory
 import com.streamvault.data.remote.xtream.OkHttpXtreamApiService
 import com.streamvault.data.local.entity.SeriesCategoryHydrationEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.local.entity.StalkerIndexJobEntity
 import com.streamvault.data.local.entity.StalkerPortalStateEntity
 import com.streamvault.data.local.entity.StalkerRemoteIdentityEntity
@@ -114,6 +116,7 @@ import org.mockito.kotlin.check
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import java.io.IOException
@@ -159,8 +162,13 @@ class SyncManagerTest {
         override suspend fun activate(id: Long) = Unit
         override suspend fun setActive(id: Long) = Unit
         override suspend fun updateName(id: Long, name: String) = Unit
-        override suspend fun updateStatus(id: Long, status: ProviderStatus) = Unit
-        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
+        val statusWrites = mutableListOf<Pair<ProviderStatus, Boolean>>()
+        override suspend fun updateStatus(id: Long, status: ProviderStatus) {
+            statusWrites += status to false
+        }
+        override suspend fun updateStatusAndSyncTime(id: Long, status: ProviderStatus, lastSyncedAt: Long) {
+            statusWrites += status to true
+        }
         override suspend fun updateStatusAndDeactivate(id: Long, status: ProviderStatus) = Unit
         override suspend fun updateStatusAndSyncTimeAndDeactivate(id: Long, status: ProviderStatus, lastSyncedAt: Long) = Unit
     }
@@ -269,7 +277,8 @@ class SyncManagerTest {
                 .addInterceptor { chain ->
                     val request = chain.request()
                     val action = request.url.queryParameter("action").orEmpty()
-                    requestedActions += action
+                    // Logins (no action) are not catalog requests.
+                    if (action.isNotEmpty()) requestedActions += action
                     val queued = stubs[action]
                     val stub = when {
                         queued == null -> StubbedResponse(
@@ -382,6 +391,9 @@ class SyncManagerTest {
             org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(any(), any())).thenReturn(emptyList())
             org.mockito.kotlin.whenever(channelDao.getCount(any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(channelDao.getByProviderSync(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getCategoryIdsInUse(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getUncategorizedByProviderSync(any())).thenReturn(emptyList())
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(any(), any())).thenReturn(emptyList())
             org.mockito.kotlin.whenever(movieDao.getCount(any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(movieDao.getCountByCategory(any(), any())).thenReturn(flowOf(0))
             org.mockito.kotlin.whenever(movieDao.getByProviderSync(any())).thenReturn(emptyList())
@@ -467,6 +479,12 @@ class SyncManagerTest {
         }
     }
 
+    private val recordedAccounts =
+        mutableListOf<Pair<com.streamvault.domain.model.ProviderAccountRuntime, ProviderStatus>>()
+
+    /** The provider DAO of the manager built last. */
+    private lateinit var providerDao: FakeProviderDao
+
     private fun buildManager(
         providerType: ProviderType = ProviderType.XTREAM_CODES,
         providerPresent: Boolean = true,
@@ -474,7 +492,8 @@ class SyncManagerTest {
         readinessTracker: StalkerReadinessTracker = StalkerReadinessTracker(),
         portalStateStore: com.streamvault.data.remote.stalker.StalkerPortalStateStore = mock(),
         commitFence: ProviderWorkflowCommitFence = ProviderWorkflowCommitFence(),
-        workLocks: ProviderWorkLockRegistry = ProviderWorkLockRegistry()
+        workLocks: ProviderWorkLockRegistry = ProviderWorkLockRegistry(),
+        credentialsUnreadable: Boolean = false
     ): SyncManager {
         val configuredProvider = if (providerPresent) providerEntity ?: sampleProvider(providerType) else null
         // Keep the existing sync fixtures on the streaming fallback contract while their
@@ -515,11 +534,10 @@ class SyncManagerTest {
             stalkerRemoteIdentityResolver = stalkerRemoteIdentityResolver,
             stalkerPortalStateStore = portalStateStore
         )
+        providerDao = FakeProviderDao(configuredProvider)
         return SyncManager(
         applicationContext = applicationContext,
-        providerDao = FakeProviderDao(
-            configuredProvider
-        ),
+        providerDao = providerDao,
         channelDao = channelDao,
         movieDao = movieDao,
         seriesDao = seriesDao,
@@ -631,7 +649,20 @@ class SyncManagerTest {
         providerWorkflowCommitFence = commitFence,
         typedProviderClientFactory = typedProviderClientFactory,
         providerSnapshotRepository = object : ProviderSnapshotRepository {
-            override suspend fun getSnapshot(providerId: Long) =
+            override suspend fun recordAccountObservation(
+                providerId: Long,
+                account: com.streamvault.domain.model.ProviderAccountRuntime,
+                status: ProviderStatus
+            ) {
+                recordedAccounts += account to status
+            }
+
+            override suspend fun getSnapshot(providerId: Long): com.streamvault.domain.model.ProviderSnapshot? {
+                if (credentialsUnreadable) throw CredentialDecryptionException()
+                return getSnapshotWithoutCredentials(providerId)
+            }
+
+            override suspend fun getSnapshotWithoutCredentials(providerId: Long) =
                 configuredProvider?.takeIf { it.id == providerId }?.toProviderSnapshot()
 
             override suspend fun compareAndSetStalkerLearning(
@@ -1116,6 +1147,78 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `unreadable credentials are a failed result for every kind of sync`() = runTest {
+        for (type in listOf(ProviderType.XTREAM_CODES, ProviderType.STALKER_PORTAL)) {
+            val mgr = buildManager(providerType = type, credentialsUnreadable = true)
+            val results = buildList {
+                add(mgr.sync(1L, force = true))
+                add(mgr.syncEpg(1L, force = true))
+                add(mgr.syncSection(1L, SyncRepairSection.LIVE))
+                add(mgr.hydrateSplitVodSeriesCategory(1L, 5L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+                add(mgr.hydrateUnifiedVodCategory(1L, 5L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN))
+                if (type == ProviderType.XTREAM_CODES) add(mgr.rebuildIndex(1L)) else {
+                    add(mgr.resumeStalkerBootstrap(1L))
+                    add(mgr.processQueuedStalkerIndexJobs(1L))
+                }
+            }
+            results.forEach {
+                assertThat((it as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+            }
+            mgr.reconcileStalkerIndexWorkAtStartup()
+        }
+    }
+
+    /** Runs an edit whose saved password is unreadable; true when the new settings were committed. */
+    private suspend fun editOverUnreadableCredentials(candidate: Provider): Pair<Result<Unit>, Boolean> {
+        var committed = false
+        val result = buildManager(providerType = candidate.type, providerEntity = candidate, credentialsUnreadable = true)
+            .syncWithProviderOverride(
+                providerId = 1L,
+                force = true,
+                epgSyncModeOverride = null,
+                onProgress = null,
+                trackInitialLiveOnboarding = true,
+                providerOverride = candidate,
+                afterCatalogApply = { committed = true }
+            )
+        return result to committed
+    }
+
+    @Test
+    fun `an xtream edit commits over unreadable credentials`() = runTest {
+        stubXtreamLiveCatalog()
+        stubXtreamEmptyVodAndSeriesCategories()
+
+        val (result, committed) = editOverUnreadableCredentials(sampleProvider(ProviderType.XTREAM_CODES))
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(committed).isTrue()
+    }
+
+    @Test
+    fun `a stalker edit commits over unreadable credentials`() = runTest {
+        stubGatedStalkerPortal()
+
+        val (result, committed) = editOverUnreadableCredentials(gatedStalker())
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(committed).isTrue()
+    }
+
+    @Test
+    fun `a jellyfin edit reaches the server with its new token over unreadable credentials`() = runTest {
+        val candidate = sampleProvider(ProviderType.JELLYFIN).copy(password = "new-token")
+        org.mockito.kotlin.whenever(jellyfinProvider.fetchMoviesPage(any(), eq(0))).thenReturn(Result.error("offline"))
+
+        val (result, _) = editOverUnreadableCredentials(candidate)
+
+        val used = argumentCaptor<Provider>()
+        verify(jellyfinProvider).fetchMoviesPage(used.capture(), eq(0))
+        assertThat(used.firstValue.password).isEqualTo("new-token")
+        assertThat((result as Result.Error).exception).isNotInstanceOf(CredentialDecryptionException::class.java)
+    }
+
+    @Test
     fun `syncEpg_xtream_success_marks_epg_job_success`() = runTest {
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         org.mockito.kotlin.whenever(epgRepo.refreshEpg(eq(1L), any())).thenReturn(Result.success(Unit))
@@ -1243,6 +1346,63 @@ class SyncManagerTest {
         assertThat(receipt?.catalogChanged).isTrue()
         assertThat(receipt?.partial).isFalse()
         assertThat(receipt?.queued).isFalse()
+    }
+
+    @Test
+    fun `manual TV refresh clears an old error status and records the sync time`() = runTest {
+        val manager = buildManager(providerEntity =
+            sampleProvider(ProviderType.XTREAM_CODES).copy(status = ProviderStatus.ERROR))
+        stubXtreamLiveCatalog()
+        org.mockito.kotlin.whenever(channelDao.getCount(1L)).thenReturn(flowOf(1))
+
+        assertThat(manager.syncSection(1L, SyncRepairSection.LIVE).isSuccess).isTrue()
+
+        assertThat(providerDao.statusWrites)
+            .containsExactly(ProviderStatus.ACTIVE to true)
+    }
+
+    @Test
+    fun `manual refresh keeps an expired account marked expired`() = runTest {
+        val manager = buildManager(providerEntity =
+            sampleProvider(ProviderType.XTREAM_CODES).copy(status = ProviderStatus.EXPIRED))
+        stubXtreamLiveCatalog()
+        org.mockito.kotlin.whenever(channelDao.getCount(1L)).thenReturn(flowOf(1))
+
+        assertThat(manager.syncSection(1L, SyncRepairSection.LIVE).isSuccess).isTrue()
+
+        assertThat(providerDao.statusWrites)
+            .containsExactly(ProviderStatus.EXPIRED to true)
+    }
+
+    @Test
+    fun `manual refresh stores what the login reports about the account`() = runTest {
+        val manager = buildManager()
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "", body =
+            """{"user_info":{"auth":1,"status":"Active","exp_date":"1900000000","max_connections":"4"},"server_info":{}}""")
+
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+
+        val (account, status) = recordedAccounts.single()
+        assertThat(account.maxConnections).isEqualTo(4)
+        assertThat(account.expirationDate).isEqualTo(1_900_000_000_000L)
+        assertThat(status).isEqualTo(ProviderStatus.ACTIVE)
+    }
+
+    @Test
+    fun `account is asked once for the sections of one refresh`() = runTest {
+        val manager = buildManager()
+        stubXtreamLiveCatalog()
+        xtreamBackend.respond(action = "", body =
+            """{"user_info":{"auth":1,"status":"Active"},"server_info":{}}""")
+
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        assertThat(recordedAccounts).hasSize(1)
+
+        manager.requestAccountCheck(1L)
+        manager.syncSection(1L, SyncRepairSection.LIVE)
+        assertThat(recordedAccounts).hasSize(2)
     }
 
     @Test
@@ -1581,7 +1741,7 @@ class SyncManagerTest {
                     )
                 )
             )
-            org.mockito.kotlin.whenever(channelDao.getByProviderSync(1L)).thenReturn(
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(1L, listOf(2L))).thenReturn(
                 listOf(
                     ChannelEntity(
                         streamId = 2002L,
@@ -1636,6 +1796,58 @@ class SyncManagerTest {
         val streamIds = insertedChannels.allValues.flatten().map { it.streamId }
         assertThat(categoryIds).containsAtLeast(1L, 2L)
         assertThat(streamIds).containsAtLeast(1001L, 2002L)
+        // Only the hidden channels are read, not the whole table.
+        verify(channelDao, org.mockito.kotlin.never()).getByProviderSync(any())
+    }
+
+    @Test
+    fun `sync_xtream_category_mode_keeps_channels_it_cannot_fetch`() = runTest {
+        val provider = sampleProvider(ProviderType.XTREAM_CODES).copy(
+            xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.CATEGORY_BY_CATEGORY
+        )
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES, providerEntity = provider)
+        fun stored(streamId: Long, categoryId: Long?) = ChannelEntity(
+            streamId = streamId,
+            name = "Stored $streamId",
+            streamUrl = "xtream://1/live/$streamId?ext=ts",
+            categoryId = categoryId,
+            providerId = 1L
+        )
+        runBlocking {
+            // No category, a category the panel dropped, a listed one and one it never listed.
+            org.mockito.kotlin.whenever(channelDao.getCategoryIdsInUse(1L)).thenReturn(listOf(5L, 1L, 9L))
+            org.mockito.kotlin.whenever(channelDao.getUncategorizedByProviderSync(1L))
+                .thenReturn(listOf(stored(3003L, null)))
+            org.mockito.kotlin.whenever(channelDao.getByCategoryIdsSync(1L, listOf(9L)))
+                .thenReturn(listOf(stored(6006L, 9L)))
+            org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.LIVE.name)).thenReturn(
+                listOf(CategoryEntity(categoryId = 5L, name = "Dropped", type = ContentType.LIVE, providerId = 1L))
+            )
+            org.mockito.kotlin.whenever(catalogSyncDao.getStagedChannelCategories(any(), any(), any()))
+                .thenReturn(emptyList())
+        }
+        xtreamBackend.respond(
+            action = "get_live_categories",
+            body = """[{"category_id":"1","category_name":"News"}]"""
+        )
+        xtreamBackend.respond(
+            action = "get_live_streams",
+            body = """[{"name":"Visible Channel","stream_id":1001,"category_id":"1","num":1}]"""
+        )
+        stubXtreamEmptyVodAndSeriesCategories()
+
+        val result = mgr.sync(1L, force = false)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val inserted = argumentCaptor<List<com.streamvault.data.local.entity.ChannelImportStageEntity>>()
+        verify(catalogSyncDao, atLeastOnce()).insertChannelStages(inserted.capture())
+        val streamIds = inserted.allValues.flatten().map { it.streamId }
+        assertThat(streamIds).containsAtLeast(3003L, 6006L)
+        assertThat(streamIds).containsNoneOf(4004L, 5005L)
+        // The channels of listed and removed categories are not even read.
+        verify(channelDao).getByCategoryIdsSync(1L, listOf(9L))
+        verify(channelDao, org.mockito.kotlin.never()).getByProviderSync(any())
     }
 
     @Test
@@ -1895,6 +2107,19 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `empty Xtream movie category list keeps the stored categories`() = runTest {
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
+        xtreamBackend.respond(action = "get_vod_categories", body = "[]")
+
+        val result = mgr.retrySection(providerId = 1L, section = SyncRepairSection.MOVIES)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(xtreamBackend.requestedActions).contains("get_vod_categories")
+        verify(catalogSyncDao, never()).deleteStaleCategoriesForStage(any(), any(), any())
+    }
+
+    @Test
     fun `retrySection_series_queues_xtream_index_categories_only`() = runTest {
         val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
         xtreamBackend.respond(
@@ -1999,6 +2224,8 @@ class SyncManagerTest {
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         assertThat((result as Result.Error).exception).isInstanceOf(java.io.IOException::class.java)
+        // A code the app can translate, not the English text of the exception.
+        assertThat(result.message).startsWith("[sm:WARN_INDEXING_PARTIAL|MOVIES]")
         val jobs = argumentCaptor<XtreamIndexJobEntity>()
         verify(xtreamIndexJobDao, atLeastOnce()).upsert(jobs.capture())
         assertThat(jobs.allValues.last().state).isEqualTo("PARTIAL")
@@ -2074,6 +2301,41 @@ class SyncManagerTest {
         assertThat(finalMovieJob.state).isEqualTo("SUCCESS")
         assertThat(finalMovieJob.indexedRows).isEqualTo(2)
         assertThat(finalMovieJob.nextCategoryIndex).isEqualTo(1)
+    }
+
+    @Test
+    fun `new Xtream movies in a locked category are stored locked`() = runTest {
+        val mgr = buildManager(providerType = ProviderType.XTREAM_CODES)
+        org.mockito.kotlin.whenever(
+            categoryDao.getByProviderAndTypeSync(1L, ContentType.MOVIE.name)
+        ).thenReturn(
+            listOf(
+                CategoryEntity(categoryId = 42L, name = "Locked", type = ContentType.MOVIE, providerId = 1L, isUserProtected = true),
+                CategoryEntity(categoryId = 43L, name = "Open", type = ContentType.MOVIE, providerId = 1L)
+            )
+        )
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
+            XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED", totalCategories = 2)
+        )
+        org.mockito.kotlin.whenever(movieDao.getByStreamIds(eq(1L), any())).thenReturn(emptyList())
+        xtreamBackend.respond(
+            action = "get_vod_streams",
+            body = """
+                [
+                  {"stream_id":100,"name":"Locked One","category_id":"42","container_extension":"mp4"},
+                  {"stream_id":101,"name":"Open One","category_id":"43","container_extension":"mp4"}
+                ]
+            """.trimIndent()
+        )
+
+        val result = mgr.processQueuedXtreamIndexJobs(providerId = 1L, section = ContentType.MOVIE)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        val stored = argumentCaptor<List<MovieEntity>>()
+        verify(movieDao, atLeastOnce()).insertAll(stored.capture())
+        assertThat(stored.allValues.flatten().associate { it.streamId to it.isUserProtected })
+            .containsExactly(100L, true, 101L, false)
     }
 
     @Test
@@ -2185,6 +2447,70 @@ class SyncManagerTest {
         val finalMovieJob = jobs.allValues.last { it.section == ContentType.MOVIE.name }
         assertThat(finalMovieJob.state).isEqualTo("SUCCESS")
         verify(xtreamContentIndexDao).pruneStaleLocalContentRows(1L, ContentType.MOVIE.name)
+    }
+
+    @Test
+    fun `Stalker series built from the films of a locked category are indexed locked`() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val categoryId = stalkerSyntheticCategoryId(providerEntity.id, ContentType.MOVIE, "5")
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "5", name = "Action")))
+        )
+        org.mockito.kotlin.whenever(categoryDao.getByProviderAndTypeSync(1L, ContentType.MOVIE.name)).thenReturn(
+            listOf(
+                CategoryEntity(
+                    categoryId = categoryId,
+                    name = "Action",
+                    type = ContentType.MOVIE,
+                    providerId = 1L,
+                    isUserProtected = true
+                )
+            )
+        )
+        org.mockito.kotlin.whenever(xtreamIndexJobDao.get(1L, ContentType.MOVIE.name)).thenReturn(
+            XtreamIndexJobEntity(providerId = 1L, section = ContentType.MOVIE.name, state = "QUEUED", totalCategories = 1)
+        )
+        org.mockito.kotlin.whenever(movieDao.getByStreamIds(eq(1L), any())).thenReturn(emptyList())
+        org.mockito.kotlin.whenever(seriesDao.getBySeriesIds(eq(1L), any())).thenReturn(emptyList())
+        org.mockito.kotlin.whenever(stalkerApiService.getVodStreamsPage(any(), any(), eq("5"), eq(1))).thenReturn(
+            Result.success(
+                StalkerPagedItems(
+                    items = listOf(
+                        StalkerItemRecord(id = "200", name = "Show 200", categoryId = "5", isSeries = true)
+                    ),
+                    page = 1,
+                    totalPages = 1,
+                    pageSize = 14
+                )
+            )
+        )
+
+        val result = manager.processQueuedStalkerIndexJobs(
+            providerId = 1L,
+            section = ContentType.MOVIE,
+            maxCategoriesPerSection = 1
+        )
+
+        if (result is Result.Error) fail(result.exception?.stackTraceToString() ?: result.message)
+        val stored = argumentCaptor<List<SeriesEntity>>()
+        verify(seriesDao, atLeastOnce()).insertAll(stored.capture())
+        assertThat(stored.allValues.flatten().map { it.isUserProtected }).containsExactly(true)
     }
 
     @Test
@@ -4441,6 +4767,58 @@ class SyncManagerTest {
         assertThat(sync.await()).isInstanceOf(Result.Success::class.java)
     }
 
+    private suspend fun stalkerManagerWithoutBulkLive(bulkFails: Boolean): SyncManager {
+        val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com", username = "", password = "",
+            stalkerMacAddress = "00:11:22:33:44:55", epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = provider)
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord("10", "News")))
+        )
+        if (bulkFails) {
+            stalkerApiService.stubStreamLiveStreamsError("Bulk live request failed")
+        } else {
+            stalkerApiService.stubStreamLiveStreams(emptyList())
+        }
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveStreams(any(), any(), eq("10"))).thenReturn(
+            Result.success(listOf(StalkerItemRecord("100", "News", categoryId = "10", cmd = "ffmpeg http://example.com/news.ts")))
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        return manager
+    }
+
+    @Test
+    fun `stalker sync loaded by category after a failed bulk request is complete`() = runTest {
+        val manager = stalkerManagerWithoutBulkLive(bulkFails = true)
+
+        val result = manager.sync(providerId = 1L, force = false)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(manager.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
+    fun `stalker section refresh of a portal with an empty bulk list is complete`() = runTest {
+        val manager = stalkerManagerWithoutBulkLive(bulkFails = false)
+
+        val result = manager.syncSection(1L, SyncRepairSection.LIVE, null)
+
+        val section = (result as Result.Success).data
+        assertThat(section.partial).isFalse()
+        assertThat(section.catalogChanged).isTrue()
+    }
+
     @Test
     fun sync_stalker_keeps_live_coverage_stale_when_a_fallback_category_fails() = runTest {
         val provider = sampleProvider(ProviderType.STALKER_PORTAL).copy(
@@ -4596,6 +4974,57 @@ class SyncManagerTest {
         verify(stalkerApiService).streamLiveStreams(any(), any(), any())
         verify(stalkerApiService).getLiveStreams(any(), any(), eq("10"))
         verify(stalkerApiService).getLiveStreams(any(), any(), eq("20"))
+    }
+
+    @Test
+    fun sync_stalker_loads_live_by_category_when_bulk_answers_with_an_empty_list() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.SKIP
+        )
+        val portalState = mock<com.streamvault.data.remote.stalker.StalkerPortalStateStore>()
+        val manager = buildManager(
+            providerType = ProviderType.STALKER_PORTAL,
+            providerEntity = providerEntity,
+            portalStateStore = portalState
+        )
+
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "10", name = "News")))
+        )
+        stalkerApiService.stubStreamLiveStreams(emptyList())
+        org.mockito.kotlin.whenever(stalkerApiService.getLiveStreams(any(), any(), eq("10"))).thenReturn(
+            Result.success(
+                listOf(
+                    StalkerItemRecord(
+                        id = "100",
+                        name = "News",
+                        categoryId = "10",
+                        cmd = "ffmpeg http://example.com/news.ts"
+                    )
+                )
+            )
+        )
+        org.mockito.kotlin.whenever(stalkerApiService.getVodCategories(any(), any())).thenReturn(Result.success(emptyList()))
+        org.mockito.kotlin.whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(Result.success(emptyList()))
+
+        val result = manager.sync(providerId = 1L, force = false)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService).getLiveStreams(any(), any(), eq("10"))
+        verify(portalState, org.mockito.kotlin.never()).recordBulkLive(any(), eq(true), anyOrNull(), any(), anyOrNull())
     }
 
     @Test
@@ -4917,7 +5346,7 @@ class SyncManagerTest {
     }
 
     @Test
-    fun retrySection_epg_stalker_skips_dead_epg_info_after_first_empty_channel() = runTest {
+    fun retrySection_epg_stalker_skips_dead_epg_info_after_several_empty_channels() = runTest {
         val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
             serverUrl = "http://example.com",
             username = "",
@@ -4938,7 +5367,7 @@ class SyncManagerTest {
             )
         )
         org.mockito.kotlin.whenever(channelDao.getGuideSyncEntriesByProvider(1L)).thenReturn(
-            (1..5).map { index ->
+            (1..7).map { index ->
                 ChannelGuideSyncEntity(
                     streamId = 100L + index,
                     name = "Channel $index",
@@ -4947,15 +5376,72 @@ class SyncManagerTest {
             }
         )
         stalkerApiService.stubStreamBulkEpg(programs = emptyList())
-        (1..5).forEach { index ->
-            stalkerApiService.stubStreamEpg(channelId = "guide-$index", programs = emptyList())
+        (1..7).forEach { index ->
+            stalkerApiService.stubStreamEpg(channelId = "${100 + index}", programs = emptyList())
         }
         org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
 
         val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(1))
+        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(5))
+            .streamEpg(any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun retrySection_epg_stalker_keeps_asking_when_only_the_first_channel_has_no_guide() = runTest {
+        val providerEntity = sampleProvider(ProviderType.STALKER_PORTAL).copy(
+            serverUrl = "http://example.com",
+            username = "",
+            password = "",
+            stalkerMacAddress = "00:11:22:33:44:55",
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.STALKER_PORTAL, providerEntity = providerEntity)
+
+        org.mockito.kotlin.whenever(stalkerApiService.authenticate(any())).thenReturn(
+            Result.success(
+                StalkerSession(
+                    loadUrl = "http://example.com/stalker_portal/server/load.php",
+                    portalReferer = "http://example.com/stalker_portal/c/",
+                    token = "token"
+                ) to StalkerProviderProfile(accountName = "Stalker")
+            )
+        )
+        org.mockito.kotlin.whenever(channelDao.getGuideSyncEntriesByProvider(1L)).thenReturn(
+            (1..7).map { index ->
+                ChannelGuideSyncEntity(
+                    streamId = 100L + index,
+                    name = "Channel $index",
+                    epgChannelId = "guide-$index"
+                )
+            }
+        )
+        stalkerApiService.stubStreamBulkEpg(programs = emptyList())
+        (1..7).forEach { index ->
+            val programs = if (index == 1) {
+                emptyList()
+            } else {
+                listOf(
+                    StalkerProgramRecord(
+                        id = "p$index",
+                        channelId = "${100 + index}",
+                        title = "Show $index",
+                        description = "",
+                        startTimeMillis = 1_700_000_000_000L,
+                        endTimeMillis = 1_700_000_360_000L
+                    )
+                )
+            }
+            stalkerApiService.stubStreamEpg(channelId = "${100 + index}", programs = programs)
+        }
+        org.mockito.kotlin.whenever(programDao.countByProvider(1L)).thenReturn(0)
+
+        val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        org.mockito.kotlin.verify(stalkerApiService, org.mockito.kotlin.times(7))
             .streamEpg(any(), any(), any(), any(), any())
     }
 
@@ -4988,11 +5474,11 @@ class SyncManagerTest {
             )
         )
         stalkerApiService.stubStreamEpg(
-            channelId = "shared-guide-id",
+            channelId = "100",
             programs = listOf(
                 StalkerProgramRecord(
                     id = "p1",
-                    channelId = "shared-guide-id",
+                    channelId = "100",
                     title = "Morning News",
                     description = "Top stories",
                     startTimeMillis = 1_700_000_000_000L,
@@ -5001,11 +5487,11 @@ class SyncManagerTest {
             )
         )
         stalkerApiService.stubStreamEpg(
-            channelId = "sports-guide-id",
+            channelId = "102",
             programs = listOf(
                 StalkerProgramRecord(
                     id = "p2",
-                    channelId = "sports-guide-id",
+                    channelId = "102",
                     title = "Live Sports",
                     description = "Match coverage",
                     startTimeMillis = 1_700_000_000_000L,
@@ -5018,8 +5504,8 @@ class SyncManagerTest {
         val result = manager.retrySection(providerId = 1L, section = SyncRepairSection.EPG)
 
         assertThat(result).isInstanceOf(Result.Success::class.java)
-        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("shared-guide-id"), any(), any())
-        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("sports-guide-id"), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("100"), any(), any())
+        verify(stalkerApiService, org.mockito.kotlin.times(1)).streamEpg(any(), any(), eq("102"), any(), any())
     }
 
     @Test
@@ -5252,6 +5738,27 @@ class SyncManagerTest {
     }
 
     @Test
+    fun `refreshPlaylistCatalog_publishes_the_finished_sync_state`() = runTest {
+        val playlist = tempFolder.newFile("refresh.m3u")
+        playlist.writeText(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="News",Channel
+            https://live.example.com/channel.ts
+            """.trimIndent()
+        )
+        val url = playlist.toURI().toString()
+        val provider = sampleProvider(ProviderType.M3U).copy(serverUrl = url, m3uUrl = url)
+        val mgr = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = mgr.refreshPlaylistCatalog(1L, null)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(mgr.currentSyncState(1L)).isInstanceOf(SyncState.Success::class.java)
+    }
+
+    @Test
     fun `sync_m3u_skipped_series_episodes_publish_success_with_notice`() = runTest {
         val playlist = tempFolder.newFile("series-playlist.m3u")
         playlist.writeText(
@@ -5347,6 +5854,32 @@ class SyncManagerTest {
         verify(epgSourceRepo).addSource(eq("Playlist EPG 3"), eq(thirdUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
         verify(epgSourceRepo).assignSourceToProvider(1L, 2L, 1)
         verify(epgSourceRepo).assignSourceToProvider(1L, 3L, 2)
+    }
+
+    @Test
+    fun `live only m3u refresh adds the guide named by the playlist header`() = runTest {
+        val guideUrl = "https://epg.example.com/header.xml"
+        val playlist = tempFolder.newFile("live-only-epg-playlist.m3u")
+        playlist.writeText(
+            """
+                #EXTM3U x-tvg-url="$guideUrl"
+                #EXTINF:-1 tvg-id="news",News
+                https://live.example.com/news.ts
+            """.trimIndent()
+        )
+        val provider = sampleProvider(ProviderType.M3U).copy(
+            serverUrl = playlist.toURI().toString(),
+            m3uUrl = playlist.toURI().toString(),
+            epgUrl = ""
+        )
+        val manager = buildManager(providerType = ProviderType.M3U, providerEntity = provider)
+
+        val result = manager.syncSection(1L, SyncRepairSection.LIVE)
+        advanceUntilIdle()
+
+        assertThat(result.isSuccess).isTrue()
+        verify(epgSourceRepo).addSource(eq("Playlist EPG 1"), eq(guideUrl), any(), anyOrNull(), eq(EpgSourceOrigin.PLAYLIST))
+        verify(epgSourceRepo).assignSourceToProvider(1L, 1L, 0)
     }
 
     @Test

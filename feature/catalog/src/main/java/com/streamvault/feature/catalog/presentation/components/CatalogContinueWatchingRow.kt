@@ -96,6 +96,7 @@ fun ContinueWatchingRow(
     modifier: Modifier = Modifier,
     menu: ContinueWatchingMenuActions? = null,
     initialFocusModifier: Modifier = Modifier,
+    isLocked: (PlaybackHistory) -> Boolean = { false },
     // Horizontal padding the shell puts around the screen; the row grows into it so cards slide off the screen edge.
     edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset
 ) {
@@ -148,6 +149,7 @@ fun ContinueWatchingRow(
             ) { history ->
                 ContinueWatchingCard(
                     history = history,
+                    isLocked = isLocked(history),
                     modifier = if (history.id == items.first().id) initialFocusModifier else Modifier,
                     onClick = { onItemClick(history) },
                     onLongClick = menu?.let { { menuTarget = history } },
@@ -168,7 +170,7 @@ fun ContinueWatchingRow(
     val target = menuTarget
     if (target != null && menu != null) {
         ActionMenuDialog(
-            title = target.title,
+            title = continueWatchingTitle(target, isLocked(target)),
             entries = continueWatchingMenuEntries(
                 history = target,
                 menu = menu,
@@ -184,6 +186,7 @@ fun ContinueWatchingRow(
     if (removal != null && menu != null) {
         ContinueWatchingRemovalDialog(
             history = removal,
+            title = continueWatchingTitle(removal, isLocked(removal)),
             onDismiss = { pendingRemoval = null },
             onConfirm = {
                 planFocusHandoff(removal)
@@ -194,12 +197,18 @@ fun ContinueWatchingRow(
     }
 }
 
+/** The name a menu or dialog may show for [history]: a locked title is not named. */
+@Composable
+internal fun continueWatchingTitle(history: PlaybackHistory, isLocked: Boolean): String =
+    if (isLocked) stringResource(R.string.a11y_locked) else history.title
+
 /** Confirms taking [history] off Continue Watching. Shared by the shelves and the Classic in-progress views. */
 @Composable
 fun ContinueWatchingRemovalDialog(
     history: PlaybackHistory,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    title: String = history.title
 ) {
     val cancelFocusRequester = remember { FocusRequester() }
     // Removal is destructive, so the safe action gets initial focus instead of the primary one.
@@ -232,7 +241,7 @@ fun ContinueWatchingRemovalDialog(
         },
         text = {
             Text(
-                text = stringResource(R.string.continue_watching_remove_message, history.title),
+                text = stringResource(R.string.continue_watching_remove_message, title),
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
                 maxLines = 5,
@@ -279,7 +288,8 @@ internal fun ContinueWatchingCard(
     modifier: Modifier,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
-    focusRequester: FocusRequester
+    focusRequester: FocusRequester,
+    isLocked: Boolean = false
 ) {
     val spacing = LocalAppSpacing.current
     val progress = if (history.totalDurationMs > 0) {
@@ -306,12 +316,12 @@ internal fun ContinueWatchingCard(
                 contentAlignment = Alignment.Center
             ) {
                 // Fallback always visible; covered by AsyncImage on successful load
-                Text(
+                if (isLocked) LockedTile(Modifier.fillMaxSize()) else Text(
                     text = kindLabel(history),
                     style = MaterialTheme.typography.titleLarge,
                     color = TextSecondary
                 )
-                if (!history.posterUrl.isNullOrBlank()) {
+                if (!isLocked && !history.posterUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = rememberCrossfadeImageModel(history.posterUrl),
                         contentDescription = history.title,
@@ -320,7 +330,7 @@ internal fun ContinueWatchingCard(
                     )
                 }
                 // Rules 2 and 9: white ink on a black scrim of at least 55%, limited to the chip.
-                if (minutesLeft != null) {
+                if (minutesLeft != null && !isLocked) {
                     Text(
                         text = timeLeftLabel(minutesLeft),
                         style = MaterialTheme.typography.bodyMedium,
@@ -334,7 +344,7 @@ internal fun ContinueWatchingCard(
                             .padding(horizontal = spacing.xs, vertical = spacing.xxs)
                     )
                 }
-                if (progress > 0f) {
+                if (progress > 0f && !isLocked) {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier
@@ -354,7 +364,7 @@ internal fun ContinueWatchingCard(
                     .padding(horizontal = spacing.xs, vertical = spacing.xs)
             ) {
                 Text(
-                    text = history.title,
+                    text = continueWatchingTitle(history, isLocked),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = TextPrimary,

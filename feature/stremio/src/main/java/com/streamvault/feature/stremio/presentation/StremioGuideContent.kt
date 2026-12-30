@@ -1,5 +1,8 @@
 package com.streamvault.feature.stremio.presentation
 
+import androidx.compose.ui.platform.LocalConfiguration
+import com.streamvault.core.ui.time.createTimeFormatter
+import com.streamvault.core.ui.time.LocalUiTimeFormat
 import androidx.compose.foundation.layout.*
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -22,8 +25,6 @@ import com.streamvault.domain.model.stremio.StremioMetaPreview
 import com.streamvault.domain.model.stremio.toPreview
 import com.streamvault.feature.stremio.R
 import java.time.*
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 internal fun StremioGuideContent(
@@ -39,7 +40,9 @@ internal fun StremioGuideContent(
     var pinFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val zone = ZoneId.systemDefault()
-    val timeFormat = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
+    val appTimeFormat = LocalUiTimeFormat.current
+    val locale = LocalConfiguration.current.locales[0]
+    val timeFormat = remember(appTimeFormat, locale) { appTimeFormat.createTimeFormatter(locale) }
     if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
         StremioGuidePhone(
             state = state,
@@ -73,7 +76,8 @@ internal fun StremioGuideContent(
         }
         if (state.loading) CircularProgressIndicator()
         if (state.failed) Text(stringResource(R.string.stremio_error_catalog_load))
-        if (!state.loading && state.channels.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
+        if (state.failed) TvButton(onClick = viewModel::load) { Text(stringResource(R.string.stremio_retry)) }
+        if (!state.loading && !state.failed && state.channels.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
         val addonId = state.catalogs.firstOrNull { it.key == state.selectedKey }?.addonId
         FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(state.channels, key = { "${it.type.typeName}:${it.id}" }) { channel ->

@@ -8,7 +8,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Sarjat</string>
-  <string name="sync_items_indexed_format">%1$d kohdetta valmisteltu</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d kohde valmisteltu</item>
+      <item quantity="other">%1$d kohdetta valmisteltu</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV olohuoneeseen</string>
   <string name="welcome_subtitle">Nojaa takaisin live-kanaviin, katseluhetkiin, elokuviin ja sarjoihin ensimmäisen osapuolen Android TV -kokemuksella.</string>
   <string name="settings_cancel">Peruuta</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">Odottaa</string>
   <string name="downloads_status_paused">Keskeytetty</string>
   <string name="downloads_status_cancelled">Peruutettu</string>
+  <string name="downloads_reason_storage_full">Tallennustila ei riitä</string>
+  <string name="downloads_reason_storage">Tiedostoa ei voitu kirjoittaa</string>
+  <string name="downloads_reason_access_refused">Palvelin esti käytön</string>
+  <string name="downloads_reason_not_found">Tiedostoa ei löytynyt palvelimelta</string>
+  <string name="downloads_reason_server">Palvelin palautti virheen</string>
+  <string name="downloads_reason_network">Verkkoyhteydessä on ongelma</string>
+  <string name="downloads_reason_not_video">Palvelin ei lähettänyt videota</string>
+  <string name="downloads_reason_stream_only">Tätä nimikettä voi vain suoratoistaa</string>
+  <string name="downloads_reason_drm">Video on DRM-suojattu, joten sitä ei voi ladata</string>
+  <string name="downloads_reason_waiting_playback">Odotetaan toiston päättymistä</string>
+  <string name="downloads_reason_interrupted">Lataus keskeytyi</string>
   <string name="downloads_item_title">Nimetön lataus</string>
   <string name="downloads_delete_confirm_title">Poista lataus</string>
   <string name="downloads_delete_confirm_msg">Poistetaanko %1$s latauksista?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-lisäosat</string>
   <string name="plugins_add">Lisää liitännäinen</string>
   <string name="plugins_refresh">Tarkista asennetut liitännäiset</string>
-  <string name="plugins_installed_count">Liitännäiset · %1$d asennettu</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Liitännäiset · %1$d asennettu</item>
+      <item quantity="other">Liitännäiset · %1$d asennettua</item>
+  </plurals>
   <string name="plugins_configure">Määritä</string>
     <string name="torrent_cache_title">Torrentin väliaikaisvälimuisti</string>
     <string name="torrent_cache_description">Torrenttien suoratoiston väliaikaiset tiedot, enintään 8 Gt. Tallennetut lataukset ovat erillisiä.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">Väliaikaisen välimuistin tyhjentäminen epäonnistui.</string>
     <string name="torrent_cache_cleared">Väliaikainen välimuisti tyhjennetty.</string>
     <string name="extensions_title">Laajennukset</string>
-    <string name="plugins_section_description">Lisää ominaisuuksia StreamVaultiin kumppani-Android-sovelluksilla.</string>
     <string name="plugins_install_url">Asenna liitännäinen URL-osoitteesta</string>
     <string name="plugins_install_file">Asenna liitännäisen APK</string>
     <string name="plugins_install_hint">Käytä APK-tiedostoa tai suoraa APK-latauslinkkiä. Stremio-yhteensopivien lisäosien manifestin URL-osoitteissa käytä Stremio-lisäosat-välilehteä.</string>
     <string name="plugins_empty_title">Liitännäisiä ei ole asennettu</string>
     <string name="plugins_empty_description">Asenna yhteensopiva StreamVault-kumppanisovellus tai tarkista uudelleen StreamVaultin ulkopuolella asentamasi liitännäinen.</string>
-    <string name="plugins_provider_sources_count">%1$d palveluntarjoajan lähdettä saatavilla</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d palveluntarjoajan lähde saatavilla</item>
+        <item quantity="other">%1$d palveluntarjoajan lähdettä saatavilla</item>
+    </plurals>
     <string name="plugins_details">Tiedot</string>
     <string name="plugins_hide_details">Piilota tiedot</string>
     <string name="plugins_back_to_plugins">Takaisin liitännäisiin</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Laajennuksen asennusohjelma avattu</string>
     <string name="plugins_activating">Otetaan käyttöön: %1$s...</string>
     <string name="plugins_deactivating">Poistetaan käytöstä: %1$s...</string>
+    <string name="plugins_deactivate_title">Poistetaanko %1$s käytöstä?</string>
+    <string name="plugins_deactivate_message">Tämä poistaa liitännäisen lisäämän palveluntarjoajan sekä sen suosikit ja katseluhistorian.</string>
+    <string name="plugins_deactivate_confirm">Poista käytöstä</string>
     <string name="plugins_review_settings">Tarkista korostetut laajennuksen asetukset</string>
     <string name="plugins_operation_running">Laajennuksen toiminto on vielä käynnissä</string>
+    <string name="plugins_load_failed">Asennettuja liitännäisiä ei voitu tarkistaa. Yritä uudelleen.</string>
     <string name="downloads_section_movies">Elokuvat</string>
     <string name="downloads_section_other_episodes">Muut jaksot</string>
   <string name="welcome_phone_title">Premium-IPTV, missä tahansa</string>
   <string name="welcome_phone_subtitle">Katso suoria kanavia, elokuvia ja sarjoja omalta palveluntarjoajaltasi. Aloita lisäämällä palveluntarjoaja.</string>
   <string name="welcome_loading_subtitle_slow">Kirjastoasi päivitetään. Se avautuu heti, kun se on valmis.</string>
+    <string name="downloads_file_missing">Tiedosto puuttuu</string>
+    <string name="downloads_delete_file_unreachable">Poistettu luettelosta. Tiedostoon ei saatu yhteyttä, joten se voi olla yhä asemalla.</string>
+    <string name="downloads_free_space">Vapaana: %1$s</string>
+    <string name="plugins_field_required">%1$s on pakollinen</string>
+    <string name="plugins_field_out_of_range">Sallittu väli: %1$s</string>
+    <string name="downloads_pin_title">Anna PIN-koodi</string>
+    <string name="downloads_pin_cancel">Peruuta</string>
+    <string name="downloads_pin_incorrect">Väärä PIN-koodi</string>
+    <string name="downloads_pin_not_set">Lapsilukon PIN-koodia ei ole asetettu. Luo se kohdassa Asetukset &gt; Yksityisyys avataksesi suojatun sisällön.</string>
+    <string name="downloads_pin_locked_out">Liian monta väärää PIN-koodia. Yritä uudelleen %1$d min kuluttua.</string>
 </resources>

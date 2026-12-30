@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.vod
 
 import com.streamvault.domain.model.*
+import com.streamvault.domain.usecase.decidingSeriesRow
 import java.time.LocalDate
 import java.util.Locale
 
@@ -28,7 +29,10 @@ internal fun selectFeatured(
         (item.id == (row.seriesId ?: row.contentId) ||
             item.movie?.variants?.any { it.rawMovieId == row.contentId } == true ||
             item.series?.variants?.any { it.rawSeriesId == (row.seriesId ?: row.contentId) } == true)
-    val orderedHistory = history.sortedByDescending { it.lastWatchedAt }
+    val decidingHistory = if (mode != VodFeaturedMode.UP_NEXT) history else history
+        .groupBy { Triple(it.providerId, it.seriesId ?: it.contentId, it.seriesId != null) }
+        .mapNotNull { (_, rows) -> rows.decidingSeriesRow() }
+    val orderedHistory = decidingHistory.sortedByDescending { it.lastWatchedAt }
     if (mode == VodFeaturedMode.CONTINUE_WATCHING || mode == VodFeaturedMode.UP_NEXT) {
         for (row in orderedHistory) {
             if (mode == VodFeaturedMode.CONTINUE_WATCHING &&
@@ -39,10 +43,16 @@ internal fun selectFeatured(
         }
         return null
     }
-    val unwatched = candidates.filter { item -> history.none { matches(item, it) } }
+    // Looked up in a set: comparing every title with every history row takes seconds.
+    val watched = history.mapTo(HashSet()) { it.providerId to (it.seriesId ?: it.contentId) }
+    val watchedRaw = history.mapTo(HashSet()) { it.providerId to it.contentId }
+    fun isWatched(item: FeaturedCandidate) = item.providerId to item.id in watched ||
+        item.movie?.variants?.any { item.providerId to it.rawMovieId in watchedRaw } == true ||
+        item.series?.variants?.any { item.providerId to it.rawSeriesId in watched } == true
+    val unwatched = candidates.filterNot(::isWatched)
     fun genres(item: FeaturedCandidate) = item.genre.orEmpty().lowercase(Locale.ROOT)
         .split(',', '/', '|').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    val seeds = candidates.filter { it.tmdbId in watchlist || history.any { row -> matches(it, row) } }
+    val seeds = candidates.filter { it.tmdbId in watchlist || isWatched(it) }
     val affinity = seeds.flatMap { genres(it) }.groupingBy { it }.eachCount()
     val selected = when (mode) {
         VodFeaturedMode.LATEST_RELEASE -> candidates.filter { releaseTimestamp(it.releaseDate) != Long.MIN_VALUE }

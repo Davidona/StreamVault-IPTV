@@ -2,24 +2,25 @@
 <resources>
     <string name="dashboard_trakt_watchlist_movies">Filmovi na vašoj Trakt listi za gledanje</string>
     <string name="dashboard_trakt_watchlist_series">TV emisije na vašem Trakt popisu za gledanje</string>
-    <string name="settings_trakt_discovery_title">Trakt kategorije otkrića</string>
-    <string name="settings_trakt_discovery_description">Odaberite koje će se kategorije Popularno i Popularno pojaviti u Filmovima i serijama.</string>
-    <string name="settings_trakt_discovery_trending_movies">Filmovi u trendu na Trakt</string>
-    <string name="settings_trakt_discovery_popular_movies">Popularni filmovi na Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Serije u trendu na Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Popularne serije na Trakt</string>
+    <string name="settings_trakt_discovery_title">Trakt kategorije za otkrivanje</string>
+    <string name="settings_trakt_discovery_description">Odaberite koje će se kategorije „U trendu” i „Popularno” prikazivati u Filmovima i Serijama.</string>
+    <string name="settings_trakt_discovery_trending_movies">Filmovi u trendu na Traktu</string>
+    <string name="settings_trakt_discovery_popular_movies">Popularni filmovi na Traktu</string>
+    <string name="settings_trakt_discovery_trending_series">Serije u trendu na Traktu</string>
+    <string name="settings_trakt_discovery_popular_series">Popularne serije na Traktu</string>
     <string name="settings_trakt_discovery_visible">Vidljivo</string>
     <string name="settings_trakt_discovery_hidden">Skriveno</string>
     <string name="trakt_sync_now">Sinkroniziraj sada</string>
     <string name="trakt_sync_description">Sinkronizirajte svoje gledane filmove i epizode s Trakt. Noviji lokalni napredak i ručno dovršavanje su sačuvani.</string>
-    <string name="trakt_sync_complete">Uvezeno %1$d · Učitano %2$d · Nepromijenjeno %3$d · Neusporedivo %4$d · Preskočeno %5$d</string>
+    <string name="trakt_sync_complete">Uvezeno %1$d · Preneseno %2$d · Nepromijenjeno %3$d · Nije pronađeno u vašoj biblioteci %4$d · Preskočeno %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Pogledane epizode koje se označavaju kad otvorite njihovu seriju: %1$d</string>
+    <string name="trakt_sync_not_sent">Pogledano ovdje, ali nije pronađeno na Traktu: %1$d</string>
     <string name="trakt_sync_failed">Sinkronizacija nije mogla završiti. Trakt povijest se provjerava prije drugog učitavanja.</string>
     <string name="trakt_sync_limit">Vaša povijest premašuje ograničenje ove sinkronizacije. Nema uvezenih stavki.</string>
     <string name="trakt_sync_incognito">Isključite anonimni način rada za sinkronizaciju povijesti gledanja.</string>
     <string name="trakt_sync_more_uploads">Možda ima još lokalne povijesti za učitavanje. Ponovno odaberite Sinkroniziraj sada za nastavak.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Povežite svoj Trakt račun i sinkronizirajte povijest gledanja.</string>
-    <string name="trakt_connect">Povežite Trakt</string>
     <string name="trakt_disconnect">Prekini vezu</string>
     <string name="trakt_connected">Povezan</string>
     <string name="trakt_disconnected">Isključeno</string>
@@ -33,6 +34,7 @@
     <string name="trakt_profile_about">O: %1$s</string>
     <string name="trakt_scrobbling_setting">Pratite aktivnost reprodukcije s Trakt</string>
     <string name="trakt_history_sync_setting">Uvoz i prijenos povijesti</string>
+    <string name="trakt_remove_unmarked_setting">Izbriši gledanja na Traktu pri označavanju kao nepogledano</string>
     <string name="trakt_setting_enabled">Omogućeno</string>
     <string name="trakt_setting_disabled">Onemogućeno</string>
     <string name="trakt_import_favorites">Uvezi Trakt favorite ovom pružatelju</string>
@@ -59,22 +61,28 @@
     <string name="trakt_custom_lists_private_note">Novi popisi su privatni na Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Osvježite za učitavanje popisa.</string>
     <string name="trakt_custom_lists_no_items">Ovaj popis nema podržane stavke filma, serije, sezone ili epizode.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · %2$d stavke · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="one">%1$s · %2$d stavka · %3$s</item>
+        <item quantity="few">%1$s · %2$d stavke · %3$s</item>
+        <item quantity="other">%1$s · %2$d stavki · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Učitavanje podataka o popisu…</string>
     <string name="trakt_custom_lists_empty">Još nemate prilagođenih popisa. Napravite jedan iznad.</string>
     <string name="trakt_custom_lists_connect_first">Povežite Trakt u Postavkama za korištenje svojih popisa.</string>
     <string name="trakt_custom_lists_failed">Nije moguće učitati ili ažurirati ovaj popis Trakt. Pokušajte ponovno.</string>
+    <string name="trakt_limit_reached">Vaš Trakt račun dosegao je ograničenje. Uklonite nešto na Traktu ili nadogradite račun.</string>
     <string name="trakt_custom_lists_incognito">Trakt popisi nisu dostupni dok je uključen anonimni način rada.</string>
     <string name="trakt_custom_lists_too_large">Ovaj popis je prevelik za potpuno učitavanje u StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Ukloni</string>
     <string name="trakt_custom_lists_delete">Izbriši</string>
     <string name="trakt_custom_lists_delete_title">Izbrisati ovaj Trakt popis?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” i sve njegove stavke bit će izbrisane s vašeg Trakt računa.</string>
-    <string name="trakt_custom_lists_move_up">Pomakni se gore</string>
+    <string name="trakt_custom_lists_move_up">Pomakni gore</string>
     <string name="trakt_custom_lists_move_down">Pomakni dolje</string>
     <string name="trakt_custom_list_items_truncated">Prikazuje se prvih 200 artikala.</string>
     <plurals name="trakt_sync_imported_count">
-        <item quantity="one">%1$d lokalni artikl uvezen.</item>
-        <item quantity="other">%1$d lokalni artikli uvezeni.</item>
+        <item quantity="one">Uvezena %1$d lokalna stavka.</item>
+        <item quantity="few">Uvezene %1$d lokalne stavke.</item>
+        <item quantity="other">Uvezeno %1$d lokalnih stavki.</item>
     </plurals>
 </resources>

@@ -16,11 +16,6 @@
   <string name="library_chip_sort_rating">דירוג</string>
   <string name="library_chip_sort_recent_activity">פעילות אחרונה</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d פריט שמור</item>
-    <item quantity="two">%d פריטים שמורים</item>
-    <item quantity="other">%d פריטים שמורים</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">טעינת פרטי הסדרה נכשלה</string>
 

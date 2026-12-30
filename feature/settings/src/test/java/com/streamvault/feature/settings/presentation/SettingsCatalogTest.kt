@@ -1,6 +1,9 @@
 package com.streamvault.feature.settings.presentation
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.model.RecordingItem
+import com.streamvault.domain.model.RecordingStatus
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import com.streamvault.domain.model.RemoteColorButton
 import com.streamvault.domain.model.RemoteShortcutProfile
@@ -86,4 +89,32 @@ class SettingsCatalogTest {
         assertThat(result.page).isEqualTo(SettingsPage.GENERAL)
         assertThat(result.id).isEqualTo("playback.media_session")
     }
+
+    @Test
+    fun `search finds spelling variants and ranks the label first`() {
+        val arabic = listOf(
+            entries.first().copy(id = "alias", label = "التشغيل", aliases = setOf("اللغة")),
+            entries.first().copy(id = "label", label = "لغة التطبيق"),
+            entries.first().copy(id = "other", label = "المظهر"),
+        )
+
+        assertThat(SettingsCatalogSearch.search(arabic, "لغه").map { it.id }).containsExactly("label", "alias").inOrder()
+        assertThat(SettingsCatalogSearch.search(arabic, "اللغه").map { it.id }).contains("alias")
+        assertThat(SettingsCatalogSearch.search(arabic, "\u0640")).isEmpty()
+    }
+
+    @Test
+    fun `recordings are found by a spelling variant of the channel or programme`() = runTest {
+        val byChannel = recording("1", "الأهلي TV", null)
+        val byTitle = recording("2", "MBC", "مدرسة المشاغبين")
+
+        assertThat(recordingSearch(listOf(byChannel, byTitle))("الاهلي")).containsExactly(byChannel)
+        assertThat(recordingSearch(listOf(byChannel, byTitle))("مدرسه")).containsExactly(byTitle)
+        assertThat(recordingSearch(listOf(byChannel, byTitle))("mbc")).containsExactly(byTitle)
+    }
+
+    private fun recording(id: String, channelName: String, programTitle: String?) = RecordingItem(
+        id = id, providerId = 1L, channelId = 1L, channelName = channelName, streamUrl = "https://example.test/1", programTitle = programTitle,
+        scheduledStartMs = 0L, scheduledEndMs = 1L, status = RecordingStatus.COMPLETED
+    )
 }

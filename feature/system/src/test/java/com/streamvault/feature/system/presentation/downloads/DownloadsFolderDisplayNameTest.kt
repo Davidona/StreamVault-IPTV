@@ -33,6 +33,8 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
@@ -85,6 +87,10 @@ class DownloadsFolderDisplayNameTest {
             application = application,
             downloadServiceStarter = object : SystemDownloadServiceStarter {
                 override fun startDownloadService() = Unit
+            },
+            parentalAccess = mock {
+                on { level } doReturn flowOf(0)
+                onBlocking { listableDownloads(any(), any()) } doAnswer { it.getArgument(0) }
             }
         )
     }

@@ -131,7 +131,6 @@ internal fun LivePlayerControlsPhone(
     sleepTimerUiState: SleepTimerUiState = SleepTimerUiState(),
     timeshiftUiState: PlayerTimeshiftUiState = PlayerTimeshiftUiState(),
     playButtonFocusRequester: FocusRequester,
-    quickActionsFocusRequester: FocusRequester = FocusRequester(),
     onClose: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onSeekBackward: () -> Unit,
@@ -208,7 +207,6 @@ internal fun LivePlayerControlsPhone(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .restartAutoHideOnTouch(onUserInteraction)
         ) {
             PlayerPhoneEdgeScrims()
             Box(
@@ -665,6 +663,11 @@ private fun CatchUpTimeline(
                 onSetScrubbingMode(false)
                 scrubPosition = null
             },
+            onScrubCancel = {
+                onSeekPreviewPositionChanged(null)
+                onSetScrubbingMode(false)
+                scrubPosition = null
+            },
             modifier = Modifier.weight(1f),
             enabled = duration > 0L
         )
@@ -714,6 +717,10 @@ private fun TimeshiftTimeline(
                 } else {
                     onSeekToPosition(position)
                 }
+                onSetScrubbingMode(false)
+                scrubPosition = null
+            },
+            onScrubCancel = {
                 onSetScrubbingMode(false)
                 scrubPosition = null
             },

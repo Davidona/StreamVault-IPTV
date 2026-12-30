@@ -33,7 +33,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         httpHeaders: String
     ): Result<ValidatedXtreamProviderInput> {
         // Accept scheme-less hosts and pasted get.php playlist links, like the M3U tab and phone pairing do.
-        val xtreamInput = splitXtreamPlaylistLink(ProviderInputSanitizer.normalizeUrl(serverUrl))
+        val typedUrl = ProviderInputSanitizer.normalizeUrl(serverUrl)
+        val xtreamInput = splitXtreamPlaylistLink(typedUrl)
         val normalizedServerUrl = xtreamInput.serverUrl
         val normalizedUsername = ProviderInputSanitizer.normalizeUsername(xtreamInput.username ?: username)
         val normalizedPassword = ProviderInputSanitizer.normalizePassword(xtreamInput.password ?: password)
@@ -68,7 +69,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
                 password = normalizedPassword,
                 name = normalizedName,
                 httpUserAgent = normalizedHttpUserAgent,
-                httpHeaders = normalizedHttpHeaders
+                httpHeaders = normalizedHttpHeaders,
+                serverUrlSchemeAdded = !SCHEME_PREFIX_REGEX.containsMatchIn(typedUrl)
             )
         )
     }
@@ -284,8 +286,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         serverUrl: String,
         username: String,
         password: String,
-        name: String,
-        allowBlankPassword: Boolean
+        name: String
     ): Result<ValidatedJellyfinProviderInput> {
         val url = when (val urlResult = normalizeJellyfinServerUrl(serverUrl)) {
             is Result.Error -> return urlResult
@@ -295,8 +296,8 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         val trimmedName = jellyfinProviderName(name, url)
         val trimmedUser = ProviderInputSanitizer.normalizeUsername(username)
         if (trimmedUser.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_USERNAME_REQUIRED)
-        if (!allowBlankPassword && password.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_PASSWORD_REQUIRED)
-        return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password.trim(), name = trimmedName))
+        // Jellyfin users may have no password, and spaces at either end belong to it.
+        return Result.success(ValidatedJellyfinProviderInput(serverUrl = url, username = trimmedUser, password = password, name = trimmedName))
     }
 
     override fun validateJellyfinQuickConnect(serverUrl: String, name: String): Result<ValidatedJellyfinQuickConnectProviderInput> {
@@ -315,10 +316,19 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
      * (ProviderUrlProtocolResolver), so a plain-HTTP LAN server is not forced onto TLS.
      */
     private fun normalizeJellyfinServerUrl(serverUrl: String): Result<String> {
-        val normalized = ProviderInputSanitizer.normalizeUrl(serverUrl).trimEnd('/')
+        val normalized = withoutJellyfinWebPath(ProviderInputSanitizer.normalizeUrl(serverUrl))
         if (normalized.isBlank()) return invalid(ProviderInputIssue.JELLYFIN_SERVER_URL_REQUIRED)
         ProviderInputSanitizer.validateUrlIssue(normalized)?.let { return invalid(it) }
         return Result.success(normalized)
+    }
+
+    // An address copied from the browser ends in the web client's page, such as /web/index.html#!/home.
+    private fun withoutJellyfinWebPath(url: String): String {
+        val address = url.substringBefore('#').substringBefore('?').trimEnd('/')
+        val page = JELLYFIN_WEB_PATH_REGEX.find(address) ?: return address
+        val hostStart = address.indexOf("//").let { if (it < 0) 0 else it + 2 }
+        // "http://web" is a host called web, not a path.
+        return if (page.range.first > hostStart) address.substring(0, page.range.first) else address
     }
 
     private fun jellyfinProviderName(name: String, url: String): String =
@@ -391,6 +401,7 @@ class ProviderSetupInputValidatorImpl @Inject constructor() : ProviderSetupInput
         private val SCHEME_PREFIX_REGEX = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")
         private val LOCAL_SCHEME_REGEX = Regex("^(content|file):", RegexOption.IGNORE_CASE)
         private val WINDOWS_PATH_REGEX = Regex("^[A-Za-z]:[\\\\/]")
+        private val JELLYFIN_WEB_PATH_REGEX = Regex("/web(/index\\.html)?$", RegexOption.IGNORE_CASE)
         private val HEADER_SEPARATOR_REGEX = Regex("\\s*\\|\\s*|[\\r\\n]+")
         private val DISALLOWED_GENERIC_HEADER_NAMES = setOf(
             "authorization",

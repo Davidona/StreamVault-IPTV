@@ -6,6 +6,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.PlaybackCompatibilityRecord
 import java.util.Locale
@@ -237,3 +238,14 @@ internal fun orderAutoModeDecoders(
         else -> candidates
     }
 }
+
+/**
+ * Preferring passthrough keeps the platform audio renderer first, except once AUTO playback has fallen back
+ * to software: the platform path has just failed then.
+ */
+internal fun passthroughNeedsPlatformAudioRenderer(
+    preference: AudioOutputPreference,
+    requestedMode: DecoderMode,
+    activeMode: DecoderMode
+): Boolean = preference == AudioOutputPreference.PREFER_PASSTHROUGH &&
+    !(requestedMode == DecoderMode.AUTO && activeMode == DecoderMode.SOFTWARE)

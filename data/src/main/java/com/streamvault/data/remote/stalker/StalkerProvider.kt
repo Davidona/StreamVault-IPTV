@@ -13,6 +13,7 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.util.FailedPlaybackLinks
 import com.streamvault.domain.util.KeyedMutexRegistry
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
@@ -54,6 +55,7 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class StalkerPlaybackInfo(
     val url: String,
@@ -66,7 +68,8 @@ data class StalkerPlaybackInfo(
     val playbackMode: StalkerPlaybackMode = StalkerPlaybackMode.DIRECT_URL,
     val endpointPreference: StalkerEndpointPreference = StalkerEndpointPreference.AUTO,
     val cookieMode: StalkerCookieMode = StalkerCookieMode.NONE,
-    val backendHint: StalkerPlaybackBackendHint = StalkerPlaybackBackendHint.AUTO
+    val backendHint: StalkerPlaybackBackendHint = StalkerPlaybackBackendHint.AUTO,
+    val isPortalArchive: Boolean = false
 )
 
 data class StalkerPagedResult<T>(
@@ -122,7 +125,7 @@ class StalkerProvider(
     private val requestedProfileId: String = StalkerCompatibilityProfileIds.AUTO,
     private val learnedProfileId: String = "",
     private val configurationGeneration: Long = 0L,
-    private val requireCatalogValidation: Boolean = true,
+    private val requireCatalogValidation: Boolean = false,
     private val catalogLayoutHint: CatalogLayout = CatalogLayout.UNKNOWN,
     private val catalogLayoutDetectionVersionHint: Int = 0,
     private val identityResolver: StalkerRemoteIdentityResolver? = null,
@@ -146,6 +149,7 @@ internal companion object {
         private const val RESOLVED_URL_CACHE_MIN_TTL_MILLIS = 5_000L
         private const val RESOLVED_URL_CACHE_MAX_TTL_MILLIS = 300_000L
         private const val AUTH_FAILURE_COOLDOWN_MILLIS = 2_000L
+        private const val PORTAL_ARCHIVE_TIMEOUT_MILLIS = 8_000L
         private const val FALLBACK_SURROGATE_FLOOR = 4_000_000_000L
         const val CATALOG_LAYOUT_DETECTION_VERSION = 1
         /** Ordering for the background wildcard index walk: newest titles first. */
@@ -335,7 +339,8 @@ internal companion object {
     ): String? {
         val key = resolvedStreamUrlCacheKey(kind, cmd, seriesNumber, archiveStartSeconds, archiveEndSeconds)
         val entry = resolvedStreamUrlCache[key] ?: return null
-        if (System.currentTimeMillis() >= entry.expiresAt) {
+        // A link that already failed is usually a used or expired one-time token.
+        if (System.currentTimeMillis() >= entry.expiresAt || FailedPlaybackLinks.consume(entry.url)) {
             resolvedStreamUrlCache.remove(key, entry)
             return null
         }
@@ -1113,7 +1118,9 @@ internal companion object {
         descriptor: StalkerPlaybackDescriptor?,
         seriesNumber: Int? = null,
         archiveStartSeconds: Long? = null,
-        archiveEndSeconds: Long? = null
+        archiveEndSeconds: Long? = null,
+        portalArchiveItemId: Long? = null,
+        portalGuideStartSeconds: Long? = null
     ): Result<StalkerPlaybackInfo> {
         validateArchiveWindow(kind, archiveStartSeconds, archiveEndSeconds)?.let { message ->
             return Result.error(message)
@@ -1125,7 +1132,9 @@ internal companion object {
             seriesNumber = seriesNumber,
             archiveStartSeconds = archiveStartSeconds,
             archiveEndSeconds = archiveEndSeconds,
-            allowRebootstrap = true
+            allowRebootstrap = true,
+            portalArchiveItemId = portalArchiveItemId,
+            portalGuideStartSeconds = portalGuideStartSeconds
         )
     }
 
@@ -1191,7 +1200,9 @@ internal companion object {
         seriesNumber: Int?,
         archiveStartSeconds: Long?,
         archiveEndSeconds: Long?,
-        allowRebootstrap: Boolean
+        allowRebootstrap: Boolean,
+        portalArchiveItemId: Long?,
+        portalGuideStartSeconds: Long?
     ): Result<StalkerPlaybackInfo> {
         return when (val authResult = ensureAuthenticated()) {
             is Result.Success -> {
@@ -1206,9 +1217,13 @@ internal companion object {
                 var candidateIndex = 0
                 var vodFileFallbackAttempted = false
                 var vodFileFallbackCandidatesAdded = false
-                while (candidateIndex < orderedCandidates.size) {
-                    val variant = orderedCandidates[candidateIndex++]
-                    val adapter = resolveStalkerPlaybackAdapter(
+                // A temporary-link or load-balanced channel needs a fresh link even when its command
+                // already names a real host, so create_link is asked first for those.
+                val linkRequired = descriptor.capabilities.usesTemporaryLinks ||
+                    descriptor.capabilities.useLoadBalancing
+                var directFallback: StalkerPlaybackInfo? = null
+                fun adapterFor(variant: StalkerCommandVariant) =
+                    resolveStalkerPlaybackAdapter(
                         descriptor = descriptor,
                         variant = variant,
                         portalProfileHint = accountProfile.portalProfile.takeUnless {
@@ -1222,6 +1237,49 @@ internal companion object {
                             .takeUnless { it == StalkerCookieMode.NONE }
                             ?: cookieModeHint
                     )
+
+                if (kind == StalkerStreamKind.ARCHIVE && portalArchiveItemId != null && archiveStartSeconds != null) {
+                    val channelId = identityResolver?.reverse(providerId, ContentType.LIVE, portalArchiveItemId)
+                        ?: portalArchiveItemId.toString()
+                    // One bounded attempt; anything but a usable link falls back to the live link below.
+                    val recording = withTimeoutOrNull(PORTAL_ARCHIVE_TIMEOUT_MILLIS) {
+                        api.createArchiveLink(
+                            session, profile, channelId, portalGuideStartSeconds ?: archiveStartSeconds
+                        )
+                    }
+                    if (recording is Result.Success) {
+                        return Result.success(
+                            buildResolvedPlaybackInfo(
+                                session = session,
+                                profile = profile,
+                                adapter = adapterFor(orderedCandidates.first()),
+                                resolvedUrl = recording.data,
+                                kind = kind,
+                                descriptor = descriptor,
+                                userAgent = resolvePlaybackUserAgent(profile)
+                            ).copy(isPortalArchive = true)
+                        )
+                    }
+                    if (allowRebootstrap && recording is Result.Error &&
+                        isAuthorizationFailure(recording.message, recording.exception)
+                    ) {
+                        invalidateIfCurrent(session.token)
+                        return resolvePlaybackInfoInternal(
+                            kind = kind,
+                            descriptor = descriptor,
+                            seriesNumber = seriesNumber,
+                            archiveStartSeconds = archiveStartSeconds,
+                            archiveEndSeconds = archiveEndSeconds,
+                            allowRebootstrap = false,
+                            portalArchiveItemId = portalArchiveItemId,
+                            portalGuideStartSeconds = portalGuideStartSeconds
+                        )
+                    }
+                }
+
+                while (candidateIndex < orderedCandidates.size) {
+                    val variant = orderedCandidates[candidateIndex++]
+                    val adapter = adapterFor(variant)
                     val directUrl = extractDirectPlaybackUrl(variant.cmd)
                     val directCandidates = when (kind) {
                         StalkerStreamKind.ARCHIVE -> buildArchiveDirectCandidates(
@@ -1231,31 +1289,31 @@ internal companion object {
                         )
                         else -> listOfNotNull(directUrl)
                     }
-                    directCandidates
-                        .firstOrNull { candidate ->
-                            adapter.allowsDirectBypass(variant) &&
-                                shouldBypassCreateLink(kind, candidate)
-                        }
-?.let { candidate ->
+                    val bypassUrl = directCandidates.firstOrNull { candidate ->
+                        adapter.allowsDirectBypass(variant) && shouldBypassCreateLink(kind, candidate)
+                    }
+                    fun directPlaybackInfo(url: String) = buildResolvedPlaybackInfo(
+                        session = session,
+                        profile = profile,
+                        adapter = adapter,
+                        resolvedUrl = url,
+                        kind = kind,
+                        descriptor = descriptor,
+                        userAgent = resolveDirectPlaybackUserAgent(profile)
+                    )
+                    if (bypassUrl != null) {
+                        if (!linkRequired) {
                             Log.d(
                                 TAG,
                                 "Resolved direct Stalker playback provider=$providerId kind=${kind.name} mode=${adapter.adapterMode.name} " +
                                     "candidateMode=${variant.playbackMode.name} endpoint=${effectiveArchiveEndpointPreference(kind, session).name}"
                             )
-                            return Result.success(
-                                buildResolvedPlaybackInfo(
-                                    session = session,
-                                    profile = profile,
-                                    adapter = adapter,
-                                    resolvedUrl = candidate,
-                                    kind = kind,
-                                    descriptor = descriptor,
-                                    userAgent = resolveDirectPlaybackUserAgent(profile)
-                                )
-                            )
+                            return Result.success(directPlaybackInfo(bypassUrl))
                         }
+                        if (directFallback == null) directFallback = directPlaybackInfo(bypassUrl)
+                    }
 
-                    if (!adapter.requiresCreateLink(variant)) {
+                    if (!linkRequired && !adapter.requiresCreateLink(variant)) {
                         lastError = Result.error("This portal requires a different playback path than the default command.")
                         continue
                     }
@@ -1356,7 +1414,9 @@ is Result.Success -> {
                                         is Result.Loading -> Unit
                                     }
                                 }
-                                if (variant.sourceKey == VOD_FILE_SOURCE_KEY || vodFileFallbackCandidatesAdded) {
+                                if (variant.sourceKey == VOD_FILE_SOURCE_KEY || vodFileFallbackCandidatesAdded ||
+                                    directFallback != null
+                                ) {
                                     continue
                                 }
                                 val message = linkResult.message.takeIf(String::isNotBlank)
@@ -1385,34 +1445,30 @@ is Result.Success -> {
                     }
                 }
 
-                val needsRebootstrap = allowRebootstrap &&
-                    orderedCandidates.any { variant ->
-                        resolveStalkerPlaybackAdapter(
-                            descriptor = descriptor,
-                            variant = variant,
-                            portalProfileHint = accountProfile.portalProfile.takeUnless {
-                                it == StalkerPortalProfile.MAG_BASIC
-                            } ?: portalProfileHint,
-                            preferredMode = preferredPlaybackMode,
-                            backendHint = accountProfile.fingerprintEvidence.playbackBackendHint
-                                .takeUnless { it == StalkerPlaybackBackendHint.AUTO }
-                                ?: playbackBackendHint,
-                            cookieModeHint = accountProfile.fingerprintEvidence.cookieMode
-                                .takeUnless { it == StalkerCookieMode.NONE }
-                                ?: cookieModeHint
-                        ).allowsRebootstrap(descriptor, accountProfile)
-                    } &&
+                // A dead token (another box on the same MAC, or a portal restart) can hit any
+                // channel or title, so the channel's flags do not matter here. One renewal per
+                // request, and only if no other request has already replaced this session.
+                if (allowRebootstrap &&
                     isAuthorizationFailure(lastError?.message.orEmpty(), lastError?.exception)
-                if (needsRebootstrap) {
-                    invalidateAuthentication()
-                    return resolvePlaybackInfoInternal(
+                ) {
+                    invalidateIfCurrent(session.token)
+                    val renewed = resolvePlaybackInfoInternal(
                         kind = kind,
                         descriptor = descriptor,
                         seriesNumber = seriesNumber,
                         archiveStartSeconds = archiveStartSeconds,
                         archiveEndSeconds = archiveEndSeconds,
-                        allowRebootstrap = false
+                        allowRebootstrap = false,
+                        portalArchiveItemId = portalArchiveItemId,
+                        portalGuideStartSeconds = portalGuideStartSeconds
                     )
+                    val fallback = directFallback
+                    return if (renewed is Result.Error && fallback != null) Result.success(fallback) else renewed
+                }
+
+                directFallback?.let { fallback ->
+                    Log.d(TAG, "Stalker create_link failed, using the direct address provider=$providerId kind=${kind.name}")
+                    return Result.success(fallback)
                 }
 
                 var setupDetail: ProviderSetupDetail? = null
@@ -1538,7 +1594,9 @@ is Result.Success -> {
             descriptor = descriptor,
             seriesNumber = token?.seriesNumber,
             archiveStartSeconds = token?.archiveStartSeconds,
-            archiveEndSeconds = token?.archiveEndSeconds
+            archiveEndSeconds = token?.archiveEndSeconds,
+            portalArchiveItemId = token?.takeIf { it.portalArchive }?.itemId,
+            portalGuideStartSeconds = token?.portalGuideStartSeconds
         )) {
             is Result.Success -> {
                 val info = result.data
@@ -1552,7 +1610,8 @@ is Result.Success -> {
                         allowInvalidSsl = info.allowInvalidSsl,
                         proxyHost = info.proxyHost,
                         proxyPort = info.proxyPort,
-                        observations = listOf(
+                        // A recording link says nothing about how this portal serves live.
+                        observations = if (info.isPortalArchive) emptyList() else listOf(
                             com.streamvault.domain.provider.StalkerPlaybackObservation(
                                 providerId = providerId,
                                 configurationGeneration = configurationGeneration,
@@ -1611,7 +1670,8 @@ is Result.Success -> {
         start = request.start,
         end = request.end,
         sourceStreamUrl = request.sourceStreamUrl,
-        sourceCatchUpSource = request.sourceCatchUpTemplate
+        sourceCatchUpSource = request.sourceCatchUpTemplate,
+        portalGuideStart = request.portalGuideStart
     )
 
     suspend fun buildCatchUpUrls(
@@ -1619,7 +1679,8 @@ is Result.Success -> {
         start: Long,
         end: Long,
         sourceStreamUrl: String?,
-        sourceCatchUpSource: String?
+        sourceCatchUpSource: String?,
+        portalGuideStart: Long? = null
     ): List<String> {
         val safeStart = start.takeIf { it > 0L } ?: return emptyList()
         val safeEnd = end.takeIf { it > safeStart } ?: return emptyList()
@@ -1639,7 +1700,7 @@ is Result.Success -> {
         val orderedCandidates = seedDescriptor.candidates.sortedBy { variant ->
             if (preferredPlaybackMode != null && variant.playbackMode == preferredPlaybackMode) 0 else 1
         }
-        return orderedCandidates.mapIndexed { index, variant ->
+        fun archiveUrl(index: Int, variant: StalkerCommandVariant, portalArchive: Boolean) =
             StalkerUrlFactory.buildInternalStreamUrl(
                 providerId = providerId,
                 kind = StalkerStreamKind.ARCHIVE,
@@ -1652,10 +1713,37 @@ is Result.Success -> {
                     primaryMode = variant.playbackMode,
                     candidates = listOf(variant.copy(priority = index)),
                     capabilities = seedDescriptor.capabilities
-                )
+                ),
+                portalArchive = portalArchive,
+                portalGuideStartSeconds = portalGuideStart.takeIf { portalArchive }
             )
-        }.distinct()
+
+        val rewrittenLive = orderedCandidates.mapIndexed { index, variant ->
+            archiveUrl(index, variant, portalArchive = false)
+        }
+        val first = orderedCandidates.firstOrNull()
+        if (first == null || !seedDescriptor.capabilities.archiveAvailable) {
+            return rewrittenLive.distinct()
+        }
+        // The portal says it records this channel, so ask it for the recording. Flussonic-style
+        // channels read utc/lutc themselves and already work, so for them that stays first.
+        val portalRecording = archiveUrl(0, first, portalArchive = true)
+        return if (isFlussonicStyle(seedDescriptor)) {
+            (rewrittenLive + portalRecording).distinct()
+        } else {
+            (listOf(portalRecording) + rewrittenLive).distinct()
+        }
     }
+
+    private fun isFlussonicStyle(descriptor: StalkerPlaybackDescriptor): Boolean =
+        descriptor.capabilities.flussonicTemporaryLink ||
+            descriptor.candidates.any { variant ->
+                val uri = extractDirectPlaybackUrl(variant.cmd)
+                    ?.let { runCatching { URI(it) }.getOrNull() }
+                val path = uri?.path.orEmpty().lowercase(Locale.ROOT)
+                variant.playbackMode == StalkerPlaybackMode.TEMP_LINK_FLUSSONIC ||
+                    (uri?.host != "localhost" && (path.endsWith("/index.m3u8") || path.endsWith("/mpegts")))
+            }
 
     private suspend fun mapCategories(
         type: ContentType,
@@ -1922,7 +2010,12 @@ is Result.Success -> {
             val persistedRecipe = rawPersistedRecipe?.takeIf { recipe ->
                 portalStateStore?.isRecipeHealthy(persistedState, recipe.name) != false
             }
-            val persistedEndpointUrl = persistedState?.workingEndpoint?.takeIf { endpoint ->
+            // The endpoint belongs to the settings it was found with. After an edit (new portal
+            // URL, same MAC) it still points at the old server, so the typed URL is used instead.
+            val currentEndpoint = persistedState
+                ?.takeIf { it.configurationGeneration == configurationGeneration }
+                ?.workingEndpoint
+            val persistedEndpointUrl = currentEndpoint?.takeIf { endpoint ->
                 portalStateStore?.isEndpointHealthy(persistedState, endpoint) != false
             }
             val persistedEndpoint = persistedEndpointUrl?.let { endpoint ->
@@ -1932,7 +2025,7 @@ is Result.Success -> {
                     StalkerEndpointPreference.PORTAL
                 }
             }
-            if (persistedState?.workingEndpoint != null && persistedEndpointUrl == null) {
+            if (currentEndpoint != null && persistedEndpointUrl == null) {
                 StalkerTelemetry.strategySelected(providerId, "AUTH_ENDPOINT_AUTO", "ENDPOINT_COOLDOWN")
             } else if (persistedEndpoint != null) {
                 StalkerTelemetry.strategySelected(providerId, persistedEndpoint.name, "VALIDATED_CACHE")
@@ -1978,6 +2071,9 @@ is Result.Success -> {
             val initialAuthThrottled = (initialAuthResult as? Result.Error)?.exception?.isPortalThrottle() == true
             val finalAuthResult = when {
                 initialAuthResult !is Result.Error -> initialAuthResult
+                // A wrong password stays wrong on the portal's other endpoint.
+                (initialAuthResult as Result.Error).exception is StalkerApiError.WrongCredentials ->
+                    initialAuthResult
                 initialAuthThrottled -> {
                     StalkerTelemetry.strategySelected(providerId, "AUTH_THROTTLE_BACKOFF", "THROTTLED_AUTH_RETRY_SKIPPED")
                     initialAuthResult
@@ -2064,7 +2160,11 @@ is Result.Success -> {
         }
 
     suspend fun validatedPortalState(): com.streamvault.data.local.entity.StalkerPortalStateEntity? =
-        portalStateStore?.getValidated(providerId)
+        portalStateStore?.getValidated(providerId)?.takeIf { state ->
+            // What was learned before an edit does not describe the edited portal.
+            state.configurationGeneration <= 0L || configurationGeneration <= 0L ||
+                state.configurationGeneration == configurationGeneration
+        }
 
     suspend fun recordBulkLiveCapability(supported: Boolean, categoryFidelity: Boolean? = null) {
         portalStateStore?.recordBulkLive(
@@ -2211,9 +2311,8 @@ is Result.Success -> {
         put("Referer", session.portalReferer)
         put("Accept", "*/*")
         put("Connection", "keep-alive")
-        buildPlaybackHostHeader(url)?.let { host ->
-            put("Host", host)
-        }
+        // No Host header: the player sends these on every request of the stream, so a fixed one would
+        // follow redirects and HLS segments to other hosts. The HTTP client sets the right one.
         put("Cookie", buildPlaybackCookieHeader(serverCookieHeader, profile))
         put("X-User-Agent", profile.xUserAgent)
         session.token.takeIf { it.isNotBlank() && !omitAuthorization }?.let { token ->
@@ -2331,18 +2430,6 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
         }?.let { (_, value) -> return value }
         profile.playerUserAgent.takeIf { it.isNotBlank() }?.let { return it }
         return profile.userAgent.ifBlank { DEFAULT_PLAYER_USER_AGENT }
-    }
-
-    private fun buildPlaybackHostHeader(url: String): String? {
-        val uri = runCatching { URI(url) }.getOrNull() ?: return null
-        val host = uri.host?.trim()?.takeIf { it.isNotBlank() } ?: return null
-        val isDefaultPort = when {
-            uri.port == -1 -> true
-            uri.scheme.equals("http", ignoreCase = true) && uri.port == 80 -> true
-            uri.scheme.equals("https", ignoreCase = true) && uri.port == 443 -> true
-            else -> false
-        }
-        return if (isDefaultPort) host else "$host:${uri.port}"
     }
 
     private fun shouldOmitPlaybackAuthorization(url: String): Boolean {
@@ -2661,6 +2748,16 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
     private fun resolveChannelLogoUrl(url: String?): String? =
         StalkerLogoUrlResolver.resolveChannelLogoUrl(portalUrl, url)
 
+    /**
+     * The portal's recording length in days, rounded up; 0 (unknown) keeps the app's default window.
+     * Only for channels the portal records: timeshift and PVR flags say nothing about an archive.
+     */
+    private fun catchUpDaysOf(item: StalkerItemRecord): Int {
+        if (item.archiveAvailable != true && !item.portalCapabilities.archiveAvailable) return 0
+        val hours = item.archiveDurationHours?.takeIf { it > 0 } ?: return 0
+        return (hours - 1) / 24 + 1
+    }
+
     private fun toChannel(item: StalkerItemRecord): Channel? {
         val numericId = stableItemId(ContentType.LIVE, item.id)
         val category = resolveCategory(ContentType.LIVE, item.categoryId, item.categoryName)
@@ -2695,7 +2792,7 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             epgChannelId = item.epgChannelId ?: item.id,
             number = item.number.coerceAtLeast(0),
             catchUpSupported = catchUpSupported,
-            catchUpDays = 0,
+            catchUpDays = catchUpDaysOf(item),
             catchUpSource = streamUrl.takeIf { catchUpSupported },
             providerId = providerId,
             isAdult = item.isAdult || AdultContentClassifier.isAdultCategoryName(category.name),
@@ -3112,7 +3209,11 @@ private fun playbackTransportChallengeFor(url: String): StalkerTransportChalleng
             normalizedMacAddress(),
             authMode.name,
             normalizedUsername(),
-            normalizedPassword()
+            normalizedPassword(),
+            normalizedSerialNumber(),
+            normalizedDeviceId(),
+            normalizedDeviceId2(),
+            normalizedSignature()
         ).joinToString(separator = "\u001f")
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(normalized.toByteArray(Charsets.UTF_8))

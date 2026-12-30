@@ -1,24 +1,33 @@
 package com.streamvault.feature.playback.multiview
 
+import android.util.Log
 import android.app.ActivityManager
 import android.content.Context
+import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.player.applyLivePlaybackQualityLimits
 import com.streamvault.player.di.AuxiliaryPlayerEngine
 import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.domain.manager.ParentalControlManager
+import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.LiveWatchSample
 import com.streamvault.domain.model.liveWatchTargetOrNull
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.LegacyProvider
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.feature.playback.player.resolvePlaybackErrorMessage
+import com.streamvault.domain.model.RecordingStatus
+import com.streamvault.domain.repository.ChannelPickerEntry
 import com.streamvault.domain.repository.ChannelRepository
 import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.repository.DownloadManager
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
@@ -29,19 +38,28 @@ import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.isPlayerChannelLocked
 import com.streamvault.feature.playback.player.parentalPinLockoutMinutes
 import com.streamvault.player.PlayerEngine
+import com.streamvault.player.PlayerError
+import com.streamvault.player.audio.PlayerAudioFocusController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class MultiViewViewModel @Inject constructor(
@@ -57,14 +75,21 @@ class MultiViewViewModel @Inject constructor(
     private val combinedM3uRepository: CombinedM3uRepository,
     private val parentalControlManager: ParentalControlManager,
     private val unlockParentalCategory: UnlockParentalCategory,
-    private val hardwareDecoderCapacity: HardwareDecoderCapacity
+    private val hardwareDecoderCapacity: HardwareDecoderCapacity,
+    private val downloadManager: DownloadManager,
+    private val recordingManager: RecordingManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MultiViewUiState())
     val uiState: StateFlow<MultiViewUiState> = _uiState.asStateFlow()
     
+    /** Dispatcher for searching a long channel list off the main thread. */
+    internal var computeDispatcher: CoroutineDispatcher = Dispatchers.Default
+    internal var pickerSearch: SearchableList<ChannelPickerEntry>? = null
+        private set
     private var borderHideJob: kotlinx.coroutines.Job? = null
     private var telemetryJob: kotlinx.coroutines.Job? = null
+    private var pickerSearchJob: kotlinx.coroutines.Job? = null
     private var pinnedAudioSlotIndex: Int? = null
     private val detectedTier: DevicePerformanceTier by lazy { detectDeviceTier() }
     /** Concurrent hardware decoders the device supports; computed once. */
@@ -75,16 +100,23 @@ class MultiViewViewModel @Inject constructor(
     private var runtimeActiveSlotLimit: Int = MultiViewManager.MAX_SLOTS
     /** Connection caps of the providers whose channels are in the tiles (Xtream only), by provider id. */
     private var providerConnectionLimits: Map<Long, Int> = emptyMap()
+    /** Connections running recordings hold on those providers. A tile never shares one with a recording. */
+    private var providerRecordingConnections: Map<Long, Int> = emptyMap()
     private var sustainedStressSamples: Int = 0
     private var stableSamples: Int = 0
     private var lastPolicyAdjustmentAt: Long = 0L
     private val lastDroppedFramesBySlot = mutableMapOf<Int, Int>()
     private val slotStartupJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
     private val slotErrorJobs = mutableMapOf<Int, kotlinx.coroutines.Job>()
+    private val lastSlotErrors = mutableMapOf<Int, PlayerError?>()
+    /** Channel id of each tile whose playback failed and has not recovered, also while it is held back. */
+    private val failedTileChannels = mutableMapOf<Int, Long>()
     private val slotGenerations = mutableMapOf<Int, Long>()
     private var slotInitVersion: Long = 0L
+    private var initJob: kotlinx.coroutines.Job? = null
     private val liveUsageOwner = "multiview:${java.util.UUID.randomUUID()}"
     private var playbackSessionActive: Boolean = false
+    private var holdingDownloads = false
     private var currentProviderId: Long? = null
     private var lastPerformanceMode: MultiViewPerformanceMode? = null
 
@@ -92,6 +124,27 @@ class MultiViewViewModel @Inject constructor(
     val slotsFlow = multiViewManager.slots
 
     private val playerEngines = mutableMapOf<Int, PlayerEngine>()
+
+    /** One audio focus for the whole screen; the tiles' own engines bypass theirs. */
+    private val audioFocusController: PlayerAudioFocusController? by lazy {
+        if (context.getSystemService(Context.AUDIO_SERVICE) !is AudioManager) return@lazy null
+        PlayerAudioFocusController(
+            context = context,
+            applyVolume = { volume ->
+                focusVolume = volume
+                applyFocusAudio(_uiState.value.focusedSlotIndex)
+            },
+            setPlayWhenReady = { allowed ->
+                focusSilenced = !allowed
+                applyFocusAudio(_uiState.value.focusedSlotIndex)
+            }
+        )
+    }
+    private var audioFocusRequested = false
+    /** Volume of the audible tile under the current focus: lower while another app asks to duck. */
+    private var focusVolume = 1f
+    /** Another app or a call has the focus, so no tile is heard. Live tiles keep playing. */
+    private var focusSilenced = false
 
     init {
         viewModelScope.launch {
@@ -152,25 +205,32 @@ class MultiViewViewModel @Inject constructor(
             // providers), not to the app's active provider.
             combine(
                 multiViewManager.slots,
-                preferencesRepository.multiViewRespectProviderConnectionLimit
-            ) { slotChannels, respectProviderLimit ->
-                if (!respectProviderLimit) {
+                preferencesRepository.multiViewRespectProviderConnectionLimit,
+                // Only which recordings are running matters; progress writes re-emit the list.
+                recordingManager.observeRecordingItems().map { items ->
+                    items.filter { it.status == RecordingStatus.RECORDING }.map { it.id }.toSet()
+                }.distinctUntilChanged()
+            ) { slotChannels, respectProviderLimit, runningRecordings ->
+                val providerIds = if (!respectProviderLimit) {
                     emptyList()
                 } else {
                     slotChannels.mapNotNull { channel -> channel?.providerId?.takeIf { it > 0L } }.distinct()
                 }
-            }.distinctUntilChanged().collectLatest { providerIds ->
+                providerIds to runningRecordings
+            }.distinctUntilChanged().collectLatest { (providerIds, _) ->
                 val nextLimits = buildMap<Long, Int> {
                     providerIds.forEach { providerId ->
                         providerRepository.getProvider(providerId)
-                            ?.takeIf { it.type == ProviderType.XTREAM_CODES }
-                            ?.maxConnections
-                            ?.takeIf { it > 0 }
+                            ?.let(::splitScreenConnectionLimit)
                             ?.let { put(providerId, it) }
                     }
                 }
-                if (providerConnectionLimits != nextLimits) {
+                val nextRecordings = nextLimits.keys.associateWith { providerId ->
+                    recordingManager.getActiveRecordingConnections(providerId).size
+                }.filterValues { it > 0 }
+                if (providerConnectionLimits != nextLimits || providerRecordingConnections != nextRecordings) {
                     providerConnectionLimits = nextLimits
+                    providerRecordingConnections = nextRecordings
                     if (multiViewManager.hasAnyChannel) {
                         restartPlaybackIfActive()
                     }
@@ -202,24 +262,68 @@ class MultiViewViewModel @Inject constructor(
         parentalControlManager.unlockCategory(providerId, categoryId)
     }
 
+    fun isPickerChannelLocked(entry: ChannelPickerEntry): Boolean =
+        isPlayerChannelLocked(
+            channel = Channel(
+                id = entry.id,
+                name = entry.name,
+                providerId = entry.providerId,
+                categoryId = entry.categoryId,
+                isAdult = entry.isAdult,
+                isUserProtected = entry.isUserProtected
+            ),
+            categories = _uiState.value.pickerState.categories,
+            activeCategory = null,
+            parentalControlLevel = _uiState.value.parentalControlLevel,
+            unlockedCategoryIds = unlockedCategoryIds(),
+            unlockedChannelIds = emptySet()
+        ) && !parentalControlManager.isChannelUnlocked(entry.providerId, entry.id)
+
+    fun unlockPickerChannel(entry: ChannelPickerEntry) {
+        parentalControlManager.unlockChannel(entry.providerId, entry.id)
+    }
+
     fun releasePlayersForBackground() {
+        initJob?.cancel()
         reportLiveUsage(stop = true)
         playbackSessionActive = false
         telemetryJob?.cancel()
         telemetryJob = null
         releaseActivePlayers()
+        updateDownloadHold()
+    }
+
+    /** "Pause downloads while playing" counts the tiles as playback. */
+    private fun updateDownloadHold() {
+        val streaming = playbackSessionActive && _uiState.value.slots.withIndex().any { (index, slot) ->
+            multiViewManager.slots.value.getOrNull(index) != null && slot.performanceBlockedReason == null
+        }
+        if (streaming == holdingDownloads) return
+        holdingDownloads = streaming
+        downloadManager.setMultiViewStreaming(streaming)
     }
 
     /** Called when MultiViewScreen is opened — spins up player engines for occupied slots */
     fun initSlots() {
-        playbackSessionActive = true
-        normalizeCenteredTwoSlotLayoutIfNeeded()
+        // Stays off until locked tiles are gone, so nothing else starts them in the meantime.
+        playbackSessionActive = false
+        initJob?.cancel()
         val initVersion = ++slotInitVersion
         telemetryJob?.cancel()
         cancelSlotStartupJobs()
         cancelSlotErrorJobs()
         releaseActivePlayers()
         lastDroppedFramesBySlot.clear()
+        failedTileChannels.clear()
+        initJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            clearLockedTiles()
+            if (initVersion == slotInitVersion) startPlannedSlots(initVersion)
+        }
+    }
+
+    private fun startPlannedSlots(initVersion: Long) {
+        playbackSessionActive = true
+        normalizeCenteredTwoSlotLayoutIfNeeded()
         val slots = buildPlannedSlots()
         publishSlots(slots)
 
@@ -244,13 +348,30 @@ class MultiViewViewModel @Inject constructor(
         startTelemetryMonitoring()
     }
 
+    /** Empties the tiles whose channel would need the PIN, for example after the app relocked. */
+    private suspend fun clearLockedTiles() {
+        val channels = multiViewManager.slots.value.filterNotNull()
+        if (channels.isEmpty()) return
+        val allowedIds = withoutLockedChannels(channels).mapTo(mutableSetOf()) { it.id }
+        multiViewManager.slots.value.forEachIndexed { index, channel ->
+            if (channel != null && channel.id !in allowedIds) {
+                multiViewManager.clearSlot(index)
+                if (pinnedAudioSlotIndex == index) pinnedAudioSlotIndex = null
+            }
+        }
+    }
+
     /** The tiles the manager holds, each marked active or held back (device policy or provider cap). */
     private fun buildPlannedSlots(): List<MultiViewSlot> {
         val channels = multiViewManager.slots.value
         val admissions = planMultiViewSlotAdmission(
             channels = channels,
             deviceActiveSlotLimit = deviceActiveSlotLimit(),
-            providerConnectionLimits = providerConnectionLimits
+            providerConnectionLimits = providerConnectionLimits,
+            providerRecordingConnections = providerRecordingConnections,
+            failedSlots = channels.indices.filterTo(mutableSetOf()) { index ->
+                channels[index] != null && failedTileChannels[index] == channels[index]?.id
+            }
         )
         return channels.mapIndexed { index, channel ->
             if (channel != null) {
@@ -258,6 +379,8 @@ class MultiViewViewModel @Inject constructor(
                     MultiViewSlotAdmission.Active, null -> null
                     is MultiViewSlotAdmission.HeldByProvider ->
                         context.getString(R.string.multiview_held_provider_limit, admission.limit)
+                    is MultiViewSlotAdmission.HeldByRecording ->
+                        context.getString(R.string.multiview_held_recording, admission.limit)
                     MultiViewSlotAdmission.HeldByDevice ->
                         context.getString(
                             R.string.multiview_held_device_policy,
@@ -303,6 +426,7 @@ class MultiViewViewModel @Inject constructor(
                 )
             )
         )
+        updateDownloadHold()
     }
 
     /**
@@ -380,6 +504,7 @@ class MultiViewViewModel @Inject constructor(
                 localEngine.setResolutionConstrainedForMultiView(true)
                 localEngine.setAudioFocusBypassed(true)
                 localEngine.setMediaSessionEnabled(false)
+                localEngine.setForceStereoAudio(preferencesRepository.playerForceStereoAudio.first())
                 if (initVersion != slotInitVersion || slotGen != slotGenerations.getOrDefault(index, 0L)) {
                     return@launch
                 }
@@ -412,6 +537,7 @@ class MultiViewViewModel @Inject constructor(
                 // Success: publish engine
                 playerEngines[index] = localEngine
                 enginePublished = true
+                if (!audioFocusRequested) requestAudioFocus()
 
                 // Copy the engine into the slot UI state as well
                 updateSlot(index) {
@@ -429,12 +555,16 @@ class MultiViewViewModel @Inject constructor(
                 val isCancellation = e is kotlinx.coroutines.CancellationException
                 if (!isCancellation) {
                     slotErrorJobs.remove(index)?.cancel()
+                    // Only the type is logged: the message can contain the stream address.
+                    runCatching { Log.w("MultiViewViewModel", "Tile $index failed to start: ${e.javaClass.simpleName}") }
                     if (initVersion == slotInitVersion && slotGen == slotGenerations.getOrDefault(index, 0L)) {
+                        slot.channel?.let { failedTileChannels[index] = it.id }
                         updateSlot(index) {
                             it.copy(
                                 isLoading = false,
                                 hasError = true,
-                                errorMessage = e.message,
+                                // The tile's own title says the stream failed, in the app's language.
+                                errorMessage = null,
                                 playerEngine = null
                             )
                         }
@@ -456,6 +586,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun setFocus(slotIndex: Int) {
+        reclaimAudioFocus()
         if (_uiState.value.focusedSlotIndex != slotIndex) {
             reportLiveUsage()
             _uiState.value = _uiState.value.copy(focusedSlotIndex = slotIndex)
@@ -477,10 +608,32 @@ class MultiViewViewModel @Inject constructor(
         val audibleIndex = pinnedAudioSlotIndex
             ?.takeIf { playerEngines.containsKey(it) }
             ?: focusedIndex
+        val audibleVolume = if (focusSilenced) 0f else focusVolume
         playerEngines.forEach { (index, engine) ->
-            if (index == audibleIndex) engine.setVolume(1f) else engine.setVolume(0f)
+            if (index == audibleIndex) engine.setVolume(audibleVolume) else engine.setVolume(0f)
         }
         reportLiveUsage()
+    }
+
+    internal fun requestAudioFocus() {
+        val controller = audioFocusController ?: return
+        audioFocusRequested = true
+        focusSilenced = !controller.requestAudioFocusIfNeeded()
+    }
+
+    /** Takes the focus back when the viewer acts on the screen after another app took it. */
+    private fun reclaimAudioFocus() {
+        if (!focusSilenced) return
+        requestAudioFocus()
+        applyFocusAudio(_uiState.value.focusedSlotIndex)
+    }
+
+    private fun releaseAudioFocus() {
+        if (!audioFocusRequested) return
+        audioFocusController?.onPauseOrStop()
+        audioFocusRequested = false
+        focusSilenced = false
+        focusVolume = 1f
     }
 
     /** Assign a channel to a specific slot (0–3). Called from dialog or AddToGroupDialog. */
@@ -503,11 +656,13 @@ class MultiViewViewModel @Inject constructor(
             updateSlot(slotIndex) { it.copy(isLoading = false, playerEngine = null) }
         }
         multiViewManager.clearSlot(slotIndex)
+        if (playerEngines.isEmpty()) releaseAudioFocus()
         if (pinnedAudioSlotIndex == slotIndex) {
             pinnedAudioSlotIndex = null
         }
         _uiState.value = _uiState.value.copy(pinnedAudioSlotIndex = pinnedAudioSlotIndex)
         reportLiveUsage()
+        updateDownloadHold()
     }
 
     /** Clear all slots */
@@ -517,11 +672,47 @@ class MultiViewViewModel @Inject constructor(
         multiViewManager.clearAll()
         pinnedAudioSlotIndex = null
         _uiState.value = _uiState.value.copy(pinnedAudioSlotIndex = null)
+        updateDownloadHold()
+    }
+
+    /** Starts the focused tile's failed playback again. */
+    fun retryFocusedSlot() {
+        if (clearSlotFailure(_uiState.value.focusedSlotIndex)) restartPlaybackIfActive()
+    }
+
+    /** Drops a failed tile's engine and error so the next reconcile starts it afresh. */
+    private fun clearSlotFailure(index: Int): Boolean {
+        if (_uiState.value.slots.getOrNull(index)?.hasError != true) return false
+        failedTileChannels.remove(index)
+        stopSlotEngine(index)
+        updateSlot(index) { it.copy(hasError = false, errorMessage = null, playerEngine = null) }
+        return true
     }
 
     fun replaceFocusedSlot(channel: Channel) {
         val slotIndex = _uiState.value.focusedSlotIndex
+        // Read now: closing the picker right after this drops its category unlock.
+        val unlockedIds = unlockedCategoryIds()
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            placeInSlot(slotIndex, channel, unlockedIds)
+        }
+    }
+
+    fun replaceFocusedSlot(entry: ChannelPickerEntry) {
+        val slotIndex = _uiState.value.focusedSlotIndex
+        // Read now: closing the picker right after this drops its category unlock.
+        val unlockedIds = unlockedCategoryIds()
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val channel = channelRepository.getPickedChannel(entry) ?: return@launch
+            placeInSlot(slotIndex, channel, unlockedIds)
+        }
+    }
+
+    private suspend fun placeInSlot(slotIndex: Int, channel: Channel, unlockedIds: Set<Long>) {
+        if (withoutLockedChannels(listOf(channel), unlockedIds).isEmpty()) return
         multiViewManager.setChannel(slotIndex, channel)
+        // Picking the failed channel again is a retry.
+        clearSlotFailure(slotIndex)
         restartPlaybackIfActive()
     }
 
@@ -533,6 +724,7 @@ class MultiViewViewModel @Inject constructor(
     fun pinAudioToFocusedSlot() {
         val focusedIndex = _uiState.value.focusedSlotIndex
         if (!playerEngines.containsKey(focusedIndex)) return  // Cannot pin audio to a slot without an active engine
+        reclaimAudioFocus()
         reportLiveUsage()
         pinnedAudioSlotIndex = focusedIndex
         _uiState.value = _uiState.value.copy(
@@ -543,6 +735,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun clearPinnedAudio() {
+        reclaimAudioFocus()
         reportLiveUsage()
         pinnedAudioSlotIndex = null
         _uiState.value = _uiState.value.copy(
@@ -599,7 +792,8 @@ class MultiViewViewModel @Inject constructor(
             val channelIds = preferencesRepository.getMultiViewPreset(presetIndex).first()
             if (channelIds.isEmpty() || channelIds.all { it <= 0L }) return@launch
             val validIds = channelIds.filter { it > 0L }
-            val channels = withoutParentallyLockedPresetChannels(channelRepository.getChannelsByIds(validIds).first())
+            // Presets store raw channel ids, so a saved tile can point at a channel that is now locked.
+            val channels = withoutLockedChannels(channelRepository.getChannelsByIds(validIds).first())
                 .associateByAnyRawId()
             // Rebuild a fixed-size plan preserving slot positions; 0L entries become empty slots.
             val plan: List<com.streamvault.domain.model.Channel?> = List(MultiViewManager.MAX_SLOTS) { index ->
@@ -612,28 +806,42 @@ class MultiViewViewModel @Inject constructor(
     }
 
     /**
-     * Presets store raw channel ids, so a saved tile can point at a channel that is now locked.
-     * Same rule as the player: at levels 1 and 2 a locked channel leaves its tile empty.
+     * The channels that may play without asking for the PIN. Same lock rule as the player; a
+     * protected channel let through here stays allowed until the app relocks.
      */
-    private suspend fun withoutParentallyLockedPresetChannels(channels: List<Channel>): List<Channel> {
+    private suspend fun withoutLockedChannels(
+        channels: List<Channel>,
+        unlockedIds: Set<Long>? = null
+    ): List<Channel> {
         val level = preferencesRepository.parentalControlLevel.first()
-        if (level !in 1..2) return channels
-        val unlockedCategoryIds = parentalControlManager.unlockedCategoriesByProvider.value.values
-            .flatMap { ids -> ids.map { kotlin.math.abs(it) } }
-            .toSet()
+        if (level <= 0) return channels
+        val unlockedCategoryIds = unlockedIds ?: unlockedCategoryIds()
         val categoriesByProvider = channels.map { it.providerId }.filter { it > 0L }.distinct()
             .associateWith { providerId -> channelRepository.getCategoriesSnapshot(providerId) }
-        return channels.filterNot { channel ->
-            isPlayerChannelLocked(
+        return channels.filter { channel ->
+            fun lockedWith(unlocked: Set<Long>) = isPlayerChannelLocked(
                 channel = channel,
                 categories = categoriesByProvider[channel.providerId].orEmpty(),
                 activeCategory = null,
-                parentalControlLevel = level,
-                unlockedCategoryIds = unlockedCategoryIds,
+                parentalControlLevel = 1,
+                unlockedCategoryIds = unlocked,
                 unlockedChannelIds = emptySet()
             )
+            if (!lockedWith(emptySet())) return@filter true
+            // Level 3 hides protected content, so no unlock applies there.
+            val allowed = level < 3 && (
+                parentalControlManager.isChannelUnlocked(channel.providerId, channel.id) ||
+                    !lockedWith(unlockedCategoryIds)
+                )
+            if (allowed) parentalControlManager.unlockChannel(channel.providerId, channel.id)
+            allowed
         }
     }
+
+    private fun unlockedCategoryIds(): Set<Long> =
+        parentalControlManager.unlockedCategoriesByProvider.value.values
+            .flatMap { ids -> ids.map { kotlin.math.abs(it) } }
+            .toSet()
 
     fun isQueued(channelId: Long): Boolean = multiViewManager.isQueued(channelId)
 
@@ -680,6 +888,7 @@ class MultiViewViewModel @Inject constructor(
             runCatching { engine.release() }
         }
         playerEngines.clear()
+        releaseAudioFocus()
         _uiState.value = _uiState.value.copy(
             slots = _uiState.value.slots.map { slot ->
                 if (slot.isEmpty) slot else slot.copy(isLoading = false, playerEngine = null)
@@ -701,6 +910,7 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun selectPickerCategory(category: Category) {
+        endPickerSearch()
         val providerId = currentProviderId ?: return
         parentalControlManager.retainUnlockedCategory(
             providerId = providerId,
@@ -716,11 +926,7 @@ class MultiViewViewModel @Inject constructor(
                     filteredChannels = emptyList()
                 )
             )
-            val channels = if (category.id == com.streamvault.domain.repository.ChannelRepository.ALL_CHANNELS_ID) {
-                channelRepository.getChannels(providerId).first()
-            } else {
-                channelRepository.getChannelsByCategory(providerId, category.id).first()
-            }
+            val channels = channelRepository.getChannelPickerEntries(providerId, category.id)
             _uiState.value = _uiState.value.copy(
                 pickerState = _uiState.value.pickerState.copy(
                     channels = channels,
@@ -732,16 +938,35 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun updatePickerSearch(query: String) {
-        val state = _uiState.value.pickerState
-        val filtered = if (query.isBlank()) state.channels
-            else state.channels.filter { it.name.contains(query, ignoreCase = true) }
-        _uiState.value = _uiState.value.copy(
-            pickerState = state.copy(searchQuery = query, filteredChannels = filtered)
-        )
+        val channels = _uiState.value.pickerState.channels
+        pickerSearchJob?.cancel()
+        updatePickerState { it.copy(searchQuery = query) }
+        if (query.isBlank()) {
+            endPickerSearch()
+            updatePickerState { it.copy(filteredChannels = channels) }
+            return
+        }
+        val search = pickerSearch?.takeIf { it.items === channels }
+            ?: SearchableList.ofNames(channels, ChannelPickerEntry::searchNames).also { pickerSearch = it }
+        pickerSearchJob = viewModelScope.launch {
+            val found = withContext(computeDispatcher) { search.filter(query) }
+            // The picker may have moved to another category while the search ran.
+            updatePickerState { if (it.channels === channels) it.copy(filteredChannels = found) else it }
+        }
+    }
+
+    private fun updatePickerState(change: (MultiViewPickerState) -> MultiViewPickerState) {
+        _uiState.update { it.copy(pickerState = change(it.pickerState)) }
+    }
+
+    private fun endPickerSearch() {
+        pickerSearchJob?.cancel()
+        pickerSearch = null
     }
 
     fun backToPickerCategories() {
-        currentProviderId?.let { parentalControlManager.clearUnlockedCategories(it) }
+        endPickerSearch()
+        currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(
             pickerState = _uiState.value.pickerState.copy(
                 selectedCategory = null,
@@ -753,7 +978,8 @@ class MultiViewViewModel @Inject constructor(
     }
 
     fun resetPicker() {
-        currentProviderId?.let { parentalControlManager.clearUnlockedCategories(it) }
+        endPickerSearch()
+        currentProviderId?.let { parentalControlManager.retainUnlockedCategory(it, null) }
         _uiState.value = _uiState.value.copy(pickerState = MultiViewPickerState())
     }
 
@@ -786,11 +1012,12 @@ class MultiViewViewModel @Inject constructor(
                     } else {
                         favoriteRepository.getFavorites(candidateProviderIds, com.streamvault.domain.model.ContentType.LIVE)
                     }
-                    val historyFlow = if (combinedProviderIds.isEmpty()) {
-                        playbackHistoryRepository.getRecentlyWatchedByProvider(candidateProviderIds.first(), limit = 12)
-                    } else {
-                        playbackHistoryRepository.getRecentlyWatchedByProviders(candidateProviderIds.toSet(), limit = 12)
-                    }
+                    // Channel rows only, so that films and episodes do not push channels out of the limit.
+                    val historyFlow = combine(
+                        candidateProviderIds.map {
+                            playbackHistoryRepository.getRecentlyWatchedLiveByProvider(it, limit = 12)
+                        }
+                    ) { perProvider -> perProvider.flatMap { it }.sortedByDescending { it.lastWatchedAt }.take(12) }
                     combine(favoritesFlow, historyFlow) { favorites, history ->
                         val favoriteIds = favorites.map { it.contentId }
                         val historyIds = history.map { it.contentId }
@@ -832,20 +1059,23 @@ class MultiViewViewModel @Inject constructor(
 
     private fun observeSlotErrors(index: Int, engine: PlayerEngine, initVersion: Long) {
         slotErrorJobs.remove(index)?.cancel()
+        lastSlotErrors.remove(index)
         slotErrorJobs[index] = viewModelScope.launch {
             combine(engine.error, engine.isPlaying, engine.playbackState) { error, _, _ -> error }.collect { error ->
                 if (initVersion != slotInitVersion) return@collect
+                lastSlotErrors[index] = error
                 reportLiveUsage()
-                if (error != null) {
-                    updateSlot(index) { current ->
-                        current.copy(
-                            isLoading = false,
-                            hasError = true,
-                            errorMessage = error.message,
-                            playerEngine = engine
-                        )
-                    }
+                val channelId = multiViewManager.slots.value.getOrNull(index)?.id
+                if (error != null && channelId != null) {
+                    failedTileChannels[index] = channelId
+                } else {
+                    failedTileChannels.remove(index)
                 }
+                // Text the app has no wording for is the player's own; the tile's title is enough then.
+                val message = error?.let(::resolvePlaybackErrorMessage)
+                    ?.takeIf { it.raw == null }
+                    ?.resolve(context)
+                updateSlot(index) { it.withEngineError(error, engine, message) }
             }
         }
     }
@@ -945,13 +1175,17 @@ class MultiViewViewModel @Inject constructor(
         val lowMemory = memoryPressure == MultiViewMemoryPressure.LOW
         var bufferingSlots = 0
         var errorSlots = 0
+        var loadErrorSlots = 0
         var totalDroppedFrames = 0
         var droppedFramesDelta = 0
 
         engines.forEach { (index, engine) ->
             when (engine.playbackState.value) {
                 com.streamvault.player.PlaybackState.BUFFERING -> bufferingSlots += 1
-                com.streamvault.player.PlaybackState.ERROR -> errorSlots += 1
+                com.streamvault.player.PlaybackState.ERROR -> {
+                    errorSlots += 1
+                    if (isDeviceLoadError(lastSlotErrors[index])) loadErrorSlots += 1
+                }
                 else -> Unit
             }
 
@@ -970,7 +1204,7 @@ class MultiViewViewModel @Inject constructor(
         }
         val loadScore = multiViewLoadScore(
             bufferingSlots = bufferingSlots,
-            errorSlots = errorSlots,
+            errorSlots = loadErrorSlots,
             droppedFramesDelta = droppedFramesDelta,
             memoryPressure = memoryPressure,
             thermalPenalty = thermalPenalty
@@ -980,7 +1214,7 @@ class MultiViewViewModel @Inject constructor(
             thermalStatus == MultiViewThermalStatus.CRITICAL ||
             loadScore >= 8 ||
             (bufferingSlots >= 2 && droppedFramesDelta >= 10) ||
-            errorSlots >= 2
+            loadErrorSlots >= 2
         val stable = loadScore <= 2 &&
             !lowMemory &&
             (thermalStatus == MultiViewThermalStatus.NORMAL ||
@@ -1149,7 +1383,7 @@ class MultiViewViewModel @Inject constructor(
     ): String {
         return when {
             thermalStatus == MultiViewThermalStatus.SEVERE || thermalStatus == MultiViewThermalStatus.CRITICAL ->
-                context.getString(R.string.multiview_reco_thermal, policyModeLabel(policy.mode), activeSlotLimit)
+                context.resources.getQuantityString(R.plurals.multiview_reco_thermal, activeSlotLimit, policyModeLabel(policy.mode), activeSlotLimit)
             isLowMemory ->
                 context.getString(R.string.multiview_low_memory_warning)
             sustainedLoadScore >= 8 ->
@@ -1169,6 +1403,28 @@ class MultiViewViewModel @Inject constructor(
             MultiViewPerformanceMode.MAXIMUM -> R.string.multiview_policy_maximum
         }
     )
+}
+
+/** The account's cap on streams at once, or null when it is not known. */
+internal fun splitScreenConnectionLimit(provider: LegacyProvider): Int? = when (provider.type) {
+    ProviderType.XTREAM_CODES -> provider.maxConnections.takeIf { it > 0 }
+    // A portal that reports no cap is stored as 1, so only a higher number is known to be real.
+    ProviderType.STALKER_PORTAL -> provider.maxConnections.takeIf { it > 1 }
+    ProviderType.M3U, ProviderType.JELLYFIN -> null
+}
+
+/**
+ * The tile after [engine] reported [error]. An engine reports null once it prepares again, which
+ * takes its own earlier error off the tile; a failure to start (no engine) stays.
+ */
+internal fun MultiViewSlot.withEngineError(
+    error: PlayerError?,
+    engine: PlayerEngine,
+    message: String? = null
+): MultiViewSlot = when {
+    error != null -> copy(isLoading = false, hasError = true, errorMessage = message, playerEngine = engine)
+    hasError && playerEngine === engine -> copy(hasError = false, errorMessage = null)
+    else -> this
 }
 
 /** Outcome of a parental PIN entry in the MultiView channel picker. */
@@ -1205,6 +1461,13 @@ internal fun classifyMultiViewMemoryPressure(
     else -> MultiViewMemoryPressure.NONE
 }
 
+/**
+ * A dead link or refused stream holds no decoder, so it must not put healthy tiles on standby.
+ * Decoder and unexplained failures still count towards the load.
+ */
+internal fun isDeviceLoadError(error: PlayerError?): Boolean =
+    error !is PlayerError.NetworkError && error !is PlayerError.SourceError && error !is PlayerError.DrmError
+
 internal fun multiViewLoadScore(
     bufferingSlots: Int,
     errorSlots: Int,
@@ -1230,28 +1493,37 @@ internal sealed interface MultiViewSlotAdmission {
     data object Active : MultiViewSlotAdmission
     data object HeldByDevice : MultiViewSlotAdmission
     data class HeldByProvider(val limit: Int) : MultiViewSlotAdmission
+    /** The provider would have had a connection for this tile, but a recording is using it. */
+    data class HeldByRecording(val limit: Int) : MultiViewSlotAdmission
 }
 
 /**
- * Decides which occupied tiles run, in tile order. A tile runs while the device has an active
- * slot left and its own provider has a connection left; [providerConnectionLimits] holds the cap
- * of each tile's provider (absent means unlimited).
+ * Decides which occupied tiles run. A tile runs while the device has an active slot left and its
+ * own provider has a connection left; [providerConnectionLimits] holds the cap of each tile's
+ * provider (absent means unlimited) and [providerRecordingConnections] how many of those recordings hold. Tiles are served in tile order, those in [failedSlots] last,
+ * so a failed tile never takes the place of one that plays.
  */
 internal fun planMultiViewSlotAdmission(
     channels: List<Channel?>,
     deviceActiveSlotLimit: Int,
-    providerConnectionLimits: Map<Long, Int>
+    providerConnectionLimits: Map<Long, Int>,
+    failedSlots: Set<Int> = emptySet(),
+    providerRecordingConnections: Map<Long, Int> = emptyMap()
 ): List<MultiViewSlotAdmission?> {
     var activeCount = 0
     val activeByProvider = mutableMapOf<Long, Int>()
-    return channels.map { channel ->
-        if (channel == null) return@map null
+    val admissions = MutableList<MultiViewSlotAdmission?>(channels.size) { null }
+    channels.indices.sortedBy { it in failedSlots }.forEach { index ->
+        val channel = channels[index] ?: return@forEach
         val providerLimit = providerConnectionLimits[channel.providerId]
         val providerActive = activeByProvider.getOrDefault(channel.providerId, 0)
-        when {
+        admissions[index] = when {
             activeCount >= deviceActiveSlotLimit -> MultiViewSlotAdmission.HeldByDevice
             providerLimit != null && providerActive >= providerLimit ->
                 MultiViewSlotAdmission.HeldByProvider(providerLimit)
+            providerLimit != null &&
+                providerActive >= providerLimit - providerRecordingConnections.getOrDefault(channel.providerId, 0) ->
+                MultiViewSlotAdmission.HeldByRecording(providerLimit)
             else -> {
                 activeCount++
                 activeByProvider[channel.providerId] = providerActive + 1
@@ -1259,4 +1531,5 @@ internal fun planMultiViewSlotAdmission(
             }
         }
     }
+    return admissions
 }

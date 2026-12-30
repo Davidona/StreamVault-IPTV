@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.ui.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.core.ui.design.AppColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -82,7 +83,7 @@ fun ProgramHistoryDialog(
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 colors = SurfaceDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = resolvedModifier
+                modifier = resolvedModifier.dialogPanel()
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                 Row(

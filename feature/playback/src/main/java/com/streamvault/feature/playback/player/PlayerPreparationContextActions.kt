@@ -53,6 +53,8 @@ internal fun PlayerViewModel.finalizePreparedPlaybackContext(
         playbackSessionScope(requestVersion)?.launch {
             contentSwitchFlush?.join()
             if (!isActivePlaybackSession(requestVersion, streamUrl)) return@launch
+            // Already on the TV: loading it again would start the programme over.
+            if (takenOverCast?.requestVersion == requestVersion) return@launch
             val catchUpUrls = when (val catchUpResult = playerProviderCoordinator.buildCatchUpUrls(
                     providerId = currentProviderId,
                     streamId = currentContentId,

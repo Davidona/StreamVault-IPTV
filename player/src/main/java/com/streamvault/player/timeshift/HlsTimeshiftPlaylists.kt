@@ -1,6 +1,5 @@
 package com.streamvault.player.timeshift
 
-import java.io.IOException
 import java.net.URI
 import java.util.Locale
 
@@ -222,7 +221,7 @@ private fun parseHlsMaster(baseUrl: String, lines: List<String>): ParsedHlsPlayl
     }
     // Middle-bandwidth variant: balances quality against storage.
     val variant = variants.sortedBy { it.bandwidth }.getOrNull(variants.size / 2)
-        ?: throw IOException("No playable HLS variants were available.")
+        ?: throw TimeshiftUnsupportedFormatException("No playable HLS variants were available.")
     val audioGroup = variant.attributes["AUDIO"]
     val audio = audioGroup?.let { group ->
         val inGroup = audioRenditions.filter { it["GROUP-ID"] == group }

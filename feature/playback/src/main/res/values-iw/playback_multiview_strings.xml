@@ -28,20 +28,18 @@
     <string name="multiview_replace_title">החלף חריץ ממוקד</string>
     <string name="multiview_replace_empty">השתמש תחילה במועדפים של טלוויזיה בשידור חי או בערוצים האחרונים, כך שאפשרויות החלפה יופיעו כאן.</string>
     <string name="multiview_slot_label">משבצת %1$d</string>
-    <string name="multiview_policy_summary">%1$s שכבה • %2$d משבצות פעילות</string>
+    <plurals name="multiview_policy_summary">
+        <item quantity="one">שכבה %1$s • %2$d משבצת פעילה</item>
+        <item quantity="two">שכבה %1$s • %2$d משבצות פעילות</item>
+        <item quantity="many">שכבה %1$s • %2$d משבצות פעילות</item>
+        <item quantity="other">שכבה %1$s • %2$d משבצות פעילות</item>
+    </plurals>
     <string name="multiview_policy_auto">אוטומטי</string>
     <string name="multiview_policy_conservative">שמרני</string>
     <string name="multiview_policy_balanced">מאוזן</string>
     <string name="multiview_policy_maximum">מקסימום</string>
     <string name="multiview_policy_blocked">חריץ המתנה</string>
     <string name="multiview_telemetry_snapshot">%1$d פעיל • %2$d המתנה • %3$d חציצה • %4$d שגיאות</string>
-    <string name="multiview_telemetry_detail">%1$d ירד סך הכל • +%2$d לאחרונה • עומס %3$d • %4$s תרמי</string>
-    <string name="multiview_thermal_unknown">לא ידוע</string>
-    <string name="multiview_thermal_normal">רגיל</string>
-    <string name="multiview_thermal_light">אור</string>
-    <string name="multiview_thermal_moderate">מתון</string>
-    <string name="multiview_thermal_severe">חמור</string>
-    <string name="multiview_thermal_critical">קריטי</string>
     <string name="multiview_low_memory_warning">לחץ הזיכרון גבוה. חריצים נוספים נשארים במצב המתנה עד שההשמעה מתייצבת.</string>
     <string name="multiview_controls_title">פקדי מסך מפוצל</string>
     <string name="multiview_standby_active">מצב המתנה פעיל</string>
@@ -54,10 +52,16 @@
     <string name="multiview_no_channels">לא נמצאו ערוצים</string>
     <string name="multiview_replace_back">חזרה</string>
     <string name="multiview_held_provider_limit">הוחזק בגלל מגבלת החיבורים של הספק (מקסימום שידורים: %1$d).</string>
+    <string name="multiview_held_recording">הוחזק: הקלטה משתמשת באחד החיבורים של הספק (מקסימום שידורים: %1$d).</string>
     <string name="multiview_held_device_policy">הוחזק בגלל מדיניות „%1$s” עבור רמת המכשיר הזו.</string>
     <string name="multiview_throttled_thermal">עומס תרמי אילץ את המסך המפוצל להשאיר משבצות נוספות במצב המתנה.</string>
     <string name="multiview_throttled_load">עומס מתמשך אילץ את המסך המפוצל להפחית מפענחים פעילים במכשיר זה.</string>
-    <string name="multiview_reco_thermal">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצות.</string>
+    <plurals name="multiview_reco_thermal">
+        <item quantity="one">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצת.</item>
+        <item quantity="two">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצות.</item>
+        <item quantity="many">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצות.</item>
+        <item quantity="other">המכשיר נמצא בעומס תרמי. השאירו את המסך המפוצל במצב „%1$s” והגבילו את הניגון הפעיל ל-%2$d משבצות.</item>
+    </plurals>
     <string name="multiview_reco_load">עומס הפענוח המתמשך גבוה. משבצות במצב המתנה יגנו על מכשירי Android TV חלשים יותר מגמגום.</string>
     <string name="multiview_reco_stabilizing">הניגון מתייצב. המסך המפוצל ישחזר עוד משבצות פעילות כשהפריימים שנפלו והטעינה יירגעו.</string>
     <string name="multiview_reco_healthy">נתוני זמן הריצה תקינים. המכשיר מצליח להתמודד עם העומס הנוכחי של המסך המפוצל.</string>

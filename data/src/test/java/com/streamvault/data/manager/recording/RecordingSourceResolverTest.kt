@@ -3,6 +3,9 @@ package com.streamvault.data.manager.recording
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.ProviderDao
+import com.streamvault.data.local.entity.ChannelEntity
+import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.domain.model.ProviderType
 import com.streamvault.data.remote.xtream.ResolvedStreamUrl
 import com.streamvault.data.remote.xtream.XtreamStreamUrlResolver
 import com.streamvault.domain.model.ContentType
@@ -87,6 +90,32 @@ class RecordingSourceResolverTest {
             client.connectionPool.evictAll()
             client.dispatcher.executorService.shutdown()
         }
+    }
+
+    @Test fun aPlaylistRecordingUsesTheChannelsCurrentLink(): Unit = runBlocking {
+        val saved = "https://provider.example/live/1.ts?token=old"
+        val current = "https://provider.example/live/1.ts?token=new"
+        val playbackResolver: XtreamStreamUrlResolver = mock()
+        whenever(playbackResolver.resolveAndCommitMetadata(
+            url = current,
+            fallbackProviderId = 1L,
+            fallbackStreamId = 123L,
+            fallbackContentType = ContentType.LIVE,
+            preferStableUrl = false
+        )).thenReturn(ResolvedStreamUrl(current))
+        val providerDao: ProviderDao = mock()
+        whenever(providerDao.getById(1L)).thenReturn(
+            ProviderEntity(id = 1L, name = "List", type = ProviderType.M3U, serverUrl = "https://provider.example")
+        )
+        val channelDao: ChannelDao = mock()
+        whenever(channelDao.getById(123L)).thenReturn(
+            ChannelEntity(id = 123L, streamId = 5L, name = "One", providerId = 1L, streamUrl = current)
+        )
+        val resolver = RecordingSourceResolver(
+            RecordingHttpClientFactory { OkHttpClient() }, providerDao, playbackResolver, channelDao
+        )
+
+        assertThat(resolver.resolveLiveSource(1L, 123L, saved).url).isEqualTo(current)
     }
 
     private fun resolve(response: MockResponse, containerExtension: String? = null): RecordingSourceType = runBlocking {

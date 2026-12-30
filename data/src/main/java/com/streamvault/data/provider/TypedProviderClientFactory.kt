@@ -84,6 +84,12 @@ class TypedProviderClientFactory @Inject constructor(
             ?: return xtream(snapshot, options)
         val base64 = options.enableBase64TextCompatibility
             ?: preferencesRepository.xtreamBase64TextCompatibility.first()
+        // The detail pages come through here, so the user's detection switch has to apply.
+        val applied = options.copy(
+            useTextClassification = options.useTextClassification &&
+                preferencesRepository.useXtreamTextClassification.first(),
+            enableBase64TextCompatibility = base64
+        )
         val key = SharedXtreamKey(
             providerId = snapshot.provider.id,
             serverUrl = config.serverUrl,
@@ -93,7 +99,7 @@ class TypedProviderClientFactory @Inject constructor(
             serverTimezone = snapshot.accountRuntime.serverTimezone,
             httpUserAgent = config.httpUserAgent,
             httpHeaders = config.httpHeaders,
-            options = options.copy(enableBase64TextCompatibility = base64),
+            options = applied,
             base64Compatibility = base64
         )
         val now = clockMs()
@@ -105,7 +111,7 @@ class TypedProviderClientFactory @Inject constructor(
                 sharedXtream.remove(key)
             }
         }
-        val resolved = xtream(snapshot, options.copy(enableBase64TextCompatibility = base64))
+        val resolved = xtream(snapshot, applied)
         if (resolved is CapabilityResolution.Available) {
             synchronized(sharedXtreamLock) {
                 // Another caller may have raced us; keep the first so all callers share one cache.
@@ -263,7 +269,11 @@ data class XtreamClientOptions(
 )
 
 data class StalkerClientOptions(
-    val requireCatalogValidation: Boolean = true,
+    /**
+     * Also prove live TV playback during login. Only for adding, editing and repairing a portal:
+     * on a runtime re-login one bad channel would otherwise block films, series and the guide.
+     */
+    val requireCatalogValidation: Boolean = false,
     val onProgress: ((ProviderSetupProgress) -> Unit)? = null
 )
 

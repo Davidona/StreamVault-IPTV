@@ -1,7 +1,10 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.platform.LocalContext
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.feature.live.home.categorySearch
 import com.streamvault.feature.live.home.localizedName
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
@@ -96,13 +99,9 @@ fun LiveGuideCategoryPickerDialog(
     var shouldFocusFirstCategory by rememberSaveable { mutableStateOf(true) }
     val searchFocusRequester = remember { FocusRequester() }
     val firstCategoryFocusRequester = remember { FocusRequester() }
-    val filteredCategories = remember(categories, query) {
-        val trimmed = query.trim()
-        val baseCategories = if (trimmed.isBlank()) {
-            categories
-        } else {
-            categories.filter { it.name.contains(trimmed, ignoreCase = true) }
-        }
+    val resources = LocalContext.current.resources
+    val baseCategories = rememberSearchResults(categories, query.trim(), resources) { categorySearch(it, resources) }
+    val filteredCategories = remember(baseCategories, selectedCategoryId) {
         val selectedCategory = baseCategories.firstOrNull { it.id == selectedCategoryId }
         buildList {
             if (selectedCategory != null) add(selectedCategory)

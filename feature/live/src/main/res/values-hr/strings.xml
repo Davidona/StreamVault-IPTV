@@ -12,12 +12,14 @@
     <string name="home_group_name_duplicate">Grupa \'%1$s\' već postoji</string>
     <string name="home_group_requires_provider_scope">Odaberite jedan izvor pružatelja za stvaranje grupa</string>
     <string name="home_group_created">Grupa \'%1$s\' je stvorena</string>
+    <string name="home_group_create_failed">Grupu %1$s nije bilo moguće stvoriti. Pokušajte ponovno.</string>
     <string name="home_group_renamed">Grupa je preimenovana u %1$s</string>
+    <string name="home_group_rename_failed">Grupu %1$s nije bilo moguće preimenovati. Pokušajte ponovno.</string>
     <string name="home_group_deleted">Grupa \'%1$s\' je izbrisana</string>
+    <string name="home_group_delete_failed">Grupu %1$s nije bilo moguće izbrisati. Pokušajte ponovno.</string>
     <string name="category_pinned">Prikvačeno: %1$s.</string>
     <string name="category_unpinned">Otkvačeno: %1$s.</string>
     <string name="action_cancel">Odustani</string>
-    <string name="action_move">PREMJESTI</string>
     <string name="action_save">Spremi</string>
     <string name="action_split">PODIJELI</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -28,6 +30,7 @@
     <string name="live_preview_open_hint">Pritisnite OK ponovno za otvaranje ovog kanala</string>
     <string name="live_preview_placeholder_subtitle">U Pro načinu rada prvi klik prikazuje pretpregled toka, a drugi otvara punu reprodukciju.</string>
     <string name="live_preview_placeholder_title">Odaberite kanal za pretpregled</string>
+    <string name="live_preview_recording_uses_connection">Snimanje koristi vaše ograničenje veza</string>
     <string name="live_preview_title">Pretpregled kanala</string>
     <string name="time_range_format">%1$s – %2$s</string>
     <string name="add_group_cancel">Odustani</string>
@@ -103,9 +106,7 @@
     <string name="home_quick_filters_all">Sve</string>
     <string name="home_quick_filters_button">Brzi filtri</string>
     <string name="home_quick_filters_empty">Još nema spremljenih brzih filtara. Dodajte jedan kako bi pretraživanja kategorija bila pri ruci.</string>
-    <string name="home_quick_filters_hide">Sakrij</string>
     <string name="home_quick_filters_manual_search">Ručno pretraživanje: %1$s</string>
-    <string name="home_quick_filters_show">Prikaži</string>
     <string name="home_quick_filters_showing_all">Prikazuju se sve kategorije</string>
     <string name="home_quick_filters_title">Brzi filtri</string>
     <string name="home_recent_channels_hint">Pogledajte nekoliko kanala uživo da biste ovdje izgradili popis nedavnih</string>
@@ -115,7 +116,7 @@
     <string name="label_no_schedule">Nema podataka o rasporedu</string>
     <string name="label_reordering">Promjena redoslijeda: %1$s</string>
     <string name="label_selected">Odabrano</string>
-    <string name="live_channel_results">%1$d kanala u prikazu</string>
+    <string name="live_channel_results">Kanala u prikazu: %1$d</string>
     <string name="live_quick_filter_hidden_categories">Skrivene kategorije (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">Skriveni kanali (%1$d)</string>
     <string name="live_reorder_subtitle">D-pad premješta odabrani kanal. Spremite redoslijed kad završite.</string>
@@ -123,10 +124,6 @@
     <string name="live_source_unavailable_short">Nedostupno</string>
     <string name="nav_live_tv">TV uživo</string>
     <string name="playlist_no_provider">Nema pružatelja</string>
-    <string name="epg_archive_provider_hint">Ovaj pružatelj podržava odgođeno gledanje za kanal, ali ova emisija nije označena kao spremna za arhivu u trenutnom prozoru vodiča.</string>
-    <string name="epg_archive_ready_hint">Reprodukcija iz arhive ili odgođeno gledanje trebali bi biti dostupni za ovu emisiju.</string>
-    <string name="epg_archive_stale_hint">Podaci vodiča izgledaju zastarjelo pa dostupnost reprodukcije može biti nepotpuna dok se vodič ne osvježi.</string>
-    <string name="epg_archive_unavailable_hint">Reprodukcija iz arhive nije dostupna za ovaj kanal.</string>
     <string name="epg_clear_search">Očisti pretraživanje</string>
     <string name="epg_clear_search_close">Očisti i zatvori</string>
     <string name="epg_day_selector_label">Pregledaj po danu</string>
@@ -153,7 +150,6 @@
     <string name="epg_filter_label">Filtar vodiča</string>
     <string name="epg_filter_short">Kategorije</string>
     <string name="epg_hero_no_program_description">Detalji emisije ograničeni su za ovaj unos.</string>
-    <string name="epg_hero_no_schedule_hint">Ovaj kanal nema unosa u vodiču u trenutnom prozoru.</string>
     <string name="epg_jump_back">-3h</string>
     <string name="epg_jump_back_half_hour">-30m</string>
     <string name="epg_jump_forward">+3h</string>
@@ -189,6 +185,7 @@
     <string name="epg_override_manage">Prilagodi EPG podudarnost</string>
     <string name="epg_override_no_candidates">Nema dostupnih dodijeljenih vanjskih EPG kanala. Osvježite ili dodijelite izvor u postavkama.</string>
     <string name="epg_override_no_search_results">Nijedan dodijeljeni XMLTV kanal ne odgovara ovom pretraživanju.</string>
+    <string name="epg_override_more_results">Prikazana su samo neka podudaranja. Upišite više da biste suzili pretragu.</string>
     <string name="epg_override_search_placeholder">Pretraži dodijeljene XMLTV kanale...</string>
     <string name="epg_override_selected_badge">Trenutno</string>
     <string name="epg_override_title">EPG podudarnost</string>
@@ -200,18 +197,7 @@
     <string name="epg_program_reminder_cancel">Otkaži podsjetnik</string>
     <string name="epg_program_reminder_loading">Ažuriranje podsjetnika...</string>
     <string name="epg_program_reminder_set">Podsjeti me</string>
-    <string name="epg_program_replay_partial">Samo odgođeno gledanje kod pružatelja</string>
-    <string name="epg_program_replay_ready">Spremno za arhivu</string>
-    <string name="epg_program_status_title">Status reprodukcije</string>
     <string name="epg_program_unknown_value">Nepoznato</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">Reprodukcija može ne uspjeti jer pružatelj nudi odgođeno gledanje bez dovoljno metapodataka za reprodukciju.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">M3U reprodukcija nije zajamčena; ovisi o predlošku odgođenog gledanja na popisu.</string>
-    <string name="epg_provider_troubleshooting_no_archive">Pružatelj nije označio ovaj kanal kao spreman za arhivu.</string>
-    <string name="epg_provider_troubleshooting_ready">Metapodaci za reprodukciju postoje, ali pružatelj ipak može odbiti ovaj konkretni prozor emisije.</string>
-    <string name="epg_provider_troubleshooting_stale">Svježina vodiča je niska pa mapiranje reprodukcije može ostati nepotpuno dok se vodič ne osvježi.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">Metapodaci arhive portala postoje; reprodukcija će zatražiti vezu arhive za odabrani prozor.</string>
-    <string name="epg_provider_troubleshooting_title">Rješavanje problema s pružateljem</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">Metapodaci Xtream reprodukcije postoje; reprodukcija će upotrijebiti ID toka kanala i odabrani prozor arhive.</string>
     <string name="epg_recording_conflict_body">&quot;%1$s&quot; je u sukobu s: %2$s. Zamijeniti sukobljena snimanja?</string>
     <string name="epg_recording_conflict_cancel">Otkaži</string>
     <string name="epg_recording_conflict_replace">Zamijeni</string>
@@ -221,7 +207,6 @@
     <string name="epg_retry_hint">Pokušajte ponovno ili prijeđite na drugu kategoriju.</string>
     <string name="epg_schedule_daily_recording">Snimaj svaki dan</string>
     <string name="epg_schedule_recording">Snimi</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d s vodičem</string>
     <string name="epg_schedule_weekly_recording">Snimaj svaki tjedan</string>
     <string name="epg_scheduled_only_hint">Isključite opciju Samo zakazano ili prijeđite na drugu kategoriju.</string>
     <string name="epg_search_apply">Pretraži</string>
@@ -229,7 +214,6 @@
     <string name="epg_search_label">Pretraživanje emisija</string>
     <string name="epg_search_placeholder">Pretraži naslove u trenutnom prozoru vodiča...</string>
     <string name="epg_show_app_navigation">Prikaži navigaciju aplikacije</string>
-    <string name="epg_stale_short">Vodič je možda zastario</string>
     <string name="epg_stale_warning">Podaci vodiča izgledaju nepotpuno ili zastarjelo za ovaj odabir.</string>
     <string name="epg_time_controls">Prozor vodiča</string>
     <string name="epg_title">TV vodič</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">Sport</string>
     <string name="live_sports_on_now">Sada</string>
     <string name="live_sports_live_badge">UŽIVO</string>
+    <string name="live_sports_status_unconfirmed">Počelo, nepotvrđeno</string>
+    <string name="live_sports_status_suspended">Prekinuto</string>
+    <string name="live_sports_status_delayed">Kasni</string>
+    <string name="live_sports_status_postponed">Odgođeno</string>
+    <string name="live_sports_status_cancelled">Otkazano</string>
+    <string name="live_sports_status_finished">Završeno</string>
     <string name="live_sports_empty_title">U ovom vodiču nema sportskih događaja</string>
     <string name="live_sports_empty_message">Ovdje će se prikazati sportski događaji koji odgovaraju ovom prikazu.</string>
     <string name="live_sports_loading">Traženje sportskih događaja…</string>
     <string name="live_sports_error">Sport nije moguće učitati.</string>
+    <string name="live_sports_provider_key_error">Pružatelj sportskih podataka odbio je prijavu. Provjerite API ključ u postavkama.</string>
+    <string name="live_sports_provider_limit_reached">Dosegnuto je ograničenje zahtjeva pružatelja sportskih podataka. Rezultati zasad mogu nedostajati.</string>
+    <string name="live_sports_provider_unreachable">Pružatelj sportskih podataka nije dostupan. Rezultati mogu nedostajati.</string>
     <string name="live_sports_retry">Pokušaj ponovno</string>
     <string name="live_sports_play_channel_content_description">Gledaj na %1$s</string>
     <string name="live_sports_upcoming">Nadolazeće</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">Snooker</string>
     <string name="live_sports_darts">Pikado</string>
     <string name="live_sports_cycling">Biciklizam</string>
-    <string name="epg_recording_scheduled_notice">Snimanje zakazano: %1$s</string>     <string name="epg_recording_failed_notice">Snimanje nije bilo moguÄ‡e zakazati</string>
+    <string name="epg_recording_scheduled_notice">Snimanje zakazano: %1$s</string>     <string name="epg_recording_failed_notice">Snimanje nije bilo moguće zakazati</string>
     <string name="live_order_saved">Redoslijed kanala spremljen</string>
     <string name="live_order_save_failed">Redoslijed kanala nije moguće spremiti. Pokušajte ponovno.</string>
     <string name="live_order_conflict">Redoslijed je promijenjen drugdje. Odustanite i ponovno otvorite za ponovno učitavanje.</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">Osobne kategorije</string>
     <string name="live_category_order_pinned">Prikvačene kategorije</string>
     <string name="live_category_order_other">Kategorije pružatelja</string>
-    <string name="live_category_order_saved">Redoslijed kategorija spremljen</string>
     <string name="live_category_order_save_failed">Redoslijed kategorija nije moguće spremiti. Pokušajte ponovno.</string>
     <string name="live_category_order_favorites">Favoriti</string>
     <string name="live_category_order_recent">Nedavno</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">Zamijeniti spremljeni ručni redoslijed redoslijedom pružatelja?</string>
     <string name="live_order_jump_to_position">Idi na ovaj položaj</string>
     <string name="home_recent_ordering_hint">Kanali su poredani prema vremenu posljednjeg gledanja, od najnovijeg. Gledanjem kanala premješta se na vrh popisa.</string>
-    <string name="live_channel_count">Broj kanala: %1$d</string>
     <string name="live_parental_pin_not_set">Roditeljski PIN nije postavljen. Izradite ga u Postavke &gt; Privatnost kako biste otvorili zaštićeni sadržaj.</string>
     <string name="live_parental_pin_locked_out">Previše netočnih PIN-ova. Pokušajte ponovno za %1$d min.</string>
-    <string name="epg_updated_just_now">Upravo ažurirano</string>
-    <string name="epg_updated_minutes_ago">prije %1$d min</string>
     <string name="epg_source_combined_m3u">Kombinirani izvor</string>
     <string name="epg_source_m3u_playlist">M3U popis za reprodukciju</string>
     <string name="live_source_playlist">Playlista</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">Podsjetnik za %1$s nije isporučen: %2$s</string>
     <string name="epg_reminder_reason_default">Obavijest nije prihvaćena.</string>
     <string name="home_msg_added_to_group">%1$s je dodano u %2$s</string>
+    <string name="home_msg_group_add_failed">%1$s nije moguće dodati u grupu %2$s</string>
     <string name="home_msg_removed_from_group">%1$s je uklonjeno iz %2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” premješteno u Filmove</string>
     <string name="home_msg_moved_to_series">„%1$s” premješteno u Serije</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">„%1$s” otključano</string>
     <string name="home_msg_lock_failed">Ažuriranje zaključavanja kategorije nije uspjelo</string>
     <string name="home_msg_category_hidden">Kategorija „%1$s” je skrivena</string>
-    <string name="home_reorder_hint_dragging">GORE/DOLJE za premještanje.\nOK za ispuštanje.</string>
-    <string name="home_reorder_hint_idle">OK za hvatanje kanala.</string>
     <string name="category_row_see_all">Prikaži sve</string>
     <string name="badge_recording">Snimanje</string>
     <string name="badge_scheduled">Zakazano</string>
-    <string name="category_rename_title">Preimenuj kategoriju</string>
-    <string name="category_name_hint">Naziv kategorije</string>
-    <string name="category_delete_title">Izbriši kategoriju</string>
-    <string name="category_delete_message">Ova se radnja ne može poništiti.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -446,4 +430,11 @@
     <string name="live_order_editor_hint_phone">Dodirnite redak, a zatim ga pomaknite strelicama. Spremite redoslijed kad završite.</string>
     <string name="live_source_single_stream">Pojedinačni stream</string>
     <string name="live_source_no_content_yet">Ovaj pružatelj još nema sadržaja. Sinkronizacija se nastavlja u pozadini.</string>
+    <string name="epg_load_more">Učitaj više</string>
+    <string name="epg_reminder_reason_notifications_off">Obavijesti za podsjetnike na emisije su isključene.</string>
+    <string name="epg_reminder_reason_category_off">Kategorija obavijesti „Podsjetnici za emisije” je isključena.</string>
+    <string name="epg_reminder_set_failed">Podsjetnik nije moguće postaviti.</string>
+    <string name="epg_reminder_remove_failed">Podsjetnik nije moguće ukloniti.</string>
+    <string name="epg_reminder_program_started">Ova je emisija već počela.</string>
+    <string name="favorite_add_failed">Dodavanje u favorite nije uspjelo. Pokušajte ponovno.</string>
 </resources>

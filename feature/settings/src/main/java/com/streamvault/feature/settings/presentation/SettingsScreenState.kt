@@ -29,6 +29,7 @@ public data class SettingsScreenLabels(
     val playbackBufferModeLabel: String,
     val audioOutputPreferenceLabel: String,
     val castAudioConversionPreferenceLabel: String,
+    val castOpenBehaviorLabel: String,
     val surfaceModeLabel: String,
     val vodHttpProtocolLabel: String,
     val controlsTimeoutLabel: String,
@@ -102,6 +103,9 @@ public fun rememberSettingsScreenLabels(
     }
     val castAudioConversionPreferenceLabel = remember(uiState.castAudioConversionPreference, context) {
         formatCastAudioConversionPreferenceLabel(uiState.castAudioConversionPreference, context)
+    }
+    val castOpenBehaviorLabel = remember(uiState.castOpenBehavior, context) {
+        formatCastOpenBehaviorLabel(uiState.castOpenBehavior, context)
     }
     val surfaceModeLabel = remember(uiState.playerSurfaceMode, context) {
         formatSurfaceModeLabel(uiState.playerSurfaceMode, context)
@@ -212,6 +216,7 @@ public fun rememberSettingsScreenLabels(
         playbackBufferModeLabel = playbackBufferModeLabel,
         audioOutputPreferenceLabel = audioOutputPreferenceLabel,
         castAudioConversionPreferenceLabel = castAudioConversionPreferenceLabel,
+        castOpenBehaviorLabel = castOpenBehaviorLabel,
         surfaceModeLabel = surfaceModeLabel,
         vodHttpProtocolLabel = vodHttpProtocolLabel,
         controlsTimeoutLabel = controlsTimeoutLabel,

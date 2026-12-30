@@ -9,15 +9,10 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Добавить провайдера</string>
     <string name="setup_edit_provider">Изменить провайдера</string>
-    <string name="setup_update_desc">Обновите данные вашего IPTV-провайдера</string>
-    <string name="setup_add_desc">Добавьте вашего IPTV-провайдера</string>
-    <string name="setup_shell_eyebrow">Подключение провайдера</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U или Jellyfin. Позже измените в Настройках.</string>
     <string name="setup_form_subtitle">Выберите источник, введите данные и продолжите. Позже можно управлять в настройках.</string>
     <string name="setup_source_type_label">Тип источника</string>
-    <string name="setup_info_xtream_title">Используйте Xtream, если есть данные для входа</string>
     <string name="setup_info_xtream_body">Для сервера, имени пользователя и пароля.</string>
-    <string name="setup_info_m3u_title">Используйте M3U для плейлистов по URL или из файла</string>
     <string name="setup_info_m3u_body">Используйте ссылку на плейлист или импортируйте локальный файл.</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_m3u">Плейлист M3U</string>
@@ -50,7 +45,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Файл</string>
-    <string name="setup_choose_file">Выбрать файл M3U</string>
     <string name="setup_file_replace_hint">Нажмите, чтобы заменить файл</string>
     <string name="setup_file_select_title">Выберите файл M3U</string>
     <string name="setup_file_browse_hint">Просмотрите локальное хранилище или USB</string>
@@ -58,7 +52,6 @@
     <string name="setup_file_import_storage_full">Память заполнена. Освободите место и попробуйте импортировать снова.</string>
     <string name="setup_validating">Проверка...</string>
     <string name="setup_add">Добавить плейлист</string>
-    <string name="badge_beta">Бета</string>
     <string name="settings_restore_subtitle">Выберите файл резервной копии или откройте его в StreamVault из файлового менеджера.</string>
     <string name="setup_discard_draft_body">Настройка провайдера не завершена. Вернуться и потерять текущий черновик?</string>
     <string name="setup_discard_draft_cancel">Продолжить</string>
@@ -67,9 +60,10 @@
     <string name="setup_import_backup">Импортировать резервную копию</string>
     <string name="setup_info_stalker_body">URL портала и MAC-адрес, одобренный провайдером.</string>
     <string name="setup_stalker">Stalker</string>
-    <string name="settings_drive_signin">Sign in to Google Drive</string>
-    <string name="settings_drive_pull">Restore from Drive</string>
-    <string name="setup_import_from_drive">Импортировать из Drive</string>
+    <string name="settings_drive_signin">Войти в Google Drive</string>
+    <string name="settings_drive_pull">Восстановить из Drive</string>
+    <string name="setup_backup_none_found">Резервные копии здесь не найдены. Копии, сохранённые до переустановки, могут не отображаться. Найдите файл через обзор, восстановите из Google Drive или откройте файл копии в StreamVault из файлового менеджера.</string>
+    <string name="setup_backup_browse">Обзор файлов</string>
     <string name="setup_phone_pairing_title">Добавить с телефона</string>
     <string name="setup_phone_pairing_body">Отсканируйте QR-код и введите данные провайдера с телефона в той же сети Wi-Fi.</string>
     <string name="setup_phone_pairing_start">Показать QR-код</string>
@@ -100,6 +94,9 @@
     <string name="setup_name">Название</string>
     <string name="setup_phone_pairing_security_warning">Безопасность: При сопряжении данные для входа передаются по локальной сети без шифрования. Используйте только доверенную частную сеть Wi-Fi.</string>
     <string name="setup_phone_pairing_error_help">Не удалось завершить сопряжение. Проверьте данные провайдера и попробуйте снова. Если срок действия QR-сеанса истёк, запустите новый на телевизоре.</string>
+    <string name="setup_phone_pairing_no_network">Нет подключения к локальной сети. Подключитесь по Wi-Fi или Ethernet и повторите попытку.</string>
+    <string name="setup_phone_pairing_expired">Срок действия QR-кода истёк. Покажите новый на телевизоре.</string>
+    <string name="setup_phone_pairing_time_left">Осталось времени: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-адрес</string>
     <string name="setup_phone_pairing_continue_on_tv">Продолжите на телевизоре, чтобы проверить и завершить этот шаг.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Не удалось безопасно проверить сертификат. Проверьте это подключение на телевизоре.</string>
@@ -112,7 +109,6 @@
     <string name="stalker_verification_inconclusive_title">Не удалось проверить прямой эфир</string>
     <string name="stalker_verification_inconclusive_body">Провайдер принял ваши данные для входа, но проверка прямого эфира не завершилась. Можно сохранить его с ожидающей проверкой; он останется неактивным, пока синхронизация не подтвердит возможность воспроизведения прямого эфира.</string>
     <string name="stalker_transport_go_back">Назад</string>
-    <string name="stalker_transport_connect_anyway">Всё равно подключиться</string>
     <string name="stalker_save_without_verification">Сохранить без проверки</string>
 
     <string name="setup_stalker_catalog_title">Каталог фильмов и сериалов</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Вход выполнен, но первичная синхронизация не удалась при загрузке списка каналов</string>
     <string name="setup_error_login_sync_jellyfin">Вход выполнен, но первичная синхронизация не удалась при загрузке медиатеки Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плейлист сохранён, но первичная синхронизация не удалась при загрузке контента</string>
+    <string name="setup_error_m3u_link_is_stream">Эта ссылка — один видеопоток, а не плейлист. Добавьте её через «Один поток».</string>
     <string name="setup_error_tls_untrusted">Не удалось установить защищённое соединение - TLS-сертификат сервера не является доверенным на этом устройстве</string>
     <string name="setup_error_login_failed">Не удалось войти - проверьте учётные данные и URL сервера</string>
     <string name="setup_error_server_busy">Сервер временно занят - повторите синхронизацию через минуту</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Неверный PIN</string>
     <string name="setup_import_pin_locked_out">Слишком много неверных PIN-кодов. Повторите попытку через %1$d мин.</string>
     <string name="setup_input_server_url_required">Введите URL сервера</string>
+    <string name="setup_input_account_expired">Срок действия этой учётной записи истёк. Продлите её у провайдера и повторите попытку.</string>
+    <string name="setup_input_account_disabled">Провайдер отключил или заблокировал эту учётную запись. Обратитесь к провайдеру.</string>
     <string name="setup_input_portal_url_required">Введите URL портала</string>
     <string name="setup_input_url_whitespace">URL не может содержать пробелы или переносы строк.</string>
     <string name="setup_input_url_scheme_http">URL должен использовать HTTP или HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL Stalker должен содержать допустимый MAC-адрес.</string>
     <string name="setup_input_username_required">Введите имя пользователя</string>
     <string name="setup_input_password_required">Введите пароль</string>
+    <string name="setup_input_jellyfin_password_again">Сервер или имя пользователя изменились. Введите пароль ещё раз.</string>
     <string name="setup_input_password_too_long">Пароль слишком длинный</string>
     <string name="setup_input_password_control">Пароль не может содержать управляющие символы.</string>
     <string name="setup_input_mac_required">Введите MAC-адрес</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Этот портал требует лицензируемый процесс Ministra API-v3. Активация API-v3 отделена от классического MAG и требует настройки OAuth или лицензии, выданной провайдером.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s является экспериментальным и не имеет проверенного алгоритма аппаратного ID. Введите полученные поля серийного номера и идентификатора устройства или используйте Автоматически.</string>
     <string name="setup_error_generic">При добавлении этого провайдера произошла ошибка. Проверьте данные и повторите попытку.</string>
+    <string name="setup_error_server_refused">Сервер отклонил запрос (HTTP %1$d). Проверьте адрес и свою учетную запись.</string>
+    <string name="setup_error_edit_refresh_failed">Изменения сохранены, но обновить не удалось, поэтому они могут пока не применяться: %1$s</string>
     <string name="setup_progress_authenticating">Аутентификация...</string>
     <string name="setup_progress_profile_accepted">Профиль принят</string>
     <string name="setup_progress_profile_accepted_checking">Профиль принят; проверка каталога</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Подготовка: %1$s...</string>
     <string name="setup_sync_loading_live_channels">Загрузка каналов прямого эфира...</string>
     <string name="setup_sync_loading_live_channels_count">Загрузка каналов прямого эфира... импортировано: %1$s</string>
+    <string name="setup_sync_loading_live_tv">Загрузка телеканалов прямого эфира...</string>
+    <string name="setup_sync_loading_live_tv_count">Загрузка телеканалов прямого эфира...\nОбработано каналов: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Сохранение телеканалов прямого эфира...</string>
+    <string name="setup_sync_live_tv_ready">Прямой эфир готов.</string>
     <string name="setup_sync_bulk_live_slow">Массовый запрос прямого эфира выполняется медленно; вместо него загружаются категории...</string>
     <string name="setup_sync_restoring_backup">Восстановление выбранных данных резервной копии...</string>
     <string name="setup_sync_marking_index_stale">Пометка существующих строк индекса как устаревших...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Подготовка перестроения индекса...</string>
     <string name="setup_sync_loading_category">Загрузка: %1$s...</string>
     <string name="setup_sync_indexing_section">Индексация: %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Индексация: %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Провайдеры</string>
     <string name="setup_backup_section_combined_m3u">Объединённые источники</string>
     <string name="setup_backup_section_epg_sources">Источники EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Скрыть дополнительные параметры</string>
     <string name="single_stream_user_agent_label">User-Agent (необязательно)</string>
     <string name="single_stream_referer_label">Referer (необязательно)</string>
-    <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы.</string>
+    <string name="single_stream_header_error">Удалите из этого значения переводы строк и управляющие символы. Его длина — не более 8192 символов.</string>
     <string name="single_stream_cookie_label">Cookie (необязательно)</string>
     <string name="single_stream_origin_label">Origin (необязательно)</string>
     <string name="single_stream_other_headers_label">Другие заголовки (необязательно)</string>

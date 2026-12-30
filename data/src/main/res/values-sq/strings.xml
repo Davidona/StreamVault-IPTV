@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Disa cilësime të renditjes së kanaleve të drejtpërdrejta nuk mund të riktheheshin.</string>
+    <string name="opensubtitles_download_quota_used">Keni shpenzuar kuotën e sotme të shkarkimeve nga OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Regjistrime të dështuara</string>
     <string name="recording_failure_channel_description">Njoftime kur një regjistrim i planifikuar dështon</string>
     <string name="recording_failure_title">Regjistrimi dështoi: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nuk kishte hapësirë të mjaftueshme ruajtjeje ose nuk u shkrua dot në vendndodhjen e regjistrimit.</string>
     <string name="recording_failure_access">Ofruesi refuzoi qasjen te transmetimi ose lidhja e transmetimit ka skaduar.</string>
     <string name="recording_failure_unsupported">Ky transmetim është i mbrojtur ose në format që nuk regjistrohet dot.</string>
+    <string name="recording_failure_separate_audio">Ky kanal e dërgon zërin veçmas nga pamja, prandaj nuk mund të regjistrohet.</string>
     <string name="recording_failure_conflict">Një regjistrim tjetër mbivendoset me këtë.</string>
     <string name="recording_failure_provider_limit">U arrit kufiri i lidhjeve të ofruesit.</string>
+    <string name="recording_error_setup">Regjistrimi nuk u vendos dot.</string>
+    <string name="recording_error_smb_connect">Lidhja me dosjen SMB dështoi. Kontrolloni adresën, emrin e përdoruesit dhe fjalëkalimin.</string>
+    <string name="recording_error_not_found">Ky regjistrim nuk ekziston më.</string>
+    <string name="recording_error_alarm">Android nuk mundi të caktonte alarmin për këtë regjistrim.</string>
+    <string name="recording_error_program_ended">Ky program ka mbaruar tashmë. Rifreskoni udhëzuesin dhe provoni sërish.</string>
+    <string name="recording_reason_skipped_by_user">E kapërcyet këtë regjistrim.</string>
+    <string name="recording_reason_replaced">U zëvendësua nga %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">U kapërcye sepse zgjodhët të vazhdoni të shihni një kanal tjetër.</string>
+    <string name="recording_reason_window_ended">Koha e planifikuar kishte kaluar tashmë.</string>
+    <string name="recording_reason_resumed">Regjistrimi u ndërpre dhe vazhdon në një pjesë të re.</string>
+    <string name="recording_reason_interrupted">Regjistrimi u ndërpre. U ruajt vetëm pjesa para ndërprerjes.</string>
+    <string name="recording_reason_stopped_before_data">U ndal para se të merrej ndonjë e dhënë.</string>
     <string name="recording_failure_unknown">Regjistrimi u ndal për shkak të një gabimi të papritur.</string>
     <string name="recording_failure_background_start">Android bllokoi nisjen e këtij regjistrimi në sfond. Lejoni alarmet e sakta për StreamVault te cilësimet e sistemit.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Regjistrimi ndaloi para kohe: %1$s</string>
     <string name="recording_time_limit_body_kept">U arrit kufiri ditor prej 6 orësh i Android për regjistrimin në sfond. Pjesa e regjistruar deri tani u ruajt.</string>
     <string name="recording_time_limit_body_empty">Kufiri ditor prej 6 orësh i Android për regjistrimin në sfond u arrit para se të regjistrohej ndonjë gjë.</string>
+    <string name="recording_file_size_limit_body">Skedari arriti madhësinë më të madhe që lejon ky disk (4 GB në FAT32). Pjesa e regjistruar deri tani u ruajt. Përdorni një disk exFAT për regjistrime më të gjata.</string>
     <string name="sync_notification_channel_name">Sinkronizimi në prapaskenë</string>
     <string name="sync_notification_catalog_title">Po përditësohen kanalet dhe listat e luajtjes</string>
     <string name="sync_notification_guide_title">Po përditësohet udhëzuesi i TV-së</string>
+    <string name="recording_error_wifi_only">“Regjistro vetëm në Wi-Fi” është aktiv dhe kjo pajisje nuk është në Wi-Fi.</string>
 </resources>

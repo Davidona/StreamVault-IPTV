@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transform
 
 /** Categories plus per-category and library counts for one provider, shared by all browse pipelines. */
@@ -35,13 +36,17 @@ internal fun Flow<Long>.toVodCountsSnapshots(
     categories: (Long) -> Flow<List<Category>>,
     categoryCounts: (Long) -> Flow<Map<Long, Int>>,
     libraryCount: (Long) -> Flow<Int>,
+    /** Titles of these categories are left out of the library count, as "Browse all" leaves them out. */
+    hiddenCategoryIds: (Long) -> Flow<Set<Long>> = { flowOf(emptySet()) },
     throttleMs: Long = VOD_CATALOG_SNAPSHOT_THROTTLE_MS
 ): Flow<VodCountsSnapshot> = flatMapLatest { providerId ->
     combine(
         categories(providerId),
         categoryCounts(providerId),
-        libraryCount(providerId)
-    ) { cats, counts, library ->
-        VodCountsSnapshot(providerId, cats, counts, library)
+        libraryCount(providerId),
+        hiddenCategoryIds(providerId)
+    ) { cats, counts, library, hidden ->
+        val visible = (library - hidden.sumOf { counts[it] ?: 0 }).coerceAtLeast(0)
+        VodCountsSnapshot(providerId, cats, counts, visible)
     }.throttleLatest(throttleMs)
 }

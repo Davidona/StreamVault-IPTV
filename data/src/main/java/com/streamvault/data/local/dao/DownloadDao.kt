@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.streamvault.data.local.entity.DownloadEntity
+import com.streamvault.domain.model.DownloadContentType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -19,6 +20,19 @@ interface DownloadDao {
 
     @Query("SELECT * FROM downloads WHERE id = :id")
     suspend fun getByIdOnce(id: String): DownloadEntity?
+
+    @Query(
+        """
+        SELECT * FROM downloads
+        WHERE provider_id = :providerId AND content_type = :contentType AND content_id = :contentId
+        ORDER BY created_at DESC
+        """
+    )
+    suspend fun getByContentOnce(
+        providerId: Long,
+        contentType: DownloadContentType,
+        contentId: Long
+    ): List<DownloadEntity>
 
     @Query("SELECT * FROM downloads WHERE status IN ('PENDING', 'DOWNLOADING')")
     fun getActive(): Flow<List<DownloadEntity>>

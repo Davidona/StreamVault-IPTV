@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
@@ -37,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,11 +67,16 @@ import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodSeriesVariant
 import com.streamvault.domain.util.isPlaybackComplete
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
+import com.streamvault.feature.catalog.presentation.components.WatchedTick
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.watchedActionIcon
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
@@ -107,6 +115,7 @@ internal fun SeriesDetailPhoneStatus(
     errorMessage: String,
     variants: List<VodSeriesVariant>,
     onSelectVariant: (Long) -> Unit,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
     PhoneDetailMessage(
@@ -114,16 +123,24 @@ internal fun SeriesDetailPhoneStatus(
         backContentDescription = stringResource(R.string.series_detail_back),
         onBack = onBack,
         isError = !isLoading,
-        extra = if (!isLoading && variants.size > 1) {
-            {
-                SeriesVersionSelector(
-                    variants = variants,
-                    selectedVariantId = -1L,
-                    onSelectVariant = onSelectVariant,
-                )
-            }
-        } else {
+        extra = if (isLoading) {
             null
+        } else {
+            {
+                DetailActionButton(
+                    label = stringResource(R.string.catalog_retry),
+                    onClick = onRetry,
+                    primary = true,
+                    icon = null,
+                )
+                if (variants.size > 1) {
+                    SeriesVersionSelector(
+                        variants = variants,
+                        selectedVariantId = -1L,
+                        onSelectVariant = onSelectVariant,
+                    )
+                }
+            }
         },
     )
 }
@@ -136,6 +153,8 @@ internal fun SeriesDetailPhoneStatus(
 @Composable
 internal fun SeriesDetailPhone(
     series: Series,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     selectedSeason: Season?,
     resumeEpisode: Episode?,
     unwatchedEpisodeCount: Int,
@@ -149,7 +168,7 @@ internal fun SeriesDetailPhone(
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
     traktTmdbId: Long?,
-    traktLookupPending: Boolean,
+    @StringRes traktLookupMessage: Int,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -157,6 +176,8 @@ internal fun SeriesDetailPhone(
     onSeasonSelected: (Season) -> Unit,
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -175,7 +196,7 @@ internal fun SeriesDetailPhone(
     val copyEpisodeUrl: (Episode) -> Unit = { episode ->
         scope.launch { copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode)) }
     }
-    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(series.youtubeTrailer) != null
     val playTrailer: () -> Unit = { openTrailer(context, series.youtubeTrailer) }
 
     // A provider without a TMDB id still gets Trakt actions once the show is matched on Trakt.
@@ -203,7 +224,7 @@ internal fun SeriesDetailPhone(
         .filter { !it.isNullOrBlank() }
         .joinToString("  ·  ")
     val unwatchedLabel = if (unwatchedEpisodeCount > 0) {
-        stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount)
+        pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount)
     } else {
         null
     }
@@ -215,12 +236,13 @@ internal fun SeriesDetailPhone(
     val downloadLabel = stringResource(R.string.download_button_label)
     val kindLabel = stringResource(R.string.nav_series)
     val traktReason = if (traktSeries == null && traktWatchlistConnected) {
-        stringResource(if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found)
+        stringResource(traktLookupMessage)
     } else {
         null
     }
     val episodesTitle = stringResource(R.string.series_episodes)
     val emptyEpisodes = stringResource(R.string.series_episodes_empty)
+    val seasonWatchedAction = rememberSeasonWatchedAction(selectedSeason, watchedEpisodeIds, onSetWatched)
 
     PhoneDetailLayout(
         backdropUrl = series.backdropUrl,
@@ -250,6 +272,17 @@ internal fun SeriesDetailPhone(
                     icon = if (series.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 )
             }
+            seasonWatchedAction?.let { action ->
+                item(key = "action-season-watched") {
+                    DetailActionButton(
+                        label = stringResource(
+                            if (action.isWatched) R.string.watched_unmark_season else R.string.watched_mark_season
+                        ),
+                        onClick = action.onClick,
+                        icon = watchedActionIcon(action.isWatched),
+                    )
+                }
+            }
             seriesPhoneTraktActions(
                 series = series,
                 traktSeries = traktSeries,
@@ -278,6 +311,17 @@ internal fun SeriesDetailPhone(
                             edgeGutterEnd = LocalAppSpacing.current.screenGutter,
                         )
                     }
+                }
+            }
+            if (alsoOn.isNotEmpty()) {
+                item(key = "also-on") {
+                    DetailAlsoOnRow(
+                        copies = alsoOn,
+                        onOpenCopy = onOpenCopy,
+                        modifier = Modifier.phoneDetailGutter(),
+                        edgeGutterStart = LocalAppSpacing.current.screenGutter,
+                        edgeGutterEnd = LocalAppSpacing.current.screenGutter,
+                    )
                 }
             }
             item(key = "plot") { PhoneDetailPlot(text = plot, modifier = Modifier.phoneDetailGutter()) }
@@ -317,6 +361,7 @@ internal fun SeriesDetailPhone(
                 onSelectEpisodeVersion = onSelectEpisodeVersion,
                 onEpisodeClick = onEpisodeClick,
                 onEpisodeMore = { sheetEpisode = it },
+                watchedEpisodeIds = watchedEpisodeIds,
             )
         },
     )
@@ -349,7 +394,18 @@ internal fun SeriesDetailPhone(
     }
 
     sheetEpisode?.let { episode ->
+        val isWatched = episode.id in watchedEpisodeIds
+        val watchedEntries = onSetWatched?.let { episodeWatchedEntries(series, episode, watchedEpisodeIds, it) }.orEmpty()
         val actions = buildList {
+            watchedEntries.forEachIndexed { index, entry ->
+                add(
+                    AppSheetAction(
+                        label = entry.label,
+                        icon = if (index == 0) watchedActionIcon(isWatched) else Icons.Filled.DoneAll,
+                        onClick = entry.onClick,
+                    )
+                )
+            }
             add(
                 AppSheetAction(
                     label = downloadLabel,
@@ -468,6 +524,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
     onSelectEpisodeVersion: (Episode) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onEpisodeMore: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
 ) {
     val hasEpisodes = series.seasons.any { season -> season.episodes.isNotEmpty() }
     if (series.seasons.isNotEmpty()) {
@@ -504,6 +561,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
                     PhoneEpisodeRow(
                         episode = episode,
                         fallbackImageUrl = fallbackCover,
+                        isWatched = episode.id in watchedEpisodeIds,
                         onClick = { onEpisodeClick(episode) },
                         onMore = { onEpisodeMore(episode) },
                     )
@@ -539,6 +597,7 @@ private fun LazyListScope.seriesPhoneEpisodeSection(
 private fun PhoneEpisodeRow(
     episode: Episode,
     fallbackImageUrl: String?,
+    isWatched: Boolean,
     onClick: () -> Unit,
     onMore: () -> Unit,
 ) {
@@ -546,7 +605,7 @@ private fun PhoneEpisodeRow(
     val roomy = isRoomyPhoneLayout()
     val name = episodeDisplayName(episode.title, episode.episodeNumber)
     val durationMs = episode.durationSeconds.toLong() * 1000L
-    val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
+    val showProgress = !isWatched && episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
     val imageUrl = episode.coverUrl.takeIf { !it.isNullOrBlank() } ?: fallbackImageUrl
     val numberAndDuration = listOf(
@@ -591,6 +650,12 @@ private fun PhoneEpisodeRow(
                             contentDescription = null,
                             modifier = Modifier.matchParentSize(),
                             contentScale = ContentScale.Crop,
+                        )
+                    }
+                    if (isWatched) {
+                        WatchedTick(
+                            contentDescription = stringResource(R.string.watched_status),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(spacing.xxs),
                         )
                     }
                     if (showProgress) {

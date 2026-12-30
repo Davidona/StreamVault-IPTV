@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Bazı Canlı TV sıralama ayarları geri yüklenemedi.</string>
+    <string name="opensubtitles_download_quota_used">OpenSubtitles için bugünkü indirme hakkınız doldu.</string>
     <string name="recording_failure_channel_name">Başarısız kayıtlar</string>
     <string name="recording_failure_channel_description">Zamanlanmış bir kayıt başarısız olduğunda uyarılar</string>
     <string name="recording_failure_title">Kayıt başarısız oldu: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Yeterli boş depolama alanı yoktu veya kayıt konumuna yazılamadı.</string>
     <string name="recording_failure_access">Sağlayıcı yayına erişimi reddetti veya yayın bağlantısının süresi doldu.</string>
     <string name="recording_failure_unsupported">Bu yayın korumalı veya kaydedilemeyen bir biçimde.</string>
+    <string name="recording_failure_separate_audio">Bu kanal sesi görüntüden ayrı gönderiyor, bu yüzden kaydedilemiyor.</string>
     <string name="recording_failure_conflict">Başka bir kayıt bununla çakışıyor.</string>
     <string name="recording_failure_provider_limit">Sağlayıcının bağlantı sınırına ulaşıldı.</string>
+    <string name="recording_error_setup">Kayıt ayarlanamadı.</string>
+    <string name="recording_error_smb_connect">SMB klasörüne bağlanılamadı. Adresi, kullanıcı adını ve parolayı kontrol edin.</string>
+    <string name="recording_error_not_found">Bu kayıt artık yok.</string>
+    <string name="recording_error_alarm">Android bu kayıt için alarm kuramadı.</string>
+    <string name="recording_error_program_ended">Bu program zaten sona erdi. Rehberi yenileyip tekrar deneyin.</string>
+    <string name="recording_reason_skipped_by_user">Bu kaydı atladınız.</string>
+    <string name="recording_reason_replaced">Yerine %1$s alındı.</string>
+    <string name="recording_reason_skipped_for_playback">Başka bir kanalı izlemeye devam etmeyi seçtiğiniz için atlandı.</string>
+    <string name="recording_reason_window_ended">Planlanan zaman zaten geçmişti.</string>
+    <string name="recording_reason_resumed">Kayıt kesintiye uğradı ve yeni bir bölümde sürüyor.</string>
+    <string name="recording_reason_interrupted">Kayıt kesintiye uğradı. Yalnızca kesintiden önceki bölüm kaydedildi.</string>
+    <string name="recording_reason_stopped_before_data">Hiçbir veri alınmadan durduruldu.</string>
     <string name="recording_failure_unknown">Beklenmeyen bir hata nedeniyle kayıt durdu.</string>
     <string name="recording_failure_background_start">Android bu kaydın arka planda başlamasını engelledi. Sistem ayarlarında StreamVault için tam zamanlı alarmlara izin verin.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Kayıt erken durdu: %1$s</string>
     <string name="recording_time_limit_body_kept">Arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı. Şu ana kadar kaydedilen bölüm saklandı.</string>
     <string name="recording_time_limit_body_empty">Henüz hiçbir şey kaydedilmeden arka planda kayıt için Android\'in günlük 6 saatlik sınırına ulaşıldı.</string>
+    <string name="recording_file_size_limit_body">Dosya, bu sürücünün izin verdiği en büyük boyuta ulaştı (FAT32\'de 4 GB). Şimdiye kadar kaydedilen bölüm saklandı. Daha uzun kayıtlar için exFAT sürücü kullanın.</string>
     <string name="sync_notification_channel_name">Arka planda eşitleme</string>
     <string name="sync_notification_catalog_title">Kanallar ve oynatma listeleri güncelleniyor</string>
     <string name="sync_notification_guide_title">TV rehberi güncelleniyor</string>
+    <string name="recording_error_wifi_only">“Yalnızca Wi-Fi\'de kayıt yap” açık ve bu cihaz Wi-Fi ağında değil.</string>
 </resources>

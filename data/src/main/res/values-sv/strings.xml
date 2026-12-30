@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Det gick inte att återställa vissa inställningar för ordningen på direktsänd tv.</string>
+    <string name="opensubtitles_download_quota_used">Din nedladdningskvot hos OpenSubtitles för idag är slut.</string>
     <string name="recording_failure_channel_name">Misslyckade inspelningar</string>
     <string name="recording_failure_channel_description">Aviseringar när en schemalagd inspelning misslyckas</string>
     <string name="recording_failure_title">Inspelningen misslyckades: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Det fanns inte tillräckligt med ledigt utrymme, eller så gick det inte att skriva till inspelningsplatsen.</string>
     <string name="recording_failure_access">Leverantören nekade åtkomst till strömmen, eller så har strömlänken gått ut.</string>
     <string name="recording_failure_unsupported">Den här strömmen är skyddad eller har ett format som inte kan spelas in.</string>
+    <string name="recording_failure_separate_audio">Den här kanalen skickar ljudet separat från bilden, så den kan inte spelas in.</string>
     <string name="recording_failure_conflict">En annan inspelning överlappar den här.</string>
     <string name="recording_failure_provider_limit">Leverantörens anslutningsgräns har nåtts.</string>
+    <string name="recording_error_setup">Inspelningen kunde inte ställas in.</string>
+    <string name="recording_error_smb_connect">Det gick inte att ansluta till SMB-mappen. Kontrollera adress, användarnamn och lösenord.</string>
+    <string name="recording_error_not_found">Inspelningen finns inte längre.</string>
+    <string name="recording_error_alarm">Android kunde inte ställa in larmet för den här inspelningen.</string>
+    <string name="recording_error_program_ended">Programmet är redan slut. Uppdatera tablån och försök igen.</string>
+    <string name="recording_reason_skipped_by_user">Du hoppade över den här inspelningen.</string>
+    <string name="recording_reason_replaced">Ersatt av %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Hoppades över eftersom du valde att fortsätta titta på en annan kanal.</string>
+    <string name="recording_reason_window_ended">Den schemalagda tiden hade redan passerat.</string>
+    <string name="recording_reason_resumed">Inspelningen avbröts och fortsätter i en ny del.</string>
+    <string name="recording_reason_interrupted">Inspelningen avbröts. Endast delen före avbrottet sparades.</string>
+    <string name="recording_reason_stopped_before_data">Stoppades innan något hade tagits emot.</string>
     <string name="recording_failure_unknown">Inspelningen stoppades på grund av ett oväntat fel.</string>
     <string name="recording_failure_background_start">Android blockerade att den här inspelningen startade i bakgrunden. Tillåt exakta alarm för StreamVault i systeminställningarna.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Inspelningen stoppades i förtid: %1$s</string>
     <string name="recording_time_limit_body_kept">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden har nåtts. Den del som spelats in hittills har sparats.</string>
     <string name="recording_time_limit_body_empty">Androids dagliga gräns på 6 timmar för inspelning i bakgrunden nåddes innan något spelades in.</string>
+    <string name="recording_file_size_limit_body">Filen nådde den största storlek som enheten tillåter (4 GB med FAT32). Det som hittills spelats in har sparats. Använd en exFAT-enhet för längre inspelningar.</string>
     <string name="sync_notification_channel_name">Synkronisering i bakgrunden</string>
     <string name="sync_notification_catalog_title">Uppdaterar kanaler och spellistor</string>
     <string name="sync_notification_guide_title">Uppdaterar tv-guiden</string>
+    <string name="recording_error_wifi_only">”Spela in enbart på Wi-Fi” är på och den här enheten är inte ansluten till Wi-Fi.</string>
 </resources>

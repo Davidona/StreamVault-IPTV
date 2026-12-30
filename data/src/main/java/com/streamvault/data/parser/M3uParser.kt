@@ -1,5 +1,7 @@
 package com.streamvault.data.parser
 
+import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailCarrier
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.util.ChannelNormalizer
@@ -34,7 +36,11 @@ class M3uParser {
         val userAgent: String? = null,
         val catchUpCorrectionSeconds: Int = 0,
         /** Default `tvg-shift` (minutes) for channels that do not carry their own. */
-        val epgShiftMinutes: Int = 0
+        val epgShiftMinutes: Int = 0,
+        /** Catch-up defaults (`catchup`, `catchup-days`, `catchup-source`) for channels without their own. */
+        val catchUpType: String? = null,
+        val catchUpDays: Int? = null,
+        val catchUpSource: String? = null
     ) {
         val tvgUrl: String? get() = tvgUrls.firstOrNull()
     }
@@ -69,7 +75,13 @@ class M3uParser {
          * (source keys / stream ids) are derived from this value, so it must not change when
          * [tvgId] / [tvgName] are normalized for EPG mapping. Never use it for EPG lookups.
          */
-        val identityExternalId: String? = tvgId ?: tvgName
+        val identityExternalId: String? = tvgId ?: tvgName,
+        /**
+         * The link the persisted identity is derived from. It differs from [url] only for a
+         * relative link in a redirected playlist: [url] follows the redirect, this one stays with
+         * the typed address, so the ids do not change when the redirect target does.
+         */
+        val identityUrl: String = url
     )
 
     data class ParseResult(
@@ -131,9 +143,7 @@ class M3uParser {
                             parseEntry(
                                 pendingExtinf!!,
                                 resolver.resolve(streamUrl),
-                                header.userAgent,
-                                header.catchUpCorrectionSeconds,
-                                header.epgShiftMinutes,
+                                header,
                                 pendingPlaybackMetadata?.build()
                             )?.let(entries::add)
                             pendingExtinf = null
@@ -163,10 +173,13 @@ class M3uParser {
         onUnsupportedUrl: suspend () -> Unit = onInvalidEntry,
         // Playlist location used to resolve relative stream URLs (`movies/a.mkv`). Only
         // http, https and file bases can resolve; otherwise relative entries stay invalid.
-        baseUrl: String? = null
+        baseUrl: String? = null,
+        // The typed playlist address, when a redirect led elsewhere. See [M3uEntry.identityUrl].
+        identityBaseUrl: String? = baseUrl
     ) {
         val source = playlistLines(inputStream, declaredCharset)
         val resolver = RelativeUrlResolver.create(baseUrl)
+        val identityResolver = RelativeUrlResolver.create(identityBaseUrl)
         var header = M3uHeader()
         var pendingExtinf: ParsedExtinf? = null
         var pendingPlaybackMetadata: M3uPlaybackMetadataBuilder? = null
@@ -177,6 +190,7 @@ class M3uParser {
         // compiler cannot allow coroutine suspension inside it. A for-loop over the same
         // sequence is fully coroutine-compatible and preserves the one-line-at-a-time
         // memory profile.
+        var sawExtinf = false
         source.use {
             for (rawLine in source.lines) {
                 val line = sanitizeLine(rawLine)
@@ -202,7 +216,11 @@ class M3uParser {
                         header = parseHeader(line).keepingGuideUrls(header)
                         onHeader(header)
                     }
+                    // HLS tags ahead of the first entry: these are segments or variants, not channels.
+                    !sawExtinf && HLS_MANIFEST_TAGS.any { line.startsWith(it, ignoreCase = true) } ->
+                        throw M3uLinkIsStreamException()
                     line.startsWith("#EXTINF", ignoreCase = true) -> {
+                        sawExtinf = true
                         if (pendingExtinf != null) {
                             onInvalidEntry()
                         }
@@ -231,10 +249,9 @@ class M3uParser {
                         val parsedEntry = parseEntry(
                             pendingExtinf!!,
                             resolvedUrl,
-                            header.userAgent,
-                            header.catchUpCorrectionSeconds,
-                            header.epgShiftMinutes,
-                            pendingPlaybackMetadata?.build()
+                            header,
+                            pendingPlaybackMetadata?.build(),
+                            identityUrl = identityResolver.resolve(streamUrl)
                         )
                         when {
                             parsedEntry != null -> onEntry(parsedEntry)
@@ -352,10 +369,9 @@ class M3uParser {
     private fun parseEntry(
         extinf: ParsedExtinf,
         url: String,
-        globalUserAgent: String?,
-        globalCatchUpCorrectionSeconds: Int,
-        globalEpgShiftMinutes: Int,
-        playbackMetadata: M3uPlaybackMetadata?
+        header: M3uHeader,
+        playbackMetadata: M3uPlaybackMetadata?,
+        identityUrl: String = url
     ): M3uEntry? {
         if (url.isBlank()) return null
         // Real playlists contain unescaped spaces, brackets and similar characters in VOD
@@ -364,6 +380,7 @@ class M3uParser {
         if (!isAllowedStreamUrl(streamUrl)) return null
         val name = extinf.name.ifBlank { nameFromUrl(streamUrl) }
         if (name.isBlank()) return null
+        val catchUp = resolveCatchUp(extinf, header)
         return M3uEntry(
             name = name.take(500),
             groupTitle = (extinf.groupTitle ?: "Uncategorized").take(200),
@@ -373,29 +390,70 @@ class M3uParser {
             tvgChno = extinf.tvgChno?.toIntOrNull()?.takeIf { it in 1..99999 },
             tvgLanguage = extinf.tvgLanguage,
             tvgCountry = extinf.tvgCountry,
-            catchUp = extinf.catchUp?.takeIf(String::isNotBlank)
-                ?: extinf.catchUpType?.takeIf(String::isNotBlank),
-            catchUpDays = extinf.catchUpDays?.toIntOrNull()?.takeIf { it in 0..365 }
-                ?: extinf.timeshift?.toIntOrNull()?.takeIf { it in 1..365 },
-            catchUpSource = extinf.catchUpSource,
-            timeshift = extinf.timeshift,
+            catchUp = catchUp.name,
+            catchUpDays = catchUp.days,
+            catchUpSource = catchUp.source,
+            timeshift = extinf.timeshift.takeUnless { catchUp.turnedOff },
             url = streamUrl,
-            userAgent = extinf.userAgent ?: playbackMetadata?.userAgent ?: globalUserAgent,
+            identityUrl = StreamEntryUrlPolicy.encodeIllegalCharacters(identityUrl),
+            userAgent = extinf.userAgent ?: playbackMetadata?.userAgent ?: header.userAgent,
             rating = extinf.rating,
             year = extinf.year,
             genre = extinf.genre,
             durationSeconds = extinf.durationSeconds,
             playbackMetadata = playbackMetadata,
-            catchUpType = (extinf.catchUp?.takeIf(String::isNotBlank) ?: extinf.catchUpType)
-                ?.trim()
-                ?.lowercase()
-                ?.takeIf(String::isNotBlank)
-                ?: extinf.timeshift?.toIntOrNull()?.takeIf { it > 0 }?.let { "shift" },
+            catchUpType = catchUp.type,
             catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(extinf.catchUpCorrection)
-                ?: globalCatchUpCorrectionSeconds,
-            epgShiftMinutes = parseEpgShiftMinutes(extinf.tvgShift) ?: globalEpgShiftMinutes,
+                ?: header.catchUpCorrectionSeconds,
+            epgShiftMinutes = parseEpgShiftMinutes(extinf.tvgShift) ?: header.epgShiftMinutes,
             identityExternalId = extinf.identityExternalId
         )
+    }
+
+    /** [name] is the mode as written, [type] the same in lower case. */
+    private data class CatchUp(
+        val name: String? = null,
+        val type: String? = null,
+        val days: Int? = null,
+        val source: String? = null,
+        val turnedOff: Boolean = false
+    )
+
+    /**
+     * The entry's own catch-up values win over the `#EXTM3U` defaults. An entry that switches
+     * catch-up off (`catchup="disabled"`, or zero days) gets neither.
+     */
+    private fun resolveCatchUp(extinf: ParsedExtinf, header: M3uHeader): CatchUp {
+        val ownName = extinf.catchUp?.takeIf(String::isNotBlank)
+            ?: extinf.catchUpType?.takeIf(String::isNotBlank)
+        val ownType = ownName?.trim()?.lowercase()
+        val catchUpDays = extinf.catchUpDays?.trim()?.toIntOrNull()
+        val recordedDays = extinf.tvgRec?.trim()?.toIntOrNull()
+        val timeshiftDays = extinf.timeshift?.trim()?.toIntOrNull()
+        val ownSource = extinf.catchUpSource?.takeIf(String::isNotBlank)
+        val turnedOff = ownType in CATCH_UP_OFF_VALUES ||
+            catchUpDays == 0 ||
+            (recordedDays == 0 && ownType == null && catchUpDays == null) ||
+            (timeshiftDays == 0 && ownType == null && ownSource == null)
+        if (turnedOff) return CatchUp(turnedOff = true)
+
+        val days = catchUpDays?.takeIf { it in 1..365 }
+            ?: recordedDays?.takeIf { it in 1..365 }
+            ?: timeshiftDays?.takeIf { it in 1..365 }
+        val shiftName = "shift".takeIf { (timeshiftDays ?: 0) > 0 }
+        val headerName = header.catchUpType?.takeIf { it.lowercase() !in CATCH_UP_OFF_VALUES }
+        var name = ownName ?: headerName.takeIf { shiftName == null }
+        // A header source belongs to the header's mode, not to a different one the entry names.
+        val headerSourceApplies = shiftName == null &&
+            (ownType == null || ownType == header.catchUpType?.trim()?.lowercase())
+        val source = ownSource ?: header.catchUpSource.takeIf { headerSourceApplies }
+        // `tvg-rec` alone says there is an archive but not how to ask for it.
+        if (name == null && shiftName == null && source == null && (recordedDays ?: 0) > 0) {
+            name = "default"
+        }
+        val type = name?.trim()?.lowercase() ?: shiftName
+        if (type == null && source == null) return CatchUp(days = days)
+        return CatchUp(name = name, type = type, days = days ?: header.catchUpDays, source = source)
     }
 
     /** Last path segment without its extension, e.g. `.../live/BBC_One.m3u8` -> `BBC_One`. */
@@ -446,6 +504,7 @@ class M3uParser {
         val catchUp: String?,
         val catchUpType: String?,
         val catchUpDays: String?,
+        val tvgRec: String?,
         val catchUpSource: String?,
         val catchUpCorrection: String?,
         val tvgShift: String?,
@@ -464,7 +523,10 @@ class M3uParser {
             tvgUrls = extractHeaderEpgUrls(attributes),
             userAgent = attributes["user-agent"],
             catchUpCorrectionSeconds = parseCatchUpCorrectionSeconds(attributes["catchup-correction"]) ?: 0,
-            epgShiftMinutes = parseEpgShiftMinutes(attributes["tvg-shift"]) ?: 0
+            epgShiftMinutes = parseEpgShiftMinutes(attributes["tvg-shift"]) ?: 0,
+            catchUpType = (attributes["catchup"].nullIfBlank() ?: attributes["catchup-type"].nullIfBlank()),
+            catchUpDays = attributes["catchup-days"]?.trim()?.toIntOrNull()?.takeIf { it in 1..365 },
+            catchUpSource = attributes["catchup-source"].nullIfBlank()
         )
     }
 
@@ -622,6 +684,7 @@ class M3uParser {
             catchUp = attributes["catchup"],
             catchUpType = attributes["catchup-type"],
             catchUpDays = attributes["catchup-days"],
+            tvgRec = attributes["tvg-rec"],
             catchUpSource = attributes["catchup-source"],
             catchUpCorrection = attributes["catchup-correction"],
             tvgShift = attributes["tvg-shift"],
@@ -865,7 +928,8 @@ class M3uParser {
             if (separator <= 0) return emptyMap()
             val name = decodeSuffixComponent(part.substring(0, separator).trim())
             val value = decodeSuffixComponent(part.substring(separator + 1).trim())
-            if (name.isEmpty() || value.isEmpty()) return emptyMap()
+            // An empty option such as `Referer=` is skipped; the others still apply.
+            if (name.isEmpty() || value.isEmpty()) return@forEach
             result[name] = value
         }
         return result
@@ -899,8 +963,10 @@ class M3uParser {
     }
 
     companion object {
+        private val HLS_MANIFEST_TAGS = listOf("#EXT-X-TARGETDURATION", "#EXT-X-STREAM-INF")
         private const val EXT_GRP_TAG = "#EXTGRP"
         private const val MAX_PRE_DIRECTIVES = 64
+        private val CATCH_UP_OFF_VALUES = setOf("none", "disabled", "off", "false", "0")
         private val DURATION_TOKEN = Regex("^-?\\d+(\\.\\d+)?$")
 
         /**
@@ -944,4 +1010,12 @@ class M3uParser {
             "genre"
         )
     }
+}
+
+/** Thrown for an HLS manifest given where a channel list is expected. */
+class M3uLinkIsStreamException :
+    IllegalStateException("This link is a single stream, not a playlist"),
+    ProviderSetupDetailCarrier {
+    override val detail: ProviderSetupDetail
+        get() = ProviderSetupDetail.M3U_LINK_IS_STREAM
 }

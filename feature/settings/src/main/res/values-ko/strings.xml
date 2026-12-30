@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">데이터 동기화 중...</string>
     <string name="settings_providers">공급자</string>
     <string name="settings_playback">재생</string>
-    <string name="settings_browsing">탐색</string>
     <string name="settings_privacy">개인정보</string>
     <string name="settings_recording_title">녹화</string>
     <string name="settings_backup_restore">백업 및 복원</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10초 카운트다운을 표시하고 에피소드가 끝나면 자동으로 다음 에피소드로 넘어갑니다.</string>
     <string name="settings_default_playback_speed">기본 재생 속도</string>
     <string name="settings_ethernet_quality_cap">이더넷 화질 우선순위</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">일시적 오류 시 빠른 재시도</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">실시간 재생에 실패하면 간격을 늘리지 않고 500ms마다 다시 시도합니다.</string>
     <string name="settings_ffmpeg_compatibility_clear">학습된 호환성 데이터 지우기</string>
     <string name="settings_ffmpeg_compatibility_clear_value">초기화</string>
     <string name="settings_ffmpeg_compatibility_memory">호환성 수정 기억</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">가이드 기본 카테고리</string>
     <string name="settings_hide_decorative_live_rows">장식용 공급자 행 숨기기</string>
     <string name="settings_hide_decorative_live_rows_subtitle">`#### GENERAL HD/4K ####` 같은 재생할 수 없는 섹션 헤더를 라이브 TV 목록과 개수에서 숨깁니다.</string>
+    <string name="settings_stream_check_colors">채널 검사 결과를 색으로 표시</string>
+    <string name="settings_stream_check_colors_subtitle">‘채널 검사’ 후 좋은 값은 초록색, 약한 값은 주황색으로 표시됩니다. 끄면 작은 막대로만 얼마나 좋은지 표시됩니다.</string>
     <string name="settings_live_tv_quick_filters">Live TV 빠른 필터</string>
     <string name="settings_remote_shortcuts_subtitle">Android 빨강, 초록, 노랑, 파랑 색상 키 코드를 전송하는 리모컨에서 작동합니다.</string>
     <string name="settings_remote_shortcuts_title">리모컨 색상 버튼</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">최근 시청한 채널을 라이브 TV 탐색 및 홈 화면에 표시합니다.</string>
     <string name="settings_time_format">시간 형식</string>
     <string name="settings_top_navigation">상단 내비게이션</string>
-    <string name="settings_vod_complete_on_open">열 때 전체 VOD 카테고리 로드</string>
-    <string name="settings_vod_complete_on_open_off">첫 번째 Stalker 페이지를 즉시 표시한 다음 필요에 따라 더 로드합니다.</string>
-    <string name="settings_vod_complete_on_open_on">초기 로드를 끝내기 전에 모든 Stalker 페이지를 가져옵니다.</string>
     <string name="settings_vod_infinite_scroll">무한 스크롤</string>
     <string name="settings_vod_infinite_scroll_off">다음 카테고리 행을 가져오기 위한 더 보기 버튼을 표시합니다.</string>
     <string name="settings_vod_infinite_scroll_on">끝 부분에 가깝게 스크롤하면 카테고리 행을 자동으로 더 불러옵니다.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">오디오 출력</string>
+    <string name="settings_force_stereo">스테레오 강제</string>
+    <string name="settings_force_stereo_subtitle">패스스루를 끄고 모든 소리를 스테레오로 재생합니다.</string>
     <string name="settings_audio_video_sync_default">A/V 동기화 기본값</string>
     <string name="settings_audio_video_sync_default_subtitle">양수 값은 영상에 비해 오디오를 지연시킵니다.</string>
     <string name="settings_default_idle_standby_timer">기본 유휴 대기 타이머</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">변경</string>
     <string name="settings_parental_pin">자녀 보호 PIN</string>
     <string name="settings_change_pin">PIN 변경</string>
+    <string name="settings_remove_pin">PIN 삭제</string>
+    <string name="settings_remove_pin_title">자녀 보호 기능을 끄려면 PIN을 입력하세요</string>
+    <string name="settings_msg_pin_removed">PIN이 삭제되었습니다. 자녀 보호 기능이 꺼져 있습니다.</string>
     <string name="settings_set_pin">PIN 설정</string>
     <string name="settings_live_tv_channel_mode">라이브 TV 채널 모드</string>
     <string name="settings_live_tv_channel_mode_subtitle">Live TV 브라우저가 채널을 어떻게 표시할지, 그리고 재생 전에 미리 볼지 선택하세요.</string>
@@ -405,9 +408,13 @@
     <string name="settings_backup_section_multiview">분할 화면 프리셋</string>
     <string name="settings_backup_section_recordings">녹화 일정</string>
     <string name="settings_backup_section_stremio_addons">Stremio 애드온</string>
-    <string name="settings_backup_conflict_count">충돌 %1$d개</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">충돌 %1$d개</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">충돌 없음</string>
-    <string name="settings_backup_item_count">항목 %1$d개</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">항목 %1$d개</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">카테고리 제어</string>
     <string name="settings_provider_category_controls_subtitle">현재 재생목록의 카테고리를 한곳에서 잠그고, 잠금 해제하고, 숨기고, 복원하세요.</string>
     <string name="settings_provider_category_controls_search">카테고리 검색...</string>
@@ -428,16 +435,17 @@
     <string name="settings_category_protection_save_idle">잠금 저장</string>
     <string name="settings_category_protection_reset">초기화</string>
     <string name="settings_category_visibility_summary_title">표시 변경은 즉시 적용됩니다</string>
-    <string name="settings_category_visibility_summary_body">현재 이 재생목록에서 %1$d개 카테고리가 숨겨져 있습니다. 숨기기와 복원에는 PIN이 필요하지 않습니다.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">현재 이 재생목록에서 %1$d개 카테고리가 숨겨져 있습니다. 숨기기와 복원에는 PIN이 필요하지 않습니다.</item>
+    </plurals>
     <string name="settings_category_status_locked">잠김</string>
     <string name="settings_category_status_unlocked">잠금 해제</string>
     <string name="settings_category_status_auto_locked">자동 잠김</string>
-    <string name="settings_category_status_hidden">숨김</string>
     <string name="settings_unhide_category">숨기기 해제</string>
+    <string name="settings_category_hidden_in">%1$s에서 숨김</string>
     <string name="settings_hide_category">숨기기</string>
     <string name="settings_hide_all_categories">모두 숨기기</string>
     <string name="settings_unhide_all_categories">모두 숨기기 해제</string>
-    <string name="parental_group_auto_protected">성인 카테고리(자동 보호)</string>
     <string name="parental_group_back">뒤로</string>
     <string name="settings_category_controls_empty">이 검색과 일치하는 카테고리가 없습니다.</string>
     <string name="settings_update_auto_check">업데이트 자동 확인</string>
@@ -470,9 +478,9 @@
     <string name="settings_update_current_message">이미 최신 StreamVault 버전을 사용 중입니다.</string>
     <string name="settings_sync_option_sync_now">지금 동기화</string>
     <string name="settings_sync_option_rebuild_index">인덱스 재구축</string>
-    <string name="settings_sync_option_tv">TV 동기화</string>
+    <string name="settings_sync_option_tv">라이브 TV</string>
     <string name="settings_sync_option_movies">영화 동기화</string>
-    <string name="settings_sync_option_series">동기화 시리즈</string>
+    <string name="settings_sync_option_series">시리즈</string>
     <string name="settings_sync_option_epg">EPG 동기화</string>
     <string name="settings_capability_xtream_with_epg">XMLTV 가이드 지원 및 주문형 가이드 대체 기능을 갖춘 Xtream 소스. 공급자가 재생 스트림을 공개하면 따라잡기가 가능합니다.</string>
     <string name="settings_capability_xtream_without_epg">주문형 가이드 폴백이 포함된 Xtream 소스. 따라잡기는 공급자 재생 지원에 따라 다릅니다.</string>
@@ -530,12 +538,6 @@
     <string name="nav_downloads">다운로드</string>
     <string name="nav_plugins">플러그인</string>
     <string name="nav_settings">설정</string>
-    <string name="settings_overview_title">제어 센터</string>
-    <string name="settings_overview_subtitle">제공자, 보호, 재생 설정을 한눈에 확인하세요.</string>
-    <string name="settings_overview_provider_label">제공자</string>
-    <string name="settings_overview_count_label">소스</string>
-    <string name="settings_overview_protection_label">보호</string>
-    <string name="settings_overview_language_label">언어</string>
     <string name="settings_top_navigation_dialog_title">상단 내비게이션 사용자 지정</string>
     <string name="settings_top_navigation_dialog_subtitle">표시할 탭을 선택하고 원하는 순서로 정렬하세요. 설정은 항상 사용할 수 있습니다.</string>
     <string name="settings_top_navigation_landing_note">표시되는 탭만 시작 화면으로 사용할 수 있습니다.</string>
@@ -570,14 +572,16 @@
     <string name="settings_no_providers_subtitle">제공자를 추가하면 재생, 가이드 데이터, 그리고 TV 환경의 나머지 기능을 사용할 수 있습니다.</string>
     <string name="settings_recording_storage_title">녹화 저장소</string>
     <string name="settings_recording_storage_unknown">저장소를 사용할 수 없음</string>
-    <string name="settings_recording_storage_ready">로컬 라이브 녹화용 저장소 준비됨</string>
+    <string name="settings_recording_storage_ready">녹화용 저장소 준비됨</string>
     <string name="settings_recording_storage_unavailable">저장소에 녹화할 수 없습니다</string>
     <string name="settings_recording_active_label">활성</string>
     <string name="settings_recording_scheduled_label">예약됨</string>
     <string name="settings_recording_space_label">남은 공간</string>
     <string name="settings_recording_pattern_title">파일명 패턴</string>
     <string name="settings_recording_retention_title">보관 정책</string>
-    <string name="settings_recording_retention_days">%1$d일</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">삭제할 때까지 유지</string>
     <string name="settings_recording_concurrency_title">최대 동시 녹화</string>
     <string name="settings_recording_padding_before">일찍 시작</string>
@@ -613,7 +617,6 @@
     <string name="settings_recording_output_label">출력</string>
     <string name="settings_recording_failure_label">실패</string>
     <string name="settings_recording_retry_count_label">재시도</string>
-    <string name="settings_recording_item_count">%1$d 개</string>
     <string name="settings_recording_empty_title">활성 녹화 없음</string>
     <string name="settings_recording_empty_subtitle">라이브 재생 중 수동 녹화를 시작하거나 플레이어에서 예약하세요.</string>
     <string name="settings_recording_pattern_hint">ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm 같은 토큰을 사용하세요</string>
@@ -629,8 +632,6 @@
     <string name="settings_backup_usb_subtitle">연결된 USB 드라이브에 백업을 저장합니다.</string>
     <string name="settings_restore_usb_data">USB에서 가져오기</string>
     <string name="settings_restore_usb_subtitle">연결된 USB 드라이브에서 백업을 복원합니다.</string>
-    <string name="settings_drive_section_title">Google Drive 백업</string>
-    <string name="settings_drive_section_subtitle">StreamVault 구성을 비공개 Drive 폴더에 푸시하고 가져옵니다.</string>
     <string name="settings_drive_signin">Google Drive에 로그인</string>
     <string name="settings_drive_signin_description">클라우드 백업을 사용하려면 Google 계정을 연결하세요.</string>
     <string name="settings_drive_push">Drive로 보내기</string>
@@ -693,7 +694,8 @@
     <string name="settings_backup_folder_picker_unavailable">이 기기에서는 폴더 선택기를 사용할 수 없습니다.</string>
     <string name="settings_backup_folder_read_failed">해당 폴더를 읽을 수 없습니다.</string>
     <string name="settings_backup_no_files_in_folder">해당 폴더에 백업 파일(.json)이 없습니다.</string>
-    <string name="settings_backup_no_local_files">로컬 StreamVault 백업이 없습니다. 먼저 하나를 내보내거나 StreamVault로 백업 파일을 여세요.</string>
+    <string name="settings_backup_no_local_files">백업을 찾지 못했습니다. 재설치 전에 저장한 백업은 목록에 나타나지 않을 수 있습니다. 파일을 찾아보거나 Google Drive에서 복원하거나 파일 관리자에서 StreamVault로 백업 파일을 여세요.</string>
+    <string name="settings_backup_browse">파일 찾아보기</string>
     <string name="settings_backup_no_managed_files">StreamVault에서 만든 로컬 백업이 없습니다.</string>
     <string name="settings_backup_picker_free_failed">파일 선택기 없이 백업을 저장할 수 없습니다.</string>
     <string name="settings_backup_picker_free_saved">백업이 로컬에 저장되었습니다. 지원되는 TV에서는 Downloads/StreamVault에 있으며 파일 관리자로 열 수 있습니다.</string>
@@ -707,7 +709,6 @@
     <string name="settings_drive_choose_backup_title">Drive 백업 선택</string>
     <string name="settings_drive_manage_subtitle">더 이상 필요 없는 스냅샷만 삭제하세요.</string>
     <string name="settings_drive_manage_title">저장된 Drive 백업</string>
-    <string name="settings_providers_subtitle">IPTV 소스를 전환, 동기화, 편집, 문제 해결하세요.</string>
     <string name="settings_title">설정</string>
     <string name="settings_theme">테마</string>
     <string name="settings_select_theme">테마 선택</string>
@@ -770,9 +771,13 @@
     <string name="settings_opensubtitles_sign_out">로그아웃</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles에서 로그아웃하시겠습니까?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">저장된 OpenSubtitles 자격 증명이 이 기기에서 제거됩니다.</string>
-    <string name="settings_opensubtitles_remaining">오늘 남은 다운로드 %1$d회</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">오늘 남은 다운로드 %1$d회</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">오늘 남은 다운로드 1회</string>
-    <string name="settings_opensubtitles_daily_allowance">하루 다운로드 %1$d회</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">하루 다운로드 %1$d회</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">일일 허용량은 OpenSubtitles에서 관리합니다.</string>
     <string name="settings_opensubtitles_signing_out">로그아웃 중…</string>
     <string name="settings_recording_smb_title">SMB 녹화 폴더</string>
@@ -803,6 +808,8 @@
     <string name="settings_sync_no_result">동기화 결과를 받지 못했습니다.</string>
     <string name="settings_sync_provider_missing">공급자를 더 이상 사용할 수 없습니다.</string>
     <string name="settings_sync_incomplete">새로고침이 완료되지 않았습니다. 캐시된 콘텐츠는 유지되었습니다.</string>
+    <string name="settings_sync_credentials_unreadable">저장된 자격 증명을 더 이상 읽을 수 없습니다. 공급자 자격 증명을 다시 입력하세요.</string>
+    <string name="settings_sync_server_retry_later">서버가 더 불러오기 전에 기다리도록 요청했습니다. 남은 시간(분): %1$s</string>
     <string name="settings_sync_failed">동기화 실패: %1$s</string>
     <string name="settings_sync_stop_refresh">새로고침 중지</string>
     <string name="settings_sync_background_note">이 새로고침을 중지해도 이미 대기 중인 라이브러리와 가이드 작업은 계속 실행됩니다.</string>
@@ -854,7 +861,6 @@
     <string name="settings_auto_sync_last_epg">가이드 마지막 성공 새로고침</string>
     <string name="settings_auto_sync_next_due">다음 새로고침 예정 (대략)</string>
     <string name="settings_auto_sync_overdue">지금 예정됨, 조건이 허용되면 실행됩니다</string>
-    <string name="settings_auto_sync_last_check">마지막 자동 확인</string>
     <string name="settings_auto_sync_save_failed">자동 동기화 설정을 저장할 수 없습니다. 다시 시도하세요.</string>
     <string name="settings_auto_sync_configure">자동 동기화 구성</string>
     <string name="settings_auto_sync_frequency_heading">새로고침 빈도</string>
@@ -886,6 +892,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fi 최대 동영상 비트 전송률</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernet 최대 동영상 비트 전송률</string>
     <string name="settings_recording_failure_output_too_slow">녹화 저장 위치가 실시간 재생 속도를 따라가지 못했습니다.</string>
+    <string name="settings_recording_failure_file_size_limit">파일이 이 드라이브에서 허용하는 최대 크기(FAT32는 4GB)에 도달했습니다. 지금까지 녹화한 부분은 보관되었습니다. 더 긴 녹화에는 exFAT 드라이브를 사용하세요.</string>
+    <string name="settings_recording_failure_separate_audio">이 채널은 소리를 영상과 따로 전송하므로 녹화할 수 없습니다.</string>
     <string name="settings_hide_stremio_addons">Stremio 애드온 숨기기</string>
     <string name="settings_hide_stremio_addons_subtitle">애드온 탐색, 설치, 기록을 숨깁니다. 설치된 애드온은 유지됩니다.</string>
     <string name="settings_theme_forest">포레스트</string>
@@ -933,7 +941,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">요금제: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">남은 요청 수: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">남은 요청 수: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">프리미엄 API 키</string>
     <string name="settings_sports_provider_secret">API 키, 토큰 또는 비밀번호</string>
     <string name="settings_sports_provider_keep_credentials">저장된 자격 증명을 유지하려면 비워 두세요.</string>
@@ -1017,7 +1027,9 @@
     <string name="webhook_realtime">실시간(30초 만료)</string>
     <string name="webhook_history">기록(24시간 재시도 기간)</string>
     <string name="webhook_interval">진행 간격</string>
-    <string name="webhook_seconds">%1$d 초</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 초</item>
+    </plurals>
     <string name="webhook_threshold">관심 게재순위 기준점</string>
     <string name="webhook_movies">영화</string>
     <string name="webhook_episodes">에피소드</string>
@@ -1060,6 +1072,13 @@
     <string name="settings_confirm_new_pin">새 PIN 확인</string>
     <string name="settings_pin_mismatch">PIN이 일치하지 않습니다. 새 PIN을 다시 입력하세요.</string>
     <string name="settings_pin_forgot_hint">PIN을 잊으셨나요? Android 설정에서 StreamVault 앱 데이터를 삭제하면 재설정되지만 공급자와 설정도 함께 삭제됩니다.</string>
+    <string name="settings_recovery_code">복구 코드</string>
+    <string name="settings_recovery_code_explanation">PIN을 잊었을 때 다시 들어갈 수 있는 유일한 방법입니다. 적어 두고 아이들이 볼 수 없는 곳에 보관하세요. 이전 코드는 더 이상 사용할 수 없습니다.</string>
+    <string name="settings_recovery_code_saved">저장했습니다</string>
+    <string name="settings_recovery_code_enter">복구 코드 입력</string>
+    <string name="settings_recovery_code_wrong">복구 코드가 올바르지 않습니다</string>
+    <string name="settings_forgot_pin">PIN을 잊으셨나요?</string>
+    <string name="settings_recovery_code_missing">이 PIN에는 복구 코드가 만들어지지 않았으므로 Android 설정에서 StreamVault 앱 데이터를 삭제해야만 제거할 수 있습니다. 이때 공급자와 설정도 함께 삭제됩니다.</string>
     <string name="settings_msg_activate_provider_not_found">공급자를 활성화할 수 없음: 공급자를 찾을 수 없음</string>
     <string name="settings_msg_activate_provider_failed">공급자를 활성화할 수 없음: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">통합 소스를 활성화할 수 없음: 프로필을 찾을 수 없음</string>
@@ -1178,7 +1197,10 @@
     <string name="settings_speedtest_http_error">서버가 HTTP %1$d(으)로 응답했습니다</string>
     <string name="settings_speedtest_no_data">테스트 서버가 데이터를 반환하지 않았습니다</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtream 텍스트 디코딩이 변경되었습니다. 제목을 다시 가져오려면 각 Xtream 제공업체를 한 번씩 새로고침하세요.</string>
+    <string name="settings_msg_adult_detection_changed">성인 콘텐츠 감지 방식이 변경되었습니다. 각 Xtream 제공자를 한 번씩 새로고침하여 타이틀을 다시 가져오세요.</string>
     <string name="settings_recording_failure_time_limit">백그라운드 녹화에 대한 Android의 하루 6시간 한도로 인해 일찍 중지되었습니다.</string>
+    <string name="settings_recording_failure_interrupted">녹화가 중단되었습니다. 중단 전 부분만 저장되었습니다.</string>
+    <string name="settings_recording_failure_stopped_before_data">아무것도 수신하기 전에 중지되었습니다.</string>
     <string name="settings_category_lock_unsaved_title">카테고리 잠금 변경 사항을 저장할까요?</string>
     <string name="settings_category_lock_unsaved_body">카테고리 잠금을 변경했지만 아직 저장하지 않았습니다.</string>
     <string name="settings_category_lock_unsaved_keep_editing">계속 편집</string>
@@ -1186,10 +1208,18 @@
     <string name="settings_pause_downloads_during_playback">재생 중 다운로드 일시중지</string>
     <string name="settings_pause_downloads_during_playback_subtitle">동영상을 재생하는 동안 진행 중인 다운로드를 일시중지하고 플레이어를 나가면 다시 시작합니다.</string>
     <string name="settings_epg_playlist_source_name">재생목록 가이드 %1$d</string>
-    <string name="settings_msg_delete_removing_guide">가이드 항목 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_channels">채널 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_movies">영화 %1$d개 제거 중...</string>
-    <string name="settings_msg_delete_removing_series">시리즈 %1$d개 제거 중...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">가이드 항목 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">채널 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">영화 %1$d개 제거 중...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">시리즈 %1$d개 제거 중...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">공급자 레코드 제거 중...</string>
     <string name="settings_msg_delete_library_removed">공급자 라이브러리를 제거했습니다.</string>
     <string name="settings_msg_delete_finalizing">공급자 정리 마무리 중...</string>
@@ -1248,6 +1278,11 @@
     <string name="settings_cast_audio_conversion_convert">지원되지 않는 오디오 변환</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby 오디오 유지</string>
     <string name="settings_cast_audio_conversion_off">끔</string>
+    <string name="settings_cast_open_behavior">전송 중 새 콘텐츠 열기</string>
+    <string name="settings_cast_open_behavior_description">전송한 콘텐츠가 이미 TV에서 재생 중일 때 적용됩니다.</string>
+    <string name="settings_cast_open_behavior_ask">매번 묻기</string>
+    <string name="settings_cast_open_behavior_tv">TV에서</string>
+    <string name="settings_cast_open_behavior_phone">이 휴대전화에서</string>
     <string name="settings_cast_audio_conversion_description">캐스트할 때 TV에서 재생할 수 없는 오디오(MP2, DTS, Dolby 등)를 휴대전화가 변환하여 소리와 함께 재생되도록 합니다. 배터리를 더 많이 사용합니다. TV가 Dolby를 사운드바나 AV 리시버로 보내는 경우 Dolby 오디오 유지를 선택하세요.</string>
     <string name="settings_quality_saved_limits_title">저장된 화질 제한</string>
     <string name="settings_quality_saved_limits_none">없음</string>
@@ -1256,4 +1291,26 @@
     <string name="settings_quality_saved_limit_provider">공급자 전체</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(모든 버전)</string>
     <string name="settings_quality_saved_limit_unknown">이 항목은 더 이상 목록에 없습니다</string>
+    <string name="settings_live_timeshift_dash_note">DASH 채널에서는 실시간 되감기를 위해 스트림을 한 번 더 다운로드합니다. 데이터가 추가로 사용되고 제공업체 연결이 하나 더 필요합니다.</string>
+    <string name="settings_pin_not_set">자녀 보호 PIN이 설정되지 않았습니다. 보호된 콘텐츠를 열려면 설정 &gt; 개인정보에서 PIN을 만드세요.</string>
+    <string name="settings_guide_error_epg_url_invalid">편성표 URL이 허용되지 않았습니다: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">편성표 가져오기에서 프로그램이 반환되지 않았습니다. 제공업체의 대체 편성표가 필요할 수 있습니다.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">편성표(XMLTV) 동기화에 실패했습니다: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">편성표의 채널 ID가 내 채널과 일치하지 않습니다. 건너뛴 프로그램: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">편성표 동기화에 실패했습니다.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">포털 XMLTV URL이 올바르지 않아 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">포털 XMLTV 가져오기에서 프로그램이 반환되지 않아 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">포털 XMLTV 동기화에 실패하여(%1$s) 포털 편성표를 대신 사용합니다.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">유효한 편성표 채널 ID가 없어 포털 편성표 동기화를 건너뛰었습니다.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">포털 요청 한도에 도달하여 나머지 편성표 요청을 취소했습니다.</string>
+    <string name="settings_guide_error_stalker_guide_zero">포털 편성표 가져오기에서 프로그램이 반환되지 않았습니다.</string>
+    <string name="settings_guide_error_stalker_guide_partial">포털 편성표를 일부 누락된 상태로 가져왔습니다. 가져온 프로그램: %1$s. 실패한 채널: %2$s(%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">이번 실행에서는 포털 편성표 대체 기능이 %1$d개 채널로 제한되었습니다. 이후 백그라운드 실행에서 나머지 채널을 순차적으로 처리합니다.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">포털 편성표 가져오기가 불완전해 보입니다. 프로그램: %1$s. 채널: %2$s. 나머지는 기존 편성표 데이터를 유지했습니다.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">외부 편성표 소스를 새로 고치지 못했습니다.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">외부 편성표 데이터를 매칭하지 못했습니다.</string>
+    <string name="settings_tv_home_recommendations">TV 홈 화면에 추천 표시</string>
+    <string name="settings_tv_home_recommendations_subtitle">TV 홈 화면에 추천 영화와 새 시리즈 행을 추가합니다. 성인용 콘텐츠는 그곳에 표시되지 않습니다.</string>
 </resources>

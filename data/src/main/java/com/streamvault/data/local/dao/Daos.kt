@@ -1,7 +1,10 @@
 package com.streamvault.data.local.dao
 
 import androidx.room.*
+import androidx.sqlite.db.SupportSQLiteQuery
+import com.streamvault.data.epg.mergeWithCurrentPins
 import com.streamvault.data.local.entity.*
+import com.streamvault.data.sync.isReusedRemoteId
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
 import kotlinx.coroutines.flow.Flow
@@ -13,9 +16,22 @@ data class SortKeyRekeyRow(
     @ColumnInfo(name = "sort_name") val sortName: String
 )
 
+/** What matching a restored item by name or URL needs, without loading whole catalog rows. */
+data class CatalogNameEntry(
+    val id: Long,
+    val name: String,
+    val streamUrl: String? = null,
+    val seriesId: Long? = null
+)
+
 data class RemoteIdMapping(
     @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "remote_id") val remoteId: Long
+)
+
+data class ChannelLogicalGroupRow(
+    @ColumnInfo(name = "id") val id: Long,
+    @ColumnInfo(name = "logical_group_id") val logicalGroupId: String
 )
 
 data class SeriesRemoteIdMapping(
@@ -149,7 +165,10 @@ data class SeriesSearchCandidate(
 
 @Dao
 abstract class ChannelDao {
-    @Query("SELECT id FROM channels WHERE provider_id = :providerId AND epg_channel_id = :epgChannelId ORDER BY number ASC, id ASC LIMIT 1")
+    @Query("SELECT EXISTS(SELECT 1 FROM channel_epg_mappings WHERE provider_id = :providerId AND provider_channel_id = :channelId AND source_type = 'EXTERNAL')")
+    abstract suspend fun hasExternalGuide(providerId: Long, channelId: Long): Boolean
+
+    @Query("SELECT id FROM channels WHERE provider_id = :providerId AND epg_channel_id = :epgChannelId ORDER BY number ASC, sort_order ASC, id ASC LIMIT 1")
     abstract suspend fun findIdByEpgChannelId(providerId: Long, epgChannelId: String): Long?
 
     @Query("SELECT id FROM channels WHERE provider_id = :providerId AND (is_adult = 1 OR is_user_protected = 1)")
@@ -157,8 +176,42 @@ abstract class ChannelDao {
 
     @Query(
         """
+        SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
+        FROM channels
+        WHERE provider_id = :providerId
+        ORDER BY number ASC, sort_order ASC, id ASC
+        """
+    )
+    abstract suspend fun getPickerRows(providerId: Long): List<ChannelPickerRow>
+
+    /** [getPickerRows], emitted again when the channels table changes. */
+    @Query(
+        """
+        SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
+        FROM channels
+        WHERE provider_id = :providerId
+        ORDER BY number ASC, sort_order ASC, id ASC
+        """
+    )
+    abstract fun observePickerRows(providerId: Long): Flow<List<ChannelPickerRow>>
+
+    @Query(
+        """
+        SELECT id, name, stream_url, category_id, number, sort_order, provider_id,
+               is_adult, is_user_protected, logical_group_id, error_count, group_title, epg_channel_id, stream_id
+        FROM channels
+        WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
+        ORDER BY number ASC, sort_order ASC, id ASC
+        """
+    )
+    abstract suspend fun getPickerRowsByCategory(providerId: Long, categoryId: Long): List<ChannelPickerRow>
+
+    @Query(
+        """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -170,7 +223,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         """
     )
     abstract fun getByProvider(providerId: Long): Flow<List<ChannelBrowseEntity>>
@@ -178,7 +231,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -190,7 +243,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         """
     )
     abstract fun getByProviderWithoutErrors(providerId: Long): Flow<List<ChannelBrowseEntity>>
@@ -198,7 +251,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -210,7 +263,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -219,7 +272,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -231,7 +284,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -240,7 +293,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -252,19 +305,19 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit
         """
     )
     abstract fun getByCategoryBrowsePage(providerId: Long, categoryId: Long, limit: Int): Flow<List<ChannelBrowseEntity>>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId ORDER BY number ASC, sort_order ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByProviderPage(providerId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
 
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -276,7 +329,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         """
     )
     abstract fun getByCategory(providerId: Long, categoryId: Long): Flow<List<ChannelBrowseEntity>>
@@ -284,7 +337,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -296,7 +349,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         """
     )
     abstract fun getByCategoryWithoutErrors(providerId: Long, categoryId: Long): Flow<List<ChannelBrowseEntity>>
@@ -304,7 +357,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -316,7 +369,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit
         """
     )
@@ -329,7 +382,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -341,11 +394,57 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
     abstract suspend fun getByProviderBrowsePageOffset(providerId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
+
+    /** The rows that follow one in the order of [getByProvider]. */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (c.number > :number OR (c.number = :number AND (c.sort_order > :sortOrder OR (c.sort_order = :sortOrder AND c.id > :id))))
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getByProviderBrowseAfter(providerId: Long, number: Int, sortOrder: Int, id: Long, limit: Int): List<ChannelBrowseEntity>
+
+    /** The rows that precede one in the order of [getByProvider], nearest first. */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (c.number < :number OR (c.number = :number AND (c.sort_order < :sortOrder OR (c.sort_order = :sortOrder AND c.id < :id))))
+        ORDER BY c.number DESC, c.sort_order DESC, c.id DESC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun getByProviderBrowseBefore(providerId: Long, number: Int, sortOrder: Int, id: Long, limit: Int): List<ChannelBrowseEntity>
 
     /** Cheap keyset page (primary key order, no joins) used by the normalized search fallback. */
     @Query(
@@ -378,7 +477,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -397,7 +496,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -409,7 +508,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -418,7 +517,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -430,7 +529,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
@@ -439,7 +538,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -451,19 +550,56 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) AND c.error_count = 0
-        ORDER BY c.number ASC, c.id ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.id ASC
         LIMIT :limit OFFSET :offset
         """
     )
     abstract suspend fun getByCategoryWithoutErrorsBrowsePageOffset(providerId: Long, categoryId: Long, limit: Int, offset: Int): List<ChannelBrowseEntity>
 
-    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) ORDER BY number ASC, id ASC LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId) ORDER BY number ASC, sort_order ASC, id ASC LIMIT :limit OFFSET :offset")
     abstract fun getByCategoryPage(providerId: Long, categoryId: Long, limit: Int, offset: Int): Flow<List<ChannelEntity>>
+
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
+               c.provider_id,
+               (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
+               (SELECT channel_logo_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS channel_logo_source_policy,
+               ec.icon_url AS epg_icon_url,
+               c.is_adult, c.is_user_protected, c.logical_group_id, c.error_count
+        FROM channels c
+        JOIN providers p ON p.id = c.provider_id
+        LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
+        LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
+        WHERE c.provider_id = :providerId
+          AND (:categoryId IS NULL OR c.id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId))
+          AND c.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(c.name) = LOWER(:rawQuery) THEN 0
+            WHEN c.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          c.name ASC, c.id ASC
+        LIMIT :limit
+        """
+    )
+    abstract fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<ChannelBrowseEntity>>
 
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -486,7 +622,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -512,7 +648,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -536,7 +672,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -562,6 +698,17 @@ abstract class ChannelDao {
 
     @Query("SELECT * FROM channels WHERE id = :id")
     abstract suspend fun getById(id: Long): ChannelEntity?
+
+    /** At most 900 [ids] a call: old SQLite binds no more than 999 values. */
+    @Query("SELECT id, logical_group_id FROM channels WHERE id IN (:ids) AND +provider_id = :providerId")
+    abstract suspend fun getLogicalGroupsByIds(providerId: Long, ids: List<Long>): List<ChannelLogicalGroupRow>
+
+    /** At most 900 [logicalGroupIds] a call. The `+` keeps SQLite on the logical group index. */
+    @Query("SELECT id, logical_group_id FROM channels WHERE logical_group_id IN (:logicalGroupIds) AND +provider_id = :providerId")
+    abstract suspend fun getRowsByLogicalGroups(providerId: Long, logicalGroupIds: List<String>): List<ChannelLogicalGroupRow>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM channels")
+    abstract suspend fun getMaxId(): Long
 
     /**
      * Inserts the channel, or updates the existing row of the same (provider, stream) in place, and
@@ -593,7 +740,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -632,13 +779,29 @@ abstract class ChannelDao {
         SELECT name, stream_id, epg_channel_id
         FROM channels
         WHERE provider_id = :providerId
-        ORDER BY number ASC, id ASC
+        ORDER BY number ASC, sort_order ASC, id ASC
         """
     )
     abstract suspend fun getGuideSyncEntriesByProvider(providerId: Long): List<ChannelGuideSyncEntity>
 
     @Query("SELECT * FROM channels WHERE provider_id = :providerId")
     abstract suspend fun getByProviderSync(providerId: Long): List<ChannelEntity>
+
+    @Query("SELECT id, name, stream_url AS streamUrl, NULL AS seriesId FROM channels WHERE provider_id = :providerId")
+    abstract suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
+    @Query("SELECT DISTINCT category_id FROM channels WHERE provider_id = :providerId AND category_id IS NOT NULL")
+    abstract suspend fun getCategoryIdsInUse(providerId: Long): List<Long>
+
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id IS NULL")
+    abstract suspend fun getUncategorizedByProviderSync(providerId: Long): List<ChannelEntity>
+
+    /** At most 900 [categoryIds] a call: old SQLite binds no more than 999 values. */
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND category_id IN (:categoryIds)")
+    abstract suspend fun getByCategoryIdsSync(providerId: Long, categoryIds: List<Long>): List<ChannelEntity>
+
+    @Query("SELECT * FROM channels WHERE provider_id = :providerId AND is_user_protected = 1")
+    abstract suspend fun getProtectedByProviderSync(providerId: Long): List<ChannelEntity>
 
     @Query("SELECT * FROM channels WHERE provider_id = :providerId AND id IN (SELECT id FROM channels WHERE provider_id = :providerId AND category_id = :categoryId UNION ALL SELECT channel_id FROM channel_category_memberships WHERE provider_id = :providerId AND category_id = :categoryId)")
     abstract suspend fun getByCategorySync(providerId: Long, categoryId: Long): List<ChannelEntity>
@@ -697,7 +860,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -716,7 +879,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -728,7 +891,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.logical_group_id IN (:logicalGroupIds)
-        ORDER BY c.provider_id ASC, c.number ASC, c.name ASC
+        ORDER BY c.provider_id ASC, c.number ASC, c.sort_order ASC, c.name ASC
         """
     )
     abstract fun getByLogicalGroupIds(logicalGroupIds: List<String>): Flow<List<ChannelBrowseEntity>>
@@ -736,7 +899,7 @@ abstract class ChannelDao {
     @Query(
         """
         SELECT c.id, c.stream_id, c.name, c.logo_url, c.group_title, c.category_id, c.category_name, c.stream_url,
-               c.epg_channel_id, c.number, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
+               c.epg_channel_id, c.number, c.sort_order, c.catch_up_supported, c.catch_up_days, c.catchUpSource,
                c.catch_up_type, c.catch_up_correction_seconds, c.epg_shift_minutes,
                c.provider_id,
                (SELECT guide_source_policy FROM provider_configs WHERE provider_id = c.provider_id) AS guide_source_policy,
@@ -748,7 +911,7 @@ abstract class ChannelDao {
         LEFT JOIN channel_epg_mappings cem ON cem.provider_channel_id = c.id AND cem.provider_id = c.provider_id
         LEFT JOIN epg_channels ec ON ec.epg_source_id = cem.epg_source_id AND ec.xmltv_channel_id = cem.xmltv_channel_id
         WHERE c.provider_id = :providerId AND c.logical_group_id = :logicalGroupId
-        ORDER BY c.number ASC, c.name ASC
+        ORDER BY c.number ASC, c.sort_order ASC, c.name ASC
         """
     )
     abstract suspend fun getByLogicalGroupId(providerId: Long, logicalGroupId: String): List<ChannelBrowseEntity>
@@ -915,6 +1078,10 @@ abstract class ChannelDao {
 
     @Query("UPDATE channels SET is_user_protected = 0 WHERE provider_id = :providerId")
     abstract suspend fun clearItemProtectionByProvider(providerId: Long)
+
+    /** Locks the channels that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE channels SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type = 'LIVE' AND is_user_protected = 1)")
+    abstract suspend fun protectItemsInProtectedCategories(providerId: Long)
 
     @Query(
         """
@@ -1350,6 +1517,20 @@ interface TmdbIdentityDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface MovieDao : UserContentBindingQueries {
+    /** Statements come from [MovieLibraryQuery]. */
+    @RawQuery
+    suspend fun getLibraryRows(query: SupportSQLiteQuery): List<MovieBrowseEntity>
+
+    /** As [getLibraryRows], read again when the table changes; for hidden-category lists too long to bind. */
+    @RawQuery(observedEntities = [MovieEntity::class])
+    fun observeLibraryRows(query: SupportSQLiteQuery): Flow<List<MovieBrowseEntity>>
+
+    @RawQuery
+    suspend fun countLibraryRows(query: SupportSQLiteQuery): Int
+
+    @RawQuery
+    suspend fun getLibraryGroupingRows(query: SupportSQLiteQuery): List<VodGroupingRow>
+
     /**
      * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
      * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.
@@ -1370,8 +1551,7 @@ interface MovieDao : UserContentBindingQueries {
         FROM movies
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
-          AND (:hideProtected = 0 OR is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR rating > 0)
+          AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(year, '') END DESC,
@@ -1391,11 +1571,34 @@ interface MovieDao : UserContentBindingQueries {
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<MovieEntity>
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
     suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<MovieEntity>
+    /** A bounded pool for the featured card; [orderBy] is a FeaturedPoolOrder name. */
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND (:excludeAdult = 0 OR (is_user_protected = 0 AND is_adult = 0))
+          AND (category_id IS NULL OR category_id NOT IN (:excludedCategoryIds))
+        ORDER BY CASE WHEN :orderBy = 'NEWEST' THEN added_at END DESC,
+                 CASE WHEN :orderBy = 'LATEST_RELEASE' THEN (CASE WHEN release_date GLOB '[0-9][0-9][0-9][0-9]*' THEN release_date ELSE COALESCE(year, '') END) END DESC,
+                 CASE WHEN :orderBy = 'SAMPLE' THEN (id * :sampleMultiplier) % 1000003 END,
+                 id DESC
+        LIMIT :limit
+        """
+    )
+    fun getFeaturedPool(
+        providerId: Long,
+        orderBy: String,
+        excludedCategoryIds: List<Long>,
+        excludeAdult: Boolean,
+        sampleMultiplier: Long,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<MovieBrowseEntity>>
 
     /** SQL-level parental filter — avoids loading protected items into memory. */
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 ORDER BY added_at DESC, name ASC, id ASC")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC")
     fun getByProviderUnprotected(providerId: Long): Flow<List<MovieBrowseEntity>>
 
     @Query("SELECT id, name, genre, category_name, year FROM movies WHERE provider_id = :providerId AND id > :lastId ORDER BY id ASC LIMIT :limit")
@@ -1467,6 +1670,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1489,6 +1693,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1645,6 +1850,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1668,6 +1874,7 @@ interface MovieDao : UserContentBindingQueries {
                 AND playback_history.content_type = 'MOVIE'
                 AND playback_history.content_id = movies.id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -1760,7 +1967,7 @@ interface MovieDao : UserContentBindingQueries {
     ): List<MovieBrowseEntity>
 
     /** SQL-level parental filter per category. */
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 ORDER BY added_at DESC, name ASC, id ASC")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC")
     fun getByCategoryUnprotected(providerId: Long, categoryId: Long): Flow<List<MovieBrowseEntity>>
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit OFFSET :offset")
@@ -1769,8 +1976,14 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
     fun getByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
+    fun getByCategoryPreviewUnprotected(providerId: Long, categoryId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY rating DESC, name ASC LIMIT :limit")
+    fun getTopRatedPreviewUnprotected(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
     @Query(
         """
@@ -1788,17 +2001,34 @@ interface MovieDao : UserContentBindingQueries {
         limit: Int
     ): Flow<List<MovieBrowseEntity>>
 
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND rating > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND rating > 0")
     fun getTopRatedCountByProvider(providerId: Long): Flow<Int>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND rating > 0 ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
+    // The cursor pages below serve the rating sort, so unrated titles are included and come last.
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
     suspend fun getTopRatedCursorPage(providerId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
         """
         SELECT * FROM movies
         WHERE provider_id = :providerId
-          AND rating > 0
           AND (
               rating < :lastRating
               OR (rating = :lastRating AND (name > :lastName OR (name = :lastName AND id > :lastId)))
@@ -1821,7 +2051,7 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND rating > 0")
     fun getTopRatedCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
 
-    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId AND rating > 0 ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY rating DESC, name ASC, id ASC LIMIT :limit")
     suspend fun getTopRatedByCategoryCursorPage(providerId: Long, categoryId: Long, limit: Int): List<MovieBrowseEntity>
 
     @Query(
@@ -1829,7 +2059,6 @@ interface MovieDao : UserContentBindingQueries {
         SELECT * FROM movies
         WHERE provider_id = :providerId
           AND category_id = :categoryId
-          AND rating > 0
           AND (
               rating < :lastRating
               OR (rating = :lastRating AND (name > :lastName OR (name = :lastName AND id > :lastId)))
@@ -1850,6 +2079,9 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND added_at > 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
 
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND added_at > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY added_at DESC, name ASC, id ASC LIMIT :limit")
+    fun getFreshPreviewUnprotected(providerId: Long, limit: Int): Flow<List<MovieBrowseEntity>>
+
     @Query(
         """
         SELECT * FROM movies
@@ -1861,6 +2093,23 @@ interface MovieDao : UserContentBindingQueries {
         """
     )
     fun getFreshPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM movies
+        WHERE provider_id = :providerId
+          AND added_at > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY added_at DESC, name ASC, id ASC
+        LIMIT :limit
+        """
+    )
+    fun getFreshPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -1987,7 +2236,7 @@ interface MovieDao : UserContentBindingQueries {
         JOIN movies_fts ON m.id = movies_fts.rowid
         WHERE m.provider_id = :providerId
           AND movies_fts MATCH :query
-          AND (:includeProtected != 0 OR m.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
@@ -2016,7 +2265,7 @@ interface MovieDao : UserContentBindingQueries {
         WHERE m.provider_id = :providerId
           AND m.category_id = :categoryId
           AND movies_fts MATCH :query
-          AND (:includeProtected != 0 OR m.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (m.is_user_protected = 0 AND m.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
@@ -2038,6 +2287,33 @@ interface MovieDao : UserContentBindingQueries {
         limit: Int,
         offset: Int
     ): List<MovieBrowseEntity>
+
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT m.* FROM movies m
+        WHERE m.provider_id = :providerId
+          AND (:categoryId IS NULL OR m.category_id = :categoryId)
+          AND m.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(m.name) = LOWER(:rawQuery) THEN 0
+            WHEN m.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          m.sort_name ASC,
+          m.id ASC
+        LIMIT :limit
+        """
+    )
+    fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<MovieBrowseEntity>>
 
     @Query(
         """
@@ -2125,6 +2401,12 @@ interface MovieDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<MovieEntity>
+
+    @Query("SELECT id, name, stream_url AS streamUrl, NULL AS seriesId FROM movies WHERE provider_id = :providerId")
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
+    @Query("SELECT * FROM movies WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<MovieEntity>
 
     @Query("SELECT * FROM movies WHERE provider_id = :providerId AND tmdb_id = :tmdbId")
     suspend fun getByProviderAndTmdbIdSync(providerId: Long, tmdbId: Long): List<MovieEntity>
@@ -2348,10 +2630,16 @@ interface MovieDao : UserContentBindingQueries {
         // Rows this write inserts get ids above the floor; only they are fallback candidates.
         val bindingFloor = captureUserContentBindingFloor(providerId, ContentTypeNames.MOVIE_TYPES)
         val existingByRemoteId = getIdMappings(providerId).associate { it.remoteId to it.id }
+        // The provider knows nothing about locks: keep the stored ones.
+        val protectedIds = getProtectedItemIds(providerId).toSet()
         val remapped = movies
             .distinctBy { it.streamId }
-            .map { entity -> entity.copy(id = existingByRemoteId[entity.streamId] ?: 0L) }
+            .map { entity ->
+                val id = existingByRemoteId[entity.streamId] ?: 0L
+                entity.copy(id = id, isUserProtected = entity.isUserProtected || id in protectedIds)
+            }
         insertAll(remapped)
+        protectItemsInProtectedCategories(providerId)
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.MOVIE_TYPES, System.currentTimeMillis(), bindingFloor)
         restoreWatchProgress(providerId)
     }
@@ -2359,8 +2647,14 @@ interface MovieDao : UserContentBindingQueries {
     @Query("SELECT category_id, COUNT(*) as item_count FROM movies WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
     fun getCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
 
+    @Query("SELECT category_id, COUNT(*) as item_count FROM movies WHERE provider_id = :providerId AND category_id IS NOT NULL AND is_user_protected = 0 AND is_adult = 0 GROUP BY category_id")
+    fun getCategoryCountsUnprotected(providerId: Long): Flow<List<CategoryCount>>
+
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId")
     fun getCount(providerId: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0")
+    fun getCountUnprotected(providerId: Long): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM movies WHERE provider_id = :providerId AND category_id = :categoryId")
     fun getCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
@@ -2377,6 +2671,13 @@ interface MovieDao : UserContentBindingQueries {
     @Query("UPDATE movies SET is_user_protected = 0 WHERE provider_id = :providerId")
     suspend fun clearItemProtectionByProvider(providerId: Long)
 
+    @Query("SELECT id FROM movies WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedItemIds(providerId: Long): List<Long>
+
+    /** Locks the titles that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE movies SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('MOVIE', 'VOD') AND is_user_protected = 1)")
+    suspend fun protectItemsInProtectedCategories(providerId: Long)
+
     @Query("UPDATE movies SET is_user_protected = CASE WHEN category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('MOVIE', 'VOD') AND is_user_protected = 1) THEN 1 ELSE 0 END WHERE provider_id = :providerId")
     suspend fun resetProtectionToCategoryState(providerId: Long)
 }
@@ -2384,6 +2685,20 @@ interface MovieDao : UserContentBindingQueries {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface SeriesDao : UserContentBindingQueries {
+    /** Statements come from [SeriesLibraryQuery]. */
+    @RawQuery
+    suspend fun getLibraryRows(query: SupportSQLiteQuery): List<SeriesBrowseEntity>
+
+    /** As [getLibraryRows], read again when the table changes; for hidden-category lists too long to bind. */
+    @RawQuery(observedEntities = [SeriesEntity::class])
+    fun observeLibraryRows(query: SupportSQLiteQuery): Flow<List<SeriesBrowseEntity>>
+
+    @RawQuery
+    suspend fun countLibraryRows(query: SupportSQLiteQuery): Int
+
+    @RawQuery
+    suspend fun getLibraryGroupingRows(query: SupportSQLiteQuery): List<VodGroupingRow>
+
     /**
      * Rows whose `sort_name` may still hold the migration 98->99 ASCII-only `lower(name)` backfill: only
      * names with a non-printable-ASCII character or edge spaces can differ from `catalogSortKey(name)`.
@@ -2404,8 +2719,7 @@ interface SeriesDao : UserContentBindingQueries {
         FROM series
         WHERE provider_id = :providerId
           AND (:categoryId IS NULL OR category_id = :categoryId)
-          AND (:hideProtected = 0 OR is_user_protected = 0)
-          AND (:sortBy != 'RATING' OR rating > 0)
+          AND (:hideProtected = 0 OR (is_user_protected = 0 AND is_adult = 0))
         ORDER BY CASE WHEN :sortBy = 'RATING' THEN rating END DESC,
                  CASE WHEN :sortBy = 'RELEASE' THEN COALESCE(release_date, '') END DESC,
                  CASE WHEN :sortBy IN ('LIBRARY', 'UPDATED', 'RELEASE') THEN last_modified END DESC,
@@ -2424,6 +2738,29 @@ interface SeriesDao : UserContentBindingQueries {
     suspend fun getByProviderTmdbIdsSync(providerId: Long, ids: List<Long>): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND sort_name = :sortName LIMIT 20")
     suspend fun getByProviderSortNameSync(providerId: Long, sortName: String): List<SeriesEntity>
+    /** A bounded pool for the featured card; [orderBy] is a FeaturedPoolOrder name. */
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND (:excludeAdult = 0 OR (is_user_protected = 0 AND is_adult = 0))
+          AND (category_id IS NULL OR category_id NOT IN (:excludedCategoryIds))
+        ORDER BY CASE WHEN :orderBy = 'NEWEST' THEN last_modified END DESC,
+                 CASE WHEN :orderBy = 'LATEST_RELEASE' THEN release_date END DESC,
+                 CASE WHEN :orderBy = 'SAMPLE' THEN (id * :sampleMultiplier) % 1000003 END,
+                 id DESC
+        LIMIT :limit
+        """
+    )
+    fun getFeaturedPool(
+        providerId: Long,
+        orderBy: String,
+        excludedCategoryIds: List<Long>,
+        excludeAdult: Boolean,
+        sampleMultiplier: Long,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY last_modified DESC, name ASC, id ASC")
     fun getByProvider(providerId: Long): Flow<List<SeriesBrowseEntity>>
 
@@ -2494,6 +2831,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2525,6 +2863,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2769,6 +3108,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2801,6 +3141,7 @@ interface SeriesDao : UserContentBindingQueries {
               SELECT 1 FROM playback_history
               WHERE playback_history.provider_id = series.provider_id
                 AND playback_history.resume_position_ms > 0
+                AND playback_history.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
                 AND (
                     playback_history.total_duration_ms <= 0
                     OR playback_history.resume_position_ms < CAST(playback_history.total_duration_ms * 0.95 AS INTEGER)
@@ -2935,8 +3276,14 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit")
     fun getByCategoryPreview(providerId: Long, categoryId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND category_id = :categoryId AND is_user_protected = 0 AND is_adult = 0 ORDER BY last_modified DESC, name ASC, id ASC LIMIT :limit")
+    fun getByCategoryPreviewUnprotected(providerId: Long, categoryId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
     @Query("SELECT * FROM series WHERE provider_id = :providerId ORDER BY rating DESC, name ASC LIMIT :limit")
     fun getTopRatedPreview(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0 ORDER BY rating DESC, name ASC LIMIT :limit")
+    fun getTopRatedPreviewUnprotected(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
     @Query(
         """
@@ -2948,6 +3295,22 @@ interface SeriesDao : UserContentBindingQueries {
         """
     )
     fun getTopRatedPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY rating DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getTopRatedPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -3013,6 +3376,9 @@ interface SeriesDao : UserContentBindingQueries {
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND last_modified > 0 ORDER BY last_modified DESC, name ASC LIMIT :limit")
     fun getFreshPreview(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
 
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND last_modified > 0 AND is_user_protected = 0 AND is_adult = 0 ORDER BY last_modified DESC, name ASC LIMIT :limit")
+    fun getFreshPreviewUnprotected(providerId: Long, limit: Int): Flow<List<SeriesBrowseEntity>>
+
     @Query(
         """
         SELECT * FROM series
@@ -3024,6 +3390,23 @@ interface SeriesDao : UserContentBindingQueries {
         """
     )
     fun getFreshPreviewExcludingHiddenCategories(
+        providerId: Long,
+        hiddenCategoryIds: List<Long>,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
+
+    @Query(
+        """
+        SELECT * FROM series
+        WHERE provider_id = :providerId
+          AND last_modified > 0
+          AND (category_id IS NULL OR category_id NOT IN (:hiddenCategoryIds))
+          AND is_user_protected = 0 AND is_adult = 0
+        ORDER BY last_modified DESC, name ASC
+        LIMIT :limit
+        """
+    )
+    fun getFreshPreviewExcludingHiddenCategoriesUnprotected(
         providerId: Long,
         hiddenCategoryIds: List<Long>,
         limit: Int
@@ -3136,7 +3519,7 @@ interface SeriesDao : UserContentBindingQueries {
         JOIN series_fts ON s.id = series_fts.rowid
         WHERE s.provider_id = :providerId
           AND series_fts MATCH :query
-          AND (:includeProtected != 0 OR s.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
@@ -3165,7 +3548,7 @@ interface SeriesDao : UserContentBindingQueries {
         WHERE s.provider_id = :providerId
           AND s.category_id = :categoryId
           AND series_fts MATCH :query
-          AND (:includeProtected != 0 OR s.is_user_protected = 0)
+          AND (:includeProtected != 0 OR (s.is_user_protected = 0 AND s.is_adult = 0))
         ORDER BY
           CASE
             WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
@@ -3187,6 +3570,33 @@ interface SeriesDao : UserContentBindingQueries {
         limit: Int,
         offset: Int
     ): List<SeriesBrowseEntity>
+
+    /** Literal substring search, for names FTS cannot express, such as "C+" or "E!". */
+    @Query(
+        """
+        SELECT s.* FROM series s
+        WHERE s.provider_id = :providerId
+          AND (:categoryId IS NULL OR s.category_id = :categoryId)
+          AND s.name LIKE :containsLike ESCAPE '\'
+        ORDER BY
+          CASE
+            WHEN LOWER(s.name) = LOWER(:rawQuery) THEN 0
+            WHEN s.name LIKE :prefixLike ESCAPE '\' THEN 1
+            ELSE 2
+          END ASC,
+          s.sort_name ASC,
+          s.id ASC
+        LIMIT :limit
+        """
+    )
+    fun searchByName(
+        providerId: Long,
+        categoryId: Long?,
+        rawQuery: String,
+        prefixLike: String,
+        containsLike: String,
+        limit: Int
+    ): Flow<List<SeriesBrowseEntity>>
 
     @Query(
         """
@@ -3253,6 +3663,12 @@ interface SeriesDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM series WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<SeriesEntity>
+
+    @Query("SELECT id, name, NULL AS streamUrl, NULL AS seriesId FROM series WHERE provider_id = :providerId")
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
+    @Query("SELECT * FROM series WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<SeriesEntity>
 
     @Query("SELECT * FROM series WHERE provider_id = :providerId AND tmdb_id = :tmdbId")
     suspend fun getByProviderAndTmdbIdSync(providerId: Long, tmdbId: Long): List<SeriesEntity>
@@ -3396,7 +3812,9 @@ interface SeriesDao : UserContentBindingQueries {
                                 ?: incoming.episodePlaybackTemplateUrl
                         )
                     else -> {
-                        val preserveDetails = current.cacheState == "DETAIL_HYDRATED" &&
+                        // Another show under the same id: none of the stored details belong to it.
+                        val reused = isReusedRemoteId(current.name, current.tmdbId, incoming.name, incoming.tmdbId)
+                        val preserveDetails = !reused && current.cacheState == "DETAIL_HYDRATED" &&
                             current.detailHydratedAt > 0L
                         incoming.copy(
                             id = current.id,
@@ -3405,28 +3823,35 @@ interface SeriesDao : UserContentBindingQueries {
                             cast = if (preserveDetails) current.cast else incoming.cast,
                             director = if (preserveDetails) current.director else incoming.director,
                             releaseDate = if (preserveDetails) current.releaseDate else incoming.releaseDate,
-                            tmdbId = incoming.tmdbId ?: current.tmdbId,
-                            youtubeTrailer = incoming.youtubeTrailer ?: current.youtubeTrailer,
+                            tmdbId = incoming.tmdbId ?: current.tmdbId.takeUnless { reused },
+                            youtubeTrailer = incoming.youtubeTrailer ?: current.youtubeTrailer.takeUnless { reused },
                             episodeRunTime = if (preserveDetails) current.episodeRunTime else incoming.episodeRunTime,
                             isUserProtected = current.isUserProtected,
                             cacheState = if (preserveDetails) current.cacheState else incoming.cacheState,
                             detailHydratedAt = if (preserveDetails) current.detailHydratedAt else incoming.detailHydratedAt,
                             remoteStaleAt = if (preserveDetails) current.remoteStaleAt else incoming.remoteStaleAt,
                             episodePlaybackTemplateUrl = incoming.episodePlaybackTemplateUrl
-                                ?: current.episodePlaybackTemplateUrl
+                                ?: current.episodePlaybackTemplateUrl.takeUnless { reused }
                         )
                     }
                 }
             }
         insertAll(remapped)
+        protectItemsInProtectedCategories(providerId)
         bindUserContentAfterCatalogWrite(providerId, ContentTypeNames.SERIES_TYPES, System.currentTimeMillis(), bindingFloor)
     }
 
     @Query("SELECT category_id, COUNT(*) as item_count FROM series WHERE provider_id = :providerId AND category_id IS NOT NULL GROUP BY category_id")
     fun getCategoryCounts(providerId: Long): Flow<List<CategoryCount>>
 
+    @Query("SELECT category_id, COUNT(*) as item_count FROM series WHERE provider_id = :providerId AND category_id IS NOT NULL AND is_user_protected = 0 AND is_adult = 0 GROUP BY category_id")
+    fun getCategoryCountsUnprotected(providerId: Long): Flow<List<CategoryCount>>
+
     @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId")
     fun getCount(providerId: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId AND is_user_protected = 0 AND is_adult = 0")
+    fun getCountUnprotected(providerId: Long): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM series WHERE provider_id = :providerId AND category_id = :categoryId")
     fun getCountByCategory(providerId: Long, categoryId: Long): Flow<Int>
@@ -3442,6 +3867,10 @@ interface SeriesDao : UserContentBindingQueries {
 
     @Query("UPDATE series SET is_user_protected = 0 WHERE provider_id = :providerId")
     suspend fun clearItemProtectionByProvider(providerId: Long)
+
+    /** Locks the titles that sit in a locked category. Never removes a lock. */
+    @Query("UPDATE series SET is_user_protected = 1 WHERE provider_id = :providerId AND is_user_protected = 0 AND category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('SERIES', 'VOD') AND is_user_protected = 1)")
+    suspend fun protectItemsInProtectedCategories(providerId: Long)
 
     @Query("UPDATE series SET is_user_protected = CASE WHEN category_id IN (SELECT category_id FROM categories WHERE provider_id = :providerId AND type IN ('SERIES', 'VOD') AND is_user_protected = 1) THEN 1 ELSE 0 END WHERE provider_id = :providerId")
     suspend fun resetProtectionToCategoryState(providerId: Long)
@@ -3481,6 +3910,15 @@ interface EpisodeDao : UserContentBindingQueries {
 
     @Query("SELECT * FROM episodes WHERE provider_id = :providerId")
     suspend fun getByProviderSync(providerId: Long): List<EpisodeEntity>
+
+    @Query(
+        "SELECT id, title AS name, stream_url AS streamUrl, series_id AS seriesId " +
+            "FROM episodes WHERE provider_id = :providerId"
+    )
+    suspend fun getNameEntriesByProvider(providerId: Long): List<CatalogNameEntry>
+
+    @Query("SELECT * FROM episodes WHERE provider_id = :providerId AND is_user_protected = 1")
+    suspend fun getProtectedByProviderSync(providerId: Long): List<EpisodeEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(episode: EpisodeEntity): Long
@@ -3652,6 +4090,9 @@ interface CategoryDao {
     @Query("DELETE FROM categories WHERE provider_id = :providerId AND type = :type")
     suspend fun deleteByProviderAndType(providerId: Long, type: String)
 
+    @Query("DELETE FROM categories WHERE provider_id = :providerId AND type = :type AND is_user_protected = 0")
+    suspend fun deleteUnlockedByProviderAndType(providerId: Long, type: String)
+
     @Query("DELETE FROM categories WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)
 
@@ -3765,7 +4206,7 @@ interface ProgramDao {
           )
           AND programs.end_time > :startTime
           AND programs.start_time < :endTime
-        ORDER BY channels.number ASC, programs.channel_id ASC, programs.start_time ASC
+        ORDER BY channels.number ASC, channels.sort_order ASC, programs.channel_id ASC, programs.start_time ASC
         """
     )
     fun getForCategory(providerId: Long, categoryId: Long, startTime: Long, endTime: Long): Flow<List<ProgramBrowseEntity>>
@@ -3794,8 +4235,10 @@ interface ProgramDao {
           AND programs.end_time > :startTime
           AND programs.start_time < :endTime
           AND (
-              LOWER(programs.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(programs.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              programs.title GLOB :queryPattern
+              OR programs.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (programs.title GLOB :foldedPattern OR programs.description GLOB :foldedPattern))
           )
           AND (
               :categoryId IS NULL
@@ -3821,6 +4264,7 @@ interface ProgramDao {
     fun searchPrograms(
         providerId: Long,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         categoryId: Long?,
@@ -3964,6 +4408,9 @@ interface ProgramDao {
     )
     suspend fun getChannelIdsWithProgramsEndingAfter(providerId: Long, channelIds: List<String>, now: Long): List<String>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM programs WHERE provider_id = :providerId AND end_time > :now)")
+    suspend fun hasProgramsEndingAfter(providerId: Long, now: Long): Boolean
+
     @Query("SELECT COUNT(*) FROM programs WHERE provider_id = :providerId")
     suspend fun countByProvider(providerId: Long): Int
 
@@ -4005,6 +4452,20 @@ interface ProgramDao {
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id IN (:channelIds)")
     suspend fun deleteForChannels(providerId: Long, channelIds: List<String>): Int
 
+    /** The time range each of [channelIds] has programmes for. */
+    @Query(
+        "SELECT channel_id, MIN(start_time) AS start_time, MAX(end_time) AS end_time FROM programs " +
+            "WHERE provider_id = :providerId AND channel_id IN (:channelIds) GROUP BY channel_id"
+    )
+    suspend fun getChannelSpans(providerId: Long, channelIds: List<String>): List<GuideChannelSpan>
+
+    /** Deletes the channel's rows overlapping the range; rows entirely before or after it stay. */
+    @Query(
+        "DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId " +
+            "AND end_time > :startTime AND start_time < :endTime"
+    )
+    suspend fun deleteForChannelOverlapping(providerId: Long, channelId: String, startTime: Long, endTime: Long): Int
+
     /** Moves the staged rows of [channelIds] from [sourceProviderId] to [targetProviderId]. */
     @Query(
         "UPDATE programs SET provider_id = :targetProviderId " +
@@ -4014,6 +4475,13 @@ interface ProgramDao {
 
     @Query("DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId")
     suspend fun deleteForChannel(providerId: Long, channelId: String)
+
+    /** Deletes the channel's rows ending after [after] and no later than [upTo]; older history stays. */
+    @Query(
+        "DELETE FROM programs WHERE provider_id = :providerId AND channel_id = :channelId " +
+            "AND end_time > :after AND end_time <= :upTo"
+    )
+    suspend fun deleteForChannelEndingWithin(providerId: Long, channelId: String, after: Long, upTo: Long)
 }
 
 data class FavoriteGroupConstraint(
@@ -4263,8 +4731,68 @@ interface VirtualGroupDao {
 @Dao
 @RewriteQueriesToDropUnusedColumns
 interface PlaybackHistoryDao {
-    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND series_id = :seriesId AND content_type = 'SERIES_EPISODE' ORDER BY last_watched_at DESC, content_id DESC LIMIT 1")
-    suspend fun getLatestEpisodeHistoryForSeries(providerId: Long, seriesId: Long): PlaybackHistoryEntity?
+    /** Series of [seriesIds] with a series or episode entry stopped part way, as the library's In progress filter. */
+    @Query(
+        """
+        SELECT h.content_id FROM playback_history h
+        WHERE h.content_type = 'SERIES' AND h.content_id IN (:seriesIds) AND h.resume_position_ms > 0
+          AND h.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+          AND (h.total_duration_ms <= 0 OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER))
+        UNION
+        SELECT e.series_id FROM episodes e
+        JOIN playback_history h ON h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+        WHERE e.series_id IN (:seriesIds) AND h.resume_position_ms > 0
+          AND h.watched_status NOT IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+          AND (h.total_duration_ms <= 0 OR h.resume_position_ms < CAST(h.total_duration_ms * 0.95 AS INTEGER))
+        """
+    )
+    suspend fun getInProgressSeriesIds(seriesIds: List<Long>): List<Long>
+
+    /** Series of [seriesIds] that have episodes and no unfinished one. */
+    @Query(
+        """
+        SELECT e.series_id FROM episodes e
+        WHERE e.series_id IN (:seriesIds)
+        GROUP BY e.series_id
+        HAVING COUNT(*) = SUM(CASE WHEN EXISTS (
+            SELECT 1 FROM playback_history h
+            WHERE h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+              AND (h.watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+                OR (h.total_duration_ms > 0 AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER)))
+        ) THEN 1 ELSE 0 END)
+        """
+    )
+    suspend fun getFullyWatchedSeriesIds(seriesIds: List<Long>): List<Long>
+
+    @Query(
+        """
+        SELECT content_id FROM playback_history
+        WHERE content_type = 'MOVIE'
+          AND (watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+            OR (total_duration_ms > 0 AND resume_position_ms >= CAST(total_duration_ms * 0.95 AS INTEGER)))
+        """
+    )
+    fun observeWatchedMovieIds(): Flow<List<Long>>
+
+    /** Every series by the rule of [getFullyWatchedSeriesIds]. Only series with history are counted. */
+    @Query(
+        """
+        SELECT e.series_id FROM episodes e
+        WHERE e.series_id IN (
+            SELECT started.series_id FROM playback_history played
+            JOIN episodes started ON started.id = played.content_id AND started.provider_id = played.provider_id
+            WHERE played.content_type = 'SERIES_EPISODE'
+        )
+        GROUP BY e.series_id
+        HAVING COUNT(*) = SUM(CASE WHEN EXISTS (
+            SELECT 1 FROM playback_history h
+            WHERE h.content_id = e.id AND h.content_type = 'SERIES_EPISODE' AND h.provider_id = e.provider_id
+              AND (h.watched_status IN ('COMPLETED_AUTO', 'COMPLETED_MANUAL')
+                OR (h.total_duration_ms > 0 AND h.resume_position_ms >= CAST(h.total_duration_ms * 0.95 AS INTEGER)))
+        ) THEN 1 ELSE 0 END)
+        """
+    )
+    fun observeFullyWatchedSeriesIds(): Flow<List<Long>>
 
     // The recent lists (Continue Watching, recent history) hide orphans: rows whose catalog item
     // is gone stay stored for the binder's grace period but cannot be opened. An episode stays
@@ -4277,6 +4805,9 @@ interface PlaybackHistoryDao {
 
     @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProvider(providerId: Long, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
+
+    @Query("SELECT * FROM playback_history WHERE provider_id = :providerId AND content_type = 'LIVE' AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
+    fun getRecentlyWatchedLiveByProvider(providerId: Long, limit: Int): Flow<List<PlaybackHistoryLiteEntity>>
 
     @Query("SELECT * FROM playback_history WHERE provider_id IN (:providerIds) AND ${UserContentBindingSql.HISTORY_RESOLVABLE} ORDER BY last_watched_at DESC LIMIT :limit")
     fun getRecentlyWatchedByProviders(providerIds: Set<Long>, limit: Int = 100): Flow<List<PlaybackHistoryLiteEntity>>
@@ -4301,6 +4832,15 @@ interface PlaybackHistoryDao {
             "ORDER BY last_watched_at DESC, id DESC LIMIT :limit"
     )
     suspend fun getSyncable(limit: Int): List<PlaybackHistoryEntity>
+
+    /** As [getSyncable], for titles stopped part way only. */
+    @Query(
+        "SELECT * FROM playback_history WHERE content_type IN ('MOVIE', 'SERIES_EPISODE') " +
+            "AND remote_content_id IS NOT NULL AND remote_content_id != '' " +
+            "AND watched_status = 'IN_PROGRESS' AND resume_position_ms > 0 " +
+            "ORDER BY last_watched_at DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getSyncableUnfinished(limit: Int): List<PlaybackHistoryEntity>
 
     @Query("SELECT * FROM playback_history WHERE content_id = :contentId AND content_type = :contentType AND provider_id = :providerId")
     suspend fun get(contentId: Long, contentType: String, providerId: Long): PlaybackHistoryEntity?
@@ -4370,6 +4910,16 @@ interface PlaybackHistoryDao {
         seasonNumber: Int,
         episodeNumber: Int
     ): PlaybackHistoryEntity?
+
+    @Query(
+        """
+        SELECT * FROM playback_history
+        WHERE content_type = 'SERIES_EPISODE'
+          AND provider_id = :providerId
+          AND (series_id IS NULL OR series_id IN (:seriesIds))
+        """
+    )
+    suspend fun getEpisodeHistoryForSeriesIds(providerId: Long, seriesIds: List<Long>): List<PlaybackHistoryEntity>
 
     /** Raw REPLACE; use [insertOrUpdate], which keeps the stored identity and refreshes it. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -4695,11 +5245,19 @@ interface EpgSourceDao {
     @Query("SELECT id FROM epg_sources WHERE id < 0")
     suspend fun getStagingSourceIds(): List<Long>
 
-    /** PLAYLIST-origin sources created before [createdBefore] that no provider is assigned to. */
+    /**
+     * PLAYLIST-origin sources created before [createdBefore] that no provider is assigned to and no
+     * hand-picked match, in use or set aside, points at.
+     */
     @Query("""
         SELECT id FROM epg_sources
         WHERE id > 0 AND origin = 'PLAYLIST' AND created_at < :createdBefore
           AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+          AND NOT EXISTS (
+              SELECT 1 FROM channel_epg_mappings m
+              WHERE (m.is_manual_override = 1 AND m.epg_source_id = epg_sources.id)
+                 OR (m.is_manual_override = 0 AND m.source LIKE 'pin:' || epg_sources.id || ':%')
+          )
     """)
     suspend fun getUnreferencedPlaylistSourceIds(createdBefore: Long): List<Long>
 
@@ -4707,6 +5265,11 @@ interface EpgSourceDao {
         SELECT COUNT(*) FROM epg_sources
         WHERE id = :id AND origin = 'PLAYLIST' AND created_at < :createdBefore
           AND id NOT IN (SELECT epg_source_id FROM provider_epg_sources)
+          AND NOT EXISTS (
+              SELECT 1 FROM channel_epg_mappings m
+              WHERE (m.is_manual_override = 1 AND m.epg_source_id = epg_sources.id)
+                 OR (m.is_manual_override = 0 AND m.source LIKE 'pin:' || epg_sources.id || ':%')
+          )
     """)
     suspend fun countUnreferencedPlaylistSource(id: Long, createdBefore: Long): Int
 
@@ -4753,6 +5316,15 @@ abstract class ProviderEpgSourceDao {
         ORDER BY pes.priority ASC
     """)
     abstract suspend fun getForProviderSync(providerId: Long): List<ProviderEpgSourceEntity>
+
+    /** The provider's sources that came from a playlist header, without the one at [url]. */
+    @Query("""
+        SELECT es.id
+        FROM provider_epg_sources pes
+        JOIN epg_sources es ON es.id = pes.epg_source_id
+        WHERE pes.provider_id = :providerId AND es.origin = 'PLAYLIST' AND es.url != :url
+    """)
+    abstract suspend fun getPlaylistSourceIdsExcept(providerId: Long, url: String): List<Long>
 
     @Query("SELECT DISTINCT provider_id FROM provider_epg_sources WHERE epg_source_id = :epgSourceId")
     abstract suspend fun getProviderIdsForSourceSync(epgSourceId: Long): List<Long>
@@ -4801,13 +5373,17 @@ interface EpgChannelDao {
     @Query("""
         SELECT * FROM epg_channels
         WHERE epg_source_id = :sourceId
-          AND (LOWER(xmltv_channel_id) LIKE LOWER(:pattern) ESCAPE '\'
-               OR LOWER(display_name) LIKE LOWER(:pattern) ESCAPE '\'
-               OR LOWER(normalized_name) LIKE LOWER(:pattern) ESCAPE '\')
+          AND (xmltv_channel_id GLOB :pattern
+               OR display_name GLOB :pattern
+               OR normalized_name GLOB :pattern
+               OR (:foldedPattern IS NOT NULL
+                   AND (xmltv_channel_id GLOB :foldedPattern
+                        OR display_name GLOB :foldedPattern
+                        OR normalized_name GLOB :foldedPattern)))
         ORDER BY display_name ASC
         LIMIT :limit
     """)
-    suspend fun searchBySource(sourceId: Long, pattern: String, limit: Int): List<EpgChannelEntity>
+    suspend fun searchBySource(sourceId: Long, pattern: String, foldedPattern: String?, limit: Int): List<EpgChannelEntity>
 
     @Query("SELECT * FROM epg_channels WHERE epg_source_id = :sourceId AND xmltv_channel_id = :channelId LIMIT 1")
     suspend fun getBySourceAndChannelId(sourceId: Long, channelId: String): EpgChannelEntity?
@@ -4842,6 +5418,12 @@ interface EpgChannelDao {
     suspend fun deleteBySourceChunk(sourceId: Long, limit: Int): Int
 }
 
+data class GuideChannelSpan(
+    @ColumnInfo(name = "channel_id") val channelId: String,
+    @ColumnInfo(name = "start_time") val startTime: Long,
+    @ColumnInfo(name = "end_time") val endTime: Long
+)
+
 @Dao
 interface EpgProgrammeDao {
     @Query("""
@@ -4865,8 +5447,8 @@ interface EpgProgrammeDao {
     suspend fun getForChannels(sourceId: Long, channelIds: List<String>, startTime: Long, endTime: Long): List<EpgProgrammeEntity>
 
     /**
-     * External-guide programmes in the window whose title or description matches [queryPattern] (a LIKE
-     * pattern escaped with `\`), for channels of [providerId] that are mapped to an external source.
+     * External-guide programmes in the window whose title or description matches [queryPattern] or
+     * [foldedPattern] (GLOB patterns, see guideTextPatterns), for channels of [providerId] that are mapped to an external source.
      * Each mapped channel is a range scan on the (source, channel, start) index.
      */
     @Query("""
@@ -4880,8 +5462,10 @@ interface EpgProgrammeDao {
           AND epg_programmes.end_time > :startTime
           AND epg_programmes.start_time < :endTime
           AND (
-              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              epg_programmes.title GLOB :queryPattern
+              OR epg_programmes.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (epg_programmes.title GLOB :foldedPattern OR epg_programmes.description GLOB :foldedPattern))
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
@@ -4889,6 +5473,7 @@ interface EpgProgrammeDao {
     suspend fun searchMappedProgrammes(
         providerId: Long,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         limit: Int
@@ -4907,8 +5492,10 @@ interface EpgProgrammeDao {
           AND epg_programmes.end_time > :startTime
           AND epg_programmes.start_time < :endTime
           AND (
-              LOWER(epg_programmes.title) LIKE LOWER(:queryPattern) ESCAPE '\'
-              OR LOWER(epg_programmes.description) LIKE LOWER(:queryPattern) ESCAPE '\'
+              epg_programmes.title GLOB :queryPattern
+              OR epg_programmes.description GLOB :queryPattern
+              OR (:foldedPattern IS NOT NULL
+                  AND (epg_programmes.title GLOB :foldedPattern OR epg_programmes.description GLOB :foldedPattern))
           )
         ORDER BY epg_programmes.start_time ASC, channel_epg_mappings.provider_channel_id ASC
         LIMIT :limit
@@ -4917,6 +5504,7 @@ interface EpgProgrammeDao {
         providerId: Long,
         channelIds: List<Long>,
         queryPattern: String,
+        foldedPattern: String?,
         startTime: Long,
         endTime: Long,
         limit: Int
@@ -4951,12 +5539,30 @@ interface EpgProgrammeDao {
     @Query("DELETE FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds)")
     suspend fun deleteForChannels(sourceId: Long, channelIds: List<String>): Int
 
+    /** The time range each of [channelIds] has programmes for. */
+    @Query(
+        "SELECT xmltv_channel_id AS channel_id, MIN(start_time) AS start_time, MAX(end_time) AS end_time " +
+            "FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id IN (:channelIds) " +
+            "GROUP BY xmltv_channel_id"
+    )
+    suspend fun getChannelSpans(sourceId: Long, channelIds: List<String>): List<GuideChannelSpan>
+
+    /** Deletes the channel's rows overlapping the range; rows entirely before or after it stay. */
+    @Query(
+        "DELETE FROM epg_programmes WHERE epg_source_id = :sourceId AND xmltv_channel_id = :channelId " +
+            "AND end_time > :startTime AND start_time < :endTime"
+    )
+    suspend fun deleteForChannelOverlapping(sourceId: Long, channelId: String, startTime: Long, endTime: Long): Int
+
     /** Moves the staged rows of [channelIds] from [oldSourceId] to [newSourceId]. */
     @Query(
         "UPDATE epg_programmes SET epg_source_id = :newSourceId " +
             "WHERE epg_source_id = :oldSourceId AND xmltv_channel_id IN (:channelIds)"
     )
     suspend fun moveChannelsToSource(oldSourceId: Long, newSourceId: Long, channelIds: List<String>): Int
+
+    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE epg_source_id = :sourceId AND end_time > :now)")
+    suspend fun hasProgrammesEndingAfter(sourceId: Long, now: Long): Boolean
 
     @Query("SELECT COUNT(*) FROM epg_programmes WHERE epg_source_id = :sourceId")
     suspend fun countBySource(sourceId: Long): Int
@@ -4972,7 +5578,11 @@ interface EpgProgrammeDao {
 
 @Dao
 abstract class ChannelEpgMappingDao {
-    @Query("SELECT provider_channel_id FROM channel_epg_mappings WHERE provider_id = :providerId AND xmltv_channel_id = :xmltvChannelId ORDER BY is_manual_override DESC, confidence DESC LIMIT 1")
+    @Query(
+        "SELECT provider_channel_id FROM channel_epg_mappings WHERE provider_id = :providerId AND xmltv_channel_id = :xmltvChannelId " +
+            "AND provider_channel_id IN (SELECT id FROM channels) " +
+            "ORDER BY is_manual_override DESC, confidence DESC LIMIT 1"
+    )
     abstract suspend fun findChannelIdByXmltvId(providerId: Long, xmltvChannelId: String): Long?
 
     @Query("SELECT * FROM channel_epg_mappings WHERE provider_id = :providerId")
@@ -5000,15 +5610,35 @@ abstract class ChannelEpgMappingDao {
     @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId")
     abstract suspend fun deleteByProvider(providerId: Long)
 
-    /** Drops resolved mappings but keeps the ones the user set by hand. */
-    @Query("DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0")
+    /** Drops resolved mappings but keeps the ones the user set by hand, also those set aside. */
+    @Query(
+        "DELETE FROM channel_epg_mappings WHERE provider_id = :providerId AND is_manual_override = 0 " +
+            "AND (source IS NULL OR source NOT LIKE 'pin:%')"
+    )
     abstract suspend fun deleteAutomaticByProvider(providerId: Long)
 
+    /** Drops the pins of a guide source that is being deleted. */
+    @Query("DELETE FROM channel_epg_mappings WHERE epg_source_id = :sourceId AND is_manual_override = 1")
+    abstract suspend fun deletePinsForSource(sourceId: Long)
+
+    /** Forgets set-aside pins of a deleted guide source; the automatic match of the row stays. */
+    @Query("UPDATE channel_epg_mappings SET source = NULL WHERE source LIKE 'pin:' || :sourceId || ':%'")
+    abstract suspend fun forgetDormantPinsForSource(sourceId: Long)
+
+    /** Re-points a pin whose channel came back under [channelId], replacing that channel's match. */
+    @Transaction
+    open suspend fun movePin(pin: ChannelEpgMappingEntity, channelId: Long) {
+        deleteForChannel(pin.providerId, channelId)
+        upsert(pin.copy(providerChannelId = channelId))
+    }
+
+    /** Writes a resolution pass without undoing pins the user set or cleared while it ran. */
     @Transaction
     open suspend fun replaceForProvider(providerId: Long, mappings: List<ChannelEpgMappingEntity>) {
+        val merged = mergeWithCurrentPins(getForProvider(providerId), mappings)
         deleteByProvider(providerId)
-        if (mappings.isNotEmpty()) {
-            insertAll(mappings)
+        if (merged.isNotEmpty()) {
+            insertAll(merged)
         }
     }
 
@@ -5016,6 +5646,7 @@ abstract class ChannelEpgMappingDao {
         SELECT source_type, match_type, COUNT(*) as cnt
         FROM channel_epg_mappings
         WHERE provider_id = :providerId
+          AND provider_channel_id IN (SELECT id FROM channels)
         GROUP BY source_type, match_type
     """)
     abstract suspend fun getResolutionStats(providerId: Long): List<EpgResolutionStatRow>

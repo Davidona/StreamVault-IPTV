@@ -15,7 +15,14 @@
   <string name="extensions_tab_plugins">الملحقات</string>
   <string name="extensions_tab_stremio_addons">إضافات Stremio</string>
   <string name="stremio_add">إضافة إضافة متوافقة مع Stremio</string>
-  <string name="stremio_installed_count">إضافات Stremio · تم تثبيت %1$d</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="zero">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="one">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="two">إضافات Stremio · %1$d إضافتان مثبتتان</item>
+      <item quantity="few">إضافات Stremio · %1$d إضافات مثبتة</item>
+      <item quantity="many">إضافات Stremio · %1$d إضافة مثبتة</item>
+      <item quantity="other">إضافات Stremio · %1$d إضافة مثبتة</item>
+  </plurals>
     <string name="stremio_item_find_streams">البحث عن مصادر التشغيل</string>
     <string name="pin_dialog_title">أدخل رمز PIN</string>
     <string name="pin_dialog_cancel">إلغاء</string>
@@ -25,6 +32,7 @@
     <string name="stremio_item_download">تنزيل</string>
     <string name="stremio_item_download_unavailable">التنزيل غير متاح</string>
     <string name="stremio_download_queued">تمت الإضافة إلى التنزيلات.</string>
+    <string name="stremio_download_already_listed">هذا موجود بالفعل في تنزيلاتك.</string>
     <string name="stremio_download_failed">تعذرت إضافة هذا التنزيل.</string>
     <string name="stremio_title">إضافات متوافقة مع Stremio</string>
     <string name="stremio_install_title">إضافة وظيفة إضافية متوافقة مع Stremio</string>
@@ -78,9 +86,17 @@
     <string name="stremio_item_no_episode_ids">لا تتوفر تدفقات الحلقة حتى توفر البيانات الوصفية معرّف فيديو دقيق.</string>
     <string name="stremio_item_streams_for">تدفقات لـ %1$s</string>
     <string name="stremio_item_season_number">الموسم %1$d</string>
+    <string name="stremio_item_season_other">أخرى</string>
     <string name="stremio_item_change_episode">تغيير الحلقة</string>
     <string name="stremio_item_sources_loading">جارٍ التحقق من المصادر...</string>
-    <string name="stremio_item_sources_remaining">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="zero">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="one">التحقق من المصادر · يتبقى %1$d مقدم خدمة</item>
+        <item quantity="two">التحقق من المصادر · يتبقى %1$d مقدما خدمة</item>
+        <item quantity="few">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="many">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+        <item quantity="other">التحقق من المصادر · يتبقى %1$d من مقدمي الخدمات</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">لا توجد وظيفة إضافية ممكّنة تدعم التدفقات لمعرّف العنصر هذا.</string>
     <string name="stremio_item_no_streams">لم يتم العثور على تدفقات.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +107,6 @@
     <string name="stremio_stream_kind_external">رابط خارجي</string>
     <string name="stremio_stream_kind_unknown">غير معروف</string>
     <string name="stremio_item_episode_id_fallback">الحلقة %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">يتطلب عامل تصفية &quot;%1$s&quot; غير مدعوم.</string>
     <string name="stremio_catalog_type_unsupported">%1$s كتالوجات غير مدعومة بعد.</string>
     <string name="stremio_catalog_repeated_page">كررت الإضافة صفحة ؛ توقف التحميل.</string>
     <string name="stremio_catalog_page_limit">تم الوصول إلى الحد الأقصى لصفحة الكتالوج.</string>
@@ -162,4 +177,5 @@
     <string name="stremio_parental_pin_locked_out">محاولات PIN خاطئة كثيرة. حاول مرة أخرى بعد %1$d دقيقة.</string>
     <string name="stremio_more_actions">مزيد من الإجراءات</string>
     <string name="stremio_open_link">فتح في المتصفح</string>
+    <string name="stremio_sync_addons_failed">تمت المزامنة، لكن تعذرت إضافة هذه الإضافات من حسابك: %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.time.currentFullDateTimeFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,11 +121,7 @@ public fun ProviderDiagnosticsPanel(
                         add(
                             stringResource(
                                 R.string.settings_diagnostic_last_verification,
-                                DateFormat.getDateTimeInstance(
-                                    DateFormat.MEDIUM,
-                                    DateFormat.SHORT,
-                                    Locale.getDefault()
-                                ).format(java.util.Date(provider.lastSyncedAt))
+                                currentFullDateTimeFormat().format(java.util.Date(provider.lastSyncedAt))
                             )
                         )
                     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Beberapa setelan urutan TV Langsung tidak dapat dipulihkan.</string>
+    <string name="opensubtitles_download_quota_used">Kuota unduhan OpenSubtitles Anda untuk hari ini sudah habis.</string>
     <string name="recording_failure_channel_name">Rekaman gagal</string>
     <string name="recording_failure_channel_description">Pemberitahuan saat rekaman terjadwal gagal</string>
     <string name="recording_failure_title">Rekaman gagal: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Ruang penyimpanan kosong tidak cukup atau lokasi rekaman tidak dapat ditulisi.</string>
     <string name="recording_failure_access">Penyedia menolak akses ke streaming atau tautan streaming telah kedaluwarsa.</string>
     <string name="recording_failure_unsupported">Streaming ini dilindungi atau dalam format yang tidak dapat direkam.</string>
+    <string name="recording_failure_separate_audio">Saluran ini mengirim suara terpisah dari gambar, sehingga tidak dapat direkam.</string>
     <string name="recording_failure_conflict">Rekaman lain tumpang tindih dengan rekaman ini.</string>
     <string name="recording_failure_provider_limit">Batas koneksi penyedia telah tercapai.</string>
+    <string name="recording_error_setup">Rekaman tidak dapat disiapkan.</string>
+    <string name="recording_error_smb_connect">Tidak dapat terhubung ke folder SMB. Periksa alamat, nama pengguna, dan sandi.</string>
+    <string name="recording_error_not_found">Rekaman ini sudah tidak ada.</string>
+    <string name="recording_error_alarm">Android tidak dapat menyetel alarm untuk rekaman ini.</string>
+    <string name="recording_error_program_ended">Acara ini sudah berakhir. Muat ulang panduan lalu coba lagi.</string>
+    <string name="recording_reason_skipped_by_user">Anda melewati rekaman ini.</string>
+    <string name="recording_reason_replaced">Diganti dengan %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Dilewati karena Anda memilih terus menonton saluran lain.</string>
+    <string name="recording_reason_window_ended">Waktu yang dijadwalkan sudah lewat.</string>
+    <string name="recording_reason_resumed">Rekaman sempat terputus dan berlanjut di bagian baru.</string>
+    <string name="recording_reason_interrupted">Rekaman terputus. Hanya bagian sebelum gangguan yang disimpan.</string>
+    <string name="recording_reason_stopped_before_data">Dihentikan sebelum ada data yang diterima.</string>
     <string name="recording_failure_unknown">Rekaman berhenti karena terjadi kesalahan tak terduga.</string>
     <string name="recording_failure_background_start">Android memblokir perekaman ini agar tidak dimulai di latar belakang. Izinkan alarm tepat waktu untuk StreamVault di pengaturan sistem.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Perekaman berhenti lebih awal: %1$s</string>
     <string name="recording_time_limit_body_kept">Batas harian Android 6 jam untuk perekaman di latar belakang telah tercapai. Bagian yang sudah direkam tetap disimpan.</string>
     <string name="recording_time_limit_body_empty">Batas harian Android 6 jam untuk perekaman di latar belakang tercapai sebelum ada yang direkam.</string>
+    <string name="recording_file_size_limit_body">File mencapai ukuran terbesar yang diizinkan drive ini (4 GB pada FAT32). Bagian yang sudah direkam disimpan. Gunakan drive exFAT untuk rekaman yang lebih panjang.</string>
     <string name="sync_notification_channel_name">Sinkronisasi latar belakang</string>
     <string name="sync_notification_catalog_title">Memperbarui saluran dan daftar putar</string>
     <string name="sync_notification_guide_title">Memperbarui panduan TV</string>
+    <string name="recording_error_wifi_only">“Rekam hanya melalui Wi-Fi” aktif dan perangkat ini tidak terhubung ke Wi-Fi.</string>
 </resources>

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -315,7 +316,7 @@ private fun PhoneChannelRow(
     onClick: () -> Unit,
 ) {
     val spacing = LocalAppSpacing.current
-    val hasArchive = remember(channel) { channel.archivePlaybackCapability().canBuildReplayCandidate }
+    val hasArchive = remember(channel) { channel.archivePlaybackCapability().offersCatchUp }
     val container = if (playing) BrowseColors.SurfaceElevated else Color.Transparent
     TvClickableSurface(
         onClick = onClick,
@@ -548,9 +549,9 @@ internal fun PlayerPhoneGuidePane(
     val upcomingPrograms by viewModel.upcomingPrograms.collectAsStateWithLifecycle()
     val timeFormat = rememberPhoneTimeFormat()
     val archiveCapability = remember(currentChannel) { currentChannel?.archivePlaybackCapability() }
-    val hasArchive = archiveCapability?.canBuildReplayCandidate == true
+    val hasArchive = archiveCapability?.offersCatchUp == true
     val catchUpLabel = archiveCapability?.windowDays?.let { days ->
-        stringResource(R.string.epg_catchup_available, days)
+        pluralStringResource(R.plurals.epg_catchup_available, days, days)
     } ?: stringResource(R.string.epg_catchup_available_unknown)
     val nowKey = currentProgram?.let(::playerProgramOverlayItemKey)
     val nextKey = nextProgram?.let(::playerProgramOverlayItemKey)

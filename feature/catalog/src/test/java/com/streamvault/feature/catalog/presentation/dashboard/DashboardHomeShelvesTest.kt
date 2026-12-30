@@ -70,7 +70,9 @@ class DashboardHomeShelvesTest {
     fun `resolveVisibleDashboardShelves shows pinned categories when they have content`() {
         val uiState = DashboardUiState(
             homeDashboardShelves = listOf(AppHomeDashboardShelf.PINNED_CATEGORIES),
-            pinnedMovieCategories = mapOf("Action" to listOf(Movie(id = 20L, name = "Pinned Pick")))
+            pinnedMovieCategories = listOf(
+                DashboardPinnedShelf(1L, "Action", listOf(Movie(id = 20L, name = "Pinned Pick")))
+            )
         )
 
         assertThat(resolveVisibleDashboardShelves(uiState))

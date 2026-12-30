@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронизация данных...</string>
     <string name="settings_providers">Провайдеры</string>
     <string name="settings_playback">Воспроизведение</string>
-    <string name="settings_browsing">Просмотр</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_recording_title">Запись</string>
     <string name="settings_backup_restore">Резервное копирование и восстановление</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Показывать 10-секундный обратный отсчёт и автоматически переходить к следующему эпизоду.</string>
     <string name="settings_default_playback_speed">Скорость воспроизведения по умолчанию</string>
     <string name="settings_ethernet_quality_cap">Предпочтение качества для Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Быстрый повтор при временных сбоях</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">При сбое прямой трансляции повторять каждые 500 мс, а не увеличивать паузы.</string>
     <string name="settings_ffmpeg_compatibility_clear">Очистить изученные данные совместимости</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Сбросить</string>
     <string name="settings_ffmpeg_compatibility_memory">Запоминать исправления совместимости</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">Категория гида по умолчанию</string>
     <string name="settings_hide_decorative_live_rows">Скрывать декоративные строки провайдера</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Скрывать невоспроизводимые заголовки разделов, например `#### GENERAL HD/4K ####`, из списков и счётчиков Live TV.</string>
+    <string name="settings_stream_check_colors">Выделять цветом результаты проверки каналов</string>
+    <string name="settings_stream_check_colors_subtitle">После «Проверить каналы» хорошие значения зелёные, а слабые — жёлтые. Если выключено, качество показывают только маленькие полоски.</string>
     <string name="settings_live_tv_quick_filters">Быстрые фильтры Live TV</string>
     <string name="settings_remote_shortcuts_subtitle">Работает на пультах, которые передают коды красной, зелёной, жёлтой и синей кнопок Android.</string>
     <string name="settings_remote_shortcuts_title">Цветные кнопки пульта</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Показывать недавно просмотренные каналы в прямом ТВ и на главном экране.</string>
     <string name="settings_time_format">Формат времени</string>
     <string name="settings_top_navigation">Верхняя навигация</string>
-    <string name="settings_vod_complete_on_open">Загружать всю категорию VOD при открытии</string>
-    <string name="settings_vod_complete_on_open_off">Сразу показывать первую страницу Stalker, затем загружать остальное по мере необходимости.</string>
-    <string name="settings_vod_complete_on_open_on">Загружать все страницы Stalker до завершения первоначальной загрузки.</string>
     <string name="settings_vod_infinite_scroll">Бесконечная прокрутка</string>
     <string name="settings_vod_infinite_scroll_off">Показывать кнопку «Загрузить ещё» для следующей порции строк категорий.</string>
     <string name="settings_vod_infinite_scroll_on">Автоматически загружать строки категорий при прокрутке к концу.</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Аудиовыход</string>
+    <string name="settings_force_stereo">Принудительное стерео</string>
+    <string name="settings_force_stereo_subtitle">Весь звук воспроизводится в стерео, без прямой передачи.</string>
     <string name="settings_audio_video_sync_default">A/V Sync по умолчанию</string>
     <string name="settings_audio_video_sync_default_subtitle">Положительные значения задерживают звук относительно видео.</string>
     <string name="settings_default_idle_standby_timer">Таймер простоя по умолчанию</string>
@@ -377,6 +377,9 @@
     <string name="settings_change">Изменить</string>
     <string name="settings_parental_pin">Родительский PIN</string>
     <string name="settings_change_pin">Изменить PIN</string>
+    <string name="settings_remove_pin">Удалить PIN</string>
+    <string name="settings_remove_pin_title">Введите PIN, чтобы отключить родительский контроль</string>
+    <string name="settings_msg_pin_removed">PIN удалён. Родительский контроль отключён.</string>
     <string name="settings_set_pin">Установить PIN</string>
     <string name="settings_live_tv_channel_mode">Режим каналов Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Выберите, как браузер Live TV будет показывать каналы и нужно ли предварительное воспроизведение перед запуском.</string>
@@ -411,9 +414,19 @@
     <string name="settings_backup_section_multiview">Пресеты разделённого экрана</string>
     <string name="settings_backup_section_recordings">Расписания записи</string>
     <string name="settings_backup_section_stremio_addons">Дополнения Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d конфликтов</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d конфликт</item>
+        <item quantity="few">%1$d конфликта</item>
+        <item quantity="many">%1$d конфликтов</item>
+        <item quantity="other">%1$d конфликтов</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Нет конфликтов</string>
-    <string name="settings_backup_item_count">%1$d элементов</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элементов</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Управление категориями</string>
     <string name="settings_provider_category_controls_subtitle">Блокируйте, разблокируйте, скрывайте и восстанавливайте категории текущего плейлиста в одном месте.</string>
     <string name="settings_provider_category_controls_search">Поиск категорий...</string>
@@ -434,16 +447,20 @@
     <string name="settings_category_protection_save_idle">Сохранить блокировки</string>
     <string name="settings_category_protection_reset">Сбросить</string>
     <string name="settings_category_visibility_summary_title">Изменения видимости применяются сразу</string>
-    <string name="settings_category_visibility_summary_body">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="few">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="many">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+        <item quantity="other">Сейчас для этого плейлиста скрыто категорий: %1$d. Скрытие и восстановление не требуют PIN-кода.</item>
+    </plurals>
     <string name="settings_category_status_locked">Заблокировано</string>
     <string name="settings_category_status_unlocked">Разблокировано</string>
     <string name="settings_category_status_auto_locked">Автоблокировка</string>
-    <string name="settings_category_status_hidden">Скрыто</string>
     <string name="settings_unhide_category">Показать</string>
+    <string name="settings_category_hidden_in">Скрыта в %1$s</string>
     <string name="settings_hide_category">Скрыть</string>
     <string name="settings_hide_all_categories">Скрыть все</string>
     <string name="settings_unhide_all_categories">Показать все</string>
-    <string name="parental_group_auto_protected">Категория для взрослых (автозащита)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">По этому запросу категории не найдены.</string>
     <string name="settings_update_auto_check">Автоматически проверять обновления</string>
@@ -476,14 +493,14 @@
     <string name="settings_update_current_message">У вас уже установлена последняя версия StreamVault.</string>
     <string name="settings_sync_option_sync_now">Синхронизировать</string>
     <string name="settings_sync_option_rebuild_index">Перестроить индекс</string>
-    <string name="settings_sync_option_tv">Синхронизировать ТВ</string>
+    <string name="settings_sync_option_tv">Прямой эфир</string>
     <string name="settings_sync_option_movies">Синхронизировать фильмы</string>
-    <string name="settings_sync_option_series">Синхронизация серии</string>
+    <string name="settings_sync_option_series">Сериалы</string>
     <string name="settings_sync_option_epg">Синхронизировать EPG</string>
-    <string name="settings_capability_xtream_with_epg">Исходный код Xtream с поддержкой руководства XMLTV и резервным руководством по требованию. Догоняющее соединение доступно, когда провайдер предоставляет потоки повторов.</string>
-    <string name="settings_capability_xtream_without_epg">Исходный код Xtream с резервным руководством по требованию. Догоняющее развитие зависит от поддержки воспроизведения со стороны провайдера.</string>
-    <string name="settings_capability_m3u_with_epg">Исходный код M3U с руководством по XMLTV. Поддержка архивов зависит от шаблонов потоков поставщика.</string>
-    <string name="settings_capability_m3u_without_epg">Источник M3U без URL-адреса руководства. Охват путеводителей и архивов может быть ограничен.</string>
+    <string name="settings_capability_xtream_with_epg">Источник Xtream с поддержкой телепрограммы XMLTV и резервной загрузкой телепрограммы по запросу. Архив передач доступен, если поставщик предоставляет потоки повтора.</string>
+    <string name="settings_capability_xtream_without_epg">Источник Xtream с резервной загрузкой телепрограммы по запросу. Архив передач зависит от поддержки повтора у поставщика.</string>
+    <string name="settings_capability_m3u_with_epg">Источник M3U с телепрограммой XMLTV. Поддержка архива зависит от шаблонов потоков поставщика.</string>
+    <string name="settings_capability_m3u_without_epg">Источник M3U без URL-адреса телепрограммы. Охват телепрограммы и архива может быть ограничен.</string>
     <string name="settings_recording_stop_failed">Остановить не удалось: %1$s</string>
     <string name="settings_recording_stopped">Запись остановлена</string>
     <string name="settings_recording_cancel_failed">Не удалось отменить: %1$s.</string>
@@ -536,12 +553,6 @@
     <string name="nav_downloads">Загрузки</string>
     <string name="nav_plugins">Плагины</string>
     <string name="nav_settings">Настройки</string>
-    <string name="settings_overview_title">Центр управления</string>
-    <string name="settings_overview_subtitle">Проверьте провайдера, защиту и настройки воспроизведения с одного взгляда.</string>
-    <string name="settings_overview_provider_label">Провайдер</string>
-    <string name="settings_overview_count_label">Источники</string>
-    <string name="settings_overview_protection_label">Защита</string>
-    <string name="settings_overview_language_label">Язык</string>
     <string name="settings_top_navigation_dialog_title">Настроить верхнюю навигацию</string>
     <string name="settings_top_navigation_dialog_subtitle">Выберите, какие вкладки отображаются, и расположите их в нужном порядке. Настройки всегда остаются доступными.</string>
     <string name="settings_top_navigation_landing_note">Только видимые вкладки можно использовать как стартовый экран.</string>
@@ -582,14 +593,19 @@
     </plurals>
     <string name="settings_recording_storage_title">Хранилище записей</string>
     <string name="settings_recording_storage_unknown">Хранилище недоступно</string>
-    <string name="settings_recording_storage_ready">Хранилище готово для локальной записи эфира</string>
+    <string name="settings_recording_storage_ready">Хранилище готово для записи</string>
     <string name="settings_recording_storage_unavailable">Хранилище недоступно для записи</string>
     <string name="settings_recording_active_label">Активные</string>
     <string name="settings_recording_scheduled_label">Запланированные</string>
     <string name="settings_recording_space_label">Свободное место</string>
     <string name="settings_recording_pattern_title">Шаблон имени файла</string>
     <string name="settings_recording_retention_title">Политика хранения</string>
-    <string name="settings_recording_retention_days">%1$d дней</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Хранить до удаления</string>
     <string name="settings_recording_concurrency_title">Макс. одновременных записей</string>
     <string name="settings_recording_padding_before">Начать раньше</string>
@@ -625,7 +641,6 @@
     <string name="settings_recording_output_label">Вывод</string>
     <string name="settings_recording_failure_label">Ошибка</string>
     <string name="settings_recording_retry_count_label">Повторы</string>
-    <string name="settings_recording_item_count">%1$d элементов</string>
     <string name="settings_recording_empty_title">Нет активных записей</string>
     <string name="settings_recording_empty_subtitle">Начните ручную запись из прямого эфира или запланируйте её в плеере.</string>
     <string name="settings_recording_pattern_hint">Используйте токены: ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -641,8 +656,6 @@
     <string name="settings_backup_usb_subtitle">Сохранить резервную копию на подключённый USB-накопитель.</string>
     <string name="settings_restore_usb_data">Импорт с USB</string>
     <string name="settings_restore_usb_subtitle">Восстановить резервную копию с подключённого USB-накопителя.</string>
-    <string name="settings_drive_section_title">Резервное копирование в Google Drive</string>
-    <string name="settings_drive_section_subtitle">Отправляйте и загружайте конфигурацию StreamVault в приватную папку Drive.</string>
     <string name="settings_drive_signin">Войти в Google Drive</string>
     <string name="settings_drive_signin_description">Подключите аккаунт Google, чтобы включить облачное резервное копирование.</string>
     <string name="settings_drive_push">Отправить в Drive</string>
@@ -705,7 +718,8 @@
     <string name="settings_backup_folder_picker_unavailable">На этом устройстве нет выбора папок.</string>
     <string name="settings_backup_folder_read_failed">Не удалось прочитать эту папку.</string>
     <string name="settings_backup_no_files_in_folder">В этой папке не найдены файлы резервных копий (.json).</string>
-    <string name="settings_backup_no_local_files">Локальные резервные копии StreamVault не найдены. Сначала экспортируйте копию или откройте файл резервной копии в StreamVault.</string>
+    <string name="settings_backup_no_local_files">Резервные копии здесь не найдены. Копии, сохранённые до переустановки, могут не отображаться. Найдите файл через обзор, восстановите из Google Drive или откройте файл копии в StreamVault из файлового менеджера.</string>
+    <string name="settings_backup_browse">Обзор файлов</string>
     <string name="settings_backup_no_managed_files">Локальные резервные копии, созданные StreamVault, не найдены.</string>
     <string name="settings_backup_picker_free_failed">Не удалось сохранить резервную копию без выбора файла.</string>
     <string name="settings_backup_picker_free_saved">Резервная копия сохранена локально. На поддерживаемых ТВ она находится в Downloads/StreamVault; откройте её файловым менеджером.</string>
@@ -719,7 +733,6 @@
     <string name="settings_drive_choose_backup_title">Выберите резервную копию Drive</string>
     <string name="settings_drive_manage_subtitle">Удаляйте только снимки, которые больше не нужны.</string>
     <string name="settings_drive_manage_title">Сохранённые резервные копии Drive</string>
-    <string name="settings_providers_subtitle">Переключайте, синхронизируйте, редактируйте и устраняйте неполадки в источниках IPTV.</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_auto_sync_title">Автоматическая синхронизация</string>
     <string name="settings_auto_sync_provider_title">Расписание выбранного провайдера</string>
@@ -769,7 +782,6 @@
     <string name="settings_auto_sync_last_epg">Последнее успешное обновление гида</string>
     <string name="settings_auto_sync_next_due">Следующее обновление (примерно)</string>
     <string name="settings_auto_sync_overdue">Уже пора; запустится, когда позволят условия</string>
-    <string name="settings_auto_sync_last_check">Последняя автоматическая проверка</string>
     <string name="settings_auto_sync_save_failed">Не удалось сохранить настройки автоматической синхронизации. Попробуйте снова.</string>
     <string name="settings_auto_sync_configure">Настроить автоматическую синхронизацию</string>
     <string name="settings_auto_sync_frequency_heading">Частота обновления</string>
@@ -795,9 +807,19 @@
     <string name="settings_opensubtitles_sign_out">Выйти</string>
     <string name="settings_opensubtitles_sign_out_title">Выйти из OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Сохранённые учётные данные OpenSubtitles будут удалены с этого устройства.</string>
-    <string name="settings_opensubtitles_remaining">Осталось загрузок сегодня: %1$d</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="few">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="many">Осталось загрузок сегодня: %1$d</item>
+        <item quantity="other">Осталось загрузок сегодня: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">Осталась 1 загрузка сегодня</string>
-    <string name="settings_opensubtitles_daily_allowance">Загрузок в день: %1$d</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">Загрузок в день: %1$d</item>
+        <item quantity="few">Загрузок в день: %1$d</item>
+        <item quantity="many">Загрузок в день: %1$d</item>
+        <item quantity="other">Загрузок в день: %1$d</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Дневной лимит управляется OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Выход…</string>
     <string name="settings_pinned_subtitle_languages">Закреплённые языки субтитров</string>
@@ -873,6 +895,8 @@
     <string name="settings_sync_no_result">Результат синхронизации не получен.</string>
     <string name="settings_sync_provider_missing">Провайдер больше недоступен.</string>
     <string name="settings_sync_incomplete">Обновление неполное; кэшированный контент сохранён.</string>
+    <string name="settings_sync_credentials_unreadable">Сохранённые учётные данные больше не читаются. Введите учётные данные поставщика заново.</string>
+    <string name="settings_sync_server_retry_later">Сервер попросил приложение подождать перед дальнейшей загрузкой. Осталось минут: %1$s.</string>
     <string name="settings_sync_failed">Синхронизация не удалась: %1$s</string>
     <string name="settings_sync_stop_refresh">Остановить обновление</string>
     <string name="settings_sync_background_note">Остановка этого обновления не остановит уже поставленные в очередь задачи библиотеки и гида.</string>
@@ -896,6 +920,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимальный битрейт видео по Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимальный битрейт видео по Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Место сохранения записи не успевало за прямой трансляцией.</string>
+    <string name="settings_recording_failure_file_size_limit">Файл достиг максимального размера, допустимого для этого накопителя (4 ГБ в FAT32). Записанная часть сохранена. Для более длинных записей используйте накопитель exFAT.</string>
+    <string name="settings_recording_failure_separate_audio">Этот канал передаёт звук отдельно от изображения, поэтому его нельзя записать.</string>
     <string name="settings_hide_stremio_addons">Скрыть дополнения Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Скрыть просмотр, установку и историю дополнений. Установленные дополнения сохранятся.</string>
     <string name="settings_theme_forest">Лесная</string>
@@ -943,7 +969,12 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Тариф: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Осталось запросов: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Осталось запросов: %1$d</item>
+        <item quantity="few">Осталось запросов: %1$d</item>
+        <item quantity="many">Осталось запросов: %1$d</item>
+        <item quantity="other">Осталось запросов: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Премиум-ключ API</string>
     <string name="settings_sports_provider_secret">Ключ API, токен или пароль</string>
     <string name="settings_sports_provider_keep_credentials">Оставьте поле пустым, чтобы сохранить текущие данные для входа.</string>
@@ -1027,7 +1058,12 @@
     <string name="webhook_realtime">В реальном времени (срок действия 30 секунд)</string>
     <string name="webhook_history">История (24-часовое окно повтора)</string>
     <string name="webhook_interval">Интервал выполнения</string>
-    <string name="webhook_seconds">%1$d секунды</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
     <string name="webhook_threshold">Порог наблюдаемой позиции</string>
     <string name="webhook_movies">Фильмы</string>
     <string name="webhook_episodes">Эпизоды</string>
@@ -1070,6 +1106,13 @@
     <string name="settings_confirm_new_pin">Подтвердите новый PIN-код</string>
     <string name="settings_pin_mismatch">PIN-коды не совпадают. Введите новый PIN-код ещё раз.</string>
     <string name="settings_pin_forgot_hint">Забыли PIN-код? Очистка данных приложения StreamVault в настройках Android сбрасывает его, но также удаляет ваших провайдеров и настройки.</string>
+    <string name="settings_recovery_code">Код восстановления</string>
+    <string name="settings_recovery_code_explanation">Это единственный способ вернуться, если вы забудете PIN-код. Запишите его и храните подальше от детей. Прежние коды больше не действуют.</string>
+    <string name="settings_recovery_code_saved">Код сохранён</string>
+    <string name="settings_recovery_code_enter">Введите код восстановления</string>
+    <string name="settings_recovery_code_wrong">Неверный код восстановления</string>
+    <string name="settings_forgot_pin">Забыли PIN-код?</string>
+    <string name="settings_recovery_code_missing">Для этого PIN-кода не был создан код восстановления, поэтому удалить его можно только очисткой данных приложения StreamVault в настройках Android. При этом также удалятся ваши провайдеры и настройки.</string>
     <string name="settings_msg_activate_provider_not_found">Не удалось активировать поставщика: поставщик не найден</string>
     <string name="settings_msg_activate_provider_failed">Не удалось активировать поставщика: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Не удалось активировать объединённый источник: профиль не найден</string>
@@ -1188,7 +1231,10 @@
     <string name="settings_speedtest_http_error">Сервер ответил кодом HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Тестовый сервер не вернул данные</string>
     <string name="settings_msg_xtream_text_decoding_changed">Декодирование текста Xtream изменено. Один раз обновите каждого поставщика Xtream, чтобы заново импортировать названия.</string>
+    <string name="settings_msg_adult_detection_changed">Определение контента для взрослых изменено. Обновите один раз каждого провайдера Xtream, чтобы заново импортировать названия.</string>
     <string name="settings_recording_failure_time_limit">Остановлена досрочно из-за суточного лимита Android в 6 часов на запись в фоновом режиме.</string>
+    <string name="settings_recording_failure_interrupted">Запись была прервана. Сохранена только часть до прерывания.</string>
+    <string name="settings_recording_failure_stopped_before_data">Остановлена до получения каких-либо данных.</string>
     <string name="settings_category_lock_unsaved_title">Сохранить изменения блокировки категорий?</string>
     <string name="settings_category_lock_unsaved_body">Вы изменили блокировку категорий, но ещё не сохранили изменения.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Продолжить редактирование</string>
@@ -1196,10 +1242,30 @@
     <string name="settings_pause_downloads_during_playback">Приостанавливать загрузки во время воспроизведения</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Текущие загрузки приостанавливаются во время воспроизведения видео и возобновляются, когда вы выходите из плеера.</string>
     <string name="settings_epg_playlist_source_name">Телегид плейлиста %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Удаление записей телегида: %1$d...</string>
-    <string name="settings_msg_delete_removing_channels">Удаление каналов: %1$d...</string>
-    <string name="settings_msg_delete_removing_movies">Удаление фильмов: %1$d...</string>
-    <string name="settings_msg_delete_removing_series">Удаление сериалов: %1$d...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Удаление %1$d записи телегида...</item>
+        <item quantity="few">Удаление %1$d записей телегида...</item>
+        <item quantity="many">Удаление %1$d записей телегида...</item>
+        <item quantity="other">Удаление %1$d записей телегида...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Удаление %1$d канала...</item>
+        <item quantity="few">Удаление %1$d каналов...</item>
+        <item quantity="many">Удаление %1$d каналов...</item>
+        <item quantity="other">Удаление %1$d каналов...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Удаление %1$d фильма...</item>
+        <item quantity="few">Удаление %1$d фильмов...</item>
+        <item quantity="many">Удаление %1$d фильмов...</item>
+        <item quantity="other">Удаление %1$d фильмов...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Удаление %1$d сериала...</item>
+        <item quantity="few">Удаление %1$d сериалов...</item>
+        <item quantity="many">Удаление %1$d сериалов...</item>
+        <item quantity="other">Удаление %1$d сериалов...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Удаление записи провайдера...</string>
     <string name="settings_msg_delete_library_removed">Библиотека провайдера удалена.</string>
     <string name="settings_msg_delete_finalizing">Завершение очистки провайдера...</string>
@@ -1258,6 +1324,11 @@
     <string name="settings_cast_audio_conversion_convert">Преобразовывать неподдерживаемый звук</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Сохранять звук Dolby</string>
     <string name="settings_cast_audio_conversion_off">Выключено</string>
+    <string name="settings_cast_open_behavior">При трансляции открывать новые видео</string>
+    <string name="settings_cast_open_behavior_description">Применяется, когда на телевизоре уже идёт то, что вы транслировали.</string>
+    <string name="settings_cast_open_behavior_ask">Спрашивать каждый раз</string>
+    <string name="settings_cast_open_behavior_tv">На телевизоре</string>
+    <string name="settings_cast_open_behavior_phone">На этом телефоне</string>
     <string name="settings_cast_audio_conversion_description">При трансляции телефон преобразует звук, который телевизор не может воспроизвести (например, MP2, DTS или Dolby), чтобы он воспроизводился со звуком. Расходует больше заряда батареи. Выберите «Сохранять звук Dolby», если телевизор передаёт Dolby на саундбар или AV-ресивер.</string>
     <string name="settings_quality_saved_limits_title">Сохранённые ограничения качества</string>
     <string name="settings_quality_saved_limits_none">Нет</string>
@@ -1266,4 +1337,29 @@
     <string name="settings_quality_saved_limit_provider">Весь провайдер</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (все версии)</string>
     <string name="settings_quality_saved_limit_unknown">Элемента больше нет в списке</string>
+    <string name="settings_live_timeshift_dash_note">На каналах DASH перемотка прямого эфира загружает поток второй раз. Это расходует дополнительный трафик и ещё одно подключение к провайдеру.</string>
+    <string name="settings_pin_not_set">Родительский PIN-код не задан. Создайте его в разделе Настройки &gt; Конфиденциальность, чтобы открыть защищённый контент.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL телегида не принят: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Импорт телегида не вернул ни одной передачи; для телегида прямого эфира может потребоваться резервный вариант от провайдера.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Не удалось синхронизировать телегид (XMLTV): %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Ни один идентификатор канала в телегиде не совпал с вашими каналами. Пропущено передач: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Не удалось синхронизировать телегид.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV портала недействителен; вместо него используется телегид портала.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Импорт XMLTV портала не вернул ни одной передачи; вместо него используется телегид портала.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Не удалось синхронизировать XMLTV портала (%1$s); вместо него используется телегид портала.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Синхронизация телегида портала пропущена: нет доступных допустимых идентификаторов каналов телегида.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Достигнут лимит запросов портала; оставшиеся запросы телегида отменены.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Импорт телегида портала не вернул ни одной передачи.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Телегид портала импортирован с пропусками. Импортировано передач: %1$s. Каналов с ошибками: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">В этом запуске резервный телегид портала ограничен %1$d каналом; последующие фоновые запуски поочерёдно обработают остальные каналы.</item>
+    <item quantity="few">В этом запуске резервный телегид портала ограничен %1$d каналами; последующие фоновые запуски поочерёдно обработают остальные каналы.</item>
+    <item quantity="many">В этом запуске резервный телегид портала ограничен %1$d каналами; последующие фоновые запуски поочерёдно обработают остальные каналы.</item>
+    <item quantity="other">В этом запуске резервный телегид портала ограничен %1$d канала; последующие фоновые запуски поочерёдно обработают остальные каналы.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Импорт телегида портала выглядит неполным. Передач: %1$s. Каналов: %2$s. Для остальных сохранены существующие данные телегида.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Не удалось обновить внешний источник телегида.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Не удалось сопоставить данные внешнего телегида.</string>
+    <string name="settings_tv_home_recommendations">Рекомендации на главном экране телевизора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Добавляет на главный экран телевизора ряды с рекомендуемыми фильмами и новыми сериалами. Контент для взрослых там никогда не показывается.</string>
 </resources>

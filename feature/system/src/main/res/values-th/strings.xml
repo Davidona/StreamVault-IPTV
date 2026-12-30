@@ -8,7 +8,9 @@
   <string name="sync_section_live">สด</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">ซีรีส์</string>
-  <string name="sync_items_indexed_format">เตรียม %1$d รายการแล้ว</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="other">เตรียม %1$d รายการแล้ว</item>
+  </plurals>
   <string name="welcome_tagline">IPTV ระดับพรีเมียมสำหรับห้องนั่งเล่น</string>
   <string name="welcome_subtitle">เอนหลังรับชมช่องสด รายการย้อนหลัง ภาพยนตร์ และซีรีส์ด้วยประสบการณ์ Android TV จากทีมผู้พัฒนาโดยตรง</string>
   <string name="settings_cancel">ยกเลิก</string>
@@ -23,6 +25,17 @@
   <string name="downloads_status_pending">รอดำเนินการ</string>
   <string name="downloads_status_paused">หยุดชั่วคราว</string>
   <string name="downloads_status_cancelled">ยกเลิกแล้ว</string>
+  <string name="downloads_reason_storage_full">พื้นที่จัดเก็บไม่พอ</string>
+  <string name="downloads_reason_storage">เขียนไฟล์ไม่ได้</string>
+  <string name="downloads_reason_access_refused">เซิร์ฟเวอร์ปฏิเสธการเข้าถึง</string>
+  <string name="downloads_reason_not_found">ไม่พบไฟล์บนเซิร์ฟเวอร์</string>
+  <string name="downloads_reason_server">เซิร์ฟเวอร์ส่งข้อผิดพลาดกลับมา</string>
+  <string name="downloads_reason_network">การเชื่อมต่อเครือข่ายมีปัญหา</string>
+  <string name="downloads_reason_not_video">เซิร์ฟเวอร์ไม่ได้ส่งวิดีโอ</string>
+  <string name="downloads_reason_stream_only">เรื่องนี้รับชมแบบสตรีมได้เท่านั้น</string>
+  <string name="downloads_reason_drm">วิดีโอนี้มีการป้องกันด้วย DRM จึงดาวน์โหลดไม่ได้</string>
+  <string name="downloads_reason_waiting_playback">กำลังรอให้การเล่นหยุด</string>
+  <string name="downloads_reason_interrupted">การดาวน์โหลดถูกขัดจังหวะ</string>
   <string name="downloads_item_title">การดาวน์โหลดที่ไม่มีชื่อ</string>
   <string name="downloads_delete_confirm_title">ลบการดาวน์โหลด</string>
   <string name="downloads_delete_confirm_msg">ลบ %1$s ออกจากการดาวน์โหลดหรือไม่?</string>
@@ -38,7 +51,9 @@
   <string name="extensions_tab_stremio_addons">ส่วนเสริม Stremio</string>
   <string name="plugins_add">เพิ่มปลั๊กอิน</string>
   <string name="plugins_refresh">ตรวจสอบปลั๊กอินที่ติดตั้ง</string>
-  <string name="plugins_installed_count">ปลั๊กอิน · ติดตั้งแล้ว %1$d รายการ</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="other">ปลั๊กอิน · ติดตั้งแล้ว %1$d รายการ</item>
+  </plurals>
   <string name="plugins_configure">กำหนดค่า</string>
     <string name="torrent_cache_title">แคชทอร์เรนต์ชั่วคราว</string>
     <string name="torrent_cache_description">ข้อมูลชั่วคราวสำหรับสตรีมทอร์เรนต์ จำกัด 8 GB รายการดาวน์โหลดที่บันทึกไว้แยกต่างหาก</string>
@@ -49,13 +64,14 @@
     <string name="torrent_cache_clear_failed">ล้างแคชชั่วคราวไม่สำเร็จ</string>
     <string name="torrent_cache_cleared">ล้างแคชชั่วคราวแล้ว</string>
     <string name="extensions_title">ส่วนขยาย</string>
-    <string name="plugins_section_description">เพิ่มคุณสมบัติให้ StreamVault ด้วยแอป Android เสริม</string>
     <string name="plugins_install_url">ติดตั้งปลั๊กอินจาก URL</string>
     <string name="plugins_install_file">ติดตั้งปลั๊กอินจาก APK</string>
     <string name="plugins_install_hint">ใช้ไฟล์ APK หรือลิงก์ดาวน์โหลด APK โดยตรง สำหรับ URL ของ manifest ส่วนเสริม Stremio ให้ใช้แท็บส่วนเสริม Stremio</string>
     <string name="plugins_empty_title">ยังไม่ได้ติดตั้งปลั๊กอิน</string>
     <string name="plugins_empty_description">ติดตั้งแอปเสริมที่เข้ากันได้ของ StreamVault หรือตรวจสอบอีกครั้งสำหรับปลั๊กอินที่คุณติดตั้งไว้นอก StreamVault</string>
-    <string name="plugins_provider_sources_count">มีแหล่งผู้ให้บริการ %1$d แหล่งพร้อมใช้งาน</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="other">มีแหล่งผู้ให้บริการ %1$d แหล่งพร้อมใช้งาน</item>
+    </plurals>
     <string name="plugins_details">รายละเอียด</string>
     <string name="plugins_hide_details">ซ่อนรายละเอียด</string>
     <string name="plugins_back_to_plugins">กลับไปที่ปลั๊กอิน</string>
@@ -77,11 +93,25 @@
     <string name="plugins_installer_opened">เปิดตัวติดตั้งปลั๊กอินแล้ว</string>
     <string name="plugins_activating">กำลังเปิดใช้งาน %1$s...</string>
     <string name="plugins_deactivating">กำลังปิดใช้งาน %1$s...</string>
+    <string name="plugins_deactivate_title">ปิดใช้งาน %1$s ไหม</string>
+    <string name="plugins_deactivate_message">การดำเนินการนี้จะลบผู้ให้บริการที่ปลั๊กอินนี้เพิ่มไว้ พร้อมรายการโปรดและประวัติการรับชม</string>
+    <string name="plugins_deactivate_confirm">ปิดใช้งาน</string>
     <string name="plugins_review_settings">ตรวจสอบการตั้งค่าปลั๊กอินที่ไฮไลต์ไว้</string>
     <string name="plugins_operation_running">การดำเนินการของปลั๊กอินยังคงทำงานอยู่</string>
+    <string name="plugins_load_failed">ตรวจสอบปลั๊กอินที่ติดตั้งไว้ไม่ได้ ลองอีกครั้ง</string>
     <string name="downloads_section_movies">ภาพยนตร์</string>
     <string name="downloads_section_other_episodes">ตอนอื่นๆ</string>
   <string name="welcome_phone_title">IPTV พรีเมียม ไม่ว่าคุณจะอยู่ที่ไหน</string>
   <string name="welcome_phone_subtitle">ดูช่องสด ภาพยนตร์ และซีรีส์จากผู้ให้บริการของคุณเอง เพิ่มผู้ให้บริการเพื่อเริ่มต้น</string>
   <string name="welcome_loading_subtitle_slow">กำลังรีเฟรชคลังของคุณ ระบบจะเปิดทันทีที่พร้อม</string>
+    <string name="downloads_file_missing">ไม่พบไฟล์</string>
+    <string name="downloads_delete_file_unreachable">นำออกจากรายการแล้ว เข้าถึงไฟล์ไม่ได้ ไฟล์จึงอาจยังอยู่ในไดรฟ์</string>
+    <string name="downloads_free_space">ว่าง: %1$s</string>
+    <string name="plugins_field_required">ต้องระบุ %1$s</string>
+    <string name="plugins_field_out_of_range">ช่วงที่อนุญาต: %1$s</string>
+    <string name="downloads_pin_title">ป้อน PIN</string>
+    <string name="downloads_pin_cancel">ยกเลิก</string>
+    <string name="downloads_pin_incorrect">PIN ไม่ถูกต้อง</string>
+    <string name="downloads_pin_not_set">ยังไม่ได้ตั้ง PIN ควบคุมโดยผู้ปกครอง สร้าง PIN ได้ที่ ตั้งค่า &gt; ความเป็นส่วนตัว เพื่อเปิดเนื้อหาที่ได้รับการป้องกัน</string>
+    <string name="downloads_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
 </resources>

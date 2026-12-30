@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.ui
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import com.streamvault.core.ui.localization.allChannelsCategoryName
 import com.streamvault.core.ui.localization.favoritesCategoryName
@@ -16,4 +17,12 @@ fun Category.localizedName(): String = when (id) {
     VirtualCategoryIds.RECENT -> recentCategoryName()
     ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName()
     else -> providerCategoryName(displayName ?: name)
+}
+
+/** [localizedName] for code that cannot compose, such as a search of the list. */
+fun Category.localizedName(resources: Resources): String = when (id) {
+    VirtualCategoryIds.FAVORITES -> favoritesCategoryName(resources)
+    VirtualCategoryIds.RECENT -> recentCategoryName(resources)
+    ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName(resources)
+    else -> providerCategoryName(resources, displayName ?: name)
 }

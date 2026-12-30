@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Menyegerakkan data...</string>
     <string name="settings_providers">Pembekal</string>
     <string name="settings_playback">Main Balik</string>
-    <string name="settings_browsing">Pelayaran</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_recording_title">Rakaman</string>
     <string name="settings_backup_restore">Sandaran &amp; Pemulihan</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Tunjukkan kira detik 10 saat dan maju secara automatik ke episod seterusnya apabila satu episod tamat.</string>
     <string name="settings_default_playback_speed">Kelajuan Main Balik Lalai</string>
     <string name="settings_ethernet_quality_cap">Keutamaan Kualiti Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Cuba semula pantas semasa ralat sementara</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Cuba lagi setiap 500 ms apabila main balik langsung gagal, bukan dengan jeda yang makin lama.</string>
     <string name="settings_ffmpeg_compatibility_clear">Kosongkan data keserasian yang dipelajari</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Set semula</string>
     <string name="settings_ffmpeg_compatibility_memory">Ingat pembetulan keserasian</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">Kategori lalai panduan</string>
     <string name="settings_hide_decorative_live_rows">Sembunyikan baris hiasan pembekal</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Sembunyikan pengepala bahagian yang tidak boleh dimainkan seperti `#### GENERAL HD/4K ####` daripada senarai dan kiraan TV Langsung.</string>
+    <string name="settings_stream_check_colors">Warnakan hasil semakan saluran</string>
+    <string name="settings_stream_check_colors_subtitle">Selepas “Semak saluran”, nilai yang baik berwarna hijau dan yang lemah kuning. Apabila dimatikan, hanya bar kecil menunjukkan sejauh mana baiknya.</string>
     <string name="settings_live_tv_quick_filters">Penapis Pantas TV Langsung</string>
     <string name="settings_remote_shortcuts_subtitle">Berfungsi pada alat kawalan jauh yang menghantar kod kekunci warna merah, hijau, kuning dan biru Android.</string>
     <string name="settings_remote_shortcuts_title">Butang Berwarna Alat Kawalan Jauh</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Paparkan saluran yang baru ditonton dalam pelayaran TV Langsung dan pada skrin Halaman Utama.</string>
     <string name="settings_time_format">Format Masa</string>
     <string name="settings_top_navigation">Navigasi atas</string>
-    <string name="settings_vod_complete_on_open">Muatkan keseluruhan kategori VOD apabila dibuka</string>
-    <string name="settings_vod_complete_on_open_off">Tunjukkan halaman Stalker pertama dengan segera, kemudian muatkan lagi mengikut keperluan.</string>
-    <string name="settings_vod_complete_on_open_on">Ambil setiap halaman Stalker sebelum menamatkan muatan awal.</string>
     <string name="settings_vod_infinite_scroll">Tatal tanpa henti</string>
     <string name="settings_vod_infinite_scroll_off">Tunjukkan butang Muat lagi untuk halaman seterusnya.</string>
     <string name="settings_vod_infinite_scroll_on">Muatkan halaman seterusnya apabila anda menatal menghampiri penghujung.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Output Audio</string>
+    <string name="settings_force_stereo">Paksa stereo</string>
+    <string name="settings_force_stereo_subtitle">Mainkan semua bunyi dalam stereo, tanpa passthrough.</string>
     <string name="settings_audio_video_sync_default">Lalai Segerak A/V</string>
     <string name="settings_audio_video_sync_default_subtitle">Nilai positif melambatkan audio berbanding video.</string>
     <string name="settings_default_idle_standby_timer">Pemasa sedia menunggu melahu lalai</string>
@@ -414,6 +414,9 @@
     <string name="settings_change">Tukar</string>
     <string name="settings_parental_pin">PIN Ibu Bapa</string>
     <string name="settings_change_pin">Tukar PIN</string>
+    <string name="settings_remove_pin">Alih keluar PIN</string>
+    <string name="settings_remove_pin_title">Masukkan PIN untuk mematikan kawalan ibu bapa</string>
+    <string name="settings_msg_pin_removed">PIN dialih keluar. Kawalan ibu bapa dimatikan.</string>
     <string name="settings_set_pin">Tetapkan PIN</string>
     <string name="settings_live_tv_channel_mode">Mod Saluran Live TV</string>
     <string name="settings_live_tv_channel_mode_subtitle">Pilih cara pelayar Live TV memaparkan saluran dan sama ada ia perlu mempratonton sebelum main balik.</string>
@@ -451,9 +454,13 @@
     <string name="settings_backup_section_multiview">Pratetap Skrin Berpisah</string>
     <string name="settings_backup_section_recordings">Jadual Rakaman</string>
     <string name="settings_backup_section_stremio_addons">Add-on Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d konflik</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">%1$d konflik</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Tiada konflik</string>
-    <string name="settings_backup_item_count">%1$d item</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d item</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Kawalan Kategori</string>
     <string name="settings_provider_category_controls_subtitle">Kunci, buka kunci, sembunyi dan pulihkan kategori untuk senarai main semasa dari satu tempat.</string>
     <string name="settings_provider_category_controls_search">Cari kategori...</string>
@@ -474,16 +481,17 @@
     <string name="settings_category_protection_save_idle">Simpan Kunci</string>
     <string name="settings_category_protection_reset">Set semula</string>
     <string name="settings_category_visibility_summary_title">Perubahan keterlihatan digunakan serta-merta</string>
-    <string name="settings_category_visibility_summary_body">%1$d kategori sedang tersembunyi untuk senarai main ini. Menyembunyikan dan memulihkan tidak memerlukan PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">%1$d kategori sedang tersembunyi untuk senarai main ini. Menyembunyikan dan memulihkan tidak memerlukan PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Dikunci</string>
     <string name="settings_category_status_unlocked">Dibuka kunci</string>
     <string name="settings_category_status_auto_locked">Dikunci Auto</string>
-    <string name="settings_category_status_hidden">Tersembunyi</string>
     <string name="settings_unhide_category">Tunjuk</string>
+    <string name="settings_category_hidden_in">Disembunyikan dalam %1$s</string>
     <string name="settings_hide_category">Sembunyi</string>
     <string name="settings_hide_all_categories">Sembunyi Semua</string>
     <string name="settings_unhide_all_categories">Tunjuk Semua</string>
-    <string name="parental_group_auto_protected">Kategori Dewasa (Dilindungi Auto)</string>
     <string name="parental_group_back">Kembali</string>
     <string name="settings_category_controls_empty">Tiada kategori sepadan dengan carian ini.</string>
     <string name="settings_update_auto_check">Semak kemas kini secara automatik</string>
@@ -563,6 +571,8 @@
     <string name="settings_sync_no_result">Tiada hasil penyegerakan diterima.</string>
     <string name="settings_sync_provider_missing">Pembekal tidak lagi tersedia.</string>
     <string name="settings_sync_incomplete">Penyegaran tidak lengkap; kandungan cache dikekalkan.</string>
+    <string name="settings_sync_credentials_unreadable">Bukti kelayakan yang disimpan tidak lagi boleh dibaca. Sila masukkan semula bukti kelayakan penyedia anda.</string>
+    <string name="settings_sync_server_retry_later">Pelayan meminta aplikasi menunggu sebelum memuatkan lagi. Minit yang tinggal: %1$s.</string>
     <string name="settings_sync_failed">Penyegerakan gagal: %1$s</string>
     <string name="settings_sync_stop_refresh">Hentikan penyegaran</string>
     <string name="settings_sync_background_note">Menghentikan penyegaran ini membiarkan kerja pustaka dan panduan yang sudah dalam baris gilir terus berjalan.</string>
@@ -594,12 +604,6 @@
     <string name="nav_downloads">Muat Turun</string>
     <string name="nav_plugins">Pemalam</string>
     <string name="nav_settings">Tetapan</string>
-    <string name="settings_overview_title">Pusat Kawalan</string>
-    <string name="settings_overview_subtitle">Semak pembekal, perlindungan dan persediaan main balik anda sekali pandang.</string>
-    <string name="settings_overview_provider_label">Pembekal</string>
-    <string name="settings_overview_count_label">Sumber</string>
-    <string name="settings_overview_protection_label">Perlindungan</string>
-    <string name="settings_overview_language_label">Bahasa</string>
     <string name="settings_top_navigation_dialog_title">Sesuaikan navigasi atas</string>
     <string name="settings_top_navigation_dialog_subtitle">Pilih tab yang hendak dipaparkan dan susun mengikut urutan yang anda mahu. Tetapan sentiasa tersedia.</string>
     <string name="settings_top_navigation_landing_note">Hanya tab yang kelihatan boleh digunakan sebagai skrin pendaratan permulaan.</string>
@@ -660,7 +664,9 @@
     <string name="settings_recording_space_label">Ruang Bebas</string>
     <string name="settings_recording_pattern_title">Corak Nama Fail</string>
     <string name="settings_recording_retention_title">Dasar Pengekalan</string>
-    <string name="settings_recording_retention_days">%1$d hari</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Simpan sehingga dipadam</string>
     <string name="settings_recording_concurrency_title">Rakaman Serentak Maksimum</string>
     <string name="settings_recording_padding_before">Mula Awal</string>
@@ -697,7 +703,6 @@
     <string name="settings_recording_output_label">Output</string>
     <string name="settings_recording_failure_label">Kegagalan</string>
     <string name="settings_recording_retry_count_label">Percubaan Semula</string>
-    <string name="settings_recording_item_count">%1$d item</string>
     <string name="settings_recording_empty_title">Tiada rakaman aktif</string>
     <string name="settings_recording_empty_subtitle">Mulakan rakaman manual daripada main balik langsung atau jadualkannya daripada pemain.</string>
     <string name="settings_recording_pattern_hint">Guna token seperti ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -714,8 +719,6 @@
     <string name="settings_backup_usb_subtitle">Simpan sandaran ke pemacu USB yang disambungkan.</string>
     <string name="settings_restore_usb_data">Import dari USB</string>
     <string name="settings_restore_usb_subtitle">Pulihkan sandaran daripada pemacu USB yang disambungkan.</string>
-    <string name="settings_drive_section_title">Sandaran Google Drive</string>
-    <string name="settings_drive_section_subtitle">Hantar dan ambil konfigurasi StreamVault anda ke folder Drive peribadi.</string>
     <string name="settings_drive_signin">Log masuk ke Google Drive</string>
     <string name="settings_drive_signin_description">Sambungkan akaun Google untuk mendayakan sandaran awan.</string>
     <string name="settings_drive_push">Hantar ke Drive</string>
@@ -778,7 +781,8 @@
     <string name="settings_backup_folder_picker_unavailable">Tiada pemilih folder tersedia pada peranti ini.</string>
     <string name="settings_backup_folder_read_failed">Folder itu tidak dapat dibaca.</string>
     <string name="settings_backup_no_files_in_folder">Tiada fail sandaran (.json) ditemui dalam folder itu.</string>
-    <string name="settings_backup_no_local_files">Tiada sandaran StreamVault setempat ditemui. Eksport satu dahulu atau buka fail sandaran dengan StreamVault.</string>
+    <string name="settings_backup_no_local_files">Tiada sandaran ditemui di sini. Sandaran yang disimpan sebelum pemasangan semula mungkin tidak disenaraikan. Semak imbas fail, pulihkan daripada Google Drive atau buka fail sandaran dengan StreamVault daripada pengurus fail.</string>
+    <string name="settings_backup_browse">Semak imbas fail</string>
     <string name="settings_backup_no_managed_files">Tiada sandaran setempat yang dicipta oleh StreamVault ditemui.</string>
     <string name="settings_backup_picker_free_failed">Sandaran tidak dapat disimpan tanpa pemilih fail.</string>
     <string name="settings_backup_picker_free_saved">Sandaran disimpan secara setempat. Pada TV yang disokong, ia berada dalam Downloads/StreamVault; bukanya dengan pengurus fail.</string>
@@ -792,7 +796,6 @@
     <string name="settings_drive_choose_backup_title">Pilih sandaran Drive</string>
     <string name="settings_drive_manage_subtitle">Padam hanya syot kilat yang tidak lagi diperlukan.</string>
     <string name="settings_drive_manage_title">Sandaran Drive yang Disimpan</string>
-    <string name="settings_providers_subtitle">Tukar, segerak, edit dan atasi masalah sumber IPTV anda.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Akses tanpa nama bergantung pada tetapan OpenSubtitles aplikasi ini. Log masuk secara pilihan untuk menggunakan kuota muat turun khusus akaun anda.</string>
     <string name="settings_opensubtitles_connect">Sambungkan akaun (pilihan)</string>
@@ -806,9 +809,13 @@
     <string name="settings_opensubtitles_sign_out">Log keluar</string>
     <string name="settings_opensubtitles_sign_out_title">Log keluar daripada OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Maklumat kelayakan OpenSubtitles yang disimpan akan dibuang dari peranti ini.</string>
-    <string name="settings_opensubtitles_remaining">%1$d muat turun berbaki hari ini</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">%1$d muat turun berbaki hari ini</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 muat turun berbaki hari ini</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d muat turun sehari</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">%1$d muat turun sehari</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Kuota harian diuruskan oleh OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Sedang log keluar…</string>
     <string name="settings_title">Tetapan</string>
@@ -860,7 +867,6 @@
     <string name="settings_auto_sync_last_epg">Penyegaran berjaya terakhir panduan</string>
     <string name="settings_auto_sync_next_due">Penyegaran seterusnya dijangka (anggaran)</string>
     <string name="settings_auto_sync_overdue">Sudah tiba masanya; akan berjalan apabila keadaan membenarkan</string>
-    <string name="settings_auto_sync_last_check">Pemeriksaan automatik terakhir</string>
     <string name="settings_auto_sync_save_failed">Tetapan penyegerakan automatik tidak dapat disimpan. Cuba lagi.</string>
     <string name="settings_auto_sync_configure">Konfigurasikan penyegerakan automatik</string>
     <string name="settings_auto_sync_frequency_heading">Kekerapan penyegaran</string>
@@ -887,6 +893,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Kadar bit video maksimum melalui Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Kadar bit video maksimum melalui Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Destinasi rakaman tidak dapat mengikuti main balik langsung.</string>
+    <string name="settings_recording_failure_file_size_limit">Fail mencapai saiz terbesar yang dibenarkan oleh pemacu ini (4 GB pada FAT32). Bahagian yang dirakam setakat ini disimpan. Gunakan pemacu exFAT untuk rakaman yang lebih panjang.</string>
+    <string name="settings_recording_failure_separate_audio">Saluran ini menghantar bunyi berasingan daripada gambar, jadi ia tidak boleh dirakam.</string>
     <string name="settings_hide_stremio_addons">Sembunyikan alat tambah Stremio</string>
     <string name="settings_hide_stremio_addons_subtitle">Sembunyikan pelayaran, pemasangan dan sejarah alat tambah. Alat tambah yang dipasang dikekalkan.</string>
     <string name="settings_theme_forest">Hutan</string>
@@ -932,7 +940,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">Pelan: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Baki permintaan: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">Baki permintaan: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Kunci API premium</string>
     <string name="settings_sports_provider_secret">Kunci API, token atau kata laluan</string>
     <string name="settings_sports_provider_keep_credentials">Biarkan kosong untuk mengekalkan kelayakan yang disimpan.</string>
@@ -1016,7 +1026,9 @@
     <string name="webhook_realtime">Masa nyata (tamat tempoh 30 saat)</string>
     <string name="webhook_history">Sejarah (tetingkap cuba semula 24 jam)</string>
     <string name="webhook_interval">Selang kemajuan</string>
-    <string name="webhook_seconds">%1$d saat</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d saat</item>
+    </plurals>
     <string name="webhook_threshold">Ambang kedudukan diperhatikan</string>
     <string name="webhook_movies">Filem</string>
     <string name="webhook_episodes">Episod</string>
@@ -1030,7 +1042,7 @@
     <string name="webhook_preview">Pratonton contoh muatan</string>
     <string name="webhook_save">Simpan destinasi</string>
     <string name="webhook_cancel">Batal</string>
-    <string name="webhook_back">belakang</string>
+    <string name="webhook_back">Kembali</string>
     <string name="webhook_test">Hantar acara ujian</string>
     <string name="webhook_delete">Padamkan destinasi dan acara yang belum selesai</string>
     <string name="webhook_add">Tambah destinasi</string>
@@ -1059,6 +1071,13 @@
     <string name="settings_confirm_new_pin">Sahkan PIN baharu</string>
     <string name="settings_pin_mismatch">PIN tidak sepadan. Masukkan PIN baharu sekali lagi.</string>
     <string name="settings_pin_forgot_hint">Terlupa PIN? Mengosongkan data apl StreamVault dalam tetapan Android akan menetapkannya semula, tetapi turut membuang pembekal dan tetapan anda.</string>
+    <string name="settings_recovery_code">Kod pemulihan</string>
+    <string name="settings_recovery_code_explanation">Ini satu-satunya cara untuk masuk semula jika anda terlupa PIN. Tulis dan jauhkan daripada kanak-kanak. Kod lama tidak lagi berfungsi.</string>
+    <string name="settings_recovery_code_saved">Saya sudah menyimpannya</string>
+    <string name="settings_recovery_code_enter">Masukkan kod pemulihan</string>
+    <string name="settings_recovery_code_wrong">Kod pemulihan salah</string>
+    <string name="settings_forgot_pin">Terlupa PIN?</string>
+    <string name="settings_recovery_code_missing">Tiada kod pemulihan dibuat untuk PIN ini, jadi ia hanya boleh dibuang dengan mengosongkan data apl StreamVault dalam tetapan Android. Tindakan itu turut membuang pembekal dan tetapan anda.</string>
     <string name="settings_msg_activate_provider_not_found">Tidak dapat mengaktifkan penyedia: penyedia tidak ditemui</string>
     <string name="settings_msg_activate_provider_failed">Tidak dapat mengaktifkan penyedia: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Tidak dapat mengaktifkan sumber gabungan: profil tidak ditemui</string>
@@ -1177,7 +1196,10 @@
     <string name="settings_speedtest_http_error">Pelayan membalas dengan HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Pelayan ujian tidak mengembalikan data</string>
     <string name="settings_msg_xtream_text_decoding_changed">Penyahkodan teks Xtream telah berubah. Segarkan setiap pembekal Xtream sekali untuk mengimport semula tajuk.</string>
+    <string name="settings_msg_adult_detection_changed">Pengesanan kandungan dewasa telah berubah. Muat semula setiap penyedia Xtream sekali untuk mengimport semula tajuk.</string>
     <string name="settings_recording_failure_time_limit">Dihentikan awal oleh had harian Android sebanyak 6 jam untuk rakaman di latar belakang.</string>
+    <string name="settings_recording_failure_interrupted">Rakaman terganggu. Hanya bahagian sebelum gangguan disimpan.</string>
+    <string name="settings_recording_failure_stopped_before_data">Dihentikan sebelum apa-apa diterima.</string>
     <string name="settings_category_lock_unsaved_title">Simpan perubahan kunci kategori?</string>
     <string name="settings_category_lock_unsaved_body">Anda telah menukar kunci kategori tetapi belum menyimpannya.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Teruskan mengedit</string>
@@ -1185,10 +1207,18 @@
     <string name="settings_pause_downloads_during_playback">Jeda muat turun semasa main</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Muat turun yang sedang berjalan dijeda semasa video dimainkan dan disambung semula apabila anda keluar dari pemain.</string>
     <string name="settings_epg_playlist_source_name">Panduan senarai main %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Mengalih keluar %1$d entri panduan...</string>
-    <string name="settings_msg_delete_removing_channels">Mengalih keluar %1$d saluran...</string>
-    <string name="settings_msg_delete_removing_movies">Mengalih keluar %1$d filem...</string>
-    <string name="settings_msg_delete_removing_series">Mengalih keluar %1$d siri...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">Mengalih keluar %1$d entri panduan...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">Mengalih keluar %1$d saluran...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">Mengalih keluar %1$d filem...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">Mengalih keluar %1$d siri...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Mengalih keluar rekod penyedia...</string>
     <string name="settings_msg_delete_library_removed">Pustaka penyedia dialih keluar.</string>
     <string name="settings_msg_delete_finalizing">Memuktamadkan pembersihan penyedia...</string>
@@ -1247,6 +1277,11 @@
     <string name="settings_cast_audio_conversion_convert">Tukar audio yang tidak disokong</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Kekalkan audio Dolby</string>
     <string name="settings_cast_audio_conversion_off">Mati</string>
+    <string name="settings_cast_open_behavior">Semasa menghantar, buka tajuk baharu</string>
+    <string name="settings_cast_open_behavior_description">Digunakan apabila TV sudah memainkan sesuatu yang anda hantar.</string>
+    <string name="settings_cast_open_behavior_ask">Tanya setiap kali</string>
+    <string name="settings_cast_open_behavior_tv">Di TV</string>
+    <string name="settings_cast_open_behavior_phone">Pada telefon ini</string>
     <string name="settings_cast_audio_conversion_description">Semasa melakukan cast, telefon menukar audio yang tidak boleh dimainkan oleh TV (seperti MP2, DTS atau Dolby) supaya dimainkan dengan bunyi. Menggunakan lebih banyak bateri. Pilih Kekalkan audio Dolby jika TV anda menghantar Dolby ke soundbar atau penerima AV.</string>
     <string name="settings_quality_saved_limits_title">Had kualiti disimpan</string>
     <string name="settings_quality_saved_limits_none">Tiada</string>
@@ -1255,4 +1290,26 @@
     <string name="settings_quality_saved_limit_provider">Seluruh penyedia</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (semua versi)</string>
     <string name="settings_quality_saved_limit_unknown">Item tidak lagi ada dalam senarai</string>
+    <string name="settings_live_timeshift_dash_note">Pada saluran DASH, putar balik langsung memuat turun strim untuk kali kedua. Ia menggunakan data tambahan dan satu lagi sambungan pembekal.</string>
+    <string name="settings_pin_not_set">PIN ibu bapa belum ditetapkan. Cipta PIN dalam Tetapan &gt; Privasi untuk membuka kandungan yang dilindungi.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL panduan tidak diterima: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Import panduan tidak mengembalikan sebarang program; panduan sandaran pembekal mungkin diperlukan.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Penyegerakan panduan (XMLTV) gagal: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Tiada ID saluran panduan yang sepadan dengan saluran anda. Rancangan dilangkau: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Penyegerakan panduan gagal.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL XMLTV portal tidak sah; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Import XMLTV portal tidak mengembalikan sebarang program; panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Penyegerakan XMLTV portal gagal (%1$s); panduan portal digunakan sebagai gantinya.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Penyegerakan panduan portal dilangkau kerana tiada ID saluran panduan yang sah.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Had kadar portal telah dicapai; baki permintaan panduan telah dibatalkan.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Import panduan portal tidak mengembalikan sebarang program.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Panduan portal diimport dengan kekosongan. Program diimport: %1$s. Saluran yang gagal: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">Panduan sandaran portal dihadkan kepada %1$d saluran pada larian ini; larian latar belakang seterusnya akan memproses baki saluran secara bergilir.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Import panduan portal kelihatan tidak lengkap. Program: %1$s. Saluran: %2$s. Data panduan sedia ada dikekalkan untuk selebihnya.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Penyegaran sumber panduan luaran gagal.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Pemadanan data panduan luaran gagal.</string>
+    <string name="settings_tv_home_recommendations">Cadangan pada skrin utama TV</string>
+    <string name="settings_tv_home_recommendations_subtitle">Menambahkan baris filem disyorkan dan siri baharu pada skrin utama TV anda. Tajuk dewasa tidak pernah dipaparkan di sana.</string>
 </resources>

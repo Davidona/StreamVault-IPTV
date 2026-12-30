@@ -16,9 +16,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.heightIn
 import com.streamvault.core.ui.layout.currentAppLayout
@@ -73,6 +75,8 @@ internal fun AppTextSizeSetting(viewModel: SettingsViewModel, modifier: Modifier
             if (value.mode == AppTextSizeMode.CUSTOM) {
                 var scale by remember(value.customScale) { mutableFloatStateOf(value.normalizedCustomScale) }
                 Text(percent.format(scale))
+                // The slider mirrors in right-to-left layouts, so the key that shrinks is on the other side.
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 Slider(
                     value = scale,
                     onValueChange = { scale = it },
@@ -98,9 +102,11 @@ internal fun AppTextSizeSetting(viewModel: SettingsViewModel, modifier: Modifier
                         .onPreviewKeyEvent { event ->
                             val key = event.nativeKeyEvent
                             if (key.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+                            val smallerKey = if (isRtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+                            val largerKey = if (isRtl) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
                             val next = when (key.keyCode) {
-                                KeyEvent.KEYCODE_DPAD_LEFT -> (scale - 0.05f).coerceAtLeast(0.8f)
-                                KeyEvent.KEYCODE_DPAD_RIGHT -> (scale + 0.05f).coerceAtMost(1.5f)
+                                smallerKey -> (scale - 0.05f).coerceAtLeast(0.8f)
+                                largerKey -> (scale + 0.05f).coerceAtMost(1.5f)
                                 else -> return@onPreviewKeyEvent false
                             }
                             scale = next

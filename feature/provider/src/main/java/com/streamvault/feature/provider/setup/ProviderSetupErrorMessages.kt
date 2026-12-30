@@ -1,13 +1,17 @@
 package com.streamvault.feature.provider.setup
 
 import android.content.Context
+import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.provider.HttpStatusFailure
 import com.streamvault.domain.provider.ProviderSetupDetail
+import com.streamvault.domain.provider.ProviderSetupDetailCarrier
 import com.streamvault.domain.provider.ProviderSetupFailure
 import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.provider.findProviderInputError
 import com.streamvault.domain.provider.findProviderSetupDetail
 import com.streamvault.domain.usecase.ValidateAndAddProviderResult
 import com.streamvault.feature.provider.R
+import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -69,7 +73,9 @@ internal object ProviderSetupErrorMessages {
     }
 
     fun m3u(context: Context, result: ValidateAndAddProviderResult.Error): String =
-        if (result.exception.findProviderInputError() == null &&
+        if (result.exception.isStreamInsteadOfPlaylist()) {
+            context.getString(R.string.setup_error_m3u_link_is_stream)
+        } else if (result.exception.findProviderInputError() == null &&
             result.exception.findProviderSetupDetail() == ProviderSetupDetail.INITIAL_SYNC_FAILED
         ) {
             context.getString(R.string.setup_error_playlist_sync_content)
@@ -116,6 +122,9 @@ internal object ProviderSetupErrorMessages {
                 failure.hasCause<CertificateException>() ||
                 failure.hasCause<SSLException>() ->
                 context.getString(R.string.setup_error_tls_untrusted)
+
+            providerFailure?.kind == ProviderSetupFailureKind.AUTHENTICATION ->
+                context.getString(R.string.setup_error_login_failed)
 
             failure.hasCause<SocketTimeoutException>() ||
                 failure.hasCause<InterruptedIOException>() ||
@@ -167,6 +176,53 @@ internal object ProviderSetupErrorMessages {
         }
     }
 
+    /** The reason the sync of an already saved provider failed. */
+    fun syncFailure(context: Context, failure: Throwable, type: ProviderType): String {
+        val providerFailure = failure.findProviderSetupFailure()
+        val input = failure.findProviderInputError()
+        val status = generateSequence(failure) { it.cause }
+            .filterIsInstance<HttpStatusFailure>().firstOrNull()?.statusCode
+            ?: providerFailure?.statusCode
+        return when {
+            input != null -> ProviderInputMessages.format(context, input)
+
+            failure.isStreamInsteadOfPlaylist() -> context.getString(R.string.setup_error_m3u_link_is_stream)
+
+            providerFailure?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE ->
+                context.getString(R.string.setup_error_credentials_unreadable)
+
+            failure.hasCause<SSLException>() || failure.hasCause<CertificateException>() ->
+                context.getString(R.string.setup_error_tls_untrusted)
+
+            providerFailure?.kind == ProviderSetupFailureKind.AUTHENTICATION || status == 401 ->
+                context.getString(R.string.setup_error_login_failed)
+
+            status == 408 || status == 429 || (status != null && status in 500..599) ->
+                context.getString(R.string.setup_error_server_busy)
+
+            status != null && status in 400..499 ->
+                context.getString(R.string.setup_error_server_refused, status)
+
+            providerFailure?.kind == ProviderSetupFailureKind.RESPONSE_TOO_LARGE ->
+                context.getString(R.string.setup_error_response_too_large)
+
+            providerFailure?.kind == ProviderSetupFailureKind.PARSING ->
+                context.getString(R.string.setup_error_unreadable_data)
+
+            failure.hasCause<IOException>() || providerFailure?.kind == ProviderSetupFailureKind.NETWORK ->
+                context.getString(
+                    if (type == ProviderType.STALKER_PORTAL) R.string.setup_error_cannot_reach_portal
+                    else R.string.setup_error_cannot_reach_server
+                )
+
+            // The playlist importer reports unusable content (no entries, not M3U) this way.
+            type == ProviderType.M3U && failure.hasCause<IllegalStateException>() ->
+                context.getString(R.string.setup_error_unreadable_data)
+
+            else -> context.getString(R.string.setup_error_generic)
+        }
+    }
+
     private data class FailureMatch(
         val throwable: Throwable,
         val failure: ProviderSetupFailure,
@@ -182,6 +238,12 @@ internal object ProviderSetupErrorMessages {
             .firstNotNullOfOrNull { throwable ->
                 (throwable as? ProviderSetupFailure)?.let { FailureMatch(throwable, it) }
             }
+
+    /** Looks through the whole chain: a saved-provider wrapper carries its own detail on top. */
+    private fun Throwable?.isStreamInsteadOfPlaylist(): Boolean =
+        generateSequence(this) { it.cause }.any {
+            (it as? ProviderSetupDetailCarrier)?.detail == ProviderSetupDetail.M3U_LINK_IS_STREAM
+        }
 
     private inline fun <reified T : Throwable> Throwable?.hasCause(): Boolean =
         generateSequence(this) { it.cause }.filterIsInstance<T>().any()

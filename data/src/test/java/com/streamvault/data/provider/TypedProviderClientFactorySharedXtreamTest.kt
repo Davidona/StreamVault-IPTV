@@ -27,6 +27,8 @@ import org.mockito.kotlin.whenever
 class TypedProviderClientFactorySharedXtreamTest {
     private val api = mock<XtreamApiService>()
 
+    private val detection = kotlinx.coroutines.flow.MutableStateFlow(true)
+
     @Test
     fun `details calls for the same provider reuse one client and fetch categories once`() = runTest {
         whenever(api.getVodInfo(any(), any())).thenReturn(
@@ -43,6 +45,16 @@ class TypedProviderClientFactorySharedXtreamTest {
         }
 
         verify(api, times(1)).getVodCategories(any(), any())
+    }
+
+    @Test
+    fun `switching name based adult detection off produces a new client`() = runTest {
+        val factory = factory()
+        val original = factory.xtreamShared(snapshot()).client()
+
+        detection.value = false
+
+        assertThat(factory.xtreamShared(snapshot()).client()).isNotSameInstanceAs(original)
     }
 
     @Test
@@ -77,6 +89,7 @@ class TypedProviderClientFactorySharedXtreamTest {
     private fun factory(): TypedProviderClientFactory {
         val preferences = mock<PreferencesRepository>().apply {
             whenever(xtreamBase64TextCompatibility).thenReturn(flowOf(false))
+            whenever(useXtreamTextClassification).thenReturn(detection)
         }
         return TypedProviderClientFactory(
             xtreamApiService = api,

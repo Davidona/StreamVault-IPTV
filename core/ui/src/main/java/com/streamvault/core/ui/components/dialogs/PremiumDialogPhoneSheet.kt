@@ -153,7 +153,8 @@ internal fun PremiumDialogPhoneSheet(
                 .then(sheetSize)
                 .offset { IntOffset(0, dragOffset.value.roundToInt()) }
                 .onSizeChanged { sheetHeightPx = it.height.toFloat() }
-                .onPreviewKeyEvent(blockOpenGesture),
+                .onPreviewKeyEvent(blockOpenGesture)
+                .dialogPanel(),
             shape = shape,
             colors = SurfaceDefaults.colors(containerColor = palette.surfaceElevated),
         ) {

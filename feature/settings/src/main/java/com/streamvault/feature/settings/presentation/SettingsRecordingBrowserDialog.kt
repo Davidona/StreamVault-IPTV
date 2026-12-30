@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,8 +35,10 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.components.rememberSearchResults
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.ErrorColor
@@ -129,7 +132,7 @@ public fun RecordingBrowserDialog(
                             )
                             Text(
                                 text = if (recordingItems.isNotEmpty()) {
-                                    stringResource(R.string.settings_recording_item_count, recordingItems.size)
+                                    pluralStringResource(R.plurals.settings_backup_item_count, recordingItems.size, recordingItems.size)
                                 } else {
                                     stringResource(R.string.settings_recording_empty_title)
                                 },
@@ -176,6 +179,10 @@ public fun RecordingBrowserDialog(
     }
 }
 
+/** Recordings are found by channel or programme title. */
+internal fun recordingSearch(items: List<RecordingItem>): suspend (String) -> List<RecordingItem> =
+    SearchableList(items, RecordingItem::channelName, RecordingItem::programTitle)::filter
+
 @Composable
 private fun RecordingBrowserPanel(
     recordingItems: List<RecordingItem>,
@@ -194,14 +201,9 @@ private fun RecordingBrowserPanel(
     val selectedItem = recordingItems.firstOrNull { it.id == selectedRecordingId } ?: recordingItems.first()
     var searchQuery by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf<RecordingStatus?>(null) }
-    val filteredItems = remember(recordingItems, searchQuery, statusFilter) {
-        recordingItems.filter { item ->
-            val matchesSearch = searchQuery.isBlank() ||
-                item.channelName.contains(searchQuery, ignoreCase = true) ||
-                item.programTitle?.contains(searchQuery, ignoreCase = true) == true
-            val matchesStatus = statusFilter == null || item.status == statusFilter
-            matchesSearch && matchesStatus
-        }
+    val foundItems = rememberSearchResults(recordingItems, searchQuery, createSearch = ::recordingSearch)
+    val filteredItems = remember(foundItems, statusFilter) {
+        foundItems.filter { statusFilter == null || it.status == statusFilter }
     }
 
     Row(

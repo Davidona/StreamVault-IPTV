@@ -29,4 +29,5 @@ fun CastPlaybackEvent.toCastPlaybackMessageRes(): Int = when (this) {
     is CastPlaybackEvent.ReceiverUnavailable -> R.string.cast_receiver_unavailable
     CastPlaybackEvent.RouteSelectionCancelled -> R.string.cast_selection_cancelled
     is CastPlaybackEvent.AudioConversionStopped -> R.string.cast_audio_conversion_stopped
+    is CastPlaybackEvent.ReceiverPlaybackFailed -> R.string.cast_load_failed
 }

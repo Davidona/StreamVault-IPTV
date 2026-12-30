@@ -3,6 +3,7 @@
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.domain.util.SearchTextMatcher
 import com.streamvault.feature.catalog.R
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.ProviderType
@@ -74,11 +75,14 @@ enum class VodReorderMoveDirection {
     LATER
 }
 
-fun vodReorderMoveDirection(keyCode: Int): VodReorderMoveDirection? = when (keyCode) {
-    android.view.KeyEvent.KEYCODE_DPAD_UP,
-    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> VodReorderMoveDirection.EARLIER
-    android.view.KeyEvent.KEYCODE_DPAD_DOWN,
-    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> VodReorderMoveDirection.LATER
+/** The poster grid mirrors in right-to-left layouts, where the earlier neighbour is on the right. */
+fun vodReorderMoveDirection(keyCode: Int, rtl: Boolean): VodReorderMoveDirection? = when (keyCode) {
+    android.view.KeyEvent.KEYCODE_DPAD_UP -> VodReorderMoveDirection.EARLIER
+    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> VodReorderMoveDirection.LATER
+    android.view.KeyEvent.KEYCODE_DPAD_LEFT ->
+        if (rtl) VodReorderMoveDirection.LATER else VodReorderMoveDirection.EARLIER
+    android.view.KeyEvent.KEYCODE_DPAD_RIGHT ->
+        if (rtl) VodReorderMoveDirection.EARLIER else VodReorderMoveDirection.LATER
     else -> null
 }
 
@@ -103,11 +107,14 @@ inline fun <State> setVodLibraryFilterType(
         isLoadingSelectedCategory: Boolean
     ) -> State
 ) {
-    selectedLibraryFilterType.value = filterType
-    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    // Nothing would load again, so the titles on screen stay.
+    if (selectedLibraryFilterType.value == filterType) return
+    // Clear the list first: the change below can start and finish the load at once.
     uiState.update { state ->
         state.updateState(filterType, hasSelectedCategory(state))
     }
+    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    selectedLibraryFilterType.value = filterType
 }
 
 inline fun <State> setVodLibrarySortBy(
@@ -121,11 +128,14 @@ inline fun <State> setVodLibrarySortBy(
         isLoadingSelectedCategory: Boolean
     ) -> State
 ) {
-    selectedLibrarySortBy.value = sortBy
-    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    // Nothing would load again, so the titles on screen stay.
+    if (selectedLibrarySortBy.value == sortBy) return
+    // Clear the list first: the change below can start and finish the load at once.
     uiState.update { state ->
         state.updateState(sortBy, hasSelectedCategory(state))
     }
+    selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
+    selectedLibrarySortBy.value = sortBy
 }
 
 /**
@@ -147,4 +157,11 @@ fun vodActiveFilterSortDetail(
     val sortLabel = sort.takeUnless { it == LibrarySortBy.LIBRARY }
         ?.let { label(it.labelRes(short = true)) }
     return listOfNotNull(filterLabel, sortLabel).joinToString(" \u00B7 ").ifEmpty { null }
+}
+
+/** The items of an in-memory category (favourites, custom groups, Trakt lists) whose [texts] contain the search. */
+internal fun <T> List<T>.matchingLibrarySearch(query: String, vararg texts: (T) -> String?): List<T> {
+    if (query.isBlank()) return this
+    val matcher = SearchTextMatcher(query.trim())
+    return filter { item -> texts.any { text -> matcher.matches(text(item)) } }
 }

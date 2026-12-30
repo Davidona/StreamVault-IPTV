@@ -1,5 +1,7 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.components.AppFilterChip
 import com.streamvault.core.ui.design.BrowseShapes
@@ -90,6 +92,10 @@ import com.streamvault.feature.catalog.presentation.components.DetailActionButto
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.openTrailer
+import com.streamvault.feature.catalog.presentation.components.resolveTrailerUrl
+import com.streamvault.feature.catalog.presentation.components.SeasonUnwatchedDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.ActionMenuDialog
+import com.streamvault.feature.catalog.presentation.components.dialogs.ActionMenuEntry
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -109,8 +115,10 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.feature.catalog.presentation.components.DetailLoadError
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
+import com.streamvault.feature.catalog.presentation.vod.rememberVodPinGate
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodSeriesVariant
@@ -135,9 +143,19 @@ fun SeriesDetailScreen(
     viewModel: SeriesDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val series = uiState.series
     val context = LocalContext.current
     var ratingDialogOpen by remember { mutableStateOf(false) }
+    val runWithPin = rememberVodPinGate(
+        incorrectPinMessage = stringResource(R.string.series_incorrect_pin),
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
+
+    val selectVersion: (Long) -> Unit = { id ->
+        runWithPin({ viewModel.versionRequiresPin(id) }) { viewModel.selectSeriesVariant(id) }
+    }
 
     LaunchedEffect(viewModel, context, platformHost) {
         viewModel.uiEvents.collect { event ->
@@ -152,17 +170,22 @@ fun SeriesDetailScreen(
         }
     }
 
+    // The repository's own message is not translated, so it only decides which text is shown.
+    val loadErrorMessage = stringResource(
+        when {
+            uiState.detailsUnavailable -> R.string.series_episodes_load_failed
+            else -> uiState.errorResId
+                ?: if (uiState.error != null) R.string.series_detail_load_failed else R.string.series_not_found
+        }
+    )
+
     if (currentAppLayout().isPhone && series == null) {
         SeriesDetailPhoneStatus(
             isLoading = uiState.isLoading,
-            errorMessage = when {
-                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error
-                    ?: uiState.errorResId?.let { stringResource(it) }
-                    ?: stringResource(R.string.series_not_found)
-            },
+            errorMessage = loadErrorMessage,
+            onRetry = viewModel::retry,
             variants = uiState.availableVariants,
-            onSelectVariant = viewModel::selectSeriesVariant,
+            onSelectVariant = selectVersion,
             onBack = onBack
         )
         return
@@ -183,16 +206,13 @@ fun SeriesDetailScreen(
     }
 
     if (series == null) {
-        SeriesDetailsUnavailableContent(
-            message = when {
-                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error
-                    ?: uiState.errorResId?.let { stringResource(it) }
-                    ?: stringResource(R.string.series_not_found)
-            },
-            variants = uiState.availableVariants,
-            onSelectVariant = viewModel::selectSeriesVariant
-        )
+        DetailLoadError(message = loadErrorMessage, onRetry = viewModel::retry, onBack = onBack) {
+            SeriesVersionSelector(
+                variants = uiState.availableVariants,
+                selectedVariantId = -1L,
+                onSelectVariant = selectVersion
+            )
+        }
         return
     }
 
@@ -201,7 +221,9 @@ fun SeriesDetailScreen(
         alsoOn = uiState.alsoOn,
         // A copy opens like any other series: its detail page resolves the provider from the row id.
         onOpenCopy = { copy ->
-            onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+            runWithPin({ viewModel.requiresPin(copy) }) {
+                onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+            }
         },
         selectedSeason = uiState.selectedSeason,
         resumeEpisode = uiState.resumeEpisode,
@@ -216,17 +238,31 @@ fun SeriesDetailScreen(
         traktUserRating = uiState.traktUserRating,
         traktRatingBusy = uiState.traktRatingBusy,
         traktTmdbId = uiState.traktResolvedTmdbId?.takeIf { uiState.traktResolvedSeriesId == series.id },
-        traktLookupPending = uiState.traktLookupPending,
+        traktLookupMessage = when {
+            uiState.traktLookupPending -> R.string.trakt_show_matching
+            uiState.traktUnreachable -> R.string.trakt_show_unreachable
+            else -> R.string.trakt_show_not_found
+        },
         // Not connected: the watchlist button reads "Connect Trakt in Settings" and opens Settings.
         onToggleTraktWatchlist = if (uiState.traktWatchlistConnected) viewModel::toggleTraktWatchlist else onOpenSettings,
         onRateOnTrakt = { ratingDialogOpen = true },
         onToggleFavorite = viewModel::toggleFavorite,
-        onSelectVariant = viewModel::selectSeriesVariant,
+        onSelectVariant = selectVersion,
         onSeasonSelected = viewModel::selectSeason,
         episodeVersions = uiState.episodeVersions,
         onSelectEpisodeVersion = viewModel::selectEpisodeVersion,
-        onEpisodeClick = { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
-        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
+        watchedEpisodeIds = uiState.watchedEpisodeIds,
+        onSetWatched = (viewModel::setEpisodesWatched).takeUnless { isIncognito },
+        onEpisodeClick = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) {
+                onEpisodeClick(episode, series.sourceFor(episode))
+            }
+        },
+        onResumeClick = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) {
+                onResumeClick?.invoke(episode) ?: onEpisodeClick(episode, series.sourceFor(episode))
+            }
+        },
         onCopyEpisodeUrl = { episode ->
             when (val result = viewModel.resolveCopyStreamUrl(episode)) {
                 is Result.Success -> result.data
@@ -237,8 +273,14 @@ fun SeriesDetailScreen(
         onDownloadEpisode = { episode ->
             viewModel.downloadEpisode(episode)
         },
-        onCastResumeEpisode = viewModel::castResumeEpisode,
-        onCastEpisode = viewModel::castEpisode,
+        onCastResumeEpisode = {
+            uiState.resumeEpisode?.let { episode ->
+                runWithPin({ viewModel.episodeRequiresPin(episode) }) { viewModel.castEpisode(episode) }
+            }
+        },
+        onCastEpisode = { episode ->
+            runWithPin({ viewModel.episodeRequiresPin(episode) }) { viewModel.castEpisode(episode) }
+        },
         onBack = onBack
     )
     if (ratingDialogOpen) {
@@ -251,33 +293,6 @@ fun SeriesDetailScreen(
                 viewModel.rateOnTrakt(rating)
             },
         )
-    }
-}
-
-@Composable
-private fun SeriesDetailsUnavailableContent(
-    message: String,
-    variants: List<VodSeriesVariant>,
-    onSelectVariant: (Long) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Canvas),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(horizontal = 32.dp)
-        ) {
-            Text(message, color = AppColors.Live)
-            SeriesVersionSelector(
-                variants = variants,
-                selectedVariantId = -1L,
-                onSelectVariant = onSelectVariant
-            )
-        }
     }
 }
 
@@ -300,7 +315,7 @@ private fun SeriesDetailContent(
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
     traktTmdbId: Long?,
-    traktLookupPending: Boolean,
+    @StringRes traktLookupMessage: Int,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -308,6 +323,8 @@ private fun SeriesDetailContent(
     onSeasonSelected: (Season) -> Unit,
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -319,6 +336,8 @@ private fun SeriesDetailContent(
     if (currentAppLayout().isPhone) {
         SeriesDetailPhone(
             series = series,
+            alsoOn = alsoOn,
+            onOpenCopy = onOpenCopy,
             selectedSeason = selectedSeason,
             resumeEpisode = resumeEpisode,
             unwatchedEpisodeCount = unwatchedEpisodeCount,
@@ -332,7 +351,7 @@ private fun SeriesDetailContent(
             traktUserRating = traktUserRating,
             traktRatingBusy = traktRatingBusy,
             traktTmdbId = traktTmdbId,
-            traktLookupPending = traktLookupPending,
+            traktLookupMessage = traktLookupMessage,
             onToggleTraktWatchlist = onToggleTraktWatchlist,
             onRateOnTrakt = onRateOnTrakt,
             onToggleFavorite = onToggleFavorite,
@@ -340,6 +359,8 @@ private fun SeriesDetailContent(
             onSeasonSelected = onSeasonSelected,
             episodeVersions = episodeVersions,
             onSelectEpisodeVersion = onSelectEpisodeVersion,
+            watchedEpisodeIds = watchedEpisodeIds,
+            onSetWatched = onSetWatched,
             onEpisodeClick = onEpisodeClick,
             onResumeClick = onResumeClick,
             onCopyEpisodeUrl = onCopyEpisodeUrl,
@@ -358,6 +379,7 @@ private fun SeriesDetailContent(
             copyStreamUrlToClipboard(context, onCopyEpisodeUrl(episode))
         }
     }
+    val seasonWatchedAction = rememberSeasonWatchedAction(selectedSeason, watchedEpisodeIds, onSetWatched)
     // Rule 17: initial focus goes to Play/Resume, or to the first control (My list) when there is nothing to play.
     // Picking another version swaps the series id; keying on the version group keeps focus on the chip.
     val initialFocusModifier = Modifier.initialFocusTarget(
@@ -547,7 +569,7 @@ private fun SeriesDetailContent(
                                         }
                                         if (unwatchedEpisodeCount > 0) {
                                             StatusPill(
-                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                label = pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount),
                                                 containerColor = AppColors.SurfaceEmphasis
                                             )
                                         }
@@ -600,6 +622,7 @@ private fun SeriesDetailContent(
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
                                         onToggleFavorite = onToggleFavorite,
+                                        seasonWatchedAction = seasonWatchedAction,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
                                         modifier = actionsExitRoute,
@@ -645,7 +668,7 @@ private fun SeriesDetailContent(
                                         }
                                         if (unwatchedEpisodeCount > 0) {
                                             StatusPill(
-                                                label = stringResource(R.string.series_unwatched_badge, unwatchedEpisodeCount),
+                                                label = pluralStringResource(R.plurals.series_unwatched_badge, unwatchedEpisodeCount, unwatchedEpisodeCount),
                                                 containerColor = AppColors.SurfaceEmphasis
                                             )
                                         }
@@ -696,6 +719,7 @@ private fun SeriesDetailContent(
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
                                         onToggleFavorite = onToggleFavorite,
+                                        seasonWatchedAction = seasonWatchedAction,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
                                         modifier = actionsExitRoute,
@@ -712,9 +736,7 @@ private fun SeriesDetailContent(
                         // Opaque SurfaceElevated plate: the reason never sits on artwork, so TextSecondary
                         // is measured against a known surface (see SeriesDetailContrastTest).
                         Text(
-                            text = stringResource(
-                                if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found
-                            ),
+                            text = stringResource(traktLookupMessage),
                             modifier = Modifier
                                 .clip(BrowseShapes.Control)
                                 .background(AppColors.SurfaceElevated)
@@ -736,6 +758,8 @@ private fun SeriesDetailContent(
                     isCasting = isCasting,
                     episodeVersions = episodeVersions,
                     onSelectEpisodeVersion = onSelectEpisodeVersion,
+                    watchedEpisodeIds = watchedEpisodeIds,
+                    onSetWatched = onSetWatched,
                     edgeGutter = screenGutter,
                     selectedChipFocus = selectedChipFocus,
                     seasonChipsState = seasonChipsState
@@ -759,6 +783,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     isCasting: Boolean = false,
     episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     onSelectEpisodeVersion: (Episode) -> Unit = {},
+    watchedEpisodeIds: Set<Long> = emptySet(),
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)? = null,
     edgeGutter: Dp = 0.dp,
     selectedChipFocus: FocusRequester = FocusRequester(),
     seasonChipsState: LazyListState
@@ -806,6 +832,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             onCastEpisode = onCastEpisode,
                             isCasting = isCasting,
                             onSelectEpisodeVersion = onSelectEpisodeVersion,
+                            watchedEpisodeIds = watchedEpisodeIds,
+                            onSetWatched = onSetWatched,
                             edgeGutter = edgeGutter
                         )
                     }
@@ -837,8 +865,11 @@ private fun SeasonEpisodeRow(
     onCastEpisode: ((Episode) -> Unit)?,
     isCasting: Boolean,
     onSelectEpisodeVersion: (Episode) -> Unit,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?,
     edgeGutter: Dp
 ) {
+    var menuEpisode by remember { mutableStateOf<Episode?>(null) }
     val fallbackCover = series.backdropUrl ?: series.posterUrl
     val castEpisode = onCastEpisode.takeIf { LocalCastAvailable.current }
     FocusSafeLazyRow(
@@ -865,8 +896,12 @@ private fun SeasonEpisodeRow(
                 verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
             ) {
                 val versions = episode.slot()?.let(episodeVersions::get)
+                val isWatched = episode.id in watchedEpisodeIds
                 EpisodeCard(
                     episode = episode,
+                    isWatched = isWatched,
+                    onToggleWatched = onSetWatched?.let { set -> { set(listOf(episode), !isWatched) } },
+                    onLongClick = onSetWatched?.let { { menuEpisode = episode } },
                     fallbackImageUrl = fallbackCover,
                     hasVersionRowBelow = versions != null,
                     onClick = { onEpisodeClick(episode) },
@@ -885,6 +920,62 @@ private fun SeasonEpisodeRow(
                 }
             }
         }
+    }
+    val episode = menuEpisode
+    if (episode != null && onSetWatched != null) {
+        ActionMenuDialog(
+            title = episodeDisplayName(episode.title, episode.episodeNumber),
+            entries = episodeWatchedEntries(series, episode, watchedEpisodeIds, onSetWatched),
+            onDismissRequest = { menuEpisode = null }
+        )
+    }
+}
+
+/** The watched actions of one episode: the television menu and the phone sheet show the same ones. */
+@Composable
+internal fun episodeWatchedEntries(
+    series: Series,
+    episode: Episode,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: (List<Episode>, Boolean) -> Unit
+): List<ActionMenuEntry> {
+    val isWatched = episode.id in watchedEpisodeIds
+    val toggleLabel = stringResource(if (isWatched) R.string.watched_unmark else R.string.watched_mark)
+    val upToHereLabel = stringResource(R.string.watched_mark_up_to_here)
+    return buildList {
+        add(ActionMenuEntry(toggleLabel) { onSetWatched(listOf(episode), !isWatched) })
+        val upToHere = episodesUpTo(series, episode)
+        // Not when it would do nothing, or only what the first entry does.
+        if (upToHere.any { it.id != episode.id && it.id !in watchedEpisodeIds }) {
+            add(ActionMenuEntry(upToHereLabel) { onSetWatched(upToHere, true) })
+        }
+    }
+}
+
+/** What the season button does: mark the season, or ask before unmarking a season that is watched already. */
+internal class SeasonWatchedAction(val isWatched: Boolean, val onClick: () -> Unit)
+
+@Composable
+internal fun rememberSeasonWatchedAction(
+    season: Season?,
+    watchedEpisodeIds: Set<Long>,
+    onSetWatched: ((List<Episode>, Boolean) -> Unit)?
+): SeasonWatchedAction? {
+    var confirming by remember(season?.seasonNumber) { mutableStateOf(false) }
+    if (season == null || season.episodes.isEmpty() || onSetWatched == null) return null
+    if (confirming) {
+        SeasonUnwatchedDialog(
+            seasonName = seasonDisplayName(season.name, season.seasonNumber),
+            onDismiss = { confirming = false },
+            onConfirm = {
+                confirming = false
+                onSetWatched(season.episodes, false)
+            }
+        )
+    }
+    val isWatched = season.episodes.all { it.id in watchedEpisodeIds }
+    return SeasonWatchedAction(isWatched) {
+        if (isWatched) confirming = true else onSetWatched(season.episodes, true)
     }
 }
 
@@ -1024,6 +1115,7 @@ private fun SeriesDetailActions(
     onCopyUrl: () -> Unit,
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
+    seasonWatchedAction: SeasonWatchedAction?,
     traktActions: LazyListScope.() -> Unit,
     modifier: Modifier = Modifier,
     initialFocusModifier: Modifier = Modifier,
@@ -1032,7 +1124,7 @@ private fun SeriesDetailActions(
 ) {
     val castAvailable = LocalCastAvailable.current
     val context = LocalContext.current
-    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
+    val hasTrailer = resolveTrailerUrl(series.youtubeTrailer) != null
     FocusSafeLazyRow(
         modifier = modifier.focusRestorer(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1040,8 +1132,9 @@ private fun SeriesDetailActions(
         edgeGutterStart = edgeGutterStart,
         edgeGutterEnd = edgeGutterEnd
     ) {
+        // Keyed: marking the last episode takes the first buttons away, and focus must stay on the button pressed.
         if (resumeEpisode != null) {
-            item {
+            item(key = "play") {
                 DetailActionButton(
                     label = if (resumeEpisode.watchProgress > 5000L) {
                         stringResource(
@@ -1062,9 +1155,9 @@ private fun SeriesDetailActions(
                     primary = true
                 )
             }
-            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+            item(key = "copy") { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
             if (castAvailable) {
-                item {
+                item(key = "cast") {
                     DetailActionButton(
                         stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
                         onCast, enabled = !isCasting
@@ -1073,16 +1166,26 @@ private fun SeriesDetailActions(
             }
         }
         if (hasTrailer) {
-            item {
+            item(key = "trailer") {
                 DetailActionButton(stringResource(R.string.movie_detail_trailer), { openTrailer(context, series.youtubeTrailer) })
             }
         }
-        item {
+        item(key = "favorite") {
             DetailFavoriteButton(
                 isFavorite = series.isFavorite,
                 onToggle = onToggleFavorite,
                 modifier = if (resumeEpisode == null) initialFocusModifier else Modifier
             )
+        }
+        seasonWatchedAction?.let { action ->
+            item(key = "season-watched") {
+                DetailActionButton(
+                    label = stringResource(
+                        if (action.isWatched) R.string.watched_unmark_season else R.string.watched_mark_season
+                    ),
+                    onClick = action.onClick
+                )
+            }
         }
         traktActions()
     }

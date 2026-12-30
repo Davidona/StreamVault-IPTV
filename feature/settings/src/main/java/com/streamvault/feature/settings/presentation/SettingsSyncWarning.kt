@@ -1,6 +1,9 @@
 package com.streamvault.feature.settings.presentation
 
 import android.content.Context
+import com.streamvault.domain.model.Result
+import com.streamvault.domain.provider.ProviderSetupFailure
+import com.streamvault.domain.provider.ProviderSetupFailureKind
 import com.streamvault.domain.settings.SettingsSyncSection
 import com.streamvault.domain.sync.SyncMessageCode
 import com.streamvault.domain.sync.SyncMessages
@@ -63,6 +66,25 @@ internal object SettingsSyncNotices {
 
     fun isNotice(raw: String): Boolean = SyncMessages.isNotice(raw) && SyncMessages.decode(raw)?.code in formats
 
+    /** True when the saved password can no longer be opened, so every section fails the same way. */
+    fun needsCredentials(error: Result.Error): Boolean =
+        (error.exception as? ProviderSetupFailure)?.kind == ProviderSetupFailureKind.CREDENTIALS_UNREADABLE
+
+    /**
+     * Text for a failed refresh: an unreadable password and a server-requested pause are named,
+     * anything else is "incomplete".
+     */
+    fun failureText(context: Context, error: Result.Error): String {
+        if (needsCredentials(error)) return context.getString(R.string.settings_sync_credentials_unreadable)
+        val message = SyncMessages.decode(error.message)
+        val minutes = message?.args?.getOrNull(0)
+        return if (message?.code == SyncMessageCode.WARN_SERVER_RETRY_LATER && minutes != null) {
+            context.getString(R.string.settings_sync_server_retry_later, minutes)
+        } else {
+            context.getString(R.string.settings_sync_incomplete)
+        }
+    }
+
     /** Localized notice text, or null when [raw] is not a recognised notice. */
     fun format(context: Context, raw: String?): String? {
         val message = SyncMessages.decode(raw) ?: return null
@@ -73,14 +95,15 @@ internal object SettingsSyncNotices {
 
     /**
      * Warnings for one section receipt. A partial receipt is always [SettingsSyncWarningKind.INCOMPLETE].
-     * A complete receipt yields one NOTICE per recognised notice and a single INCOMPLETE for anything else.
+     * A complete receipt yields one NOTICE per recognised notice and a single INCOMPLETE for anything
+     * that is not a notice. A notice without a text here is not shown.
      */
     fun warningsFor(section: SettingsSyncSection, partial: Boolean, receiptWarnings: List<String>): List<SettingsSyncWarning> {
         if (partial) return listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE))
         if (receiptWarnings.isEmpty()) return emptyList()
         val notices = receiptWarnings.filter(::isNotice)
             .map { SettingsSyncWarning(section, SettingsSyncWarningKind.NOTICE, it) }
-        val hasOther = receiptWarnings.any { !isNotice(it) }
+        val hasOther = receiptWarnings.any { !SyncMessages.isNotice(it) }
         return (if (hasOther) listOf(SettingsSyncWarning(section, SettingsSyncWarningKind.INCOMPLETE)) else emptyList()) + notices
     }
 }

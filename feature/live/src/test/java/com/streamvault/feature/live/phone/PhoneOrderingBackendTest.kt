@@ -305,7 +305,7 @@ class PhoneOrderingBackendTest {
             contentType = ContentType.LIVE, position = (it * 1024).toInt(), addedAt = it) }
         whenever(custom(7, ContentType.LIVE)).thenReturn(flowOf(listOf(category)))
         whenever(favorites.getFavorites(7, ContentType.LIVE)).thenReturn(flowOf(snapshot))
-        whenever(channels.getChannelsByIds(listOf(101, 102, 103))).thenReturn(flowOf(listOf(
+        whenever(channels.getChannelsByIds(listOf(101, 102, 103), includeHidden = true)).thenReturn(flowOf(listOf(
             Channel(id = 101, providerId = 7, streamId = 101, name = "One"),
             Channel(id = 103, providerId = 7, streamId = 103, name = "Three"))))
         val initial = backend.channels(7, VirtualCategoryIds.FAVORITES, "All")!!
@@ -333,7 +333,7 @@ class PhoneOrderingBackendTest {
         )
         whenever(custom(7, ContentType.LIVE)).thenReturn(flowOf(listOf(category)))
         whenever(favorites.getFavorites(7, ContentType.LIVE)).thenReturn(flowOf(legacyFavorites))
-        whenever(channels.getChannelsByIds(listOf(101, 102))).thenReturn(flowOf(listOf(
+        whenever(channels.getChannelsByIds(listOf(101, 102), includeHidden = true)).thenReturn(flowOf(listOf(
             Channel(id = 101, providerId = 7, streamId = 101, name = "Zulu"),
             Channel(id = 102, providerId = 7, streamId = 102, name = "Alpha")
         )))
@@ -372,11 +372,11 @@ class PhoneOrderingBackendTest {
             contentType = ContentType.LIVE, groupId = 44, position = 0, addedAt = 1)))
         whenever(custom(7, ContentType.LIVE)).thenReturn(flowOf(listOf(group)))
         whenever(favorites.getFavoritesByGroup(44)).thenReturn(entries)
-        whenever(channels.getChannelsByIds(listOf(101))).thenReturn(flowOf(listOf(Channel(id = 101, providerId = 7, streamId = 101, name = "One"))))
+        whenever(channels.getChannelsByIds(listOf(101), includeHidden = true)).thenReturn(flowOf(listOf(Channel(id = 101, providerId = 7, streamId = 101, name = "One"))))
         val initial = backend.channels(7, -44, "All")!!
         entries.value = entries.value + Favorite(id = 2, providerId = 7, contentId = 102,
             contentType = ContentType.LIVE, groupId = 44, position = 1024, addedAt = 2)
-        whenever(channels.getChannelsByIds(listOf(101, 102))).thenReturn(flowOf(listOf(
+        whenever(channels.getChannelsByIds(listOf(101, 102), includeHidden = true)).thenReturn(flowOf(listOf(
             Channel(id = 101, providerId = 7, streamId = 101, name = "One"),
             Channel(id = 102, providerId = 7, streamId = 102, name = "Two"))))
         assertThat(backend.saveChannels(7, -44, "All", initial.revision, initial.fingerprint,
@@ -397,7 +397,7 @@ class PhoneOrderingBackendTest {
         val other = Channel(id = 103, providerId = 7, streamId = 103, name = "Other")
         whenever(custom(7, ContentType.LIVE)).thenReturn(flowOf(listOf(category)))
         whenever(favorites.getFavorites(7, ContentType.LIVE)).thenReturn(flowOf(snapshot))
-        whenever(channels.getChannelsByIds(listOf(101, 102, 103))).thenReturn(flowOf(listOf(grouped, other)))
+        whenever(channels.getChannelsByIds(listOf(101, 102, 103), includeHidden = true)).thenReturn(flowOf(listOf(grouped, other)))
         val initial = backend.channels(7, VirtualCategoryIds.FAVORITES, "All")!!
         assertThat(initial.rows.map { it.key }).containsExactly("7:101", "7:103").inOrder()
         assertThat(backend.saveChannels(7, VirtualCategoryIds.FAVORITES, "All", initial.revision, initial.fingerprint,
@@ -480,7 +480,7 @@ class PhoneOrderingBackendTest {
         val snapshot = (1L..2L).map { Favorite(id = it, providerId = 7, contentId = it,
             contentType = ContentType.LIVE, position = it.toInt(), addedAt = it) }
         whenever(favorites.getFavorites(7, ContentType.LIVE)).thenReturn(flowOf(snapshot))
-        whenever(channels.getChannelsByIds(listOf(1, 2))).thenReturn(flowOf(listOf(
+        whenever(channels.getChannelsByIds(listOf(1, 2), includeHidden = true)).thenReturn(flowOf(listOf(
             Channel(id = 1, providerId = 7, name = "Public", categoryId = 12),
             Channel(id = 2, providerId = 7, name = "Private", categoryId = 13))))
         assertThat(backend.channels(7, VirtualCategoryIds.FAVORITES, "All", false)!!.rows.map { it.name })

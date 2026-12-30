@@ -48,6 +48,18 @@ internal data class ChannelChecksUi(
         StreamCheckBadge(result, width, height, bitrateBps, framesPerSecond, efficientCodec)
 }
 
-/** The results with the checked channels best first, or as they are when [ranking] is empty. */
-internal fun SearchUiState.withChannelsRanked(ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>): SearchUiState =
-    if (ranking.isEmpty() || channels.isEmpty()) this else copy(channels = channels.rankedByCheck(ranking) { it })
+/**
+ * The results with the checked channels best first, or as they are when [ranking] is empty. Every group of a guide search
+ * is ranked on its own and ends with its channels that have a problem. The later one stays in time order, where the
+ * better picture comes first among channels showing a match at the same time.
+ */
+internal fun SearchUiState.withChannelsRanked(ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>): SearchUiState {
+    if (ranking.isEmpty() || channels.isEmpty()) return this
+    val problems = channels.filter { channel ->
+        when (ranking[channel.streamCheckKey]) {
+            is ChannelCheckState.BlackScreen, is ChannelCheckState.NotWorking -> true
+            else -> false
+        }
+    }
+    return copy(channels = channels.rankedByCheck(ranking) { it }, problemChannelIds = problems.mapTo(mutableSetOf()) { it.id })
+}

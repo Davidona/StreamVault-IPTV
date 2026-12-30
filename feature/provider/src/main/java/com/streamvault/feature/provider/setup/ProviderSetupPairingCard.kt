@@ -4,7 +4,15 @@ import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.streamvault.feature.provider.pairing.pairingSecondsLeft
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -99,6 +107,9 @@ internal fun PhonePairingCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // The manager reports this notice as the header message while a session is ready.
+                        if (pairingState.status == ProviderQrPairingStatus.READY && pairingState.expiresAtMs > 0L) {
+                            PairingTimeLeft(pairingState.expiresAtMs)
+                        }
                         if (message != sameWifiNotice) {
                             Text(
                                 text = sameWifiNotice,
@@ -145,6 +156,24 @@ internal fun PhonePairingCard(
             }
         }
     }
+}
+
+@Composable
+private fun PairingTimeLeft(expiresAtMs: Long) {
+    var secondsLeft by remember(expiresAtMs) {
+        mutableLongStateOf(pairingSecondsLeft(expiresAtMs, System.currentTimeMillis()))
+    }
+    LaunchedEffect(expiresAtMs) {
+        while (secondsLeft > 0L) {
+            delay(1_000L)
+            secondsLeft = pairingSecondsLeft(expiresAtMs, System.currentTimeMillis())
+        }
+    }
+    Text(
+        text = stringResource(R.string.setup_phone_pairing_time_left, DateUtils.formatElapsedTime(secondsLeft)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = BrowseColors.TextPrimary
+    )
 }
 
 /** Status chip: tonal fill, no stroke at rest; the label (plus a warning icon on error) carries the state. */

@@ -75,6 +75,22 @@ class EpgNameNormalizerTest {
     }
 
     @Test
+    fun `normalize_plusSign_readsAsPlus`() {
+        assertThat(EpgNameNormalizer.normalize("Canal+")).isEqualTo(EpgNameNormalizer.normalize("Canal Plus"))
+        assertThat(EpgNameNormalizer.normalize("Canal+ Sport HD")).isEqualTo(EpgNameNormalizer.normalize("Canal Plus Sport HD"))
+        assertThat(EpgNameNormalizer.normalize("ITV +1")).isNotEqualTo(EpgNameNormalizer.normalize("ITV1"))
+        assertThat(EpgNameNormalizer.normalize("RTL HD+")).isEqualTo(EpgNameNormalizer.normalize("RTL HD"))
+    }
+
+    @Test
+    fun `isMatchableKey_rejectsBareTimeShifts`() {
+        listOf("+1", "HD +1", "4K+2").forEach { name ->
+            assertThat(EpgNameNormalizer.isMatchableKey(EpgNameNormalizer.normalize(name))).isFalse()
+        }
+        assertThat(EpgNameNormalizer.isMatchableKey(EpgNameNormalizer.normalize("ITV +1"))).isTrue()
+    }
+
+    @Test
     fun `isMatchableKey_rejectsEmptyAndGenericOnlyKeys`() {
         listOf("", "hd", "fhd", "uhd", "4k", "1", "123", "hd1", "4khd").forEach { key ->
             assertThat(EpgNameNormalizer.isMatchableKey(key)).isFalse()

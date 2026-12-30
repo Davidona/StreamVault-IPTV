@@ -137,7 +137,9 @@ class ExportedSchemaUpgradeTest(private val startVersion: Int) {
         assertWithMessage("tables left behind by the upgrade from v$startVersion").that(tables).isEmpty()
 
         val expectedTriggers = target.tables.values.flatMap { it.contentSyncTriggers }
-            .map { sql -> sql.substringAfter("EXISTS ").substringBefore(' ').trim('`') }
+            .map { sql -> sql.substringAfter("EXISTS ").substringBefore(' ').trim('`') } +
+            // Not in Room's export: created by migration 108 to 109.
+            SearchIndexSchema.CATALOG_TABLES.flatMap { table -> listOf("ai", "au", "ad").map { "search_index_${table}_${it}_v1" } }
         assertWithMessage("triggers after the upgrade from v$startVersion")
             .that(db.stringColumn("SELECT name FROM sqlite_master WHERE type = 'trigger'"))
             .containsExactlyElementsIn(expectedTriggers)

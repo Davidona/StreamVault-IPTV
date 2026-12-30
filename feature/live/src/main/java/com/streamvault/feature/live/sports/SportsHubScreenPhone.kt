@@ -254,7 +254,7 @@ internal fun SportsHubPhoneContent(
     val localizedLeagueNames = sportsLeagueLabels()
     val fallbackLeague = stringResource(R.string.nav_sports)
     val allLeaguesLabel = stringResource(R.string.live_sports_filter_all_leagues)
-    val visibleEvents = state.events.filter { it.matchesDiscovery(state) }
+    val visibleEvents = remember(state) { visibleSportsEvents(state) }
     val availableLeagues = state.events.asSequence()
         .filter {
             it.matches(state.selectedSportFilter) && it.sport.discoveryKey !in state.excludedSports &&
@@ -353,6 +353,11 @@ internal fun SportsHubPhoneContent(
                 }
             }
         }
+        state.providerIssue?.takeUnless { state.isLoading }?.let { issue ->
+            item(key = "sports-provider-issue") {
+                PhoneStatusText(stringResource(sportsProviderIssueMessage(issue)))
+            }
+        }
         when {
             state.isLoading -> item(key = "sports-loading") { PhoneSportsLoadingState() }
             state.hasError -> item(key = "sports-error") { PhoneSportsErrorState(onRetry) }
@@ -371,7 +376,7 @@ internal fun SportsHubPhoneContent(
                     it.third.none { event -> event.leagueInfo != null || event.league != null }
                 }.thenByDescending { it.third.size })
                 val leadEvents = leagueGroups.first().third
-                val featured = leadEvents.firstOrNull { it.competitors.size == 2 } ?: leadEvents.first()
+                val featured = sportsFeaturedEvent(leadEvents)
                 item(key = "sports-featured") {
                     PhoneFeaturedEvent(
                         event = featured,
@@ -754,13 +759,7 @@ private fun PhoneEventEyebrow(event: SportsEvent, isLive: Boolean) {
     val spacing = LocalAppSpacing.current
     val leagueLabel = event.localizedLeagueName(sportsLeagueLabels())
         ?: event.categoryLabel ?: stringResource(R.string.nav_sports)
-    val liveDetail = event.provenance.status?.value?.let { status ->
-        listOfNotNull(status.period, status.clock, status.detail)
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .distinct()
-            .joinToString(" · ")
-    }.orEmpty()
+    val liveDetail = event.provenance.status?.value?.let { sportsStatusText(it) }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1662,11 +1661,7 @@ private fun PhoneInclusionsSheet(
     onDismiss: () -> Unit,
 ) {
     var leagueQuery by remember { mutableStateOf("") }
-    val localizedLeagueNames = sportsLeagueLabels()
-    val leagues = (state.excludedLeagues.associateWith { it } + state.knownLeagues)
-        .mapValues { (id, name) -> localizedLeagueNames[id] ?: name }.entries
-        .filter { SportsTextNormalizer.normalize(it.value).contains(SportsTextNormalizer.normalize(leagueQuery)) }
-        .sortedBy { it.value }
+    val leagues = rememberInclusionLeagues(state, leagueQuery)
     PremiumDialog(
         title = stringResource(R.string.live_sports_inclusions),
         subtitle = stringResource(R.string.live_sports_inclusions_hint),

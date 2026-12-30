@@ -8,14 +8,18 @@
     <string name="stremio_browse_title">Parcourir les catalogues Stremio</string>
     <string name="stremio_browse_hint">Films, séries et télévision en direct depuis vos extensions</string>
     <string name="stremio_media_movies">Films</string>
-    <string name="stremio_media_series">Série</string>
+    <string name="stremio_media_series">Séries</string>
     <string name="stremio_media_tv">Télévision en direct</string>
     <string name="stremio_continue_watching">Continuer à regarder</string>
     <string name="stremio_cancel">Annuler</string>
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Extensions Stremio</string>
   <string name="stremio_add">Ajouter une extension Stremio</string>
-  <string name="stremio_installed_count">Extensions Stremio · %1$d installées</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Extensions Stremio · %1$d installée</item>
+      <item quantity="many">Extensions Stremio · %1$d installées</item>
+      <item quantity="other">Extensions Stremio · %1$d installées</item>
+  </plurals>
     <string name="stremio_item_find_streams">Rechercher des sources de lecture</string>
     <string name="pin_dialog_title">Entrez le code PIN</string>
     <string name="pin_dialog_cancel">Annuler</string>
@@ -25,6 +29,7 @@
     <string name="stremio_item_download">Télécharger</string>
     <string name="stremio_item_download_unavailable">Téléchargement indisponible</string>
     <string name="stremio_download_queued">Ajouté aux téléchargements.</string>
+    <string name="stremio_download_already_listed">Déjà présent dans vos téléchargements.</string>
     <string name="stremio_download_failed">Impossible d’ajouter ce téléchargement.</string>
     <string name="stremio_title">Extensions compatibles avec Stremio</string>
     <string name="stremio_install_title">Ajouter une extension compatible avec Stremio</string>
@@ -78,9 +83,14 @@
     <string name="stremio_item_no_episode_ids">Les sources de l’épisode seront disponibles lorsque les métadonnées fourniront un identifiant vidéo exact.</string>
     <string name="stremio_item_streams_for">Sources pour %1$s</string>
     <string name="stremio_item_season_number">Saison %1$d</string>
+    <string name="stremio_item_season_other">Autres</string>
     <string name="stremio_item_change_episode">Changer d’épisode</string>
     <string name="stremio_item_sources_loading">Recherche de sources…</string>
-    <string name="stremio_item_sources_remaining">Recherche de sources · %1$d fournisseurs restants</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Recherche de sources · %1$d fournisseur restant</item>
+        <item quantity="many">Recherche de sources · %1$d fournisseurs restants</item>
+        <item quantity="other">Recherche de sources · %1$d fournisseurs restants</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Aucune extension activée ne fournit de sources pour cet identifiant.</string>
     <string name="stremio_item_no_streams">Aucune source trouvée.</string>
     <string name="stremio_item_stream_failed">%1$s : %2$s</string>
@@ -91,7 +101,6 @@
     <string name="stremio_stream_kind_external">Lien externe</string>
     <string name="stremio_stream_kind_unknown">Inconnu</string>
     <string name="stremio_item_episode_id_fallback">Épisode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Le filtre « %1$s » n’est pas pris en charge.</string>
     <string name="stremio_catalog_type_unsupported">Les catalogues de type %1$s ne sont pas encore pris en charge.</string>
     <string name="stremio_catalog_repeated_page">L’extension a répété une page ; le chargement s’est arrêté.</string>
     <string name="stremio_catalog_page_limit">La limite de pages du catalogue est atteinte.</string>
@@ -162,4 +171,5 @@
     <string name="stremio_parental_pin_locked_out">Trop de codes PIN incorrects. Réessayez dans %1$d min.</string>
     <string name="stremio_more_actions">Plus d\'actions</string>
     <string name="stremio_open_link">Ouvrir dans le navigateur</string>
+    <string name="stremio_sync_addons_failed">Synchronisation effectuée, mais ces modules de votre compte n\'ont pas pu être ajoutés : %1$s</string>
 </resources>

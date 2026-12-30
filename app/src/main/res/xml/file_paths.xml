@@ -12,6 +12,13 @@
     <files-path
         name="crash_reports"
         path="diagnostics/crash/" />
+    <!-- Where downloads and plugin APKs go when external storage is not mounted. -->
+    <files-path
+        name="downloads_internal"
+        path="StreamVault/" />
+    <cache-path
+        name="plugin_apks_internal"
+        path="downloads/plugin-apks/" />
     <cache-path
         name="backup_imports"
         path="backup_imports/" />

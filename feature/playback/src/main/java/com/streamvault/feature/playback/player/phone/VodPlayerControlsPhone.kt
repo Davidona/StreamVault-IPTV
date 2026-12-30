@@ -135,7 +135,6 @@ internal fun VodPlayerControlsPhone(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .restartAutoHideOnTouch(onUserInteraction)
                 .semantics { contentDescription = vodControlsLabel }
         ) {
             PlayerPhoneEdgeScrims()
@@ -346,6 +345,11 @@ internal fun VodPlayerControlsPhone(
                             onScrubEnd = { positionMs ->
                                 scrubMs = null
                                 onSeekToPosition(positionMs)
+                                onSeekPreviewPositionChanged(null)
+                                onSetScrubbingMode(false)
+                            },
+                            onScrubCancel = {
+                                scrubMs = null
                                 onSeekPreviewPositionChanged(null)
                                 onSetScrubbingMode(false)
                             },

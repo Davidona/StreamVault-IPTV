@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">无法恢复部分直播电视排序设置。</string>
+    <string name="opensubtitles_download_quota_used">今天的 OpenSubtitles 下载额度已用完。</string>
     <string name="recording_failure_channel_name">录制失败</string>
     <string name="recording_failure_channel_description">计划录制失败时发出提醒</string>
     <string name="recording_failure_title">录制失败：%1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">可用存储空间不足，或无法写入录制位置。</string>
     <string name="recording_failure_access">提供商拒绝访问该直播流，或直播流链接已过期。</string>
     <string name="recording_failure_unsupported">此直播流受保护或格式无法录制。</string>
+    <string name="recording_failure_separate_audio">此频道的声音与画面分开传输，因此无法录制。</string>
     <string name="recording_failure_conflict">另一项录制与此录制时间重叠。</string>
     <string name="recording_failure_provider_limit">已达到提供商的连接数上限。</string>
+    <string name="recording_error_setup">无法设置录制。</string>
+    <string name="recording_error_smb_connect">无法连接到 SMB 文件夹。请检查地址、用户名和密码。</string>
+    <string name="recording_error_not_found">此录制已不存在。</string>
+    <string name="recording_error_alarm">Android 无法为此录制设置闹钟。</string>
+    <string name="recording_error_program_ended">该节目已经结束。请刷新节目指南后重试。</string>
+    <string name="recording_reason_skipped_by_user">您已跳过此录制。</string>
+    <string name="recording_reason_replaced">已被“%1$s”取代。</string>
+    <string name="recording_reason_skipped_for_playback">由于您选择继续观看其他频道，已跳过。</string>
+    <string name="recording_reason_window_ended">预定时间已过。</string>
+    <string name="recording_reason_resumed">录制曾中断，现在以新的分段继续。</string>
+    <string name="recording_reason_interrupted">录制被中断，仅保存了中断前的部分。</string>
+    <string name="recording_reason_stopped_before_data">尚未接收到任何数据就已停止。</string>
     <string name="recording_failure_unknown">由于意外错误，录制已停止。</string>
     <string name="recording_failure_background_start">Android 阻止了此录制在后台启动。请在系统设置中允许 StreamVault 使用精确闹钟。</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">录制提前停止：%1$s</string>
     <string name="recording_time_limit_body_kept">已达到 Android 后台录制每天 6 小时的上限。已保留目前录制的部分。</string>
     <string name="recording_time_limit_body_empty">在录制任何内容之前，已达到 Android 后台录制每天 6 小时的上限。</string>
+    <string name="recording_file_size_limit_body">文件已达到此驱动器允许的最大大小（FAT32 为 4 GB）。目前录制的部分已保留。要录制更长时间，请使用 exFAT 驱动器。</string>
     <string name="sync_notification_channel_name">后台同步</string>
     <string name="sync_notification_catalog_title">正在更新频道和播放列表</string>
     <string name="sync_notification_guide_title">正在更新电视节目指南</string>
+    <string name="recording_error_wifi_only">“仅在 Wi-Fi 下录制”已开启，但此设备未连接 Wi-Fi。</string>
 </resources>

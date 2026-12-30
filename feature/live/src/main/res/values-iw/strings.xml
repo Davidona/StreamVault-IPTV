@@ -22,10 +22,6 @@
     <string name="hidden_channels_dialog_unhide_all">הצג הכול</string>
     <string name="live_quick_filter_hidden_categories">קטגוריות מוסתרות (%1$d)</string>
     <string name="live_quick_filter_hidden_channels">ערוצים מוסתרים (%1$d)</string>
-    <string name="epg_provider_troubleshooting_incomplete_metadata">ההפעלה החוזרת עלולה להיכשל מכיוון שהספק מפרסם תמיכה בצפייה חוזרת ללא מספיק מטא נתונים להפעלה.</string>
-    <string name="epg_provider_troubleshooting_m3u_best_effort">ההפעלה החוזרת של M3U היא במאמץ מיטבי ותלויה בתבנית הצפייה החוזרת של הפלייליסט.</string>
-    <string name="epg_provider_troubleshooting_stalker_ready">מטא נתונים של ארכיון הפורטל קיימים; ההפעלה תבקש קישור ארכיון עבור החלון הנבחר.</string>
-    <string name="epg_provider_troubleshooting_xtream_ready">מטא נתונים של הפעלה חוזרת ב-Xtream קיימים; ההפעלה תשתמש במזהה זרם הערוץ ובחלון הארכיון הנבחר.</string>
     <string name="home_error_load_failed">טעינת הערוצים נכשלה. אנא בדוק את החיבור שלך ונסה שוב.</string>
     <string name="settings_live_tv_quick_filter_blank">הזן מסנן לפני השמירה.</string>
     <string name="settings_live_tv_quick_filter_duplicate">%1$s כבר נשמר.</string>
@@ -38,12 +34,14 @@
     <string name="home_group_name_duplicate">הקבוצה \'%1$s\' כבר קיימת</string>
     <string name="home_group_requires_provider_scope">בחר מקור ספק יחיד ליצירת קבוצות</string>
     <string name="home_group_created">הקבוצה \'%1$s\' נוצרה</string>
+    <string name="home_group_create_failed">לא ניתן היה ליצור את הקבוצה %1$s. נסו שוב.</string>
     <string name="home_group_renamed">שם הקבוצה שונה ל-%1$s</string>
+    <string name="home_group_rename_failed">לא ניתן היה לשנות את שם הקבוצה %1$s. נסו שוב.</string>
     <string name="home_group_deleted">הקבוצה \'%1$s\' נמחקה</string>
+    <string name="home_group_delete_failed">לא ניתן היה למחוק את הקבוצה %1$s. נסו שוב.</string>
     <string name="category_pinned">הוצמדה %1$s.</string>
     <string name="category_unpinned">בוטלה ההצמדה של %1$s.</string>
     <string name="action_cancel">בטל</string>
-    <string name="action_move">זז</string>
     <string name="action_save">שמור</string>
     <string name="action_split">פיצול</string>
     <string name="channel_number_name_format">%1$d. %2$s</string>
@@ -54,6 +52,7 @@
     <string name="live_preview_open_hint">לחץ שוב על OK כדי לפתוח ערוץ זה</string>
     <string name="live_preview_placeholder_subtitle">במצב Pro, לחיצה ראשונה מציגה את הזרם ולחיצה שנייה פותחת הפעלה מלאה.</string>
     <string name="live_preview_placeholder_title">בחר ערוץ לתצוגה מקדימה</string>
+    <string name="live_preview_recording_uses_connection">ההקלטה משתמשת במגבלת החיבורים שלך</string>
     <string name="live_preview_title">תצוגה מקדימה של הערוץ</string>
     <string name="time_range_format">%1$s עד %2$s</string>
     <string name="add_group_cancel">בטל</string>
@@ -84,11 +83,11 @@
     <string name="pin_dialog_cancel">בטל</string>
     <string name="pin_dialog_title">הזן PIN</string>
     <string name="settings_cancel">בטל</string>
-    <string name="a11y_catch_up_available">השג זמין</string>
+    <string name="a11y_catch_up_available">צפייה חוזרת זמינה</string>
     <string name="a11y_channel_with_number">ערוץ %1$d, %2$s</string>
     <string name="a11y_favorite">מועדף</string>
     <string name="a11y_locked">נעול</string>
-    <string name="a11y_now_playing">עכשיו משחק %1$s</string>
+    <string name="a11y_now_playing">מתנגן כעת: %1$s</string>
     <string name="action_save_order">שמור הזמנה</string>
     <string name="badge_catch_up">להתעדכן</string>
     <string name="badge_moving">זז</string>
@@ -96,7 +95,7 @@
     <string name="card_live_badge">בשידור חי</string>
     <string name="home_add_favorites_hint">הוסף ערוצים למועדפים כדי לראות אותם כאן</string>
     <string name="home_add_first_provider">הוסף את הספק הראשון שלך</string>
-    <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצים חיים, סרטים, סדרות ונתוני מדריך.</string>
+    <string name="home_add_first_provider_subtitle">הגדר ספק כדי לטעון ערוצי שידור חי, סרטים, סדרות ונתוני מדריך.</string>
     <string name="home_all_channels">כל הערוצים</string>
     <string name="home_categories_title">קטגוריות</string>
     <string name="home_show_categories">הצג קטגוריות</string>
@@ -109,28 +108,22 @@
     <string name="home_quick_filters_all">הכול</string>
     <string name="home_quick_filters_button">מסננים מהירים</string>
     <string name="home_quick_filters_empty">עדיין אין מסננים מהירים שמורים. הוסף אחד כדי לשמור חיפושי קטגוריות בהישג יד.</string>
-    <string name="home_quick_filters_hide">הסתר</string>
     <string name="home_quick_filters_manual_search">חיפוש ידני: %1$s</string>
-    <string name="home_quick_filters_show">הצג</string>
     <string name="home_quick_filters_showing_all">מציג את כל הקטגוריות</string>
     <string name="home_quick_filters_title">מסננים מהירים</string>
-    <string name="home_recent_channels_hint">צפה בכמה ערוצים חיים כדי לבנות רשימה עדכנית כאן</string>
+    <string name="home_recent_channels_hint">צפה בכמה ערוצי שידור חי כדי לבנות רשימה עדכנית כאן</string>
     <string name="home_search_categories">חפש קטגוריות...</string>
     <string name="home_search_channels">חפש ערוצים...</string>
     <string name="label_colon_value_format">%1$s: %2$s</string>
     <string name="label_no_schedule">אין מידע על לוח זמנים</string>
     <string name="label_reordering">מסדר מחדש %1$s</string>
     <string name="label_selected">נבחר</string>
-    <string name="live_channel_results">%1$d ערוצים בתצוגה</string>
+    <string name="live_channel_results">ערוצים בתצוגה: %1$d</string>
     <string name="live_reorder_subtitle">D-pad מזיז את הערוץ שנבחר. שמור את ההזמנה כשתסיים.</string>
     <string name="live_shell_last_group">קבוצה אחרונה</string>
     <string name="live_source_unavailable_short">לא זמין</string>
     <string name="nav_live_tv">טלוויזיה בשידור חי</string>
     <string name="playlist_no_provider">אין ספק</string>
-    <string name="epg_archive_provider_hint">ספק זה תומך ב-catch-up עבור הערוץ, אך תוכנית זו אינה מסומנת מוכנה לארכיון בחלון המדריך הנוכחי.</string>
-    <string name="epg_archive_ready_hint">הפעלת ארכיון או התעדכנות אמורה להיות זמינה עבור תוכנית זו.</string>
-    <string name="epg_archive_stale_hint">נתוני המדריך נראים מיושנים, כך שזמינות ההשמעה החוזרת עשויה להיות חלקית עד שהמדריך יתרענן.</string>
-    <string name="epg_archive_unavailable_hint">הפעלת ארכיון אינה זמינה עבור ערוץ זה.</string>
     <string name="epg_clear_search">נקה חיפוש</string>
     <string name="epg_clear_search_close">סגור חיפוש</string>
     <string name="epg_day_selector_label">דפדוף לפי יום</string>
@@ -157,7 +150,6 @@
     <string name="epg_filter_label">מסנן מדריך</string>
     <string name="epg_filter_short">קטגוריות</string>
     <string name="epg_hero_no_program_description">פרטי התוכנית מוגבלים עבור פריט זה.</string>
-    <string name="epg_hero_no_schedule_hint">לערוץ זה אין פריטי מדריך בחלון הנוכחי.</string>
     <string name="epg_jump_back">-3 שעות</string>
     <string name="epg_jump_back_half_hour">-30 מ\'</string>
     <string name="epg_jump_forward">+3 שעות</string>
@@ -193,6 +185,7 @@
     <string name="epg_override_manage">התאם התאמת EPG</string>
     <string name="epg_override_no_candidates">אין ערוצי EPG חיצוניים משויכים זמינים. רענן או הקצה מקור בהגדרות.</string>
     <string name="epg_override_no_search_results">אין ערוצי XMLTV משויכים שתואמים לחיפוש זה.</string>
+    <string name="epg_override_more_results">מוצגות רק חלק מההתאמות. הקלידו עוד כדי לצמצם את החיפוש.</string>
     <string name="epg_override_search_placeholder">חפש ערוצי XMLTV משויכים...</string>
     <string name="epg_override_selected_badge">נוכחי</string>
     <string name="epg_override_title">התאמת EPG</string>
@@ -204,15 +197,8 @@
     <string name="epg_program_reminder_cancel">בטל תזכורת</string>
     <string name="epg_program_reminder_loading">מעדכן תזכורת...</string>
     <string name="epg_program_reminder_set">הזכר לי</string>
-    <string name="epg_program_replay_partial">התדיינות מספקת בלבד</string>
-    <string name="epg_program_replay_ready">מוכן לארכיון</string>
-    <string name="epg_program_status_title">סטטוס השידור החוזר</string>
     <string name="epg_program_unknown_value">לא ידוע</string>
-    <string name="epg_provider_troubleshooting_no_archive">ערוץ זה אינו מסומן כמוכן לארכיון על ידי הספק.</string>
-    <string name="epg_provider_troubleshooting_ready">קיימים מטא נתונים של הפעלה חוזרת, אך הספק עדיין עשוי לדחות את חלון התוכנית הספציפי הזה.</string>
-    <string name="epg_provider_troubleshooting_stale">טריות המדריך נמוכה, כך שמיפוי חוזר של המדריך עדיין לא הושלם עד שהמדריך יתרענן.</string>
-    <string name="epg_provider_troubleshooting_title">פתרון תקלות ספק</string>
-    <string name="epg_recording_conflict_body">"%1$s" מתנגש עם: %2$s. להחליף את ההקלטות המתנגשות?</string>
+    <string name="epg_recording_conflict_body">\"%1$s\" מתנגש עם: %2$s. להחליף את ההקלטות המתנגשות?</string>
     <string name="epg_recording_conflict_cancel">בטל</string>
     <string name="epg_recording_conflict_replace">החלף</string>
     <string name="epg_recording_conflict_title">התנגשות הקלטות</string>
@@ -221,7 +207,6 @@
     <string name="epg_retry_hint">נסה שוב או עבור לקטגוריה אחרת.</string>
     <string name="epg_schedule_daily_recording">הקלט יומי</string>
     <string name="epg_schedule_recording">הקלט</string>
-    <string name="epg_schedule_summary_short">%1$d/%2$d עם מדריך</string>
     <string name="epg_schedule_weekly_recording">הקלט שבועי</string>
     <string name="epg_scheduled_only_hint">כבה מתוזמן בלבד או עבור לקטגוריה אחרת.</string>
     <string name="epg_search_apply">החל חיפוש</string>
@@ -229,7 +214,6 @@
     <string name="epg_search_label">חיפוש תוכניות</string>
     <string name="epg_search_placeholder">חפש כותרות בחלון המדריך הנוכחי...</string>
     <string name="epg_show_app_navigation">הצג ניווט אפליקציה</string>
-    <string name="epg_stale_short">ייתכן שהמדריך לא מעודכן</string>
     <string name="epg_stale_warning">נתוני המדריך נראים חלקיים או מיושנים עבור בחירה זו.</string>
     <string name="epg_time_controls">חלון מדריך</string>
     <string name="epg_title">מדריך טלוויזיה</string>
@@ -237,7 +221,7 @@
     <string name="epg_view_scheduled_only_hint">הסתר ערוצים ללא נתוני מדריך</string>
     <string name="epg_view_scheduled_only_off">כל הערוצים הטעונים</string>
     <string name="epg_view_scheduled_only_on">מתוזמן בלבד</string>
-    <string name="epg_watch_archive">שחקו Catch-up</string>
+    <string name="epg_watch_archive">הפעלת צפייה חוזרת</string>
     <string name="epg_archive_rejected">צפייה בדיעבד אינה זמינה עוד לתוכנית זו.</string>
     <string name="epg_watch_live">צפו בשידור חי</string>
     <string name="guide_shell_subtitle">מסנני מדריך, צפיפות לוח זמנים ופרטי תוכנית ממוקדים במשטח אחד מרוחק-ראשון.</string>
@@ -249,10 +233,19 @@
     <string name="nav_sports">ספורט</string>
     <string name="live_sports_on_now">עכשיו</string>
     <string name="live_sports_live_badge">בשידור חי</string>
+    <string name="live_sports_status_unconfirmed">התחיל, לא אושר</string>
+    <string name="live_sports_status_suspended">הופסק</string>
+    <string name="live_sports_status_delayed">מתעכב</string>
+    <string name="live_sports_status_postponed">נדחה</string>
+    <string name="live_sports_status_cancelled">בוטל</string>
+    <string name="live_sports_status_finished">הסתיים</string>
     <string name="live_sports_empty_title">אין אירועי ספורט במדריך הזה</string>
     <string name="live_sports_empty_message">אירועי ספורט שתואמים לתצוגה הזו יופיעו כאן.</string>
     <string name="live_sports_loading">מחפש אירועי ספורט…</string>
     <string name="live_sports_error">לא ניתן לטעון את הספורט.</string>
+    <string name="live_sports_provider_key_error">ספק הספורט דחה את ההתחברות. בדקו את מפתח ה-API בהגדרות.</string>
+    <string name="live_sports_provider_limit_reached">הגעתם למגבלת הבקשות של ספק הספורט. ייתכן שחלק מהתוצאות חסרות כרגע.</string>
+    <string name="live_sports_provider_unreachable">לא ניתן להתחבר לספק הספורט. ייתכן שחלק מהתוצאות חסרות.</string>
     <string name="live_sports_retry">נסו שוב</string>
     <string name="live_sports_play_channel_content_description">צפייה ב־%1$s</string>
     <string name="live_sports_upcoming">בקרוב</string>
@@ -318,7 +311,7 @@
     <string name="live_sports_snooker">סנוקר</string>
     <string name="live_sports_darts">הטלת חצים</string>
     <string name="live_sports_cycling">רכיבת אופניים</string>
-    <string name="epg_recording_scheduled_notice">×”×”×§×œ×˜×” ×ª×•×–×ž× ×”: %1$s</string>     <string name="epg_recording_failed_notice">×œ× × ×™×ª×Ÿ ×œ×ª×–×ž×Ÿ ××ª ×”×”×§×œ×˜×”</string>
+    <string name="epg_recording_scheduled_notice">ההקלטה תוזמנה: %1$s</string>     <string name="epg_recording_failed_notice">לא ניתן לתזמן את ההקלטה</string>
     <string name="live_order_saved">סדר הערוצים נשמר</string>
     <string name="live_order_save_failed">לא ניתן לשמור את סדר הערוצים. נסו שוב.</string>
     <string name="live_order_conflict">הסדר השתנה במקום אחר. בטלו ופתחו מחדש כדי לטעון את השינויים.</string>
@@ -334,7 +327,6 @@
     <string name="live_category_order_personal">קטגוריות אישיות</string>
     <string name="live_category_order_pinned">קטגוריות מוצמדות</string>
     <string name="live_category_order_other">קטגוריות הספק</string>
-    <string name="live_category_order_saved">סדר הקטגוריות נשמר</string>
     <string name="live_category_order_save_failed">לא ניתן לשמור את סדר הקטגוריות. נסו שוב.</string>
     <string name="live_category_order_favorites">מועדפים</string>
     <string name="live_category_order_recent">אחרונים</string>
@@ -363,11 +355,8 @@
     <string name="live_order_reset_manual_prompt">להחליף את הסדר הידני השמור בסדר של הספק?</string>
     <string name="live_order_jump_to_position">קפיצה למיקום הזה</string>
     <string name="home_recent_ordering_hint">הערוצים מסודרים לפי מועד הצפייה האחרון, כשהאחרון מופיע ראשון. צפייה בערוץ מעבירה אותו לראש הרשימה.</string>
-    <string name="live_channel_count">%1$d ערוצים</string>
     <string name="live_parental_pin_not_set">לא הוגדר קוד PIN לבקרת הורים. צרו קוד בהגדרות &gt; פרטיות כדי לפתוח תוכן מוגן.</string>
     <string name="live_parental_pin_locked_out">יותר מדי קודי PIN שגויים. נסו שוב בעוד %1$d דק׳.</string>
-    <string name="epg_updated_just_now">עודכן הרגע</string>
-    <string name="epg_updated_minutes_ago">לפני %1$d דק׳</string>
     <string name="epg_source_combined_m3u">מקור משולב</string>
     <string name="epg_source_m3u_playlist">רשימת הפעלה M3U</string>
     <string name="live_source_playlist">רשימת השמעה</string>
@@ -382,6 +371,7 @@
     <string name="epg_reminder_not_delivered">התזכורת ל-%1$s לא נמסרה: %2$s</string>
     <string name="epg_reminder_reason_default">ההתראה לא התקבלה.</string>
     <string name="home_msg_added_to_group">%1$s נוסף ל-%2$s</string>
+    <string name="home_msg_group_add_failed">לא ניתן היה להוסיף את %1$s לקבוצה %2$s</string>
     <string name="home_msg_removed_from_group">%1$s הוסר מ-%2$s</string>
     <string name="home_msg_moved_to_movies">„%1$s” הועבר לסרטים</string>
     <string name="home_msg_moved_to_series">„%1$s” הועבר לסדרות</string>
@@ -391,15 +381,9 @@
     <string name="home_msg_category_unlocked">„%1$s” שוחררה מנעילה</string>
     <string name="home_msg_lock_failed">עדכון נעילת הקטגוריה נכשל</string>
     <string name="home_msg_category_hidden">הקטגוריה „%1$s” הוסתרה</string>
-    <string name="home_reorder_hint_dragging">למעלה/למטה להזזה.\nאישור להנחה.</string>
-    <string name="home_reorder_hint_idle">אישור לתפיסת הערוץ.</string>
     <string name="category_row_see_all">הצג הכול</string>
     <string name="badge_recording">הקלטה</string>
     <string name="badge_scheduled">מתוזמן</string>
-    <string name="category_rename_title">שינוי שם קטגוריה</string>
-    <string name="category_name_hint">שם הקטגוריה</string>
-    <string name="category_delete_title">מחיקת קטגוריה</string>
-    <string name="category_delete_message">לא ניתן לבטל פעולה זו.</string>
     <string name="epg_source_xtream">Xtream Codes</string>
     <string name="epg_source_stalker">Stalker/MAG Portal</string>
     <string name="epg_source_jellyfin">Jellyfin</string>
@@ -429,11 +413,13 @@
     <plurals name="epg_picker_matches_count">
         <item quantity="one">%d התאמה</item>
         <item quantity="two">%d התאמות</item>
+        <item quantity="many">%d התאמות</item>
         <item quantity="other">%d התאמות</item>
     </plurals>
     <plurals name="epg_picker_channels_count">
         <item quantity="one">%d ערוץ</item>
         <item quantity="two">%d ערוצים</item>
+        <item quantity="many">%d ערוצים</item>
         <item quantity="other">%d ערוצים</item>
     </plurals>
     <string name="live_phone_pinned">מוצמד</string>
@@ -446,4 +432,11 @@
     <string name="live_order_editor_hint_phone">הקש על שורה ואז השתמש בחצים כדי להזיז אותה. שמור את הסדר כשתסיים.</string>
     <string name="live_source_single_stream">שידור יחיד</string>
     <string name="live_source_no_content_yet">לספק זה אין עדיין תוכן. הסנכרון ממשיך ברקע.</string>
+    <string name="epg_load_more">טעינת פריטים נוספים</string>
+    <string name="epg_reminder_reason_notifications_off">ההתראות לתזכורות תוכניות כבויות.</string>
+    <string name="epg_reminder_reason_category_off">קטגוריית ההתראות „תזכורות לתוכניות” כבויה.</string>
+    <string name="epg_reminder_set_failed">לא ניתן להגדיר את התזכורת.</string>
+    <string name="epg_reminder_remove_failed">לא ניתן להסיר את התזכורת.</string>
+    <string name="epg_reminder_program_started">התוכנית הזו כבר התחילה.</string>
+    <string name="favorite_add_failed">לא ניתן להוסיף למועדפים. נסו שוב.</string>
 </resources>

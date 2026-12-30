@@ -31,7 +31,7 @@ class DashboardContentSwitchesTest {
         favoriteMovies = listOf(Movie(id = 4L, name = "Kept")),
         recentSeries = listOf(Series(id = 5L, name = "Show")),
         continueWatching = listOf(history(ContentType.MOVIE, 3L), history(ContentType.SERIES_EPISODE, 6L)),
-        pinnedMovieCategories = mapOf("A" to listOf(Movie(id = 8L, name = "Pinned"))),
+        pinnedMovieCategories = listOf(DashboardPinnedShelf(1L, "A", listOf(Movie(id = 8L, name = "Pinned")))),
     )
 
     @Test

@@ -1,6 +1,7 @@
 package com.streamvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
+import com.streamvault.domain.sync.SyncMessages
 import org.junit.Test
 
 class XtreamLiveLoadingProgressTest {
@@ -15,7 +16,7 @@ class XtreamLiveLoadingProgressTest {
         progress.batchStaged(200)
         progress.readerDrained(250)
         assertThat(messages).hasSize(3)
-        assertThat(messages.last()).endsWith("250 channels processed")
+        assertThat(SyncMessages.english(messages.last())).endsWith("Channels processed: 250")
         assertThat(messages.none { it.contains("ready", ignoreCase = true) || it.contains('%') }).isTrue()
         progress.readerDrained(250)
         assertThat(messages).hasSize(3)
@@ -30,6 +31,6 @@ class XtreamLiveLoadingProgressTest {
         progress.startAttempt()
         progress.batchStaged(100)
         assertThat(messages[2]).isEqualTo(XtreamLiveProgressLabels.LOADING)
-        assertThat(messages.last()).endsWith("100 channels processed")
+        assertThat(SyncMessages.english(messages.last())).endsWith("Channels processed: 100")
     }
 }

@@ -3,6 +3,7 @@ package com.streamvault.feature.playback.player
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.StreamInfo
+import com.streamvault.feature.playback.api.ExternalPlaybackReturn
 import com.streamvault.player.PlaybackState
 import com.streamvault.player.PlayerEngine
 import kotlinx.coroutines.FlowPreview
@@ -81,12 +82,58 @@ internal fun isEngineMediaForCurrentContent(
     prepareRequestVersion: Long
 ): Boolean = readySideEffectsRequestVersion == prepareRequestVersion
 
+/**
+ * Tracks the preparation whose "resume or start over" choice is not made yet. Until it is, the
+ * engine sits near 0, and saving or reporting that would overwrite the stored position.
+ */
+internal class ResumeChoiceGate {
+    private var openRequestVersion: Long? = null
+
+    fun open(requestVersion: Long) {
+        openRequestVersion = requestVersion
+    }
+
+    fun settle(requestVersion: Long) {
+        if (openRequestVersion == requestVersion) openRequestVersion = null
+    }
+
+    fun isOpen(prepareRequestVersion: Long, promptShown: Boolean): Boolean =
+        promptShown || openRequestVersion == prepareRequestVersion
+}
+
+internal val PlayerViewModel.isResumeChoiceOpen: Boolean
+    get() = resumeChoiceGate.isOpen(prepareRequestVersion, resumePrompt.value.show)
+
+/** Whether the engine's position is real progress of the current item. */
+private fun PlayerViewModel.canSaveEngineProgress(): Boolean =
+    isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion) &&
+        !isResumeChoiceOpen
+
+/** An engine that stopped or never started reports 0, which must not replace a stored position. */
+private fun PlayerViewModel.hasProgressToSave(): Boolean =
+    canSaveEngineProgress() && playerEngine.currentPosition.value > 0L
+
 /** Whether playback should come back when the app returns, judged from playback intent. */
 internal fun shouldResumeAfterBackground(
     isPlaying: Boolean,
     hasPendingRetry: Boolean,
     playbackState: PlaybackState
 ): Boolean = isPlaying || hasPendingRetry || playbackState == PlaybackState.BUFFERING
+
+/** Whether the periodic progress save applies: something is playing, on screen or as background audio. */
+internal fun shouldTrackPlaybackProgress(
+    isAppInForeground: Boolean,
+    backgroundPlaybackActive: Boolean,
+    isPlaying: Boolean
+): Boolean = isPlaying && (isAppInForeground || backgroundPlaybackActive)
+
+/** Whether background playback still needs its service: it plays, or is about to again. */
+internal fun isBackgroundPlaybackStillNeeded(
+    isPlaying: Boolean,
+    playbackState: PlaybackState,
+    hasPendingRetry: Boolean,
+    resumePendingAfterFocusLoss: Boolean
+): Boolean = isPlaying || playbackState == PlaybackState.BUFFERING || hasPendingRetry || resumePendingAfterFocusLoss
 
 /**
  * With the "continue in background" setting on, playback that is running (or about to) when the
@@ -100,21 +147,22 @@ internal fun shouldContinuePlaybackInBackground(
 ): Boolean = settingEnabled && shouldResumeAfterBackground(isPlaying, hasPendingRetry, playbackState)
 
 /**
- * Starts playback only while the app is visible. Session coroutines (zap, recovery) outlive
- * ON_STOP, so a deferred start is remembered and run by [onAppForegrounded].
+ * Starts playback only while the app is visible or playing in the background on purpose. Session
+ * coroutines (zap, recovery) outlive ON_STOP, so a deferred start is remembered and run by
+ * [onAppForegrounded].
  */
 internal fun PlayerViewModel.playIfForeground() {
-    if (isAppInForeground) {
+    if (isAppInForeground || backgroundPlaybackActive.value) {
         playerEngine.play()
     } else {
-        shouldResumeAfterForeground = true
+        shouldResumeAfterForeground = !timerStoppedHiddenPlayback
     }
 }
 
 /** Captures the old content before prepare mutates the shared playback context. */
 internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
-    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) return null
+    if (!hasProgressToSave()) return null
     // Autoplay marks the episode watched right before switching; don't save it back as in progress.
     val coveredByCompletion = isSwitchSaveCoveredByCompletion(
         completion = persistedCompletion,
@@ -159,8 +207,9 @@ internal fun PlayerViewModel.queueContentSwitchProgressFlush(): Job? {
  */
 internal fun PlayerViewModel.queueForcedProgressFlush(): Job? {
     if (currentContentType == ContentType.LIVE) return null
-    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) {
-        // The next item is still resolving: the engine still reports the previous item's position.
+    if (!hasProgressToSave()) {
+        // The next item is still resolving (the engine still reports the previous item's position),
+        // the resume choice is still open, or nothing has played.
         return viewModelScope.launch {
             logRepositoryFailure(
                 operation = "Flush pending playback progress at lifecycle boundary",
@@ -204,14 +253,19 @@ internal fun PlayerViewModel.startProgressTracking() {
     progressTrackingJob = playbackSessionScope(requestVersion)?.launch {
         while (true) {
             delay(30_000)
-            if (!isAppInForeground || !playerEngine.isPlaying.value) continue
+            if (!shouldTrackPlaybackProgress(
+                    isAppInForeground = isAppInForeground,
+                    backgroundPlaybackActive = backgroundPlaybackActive.value,
+                    isPlaying = playerEngine.isPlaying.value
+                )
+            ) continue
             persistPlaybackProgress()
         }
     }
 }
 
 internal suspend fun PlayerViewModel.persistPlaybackProgress() {
-    if (!isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion)) return
+    if (!canSaveEngineProgress()) return
     val pos = playerEngine.currentPosition.value
     val dur = playerEngine.duration.value
 
@@ -257,12 +311,7 @@ internal fun PlayerViewModel.startTokenRenewalMonitoring(
         playerEngine.isPlaying.first { isPlaying -> isPlaying }
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
-        val refreshed = resolvePlaybackStreamInfo(
-            logicalUrl = currentStreamUrl,
-            internalContentId = currentContentId,
-            providerId = currentProviderId,
-            contentType = currentContentType
-        ) ?: return@launch
+        val refreshed = resolveCurrentItemStreamInfo(currentStreamUrl) ?: return@launch
         if (!isActivePlaybackSession(requestVersion) || !episodeSourceState.isCurrent(episodeToken)) return@launch
 
         val now = System.currentTimeMillis()
@@ -307,12 +356,23 @@ internal fun PlayerViewModel.startTokenRenewalMonitoring(
     }
 }
 
-fun PlayerViewModel.onAppBackgrounded(): Job? {
-    if (!isAppInForeground) return null
+/** Closing the small window means "stop", so the background playback setting does not apply. */
+fun PlayerViewModel.onPictureInPictureDismissed(): Job? =
+    onAppBackgrounded(mayContinueInBackground = false)
+
+fun PlayerViewModel.onAppBackgrounded(mayContinueInBackground: Boolean = true): Job? {
+    if (!isAppInForeground) {
+        // Already playing in the background when the window is dismissed.
+        if (!mayContinueInBackground && backgroundPlaybackActive.value) {
+            playerEngine.pause()
+            endBackgroundPlayback()
+        }
+        return null
+    }
     reportLiveUsage(stop = true)
     isAppInForeground = false
     val continueInBackground = shouldContinuePlaybackInBackground(
-        settingEnabled = continuePlaybackInBackground,
+        settingEnabled = continuePlaybackInBackground && mayContinueInBackground,
         isPlaying = playerEngine.isPlaying.value,
         hasPendingRetry = playerEngine.retryStatus.value != null,
         playbackState = playerEngine.playbackState.value
@@ -352,12 +412,16 @@ private fun PlayerViewModel.watchBackgroundPlayback() {
         combine(
             playerEngine.isPlaying,
             playerEngine.playbackState,
-            playerEngine.retryStatus
-        ) { playing, state, retry ->
-            playing || state == PlaybackState.BUFFERING || retry != null
+            playerEngine.retryStatus,
+            playerEngine.isResumePendingAfterFocusLoss
+        ) { playing, state, retry, resumePending ->
+            // A call longer than the grace period must not cost the service and its wake lock.
+            isBackgroundPlaybackStillNeeded(playing, state, retry != null, resumePending)
         }
             .debounce(BACKGROUND_PLAYBACK_IDLE_GRACE_MS)
             .first { active -> !active }
+        // Releasing the keep-alive lets Android kill the process, so write the progress first.
+        queueForcedProgressFlush()?.join()
         backgroundPlaybackActive.value = false
     }
 }
@@ -375,14 +439,20 @@ fun PlayerViewModel.stopBackgroundPlayback() {
     playerEngine.pause()
     // Coming back to the app shows the paused player, like any other manual pause.
     shouldResumeAfterForeground = false
+    // The service is gone and the process may be killed next.
+    queueForcedProgressFlush()
 }
 
 fun PlayerViewModel.onAppForegrounded() {
     isLiveUsageScreenActive = true
+    timerStoppedHiddenPlayback = false
     endBackgroundPlayback()
     if (isAppInForeground) return
     isAppInForeground = true
-    val restartAfterCast = restartAfterCastOnForeground && !castingFromThisPlayer
+    pendingRewindLostNotice?.takeIf { it.first == prepareRequestVersion }
+        ?.let { showPlayerNotice(message = it.second) }
+    pendingRewindLostNotice = null
+    val restartAfterCast = restartAfterCastOnForeground && !receiverHasPlayback
     restartAfterCastOnForeground = false
     if (restartAfterCast) {
         resumeLocalPlaybackAfterCast()
@@ -404,6 +474,8 @@ fun PlayerViewModel.onPlayerScreenDisposed(): Job? {
     // A held CH+/CH- must not commit its zap after the screen is gone.
     cancelPendingKeyRepeatZap()
     val progressFlush = queueForcedProgressFlush()
+    // Re-entering the screen prepares the item again by itself.
+    awaitingReturnFromExternalPlayer = false
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
     if (terminalPlaybackCleanupStarted) {
@@ -443,6 +515,7 @@ internal fun PlayerViewModel.clearPlaybackTimers() {
 }
 
 fun PlayerViewModel.handOffPlaybackToMultiView(): Job? {
+    allowPlayingChannelInMultiView()
     val progressFlush = queueForcedProgressFlush()
     episodeSourceState.reset(prepareRequestVersion)
     clearPreloadWindow()
@@ -459,13 +532,132 @@ fun PlayerViewModel.handOffPlaybackToMultiView(): Job? {
     return progressFlush
 }
 
+/** The channel on screen is already playing, so multi-view must not ask for its PIN again. */
+private fun PlayerViewModel.allowPlayingChannelInMultiView() {
+    val channel = currentChannel.value ?: return
+    val protected = isPlayerChannelLocked(
+        channel = channel,
+        categories = availableCategoriesFlow.value,
+        activeCategory = null,
+        parentalControlLevel = 1,
+        unlockedCategoryIds = emptySet(),
+        unlockedChannelIds = emptySet()
+    )
+    if (protected) parentalControlManager.unlockChannel(channel.providerId, channel.id)
+}
+
+/**
+ * The stream was handed to another app from the player's own button. Ours is closed, not just paused,
+ * so an account that allows one connection lets the other app in.
+ */
+internal fun PlayerViewModel.handOffPlaybackToExternalPlayer() {
+    if (castingFromThisPlayer) {
+        pause()
+        return
+    }
+    val returnPositionMs = externalReturnPositionMs(
+        contentType = currentContentType,
+        engineMediaIsCurrent = isEngineMediaForCurrentContent(readySideEffectsRequestVersion, prepareRequestVersion),
+        positionMs = playerEngine.currentPosition.value
+    )
+    pendingProcessRestorePosition = returnPositionMs?.let { currentContentId to it }
+    val flush = queueForcedProgressFlush()
+    viewModelScope.launch {
+        flush?.join()
+        recordExternalStartIfMissing()
+    }
+    episodeSourceState.reset(prepareRequestVersion)
+    clearPreloadWindow()
+    rememberCatchUpPositionForReentry()
+    playerEngine.stopLiveTimeshift()
+    stopLiveTranslationSession()
+    // Invalidate first, so the stop is not treated as a failure.
+    playbackSessionCoordinator.invalidate()
+    playerEngine.stop()
+    awaitingReturnFromExternalPlayer = true
+}
+
+/**
+ * History entry for an item played in another app. It reports no position back, so what is already
+ * stored is kept and only the time of the start changes.
+ */
+internal suspend fun PlayerViewModel.recordExternalPlaybackStart() {
+    if (currentContentType == ContentType.LIVE) {
+        // A replay counts as watching its channel. Without the channel, the replay's own address
+        // would be stored as the channel's.
+        val channel = currentChannelFlow.value?.sanitizedForPlayer()
+        if (!isCatchUpPlayback() || channel != null) recordActiveLivePlayback(channel)
+        return
+    }
+    val reference = currentStremioPlaybackReference
+    if (reference != null) {
+        recordExternalStremioStart(reference)
+        return
+    }
+    val started = buildPlaybackHistorySnapshot(positionMs = 0L, durationMs = 1L)
+        ?.copy(resumePositionMs = 0L, totalDurationMs = 0L)
+        ?: return
+    val stored = playbackHistoryCoordinator.getPlaybackHistory(
+        contentId = started.contentId,
+        contentType = started.contentType,
+        providerId = started.providerId,
+        seriesId = started.seriesId,
+        seasonNumber = started.seasonNumber,
+        episodeNumber = started.episodeNumber
+    )
+    val result = playbackHistoryCoordinator.updateResumePosition(externalStartHistory(stored, started))
+    logRepositoryFailure("Record external playback", result)
+    logRepositoryFailure("Save external playback", playbackHistoryCoordinator.flushPendingProgress())
+}
+
+private suspend fun PlayerViewModel.recordExternalStremioStart(
+    reference: com.streamvault.core.navigation.StremioPlaybackReference
+) {
+    val started = buildStremioPlaybackHistorySnapshot(
+        reference = reference,
+        positionMs = 0L,
+        durationMs = 1L,
+        title = currentTitle,
+        posterUrl = currentArtworkUrl
+    )?.copy(totalDurationMs = 0L) ?: return
+    val stored = playbackHistoryCoordinator.getStremioPlaybackHistory(started.contentKey)
+    logRepositoryFailure(
+        "Record external playback",
+        playbackHistoryCoordinator.saveStremioPlaybackHistory(externalStartStremioHistory(stored, started))
+    )
+}
+
+/**
+ * Brings back the item that [handOffPlaybackToExternalPlayer] closed, where the other app stopped
+ * when it said so.
+ */
+internal fun PlayerViewModel.resumeAfterExternalPlayer(returned: ExternalPlaybackReturn? = null) {
+    if (!awaitingReturnFromExternalPlayer) return
+    awaitingReturnFromExternalPlayer = false
+    if (returned != null && isForCurrentItem(returned)) {
+        pendingProcessRestorePosition = currentContentId to returned.positionMs
+    }
+    keepInternalForNextPrepare = true
+    resumeCurrentItemAfterReentry()
+}
+
 private fun PlayerViewModel.rememberCatchUpPositionForReentry() {
     if (isCatchUpPlayback.value) {
         playerPlaybackContextCoordinator.rememberCatchUpResumePosition(playerEngine.currentPosition.value)
     }
 }
 
-internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine) {
+/**
+ * The Stop key: playback ends together with the screen, so a live stream is not handed back to the
+ * preview it came from, as Back would.
+ */
+internal fun PlayerViewModel.stopPlaybackByViewer() {
+    stoppedByViewer = true
+    playerEngine.pause()
+}
+
+/** True when the live preview took the running stream back. */
+internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine): Boolean {
     terminalPlaybackCleanupStarted = true
     onPlayerScreenDisposed()
     channelInfoHideJob?.cancel()
@@ -486,11 +678,20 @@ internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine)
     lastVisitedCategoryJob?.cancel()
     playerThumbnailCoordinator.clearCache()
 
+    return releaseOrHandBackEngine(mainPlayerEngine)
+}
+
+/** True when the live preview took the running stream back. */
+internal fun PlayerViewModel.releaseOrHandBackEngine(mainPlayerEngine: PlayerEngine): Boolean {
     val activeEngine = playerEngine
     val channel = currentChannel.value
     val streamInfo = currentResolvedStreamInfo
     val reverseHandoffSource = playerPreviewCoordinator.consumeAdoptedHandoffSource()
+    // Neither a handed back preview nor the shared main engine may keep asking this player for links.
+    activeEngine.setStreamLinkRefresher(null)
+    mainPlayerEngine.setStreamLinkRefresher(null)
     val canReverseHandoff = currentContentType == ContentType.LIVE
+        && !stoppedByViewer
         && !isCatchUpPlayback.value
         && activeEngine !== mainPlayerEngine
         && channel != null
@@ -516,4 +717,5 @@ internal fun PlayerViewModel.cleanupAfterCleared(mainPlayerEngine: PlayerEngine)
             mainPlayerEngine.resetForReuse()
         }
     }
+    return canReverseHandoff
 }

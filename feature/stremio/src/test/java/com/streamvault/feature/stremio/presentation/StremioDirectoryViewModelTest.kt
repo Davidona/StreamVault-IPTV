@@ -47,6 +47,21 @@ class StremioDirectoryViewModelTest {
     }
 
     @Test
+    fun `retry asks again for the built-in add-on after it failed`() = runTest(dispatcher) {
+        val repo = repository()
+        whenever(repo.inspectAddon(any())).thenReturn(Result.error("down"), Result.success(directoryManifest))
+        val viewModel = StremioDirectoryViewModel(repo, FakeStremioContentAccess(StremioVisibilityState(hidden = false)))
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.failed).isTrue()
+
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.failed).isFalse()
+        assertThat(viewModel.state.value.entries).containsExactly(entry)
+    }
+
+    @Test
     fun `access unloaded at init then loaded visible populates entries`() = runTest(dispatcher) {
         val access = FakeStremioContentAccess(StremioVisibilityState(hidden = null))
         val viewModel = StremioDirectoryViewModel(repository(), access)

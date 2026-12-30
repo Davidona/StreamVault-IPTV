@@ -36,6 +36,23 @@ class TraktHistoryApiTest {
         }
     }
 
+    @Test fun `show history is asked by the show's own Trakt ID`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""[{"type":"show","show":{"ids":{"trakt":1388,"tmdb":1396}}}]"""))
+            server.enqueue(MockResponse().setHeader("X-Pagination-Page-Count", "1").setBody("""[
+                {"id":2,"type":"episode","watched_at":"2026-10-11T12:30:00Z","show":{"ids":{"tmdb":1396}},"episode":{"season":1,"number":3}}
+            ]"""))
+            server.enqueue(MockResponse().setBody("[]"))
+            val api = api(server)
+            val page = api.showHistory("test-access", 1396, 1)
+            assertEquals(listOf(TraktMediaIdentity.EpisodeId(1396, 1, 3)), page.entries.map { it.media })
+            assertFalse(page.hasMore)
+            assertEquals("/search/tmdb/1396?type=show", server.takeRequest().path)
+            assertEquals("/sync/history/shows/1388?page=1&limit=250", server.takeRequest().path)
+            assertTrue(api.showHistory("test-access", 99, 1).entries.isEmpty())
+        }
+    }
+
     @Test fun `missing page count reads past a short page even if every row is skipped`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody(List(100) { "{}" }.joinToString(",", "[", "]")))

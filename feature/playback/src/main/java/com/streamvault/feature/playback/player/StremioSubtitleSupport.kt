@@ -60,6 +60,7 @@ internal fun buildStremioPlayerSubtitleOptions(
 internal fun stremioSubtitleLanguageTag(language: String): String {
     val raw = language.trim().replace('_', '-')
     if (raw.isEmpty()) return "und"
+    SUBTITLE_ADDON_CODES[raw.lowercase(Locale.ROOT)]?.let { return it }
     val parts = raw.split('-')
     val primary = parts.first().lowercase(Locale.ROOT)
     val languageCode = when {
@@ -97,7 +98,8 @@ private fun subtitleOption(
     val languageName = Locale.forLanguageTag(languageTag)
         .getDisplayLanguage(Locale.getDefault())
         .takeIf { it.isNotBlank() && languageTag != "und" }
-        ?: languageTag
+        // Better the add-on's own code than "und" for a language we do not know.
+        ?: language.trim().ifEmpty { languageTag }
     return StremioPlayerSubtitleOption(
         key = "$sourceKey:${id ?: index}:$languageTag",
         url = canonicalUrl,
@@ -116,6 +118,14 @@ private val ISO_639_3_TO_639_1: Map<String, String> by lazy {
         }.getOrNull()
     }.toMap()
 }
+
+/** Codes popular subtitle add-ons use that are not ISO 639. */
+private val SUBTITLE_ADDON_CODES = mapOf(
+    "pob" to "pt-BR",
+    "zht" to "zh-TW",
+    "zhe" to "zh",
+    "ze" to "zh"
+)
 
 private val ISO_639_3_ALIASES = mapOf(
     "alb" to "sq",

@@ -16,5 +16,9 @@ interface WatchProgressSyncState {
     suspend fun appliedMarkers(): Map<String, String>
     suspend fun setAppliedMarkers(markers: Map<String, String>)
 
+    /** Google's clock minus this device's clock as last measured; 0 while unknown or negligible. */
+    suspend fun clockOffsetMs(): Long
+    suspend fun setClockOffsetMs(value: Long)
+
     suspend fun setLastSyncedAtMs(value: Long)
 }

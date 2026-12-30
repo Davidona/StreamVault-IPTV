@@ -63,4 +63,14 @@ interface PluginProviderOwnershipDao {
         delete(ownership.packageName, ownership.serviceClassName, ownership.manifestId)
         return ownership.copy(manifestId = newManifestId).also { upsert(it) }
     }
+
+    /** As [rekeyManifestId], for a plugin update that renamed its service. */
+    @Transaction
+    suspend fun rekeyServiceClassName(
+        ownership: PluginProviderOwnershipEntity,
+        newServiceClassName: String
+    ): PluginProviderOwnershipEntity {
+        delete(ownership.packageName, ownership.serviceClassName, ownership.manifestId)
+        return ownership.copy(serviceClassName = newServiceClassName).also { upsert(it) }
+    }
 }

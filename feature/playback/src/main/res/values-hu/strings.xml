@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Váltás: %1$s, és felvétel</string>
     <string name="player_conn_cancel">Mégse</string>
+    <string name="player_cast_open_title">Hol induljon a lejátszás?</string>
+    <string name="player_cast_open_body_named">A(z) %1$s már mást játszik le.</string>
+    <string name="player_cast_open_body">A tévé már mást játszik le.</string>
+    <string name="player_cast_open_settings_hint">Ezt a Beállításokban módosíthatja.</string>
+    <string name="player_cast_open_tv">Lejátszás a tévén</string>
+    <string name="player_cast_open_phone">Lejátszás ezen a telefonon</string>
     <string name="player_conn_sched_title">Elindul a(z) %1$s felvétele</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">A fiókod %1$d kapcsolatot engedélyez, és most a(z) %2$s csatornát nézed. Válts a(z) %3$s csatornára a felvételhez, vagy nézd tovább, és hagyd ki ezt a felvételt.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Képernyő elforgatása</string>
     <string name="player_phone_fullscreen">Teljes képernyő</string>
     <string name="player_phone_channels">Csatornák</string>
+    <string name="player_live_translation_passthrough">A hang-passthrough be van kapcsolva. Válassza a(z) „Passthrough letiltása” lehetőséget itt: Beállítások > Lejátszás.</string>
+    <string name="player_recording_wifi_only">A „Felvétel csak Wi-Fi-n” be van kapcsolva, és ez az eszköz nincs Wi-Fi-hálózaton.</string>
 </resources>

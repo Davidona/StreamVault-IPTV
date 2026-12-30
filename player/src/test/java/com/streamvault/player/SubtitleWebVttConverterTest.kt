@@ -69,4 +69,13 @@ class SubtitleWebVttConverterTest {
         )
         assertThat(formatWebVttTime(3_723_456_000)).isEqualTo("01:02:03.456")
     }
+
+    @Test
+    fun `the content decides the format when the address has no file ending`() {
+        val webVtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"
+
+        val vtt = SubtitleWebVttConverter.toWebVtt(webVtt.toByteArray(), "", "https://addon.example/subtitle/42")
+
+        assertThat(vtt).contains("Hello")
+    }
 }

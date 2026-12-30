@@ -68,6 +68,8 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
         preferences.scrobblingEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val historySyncEnabled: StateFlow<Boolean?> =
         preferences.historySyncEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val removeUnmarkedEnabled: StateFlow<Boolean?> =
+        preferences.removeUnmarkedEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val toggleLock = Mutex()
     private val mutableBusy = MutableStateFlow(false)
     val busy = mutableBusy.asStateFlow()
@@ -149,6 +151,12 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
             toggleLock.withLock { preferences.setHistorySyncEnabled(!preferences.historySyncEnabled.first()) }
         }
     }
+    fun toggleRemoveUnmarked() {
+        if (removeUnmarkedEnabled.value == null) return
+        viewModelScope.launch {
+            toggleLock.withLock { preferences.setRemoveUnmarkedEnabled(!preferences.removeUnmarkedEnabled.first()) }
+        }
+    }
     fun syncHistory() = perform {
         mutableSyncResult.value = null
         if (preferences.historySyncEnabled.first()) mutableSyncResult.value = historySync.sync()
@@ -171,7 +179,11 @@ class TraktSettingsViewModel @Inject constructor(private val account: TraktAccou
 }
 
 @Composable
-internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: TraktSettingsViewModel = hiltViewModel()) {
+internal fun TraktSettingsSection(
+    modifier: Modifier = Modifier,
+    viewModel: TraktSettingsViewModel = hiltViewModel(),
+    customLists: @Composable () -> Unit = { TraktCustomListsSettings() },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
@@ -180,6 +192,7 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
     val favoriteImportResult by viewModel.favoriteImportResult.collectAsStateWithLifecycle()
     val scrobblingEnabled by viewModel.scrobblingEnabled.collectAsStateWithLifecycle()
     val historySyncEnabled by viewModel.historySyncEnabled.collectAsStateWithLifecycle()
+    val removeUnmarkedEnabled by viewModel.removeUnmarkedEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val colors = SettingsDesignTokens.colors(AppColors.current)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space12)) {
@@ -316,6 +329,15 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
                     onCheckedChange = { viewModel.toggleHistorySync() },
                     enabled = !busy && historySyncEnabled != null,
                 )
+                SwitchSettingsRow(
+                    label = stringResource(R.string.trakt_remove_unmarked_setting),
+                    value = removeUnmarkedEnabled?.let {
+                        stringResource(if (it) R.string.trakt_setting_enabled else R.string.trakt_setting_disabled)
+                    }.orEmpty(),
+                    checked = removeUnmarkedEnabled == true,
+                    onCheckedChange = { viewModel.toggleRemoveUnmarked() },
+                    enabled = !busy && removeUnmarkedEnabled != null && historySyncEnabled == true,
+                )
             }
 
             TraktSettingsPanel {
@@ -327,11 +349,23 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
                     emphasized = true,
                 )
                 when (val result = syncResult) {
-                    is TraktHistorySyncResult.Success -> Text(
-                        stringResource(R.string.trakt_sync_complete, result.imported, result.uploaded, result.unchanged,
-                            result.unmatched, result.skipped),
-                        color = colors.secondaryText,
-                    )
+                    is TraktHistorySyncResult.Success -> Column(
+                        verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4)
+                    ) {
+                        Text(
+                            stringResource(R.string.trakt_sync_complete, result.imported, result.uploaded,
+                                result.unchanged, result.notInLibrary, result.skipped),
+                            color = colors.secondaryText,
+                        )
+                        if (result.awaitingEpisodes > 0) Text(
+                            stringResource(R.string.trakt_sync_awaiting_episodes, result.awaitingEpisodes),
+                            color = colors.secondaryText,
+                        )
+                        if (result.notSent > 0) Text(
+                            stringResource(R.string.trakt_sync_not_sent, result.notSent),
+                            color = colors.secondaryText,
+                        )
+                    }
                     is TraktHistorySyncResult.Failure -> Column(verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space4)) {
                         Text(stringResource(when (result.reason) {
                             TraktSyncFailure.READ_LIMIT -> R.string.trakt_sync_limit
@@ -376,7 +410,7 @@ internal fun TraktSettingsSection(modifier: Modifier = Modifier, viewModel: Trak
                 }
             }
 
-            TraktCustomListsSettings()
+            customLists()
         }
     }
 }

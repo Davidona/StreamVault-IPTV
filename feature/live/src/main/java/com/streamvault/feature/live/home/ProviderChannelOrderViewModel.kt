@@ -121,7 +121,7 @@ class ProviderChannelOrderViewModel @Inject constructor(
                 } else null
                 val complete = if (favoriteSnapshot != null) {
                     val ids = favoriteSnapshot.map { it.contentId }
-                    if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids).first()
+                    if (ids.isEmpty()) emptyList() else channels.getChannelsByIds(ids, includeHidden = true).first()
                         .filter { it.providerId == providerId }
                         .orderedByRequestedRawIds(ids)
                 } else channels.getChannelsByCategory(providerId, category.id).first()

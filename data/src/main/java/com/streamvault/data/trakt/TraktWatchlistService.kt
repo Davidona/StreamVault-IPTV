@@ -11,6 +11,7 @@ import com.streamvault.domain.trakt.TraktWatchlistSource
 import com.streamvault.domain.trakt.TraktWatchlistState
 import com.streamvault.domain.trakt.TraktWatchlistType
 import com.streamvault.domain.trakt.TraktWatchlistWriteResult
+import com.streamvault.domain.trakt.loadIfNeeded
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,7 @@ class TraktWatchlistService @Inject constructor(
         mutex.withLock {
             try {
                 if (history.isIncognitoModeEnabled()) return@withLock fail(TraktWatchlistFailure.INCOGNITO)
-                if (!account.state.value.connected) account.load()
+                account.loadIfNeeded()
                 val owner = account.state.value.username?.takeIf { account.state.value.connected }
                     ?: return@withLock fail(TraktWatchlistFailure.DISCONNECTED)
                 fun sameAccount() = account.state.value.connected && account.state.value.username == owner
@@ -143,6 +144,7 @@ class TraktWatchlistService @Inject constructor(
                             TraktWatchlistActionResult.Success
                         }
                         TraktWatchlistWriteResult.Disconnected -> actionFailure(TraktWatchlistFailure.DISCONNECTED)
+                        TraktWatchlistWriteResult.LimitReached -> actionFailure(TraktWatchlistFailure.LIMIT_REACHED)
                         TraktWatchlistWriteResult.Failed -> actionFailure(TraktWatchlistFailure.REQUEST_FAILED)
                     }
                 } catch (failure: Exception) {

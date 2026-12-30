@@ -13,11 +13,11 @@ import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.AppTheme
 import com.streamvault.domain.model.AudioOutputPreference
 import com.streamvault.domain.model.CastAudioConversionPreference
+import com.streamvault.domain.model.CastOpenBehavior
 import com.streamvault.domain.model.ChannelNumberingMode
 import com.streamvault.domain.model.DecoderMode
 import com.streamvault.domain.model.ExternalPlaybackMode
 import com.streamvault.domain.model.PlayerBackButtonVisibility
-import com.streamvault.domain.model.VodCategoryLoadMode
 import com.streamvault.domain.model.GroupedChannelLabelMode
 import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.LiveVariantPreferenceMode
@@ -64,7 +64,9 @@ fun observeSettingsPreferenceSnapshot(
             playerVideoDecoderMode = DecoderMode.AUTO,
             playerPlaybackBufferMode = PlaybackBufferMode.AUTO,
             playerAudioOutputPreference = AudioOutputPreference.AUTO,
+            playerForceStereoAudio = false,
             castAudioConversionPreference = CastAudioConversionPreference.CONVERT_UNSUPPORTED,
+            castOpenBehavior = CastOpenBehavior.ASK,
             playerCompatibilityMemoryEnabled = true,
             playerSurfaceMode = com.streamvault.domain.model.PlayerSurfaceMode.AUTO,
             playerVodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
@@ -115,6 +117,7 @@ fun observeSettingsPreferenceSnapshot(
             liveTvCategoryFilters = emptyList(),
             liveTvQuickFilterVisibilityMode = LiveTvQuickFilterVisibilityMode.ALWAYS_VISIBLE,
             hideDecorativeLiveRows = true,
+            streamCheckColors = true,
             liveChannelNumberingMode = ChannelNumberingMode.GROUP,
             liveChannelGroupingMode = LiveChannelGroupingMode.RAW_VARIANTS,
             groupedChannelLabelMode = GroupedChannelLabelMode.HYBRID,
@@ -125,7 +128,6 @@ fun observeSettingsPreferenceSnapshot(
             showTraktTrendingSeries = true,
             showTraktPopularSeries = true,
             vodTypeBadgeAsIcon = false,
-            vodCategoryLoadMode = VodCategoryLoadMode.PAGED,
             vodInfiniteScroll = true,
             vodDuplicateHandlingMode = VodDuplicateHandlingMode.SHOW_ALL,
             vodVariantPreferenceMode = VodVariantPreferenceMode.BALANCED,
@@ -177,8 +179,12 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(playerPlaybackBufferMode = bufferMode)
     }.combine(preferencesRepository.playerAudioOutputPreference) { snapshot, audioOutputPreference ->
         snapshot.copy(playerAudioOutputPreference = audioOutputPreference)
+    }.combine(preferencesRepository.playerForceStereoAudio) { snapshot, enabled ->
+        snapshot.copy(playerForceStereoAudio = enabled)
     }.combine(preferencesRepository.castAudioConversionPreference) { snapshot, castAudioConversionPreference ->
         snapshot.copy(castAudioConversionPreference = castAudioConversionPreference)
+    }.combine(preferencesRepository.castOpenBehavior) { snapshot, castOpenBehavior ->
+        snapshot.copy(castOpenBehavior = castOpenBehavior)
     }.combine(preferencesRepository.playerCompatibilityMemoryEnabled) { snapshot, enabled ->
         snapshot.copy(playerCompatibilityMemoryEnabled = enabled)
     }.combine(preferencesRepository.playerSurfaceMode) { snapshot, surfaceMode ->
@@ -255,6 +261,8 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(lastSpeedTestEstimated = lastSpeedTestEstimated)
     }.combine(preferencesRepository.hideStremioAddons) { snapshot, hidden ->
         snapshot.copy(hideStremioAddons = hidden)
+    }.combine(preferencesRepository.tvHomeRecommendations) { snapshot, enabled ->
+        snapshot.copy(tvHomeRecommendations = enabled)
     }.combine(preferencesRepository.isIncognitoMode) { snapshot, incognito ->
         snapshot.copy(isIncognitoMode = incognito)
     }.combine(preferencesRepository.useXtreamTextClassification) { snapshot, useTextClass ->
@@ -285,6 +293,8 @@ fun observeSettingsPreferenceSnapshot(
         )
     }.combine(preferencesRepository.hideDecorativeLiveRows) { snapshot, hideDecorativeLiveRows ->
         snapshot.copy(hideDecorativeLiveRows = hideDecorativeLiveRows)
+    }.combine(preferencesRepository.streamCheckColors) { snapshot, streamCheckColors ->
+        snapshot.copy(streamCheckColors = streamCheckColors)
     }.combine(preferencesRepository.liveChannelNumberingMode) { snapshot, liveChannelNumberingMode ->
         snapshot.copy(liveChannelNumberingMode = liveChannelNumberingMode)
     }.combine(preferencesRepository.liveChannelGroupingMode) { snapshot, liveChannelGroupingMode ->
@@ -309,8 +319,6 @@ fun observeSettingsPreferenceSnapshot(
         snapshot.copy(showTraktPopularSeries = enabled)
     }.combine(preferencesRepository.vodTypeBadgeAsIcon) { snapshot, vodTypeBadgeAsIcon ->
         snapshot.copy(vodTypeBadgeAsIcon = vodTypeBadgeAsIcon)
-    }.combine(preferencesRepository.vodCategoryLoadMode) { snapshot, vodCategoryLoadMode ->
-        snapshot.copy(vodCategoryLoadMode = vodCategoryLoadMode)
     }.combine(preferencesRepository.vodInfiniteScroll) { snapshot, vodInfiniteScroll ->
         snapshot.copy(vodInfiniteScroll = vodInfiniteScroll)
     }.combine(preferencesRepository.vodPortalSearch) { snapshot, vodPortalSearch ->

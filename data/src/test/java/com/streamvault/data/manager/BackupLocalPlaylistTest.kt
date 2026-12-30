@@ -325,6 +325,7 @@ class BackupLocalPlaylistTest {
         val preferences: PreferencesRepository = mock()
         whenever(preferences.defaultCategoryId).thenReturn(flowOf(null))
         whenever(preferences.hideStremioAddons).thenReturn(flowOf(false))
+        whenever(preferences.tvHomeRecommendations).thenReturn(flowOf(false))
 
         return BackupManagerImpl(
             context = context,

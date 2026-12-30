@@ -272,11 +272,17 @@ class PreferencesRepositoryParentalPinEdgeCasesTest {
     }
 
     @Test
-    fun `clearAllRecentData empties the channel preference and search history tables`() = runBlocking<Unit> {
-        repository().clearAllRecentData()
+    fun `clearAllRecentData forgets visited categories and keeps channel settings and searches`() = runBlocking<Unit> {
+        val repository = repository()
+        repository.setDefaultCategory(7L)
+        repository.setLastLiveCategoryId(1L, 9L)
 
-        verify(channelPreferenceDao).deleteAll()
-        verify(searchHistoryDao).deleteAll()
+        repository.clearAllRecentData()
+
+        assertThat(repository.getLastLiveCategoryId(1L).first()).isNull()
+        assertThat(repository.defaultCategoryId.first()).isEqualTo(7L)
+        verify(channelPreferenceDao, never()).deleteAll()
+        verify(searchHistoryDao, never()).deleteAll()
     }
 
     @Test

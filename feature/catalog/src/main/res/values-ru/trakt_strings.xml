@@ -18,7 +18,12 @@
     <string name="trakt_custom_lists_failed">Не удалось загрузить или обновить список Trakt. Попробуйте еще раз.</string>
     <string name="trakt_custom_lists_incognito">Списки Trakt недоступны, пока включен режим инкогнито.</string>
     <string name="trakt_custom_lists_too_large">Этот список слишком велик, чтобы загрузить его полностью в StreamVault.</string>
-    <string name="trakt_custom_list_open">%1$s · %2$d элементы</string>
+    <plurals name="trakt_custom_list_open">
+        <item quantity="one">%1$s · %2$d элемент</item>
+        <item quantity="few">%1$s · %2$d элемента</item>
+        <item quantity="many">%1$s · %2$d элементов</item>
+        <item quantity="other">%1$s · %2$d элементов</item>
+    </plurals>
     <string name="trakt_custom_list_contains_item">%1$s есть в этом списке.</string>
     <string name="trakt_custom_list_does_not_contain_item">%1$s нет в этом списке.</string>
     <string name="trakt_custom_list_add_item">Добавить в список</string>

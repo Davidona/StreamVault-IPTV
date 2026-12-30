@@ -16,10 +16,6 @@
   <string name="library_chip_sort_rating">रेटिंग</string>
   <string name="library_chip_sort_recent_activity">हाल की गतिविधि</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d सहेजा गया आइटम</item>
-    <item quantity="other">%d सहेजे गए आइटम</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">सीरीज़ का विवरण लोड नहीं हो सका</string>
 

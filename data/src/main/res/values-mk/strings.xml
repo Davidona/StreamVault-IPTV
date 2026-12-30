@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Некои поставки за редоследот на ТВ каналите во живо не можеа да се обноват.</string>
+    <string name="opensubtitles_download_quota_used">Го искористивте денешниот лимит за преземање од OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Неуспешни снимања</string>
     <string name="recording_failure_channel_description">Известувања кога закажано снимање ќе пропадне</string>
     <string name="recording_failure_title">Снимањето не успеа: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Немаше доволно слободен простор или не може да се запишува на локацијата за снимање.</string>
     <string name="recording_failure_access">Давателот го одби пристапот до стримот или врската до стримот истече.</string>
     <string name="recording_failure_unsupported">Овој стрим е заштитен или е во формат што не може да се снима.</string>
+    <string name="recording_failure_separate_audio">Овој канал го испраќа звукот одделно од сликата, па не може да се сними.</string>
     <string name="recording_failure_conflict">Друго снимање се преклопува со ова.</string>
     <string name="recording_failure_provider_limit">Достигнат е лимитот на врски на давателот.</string>
+    <string name="recording_error_setup">Снимањето не можеше да се постави.</string>
+    <string name="recording_error_smb_connect">Не може да се поврзе со SMB папката. Проверете ја адресата, корисничкото име и лозинката.</string>
+    <string name="recording_error_not_found">Оваа снимка повеќе не постои.</string>
+    <string name="recording_error_alarm">Android не можеше да постави аларм за ова снимање.</string>
+    <string name="recording_error_program_ended">Оваа емисија веќе заврши. Освежете го водичот и обидете се повторно.</string>
+    <string name="recording_reason_skipped_by_user">Го прескокнавте ова снимање.</string>
+    <string name="recording_reason_replaced">Заменето со %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Прескокнато затоа што избравте да продолжите да гледате друг канал.</string>
+    <string name="recording_reason_window_ended">Закажаното време веќе беше поминато.</string>
+    <string name="recording_reason_resumed">Снимањето беше прекинато и продолжува во нов дел.</string>
+    <string name="recording_reason_interrupted">Снимањето беше прекинато. Зачуван е само делот пред прекинот.</string>
+    <string name="recording_reason_stopped_before_data">Запрено пред да се прими што било.</string>
     <string name="recording_failure_unknown">Снимањето запре поради неочекувана грешка.</string>
     <string name="recording_failure_background_start">Android го блокираше стартувањето на ова снимање во заднина. Дозволете точни аларми за StreamVault во системските поставки.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Снимањето запре предвреме: %1$s</string>
     <string name="recording_time_limit_body_kept">Достигнато е дневното ограничување на Android од 6 часа за снимање во заднина. Делот снимен досега е зачуван.</string>
     <string name="recording_time_limit_body_empty">Дневното ограничување на Android од 6 часа за снимање во заднина беше достигнато пред да се сними нешто.</string>
+    <string name="recording_file_size_limit_body">Датотеката ја достигна најголемата големина што ја дозволува овој уред (4 GB на FAT32). Досега снимениот дел е зачуван. За подолги снимања користете уред со exFAT.</string>
     <string name="sync_notification_channel_name">Синхронизација во заднина</string>
     <string name="sync_notification_catalog_title">Ажурирање на каналите и плејлистите</string>
     <string name="sync_notification_guide_title">Ажурирање на ТВ водичот</string>
+    <string name="recording_error_wifi_only">Вклучено е „Снимај само на Wi-Fi“, а овој уред не е на Wi-Fi.</string>
 </resources>

@@ -36,7 +36,12 @@ data class LibraryBrowseQuery(
     val filterBy: LibraryFilterBy = LibraryFilterBy(),
     val searchQuery: String = "",
     val offset: Int = 0,
-    val limit: Int = 40
+    val limit: Int = 40,
+    /**
+     * Categories left out of "All" on top of the provider's own hidden ones, such as those hidden in a
+     * combined source. Ignored when [categoryId] picks one category.
+     */
+    val excludedCategoryIds: Set<Long> = emptySet()
 ) {
     init {
         require(offset >= 0) { "offset must be non-negative" }

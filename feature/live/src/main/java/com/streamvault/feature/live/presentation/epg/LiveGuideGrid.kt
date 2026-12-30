@@ -2,6 +2,7 @@ package com.streamvault.feature.live.presentation.epg
 
 import com.streamvault.core.ui.layout.isPortraitLayout
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -31,10 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.design.holdFocusUntilScrolled
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -68,6 +70,8 @@ fun LiveGuideGrid(
     loadedChannelCount: Int = channels.size,
     isLoadingMoreChannels: Boolean = false,
     focusReady: Boolean = true,
+    /** False under touch: the grid only scrolls to the initial channel, nothing is focused. */
+    takesInitialFocus: Boolean = true,
     onChannelClick: (Channel) -> Unit,
     onChannelLongClick: ((Channel, Program?) -> Unit)? = null,
     onProgramClick: (Channel, Program) -> Unit,
@@ -129,8 +133,10 @@ fun LiveGuideGrid(
             // Short viewport: the -2 lead-in left the target row uncomposed, so bring it in directly.
             verticalListState.scrollToItem(initialFocusIndex)
         }
-        delay(140)
-        initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        if (takesInitialFocus) {
+            delay(140)
+            initialFocusRequester.requestFocusSafely(target = "Live guide initial row")
+        }
         initialFocusApplied = true
     }
 
@@ -175,7 +181,7 @@ fun LiveGuideGrid(
             Spacer(modifier = Modifier.height(4.dp))
             LazyColumn(
                 state = verticalListState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().holdFocusUntilScrolled(verticalListState, Orientation.Vertical),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 itemsIndexed(
@@ -188,7 +194,7 @@ fun LiveGuideGrid(
                             if (hasMoreChannels && !isLoadingMoreChannels) onRequestMoreChannels()
                         }
                     }
-                    val programs = channel.guideLookupKey()?.let { lookupKey ->
+                    val programs = channel.guideRowKey()?.let { lookupKey ->
                         programsByChannel[lookupKey].orEmpty()
                     }.orEmpty()
                     val isFirstRow = index == 0

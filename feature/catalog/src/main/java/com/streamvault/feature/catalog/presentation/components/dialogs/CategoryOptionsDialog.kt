@@ -1,5 +1,6 @@
 package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogPanel
 import com.streamvault.feature.catalog.presentation.components.localizedName
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.focusRingButtonBorder
@@ -96,7 +97,8 @@ fun CategoryOptionsDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(dialogWidth)
-                .onPreviewKeyEvent(blockOpenGesture),
+                .onPreviewKeyEvent(blockOpenGesture)
+                .dialogPanel(),
             shape = BrowseShapes.Panel,
             colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)
         ) {

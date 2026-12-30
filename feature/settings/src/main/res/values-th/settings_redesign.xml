@@ -26,7 +26,7 @@
     <string name="settings_database_health">สุขภาพฐานข้อมูล</string>
     <string name="settings_database_last_maintenance">บำรุงรักษาล่าสุด: %1$s</string>
     <string name="settings_database_maintenance_unknown">ไม่พร้อมใช้งาน</string>
-    <string name="settings_database_pruned_summary">ล้างรายการจากผู้ให้บริการ %1$d รายการ รายการจากแหล่งภายนอก %2$d รายการ ตอนกำพร้า %3$d ตอน และรายการโปรดที่ค้างอยู่ %4$d รายการ</string>
+    <string name="settings_database_pruned_summary">ล้างข้อมูลแล้ว — รายการจากผู้ให้บริการ: %1$d, รายการจากแหล่งภายนอก: %2$d, ตอนกำพร้า: %3$d, รายการโปรดที่ค้างอยู่: %4$d</string>
     <string name="settings_database_size_summary">ฐานข้อมูลหลัก %1$s • WAL %2$s • พื้นที่กู้คืนได้ %3$s • VACUUM %4$s</string>
     <string name="settings_database_vacuum_ran">ทำงานแล้ว</string>
     <string name="settings_database_vacuum_skipped">ไม่จำเป็นหรือถูกข้าม</string>
@@ -66,11 +66,8 @@
     <string name="settings_epg_reset_shift">รีเซ็ต</string>
     <string name="settings_epg_move_up">เลื่อนขึ้น</string>
     <string name="settings_epg_move_down">เลื่อนลง</string>
-    <string name="settings_epg_timezone_hint">เขตเวลา IANA, UTC หรือเว้นว่างเพื่อใช้ค่าชดเชย XMLTV</string>
     <string name="settings_epg_source_name_hint">ชื่อแหล่งที่มา</string>
     <string name="settings_epg_source_url_hint">URL XMLTV หรือไฟล์ในเครื่อง</string>
-    <string name="settings_epg_source_timezone_hint">เขตเวลาสำหรับวันที่ไม่มีค่าชดเชย เว้นว่างเพื่อใช้ค่าชดเชย XMLTV</string>
-    <string name="settings_epg_timezone_xmltv">เขตเวลา: ต้องมีค่าชดเชย XMLTV</string>
     <string name="settings_epg_timezone_value">เขตเวลา: %1$s</string>
     <string name="settings_epg_timezone_saving">กำลังบันทึก…</string>
     <string name="settings_epg_timezone_save">บันทึกเขตเวลา</string>
@@ -85,14 +82,24 @@
     <string name="settings_epg_add_source_action">เพิ่มแหล่งที่มา</string>
     <string name="settings_epg_local_source">ในเครื่อง: %1$s</string>
     <string name="settings_epg_local_file">ไฟล์ในเครื่อง</string>
-    <string name="settings_epg_matches_summary">จับคู่แล้ว %1$d/%2$d ช่อง</string>
-    <string name="settings_epg_matches_exact">ตรงกันพอดี %1$d</string>
+    <plurals name="settings_epg_matches_summary">
+        <item quantity="other">จับคู่แล้ว %1$d/%2$d ช่อง</item>
+    </plurals>
+    <plurals name="settings_epg_matches_exact">
+        <item quantity="other">ตรงกันพอดี %1$d</item>
+    </plurals>
     <string name="settings_epg_matches_name">ตรงกันตามชื่อ %1$d</string>
     <string name="settings_epg_matches_provider">จากผู้ให้บริการ %1$d</string>
-    <string name="settings_epg_matches_manual">กำหนดเอง %1$d</string>
+    <plurals name="settings_epg_matches_manual">
+        <item quantity="other">กำหนดเอง %1$d</item>
+    </plurals>
     <string name="settings_epg_matches_unresolved">ไม่มี EPG %1$d</string>
-    <string name="settings_epg_matches_weak">จับคู่ไม่ชัดเจน %1$d</string>
-    <string name="settings_epg_matches_review">ต้องตรวจสอบ %1$d</string>
+    <plurals name="settings_epg_matches_weak">
+        <item quantity="other">จับคู่ไม่ชัดเจน %1$d</item>
+    </plurals>
+    <plurals name="settings_epg_matches_review">
+        <item quantity="other">ต้องตรวจสอบ %1$d</item>
+    </plurals>
     <string name="settings_epg_no_sources_assigned">ยังไม่ได้กำหนดแหล่ง EPG</string>
     <string name="settings_epg_assignment_priority">%1$s · ลำดับความสำคัญ %2$d</string>
     <string name="settings_epg_remove_assignment">นำออก</string>
@@ -124,7 +131,6 @@
     <string name="settings_combined_add">เพิ่ม</string>
     <string name="settings_combined_section_title">แหล่งรวม</string>
     <string name="settings_combined_section_description">รับชมผู้ให้บริการหลายรายเป็นแหล่งเดียว</string>
-    <string name="settings_combined_none">ยังไม่มีแหล่งรวม</string>
     <string name="settings_combined_playlist_fallback">ผู้ให้บริการ %1$d</string>
     <string name="settings_combined_options">ตัวเลือก</string>
     <string name="settings_combined_options_title">ตัวเลือกสำหรับ %1$s</string>
@@ -138,12 +144,14 @@
     <string name="settings_combined_include_series_title">รวมซีรีส์</string>
     <string name="settings_combined_include_series_on">ซีรีส์จะแสดงซีรีส์ของผู้ให้บริการทุกรายในแหล่งนี้</string>
     <string name="settings_combined_include_series_off">ซีรีส์จะแสดงเฉพาะซีรีส์ของผู้ให้บริการรายแรก</string>
-    <string name="settings_recording_items_count">%1$d จาก %2$d การบันทึก</string>
+    <plurals name="settings_recording_items_count">
+        <item quantity="other">%1$d จาก %2$d การบันทึก</item>
+    </plurals>
     <string name="settings_recording_filter_all">ทั้งหมด</string>
     <string name="settings_recording_search_hint">ค้นหาการบันทึก</string>
     <string name="settings_recording_play">เล่น</string>
     <string name="settings_provider_delete_title">ลบผู้ให้บริการ</string>
-    <string name="settings_provider_delete_description">ลบ “%1$s” หรือไม่? การทำเช่นนี้จะลบช่อง รายการ และข้อมูลการซิงค์อย่างถาวร</string>
+    <string name="settings_provider_delete_description">ลบ “%1$s” หรือไม่? การทำเช่นนี้จะลบช่อง รายการ และข้อมูลการซิงค์อย่างถาวร การบันทึกที่เสร็จแล้วจะยังอยู่ ส่วนการบันทึกที่ตั้งเวลาไว้จะถูกนำออก</string>
     <string name="settings_restore_job_status">กู้คืน %1$s · %2$s</string>
     <string name="settings_restore_provider_status">%1$s — ใช้แล้ว %2$d, รออยู่ %3$d, ล้มเหลว %4$d</string>
     <string name="settings_restore_retry">ลองอีกครั้ง</string>

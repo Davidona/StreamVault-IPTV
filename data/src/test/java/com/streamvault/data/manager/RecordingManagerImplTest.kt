@@ -58,25 +58,29 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.argThat
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.timeout
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class RecordingManagerImplTest {
 
-    private val context: Context = mock()
+    private val context: Context = mock { on { getString(any<Int>()) } doReturn "recording message" }
     private val providerDao: ProviderDao = mock()
     private val recordingScheduleDao: RecordingScheduleDao = mock()
     private val recordingRunDao: RecordingRunDao = mock()
@@ -87,8 +91,16 @@ class RecordingManagerImplTest {
     private val alarmScheduler: RecordingAlarmScheduler = mock()
     private val preferencesRepository: PreferencesRepository = mock()
     private val recordingServiceLauncher: RecordingServiceLauncher = mock()
+    private var inTransaction = false
     private val transactionRunner = object : DatabaseTransactionRunner {
-        override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+        override suspend fun <T> inTransaction(block: suspend () -> T): T {
+            inTransaction = true
+            return try {
+                block()
+            } finally {
+                inTransaction = false
+            }
+        }
     }
 
     private val tempRoot = File("build/tmp/recording-manager-tests/${UUID.randomUUID()}").apply { mkdirs() }
@@ -116,8 +128,160 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a removed recording forgets its remembered lock`(): Unit = runBlocking {
+        whenever(recordingRunDao.getById("run-1"))
+            .thenReturn(scheduledRun(id = "run-1", status = RecordingStatus.COMPLETED))
+
+        createManager().removeRecordingFromList("run-1")
+
+        verify(preferencesRepository).removeProtectedRecordingId("run-1")
+    }
+
+    @Test
+    fun `releasing a provider removes pending runs and keeps what a running capture recorded`(): Unit = runBlocking {
+        val manager = createManager()
+        val pending = scheduledRun(id = "pending")
+        val running = scheduledRun(id = "running", status = RecordingStatus.RECORDING).copy(bytesWritten = 512L)
+        val otherProvider = scheduledRun(id = "other").copy(providerId = 8L)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(listOf(pending, otherProvider))
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(running))
+        whenever(recordingRunDao.getById("running")).thenReturn(running)
+
+        manager.releaseProviderRecordings(7L)
+
+        verify(alarmScheduler).cancel("pending")
+        verify(recordingRunDao).delete("pending")
+        verify(recordingRunDao, never()).delete("other")
+        verify(recordingRunDao, never()).delete("running")
+        val saved = argumentCaptor<RecordingRunEntity>()
+        // The manager's own first pass may write the running row as well.
+        verify(recordingRunDao, atLeastOnce()).update(saved.capture())
+        assertThat(saved.allValues.any { it.status == RecordingStatus.COMPLETED && it.bytesWritten == 512L }).isTrue()
+    }
+
+    @Test
+    fun `force scheduling frees one slot and keeps the replaced series going`(): Unit = runBlocking {
+        val series = scheduledRun(
+            id = "series",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-force"
+        ).copy(createdAt = 2L)
+        val running = scheduledRun(id = "running", status = RecordingStatus.RECORDING).copy(createdAt = 1L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(running, series))
+        whenever(recordingRunDao.getById("series")).thenReturn(series)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+
+        val result = createManager().forceScheduleRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).update(argThat { id == "series" && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao, never()).update(argThat { id == "running" })
+        verify(alarmScheduler, never()).cancel("running")
+        verify(recordingRunDao).insert(
+            argThat {
+                recurringRuleId == "rule-force" && status == RecordingStatus.SCHEDULED &&
+                    scheduledStartMs > series.scheduledStartMs
+            }
+        )
+    }
+
+    @Test
+    fun `force scheduling stores the schedule and its run in one transaction`(): Unit = runBlocking {
+        val stored = mutableListOf<Pair<String, Boolean>>()
+        whenever(recordingScheduleDao.insert(any())).thenAnswer {
+            stored += "schedule" to inTransaction
+            17L
+        }
+        whenever(recordingRunDao.insert(any())).thenAnswer {
+            stored += "run" to inTransaction
+            Unit
+        }
+
+        createManager().forceScheduleRecording(recordingRequest())
+
+        assertThat(stored).containsExactly("schedule" to true, "run" to true).inOrder()
+    }
+
+    @Test
+    fun `force scheduling keeps the progress of the recording it stops`(): Unit = runBlocking {
+        val before = scheduledRun(id = "running", status = RecordingStatus.RECORDING)
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(before))
+        whenever(recordingRunDao.getById("running")).thenReturn(before.copy(bytesWritten = 4_096L))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+
+        createManager().forceScheduleRecording(recordingRequest())
+
+        verify(recordingRunDao).update(
+            argThat { id == "running" && status == RecordingStatus.CANCELLED && bytesWritten == 4_096L }
+        )
+    }
+
+    @Test
+    fun `replacing for a full provider takes that provider's run, and no more than needed`() {
+        val other = scheduledRun(id = "other").copy(providerId = 8L, createdAt = 3L)
+        val own = scheduledRun(id = "own").copy(createdAt = 1L)
+
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 3, 1).map { it.id }).containsExactly("own")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 2, 1).map { it.id }).containsExactly("own")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 2, null).map { it.id }).containsExactly("other")
+        assertThat(recordingsToReplace(listOf(other, own), 7L, 3, null)).isEmpty()
+    }
+
+    @Test
+    fun `stopping a scheduled run of a series keeps the series going`(): Unit = runBlocking {
+        val series = scheduledRun(
+            id = "series-stop",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-stop"
+        )
+        whenever(recordingRunDao.getById(series.id)).thenReturn(series)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+
+        createManager().stopRecording(series.id)
+
+        verify(recordingRunDao).update(argThat { id == series.id && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao).insert(
+            argThat {
+                recurringRuleId == "rule-stop" && status == RecordingStatus.SCHEDULED &&
+                    scheduledStartMs > series.scheduledStartMs
+            }
+        )
+    }
+
+    @Test
+    fun `removing from the list drops the entry and leaves the file`(): Unit = runBlocking {
+        val file = File(tempRoot, "unreachable.ts").apply { writeText("video") }
+        val run = scheduledRun(id = "run-1", status = RecordingStatus.COMPLETED)
+            .copy(outputDisplayPath = file.absolutePath, bytesWritten = 5L)
+        whenever(recordingRunDao.getById("run-1")).thenReturn(run)
+
+        val result = createManager().removeRecordingFromList("run-1")
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(recordingRunDao).delete("run-1")
+        assertThat(file.exists()).isTrue()
+    }
+
+    @Test
+    fun `a recording whose file cannot be deleted stays in the list`(): Unit = runBlocking {
+        // A folder with something in it: File.delete refuses it.
+        val stuck = File(tempRoot, "stuck.ts").apply { File(this, "inside").apply { mkdirs() } }
+        val run = scheduledRun(id = "stuck", status = RecordingStatus.COMPLETED)
+            .copy(outputDisplayPath = stuck.absolutePath, bytesWritten = 64L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        val result = createManager().deleteRecording(run.id)
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingFileNotDeletedException::class.java)
+        verify(recordingRunDao, never()).delete(run.id)
+    }
+
+    @Test
     fun `scheduleRecording validates before inserting schedule`() = runBlocking {
-        val existing = scheduledRun(id = "existing")
+        val existing = scheduledRun(id = "existing").copy(channelId = 200L)
         runBlocking {
             whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
             whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
@@ -134,6 +298,125 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `two programmes that follow each other take only one of two slots`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val hour = 3_600_000L
+        val first = scheduledRun(id = "first", startMs = start, endMs = start + hour)
+        val second = scheduledRun(id = "second", startMs = start + hour, endMs = start + 2 * hour)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(first, second))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 2 * hour)
+
+        assertThat(createManager().scheduleRecording(request)).isInstanceOf(Result.Success::class.java)
+    }
+
+    @Test
+    fun `replacing frees the busiest moment and not every run in the window`() {
+        val hour = 3_600_000L
+        val long = scheduledRun(id = "long", startMs = 0L, endMs = 2 * hour).copy(priority = 1)
+        val early = scheduledRun(id = "early", startMs = 0L, endMs = hour)
+        val late = scheduledRun(id = "late", startMs = hour, endMs = 2 * hour)
+        val runs = listOf(long, early, late)
+
+        assertThat(recordingsToReplace(runs, 7L, 3, null)).isEmpty()
+        // Both busy moments are full, so one run is given up in each.
+        assertThat(recordingsToReplace(runs, 7L, 2, null).map { it.id }).containsExactly("early", "late")
+        assertThat(recordingsToReplace(listOf(early, late), 7L, 2, null)).isEmpty()
+    }
+
+    @Test
+    fun `scheduling the same programme twice keeps one recording`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "existing", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage(maxSimultaneousRecordings = 1))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 3_600_000L)
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isEqualTo("existing")
+        verify(recordingRunDao, never()).insert(any())
+        verify(alarmScheduler, never()).scheduleStart(any(), any())
+    }
+
+    @Test
+    fun `a series over a planned single recording repeats it instead of adding a second one`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "single", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingScheduleDao.getById(existing.scheduleId)).thenReturn(singleSchedule(existing))
+        val request = recordingRequest().copy(
+            scheduledStartMs = start,
+            scheduledEndMs = start + 3_600_000L,
+            recurrence = RecordingRecurrence.DAILY
+        )
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isEqualTo("single")
+        verify(recordingRunDao, never()).insert(any())
+        verify(recordingRunDao).update(
+            argThat { id == "single" && recurrence == RecordingRecurrence.DAILY && recurringRuleId != null }
+        )
+        verify(recordingScheduleDao).update(
+            argThat { id == existing.scheduleId && recurrence == RecordingRecurrence.DAILY }
+        )
+    }
+
+    @Test
+    fun `a series over a running single recording schedules the next airing`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() - 60_000L
+        val existing = scheduledRun(
+            id = "on-air",
+            status = RecordingStatus.RECORDING,
+            startMs = start,
+            endMs = start + 3_600_000L
+        )
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.getById(existing.scheduleId)).thenReturn(singleSchedule(existing))
+        val request = recordingRequest().copy(
+            scheduledStartMs = start,
+            scheduledEndMs = start + 3_600_000L,
+            recurrence = RecordingRecurrence.DAILY
+        )
+
+        createManager().scheduleRecording(request)
+
+        verify(recordingRunDao).insert(
+            argThat {
+                status == RecordingStatus.SCHEDULED && recurrence == RecordingRecurrence.DAILY &&
+                    scheduledStartMs > existing.scheduledStartMs
+            }
+        )
+    }
+
+    private fun singleSchedule(run: RecordingRunEntity) = RecordingScheduleEntity(
+        id = run.scheduleId,
+        providerId = run.providerId,
+        channelId = run.channelId,
+        channelName = run.channelName,
+        streamUrl = run.streamUrl,
+        programTitle = run.programTitle,
+        requestedStartMs = run.scheduledStartMs,
+        requestedEndMs = run.scheduledEndMs
+    )
+
+    @Test
+    fun `scheduling another time window of the same channel adds a recording`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val existing = scheduledRun(id = "existing", startMs = start, endMs = start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(existing))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val request = recordingRequest().copy(scheduledStartMs = start, scheduledEndMs = start + 7_200_000L)
+
+        val result = createManager().scheduleRecording(request)
+
+        assertThat((result as Result.Success).data.id).isNotEqualTo("existing")
+        verify(recordingRunDao).insert(any())
+    }
+
+    @Test
     fun `scheduleRecording arms the run when exact alarms are unavailable`(): Unit = runBlocking {
         whenever(alarmScheduler.canScheduleExactAlarms()).thenReturn(false)
         whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
@@ -143,6 +426,19 @@ class RecordingManagerImplTest {
         assertThat(result).isInstanceOf(Result.Success::class.java)
         verify(recordingRunDao).insert(any())
         verify(alarmScheduler).scheduleStart(any(), any())
+    }
+
+    @Test
+    fun `manual recording is refused off Wi-Fi when recording is limited to Wi-Fi`(): Unit = runBlocking {
+        // The mocked context has no connectivity service, so the device is not on Wi-Fi.
+        whenever(preferencesRepository.recordingWifiOnly).thenReturn(flowOf(true))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        val result = createManager().startManualRecording(recordingRequest())
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        verify(recordingRunDao, never()).insert(any())
+        verify(recordingServiceLauncher, never()).startCapture(any(), any())
     }
 
     @Test
@@ -297,6 +593,39 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a recording stops the preview that holds the only connection`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-preview")
+        scheduledConflictSetup(run)
+        val registry = LivePlaybackSessionRegistry()
+        var stopped = 0
+        registry.holdSide("preview", LivePlaybackIdentity(7L, 55L), onYield = { { stopped++ } })
+
+        val result = withTimeout(2_000L) {
+            createManager(registry, snapshotDaoWithLimit(1)).promoteScheduledRecording(run.id)
+        }
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(stopped).isEqualTo(1)
+        assertThat(registry.playerConnections(7L)).isEqualTo(0)
+    }
+
+    @Test
+    fun `a recording leaves the preview alone when the account has room for both`(): Unit = runBlocking {
+        val run = scheduledRun(id = "sched-room")
+        scheduledConflictSetup(run)
+        val registry = LivePlaybackSessionRegistry()
+        var stopped = 0
+        registry.holdSide("preview", LivePlaybackIdentity(7L, 55L), onYield = { { stopped++ } })
+
+        withTimeout(2_000L) {
+            createManager(registry, snapshotDaoWithLimit(2)).promoteScheduledRecording(run.id)
+        }
+
+        assertThat(stopped).isEqualTo(0)
+        assertThat(registry.playerConnections(7L)).isEqualTo(1)
+    }
+
+    @Test
     fun `active recording connections and limit are exposed for the UI`() = runBlocking {
         whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
         whenever(recordingRunDao.getRecordingRuns()).thenReturn(
@@ -371,6 +700,22 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `retry is refused while the provider connection is taken`(): Unit = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        val failed = scheduledRun(id = "failed", status = RecordingStatus.FAILED)
+        val other = scheduledRun(id = "other").copy(channelId = 200L)
+        whenever(recordingRunDao.getById(failed.id)).thenReturn(failed)
+        whenever(recordingScheduleDao.getById(failed.scheduleId)).thenReturn(singleSchedule(failed))
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).retryRecording(failed.id)
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingConflictException::class.java)
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
     fun `startManualRecording routes capture through foreground service`() = runBlocking {
         val request = recordingRequest()
         whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
@@ -416,7 +761,7 @@ class RecordingManagerImplTest {
             }
 
             val result = withTimeout(1_000L) {
-                createManager().promoteScheduledRecording(run.id)
+                createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
             }
 
             assertThat(result).isInstanceOf(Result.Error::class.java)
@@ -455,6 +800,26 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a recording that reaches the drive's file size limit is kept as completed`(): Unit = runBlocking {
+        val run = scheduledRun(id = "fat32").copy(bytesWritten = 4_096L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        whenever(tsEngine.capture(any(), any(), any(), any(), any(), anyOrNull())).doSuspendableAnswer {
+            throw IOException("write failed: EFBIG (File too large)")
+        }
+
+        createManager().promoteScheduledRecording(run.id)
+
+        verify(recordingRunDao, timeout(2_000L)).update(
+            argThat {
+                id == run.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.FILE_SIZE_LIMIT
+            }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.FAILED })
+    }
+
+    @Test
     fun `promoteScheduledRecording spawns next recurring run without deadlock`() {
         runBlocking {
             val run = scheduledRun(
@@ -477,6 +842,74 @@ class RecordingManagerImplTest {
             verify(recordingRunDao).insert(any())
             verify(alarmScheduler, times(1)).scheduleStart(any(), any())
         }
+    }
+
+    @Test
+    fun `daily recording of a programme on air repeats at the programme time with padding once`(): Unit = runBlocking {
+        val minute = 60_000L
+        val programStart = System.currentTimeMillis() - 40 * minute
+        val programEnd = programStart + 60 * minute
+        whenever(preferencesRepository.recordingPaddingBeforeMinutes).thenReturn(flowOf(2))
+        whenever(preferencesRepository.recordingPaddingAfterMinutes).thenReturn(flowOf(5))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        // Every answer is set before the manager exists: it starts background work that calls these mocks, and an
+        // answer that is being set at that moment can get lost.
+        val inserted = java.util.concurrent.ConcurrentHashMap<String, RecordingRunEntity>()
+        whenever(recordingRunDao.insert(any())).doSuspendableAnswer {
+            val run = it.getArgument<RecordingRunEntity>(0)
+            inserted[run.id] = run
+        }
+        whenever(recordingRunDao.getById(any())).doSuspendableAnswer { inserted[it.getArgument<String>(0)] }
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        val manager = createManager()
+
+        manager.scheduleRecording(
+            recordingRequest().copy(
+                scheduledStartMs = programStart,
+                scheduledEndMs = programEnd,
+                recurrence = RecordingRecurrence.DAILY
+            )
+        )
+        val first = argumentCaptor<RecordingRunEntity>()
+        verify(recordingRunDao).insert(first.capture())
+        manager.skipOccurrence(first.firstValue.id)
+
+        val runs = argumentCaptor<RecordingRunEntity>()
+        verify(recordingRunDao, times(2)).insert(runs.capture())
+        val next = runs.lastValue
+        assertThat(first.firstValue.scheduledStartMs).isEqualTo(programStart - 2 * minute)
+        val zone = java.time.ZoneId.systemDefault()
+        val expectedStart = java.time.Instant.ofEpochMilli(programStart - 2 * minute)
+            .atZone(zone).plusDays(1).toInstant().toEpochMilli()
+        assertThat(next.scheduledStartMs).isEqualTo(expectedStart)
+        assertThat(next.scheduledEndMs - next.scheduledStartMs).isEqualTo(67 * minute)
+    }
+
+    @Test
+    fun `turning a series back on moves it to its next airing without a failure`(): Unit = runBlocking {
+        val dayMs = 24L * 60L * 60_000L
+        val now = System.currentTimeMillis()
+        val old = scheduledRun(
+            id = "old",
+            recurrence = RecordingRecurrence.DAILY,
+            recurringRuleId = "rule-off",
+            startMs = now - 7 * dayMs,
+            endMs = now - 7 * dayMs + 3_600_000L
+        ).copy(scheduleEnabled = false)
+        whenever(recordingRunDao.getById("old")).thenReturn(old)
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        whenever(recordingScheduleDao.getById(old.scheduleId)).thenReturn(
+            programmeSchedule(old.scheduleId, old.scheduledStartMs, old.scheduledEndMs)
+                .copy(recurrence = RecordingRecurrence.DAILY, enabled = false)
+        )
+
+        assertThat(createManager().setScheduleEnabled("old", true)).isInstanceOf(Result.Success::class.java)
+
+        verify(recordingRunDao).update(argThat { id == "old" && status == RecordingStatus.CANCELLED })
+        verify(recordingRunDao).insert(
+            argThat { status == RecordingStatus.SCHEDULED && scheduleEnabled && scheduledEndMs > now }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.FAILED })
     }
 
     @Test
@@ -520,7 +953,7 @@ class RecordingManagerImplTest {
                 throw java.net.UnknownHostException("provider.example")
             }
 
-            val result = createManager().promoteScheduledRecording(run.id)
+            val result = createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
 
             assertThat(result).isInstanceOf(Result.Error::class.java)
             verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.FAILED })
@@ -620,6 +1053,31 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `the time limit fails a start that is waiting and keeps the series going`(): Unit = runBlocking {
+        val run = scheduledRun(id = "waiting", recurrence = RecordingRecurrence.DAILY, recurringRuleId = "rule")
+        var current = run
+        whenever(recordingRunDao.getById(run.id)).thenAnswer { current }
+        whenever(recordingRunDao.update(any())).thenAnswer { current = it.getArgument(0); Unit }
+        whenever(recordingRunDao.getByStatus(RecordingStatus.SCHEDULED)).thenReturn(emptyList())
+        // A share that does not answer: the start is tried again later.
+        whenever(recordingStorageDao.get()).thenReturn(
+            defaultStorage().copy(smbUrl = "smb://nas/recordings", isWritable = false)
+        )
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+        // Long enough that the start is still waiting when the limit hits.
+        val manager = createManager(startRetryDelaysMs = listOf(30_000L))
+        val promotion = launch(Dispatchers.IO) { manager.promoteScheduledRecording(run.id) }
+        verify(recordingSourceResolver, timeout(5_000)).resolveLiveSource(any(), any(), any())
+
+        manager.failPendingStartsForForegroundServiceTimeout()
+
+        assertThat(current.status).isEqualTo(RecordingStatus.FAILED)
+        assertThat(current.failureReason).isEqualTo(RecordingFailureReasonCodes.FOREGROUND_SERVICE_TIME_LIMIT)
+        verify(recordingRunDao).insert(argThat { status == RecordingStatus.SCHEDULED && recurringRuleId == "rule" })
+        promotion.cancelAndJoin()
+    }
+
+    @Test
     fun `failScheduledRecordingBackgroundStartRefused fails a scheduled run once and does not re-arm it`(): Unit = runBlocking {
         val run = scheduledRun(id = "bg-refused")
         whenever(recordingRunDao.getById(run.id)).thenReturn(run)
@@ -661,6 +1119,48 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `expired recordings are removed after the alarms, and a share that is gone is tried once`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        fun expired(id: String, uri: String?) = scheduledRun(id = id, status = RecordingStatus.COMPLETED)
+            .copy(outputUri = uri, bytesWritten = 10L)
+        val first = expired("first", "smb://nas/tv/a.ts")
+        val second = expired("second", "smb://NAS/tv/b.ts")
+        val local = expired("local", null)
+        val pending = scheduledRun(id = "pending")
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage().copy(retentionDays = 1))
+        whenever(recordingRunDao.getExpiredRuns(any())).thenReturn(listOf(first, second, local))
+        whenever(recordingRunDao.getAlarmManagedScheduledRuns()).thenReturn(listOf(pending))
+        val manager = createManager()
+        val tried = java.util.Collections.synchronizedList(mutableListOf<String>())
+        var armedBeforeDeleting = false
+        manager.expiredOutputDeleter = { run, onSmbFailure ->
+            tried += run.id
+            armedBeforeDeleting = org.mockito.Mockito.mockingDetails(alarmScheduler).invocations
+                .any { it.method.name.startsWith("scheduleStart") }
+            if (run.id == "local") true else false.also { onSmbFailure(java.net.UnknownHostException("nas")) }
+        }
+
+        manager.reconcileRecordingState()
+
+        assertThat(tried).contains("local")
+        assertThat(tried).doesNotContain("second")
+        assertThat(armedBeforeDeleting).isTrue()
+        verify(recordingRunDao, atLeastOnce()).delete("local")
+        verify(recordingRunDao, never()).delete("first")
+        assertThat(now).isGreaterThan(0L)
+    }
+
+    @Test
+    fun `a failing clean-up of expired recordings does not fail the reconcile`(): Unit = runBlocking {
+        whenever(recordingStorageDao.get()).thenReturn(defaultStorage().copy(retentionDays = 1))
+        whenever(recordingRunDao.getExpiredRuns(any())).thenThrow(IllegalStateException("broken"))
+
+        val result = createManager().reconcileRecordingState()
+
+        assertThat(result).isInstanceOf(RecordingReconciliationResult.Complete::class.java)
+    }
+
+    @Test
     fun `reconcileRecordingState quarantines malformed row and reports partial outcome`(): Unit = runBlocking {
         val malformed = scheduledRun(id = "malformed-row")
         whenever(recordingRunDao.getAlarmManagedScheduledRuns()).thenReturn(listOf(malformed))
@@ -681,6 +1181,77 @@ class RecordingManagerImplTest {
                 id == malformed.id &&
                     status == RecordingStatus.FAILED &&
                     failureReason?.contains("Malformed legacy schedule") == true
+            }
+        )
+    }
+
+    @Test
+    fun `stop at the end of a window that captured nothing fails the run`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "outage-to-the-end",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        )
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(
+            argThat { id == run.id && status == RecordingStatus.FAILED && failureCategory == RecordingFailureCategory.NETWORK }
+        )
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.COMPLETED })
+    }
+
+    @Test
+    fun `stop at the end of a window keeps a captured part as completed`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "outage-after-data",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        ).copy(bytesWritten = 32L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.COMPLETED })
+    }
+
+    @Test
+    fun `stopping before any data arrived does not leave a completed recording`(): Unit = runBlocking {
+        val output = File(tempRoot, "empty-stop.ts").apply { createNewFile() }
+        val run = scheduledRun(id = "stopped-early", status = RecordingStatus.RECORDING)
+            .copy(outputDisplayPath = output.absolutePath)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+
+        createManager().stopRecording(run.id)
+
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.FAILED })
+        verify(recordingRunDao, never()).update(argThat { status == RecordingStatus.COMPLETED })
+        assertThat(output.exists()).isFalse()
+    }
+
+    @Test
+    fun `an expired recording of a previous process is completed with the interrupted note`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val run = scheduledRun(
+            id = "power-cut",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now - 1L
+        ).copy(bytesWritten = 32L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(run))
+
+        createManager().reconcileRecordingState()
+
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat {
+                id == run.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
             }
         )
     }
@@ -899,6 +1470,63 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `an interrupted recording that is about to end keeps the video it has`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val interrupted = scheduledRun(
+            id = "interrupted-with-video",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 60L * 60_000L,
+            endMs = now + 20_000L
+        ).copy(bytesWritten = 4_096L)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(interrupted))
+        whenever(recordingRunDao.getById(interrupted.id)).thenReturn(interrupted)
+
+        createManager().reconcileRecordingState()
+
+        // The manager's own first pass may get there as well; the mock keeps handing out the old row.
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat {
+                id == interrupted.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
+            }
+        )
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
+    fun `an interrupted recording that has video is kept when storage is full`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val interrupted = scheduledRun(
+            id = "interrupted-disk-full",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 60L * 60_000L,
+            endMs = now + 60L * 60_000L
+        ).copy(bytesWritten = 4_096L)
+        // The disk fills up once the rows are being looked at; the app then counts no free space.
+        var full = false
+        whenever(recordingStorageDao.upsert(any())).thenAnswer {
+            if (full) throw mock<android.database.sqlite.SQLiteFullException>()
+            Unit
+        }
+        whenever(recordingRunDao.getRecordingRuns()).thenAnswer {
+            full = true
+            listOf(interrupted)
+        }
+        whenever(recordingRunDao.getById(interrupted.id)).thenReturn(interrupted)
+
+        createManager().reconcileRecordingState()
+
+        // With a timeout: the manager's own first pass may be the one that gets there.
+        verify(recordingRunDao, timeout(5_000).atLeastOnce()).update(
+            argThat {
+                id == interrupted.id && status == RecordingStatus.COMPLETED &&
+                    failureReason == RecordingFailureReasonCodes.INTERRUPTED
+            }
+        )
+        verify(recordingRunDao, never()).insert(any())
+    }
+
+    @Test
     fun `a recording gets the limit saved for its channel over the provider and general ones`(): Unit = runBlocking {
         val output = File(tempRoot, "limited.ts").apply { createNewFile() }
         val run = scheduledRun(id = "limited").copy(
@@ -1042,6 +1670,18 @@ class RecordingManagerImplTest {
     }
 
     @Test
+    fun `a full provider connection limit is reported as a conflict`(): Unit = runBlocking {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        val other = scheduledRun(id = "other-xtream").copy(channelId = 200L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(other))
+
+        val result = createManager(snapshotDao = snapshotDaoWithLimit(1)).scheduleRecording(recordingRequest())
+
+        assertThat((result as Result.Error).exception)
+            .isInstanceOf(com.streamvault.domain.model.RecordingConflictException::class.java)
+    }
+
+    @Test
     fun `next recurring occurrence on an M3U provider is not skipped beside another recording`() {
         runBlocking {
             val (run, overlapping) = recurringRunWithOverlappingFilm("rule-m3u")
@@ -1066,7 +1706,7 @@ class RecordingManagerImplTest {
             defaultStorage().copy(smbUrl = "smb://nas/recordings", isWritable = false)
         )
 
-        val result = createManager().promoteScheduledRecording(run.id)
+        val result = createManager(startRetryDelaysMs = emptyList()).promoteScheduledRecording(run.id)
 
         assertThat(result).isInstanceOf(Result.Error::class.java)
         verify(recordingRunDao).update(
@@ -1109,6 +1749,150 @@ class RecordingManagerImplTest {
         assertThat(output.length()).isEqualTo(64L)
     }
 
+    @Test
+    fun `a scheduled start that fails for the moment is tried again`(): Unit = runBlocking {
+        val run = scheduledRun(id = "slow-network")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            if (++attempts < 3) throw java.net.UnknownHostException("provider.example")
+            resolvedSource()
+        }
+
+        val result = createManager(startRetryDelaysMs = listOf(1L, 1L, 1L)).promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(attempts).isEqualTo(3)
+        verify(recordingRunDao).update(argThat { id == run.id && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `start retries are limited and then fail the run once`(): Unit = runBlocking {
+        val run = scheduledRun(id = "never-reachable")
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            attempts++
+            throw java.net.UnknownHostException("provider.example")
+        }
+
+        val result = createManager(startRetryDelaysMs = listOf(1L, 1L)).promoteScheduledRecording(run.id)
+
+        assertThat(result).isInstanceOf(Result.Error::class.java)
+        assertThat(attempts).isEqualTo(3)
+        verify(recordingRunDao, times(1)).update(argThat { id == run.id && status == RecordingStatus.FAILED })
+    }
+
+    @Test
+    fun `a start is not retried once the programme would be over`(): Unit = runBlocking {
+        val run = scheduledRun(id = "nearly-over", endMs = System.currentTimeMillis() + 5_000L)
+        whenever(recordingRunDao.getById(run.id)).thenReturn(run)
+        var attempts = 0
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenAnswer {
+            attempts++
+            throw java.net.UnknownHostException("provider.example")
+        }
+
+        createManager(startRetryDelaysMs = listOf(10_000L)).promoteScheduledRecording(run.id)
+
+        assertThat(attempts).isEqualTo(1)
+    }
+
+    @Test
+    fun `back to back programmes with padding are both accepted on one connection`(): Unit = runBlocking {
+        val start = System.currentTimeMillis() + 3_600_000L
+        val first = scheduledRun(id = "first", startMs = start - 120_000L, endMs = start + 3_900_000L)
+        oneConnectionWithProgramme(first, start, start + 3_600_000L)
+        whenever(recordingRunDao.getOverlapping(any(), any())).thenReturn(listOf(first))
+        whenever(recordingScheduleDao.insert(any())).thenReturn(17L)
+        val manager = createManager(snapshotDao = snapshotDaoWithLimit(1))
+        val next = recordingRequest().copy(
+            scheduledStartMs = start + 3_600_000L,
+            scheduledEndMs = start + 7_200_000L
+        )
+
+        assertThat(manager.scheduleRecording(next)).isInstanceOf(Result.Success::class.java)
+        // Programmes that really overlap are still refused.
+        assertThat(manager.scheduleRecording(next.copy(scheduledStartMs = start + 3_000_000L)))
+            .isInstanceOf(Result.Error::class.java)
+    }
+
+    @Test
+    fun `a due recording ends the padding of the programme before it`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val first = scheduledRun(
+            id = "first",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = now + 300_000L
+        ).copy(bytesWritten = 64L)
+        val next = scheduledRun(id = "next", startMs = now - 60_000L, endMs = now + 3_600_000L)
+            .copy(scheduleId = 12L, channelId = 200L)
+        oneConnectionWithProgramme(first, now - 3_600_000L, now - 1_000L)
+        whenever(recordingScheduleDao.getById(12L))
+            .thenReturn(programmeSchedule(12L, now - 1_000L, now + 3_600_000L))
+        whenever(recordingRunDao.getById("first")).thenReturn(first)
+        whenever(recordingRunDao.getById("next")).thenReturn(next)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(first))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        createManager(snapshotDao = snapshotDaoWithLimit(1)).promoteScheduledRecording("next")
+
+        // The note of a stop, which tells it apart from the start-up repair of an unowned row.
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat { id == "first" && failureReason == RecordingFailureReasonCodes.INTERRUPTED }
+        )
+        verify(recordingRunDao).update(argThat { id == "next" && status == RecordingStatus.RECORDING })
+    }
+
+    @Test
+    fun `early padding waits until the running programme is over`(): Unit = runBlocking {
+        val now = System.currentTimeMillis()
+        val programmeEnd = now + 700L
+        val first = scheduledRun(
+            id = "first",
+            status = RecordingStatus.RECORDING,
+            startMs = now - 3_600_000L,
+            endMs = programmeEnd
+        ).copy(bytesWritten = 64L)
+        val next = scheduledRun(id = "next", startMs = now - 60_000L, endMs = now + 3_600_000L)
+            .copy(scheduleId = 12L, channelId = 200L)
+        oneConnectionWithProgramme(first, now - 3_600_000L, programmeEnd)
+        whenever(recordingScheduleDao.getById(12L))
+            .thenReturn(programmeSchedule(12L, programmeEnd, now + 3_600_000L))
+        whenever(recordingRunDao.getById("first")).thenReturn(first)
+        whenever(recordingRunDao.getById("next")).thenReturn(next)
+        whenever(recordingRunDao.getRecordingRuns()).thenReturn(listOf(first))
+        whenever(recordingSourceResolver.resolveLiveSource(any(), any(), any())).thenReturn(resolvedSource())
+
+        createManager(snapshotDao = snapshotDaoWithLimit(1)).promoteScheduledRecording("next")
+
+        assertThat(System.currentTimeMillis()).isAtLeast(programmeEnd)
+        verify(recordingRunDao, atLeastOnce()).update(
+            argThat { id == "first" && failureReason == RecordingFailureReasonCodes.INTERRUPTED }
+        )
+        verify(recordingRunDao).update(argThat { id == "next" && status == RecordingStatus.RECORDING })
+    }
+
+    private suspend fun oneConnectionWithProgramme(run: RecordingRunEntity, startMs: Long, endMs: Long) {
+        whenever(providerDao.getById(any())).thenReturn(providerEntity().copy(type = ProviderType.XTREAM_CODES))
+        whenever(recordingScheduleDao.getById(run.scheduleId))
+            .thenReturn(programmeSchedule(run.scheduleId, startMs, endMs))
+    }
+
+    private fun programmeSchedule(id: Long, startMs: Long, endMs: Long) = RecordingScheduleEntity(
+        id = id,
+        providerId = 7L,
+        channelId = 100L,
+        channelName = "BBC One",
+        streamUrl = "https://example.com/live.ts",
+        programTitle = "World News",
+        requestedStartMs = startMs,
+        requestedEndMs = endMs,
+        recurrence = RecordingRecurrence.NONE,
+        enabled = true
+    )
+
     private fun recurringRunWithOverlappingFilm(ruleId: String): Pair<RecordingRunEntity, RecordingRunEntity> {
         val dayMs = 24L * 60 * 60_000L
         val run = scheduledRun(
@@ -1147,7 +1931,8 @@ class RecordingManagerImplTest {
     private fun createManager(
         registry: LivePlaybackSessionRegistry = LivePlaybackSessionRegistry(),
         snapshotDao: ProviderSnapshotDao? = null,
-        channelDao: ChannelDao? = null
+        channelDao: ChannelDao? = null,
+        startRetryDelaysMs: List<Long>? = null
     ) = RecordingManagerImpl(
         context = context,
         gson = Gson(),
@@ -1165,7 +1950,7 @@ class RecordingManagerImplTest {
         providerSnapshotDao = snapshotDao,
         livePlaybackSessionRegistry = registry,
         channelDao = channelDao
-    )
+    ).also { manager -> startRetryDelaysMs?.let { manager.startRetryDelaysMs = it } }
 
     private fun defaultStorage(maxSimultaneousRecordings: Int = 2) = RecordingStorageEntity(
         outputDirectory = tempRoot.absolutePath,

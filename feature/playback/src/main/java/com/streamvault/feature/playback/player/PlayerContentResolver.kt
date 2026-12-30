@@ -35,6 +35,9 @@ class PlayerContentResolver @Inject constructor(
     private val playerPlaybackResolver: PlayerPlaybackResolver,
     @ApplicationContext private val appContext: Context
 ) {
+    internal suspend fun withReplayMetadata(channelId: Long, streamInfo: StreamInfo): StreamInfo =
+        channelRepository.withReplayMetadata(channelId, streamInfo)
+
     internal suspend fun resolvePlaybackStream(
         logicalUrl: String,
         internalContentId: Long,
@@ -142,14 +145,22 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
         when (contentType) {
             ContentType.LIVE -> {
                 channelRepository.getChannel(internalContentId)?.let { channel ->
-                    fallbackStreamId = channel.streamId.takeIf { it > 0L }
-                        ?: channel.epgChannelId?.toLongOrNull()
-                    if (shouldUseStoredLiveStreamInfo(logicalUrl, channel.streamUrl)) {
-                        channelRepository.getStreamInfo(channel).getOrNull()?.let { resolved ->
+                    val version = selectLiveVersionToPlay(channel, internalContentId, logicalUrl)
+                    val streamIdSource = version ?: channel.withSelectedVariant(internalContentId) ?: channel
+                    fallbackStreamId = streamIdSource.streamId.takeIf { it > 0L }
+                        ?: streamIdSource.epgChannelId?.toLongOrNull()
+                    if (version != null) {
+                        channelRepository.getStreamInfo(version).getOrNull()?.let { resolved ->
                             return PlayerPlaybackStreamResolution(
                                 streamInfo = resolved.copy(
                                     title = resolved.title ?: currentTitle,
-                                    playbackContentKind = PlaybackContentKind.LIVE
+                                    playbackContentKind = PlaybackContentKind.LIVE,
+                                    // A format switch plays another version's link as the open channel.
+                                    livePlaybackIdentity = livePlaybackIdentityOrNull(
+                                        providerId,
+                                        internalContentId,
+                                        contentType
+                                    )
                                 )
                             )
                         }
@@ -197,8 +208,11 @@ internal suspend fun resolvePlayerPlaybackStreamInfo(
                             it.id == internalContentId ||
                                 it.playbackEpisodeIdentity() == internalContentId
                         }
-                // Resuming a deleted download: the series isn't loaded yet and its URL leads nowhere.
-                } ?: if (isLocalMediaUrl(logicalUrl)) seriesRepository.getEpisodeById(internalContentId) else null
+                // The series isn't loaded yet when playback starts, or when resuming a deleted download
+                // whose URL leads nowhere. Only the episode knows its playlist headers and DRM.
+                } ?: seriesRepository.getEpisodeById(internalContentId)?.takeIf {
+                    isLocalMediaUrl(logicalUrl) || (it.providerId == providerId && it.streamUrl == logicalUrl)
+                }
                 episode?.let {
                     fallbackStreamId = it.episodeId.takeIf { episodeId -> episodeId > 0L } ?: it.id
                     fallbackContainerExtension = it.containerExtension

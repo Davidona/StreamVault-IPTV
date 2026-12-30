@@ -109,7 +109,7 @@ class RemoveContinueWatchingIntegrationTest {
             ContentType.MOVIE -> db.movieDao().insert(
                 MovieEntity(id = row.contentId, streamId = row.contentId, name = row.title, providerId = PROVIDER)
             )
-            ContentType.SERIES_EPISODE -> db.seriesDao().insert(
+            ContentType.SERIES_EPISODE -> if (db.seriesDao().getById(row.seriesId!!) == null) db.seriesDao().insert(
                 SeriesEntity(id = row.seriesId!!, seriesId = row.seriesId!!, name = "Series ${row.seriesId}", providerId = PROVIDER)
             )
             else -> Unit

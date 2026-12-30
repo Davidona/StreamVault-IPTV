@@ -3,6 +3,7 @@ package com.streamvault.player
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -69,6 +70,17 @@ class AudioCompatibilityMemoryStore @Inject constructor(
         trimToBound()
     }
 
+    /** Formats the user asked the app to decode itself on this device. */
+    fun appDecodedFormats(): Set<AppDecodedAudioFormat> {
+        val names = preferences.getStringSet(APP_DECODED_FORMATS_KEY, null) ?: return emptySet()
+        return AppDecodedAudioFormat.entries.filterTo(mutableSetOf()) { it.name in names }
+    }
+
+    fun setAppDecodedFormat(format: AppDecodedAudioFormat, enabled: Boolean) {
+        val formats = if (enabled) appDecodedFormats() + format else appDecodedFormats() - format
+        preferences.edit { putStringSet(APP_DECODED_FORMATS_KEY, formats.mapTo(mutableSetOf()) { it.name }) }
+    }
+
     fun clear() {
         preferences.edit().clear().apply()
     }
@@ -78,9 +90,11 @@ class AudioCompatibilityMemoryStore @Inject constructor(
     }
 
     private fun trimToBound() {
-        val excess = preferences.all.size - MAX_ENTRIES
+        // The user's own choice is not a learned entry: it is neither counted nor evicted.
+        val learned = preferences.all - APP_DECODED_FORMATS_KEY
+        val excess = learned.size - MAX_ENTRIES
         if (excess <= 0) return
-        val oldestKeys = preferences.all.entries
+        val oldestKeys = learned.entries
             .sortedBy { (_, value) ->
                 (value as? String)?.split(FIELD_SEPARATOR)?.getOrNull(1)?.toLongOrNull() ?: Long.MIN_VALUE
             }
@@ -93,6 +107,8 @@ class AudioCompatibilityMemoryStore @Inject constructor(
 
     companion object {
         private const val PREFS_NAME = "audio_compatibility_memory"
+        // Without the build fingerprint: a system update must not forget the choice.
+        private const val APP_DECODED_FORMATS_KEY = "app_decoded_formats"
         private const val FORMAT_VERSION = "v2"
         private const val MAX_ENTRIES = 512
         private const val FIELD_SEPARATOR = '|'

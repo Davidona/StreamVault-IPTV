@@ -1,23 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_trakt_discovery_title">Kategori penemuan Trakt</string>
-    <string name="settings_trakt_discovery_description">Pilih kategori Trending dan Populer mana yang muncul di Film dan Serial.</string>
+    <string name="settings_trakt_discovery_description">Pilih kategori Trending dan Populer yang muncul di Film dan Serial.</string>
     <string name="settings_trakt_discovery_trending_movies">Film yang sedang tren di Trakt</string>
     <string name="settings_trakt_discovery_popular_movies">Film populer di Trakt</string>
-    <string name="settings_trakt_discovery_trending_series">Seri yang sedang tren di Trakt</string>
-    <string name="settings_trakt_discovery_popular_series">Seri populer di Trakt</string>
+    <string name="settings_trakt_discovery_trending_series">Serial yang sedang tren di Trakt</string>
+    <string name="settings_trakt_discovery_popular_series">Serial populer di Trakt</string>
     <string name="settings_trakt_discovery_visible">Terlihat</string>
     <string name="settings_trakt_discovery_hidden">Tersembunyi</string>
     <string name="trakt_sync_now">Sinkronkan Sekarang</string>
     <string name="trakt_sync_description">Sinkronkan film dan episode yang Anda tonton dengan Trakt. Kemajuan lokal yang lebih baru dan penyelesaian manual dipertahankan.</string>
-    <string name="trakt_sync_complete">%1$d yang diimpor · %2$d yang diunggah · %3$d yang tidak diubah · %4$d yang tidak tertandingi · %5$d yang dilewati</string>
+    <string name="trakt_sync_complete">Diimpor %1$d · Diunggah %2$d · Tidak berubah %3$d · Tidak ditemukan di pustaka Anda %4$d · Dilewati %5$d</string>
+    <string name="trakt_sync_awaiting_episodes">Episode yang sudah ditonton dan akan ditandai saat Anda membuka serialnya: %1$d</string>
+    <string name="trakt_sync_not_sent">Ditonton di sini tetapi tidak ditemukan di Trakt: %1$d</string>
     <string name="trakt_sync_failed">Sinkronisasi tidak dapat diselesaikan. Riwayat Trakt diperiksa sebelum pengunggahan lainnya.</string>
     <string name="trakt_sync_limit">Riwayat Anda melebihi batas sinkronisasi ini. Tidak ada barang yang diimpor.</string>
     <string name="trakt_sync_incognito">Nonaktifkan mode Penyamaran untuk menyinkronkan riwayat tontonan.</string>
     <string name="trakt_sync_more_uploads">Mungkin ada lebih banyak sejarah lokal untuk diunggah. Pilih Sinkronkan Sekarang lagi untuk melanjutkan.</string>
     <string name="settings_trakt">Trakt</string>
     <string name="settings_trakt_description">Hubungkan akun Trakt Anda dan sinkronkan riwayat tontonan.</string>
-    <string name="trakt_connect">Hubungkan Trakt</string>
     <string name="trakt_disconnect">Putuskan sambungan</string>
     <string name="trakt_connected">Terhubung</string>
     <string name="trakt_disconnected">Terputus</string>
@@ -31,6 +32,7 @@
     <string name="trakt_profile_about">Tentang: %1$s</string>
     <string name="trakt_scrobbling_setting">Lacak aktivitas pemutaran dengan Trakt</string>
     <string name="trakt_history_sync_setting">Impor dan unggah riwayat</string>
+    <string name="trakt_remove_unmarked_setting">Hapus riwayat putar di Trakt saat ditandai belum ditonton</string>
     <string name="trakt_setting_enabled">Diaktifkan</string>
     <string name="trakt_setting_disabled">Dengan disabilitas</string>
     <string name="trakt_import_favorites">Impor favorit Trakt ke penyedia ini</string>
@@ -57,18 +59,21 @@
     <string name="trakt_custom_lists_private_note">Daftar baru bersifat pribadi di Trakt.</string>
     <string name="trakt_custom_lists_not_loaded">Segarkan untuk memuat daftar Anda.</string>
     <string name="trakt_custom_lists_no_items">Daftar ini tidak memiliki item film, acara, musim, atau episode yang didukung.</string>
-    <string name="trakt_custom_list_open_with_privacy">%1$s · Item %2$d · %3$s</string>
+    <plurals name="trakt_custom_list_open_with_privacy">
+        <item quantity="other">%1$s · %2$d item · %3$s</item>
+    </plurals>
     <string name="trakt_custom_lists_loading">Memuat informasi daftar…</string>
     <string name="trakt_custom_lists_empty">Anda belum memiliki daftar khusus. Buat satu di atas.</string>
     <string name="trakt_custom_lists_connect_first">Hubungkan Trakt di Pengaturan untuk menggunakan daftar Anda.</string>
     <string name="trakt_custom_lists_failed">Tidak dapat memuat atau memperbarui daftar Trakt ini. Coba lagi.</string>
+    <string name="trakt_limit_reached">Akun Trakt Anda telah mencapai batasnya. Hapus sesuatu di Trakt atau tingkatkan akun.</string>
     <string name="trakt_custom_lists_incognito">Daftar Trakt tidak tersedia saat mode Penyamaran aktif.</string>
     <string name="trakt_custom_lists_too_large">Daftar ini terlalu besar untuk dimuat seluruhnya di StreamVault.</string>
     <string name="trakt_custom_list_remove_item">Hapus</string>
     <string name="trakt_custom_lists_delete">Hapus</string>
     <string name="trakt_custom_lists_delete_title">Hapus daftar Trakt ini?</string>
     <string name="trakt_custom_lists_delete_message">“%1$s” dan semua itemnya akan dihapus dari akun Trakt Anda.</string>
-    <string name="trakt_custom_lists_move_up">Naik</string>
+    <string name="trakt_custom_lists_move_up">Pindah ke atas</string>
     <string name="trakt_custom_lists_move_down">Pindah ke bawah</string>
     <string name="trakt_custom_list_items_truncated">Menampilkan 200 item pertama.</string>
     <plurals name="trakt_sync_imported_count">

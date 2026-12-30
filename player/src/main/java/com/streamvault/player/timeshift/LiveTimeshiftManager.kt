@@ -1,9 +1,12 @@
 package com.streamvault.player.timeshift
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
@@ -16,6 +19,8 @@ import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.util.LivePlaybackByteTap
 import com.streamvault.domain.util.LivePlaybackCaptureBackpressureException
+import com.streamvault.domain.util.LivePlaybackSession
+import com.streamvault.domain.util.LivePlaybackSessionRegistry
 import com.streamvault.domain.util.livePlaybackRequestFingerprint
 import com.streamvault.player.playback.applyUnsafeTlsBypass
 import com.streamvault.player.playback.applyPlaybackTransportPolicy
@@ -36,9 +41,11 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -59,7 +66,13 @@ internal interface LiveTimeshiftManager {
     suspend fun startSession(streamInfo: StreamInfo, channelKey: String, config: TimeshiftConfig)
     suspend fun stopSession()
     suspend fun createSnapshot(): LiveTimeshiftSnapshot?
-    suspend fun releaseRetiredSnapshots()
+
+    /**
+     * Releases replaced snapshots. [playing] is the snapshot the player was just prepared with: it and
+     * any newer one are kept, even if a later [createSnapshot] has replaced it meanwhile. Null when
+     * the player reads no snapshot.
+     */
+    suspend fun releaseRetiredSnapshots(playing: LiveTimeshiftSnapshot? = null)
 
     /** The player left [snapshot] (back to live): release its pins at the next [releaseRetiredSnapshots]. */
     suspend fun retireSnapshot(snapshot: LiveTimeshiftSnapshot)
@@ -89,7 +102,7 @@ internal data class DashSnapshotPlaylistSegment(
 internal suspend fun stopOwnedTimeshiftCapture(
     activeCall: AtomicReference<okhttp3.Call?>,
     captureJob: Job?,
-    deleteSessionFiles: () -> Unit
+    deleteSessionFiles: suspend () -> Unit
 ) {
     activeCall.get()?.cancel()
     captureJob?.cancel()
@@ -103,9 +116,8 @@ internal suspend fun stopOwnedTimeshiftCapture(
  * second provider connection (single-connection Xtream lines drop one of two parallel streams).
  *
  * The loop re-attaches whenever the player's source closes or is replaced (reconnect, URL
- * renewal). While the player is not reading live (for example while it plays a snapshot),
- * nothing is captured; [onDetached] lets the caller close the partial chunk so the gap is not
- * counted as buffered media.
+ * renewal). While [attach] returns null nothing is captured; [onDetached] lets the caller close
+ * the partial chunk so the gap is not counted as buffered media.
  */
 internal suspend fun captureFromLivePlaybackTap(
     attach: () -> LivePlaybackByteTap.Capture?,
@@ -174,6 +186,15 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     appOkHttpClient: OkHttpClient,
     private val livePlaybackByteTap: LivePlaybackByteTap,
     /**
+     * True while a recording of this channel needs the provider line: it takes over when the player
+     * leaves live, so rewind capture then opens no connection of its own.
+     */
+    private val isChannelRecording: (LivePlaybackIdentity) -> Boolean = { false },
+    /** Told about a connection rewind opens itself, so the connection limit counts it. */
+    private val liveSessions: LivePlaybackSessionRegistry? = null,
+    private val isPlayerPlaying: () -> Boolean = { false },
+    private val retryPolicy: TimeshiftCaptureRetryPolicy = TimeshiftCaptureRetryPolicy(),
+    /**
      * Monotonic clock for chunk duration, rotation, window trimming and throttling. Wall-clock changes (NTP sync,
      * DVB TDT) must never affect them. Injectable for tests.
      */
@@ -184,7 +205,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @ApplicationContext context: Context,
         appOkHttpClient: OkHttpClient,
         livePlaybackByteTap: LivePlaybackByteTap
-    ) : this(context, appOkHttpClient, livePlaybackByteTap, { SystemClock.elapsedRealtime() })
+    ) : this(context, appOkHttpClient, livePlaybackByteTap, monotonicClockMs = { SystemClock.elapsedRealtime() })
 
     // Rewind capture downloads live media; keep it out of the app's HTTP disk cache.
     private val okHttpClient: OkHttpClient = appOkHttpClient.newBuilder().cache(null).build()
@@ -195,32 +216,73 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     }
     private val proxiedClients = ConcurrentHashMap<String, OkHttpClient>()
 
+    /** When the app left the screen, or null while it is on it. */
+    @Volatile private var hiddenSinceMs: Long? = null
+    private val screenReturnCallbacks = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            hiddenSinceMs = null
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
     init {
         context.registerComponentCallbacks(this)
+        (context.applicationContext as? Application)?.registerActivityLifecycleCallbacks(screenReturnCallbacks)
+    }
+
+    /**
+     * A player left paused in the background stops downloading after a while and keeps what it has.
+     * Background playback keeps capturing, also behind live.
+     */
+    private fun isLeftPausedInBackground(): Boolean {
+        val since = hiddenSinceMs ?: return false
+        return monotonicClockMs() - since >= BACKGROUND_PAUSED_CAPTURE_MS && !isPlayerPlaying()
     }
 
     override fun onTrimMemory(level: Int) {
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
-            scope.launch {
-                mutex.withLock {
-                    val session = activeSession ?: return@withLock
-                    if (session.backend == LiveTimeshiftBackend.MEMORY) {
-                        stopSessionLocked()
-                        _state.value = _state.value.copy(
-                            status = LiveTimeshiftStatus.FAILED,
-                            message = text(R.string.player_timeshift_low_memory)
-                        )
-                    }
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && hiddenSinceMs == null) {
+            hiddenSinceMs = monotonicClockMs()
+        }
+        // Not ">= RUNNING_CRITICAL": UI_HIDDEN and BACKGROUND are higher numbers, and only say that
+        // the app left the screen.
+        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+        ) {
+            releaseMemoryBuffer()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+    /** Android 14 and later send no RUNNING or COMPLETE trim levels; this is still delivered. */
+    override fun onLowMemory() = releaseMemoryBuffer()
+
+    private fun releaseMemoryBuffer() {
+        scope.launch {
+            mutex.withLock {
+                val session = activeSession ?: return@withLock
+                if (session.backend == LiveTimeshiftBackend.MEMORY) {
+                    stopSessionLocked()
+                    _state.value = _state.value.copy(
+                        status = LiveTimeshiftStatus.FAILED,
+                        message = text(R.string.player_timeshift_low_memory),
+                        bufferReleased = true
+                    )
                 }
             }
         }
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) = Unit
-    override fun onLowMemory() = Unit
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
+    /** One snapshot at a time, so each new one finds the one before it. Taken before [mutex]. */
+    private val snapshotCreationMutex = Mutex()
     private val _state = MutableStateFlow(LiveTimeshiftState())
     override val state: StateFlow<LiveTimeshiftState> = _state.asStateFlow()
     private val diskManager = TimeshiftDiskManager(context)
@@ -329,25 +391,68 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                     status = LiveTimeshiftStatus.PREPARING,
                     message = text(R.string.player_timeshift_preparing)
                 )
-                session.job = scope.launch {
-                    try {
-                        session.capture()
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (t: Throwable) {
-                        Log.w("LiveTimeshift", "Local live rewind capture failed: ${t.message}", t)
-                        _state.value = _state.value.copy(
-                            enabled = true,
-                            supported = true,
-                            backend = session.backend,
-                            status = LiveTimeshiftStatus.FAILED,
-                            message = text(R.string.player_timeshift_failed)
-                        )
-                    }
-                }
+                // Started only once the job is set: a request made without it would be cancelled at once.
+                val job = scope.launch(start = CoroutineStart.LAZY) { captureWithRetries(session) }
+                session.job = job
+                job.start()
             }
         }
     }
+
+    /**
+     * Runs the session's capture, and starts it again a few times after a failure. The buffer and its
+     * snapshots are kept, and the state stays FAILED until a new run has captured something.
+     * Stopping the session cancels the wait.
+     */
+    private suspend fun captureWithRetries(session: Session) {
+        var retries = 0
+        while (true) {
+            val capturedBeforeMs = session.capturedTotalMs
+            try {
+                session.capture()
+                return
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (t: Throwable) {
+                currentCoroutineContext().ensureActive()
+                // The message can carry the stream URL.
+                Log.w("LiveTimeshift", "Local live rewind capture failed: ${t.javaClass.simpleName}")
+                _state.value = _state.value.copy(
+                    enabled = true,
+                    supported = true,
+                    backend = session.backend,
+                    status = LiveTimeshiftStatus.FAILED,
+                    message = text(R.string.player_timeshift_failed)
+                )
+                session.releaseProviderConnection()
+                if (session.capturedTotalMs - capturedBeforeMs >= retryPolicy.healthyCaptureMs) retries = 0
+                val waitMs = retryPolicy.delaysMs.getOrNull(retries) ?: return
+                if (!isWorthRetrying(t, session)) return
+                retries++
+                delay(waitMs)
+                while (isRetryBlocked(session)) delay(retryPolicy.blockedRecheckMs)
+            } finally {
+                session.releaseProviderConnection()
+            }
+        }
+    }
+
+    /** False for failures that would only repeat: no memory, no storage, or a format we cannot capture. */
+    private fun isWorthRetrying(error: Throwable, session: Session): Boolean {
+        if (error !is Exception || error is TimeshiftUnsupportedFormatException) return false
+        if (generateSequence<Throwable>(error) { it.cause }.any { it.message?.contains("ENOSPC") == true }) return false
+        if (!session.sessionDir.isDirectory) return false
+        return session.backend != LiveTimeshiftBackend.DISK ||
+            runCatching { usableTimeshiftDiskBytes() >= MIN_FREE_DISK_BYTES }.getOrDefault(false)
+    }
+
+    /**
+     * A retry waits while the app is left paused in the background. DASH always reads on its own
+     * connection, so it also waits while a recording of the channel needs the provider.
+     */
+    private fun isRetryBlocked(session: Session): Boolean =
+        isLeftPausedInBackground() ||
+            session is DashSession && session.streamInfo.livePlaybackIdentity?.let(isChannelRecording) == true
 
     override suspend fun stopSession() {
         withContext(Dispatchers.IO) {
@@ -374,21 +479,31 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     override fun detachComponentCallbacks() {
         if (callbacksRegistered.compareAndSet(true, false)) {
             context.unregisterComponentCallbacks(this)
+            (context.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(screenReturnCallbacks)
         }
     }
 
     override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
         return withContext(Dispatchers.IO) {
-            // Hold the outer mutex only long enough to register the old snapshot as retired
-            // and grab a reference to the active session. File I/O runs outside the lock
-            // so startSession/stopSession are not blocked for hundreds of milliseconds.
-            val session = mutex.withLock {
-                val s = activeSession ?: return@withLock null
-                s.activeSnapshot?.let { retiredSnapshots.addLast(it) }
-                s.activeSnapshot = null
-                s
-            } ?: return@withContext null
-            session.createSnapshot()
+            snapshotCreationMutex.withLock {
+                // File I/O runs outside the outer mutex so startSession/stopSession are not blocked
+                // for hundreds of milliseconds.
+                val session = mutex.withLock { activeSession } ?: return@withLock null
+                val lease = session.writeSnapshot() ?: return@withLock null
+                // The old snapshot is retired only once the new one exists: the player may still read it.
+                withContext(NonCancellable) {
+                    mutex.withLock {
+                        if (activeSession !== session) {
+                            lease.release()
+                            null
+                        } else {
+                            session.activeSnapshot?.let { retiredSnapshots.addLast(it) }
+                            session.activeSnapshot = lease
+                            lease.snapshot
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -401,17 +516,19 @@ internal class DefaultLiveTimeshiftManager internal constructor(
     override fun setPlayerReadingLive(reading: Boolean) {
         if (playerReadingLive == reading) return
         playerReadingLive = reading
+        if (reading) activeSession?.releaseProviderConnection()
         activeSession?.onPlayerReadingLiveChanged(reading)
     }
 
-    override suspend fun releaseRetiredSnapshots() {
+    override suspend fun releaseRetiredSnapshots(playing: LiveTimeshiftSnapshot?) {
         withContext(Dispatchers.IO) {
             // Grab the list under the mutex, then release it before the potentially slow
             // deleteRecursively() calls so startSession/stopSession are not blocked.
             val leases = mutex.withLock {
-                val copy = retiredSnapshots.toList()
-                retiredSnapshots.clear()
-                copy
+                // Retired in the order they were made: only those older than the playing one are unused.
+                val playingAt = retiredSnapshots.indexOfFirst { it.snapshot.url == playing?.url }
+                val unused = if (playingAt >= 0) playingAt else retiredSnapshots.size
+                List(unused) { retiredSnapshots.removeFirst() }
             }
             leases.forEach { it.release() }
         }
@@ -422,7 +539,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             mutex.withLock {
                 val session = activeSession ?: return@withLock
                 // Only the snapshot the player left: a newer one may already be active.
-                val lease = session.activeSnapshot?.takeIf { it.url == snapshot.url } ?: return@withLock
+                val lease = session.activeSnapshot?.takeIf { it.snapshot.url == snapshot.url } ?: return@withLock
                 session.activeSnapshot = null
                 retiredSnapshots.addLast(lease)
             }
@@ -514,7 +631,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
      * which lets files the rolling window pruned meanwhile be deleted.
      */
     private class SnapshotLease(
-        val url: String,
+        val snapshot: LiveTimeshiftSnapshot,
         val dir: File,
         private val releasePins: () -> Unit
     ) {
@@ -560,7 +677,52 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @Volatile private var lastFreeSpaceCheckMs = 0L
 
         abstract suspend fun capture()
-        abstract suspend fun createSnapshot(): LiveTimeshiftSnapshot?
+        abstract suspend fun createSnapshot(): SnapshotLease?
+
+        /**
+         * Held while a snapshot is written and while [stop] deletes the session files. Capture never
+         * takes it, so writing a snapshot does not stall the live writer.
+         */
+        private val snapshotMutex = Mutex()
+        @Volatile private var stopped = false
+        /** Undoes the pins and directories of the snapshot being written, guarded by [snapshotMutex]. */
+        private val snapshotRollback = mutableListOf<() -> Unit>()
+
+        /**
+         * [createSnapshot], but a failed write (full or unwritable storage) leaves nothing behind and
+         * returns null. Also null once the session is stopping: its files are about to be deleted.
+         */
+        suspend fun writeSnapshot(): SnapshotLease? = snapshotMutex.withLock {
+            if (stopped) return@withLock null
+            try {
+                createSnapshot().takeUnless { stopped }
+            } catch (cancelled: CancellationException) {
+                snapshotRollback.forEach { it() }
+                throw cancelled
+            } catch (error: Exception) {
+                snapshotRollback.forEach { it() }
+                // The message would carry local paths.
+                Log.w("LiveTimeshift", "Live rewind snapshot failed: ${error.javaClass.simpleName}")
+                null
+            } finally {
+                snapshotRollback.clear()
+            }
+        }
+
+        /**
+         * Registers the channel as playing while rewind reads it on its own connection. The player's
+         * registration wins. It stays "shareable": a recording of this channel is not refused,
+         * because capture stops as soon as one runs.
+         */
+        protected fun holdProviderConnection(identity: LivePlaybackIdentity) {
+            liveSessions?.registerIfIdle(this, LivePlaybackSession(identity, (playbackSource ?: streamInfo).url))
+            // The player may be taking the provider back right now.
+            if (playerReadingLive) releaseProviderConnection()
+        }
+
+        fun releaseProviderConnection() {
+            liveSessions?.clear(this)
+        }
 
         /** See [LiveTimeshiftManager.setPlayerReadingLive]. */
         open fun onPlayerReadingLiveChanged(reading: Boolean) = Unit
@@ -570,9 +732,11 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         open suspend fun stop() {
+            stopped = true
             stopOwnedTimeshiftCapture(activeCall, job) {
-                sessionDir.deleteRecursively()
+                snapshotMutex.withLock { sessionDir.deleteRecursively() }
             }
+            releaseProviderConnection()
         }
 
         protected fun makeRequest(url: String, byteRange: HlsByteRange? = null) = Request.Builder().url(url).apply {
@@ -743,11 +907,17 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             extensionOf: (T) -> String
         ): TimeshiftWindowLease<T>? {
             val lease = window.lease() ?: return null
+            snapshotRollback += { window.release(lease) }
             lease.items.forEach { item ->
                 if (item.file != null) return@forEach
                 val payload = item.payload ?: return@forEach
                 val spilled = File(sessionDir, "spill-${item.id}.${extensionOf(item)}")
-                spilled.writeBytes(payload)
+                try {
+                    spilled.writeBytes(payload)
+                } catch (error: IOException) {
+                    spilled.delete()
+                    throw error
+                }
                 window.pinSpilledFile(
                     lease = lease,
                     item = item,
@@ -760,7 +930,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         protected fun newSnapshotDir(): File =
-            File(sessionDir, "snapshot-${sequence.incrementAndGet()}").apply { mkdirs() }
+            File(sessionDir, "snapshot-${sequence.incrementAndGet()}").apply {
+                mkdirs()
+                snapshotRollback += { deleteRecursively() }
+            }
     }
 
     private class ProgressiveChunk(
@@ -781,6 +954,15 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private val window = TimeshiftRollingWindow<ProgressiveChunk>(effectiveDepthMs, windowByteBudget, references)
         /** Re-bases timestamps after each connection join so the concatenated snapshot stays continuous. */
         private val continuity = TsTimestampContinuity()
+        /** Captured total at the last snapshot: a player that stays paused stops at one window depth. */
+        @Volatile private var awayFromMs = 0L
+        private var awayFailures = 0
+        private var awayRetryAtMs = 0L
+
+        override fun onPlayerReadingLiveChanged(reading: Boolean) {
+            // The player is about to reconnect to the provider: drop our own request so the two never overlap.
+            if (reading && streamInfo.livePlaybackIdentity != null) cancelActiveCall()
+        }
 
         override suspend fun capture() {
             val identity = streamInfo.livePlaybackIdentity
@@ -794,12 +976,15 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         }
 
         private suspend fun captureFromPlayback(identity: LivePlaybackIdentity) {
+            // After a failed run the next bytes come from another connection: their timestamps restart.
+            continuity.markJoin()
             var current: ActiveProgressiveChunk? = null
             captureFromLivePlaybackTap(
                 attach = {
                     val source = playbackSource ?: streamInfo
                     val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
                     livePlaybackByteTap.attach(identity, livePlaybackRequestFingerprint(source.url, headers))
+                        ?: pausedConnection(identity, source.url, headers)
                 },
                 onBytes = { bytes ->
                     val packets = continuity.process(bytes)
@@ -822,6 +1007,90 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 },
                 attachPollMs = PLAYBACK_TAP_ATTACH_POLL_MS
             )
+        }
+
+        /**
+         * The player shows a snapshot, so it holds no provider connection and publishes no bytes:
+         * this one is read instead until the player goes back to live. Null while that is not wanted.
+         */
+        private fun pausedConnection(
+            identity: LivePlaybackIdentity,
+            url: String,
+            headers: Map<String, String>
+        ): LivePlaybackByteTap.Capture? {
+            if (playerReadingLive) {
+                awayFailures = 0
+                awayRetryAtMs = 0L
+                return null
+            }
+            if (!mayReadWhilePaused(identity) || awayFailures > MAX_PROGRESSIVE_RETRIES) {
+                releaseProviderConnection()
+                return null
+            }
+            if (monotonicClockMs() < awayRetryAtMs) return null
+            return PausedConnection(identity, url, headers)
+        }
+
+        private fun mayReadWhilePaused(identity: LivePlaybackIdentity): Boolean =
+            !playerReadingLive && !isChannelRecording(identity) && !isLeftPausedInBackground() &&
+                window.capturedTotalMs - awayFromMs < effectiveDepthMs
+
+        /** Failures only end this capture attempt; the buffer and the rewind session stay usable. */
+        private inner class PausedConnection(
+            private val identity: LivePlaybackIdentity,
+            private val url: String,
+            private val headers: Map<String, String>
+        ) : LivePlaybackByteTap.Capture {
+            private var call: okhttp3.Call? = null
+            private var response: Response? = null
+            private val buffer = ByteArray(PROGRESSIVE_READ_BUFFER_SIZE)
+            private var receivedBytes = false
+
+            override suspend fun readChunk(): ByteArray? {
+                currentCoroutineContext().ensureActive()
+                if (!mayReadWhilePaused(identity)) return null
+                holdProviderConnection(identity)
+                return try {
+                    val input = (response ?: open()).body?.byteStream() ?: return null
+                    val read = input.read(buffer)
+                    if (read <= 0) return null
+                    receivedBytes = true
+                    buffer.copyOf(read)
+                } catch (error: Exception) {
+                    // The message would carry the stream URL.
+                    Log.w("LiveTimeshift", "Live rewind capture while paused failed: ${error.javaClass.simpleName}")
+                    null
+                }
+            }
+
+            private fun open(): Response {
+                val request = Request.Builder().url(url).apply {
+                    headers.forEach { (key, value) -> header(key, value) }
+                }.build()
+                val opened = trackCall(request)
+                call = opened
+                // The player may have gone back to live before the call was tracked.
+                if (playerReadingLive) opened.cancel()
+                val result = opened.execute()
+                response = result
+                if (!result.isSuccessful) throw IOException("Timeshift stream failed with HTTP ${result.code}")
+                return result
+            }
+
+            override fun close() {
+                val opened = call ?: return
+                opened.cancel()
+                response?.close()
+                clearTrackedCall(opened)
+                if (receivedBytes) {
+                    awayFailures = 0
+                    awayRetryAtMs = monotonicClockMs() + PROGRESSIVE_EOF_RECONNECT_DELAY_MS
+                } else if (!playerReadingLive) {
+                    awayFailures++
+                    awayRetryAtMs = monotonicClockMs() +
+                        (1_000L shl (awayFailures - 1).coerceAtMost(5)).coerceAtMost(MAX_RETRY_DELAY_MS)
+                }
+            }
         }
 
         private suspend fun captureFromOwnConnection() {
@@ -873,7 +1142,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 } catch (t: Throwable) {
                     currentCoroutineContext().ensureActive()
                     retryCount++
-                    if (retryCount > MAX_PROGRESSIVE_RETRIES) throw t
+                    if (retryCount > retryPolicy.maxConsecutiveErrors) throw t
                     delay(retryDelay)
                     retryDelay = (retryDelay * 2).coerceAtMost(MAX_RETRY_DELAY_MS)
                 }
@@ -884,11 +1153,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * The snapshot is a concat manifest over the live chunk files (read back by
          * [TimeshiftConcatDataSource] as one continuous TS stream), not a copy of them.
          */
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val lease = leaseWindow(window) { "ts" } ?: run {
-                activeSnapshot = null
-                return null
-            }
+        override suspend fun createSnapshot(): SnapshotLease? {
+            awayFromMs = window.capturedTotalMs
+            val lease = leaseWindow(window) { "ts" } ?: return null
             val snapshotDir = newSnapshotDir()
             val manifest = File(snapshotDir, "buffer$TIMESHIFT_CONCAT_SUFFIX")
             val parts = lease.items.mapNotNull { chunk ->
@@ -896,13 +1163,13 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
             manifest.writeText(buildTimeshiftConcatManifest(parts))
             val url = manifest.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) { window.release(lease) }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = lease.durationMs,
                 backend = backend,
                 capturedEndMs = lease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) { window.release(lease) }
         }
 
         private fun createChunk(): ActiveProgressiveChunk {
@@ -989,6 +1256,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         @Volatile private var video = HlsTrack("video", streamInfo.url, effectiveDepthMs, windowByteBudget, references)
         @Volatile private var audio: HlsTrack? = null
         @Volatile private var master: ParsedHlsPlaylist.Master? = null
+        /** The player's copy of the master playlist that [master] was last read from. */
+        private var sharedMasterBytes: ByteArray? = null
         /** Attributes and audio rendition of the variant the snapshot master playlist describes. */
         @Volatile private var activeVariantAttributes: Map<String, String> = emptyMap()
         @Volatile private var activeAudio: HlsAudioRendition? = null
@@ -997,6 +1266,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private val identity = streamInfo.livePlaybackIdentity
             ?.takeIf { streamInfo.playbackContentKind == PlaybackContentKind.LIVE }
         private var sharedCapture: LivePlaybackByteTap.HlsCapture? = null
+        /** The source [sharedCapture] was attached with; a renewed address has another stream entry. */
+        private var sharedSource: StreamInfo? = null
+        private var sharedFingerprint: String? = null
         @Volatile private var ownRequestCancelledForLive = false
 
         override fun onPlayerReadingLiveChanged(reading: Boolean) {
@@ -1018,7 +1290,16 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             pollShared(identity)
                         } else {
                             closeSharedCapture()
-                            pollOwnConnection()
+                            // A recording of this channel has its own connection: add no second one.
+                            if (identity != null && isChannelRecording(identity) ||
+                                !playerReadingLive && isLeftPausedInBackground()
+                            ) {
+                                releaseProviderConnection()
+                                SHARED_HLS_POLL_MS
+                            } else {
+                                if (identity != null) holdProviderConnection(identity)
+                                pollOwnConnection()
+                            }
                         }
                         consecutiveErrors = 0
                         if (nextPollMs < 0L) break
@@ -1031,7 +1312,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                             continue
                         }
                         consecutiveErrors++
-                        if (consecutiveErrors > MAX_HLS_CONSECUTIVE_ERRORS) throw t
+                        if (consecutiveErrors > retryPolicy.maxConsecutiveErrors) throw t
                         delay(consecutiveErrors.coerceAtMost(5) * HLS_ERROR_RETRY_DELAY_MS)
                     }
                 }
@@ -1043,6 +1324,23 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private fun closeSharedCapture() {
             sharedCapture?.close()
             sharedCapture = null
+            sharedSource = null
+            sharedFingerprint = null
+        }
+
+        /** Attaches to what the player loads for the current source, keeping the old entry until it does. */
+        private fun attachSharedCapture(identity: LivePlaybackIdentity) {
+            val current = playbackSource ?: streamInfo
+            if (current === sharedSource) return
+            val headers = effectivePlaybackRequestProperties(current.headers, current.userAgent)
+            val fingerprint = livePlaybackRequestFingerprint(current.url, headers)
+            if (fingerprint != sharedFingerprint) {
+                val attached = livePlaybackByteTap.attachHls(identity, fingerprint) ?: return
+                closeSharedCapture()
+                sharedCapture = attached
+                sharedFingerprint = fingerprint
+            }
+            sharedSource = current
         }
 
         /** First master playlist seen: set up the video track and, for demuxed audio, the audio track. */
@@ -1096,15 +1394,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
          * or -1 when the stream ended.
          */
         private suspend fun pollShared(identity: LivePlaybackIdentity): Long {
-            val capture = sharedCapture ?: run {
-                val source = playbackSource ?: streamInfo
-                val headers = effectivePlaybackRequestProperties(source.headers, source.userAgent)
-                livePlaybackByteTap.attachHls(identity, livePlaybackRequestFingerprint(source.url, headers))
-            }?.also { attached ->
-                // Media loaded before this attach is not readable; a skipped media sequence becomes a
-                // discontinuity in the snapshot playlist.
-                sharedCapture = attached
-            } ?: return SHARED_HLS_POLL_MS
+            // Media loaded before an attach is not readable; a skipped media sequence becomes a
+            // discontinuity in the snapshot playlist.
+            attachSharedCapture(identity)
+            val capture = sharedCapture ?: return SHARED_HLS_POLL_MS
             try {
                 capture.throwIfFailed()
             } catch (backpressure: LivePlaybackCaptureBackpressureException) {
@@ -1112,17 +1405,26 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 closeSharedCapture()
                 return SHARED_HLS_POLL_MS
             }
+            val source = sharedSource ?: return SHARED_HLS_POLL_MS
+            val top = capture.resource(source.url)?.takeIf { it.isPlaylist }
             if (master == null) {
-                val source = playbackSource ?: streamInfo
-                val top = capture.resource(source.url)?.takeIf { it.isPlaylist } ?: return SHARED_HLS_POLL_MS
+                if (top == null) return SHARED_HLS_POLL_MS
                 when (val parsed = parseHlsTimeshiftPlaylist(top.url, top.bytes.toString(Charsets.UTF_8))) {
-                    is ParsedHlsPlaylist.Master -> adoptMaster(parsed)
+                    is ParsedHlsPlaylist.Master -> {
+                        adoptMaster(parsed)
+                        sharedMasterBytes = top.bytes
+                    }
                     is ParsedHlsPlaylist.Media -> {
                         // A media playlist without a master: capture it directly.
                         video.playlistUrl = source.url
                         return captureSharedMedia(video, capture, parsed, isVideo = true)
                     }
                 }
+            } else if (top != null && top.bytes !== sharedMasterBytes) {
+                // The player loaded the master again (back to live, retry): its variant URLs may be new.
+                sharedMasterBytes = top.bytes
+                val parsed = parseHlsTimeshiftPlaylist(top.url, top.bytes.toString(Charsets.UTF_8))
+                if (parsed is ParsedHlsPlaylist.Master) master = parsed
             }
             val masterInfo = master ?: return SHARED_HLS_POLL_MS
             val variant = newestSharedVariant(capture, masterInfo) ?: return SHARED_HLS_POLL_MS
@@ -1295,12 +1597,9 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             return target
         }
 
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
+        override suspend fun createSnapshot(): SnapshotLease? {
             val videoTrack = video
-            val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: run {
-                activeSnapshot = null
-                return null
-            }
+            val videoLease = leaseWindow(videoTrack.window) { hlsLocalFileExtension(it.remote.uri) } ?: return null
             val audioTrack = audio
             val audioLease = audioTrack?.let { track -> leaseWindow(track.window) { hlsLocalFileExtension(it.remote.uri, "aac") } }
             val snapshotDir = newSnapshotDir()
@@ -1323,16 +1622,16 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 index.writeText(snapshotMediaPlaylist(videoLease))
             }
             val url = index.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) {
-                videoTrack.window.release(videoLease)
-                if (withAudio && audioLease != null) audioTrack?.window?.release(audioLease)
-            }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = videoLease.durationMs,
                 backend = backend,
                 capturedEndMs = videoLease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) {
+                videoTrack.window.release(videoLease)
+                if (withAudio && audioLease != null) audioTrack?.window?.release(audioLease)
+            }
         }
 
         private fun snapshotMediaPlaylist(lease: TimeshiftWindowLease<HlsSegmentItem>): String =
@@ -1414,6 +1713,10 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             var consecutiveErrors = 0
             while (true) {
                 currentCoroutineContext().ensureActive()
+                if (!playerReadingLive && isLeftPausedInBackground()) {
+                    delay(DASH_ERROR_RETRY_DELAY_MS)
+                    continue
+                }
                 try {
                     val mpdText = fetchText(streamInfo.url)
                     consecutiveErrors = 0
@@ -1441,7 +1744,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 } catch (t: Throwable) {
                     currentCoroutineContext().ensureActive()
                     consecutiveErrors++
-                    if (consecutiveErrors > MAX_DASH_CONSECUTIVE_ERRORS) throw t
+                    if (consecutiveErrors > retryPolicy.maxConsecutiveErrors) throw t
                     delay(consecutiveErrors.coerceAtMost(5) * DASH_ERROR_RETRY_DELAY_MS)
                 }
             }
@@ -1473,11 +1776,8 @@ internal class DefaultLiveTimeshiftManager internal constructor(
             }
         }
 
-        override suspend fun createSnapshot(): LiveTimeshiftSnapshot? {
-            val videoLease = leaseWindow(video.window) { "mp4" } ?: run {
-                activeSnapshot = null
-                return null
-            }
+        override suspend fun createSnapshot(): SnapshotLease? {
+            val videoLease = leaseWindow(video.window) { "mp4" } ?: return null
             val manifest = lastManifest
             val audioInfo = manifest?.audio
             val audioLease = if (audioInfo != null) leaseWindow(audio.window) { "mp4" } else null
@@ -1505,16 +1805,16 @@ internal class DefaultLiveTimeshiftManager internal constructor(
                 index.writeText(dashSnapshotPlaylist(videoLease))
             }
             val url = index.toURI().toString()
-            activeSnapshot = SnapshotLease(url, snapshotDir) {
-                video.window.release(videoLease)
-                if (withAudio && audioLease != null) audio.window.release(audioLease)
-            }
-            return LiveTimeshiftSnapshot(
+            val snapshot = LiveTimeshiftSnapshot(
                 url = url,
                 durationMs = videoLease.durationMs,
                 backend = backend,
                 capturedEndMs = videoLease.capturedEndMs
             )
+            return SnapshotLease(snapshot, snapshotDir) {
+                video.window.release(videoLease)
+                if (withAudio && audioLease != null) audio.window.release(audioLease)
+            }
         }
 
         private fun dashSnapshotPlaylist(lease: TimeshiftWindowLease<DashSegmentItem>): String =
@@ -1531,8 +1831,7 @@ internal class DefaultLiveTimeshiftManager internal constructor(
         private const val PROGRESSIVE_READ_BUFFER_SIZE = 65_536
         private const val MAX_PROGRESSIVE_RETRIES = 10
         private const val PROGRESSIVE_EOF_RECONNECT_DELAY_MS = 500L
-        private const val MAX_HLS_CONSECUTIVE_ERRORS = 10
-        private const val MAX_DASH_CONSECUTIVE_ERRORS = 10
+        private const val BACKGROUND_PAUSED_CAPTURE_MS = 5 * 60_000L
         private const val MAX_RETRY_DELAY_MS = 30_000L
         private const val HLS_ERROR_RETRY_DELAY_MS = 2_000L
         private const val DASH_ERROR_RETRY_DELAY_MS = 2_000L

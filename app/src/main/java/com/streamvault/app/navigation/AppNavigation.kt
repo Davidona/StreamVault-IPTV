@@ -233,29 +233,34 @@ internal fun CatalogLayoutReconciliationEffect(
     currentBackStackEntry: NavBackStackEntry?,
     onTopLevelDestinationRequested: (AppDestination) -> Unit
 ) {
+    // destination.route is the registered pattern (e.g. live_tv?categoryId={categoryId}), which does not decode.
+    val currentRoute = currentBackStackEntry?.concreteRoute()
     LaunchedEffect(
         state.catalogLayout,
         state.lastSplitCatalogType,
         state.splitPreferenceReady,
         state.hiddenTopLevelDestinations,
-        currentBackStackEntry?.destination?.route
+        currentRoute
     ) {
-        val layout = state.catalogLayout ?: return@LaunchedEffect
-        val currentDestination = currentBackStackEntry?.destination?.route
-            ?.let(AppRouteCodec::decode)
-            ?: return@LaunchedEffect
-        val resolvedDestination = resolveCatalogDestination(
-            layout = layout,
-            requested = currentDestination,
-            lastSplitCatalogType = state.lastSplitCatalogType,
-            splitPreferenceReady = state.splitPreferenceReady
-        )
-        if (resolvedDestination.isHiddenBy(state.hiddenTopLevelDestinations)) {
-            // The active provider turned this section off (or a deep link or stale back stack led here).
-            onTopLevelDestinationRequested(AppDestination.Home)
-        } else if (resolvedDestination != currentDestination) {
-            onTopLevelDestinationRequested(resolvedDestination)
-        }
+        catalogRedirect(state, currentRoute)?.let(onTopLevelDestinationRequested)
+    }
+}
+
+/** Where the screen at [route] has to give way to under [state], or null when it stays. */
+internal fun catalogRedirect(state: AppNavigationState, route: String?): AppDestination? {
+    val layout = state.catalogLayout ?: return null
+    val currentDestination = route?.let(AppRouteCodec::decode) ?: return null
+    val resolvedDestination = resolveCatalogDestination(
+        layout = layout,
+        requested = currentDestination,
+        lastSplitCatalogType = state.lastSplitCatalogType,
+        splitPreferenceReady = state.splitPreferenceReady
+    )
+    return when {
+        // The active provider turned this section off (or a deep link or stale back stack led here).
+        resolvedDestination.isHiddenBy(state.hiddenTopLevelDestinations) -> AppDestination.Home
+        resolvedDestination != currentDestination -> resolvedDestination
+        else -> null
     }
 }
 

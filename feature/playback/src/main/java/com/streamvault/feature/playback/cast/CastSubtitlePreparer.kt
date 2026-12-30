@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.streamvault.feature.playback.api.CastSubtitleTrack
 import com.streamvault.player.SubtitleWebVttConverter
+import com.streamvault.player.subtitleBytesAsUtf8
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -79,7 +80,11 @@ class CastSubtitlePreparer internal constructor(
             Log.w(TAG, "Cast subtitle unavailable: ${e.javaClass.simpleName}")
             return null
         }
-        return converter(data, track.mimeType.takeIf { it.isNotBlank() }, track.url)
+        return converter(
+            subtitleBytesAsUtf8(data, track.language),
+            track.mimeType.takeIf { it.isNotBlank() },
+            track.url
+        )
     }
 
     private fun directlyFetchable(tracks: List<CastSubtitleTrack>): List<CastSubtitleTrack> =

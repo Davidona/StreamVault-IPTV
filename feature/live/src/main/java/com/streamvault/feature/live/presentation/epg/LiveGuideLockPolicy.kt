@@ -3,6 +3,7 @@ package com.streamvault.feature.live.presentation.epg
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
+import kotlin.math.abs
 
 fun isLiveGuideCategoryLocked(category: Category, parentalControlLevel: Int): Boolean =
     parentalControlLevel in 1..2 && (category.isAdult || category.isUserProtected)
@@ -22,9 +23,14 @@ fun isLiveGuideCategoryAccessible(
 fun isLiveGuideChannelLocked(
     channel: Channel,
     categoriesById: Map<Long, Category>,
-    parentalControlLevel: Int
+    parentalControlLevel: Int,
+    unlockedCategoryIds: Set<Long> = emptySet()
 ): Boolean {
     if (parentalControlLevel !in 1..2) {
+        return false
+    }
+    // Unlocking a category opens its channels, as on Live home.
+    if (channel.categoryId?.let { abs(it) in unlockedCategoryIds } == true) {
         return false
     }
     val categoryLocked = channel.categoryId

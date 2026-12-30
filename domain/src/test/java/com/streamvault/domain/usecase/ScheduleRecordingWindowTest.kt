@@ -65,6 +65,26 @@ class ScheduleRecordingWindowTest {
     }
 
     @Test
+    fun repeating_window_that_already_began_keeps_its_start() = runTest {
+        val manager = FakeRecordingManager()
+
+        ScheduleRecordingWindow(manager)(
+            ScheduleRecordingWindowCommand(
+                contentType = ContentType.LIVE,
+                providerId = 7L,
+                channel = channel(),
+                streamUrl = "https://example.com/live.ts",
+                startMs = 1_000L,
+                endMs = 9_000L,
+                recurrence = RecordingRecurrence.DAILY,
+                nowMs = 5_000L
+            )
+        )
+
+        assertThat(manager.lastScheduledRequest?.scheduledStartMs).isEqualTo(1_000L)
+    }
+
+    @Test
     fun rejects_invalid_window() = runTest {
         val manager = FakeRecordingManager()
         val useCase = ScheduleRecordingWindow(manager)

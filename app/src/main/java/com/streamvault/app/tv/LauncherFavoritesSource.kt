@@ -7,6 +7,7 @@ import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.util.AdultContentClassifier
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.repository.CategoryRepository
@@ -60,12 +61,12 @@ class LauncherFavoritesSource @Inject constructor(
                     batched(ids(ContentType.LIVE), channels::getByIds)
                 ) { movieRows, seriesRows, channelRows ->
                     movieRows.map { row -> CatalogItem(row.id, row.providerId, ContentType.MOVIE, row.categoryId,
-                        row.isAdult || row.isUserProtected, row.name, row.posterUrl,
+                        row.isAdult || row.isUserProtected || looksAdult(row.name, row.categoryName, row.genre), row.name, row.posterUrl,
                         row.durationSeconds.toLong() * 1000L, row.watchProgress) } +
                     seriesRows.map { row -> CatalogItem(row.id, row.providerId, ContentType.SERIES, row.categoryId,
-                        row.isAdult || row.isUserProtected, row.name, row.posterUrl) } +
+                        row.isAdult || row.isUserProtected || looksAdult(row.name, row.categoryName, row.genre), row.name, row.posterUrl) } +
                     channelRows.map { row -> CatalogItem(row.id, row.providerId, ContentType.LIVE, row.categoryId,
-                        row.isAdult || row.isUserProtected, row.name, row.logoUrl) }
+                        row.isAdult || row.isUserProtected || looksAdult(row.name, row.categoryName), row.name, row.logoUrl) }
                 }
                 val hidden = combine(
                     ContentType.entries.filter { it != ContentType.SERIES_EPISODE }.map { type ->
@@ -103,7 +104,8 @@ class LauncherFavoritesSource @Inject constructor(
         val category = categories[item.type to id]
             ?: categories[ContentType.VOD to id].takeIf { item.type != ContentType.LIVE }
             ?: return false
-        return !category.isAdult && !category.isUserProtected && id !in hidden[category.type].orEmpty()
+        return !category.isAdult && !category.isUserProtected &&
+            !AdultContentClassifier.isAdultCategoryName(category.name) && id !in hidden[category.type].orEmpty()
     }
 
     private fun <T> batched(ids: List<Long>, query: (List<Long>) -> Flow<List<T>>): Flow<List<T>> =

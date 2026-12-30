@@ -103,6 +103,7 @@ internal fun StremioAccountContent(onBack:()->Unit,viewModel:StremioAccountViewM
             TvButton(onClick=viewModel::connect,enabled=state.ready && !state.busy) { Text(stringResource(R.string.stremio_connect)) }
         }
         if(state.busy) Text(stringResource(R.string.stremio_syncing))
+        if(state.failedAddons.isNotEmpty()) Text(stringResource(R.string.stremio_sync_addons_failed,state.failedAddons.joinToString()))
         state.error?.let { error -> Text(stringResource(when(error) {
             StremioAccountError.EXPIRED -> R.string.stremio_link_expired
             StremioAccountError.INCOGNITO -> R.string.stremio_sync_incognito

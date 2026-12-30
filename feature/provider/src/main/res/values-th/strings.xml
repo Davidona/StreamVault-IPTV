@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">เพิ่มผู้ให้บริการ</string>
     <string name="setup_edit_provider">แก้ไขผู้ให้บริการ</string>
-    <string name="setup_update_desc">อัปเดตรายละเอียดผู้ให้บริการ IPTV ของคุณ</string>
-    <string name="setup_add_desc">เพิ่มผู้ให้บริการ IPTV ของคุณ</string>
-    <string name="setup_shell_eyebrow">เริ่มต้นตั้งค่าผู้ให้บริการ</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U หรือ Jellyfin แก้ไขหรือแทนที่ได้ภายหลังในตั้งค่า</string>
     <string name="setup_form_subtitle">เลือกแหล่งที่มา กรอกรายละเอียด แล้วดำเนินการต่อ จัดการได้ภายหลังจากตั้งค่า</string>
     <string name="setup_source_type_label">ประเภทแหล่งที่มา</string>
-    <string name="setup_info_xtream_title">ใช้ Xtream เมื่อมีข้อมูลรับรอง</string>
     <string name="setup_info_xtream_body">เหมาะกับเซิร์ฟเวอร์ ชื่อผู้ใช้ รหัสผ่าน</string>
     <string name="setup_info_stalker_body">URL พอร์ทัลพร้อมที่อยู่ MAC ที่ผู้ให้บริการอนุมัติ</string>
-    <string name="setup_info_m3u_title">ใช้ M3U สำหรับเพลย์ลิสต์แบบ URL หรือไฟล์</string>
     <string name="setup_info_m3u_body">ใช้ลิงก์เพลย์ลิสต์หรือนำเข้าไฟล์ในเครื่อง</string>
     <string name="setup_import_backup">นำเข้าไฟล์สำรอง</string>
-    <string name="badge_beta">เบต้า</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">เพลย์ลิสต์ M3U</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">URL M3U</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">ไฟล์</string>
-    <string name="setup_choose_file">เลือกไฟล์ M3U</string>
     <string name="setup_file_replace_hint">กดเพื่อเปลี่ยนไฟล์</string>
     <string name="setup_file_select_title">เลือกไฟล์ M3U</string>
     <string name="setup_file_browse_hint">เรียกดูพื้นที่จัดเก็บในเครื่องหรือ USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">ชื่อผู้ใช้</string>
     <string name="setup_password">รหัสผ่าน</string>
     <string name="setup_name">ชื่อ</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">นำเข้าจาก Drive</string>
+    <string name="settings_drive_signin">ลงชื่อเข้าใช้ Google Drive</string>
+    <string name="settings_drive_pull">กู้คืนจาก Drive</string>
+    <string name="setup_backup_none_found">ไม่พบข้อมูลสำรองที่นี่ ข้อมูลสำรองที่บันทึกก่อนติดตั้งใหม่อาจไม่แสดงในรายการ เรียกดูไฟล์ กู้คืนจาก Google ไดรฟ์ หรือเปิดไฟล์สำรองด้วย StreamVault จากแอปจัดการไฟล์</string>
+    <string name="setup_backup_browse">เรียกดูไฟล์</string>
     <string name="stalker_transport_invalid_tls_title">ยืนยันใบรับรองความปลอดภัยของผู้ให้บริการนี้ไม่ได้</string>
     <string name="stalker_transport_invalid_tls_body">การเชื่อมต่อกับ %1$s อาจยังเข้ารหัสอยู่ แต่แอปยืนยันไม่ได้ว่าเป็นของผู้ให้บริการนี้จริง บุคคลอื่นในเครือข่ายอาจอ่านข้อมูลเข้าสู่ระบบหรือรายละเอียดสตรีมของคุณได้</string>
     <string name="stalker_transport_http_title">ผู้ให้บริการนี้ใช้การเชื่อมต่อที่ไม่มีการเข้ารหัส</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">ผู้ให้บริการนี้ต้องการใช้ที่อยู่อื่น</string>
     <string name="stalker_transport_origin_changed_body">ผู้ให้บริการเปลี่ยนเส้นทางการเชื่อมต่อไปยัง %1$s ดำเนินการต่อเฉพาะเมื่อคุณรู้จักที่อยู่นี้</string>
     <string name="stalker_transport_go_back">กลับ</string>
-    <string name="stalker_transport_connect_anyway">เชื่อมต่อต่อไป</string>
     <string name="stalker_verification_inconclusive_title">ยืนยัน Live TV ไม่ได้</string>
     <string name="stalker_verification_inconclusive_body">ผู้ให้บริการยอมรับการเข้าสู่ระบบของคุณ แต่ตรวจสอบ Live TV ไม่เสร็จ คุณบันทึกไว้โดยรอการยืนยันได้ โดยจะยังไม่ทำงานจนกว่าการซิงค์จะยืนยันว่าเล่น Live TV ได้</string>
     <string name="stalker_save_without_verification">บันทึกโดยไม่ยืนยัน</string>
     <string name="setup_phone_pairing_security_warning">ความปลอดภัย: การจับคู่จะส่งข้อมูลเข้าสู่ระบบผ่านเครือข่ายท้องถิ่นโดยไม่มีการเข้ารหัส ใช้เฉพาะเครือข่าย Wi-Fi ส่วนตัวที่เชื่อถือได้เท่านั้น</string>
     <string name="setup_phone_pairing_error_help">จับคู่ไม่สำเร็จ ตรวจสอบรายละเอียดผู้ให้บริการแล้วลองอีกครั้ง หากเซสชัน QR หมดอายุ ให้เริ่มเซสชันใหม่บนทีวี</string>
+    <string name="setup_phone_pairing_no_network">ไม่มีการเชื่อมต่อเครือข่ายภายใน เชื่อมต่อ Wi-Fi หรืออีเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="setup_phone_pairing_expired">คิวอาร์โค้ดหมดอายุแล้ว แสดงคิวอาร์โค้ดใหม่บนทีวี</string>
+    <string name="setup_phone_pairing_time_left">เวลาที่เหลือ: %1$s</string>
     <string name="setup_phone_pairing_mac_label">ที่อยู่ MAC</string>
     <string name="setup_phone_pairing_continue_on_tv">ดำเนินการต่อบนทีวีเพื่อตรวจสอบและทำขั้นตอนนี้ให้เสร็จ</string>
     <string name="setup_phone_pairing_stalker_certificate_error">ตรวจสอบใบรับรองอย่างปลอดภัยไม่ได้ โปรดตรวจสอบการเชื่อมต่อนี้บนทีวี</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">เข้าสู่ระบบสำเร็จ แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดรายการช่อง</string>
     <string name="setup_error_login_sync_jellyfin">เข้าสู่ระบบสำเร็จ แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดคลัง Jellyfin</string>
     <string name="setup_error_playlist_sync_content">บันทึกเพลย์ลิสต์แล้ว แต่การซิงค์ครั้งแรกล้มเหลวขณะโหลดเนื้อหา</string>
+    <string name="setup_error_m3u_link_is_stream">ลิงก์นี้เป็นสตรีมวิดีโอเดี่ยว ไม่ใช่เพลย์ลิสต์ ให้เพิ่มผ่าน “สตรีมเดี่ยว” แทน</string>
     <string name="setup_error_tls_untrusted">การเชื่อมต่อที่ปลอดภัยล้มเหลว - ใบรับรอง TLS ของเซิร์ฟเวอร์ไม่เป็นที่เชื่อถือบนอุปกรณ์นี้</string>
     <string name="setup_error_login_failed">เข้าสู่ระบบล้มเหลว - โปรดตรวจสอบข้อมูลรับรองและ URL ของเซิร์ฟเวอร์</string>
     <string name="setup_error_server_busy">เซิร์ฟเวอร์ไม่ว่างชั่วคราว - ลองซิงค์อีกครั้งในอีกสักครู่</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">PIN ไม่ถูกต้อง</string>
     <string name="setup_import_pin_locked_out">ป้อน PIN ผิดหลายครั้งเกินไป ลองอีกครั้งใน %1$d นาที</string>
     <string name="setup_input_server_url_required">กรุณาป้อน URL ของเซิร์ฟเวอร์</string>
+    <string name="setup_input_account_expired">บัญชีนี้หมดอายุแล้ว โปรดต่ออายุกับผู้ให้บริการแล้วลองอีกครั้ง</string>
+    <string name="setup_input_account_disabled">ผู้ให้บริการปิดใช้งานหรือแบนบัญชีนี้แล้ว โปรดติดต่อผู้ให้บริการ</string>
     <string name="setup_input_portal_url_required">กรุณาป้อน URL ของพอร์ทัล</string>
     <string name="setup_input_url_whitespace">URL ต้องไม่มีช่องว่างหรือการขึ้นบรรทัดใหม่</string>
     <string name="setup_input_url_scheme_http">URL ต้องใช้ HTTP หรือ HTTPS</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">URL ของ Stalker ต้องมี MAC address ที่ถูกต้อง</string>
     <string name="setup_input_username_required">กรุณาป้อนชื่อผู้ใช้</string>
     <string name="setup_input_password_required">กรุณาป้อนรหัสผ่าน</string>
+    <string name="setup_input_jellyfin_password_again">เซิร์ฟเวอร์หรือชื่อผู้ใช้เปลี่ยนไป กรุณาป้อนรหัสผ่านอีกครั้ง</string>
     <string name="setup_input_password_too_long">รหัสผ่านยาวเกินไป</string>
     <string name="setup_input_password_control">รหัสผ่านต้องไม่มีอักขระควบคุม</string>
     <string name="setup_input_mac_required">กรุณาป้อน MAC address</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">พอร์ทัลนี้ต้องใช้โฟลว์ Ministra API-v3 ที่มีลิขสิทธิ์ การเปิดใช้งาน API-v3 แยกจาก MAG แบบคลาสสิก และต้องมีการกำหนดค่า OAuth หรือใบอนุญาตที่ผู้ให้บริการออกให้</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s เป็นฟีเจอร์ทดลองและไม่มีอัลกอริทึม hardware ID ที่ผ่านการยืนยัน ให้ป้อนฟิลด์หมายเลขซีเรียลและข้อมูลอุปกรณ์ที่จับได้ หรือใช้อัตโนมัติ</string>
     <string name="setup_error_generic">เกิดข้อผิดพลาดขณะเพิ่มผู้ให้บริการนี้ ตรวจสอบรายละเอียดแล้วลองอีกครั้ง</string>
+    <string name="setup_error_server_refused">เซิร์ฟเวอร์ปฏิเสธคำขอ (HTTP %1$d) โปรดตรวจสอบที่อยู่และบัญชีของคุณ</string>
+    <string name="setup_error_edit_refresh_failed">บันทึกการเปลี่ยนแปลงแล้ว แต่รีเฟรชไม่สำเร็จ จึงอาจยังไม่มีผล: %1$s</string>
     <string name="setup_progress_authenticating">กำลังยืนยันตัวตน...</string>
     <string name="setup_progress_profile_accepted">ยอมรับโปรไฟล์แล้ว</string>
     <string name="setup_progress_profile_accepted_checking">ยอมรับโปรไฟล์แล้ว กำลังตรวจสอบแคตตาล็อก</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">กำลังเตรียม%1$s...</string>
     <string name="setup_sync_loading_live_channels">กำลังโหลดช่องสด...</string>
     <string name="setup_sync_loading_live_channels_count">กำลังโหลดช่องสด... นำเข้าแล้ว %1$s</string>
+    <string name="setup_sync_loading_live_tv">กำลังโหลดช่องทีวีสด...</string>
+    <string name="setup_sync_loading_live_tv_count">กำลังโหลดช่องทีวีสด...\nช่องที่ประมวลผลแล้ว: %1$s</string>
+    <string name="setup_sync_saving_live_tv">กำลังบันทึกช่องทีวีสด...</string>
+    <string name="setup_sync_live_tv_ready">ทีวีสดพร้อมแล้ว</string>
     <string name="setup_sync_bulk_live_slow">คำขอช่องสดแบบกลุ่มช้า กำลังโหลดตามหมวดหมู่แทน...</string>
     <string name="setup_sync_restoring_backup">กำลังกู้คืนตัวเลือกการสำรองข้อมูล...</string>
     <string name="setup_sync_marking_index_stale">กำลังทำเครื่องหมายแถวดัชนีที่มีอยู่ว่าล้าสมัย...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">กำลังเตรียมสร้างดัชนีใหม่...</string>
     <string name="setup_sync_loading_category">กำลังโหลด%1$s...</string>
     <string name="setup_sync_indexing_section">กำลังสร้างดัชนี%1$s...</string>
+    <string name="setup_sync_indexing_section_category">กำลังสร้างดัชนี%1$s: %2$s</string>
     <string name="setup_backup_section_providers">ผู้ให้บริการ</string>
     <string name="setup_backup_section_combined_m3u">แหล่งรวม</string>
     <string name="setup_backup_section_epg_sources">แหล่ง EPG</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">ซ่อนตัวเลือกขั้นสูง</string>
     <string name="single_stream_user_agent_label">User-Agent (ไม่บังคับ)</string>
     <string name="single_stream_referer_label">Referer (ไม่บังคับ)</string>
-    <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้</string>
+    <string name="single_stream_header_error">ลบการขึ้นบรรทัดใหม่และอักขระควบคุมออกจากค่านี้ ความยาวได้ไม่เกิน 8192 อักขระ</string>
     <string name="single_stream_cookie_label">Cookie (ไม่บังคับ)</string>
     <string name="single_stream_origin_label">Origin (ไม่บังคับ)</string>
     <string name="single_stream_other_headers_label">ส่วนหัวอื่นๆ (ไม่บังคับ)</string>

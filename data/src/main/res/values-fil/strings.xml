@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Hindi naibalik ang ilang setting ng pagkakasunod-sunod ng Live TV.</string>
+    <string name="opensubtitles_download_quota_used">Naubos na ang iyong OpenSubtitles download allowance para sa araw na ito.</string>
     <string name="recording_failure_channel_name">Mga nabigong recording</string>
     <string name="recording_failure_channel_description">Mga alerto kapag nabigo ang naka-iskedyul na recording</string>
     <string name="recording_failure_title">Nabigo ang recording: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Kulang ang libreng storage o hindi masulatan ang lokasyon ng recording.</string>
     <string name="recording_failure_access">Tinanggihan ng provider ang access sa stream o nag-expire na ang link ng stream.</string>
     <string name="recording_failure_unsupported">Protektado ang stream na ito o nasa format na hindi ma-record.</string>
+    <string name="recording_failure_separate_audio">Hiwalay sa larawan ang tunog na ipinapadala ng channel na ito, kaya hindi ito mai-record.</string>
     <string name="recording_failure_conflict">May ibang recording na nagsasapawan sa isang ito.</string>
     <string name="recording_failure_provider_limit">Naabot na ang limitasyon ng koneksyon ng provider.</string>
+    <string name="recording_error_setup">Hindi naihanda ang recording.</string>
+    <string name="recording_error_smb_connect">Hindi makakonekta sa SMB folder. Suriin ang address, username at password.</string>
+    <string name="recording_error_not_found">Wala na ang recording na ito.</string>
+    <string name="recording_error_alarm">Hindi nakapagtakda ang Android ng alarm para sa recording na ito.</string>
+    <string name="recording_error_program_ended">Tapos na ang programang ito. I-refresh ang guide at subukang muli.</string>
+    <string name="recording_reason_skipped_by_user">Nilaktawan mo ang recording na ito.</string>
+    <string name="recording_reason_replaced">Pinalitan ng %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Nilaktawan dahil pinili mong ituloy ang panonood ng ibang channel.</string>
+    <string name="recording_reason_window_ended">Lumipas na ang nakaiskedyul na oras.</string>
+    <string name="recording_reason_resumed">Naantala ang recording at nagpapatuloy sa bagong bahagi.</string>
+    <string name="recording_reason_interrupted">Naantala ang recording. Ang bahagi lang bago ang pagkaantala ang na-save.</string>
+    <string name="recording_reason_stopped_before_data">Itinigil bago pa may natanggap.</string>
     <string name="recording_failure_unknown">Huminto ang recording dahil sa hindi inaasahang error.</string>
     <string name="recording_failure_background_start">Hinarang ng Android ang pagsisimula ng recording na ito sa background. Payagan ang mga eksaktong alarm para sa StreamVault sa mga setting ng system.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Maagang huminto ang pag-record: %1$s</string>
     <string name="recording_time_limit_body_kept">Naabot na ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background. Naitago ang bahaging na-record hanggang ngayon.</string>
     <string name="recording_time_limit_body_empty">Naabot ang 6 na oras na pang-araw-araw na limitasyon ng Android para sa pag-record sa background bago may na-record.</string>
+    <string name="recording_file_size_limit_body">Naabot ng file ang pinakamalaking laki na pinapayagan ng drive na ito (4 GB sa FAT32). Pinanatili ang bahaging na-record na. Gumamit ng exFAT drive para sa mas mahahabang recording.</string>
     <string name="sync_notification_channel_name">Pag-sync sa background</string>
     <string name="sync_notification_catalog_title">Ina-update ang mga channel at playlist</string>
     <string name="sync_notification_guide_title">Ina-update ang TV guide</string>
+    <string name="recording_error_wifi_only">Naka-on ang “Mag-record sa Wi-Fi lang” at wala sa Wi-Fi ang device na ito.</string>
 </resources>

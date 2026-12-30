@@ -16,6 +16,12 @@
     </plurals>
     <string name="player_conn_record_switch">Zu %1$s wechseln und aufnehmen</string>
     <string name="player_conn_cancel">Abbrechen</string>
+    <string name="player_cast_open_title">Wo soll das abgespielt werden?</string>
+    <string name="player_cast_open_body_named">%1$s spielt bereits etwas anderes ab.</string>
+    <string name="player_cast_open_body">Der Fernseher spielt bereits etwas anderes ab.</string>
+    <string name="player_cast_open_settings_hint">Du kannst das in den Einstellungen ändern.</string>
+    <string name="player_cast_open_tv">Auf dem Fernseher abspielen</string>
+    <string name="player_cast_open_phone">Auf diesem Smartphone abspielen</string>
     <string name="player_conn_sched_title">Aufnahme von %1$s beginnt</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Ihr Konto erlaubt %1$d Verbindung und Sie sehen gerade %2$s. Wechseln Sie zu %3$s, um aufzunehmen, oder schauen Sie weiter und überspringen Sie diese Aufnahme.</item>
@@ -39,4 +45,6 @@
     <string name="player_phone_rotate">Bildschirm drehen</string>
     <string name="player_phone_fullscreen">Vollbild</string>
     <string name="player_phone_channels">Sender</string>
+    <string name="player_live_translation_passthrough">Audio-Passthrough ist aktiv. Wähle unter Einstellungen > Wiedergabe „Passthrough deaktivieren“.</string>
+    <string name="player_recording_wifi_only">„Nur über Wi-Fi aufnehmen“ ist aktiviert und dieses Gerät ist nicht im WLAN.</string>
 </resources>

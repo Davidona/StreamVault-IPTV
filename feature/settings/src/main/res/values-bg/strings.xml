@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">Синхронизиране на данни...</string>
     <string name="settings_providers">Доставчици</string>
     <string name="settings_playback">Възпроизвеждане</string>
-    <string name="settings_browsing">Разглеждане</string>
     <string name="settings_privacy">Поверителност</string>
     <string name="settings_recording_title">Запис</string>
     <string name="settings_backup_restore">Резервно копие и възстановяване</string>
@@ -156,8 +155,8 @@
     <string name="settings_auto_play_next_episode_subtitle">Показва 10-секундно отброяване и автоматично преминава към следващия епизод, когато текущият приключи.</string>
     <string name="settings_default_playback_speed">Скорост на възпроизвеждане по подразбиране</string>
     <string name="settings_ethernet_quality_cap">Предпочитание за качество по Ethernet</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">Бърз повторен опит при временни грешки</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">Повторен опит на всеки 500 ms при грешки в предаването на живо вместо нарастващи интервали.</string>
     <string name="settings_ffmpeg_compatibility_clear">Изчисти научените данни за съвместимост</string>
     <string name="settings_ffmpeg_compatibility_clear_value">Нулирай</string>
     <string name="settings_ffmpeg_compatibility_memory">Запомни поправките за съвместимост</string>
@@ -229,6 +228,8 @@
     <string name="settings_guide_default_category">Категория по подразбиране за програмата</string>
     <string name="settings_hide_decorative_live_rows">Скрий декоративните редове на доставчика</string>
     <string name="settings_hide_decorative_live_rows_subtitle">Скрива невъзпроизводимите заглавки на секции като `#### GENERAL HD/4K ####` от списъците и броячите в телевизията на живо.</string>
+    <string name="settings_stream_check_colors">Цветни резултати от проверката на каналите</string>
+    <string name="settings_stream_check_colors_subtitle">След „Проверка на каналите“ добрите стойности са зелени, а слабите – кехлибарени. Когато е изключено, само малките ленти показват колко са добри.</string>
     <string name="settings_live_tv_quick_filters">Бързи филтри за телевизия на живо</string>
     <string name="settings_remote_shortcuts_subtitle">Работи с дистанционни управления, които изпращат цветните кодове на Android за червен, зелен, жълт и син бутон.</string>
     <string name="settings_remote_shortcuts_title">Цветни бутони на дистанционното</string>
@@ -242,9 +243,6 @@
     <string name="settings_show_recent_channels_category_subtitle">Показва последно гледаните канали при разглеждане на телевизията на живо и на началния екран.</string>
     <string name="settings_time_format">Формат на времето</string>
     <string name="settings_top_navigation">Горна навигация</string>
-    <string name="settings_vod_complete_on_open">Зареждай цялата VOD категория при отваряне</string>
-    <string name="settings_vod_complete_on_open_off">Показва първата страница на Stalker веднага, след което зарежда още при нужда.</string>
-    <string name="settings_vod_complete_on_open_on">Изтегля всички страници на Stalker преди завършване на първоначалното зареждане.</string>
     <string name="settings_vod_infinite_scroll">Безкрайно превъртане</string>
     <string name="settings_vod_infinite_scroll_off">Показва бутон „Зареди още“ за следващата страница.</string>
     <string name="settings_vod_infinite_scroll_on">Зарежда следващата страница при приближаване до края.</string>
@@ -280,6 +278,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">Аудио изход</string>
+    <string name="settings_force_stereo">Принудително стерео</string>
+    <string name="settings_force_stereo_subtitle">Целият звук се възпроизвежда в стерео, без директно предаване.</string>
     <string name="settings_audio_video_sync_default">A/V синхронизация по подразбиране</string>
     <string name="settings_audio_video_sync_default_subtitle">Положителните стойности забавят звука спрямо видеото.</string>
     <string name="settings_default_idle_standby_timer">Таймер за готовност при бездействие по подразбиране</string>
@@ -415,6 +415,9 @@
     <string name="settings_change">Промени</string>
     <string name="settings_parental_pin">Родителски PIN</string>
     <string name="settings_change_pin">Промени PIN</string>
+    <string name="settings_remove_pin">Премахване на PIN</string>
+    <string name="settings_remove_pin_title">Въведете PIN, за да изключите родителския контрол</string>
+    <string name="settings_msg_pin_removed">PIN кодът е премахнат. Родителският контрол е изключен.</string>
     <string name="settings_set_pin">Задай PIN</string>
     <string name="settings_live_tv_channel_mode">Режим на каналите на ТВ на живо</string>
     <string name="settings_live_tv_channel_mode_subtitle">Изберете как браузърът на ТВ на живо да представя каналите и дали да показва преглед преди възпроизвеждане.</string>
@@ -452,9 +455,15 @@
     <string name="settings_backup_section_multiview">Шаблони за разделен екран</string>
     <string name="settings_backup_section_recordings">Графици за запис</string>
     <string name="settings_backup_section_stremio_addons">Добавки на Stremio</string>
-    <string name="settings_backup_conflict_count">%1$d конфликта</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="one">%1$d конфликт</item>
+        <item quantity="other">%1$d конфликта</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">Няма конфликти</string>
-    <string name="settings_backup_item_count">%1$d елемента</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%1$d елемент</item>
+        <item quantity="other">%1$d елемента</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">Управление на категориите</string>
     <string name="settings_provider_category_controls_subtitle">Заключвайте, отключвайте, скривайте и възстановявайте категориите за текущия плейлист от едно място.</string>
     <string name="settings_provider_category_controls_search">Търсене на категории...</string>
@@ -475,16 +484,18 @@
     <string name="settings_category_protection_save_idle">Запази заключванията</string>
     <string name="settings_category_protection_reset">Нулирай</string>
     <string name="settings_category_visibility_summary_title">Промените във видимостта се прилагат незабавно</string>
-    <string name="settings_category_visibility_summary_body">В момента %1$d категории са скрити за този плейлист. Скриването и възстановяването не изискват PIN.</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="one">В момента %1$d категория е скрита за този плейлист. Скриването и възстановяването не изискват PIN.</item>
+        <item quantity="other">В момента %1$d категории са скрити за този плейлист. Скриването и възстановяването не изискват PIN.</item>
+    </plurals>
     <string name="settings_category_status_locked">Заключено</string>
     <string name="settings_category_status_unlocked">Отключено</string>
     <string name="settings_category_status_auto_locked">Автоматично заключено</string>
-    <string name="settings_category_status_hidden">Скрито</string>
     <string name="settings_unhide_category">Покажи</string>
+    <string name="settings_category_hidden_in">Скрита в %1$s</string>
     <string name="settings_hide_category">Скрий</string>
     <string name="settings_hide_all_categories">Скрий всички</string>
     <string name="settings_unhide_all_categories">Покажи всички</string>
-    <string name="parental_group_auto_protected">Категория за възрастни (автоматично защитена)</string>
     <string name="parental_group_back">Назад</string>
     <string name="settings_category_controls_empty">Няма категории, отговарящи на това търсене.</string>
     <string name="settings_update_auto_check">Автоматична проверка за актуализации</string>
@@ -564,6 +575,8 @@
     <string name="settings_sync_no_result">Не е получен резултат от синхронизацията.</string>
     <string name="settings_sync_provider_missing">Доставчикът вече не е наличен.</string>
     <string name="settings_sync_incomplete">Обновяването е непълно; кешираното съдържание е запазено.</string>
+    <string name="settings_sync_credentials_unreadable">Запазените данни за вход вече не могат да бъдат прочетени. Въведете отново данните на доставчика.</string>
+    <string name="settings_sync_server_retry_later">Сървърът поиска приложението да изчака, преди да зареди още. Оставащи минути: %1$s.</string>
     <string name="settings_sync_failed">Синхронизацията е неуспешна: %1$s</string>
     <string name="settings_sync_stop_refresh">Спри обновяването</string>
     <string name="settings_sync_background_note">Спирането на това обновяване оставя вече поставените на опашка задачи за библиотеката и програмата да работят.</string>
@@ -595,12 +608,6 @@
     <string name="nav_downloads">Изтегляния</string>
     <string name="nav_plugins">Плъгини</string>
     <string name="nav_settings">Настройки</string>
-    <string name="settings_overview_title">Център за управление</string>
-    <string name="settings_overview_subtitle">Прегледайте доставчика, защитата и настройките за възпроизвеждане с един поглед.</string>
-    <string name="settings_overview_provider_label">Доставчик</string>
-    <string name="settings_overview_count_label">Източници</string>
-    <string name="settings_overview_protection_label">Защита</string>
-    <string name="settings_overview_language_label">Език</string>
     <string name="settings_top_navigation_dialog_title">Персонализиране на горната навигация</string>
     <string name="settings_top_navigation_dialog_subtitle">Изберете кои раздели да се показват и ги подредете в желания ред. Настройки винаги остават достъпни.</string>
     <string name="settings_top_navigation_landing_note">Само видимите раздели могат да се използват като начален екран при стартиране.</string>
@@ -662,7 +669,10 @@
     <string name="settings_recording_space_label">Свободно място</string>
     <string name="settings_recording_pattern_title">Шаблон за име на файл</string>
     <string name="settings_recording_retention_title">Политика за съхранение</string>
-    <string name="settings_recording_retention_days">%1$d дни</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="one">%1$d ден</item>
+        <item quantity="other">%1$d дни</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">Пази до изтриване</string>
     <string name="settings_recording_concurrency_title">Макс. едновременни записи</string>
     <string name="settings_recording_padding_before">Започни по-рано</string>
@@ -699,7 +709,6 @@
     <string name="settings_recording_output_label">Изход</string>
     <string name="settings_recording_failure_label">Грешка</string>
     <string name="settings_recording_retry_count_label">Опити</string>
-    <string name="settings_recording_item_count">%1$d елемента</string>
     <string name="settings_recording_empty_title">Няма активни записи</string>
     <string name="settings_recording_empty_subtitle">Стартирайте ръчен запис от възпроизвеждането на живо или планирайте запис от плейъра.</string>
     <string name="settings_recording_pattern_hint">Използвайте токени като ChannelName, ProgramTitle, yyyy-MM-dd_HH-mm</string>
@@ -716,8 +725,6 @@
     <string name="settings_backup_usb_subtitle">Запазете архив на свързаното USB устройство.</string>
     <string name="settings_restore_usb_data">Импортиране от USB</string>
     <string name="settings_restore_usb_subtitle">Възстановете архив от свързаното USB устройство.</string>
-    <string name="settings_drive_section_title">Архив в Google Drive</string>
-    <string name="settings_drive_section_subtitle">Качвайте и възстановявайте конфигурацията на StreamVault в частна папка в Drive.</string>
     <string name="settings_drive_signin">Вход в Google Drive</string>
     <string name="settings_drive_signin_description">Свържете Google профил, за да включите архивиране в облак.</string>
     <string name="settings_drive_push">Изпращане към Drive</string>
@@ -780,7 +787,8 @@
     <string name="settings_backup_folder_picker_unavailable">На това устройство няма наличен избор на папка.</string>
     <string name="settings_backup_folder_read_failed">Папката не можа да бъде прочетена.</string>
     <string name="settings_backup_no_files_in_folder">В тази папка няма файлове за архив (.json).</string>
-    <string name="settings_backup_no_local_files">Не са намерени локални архиви на StreamVault. Първо експортирайте архив или отворете файл за архив със StreamVault.</string>
+    <string name="settings_backup_no_local_files">Тук не са намерени резервни копия. Копията, запазени преди преинсталиране, може да не се показват. Потърсете файла, възстановете от Google Drive или отворете файла с резервно копие със StreamVault от файлов мениджър.</string>
+    <string name="settings_backup_browse">Преглед на файлове</string>
     <string name="settings_backup_no_managed_files">Не са намерени локални архиви, създадени от StreamVault.</string>
     <string name="settings_backup_picker_free_failed">Архивът не можа да бъде запазен без избор на файл.</string>
     <string name="settings_backup_picker_free_saved">Архивът е запазен локално. На поддържаните телевизори е в Downloads/StreamVault; отворете го с файлов мениджър.</string>
@@ -794,7 +802,6 @@
     <string name="settings_drive_choose_backup_title">Избор на архив в Drive</string>
     <string name="settings_drive_manage_subtitle">Изтривайте само снимките, които вече не са ви нужни.</string>
     <string name="settings_drive_manage_title">Запазени архиви в Drive</string>
-    <string name="settings_providers_subtitle">Превключвайте, синхронизирайте, редактирайте и диагностицирайте IPTV източниците си.</string>
     <string name="settings_opensubtitles_title">OpenSubtitles</string>
     <string name="settings_opensubtitles_description">Анонимният достъп зависи от настройките на OpenSubtitles на това приложение. Влезте по избор, за да използвате лимита за изтегляния на профила си.</string>
     <string name="settings_opensubtitles_connect">Свързване на профил (по избор)</string>
@@ -808,9 +815,15 @@
     <string name="settings_opensubtitles_sign_out">Изход</string>
     <string name="settings_opensubtitles_sign_out_title">Изход от OpenSubtitles?</string>
     <string name="settings_opensubtitles_sign_out_subtitle">Запазените данни за вход в OpenSubtitles ще бъдат премахнати от това устройство.</string>
-    <string name="settings_opensubtitles_remaining">%1$d изтегляния, оставащи днес</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="one">%1$d изтегляне, оставащо днес</item>
+        <item quantity="other">%1$d изтегляния, оставащи днес</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">1 изтегляне, оставащо днес</string>
-    <string name="settings_opensubtitles_daily_allowance">%1$d изтегляния на ден</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="one">%1$d изтегляне на ден</item>
+        <item quantity="other">%1$d изтегляния на ден</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">Дневният лимит се управлява от OpenSubtitles.</string>
     <string name="settings_opensubtitles_signing_out">Излизане…</string>
     <string name="settings_title">Настройки</string>
@@ -862,7 +875,6 @@
     <string name="settings_auto_sync_last_epg">Последно успешно обновяване на програмата</string>
     <string name="settings_auto_sync_next_due">Следващо обновяване (приблизително)</string>
     <string name="settings_auto_sync_overdue">Настъпи срок; ще се изпълни, когато условията позволят</string>
-    <string name="settings_auto_sync_last_check">Последна автоматична проверка</string>
     <string name="settings_auto_sync_save_failed">Настройките за автоматична синхронизация не можаха да се запазят. Опитайте отново.</string>
     <string name="settings_auto_sync_configure">Конфигуриране на автоматичната синхронизация</string>
     <string name="settings_auto_sync_frequency_heading">Честота на обновяване</string>
@@ -890,6 +902,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Максимален битрейт на видеото през Wi-Fi</string>
     <string name="settings_ethernet_quality_bitrate_cap">Максимален битрейт на видеото през Ethernet</string>
     <string name="settings_recording_failure_output_too_slow">Дестинацията за запис не успя да се справи с предаването на живо.</string>
+    <string name="settings_recording_failure_file_size_limit">Файлът достигна най-големия размер, който това устройство позволява (4 GB при FAT32). Записаната досега част е запазена. За по-дълги записи използвайте устройство с exFAT.</string>
+    <string name="settings_recording_failure_separate_audio">Този канал изпраща звука отделно от картината, затова не може да бъде записан.</string>
     <string name="settings_hide_stremio_addons">Скриване на съвместимите със Stremio добавки</string>
     <string name="settings_hide_stremio_addons_subtitle">Скриване на разглеждането, инсталирането и историята на добавките. Инсталираните добавки се запазват.</string>
     <string name="settings_theme_forest">Гора</string>
@@ -935,7 +949,10 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">План: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">Оставащи заявки: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="one">Оставащи заявки: %1$d</item>
+        <item quantity="other">Оставащи заявки: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">Премиум API ключ</string>
     <string name="settings_sports_provider_secret">API ключ, токен или парола</string>
     <string name="settings_sports_provider_keep_credentials">Оставете празно, за да запазите данните за вход.</string>
@@ -1019,7 +1036,10 @@
     <string name="webhook_realtime">В реално време (изтичане на 30 секунди)</string>
     <string name="webhook_history">История (24-часов прозорец за повторен опит)</string>
     <string name="webhook_interval">Интервал на напредъка</string>
-    <string name="webhook_seconds">%1$d секунди</string>
+    <plurals name="webhook_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="other">%1$d секунди</item>
+    </plurals>
     <string name="webhook_threshold">Праг на наблюдавана позиция</string>
     <string name="webhook_movies">Филми</string>
     <string name="webhook_episodes">епизоди</string>
@@ -1062,6 +1082,13 @@
     <string name="settings_confirm_new_pin">Потвърдете новия ПИН</string>
     <string name="settings_pin_mismatch">ПИН кодовете не съвпадат. Въведете новия ПИН отново.</string>
     <string name="settings_pin_forgot_hint">Забравили сте ПИН кода? Изчистването на данните на StreamVault в настройките на Android го нулира, но премахва и доставчиците и настройките ви.</string>
+    <string name="settings_recovery_code">Код за възстановяване</string>
+    <string name="settings_recovery_code_explanation">Това е единственият начин да влезете, ако забравите PIN кода. Запишете го и го пазете далеч от деца. Предишните кодове вече не работят.</string>
+    <string name="settings_recovery_code_saved">Записах го</string>
+    <string name="settings_recovery_code_enter">Въведете код за възстановяване</string>
+    <string name="settings_recovery_code_wrong">Грешен код за възстановяване</string>
+    <string name="settings_forgot_pin">Забравен PIN?</string>
+    <string name="settings_recovery_code_missing">За този PIN код не е създаден код за възстановяване, затова може да бъде премахнат само чрез изчистване на данните на StreamVault в настройките на Android. Това премахва и доставчиците и настройките ви.</string>
     <string name="settings_msg_activate_provider_not_found">Доставчикът не може да бъде активиран: не е намерен</string>
     <string name="settings_msg_activate_provider_failed">Доставчикът не може да бъде активиран: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">Комбинираният източник не може да бъде активиран: профилът не е намерен</string>
@@ -1180,7 +1207,10 @@
     <string name="settings_speedtest_http_error">Сървърът отговори с HTTP %1$d</string>
     <string name="settings_speedtest_no_data">Тестовият сървър не върна данни</string>
     <string name="settings_msg_xtream_text_decoding_changed">Декодирането на текст за Xtream е променено. Опреснете всеки Xtream доставчик веднъж, за да се импортират отново заглавията.</string>
+    <string name="settings_msg_adult_detection_changed">Разпознаването на съдържание за възрастни е променено. Опреснете всеки Xtream доставчик веднъж, за да импортирате отново заглавията.</string>
     <string name="settings_recording_failure_time_limit">Спрян преждевременно поради дневния лимит на Android от 6 часа за запис във фонов режим.</string>
+    <string name="settings_recording_failure_interrupted">Записът беше прекъснат. Запазена е само частта преди прекъсването.</string>
+    <string name="settings_recording_failure_stopped_before_data">Спрян, преди да бъде получено каквото и да е.</string>
     <string name="settings_category_lock_unsaved_title">Да се запазят ли промените в заключването на категории?</string>
     <string name="settings_category_lock_unsaved_body">Променихте заключванията на категории, но още не сте ги запазили.</string>
     <string name="settings_category_lock_unsaved_keep_editing">Продължете с редактирането</string>
@@ -1188,10 +1218,22 @@
     <string name="settings_pause_downloads_during_playback">Пауза на изтеглянията по време на възпроизвеждане</string>
     <string name="settings_pause_downloads_during_playback_subtitle">Текущите изтегляния се спират временно, докато се възпроизвежда видео, и продължават, когато излезете от плейъра.</string>
     <string name="settings_epg_playlist_source_name">Гид на плейлиста %1$d</string>
-    <string name="settings_msg_delete_removing_guide">Премахване на %1$d записа от справочника...</string>
-    <string name="settings_msg_delete_removing_channels">Премахване на %1$d канала...</string>
-    <string name="settings_msg_delete_removing_movies">Премахване на %1$d филма...</string>
-    <string name="settings_msg_delete_removing_series">Премахване на %1$d сериала...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="one">Премахване на %1$d запис от справочника...</item>
+        <item quantity="other">Премахване на %1$d записа от справочника...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="one">Премахване на %1$d канал...</item>
+        <item quantity="other">Премахване на %1$d канала...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="one">Премахване на %1$d филм...</item>
+        <item quantity="other">Премахване на %1$d филма...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="one">Премахване на %1$d сериал...</item>
+        <item quantity="other">Премахване на %1$d сериала...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">Премахване на записа на доставчика...</string>
     <string name="settings_msg_delete_library_removed">Библиотеката на доставчика е премахната.</string>
     <string name="settings_msg_delete_finalizing">Завършване на почистването на доставчика...</string>
@@ -1250,6 +1292,11 @@
     <string name="settings_cast_audio_conversion_convert">Преобразуване на неподдържан звук</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Запазване на звука Dolby</string>
     <string name="settings_cast_audio_conversion_off">Изключено</string>
+    <string name="settings_cast_open_behavior">При предаване отваряй новите заглавия</string>
+    <string name="settings_cast_open_behavior_description">Използва се, когато телевизорът вече възпроизвежда нещо, което сте предали.</string>
+    <string name="settings_cast_open_behavior_ask">Питай всеки път</string>
+    <string name="settings_cast_open_behavior_tv">На телевизора</string>
+    <string name="settings_cast_open_behavior_phone">На този телефон</string>
     <string name="settings_cast_audio_conversion_description">При предаване телефонът преобразува звука, който телевизорът не може да възпроизведе (като MP2, DTS или Dolby), за да се възпроизвежда със звук. Използва повече батерия. Изберете „Запазване на звука Dolby“, ако телевизорът ви изпраща Dolby към саундбар или AV ресивър.</string>
     <string name="settings_quality_saved_limits_title">Запазени лимити за качество</string>
     <string name="settings_quality_saved_limits_none">Няма</string>
@@ -1258,4 +1305,27 @@
     <string name="settings_quality_saved_limit_provider">Целият доставчик</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s (всички версии)</string>
     <string name="settings_quality_saved_limit_unknown">Елементът вече не е в списъка</string>
+    <string name="settings_live_timeshift_dash_note">При DASH канали превъртането на живо изтегля потока втори път. Това използва допълнителни данни и още една връзка с доставчика.</string>
+    <string name="settings_pin_not_set">Няма зададен родителски ПИН. Създайте го в Настройки &gt; Поверителност, за да отворите защитеното съдържание.</string>
+    <string name="settings_guide_error_epg_url_invalid">URL адресът на програмата не беше приет: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">Импортирането на програмата не върна предавания; може да е необходима резервната програма от доставчика за телевизията на живо.</string>
+    <string name="settings_guide_error_epg_xmltv_failed">Синхронизирането на програмата (XMLTV) е неуспешно: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">Никой идентификатор на канал в програмата не съвпадна с вашите канали. Пропуснати предавания: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">Синхронизирането на програмата е неуспешно.</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">URL адресът на XMLTV от портала е невалиден; вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_portal_xmltv_zero">Импортирането на XMLTV от портала не върна предавания; вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_portal_xmltv_failed">Синхронизирането на XMLTV от портала е неуспешно (%1$s); вместо това се използва програмата на портала.</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">Синхронизирането на програмата от портала беше пропуснато, защото няма налични валидни идентификатори на канали за програмата.</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">Достигнато е ограничението на заявките на портала; останалите заявки за програмата бяха отказани.</string>
+    <string name="settings_guide_error_stalker_guide_zero">Импортирането на програмата от портала не върна предавания.</string>
+    <string name="settings_guide_error_stalker_guide_partial">Програмата от портала е импортирана с пропуски. Импортирани предавания: %1$s. Неуспешни канали: %2$s (%3$s).</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="one">Резервната програма от портала беше ограничена до %1$d канал при това изпълнение; следващите фонови изпълнения ще обходят останалите канали.</item>
+    <item quantity="other">Резервната програма от портала беше ограничена до %1$d канала при това изпълнение; следващите фонови изпълнения ще обходят останалите канали.</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">Импортирането на програмата от портала изглежда непълно. Предавания: %1$s. Канали: %2$s. За останалото са запазени съществуващите данни за програмата.</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">Обновяването на външния източник на програма е неуспешно.</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">Съпоставянето на външните данни за програмата е неуспешно.</string>
+    <string name="settings_tv_home_recommendations">Предложения на началния екран на телевизора</string>
+    <string name="settings_tv_home_recommendations_subtitle">Добавя редове с препоръчани филми и нови сериали на началния екран на телевизора. Заглавия за възрастни никога не се показват там.</string>
 </resources>

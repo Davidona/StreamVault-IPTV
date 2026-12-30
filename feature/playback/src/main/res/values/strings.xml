@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_trakt_badge">TRAKT</string>
-    <string name="player_trakt_connect_required">Connect Trakt in Settings</string>
     <string name="player_trakt_not_supported">Trakt tracks movies and episodes only.</string>
     <string name="player_trakt_no_match">No exact Trakt match for this title.</string>
     <string name="player_trakt_starting">Starting Trakt tracking…</string>
@@ -25,6 +24,12 @@
     </plurals>
     <string name="player_conn_record_switch">Switch to %1$s and record</string>
     <string name="player_conn_cancel">Cancel</string>
+    <string name="player_cast_open_title">Where should this play?</string>
+    <string name="player_cast_open_body_named">%1$s is already playing something else.</string>
+    <string name="player_cast_open_body">The TV is already playing something else.</string>
+    <string name="player_cast_open_settings_hint">You can change this in Settings.</string>
+    <string name="player_cast_open_tv">Play on TV</string>
+    <string name="player_cast_open_phone">Play on this phone</string>
     <string name="player_conn_sched_title">Recording of %1$s is starting</string>
     <plurals name="player_conn_sched_body">
         <item quantity="one">Your account allows %1$d connection and you are watching %2$s. Switch to %3$s to record it, or keep watching and skip this recording.</item>
@@ -52,4 +57,6 @@
     <string name="player_phone_rotate">Rotate screen</string>
     <string name="player_phone_fullscreen">Full screen</string>
     <string name="player_phone_channels">Channels</string>
+    <string name="player_live_translation_passthrough">Audio passthrough is on. Choose “Disable passthrough” in Settings > Playback.</string>
+    <string name="player_recording_wifi_only">“Record on Wi-Fi only” is turned on and this device is not on Wi-Fi.</string>
 </resources>

@@ -28,7 +28,6 @@
     <string name="settings_syncing_title">データを同期中...</string>
     <string name="settings_providers">プロバイダー</string>
     <string name="settings_playback">再生</string>
-    <string name="settings_browsing">ブラウズ</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_recording_title">録画</string>
     <string name="settings_backup_restore">バックアップと復元</string>
@@ -148,8 +147,8 @@
     <string name="settings_auto_play_next_episode_subtitle">10秒のカウントダウンを表示し、エピソード終了時に自動的に次のエピソードに進みます。</string>
     <string name="settings_default_playback_speed">デフォルト再生速度</string>
     <string name="settings_ethernet_quality_cap">Ethernetの画質設定</string>
-    <string name="settings_fast_retry_on_transient_failures" translatable="false">Fast retry on transient failures</string>
-    <string name="settings_fast_retry_on_transient_failures_subtitle" translatable="false">Use 500 ms retries for live playback failures instead of exponential backoff.</string>
+    <string name="settings_fast_retry_on_transient_failures">一時的なエラー時にすばやく再試行</string>
+    <string name="settings_fast_retry_on_transient_failures_subtitle">ライブ再生に失敗したとき、間隔を延ばさず500ミリ秒ごとに再試行します。</string>
     <string name="settings_ffmpeg_compatibility_clear">学習済み互換性データを消去</string>
     <string name="settings_ffmpeg_compatibility_clear_value">リセット</string>
     <string name="settings_ffmpeg_compatibility_memory">互換性修正を記憶</string>
@@ -205,6 +204,8 @@
     <string name="settings_guide_default_category">ガイドのデフォルトカテゴリー</string>
     <string name="settings_hide_decorative_live_rows">装飾的なプロバイダー行を非表示</string>
     <string name="settings_hide_decorative_live_rows_subtitle">`#### GENERAL HD/4K ####` のような再生できないセクションヘッダーをライブ TV の一覧と件数から非表示にします。</string>
+    <string name="settings_stream_check_colors">チャンネル確認の結果を色分け</string>
+    <string name="settings_stream_check_colors_subtitle">「チャンネルを確認」の後、良い値は緑、弱い値はオレンジで表示されます。オフにすると、小さなバーだけで良し悪しを示します。</string>
     <string name="settings_live_tv_quick_filters">ライブTVクイックフィルター</string>
     <string name="settings_remote_shortcuts_subtitle">Android の赤、緑、黄、青のカラーキーコードを送信するリモコンで動作します。</string>
     <string name="settings_remote_shortcuts_title">カラーボタン付きリモコン</string>
@@ -218,9 +219,6 @@
     <string name="settings_show_recent_channels_category_subtitle">最近視聴したチャンネルをライブTVブラウズとホーム画面に表示します。</string>
     <string name="settings_time_format">時刻形式</string>
     <string name="settings_top_navigation">トップナビゲーション</string>
-    <string name="settings_vod_complete_on_open">開いたときに VOD カテゴリ全体を読み込む</string>
-    <string name="settings_vod_complete_on_open_off">最初の Stalker ページをすぐに表示し、必要に応じてさらに読み込みます。</string>
-    <string name="settings_vod_complete_on_open_on">初期読み込みを完了する前に、すべての Stalker ページを取得します。</string>
     <string name="settings_vod_infinite_scroll">無限スクロール</string>
     <string name="settings_vod_infinite_scroll_off">次のカテゴリー行を取得するための「もっと読み込む」ボタンを表示します。</string>
     <string name="settings_vod_infinite_scroll_on">末尾近くまでスクロールすると自動的にカテゴリー行を追加読み込みします。</string>
@@ -253,6 +251,8 @@
     <string name="settings_surface_surface_view">SurfaceView</string>
     <string name="settings_surface_texture_view">TextureView</string>
     <string name="settings_audio_output_mode">オーディオ出力</string>
+    <string name="settings_force_stereo">ステレオを強制</string>
+    <string name="settings_force_stereo_subtitle">すべての音声をステレオで再生し、パススルーを無効にします。</string>
     <string name="settings_audio_video_sync_default">A/V 同期デフォルト</string>
     <string name="settings_audio_video_sync_default_subtitle">正の値は映像に対して音声を遅延させます。</string>
     <string name="settings_default_idle_standby_timer">デフォルトのアイドルスタンバイタイマー</string>
@@ -371,6 +371,9 @@
     <string name="settings_change">変更</string>
     <string name="settings_parental_pin">ペアレンタルPIN</string>
     <string name="settings_change_pin">PINを変更</string>
+    <string name="settings_remove_pin">PINを削除</string>
+    <string name="settings_remove_pin_title">ペアレンタルコントロールをオフにするにはPINを入力してください</string>
+    <string name="settings_msg_pin_removed">PINを削除しました。ペアレンタルコントロールはオフです。</string>
     <string name="settings_set_pin">PINを設定</string>
     <string name="settings_live_tv_channel_mode">ライブTVチャンネルモード</string>
     <string name="settings_live_tv_channel_mode_subtitle">ライブTVブラウザーでチャンネルをどう表示し、再生前にプレビューするかを選択します。</string>
@@ -405,9 +408,13 @@
     <string name="settings_backup_section_multiview">分割画面プリセット</string>
     <string name="settings_backup_section_recordings">録画スケジュール</string>
     <string name="settings_backup_section_stremio_addons">Stremio アドオン</string>
-    <string name="settings_backup_conflict_count">競合 %1$d 件</string>
+    <plurals name="settings_backup_conflict_count">
+        <item quantity="other">競合 %1$d 件</item>
+    </plurals>
     <string name="settings_backup_no_conflicts">競合なし</string>
-    <string name="settings_backup_item_count">%1$d アイテム</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
     <string name="settings_provider_category_controls_title">カテゴリ制御</string>
     <string name="settings_provider_category_controls_subtitle">現在のプレイリストのカテゴリを、ロック・解除・非表示・復元を一か所で管理できます。</string>
     <string name="settings_provider_category_controls_search">カテゴリを検索...</string>
@@ -428,16 +435,17 @@
     <string name="settings_category_protection_save_idle">ロックを保存</string>
     <string name="settings_category_protection_reset">リセット</string>
     <string name="settings_category_visibility_summary_title">表示の変更はすぐに反映されます</string>
-    <string name="settings_category_visibility_summary_body">このプレイリストでは現在 %1$d 個のカテゴリが非表示です。非表示と再表示にPINは不要です。</string>
+    <plurals name="settings_category_visibility_summary_body">
+        <item quantity="other">このプレイリストでは現在 %1$d 個のカテゴリが非表示です。非表示と再表示にPINは不要です。</item>
+    </plurals>
     <string name="settings_category_status_locked">ロック済み</string>
     <string name="settings_category_status_unlocked">ロック解除</string>
     <string name="settings_category_status_auto_locked">自動ロック</string>
-    <string name="settings_category_status_hidden">非表示</string>
     <string name="settings_unhide_category">表示</string>
+    <string name="settings_category_hidden_in">%1$s で非表示</string>
     <string name="settings_hide_category">非表示</string>
     <string name="settings_hide_all_categories">すべて非表示</string>
     <string name="settings_unhide_all_categories">すべて表示</string>
-    <string name="parental_group_auto_protected">成人向けカテゴリ（自動保護）</string>
     <string name="parental_group_back">戻る</string>
     <string name="settings_category_controls_empty">この検索に一致するカテゴリはありません。</string>
     <string name="settings_update_auto_check">アップデートを自動確認</string>
@@ -470,9 +478,9 @@
     <string name="settings_update_current_message">すでに最新のStreamVaultリリースを使用しています。</string>
     <string name="settings_sync_option_sync_now">今すぐ同期</string>
     <string name="settings_sync_option_rebuild_index">インデックスを再構築</string>
-    <string name="settings_sync_option_tv">テレビを同期する</string>
+    <string name="settings_sync_option_tv">ライブテレビ</string>
     <string name="settings_sync_option_movies">ムービーを同期する</string>
-    <string name="settings_sync_option_series">シンクシリーズ</string>
+    <string name="settings_sync_option_series">シリーズ</string>
     <string name="settings_sync_option_epg">EPGを同期する</string>
     <string name="settings_capability_xtream_with_epg">XMLTV ガイドのサポートとオンデマンドのガイド フォールバックを備えた Xtream ソース。プロバイダーがリプレイ ストリームを公開すると、キャッチアップが利用可能になります。</string>
     <string name="settings_capability_xtream_without_epg">オンデマンド ガイド フォールバックを備えた Xtream ソース。キャッチアップはプロバイダーの再生サポートに依存します。</string>
@@ -530,12 +538,6 @@
     <string name="nav_downloads">ダウンロード</string>
     <string name="nav_plugins">プラグイン</string>
     <string name="nav_settings">設定</string>
-    <string name="settings_overview_title">コントロールセンター</string>
-    <string name="settings_overview_subtitle">プロバイダー、保護、再生設定をひと目で確認できます。</string>
-    <string name="settings_overview_provider_label">プロバイダー</string>
-    <string name="settings_overview_count_label">ソース</string>
-    <string name="settings_overview_protection_label">保護</string>
-    <string name="settings_overview_language_label">言語</string>
     <string name="settings_top_navigation_dialog_title">トップナビゲーションをカスタマイズ</string>
     <string name="settings_top_navigation_dialog_subtitle">表示するタブを選び、思い通りの順序に並べ替えられます。設定は常に利用できます。</string>
     <string name="settings_top_navigation_landing_note">起動時のランディング画面には表示中のタブのみ使用できます。</string>
@@ -570,14 +572,16 @@
     <string name="settings_no_providers_subtitle">プロバイダーを追加すると、再生、番組表データ、その他のTV体験が利用できます。</string>
     <string name="settings_recording_storage_title">録画ストレージ</string>
     <string name="settings_recording_storage_unknown">ストレージを利用できません</string>
-    <string name="settings_recording_storage_ready">ローカルライブ録画の準備完了</string>
+    <string name="settings_recording_storage_ready">録画用ストレージの準備完了</string>
     <string name="settings_recording_storage_unavailable">ストレージに録画できません</string>
     <string name="settings_recording_active_label">有効</string>
     <string name="settings_recording_scheduled_label">予約済み</string>
     <string name="settings_recording_space_label">空き容量</string>
     <string name="settings_recording_pattern_title">ファイル名パターン</string>
     <string name="settings_recording_retention_title">保持ポリシー</string>
-    <string name="settings_recording_retention_days">%1$d日</string>
+    <plurals name="settings_recording_retention_days">
+        <item quantity="other">%1$d日</item>
+    </plurals>
     <string name="settings_recording_retention_keep_all">削除されるまで保持</string>
     <string name="settings_recording_concurrency_title">同時録画の最大数</string>
     <string name="settings_recording_padding_before">早めに開始</string>
@@ -613,7 +617,6 @@
     <string name="settings_recording_output_label">出力</string>
     <string name="settings_recording_failure_label">失敗</string>
     <string name="settings_recording_retry_count_label">再試行回数</string>
-    <string name="settings_recording_item_count">%1$d 件</string>
     <string name="settings_recording_empty_title">アクティブな録画はありません</string>
     <string name="settings_recording_empty_subtitle">ライブ再生中に手動録画を開始するか、プレーヤーから予約してください。</string>
     <string name="settings_recording_pattern_hint">ChannelName、ProgramTitle、yyyy-MM-dd_HH-mm などのトークンを使用</string>
@@ -629,8 +632,6 @@
     <string name="settings_backup_usb_subtitle">接続された USB ドライブにバックアップを保存します。</string>
     <string name="settings_restore_usb_data">USB からインポート</string>
     <string name="settings_restore_usb_subtitle">接続された USB ドライブからバックアップを復元します。</string>
-    <string name="settings_drive_section_title">Google Drive バックアップ</string>
-    <string name="settings_drive_section_subtitle">StreamVault の設定を非公開の Drive フォルダーにプッシュおよびプルします。</string>
     <string name="settings_drive_signin">Google Drive にサインイン</string>
     <string name="settings_drive_signin_description">Google アカウントを接続してクラウドバックアップを有効にします。</string>
     <string name="settings_drive_push">Drive に送信</string>
@@ -693,7 +694,8 @@
     <string name="settings_backup_folder_picker_unavailable">このデバイスではフォルダピッカーを利用できません。</string>
     <string name="settings_backup_folder_read_failed">そのフォルダーを読み取れませんでした。</string>
     <string name="settings_backup_no_files_in_folder">そのフォルダーにバックアップファイル（.json）が見つかりませんでした。</string>
-    <string name="settings_backup_no_local_files">ローカルの StreamVault バックアップが見つかりません。先にエクスポートするか、StreamVault でバックアップファイルを開いてください。</string>
+    <string name="settings_backup_no_local_files">バックアップが見つかりません。再インストール前に保存したバックアップは表示されない場合があります。ファイルを参照するか、Google ドライブから復元するか、ファイルマネージャーからバックアップファイルを StreamVault で開いてください。</string>
+    <string name="settings_backup_browse">ファイルを参照</string>
     <string name="settings_backup_no_managed_files">StreamVault が作成したローカルバックアップが見つかりません。</string>
     <string name="settings_backup_picker_free_failed">ファイルピッカーなしでバックアップを保存できませんでした。</string>
     <string name="settings_backup_picker_free_saved">バックアップをローカルに保存しました。対応 TV ではダウンロード/StreamVault にあり、ファイルマネージャーで開けます。</string>
@@ -707,7 +709,6 @@
     <string name="settings_drive_choose_backup_title">Drive バックアップを選択</string>
     <string name="settings_drive_manage_subtitle">不要になったスナップショットのみを削除してください。</string>
     <string name="settings_drive_manage_title">保存された Drive バックアップ</string>
-    <string name="settings_providers_subtitle">IPTVソースの切り替え、同期、編集、トラブルシュートを行います。</string>
     <string name="settings_title">設定</string>
     <string name="settings_vod_type_badge_icons">VOD タイプバッジにアイコンを使用</string>
     <string name="settings_vod_type_badge_icons_off">混在する VOD カードに MOVIE と SERIES のテキストバッジを表示します。</string>
@@ -767,6 +768,8 @@
     <string name="settings_sync_no_result">同期結果を受信しませんでした。</string>
     <string name="settings_sync_provider_missing">プロバイダーは利用できなくなりました。</string>
     <string name="settings_sync_incomplete">更新が完了していません。キャッシュされたコンテンツは保持されました。</string>
+    <string name="settings_sync_credentials_unreadable">保存されている認証情報を読み取れなくなりました。プロバイダーの認証情報をもう一度入力してください。</string>
+    <string name="settings_sync_server_retry_later">サーバーから、続きを読み込む前に待つよう要求されました。残り時間（分）: %1$s</string>
     <string name="settings_sync_failed">同期に失敗しました: %1$s</string>
     <string name="settings_sync_stop_refresh">更新を停止</string>
     <string name="settings_sync_background_note">この更新を停止しても、すでにキューに入ったライブラリとガイドの処理は実行され続けます。</string>
@@ -800,9 +803,13 @@
     <string name="settings_opensubtitles_sign_out">サインアウト</string>
     <string name="settings_opensubtitles_sign_out_title">OpenSubtitles からサインアウトしますか？</string>
     <string name="settings_opensubtitles_sign_out_subtitle">保存された OpenSubtitles の認証情報がこのデバイスから削除されます。</string>
-    <string name="settings_opensubtitles_remaining">本日あと %1$d 回ダウンロード可能</string>
+    <plurals name="settings_opensubtitles_remaining">
+        <item quantity="other">本日あと %1$d 回ダウンロード可能</item>
+    </plurals>
     <string name="settings_opensubtitles_remaining_one">本日あと 1 回ダウンロード可能</string>
-    <string name="settings_opensubtitles_daily_allowance">1 日あたり %1$d 回ダウンロード</string>
+    <plurals name="settings_opensubtitles_daily_allowance">
+        <item quantity="other">1 日あたり %1$d 回ダウンロード</item>
+    </plurals>
     <string name="settings_opensubtitles_quota_unknown">1 日の上限は OpenSubtitles によって管理されます。</string>
     <string name="settings_opensubtitles_signing_out">サインアウト中…</string>
     <string name="settings_auto_sync_title">自動同期</string>
@@ -853,7 +860,6 @@
     <string name="settings_auto_sync_last_epg">ガイドの最終成功更新</string>
     <string name="settings_auto_sync_next_due">次回更新予定（概算）</string>
     <string name="settings_auto_sync_overdue">実行予定時刻です。条件が許せば実行されます</string>
-    <string name="settings_auto_sync_last_check">最終自動チェック</string>
     <string name="settings_auto_sync_save_failed">自動同期設定を保存できませんでした。もう一度お試しください。</string>
     <string name="settings_auto_sync_configure">自動同期を構成</string>
     <string name="settings_auto_sync_frequency_heading">更新頻度</string>
@@ -888,6 +894,8 @@
     <string name="settings_wifi_quality_bitrate_cap">Wi-Fiの最大映像ビットレート</string>
     <string name="settings_ethernet_quality_bitrate_cap">Ethernetの最大映像ビットレート</string>
     <string name="settings_recording_failure_output_too_slow">録画先がライブ再生の速度に追いつきませんでした。</string>
+    <string name="settings_recording_failure_file_size_limit">ファイルがこのドライブで扱える最大サイズ（FAT32では4GB）に達しました。ここまで録画した部分は保存されています。長時間の録画にはexFATのドライブを使用してください。</string>
+    <string name="settings_recording_failure_separate_audio">このチャンネルは音声を映像と別々に配信しているため、録画できません。</string>
     <string name="settings_hide_stremio_addons">Stremioアドオンを非表示</string>
     <string name="settings_hide_stremio_addons_subtitle">アドオンの閲覧、インストール、履歴を非表示にします。インストール済みのアドオンは保持されます。</string>
     <string name="settings_theme_forest">フォレスト</string>
@@ -935,7 +943,9 @@
     <string name="settings_sports_provider_thesportsdb_name">TheSportsDB</string>
     <string name="settings_sports_provider_highlightly_name">Highlightly</string>
     <string name="settings_sports_provider_plan_tier">プラン: %1$s</string>
-    <string name="settings_sports_provider_usage_remaining">残りのリクエスト数: %1$d</string>
+    <plurals name="settings_sports_provider_usage_remaining">
+        <item quantity="other">残りのリクエスト数: %1$d</item>
+    </plurals>
     <string name="settings_sports_provider_thesportsdb_api_key">プレミアムAPIキー</string>
     <string name="settings_sports_provider_secret">APIキー、トークン、またはパスワード</string>
     <string name="settings_sports_provider_keep_credentials">保存済みの認証情報を保持するには空欄にします。</string>
@@ -1019,7 +1029,9 @@
     <string name="webhook_realtime">リアルタイム (30 秒有効)</string>
     <string name="webhook_history">履歴 (24 時間の再試行ウィンドウ)</string>
     <string name="webhook_interval">進行間隔</string>
-    <string name="webhook_seconds">%1$d 秒</string>
+    <plurals name="webhook_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <string name="webhook_threshold">監視位置閾値</string>
     <string name="webhook_movies">映画</string>
     <string name="webhook_episodes">エピソード</string>
@@ -1062,6 +1074,13 @@
     <string name="settings_confirm_new_pin">新しいPINを確認</string>
     <string name="settings_pin_mismatch">PINが一致しません。新しいPINをもう一度入力してください。</string>
     <string name="settings_pin_forgot_hint">PINを忘れた場合は、Androidの設定でStreamVaultのアプリデータを消去するとリセットされますが、プロバイダと設定も削除されます。</string>
+    <string name="settings_recovery_code">復旧コード</string>
+    <string name="settings_recovery_code_explanation">PINを忘れた場合に戻る唯一の方法です。書き留めて、子どもの手の届かない場所に保管してください。以前のコードは使えなくなりました。</string>
+    <string name="settings_recovery_code_saved">保存しました</string>
+    <string name="settings_recovery_code_enter">復旧コードを入力</string>
+    <string name="settings_recovery_code_wrong">復旧コードが違います</string>
+    <string name="settings_forgot_pin">PINを忘れた場合</string>
+    <string name="settings_recovery_code_missing">このPINの復旧コードは作成されていないため、削除するにはAndroidの設定でStreamVaultのアプリデータを消去するしかありません。プロバイダと設定も削除されます。</string>
     <string name="settings_msg_activate_provider_not_found">プロバイダーを有効にできませんでした: プロバイダーが見つかりません</string>
     <string name="settings_msg_activate_provider_failed">プロバイダーを有効にできませんでした: %1$s</string>
     <string name="settings_msg_combined_profile_not_found">結合ソースを有効にできませんでした: プロファイルが見つかりません</string>
@@ -1180,7 +1199,10 @@
     <string name="settings_speedtest_http_error">サーバーがHTTP %1$dで応答しました</string>
     <string name="settings_speedtest_no_data">テストサーバーからデータが返されませんでした</string>
     <string name="settings_msg_xtream_text_decoding_changed">Xtreamのテキストデコードが変更されました。タイトルを再インポートするには、各Xtreamプロバイダーを一度更新してください。</string>
+    <string name="settings_msg_adult_detection_changed">成人向けコンテンツの判定が変更されました。各Xtreamプロバイダーを一度更新してタイトルを再インポートしてください。</string>
     <string name="settings_recording_failure_time_limit">バックグラウンド録画に対する Android の 1 日 6 時間の上限により途中で停止しました。</string>
+    <string name="settings_recording_failure_interrupted">録画が中断されました。中断前の部分のみ保存されました。</string>
+    <string name="settings_recording_failure_stopped_before_data">何も受信しないうちに停止しました。</string>
     <string name="settings_category_lock_unsaved_title">カテゴリロックの変更を保存しますか？</string>
     <string name="settings_category_lock_unsaved_body">カテゴリロックを変更しましたが、まだ保存していません。</string>
     <string name="settings_category_lock_unsaved_keep_editing">編集を続ける</string>
@@ -1188,10 +1210,18 @@
     <string name="settings_pause_downloads_during_playback">再生中はダウンロードを一時停止</string>
     <string name="settings_pause_downloads_during_playback_subtitle">動画の再生中は実行中のダウンロードを一時停止し、プレーヤーを閉じると再開します。</string>
     <string name="settings_epg_playlist_source_name">プレイリストのガイド %1$d</string>
-    <string name="settings_msg_delete_removing_guide">%1$d件の番組表エントリを削除中...</string>
-    <string name="settings_msg_delete_removing_channels">%1$d件のチャンネルを削除中...</string>
-    <string name="settings_msg_delete_removing_movies">%1$d件の映画を削除中...</string>
-    <string name="settings_msg_delete_removing_series">%1$d件のシリーズを削除中...</string>
+    <plurals name="settings_msg_delete_removing_guide">
+        <item quantity="other">%1$d件の番組表エントリを削除中...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_channels">
+        <item quantity="other">%1$d件のチャンネルを削除中...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_movies">
+        <item quantity="other">%1$d件の映画を削除中...</item>
+    </plurals>
+    <plurals name="settings_msg_delete_removing_series">
+        <item quantity="other">%1$d件のシリーズを削除中...</item>
+    </plurals>
     <string name="settings_msg_delete_removing_record">プロバイダーレコードを削除中...</string>
     <string name="settings_msg_delete_library_removed">プロバイダーライブラリを削除しました。</string>
     <string name="settings_msg_delete_finalizing">プロバイダーのクリーンアップを完了中...</string>
@@ -1250,6 +1280,11 @@
     <string name="settings_cast_audio_conversion_convert">非対応の音声を変換</string>
     <string name="settings_cast_audio_conversion_keep_dolby">Dolby音声をそのまま使用</string>
     <string name="settings_cast_audio_conversion_off">オフ</string>
+    <string name="settings_cast_open_behavior">キャスト中に新しいタイトルを開く場所</string>
+    <string name="settings_cast_open_behavior_description">キャストしたコンテンツがテレビで再生中のときに適用されます。</string>
+    <string name="settings_cast_open_behavior_ask">毎回確認する</string>
+    <string name="settings_cast_open_behavior_tv">テレビ</string>
+    <string name="settings_cast_open_behavior_phone">このスマートフォン</string>
     <string name="settings_cast_audio_conversion_description">キャスト中、テレビで再生できない音声（MP2、DTS、Dolbyなど）をスマートフォンが変換し、音声付きで再生できるようにします。バッテリーの消費が増えます。テレビがDolbyをサウンドバーやAVレシーバーに送る場合は「Dolby音声をそのまま使用」を選んでください。</string>
     <string name="settings_quality_saved_limits_title">保存済みの画質上限</string>
     <string name="settings_quality_saved_limits_none">なし</string>
@@ -1258,4 +1293,26 @@
     <string name="settings_quality_saved_limit_provider">プロバイダー全体</string>
     <string name="settings_quality_saved_limit_all_versions">%1$s(すべてのバージョン)</string>
     <string name="settings_quality_saved_limit_unknown">このアイテムはリストにありません</string>
+    <string name="settings_live_timeshift_dash_note">DASHチャンネルでは、ライブ巻き戻しのためにストリームをもう一度ダウンロードします。追加の通信量と、プロバイダーへの接続がもう1つ必要です。</string>
+    <string name="settings_pin_not_set">ペアレンタルPINが設定されていません。保護されたコンテンツを開くには、設定 &gt; プライバシーでPINを作成してください。</string>
+    <string name="settings_guide_error_epg_url_invalid">番組表URLが受け付けられませんでした: %1$s</string>
+    <string name="settings_guide_error_epg_zero_programs">番組表のインポートで番組が返されませんでした。プロバイダーのフォールバック番組表が必要な可能性があります。</string>
+    <string name="settings_guide_error_epg_xmltv_failed">番組表(XMLTV)の同期に失敗しました: %1$s</string>
+    <string name="settings_guide_error_epg_no_matching_ids">番組表のチャンネル ID がお使いのチャンネルと一致しませんでした。スキップした番組: %1$s</string>
+    <string name="settings_guide_error_epg_sync_failed">番組表の同期に失敗しました。</string>
+    <string name="settings_guide_error_portal_xmltv_invalid">ポータルのXMLTV URLが無効です。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_portal_xmltv_zero">ポータルのXMLTVインポートで番組が返されませんでした。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_portal_xmltv_failed">ポータルのXMLTV同期に失敗しました(%1$s)。代わりにポータルの番組表を使用します。</string>
+    <string name="settings_guide_error_stalker_guide_no_channel_ids">有効な番組表チャンネルIDがなかったため、ポータル番組表の同期をスキップしました。</string>
+    <string name="settings_guide_error_stalker_guide_rate_limited">ポータルのレート制限に達したため、残りの番組表リクエストをキャンセルしました。</string>
+    <string name="settings_guide_error_stalker_guide_zero">ポータル番組表のインポートで番組が返されませんでした。</string>
+    <string name="settings_guide_error_stalker_guide_partial">ポータル番組表は一部欠落した状態でインポートされました。インポートした番組: %1$s。失敗したチャンネル: %2$s(%3$s)。</string>
+    <plurals name="settings_guide_error_stalker_guide_windowed">
+    <item quantity="other">今回の実行ではポータル番組表のフォールバックを%1$dチャンネルに制限しました。残りのチャンネルは、以降のバックグラウンド実行で順番に処理されます。</item>
+  </plurals>
+    <string name="settings_guide_error_stalker_guide_incomplete">ポータル番組表のインポートは不完全のようです。番組: %1$s。チャンネル: %2$s。残りは既存の番組表データを保持しました。</string>
+    <string name="settings_guide_error_external_epg_refresh_failed">外部番組表ソースの更新に失敗しました。</string>
+    <string name="settings_guide_error_external_epg_resolution_failed">外部番組表データの照合に失敗しました。</string>
+    <string name="settings_tv_home_recommendations">テレビのホーム画面におすすめを表示</string>
+    <string name="settings_tv_home_recommendations_subtitle">テレビのホーム画面に、おすすめ映画と新着シリーズの列を追加します。成人向け作品がそこに表示されることはありません。</string>
 </resources>

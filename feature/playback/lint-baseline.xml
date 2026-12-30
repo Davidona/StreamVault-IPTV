@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="MissingPermission"
+        message="Missing permissions required by ConnectivityManager.getActiveNetwork: android.permission.ACCESS_NETWORK_STATE"
+        errorLine1="                initiallyUsable = manager.activeNetwork?.let(manager::getNetworkCapabilities).isUsable()"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerNetworkReturnRetry.kt"
+            line="56"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Missing permissions required by ConnectivityManager.registerDefaultNetworkCallback: android.permission.ACCESS_NETWORK_STATE"
+        errorLine1="    val registered = runCatching { registerDefaultNetworkCallback(callback) }.isSuccess"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerNetworkReturnRetry.kt"
+            line="78"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="Suspicious indentation: This is conditionally executed; expected it to be indented"
+        errorLine1="        PlayerControlsOverlay("
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerControlsOverlayHost.kt"
+            line="395"
+            column="9"/>
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerControlsOverlayHost.kt"
+            line="313"
+            column="9"
+            message="Previous statement here"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        is MultiViewPinResult.LockedOut -> pinError = context.getString("
+        errorLine2="                                                                      ^">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/multiview/MultiViewScreen.kt"
+            line="1012"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="        viewModel.aspectRatioChanges.map { aspectRatioContext.getString(it.labelRes) }"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerScreen.kt"
+            line="252"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        message = externalLaunchContext.getString("
+        errorLine2="                                  ^">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerScreen.kt"
+            line="331"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        message="Querying resource values using LocalContext.current"
+        errorLine1="                        message = externalLaunchContext.getString("
+        errorLine2="                                  ^">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/PlayerScreen.kt"
+            line="341"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        message="StateFlow.value should not be called within composition"
+        errorLine1="    return observed.collectAsStateWithLifecycle(initialValue = value)"
+        errorLine2="                                                               ~~~~~">
+        <location
+            file="src/main/java/com/streamvault/feature/playback/player/ControlsStateCollection.kt"
+            line="14"
+            column="64"/>
+    </issue>
+
+</issues>

@@ -2,6 +2,7 @@ package com.streamvault.data.repository
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import com.streamvault.data.local.dao.FavoriteDao
 import com.streamvault.data.local.dao.SearchDao
 import com.streamvault.data.local.dao.ProviderDao
 import com.streamvault.data.local.dao.ProviderSnapshotDao
@@ -15,10 +16,13 @@ import com.streamvault.data.util.observeVodPresentationSettings
 import com.streamvault.data.util.ftsCandidateCap
 import com.streamvault.data.util.requiresNormalizedSearch
 import com.streamvault.data.util.toFtsPrefixQuery
+import com.streamvault.data.util.toSqlPrefixLikePattern
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogLayout
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.ContentType
+import com.streamvault.domain.model.isHiddenInCombined
+import com.streamvault.domain.model.LiveChannelGroupingMode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.ProviderType
@@ -46,7 +50,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,7 +64,9 @@ class SearchRepositoryImpl @Inject constructor(
     private val stalkerIndexJobDao: StalkerIndexJobDao,
     private val providerSnapshotDao: ProviderSnapshotDao,
     private val vodRepository: VodRepository,
-    private val preferencesRepository: PreferencesRepository
+    private val preferencesRepository: PreferencesRepository,
+    private val favoriteDao: FavoriteDao,
+    private val foldedSearch: FoldedCatalogSearch
 ) : SearchRepository {
     override fun searchContent(
         providerId: Long,
@@ -67,30 +74,41 @@ class SearchRepositoryImpl @Inject constructor(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
     ): Flow<SearchRepositoryResult> {
         val normalizedQuery = query.trim()
         val ftsQuery = normalizedQuery.toFtsPrefixQuery()
-        if (ftsQuery.isNullOrBlank() || maxResultsPerSection <= 0) {
+        // "C+" or "E!" leave one letter for FTS; those are matched as written instead.
+        if (maxResultsPerSection <= 0 || ftsQuery == null && normalizedQuery.length < MIN_SUBSTRING_QUERY_LENGTH) {
             return flowOf(SearchRepositoryResult())
         }
 
+        suspend fun matches(vodCandidateLimit: Int, hidden: HiddenContent): Flow<SearchRepositoryResult> =
+            if (ftsQuery == null) {
+                searchByName(
+                    providerId, normalizedQuery, includeLive, includeMovies, includeSeries,
+                    maxResultsPerSection, vodCandidateLimit, hidden
+                )
+            } else {
+                searchCatalog(
+                    providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
+                    maxResultsPerSection, vodCandidateLimit, hidden, foldedSearch.isReady()
+                )
+            }
+
         return flow {
+            val hidden = hiddenContent(
+                providerId, includeLive, includeMovies, includeSeries,
+                hiddenCombinedMovieCategoryIds, hiddenCombinedSeriesCategoryIds
+            )
             if (!includeMovies && !includeSeries) {
-                emitAll(searchCatalog(providerId, normalizedQuery, ftsQuery, includeLive, false, false, maxResultsPerSection, maxResultsPerSection))
+                emitAll(matches(maxResultsPerSection, hidden))
                 return@flow
             }
 
             val settings = preferencesRepository.observeVodPresentationSettings().first()
-            val showProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
-                preferencesRepository.parentalControlLevel.first()
-            )
-            val hiddenMovies = if (includeMovies) {
-                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE).first()
-            } else emptySet()
-            val hiddenSeries = if (includeSeries) {
-                preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES).first()
-            } else emptySet()
 
             // Each accepted group accounts for at most this many ranked VOD hits.
             val candidateLimit = if (settings.duplicateHandlingMode == VodDuplicateHandlingMode.SHOW_ALL) {
@@ -98,22 +116,47 @@ class SearchRepositoryImpl @Inject constructor(
             } else {
                 (maxResultsPerSection.toLong() * MAX_VOD_GROUP_MEMBERS).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             }
-            emitAll(searchCatalog(
-                providerId, normalizedQuery, ftsQuery, includeLive, includeMovies, includeSeries,
-                maxResultsPerSection, candidateLimit
-            ).map { result ->
-                val movies = result.movies.filter {
-                    (showProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenMovies
-                }
-                val series = result.series.filter {
-                    (showProtected || !it.isAdult && !it.isUserProtected) && it.categoryId !in hiddenSeries
-                }
+            emitAll(matches(candidateLimit, hidden).map { result ->
+                val movies = result.movies.filterNot(hidden::hides)
+                val series = result.series.filterNot(hidden::hides)
                 result.copy(
                     channels = result.channels.take(maxResultsPerSection),
                     movies = buildPresentedMovies(movies, settings).take(maxResultsPerSection),
                     series = buildPresentedSeries(series, settings).take(maxResultsPerSection)
                 )
             })
+        }
+    }
+
+    private fun searchByName(
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        maxResultsPerSection: Int,
+        vodCandidateLimit: Int,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> {
+        // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
+        fun limit(included: Boolean, cap: Int, hides: Boolean) =
+            if (!included) 0 else if (hides) maxOf(cap, FILTERED_HIT_LIMIT) else cap
+        val prefixLike = query.toSqlPrefixLikePattern()
+        return searchDao.searchNameSubstring(
+            providerId = providerId,
+            rawQuery = query,
+            prefixLike = prefixLike,
+            containsLike = "%$prefixLike",
+            liveLimit = if (includeLive) hidden.liveReadLimit(maxResultsPerSection) else 0,
+            movieLimit = limit(includeMovies, vodCandidateLimit, hidden.hidesVod),
+            seriesLimit = limit(includeSeries, vodCandidateLimit, hidden.hidesVod)
+        ).take(1).flatMapLatest { hits ->
+            hydrateHits(
+                providerId, hidden.shown(hits, maxResultsPerSection, vodCandidateLimit),
+                includeLive, includeMovies, includeSeries, hidden
+            )
+        }.map { result ->
+            result.copy(catalogCompleteness = catalogCompleteness(providerId, includeMovies, includeSeries))
         }
     }
 
@@ -125,28 +168,33 @@ class SearchRepositoryImpl @Inject constructor(
         includeMovies: Boolean,
         includeSeries: Boolean,
         maxResultsPerSection: Int,
-        vodCandidateLimit: Int
+        vodCandidateLimit: Int,
+        hidden: HiddenContent,
+        foldedIndexReady: Boolean
     ): Flow<SearchRepositoryResult> {
         val startedAtNanos = System.nanoTime()
         val scopeLabel = searchScopeLabel(includeLive, includeMovies, includeSeries)
-        // Arabic/Greek/Cyrillic spelling variants (أحمد/احمد, ς/σ, ё/е) are not unified by the FTS tokenizer.
-        // An empty hit list sends the query to the section searches, which compare SearchTextNormalizer-folded text.
-        val hitsFlow = if (normalizedQuery.requiresNormalizedSearch()) {
-            flowOf(emptyList())
-        } else {
-            searchHits(
-                providerId = providerId,
-                ftsQuery = ftsQuery,
-                rawQuery = normalizedQuery,
-                prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
-                includeLive = includeLive,
-                includeMovies = includeMovies,
-                includeSeries = includeSeries,
-                maxResultsPerSection = maxResultsPerSection,
-                vodCandidateLimit = vodCandidateLimit
-            )
-        }
-        val localResults = hitsFlow
+        // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
+        val liveHitLimit = hidden.liveReadLimit(maxResultsPerSection)
+        val vodHitLimit = if (hidden.hidesVod) maxOf(vodCandidateLimit, FILTERED_HIT_LIMIT) else vodCandidateLimit
+        // Which rows match is read once, so the list does not change under the user. What each row says (lock,
+        // favorite) is read from the database for as long as the results are shown.
+        fun readHits(candidateCap: Int): Flow<List<SearchHitEntity>> = searchHits(
+            providerId = providerId,
+            ftsQuery = ftsQuery,
+            rawQuery = normalizedQuery,
+            prefixLike = normalizedQuery.toSqlPrefixLikePattern(),
+            includeLive = includeLive,
+            includeMovies = includeMovies,
+            includeSeries = includeSeries,
+            maxResultsPerSection = liveHitLimit,
+            vodCandidateLimit = vodHitLimit,
+            cap = candidateCap
+        ).take(1)
+        fun List<SearchHitEntity>.visible(): List<SearchHitEntity> =
+            hidden.shown(this, maxResultsPerSection, vodCandidateLimit)
+        val hitsFlow = readHits(ftsQuery.ftsCandidateCap())
+        val indexResults = hitsFlow
             .map { hits: List<SearchHitEntity> ->
                 logFtsLookup(
                     providerId = providerId,
@@ -184,7 +232,8 @@ class SearchRepositoryImpl @Inject constructor(
                         includeLive = includeLive,
                         includeMovies = includeMovies,
                         includeSeries = includeSeries,
-                        maxResultsPerSection = vodCandidateLimit
+                        maxResultsPerSection = vodCandidateLimit,
+                        hidden = hidden
                     ).onEach { result ->
                         logSearchResult(
                             source = "legacy-fallback",
@@ -200,7 +249,12 @@ class SearchRepositoryImpl @Inject constructor(
                         val saturated = if (hits.isEmpty()) emptySet() else saturatedSections(
                             ftsQuery, includeLive, includeMovies, includeSeries
                         )
-                        if (saturated.isNotEmpty()) {
+                        if (saturated.any(hidden::hidesSection)) {
+                            // The capped candidates may all be hidden: read this provider's hits without the cap.
+                            readHits(SearchDao.UNBOUNDED_FTS_CANDIDATES).flatMapLatest { all ->
+                                hydrateHits(providerId, all.visible(), includeLive, includeMovies, includeSeries, hidden)
+                            }
+                        } else if (saturated.isNotEmpty()) {
                             // The short-query FTS cap kept the lowest docids of every provider, so a saturated
                             // section may have lost this provider's matches: search just those sections the
                             // provider-filtered way and hydrate the rest from the unified hits.
@@ -209,10 +263,12 @@ class SearchRepositoryImpl @Inject constructor(
                             val seriesSaturated = SERIES_TYPE in saturated
                             combine(
                                 hydrateHits(
-                                    hits,
+                                    providerId,
+                                    hits.visible(),
                                     includeLive && !liveSaturated,
                                     includeMovies && !movieSaturated,
-                                    includeSeries && !seriesSaturated
+                                    includeSeries && !seriesSaturated,
+                                    hidden
                                 ),
                                 legacySearchContent(
                                     providerId = providerId,
@@ -220,7 +276,8 @@ class SearchRepositoryImpl @Inject constructor(
                                     includeLive = includeLive && liveSaturated,
                                     includeMovies = includeMovies && movieSaturated,
                                     includeSeries = includeSeries && seriesSaturated,
-                                    maxResultsPerSection = vodCandidateLimit
+                                    maxResultsPerSection = vodCandidateLimit,
+                                    hidden = hidden
                                 )
                             ) { fromHits, fromSections ->
                                 SearchRepositoryResult(
@@ -247,7 +304,8 @@ class SearchRepositoryImpl @Inject constructor(
                                 includeLive = includeLive,
                                 includeMovies = includeMovies,
                                 includeSeries = includeSeries,
-                                maxResultsPerSection = vodCandidateLimit
+                                maxResultsPerSection = vodCandidateLimit,
+                                hidden = hidden
                             ).onEach { result ->
                                 logSearchResult(
                                     source = "unified-fts-empty-fallback",
@@ -259,7 +317,7 @@ class SearchRepositoryImpl @Inject constructor(
                                 )
                             }
                         } else {
-                            hydrateHits(hits, includeLive, includeMovies, includeSeries)
+                            hydrateHits(providerId, hits.visible(), includeLive, includeMovies, includeSeries, hidden)
                                 .onEach { result ->
                                     logSearchResult(
                                         source = "unified-fts",
@@ -274,6 +332,50 @@ class SearchRepositoryImpl @Inject constructor(
                     }
                 }
             }
+        val catalogResults = if (foldedIndexReady) {
+            foldedResults(
+                providerId = providerId,
+                query = normalizedQuery,
+                includeLive = includeLive,
+                includeMovies = includeMovies,
+                includeSeries = includeSeries,
+                liveLimit = maxResultsPerSection,
+                vodLimit = vodCandidateLimit,
+                hidden = hidden
+            ).onEach { result ->
+                logSearchResult(
+                    source = "folded-index",
+                    providerId = providerId,
+                    queryLength = normalizedQuery.length,
+                    scopeLabel = scopeLabel,
+                    startedAtNanos = startedAtNanos,
+                    result = result
+                )
+            }
+        } else if (normalizedQuery.requiresNormalizedSearch()) {
+            exactThenVariantResults(
+                exactHits = hitsFlow.map { it.visible() },
+                providerId = providerId,
+                query = normalizedQuery,
+                includeLive = includeLive,
+                includeMovies = includeMovies,
+                includeSeries = includeSeries,
+                maxResultsPerSection = vodCandidateLimit,
+                hidden = hidden
+            ).onEach { result ->
+                logSearchResult(
+                    source = "exact-then-variants",
+                    providerId = providerId,
+                    queryLength = normalizedQuery.length,
+                    scopeLabel = scopeLabel,
+                    startedAtNanos = startedAtNanos,
+                    result = result
+                )
+            }
+        } else {
+            indexResults
+        }
+        val localResults = catalogResults
             .map { result ->
                 result.copy(
                     catalogCompleteness = catalogCompleteness(
@@ -291,8 +393,10 @@ class SearchRepositoryImpl @Inject constructor(
                 return@flow
             }
 
-            val completeness = catalogCompleteness(providerId, includeMovies, includeSeries)
-            if (completeness == CatalogCompleteness.COMPLETE) {
+            // The user can turn portal search off; a fully indexed catalog does not need it.
+            if (!preferencesRepository.vodPortalSearch.first() ||
+                catalogCompleteness(providerId, includeMovies, includeSeries) == CatalogCompleteness.COMPLETE
+            ) {
                 emitAll(localResults)
                 return@flow
             }
@@ -307,10 +411,124 @@ class SearchRepositoryImpl @Inject constructor(
                         includeSeries = includeSeries,
                         maxResultsPerSection = vodCandidateLimit
                     )
-                        .onStart { emit(SearchRepositoryResult()) }
+                        // Read the stored rows: they carry the locks that the portal's answer does not.
+                        .flatMapLatest { portal ->
+                            hydrateIds(providerId, emptyList(), portal.movieIds, portal.seriesIds, hidden)
+                                .map { it.copy(isSearching = portal.pending) }
+                        }
                 ) { local, remote -> mergeVodSearchResults(local, remote, vodCandidateLimit) }
             )
         }
+    }
+
+    /**
+     * Title matches of all spellings from the folded index, best match first. A section without one that may be shown
+     * then falls back to text inside words, groups, genres and categories. That scan is slower, so what is found shows
+     * meanwhile. As in the exact search, which rows match is read once and what each row says stays live.
+     */
+    private fun foldedResults(
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        liveLimit: Int,
+        vodLimit: Int,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> = flow {
+        // Hidden rows are dropped after the query, so read further than the cap when something can be dropped.
+        val liveRead = hidden.liveReadLimit(liveLimit)
+        val vodRead = if (hidden.hidesVod) maxOf(vodLimit, FILTERED_HIT_LIMIT) else vodLimit
+        suspend fun visible(type: ContentType, ids: List<Long>): List<Long> {
+            if (ids.isEmpty() || !hidden.hidesSection(type.name)) return ids
+            val shown = foldedSearch.hits(type, ids).filterNot(hidden::hides).mapTo(HashSet()) { it.contentId }
+            return ids.filter(shown::contains)
+        }
+        suspend fun visibleChannels(ids: List<Long>): List<Long> {
+            if (ids.isEmpty() || ids.size <= liveLimit && !hidden.hidesLive) return ids
+            val hits = foldedSearch.hits(ContentType.LIVE, ids).associateBy { it.contentId }
+            return hidden.shown(ids.mapNotNull(hits::get), liveLimit, vodLimit).map { it.contentId }
+        }
+        val titles = FoundIds(
+            channels = if (!includeLive) emptyList() else
+                visibleChannels(foldedSearch.channelIds(providerId, null, query, liveRead).first()),
+            movies = if (!includeMovies) emptyList() else
+                visible(ContentType.MOVIE, foldedSearch.movieIds(providerId, null, query, vodRead).first()).take(vodLimit),
+            series = if (!includeSeries) emptyList() else
+                visible(ContentType.SERIES, foldedSearch.seriesIds(providerId, null, query, vodRead).first()).take(vodLimit)
+        )
+        val nothingFound = titles.channels.isEmpty() && titles.movies.isEmpty() && titles.series.isEmpty()
+        // A Latin search has only ever left the titles when no section had a match.
+        val fallback = nothingFound || foldedSearch.searchesBeyondTitleWords(query)
+        val channelFallback = fallback && includeLive && titles.channels.isEmpty()
+        val movieFallback = fallback && includeMovies && titles.movies.isEmpty()
+        val seriesFallback = fallback && includeSeries && titles.series.isEmpty()
+        if (!channelFallback && !movieFallback && !seriesFallback) {
+            emit(titles to false)
+            return@flow
+        }
+        // Also when nothing is found yet, so a portal's results do not wait for the scan.
+        emit(titles to true)
+        emit(
+            FoundIds(
+                channels = if (!channelFallback) titles.channels else
+                    visibleChannels(foldedSearch.channelIdsContaining(providerId, null, query, liveRead)),
+                movies = if (!movieFallback) titles.movies else visible(
+                    ContentType.MOVIE,
+                    foldedSearch.movieFallbackIds(providerId, null, query, vodRead) {
+                        visible(ContentType.MOVIE, it).isNotEmpty()
+                    }
+                ).take(vodLimit),
+                series = if (!seriesFallback) titles.series else visible(
+                    ContentType.SERIES,
+                    foldedSearch.seriesFallbackIds(providerId, null, query, vodRead) {
+                        visible(ContentType.SERIES, it).isNotEmpty()
+                    }
+                ).take(vodLimit)
+            ) to false
+        )
+    }.flatMapLatest { (found, isSearching) ->
+        hydrateIds(providerId, found.channels, found.movies, found.series, hidden).map { it.copy(isSearching = isSearching) }
+    }
+
+    /**
+     * The index only matches the stored spelling in Arabic, Greek, Cyrillic and Hebrew, and unifying the
+     * variants (أحمد/احمد, ς/σ, ё/е) needs a slow scan. The exact matches are therefore shown at once, and the
+     * scan's extra matches follow below them, so the list grows without reordering what is on screen.
+     */
+    private fun exactThenVariantResults(
+        exactHits: Flow<List<SearchHitEntity>>,
+        providerId: Long,
+        query: String,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        maxResultsPerSection: Int,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> = flow {
+        val hits = try {
+            exactHits.first()
+        } catch (error: SQLiteException) {
+            Log.w(TAG, "Unified FTS search failed; using section search. provider=$providerId queryLength=${query.length}", error)
+            emptyList()
+        }
+        val exact = FoundIds(hits.orderedIds(LIVE_TYPE), hits.orderedIds(MOVIE_TYPE), hits.orderedIds(SERIES_TYPE))
+        emit(exact to true)
+        val variants = legacySearchContent(
+            providerId, query, includeLive, includeMovies, includeSeries, maxResultsPerSection, hidden
+        ).first()
+        fun List<Long>.followedBy(more: List<Long>) = (this + more).distinct().take(maxResultsPerSection)
+        val exactChannels = exact.channels.toSet()
+        val moreChannels = variants.channels.filter { channel -> channel.allVariantRawIds().none(exactChannels::contains) }
+        emit(
+            FoundIds(
+                channels = exact.channels.followedBy(moreChannels.map(Channel::id)),
+                movies = exact.movies.followedBy(variants.movies.map(Movie::id)),
+                series = exact.series.followedBy(variants.series.map(Series::id))
+            ) to false
+        )
+    }.flatMapLatest { (found, isSearching) ->
+        hydrateIds(providerId, found.channels, found.movies, found.series, hidden).map { it.copy(isSearching = isSearching) }
     }
 
     private suspend fun catalogCompleteness(
@@ -341,55 +559,75 @@ class SearchRepositoryImpl @Inject constructor(
         }
     }
 
+    private suspend fun hiddenContent(
+        providerId: Long,
+        includeLive: Boolean,
+        includeMovies: Boolean,
+        includeSeries: Boolean,
+        hiddenCombinedMovieCategoryIds: Set<Long>,
+        hiddenCombinedSeriesCategoryIds: Set<Long>
+    ): HiddenContent {
+        suspend fun hiddenCategories(included: Boolean, type: ContentType): Set<Long> =
+            if (included) preferencesRepository.getHiddenCategoryIds(providerId, type).first() else emptySet()
+        return HiddenContent(
+            showProtected = AdultContentVisibilityPolicy.showInAggregatedSurfaces(
+                preferencesRepository.parentalControlLevel.first()
+            ),
+            channelIds = if (includeLive) preferencesRepository.getHiddenChannelIds(providerId).first() else emptySet(),
+            liveCategoryIds = hiddenCategories(includeLive, ContentType.LIVE),
+            movieCategoryIds = hiddenCategories(includeMovies, ContentType.MOVIE),
+            seriesCategoryIds = hiddenCategories(includeSeries, ContentType.SERIES),
+            groupsVariants = includeLive &&
+                preferencesRepository.liveChannelGroupingMode.first() == LiveChannelGroupingMode.GROUPED,
+            providerId = providerId,
+            combinedMovieCategoryIds = hiddenCombinedMovieCategoryIds,
+            combinedSeriesCategoryIds = hiddenCombinedSeriesCategoryIds
+        )
+    }
+
     private fun searchPortalVod(
         providerId: Long,
         query: String,
         includeMovies: Boolean,
         includeSeries: Boolean,
         maxResultsPerSection: Int
-    ): Flow<SearchRepositoryResult> = flow {
-        val movies = linkedMapOf<Long, Movie>()
-        val series = linkedMapOf<String, Series>()
+    ): Flow<PortalSearchHits> = flow {
+        val movieIds = linkedSetOf<Long>()
+        val seriesIds = linkedSetOf<Long>()
+        fun found(pending: Boolean) = PortalSearchHits(
+            movieIds = movieIds.take(maxResultsPerSection),
+            seriesIds = seriesIds.take(maxResultsPerSection),
+            pending = pending
+        )
+        // Emitted at once, so the local results never wait for the portal.
+        emit(found(pending = true))
         var page = 1
         var hasMore: Boolean
         do {
             val result = try {
-                vodRepository.searchVod(providerId, query, page)
+                withTimeoutOrNull(PORTAL_SEARCH_PAGE_TIMEOUT_MS) { vodRepository.searchVod(providerId, query, page) }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
                 break
             }
-            when (result) {
-                is Result.Success -> {
-                    result.data.items.forEach { item ->
-                        when (item) {
-                            is VodCatalogItem.MovieItem -> if (includeMovies) {
-                                movies.putIfAbsent(item.movie.id, item.movie)
-                            }
-                            is VodCatalogItem.SeriesItem -> if (includeSeries) {
-                                series.putIfAbsent(item.series.id.toString(), item.series)
-                            }
-                        }
-                    }
-                    hasMore = result.data.hasMore
-                    page = result.data.page + 1
+            if (result !is Result.Success) break
+            result.data.items.forEach { item ->
+                when (item) {
+                    is VodCatalogItem.MovieItem -> if (includeMovies) movieIds.add(item.movie.id)
+                    is VodCatalogItem.SeriesItem -> if (includeSeries) seriesIds.add(item.series.id)
                 }
-                is Result.Error,
-                is Result.Loading -> break
             }
+            hasMore = result.data.hasMore
+            page = result.data.page + 1
+            emit(found(pending = true))
         } while (
             hasMore && page <= MAX_PORTAL_SEARCH_PAGES &&
-                ((includeMovies && movies.size < maxResultsPerSection) ||
-                    (includeSeries && series.size < maxResultsPerSection))
+                ((includeMovies && movieIds.size < maxResultsPerSection) ||
+                    (includeSeries && seriesIds.size < maxResultsPerSection))
         )
 
-        emit(
-            SearchRepositoryResult(
-                movies = movies.values.take(maxResultsPerSection),
-                series = series.values.take(maxResultsPerSection)
-            )
-        )
+        emit(found(pending = false))
     }
 
     private fun mergeVodSearchResults(
@@ -400,7 +638,8 @@ class SearchRepositoryImpl @Inject constructor(
         movies = (local.movies + remote.movies).distinctBy(Movie::id).take(maxResultsPerSection),
         series = (local.series + remote.series).distinctBy {
             it.id
-        }.take(maxResultsPerSection)
+        }.take(maxResultsPerSection),
+        isSearching = local.isSearching || remote.isSearching
     )
 
     override fun searchChannels(providerId: Long, query: String): Flow<List<Channel>> =
@@ -421,9 +660,9 @@ class SearchRepositoryImpl @Inject constructor(
         includeMovies: Boolean,
         includeSeries: Boolean,
         maxResultsPerSection: Int,
-        vodCandidateLimit: Int
+        vodCandidateLimit: Int,
+        cap: Int
     ): Flow<List<SearchHitEntity>> {
-        val cap = ftsQuery.ftsCandidateCap()
         return when {
             includeLive && includeMovies && includeSeries ->
                 searchDao.searchAll(providerId, ftsQuery, rawQuery, prefixLike, maxResultsPerSection, vodCandidateLimit, ftsCandidateCap = cap)
@@ -463,27 +702,74 @@ class SearchRepositoryImpl @Inject constructor(
     }
 
     private fun hydrateHits(
+        providerId: Long,
         hits: List<SearchHitEntity>,
         includeLive: Boolean,
         includeMovies: Boolean,
-        includeSeries: Boolean
+        includeSeries: Boolean,
+        hidden: HiddenContent
     ): Flow<SearchRepositoryResult> {
         val channelIds = hits.orderedIds(LIVE_TYPE).takeIf { includeLive } ?: emptyList()
         val movieIds = hits.orderedIds(MOVIE_TYPE).takeIf { includeMovies } ?: emptyList()
         val seriesIds = hits.orderedIds(SERIES_TYPE).takeIf { includeSeries } ?: emptyList()
+        return hydrateIds(providerId, channelIds, movieIds, seriesIds, hidden)
+    }
 
-        return combine(
-            if (channelIds.isEmpty()) flowOf(emptyList()) else channelRepository.getChannelsByIds(channelIds),
-            if (movieIds.isEmpty()) flowOf(emptyList()) else movieRepository.getMoviesByIds(movieIds),
-            if (seriesIds.isEmpty()) flowOf(emptyList()) else seriesRepository.getSeriesByIds(seriesIds)
+    private fun hydrateIds(
+        providerId: Long,
+        channelIds: List<Long>,
+        movieIds: List<Long>,
+        seriesIds: List<Long>,
+        hidden: HiddenContent
+    ): Flow<SearchRepositoryResult> =
+        combine(
+            if (channelIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                visibleChannels(channelIds, hidden)
+                    .combine(favoriteIds(providerId, ContentType.LIVE)) { channels, favorites ->
+                        channels.map { channel ->
+                            if (channel.allVariantRawIds().any(favorites::contains)) {
+                                channel.copy(isFavorite = true)
+                            } else channel
+                        }
+                    }
+            },
+            if (movieIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                movieRepository.getMoviesByIds(movieIds)
+                    .combine(favoriteIds(providerId, ContentType.MOVIE)) { movies, favorites ->
+                        movies.map { if (it.id in favorites) it.copy(isFavorite = true) else it }
+                    }
+            },
+            if (seriesIds.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                seriesRepository.getSeriesByIds(seriesIds)
+                    .combine(favoriteIds(providerId, ContentType.SERIES)) { series, favorites ->
+                        series.map { if (it.id in favorites) it.copy(isFavorite = true) else it }
+                    }
+            }
         ) { channels, movies, series ->
             SearchRepositoryResult(
-                channels = channels.reorderByIds(channelIds) { it.id },
+                channels = channels.reorderByVariantIds(channelIds),
                 movies = movies.reorderByIds(movieIds) { it.id },
                 series = series.reorderByIds(seriesIds) { it.id }
             )
         }
-    }
+
+    /** A variant that did not match can stand for the channel, so the hidden ones are left out here as well. */
+    private fun visibleChannels(ids: List<Long>, hidden: HiddenContent): Flow<List<Channel>> =
+        if (hidden.liveCategoryIds.isEmpty() && hidden.showProtected) {
+            channelRepository.getChannelsByIds(ids)
+        } else {
+            channelRepository.getVisibleChannelsByIds(ids, hidden.liveCategoryIds, hidden.showProtected)
+        }
+
+    private fun favoriteIds(providerId: Long, type: ContentType): Flow<Set<Long>> =
+        favoriteDao.getGlobalByType(providerId, type.name)
+            .map { favorites -> favorites.mapTo(mutableSetOf()) { it.contentId } }
 
     private fun legacySearchContent(
         providerId: Long,
@@ -491,17 +777,30 @@ class SearchRepositoryImpl @Inject constructor(
         includeLive: Boolean,
         includeMovies: Boolean,
         includeSeries: Boolean,
-        maxResultsPerSection: Int
+        maxResultsPerSection: Int,
+        hidden: HiddenContent
     ): Flow<SearchRepositoryResult> =
         combine(
             if (includeLive) searchChannels(providerId, query) else flowOf(emptyList()),
-            if (includeMovies) searchMovies(providerId, query) else flowOf(emptyList()),
-            if (includeSeries) searchSeries(providerId, query) else flowOf(emptyList())
+            when {
+                !includeMovies -> flowOf(emptyList())
+                hidden.combinedMovieCategoryIds.isEmpty() -> searchMovies(providerId, query)
+                else -> movieRepository.searchMoviesExcludingCombined(
+                    providerId, query, hidden.combinedMovieCategoryIds
+                )
+            },
+            when {
+                !includeSeries -> flowOf(emptyList())
+                hidden.combinedSeriesCategoryIds.isEmpty() -> searchSeries(providerId, query)
+                else -> seriesRepository.searchSeriesExcludingCombined(
+                    providerId, query, hidden.combinedSeriesCategoryIds
+                )
+            }
         ) { channels, movies, series ->
             SearchRepositoryResult(
-                channels = channels.take(maxResultsPerSection),
-                movies = movies.take(maxResultsPerSection),
-                series = series.take(maxResultsPerSection)
+                channels = channels.filterNot(hidden::hides).take(maxResultsPerSection),
+                movies = movies.filterNot(hidden::hides).take(maxResultsPerSection),
+                series = series.filterNot(hidden::hides).take(maxResultsPerSection)
             )
         }
 
@@ -511,19 +810,16 @@ class SearchRepositoryImpl @Inject constructor(
             .map { it.contentId }
             .distinct()
 
+    /** A grouped channel stands for all its variants, and the one that matched need not be the selected one. */
+    private fun List<Channel>.reorderByVariantIds(ids: List<Long>): List<Channel> {
+        val byId = associateBy(Channel::id)
+        val byVariantId = flatMap { channel -> channel.allVariantRawIds().map { it to channel } }.toMap()
+        return ids.mapNotNull { byId[it] ?: byVariantId[it] }.distinctBy(Channel::id)
+    }
+
     private fun <T> List<T>.reorderByIds(ids: List<Long>, idSelector: (T) -> Long): List<T> {
         val byId = associateBy(idSelector)
         return ids.mapNotNull(byId::get)
-    }
-
-    private fun String.toSqlPrefixLikePattern(): String = buildString {
-        this@toSqlPrefixLikePattern.forEach { char ->
-            when (char) {
-                '\\', '%', '_' -> append('\\').append(char)
-                else -> append(char)
-            }
-        }
-        append('%')
     }
 
     private fun logFtsLookup(
@@ -598,7 +894,80 @@ class SearchRepositoryImpl @Inject constructor(
         const val SLOW_FTS_LOG_THRESHOLD_MS = 250L
         const val SLOW_TOTAL_LOG_THRESHOLD_MS = 500L
         const val MAX_PORTAL_SEARCH_PAGES = 12
+        const val FILTERED_HIT_LIMIT = 5_000
+
+        /** Quality and backup copies of one channel that a search reads for each row it can show. */
+        const val MAX_CHANNEL_VARIANTS = 12
+        const val MIN_SUBSTRING_QUERY_LENGTH = 2
+        const val PORTAL_SEARCH_PAGE_TIMEOUT_MS = 15_000L
     }
+
+    private class FoundIds(val channels: List<Long>, val movies: List<Long>, val series: List<Long>)
+
+    /** What one provider's search must leave out, and whether its channel hits are shown as one row per channel. */
+    private class HiddenContent(
+        val showProtected: Boolean,
+        private val channelIds: Set<Long>,
+        val liveCategoryIds: Set<Long>,
+        private val movieCategoryIds: Set<Long>,
+        private val seriesCategoryIds: Set<Long>,
+        private val groupsVariants: Boolean,
+        private val providerId: Long,
+        val combinedMovieCategoryIds: Set<Long>,
+        val combinedSeriesCategoryIds: Set<Long>
+    ) {
+        val hidesLive = !showProtected || channelIds.isNotEmpty() || liveCategoryIds.isNotEmpty()
+        val hidesVod = !showProtected || movieCategoryIds.isNotEmpty() || seriesCategoryIds.isNotEmpty() ||
+            combinedMovieCategoryIds.isNotEmpty() || combinedSeriesCategoryIds.isNotEmpty()
+
+        fun hidesSection(contentType: String): Boolean = if (contentType == LIVE_TYPE) hidesLive else hidesVod
+
+        /** Variants of one channel take one place, and hidden rows none, so read further than [limit] for either. */
+        fun liveReadLimit(limit: Int): Int {
+            val candidates = if (groupsVariants) {
+                (limit.toLong() * MAX_CHANNEL_VARIANTS).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            } else {
+                limit
+            }
+            return if (hidesLive) maxOf(candidates, FILTERED_HIT_LIMIT) else candidates
+        }
+
+        /** The visible ones of [hits], limited per section, with one hit for all variants of a channel. */
+        fun shown(hits: List<SearchHitEntity>, liveLimit: Int, vodLimit: Int): List<SearchHitEntity> =
+            hits.filterNot(::hides).groupBy { it.contentType }.flatMap { (type, rows) ->
+                if (type == LIVE_TYPE) onePerChannel(rows).take(liveLimit) else rows.take(vodLimit)
+            }
+
+        private fun onePerChannel(hits: List<SearchHitEntity>): List<SearchHitEntity> =
+            if (groupsVariants) hits.distinctBy { it.logicalGroupId.ifBlank { it.contentId } } else hits
+
+        fun hides(hit: SearchHitEntity): Boolean = when (hit.contentType) {
+            LIVE_TYPE -> hit.contentId in channelIds ||
+                hides(hit.categoryId, liveCategoryIds, hit.isAdult, hit.isUserProtected)
+            MOVIE_TYPE -> isHiddenInCombined(providerId, hit.categoryId, combinedMovieCategoryIds) ||
+                hides(hit.categoryId, movieCategoryIds, hit.isAdult, hit.isUserProtected)
+            else -> isHiddenInCombined(providerId, hit.categoryId, combinedSeriesCategoryIds) ||
+                hides(hit.categoryId, seriesCategoryIds, hit.isAdult, hit.isUserProtected)
+        }
+
+        fun hides(channel: Channel): Boolean = channel.id in channelIds ||
+            hides(channel.categoryId, liveCategoryIds, channel.isAdult, channel.isUserProtected)
+
+        fun hides(movie: Movie): Boolean =
+            isHiddenInCombined(providerId, movie.categoryId, combinedMovieCategoryIds) || hides(movie.categoryId, movieCategoryIds, movie.isAdult, movie.isUserProtected)
+
+        fun hides(series: Series): Boolean =
+            isHiddenInCombined(providerId, series.categoryId, combinedSeriesCategoryIds) || hides(series.categoryId, seriesCategoryIds, series.isAdult, series.isUserProtected)
+
+        private fun hides(categoryId: Long?, hiddenIds: Set<Long>, isAdult: Boolean, isProtected: Boolean): Boolean =
+            categoryId != null && categoryId in hiddenIds || !showProtected && (isAdult || isProtected)
+    }
+
+    private data class PortalSearchHits(
+        val movieIds: List<Long>,
+        val seriesIds: List<Long>,
+        val pending: Boolean
+    )
 
     private sealed interface SearchLookupState {
         data class FtsResult(val hits: List<SearchHitEntity>) : SearchLookupState

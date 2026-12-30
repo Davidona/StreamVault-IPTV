@@ -5,6 +5,8 @@ import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
 import com.streamvault.feature.playback.R
 import kotlin.math.abs
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -15,6 +17,8 @@ sealed interface PlayerParentalUnlockTarget {
     data class ChannelSelection(val channelId: Long, val closeOverlays: Boolean) : PlayerParentalUnlockTarget
     data class OverlayCategory(val category: Category) : PlayerParentalUnlockTarget
     data class LastVisitedCategory(val category: Category) : PlayerParentalUnlockTarget
+    /** The channel a player restored after Android killed the app was showing. */
+    data object RestoredChannel : PlayerParentalUnlockTarget
 }
 
 data class PlayerParentalPinPrompt(
@@ -79,6 +83,15 @@ internal fun nextUnlockedChannelIndex(
     return -1
 }
 
+/**
+ * Empties the player's own PIN unlocks every time the app relocks. What is already playing goes
+ * on, but whatever is opened next asks for the PIN again.
+ */
+internal suspend fun dropUnlocksOnRelock(clearGeneration: Flow<Long>, vararg unlocks: MutableSet<Long>) {
+    // The first value is the generation the player started in, not a relock.
+    clearGeneration.drop(1).collect { unlocks.forEach { it.clear() } }
+}
+
 /** Whole minutes left in a PIN lockout, rounded up so the user never retries too early. */
 internal fun parentalPinLockoutMinutes(remainingMs: Long): Int {
     if (remainingMs <= 0L) return 0
@@ -132,6 +145,10 @@ internal fun PlayerViewModel.requestParentalUnlock(target: PlayerParentalUnlockT
 }
 
 fun PlayerViewModel.dismissParentalPinPrompt() {
+    // Without the PIN a restored player has nothing to show: leave it.
+    if (parentalPinPromptFlow.value?.target == PlayerParentalUnlockTarget.RestoredChannel) {
+        _sleepTimerExitEvent.value += 1
+    }
     parentalPinPromptFlow.value = null
 }
 
@@ -176,5 +193,6 @@ private fun PlayerViewModel.applyParentalUnlock(target: PlayerParentalUnlockTarg
             parentalSessionUnlockedCategoryIds += abs(target.category.id)
             openLastVisitedCategory()
         }
+        PlayerParentalUnlockTarget.RestoredChannel -> openUnlockedRestoredChannel()
     }
 }

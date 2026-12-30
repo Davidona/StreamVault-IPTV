@@ -8,6 +8,7 @@ import com.streamvault.data.local.dao.ChannelDao
 import com.streamvault.data.local.dao.M3uChannelStageCursor
 import com.streamvault.data.local.dao.MovieDao
 import com.streamvault.data.local.dao.SeriesDao
+import com.streamvault.data.local.dao.StagedNameRow
 import com.streamvault.data.local.dao.StagedStreamCategory
 import com.streamvault.data.local.dao.TmdbIdentityDao
 import com.streamvault.data.local.dao.UserContentBindingFloor
@@ -27,14 +28,18 @@ import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderContentPolicy
+import com.streamvault.domain.util.SearchIndexText
 import java.net.URI
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import kotlin.coroutines.coroutineContext
 import kotlin.random.Random
+
+private const val STAGED_LOOKUP_CHUNK_SIZE = 500
 
 internal class SyncCatalogStore(
     private val channelDao: ChannelDao,
@@ -63,7 +68,9 @@ internal class SyncCatalogStore(
      * the old single-transaction apply runs unchanged.
      */
     private val batchedApply: Boolean = true,
-    private val applyBatchRows: Int = DEFAULT_APPLY_BATCH_ROWS
+    private val applyBatchRows: Int = DEFAULT_APPLY_BATCH_ROWS,
+    /** Hides new variants of hidden grouped channels after each live write. Null disables it. */
+    private val hiddenVariants: HiddenVariantKeeper? = null
 ) {
     init {
         require(applyBatchRows > 0) { "applyBatchRows must be positive" }
@@ -72,6 +79,7 @@ internal class SyncCatalogStore(
     companion object {
         private const val TAG = "SyncCatalogStore"
         private const val STAGE_BATCH_SIZE = 500
+        private const val EMPTY_CATEGORY_REPLIES_TO_ACCEPT = 3
         const val DEFAULT_APPLY_BATCH_ROWS = 2000
         private const val CATEGORY_SCOPE_QUERY_CHUNK_SIZE = 400
         private const val STAGED_CATEGORY_QUERY_CHUNK_SIZE = 900
@@ -128,13 +136,15 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             insertStageRows(limitedChannels, catalogSyncDao::insertChannelStages)
-            commitCatalog(
-                providerId,
-                batched = batchedFor(afterCatalogApply),
-                head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = !overflowed) } },
-                items = { applyChannelItems(providerId, sessionId, deleteStale = !overflowed, batched = batchedFor(afterCatalogApply)) },
-                tail = { afterCatalogApply?.invoke() }
-            )
+            keepingHiddenVariants(providerId) {
+                commitCatalog(
+                    providerId,
+                    batched = batchedFor(afterCatalogApply),
+                    head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = !overflowed) } },
+                    items = { applyChannelItems(providerId, sessionId, deleteStale = !overflowed, batched = batchedFor(afterCatalogApply)) },
+                    tail = { afterCatalogApply?.invoke() }
+                )
+            }
             return limitedChannels.size
         } finally {
             clearSession(providerId, sessionId)
@@ -185,21 +195,23 @@ internal class SyncCatalogStore(
         afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            commitCatalog(
-                providerId,
-                batched = batchedFor(afterCatalogApply),
-                head = {
-                    categories?.let { timed(providerId, "category-staging") { stageCategories(providerId, sessionId, it) } }
-                    categories?.let { timed(providerId, "category-commit") { applyCategories(providerId, sessionId, "LIVE") } }
-                },
-                items = {
-                    timed(providerId, "channel-insert-update-delete") {
-                        applyChannelItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply))
-                    }
-                },
-                // Room's content-sync triggers update search for these changed rows.
-                tail = { afterCatalogApply?.invoke() }
-            )
+            keepingHiddenVariants(providerId) {
+                commitCatalog(
+                    providerId,
+                    batched = batchedFor(afterCatalogApply),
+                    head = {
+                        categories?.let { timed(providerId, "category-staging") { stageCategories(providerId, sessionId, it) } }
+                        categories?.let { timed(providerId, "category-commit") { applyCategories(providerId, sessionId, "LIVE") } }
+                    },
+                    items = {
+                        timed(providerId, "channel-insert-update-delete") {
+                            applyChannelItems(providerId, sessionId, deleteStale = true, batched = batchedFor(afterCatalogApply))
+                        }
+                    },
+                    // Room's content-sync triggers update search for these changed rows.
+                    tail = { afterCatalogApply?.invoke() }
+                )
+            }
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -215,46 +227,51 @@ internal class SyncCatalogStore(
         afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            commitCatalog(
-                providerId,
-                batched = batchedFor(afterCatalogApply),
-                head = {
-                    categories?.let { stageCategories(providerId, sessionId, it) }
-                    categories?.let {
-                        applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
-                    }
-                },
-                items = {
-                    if (batchedFor(afterCatalogApply)) {
-                        // Each category chunk deletes in its own transaction, after all updates and inserts.
-                        val deleteOps = completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE)
-                            .filter { it.isNotEmpty() }
-                            .map { ids ->
-                                suspend {
+            keepingHiddenVariants(providerId) {
+                commitCatalog(
+                    providerId,
+                    batched = batchedFor(afterCatalogApply),
+                    head = {
+                        categories?.let { stageCategories(providerId, sessionId, it) }
+                        categories?.let {
+                            applyCategories(providerId, sessionId, ContentType.LIVE.name, pruneStale = pruneCategories)
+                        }
+                    },
+                    items = {
+                        fillChannelSearchNames(providerId, sessionId)
+                        if (batchedFor(afterCatalogApply)) {
+                            // Each category chunk deletes in its own transaction, after all updates and inserts.
+                            val deleteOps = completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE)
+                                .filter { it.isNotEmpty() }
+                                .map { ids ->
+                                    suspend {
+                                        catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
+                                    }
+                                }
+                            runBatched(
+                                providerId, ContentType.LIVE,
+                                capture = { userContentBinder.captureLiveFloor(providerId) },
+                                ops = channelBatchOps(providerId, sessionId, includeDeletes = false) + deleteOps
+                            ) { floor ->
+                                inOpenTransaction(providerId, ContentType.LIVE) { userContentBinder.bindLive(providerId, floor) }
+                            }
+                        } else if (sectionOpen(providerId, ContentType.LIVE)) {
+                            val bindingFloor = userContentBinder.captureLiveFloor(providerId)
+                            catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+                            updateChannelPositions(providerId, sessionId)
+                            catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+                            channelDao.protectItemsInProtectedCategories(providerId)
+                            completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
+                                if (ids.isNotEmpty()) {
                                     catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
                                 }
                             }
-                        runBatched(
-                            providerId, ContentType.LIVE,
-                            capture = { userContentBinder.captureLiveFloor(providerId) },
-                            ops = channelBatchOps(providerId, sessionId, includeDeletes = false) + deleteOps
-                        ) { floor ->
-                            inOpenTransaction(providerId, ContentType.LIVE) { userContentBinder.bindLive(providerId, floor) }
+                            userContentBinder.bindLive(providerId, bindingFloor)
                         }
-                    } else if (sectionOpen(providerId, ContentType.LIVE)) {
-                        val bindingFloor = userContentBinder.captureLiveFloor(providerId)
-                        catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
-                        catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
-                        completeCategoryIds.chunked(CATEGORY_SCOPE_QUERY_CHUNK_SIZE).forEach { ids ->
-                            if (ids.isNotEmpty()) {
-                                catalogSyncDao.deleteStaleChannelsForStageInCategories(providerId, sessionId, ids)
-                            }
-                        }
-                        userContentBinder.bindLive(providerId, bindingFloor)
-                    }
-                },
-                tail = { afterCatalogApply?.invoke() }
-            )
+                    },
+                    tail = { afterCatalogApply?.invoke() }
+                )
+            }
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -319,17 +336,19 @@ internal class SyncCatalogStore(
         afterCatalogApply: (suspend () -> Unit)? = null
     ) {
         try {
-            commitCatalog(
-                providerId,
-                batched = batchedFor(afterCatalogApply),
-                head = {
-                    categories?.let { stageCategories(providerId, sessionId, it) }
-                    categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
-                },
-                items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
-                // Partial promotion uses the same trigger-maintained search index.
-                tail = { afterCatalogApply?.invoke() }
-            )
+            keepingHiddenVariants(providerId) {
+                commitCatalog(
+                    providerId,
+                    batched = batchedFor(afterCatalogApply),
+                    head = {
+                        categories?.let { stageCategories(providerId, sessionId, it) }
+                        categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) }
+                    },
+                    items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
+                    // Partial promotion uses the same trigger-maintained search index.
+                    tail = { afterCatalogApply?.invoke() }
+                )
+            }
         } finally {
             clearSession(providerId, sessionId)
         }
@@ -392,13 +411,15 @@ internal class SyncCatalogStore(
             clearProviderStaging(providerId)
             categories?.let { stageCategories(providerId, sessionId, it) }
             insertStageRows(stagedChannels, catalogSyncDao::insertChannelStages)
-            commitCatalog(
-                providerId,
-                batched = batchedFor(afterCatalogApply),
-                head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) } },
-                items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
-                tail = { afterCatalogApply?.invoke() }
-            )
+            keepingHiddenVariants(providerId) {
+                commitCatalog(
+                    providerId,
+                    batched = batchedFor(afterCatalogApply),
+                    head = { categories?.let { applyCategories(providerId, sessionId, "LIVE", pruneStale = false) } },
+                    items = { applyChannelItems(providerId, sessionId, deleteStale = false, batched = batchedFor(afterCatalogApply)) },
+                    tail = { afterCatalogApply?.invoke() }
+                )
+            }
             return stagedChannels.size
         } finally {
             clearSession(providerId, sessionId)
@@ -476,8 +497,47 @@ internal class SyncCatalogStore(
         }
     }
 
+    /** Empty category replies in a row for a provider and type that already has categories. */
+    private val emptyCategoryReplies = ConcurrentHashMap<Pair<Long, String>, Int>()
+
+    /**
+     * [replaceCategories], except that an empty reply keeps the stored categories:
+     * it is more likely a portal problem than a real change. As with the M3U shrink guard, the
+     * [EMPTY_CATEGORY_REPLIES_TO_ACCEPT]th empty reply in a row is believed, so a provider that
+     * really dropped them is not stuck with them.
+     *
+     * @return the number of categories that stand after the call.
+     */
+    suspend fun replaceCategoriesUnlessEmptyReply(
+        providerId: Long,
+        type: String,
+        categories: List<CategoryEntity>
+    ): Int {
+        val key = providerId to type
+        if (categories.isEmpty()) {
+            val stored = categoryDao.getByProviderAndTypeSync(providerId, type).size
+            if (stored > 0 && emptyCategoryReplies.merge(key, 1, Int::plus)!! < EMPTY_CATEGORY_REPLIES_TO_ACCEPT) {
+                Log.w(TAG, "Provider $providerId returned no $type categories; keeping the $stored stored ones")
+                return stored
+            }
+        }
+        emptyCategoryReplies.remove(key)
+        replaceCategories(providerId, type, categories)
+        return categories.size
+    }
+
     suspend fun stageChannelBatch(providerId: Long, sessionId: Long, channels: List<ChannelEntity>) {
         stageChannelBatchInternal(providerId, sessionId, channels, null)
+    }
+
+    /** Stages the [channels] whose stream the session does not hold yet, and returns them. */
+    suspend fun stageMissingChannels(providerId: Long, sessionId: Long, channels: List<ChannelEntity>): List<ChannelEntity> {
+        val stagedIds = channels.map { it.streamId }.chunked(STAGED_LOOKUP_CHUNK_SIZE)
+            .flatMap { catalogSyncDao.getStagedChannelCategories(providerId, sessionId, it) }
+            .mapTo(HashSet()) { it.streamId }
+        val missing = channels.filterNot { it.streamId in stagedIds }
+        if (missing.isNotEmpty()) stageChannelBatch(providerId, sessionId, missing)
+        return missing
     }
 
     /** M3U-only staging uses the stage-table key for bounded-memory duplicate detection. */
@@ -665,29 +725,32 @@ internal class SyncCatalogStore(
         includeMovies: Boolean,
         afterCatalogApply: (suspend () -> Unit)? = null
     ) {
-        if (batchedFor(afterCatalogApply)) {
-            finalizeStagedImportBatched(
-                providerId, sessionId, liveCategories, movieCategories, includeLive, includeMovies, afterCatalogApply
-            )
-        } else providerTransaction(providerId) {
-            if (includeLive && sectionOpen(providerId, ContentType.LIVE)) {
-                stageCategories(providerId, sessionId, liveCategories.orEmpty())
-                applyCategories(providerId, sessionId, "LIVE")
-                applyChannels(providerId, sessionId)
-                // Membership changes do not change a channel's fingerprint, so always rebuild.
-                catalogSyncDao.clearChannelCategoryMemberships(providerId)
-                catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
-                catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
-            }
-            if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
-                stageCategories(providerId, sessionId, movieCategories.orEmpty())
-                applyCategories(providerId, sessionId, "MOVIE")
-                applyMovies(providerId, sessionId)
-            }
-            if (includeLive || includeMovies) {
-                afterCatalogApply?.invoke()
+        val write: suspend () -> Unit = {
+            if (batchedFor(afterCatalogApply)) {
+                finalizeStagedImportBatched(
+                    providerId, sessionId, liveCategories, movieCategories, includeLive, includeMovies, afterCatalogApply
+                )
+            } else providerTransaction(providerId) {
+                if (includeLive && sectionOpen(providerId, ContentType.LIVE)) {
+                    stageCategories(providerId, sessionId, liveCategories.orEmpty())
+                    applyCategories(providerId, sessionId, "LIVE")
+                    applyChannelItems(providerId, sessionId, deleteStale = true, batched = false)
+                    // Membership changes do not change a channel's fingerprint, so always rebuild.
+                    catalogSyncDao.clearChannelCategoryMemberships(providerId)
+                    catalogSyncDao.insertChannelCategoryMembershipsFromStage(providerId, sessionId)
+                    catalogSyncDao.protectChannelsInProtectedSecondaryCategories(providerId)
+                }
+                if (includeMovies && sectionOpen(providerId, ContentType.MOVIE)) {
+                    stageCategories(providerId, sessionId, movieCategories.orEmpty())
+                    applyCategories(providerId, sessionId, "MOVIE")
+                    applyMovieItems(providerId, sessionId, deleteStale = true, batched = false)
+                }
+                if (includeLive || includeMovies) {
+                    afterCatalogApply?.invoke()
+                }
             }
         }
+        if (includeLive) keepingHiddenVariants(providerId, write) else write()
         if (includeMovies) {
             movieDao.restoreWatchProgress(providerId)
         }
@@ -720,11 +783,11 @@ internal class SyncCatalogStore(
             } else providerTransaction(providerId) {
                 stageCategories(providerId, movieSessionId, movieCategories)
                 applyCategories(providerId, movieSessionId, "MOVIE")
-                applyMovies(providerId, movieSessionId)
+                applyMovieItems(providerId, movieSessionId, deleteStale = true, batched = false)
 
                 stageCategories(providerId, seriesSessionId, seriesCategories)
                 applyCategories(providerId, seriesSessionId, "SERIES")
-                applySeries(providerId, seriesSessionId)
+                applySeriesItems(providerId, seriesSessionId, deleteStale = true, batched = false)
                 afterCatalogApply?.invoke()
             }
             movieDao.restoreWatchProgress(providerId)
@@ -845,6 +908,18 @@ internal class SyncCatalogStore(
         }
     }
 
+    /** Runs one live catalog write; see [HiddenVariantKeeper]. Call outside the write's transaction. */
+    private suspend fun <T> keepingHiddenVariants(providerId: Long, write: suspend () -> T): T {
+        val keeper = hiddenVariants ?: return write()
+        val snapshot = keeper.capture(providerId) ?: return write()
+        return try {
+            write()
+        } finally {
+            // A batched write that stops half way has still added rows.
+            withContext(NonCancellable) { keeper.hideNewVariants(snapshot) }
+        }
+    }
+
     private suspend fun applyCategories(
         providerId: Long,
         sessionId: Long,
@@ -859,9 +934,8 @@ internal class SyncCatalogStore(
                 val stage = stagedByCategoryId[current.categoryId] ?: return@mapNotNull null
                 if (current.syncFingerprint == stage.syncFingerprint) return@mapNotNull null
                 // User-set protection is preserved across provider metadata changes (rename,
-                // parent, adult-flag). Protection is removed only when the category identity
-                // truly disappears (deleteStaleCategoriesForStage cascade) or via explicit
-                // user action — never by a harmless provider-side metadata drift.
+                // parent, adult-flag), and a locked category that the list leaves out is kept.
+                // Only an explicit user action removes a lock.
                 current.copy(
                     name = stage.name,
                     parentId = stage.parentId,
@@ -880,11 +954,61 @@ internal class SyncCatalogStore(
         }
     }
 
+    private suspend fun updateChannelPositions(
+        providerId: Long,
+        sessionId: Long,
+        fromKey: Long = Long.MIN_VALUE,
+        toKey: Long = Long.MAX_VALUE
+    ) = catalogSyncDao.updateChannelPositionsFromStage(providerId, sessionId, fromKey, toKey) { update ->
+        transactionRunner.keepingChannelSearchIndex(update)
+    }
+
+    private suspend fun fillChannelSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getChannelStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setChannelStageSearchName
+    )
+
+    private suspend fun fillMovieSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getMovieStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setMovieStageSearchName
+    )
+
+    private suspend fun fillSeriesSearchNames(providerId: Long, sessionId: Long) = fillSearchNames(
+        providerId,
+        { after, limit -> catalogSyncDao.getSeriesStagesWithoutSearchName(providerId, sessionId, after, limit) },
+        catalogSyncDao::setSeriesStageSearchName
+    )
+
+    /**
+     * Must run before the staged rows of a section are copied to the catalog. Rows staged by a version before
+     * database 109 have an empty `search_name`; the index triggers skip those, and nothing would add them later.
+     * Normally this finds no rows. Advances by row id, because a name without letters keeps an empty key.
+     */
+    private suspend fun fillSearchNames(
+        providerId: Long,
+        // Nullable for the same reason as in [batchKeys].
+        rowsAfter: suspend (after: Long, limit: Int) -> List<StagedNameRow>?,
+        save: suspend (rowId: Long, searchName: String) -> Unit
+    ) {
+        var after = 0L
+        do {
+            val rows = rowsAfter(after, applyBatchRows).orEmpty()
+            if (rows.isEmpty()) return
+            val keys = rows.map { it.rowId to SearchIndexText.indexKey(it.name) }
+            providerTransaction(providerId) { keys.forEach { (rowId, key) -> save(rowId, key) } }
+            after = rows.last().rowId
+        } while (rows.size == applyBatchRows)
+    }
+
     private suspend fun applyChannels(providerId: Long, sessionId: Long) {
         if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+        updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+        channelDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleChannelsForStage(providerId, sessionId)
         userContentBinder.bindLive(providerId, bindingFloor)
     }
@@ -898,7 +1022,9 @@ internal class SyncCatalogStore(
         if (!sectionOpen(providerId, ContentType.LIVE)) return
         val bindingFloor = userContentBinder.captureLiveFloor(providerId)
         catalogSyncDao.updateChangedChannelsFromStage(providerId, sessionId)
+        updateChannelPositions(providerId, sessionId)
         catalogSyncDao.insertMissingChannelsFromStage(providerId, sessionId)
+        channelDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion — partial or overflow commits must not remove
         // channels that were not part of the successfully fetched subset.
         userContentBinder.bindLive(providerId, bindingFloor)
@@ -909,6 +1035,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
+        movieDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleMoviesForStage(providerId, sessionId)
         refreshMovieTmdbIdentities(providerId)
         userContentBinder.bindMovies(providerId, bindingFloor)
@@ -923,6 +1050,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureMoviesFloor(providerId)
         catalogSyncDao.updateChangedMoviesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingMoviesFromStage(providerId, sessionId)
+        movieDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion.
         refreshMovieTmdbIdentities(providerId)
         userContentBinder.bindMovies(providerId, bindingFloor)
@@ -933,6 +1061,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
+        seriesDao.protectItemsInProtectedCategories(providerId)
         catalogSyncDao.deleteStaleSeriesForStage(providerId, sessionId)
         refreshSeriesTmdbIdentities(providerId)
         userContentBinder.bindSeries(providerId, bindingFloor)
@@ -947,6 +1076,7 @@ internal class SyncCatalogStore(
         val bindingFloor = userContentBinder.captureSeriesFloor(providerId)
         catalogSyncDao.updateChangedSeriesFromStage(providerId, sessionId)
         catalogSyncDao.insertMissingSeriesFromStage(providerId, sessionId)
+        seriesDao.protectItemsInProtectedCategories(providerId)
         // Intentionally no stale deletion.
         refreshSeriesTmdbIdentities(providerId)
         userContentBinder.bindSeries(providerId, bindingFloor)
@@ -1044,6 +1174,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyChannelItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillChannelSearchNames(providerId, sessionId)
         when {
             batched -> runBatched(
                 providerId, ContentType.LIVE,
@@ -1064,8 +1195,14 @@ internal class SyncCatalogStore(
     ): List<suspend () -> Unit> {
         val ranges = batchRanges(batchKeys { catalogSyncDao.getChannelBatchKeys(providerId, sessionId) })
         return ranges.map { (from, to) ->
-            suspend { catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to) }
-        } + ranges.map { (from, to) ->
+            suspend {
+                catalogSyncDao.updateChangedChannelsFromStageInRange(providerId, sessionId, from, to)
+                updateChannelPositions(providerId, sessionId, from, to)
+            }
+        } + listOf<suspend () -> Unit>(
+            // An updated row can have moved into a locked category.
+            { channelDao.protectItemsInProtectedCategories(providerId) }
+        ) + ranges.map { (from, to) ->
             suspend { catalogSyncDao.insertMissingChannelsFromStageInRange(providerId, sessionId, from, to) }
         } + if (includeDeletes) {
             ranges.map { (from, to) ->
@@ -1077,12 +1214,15 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applyMovieItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillMovieSearchNames(providerId, sessionId)
         when {
             batched -> {
                 val ranges = batchRanges(batchKeys { catalogSyncDao.getMovieBatchKeys(providerId, sessionId) })
                 val ops = ranges.map { (from, to) ->
                     suspend { catalogSyncDao.updateChangedMoviesFromStageInRange(providerId, sessionId, from, to) }
-                } + ranges.map { (from, to) ->
+                } + listOf<suspend () -> Unit>(
+                    { movieDao.protectItemsInProtectedCategories(providerId) }
+                ) + ranges.map { (from, to) ->
                     suspend { catalogSyncDao.insertMissingMoviesFromStageInRange(providerId, sessionId, from, to) }
                 } + if (deleteStale) {
                     ranges.map { (from, to) ->
@@ -1108,6 +1248,7 @@ internal class SyncCatalogStore(
     }
 
     private suspend fun applySeriesItems(providerId: Long, sessionId: Long, deleteStale: Boolean, batched: Boolean) {
+        fillSeriesSearchNames(providerId, sessionId)
         when {
             batched -> {
                 // Series are keyed by a text expression, so ranges are over the live row id
@@ -1116,7 +1257,9 @@ internal class SyncCatalogStore(
                 val stageRanges = batchRanges(batchKeys { catalogSyncDao.getSeriesStageBatchKeys(providerId, sessionId) })
                 val ops = liveRanges.map { (from, to) ->
                     suspend { catalogSyncDao.updateChangedSeriesFromStageInRange(providerId, sessionId, from, to) }
-                } + stageRanges.map { (from, to) ->
+                } + listOf<suspend () -> Unit>(
+                    { seriesDao.protectItemsInProtectedCategories(providerId) }
+                ) + stageRanges.map { (from, to) ->
                     suspend { catalogSyncDao.insertMissingSeriesFromStageInRange(providerId, sessionId, from, to) }
                 } + if (deleteStale) {
                     liveRanges.map { (from, to) ->
@@ -1261,6 +1404,7 @@ internal class SyncCatalogStore(
                     streamUrl = channel.streamUrl,
                     epgChannelId = channel.epgChannelId,
                     number = channel.number,
+                    sortOrder = channel.sortOrder,
                     catchUpSupported = channel.catchUpSupported,
                     catchUpDays = channel.catchUpDays,
                     catchUpSource = channel.catchUpSource,

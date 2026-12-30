@@ -8,14 +8,17 @@
     <string name="stremio_browse_title">Stremio-Kataloge entdecken</string>
     <string name="stremio_browse_hint">Filme, Serien und Live-TV aus deinen Add-ons</string>
     <string name="stremio_media_movies">Filme</string>
-    <string name="stremio_media_series">Serie</string>
+    <string name="stremio_media_series">Serien</string>
     <string name="stremio_media_tv">Live-TV</string>
     <string name="stremio_continue_watching">Schauen Sie weiter</string>
     <string name="stremio_cancel">Abbrechen</string>
   <string name="extensions_tab_plugins">Plugins</string>
   <string name="extensions_tab_stremio_addons">Stremio-Add-ons</string>
   <string name="stremio_add">Stremio-Add-on hinzufügen</string>
-  <string name="stremio_installed_count">Stremio-Add-ons · %1$d installiert</string>
+  <plurals name="stremio_installed_count">
+      <item quantity="one">Stremio-Add-ons · %1$d installiert</item>
+      <item quantity="other">Stremio-Add-ons · %1$d installiert</item>
+  </plurals>
     <string name="stremio_item_find_streams">Wiedergabequellen suchen</string>
     <string name="pin_dialog_title">PIN eingeben</string>
     <string name="pin_dialog_cancel">Abbrechen</string>
@@ -25,6 +28,7 @@
     <string name="stremio_item_download">Herunterladen</string>
     <string name="stremio_item_download_unavailable">Download nicht verfügbar</string>
     <string name="stremio_download_queued">Zu Downloads hinzugefügt.</string>
+    <string name="stremio_download_already_listed">Das ist bereits in deinen Downloads.</string>
     <string name="stremio_download_failed">Dieser Download konnte nicht hinzugefügt werden.</string>
     <string name="stremio_title">Stremio-kompatible Add-ons</string>
     <string name="stremio_install_title">Stremio-kompatibles Add-on hinzufügen</string>
@@ -78,9 +82,13 @@
     <string name="stremio_item_no_episode_ids">Episodenquellen sind verfügbar, sobald die Metadaten eine genaue Video-ID enthalten.</string>
     <string name="stremio_item_streams_for">Streams für %1$s</string>
     <string name="stremio_item_season_number">Staffel %1$d</string>
+    <string name="stremio_item_season_other">Sonstiges</string>
     <string name="stremio_item_change_episode">Episode ändern</string>
     <string name="stremio_item_sources_loading">Quellen werden gesucht…</string>
-    <string name="stremio_item_sources_remaining">Quellensuche · noch %1$d Anbieter</string>
+    <plurals name="stremio_item_sources_remaining">
+        <item quantity="one">Quellensuche · noch %1$d Anbieter</item>
+        <item quantity="other">Quellensuche · noch %1$d Anbieter</item>
+    </plurals>
     <string name="stremio_item_no_stream_addons">Kein aktiviertes Add-on stellt Quellen für diese Element-ID bereit.</string>
     <string name="stremio_item_no_streams">Keine Streams gefunden.</string>
     <string name="stremio_item_stream_failed">%1$s: %2$s</string>
@@ -91,7 +99,6 @@
     <string name="stremio_stream_kind_external">Externer Link</string>
     <string name="stremio_stream_kind_unknown">Unbekannt</string>
     <string name="stremio_item_episode_id_fallback">Episode %1$s</string>
-    <string name="stremio_catalog_filter_unsupported">Erfordert einen nicht unterstützten Filter „%1$s“.</string>
     <string name="stremio_catalog_type_unsupported">Kataloge vom Typ %1$s werden noch nicht unterstützt.</string>
     <string name="stremio_catalog_repeated_page">Das Add-on hat eine Seite wiederholt; das Laden wurde beendet.</string>
     <string name="stremio_catalog_page_limit">Seitenlimit des Katalogs erreicht.</string>
@@ -162,4 +169,5 @@
     <string name="stremio_parental_pin_locked_out">Zu viele falsche PIN-Eingaben. Versuchen Sie es in %1$d Min. erneut.</string>
     <string name="stremio_more_actions">Weitere Aktionen</string>
     <string name="stremio_open_link">Im Browser öffnen</string>
+    <string name="stremio_sync_addons_failed">Synchronisiert, aber diese Add-ons aus deinem Konto konnten nicht hinzugefügt werden: %1$s</string>
 </resources>

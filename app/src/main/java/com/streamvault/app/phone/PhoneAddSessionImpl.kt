@@ -279,7 +279,7 @@ class PhoneAddSessionImpl @Inject constructor(
             input("user_agent", strings.getString(ProviderR.string.single_stream_user_agent_label), required = false, ltr = true) +
                 input("referer", strings.getString(ProviderR.string.single_stream_referer_label), required = false, ltr = true)
         } else ""
-        val timezoneField = if (kind == PhoneAddKind.EPG) input("timezone", strings.getString(SettingsR.string.settings_epg_source_timezone_hint), required = false) else ""
+        val timezoneField = if (kind == PhoneAddKind.EPG) input("timezone", strings.getString(SettingsR.string.settings_epg_provider_timezone_hint), required = false) else ""
         val providerField = if (kind == PhoneAddKind.EPG) {
             val options = providers.getProviders().first().joinToString("") {
                 "<option value='${it.id.toString().html()}'>${it.name.html()}</option>"

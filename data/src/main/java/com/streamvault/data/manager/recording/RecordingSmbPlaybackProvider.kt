@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import com.streamvault.data.local.StreamVaultDatabase
 import com.streamvault.data.security.CredentialCrypto
@@ -25,7 +26,17 @@ internal interface RecordingSmbPlaybackEntryPoint {
     fun credentialCrypto(): CredentialCrypto
 }
 
-/** Streams completed SMB recordings through an app-private content URI for Media3 playback. */
+/**
+ * Whether a finished run left something to play. A failed or cancelled run keeps what it captured
+ * before it stopped, and the recordings list offers Play for it.
+ */
+internal fun isPlayableRecording(status: RecordingStatus, bytesWritten: Long): Boolean = when (status) {
+    RecordingStatus.COMPLETED -> true
+    RecordingStatus.FAILED, RecordingStatus.CANCELLED -> bytesWritten > 0L
+    RecordingStatus.SCHEDULED, RecordingStatus.RECORDING -> false
+}
+
+/** Streams finished SMB recordings through an app-private content URI for Media3 playback. */
 internal class RecordingSmbPlaybackProvider : ContentProvider() {
     private val streamExecutor by lazy {
         Executors.newCachedThreadPool { runnable ->
@@ -54,8 +65,8 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
         val run = runBlocking(Dispatchers.IO) {
             entryPoint.database().recordingRunDao().getById(recordingId)
         } ?: throw FileNotFoundException("Recording not found.")
-        if (run.status != RecordingStatus.COMPLETED) {
-            throw FileNotFoundException("Only completed recordings can be played.")
+        if (!isPlayableRecording(run.status, run.bytesWritten)) {
+            throw FileNotFoundException("This recording has nothing to play.")
         }
         val smbUrl = run.outputUri?.takeIf { it.startsWith("smb://", ignoreCase = true) }
             ?: throw FileNotFoundException("Recording is not stored on an SMB share.")
@@ -63,6 +74,19 @@ internal class RecordingSmbPlaybackProvider : ContentProvider() {
             decodeSmbCredentials(run.outputCredentialsEncrypted, entryPoint.credentialCrypto())
         }.getOrNull() ?: throw FileNotFoundException("SMB credentials are unavailable.")
 
+        // Seeking and the duration need a descriptor that can be read from any position.
+        // Android 7.1 has none, so it gets a one-way pipe, as does a device that refuses one.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val reader = SeekableRecordingReader {
+                SmbRecordingStorage.openRandomAccess(smbUrl, credentials)
+            }
+            runCatching { openSeekableRecordingDescriptor(appContext, reader) }
+                .onSuccess { return it }
+        }
+        return openPipe(smbUrl, credentials)
+    }
+
+    private fun openPipe(smbUrl: String, credentials: SmbRecordingCredentials): ParcelFileDescriptor {
         val pipe = ParcelFileDescriptor.createPipe()
         try {
             streamExecutor.execute {

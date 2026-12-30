@@ -41,6 +41,17 @@ class TraktHistoryTest {
         assertNull(TraktHistoryMergePolicy.importCandidate(local.copy(watchedStatus = PlaybackWatchedStatus.COMPLETED_MANUAL), movie, match))
     }
 
+    @Test fun traktPlayFromOurOwnStopBetween80And95PercentKeepsTheResumePoint() {
+        val stopped = local.copy(resumePositionMs = 85)
+        val minute = 60_000L
+        assertNull(TraktHistoryMergePolicy.importCandidate(stopped, movie, match.copy(watchedAtMs = 1000 + minute)))
+        // A play recorded much later, or over a position Trakt would not count, is a finish somewhere else.
+        assertNotNull(TraktHistoryMergePolicy.importCandidate(stopped, movie,
+            match.copy(watchedAtMs = 1000 + 13 * 60 * minute)))
+        assertNotNull(TraktHistoryMergePolicy.importCandidate(local.copy(resumePositionMs = 79), movie,
+            match.copy(watchedAtMs = 1000 + minute)))
+    }
+
     @Test fun absenceMismatchedIdentityAndLiveContentNeverProduceImport() {
         assertNull(TraktHistoryMergePolicy.importCandidate(local, movie, null))
         assertNull(TraktHistoryMergePolicy.importCandidate(local, movie, match.copy(media = episode)))

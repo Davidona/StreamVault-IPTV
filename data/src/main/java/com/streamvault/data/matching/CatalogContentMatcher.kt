@@ -16,8 +16,12 @@ internal object CatalogContentMatcher {
     private val WHITESPACE = Regex("\\s+")
     private val COMBINING_MARKS = Regex("\\p{Mn}+")
 
-    /** Normalised URL key (volatile query tokens stripped); null for a blank URL. */
-    fun urlKey(url: String?): String? = M3uSourceIdentity.urlKey(url)
+    /**
+     * Normalised URL key (volatile query tokens stripped); null for a blank URL. A short `key`,
+     * `ts`, `st`, `e` or `user` value stays: many panels pick the stream with it, and matching
+     * without it could hand a favourite to another stream.
+     */
+    fun urlKey(url: String?): String? = M3uSourceIdentity.urlKey(url, keepSelectors = true)
 
     /** Case-, diacritics- and whitespace-insensitive title key; null for a blank title. */
     fun titleKey(title: String?): String? {

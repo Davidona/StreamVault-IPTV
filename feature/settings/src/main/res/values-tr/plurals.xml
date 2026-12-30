@@ -9,11 +9,11 @@
         <item quantity="other">%1$d dakika</item>
     </plurals>
 <plurals name="settings_top_navigation_count">
-        <item quantity="one">%d tab</item>
-        <item quantity="other">%d tabs</item>
+        <item quantity="one">%d sekme</item>
+        <item quantity="other">%d sekme</item>
     </plurals>
 <plurals name="settings_home_dashboard_count">
-        <item quantity="one">%d shelf</item>
-        <item quantity="other">%d shelves</item>
+        <item quantity="one">%d raf</item>
+        <item quantity="other">%d raf</item>
     </plurals>
 </resources>

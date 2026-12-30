@@ -81,6 +81,7 @@ class FocusSafeLazyRowGuardTest {
             "MovieDetailScreen.kt" to 1, // FADED, keeps the comfort-zone bring-into-view spec
             "ParentalControlGroupScreen.kt" to 4, // chip rows: three FITS, one narrow-window PHONE
             "PlayerAuxiliaryOverlays.kt" to 2, // over video, key-driven EPG list and diagnostics text (NOT FOCUSABLE)
+            "PlayerConnectionPromptDialog.kt" to 1, // two-answer dialog on a short window (FITS on a TV)
             "PluginsScreen.kt" to 1, // capability pills (NOT FOCUSABLE)
             "PortraitNavigation.kt" to 1, // portrait sheet (PHONE)
             "PremiumDialog.kt" to 1, // FADED
@@ -92,6 +93,7 @@ class FocusSafeLazyRowGuardTest {
             "SettingsScreenDialogs.kt" to 1, // crash report text (FADED)
             "SportsHubScreen.kt" to 4, // two FITS chip rows, details dialog body (FADED), standings table (NOT FOCUSABLE)
             "StremioAccountContent.kt" to 1, // mixed form (FADED)
+            "TvChannelInfoOverlay.kt" to 1, // tray of labelled buttons, scrolls only on a narrow tablet, over video
             "VodPlayerControlsOverlay.kt" to 1, // scrolls only when the controls do not fit (PHONE width), over video
             "DashboardScreen.kt" to 1 // empty-state column (FADED)
         )

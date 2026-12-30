@@ -65,6 +65,11 @@ interface RecordingManager {
      */
     suspend fun failScheduledRecordingBackgroundStartRefused(recordingId: String): Result<Unit> =
         Result.error("Background start failure handling is not supported by this recording manager.")
+    /**
+     * Fails the runs that are still waiting for their start when Android's time limit stops the
+     * capture service, notifies the user and arms their next recurring occurrences.
+     */
+    suspend fun failPendingStartsForForegroundServiceTimeout(): Result<Unit> = Result.success(Unit)
     suspend fun cancelRecording(recordingId: String): Result<Unit>
 
     /**
@@ -72,7 +77,16 @@ interface RecordingManager {
      * with inexact alarms and may start a few minutes late until the user allows exact alarms.
      */
     fun canScheduleExactAlarms(): Boolean = true
+
+    /**
+     * Ends everything that still needs [providerId] before it is deleted: running captures stop and
+     * keep what they recorded, scheduled and repeating recordings are removed with their alarms.
+     */
+    suspend fun releaseProviderRecordings(providerId: Long) {}
     suspend fun deleteRecording(recordingId: String): Result<Unit>
+    /** Forgets a finished recording and leaves its file: the way out when the file can no longer be reached. */
+    suspend fun removeRecordingFromList(recordingId: String): Result<Unit> =
+        Result.error("Removing from the list is not supported by this recording manager.")
     suspend fun retryRecording(recordingId: String): Result<Unit> = Result.error("Retry is not supported by this recording manager.")
     suspend fun setScheduleEnabled(recordingId: String, enabled: Boolean): Result<Unit> =
         Result.error("Schedule enablement is not supported by this recording manager.")

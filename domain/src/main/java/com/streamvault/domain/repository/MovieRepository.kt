@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 
 interface MovieRepository {
     fun getMovies(providerId: Long): Flow<List<Movie>>
+    fun getFeaturedPool(providerId: Long, request: com.streamvault.domain.model.FeaturedPoolRequest): Flow<List<Movie>> =
+        getMovies(providerId)
     /** Loads only active-provider rows with the requested Trakt/TMDB identities. */
     suspend fun getMoviesByTmdbIds(providerId: Long, tmdbIds: List<Long>): List<Movie> = emptyList()
     fun getMoviesByCategory(providerId: Long, categoryId: Long): Flow<List<Movie>>
@@ -52,6 +54,15 @@ interface MovieRepository {
         request: VodCategoryHydrationRequest
     ): Result<Unit> = Result.success(Unit)
     fun searchMovies(providerId: Long, query: String): Flow<List<Movie>>
+    /**
+     * [searchMovies] that also leaves out, before the row limit, what a combined source hides of this provider.
+     * The ids are those of [com.streamvault.domain.model.CombinedVodScope.categoryId].
+     */
+    fun searchMoviesExcludingCombined(
+        providerId: Long,
+        query: String,
+        hiddenCombinedIds: Set<Long>
+    ): Flow<List<Movie>> = searchMovies(providerId, query)
     suspend fun getMovie(movieId: Long): Movie?
     suspend fun getMovieVariants(movieId: Long): List<VodMovieVariant> = emptyList()
     /** True when the viewer explicitly pinned a provider variant for this movie group. */

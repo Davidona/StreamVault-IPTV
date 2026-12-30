@@ -1,9 +1,18 @@
 package com.streamvault.feature.catalog.presentation.search
 
+import kotlinx.coroutines.flow.Flow
+import com.streamvault.domain.repository.SearchIndexStatus
+import com.streamvault.domain.repository.SearchIndexProgress
+import com.streamvault.domain.repository.SearchIndexPauseReason
+import com.google.common.truth.Truth.assertWithMessage
 import com.streamvault.domain.model.CombinedVodScope
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.streamcheck.ChannelCheckKey
+import com.streamvault.domain.streamcheck.ChannelCheckState
+import com.streamvault.domain.streamcheck.StreamFailure
+import com.streamvault.domain.streamcheck.StreamQuality
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -21,6 +30,9 @@ import com.streamvault.domain.model.CombinedM3uProfileMember
 import com.streamvault.domain.model.CombinedSourceOptions
 import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
+import com.streamvault.domain.repository.GuideChannelMatch
+import com.streamvault.domain.repository.GuideSearchRepository
+import com.streamvault.domain.repository.GuideSearchResult
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
@@ -33,6 +45,7 @@ import com.streamvault.domain.trakt.TraktFavorites
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -65,7 +78,11 @@ class SearchViewModelTest {
     private val recordingManager: RecordingManager = mock()
     private val epgRepository: EpgRepository = mock()
     private val combinedM3uRepository: CombinedM3uRepository = mock()
+    private val guideSearchRepository: GuideSearchRepository = mock()
     private val streamChecker: com.streamvault.domain.streamcheck.ChannelStreamChecker = mock()
+
+    private val indexProgress = MutableStateFlow<SearchIndexProgress>(SearchIndexProgress.Ready)
+    private val searchIndexStatus = object : SearchIndexStatus { override val progress = indexProgress }
 
     private lateinit var viewModel: SearchViewModel
 
@@ -75,12 +92,14 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(null))
         whenever(combinedM3uRepository.getActiveLiveSource()).thenReturn(flowOf(null))
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(false))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(flowOf(false))
         whenever(preferencesRepository.getHiddenCategoryIds(any(), any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getHiddenChannelIds(any())).thenReturn(flowOf(emptySet()))
         whenever(preferencesRepository.getRecentSearchQueries(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(preferencesRepository.getRecentSearchQueriesInScopes(any(), anyOrNull(), any())).thenReturn(flowOf(emptyList()))
         whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(flowOf(emptySet()))
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(flowOf(SearchContentResult()))
         whenever(recordingManager.observeRecordingItems()).thenReturn(flowOf(emptyList()))
         whenever(categoryRepository.getCategories(any())).thenReturn(flowOf(emptyList()))
 
@@ -95,13 +114,85 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private val upgradeStates = listOf(
+        SearchIndexProgress.Running(42),
+        SearchIndexProgress.Paused(42, SearchIndexPauseReason.PLAYBACK),
+        SearchIndexProgress.Paused(42, SearchIndexPauseReason.PROVIDER_SYNC),
+        SearchIndexProgress.Failed(42),
+    )
+
+    private suspend fun kotlinx.coroutines.test.TestScope.openSearch(results: Flow<SearchContentResult>) {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(epgRepository.getResolvedProgramsForChannels(any(), any(), any(), any())).thenReturn(emptyMap())
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(results)
+        viewModel = newViewModel()
+        backgroundScope.launch { viewModel.uiState.collect { } }
+        backgroundScope.launch { viewModel.searchIndexProgress.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("news")
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `the search upgrade is shown with results, while loading and when nothing is found`() = runTest {
+        val movie = Movie(id = 1L, name = "News")
+        val cases: Map<String, Pair<Flow<SearchContentResult>, (SearchUiState) -> Boolean>> = mapOf(
+            "results" to (flowOf(SearchContentResult(movies = listOf(movie))) to { state -> state.movies.size == 1 }),
+            "loading" to (flowOf(SearchContentResult(isSearching = true)) to { state -> state.isLoading }),
+            "empty" to (flowOf(SearchContentResult()) to { state -> state.isEmpty && !state.isLoading }),
+        )
+        cases.forEach { (name, case) ->
+            indexProgress.value = SearchIndexProgress.Ready
+            openSearch(case.first)
+            assertWithMessage(name).that(case.second(viewModel.uiState.value)).isTrue()
+            assertWithMessage(name).that(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
+            upgradeStates.forEach { state ->
+                indexProgress.value = state
+                advanceUntilIdle()
+                assertWithMessage("$name $state").that(viewModel.searchIndexProgress.value).isEqualTo(state)
+                assertWithMessage("$name $state").that(case.second(viewModel.uiState.value)).isTrue()
+            }
+        }
+    }
+
+    @Test
+    fun `a new percent neither changes the results state nor searches again`() = runTest {
+        indexProgress.value = SearchIndexProgress.Running(1)
+        openSearch(flowOf(SearchContentResult(movies = listOf(Movie(id = 1L, name = "News")))))
+        val before = viewModel.uiState.value
+        org.mockito.kotlin.clearInvocations(searchContent)
+
+        (2..99).forEach {
+            indexProgress.value = SearchIndexProgress.Running(it)
+            advanceUntilIdle()
+        }
+
+        assertThat(viewModel.uiState.value).isSameInstanceAs(before)
+        verify(searchContent, org.mockito.kotlin.never()).invoke(any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun `the search upgrade is not shown before a search is open`() = runTest {
+        indexProgress.value = SearchIndexProgress.Running(42)
+        openSearch(flowOf(SearchContentResult()))
+
+        viewModel.onQueryChange("")
+        advanceUntilIdle()
+
+        assertThat(viewModel.searchIndexProgress.value).isEqualTo(SearchIndexProgress.Ready)
     }
 
     @Test
@@ -189,7 +280,7 @@ class SearchViewModelTest {
         val now = System.currentTimeMillis()
         val onAir = Program(channelId = "bbc", title = "Evening News", startTime = now - 60_000L, endTime = now + 600_000L)
         val over = Program(channelId = "itv", title = "Old Show", startTime = now - 900_000L, endTime = now - 60_000L)
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -224,7 +315,7 @@ class SearchViewModelTest {
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
         val movies = (1L..300L).map { Movie(id = it, name = "Movie $it", releaseDate = "${1900 + it}-01-01") }
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(movies = movies))
         )
         viewModel = newViewModel()
@@ -233,17 +324,215 @@ class SearchViewModelTest {
         viewModel.onQueryChange("movie")
         testScheduler.advanceTimeBy(400)
         advanceUntilIdle()
-        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(MAX_SEARCH_RESULTS_PER_SECTION))
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(MAX_SEARCH_RESULTS_PER_SECTION), any(), any())
 
         viewModel.onTabSelected(SearchTab.MOVIES)
         viewModel.setSort(SearchSort.NEWEST)
         advanceUntilIdle()
 
-        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(REFINED_SEARCH_RESULT_LIMIT))
+        verify(searchContent).invoke(eq(5L), eq("movie"), eq(SearchContentScope.ALL), eq(REFINED_SEARCH_RESULT_LIMIT), any(), any())
         val shown = viewModel.uiState.value.movies
         assertThat(shown).hasSize(MAX_SEARCH_RESULTS_PER_SECTION)
         assertThat(shown.first().id).isEqualTo(300L)
         collectorJob.cancel()
+    }
+
+    @Test
+    fun `the guide switch adds its channels without waiting for the guide`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val includeGuide = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(includeGuide)
+        whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(3L)))
+        fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
+        val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000)
+                emit(GuideSearchResult(listOf(1L, 2L, 3L).map { GuideChannelMatch(channel(it), game) }, isComplete = true))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+        verify(guideSearchRepository, org.mockito.kotlin.never()).searchChannels(any(), any(), any(), any())
+
+        includeGuide.value = true
+        testScheduler.advanceTimeBy(100)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertThat(state.channels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(state.onNowPrograms.keys).containsExactly(1L, 2L)
+        // Channel 1 is on now, so its name match is not listed again.
+        assertThat(state.channelGroups.map { it.kind }).containsExactly(SearchChannelGroupKind.ON_NOW)
+        assertThat(state.tabCounts[SearchTab.LIVE]).isEqualTo(2)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `the guide search covers what is on now until the next 24 hours are picked`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val upcoming = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
+        val game = Program(channelId = "x", title = "Arsenal v Chelsea", startTime = 1L, endTime = 2L)
+        fun match(id: Long) = GuideChannelMatch(Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L), game)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(false)))
+            .thenReturn(flowOf(GuideSearchResult(onNow = listOf(match(1L)), isComplete = true)))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), eq(true)))
+            .thenReturn(flowOf(GuideSearchResult(listOf(match(1L)), listOf(match(2L)), isComplete = true)))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        upcoming.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.guideOptions.value).isEqualTo(SearchGuideOptions(enabled = true, includeUpcoming = true))
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L, 2L).inOrder()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a search with only guide results loads until the guide answers and survives its failure`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000)
+                throw IllegalStateException("guide")
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.isEmpty).isTrue()
+        assertThat(viewModel.uiState.value.hasSearchError).isFalse()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a check sorts the channels showing it now and later separately`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(flowOf(true))
+        fun channel(id: Long) = Channel(id = id, name = "C$id", streamUrl = "u", providerId = 5L)
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(channels = listOf(channel(1L)))))
+        val onAir = Program(channelId = "x", title = "Arsenal", startTime = 1L, endTime = 10L)
+        val tonight = onAir.copy(startTime = 20L, endTime = 30L)
+        val lateTonight = onAir.copy(startTime = 40L, endTime = 50L)
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                GuideSearchResult(
+                    onNow = listOf(GuideChannelMatch(channel(5L), onAir), GuideChannelMatch(channel(2L), onAir)),
+                    later = listOf(
+                        // Both on now and later.
+                        GuideChannelMatch(channel(2L), tonight),
+                        GuideChannelMatch(channel(3L), tonight),
+                        GuideChannelMatch(channel(4L), tonight),
+                        GuideChannelMatch(channel(1L), lateTonight)
+                    ),
+                    isComplete = true
+                )
+            )
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("arsenal")
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        fun SearchUiState.groups() = channelGroups.associate { group -> group.kind to group.channels.map { it.id } }
+        assertThat(state.groups()).containsExactly(
+            SearchChannelGroupKind.ON_NOW, listOf(5L, 2L),
+            SearchChannelGroupKind.LATER, listOf(2L, 3L, 4L, 1L),
+            SearchChannelGroupKind.BY_NAME, listOf(1L)
+        ).inOrder()
+        val laterGroup = state.channelGroups[1]
+        assertThat(laterGroup.guideTarget(channel(2L))).isEqualTo(tonight)
+        assertThat(state.channelGroups[0].guideTarget(channel(2L))).isNull()
+        assertThat(state.offersLaterProgrammes).isFalse()
+
+        fun working(height: Int) = ChannelCheckState.Working(StreamQuality(width = height * 16 / 9, height = height))
+        val ranking = mapOf(
+            ChannelCheckKey(5L, 1L) to working(720),
+            ChannelCheckKey(5L, 2L) to working(1080),
+            ChannelCheckKey(5L, 3L) to working(1080),
+            ChannelCheckKey(5L, 4L) to working(2160),
+            ChannelCheckKey(5L, 5L) to ChannelCheckState.NotWorking(StreamFailure.REFUSED)
+        )
+        assertThat(state.withChannelsRanked(ranking).groups()).containsExactly(
+            SearchChannelGroupKind.ON_NOW, listOf(2L, 5L),
+            SearchChannelGroupKind.LATER, listOf(4L, 2L, 3L, 1L),
+            SearchChannelGroupKind.BY_NAME, listOf(1L)
+        ).inOrder()
+        assertThat(state.withChannelsRanked(emptyMap())).isSameInstanceAs(state)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `offers the next 24 hours when nothing that matches is on now, also next to name matches`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val upcoming = MutableStateFlow(false)
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(preferencesRepository.searchGuideUpcoming).thenReturn(upcoming)
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "Chelsea TV", streamUrl = "u", providerId = 5L))))
+        )
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any()))
+            .thenReturn(flowOf(GuideSearchResult(isComplete = true)))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("chelsea")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersLaterProgrammes).isTrue()
+        assertThat(viewModel.uiState.value.channelGroups.map { it.kind }).containsExactly(SearchChannelGroupKind.BY_NAME)
+
+        upcoming.value = true
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersLaterProgrammes).isFalse()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `changing how the guide is searched stops the channel check, picking the same does not`() = runTest {
+        advanceUntilIdle()
+        viewModel.setIncludeGuide(false)
+        viewModel.setGuideUpcoming(false)
+        verify(streamChecker, org.mockito.kotlin.never()).stop()
+        viewModel.setIncludeGuide(true)
+        viewModel.setGuideUpcoming(true)
+        verify(streamChecker, times(2)).stop()
     }
 
     @Test
@@ -254,6 +543,103 @@ class SearchViewModelTest {
         verify(streamChecker, times(1)).stop()
         viewModel.onRecentQuerySelected("sport")
         verify(streamChecker, times(2)).stop()
+    }
+
+    @Test
+    fun `results that arrive later follow the ones already listed`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.STALKER_PORTAL, serverUrl = "http://test"))
+        )
+        val local = Movie(id = 2L, name = "Movie two")
+        val remote = Movie(id = 7L, name = "Movie seven")
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
+            flow {
+                emit(SearchContentResult(movies = listOf(local), isSearching = true))
+                delay(1_000L)
+                emit(SearchContentResult(movies = listOf(remote, local)))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.movies.map { it.id }).containsExactly(2L, 7L).inOrder()
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a tab without results loads until the search is complete`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val channels = listOf(Channel(id = 1L, name = "News", streamUrl = "u", providerId = 5L))
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
+            flow {
+                emit(SearchContentResult(channels = channels, isSearching = true))
+                delay(1_000L)
+                emit(SearchContentResult(channels = channels))
+            }
+        )
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        viewModel.onQueryChange("news")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        // No "Movies (0)" yet, but the channels found so far are counted.
+        assertThat(viewModel.uiState.value.tabCounts).containsExactly(SearchTab.ALL, 1, SearchTab.LIVE, 1)
+        viewModel.onTabSelected(SearchTab.LIVE)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+
+        viewModel.onTabSelected(SearchTab.MOVIES)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        assertThat(viewModel.uiState.value.isEmpty).isTrue()
+        assertThat(viewModel.uiState.value.tabCounts[SearchTab.MOVIES]).isEqualTo(0)
+        collectorJob.cancel()
+    }
+
+    @Test
+    fun `a pending guide search keeps only the tabs with channels loading`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(preferencesRepository.searchIncludeGuide).thenReturn(flowOf(true))
+        whenever(guideSearchRepository.searchChannels(any(), any(), any(), any())).thenReturn(
+            flow {
+                delay(1_000L)
+                emit(GuideSearchResult(isComplete = true))
+            }
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any()))
+            .thenReturn(flowOf(SearchContentResult(movies = listOf(Movie(id = 2L, name = "Movie")))))
+        viewModel = newViewModel()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onTabSelected(SearchTab.LIVE)
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        runCurrent()
+
+        assertThat(viewModel.uiState.value.isLoading).isTrue()
+        assertThat(viewModel.uiState.value.tabCounts)
+            .containsExactly(SearchTab.ALL, 1, SearchTab.MOVIES, 1, SearchTab.SERIES, 0)
+        viewModel.onTabSelected(SearchTab.SERIES)
+        runCurrent()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+
+        viewModel.onTabSelected(SearchTab.LIVE)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isLoading).isFalse()
+        collectorJob.cancel()
     }
 
     private fun newViewModel() = SearchViewModel(
@@ -267,7 +653,9 @@ class SearchViewModelTest {
         com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
         epgRepository,
         combinedM3uRepository,
-        streamChecker
+        guideSearchRepository,
+        streamChecker,
+        searchIndexStatus
     )
 
     @Test
@@ -294,7 +682,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -321,7 +711,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flow {
                 delay(1_000)
                 emit(SearchContentResult(channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L))))
@@ -339,7 +729,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -371,7 +763,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L)),
@@ -392,7 +784,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -409,11 +803,55 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `unlocking a category keeps the listed results on screen`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        val unlocked = MutableStateFlow(emptySet<Long>())
+        whenever(parentalControlManager.unlockedCategoriesForProvider(any())).thenReturn(unlocked)
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
+            flowOf(SearchContentResult(movies = listOf(Movie(id = 2L, name = "Movie"))))
+        )
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
+            epgRepository,
+            combinedM3uRepository,
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
+        )
+        val states = mutableListOf<SearchUiState>()
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { states += it } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("movie")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        states.clear()
+
+        unlocked.value = setOf(7L)
+        advanceUntilIdle()
+        // The collector is background work, which advanceUntilIdle does not wait for.
+        runCurrent()
+
+        assertThat(states).isNotEmpty()
+        assertThat(states.none { it.isLoading || it.movies.isEmpty() }).isTrue()
+        assertThat(states.last().unlockedCategoryIds).containsExactly(7L)
+        collectorJob.cancel()
+    }
+
+    @Test
     fun `switching tab reuses the one all-sections search and keeps every tab count`() = runTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L)),
@@ -433,7 +871,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -454,7 +894,7 @@ class SearchViewModelTest {
             SearchTab.MOVIES, 2,
             SearchTab.SERIES, 1
         )
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), eq(120))
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), eq(120), any(), any())
         collectorJob.cancel()
     }
 
@@ -471,7 +911,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -498,7 +938,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -517,7 +959,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(Channel(id = 1L, name = "News", streamUrl = "http://stream", providerId = 5L))
@@ -535,7 +977,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -572,7 +1016,7 @@ class SearchViewModelTest {
         )
         whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(30L)))
         whenever(preferencesRepository.getHiddenChannelIds(eq(5L))).thenReturn(flowOf(setOf(2L)))
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -595,7 +1039,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -613,7 +1059,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -636,7 +1082,9 @@ class SearchViewModelTest {
             com.streamvault.feature.catalog.presentation.NoopTraktFavorites(),
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
 
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -678,7 +1126,9 @@ class SearchViewModelTest {
             favorites,
             epgRepository,
             combinedM3uRepository,
-            streamChecker
+            guideSearchRepository,
+            streamChecker,
+            searchIndexStatus
         )
         val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
@@ -714,7 +1164,7 @@ class SearchViewModelTest {
             .thenReturn(flowOf(ActiveLiveSource.CombinedM3uSource(9L)))
         whenever(combinedM3uRepository.getProfiles()).thenReturn(flowOf(listOf(combinedProfile(options))))
         for (providerId in listOf(5L, 6L)) {
-            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any(), any(), any())).thenReturn(
                 flowOf(
                     SearchContentResult(
                         channels = listOf(Channel(id = providerId * 10, name = "News $providerId", streamUrl = "u", providerId = providerId, categoryId = 1L)),
@@ -748,8 +1198,8 @@ class SearchViewModelTest {
         assertThat(state.movies.map { it.providerId }).containsExactly(5L)
         assertThat(state.series.map { it.providerId }).containsExactly(5L)
         // Provider 6 only contributes Live, provider 5 contributes everything.
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
-        verify(searchContent).invoke(eq(6L), eq("news"), eq(SearchContentScope.LIVE), any())
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any(), any(), any())
+        verify(searchContent).invoke(eq(6L), eq("news"), eq(SearchContentScope.LIVE), any(), any(), any())
     }
 
     @Test
@@ -795,7 +1245,7 @@ class SearchViewModelTest {
         whenever(preferencesRepository.getHiddenCategoryIds(eq(CombinedVodScope.scopeId(9L)), eq(ContentType.MOVIE)))
             .thenReturn(flowOf(setOf(CombinedVodScope.categoryId(providerId = 6L, categoryId = 3L))))
         for (providerId in listOf(5L, 6L)) {
-            whenever(searchContent.invoke(eq(providerId), any(), any(), any())).thenReturn(
+            whenever(searchContent.invoke(eq(providerId), any(), any(), any(), any(), any())).thenReturn(
                 flowOf(
                     SearchContentResult(
                         movies = listOf(Movie(id = providerId * 10 + 1, name = "News Movie $providerId", providerId = providerId, categoryId = 3L))
@@ -815,7 +1265,7 @@ class SearchViewModelTest {
         // Id 10 is hidden in provider 6 and category 1 is hidden in provider 5; neither may leak across.
         whenever(preferencesRepository.getHiddenChannelIds(eq(6L))).thenReturn(flowOf(setOf(50L)))
         whenever(preferencesRepository.getHiddenCategoryIds(eq(5L), eq(ContentType.LIVE))).thenReturn(flowOf(setOf(1L)))
-        whenever(searchContent.invoke(eq(5L), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(eq(5L), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -825,7 +1275,7 @@ class SearchViewModelTest {
                 )
             )
         )
-        whenever(searchContent.invoke(eq(6L), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(eq(6L), any(), any(), any(), any(), any())).thenReturn(
             flowOf(
                 SearchContentResult(
                     channels = listOf(
@@ -860,7 +1310,7 @@ class SearchViewModelTest {
         whenever(providerRepository.getActiveProvider()).thenReturn(
             flowOf(Provider(id = 5L, name = "Alpha", type = ProviderType.M3U, serverUrl = "http://test"))
         )
-        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+        whenever(searchContent.invoke(any(), any(), any(), any(), any(), any())).thenReturn(
             flowOf(SearchContentResult(channels = listOf(Channel(id = 1L, name = "News", streamUrl = "u", providerId = 5L))))
         )
 
@@ -868,7 +1318,7 @@ class SearchViewModelTest {
 
         assertThat(state.channels).hasSize(1)
         assertThat(state.channelsSpanProviders).isFalse()
-        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any())
+        verify(searchContent).invoke(eq(5L), eq("news"), eq(SearchContentScope.ALL), any(), any(), any())
     }
 
     @Test
@@ -883,6 +1333,18 @@ class SearchViewModelTest {
 
         verify(favoriteRepository).addFavorite(6L, 60L, ContentType.LIVE)
         collectorJob.cancel()
+    }
+
+    @Test
+    fun `removing a favorite from a result removes it from every version`() = runTest {
+        givenCombinedSource()
+        viewModel = newViewModel()
+
+        viewModel.toggleFavorite(6L, 60L, ContentType.LIVE, currentlyFavorite = true, versionIds = listOf(60L, 61L))
+        advanceUntilIdle()
+
+        verify(favoriteRepository).removeFavorite(6L, 60L, ContentType.LIVE)
+        verify(favoriteRepository).removeFavorite(6L, 61L, ContentType.LIVE)
     }
 
     @Test

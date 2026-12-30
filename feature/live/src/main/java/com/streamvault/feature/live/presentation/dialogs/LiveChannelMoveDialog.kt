@@ -24,6 +24,8 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.Icon
 import com.streamvault.core.ui.components.TvOutlinedTextField
 import com.streamvault.core.ui.components.dialogs.AppDialog
+import com.streamvault.core.ui.components.dialogs.dialogPanel
+import com.streamvault.core.ui.components.rememberSearch
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
@@ -34,6 +36,7 @@ import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.Channel
+import com.streamvault.domain.util.SearchableList
 import com.streamvault.feature.live.R
 import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
@@ -67,7 +70,8 @@ fun LiveChannelMoveDialog(
         onDismiss()
     }
     AppDialog(onDismissRequest = onDismiss) {
-        Surface(shape = BrowseShapes.Panel, colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
+        Surface(shape = BrowseShapes.Panel, modifier = Modifier.dialogPanel(),
+            colors = SurfaceDefaults.colors(containerColor = SurfaceElevated)) {
             // The heading stays outside the scroller, so no non-focusable row sits above the first focusable one.
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = 460.dp)
                 .padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -77,9 +81,10 @@ fun LiveChannelMoveDialog(
                 } else {
                     Text(selectedChannels.singleOrNull()?.name ?: stringResource(R.string.live_order_move_selected, selectedChannels.size), color = OnSurface)
                 }
-                val results = remember(channels, query, destinationAfter, selectedKeys) {
-                    channels.withIndex().filter { it.value.name.contains(query.trim(), ignoreCase = true) &&
-                        (destinationAfter == null || key(it.value) !in selectedKeys) }
+                val rows = remember(channels) { channels.withIndex().toList() }
+                val search = rememberSearch(rows, query.trim()) { SearchableList(it, { row -> row.value.name })::filter }
+                val results = remember(search.items, destinationAfter, selectedKeys) {
+                    if (destinationAfter == null) search.items else search.items.filter { key(it.value) !in selectedKeys }
                 }
                 val target = position.toIntOrNull()
                 FocusSafeLazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,7 +131,7 @@ fun LiveChannelMoveDialog(
                             if (!multiple) item { TvButton(onClick = { multiple = true }) { Text(stringResource(R.string.live_order_select_multiple)) } }
                             else {
                                 item {
-                                    TvButton(onClick = { selectedKeys = selectedKeys + results.map { key(it.value) } }, enabled = results.isNotEmpty()) {
+                                    TvButton(onClick = { selectedKeys = selectedKeys + results.map { key(it.value) } }, enabled = !search.isSearching && results.isNotEmpty()) {
                                         Text(stringResource(R.string.live_order_select_results))
                                     }
                                 }

@@ -56,6 +56,7 @@ class SettingsSyncActionsTest {
                 R.string.settings_sync_stopped_queued -> "Refresh stopped. Already queued work will continue."
                 R.string.settings_syncing_section -> "Refreshing %1\$s"
                 R.string.settings_sync_index_progress -> "%1\$s · %2\$s"
+                R.string.settings_sync_credentials_unreadable -> "Re-enter your credentials."
                 R.string.settings_sync_incomplete -> "Refresh is incomplete; cached content was preserved."
                 else -> "Preparing"
             }
@@ -162,6 +163,22 @@ class SettingsSyncActionsTest {
         actions.retryWarningAction(this, 7L, ProviderWarningAction.EPG)
         advanceUntilIdle()
         assertThat(state.value.syncWarningsByProvider[7L]).containsExactly(TV_WARNING)
+        verify(operations, never()).scheduleBackgroundEpgSync(any())
+    }
+
+    @Test
+    fun `an unreadable password is named once and stops the refresh`() = runTest {
+        class Unreadable : Exception("raw technical text"), com.streamvault.domain.provider.ProviderSetupFailure {
+            override val kind = com.streamvault.domain.provider.ProviderSetupFailureKind.CREDENTIALS_UNREADABLE
+        }
+        whenever(operations.syncProviderSection(eq(7L), any(), any()))
+            .thenReturn(Result.error("raw technical text", Unreadable()))
+        actions.syncProviderSection(this, 7L, ProviderSyncSelection.SYNC_NOW)
+        advanceUntilIdle()
+
+        assertThat(state.value.userMessage).isEqualTo("Re-enter your credentials.")
+        assertThat(state.value.isSyncing).isFalse()
+        verify(operations, times(1)).syncProviderSection(eq(7L), any(), any())
         verify(operations, never()).scheduleBackgroundEpgSync(any())
     }
 

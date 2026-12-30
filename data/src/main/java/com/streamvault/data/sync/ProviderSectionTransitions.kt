@@ -1,5 +1,6 @@
 package com.streamvault.data.sync
 
+import com.streamvault.data.provider.getMetadataSnapshot
 import com.streamvault.data.local.dao.StalkerIndexJobDao
 import com.streamvault.data.local.dao.XtreamIndexJobDao
 import com.streamvault.domain.model.ProviderContentPolicy
@@ -38,7 +39,7 @@ class ProviderSectionTransitions @Inject constructor(
 ) {
     /** The policy of the committed configuration, taken before a change is committed. Null when unknown. */
     suspend fun currentPolicy(providerId: Long): ProviderContentPolicy? =
-        snapshots.getSnapshot(providerId)?.contentPolicy()
+        snapshots.getMetadataSnapshot(providerId)?.contentPolicy()
 
     /** Returns the sections that were purged (empty when nothing was turned off). */
     suspend fun apply(

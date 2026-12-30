@@ -16,10 +16,6 @@
   <string name="library_chip_sort_rating">Rating</string>
   <string name="library_chip_sort_recent_activity">Kamakailang Aktibidad</string>
 
-  <plurals name="library_count_saved_items">
-    <item quantity="one">%d naka-save na item</item>
-    <item quantity="other">%d na naka-save na item</item>
-  </plurals>
 
   <string name="series_detail_error_load_failed">Hindi na-load ang mga detalye ng serye</string>
 

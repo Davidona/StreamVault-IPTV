@@ -1,5 +1,7 @@
 package com.streamvault.data.repository
 
+import com.streamvault.domain.model.JellyfinConfig
+import com.streamvault.data.security.CredentialDecryptionException
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.JsonParser
@@ -27,7 +29,9 @@ import com.streamvault.data.local.entity.ProviderDeletionCleanupEntity
 import com.streamvault.data.manager.recording.RecordingAlarmScheduler
 import com.streamvault.data.manager.reminder.ProgramReminderAlarmScheduler
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.remote.jellyfin.JellyfinHttpException
 import com.streamvault.data.remote.jellyfin.JellyfinProvider
+import com.streamvault.data.remote.jellyfin.JellyfinQuickConnectAuthenticationResult
 import com.streamvault.data.remote.stalker.StalkerApiService
 import com.streamvault.data.remote.stalker.StalkerApiError
 import com.streamvault.data.remote.stalker.StalkerDeviceProfile
@@ -42,6 +46,8 @@ import com.streamvault.data.security.CredentialCrypto
 import com.streamvault.data.provider.ProviderConfigurationCodec
 import com.streamvault.data.provider.ProviderCapabilityResolver
 import com.streamvault.data.provider.TypedProviderClientFactory
+import com.streamvault.domain.provider.findProviderInputError
+import com.streamvault.domain.provider.ProviderInputIssue
 import com.streamvault.domain.provider.CapabilityResolution
 import com.streamvault.domain.provider.CatchUpRequest
 import com.streamvault.domain.provider.CatchUpSource
@@ -113,6 +119,7 @@ class ProviderRepositoryImplTest {
     private val seriesDao: SeriesDao = mock()
     private val programDao: ProgramDao = mock()
     private val recordingRunDao: RecordingRunDao = mock()
+    private val recordingManager: com.streamvault.domain.manager.RecordingManager = mock()
     private val programReminderDao: ProgramReminderDao = mock()
     private val stalkerApiService: StalkerApiService = mock()
     private val xtreamApiService: XtreamApiService = mock()
@@ -127,6 +134,7 @@ class ProviderRepositoryImplTest {
     private val movieCategoryHydrationDao: MovieCategoryHydrationDao = mock()
     private val seriesCategoryHydrationDao: SeriesCategoryHydrationDao = mock()
     private val providerDeletionCleanupDao: ProviderDeletionCleanupDao = mock()
+    private val searchHistoryDao: com.streamvault.data.local.dao.SearchHistoryDao = mock()
     private val providerDeletionCleanupEnqueuer: ProviderDeletionCleanupEnqueuer = mock()
     private val providerConfigRevisionDao: ProviderConfigRevisionDao = mock()
     private val providerWorkflowRunner: ProviderWorkflowRunner = mock()
@@ -186,9 +194,11 @@ class ProviderRepositoryImplTest {
         providerCapabilityResolver = providerCapabilityResolver,
         typedProviderClientFactory = typedProviderClientFactory,
         liveChannelOrderRepository = liveChannelOrderRepository,
+        searchHistoryDao = searchHistoryDao,
         combinedProfileDao = combinedProfiles,
         combinedMemberDao = combinedMembers,
         sectionTransitions = sectionTransitions,
+        recordingManager = { recordingManager },
         appContext = appContext
     )
 
@@ -281,6 +291,34 @@ class ProviderRepositoryImplTest {
         assertThat(captured?.sourceCatchUpType).isEqualTo("append")
         assertThat(captured?.catchUpCorrectionSeconds).isEqualTo(1_800)
         assertThat(captured?.fallbackCatchUpTemplate).isEqualTo("&from={utc}")
+    }
+
+    @Test
+    fun `Stalker archive request carries the unshifted time only for the portal guide`() = runTest {
+        whenever(providerDao.getById(7L))
+            .thenReturn(ProviderEntity(id = 7L, name = "Portal", type = ProviderType.STALKER_PORTAL))
+        whenever(preferencesRepository.m3uCatchUpQueryFormat).thenReturn(flowOf(""))
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(60)
+        whenever(channelDao.hasExternalGuide(7L, 42L)).thenReturn(false)
+        whenever(channelDao.hasExternalGuide(7L, 43L)).thenReturn(true)
+        val captured = mutableListOf<CatchUpRequest>()
+        val catchUp = object : CatchUpSource {
+            override suspend fun buildCatchUpUrl(streamId: Long, start: Long, end: Long): String? = null
+
+            override suspend fun buildCatchUpUrls(request: CatchUpRequest): List<String> {
+                captured += request
+                return emptyList()
+            }
+        }
+        val capabilities = mock<ProviderCapabilitySet>()
+        whenever(capabilities.catchUp()).thenReturn(CapabilityResolution.Available(catchUp))
+        whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
+
+        repository.buildCatchUpUrls(7L, 42L, 1_710_000_000L, 1_710_003_600L)
+        repository.buildCatchUpUrls(7L, 43L, 1_710_000_000L, 1_710_003_600L)
+
+        assertThat(captured.map { it.portalGuideStart }).containsExactly(1_709_996_400L, null).inOrder()
+        assertThat(captured.map { it.start }).containsExactly(1_710_000_000L, 1_710_000_000L)
     }
 
     @Test
@@ -583,6 +621,50 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `deleteProvider releases recordings and detaches finished ones before the provider row goes`() = runTest {
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+
+        repository.deleteProvider(7L)
+
+        val order = org.mockito.kotlin.inOrder(recordingManager, recordingRunDao, providerDao)
+        order.verify(recordingManager).releaseProviderRecordings(7L)
+        order.verify(recordingRunDao).deleteUnfinishedByProvider(7L)
+        order.verify(recordingRunDao).detachRunsFromProvider(7L)
+        order.verify(recordingRunDao).deleteUnusedSchedulesByProvider(7L)
+        order.verify(recordingRunDao).detachSchedulesFromProvider(7L)
+        order.verify(providerDao).delete(7L)
+    }
+
+    @Test
+    fun `deleteProvider remembers the locked recordings before anything is deleted`() = runTest {
+        val run = RecordingRunEntity(
+            id = "run-1", scheduleId = 1L, providerId = 7L, channelId = 100L, channelName = "Films",
+            streamUrl = "http://example.test/100", scheduledStartMs = 1L, scheduledEndMs = 2L,
+            status = com.streamvault.domain.model.RecordingStatus.COMPLETED, bytesWritten = 10L
+        )
+        whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(listOf("run-1", "run-2"))
+        whenever(recordingRunDao.getById("run-1")).thenReturn(run)
+        whenever(recordingRunDao.getById("run-2")).thenReturn(run.copy(id = "run-2", channelId = 101L))
+        whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(emptyList())
+        val channel = ChannelEntity(id = 100L, streamId = 100L, name = "Films", streamUrl = run.streamUrl,
+            categoryId = 5L, providerId = 7L)
+        whenever(channelDao.getById(100L)).thenReturn(channel)
+        whenever(channelDao.getById(101L)).thenReturn(channel.copy(id = 101L, categoryId = 6L))
+        whenever(categoryDao.getByProviderAndTypeSync(eq(7L), any())).thenReturn(emptyList())
+        whenever(categoryDao.getByProviderAndTypeSync(7L, "LIVE")).thenReturn(
+            listOf(CategoryEntity(categoryId = 5L, name = "Night", type = com.streamvault.domain.model.ContentType.LIVE,
+                providerId = 7L, isUserProtected = true))
+        )
+
+        repository.deleteProvider(7L)
+
+        val order = org.mockito.kotlin.inOrder(preferencesRepository, recordingManager)
+        order.verify(preferencesRepository).addProtectedRecordingIds(setOf("run-1"))
+        order.verify(recordingManager).releaseProviderRecordings(7L)
+    }
+
+    @Test
     fun `deleteProvider cancels recording and reminder alarms before deleting provider rows`() = runTest {
         whenever(recordingRunDao.getIdsByProvider(7L)).thenReturn(listOf("run-1", "run-2"))
         whenever(programReminderDao.getIdsByProvider(7L)).thenReturn(listOf(11L, 12L))
@@ -601,6 +683,7 @@ class ProviderRepositoryImplTest {
             ProviderDeletionCleanupWorker.LIVE_USAGE
         ).inOrder()
         verify(programDao).deleteByProviderChunk(eq(7L), any())
+        verify(searchHistoryDao).deleteByProvider(7L)
         verify(providerDao).delete(7L)
         verify(providerDeletionCleanupEnqueuer, org.mockito.kotlin.atLeastOnce()).enqueue()
         verify(recordingAlarmScheduler, never()).cancel(any())
@@ -1277,6 +1360,23 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `deleting the active provider activates the next one and moves the live source`() = runTest {
+        whenever(preferencesRepository.activeLiveSource)
+            .thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)), flowOf(null))
+        whenever(recordingRunDao.getIdsByProvider(1L)).thenReturn(emptyList())
+        whenever(programReminderDao.getIdsByProvider(1L)).thenReturn(emptyList())
+        whenever(providerDao.getById(1L)).thenReturn(xtreamEntity(1L, active = true))
+        whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(2L, active = false)))
+        whenever(channelDao.getCount(2L)).thenReturn(flowOf(5))
+
+        createRepository().deleteProvider(1L)
+
+        verify(providerDao).setActive(2L)
+        verify(preferencesRepository).setLastActiveProviderId(2L)
+        verify(preferencesRepository).setActiveLiveSource(ActiveLiveSource.ProviderSource(2L))
+    }
+
+    @Test
     fun `reconcile moves the active provider to the live source the user is watching`() = runTest {
         whenever(preferencesRepository.activeLiveSource).thenReturn(flowOf(ActiveLiveSource.ProviderSource(1L)))
         whenever(providerDao.getAllSync()).thenReturn(listOf(xtreamEntity(1L, active = false), xtreamEntity(2L, active = true)))
@@ -1414,6 +1514,136 @@ class ProviderRepositoryImplTest {
         assertThat(result.isError).isTrue()
         verify(providerConfigRevisionDao).markRejected(eq(editTarget.id), eq(1L), any(), any())
         verify(providerConfigRevisionDao, never()).markFailed(any(), any(), any(), any())
+    }
+
+    @Test
+    fun `quick connect signs back into the saved jellyfin account instead of adding it again`() = runTest {
+        val saved = Provider(
+            id = 5L,
+            name = "Home Jellyfin",
+            type = ProviderType.JELLYFIN,
+            serverUrl = "https://example.com",
+            username = "joe",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(jellyfinProvider.authenticateQuickConnect(any(), anyOrNull(), anyOrNull())).thenReturn(
+            Result.success(JellyfinQuickConnectAuthenticationResult("new-token", "u1", "joe"))
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(providerConfigRevisionDao.getState(any(), any())).thenReturn(ProviderConfigRevisionState.SYNCING)
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).thenReturn(Result.error("offline"))
+
+        repository.loginJellyfinQuickConnect(serverUrl = "https://example.com", name = "")
+
+        val staged = argumentCaptor<Provider>()
+        verify(syncManager).syncWithProviderOverride(
+            eq(5L), any(), anyOrNull(), anyOrNull(), any(), staged.capture(), anyOrNull()
+        )
+        assertThat(staged.firstValue.name).isEqualTo("Home Jellyfin")
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `a jellyfin user without a password is signed in with an empty one`() = runTest {
+        whenever(jellyfinProvider.authenticate(any(), any(), any())).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+
+        val result = repository.loginJellyfin(serverUrl = "https://example.com", username = "kids", password = "", name = "")
+
+        verify(jellyfinProvider).authenticate("https://example.com", "kids", "")
+        assertThat((result as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.JELLYFIN_PASSWORD_ENTRY_REQUIRED)
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `changing the jellyfin user with an empty password does not keep the old token`() = runTest {
+        val saved = Provider(
+            id = 5L,
+            name = "Home Jellyfin",
+            type = ProviderType.JELLYFIN,
+            serverUrl = "https://example.com",
+            username = "dad",
+            password = "dads-token",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(jellyfinProvider.authenticate(any(), any(), any())).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+
+        val result = repository.loginJellyfin(
+            serverUrl = "https://example.com", username = "kids", password = "", name = "", id = saved.id
+        )
+
+        assertThat((result as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.JELLYFIN_ACCOUNT_CHANGED)
+        verify(syncManager, never()).syncWithProviderOverride(
+            any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+        )
+    }
+
+    private suspend fun stubM3uEditCancelledDuringSync(cause: kotlinx.coroutines.CancellationException) {
+        val editTarget = Provider(
+            id = 5L,
+            name = "Playlist A",
+            type = ProviderType.M3U,
+            serverUrl = "https://example.com/a.m3u",
+            m3uUrl = "https://example.com/a.m3u",
+            status = ProviderStatus.ACTIVE
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(editTarget.id)
+        whenever(providerDao.getById(editTarget.id)).thenReturn(editTarget.toEntity())
+        whenever(providerCapabilityResolver.snapshot(editTarget.id)).thenReturn(editTarget.toProviderSnapshot())
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).thenAnswer { throw cause }
+    }
+
+    private suspend fun editCancelledM3u() {
+        try {
+            repository.validateM3u(
+                url = "https://example.com/a.m3u",
+                name = "Playlist A renamed",
+                epgSyncMode = ProviderEpgSyncMode.BACKGROUND,
+                m3uVodClassificationEnabled = false,
+                onProgress = null,
+                id = 5L
+            )
+            org.junit.Assert.fail("expected cancellation")
+        } catch (expected: kotlinx.coroutines.CancellationException) {
+            // propagated
+        }
+    }
+
+    @Test
+    fun `an edit the user cancels is rejected and never left for background recovery`() = runTest {
+        stubM3uEditCancelledDuringSync(com.streamvault.domain.provider.ProviderSetupCancelledException())
+
+        editCancelledM3u()
+
+        verify(providerConfigRevisionDao).markRejected(eq(5L), eq(1L), any(), any())
+        verify(providerConfigRevisionDao, never()).releaseForRetry(any(), any(), any())
+    }
+
+    @Test
+    fun `an edit interrupted without a user cancel stays recoverable`() = runTest {
+        stubM3uEditCancelledDuringSync(kotlinx.coroutines.CancellationException("screen closed"))
+
+        editCancelledM3u()
+
+        verify(providerConfigRevisionDao).releaseForRetry(eq(5L), eq(1L), any())
+        verify(providerConfigRevisionDao, never()).markRejected(any(), any(), any(), any())
     }
 
     // ── Turning sections off on an existing provider (Phase 4) ─────────────────────────
@@ -1605,6 +1835,32 @@ class ProviderRepositoryImplTest {
     }
 
     @Test
+    fun `adding a saved playlist again keeps the settings the form left alone`() = runTest {
+        val saved = m3uBefore.copy(
+            lastSyncedAt = 5L,
+            httpUserAgent = "Saved agent",
+            m3uVodClassificationEnabled = true,
+            disabledContentSections = setOf(ProviderContentSection.MOVIES)
+        )
+        stubM3uEdit(commitDuringSync = true, after = saved)
+        whenever(providerCapabilityResolver.snapshot(m3uBefore.id)).thenReturn(saved.toProviderSnapshot())
+
+        sectionRepository().validateM3u(url = m3uBefore.m3uUrl, name = "", httpHeaders = "X-New: 1")
+
+        val candidate = argumentCaptor<Provider>()
+        verify(syncManager).syncWithProviderOverride(
+            any(), any(), anyOrNull(), anyOrNull(), any(), candidate.capture(), anyOrNull()
+        )
+        with(candidate.firstValue) {
+            assertThat(name).isEqualTo("Playlist A")
+            assertThat(httpUserAgent).isEqualTo("Saved agent")
+            assertThat(httpHeaders).isEqualTo("X-New: 1")
+            assertThat(m3uVodClassificationEnabled).isTrue()
+            assertThat(disabledContentSections).containsExactly(ProviderContentSection.MOVIES)
+        }
+    }
+
+    @Test
     fun `an edit that leaves the sections unchanged purges nothing`() = runTest {
         stubM3uEdit(commitDuringSync = true, after = m3uBefore.copy(name = "Playlist A"))
 
@@ -1710,6 +1966,73 @@ class ProviderRepositoryImplTest {
         assertThat(result.isSuccess).isTrue()
         verify(providerDao).setActive(9L)
         verify(syncManager, never()).scheduleProviderSyncResume(9L)
+    }
+
+    @Test
+    fun `loginXtream refuses a banned or expired account and saves nothing`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded("pass")).thenReturn("pass")
+        for ((status, issue) in listOf(
+            "Banned" to ProviderInputIssue.XTREAM_ACCOUNT_DISABLED,
+            "Expired" to ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED
+        )) {
+            whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+                XtreamAuthResponse(XtreamUserInfo(auth = 1, status = status), XtreamServerInfo())
+            )
+
+            val result = repository.loginXtream(
+                serverUrl = "https://example.com",
+                username = "user",
+                password = "pass",
+                name = "Xtream",
+                httpUserAgent = "",
+                httpHeaders = "",
+                epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+                xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
+                onProgress = null,
+                id = null
+            )
+
+            assertThat((result as Result.Error).exception.findProviderInputError()?.issue).isEqualTo(issue)
+        }
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `an expired account can still be edited while its login stays the same`() = runTest {
+        whenever(credentialCrypto.encryptIfNeeded(any())).thenAnswer { it.getArgument<String>(0) }
+        val saved = Provider(
+            id = 5L,
+            name = "Xtream",
+            type = ProviderType.XTREAM_CODES,
+            serverUrl = "https://example.com",
+            username = "user",
+            password = "pass",
+            status = ProviderStatus.EXPIRED
+        )
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenReturn(saved.toProviderSnapshot())
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(XtreamUserInfo(auth = 1, status = "Expired"), XtreamServerInfo())
+        )
+
+        suspend fun edit(password: String) = repository.loginXtream(
+            serverUrl = "https://example.com",
+            username = "user",
+            password = password,
+            name = "Renamed",
+            httpUserAgent = "",
+            httpHeaders = "",
+            epgSyncMode = ProviderEpgSyncMode.UPFRONT,
+            xtreamLiveSyncMode = ProviderXtreamLiveSyncMode.AUTO,
+            onProgress = null,
+            id = saved.id
+        )
+
+        // Only the account check matters here, not how far the rest of the edit gets.
+        assertThat((edit("pass") as? Result.Error)?.exception?.findProviderInputError()?.issue).isNull()
+        assertThat((edit("other") as Result.Error).exception.findProviderInputError()?.issue)
+            .isEqualTo(ProviderInputIssue.XTREAM_ACCOUNT_EXPIRED)
     }
 
     @Test
@@ -2021,6 +2344,22 @@ class ProviderRepositoryImplTest {
         verify(programDao).insertAll(argThat { all { it.channelId == "sport.test" } })
     }
 
+    @Test
+    fun `on-demand guide rows are stored unshifted and returned with the guide time shift`() = runTest {
+        stubOnDemandGuide()
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(60)
+        whenever(programDao.getChannelIdsWithProgramsEndingAfter(eq(7L), any(), any())).thenReturn(emptyList())
+        val request = com.streamvault.domain.repository.LiveStreamProgramRequest(streamId = 43L, epgChannelId = "sport.test")
+
+        val single = repository.getProgramsForLiveStream(7L, streamId = 42L, epgChannelId = "news.test", limit = 6)
+        val batch = repository.getProgramsForLiveStreams(7L, listOf(request), limit = 6)
+
+        val stored = org.mockito.kotlin.argumentCaptor<List<com.streamvault.data.local.entity.ProgramEntity>>()
+        verify(programDao, org.mockito.kotlin.times(2)).insertAll(stored.capture())
+        val returned = listOf(single, batch.getValue(request)).map { (it as Result.Success).data.first().startTime }
+        assertThat(returned).containsExactlyElementsIn(stored.allValues.map { it.first().startTime + 3_600_000L }).inOrder()
+    }
+
     private suspend fun stubOnDemandGuide() {
         val provider = Provider(
             id = 7L,
@@ -2031,6 +2370,7 @@ class ProviderRepositoryImplTest {
             password = "pass"
         )
         whenever(providerCapabilityResolver.snapshot(7L)).thenReturn(provider.toProviderSnapshot())
+        whenever(preferencesRepository.getEpgTimeShiftMinutes(7L)).thenReturn(0)
         val guide = object : com.streamvault.domain.provider.GuideSource {
             override suspend fun getEpg(channelId: String): Result<List<com.streamvault.domain.model.Program>> =
                 Result.success(emptyList())
@@ -2053,5 +2393,148 @@ class ProviderRepositoryImplTest {
         val capabilities = mock<ProviderCapabilitySet>()
         whenever(capabilities.guide()).thenReturn(CapabilityResolution.Available(guide))
         whenever(providerCapabilityResolver.resolve(7L)).thenReturn(CapabilityResolution.Available(capabilities))
+    }
+
+    /** A saved provider whose stored password this device can no longer open. */
+    private suspend fun stubUnreadableProvider(saved: Provider) {
+        val metadata = saved.copy(password = "").toProviderSnapshot()
+        whenever(credentialCrypto.decryptIfNeeded(any())).thenThrow(CredentialDecryptionException())
+        whenever(providerSnapshotDao.findProviderIdByIdentityKey(any())).thenReturn(saved.id)
+        whenever(providerDao.getById(saved.id)).thenReturn(saved.toEntity())
+        whenever(providerDao.getAllSync()).thenReturn(listOf(saved.toEntity()))
+        whenever(providerCapabilityResolver.snapshot(saved.id)).thenThrow(CredentialDecryptionException())
+        whenever(providerCapabilityResolver.snapshotWithoutCredentials(saved.id)).thenReturn(metadata)
+        whenever(providerSnapshotDao.getConfig(saved.id)).thenReturn(
+            ProviderConfigEntity(
+                providerId = saved.id,
+                type = saved.type,
+                schemaVersion = metadata.configuration.schemaVersion,
+                configurationGeneration = 3L,
+                identityKey = "identity",
+                encryptedConfigJson = gson.toJson(metadata.configuration).replace("\"password\":\"\"", "\"password\":\"enc:v1:lost\""),
+                updatedAt = 1L
+            )
+        )
+        whenever(providerConfigRevisionDao.markCommitted(any(), any(), any())).thenReturn(1)
+        whenever(
+            syncManager.syncWithProviderOverride(
+                any(), any(), anyOrNull(), anyOrNull(), any(), anyOrNull(), anyOrNull()
+            )
+        ).doSuspendableAnswer { invocation ->
+            invocation.getArgument<(suspend () -> Unit)?>(6)?.invoke()
+            Result.success(Unit)
+        }
+    }
+
+    private suspend fun verifyNothingSaved() {
+        verify(providerSnapshotDao, never()).commitConfiguration(any())
+        verify(providerConfigRevisionDao, never()).upsert(any())
+    }
+
+    private val unreadableXtream = Provider(
+        id = 5L, name = "Xtream", type = ProviderType.XTREAM_CODES, serverUrl = "https://example.com",
+        username = "user", password = "lost", status = ProviderStatus.ACTIVE
+    )
+
+    private suspend fun editXtream(password: String) = repository.loginXtream(
+        serverUrl = "https://example.com", username = "user", password = password, name = "", id = unreadableXtream.id
+    )
+
+    @Test
+    fun `a new xtream password replaces an unreadable one`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+        whenever(xtreamApiService.authenticate(any(), any())).thenReturn(
+            XtreamAuthResponse(XtreamUserInfo(auth = 1, status = "Active"), XtreamServerInfo())
+        )
+
+        editXtream("new-password")
+
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        assertThat(committed.firstValue.providerId).isEqualTo(5L)
+        assertThat(committed.firstValue.configurationGeneration).isEqualTo(4L)
+        assertThat(gson.fromJson(committed.firstValue.encryptedConfigJson, XtreamConfig::class.java).password)
+            .isEqualTo("new-password")
+        verify(providerDao, never()).insert(any())
+    }
+
+    @Test
+    fun `an xtream edit without a password asks for it when the saved one is unreadable`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        val result = editXtream("")
+
+        assertThat((result as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verify(xtreamApiService, never()).authenticate(any(), any())
+        verifyNothingSaved()
+    }
+
+    @Test
+    fun `a settings change never replaces an unreadable password with a blank one`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        val result = repository.updateProvider(unreadableXtream.copy(password = "", name = "Renamed"))
+
+        assertThat((result as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verifyNothingSaved()
+    }
+
+    @Test
+    fun `an unreadable password does not stop startup names or the credential export`() = runTest {
+        stubUnreadableProvider(unreadableXtream)
+
+        repository.replaceOutdatedAutomaticNames()
+
+        assertThat(repository.getAllProviderCredentials()).isEmpty()
+    }
+
+    @Test
+    fun `a jellyfin login replaces an unreadable token and a refused blank one asks for the password`() = runTest {
+        stubUnreadableProvider(
+            Provider(
+                id = 6L, name = "Home", type = ProviderType.JELLYFIN, serverUrl = "https://example.com",
+                username = "dad", password = "lost", status = ProviderStatus.ACTIVE
+            )
+        )
+        whenever(jellyfinProvider.authenticate(any(), any(), eq(""))).thenReturn(
+            Result.error("refused", JellyfinHttpException("Jellyfin login failed with HTTP 401", 401))
+        )
+        whenever(jellyfinProvider.authenticate(any(), any(), eq("new-password"))).thenReturn(Result.success("new-token"))
+        suspend fun edit(password: String) =
+            repository.loginJellyfin(serverUrl = "https://example.com", username = "dad", password = password, name = "", id = 6L)
+
+        assertThat((edit("") as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verifyNothingSaved()
+
+        edit("new-password")
+        val committed = argumentCaptor<ProviderConfigEntity>()
+        verify(providerSnapshotDao).commitConfiguration(committed.capture())
+        assertThat(gson.fromJson(committed.firstValue.encryptedConfigJson, JellyfinConfig::class.java).credential)
+            .isEqualTo("new-token")
+    }
+
+    @Test
+    fun `a stalker edit signs in with a new password and asks for it when left blank`() = runTest {
+        StalkerProvider.clearSharedAuthCacheForTests()
+        stubUnreadableProvider(
+            Provider(
+                id = 8L, name = "Portal", type = ProviderType.STALKER_PORTAL, serverUrl = "https://portal.example.com/c/",
+                stalkerMacAddress = "00:1A:79:12:34:56", username = "user", password = "lost", status = ProviderStatus.ACTIVE
+            )
+        )
+        whenever(stalkerApiService.authenticate(any())).thenReturn(Result.error("offline"))
+        suspend fun edit(password: String) = repository.loginStalker(
+            portalUrl = "https://portal.example.com/c/", macAddress = "00:1A:79:12:34:56", name = "Portal",
+            username = "user", password = password, id = 8L
+        )
+
+        assertThat((edit("") as Result.Error).exception).isInstanceOf(CredentialDecryptionException::class.java)
+        verify(stalkerApiService, never()).authenticate(any())
+
+        edit("new-password")
+        val signIn = argumentCaptor<StalkerDeviceProfile>()
+        verify(stalkerApiService, org.mockito.kotlin.atLeastOnce()).authenticate(signIn.capture())
+        assertThat(signIn.firstValue.password).isEqualTo("new-password")
+        StalkerProvider.clearSharedAuthCacheForTests()
     }
 }

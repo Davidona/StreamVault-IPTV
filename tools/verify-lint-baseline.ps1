@@ -2,7 +2,14 @@ param(
     [string[]]$BaselinePath = @(
         "app/lint-baseline.xml",
         "data/lint-baseline.xml",
-        "player/lint-baseline.xml"
+        "player/lint-baseline.xml",
+        "core/ui/lint-baseline.xml",
+        "feature/catalog/lint-baseline.xml",
+        "feature/live/lint-baseline.xml",
+        "feature/playback/lint-baseline.xml",
+        "feature/provider/lint-baseline.xml",
+        "feature/settings/lint-baseline.xml",
+        "feature/stremio/lint-baseline.xml"
     )
 )
 

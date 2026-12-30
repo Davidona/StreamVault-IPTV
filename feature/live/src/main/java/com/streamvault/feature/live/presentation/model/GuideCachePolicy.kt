@@ -43,6 +43,6 @@ object GuideCachePolicy {
             channel.streamId > 0L &&
             cacheKey !in sessionEmptyKeys &&
             !isEmptyKeyFresh(persistedEmptyAt, cacheKey.lookupKey, now) &&
-            existingProgramsByChannel[cacheKey.lookupKey].isNullOrEmpty()
+            existingProgramsByChannel[channel.guideRowKey()].isNullOrEmpty()
     }
 }

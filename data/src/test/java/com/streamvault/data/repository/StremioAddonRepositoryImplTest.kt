@@ -3,9 +3,11 @@ package com.streamvault.data.repository
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.dao.StremioAddonDao
 import com.streamvault.data.local.entity.StremioAddonEntity
+import com.streamvault.data.local.entity.StremioPlaybackHistoryEntity
 import com.streamvault.data.remote.stremio.StremioAddonClient
 import com.streamvault.domain.model.stremio.StremioCatalogQuery
 import com.streamvault.domain.model.stremio.StremioMediaType
+import com.streamvault.domain.model.stremio.installFingerprint
 import com.streamvault.domain.repository.StremioResourceResolver
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -134,6 +136,57 @@ class StremioAddonRepositoryImplTest {
         assertThat(replaced.isCatalogEnabled("movie:top")).isFalse()
         assertThat(dao.getAll().map { it.manifestId }).containsExactly("com.one", "com.two").inOrder()
     }
+
+    @Test
+    fun `install if new keeps the configured url of the same add-on`() = runTest {
+        server.enqueue(manifestResponse("com.one", "One configured"))
+        server.enqueue(manifestResponse("com.one", "One"))
+        val configured = repository.installAddon("${baseUrl()}/one-configured").getOrNull()!!
+
+        val result = repository.installAddonIfNew("${baseUrl()}/one")
+
+        assertThat(result.getOrNull()!!.installUrl).isEqualTo(configured.installUrl)
+        assertThat(dao.getAll().map { it.installUrl }).containsExactly(configured.installUrl)
+        assertThat(dao.getAll().single().name).isEqualTo("One configured")
+    }
+
+    @Test
+    fun `a new url of the same add-on keeps its history`() = runTest {
+        server.enqueue(manifestResponse("com.one", "One"))
+        server.enqueue(manifestResponse("com.one", "One configured"))
+        val first = repository.installAddon("${baseUrl()}/one").getOrNull()!!
+        val oldKey = first.installFingerprint()
+        val newKey = first.copy(installUrl = "${baseUrl()}/one-new/manifest.json").installFingerprint()
+        dao.upsertHistory(historyRow("stremio:addon:$oldKey:movie:custom:1", oldKey, at = 20))
+        dao.upsertHistory(historyRow("stremio:global:movie:tt1", oldKey, at = 20))
+        dao.upsertHistory(historyRow("stremio:addon:$oldKey:movie:custom:2", oldKey, at = 20))
+        dao.upsertHistory(historyRow("stremio:addon:$newKey:movie:custom:2", newKey, at = 30))
+
+        repository.installAddon("${baseUrl()}/one-new")
+
+        assertThat(dao.history.keys).containsExactly(
+            "stremio:addon:$newKey:movie:custom:1",
+            "stremio:global:movie:tt1",
+            "stremio:addon:$newKey:movie:custom:2"
+        )
+        assertThat(dao.history.values.map { it.catalogOriginKey }.distinct()).containsExactly(newKey)
+        assertThat(dao.history.getValue("stremio:addon:$newKey:movie:custom:2").lastWatchedAt).isEqualTo(30)
+    }
+
+    private fun historyRow(key: String, origin: String, at: Long) = StremioPlaybackHistoryEntity(
+        contentKey = key,
+        mediaType = "movie",
+        exactVideoId = "id",
+        parentSeriesId = null,
+        title = "Title",
+        posterUrl = null,
+        resumePositionMs = 1,
+        totalDurationMs = 2,
+        isWatched = false,
+        lastWatchedAt = at,
+        catalogOriginKey = origin,
+        streamOriginKeyHint = origin
+    )
 
     @Test
     fun `installs append in sort order`() = runTest {
@@ -567,6 +620,8 @@ private class FakeStremioAddonDao : StremioAddonDao {
 
     override fun observeAll(): Flow<List<StremioAddonEntity>> = addons.asStateFlow()
 
+    override suspend fun deleteAllHistory() = Unit
+
     // Room serialises transactions; the fake does the same, while plain reads yield so that any
     // read-then-write done outside a transaction would interleave and lose an update.
     private val transactionLock = Mutex()
@@ -616,6 +671,21 @@ private class FakeStremioAddonDao : StremioAddonDao {
                 manifestRefreshedAt = manifestRefreshedAt
             ) else it
         }
+    }
+
+    val history = linkedMapOf<String, StremioPlaybackHistoryEntity>()
+
+    override suspend fun historyOfOrigin(originKey: String): List<StremioPlaybackHistoryEntity> =
+        history.values.filter { it.catalogOriginKey == originKey || it.streamOriginKeyHint == originKey }
+
+    override suspend fun historyByKey(contentKey: String): StremioPlaybackHistoryEntity? = history[contentKey]
+
+    override suspend fun upsertHistory(entity: StremioPlaybackHistoryEntity) {
+        history[entity.contentKey] = entity
+    }
+
+    override suspend fun deleteHistory(contentKey: String) {
+        history.remove(contentKey)
     }
 
     override suspend fun moveAddon(id: Long, offset: Int, updatedAt: Long): Boolean =

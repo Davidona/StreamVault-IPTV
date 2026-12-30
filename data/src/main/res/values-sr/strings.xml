@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Нека подешавања редоследа ТВ канала уживо нису могла да се обнове.</string>
+    <string name="opensubtitles_download_quota_used">Искористили сте данашњу квоту преузимања са OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Неуспела снимања</string>
     <string name="recording_failure_channel_description">Обавештења када заказано снимање не успе</string>
     <string name="recording_failure_title">Снимање није успело: %1$s</string>
@@ -9,10 +10,23 @@
     <string name="recording_failure_storage">Нема довољно слободног простора или није могуће писати на локацију снимања.</string>
     <string name="recording_failure_access">Провајдер је одбио приступ стриму или је веза до стрима истекла.</string>
     <string name="recording_failure_unsupported">Овај стрим је заштићен или је у формату који се не може снимити.</string>
+    <string name="recording_failure_separate_audio">Овај канал шаље звук одвојено од слике, па се не може снимити.</string>
     <string name="recording_failure_conflict">Друго снимање се преклапа са овим.</string>
     <string name="recording_failure_provider_limit">Достигнуто је ограничење веза провајдера.</string>
+    <string name="recording_error_setup">Снимање није могло да се подеси.</string>
+    <string name="recording_error_smb_connect">Повезивање са SMB фасциклом није успело. Проверите адресу, корисничко име и лозинку.</string>
+    <string name="recording_error_not_found">Овај снимак више не постоји.</string>
+    <string name="recording_error_alarm">Android није могао да подеси аларм за ово снимање.</string>
+    <string name="recording_error_program_ended">Ова емисија је већ завршена. Освежите водич и покушајте поново.</string>
+    <string name="recording_reason_skipped_by_user">Прескочили сте ово снимање.</string>
+    <string name="recording_reason_replaced">Замењено снимањем %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Прескочено јер сте одлучили да наставите да гледате други канал.</string>
+    <string name="recording_reason_window_ended">Заказано време је већ прошло.</string>
+    <string name="recording_reason_resumed">Снимање је прекинуто и наставља се у новом делу.</string>
+    <string name="recording_reason_interrupted">Снимање је прекинуто. Сачуван је само део пре прекида.</string>
+    <string name="recording_reason_stopped_before_data">Заустављено пре него што је било шта примљено.</string>
     <string name="recording_failure_unknown">Снимање је заустављено због неочекиване грешке.</string>
-    <string name="recording_failure_background_start">Android je blokirao pokretanje ovog snimanja u pozadini. Dozvolite tačne alarme za StreamVault u podešavanjima sistema.</string>
+    <string name="recording_failure_background_start">Android је блокирао покретање овог снимања у позадини. Дозволите тачне аларме за StreamVault у подешавањима система.</string>
     <string name="recording_service_name">StreamVault DVR</string>
     <string name="recording_service_active">Снимања у току: %1$d</string>
     <string name="recording_service_starting">Покреће се услуга снимања</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Снимање је прерано заустављено: %1$s</string>
     <string name="recording_time_limit_body_kept">Достигнуто је дневно ограничење Android-а од 6 сати за снимање у позадини. До сада снимљени део је сачуван.</string>
     <string name="recording_time_limit_body_empty">Дневно ограничење Android-а од 6 сати за снимање у позадини достигнуто је пре него што је било шта снимљено.</string>
+    <string name="recording_file_size_limit_body">Датотека је достигла највећу величину коју овај диск дозвољава (4 GB на FAT32). До сада снимљени део је сачуван. За дужа снимања користите exFAT диск.</string>
     <string name="sync_notification_channel_name">Синхронизација у позадини</string>
     <string name="sync_notification_catalog_title">Ажурирање канала и листи за репродукцију</string>
     <string name="sync_notification_guide_title">Ажурирање ТВ водича</string>
+    <string name="recording_error_wifi_only">Укључена је опција „Снимај само на Wi-Fi“, а овај уређај није на Wi-Fi мрежи.</string>
 </resources>

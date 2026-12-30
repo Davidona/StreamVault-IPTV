@@ -6,7 +6,10 @@
   <string name="sync_section_live">Live</string>
   <string name="sync_section_vod">VOD</string>
   <string name="sync_section_series">Series</string>
-  <string name="sync_items_indexed_format">%1$d items voorbereid</string>
+  <plurals name="sync_items_indexed_format">
+      <item quantity="one">%1$d item voorbereid</item>
+      <item quantity="other">%1$d items voorbereid</item>
+  </plurals>
   <string name="welcome_tagline">Premium IPTV voor de woonkamer</string>
   <string name="welcome_subtitle">Geniet van live kanalen, terugblik, films en series met een eersteklas Android TV-ervaring.</string>
   <string name="settings_cancel">Annuleer</string>
@@ -23,6 +26,17 @@
   <string name="downloads_status_pending">In behandeling</string>
   <string name="downloads_status_paused">Gepauzeerd</string>
   <string name="downloads_status_cancelled">Geannuleerd</string>
+  <string name="downloads_reason_storage_full">Niet genoeg opslagruimte</string>
+  <string name="downloads_reason_storage">Kan het bestand niet schrijven</string>
+  <string name="downloads_reason_access_refused">De server heeft de toegang geweigerd</string>
+  <string name="downloads_reason_not_found">Bestand niet gevonden op de server</string>
+  <string name="downloads_reason_server">De server gaf een fout terug</string>
+  <string name="downloads_reason_network">Probleem met de netwerkverbinding</string>
+  <string name="downloads_reason_not_video">De server heeft geen video gestuurd</string>
+  <string name="downloads_reason_stream_only">Deze titel kan alleen worden gestreamd</string>
+  <string name="downloads_reason_drm">Deze video is beveiligd met DRM en kan daarom niet worden gedownload</string>
+  <string name="downloads_reason_waiting_playback">Wacht tot het afspelen stopt</string>
+  <string name="downloads_reason_interrupted">De download is onderbroken</string>
   <string name="downloads_item_title">Naamloze download</string>
   <string name="downloads_delete_confirm_title">Download verwijderen</string>
   <string name="downloads_delete_confirm_msg">%1$s uit downloads verwijderen?</string>
@@ -38,7 +52,10 @@
   <string name="extensions_tab_stremio_addons">Stremio-add-ons</string>
   <string name="plugins_add">Plugin toevoegen</string>
   <string name="plugins_refresh">Geïnstalleerde plugins controleren</string>
-  <string name="plugins_installed_count">Plugins · %1$d geïnstalleerd</string>
+  <plurals name="plugins_installed_count">
+      <item quantity="one">Plugins · %1$d geïnstalleerd</item>
+      <item quantity="other">Plugins · %1$d geïnstalleerd</item>
+  </plurals>
   <string name="plugins_configure">Configureren</string>
     <string name="torrent_cache_title">Tijdelijke torrentcache</string>
     <string name="torrent_cache_description">Tijdelijke gegevens voor torrentstreaming met een limiet van 8 GB. Opgeslagen downloads staan hier los van.</string>
@@ -49,13 +66,15 @@
     <string name="torrent_cache_clear_failed">De tijdelijke cache kan niet worden gewist.</string>
     <string name="torrent_cache_cleared">Tijdelijke cache gewist.</string>
     <string name="extensions_title">Extensies</string>
-    <string name="plugins_section_description">Voeg functies toe aan StreamVault met begeleidende Android-apps.</string>
     <string name="plugins_install_url">Plugin installeren vanaf URL</string>
     <string name="plugins_install_file">Plugin-APK installeren</string>
     <string name="plugins_install_hint">Gebruik een APK-bestand of een directe APK-downloadlink. Gebruik voor manifest-URL\'s van Stremio-add-ons het tabblad Stremio-add-ons.</string>
     <string name="plugins_empty_title">Geen plugins geïnstalleerd</string>
     <string name="plugins_empty_description">Installeer een compatibele begeleidende StreamVault-app of controleer opnieuw op een plugin die u buiten StreamVault hebt geïnstalleerd.</string>
-    <string name="plugins_provider_sources_count">%1$d bronnen van aanbieders beschikbaar</string>
+    <plurals name="plugins_provider_sources_count">
+        <item quantity="one">%1$d bron van aanbieders beschikbaar</item>
+        <item quantity="other">%1$d bronnen van aanbieders beschikbaar</item>
+    </plurals>
     <string name="plugins_details">Details</string>
     <string name="plugins_hide_details">Details verbergen</string>
     <string name="plugins_back_to_plugins">Terug naar Plugins</string>
@@ -77,11 +96,25 @@
     <string name="plugins_installer_opened">Plug-in-installatieprogramma geopend</string>
     <string name="plugins_activating">%1$s activeren...</string>
     <string name="plugins_deactivating">%1$s deactiveren...</string>
+    <string name="plugins_deactivate_title">%1$s deactiveren?</string>
+    <string name="plugins_deactivate_message">Hiermee wordt de door deze plug-in toegevoegde provider verwijderd, inclusief favorieten en kijkgeschiedenis.</string>
+    <string name="plugins_deactivate_confirm">Deactiveren</string>
     <string name="plugins_review_settings">Controleer de gemarkeerde plug-in-instellingen</string>
     <string name="plugins_operation_running">De plug-in-bewerking wordt nog uitgevoerd</string>
+    <string name="plugins_load_failed">Kan de geïnstalleerde plug-ins niet controleren. Probeer het opnieuw.</string>
     <string name="downloads_section_movies">Films</string>
     <string name="downloads_section_other_episodes">Overige afleveringen</string>
   <string name="welcome_phone_title">Premium IPTV, waar je ook bent</string>
   <string name="welcome_phone_subtitle">Bekijk live kanalen, films en series van je eigen aanbieder. Voeg een aanbieder toe om te beginnen.</string>
   <string name="welcome_loading_subtitle_slow">Je bibliotheek wordt vernieuwd. Hij opent zodra hij klaar is.</string>
+    <string name="downloads_file_missing">Bestand ontbreekt</string>
+    <string name="downloads_delete_file_unreachable">Uit de lijst verwijderd. Het bestand was niet bereikbaar en staat mogelijk nog op de schijf.</string>
+    <string name="downloads_free_space">Vrij: %1$s</string>
+    <string name="plugins_field_required">%1$s is verplicht</string>
+    <string name="plugins_field_out_of_range">Toegestaan bereik: %1$s</string>
+    <string name="downloads_pin_title">Voer pincode in</string>
+    <string name="downloads_pin_cancel">Annuleer</string>
+    <string name="downloads_pin_incorrect">Onjuiste pincode</string>
+    <string name="downloads_pin_not_set">Er is geen ouderlijke pincode ingesteld. Maak er een aan via Instellingen &gt; Privacy om beschermde inhoud te openen.</string>
+    <string name="downloads_pin_locked_out">Te veel onjuiste pincodes. Probeer het over %1$d min opnieuw.</string>
 </resources>

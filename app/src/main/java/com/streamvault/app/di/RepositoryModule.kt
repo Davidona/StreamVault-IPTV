@@ -100,8 +100,17 @@ abstract class RepositoryModule {
     @Binds @Singleton
     abstract fun bindVodRepository(impl: VodRepositoryImpl): VodRepository
 
+    @Binds
+    @Singleton
+    abstract fun bindSearchIndexStatus(
+        impl: com.streamvault.data.sync.SearchIndexBuilder
+    ): com.streamvault.domain.repository.SearchIndexStatus
+
     @Binds @Singleton
     abstract fun bindSearchRepository(impl: SearchRepositoryImpl): SearchRepository
+
+    @Binds @Singleton
+    abstract fun bindGuideSearchRepository(impl: GuideSearchRepositoryImpl): GuideSearchRepository
 
     @Binds @Singleton
     abstract fun bindEpgRepository(impl: EpgRepositoryImpl): EpgRepository

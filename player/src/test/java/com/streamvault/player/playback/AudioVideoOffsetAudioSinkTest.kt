@@ -1,5 +1,6 @@
 package com.streamvault.player.playback
 
+import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.AudioSink
 import com.google.common.truth.Truth.assertThat
@@ -37,6 +38,23 @@ class AudioVideoOffsetAudioSinkTest {
         )
 
         assertThat(sink.getCurrentPositionUs(false)).isEqualTo(AudioSink.CURRENT_POSITION_NOT_SET)
+    }
+
+    @Test
+    fun `configuration reaches the delegate`() {
+        val received = mutableListOf<Any?>()
+        val delegate = Proxy.newProxyInstance(
+            AudioSink::class.java.classLoader,
+            arrayOf(AudioSink::class.java)
+        ) { _, method, arguments ->
+            if (method.name == "configure") received += arguments.single()
+            defaultValue(method.returnType)
+        } as AudioSink
+        val config = AudioSink.AudioSinkConfig.Builder(Format.Builder().setSampleMimeType("audio/raw").build()).build()
+
+        AudioVideoOffsetAudioSink(delegate) { 0L }.configure(config)
+
+        assertThat(received).containsExactly(config)
     }
 
     private fun fakeAudioSink(positionUs: Long): AudioSink {

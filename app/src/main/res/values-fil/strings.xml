@@ -11,142 +11,47 @@
     <string name="nav_settings">Mga Setting</string>
 
 
-    <string name="welcome_enter_app">Pumasok sa App</string>
-    <string name="welcome_manage_providers">Pamahalaan ang mga Provider</string>
-    <string name="welcome_version">v1.0.3</string>
-    <string name="welcome_feature_live">Mabilis na live browsing na kontrolado ng remote</string>
-    <string name="welcome_feature_library">Malaking library ng mga pelikula at serye, walang kalat</string>
-    <string name="welcome_feature_player">Pinag-isang player overlay, access sa gabay, at naka-save na content</string>
-    <string name="welcome_manage_hint">Palitan ang provider, i-refresh ang metadata, o magdagdag ng bagong source.</string>
 
 
-    <string name="home_recent_channels">Kamakailan</string>
-    <string name="home_last_channel">Huling Channel</string>
-    <string name="home_last_channel_label">Huli: %1$s</string>
-    <string name="home_last_group_label">Huli: %1$s</string>
     <string name="home_loading">Naglo-load…</string>
     <string name="home_locked_short">NAKA-LOCK</string>
-    <string name="live_shell_subtitle">Mabilis na i-scan ang mga live na kategorya, panatilihing pare-pareho ang navigation, at ipakita lamang ang mahalagang schedule data sa screen.</string>
-    <string name="live_shell_context">%1$d kategorya • %2$d channel</string>
-    <string name="live_shell_provider">Provider</string>
-    <string name="live_shell_split">Multiview</string>
-    <string name="live_manage_groups">Pamahalaan ang mga multiview slot</string>
-    <string name="live_reorder_title">Inaayos ang %1$s</string>
-    <string name="live_empty_hint_favorites">Magdagdag ng channel sa Favorites o sa naka-save na grupo para mapuno ang rail na ito.</string>
-    <string name="live_empty_hint_recent">I-play ang ilang channel at lalabas ang mga ito dito.</string>
-    <string name="home_saved_subtitle">Mga Favorites at custom na live group</string>
-    <string name="home_saved_empty_hint">I-favorite ang isang channel o idagdag ito sa custom na live group para ma-pin dito.</string>
-
-
-    <string name="dashboard_customize_home">I-customize ang Home</string>
-    <string name="dashboard_customize_home_subtitle">Piliin kung aling shelf ang lalabas dito, magdagdag ng row, at ayusin ang pagkakasunod-sunod anumang oras.</string>
-    <string name="dashboard_customize_home_action">I-customize</string>
 
 
 
-    <string name="m3u_classification_saved">Nai-save ang M3U classification</string>
 
-    <string name="add_group_reorder_title">Isaayos</string>
-    <string name="add_group_move_up">Ilipat Pataas</string>
-    <string name="add_group_move_down">Ilipat Pababa</string>
+
+
 
     <!-- M4 hide individual channels -->
 
     <string name="card_live_badge">LIVE</string>
-    <string name="card_locked">Naka-lock</string>
 
 
-    <string name="live_source_label">PINAGMULAN</string>
-    <string name="live_source_filter_label">Filter ng Playlist</string>
-    <string name="live_source_filter_all">Lahat ng Source</string>
-    <string name="live_source_empty_short">Walang Laman</string>
 
 
-    <string name="movies_shell_subtitle">Mga curated na shelf, naka-save na grupo, at pag-browse sa buong library nang hindi umaalis sa kasalukuyang provider.</string>
-    <string name="movies_all_categories">Lahat ng Kategorya</string>
-    <string name="movies_search_launch_title">Maghanap sa library ng pelikula</string>
-    <string name="movies_search_launch_subtitle">Pumasok sa dedikadong search nang hindi nawawala ang kasalukuyang browse state.</string>
     <string name="movies_group_created">Nagawa ang grupong %1$s</string>
-    <string name="movies_group_renamed">Pinalitan ang pangalan ng grupo sa %1$s</string>
-    <string name="movies_group_deleted">Nabura ang grupong %1$s</string>
     <string name="movies_group_name_invalid">Maglagay ng pangalan ng grupo</string>
     <string name="movies_group_name_reserved">Reserbado ang Favorites</string>
     <string name="movies_group_name_duplicate">Mayroon nang movie group na may ganyang pangalan</string>
-    <string name="movies_saved_empty_hint">I-favorite ang isang pelikula o idagdag ito sa custom na grupo para makita dito.</string>
-    <string name="movies_filter_subtitle">Pinoisin ang napiling kategorya ng pelikula nang hindi binubuo muli ang buong library.</string>
-    <string name="movies_reorder_title">Inaayos ang %1$s</string>
 
 
-    <string name="series_shell_subtitle">Mga editorial na shelf, naka-save na grupo, at paged na pag-browse ng serye para sa malalaking library ng provider.</string>
-    <string name="series_all_categories">Lahat ng Kategorya</string>
-    <string name="series_search_launch_title">Maghanap sa library ng serye</string>
-    <string name="series_search_launch_subtitle">Buksan ang command search para mas mabilis na makahanap ng title, episode, o naka-save na grupo.</string>
     <string name="series_group_created">Nagawa ang grupong %1$s</string>
-    <string name="series_group_renamed">Pinalitan ang pangalan ng grupo sa %1$s</string>
-    <string name="series_group_deleted">Nabura ang grupong %1$s</string>
     <string name="series_group_name_invalid">Maglagay ng pangalan ng grupo</string>
     <string name="series_group_name_reserved">Reserbado ang Favorites</string>
     <string name="series_group_name_duplicate">Mayroon nang series group na may ganyang pangalan</string>
-    <string name="series_saved_empty_hint">I-favorite ang isang serye o idagdag ito sa custom na grupo para makita dito.</string>
-    <string name="series_filter_subtitle">Lumipat-lipat sa pagitan ng naka-save, in-progress, updated, at mataas ang rating na serye.</string>
-    <string name="series_reorder_title">Inaayos ang %1$s</string>
-
-    <string name="library_saved_title">Naka-save</string>
-    <string name="library_saved_subtitle">Mga Favorites at custom na grupo</string>
-    <string name="library_lens_title">Library Lens</string>
-    <string name="library_filter_results">Ipinapakita ang %1$d sa %2$d item</string>
-    <string name="library_loaded_results">Na-load ang %1$d sa %2$d item</string>
-    <string name="library_sort_library">Ayos ng Library</string>
-    <string name="library_sort_az">A-Z</string>
-    <string name="library_sort_release">Pinakabago</string>
-    <string name="library_sort_updated">Kamakailang Na-update</string>
-    <string name="library_sort_rating">Rating</string>
 
 
-    <string name="settings_parental_subtitle">Protektahan ang adult o sensitibong content gamit ang mga kontrol na angkop sa TV.</string>
-    <string name="settings_parental_groups_title">Mga Protektadong Grupo</string>
-    <string name="settings_parental_groups_hint">I-lock o i-unlock ang mga kategorya para sa aktibong provider.</string>
-    <string name="settings_parental_groups_action">Pamahalaan</string>
-    <string name="settings_categories_title">Mga Kagustuhan sa Kategorya</string>
-    <string name="settings_categories_subtitle">Itago ang mga kategorya ng provider at panatilihin ang pagkakasunod-sunod na gusto mo.</string>
-    <string name="settings_category_sorting_title">Pag-aayos ng Kategorya</string>
-    <string name="settings_category_sorting_subtitle">Isaayos ang mga kategorya para sa aktibong playlist. Nasa Category Controls na ang pag-lock at pagtatago.</string>
-    <string name="settings_hidden_categories_title">Mga Nakatagong Kategorya</string>
-    <string name="settings_hidden_categories_subtitle">Ibalik ang mga kategorya ng provider na itinago mo dati sa browsing.</string>
-    <string name="settings_hidden_categories_none">Walang nakatago</string>
-    <string name="settings_hidden_categories_count">%1$d nakatago</string>
-    <string name="settings_hidden_categories_empty">Walang nakatagong kategorya ngayon.</string>
-    <string name="settings_playback_subtitle">I-tune ang decoder at buffering para sa mas maayos na playback.</string>
-    <string name="settings_live_timeshift_backend_value">Awtomatiko</string>
-    <string name="vod_classic_categories_title">Mga Kategorya</string>
-    <string name="settings_decoder_mode">Mode ng Decoder</string>
-    <string name="settings_select_decoder_mode">Piliin ang Mode ng Decoder</string>
-    <string name="settings_buffer_duration">Tagal ng Buffer</string>
-    <string name="settings_buffer_5s">5 segundo</string>
-    <string name="settings_about_subtitle">Detalye ng bersyon, build, at suporta para sa installation na ito.</string>
-    <string name="settings_syncing">Nag-sy-sync ng data, mangyaring maghintay…</string>
+
     <string name="settings_cancel">Kanselahin</string>
-    <string name="settings_sync_option_all">I-sync Lahat</string>
-    <string name="settings_sync_option_fast">Mabilis na Sync</string>
-    <string name="settings_pc_btn">Parental Control</string>
-    <string name="settings_language">Wika</string>
-    <string name="settings_language_subtitle">Piliin ang wika ng app nang hindi umaalis sa TV interface.</string>
 
     <string name="settings_backup_share_failed">Walang app na makatanggap ng backup file.</string>
     <string name="settings_crash_report_share_failed">Walang app na makatanggap ng crash report.</string>
     <string name="settings_crash_report_missing">Walang available na crash report.</string>
-    <string name="settings_catalog_count_pending">Nakabinbin</string>
-    <string name="settings_diagnostic_never">Hindi Kailanman</string>
-    <string name="settings_diagnostic_items">%1$d item</string>
-    <string name="settings_recording_subtitle">Pamahalaan ang mga lokal na live DVR job, storage, at naka-iskedyul na pag-record.</string>
-    <string name="settings_recording_pattern_summary">%1$s</string>
 
 
     <string name="saved_preset_watch_next">Susunod na Panoorin</string>
     <string name="tv_channel_continue_watching_title">Ipagpatuloy ang Panonood</string>
     <string name="tv_channel_continue_watching_description">Ipagpatuloy ang mga title na sinimulan mo kamakailan</string>
-    <string name="tv_channel_top_movies_title">Mga Top na Pelikula</string>
-    <string name="tv_channel_top_movies_description">Mga sikat na pili mula sa %1$s</string>
     <string name="tv_channel_recommended_movies_title">Mga Inirerekomendang Pelikula</string>
     <string name="tv_channel_recommended_movies_description">Inayon sa mga pinili mo kamakailan sa %1$s</string>
     <string name="tv_channel_fresh_series_title">Mga Bagong Serye</string>
@@ -154,73 +59,22 @@
 
 
     <string name="search_title">Maghanap</string>
-    <string name="parental_group_shell_subtitle">Suriin ang mga protektadong live, pelikula, at serye na grupo nang hindi umaalis sa settings.</string>
-    <string name="search_command_title">Command Search</string>
     <string name="search_hint">Maghanap…</string>
-    <string name="search_actions_title">%1$s</string>
-    <string name="search_actions_pin_subtitle">Ilagay ang parental PIN mo para kumpirmahin</string>
     <string name="a11y_locked">Naka-lock</string>
     <string name="a11y_favorite">Paborito</string>
     <string name="a11y_catch_up_available">May catch-up</string>
-    <string name="a11y_now_playing">Tumutugtog ngayon ang %1$s</string>
+    <string name="a11y_now_playing">Nagpe-play ngayon ang %1$s</string>
     <string name="a11y_channel_with_number">Channel %1$d, %2$s</string>
 
 
 
 
-    <string name="player_no_external_player">Walang naka-install na external player</string>
-    <string name="player_unsafe_stream_url">Hindi mabubuksan ang stream na ito sa external player</string>
-    <string name="player_external_launch_failed">Hindi nag-start ang external player</string>
-    <string name="player_next">SUSUNOD</string>
-    <string name="player_recording_started">Nagsimula ang pag-record para sa %1$s.</string>
-    <string name="player_recording_stopped">Huminto ang pag-record.</string>
-    <string name="player_recording_scheduled">Naka-iskedyul ang pag-record para sa %1$s.</string>
-    <string name="player_recording_missing_context">Kailangan ng pag-record ang valid na live channel context.</string>
-    <string name="player_categories_label">Mga Kategorya</string>
-    <string name="player_full_epg">Buong EPG</string>
-    <string name="player_action_controls">Mga Kontrol</string>
-    <string name="player_action_restart_short">I-restart</string>
-    <string name="player_action_recent_short">Kamakailan</string>
-    <string name="player_diagnostics_decoder">Decoder</string>
-    <string name="player_diagnostics_policy_guard">Policy Guard</string>
-    <string name="player_diagnostics_policy_profile">Policy Profile</string>
-    <string name="player_diagnostics_policy_buffer">Buffer Profile</string>
-    <string name="player_diagnostics_policy_render_path">Render Path</string>
-    <string name="player_diagnostics_policy_known_bad">Known-Bad Policy</string>
-    <string name="player_diagnostics_policy_recovery">Auto Recovery</string>
-    <string name="player_diagnostics_policy_last_action">Huling Policy Action</string>
-    <string name="epg_search_short">Paghahanap ng Program</string>
-    <string name="epg_show_options">Ipakita ang mga opsyon ng gabay</string>
-    <string name="epg_hide_options">Itago ang mga opsyon ng gabay</string>
-    <string name="epg_showing_channels">Ipinapakita ang %1$d sa %2$d channel</string>
-    <string name="epg_schedule_summary">May guide data sa %1$d sa %2$d channel</string>
-    <string name="epg_window_label">%1$s - %2$s</string>
-    <string name="epg_timeline_label">Timeline</string>
-    <string name="epg_timeline_range_label">%1$s na window</string>
-    <string name="epg_updated_now">Ka-update lang ngayon</string>
-    <string name="epg_updated_minutes_ago">Na-update %1$d min ang nakalipas</string>
-    <string name="epg_minutes_remaining">%1$d min ang natitira</string>
-    <string name="epg_program_channel_label">Channel</string>
-    <string name="epg_program_provider_label">Provider</string>
-    <string name="epg_program_provider_type_label">Source</string>
-    <string name="epg_program_language_label">Wika</string>
-    <string name="epg_program_replay_label">Replay</string>
-    <string name="epg_program_progress_label">Progress</string>
-    <string name="epg_program_replay_unavailable">Hindi Available</string>
-    <string name="epg_program_progress_value">%1$d%% kumpleto • %2$s</string>
-    <string name="epg_provider_troubleshooting_missing_template">Maaaring mabigo ang replay dahil nagbigay ang provider ng catch-up support nang walang magagamit na replay template.</string>
-    <string name="epg_provider_troubleshooting_missing_stream_id">Maaaring mabigo ang replay dahil hindi nagbigay ang provider ng replay stream identifier.</string>
-
-
-    <string name="parental_group_title">Mga Protektadong Grupo</string>
-    <string name="parental_group_search">Maghanap ng kategorya…</string>
-    <string name="player_live_timeshift_ready">Handa na ang timeshift.</string>
-    <string name="player_live_timeshift_failed">Walang lokal na live rewind para sa stream na ito.</string>
 
 
 
 
-    <string name="settings_privacy_subtitle">Pamahalaan ang watch history at incognito mode.</string>
+
+
 
 
     <string name="action_done">Tapos</string>
@@ -229,16 +83,12 @@
     <string name="action_space">Space</string>
 
 
-    <string name="label_provider">PROVIDER</string>
     <string name="label_no_schedule">Walang impormasyon ng schedule</string>
-    <string name="label_slots_count">%1$d/4 slot</string>
-    <string name="label_rating">★ %1$s/10</string>
     <string name="label_episode">E%1$d</string>
     <string name="label_episode_full">Episode %1$d</string>
     <string name="badge_saved">SAVED</string>
     <string name="badge_catch_up">CATCH UP</string>
     <string name="badge_moving">MOVING</string>
-    <string name="badge_fav">FAV</string>
 
 
 
@@ -248,7 +98,6 @@
 
 
 
-    <string name="split_count_format">%1$s %2$d/4</string>
     <string name="tv_input_setup_scanning_title">Ini-scan ang mga channel ng StreamVault</string>
     <string name="tv_input_setup_success_title">Handa na ang Live TV</string>
     <string name="tv_input_setup_no_provider_title">Walang naka-configure na IPTV provider</string>
@@ -266,7 +115,6 @@
     <string name="tv_input_setup_success_hint">Mabubuksan na ng Android TV Live TV ang mga channel ng StreamVault mo.</string>
 
     <!-- M2: Google Drive backup sync -->
-    <string name="settings_drive_cancel_backup_choice_subtitle">Bumalik sa mga aksyon ng Drive backup.</string>
 
     <!-- Download feature -->
     <string name="download_failed">Nabigo ang download: %1$s</string>
@@ -275,15 +123,13 @@
     <string name="download_notification_channel">Mga Download</string>
     <string name="download_notification_channel_description">Ipinapakita ang progress at pagkumpleto ng download</string>
     <string name="download_in_progress">Dinodownload ang %s</string>
-    <string name="download_progress">%1$s / %2$s</string>
     <string name="nav_downloads">Mga Download</string>
-    <string name="downloads_empty">Wala pang download</string>
-    <string name="downloads_delete_confirm">Burahin ang download na ito?</string>
-    <string name="download_play_local">I-play</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Hindi masimulan ang pag-play ng torrent. Subukan muli.</string>
     <string name="torrent_cache_capacity_reached">Naabot ng pag-play ng torrent ang limit ng pansamantalang storage. I-clear ang cache o magbakante ng espasyo at subukang muli.</string>
+    <string name="torrent_file_too_large">Hindi kasya ang file na ito sa libreng storage. Kailangan nito ng %1$s, pero %2$s lang ang magagamit. Magbakante ng espasyo o pumili ng mas maliit na source.</string>
     <string name="torrent_storage_check_failed">Hindi masuri ang available na storage. Hindi ligtas na maipagpapatuloy ang pag-play ng torrent.</string>
+    <string name="torrent_resolving_metadata">Kinukuha ang mga detalye ng torrent…</string>
     <string name="nav_extensions">Mga extension</string>
     <string name="nav_sports">Palakasan</string>
     <string name="stremio_new_episode_channel">Mga abiso para sa bagong episode</string>
@@ -293,6 +139,8 @@
     <string name="download_service_preparing">Inihahanda ang serbisyo ng pag-download</string>
     <string name="download_service_starting">Sinisimulan ang serbisyo ng pag-download</string>
     <string name="download_failed_generic">Nabigo ang pag-download</string>
+    <string name="download_failure_not_video">nagpadala ang server ng pahina ng error o walang lamang tugon sa halip na video</string>
+    <string name="download_failure_stream_only">Available lang ang video na ito bilang stream (HLS o DASH), kaya hindi ito ma-download</string>
     <string name="download_notification_progress_total">Nagda-download: %1$s / %2$s</string>
     <string name="download_notification_progress_written">Nagda-download: %1$s ang naisulat</string>
     <string name="download_notification_in_progress_named">Isinasagawa ang pag-download: %1$s</string>
@@ -303,6 +151,10 @@
     <string name="db_startup_failed_message">Hindi ma-upgrade ang lokal na database. Hindi nabura ang iyong data.</string>
     <string name="db_startup_retry">Subukan Muli</string>
     <string name="db_startup_share_report">I-share ang ulat</string>
+    <string name="db_damaged_title">Nasira ang iyong data file</string>
+    <string name="db_damaged_message">Hindi mabasa ng StreamVault ang data nito kaya nagsimula itong walang laman. Para maibalik ang iyong mga playlist, paborito at history, mag-import ng backup.</string>
+    <string name="settings_reset_title">Na-reset ang iyong mga setting</string>
+    <string name="settings_reset_message">Hindi nabasa ng StreamVault ang settings file, kaya bumalik sa default ang mga setting, pati ang parental controls. Para maibalik ang mga ito, mag-import ng backup.</string>
     <string name="tv_input_setup_synced_format">Na-sync ang iyong mga channel. Gagamitin ng Android TV Live TV ang %1$s.</string>
     <string name="tv_input_service_label">Mga Live Channel ng StreamVault</string>
     <string name="update_error_download_unavailable">Hindi available ang pag-download ng update para sa release na ito.</string>
@@ -321,6 +173,7 @@
     <string name="update_check_failed">Nabigo ang pagsuri ng update.</string>
     <string name="plugin_discovery_timeout">Nag-time out ang pagtuklas ng plugin</string>
     <string name="plugin_error_operation_failed">Nabigo ang operasyon ng plugin.</string>
+    <string name="plugin_error_no_answer">Hindi sumagot ang %1$s sa oras. Subukan muli.</string>
     <string name="plugin_activated">Na-activate ang plugin</string>
     <string name="plugin_deactivated">Na-deactivate ang plugin</string>
     <string name="plugin_error_apk_unavailable">Hindi makuha ang APK ng plugin.</string>
@@ -351,4 +204,5 @@
     <string name="background_playback_channel_name">Playback sa background</string>
     <string name="background_playback_notification_text">Nagpe-play sa background</string>
     <string name="background_playback_notification_stop">Ihinto</string>
+    <string name="external_file_unsupported">Hindi mabuksan ng StreamVault ang file na ito. Binubuksan nito ang mga playlist at backup ng StreamVault.</string>
 </resources>

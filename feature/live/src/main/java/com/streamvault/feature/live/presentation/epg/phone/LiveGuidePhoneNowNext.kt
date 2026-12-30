@@ -21,8 +21,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +55,7 @@ import com.streamvault.feature.live.R
 import com.streamvault.feature.live.presentation.epg.currentLiveGuideNow
 import com.streamvault.feature.live.presentation.epg.liveEpgChannelKeys
 import com.streamvault.feature.live.presentation.epg.prepareLiveGuideRowCells
-import com.streamvault.feature.live.presentation.model.guideLookupKey
+import com.streamvault.feature.live.presentation.model.guideRowKey
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import com.streamvault.feature.live.presentation.time.rememberSystemZoneId
@@ -171,11 +174,24 @@ internal fun LiveGuidePhoneNowNextList(
     onOpenSchedule: (Channel) -> Unit,
     onRequestMoreChannels: () -> Unit,
     onVisibleChannelsChanged: (List<Long>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Scrolled to once, when it is in the list. */
+    initialChannelId: Long? = null,
+    onRequestChannelWindow: (Long) -> Boolean = { false }
 ) {
     val spacing = LocalAppSpacing.current
     val listState = rememberLazyListState()
     val channelKeys = remember(channels) { liveEpgChannelKeys(channels) }
+    var scrolledToInitial by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialChannelId, channels, isLoadingMoreChannels) {
+        val target = initialChannelId ?: return@LaunchedEffect
+        if (scrolledToInitial || isLoadingMoreChannels || channels.isEmpty()) return@LaunchedEffect
+        val index = channels.indexOfFirst { it.id == target }
+        // Further down than what is loaded: ask for its page and come back when it is here.
+        if (index < 0 && onRequestChannelWindow(target)) return@LaunchedEffect
+        if (index >= 0) listState.scrollToItem(index)
+        scrolledToInitial = true
+    }
     val currentChannels by rememberUpdatedState(channels)
     val currentOnVisible by rememberUpdatedState(onVisibleChannelsChanged)
     LaunchedEffect(listState) {
@@ -205,7 +221,7 @@ internal fun LiveGuidePhoneNowNextList(
                 }
             }
             val programs = remember(programsByChannel, channel) {
-                channel.guideLookupKey()?.let { programsByChannel[it] }.orEmpty()
+                channel.guideRowKey()?.let { programsByChannel[it] }.orEmpty()
             }
             val nowNext = remember(programs, windowStart, windowEnd, displayTime) {
                 liveGuidePhoneNowNext(programs, windowStart, windowEnd, displayTime)
@@ -240,7 +256,7 @@ private fun LiveGuidePhoneChannelCard(
     val now = currentLiveGuideNow()
     val formatter = rememberTimeFormatter()
     val zone = rememberSystemZoneId()
-    val hasArchive = remember(channel) { channel.archivePlaybackCapability().canBuildReplayCandidate }
+    val hasArchive = remember(channel) { channel.archivePlaybackCapability().offersCatchUp }
     val liveLabel = stringResource(R.string.live_sports_live_badge)
     val archiveLabel = stringResource(R.string.player_archive_badge)
     val favoriteLabel = stringResource(R.string.epg_favorite_badge)

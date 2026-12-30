@@ -41,9 +41,10 @@ class LiveGraphBehaviorTest {
                 registerLiveGraph(
                     sportsContent = {},
                     liveTvContent = { initialCategoryId, _, _ ->
-                        receivedCategoryId = initialCategoryId
+                        // Passed once, then null.
+                        initialCategoryId?.let { receivedCategoryId = it }
                     },
-                    epgContent = { _, _, _, _, _, _ -> },
+                    epgContent = { _, _, _, _, _, _, _ -> },
                     onPlaybackRequested = {},
                     onArchivePlaybackRequested = { false },
                     onNavigate = {},
@@ -93,7 +94,7 @@ class LiveGraphBehaviorTest {
                 registerLiveGraph(
                     sportsContent = {},
                     liveTvContent = { _, _, _ -> },
-                    epgContent = { categoryId, anchorTime, favoritesOnly, onPlayChannel, onPlayArchive, _ ->
+                    epgContent = { categoryId, anchorTime, favoritesOnly, _, onPlayChannel, onPlayArchive, _ ->
                         receivedCategoryId = categoryId
                         receivedAnchorTime = anchorTime
                         receivedFavoritesOnly = favoritesOnly

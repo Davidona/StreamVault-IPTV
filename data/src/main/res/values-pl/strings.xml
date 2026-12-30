@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Nie udało się przywrócić niektórych ustawień kolejności kanałów na żywo.</string>
+    <string name="opensubtitles_download_quota_used">Wykorzystano dzisiejszy limit pobierania z OpenSubtitles.</string>
     <string name="recording_failure_channel_name">Nieudane nagrania</string>
     <string name="recording_failure_channel_description">Powiadomienia o niepowodzeniu zaplanowanego nagrania</string>
     <string name="recording_failure_title">Nagranie nie powiodło się: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Brak wystarczającej ilości wolnego miejsca lub nie można zapisać w lokalizacji nagrania.</string>
     <string name="recording_failure_access">Dostawca odmówił dostępu do strumienia lub link do strumienia wygasł.</string>
     <string name="recording_failure_unsupported">Ten strumień jest chroniony lub ma format, którego nie można nagrać.</string>
+    <string name="recording_failure_separate_audio">Ten kanał przesyła dźwięk oddzielnie od obrazu, więc nie można go nagrać.</string>
     <string name="recording_failure_conflict">Inne nagranie nakłada się na to.</string>
     <string name="recording_failure_provider_limit">Osiągnięto limit połączeń dostawcy.</string>
+    <string name="recording_error_setup">Nie udało się ustawić nagrania.</string>
+    <string name="recording_error_smb_connect">Nie można połączyć się z folderem SMB. Sprawdź adres, nazwę użytkownika i hasło.</string>
+    <string name="recording_error_not_found">To nagranie już nie istnieje.</string>
+    <string name="recording_error_alarm">Android nie mógł ustawić alarmu dla tego nagrania.</string>
+    <string name="recording_error_program_ended">Ten program już się skończył. Odśwież przewodnik i spróbuj ponownie.</string>
+    <string name="recording_reason_skipped_by_user">To nagranie zostało przez Ciebie pominięte.</string>
+    <string name="recording_reason_replaced">Zastąpione przez: %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Pominięto, ponieważ wybrano dalsze oglądanie innego kanału.</string>
+    <string name="recording_reason_window_ended">Zaplanowany czas już minął.</string>
+    <string name="recording_reason_resumed">Nagrywanie zostało przerwane i jest kontynuowane w nowej części.</string>
+    <string name="recording_reason_interrupted">Nagrywanie zostało przerwane. Zapisano tylko część sprzed przerwania.</string>
+    <string name="recording_reason_stopped_before_data">Zatrzymano, zanim cokolwiek odebrano.</string>
     <string name="recording_failure_unknown">Nagrywanie zatrzymało się z powodu nieoczekiwanego błędu.</string>
     <string name="recording_failure_background_start">Android zablokował uruchomienie tego nagrania w tle. Zezwól StreamVault na dokładne alarmy w ustawieniach systemu.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Nagrywanie zatrzymane przedwcześnie: %1$s</string>
     <string name="recording_time_limit_body_kept">Osiągnięto dzienny limit Androida wynoszący 6 godzin nagrywania w tle. Nagrana dotąd część została zachowana.</string>
     <string name="recording_time_limit_body_empty">Dzienny limit Androida wynoszący 6 godzin nagrywania w tle został osiągnięty, zanim cokolwiek nagrano.</string>
+    <string name="recording_file_size_limit_body">Plik osiągnął największy rozmiar dozwolony na tym dysku (4 GB w FAT32). Nagrana dotąd część została zachowana. Do dłuższych nagrań użyj dysku exFAT.</string>
     <string name="sync_notification_channel_name">Synchronizacja w tle</string>
     <string name="sync_notification_catalog_title">Aktualizowanie kanałów i playlist</string>
     <string name="sync_notification_guide_title">Aktualizowanie przewodnika telewizyjnego</string>
+    <string name="recording_error_wifi_only">Włączona jest opcja „Nagrywaj tylko przez Wi-Fi”, a to urządzenie nie jest połączone z Wi-Fi.</string>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_live_order_restore_issue">Einige Einstellungen zur Reihenfolge des Live-TVs konnten nicht wiederhergestellt werden.</string>
+    <string name="opensubtitles_download_quota_used">Dein heutiges Download-Kontingent bei OpenSubtitles ist aufgebraucht.</string>
     <string name="recording_failure_channel_name">Fehlgeschlagene Aufnahmen</string>
     <string name="recording_failure_channel_description">Hinweise, wenn eine geplante Aufnahme fehlschlägt</string>
     <string name="recording_failure_title">Aufnahme fehlgeschlagen: %1$s</string>
@@ -9,8 +10,21 @@
     <string name="recording_failure_storage">Nicht genügend freier Speicherplatz oder der Aufnahmeort ist nicht beschreibbar.</string>
     <string name="recording_failure_access">Der Anbieter hat den Zugriff auf den Stream verweigert oder der Stream-Link ist abgelaufen.</string>
     <string name="recording_failure_unsupported">Dieser Stream ist geschützt oder hat ein Format, das nicht aufgenommen werden kann.</string>
+    <string name="recording_failure_separate_audio">Dieser Sender überträgt den Ton getrennt vom Bild und kann deshalb nicht aufgenommen werden.</string>
     <string name="recording_failure_conflict">Eine andere Aufnahme überschneidet sich mit dieser.</string>
     <string name="recording_failure_provider_limit">Das Verbindungslimit des Anbieters wurde erreicht.</string>
+    <string name="recording_error_setup">Die Aufnahme konnte nicht eingerichtet werden.</string>
+    <string name="recording_error_smb_connect">Keine Verbindung zum SMB-Ordner. Prüfe Adresse, Benutzername und Passwort.</string>
+    <string name="recording_error_not_found">Diese Aufnahme gibt es nicht mehr.</string>
+    <string name="recording_error_alarm">Android konnte den Alarm für diese Aufnahme nicht stellen.</string>
+    <string name="recording_error_program_ended">Diese Sendung ist bereits zu Ende. Aktualisiere den Programmführer und versuche es erneut.</string>
+    <string name="recording_reason_skipped_by_user">Du hast diese Aufnahme übersprungen.</string>
+    <string name="recording_reason_replaced">Ersetzt durch %1$s.</string>
+    <string name="recording_reason_skipped_for_playback">Übersprungen, weil du lieber einen anderen Sender weitersehen wolltest.</string>
+    <string name="recording_reason_window_ended">Die geplante Zeit war bereits vorbei.</string>
+    <string name="recording_reason_resumed">Die Aufnahme wurde unterbrochen und läuft in einem neuen Teil weiter.</string>
+    <string name="recording_reason_interrupted">Die Aufnahme wurde unterbrochen. Nur der Teil vor der Unterbrechung wurde gespeichert.</string>
+    <string name="recording_reason_stopped_before_data">Beendet, bevor etwas empfangen wurde.</string>
     <string name="recording_failure_unknown">Die Aufnahme wurde wegen eines unerwarteten Fehlers beendet.</string>
     <string name="recording_failure_background_start">Android hat den Start dieser Aufnahme im Hintergrund blockiert. Erlaube StreamVault in den Systemeinstellungen exakte Alarme.</string>
     <string name="recording_service_name">StreamVault DVR</string>
@@ -26,7 +40,9 @@
     <string name="recording_time_limit_title">Aufnahme vorzeitig beendet: %1$s</string>
     <string name="recording_time_limit_body_kept">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht. Der bisher aufgenommene Teil wurde behalten.</string>
     <string name="recording_time_limit_body_empty">Das tägliche Android-Limit von 6 Stunden für Aufnahmen im Hintergrund wurde erreicht, bevor etwas aufgenommen wurde.</string>
+    <string name="recording_file_size_limit_body">Die Datei hat die größte Größe erreicht, die dieses Laufwerk zulässt (4 GB bei FAT32). Der bisher aufgenommene Teil wurde behalten. Verwende für längere Aufnahmen ein exFAT-Laufwerk.</string>
     <string name="sync_notification_channel_name">Hintergrundsynchronisierung</string>
     <string name="sync_notification_catalog_title">Kanäle und Playlists werden aktualisiert</string>
     <string name="sync_notification_guide_title">TV-Programm wird aktualisiert</string>
+    <string name="recording_error_wifi_only">„Nur über Wi-Fi aufnehmen“ ist aktiviert und dieses Gerät ist nicht im WLAN.</string>
 </resources>

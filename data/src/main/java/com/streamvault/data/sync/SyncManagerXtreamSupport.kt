@@ -8,6 +8,7 @@ import com.streamvault.data.remote.xtream.XtreamNetworkException
 import com.streamvault.data.remote.xtream.XtreamParsingException
 import com.streamvault.data.remote.xtream.XtreamRequestException
 import com.streamvault.data.remote.xtream.XtreamResponseTooLargeException
+import com.streamvault.data.remote.xtream.XtreamRetryLaterException
 import com.streamvault.domain.model.LegacyProvider as Provider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -415,6 +416,7 @@ internal class SyncManagerXtreamSupport(
 
     private fun Throwable.isPermanentFailure(): Boolean =
         this is XtreamAuthenticationException ||
+            this is XtreamRetryLaterException ||
             this is XtreamParsingException ||
             this is XtreamRequestException ||
             this is XtreamResponseTooLargeException ||
@@ -426,6 +428,7 @@ internal class SyncManagerXtreamSupport(
         return when (error) {
             is XtreamLiveWriterException -> false
             is XtreamAuthenticationException -> false
+            is XtreamRetryLaterException -> false
             is XtreamResponseTooLargeException -> false
             is XtreamParsingException -> attempt == 1
             is XtreamRequestException ->

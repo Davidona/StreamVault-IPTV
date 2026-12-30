@@ -12,6 +12,7 @@ import com.streamvault.data.local.entity.VirtualGroupEntity
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.repository.M3uClassificationTarget
+import com.streamvault.data.manager.M3uEpisodeMetadataStore
 import com.streamvault.domain.repository.M3uSeriesAssignment
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -24,6 +25,9 @@ import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class M3uClassificationRepositoryTest {
+
+    @get:org.junit.Rule
+    val temp = org.junit.rules.TemporaryFolder()
 
     private lateinit var database: StreamVaultDatabase
     private lateinit var repository: M3uClassificationRepositoryImpl
@@ -53,7 +57,8 @@ class M3uClassificationRepositoryTest {
             playbackHistoryDao = database.playbackHistoryDao(),
             categoryDao = database.categoryDao(),
             classificationDao = database.m3uClassificationDao(),
-            transactionRunner = com.streamvault.data.local.RoomDatabaseTransactionRunner(database)
+            transactionRunner = com.streamvault.data.local.RoomDatabaseTransactionRunner(database),
+            episodeMetadata = M3uEpisodeMetadataStore(temp.root)
         )
     }
 
@@ -129,6 +134,26 @@ class M3uClassificationRepositoryTest {
         assertThat(database.favoriteDao().getPartitionSnapshot(PROVIDER_ID, ContentType.MOVIE.name, null).map { it.contentId })
             .containsExactly(movie.id)
         assertThat(database.favoriteDao().getPartitionSnapshot(PROVIDER_ID, ContentType.LIVE.name, groupId)).isEmpty()
+    }
+
+    @Test
+    fun `an item moved to Series keeps its headers and DRM, also back in Live`() = runTest {
+        insertLiveCategory()
+        val metadata = """{"version":1,"userAgent":"PlaylistAgent"}"""
+        val channelId = database.channelDao()
+            .insert(channel(520L, "Protected").copy(playbackMetadataJson = metadata))
+
+        repository.classifyChannel(
+            PROVIDER_ID, channelId, M3uClassificationTarget.SERIES,
+            M3uSeriesAssignment("Show", seasonNumber = 1, episodeNumber = 1)
+        )
+        assertThat(M3uEpisodeMetadataStore(temp.root).get(PROVIDER_ID, 520L)).isEqualTo(metadata)
+
+        val series = database.seriesDao().getByProviderSync(PROVIDER_ID).single()
+        repository.moveSeriesBackToLive(PROVIDER_ID, series.id)
+
+        assertThat(database.channelDao().getByStreamId(PROVIDER_ID, 520L)?.playbackMetadataJson)
+            .isEqualTo(metadata)
     }
 
     @Test

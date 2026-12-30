@@ -118,6 +118,8 @@ class SportsProviderEventSourceRouterTest {
         assertThat(loaded.instanceId).isEqualTo("secondary")
         assertThat(loaded.events.map(ProviderEvent::providerEventId)).containsExactly("shared", "second").inOrder()
         assertThat(leagueCalls).containsExactly("4328", "4380").inOrder()
+        // The account that was passed over is not something to warn about.
+        assertThat(loaded.failure).isNull()
     }
 
     @Test
@@ -139,6 +141,16 @@ class SportsProviderEventSourceRouterTest {
         assertThat(providers.map { it.instanceId }).containsExactly("selected-account")
         assertThat(loaded.instanceId).isNull()
         assertThat(loaded.events).isEmpty()
+        assertThat(loaded.failure).isEqualTo(SportsProviderError.RATE_LIMITED)
+    }
+
+    @Test
+    fun `the notice names the failure the user can act on`() {
+        assertThat(sportsProviderIssue(SportsProviderError.NETWORK, SportsProviderError.AUTHENTICATION))
+            .isEqualTo(SportsProviderError.AUTHENTICATION)
+        assertThat(sportsProviderIssue(null, SportsProviderError.RATE_LIMITED))
+            .isEqualTo(SportsProviderError.RATE_LIMITED)
+        assertThat(sportsProviderIssue(null, null)).isNull()
     }
 
     private fun config(

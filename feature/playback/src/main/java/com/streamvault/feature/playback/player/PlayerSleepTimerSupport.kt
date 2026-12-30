@@ -26,3 +26,13 @@ internal fun computeSleepTimerUiState(
 
 internal fun sanitizePlaybackTimerMinutes(minutes: Int, allowedPresets: Set<Int>): Int =
     minutes.takeIf { it in allowedPresets } ?: 0
+
+/** What a sleep or idle timer running out has to do. */
+internal enum class PlaybackTimerExpiry { SCREEN_AWAY, PAUSE_IN_BACKGROUND, PAUSE_AND_CLOSE }
+
+/** A picture-in-picture window counts as foreground: the player is still collecting its exit event. */
+internal fun playbackTimerExpiry(playerScreenActive: Boolean, appInForeground: Boolean): PlaybackTimerExpiry = when {
+    !playerScreenActive -> PlaybackTimerExpiry.SCREEN_AWAY
+    !appInForeground -> PlaybackTimerExpiry.PAUSE_IN_BACKGROUND
+    else -> PlaybackTimerExpiry.PAUSE_AND_CLOSE
+}

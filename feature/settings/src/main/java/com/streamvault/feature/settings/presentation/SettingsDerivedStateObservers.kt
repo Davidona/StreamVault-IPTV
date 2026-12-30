@@ -7,14 +7,12 @@ import com.streamvault.feature.settings.presentation.*
 import android.content.Context
 import com.streamvault.feature.settings.R
 import com.streamvault.domain.settings.SettingsOperations
-import com.streamvault.domain.model.Category
 import com.streamvault.domain.model.CategorySortMode
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ManagedPlaylists
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.domain.model.VodSyncMode
-import com.streamvault.domain.repository.CategoryRepository
 import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
@@ -92,25 +90,13 @@ internal fun observeProviderDiagnostics(
 
 internal fun observeCategoryManagement(
     activeProviderIdFlow: Flow<Long?>,
-    preferencesRepository: com.streamvault.domain.settings.SettingsPreferences,
-    categoryRepository: CategoryRepository
+    preferencesRepository: com.streamvault.domain.settings.SettingsPreferences
 ): Flow<CategoryManagementSnapshot> {
     return activeProviderIdFlow.flatMapLatest { providerId ->
         if (providerId == null) {
             flowOf(CategoryManagementSnapshot())
         } else {
-            combine(
-                observeCategorySortModes(providerId, preferencesRepository),
-                categoryRepository.getCategories(providerId),
-                observeHiddenCategoryIdsByType(providerId, preferencesRepository)
-            ) { sortModes, categories, hiddenByType ->
-                CategoryManagementSnapshot(
-                    categorySortModes = sortModes,
-                    hiddenCategories = categories
-                        .filter { category -> category.id in hiddenByType[category.type].orEmpty() }
-                        .sortedWith(compareBy<Category>({ it.type.ordinal }, { it.name.lowercase() }))
-                )
-            }
+            observeCategorySortModes(providerId, preferencesRepository).map(::CategoryManagementSnapshot)
         }
     }
 }
@@ -128,23 +114,6 @@ private fun observeCategorySortModes(
             ContentType.LIVE to liveSort,
             ContentType.MOVIE to movieSort,
             ContentType.SERIES to seriesSort
-        )
-    }
-}
-
-private fun observeHiddenCategoryIdsByType(
-    providerId: Long,
-    preferencesRepository: com.streamvault.domain.settings.SettingsPreferences
-): Flow<Map<ContentType, Set<Long>>> {
-    return combine(
-        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
-        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE),
-        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES)
-    ) { hiddenLive, hiddenMovies, hiddenSeries ->
-        mapOf(
-            ContentType.LIVE to hiddenLive,
-            ContentType.MOVIE to hiddenMovies,
-            ContentType.SERIES to hiddenSeries
         )
     }
 }

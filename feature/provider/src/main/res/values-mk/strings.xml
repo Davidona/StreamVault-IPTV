@@ -10,19 +10,13 @@
     <string name="setup_title_streamvault">StreamVault</string>
     <string name="setup_provider_title">Додај провајдер</string>
     <string name="setup_edit_provider">Уреди провајдер</string>
-    <string name="setup_update_desc">Ажурирај ги деталите за IPTV провајдерот</string>
-    <string name="setup_add_desc">Додај го твојот IPTV провајдер</string>
-    <string name="setup_shell_eyebrow">Поставување на провајдер</string>
     <string name="setup_shell_subtitle">Xtream, Stalker, M3U или Jellyfin. Уреди подоцна во Поставки.</string>
     <string name="setup_form_subtitle">Избери извор, внеси ги деталите и продолжи. Можеш да управуваш со него подоцна од Поставки.</string>
     <string name="setup_source_type_label">Тип на извор</string>
-    <string name="setup_info_xtream_title">Користи Xtream кога имаш акредитиви</string>
     <string name="setup_info_xtream_body">Најдобро за сервер, корисник и лозинка.</string>
     <string name="setup_info_stalker_body">URL на порталот плус MAC адреса одобрена од провајдерот.</string>
-    <string name="setup_info_m3u_title">Користи M3U за плејлисти преку URL или датотека</string>
     <string name="setup_info_m3u_body">Користи линк до плејлиста или увези локална датотека.</string>
     <string name="setup_import_backup">Увези резервна копија</string>
-    <string name="badge_beta">Бета</string>
     <string name="setup_xtream">Xtream Codes</string>
     <string name="setup_stalker">Stalker</string>
     <string name="setup_m3u">M3U плејлиста</string>
@@ -75,7 +69,6 @@
     <string name="setup_m3u_hint">M3U URL</string>
     <string name="setup_tab_url">URL</string>
     <string name="setup_tab_file">Датотека</string>
-    <string name="setup_choose_file">Избери M3U датотека</string>
     <string name="setup_file_replace_hint">Притисни за замена на датотеката</string>
     <string name="setup_file_select_title">Избери M3U датотека</string>
     <string name="setup_file_browse_hint">Прелистај локално складиште или USB</string>
@@ -95,9 +88,10 @@
     <string name="setup_username">Корисничко име</string>
     <string name="setup_password">Лозинка</string>
     <string name="setup_name">Име</string>
-    <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
-    <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
-    <string name="setup_import_from_drive">Увези од Drive</string>
+    <string name="settings_drive_signin">Најави се на Google Drive</string>
+    <string name="settings_drive_pull">Врати од Drive</string>
+    <string name="setup_backup_none_found">Тука не се пронајдени резервни копии. Копиите зачувани пред повторна инсталација може да не се прикажат. Побарајте ја датотеката, вратете од Google Drive или отворете ја резервната копија со StreamVault од управник со датотеки.</string>
+    <string name="setup_backup_browse">Прелистај датотеки</string>
     <string name="stalker_transport_invalid_tls_title">Безбедносниот сертификат на овој провајдер не може да се потврди</string>
     <string name="stalker_transport_invalid_tls_body">Врската со %1$s можеби е сè уште шифрирана, но апликацијата не може да потврди дека навистина му припаѓа на овој провајдер. Некој на мрежата може да ги прочита вашите податоци за најава или детали за стримот.</string>
     <string name="stalker_transport_http_title">Овој провајдер користи нешифрирана врска</string>
@@ -105,12 +99,14 @@
     <string name="stalker_transport_origin_changed_title">Овој провајдер сака да користи друга адреса</string>
     <string name="stalker_transport_origin_changed_body">Провајдерот ја пренасочи врската кон %1$s. Продолжете само ако ја препознавате оваа адреса.</string>
     <string name="stalker_transport_go_back">Назад</string>
-    <string name="stalker_transport_connect_anyway">Сепак поврзи се</string>
     <string name="stalker_verification_inconclusive_title">ТВ во живо не може да се потврди</string>
     <string name="stalker_verification_inconclusive_body">Провајдерот ја прифати вашата најава, но проверката на ТВ во живо не заврши. Може да ја зачувате со проверка на чекање; ќе остане неактивна сè додека синхронизацијата не потврди дека ТВ во живо може да се репродуцира.</string>
     <string name="stalker_save_without_verification">Зачувај без проверка</string>
     <string name="setup_phone_pairing_security_warning">Безбедност: Спарувањето ги испраќа податоците за најава нешифрирани преку локалната мрежа. Користете само доверлива приватна Wi-Fi мрежа.</string>
     <string name="setup_phone_pairing_error_help">Спарувањето не беше завршено. Проверете ги податоците за провајдерот и обидете се повторно. Ако QR-сесијата истекла, започнете нова на телевизорот.</string>
+    <string name="setup_phone_pairing_no_network">Нема врска со локалната мрежа. Поврзете се преку Wi-Fi или Ethernet и обидете се повторно.</string>
+    <string name="setup_phone_pairing_expired">QR-кодот истече. Прикажете нов на телевизорот.</string>
+    <string name="setup_phone_pairing_time_left">Преостанато време: %1$s</string>
     <string name="setup_phone_pairing_mac_label">MAC-адреса</string>
     <string name="setup_phone_pairing_continue_on_tv">Продолжете на телевизорот за да го прегледате и довршите овој чекор.</string>
     <string name="setup_phone_pairing_stalker_certificate_error">Сертификатот не можеше безбедно да се провери. Проверете ја оваа врска на телевизорот.</string>
@@ -132,6 +128,7 @@
     <string name="setup_error_login_sync_channels">Најавата успеа, но почетното синхронизирање не успеа при вчитувањето на листата со канали</string>
     <string name="setup_error_login_sync_jellyfin">Најавата успеа, но почетното синхронизирање не успеа при вчитувањето на библиотеката на Jellyfin</string>
     <string name="setup_error_playlist_sync_content">Плејлистата е зачувана, но почетното синхронизирање не успеа при вчитувањето на содржината</string>
+    <string name="setup_error_m3u_link_is_stream">Овој линк е единечен видео стрим, а не плејлиста. Додајте го преку „Единечен стрим“.</string>
     <string name="setup_error_tls_untrusted">Безбедното поврзување не успеа - TLS сертификатот на серверот не е доверлив на овој уред</string>
     <string name="setup_error_login_failed">Најавата не успеа - проверете ги вашите податоци за најава и URL-адресата на серверот</string>
     <string name="setup_error_server_busy">Серверот е привремено зафатен - обидете се повторно да синхронизирате по малку</string>
@@ -253,6 +250,8 @@
     <string name="setup_import_pin_incorrect">Неточен PIN</string>
     <string name="setup_import_pin_locked_out">Премногу погрешни PIN-кодови. Обидете се повторно за %1$d мин.</string>
     <string name="setup_input_server_url_required">Внесете URL на серверот</string>
+    <string name="setup_input_account_expired">Оваа сметка истече. Обновете ја кај давателот и обидете се повторно.</string>
+    <string name="setup_input_account_disabled">Вашиот давател ја оневозможи или блокира оваа сметка. Контактирајте го.</string>
     <string name="setup_input_portal_url_required">Внесете URL на порталот</string>
     <string name="setup_input_url_whitespace">URL-адресите не смеат да содржат празни места или нови редови.</string>
     <string name="setup_input_url_scheme_http">URL-адресата мора да користи HTTP или HTTPS.</string>
@@ -266,6 +265,7 @@
     <string name="setup_input_stalker_url_mac">Stalker URL-адресата мора да содржи важечка MAC адреса.</string>
     <string name="setup_input_username_required">Внесете корисничко име</string>
     <string name="setup_input_password_required">Внесете лозинка</string>
+    <string name="setup_input_jellyfin_password_again">Серверот или корисничкото име е променето. Внесете ја лозинката повторно.</string>
     <string name="setup_input_password_too_long">Лозинката е предолга</string>
     <string name="setup_input_password_control">Лозинката не смее да содржи контролни знаци.</string>
     <string name="setup_input_mac_required">Внесете MAC адреса</string>
@@ -318,6 +318,8 @@
     <string name="setup_input_ministra_unsupported">Овој портал бара лиценциран тек Ministra API-v3. Активирањето на API-v3 е одделно од класичниот MAG и бара OAuth или лиценцна конфигурација издадена од провајдерот.</string>
     <string name="setup_input_stalker_profile_needs_identity">%1$s е експериментален и нема потврден алгоритам за хардверски ID. Внесете ги снимените полиња за сериски број и идентитет на уредот или користете Автоматски.</string>
     <string name="setup_error_generic">Нешто тргна наопаку при додавањето на овој провајдер. Проверете ги деталите и обидете се повторно.</string>
+    <string name="setup_error_server_refused">Серверот го одби барањето (HTTP %1$d). Проверете ги адресата и вашата сметка.</string>
+    <string name="setup_error_edit_refresh_failed">Промените се зачувани, но освежувањето не успеа, па можеби сè уште не се користат: %1$s</string>
     <string name="setup_progress_authenticating">Автентикација...</string>
     <string name="setup_progress_profile_accepted">Профилот е прифатен</string>
     <string name="setup_progress_profile_accepted_checking">Профилот е прифатен; се проверува каталогот</string>
@@ -376,6 +378,10 @@
     <string name="setup_sync_preparing_section">Подготовка на %1$s...</string>
     <string name="setup_sync_loading_live_channels">Вчитување канали во живо...</string>
     <string name="setup_sync_loading_live_channels_count">Вчитување канали во живо... увезени %1$s</string>
+    <string name="setup_sync_loading_live_tv">Се вчитуваат каналите на ТВ во живо...</string>
+    <string name="setup_sync_loading_live_tv_count">Се вчитуваат каналите на ТВ во живо...\nОбработени канали: %1$s</string>
+    <string name="setup_sync_saving_live_tv">Се зачувуваат каналите на ТВ во живо...</string>
+    <string name="setup_sync_live_tv_ready">ТВ во живо е подготвена.</string>
     <string name="setup_sync_bulk_live_slow">Масовното барање за програми во живо е бавно; наместо тоа се вчитуваат категории...</string>
     <string name="setup_sync_restoring_backup">Враќање на избраното од резервната копија...</string>
     <string name="setup_sync_marking_index_stale">Означување на постојните редови од индексот како застарени...</string>
@@ -383,6 +389,7 @@
     <string name="setup_sync_preparing_index_rebuild">Подготовка на повторното градење на индексот...</string>
     <string name="setup_sync_loading_category">Вчитување на %1$s...</string>
     <string name="setup_sync_indexing_section">Индексирање на %1$s...</string>
+    <string name="setup_sync_indexing_section_category">Индексирање на %1$s: %2$s</string>
     <string name="setup_backup_section_providers">Провајдери</string>
     <string name="setup_backup_section_combined_m3u">Комбинирани извори</string>
     <string name="setup_backup_section_epg_sources">EPG извори</string>
@@ -420,7 +427,7 @@
     <string name="single_stream_advanced_hide">Сокриј напредни опции</string>
     <string name="single_stream_user_agent_label">User-Agent (по избор)</string>
     <string name="single_stream_referer_label">Referer (по избор)</string>
-    <string name="single_stream_header_error">Отстрани ги прекините на редови и контролните знаци од оваа вредност.</string>
+    <string name="single_stream_header_error">Отстрани ги прекините на редови и контролните знаци од оваа вредност. Може да има најмногу 8192 знаци.</string>
     <string name="single_stream_cookie_label">Cookie (по избор)</string>
     <string name="single_stream_origin_label">Origin (по избор)</string>
     <string name="single_stream_other_headers_label">Други заглавија (по избор)</string>
