@@ -184,6 +184,7 @@
     <string name="plugin_error_config_unavailable">Konfiguracija dodatka nije dostupna ili je nevažeća.</string>
     <string name="plugin_success">Zahtjev dodatka je dovršen.</string>
     <string name="plugin_error_provider_url">Dodatak nije dostavio URL pružatelja.</string>
+    <string name="plugin_error_provider_credentials">Dodatak nije dostavio Xtream vjerodajnice.</string>
     <string name="plugin_error_provider_busy">Radnja pružatelja još je u tijeku.</string>
     <string name="plugin_error_allow_installs">Dopustite instalacije iz aplikacije StreamVault, a zatim ponovno odaberite APK dodatka.</string>
     <string name="plugin_error_open_settings_allow">Otvorite postavke Androida, dopustite aplikaciji StreamVault instalacije iz nepoznatih izvora, a zatim ponovno odaberite APK dodatka.</string>

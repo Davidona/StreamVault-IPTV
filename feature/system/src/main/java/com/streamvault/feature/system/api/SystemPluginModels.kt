@@ -24,6 +24,15 @@ data class StreamVaultPluginManifest(
 ) {
     fun hasCapability(capability: String): Boolean = capability in capabilities
 
+    val supportsXtreamProvider: Boolean
+        get() = hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_XTREAM)
+
+    val supportsM3uProvider: Boolean
+        get() = hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)
+
+    val supportsPluginProvider: Boolean
+        get() = supportsXtreamProvider || supportsM3uProvider
+
     val supportsConfigurationActivity: Boolean
         get() = hasCapability(StreamVaultPluginContract.CAPABILITY_CONFIGURATION_ACTIVITY) &&
             !configurationActivityAction.isNullOrBlank()

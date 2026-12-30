@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">Plugin-konfigurationen er utilgængelig eller ugyldig.</string>
     <string name="plugin_success">Plugin-anmodningen blev gennemført.</string>
     <string name="plugin_error_provider_url">Plugin\'et leverede ikke en udbyder-URL.</string>
+    <string name="plugin_error_provider_credentials">Plugin\'et leverede ikke Xtream-legitimationsoplysninger.</string>
     <string name="plugin_error_provider_busy">En udbyderhandling kører stadig.</string>
     <string name="plugin_error_allow_installs">Tillad installation fra StreamVault, og vælg derefter plugin\'ets APK igen.</string>
     <string name="plugin_error_open_settings_allow">Åbn Android-indstillinger, tillad installation fra ukendte kilder for StreamVault, og vælg derefter plugin\'ets APK igen.</string>

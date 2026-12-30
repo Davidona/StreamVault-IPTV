@@ -185,6 +185,7 @@
     <string name="plugin_error_config_unavailable">Konfigurasi pemalam tidak tersedia atau tidak sah.</string>
     <string name="plugin_success">Permintaan pemalam selesai.</string>
     <string name="plugin_error_provider_url">Pemalam tidak menyediakan URL pembekal.</string>
+    <string name="plugin_error_provider_credentials">Pemalam tidak menyediakan kelayakan Xtream.</string>
     <string name="plugin_error_provider_busy">Operasi pembekal masih berjalan.</string>
     <string name="plugin_error_allow_installs">Benarkan pemasangan daripada StreamVault, kemudian pilih APK pemalam sekali lagi.</string>
     <string name="plugin_error_open_settings_allow">Buka tetapan Android, benarkan StreamVault memasang daripada sumber tidak diketahui, kemudian pilih APK pemalam sekali lagi.</string>

@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">הגדרות התוסף אינן זמינות או אינן תקינות.</string>
     <string name="plugin_success">בקשת התוסף הושלמה.</string>
     <string name="plugin_error_provider_url">התוסף לא סיפק כתובת URL של ספק.</string>
+    <string name="plugin_error_provider_credentials">התוסף לא סיפק אישורי Xtream.</string>
     <string name="plugin_error_provider_busy">פעולה של ספק עדיין מתבצעת.</string>
     <string name="plugin_error_allow_installs">אפשר התקנות מ-StreamVault ובחר שוב את ה-APK של התוסף.</string>
     <string name="plugin_error_open_settings_allow">פתח את הגדרות Android, אפשר ל-StreamVault להתקין ממקורות לא ידועים ובחר שוב את ה-APK של התוסף.</string>

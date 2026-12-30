@@ -185,6 +185,7 @@
     <string name="plugin_error_config_unavailable">The plugin configuration is unavailable or invalid.</string>
     <string name="plugin_success">The plugin request completed.</string>
     <string name="plugin_error_provider_url">The plugin did not provide a provider URL.</string>
+    <string name="plugin_error_provider_credentials">The plugin did not provide Xtream credentials.</string>
     <string name="plugin_error_provider_busy">A provider operation is still running.</string>
     <string name="plugin_error_allow_installs">Allow installs from StreamVault, then choose the plugin APK again.</string>
     <string name="plugin_error_open_settings_allow">Open Android settings, allow installs from unknown sources for StreamVault, then choose the plugin APK again.</string>

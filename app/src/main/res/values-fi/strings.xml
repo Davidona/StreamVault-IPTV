@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">Lisäosan asetukset eivät ole käytettävissä tai ovat virheelliset.</string>
     <string name="plugin_success">Lisäosan pyyntö valmistui.</string>
     <string name="plugin_error_provider_url">Lisäosa ei antanut palveluntarjoajan URL-osoitetta.</string>
+    <string name="plugin_error_provider_credentials">Lisäosa ei antanut Xtream-tunnistetietoja.</string>
     <string name="plugin_error_provider_busy">Palveluntarjoajan toiminto on vielä käynnissä.</string>
     <string name="plugin_error_allow_installs">Salli asennukset StreamVaultista ja valitse lisäosan APK uudelleen.</string>
     <string name="plugin_error_open_settings_allow">Avaa Androidin asetukset, salli StreamVaultille asennukset tuntemattomista lähteistä ja valitse lisäosan APK uudelleen.</string>

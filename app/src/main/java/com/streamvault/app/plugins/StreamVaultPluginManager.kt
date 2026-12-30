@@ -35,6 +35,7 @@ import com.streamvault.domain.model.M3uConfig
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderEpgSyncMode
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.XtreamConfig
 import com.streamvault.domain.model.isCombinable
 import com.streamvault.domain.provider.PluginProviderSource
 import com.streamvault.domain.provider.PluginSourceIdentity
@@ -290,7 +291,7 @@ class StreamVaultPluginManager @Inject constructor(
                     }
                     prefs.edit().putBoolean(enabledKey(plugin.owner), desiredEnabled).apply()
                 }
-                if (!plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)) {
+                if (!plugin.manifest.supportsPluginProvider) {
                     if (pending != null) clearPendingMutation(plugin.owner)
                     return@forEach
                 }
@@ -338,7 +339,7 @@ class StreamVaultPluginManager @Inject constructor(
         }
 
         prefs.edit().putBoolean(enabledKey(plugin.owner), enabled).apply()
-        if (enabled && plugin.manifest.hasCapability(StreamVaultPluginContract.CAPABILITY_PROVIDER_M3U)) {
+        if (enabled && plugin.manifest.supportsPluginProvider) {
             syncPluginProvider(plugin, onProgress)?.let { return@mutation it }
         } else if (!enabled) {
             removePluginProvider(plugin)?.let { return@mutation it }
@@ -845,15 +846,23 @@ class StreamVaultPluginManager @Inject constructor(
                     .ifBlank { context.getString(R.string.plugin_error_provider_url) }
             )
         }
+        return when (plugin.manifest.preferredProviderKind()) {
+            PluginProviderKind.XTREAM -> syncXtreamPluginProvider(plugin, providerResponse, onProgress)
+            PluginProviderKind.M3U -> syncM3uPluginProvider(plugin, providerResponse, onProgress)
+            null -> PluginActionResult(false, context.getString(R.string.plugin_error_provider_url))
+        }
+    }
 
+    private suspend fun syncM3uPluginProvider(
+        plugin: InstalledStreamVaultPlugin,
+        providerResponse: Bundle,
+        onProgress: (String) -> Unit
+    ): PluginActionResult? {
         val providerUrl = providerResponse.getString(StreamVaultPluginContract.KEY_URL).orEmpty()
         if (providerUrl.isBlank()) {
             return PluginActionResult(false, context.getString(R.string.plugin_error_provider_url))
         }
-        val providerName = providerResponse.getString(StreamVaultPluginContract.KEY_PROVIDER_NAME)
-            ?.takeIf { it.isNotBlank() }
-            ?: plugin.manifest.providerName?.takeIf { it.isNotBlank() }
-            ?: "${plugin.displayName} Plugin"
+        val providerName = resolvePluginProviderName(plugin, providerResponse)
         val existingProvider = trackedProvider(plugin)
         val activeSource = combinedM3uRepository.getActiveLiveSource().first()
 
@@ -901,6 +910,95 @@ class StreamVaultPluginManager @Inject constructor(
             }
         }
 
+        recordPluginProviderOwnership(plugin, provider, activeSource)
+        return null
+    }
+
+    private suspend fun syncXtreamPluginProvider(
+        plugin: InstalledStreamVaultPlugin,
+        providerResponse: Bundle,
+        onProgress: (String) -> Unit
+    ): PluginActionResult? {
+        val serverUrl = providerResponse.getString(StreamVaultPluginContract.KEY_SERVER_URL)
+            ?.takeIf { it.isNotBlank() }
+            ?: providerResponse.getString(StreamVaultPluginContract.KEY_URL).orEmpty()
+        if (serverUrl.isBlank()) {
+            return PluginActionResult(false, context.getString(R.string.plugin_error_provider_url))
+        }
+        val username = providerResponse.getString(StreamVaultPluginContract.KEY_USERNAME).orEmpty()
+        val password = providerResponse.getString(StreamVaultPluginContract.KEY_PASSWORD).orEmpty()
+        if (username.isBlank() || password.isBlank()) {
+            return PluginActionResult(false, context.getString(R.string.plugin_error_provider_credentials))
+        }
+        val providerName = resolvePluginProviderName(plugin, providerResponse)
+        val existingProvider = trackedProvider(plugin)
+        val activeSource = combinedM3uRepository.getActiveLiveSource().first()
+        val configuration = xtreamConfigurationFor(
+            serverUrl = serverUrl,
+            username = username,
+            password = password,
+            existingProvider = existingProvider
+        )
+
+        val provider = when (val setupResult = providerRepository.setupProvider(
+            request = ProviderSetupRequest.Configured(
+                name = providerName,
+                configuration = configuration,
+                existingProviderId = existingProvider?.id
+            ),
+            onProgress = { progress -> onProgress(progress.englishText) }
+        )) {
+            is Result.Error -> return PluginActionResult(false, setupResult.message)
+            Result.Loading -> return PluginActionResult(false, context.getString(R.string.plugin_error_provider_busy))
+            is Result.Success -> setupResult.data
+        }
+
+        recordPluginProviderOwnership(plugin, provider, activeSource)
+        return null
+    }
+
+    private fun resolvePluginProviderName(
+        plugin: InstalledStreamVaultPlugin,
+        providerResponse: Bundle
+    ): String = providerResponse.getString(StreamVaultPluginContract.KEY_PROVIDER_NAME)
+        ?.takeIf { it.isNotBlank() }
+        ?: plugin.manifest.providerName?.takeIf { it.isNotBlank() }
+        ?: "${plugin.displayName} Plugin"
+
+    private fun xtreamConfigurationFor(
+        serverUrl: String,
+        username: String,
+        password: String,
+        existingProvider: Provider?
+    ): XtreamConfig = if (existingProvider?.type == ProviderType.XTREAM_CODES) {
+        XtreamConfig(
+            serverUrl = serverUrl,
+            username = username,
+            password = password,
+            httpUserAgent = existingProvider.httpUserAgent,
+            httpHeaders = existingProvider.httpHeaders,
+            epgSyncMode = existingProvider.epgSyncMode.takeUnless { it == ProviderEpgSyncMode.SKIP }
+                ?: ProviderEpgSyncMode.BACKGROUND,
+            guideSourcePolicy = existingProvider.guideSourcePolicy,
+            channelLogoSourcePolicy = existingProvider.channelLogoSourcePolicy,
+            liveSyncMode = existingProvider.xtreamLiveSyncMode,
+            preferredLiveStreamFormat = existingProvider.preferredLiveStreamFormat,
+            disabledContentSections = existingProvider.disabledContentSections
+        )
+    } else {
+        XtreamConfig(
+            serverUrl = serverUrl,
+            username = username,
+            password = password,
+            epgSyncMode = ProviderEpgSyncMode.BACKGROUND
+        )
+    }
+
+    private suspend fun recordPluginProviderOwnership(
+        plugin: InstalledStreamVaultPlugin,
+        provider: Provider,
+        activeSource: ActiveLiveSource?
+    ) {
         pluginProviderOwnershipDao.upsert(
             PluginProviderOwnershipEntity(
                 packageName = plugin.packageName,
@@ -913,7 +1011,6 @@ class StreamVaultPluginManager @Inject constructor(
         providerRepository.setActiveProvider(provider.id)
         attachProviderToLiveSource(provider.id, activeSource)
         refreshTvInputCatalogInBackground()
-        return null
     }
 
     private suspend fun sendEnabledCommand(
@@ -998,6 +1095,12 @@ class StreamVaultPluginManager @Inject constructor(
         pluginProviderOwnershipDao.getAll().mapNotNull { ownership ->
             val component = StreamVaultPluginComponent(ownership.packageName, ownership.serviceClassName)
             val plugin = pluginsByComponent[component] ?: return@mapNotNull null
+            val backingProviderType = providerRepository.getProvider(ownership.providerId)?.type
+                ?: if (plugin.manifest.supportsXtreamProvider) {
+                    ProviderType.XTREAM_CODES
+                } else {
+                    ProviderType.M3U
+                }
             PluginProviderSource(
                 identity = PluginSourceIdentity(
                     packageName = plugin.packageName,
@@ -1007,7 +1110,7 @@ class StreamVaultPluginManager @Inject constructor(
                 providerId = ownership.providerId,
                 enabled = plugin.enabled,
                 capabilities = plugin.manifest.capabilities.toSet(),
-                backingProviderType = ProviderType.M3U
+                backingProviderType = backingProviderType
             )
         }
     }
@@ -1414,6 +1517,21 @@ private fun String.isSafeHttpHeaderName(): Boolean =
     isNotBlank() && all { char ->
         char.isLetterOrDigit() || char in setOf('!', '#', '$', '%', '&', '\'', '*', '+', '.', '^', '_', '`', '|', '~', '-')
     }
+
+internal enum class PluginProviderKind {
+    XTREAM,
+    M3U
+}
+
+/**
+ * A plugin that advertises both provider capabilities prefers Xtream because it carries the
+ * complete server + credential tuple; M3U remains the fallback for existing companion plugins.
+ */
+internal fun StreamVaultPluginManifest.preferredProviderKind(): PluginProviderKind? = when {
+    supportsXtreamProvider -> PluginProviderKind.XTREAM
+    supportsM3uProvider -> PluginProviderKind.M3U
+    else -> null
+}
 
 internal fun orphanedPluginOwnerships(
     ownerships: List<PluginProviderOwnershipEntity>,

@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">Konfigurasjonen av programtillegget er utilgjengelig eller ugyldig.</string>
     <string name="plugin_success">Forespørselen til programtillegget er fullført.</string>
     <string name="plugin_error_provider_url">Programtillegget oppga ingen leverandør-URL.</string>
+    <string name="plugin_error_provider_credentials">Programtillegget oppga ingen Xtream-legitimasjon.</string>
     <string name="plugin_error_provider_busy">En leverandøroperasjon kjører fortsatt.</string>
     <string name="plugin_error_allow_installs">Tillat installering fra StreamVault, og velg APK-en til programtillegget på nytt.</string>
     <string name="plugin_error_open_settings_allow">Åpne Android-innstillingene, tillat at StreamVault installerer fra ukjente kilder, og velg APK-en til programtillegget på nytt.</string>

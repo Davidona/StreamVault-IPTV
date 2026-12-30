@@ -184,6 +184,7 @@
     <string name="plugin_error_config_unavailable">Eklenti yapılandırması kullanılamıyor veya geçersiz.</string>
     <string name="plugin_success">Eklenti isteği tamamlandı.</string>
     <string name="plugin_error_provider_url">Eklenti bir sağlayıcı URL\'si sağlamadı.</string>
+    <string name="plugin_error_provider_credentials">Eklenti Xtream kimlik bilgilerini sağlamadı.</string>
     <string name="plugin_error_provider_busy">Bir sağlayıcı işlemi hâlâ çalışıyor.</string>
     <string name="plugin_error_allow_installs">StreamVault\'tan yüklemeye izin verin, ardından eklentinin APK dosyasını yeniden seçin.</string>
     <string name="plugin_error_open_settings_allow">Android ayarlarını açın, StreamVault için bilinmeyen kaynaklardan yüklemeye izin verin, ardından eklentinin APK dosyasını yeniden seçin.</string>

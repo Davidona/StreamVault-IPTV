@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">Konfigurace doplňku není k dispozici nebo je neplatná.</string>
     <string name="plugin_success">Požadavek doplňku byl dokončen.</string>
     <string name="plugin_error_provider_url">Doplněk neposkytl adresu URL poskytovatele.</string>
+    <string name="plugin_error_provider_credentials">Doplněk neposkytl přihlašovací údaje Xtream.</string>
     <string name="plugin_error_provider_busy">Operace poskytovatele stále probíhá.</string>
     <string name="plugin_error_allow_installs">Povolte instalaci ze StreamVault a poté znovu vyberte soubor APK doplňku.</string>
     <string name="plugin_error_open_settings_allow">Otevřete nastavení Androidu, povolte pro StreamVault instalaci z neznámých zdrojů a poté znovu vyberte soubor APK doplňku.</string>

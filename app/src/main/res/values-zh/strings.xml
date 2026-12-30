@@ -131,6 +131,7 @@
     <string name="plugin_error_config_unavailable">插件配置不可用或无效。</string>
     <string name="plugin_success">插件请求已完成。</string>
     <string name="plugin_error_provider_url">插件未提供提供商 URL。</string>
+    <string name="plugin_error_provider_credentials">插件未提供 Xtream 凭据。</string>
     <string name="plugin_error_provider_busy">提供商操作仍在进行中。</string>
     <string name="plugin_error_allow_installs">请允许从 StreamVault 安装，然后重新选择插件 APK。</string>
     <string name="plugin_error_open_settings_allow">请打开 Android 设置，允许 StreamVault 安装未知来源的应用，然后重新选择插件 APK。</string>

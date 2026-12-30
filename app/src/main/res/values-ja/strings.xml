@@ -132,6 +132,7 @@
     <string name="plugin_error_config_unavailable">プラグインの設定が利用できないか、無効です。</string>
     <string name="plugin_success">プラグインのリクエストが完了しました。</string>
     <string name="plugin_error_provider_url">プラグインがプロバイダーの URL を提供しませんでした。</string>
+    <string name="plugin_error_provider_credentials">プラグインが Xtream の認証情報を提供しませんでした。</string>
     <string name="plugin_error_provider_busy">プロバイダーの操作がまだ実行中です。</string>
     <string name="plugin_error_allow_installs">StreamVault からのインストールを許可してから、プラグインの APK をもう一度選択してください。</string>
     <string name="plugin_error_open_settings_allow">Android の設定を開き、StreamVault に提供元不明のアプリのインストールを許可してから、プラグインの APK をもう一度選択してください。</string>

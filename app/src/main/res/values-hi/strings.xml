@@ -184,6 +184,7 @@
     <string name="plugin_error_config_unavailable">प्लगइन का कॉन्फ़िगरेशन उपलब्ध नहीं है या अमान्य है।</string>
     <string name="plugin_success">प्लगइन का अनुरोध पूरा हुआ।</string>
     <string name="plugin_error_provider_url">प्लगइन ने प्रदाता URL उपलब्ध नहीं कराया।</string>
+    <string name="plugin_error_provider_credentials">प्लगइन ने Xtream क्रेडेंशियल उपलब्ध नहीं कराए।</string>
     <string name="plugin_error_provider_busy">एक प्रदाता संचालन अभी भी चल रहा है।</string>
     <string name="plugin_error_allow_installs">StreamVault से इंस्टॉल करने की अनुमति दें, फिर प्लगइन का APK दोबारा चुनें।</string>
     <string name="plugin_error_open_settings_allow">Android सेटिंग खोलें, StreamVault के लिए अज्ञात स्रोतों से इंस्टॉल करने की अनुमति दें, फिर प्लगइन का APK दोबारा चुनें।</string>
